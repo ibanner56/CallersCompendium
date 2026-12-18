@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../data/canonical_discouraged_terms_scope.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import 'perform_card.dart' show PerformCardTextScale;
 
 /// A toggleable, self-scrolling overlay panel that shows a dance's free-form
 /// [Dance.walkthrough] on demand in Perform mode (issue #370).
@@ -16,6 +17,10 @@ import '../theme/app_typography.dart';
 /// and is height-capped to the lower portion of the viewport so the notation
 /// stays visible behind it.
 ///
+/// Its text is nonetheless drawn at the card's current size ([textScale]), so
+/// A−/A+ size both together (#3117 F7); only that number is shared, never the
+/// card's fit measurement.
+///
 /// The walkthrough is dialect-aware free text rendered through
 /// [FigureRenderer.renderFreeText] — the same escaping/rendering path as calling
 /// notes — so there is no rich-markup / injection surface.
@@ -26,6 +31,7 @@ class PerformWalkthroughOverlay extends StatelessWidget {
     required this.renderer,
     required this.dialect,
     required this.onClose,
+    required this.textScale,
     this.scrollController,
   });
 
@@ -36,6 +42,11 @@ class PerformWalkthroughOverlay extends StatelessWidget {
 
   /// Invoked when the caller dismisses the overlay (close button / scrim tap).
   final VoidCallback onClose;
+
+  /// The card's in-view text scale: the fitted size while the card auto-sizes,
+  /// otherwise the A−/A+ size. The body is drawn at it, composed on the system
+  /// text scale as the card's own text is (#3117 F7).
+  final double textScale;
 
   /// Drives the body's scroll view, so a host that keeps keyboard focus
   /// outside the overlay (the program screen's slot-navigation shortcuts) can
@@ -56,10 +67,13 @@ class PerformWalkthroughOverlay extends StatelessWidget {
     return Stack(
       children: [
         // A transparent, tap-absorbing barrier so pointer events can't reach the
-        // notation / edge navigation zones behind the panel while it is open
-        // (it behaves like a modal), and an outside tap dismisses it. Kept
-        // transparent so the notation stays fully visible behind the panel —
-        // the overlay must never obscure or shrink it (#370).
+        // notation behind the panel while it is open (it behaves like a
+        // modal), and an outside tap dismisses it. Kept transparent so the
+        // notation stays fully visible behind the panel — the overlay must
+        // never obscure or shrink it (#370). Nothing beneath it takes a tap
+        // while it is open, the edge zones included: an outside tap only
+        // closes it (the maintainer's decision of 2026-12-18, superseding
+        // F6's edge taps: https://github.com/ibanner56/CallersCompendium/issues/3117#issuecomment-7853425501).
         Positioned.fill(
           child: ModalBarrier(
             color: Colors.transparent,
@@ -118,18 +132,22 @@ class PerformWalkthroughOverlay extends StatelessWidget {
                       Flexible(
                         child: SingleChildScrollView(
                           controller: scrollController,
-                          child: Text(
-                            text.isEmpty
-                                ? l10n.performWalkthroughEmpty
-                                : canonicalDiscouragedTerms
-                                ? renderer
-                                      .renderFreeTextWithCanonicalDiscouragedTerms(
-                                        text,
-                                        dialect,
-                                      )
-                                : renderer.renderFreeText(text, dialect),
-                            style: theme.textTheme.titleMedium?.merge(
-                              AppTypography.performBody,
+                          child: PerformCardTextScale(
+                            scale: textScale,
+                            fontSize: AppTypography.performBody.fontSize,
+                            child: Text(
+                              text.isEmpty
+                                  ? l10n.performWalkthroughEmpty
+                                  : canonicalDiscouragedTerms
+                                  ? renderer
+                                        .renderFreeTextWithCanonicalDiscouragedTerms(
+                                          text,
+                                          dialect,
+                                        )
+                                  : renderer.renderFreeText(text, dialect),
+                              style: theme.textTheme.titleMedium?.merge(
+                                AppTypography.performBody,
+                              ),
                             ),
                           ),
                         ),

@@ -383,8 +383,47 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// page keys while it is open (see the body's `CallbackShortcuts`).
   final ScrollController _walkthroughScroll = ScrollController();
 
+  /// The size identity of the card the walkthrough was opened on, when that
+  /// card was auto-fitting then. A−/A+ while the walkthrough is open size the
+  /// card and the walkthrough together; closing it puts that card back to its
+  /// automatic fit (#3117 F7, the maintainer's decision of 2026-12-18).
+  Object? _walkthroughFitIdentity;
+
+  /// The size identity of the card the open walkthrough belongs to, so a
+  /// program edit that keeps the slot but changes its dance closes it.
+  Object? _walkthroughCard;
+
   void _toggleWalkthrough() {
-    setState(() => _showWalkthrough = !_showWalkthrough);
+    setState(() {
+      if (_showWalkthrough) {
+        _closeWalkthrough();
+        return;
+      }
+      _showWalkthrough = true;
+      final slot = _currentSlot;
+      final identity = _sizeIdentity(slot);
+      _walkthroughCard = identity;
+      _walkthroughFitIdentity =
+          _autoSize && !slot.isBreak && _sizes.overrideFor(identity) == null
+          ? identity
+          : null;
+    });
+    if (!_showWalkthrough) return;
+    // Opened from the app bar with the keyboard, focus would stay on the
+    // toolbar button, outside the body whose keys change slot and close the
+    // walkthrough. Bring it back, as single-dance Perform does.
+    _focusNode.requestFocus();
+  }
+
+  /// Closes the walkthrough, for its close controls and for every move to
+  /// another card ([_resetSlotTimer]), so it never reopens on the next card
+  /// that has one (#3117 F6). Call inside `setState`.
+  void _closeWalkthrough() {
+    _showWalkthrough = false;
+    _walkthroughCard = null;
+    final identity = _walkthroughFitIdentity;
+    _walkthroughFitIdentity = null;
+    if (identity != null && _autoSize) _sizes.fitFor(identity);
   }
 
   /// Scroll position of the card, when it overflows (auto-size off, or a
@@ -416,21 +455,22 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// already at that end or does not scroll.
   bool _scrollCard(int direction) => scrollPerformBy(_cardScroll, direction);
 
-  /// Keyboard scrolling for the open walkthrough overlay: [lines] of a fixed
-  /// step for the arrow keys, or a whole viewport (`page` set) for the page
-  /// keys. Focus stays on the screen's own node while the overlay is open, so
-  /// the framework's default scroll action never sees the overlay's scroll
-  /// view; this is what gives ↑/↓ their expected meaning there.
-  void _scrollWalkthrough(int direction, {bool page = false}) {
-    if (!_walkthroughScroll.hasClients) return;
-    final position = _walkthroughScroll.position;
-    final step = page ? position.viewportDimension * 0.8 : 64.0;
-    _walkthroughScroll.jumpTo(
-      (position.pixels + direction * step).clamp(
-        position.minScrollExtent,
-        position.maxScrollExtent,
-      ),
-    );
+  /// ↓/↑ and Page Down/Page Up while the walkthrough is open: read it (a
+  /// short step for the arrows, most of a viewport for the Page keys), and
+  /// once its end (or top) is showing, change slot, which closes it (#3117
+  /// F6). That is how the same keys treat a long card (PLAT-10), so a pedal
+  /// reads a long walkthrough through and then turns the page. Focus stays on
+  /// the screen's own node while the overlay is open, so the framework's
+  /// default scroll action never sees the overlay's scroll view.
+  void _readWalkthroughOrMove(int direction, {bool page = false}) {
+    if (scrollPerformBy(
+      _walkthroughScroll,
+      direction,
+      step: page ? null : 64.0,
+    )) {
+      return;
+    }
+    direction > 0 ? _goNext() : _goPrev();
   }
 
   /// Resolves the dance backing [slot], or `null` for a free-text-only slot or
@@ -793,6 +833,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     _slotStartSeconds = _elapsed.value;
     _walkthroughEndedAt = null;
     _dropResumeNotice();
+    _closeWalkthrough();
   }
 
   /// Removes the resume notice. If it had keyboard focus, focus goes back to
@@ -1102,7 +1143,20 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
             itemBuilder: (context, index) {
               final group = _groups[index];
               final members = _membersOf(group);
-              final subtitle = members.length > 1
+              // Landing on a slot shows the card it last showed (#3084), so a
+              // remembered alternate is named here: the row says what it
+              // opens, under the planned dance's title and number (#3117 F8).
+              final member = _selectedMember[index].clamp(
+                0,
+                members.length - 1,
+              );
+              final subtitle = member > 0
+                  ? l10n.performJumpOpensAlternate(
+                      member,
+                      members.length - 1,
+                      _slotLabel(l10n, members[member], markDeleted: true),
+                    )
+                  : members.length > 1
                   ? l10n.performAlternatesCount(members.length - 1)
                   : null;
               return ListTile(
@@ -1159,6 +1213,11 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       if (found != null) {
         _groupIndex = found.group;
         _selectedMember[found.group] = found.member;
+        // The same slot with another dance on it (a swap) is another card.
+        if (_showWalkthrough &&
+            _sizeIdentity(_currentSlot) != _walkthroughCard) {
+          _closeWalkthrough();
+        }
       } else {
         _groupIndex = _groupIndex.clamp(0, maxIndex);
         _resetSlotTimer();
@@ -1680,7 +1739,12 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     void setFit(bool value) => setState(() {
       _autoSizeUserSet = true;
       _autoSize = value;
-      if (value) _sizes.fit();
+      if (value) {
+        _sizes.fit();
+        // From here the card is auto-sizing, so a size chosen while the
+        // walkthrough stays open is undone when it closes (#3117 F7).
+        if (_showWalkthrough) _walkthroughFitIdentity = sizeIdentity;
+      }
     });
     final activeDance = _danceForSlot(slot);
     final hasWalkthrough = activeDance?.walkthrough.trim().isNotEmpty ?? false;
@@ -1835,30 +1899,30 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
               ),
             ),
             body: CallbackShortcuts(
-              // While the walkthrough overlay is open, slot navigation is
-              // paused on the keyboard exactly as the overlay's barrier pauses
-              // it for pointers (below): pressing ↓ to read further must not
-              // swap the dance underneath. The vertical keys scroll the
-              // walkthrough instead, ←/→ are consumed (left unbound they would
-              // reach the framework's default scroll action, which asserts
-              // when the card and the overlay both hold a scroll position),
-              // and Escape closes the overlay.
+              // While the walkthrough overlay is open, the slot keys still
+              // change slot, closing it, as the footer buttons do (#3117 F6);
+              // taps on the card, the edge zones included, only close it. The vertical keys first read the
+              // walkthrough to its end, as they read a long card; ←/→ change
+              // slot at once (bound, too, at the first and last slot: left
+              // unbound they would reach the framework's default scroll
+              // action, which asserts when the card and the overlay both hold
+              // a scroll position). Escape closes the overlay.
               bindings: _showWalkthrough && hasWalkthrough
                   ? <ShortcutActivator, VoidCallback>{
                       const SingleActivator(LogicalKeyboardKey.escape):
                           _toggleWalkthrough,
                       const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
-                          _scrollWalkthrough(1),
+                          _readWalkthroughOrMove(1),
                       const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
-                          _scrollWalkthrough(-1),
+                          _readWalkthroughOrMove(-1),
                       const SingleActivator(LogicalKeyboardKey.pageDown): () =>
-                          _scrollWalkthrough(1, page: true),
+                          _readWalkthroughOrMove(1, page: true),
                       const SingleActivator(LogicalKeyboardKey.pageUp): () =>
-                          _scrollWalkthrough(-1, page: true),
+                          _readWalkthroughOrMove(-1, page: true),
                       const SingleActivator(LogicalKeyboardKey.arrowRight):
-                          () {},
+                          _goNext,
                       const SingleActivator(LogicalKeyboardKey.arrowLeft):
-                          () {},
+                          _goPrev,
                     }
                   : <ShortcutActivator, VoidCallback>{
                       const SingleActivator(LogicalKeyboardKey.arrowRight):
@@ -1938,41 +2002,16 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                           ),
                         ),
                       ),
-                      // Giant edge hit zones (>=44pt) for touch/mouse. Accessibility
-                      // and keyboard use go through the prev/next buttons, so these
-                      // are excluded from semantics to avoid double-announcing.
-                      Positioned(
-                        left: 0,
-                        top: 0,
-                        bottom: 0,
-                        width: 56,
-                        child: ExcludeSemantics(
-                          child: GestureDetector(
-                            key: const ValueKey('perform-edge-prev'),
-                            behavior: HitTestBehavior.translucent,
-                            onTap: _hasPrev ? _goPrev : null,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        right: 0,
-                        top: 0,
-                        bottom: 0,
-                        width: 56,
-                        child: ExcludeSemantics(
-                          child: GestureDetector(
-                            key: const ValueKey('perform-edge-next'),
-                            behavior: HitTestBehavior.translucent,
-                            onTap: _hasNext ? _goNext : null,
-                          ),
-                        ),
-                      ),
-                      // Walkthrough overlay sits ABOVE the edge hit zones so
-                      // reading it doesn't trigger prev/next navigation (the
-                      // keyboard bindings above are paused for the same
-                      // reason), and is a sibling of the card — never routed
-                      // through its `_FitToHeight` — so it can't shrink the
-                      // notation (#370).
+                      ..._buildEdgeZones(),
+                      // The walkthrough overlay sits ABOVE the edge hit zones:
+                      // while it is open no tap reaches the layer beneath it,
+                      // so a tap outside its panel, on an edge too, only
+                      // closes it; the keys still change slot (the
+                      // maintainer's decision of 2026-12-18, superseding F6's
+                      // edge taps:
+                      // https://github.com/ibanner56/CallersCompendium/issues/3117#issuecomment-7853425501). It is a sibling of the card —
+                      // never routed through its `_FitToHeight` — so it can't
+                      // shrink the notation (#370).
                       if (_showWalkthrough && hasWalkthrough)
                         Positioned.fill(
                           child: PerformWalkthroughOverlay(
@@ -1980,6 +2019,11 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
                             renderer: widget.renderer,
                             dialect: _danceDialect(activeDance, dialect),
                             onClose: _toggleWalkthrough,
+                            textScale: usesAutoSize
+                                ? _sizes.current?.scale ??
+                                      _sizes.overrideFor(sizeIdentity) ??
+                                      1.0
+                                : _textScale,
                             scrollController: _walkthroughScroll,
                           ),
                         ),
@@ -1994,6 +2038,39 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       ),
     );
   }
+
+  /// Giant edge hit zones (>=44pt) for touch/mouse. Accessibility and keyboard
+  /// use go through the prev/next buttons, so these are excluded from
+  /// semantics to avoid double-announcing. The open walkthrough's barrier
+  /// covers them.
+  List<Widget> _buildEdgeZones() => [
+    Positioned(
+      left: 0,
+      top: 0,
+      bottom: 0,
+      width: 56,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          key: const ValueKey('perform-edge-prev'),
+          behavior: HitTestBehavior.translucent,
+          onTap: _hasPrev ? _goPrev : null,
+        ),
+      ),
+    ),
+    Positioned(
+      right: 0,
+      top: 0,
+      bottom: 0,
+      width: 56,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          key: const ValueKey('perform-edge-next'),
+          behavior: HitTestBehavior.translucent,
+          onTap: _hasNext ? _goNext : null,
+        ),
+      ),
+    ),
+  ];
 
   /// The program footer: pause, previous, the position and timing readout,
   /// next. It is chrome, so it follows the system text size only up to

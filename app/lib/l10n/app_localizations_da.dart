@@ -7225,6 +7225,15 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String performJumpOpensAlternate(
+    int alternate,
+    int alternates,
+    String label,
+  ) {
+    return 'Åbner alternativ $alternate af $alternates: $label';
+  }
+
+  @override
   String performMoveLabelUp(String label) {
     return 'Flyt „$label“ op';
   }

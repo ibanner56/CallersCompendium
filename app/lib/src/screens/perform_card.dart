@@ -541,6 +541,43 @@ class PerformSizeSession {
   }
 
   void fit() => _overrides.remove(_identity);
+
+  /// Drops [identity]'s adjustment, so that card auto-fits again: [fit] for a
+  /// card that may no longer be the one on screen.
+  void fitFor(Object identity) => _overrides.remove(identity);
+}
+
+/// Draws [child], text set at [fontSize], at a Perform card's in-view [scale]
+/// composed on the system text scale exactly as the card's own text is, and,
+/// like the card's text, never below the OS-scaled body text however far an
+/// auto-size fit shrinks (#3117 F7). The walkthrough overlay uses it so it
+/// reads at the card's size without joining the card's fit (#370).
+class PerformCardTextScale extends StatelessWidget {
+  const PerformCardTextScale({
+    super.key,
+    required this.scale,
+    required this.fontSize,
+    required this.child,
+  });
+
+  final double scale;
+  final double? fontSize;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    return _OsTextScale(
+      scale: mediaQuery.textScaler.scale(1),
+      child: MediaQuery(
+        data: mediaQuery.copyWith(textScaler: _effectiveScaler(context, scale)),
+        child: Builder(
+          builder: (context) =>
+              _atLeastOsBodySize(context, fontSize: fontSize, child: child),
+        ),
+      ),
+    );
+  }
 }
 
 /// Measures one offstage card at a time with the visible card's constraints.

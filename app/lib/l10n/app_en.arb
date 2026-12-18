@@ -9616,6 +9616,24 @@
       }
     }
   },
+  "performJumpOpensAlternate": "Opens alternate {alternate} of {alternates}: {label}",
+  "@performJumpOpensAlternate": {
+    "description": "Subtitle of a Jump to slot row whose slot last showed one of its alternates: Jump opens that alternate, so the row names it under the planned dance's title. Wording matches performSlotPositionAlternate.",
+    "placeholders": {
+      "alternate": {
+        "type": "int",
+        "example": "1"
+      },
+      "alternates": {
+        "type": "int",
+        "example": "2"
+      },
+      "label": {
+        "type": "String",
+        "example": "Petronella"
+      }
+    }
+  },
   "performMoveLabelUp": "Move \"{label}\" up",
   "@performMoveLabelUp": {
     "description": "Tooltip for the button that moves a program slot up in the adjust sheet reorder list.",

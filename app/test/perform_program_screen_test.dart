@@ -2863,20 +2863,131 @@ void main() {
       );
     });
 
-    testWidgets(
-      'tap on the uncovered area is absorbed and does not change the slot',
-      (tester) async {
-        // Two dance slots so a next-slot navigation is possible: with the
-        // overlay open, a tap on the uncovered notation area (which overlaps
-        // the giant right-edge "next" hit zone) must be swallowed by the
-        // overlay's full-screen ModalBarrier and NOT advance the slot (#370).
+    // F6 (#3117, the maintainer's decisions of 2026-12-18): the footer
+    // buttons, the keys and a pedal stay live while the walkthrough is open,
+    // change the slot, and close the walkthrough, which then stays closed on
+    // the slot it lands on even when that dance has a walkthrough too. A tap
+    // on the card, the edge zones included, only closes it.
+    group('slot changes close the walkthrough (#3117 F6)', () {
+      const shortWalkthrough = 'A1: neighbours balance and swing.';
+      final longWalkthrough = List.generate(
+        80,
+        (i) => 'Line ${i + 1}: neighbours balance and swing.',
+      ).join('\n');
+
+      Future<void> pumpThree(WidgetTester tester, {String? first}) async {
         final data = await _dataWith([
           _dance(
             id: 'd1',
             title: 'First Dance',
-            walkthrough: 'A1: neighbours balance and swing.',
+            walkthrough: first ?? shortWalkthrough,
           ),
-          _dance(id: 'd2', title: 'Second Dance'),
+          _dance(
+            id: 'd2',
+            title: 'Second Dance',
+            walkthrough: 'B1: partners swing.',
+          ),
+          _dance(
+            id: 'd3',
+            title: 'Third Dance',
+            walkthrough: 'A2: long lines.',
+          ),
+        ]);
+        await _pumpProgram(
+          tester,
+          program: _program([
+            _slot(id: 's1', position: 0, danceId: 'd1'),
+            _slot(id: 's2', position: 1, danceId: 'd2'),
+            _slot(id: 's3', position: 2, danceId: 'd3'),
+          ]),
+          data: data,
+          initialGroup: 1,
+        );
+        expect(find.text('Slot 2 of 3'), findsOneWidget);
+      }
+
+      Future<void> openWalkthrough(WidgetTester tester) async {
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-toggle')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(PerformWalkthroughOverlay), findsOneWidget);
+      }
+
+      void expectClosedOn(String position, String title) {
+        expect(find.text(position), findsOneWidget);
+        expect(find.text(title), findsOneWidget);
+        expect(
+          find.byType(PerformWalkthroughOverlay),
+          findsNothing,
+          reason:
+              'the walkthrough closes on a slot change and does not '
+              'reopen on the next card that has one',
+        );
+        expect(
+          find.byKey(const ValueKey('perform-walkthrough-toggle')),
+          findsOneWidget,
+          reason:
+              'the next dance has a walkthrough, so the overlay could '
+              'have reopened there',
+        );
+      }
+
+      testWidgets('the footer Next and Previous buttons', (tester) async {
+        await pumpThree(tester);
+        await openWalkthrough(tester);
+        await tester.tap(find.byKey(const ValueKey('perform-next')));
+        await tester.pumpAndSettle();
+        expectClosedOn('Slot 3 of 3', 'Third Dance');
+
+        await openWalkthrough(tester);
+        await tester.tap(find.byKey(const ValueKey('perform-prev')));
+        await tester.pumpAndSettle();
+        expectClosedOn('Slot 2 of 3', 'Second Dance');
+      });
+
+      testWidgets('the right and left arrow keys', (tester) async {
+        await pumpThree(tester);
+        await openWalkthrough(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        expectClosedOn('Slot 3 of 3', 'Third Dance');
+
+        await openWalkthrough(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.pumpAndSettle();
+        expectClosedOn('Slot 2 of 3', 'Second Dance');
+      });
+
+      testWidgets('Page Down and Page Up, as a page-turner pedal sends them', (
+        tester,
+      ) async {
+        await pumpThree(tester);
+        await openWalkthrough(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+        await tester.pumpAndSettle();
+        expectClosedOn('Slot 3 of 3', 'Third Dance');
+
+        await openWalkthrough(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+        await tester.pumpAndSettle();
+        expectClosedOn('Slot 2 of 3', 'Second Dance');
+
+        await openWalkthrough(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        expectClosedOn('Slot 3 of 3', 'Third Dance');
+      });
+
+      testWidgets('a long walkthrough is read to its end before Page Down '
+          'turns the page, as a long card is', (tester) async {
+        final data = await _dataWith([
+          _dance(id: 'd1', title: 'First Dance', walkthrough: longWalkthrough),
+          _dance(
+            id: 'd2',
+            title: 'Second Dance',
+            walkthrough: 'B1: partners swing.',
+          ),
         ]);
         await _pumpProgram(
           tester,
@@ -2886,110 +2997,386 @@ void main() {
           ]),
           data: data,
         );
+        await openWalkthrough(tester);
+        final scroll = tester
+            .widget<SingleChildScrollView>(
+              find.descendant(
+                of: find.byType(PerformWalkthroughOverlay),
+                matching: find.byType(SingleChildScrollView),
+              ),
+            )
+            .controller!;
 
-        expect(find.text('First Dance'), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+        await tester.pumpAndSettle();
+        expect(scroll.offset, greaterThan(0), reason: 'it read on first');
         expect(find.text('Slot 1 of 2'), findsOneWidget);
-
-        await tester.tap(
-          find.byKey(const ValueKey('perform-walkthrough-toggle')),
-        );
-        await tester.pumpAndSettle();
         expect(find.byType(PerformWalkthroughOverlay), findsOneWidget);
-
-        // Tap high on the right edge: within the 56px `perform-edge-next` hit
-        // zone horizontally, but in the top region left uncovered by the
-        // bottom-anchored panel. The transparent ModalBarrier (Positioned.fill)
-        // sits above the edge zone, so this dismisses the overlay instead of
-        // navigating.
-        final size = tester.view.physicalSize / tester.view.devicePixelRatio;
-        await tester.tapAt(Offset(size.width - 20, 200));
-        await tester.pumpAndSettle();
-
-        // The barrier absorbed the tap: overlay closed, but the slot is
-        // unchanged — no advance to the next dance.
-        expect(find.byType(PerformWalkthroughOverlay), findsNothing);
-        expect(find.text('First Dance'), findsOneWidget);
-        expect(find.text('Slot 1 of 2'), findsOneWidget);
-        expect(find.text('Second Dance'), findsNothing);
-        expect(find.text('Slot 2 of 2'), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'arrow and page keys do not change the slot while the overlay is open, '
-      'and Escape closes it',
-      (tester) async {
-        // The overlay already blocks *pointer* navigation (the barrier above);
-        // keyboard navigation must be blocked the same way, or pressing ↓ to
-        // read further down a walkthrough silently swaps the dance underneath.
-        // A walkthrough long enough to overflow the overlay's height cap, so
-        // the vertical keys have something to scroll.
-        final data = await _dataWith([
-          _dance(
-            id: 'd1',
-            title: 'First Dance',
-            walkthrough: List.generate(
-              80,
-              (i) => 'Line ${i + 1}: neighbours balance and swing.',
-            ).join('\n'),
-          ),
-          _dance(id: 'd2', title: 'Second Dance'),
-        ]);
-        await _pumpProgram(
-          tester,
-          program: _program([
-            _slot(id: 's1', position: 0, danceId: 'd1'),
-            _slot(id: 's2', position: 1, danceId: 'd2'),
-          ]),
-          data: data,
-        );
-
-        await tester.tap(
-          find.byKey(const ValueKey('perform-walkthrough-toggle')),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byType(PerformWalkthroughOverlay), findsOneWidget);
-
-        for (final key in [
-          LogicalKeyboardKey.arrowRight,
-          LogicalKeyboardKey.arrowDown,
-          LogicalKeyboardKey.pageDown,
-        ]) {
-          await tester.sendKeyEvent(key);
-          await tester.pumpAndSettle();
-          expect(find.byType(PerformWalkthroughOverlay), findsOneWidget);
-          expect(find.text('Slot 1 of 2'), findsOneWidget, reason: '$key');
-          expect(find.text('Second Dance'), findsNothing, reason: '$key');
-        }
-
-        // The vertical keys scrolled the walkthrough instead (↓ then PgDn
-        // above); ↑ scrolls back a step.
-        final scrollable = tester.widget<SingleChildScrollView>(
-          find.descendant(
-            of: find.byType(PerformWalkthroughOverlay),
-            matching: find.byType(SingleChildScrollView),
-          ),
-        );
-        final afterDown = scrollable.controller!.offset;
-        expect(afterDown, greaterThan(0));
+        // ↑ reads back a step rather than leaving the slot.
+        final afterDown = scroll.offset;
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
         await tester.pumpAndSettle();
-        expect(scrollable.controller!.offset, lessThan(afterDown));
+        expect(scroll.offset, lessThan(afterDown));
+        expect(find.text('Slot 1 of 2'), findsOneWidget);
 
-        // Escape closes the overlay without touching the slot.
+        // Bounded, so a walkthrough that never let go fails rather than
+        // hangs; far more presses than this text needs.
+        for (var press = 0; press < 400; press++) {
+          if (find.byType(PerformWalkthroughOverlay).evaluate().isEmpty) {
+            break;
+          }
+          await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+          await tester.pumpAndSettle();
+        }
+        expectClosedOn('Slot 2 of 2', 'Second Dance');
+      });
+
+      // The maintainer's decision of 2026-12-18, superseding F6's edge taps
+      // and their acceptance line (https://github.com/ibanner56/CallersCompendium/issues/3117#issuecomment-7853425501):
+      // while the walkthrough is open no tap reaches the Perform layer
+      // beneath it. A tap outside
+      // the panel, on an edge zone too, only closes it; the keys and a pedal
+      // still change slot.
+      testWidgets('a tap on an edge zone only closes it', (tester) async {
+        await pumpThree(tester);
+        for (final edge in ['right', 'left']) {
+          await openWalkthrough(tester);
+          final area = tester.getRect(find.byType(PerformWalkthroughOverlay));
+          // High on the edge: inside the 56 px edge zone, above the
+          // bottom-anchored panel.
+          await tester.tapAt(
+            Offset(
+              edge == 'right' ? area.right - 20 : area.left + 20,
+              area.top + 40,
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.byType(PerformWalkthroughOverlay), findsNothing);
+          expect(find.text('Slot 2 of 3'), findsOneWidget, reason: edge);
+          expect(find.text('Second Dance'), findsOneWidget, reason: edge);
+        }
+      });
+
+      testWidgets('a tap on the panel itself, at the edge, reads on', (
+        tester,
+      ) async {
+        await pumpThree(tester);
+        await openWalkthrough(tester);
+        final panel = tester.getRect(
+          find.byKey(const ValueKey('perform-walkthrough-overlay')),
+        );
+        await tester.tapAt(Offset(panel.right - 20, panel.bottom - 20));
+        await tester.pumpAndSettle();
+        expect(find.byType(PerformWalkthroughOverlay), findsOneWidget);
+        expect(find.text('Slot 2 of 3'), findsOneWidget);
+      });
+
+      testWidgets('a tap away from the edges closes it and keeps the slot', (
+        tester,
+      ) async {
+        await pumpThree(tester);
+        await openWalkthrough(tester);
+        final area = tester.getRect(find.byType(PerformWalkthroughOverlay));
+        await tester.tapAt(Offset(area.center.dx, area.top + 40));
+        await tester.pumpAndSettle();
+        expect(find.byType(PerformWalkthroughOverlay), findsNothing);
+        expect(find.text('Slot 2 of 3'), findsOneWidget);
+      });
+
+      testWidgets('Escape closes it and keeps the slot', (tester) async {
+        await pumpThree(tester);
+        await openWalkthrough(tester);
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await tester.pumpAndSettle();
         expect(find.byType(PerformWalkthroughOverlay), findsNothing);
-        expect(find.text('Slot 1 of 2'), findsOneWidget);
+        expect(find.text('Slot 2 of 3'), findsOneWidget);
+      });
 
-        // With the overlay closed, the same keys navigate again — which also
-        // proves the key events were reaching the shortcut scope all along.
+      testWidgets('opened from the toolbar with the keyboard, the slot keys '
+          'still reach it', (tester) async {
+        await pumpThree(tester);
+        final toggle = find.byKey(const ValueKey('perform-walkthrough-toggle'));
+        Focus.of(
+          tester.element(
+            find.descendant(of: toggle, matching: find.byType(Icon)),
+          ),
+        ).requestFocus();
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(find.byType(PerformWalkthroughOverlay), findsOneWidget);
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
         await tester.pumpAndSettle();
-        expect(find.text('Second Dance'), findsOneWidget);
-        expect(find.text('Slot 2 of 2'), findsOneWidget);
-      },
+        expectClosedOn('Slot 3 of 3', 'Third Dance');
+      });
+
+      // The agent's call (#3117): an alternate is another card, so Show
+      // alternate closes the walkthrough as the slot changes do.
+      testWidgets('Show alternate', (tester) async {
+        final data = await _dataWith([
+          _dance(id: 'd1', title: 'First Dance', walkthrough: 'A1: swing.'),
+          _dance(id: 'd1b', title: 'Backup Dance', walkthrough: 'B1: hey.'),
+        ]);
+        await _pumpProgram(
+          tester,
+          program: _program([
+            _slot(id: 's1', position: 0, danceId: 'd1'),
+            _slot(id: 's1b', position: 1, danceId: 'd1b', isAlt: true),
+          ]),
+          data: data,
+        );
+        await openWalkthrough(tester);
+        await tester.tap(find.byKey(const ValueKey('perform-alt-swap')));
+        await tester.pumpAndSettle();
+        expect(_textOf(tester, 'perform-title'), 'Backup Dance');
+        expect(find.byType(PerformWalkthroughOverlay), findsNothing);
+      });
+
+      testWidgets('Jump to slot', (tester) async {
+        await pumpThree(tester);
+        await openWalkthrough(tester);
+        await tester.tap(find.byKey(const ValueKey('perform-jump')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('perform-jump-slot-2')));
+        await tester.pumpAndSettle();
+        expectClosedOn('Slot 3 of 3', 'Third Dance');
+      });
+    });
+
+    // F7 (#3117): the walkthrough is drawn at the dance's current text size,
+    // and A−/A+ while it is open size both.
+    group('the walkthrough follows the card text size (#3117 F7)', () {
+      const walkthrough = 'A1: neighbours balance and swing.';
+
+      double scaleOf(WidgetTester tester, Finder finder) =>
+          MediaQuery.textScalerOf(tester.element(finder)).scale(1);
+
+      Finder walkthroughText() => find.descendant(
+        of: find.byType(PerformWalkthroughOverlay),
+        matching: find.text(walkthrough),
+      );
+      final cardTitle = find.byKey(const ValueKey('perform-title'));
+
+      Future<CompendiumRepositories> pumpOne(
+        WidgetTester tester, {
+        required bool autoSize,
+      }) async {
+        final repos = openTestRepositories();
+        final data = await _dataWith([
+          _dance(id: 'd1', title: 'First Dance', walkthrough: walkthrough),
+          _dance(id: 'd2', title: 'Second Dance', walkthrough: walkthrough),
+        ], repositories: repos);
+        await _pumpProgram(
+          tester,
+          program: _program([
+            _slot(id: 's1', position: 0, danceId: 'd1'),
+            _slot(id: 's2', position: 1, danceId: 'd2'),
+          ]),
+          data: data,
+          autoSize: autoSize,
+          textScale: 1.8,
+          repositories: repos,
+        );
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-toggle')),
+        );
+        await tester.pumpAndSettle();
+        return repos;
+      }
+
+      testWidgets('with auto-size off, at the A−/A+ size, and both change '
+          'together', (tester) async {
+        await pumpOne(tester, autoSize: false);
+        expect(scaleOf(tester, cardTitle), closeTo(1.8, 1e-9));
+        expect(scaleOf(tester, walkthroughText()), closeTo(1.8, 1e-9));
+
+        await tester.tap(find.byKey(const ValueKey('increase-text-size')));
+        await tester.pumpAndSettle();
+        expect(find.byType(PerformWalkthroughOverlay), findsOneWidget);
+        expect(scaleOf(tester, cardTitle), closeTo(2.0, 1e-9));
+        expect(scaleOf(tester, walkthroughText()), closeTo(2.0, 1e-9));
+
+        await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+        await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+        await tester.pumpAndSettle();
+        expect(scaleOf(tester, cardTitle), closeTo(1.6, 1e-9));
+        expect(scaleOf(tester, walkthroughText()), closeTo(1.6, 1e-9));
+      });
+
+      testWidgets('with auto-size on, at the fitted size; an adjustment made '
+          'while it is open is undone when it closes, and nothing is '
+          'persisted', (tester) async {
+        final repos = await pumpOne(tester, autoSize: true);
+        final toggle = find.byKey(const ValueKey('perform-autosize-toggle'));
+        bool fitting() => tester.widget<IconButton>(toggle).isSelected!;
+        final fitted = scaleOf(tester, cardTitle);
+        expect(fitting(), isTrue);
+        expect(scaleOf(tester, walkthroughText()), closeTo(fitted, 1e-9));
+
+        await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+        await tester.pumpAndSettle();
+        final adjusted = scaleOf(tester, cardTitle);
+        expect(adjusted, lessThan(fitted));
+        expect(fitting(), isFalse);
+        expect(scaleOf(tester, walkthroughText()), closeTo(adjusted, 1e-9));
+
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-close')),
+        );
+        await tester.pumpAndSettle();
+        expect(fitting(), isTrue, reason: 'auto-size comes back on dismiss');
+        expect(scaleOf(tester, cardTitle), closeTo(fitted, 1e-9));
+
+        // Closing by changing slot restores the fit of the dance it was
+        // opened on, too.
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-toggle')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('increase-text-size')));
+        await tester.pumpAndSettle();
+        expect(fitting(), isFalse);
+        await tester.tap(find.byKey(const ValueKey('perform-next')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('perform-prev')));
+        await tester.pumpAndSettle();
+        expect(fitting(), isTrue);
+        expect(scaleOf(tester, cardTitle), closeTo(fitted, 1e-9));
+
+        expect(await repos.settings.get(kPerformTextScaleKey), 1.8);
+        expect(await repos.settings.get(kAutoSizePerformKey), isTrue);
+      });
+
+      testWidgets('auto-size turned back on while it is open is restored '
+          'after a later adjustment', (tester) async {
+        await pumpOne(tester, autoSize: true);
+        final toggle = find.byKey(const ValueKey('perform-autosize-toggle'));
+        bool fitting() => tester.widget<IconButton>(toggle).isSelected!;
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-close')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+        await tester.pumpAndSettle();
+        expect(fitting(), isFalse);
+
+        // Opened on an adjusted card, then auto-size turned back on: from
+        // there the card is auto-sizing, so a teaching adjustment is undone.
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-toggle')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(fitting(), isTrue);
+        final fitted = scaleOf(tester, cardTitle);
+        await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+        await tester.pumpAndSettle();
+        expect(fitting(), isFalse);
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-close')),
+        );
+        await tester.pumpAndSettle();
+        expect(fitting(), isTrue);
+        expect(scaleOf(tester, cardTitle), closeTo(fitted, 1e-9));
+      });
+
+      testWidgets('an adjustment made before opening it is kept', (
+        tester,
+      ) async {
+        await pumpOne(tester, autoSize: true);
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-close')),
+        );
+        await tester.pumpAndSettle();
+        final toggle = find.byKey(const ValueKey('perform-autosize-toggle'));
+        await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+        await tester.pumpAndSettle();
+        final adjusted = scaleOf(tester, cardTitle);
+        expect(tester.widget<IconButton>(toggle).isSelected, isFalse);
+
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-toggle')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('decrease-text-size')));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('perform-walkthrough-close')),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.widget<IconButton>(toggle).isSelected, isFalse);
+        expect(scaleOf(tester, cardTitle), lessThan(adjusted));
+      });
+    });
+  });
+
+  // F8 (#3117): Jump opens the card a slot last showed (exact-card resume,
+  // #3084), so its row names that alternate instead of only the planned
+  // dance, keeping the planned dance's title and set-list number.
+  testWidgets('Jump names the remembered alternate it will open (#3117 F8)', (
+    tester,
+  ) async {
+    final data = await _dataWith([
+      _dance(id: 'd1', title: 'Planned Dance'),
+      _dance(id: 'd1b', title: 'Backup Dance'),
+      _dance(id: 'd2', title: 'Second Dance'),
+    ]);
+    await _pumpProgram(
+      tester,
+      program: _program([
+        _slot(id: 's1', position: 0, danceId: 'd1'),
+        _slot(id: 's1b', position: 1, danceId: 'd1b', isAlt: true),
+        _slot(id: 's2', position: 2, danceId: 'd2'),
+      ]),
+      data: data,
     );
+    Finder row(int index) => find.byKey(ValueKey('perform-jump-slot-$index'));
+    Future<void> openJump() async {
+      await tester.tap(find.byKey(const ValueKey('perform-jump')));
+      await tester.pumpAndSettle();
+    }
+
+    // Before any alternate is shown, the row reads as it always has.
+    await openJump();
+    expect(
+      find.descendant(of: row(0), matching: find.text('1 alternate')),
+      findsOneWidget,
+    );
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('perform-alt-swap')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('perform-next')));
+    await tester.pumpAndSettle();
+    expect(find.text('Second Dance'), findsOneWidget);
+
+    await openJump();
+    expect(
+      find.descendant(of: row(0), matching: find.text('Planned Dance')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row(0), matching: find.text('1')),
+      findsOneWidget,
+      reason: 'the planned set-list number stays',
+    );
+    expect(
+      find.descendant(
+        of: row(0),
+        matching: find.text('Opens alternate 1 of 1: Backup Dance'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(row(0));
+    await tester.pumpAndSettle();
+    expect(
+      _textOf(tester, 'perform-title'),
+      'Backup Dance',
+      reason: 'the row names the card it opens',
+    );
+    expect(find.text('Slot 1 of 2 · alternate 1 of 1'), findsOneWidget);
   });
 
   // The footer used to show two bare "0:04" readouts, and the
