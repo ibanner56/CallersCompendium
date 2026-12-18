@@ -62,7 +62,20 @@ void main() {
   tearDown(resetCaughtErrorLogForTesting);
 
   testWidgets('a guide page that fails to load is logged once', (tester) async {
-    await _pump(tester, _FailingBundle());
+    final bundle = _FailingBundle();
+    final rebuilds = ValueNotifier<int>(0);
+    addTearDown(rebuilds.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: ValueListenableBuilder<int>(
+          valueListenable: rebuilds,
+          builder: (_, _, _) => Scaffold(body: UserGuideScreen(bundle: bundle)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     expect(
       find.byKey(const ValueKey('user-guide-open-online')),
@@ -72,11 +85,14 @@ void main() {
     expect(sink.entries.single.$2, 'user_guide_screen._loadCurrent');
     expect(sink.entries.single.$1.toString(), contains('Unreadable fixture'));
 
-    // Rebuilding the FutureBuilder (a text-scale change reaches it through
-    // MediaQuery without recreating the screen) must not log it again.
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
-    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    // A parent rebuild reruns the screen's build, and with it the
+    // FutureBuilder's builder; that must not log the failure again.
+    rebuilds.value++;
     await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('user-guide-open-online')),
+      findsOneWidget,
+    );
     expect(sink.entries, hasLength(1));
   });
 
