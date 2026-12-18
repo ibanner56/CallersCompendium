@@ -4481,18 +4481,43 @@ _RESET = (
 )
 
 
-def _alive(pid: int) -> bool:
+def _proc_stat(pid: int) -> bytes:
+    return Path("/proc", str(pid), "stat").read_bytes()
+
+
+def _own_proc() -> bool:
+    """Whether /proc lists this process's PID namespace. A new namespace can
+    still show the outer one's (docs/dev/agents/incidents.md), and there a
+    number of ours need not be listed at all."""
     try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    # A killed child of a process that is itself gone is reaped by init; a
-    # zombie still answers kill(0), so read its state.
-    try:
-        with open(f"/proc/{pid}/stat", encoding="utf-8") as stat:
-            return stat.read().split(") ", 1)[1][0] != "Z"
+        return os.readlink("/proc/self") == str(os.getpid())
     except OSError:
-        return True
+        return False
+
+
+def _alive(pid: int) -> bool:
+    """Whether the process with this number is running. A number the kernel
+    has handed to a new process reads as alive: the callers ask within seconds
+    of the process ending, and a reuse could only fail them, never pass them."""
+    error: OSError | None = None
+    for _ in range(2):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        if not sys.platform.startswith("linux") or not _own_proc():
+            return True  # no /proc of ours to tell a zombie by
+        # A killed child of a process that is itself gone is reaped by init; a
+        # zombie still answers kill(0), so read its state.
+        try:
+            stat = _proc_stat(pid)
+        except FileNotFoundError:
+            return False  # reaped since kill(0) answered
+        except OSError as failed:
+            error = failed
+            continue  # asked again once, from kill(0)
+        return stat.rpartition(b")")[2].split()[0] != b"Z"
+    raise AssertionError(f"cannot tell whether process {pid} is alive: {error}")
 
 
 def test_alive_reads_a_process_reaped_after_kill_as_ended() -> None:
@@ -4503,7 +4528,8 @@ def test_alive_reads_a_process_reaped_after_kill_as_ended() -> None:
     if not sys.platform.startswith("linux"):
         return  # no /proc: `_alive` answers from kill(0) alone
     module = sys.modules[__name__]
-    real_kill, real_read = os.kill, module.__dict__.get("_proc_stat")
+    real_kill = os.kill
+    real_read, real_own = module.__dict__.get("_proc_stat"), module.__dict__.get("_own_proc")
     # No process can have pid_max as its number, so it has no /proc entry: a
     # kill(0) that succeeds and a read that finds nothing is the race.
     gone = int(Path("/proc/sys/kernel/pid_max").read_text())
@@ -4545,10 +4571,21 @@ def test_alive_reads_a_process_reaped_after_kill_as_ended() -> None:
         else:
             raise AssertionError("an unreadable /proc entry was given an answer")
         assert reads == [os.getpid()] * 2, reads
+
+        # A /proc that lists another PID namespace has no entry for a number
+        # of ours, so a missing one says nothing there: kill(0) answers.
+        def unlisted(pid: int) -> bytes:
+            raise FileNotFoundError(errno.ENOENT, "not listed")
+
+        module._proc_stat = unlisted
+        assert not _alive(os.getpid()), "the race, with /proc our own"
+        module._own_proc = lambda: False
+        assert _alive(os.getpid()), "a foreign /proc"
     finally:
         os.kill = real_kill
-        if real_read is not None:
-            module._proc_stat = real_read
+        for name, value in (("_proc_stat", real_read), ("_own_proc", real_own)):
+            if value is not None:
+                setattr(module, name, value)
 
 
 def _fake_dart_setup(root: Path, script: list[dict]) -> tuple[Path, Path, Path, dict]:
@@ -4645,9 +4682,11 @@ def test_core_coverage_driver_leaves_nothing_running_after_a_clean_run() -> None
     code, runs, out = _drive_core_coverage([{"child": True}], grace=3, deadline=60)
     assert code == 0, out
     give_up = time.monotonic() + 10
-    while _alive(runs[0]["child"]) and time.monotonic() < give_up:
+    # The reading that ends the loop is the one asserted: asking again could
+    # only add a second chance to race the reaper.
+    while (alive := _alive(runs[0]["child"])) and time.monotonic() < give_up:
         time.sleep(0.1)
-    assert not _alive(runs[0]["child"]), "the runner's leftover process is ended"
+    assert not alive, "the runner's leftover process is ended"
 
 
 def test_core_coverage_driver_reports_a_failure_to_end_leftovers() -> None:

@@ -189,8 +189,14 @@ def run_once(
     if not stopped and os.name == "posix":
         try:  # anything the runner left behind in its group
             os.killpg(process.pid, signal.SIGKILL)
-        except OSError:
-            pass
+        except ProcessLookupError:
+            pass  # it left nothing
+        except OSError as error:
+            # Leftovers keep the step's output open; say why they may hang it.
+            print(
+                f"::warning::could not end what dart test left running: {error}",
+                flush=True,
+            )
     read = failing_tests.read_report(report)
     returncode = process.returncode
     if stopped and returncode == 0:
