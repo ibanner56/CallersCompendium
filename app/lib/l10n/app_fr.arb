@@ -2744,6 +2744,26 @@
   "@settingsDefaultsCollectionCardSubtitle": {
     "x-sourceSha256": "c136d8381e6bd1fccc8a3442907f30a208d678a2b227df7a3d85fbd1a961e10d"
   },
+  "settingsCollectionRowExampleLabel": "Exemple uniquement · pas dans votre collection",
+  "@settingsCollectionRowExampleLabel": {
+    "x-sourceSha256": "fdafff4b51f92aa353b94215c9456e12ba34c5e0bf0699d3176721ea2fea3d4b"
+  },
+  "settingsCollectionRowExampleSemantics": "Ligne d’exemple, pas dans votre collection. Elle montre comment ces réglages modifient une ligne de danse.",
+  "@settingsCollectionRowExampleSemantics": {
+    "x-sourceSha256": "666bff49be45d9fc87301b2e93043b6cc492528d123e10ef314c3569d5db0f03"
+  },
+  "settingsCollectionRowExampleWarningsNote": "Les avertissements sur les figures illisibles s’affichent toujours.",
+  "@settingsCollectionRowExampleWarningsNote": {
+    "x-sourceSha256": "efa32a3e2a13d01cff22bb93281a0d736aa0376da0ac0453cf548a881c6caa33"
+  },
+  "settingsCollectionRowExampleTitle": "Reel d’exemple",
+  "@settingsCollectionRowExampleTitle": {
+    "x-sourceSha256": "c24ed0d2fd2395b35b9d1faf55285ed84eaceae9a57ec2d198fb0bb580e5b95b"
+  },
+  "settingsCollectionRowExampleAuthor": "A. Exemple",
+  "@settingsCollectionRowExampleAuthor": {
+    "x-sourceSha256": "ae9371e11c5cf8e1abef506b0a631c197c5e589c1200c428d99a0797e3b038fc"
+  },
   "settingsDefaultsCollectionCardAuthors": "Auteurs",
   "@settingsDefaultsCollectionCardAuthors": {
     "x-sourceSha256": "2c00c9aaa72c717ad6d901a09c4d698a68b2e9740be3769e0af7d6bd85d72d5d"
@@ -4595,6 +4615,10 @@
   "collectionSelectDancesTooltip": "Sélectionner des danses",
   "@collectionSelectDancesTooltip": {
     "x-sourceSha256": "0d7b3abe89a85300faf1a204e7c794ec3bdbcd8ad4e89d6551974ed4363313ed"
+  },
+  "collectionRowDisplayMenuItem": "Affichage des lignes…",
+  "@collectionRowDisplayMenuItem": {
+    "x-sourceSha256": "4cd7580955648b323f9c13e1c213a68f95358eac775b64ec9300baced639a568"
   },
   "collectionManageCustomFieldsTooltip": "Gérer les champs personnalisés",
   "@collectionManageCustomFieldsTooltip": {
