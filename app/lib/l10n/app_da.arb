@@ -7142,6 +7142,10 @@
   "@performAlternatesCount": {
     "x-sourceSha256": "f1cae7b6c6d63028252b473eaae253f3bc9ae007e11b5becf7bb26b86b018678"
   },
+  "performJumpOpensAlternate": "Åbner alternativ {alternate} af {alternates}: {label}",
+  "@performJumpOpensAlternate": {
+    "x-sourceSha256": "f2ca001afe677f098474648b4352a1a17f7833a8c140ca95172c1d17f0866d5f"
+  },
   "performMoveLabelUp": "Flyt „{label}“ op",
   "@performMoveLabelUp": {
     "x-sourceSha256": "8a985e78550885455e4ec647505bdfc1b7e0147a980c91cef8a9cddbfffbb9a4"
