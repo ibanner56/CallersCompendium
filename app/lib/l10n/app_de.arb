@@ -3000,9 +3000,9 @@
   "@settingsFormationColoursTitle": {
     "x-sourceSha256": "f5bed80cba5128dbbd3dba32dca30f420f7d065cee301344178bcc0378aa067c"
   },
-  "settingsFormationColoursIntro": "Einer Formation eine eigene Farbe geben, um sie in den Zeilen von Tanzlisten mit einem Punkt zu markieren, ihre Bezeichnung in Tanzdetails und im Perform-Header hervorzuheben und ihre Zeilen in der Tanzfolge einzufärben (Mixer behalten die Mixer-Farbe). Nur die angepassten Formationen werden hervorgehoben; die übrigen zeigen ihre Bezeichnung wie gewöhnlich. Die Formation wird immer als Text angezeigt, sodass Bezeichnungen auch ohne Farbe lesbar bleiben.",
+  "settingsFormationColoursIntro": "Einer Formation eine eigene Farbe geben, um die Symbole ihrer Tänze in den Zeilen von Tanzlisten damit zu füllen, ihre Bezeichnung in Tanzdetails und im Perform-Header hervorzuheben und ihre Zeilen in der Tanzfolge einzufärben (Mixer behalten die Mixer-Farbe). Nur die angepassten Formationen werden hervorgehoben; die übrigen zeigen ihre Bezeichnung wie gewöhnlich. Die Formation wird immer als Text angezeigt, sodass Bezeichnungen auch ohne Farbe lesbar bleiben.",
   "@settingsFormationColoursIntro": {
-    "x-sourceSha256": "8f071feb948e6c2247a6ad35c5bca4f605d6e504eb011f22aa04aa799a0f9b78"
+    "x-sourceSha256": "dc2681f90bcfe23e4dc8ec61c03b85f6a78d70484b09a5f2761050b18b8b084e"
   },
   "settingsFormationColoursListHeader": "Formationen",
   "@settingsFormationColoursListHeader": {

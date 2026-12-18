@@ -117,8 +117,14 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   less" take compact chip padding, so a phone's picker row fits; focus moves
   to the chip that replaces the one pressed; and the detail line takes the
   primary text colour wherever the secondary one would read below 4.5:1 on a
-  focused row or in a sheet. A user's formation colour shows as a dot before
-  the formation; that is awaiting the maintainer's decision.
+  focused row or in a sheet. A user's formation colour fills the leading
+  dance-form circle, its glyph black or white by `readableForegroundOn`, with
+  a thin ring; in batch selection, where that circle is a checkbox, it is a
+  small dot before the formation instead (maintainer decision, #3095). The
+  ring and the dot's edge are `onSurfaceVariant`, not `outline`, because
+  `outline` misses 3:1 against focused or sheet rows in most gallery palettes;
+  and a row whose card fields hide the formation shows no colour, so colour is
+  never the only cue (both the implementing session's calls).
   Sort by title/author/recently-added/last-called; opens in the saved
   default sort (Settings ▸ Defaults) and direction (ascending or descending,
   the sort's natural direction unless changed there, issue #1841), or in

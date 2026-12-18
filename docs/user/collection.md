@@ -22,7 +22,12 @@ come back for the details.
 **Collection** is where the app opens. It shows your dances in a single scrolling
 list that stays fast no matter how large your library grows. Each row is laid
 out so you can compare dances at a glance, with an icon for the dance's type
-(contra, English, or square) beside three lines:
+(contra, English, or square) beside three lines. When you have given a
+formation a [color of your own](./settings.md#formation-colors), that icon is
+filled with it on the formation's dances, as long as the row shows the
+formation; while you [select several dances](#change-many-dances-at-once) the
+icon is a checkbox, so a small dot in the color starts the formation instead.
+The three lines:
 
 - **The title line**: the dance **title**, then a **status** chip such as
   *Draft* when the dance isn't active, and a **Can't be read** warning when
@@ -34,8 +39,6 @@ out so you can compare dances at a glance, with an icon for the dance's type
   star, for example *Ann Author · Improper · Intermediate · Mixer* and a
   star with *5*.
   On a narrow screen it wraps onto a second line rather than being cut short.
-  A formation you have given a [color of your own](./settings.md#formation-colors)
-  starts with a small dot in that color.
 - **The chips line**: what you act on, each a chip of its own: a compact
   **×N** count of included program-slot appearances first, then your tags,
   then any custom fields you have chosen to show in the list (more on those
