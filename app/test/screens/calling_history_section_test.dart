@@ -1153,6 +1153,31 @@ void main() {
     },
   );
 
+  // Issue #3116 (audit F2): the advice to turn the setting on must not show
+  // while it is already on; the dialog says it is on instead.
+  for (final performedOnly in [false, true]) {
+    testWidgets('About calling history advice matches Require "mark '
+        'performed" ($performedOnly) (#3116)', (tester) async {
+      final repos = openTestRepositories();
+      addTearDown(repos.db.close);
+      await repos.ensureMigrated();
+      await pumpSection(tester, repos, performedOnly: performedOnly);
+      await tester.tap(find.byKey(const ValueKey('about-calling-history')));
+      await tester.pumpAndSettle();
+      final turnOn = find.textContaining('To count only marked slots, turn on');
+      final isOn = find.textContaining(
+        'Require "mark performed" for calling history is on',
+      );
+      expect(turnOn, performedOnly ? findsNothing : findsOneWidget);
+      expect(isOn, performedOnly ? findsOneWidget : findsNothing);
+      // Either way the dialog says marks are not changed by the setting.
+      expect(
+        find.textContaining('does not add or remove marks'),
+        findsOneWidget,
+      );
+    });
+  }
+
   testWidgets(
     'history evidence and help wrap at enlarged text in every locale',
     (tester) async {
