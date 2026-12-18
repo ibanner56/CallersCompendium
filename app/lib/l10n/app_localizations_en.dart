@@ -3471,7 +3471,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show non-empty per-slot caller notes above the dance title when you perform a program.';
 
   @override
-  String get settingsGeneralCallingHistoryHeader => 'Calling history';
+  String get settingsCallingHistoryWhatCountsHeader =>
+      'Calling history: what counts';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3479,7 +3480,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Decides what counts as called. When on, only slots marked performed count anywhere calling history is read: the history list, the ×N call count, the Called filter and the Last called sort. When off, a slot counts as soon as its program contains the dance. Overrides the four settings below.';
+      'Decides what counts as called. When on, only slots marked performed count anywhere calling history is read: the history list, the ×N call count, the Called filter and the Last called sort. When off, a slot counts as soon as its program contains the dance. A slot this leaves out stays out, whatever the dating and sort settings say.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -3503,10 +3504,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGeneralRequireEventDateForHistorySubtitle =>
-      'Decides what counts as called. When on, a program with no event date counts nowhere calling history is read until you give it one. Duplicated and received programs arrive without a date. When off, a program counts whether or not it has a date. Overrides the four settings below.';
+      'Decides what counts as called. When on, a program with no event date counts nowhere calling history is read until you give it one. Duplicated and received programs arrive without a date. When off, a program counts whether or not it has a date. A program this leaves out stays out, whatever the dating and sort settings say.';
 
   @override
-  String get settingsTrackingHeader => 'Recency and history order';
+  String get settingsCallingHistoryDateSortHeader =>
+      'Calling history: how to date and sort';
+
+  @override
+  String get settingsCallingHistoryProgramControlsHeader =>
+      'Calling history: controls on a program';
 
   @override
   String get settingsRecencyRequireEventDateTitle =>
@@ -5831,6 +5837,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get callingHistoryRequireMarksHelp =>
       'To count only marked slots, turn on Require \"mark performed\" for calling history. This changes inclusion; it does not add or remove marks.';
+
+  @override
+  String get callingHistoryRequireMarksOnHelp =>
+      'Require \"mark performed\" for calling history is on, so only marked slots count. This changes inclusion; it does not add or remove marks.';
 
   @override
   String get callingHistoryPrimaryRule =>

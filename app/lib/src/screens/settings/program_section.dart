@@ -652,7 +652,11 @@ class _ProgramView extends StatelessWidget {
             ),
           ),
         ),
-        SectionHeader(title: l10n.settingsGeneralCallingHistoryHeader),
+        // Calling history (#3116): three groups, so each heading describes
+        // every row under it. What counts decides inclusion; the dating group
+        // never changes a count; the last group acts on a program's own view.
+        // Keys, defaults and search ids are unchanged by the regroup.
+        SectionHeader(title: l10n.settingsCallingHistoryWhatCountsHeader),
         SwitchListTile(
           key: const ValueKey('general-require-performed-for-history'),
           value: requirePerformedForHistory,
@@ -661,22 +665,6 @@ class _ProgramView extends StatelessWidget {
           subtitle: Text(
             l10n.settingsGeneralRequirePerformedForHistorySubtitle,
           ),
-          isThreeLine: true,
-        ),
-        SwitchListTile(
-          key: const ValueKey('general-show-performed-toggles'),
-          value: showPerformedToggles,
-          onChanged: onShowPerformedTogglesChanged,
-          title: Text(l10n.settingsGeneralShowPerformedTogglesTitle),
-          subtitle: Text(l10n.settingsGeneralShowPerformedTogglesSubtitle),
-          isThreeLine: true,
-        ),
-        SwitchListTile(
-          key: const ValueKey('general-mark-all-sets-status'),
-          value: markAllSetsStatus,
-          onChanged: onMarkAllSetsStatusChanged,
-          title: Text(l10n.settingsGeneralMarkAllSetsStatusTitle),
-          subtitle: Text(l10n.settingsGeneralMarkAllSetsStatusSubtitle),
           isThreeLine: true,
         ),
         SwitchListTile(
@@ -697,28 +685,7 @@ class _ProgramView extends StatelessWidget {
           subtitle: Text(l10n.settingsGeneralTrackHistoryForAllCallersSubtitle),
           isThreeLine: true,
         ),
-        SettingsDropdownRow(
-          tileKey: const ValueKey('general-venue-call-count'),
-          title: l10n.settingsProgramVenueCallCountTitle,
-          subtitle: Text(l10n.settingsProgramVenueCallCountSubtitle),
-          isThreeLine: true,
-          dropdownBuilder: (expanded, label) => AppDropdownField<int>(
-            key: const ValueKey('program-venue-call-count'),
-            compact: true,
-            semanticLabel: label,
-            fillWidth: expanded,
-            value: venueCallCount,
-            onChanged: onVenueCallCountChanged,
-            entries: [
-              for (var count = 0; count <= kVenueCallCountMax; count++)
-                AppDropdownEntry(
-                  value: count,
-                  label: l10n.settingsProgramVenueCallCountOption(count),
-                ),
-            ],
-          ),
-        ),
-        SectionHeader(title: l10n.settingsTrackingHeader),
+        SectionHeader(title: l10n.settingsCallingHistoryDateSortHeader),
         SwitchListTile(
           key: const ValueKey('general-recency-require-event-date'),
           value: tracking.recencyRequireEventDate,
@@ -749,6 +716,44 @@ class _ProgramView extends StatelessWidget {
           onChanged: onHistoryOrderIgnoreUnperformedChanged,
           title: Text(l10n.settingsHistoryOrderIgnoreUnperformedTitle),
           subtitle: Text(l10n.settingsHistoryOrderIgnoreUnperformedSubtitle),
+          isThreeLine: true,
+        ),
+        SettingsDropdownRow(
+          tileKey: const ValueKey('general-venue-call-count'),
+          title: l10n.settingsProgramVenueCallCountTitle,
+          subtitle: Text(l10n.settingsProgramVenueCallCountSubtitle),
+          isThreeLine: true,
+          dropdownBuilder: (expanded, label) => AppDropdownField<int>(
+            key: const ValueKey('program-venue-call-count'),
+            compact: true,
+            semanticLabel: label,
+            fillWidth: expanded,
+            value: venueCallCount,
+            onChanged: onVenueCallCountChanged,
+            entries: [
+              for (var count = 0; count <= kVenueCallCountMax; count++)
+                AppDropdownEntry(
+                  value: count,
+                  label: l10n.settingsProgramVenueCallCountOption(count),
+                ),
+            ],
+          ),
+        ),
+        SectionHeader(title: l10n.settingsCallingHistoryProgramControlsHeader),
+        SwitchListTile(
+          key: const ValueKey('general-show-performed-toggles'),
+          value: showPerformedToggles,
+          onChanged: onShowPerformedTogglesChanged,
+          title: Text(l10n.settingsGeneralShowPerformedTogglesTitle),
+          subtitle: Text(l10n.settingsGeneralShowPerformedTogglesSubtitle),
+          isThreeLine: true,
+        ),
+        SwitchListTile(
+          key: const ValueKey('general-mark-all-sets-status'),
+          value: markAllSetsStatus,
+          onChanged: onMarkAllSetsStatusChanged,
+          title: Text(l10n.settingsGeneralMarkAllSetsStatusTitle),
+          subtitle: Text(l10n.settingsGeneralMarkAllSetsStatusSubtitle),
           isThreeLine: true,
         ),
         // Settings ▸ Program ▸ Calendar (#2352), last so the sections above

@@ -3508,10 +3508,6 @@
   "@settingsShowProgramSlotCallerNotesSubtitle": {
     "x-sourceSha256": "d3d7906907ed4a49509bad69a58ec24c1e2e2eacadece45075e7131c881e964a"
   },
-  "settingsGeneralCallingHistoryHeader": "Historique d’appel",
-  "@settingsGeneralCallingHistoryHeader": {
-    "x-sourceSha256": "c031a28388c659300d676a3d5637c3824e7e7ef28ae0c47cbf75e35b1eb700f1"
-  },
   "settingsGeneralRequirePerformedForHistoryTitle": "Exiger « marquer comme joué » pour l’historique d’appel",
   "@settingsGeneralRequirePerformedForHistoryTitle": {
     "x-sourceSha256": "c229e5493c13424977f1ffd0e094821fb9822043e8210e315b0a45629debb6ee"
@@ -3543,10 +3539,6 @@
   "settingsGeneralRequireEventDateForHistorySubtitle": "Détermine ce qui compte comme appelé. Activé : un programme sans date d’événement ne compte nulle part dans l’historique d’appel tant que vous ne lui en donnez pas une. Les programmes dupliqués et reçus arrivent sans date. Désactivé : un programme compte, qu’il ait une date ou non. Prioritaire sur les quatre réglages ci-dessous.",
   "@settingsGeneralRequireEventDateForHistorySubtitle": {
     "x-sourceSha256": "28cda7212851d084501c8744628b7097b330c4442b65eccc7e660c867a0b3956"
-  },
-  "settingsTrackingHeader": "Récence et ordre de l’historique",
-  "@settingsTrackingHeader": {
-    "x-sourceSha256": "618f36841e967c647d75bbaeeb13d209487f073872d4c75657e09cbef7990166"
   },
   "settingsRecencyRequireEventDateTitle": "La récence ne compte que les programmes datés",
   "@settingsRecencyRequireEventDateTitle": {

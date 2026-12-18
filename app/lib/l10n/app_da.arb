@@ -3508,10 +3508,6 @@
   "@settingsShowProgramSlotCallerNotesSubtitle": {
     "x-sourceSha256": "d3d7906907ed4a49509bad69a58ec24c1e2e2eacadece45075e7131c881e964a"
   },
-  "settingsGeneralCallingHistoryHeader": "Kaldshistorik",
-  "@settingsGeneralCallingHistoryHeader": {
-    "x-sourceSha256": "c031a28388c659300d676a3d5637c3824e7e7ef28ae0c47cbf75e35b1eb700f1"
-  },
   "settingsGeneralRequirePerformedForHistoryTitle": "Kræv \"markeret som fremført\" til kaldshistorik",
   "@settingsGeneralRequirePerformedForHistoryTitle": {
     "x-sourceSha256": "c229e5493c13424977f1ffd0e094821fb9822043e8210e315b0a45629debb6ee"
@@ -3543,10 +3539,6 @@
   "settingsGeneralRequireEventDateForHistorySubtitle": "Afgør, hvad der tæller som kaldt. Når aktiveret tæller et program uden begivenhedsdato ingen steder, hvor kaldshistorik bruges, før du giver det en. Duplikerede og modtagne programmer kommer uden dato. Når deaktiveret tæller et program, uanset om det har en dato. Har forrang over de fire indstillinger nedenfor.",
   "@settingsGeneralRequireEventDateForHistorySubtitle": {
     "x-sourceSha256": "28cda7212851d084501c8744628b7097b330c4442b65eccc7e660c867a0b3956"
-  },
-  "settingsTrackingHeader": "Aktualitet og historikrækkefølge",
-  "@settingsTrackingHeader": {
-    "x-sourceSha256": "618f36841e967c647d75bbaeeb13d209487f073872d4c75657e09cbef7990166"
   },
   "settingsRecencyRequireEventDateTitle": "Aktualitet tæller kun programmer med dato",
   "@settingsRecencyRequireEventDateTitle": {

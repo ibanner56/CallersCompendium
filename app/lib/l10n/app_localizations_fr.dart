@@ -3563,7 +3563,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affiche au-dessus du titre de la danse les notes du caller de chaque créneau, lorsqu’elles ne sont pas vides, quand vous exécutez un programme.';
 
   @override
-  String get settingsGeneralCallingHistoryHeader => 'Historique d’appel';
+  String get settingsCallingHistoryWhatCountsHeader =>
+      'Calling history: what counts';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3598,7 +3599,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Détermine ce qui compte comme appelé. Activé : un programme sans date d’événement ne compte nulle part dans l’historique d’appel tant que vous ne lui en donnez pas une. Les programmes dupliqués et reçus arrivent sans date. Désactivé : un programme compte, qu’il ait une date ou non. Prioritaire sur les quatre réglages ci-dessous.';
 
   @override
-  String get settingsTrackingHeader => 'Récence et ordre de l’historique';
+  String get settingsCallingHistoryDateSortHeader =>
+      'Calling history: how to date and sort';
+
+  @override
+  String get settingsCallingHistoryProgramControlsHeader =>
+      'Calling history: controls on a program';
 
   @override
   String get settingsRecencyRequireEventDateTitle =>
@@ -5948,6 +5954,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get callingHistoryRequireMarksHelp =>
       'Pour ne compter que les créneaux marqués, activez Exiger « marquer comme joué » pour l’historique d’appel. Cela change les éléments inclus ; aucune marque n’est ajoutée ni supprimée.';
+
+  @override
+  String get callingHistoryRequireMarksOnHelp =>
+      'Require \"mark performed\" for calling history is on, so only marked slots count. This changes inclusion; it does not add or remove marks.';
 
   @override
   String get callingHistoryPrimaryRule =>

@@ -66,7 +66,12 @@ Future<void> showCallingHistoryExplanation(
               const SizedBox(height: AppSpacing.md),
               Text(l10n.callingHistoryDateMeaning),
               const SizedBox(height: AppSpacing.md),
-              Text(l10n.callingHistoryRequireMarksHelp),
+              // Advice to turn the setting on only while it is off (#3116).
+              Text(
+                performedOnly
+                    ? l10n.callingHistoryRequireMarksOnHelp
+                    : l10n.callingHistoryRequireMarksHelp,
+              ),
             ],
           ),
         ),

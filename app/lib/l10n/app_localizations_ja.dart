@@ -3330,7 +3330,8 @@ class AppLocalizationsJa extends AppLocalizations {
       'プログラムをパフォームするとき、空でないスロットごとのコーラーメモをダンス名の上に表示します。';
 
   @override
-  String get settingsGeneralCallingHistoryHeader => 'コーリング履歴';
+  String get settingsCallingHistoryWhatCountsHeader =>
+      'Calling history: what counts';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3363,7 +3364,12 @@ class AppLocalizationsJa extends AppLocalizations {
       '「コール済み」とみなす範囲を決めます。オンにすると、イベント日のないプログラムは、日付を設定するまでコーリング履歴を参照するどの場所でも数えられません。複製したプログラムや受け取ったプログラムは日付なしで追加されます。オフにすると、日付の有無にかかわらずプログラムが数えられます。下の4つの設定より優先されます。';
 
   @override
-  String get settingsTrackingHeader => '新しさと履歴の並び順';
+  String get settingsCallingHistoryDateSortHeader =>
+      'Calling history: how to date and sort';
+
+  @override
+  String get settingsCallingHistoryProgramControlsHeader =>
+      'Calling history: controls on a program';
 
   @override
   String get settingsRecencyRequireEventDateTitle => '新しさは日付のあるプログラムのみ対象';
@@ -5607,6 +5613,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get callingHistoryRequireMarksHelp =>
       'マークのあるスロットだけを数えるには、コーリング履歴には「実施済み」マークが必要をオンにします。対象となるスロットが変わるだけで、マークの追加や削除は行われません。';
+
+  @override
+  String get callingHistoryRequireMarksOnHelp =>
+      'Require \"mark performed\" for calling history is on, so only marked slots count. This changes inclusion; it does not add or remove marks.';
 
   @override
   String get callingHistoryPrimaryRule =>

@@ -3534,7 +3534,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeigt nicht leere Caller-Notizen pro Slot über dem Tanztitel an, wenn du ein Programm im Perform-Modus callst.';
 
   @override
-  String get settingsGeneralCallingHistoryHeader => 'Calling-Verlauf';
+  String get settingsCallingHistoryWhatCountsHeader =>
+      'Calling history: what counts';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3569,7 +3570,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Legt fest, was als gecallt zählt. Wenn aktiviert, zählt ein Programm ohne Veranstaltungsdatum nirgends im Calling-Verlauf, bis du ihm eines gibst. Duplizierte und empfangene Programme kommen ohne Datum an. Wenn deaktiviert, zählt ein Programm unabhängig davon, ob es ein Datum hat. Hat Vorrang vor den vier Einstellungen darunter.';
 
   @override
-  String get settingsTrackingHeader => 'Aktualität und Verlaufsreihenfolge';
+  String get settingsCallingHistoryDateSortHeader =>
+      'Calling history: how to date and sort';
+
+  @override
+  String get settingsCallingHistoryProgramControlsHeader =>
+      'Calling history: controls on a program';
 
   @override
   String get settingsRecencyRequireEventDateTitle =>
@@ -5917,6 +5923,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get callingHistoryRequireMarksHelp =>
       'Um nur markierte Slots zu zählen, aktiviere „Als aufgeführt markieren“ für Calling-Verlauf erfordern. Das ändert, was berücksichtigt wird; Markierungen werden weder hinzugefügt noch entfernt.';
+
+  @override
+  String get callingHistoryRequireMarksOnHelp =>
+      'Require \"mark performed\" for calling history is on, so only marked slots count. This changes inclusion; it does not add or remove marks.';
 
   @override
   String get callingHistoryPrimaryRule =>

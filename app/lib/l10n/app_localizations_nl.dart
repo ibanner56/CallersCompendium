@@ -3525,7 +3525,8 @@ class AppLocalizationsNl extends AppLocalizations {
       'Toon niet-lege callernotities per slot boven de danstitel wanneer je een programma uitvoert.';
 
   @override
-  String get settingsGeneralCallingHistoryHeader => 'Callerhistorie';
+  String get settingsCallingHistoryWhatCountsHeader =>
+      'Calling history: what counts';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3560,7 +3561,12 @@ class AppLocalizationsNl extends AppLocalizations {
       'Bepaalt wat als gecalld telt. Als ingeschakeld, telt een programma zonder eventdatum nergens mee in de callerhistorie tot je het een datum geeft. Gedupliceerde en ontvangen programma’s komen zonder datum binnen. Als uitgeschakeld, telt een programma mee, of het nu een datum heeft of niet. Gaat vóór de vier instellingen hieronder.';
 
   @override
-  String get settingsTrackingHeader => 'Recentheid en historievolgorde';
+  String get settingsCallingHistoryDateSortHeader =>
+      'Calling history: how to date and sort';
+
+  @override
+  String get settingsCallingHistoryProgramControlsHeader =>
+      'Calling history: controls on a program';
 
   @override
   String get settingsRecencyRequireEventDateTitle =>
@@ -5900,6 +5906,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get callingHistoryRequireMarksHelp =>
       'Om alleen gemarkeerde slots te tellen, zet je “Markeer als uitgevoerd” vereisen voor callerhistorie aan. Dit verandert wat meetelt; het voegt geen markeringen toe en verwijdert ze niet.';
+
+  @override
+  String get callingHistoryRequireMarksOnHelp =>
+      'Require \"mark performed\" for calling history is on, so only marked slots count. This changes inclusion; it does not add or remove marks.';
 
   @override
   String get callingHistoryPrimaryRule =>

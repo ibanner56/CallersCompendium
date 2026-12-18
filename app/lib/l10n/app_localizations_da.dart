@@ -3500,7 +3500,8 @@ class AppLocalizationsDa extends AppLocalizations {
       'Vis callernoter, der ikke er tomme, for hvert slot over dansens titel, når du fremfører et program.';
 
   @override
-  String get settingsGeneralCallingHistoryHeader => 'Kaldshistorik';
+  String get settingsCallingHistoryWhatCountsHeader =>
+      'Calling history: what counts';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3535,7 +3536,12 @@ class AppLocalizationsDa extends AppLocalizations {
       'Afgør, hvad der tæller som kaldt. Når aktiveret tæller et program uden begivenhedsdato ingen steder, hvor kaldshistorik bruges, før du giver det en. Duplikerede og modtagne programmer kommer uden dato. Når deaktiveret tæller et program, uanset om det har en dato. Har forrang over de fire indstillinger nedenfor.';
 
   @override
-  String get settingsTrackingHeader => 'Aktualitet og historikrækkefølge';
+  String get settingsCallingHistoryDateSortHeader =>
+      'Calling history: how to date and sort';
+
+  @override
+  String get settingsCallingHistoryProgramControlsHeader =>
+      'Calling history: controls on a program';
 
   @override
   String get settingsRecencyRequireEventDateTitle =>
@@ -5872,6 +5878,10 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get callingHistoryRequireMarksHelp =>
       'For kun at tælle markerede slots skal du slå Kræv \"markeret som fremført\" til kaldshistorik til. Det ændrer, hvad der medregnes; det tilføjer eller fjerner ikke markeringer.';
+
+  @override
+  String get callingHistoryRequireMarksOnHelp =>
+      'Require \"mark performed\" for calling history is on, so only marked slots count. This changes inclusion; it does not add or remove marks.';
 
   @override
   String get callingHistoryPrimaryRule =>
