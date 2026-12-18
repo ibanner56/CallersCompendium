@@ -193,10 +193,13 @@ def run_once(
             pass  # it left nothing
         except OSError as error:
             # Leftovers keep the step's output open; say why they may hang it.
-            print(
-                f"::warning::could not end what dart test left running: {error}",
-                flush=True,
-            )
+            # Only on Linux, where a group of zombies still takes the signal
+            # (macOS may refuse it with EPERM).
+            if sys.platform.startswith("linux"):
+                print(
+                    f"::warning::could not end what dart test left running: {error}",
+                    flush=True,
+                )
     read = failing_tests.read_report(report)
     returncode = process.returncode
     if stopped and returncode == 0:
