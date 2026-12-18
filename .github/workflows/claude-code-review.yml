@@ -112,9 +112,9 @@
 # Who pays for a round: the Console API key (`ANTHROPIC_API_KEY`, the monthly
 # API credits) first, the Claude subscription (`CLAUDE_CODE_OAUTH_TOKEN`)
 # when that cannot. Before the round, a one-token request with the API key
-# (`credit-probe`) checks that the key can be billed. It runs only after the
-# workflow's own actor check (`actor-check`), so a run that the action would
-# refuse spends nothing on either credential. If it can, the round runs
+# (`credit-probe`) checks that the key can be billed for the review's model.
+# It runs only after the workflow's own actor check (`actor-check`), so a run
+# that the action would refuse spends nothing on either credential. If it can, the round runs
 # on the key (`api-run`); if that run fails, and no review of the head was
 # posted during it, the round runs again on the subscription (`sub-run`). If
 # the probe fails, the round runs on the subscription alone. Either way the
@@ -507,10 +507,15 @@ jobs:
 
       # Which credential pays for this round: see "Who pays for a round" in the
       # header. A one-token request asks whether the Console API key can still
-      # be billed; anything but HTTP 200 (no key, credits spent, a rate limit,
-      # an outage, a timeout) sends the round to the subscription token. The
-      # step itself never fails the job. The key goes to curl on stdin
-      # (`-H @-`), so it is not on any process's command line.
+      # be billed for the model the review uses; anything but HTTP 200 (no key,
+      # credits spent, no access to that model, a rate limit, an outage, a
+      # timeout) sends the round to the subscription token, and the API's
+      # error type and message go to the log. The model is what `--model opus`
+      # in claude_args resolves to under the pinned action (a run's "Claude
+      # Code initialized" line names it): change the two together. The step
+      # itself never fails the job. The key goes to curl on stdin (`-H @-`),
+      # so it is not on any process's command line; the response, which
+      # holds no key, is read from a file.
       - name: Check that the API key has credit
         id: credit-probe
         env:
@@ -518,22 +523,26 @@ jobs:
         run: |
           set -u
           status="no key set"
+          body="${RUNNER_TEMP}/credit-probe.json"
+          : > "${body}"
           if [ -n "${ANTHROPIC_API_KEY}" ]; then
             status=$(printf 'x-api-key: %s\n' "${ANTHROPIC_API_KEY}" |
-              curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
+              curl -sS -o "${body}" -w '%{http_code}' --max-time 30 \
                 -H @- \
                 -H 'anthropic-version: 2023-06-01' \
                 -H 'content-type: application/json' \
-                --data '{"model":"claude-haiku-4-5","max_tokens":1,"messages":[{"role":"user","content":"ping"}]}' \
+                --data '{"model":"claude-opus-5-5","max_tokens":1,"messages":[{"role":"user","content":"ping"}]}' \
                 https://api.anthropic.com/v1/messages) || true
           fi
           case "${status}" in [0-9][0-9][0-9]) status="HTTP ${status}" ;; esac
           if [ "${status}" = "HTTP 200" ]; then
             echo "has_credit=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::The API key probe got ${status}; this round runs on the Claude subscription."
+            reason=$(jq -r '.error | "\(.type // "unknown"): \((.message // "")[:300])"' "${body}" 2>/dev/null || true)
+            echo "::notice::The API key probe got ${status}${reason:+ (${reason})}; this round runs on the Claude subscription."
             echo "has_credit=false" >> "$GITHUB_OUTPUT"
           fi
+          rm -f "${body}"
 
       # The round on the Console API key. continue-on-error, so that a failure
       # here (credits running out mid-round included) hands the round to
@@ -567,6 +576,7 @@ jobs:
         id: api-posted
         if: steps.api-run.outcome == 'failure'
         env:
+          EXECUTION_FILE: ${{ steps.api-run.outputs.execution_file }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
@@ -575,6 +585,33 @@ jobs:
           SINCE: ${{ steps.round-start.outputs.at }}
         run: |
           set -uo pipefail
+          # Why the API-key run failed, so a round billed to the subscription
+          # says so in the log (the job is green then, and keeps no
+          # transcript). Only the error kinds and the text of the messages
+          # that carry one: API error text, not the model's output. Token
+          # shapes are replaced as in the redact step; -I as there too.
+          if [ -n "${EXECUTION_FILE}" ] && [ -f "${EXECUTION_FILE}" ]; then
+            python3 -I - "${EXECUTION_FILE}" <<'PY' || true
+          import json, re, sys
+          try:
+              messages = json.load(open(sys.argv[1], encoding="utf-8", errors="replace"))
+          except Exception as error:
+              print(f"::warning::could not read the API-key run's transcript: {type(error).__name__}")
+              sys.exit(0)
+          shown = 0
+          for m in messages if isinstance(messages, list) else []:
+              if not isinstance(m, dict) or m.get("type") != "assistant" or not m.get("error"):
+                  continue
+              content = (m.get("message") or {}).get("content") or []
+              text = " ".join(c.get("text", "") for c in content if isinstance(c, dict))
+              text = re.sub(r"sk-ant-[A-Za-z0-9_-]+|gh[pousr]_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+",
+                            "[REDACTED]", text)[:500]
+              print(f"::warning::The API-key run failed with {m['error']}: {text}")
+              shown += 1
+          if not shown:
+              print("::warning::The API-key run failed; its transcript records no API error.")
+          PY
+          fi
           read_ok=false
           for attempt in 1 2 3; do
             if count=$(gh api --paginate "repos/${REPO}/pulls/${PR}/reviews?per_page=100" |
