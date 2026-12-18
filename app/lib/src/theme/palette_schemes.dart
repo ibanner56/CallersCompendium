@@ -519,8 +519,28 @@ class GalleryPalettes {
   /// be the raw error red (#D00C08). The maintainer chose to keep the coral
   /// (2026-12-18). It still passes through the same easing and contrast
   /// checks as a derived token (`palette_contrast_test.dart`).
-  static Color? statusBrokenFor(ColorScheme scheme) =>
-      scheme == everforestLight ? const Color(0xFFDE524A) : null;
+  ///
+  /// The palette is recognised by the roles a derived Broken depends on, at
+  /// 8 bits, rather than by `==`: a custom theme copied from it (which stores
+  /// 8-bit roles over Material's defaults) keeps the coral until one of
+  /// those roles is edited.
+  static Color? statusBrokenFor(ColorScheme scheme) {
+    final ours = _brokenInputs(everforestLight);
+    final theirs = _brokenInputs(scheme);
+    for (var i = 0; i < ours.length; i++) {
+      if (ours[i] != theirs[i]) return null;
+    }
+    return const Color(0xFFDE524A);
+  }
+
+  static List<int> _brokenInputs(ColorScheme s) => [
+    s.brightness.index,
+    s.error.toARGB32(),
+    s.onSurface.toARGB32(),
+    s.surface.toARGB32(),
+    s.surfaceContainerLow.toARGB32(),
+    s.surfaceContainer.toARGB32(),
+  ];
 
   // ---- WCAG helpers -------------------------------------------------------
 

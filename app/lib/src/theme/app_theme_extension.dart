@@ -7,7 +7,8 @@ import 'wcag.dart';
 
 /// Semantic color tokens that Material 3's [ColorScheme] does not model
 /// directly (§2). Each token is derived from the active [ColorScheme] so it
-/// adapts automatically across light / dark / high-contrast.
+/// adapts automatically across light / dark / high-contrast, save a Broken
+/// token a palette keeps by hand ([GalleryPalettes.statusBrokenFor]).
 ///
 /// **Every token is only ever paired with an icon + text label** by its
 /// consuming widget — color alone never conveys meaning
@@ -74,7 +75,9 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
   /// UX-1 acceptance criteria; other themes use a 2px ring.
   final double focusRingWidth;
 
-  /// Derives semantic tokens from a [ColorScheme] so they track the theme.
+  /// Derives semantic tokens from a [ColorScheme] so they track the theme;
+  /// Broken starts from [GalleryPalettes.statusBrokenFor] where a palette
+  /// keeps one by hand, and from `error` otherwise.
   /// Perform tokens are fixed to the dark-stage high-contrast values (§1b)
   /// regardless of the active brightness — Perform is always high-contrast.
   ///
