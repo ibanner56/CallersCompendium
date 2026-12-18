@@ -1334,7 +1334,11 @@ whichever source you pick:
    dance at **Skip**, and offers filters to choose them (see
    [Bring your dances across from Dance Organiser](#bring-your-dances-across-from-dance-organiser)). If something is wrong with the **whole file**,
    such as an incomplete `.USR` or a file from a newer version of the app, a
-   warning at the top of the list says so and what to do about it.
+   warning at the top of the list says so and what to do about it. If some of
+   the dances or programs in a shared file, pasted JSON or a dance code
+   couldn't be read, the warning says how many, such as *"1 entry couldn't be
+   read and won't be imported."* The summary afterwards counts them again as
+   **Couldn't read**, separately from the dances you chose to skip.
 4. **Commit.** Choose **Import**. Only now are the dances you accepted written
    to your collection.
 5. **Undo if you need to.** The summary afterwards says what happened to each
@@ -1418,7 +1422,21 @@ watches for matches:
   variation of "…"**, which keeps it as its own dance (tick **Also link back to
   "…" as a related dance** to link the two), or **Same dance — replace**. Two dances that
   differ only in timing or in which figure carries the progression count as the
-  same dance and never raise the prompt.
+  same dance and never raise the prompt. Nor do figure notes: a line the
+  incoming dance adds offers **Show note** when its figure has a note, so you
+  can read it before you choose. A hey line names its second pair when the
+  hey states one (*"… - then partners pass left"*), so a change of who passes
+  second shows.
+
+  You may have **several dances with the same title**, such as two editions of
+  one dance. Each choice then also shows what tells them apart: the credit, how
+  many figures each has, and where it came from. The comparison is against the
+  dance you pick, so pick one to see how it differs. **Same dance — replace**
+  replaces exactly the dance you picked, and **Undo** puts that dance back. If
+  two of your dances still look exactly alike, the review can't say which one a
+  choice would change, so it offers neither for replacing or linking: import
+  the incoming dance as a new dance or skip it, then sort them out in your
+  collection.
 
   In a **single-dance online import** (the **Import** button in the online
   preview), the same question appears as a dialog with **Import as a
@@ -1490,7 +1508,10 @@ the ones you want updated. When many dances match, use **Set all matched dances
 to:** at the top of the list to set every one to re-import or skip at once (you
 can still change single rows afterwards), and **Skip all possible matches** to
 skip every row marked **Possible match** (not a row whose only matches are
-under another title). The summary counts re-imports separately, such as
+under another title). It also skips rows marked **Couldn't check for
+duplicates**: a title written entirely in a script the duplicate check can't
+compare, such as Japanese, is never matched to your dances, so it starts at
+**New dance** with that label. The summary counts re-imports separately, such as
 **Re-imported: 4**, so you can see at a glance how much of an import was new
 and how much was an update.
 

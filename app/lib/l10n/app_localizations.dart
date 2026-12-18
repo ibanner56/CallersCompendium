@@ -13750,7 +13750,7 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get importReviewBulkSkip;
 
-  /// Bulk button: set every row marked as a possible match (importReviewPossibleMatch) to skip. Rows whose only matches are under another title (importReviewPossibleTitleMatch) are left alone.
+  /// Bulk button: set every row marked as a possible match (importReviewPossibleMatch) to skip. Rows whose only matches are under another title (importReviewPossibleTitleMatch) are left alone. Rows labelled importReviewUncheckedTitle (a title the duplicate check could not compare, #3119) are skipped too.
   ///
   /// In en, this message translates to:
   /// **'Skip all possible matches'**
@@ -13816,10 +13816,10 @@ abstract class AppLocalizations {
   /// **'Choose one of your dances below to compare it with this one.'**
   String get importReviewCompareChoose;
 
-  /// Import review note (#3119): two or more dances in the user's collection share a title, credit, figure count and source, so the screen cannot show which one an option would replace. The replace options are withheld for them; the other options stay.
+  /// Import review note (#3119): two or more dances in the user's collection share a title, credit, figure count and source, so the screen cannot show which one an option would replace. The replace and variation options for them are withheld, since their labels would read alike; importing as a new dance and Skip stay.
   ///
   /// In en, this message translates to:
-  /// **'More than one dance in your collection looks the same as this one, so none of them can be replaced from here. You can still import it as a variation or a new dance, or skip it.'**
+  /// **'More than one dance in your collection looks the same as this one, so this screen can\'t tell which to replace or link to. You can still import it as a new dance, or skip it.'**
   String get importReviewCandidatesIndistinguishable;
 
   /// Per-record option: treat this record as the same dance as an existing dance whose title is written differently (for example A-1 Reel {variant} against A1 Reel (Imp Var)) but has the same choreographer. The existing dance keeps its identity but its content is replaced by the imported version. The title is an untrusted local value rendered as plain text.

@@ -8837,8 +8837,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries couldn\'t be read and won\'t be imported.',
-      one: '1 entry couldn\'t be read and won\'t be imported.',
+      other: '$count poster kunne ikke læses og bliver ikke importeret.',
+      one: '1 post kunne ikke læses og bliver ikke importeret.',
     );
     return '$_temp0';
   }
@@ -9338,26 +9338,26 @@ class AppLocalizationsDa extends AppLocalizations {
       'Måske en dans, du allerede har, under en anden titel – vælg hvordan den importeres:';
 
   @override
-  String get importReviewUncheckedTitle => 'Couldn\'t check for duplicates';
+  String get importReviewUncheckedTitle => 'Kunne ikke tjekke for dubletter';
 
   @override
   String importReviewCandidateFigures(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count figures',
-      one: '1 figure',
+      other: '$count figurer',
+      one: '1 figur',
     );
     return '$_temp0';
   }
 
   @override
   String get importReviewCompareChoose =>
-      'Choose one of your dances below to compare it with this one.';
+      'Vælg en af dine danse nedenfor for at sammenligne den med denne.';
 
   @override
   String get importReviewCandidatesIndistinguishable =>
-      'More than one dance in your collection looks the same as this one, so none of them can be replaced from here. You can still import it as a variation or a new dance, or skip it.';
+      'Mere end én dans i din samling ligner denne, så her kan man ikke se, hvilken der skal erstattes eller linkes til. Du kan stadig importere den som en ny dans eller springe den over.';
 
   @override
   String importReviewOptionPossibleTitle(String title) {
@@ -9528,7 +9528,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String importReviewSummaryUnreadable(int count) {
-    return 'Couldn\'t read: $count';
+    return 'Kunne ikke læses: $count';
   }
 
   @override
@@ -9711,10 +9711,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get importReviewVariationRemoved => 'Fjernet';
 
   @override
-  String get importReviewVariationShowNote => 'Show note';
+  String get importReviewVariationShowNote => 'Vis note';
 
   @override
-  String get importReviewVariationHideNote => 'Hide note';
+  String get importReviewVariationHideNote => 'Skjul note';
 
   @override
   String importReviewVariationNote(String note) {

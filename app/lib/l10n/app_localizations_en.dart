@@ -9313,7 +9313,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importReviewCandidatesIndistinguishable =>
-      'More than one dance in your collection looks the same as this one, so none of them can be replaced from here. You can still import it as a variation or a new dance, or skip it.';
+      'More than one dance in your collection looks the same as this one, so this screen can\'t tell which to replace or link to. You can still import it as a new dance, or skip it.';
 
   @override
   String importReviewOptionPossibleTitle(String title) {

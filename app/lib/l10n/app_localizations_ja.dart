@@ -8479,8 +8479,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries couldn\'t be read and won\'t be imported.',
-      one: '1 entry couldn\'t be read and won\'t be imported.',
+      other: '$count 件の項目を読み取れなかったため、インポートされません。',
     );
     return '$_temp0';
   }
@@ -8964,26 +8963,24 @@ class AppLocalizationsJa extends AppLocalizations {
       '別のタイトルで既にあるダンスかもしれません — インポート方法を選択してください:';
 
   @override
-  String get importReviewUncheckedTitle => 'Couldn\'t check for duplicates';
+  String get importReviewUncheckedTitle => '重複を確認できませんでした';
 
   @override
   String importReviewCandidateFigures(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count figures',
-      one: '1 figure',
+      other: '$count 個のフィギュア',
     );
     return '$_temp0';
   }
 
   @override
-  String get importReviewCompareChoose =>
-      'Choose one of your dances below to compare it with this one.';
+  String get importReviewCompareChoose => '比較するダンスを下から選んでください。';
 
   @override
   String get importReviewCandidatesIndistinguishable =>
-      'More than one dance in your collection looks the same as this one, so none of them can be replaced from here. You can still import it as a variation or a new dance, or skip it.';
+      'コレクション内の複数のダンスがこのダンスとまったく同じに見えるため、この画面ではどれを置き換えたりリンクしたりするか判断できません。新しいダンスとしてインポートするか、スキップすることはできます。';
 
   @override
   String importReviewOptionPossibleTitle(String title) {
@@ -9140,7 +9137,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String importReviewSummaryUnreadable(int count) {
-    return 'Couldn\'t read: $count';
+    return '読み取れなかった項目: $count';
   }
 
   @override
@@ -9310,14 +9307,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importReviewVariationRemoved => '削除';
 
   @override
-  String get importReviewVariationShowNote => 'Show note';
+  String get importReviewVariationShowNote => 'メモを表示';
 
   @override
-  String get importReviewVariationHideNote => 'Hide note';
+  String get importReviewVariationHideNote => 'メモを隠す';
 
   @override
   String importReviewVariationNote(String note) {
-    return 'Note: $note';
+    return 'メモ: $note';
   }
 
   @override

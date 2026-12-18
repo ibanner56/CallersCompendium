@@ -8946,8 +8946,9 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries couldn\'t be read and won\'t be imported.',
-      one: '1 entry couldn\'t be read and won\'t be imported.',
+      other:
+          '$count entrées n’ont pas pu être lues et ne seront pas importées.',
+      one: '$count entrée n’a pas pu être lue et ne sera pas importée.',
     );
     return '$_temp0';
   }
@@ -9454,7 +9455,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Peut-être une danse que vous avez déjà, sous un autre titre — choisissez la méthode d’import :';
 
   @override
-  String get importReviewUncheckedTitle => 'Couldn\'t check for duplicates';
+  String get importReviewUncheckedTitle => 'Doublons non vérifiés';
 
   @override
   String importReviewCandidateFigures(int count) {
@@ -9462,18 +9463,18 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count figures',
-      one: '1 figure',
+      one: '$count figure',
     );
     return '$_temp0';
   }
 
   @override
   String get importReviewCompareChoose =>
-      'Choose one of your dances below to compare it with this one.';
+      'Choisissez l’une de vos danses ci-dessous pour la comparer à celle-ci.';
 
   @override
   String get importReviewCandidatesIndistinguishable =>
-      'More than one dance in your collection looks the same as this one, so none of them can be replaced from here. You can still import it as a variation or a new dance, or skip it.';
+      'Plusieurs danses de votre collection ressemblent exactement à celle-ci : cet écran ne peut donc pas savoir laquelle remplacer ou lier. Vous pouvez toujours l’importer comme nouvelle danse ou l’ignorer.';
 
   @override
   String importReviewOptionPossibleTitle(String title) {
@@ -9651,7 +9652,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String importReviewSummaryUnreadable(int count) {
-    return 'Couldn\'t read: $count';
+    return 'Illisibles : $count';
   }
 
   @override
@@ -9837,14 +9838,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get importReviewVariationRemoved => 'Supprimées';
 
   @override
-  String get importReviewVariationShowNote => 'Show note';
+  String get importReviewVariationShowNote => 'Afficher la note';
 
   @override
-  String get importReviewVariationHideNote => 'Hide note';
+  String get importReviewVariationHideNote => 'Masquer la note';
 
   @override
   String importReviewVariationNote(String note) {
-    return 'Note: $note';
+    return 'Note : $note';
   }
 
   @override

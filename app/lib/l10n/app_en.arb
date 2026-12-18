@@ -12298,7 +12298,7 @@
   },
   "importReviewBulkSkipAmbiguous": "Skip all possible matches",
   "@importReviewBulkSkipAmbiguous": {
-    "description": "Bulk button: set every row marked as a possible match (importReviewPossibleMatch) to skip. Rows whose only matches are under another title (importReviewPossibleTitleMatch) are left alone."
+    "description": "Bulk button: set every row marked as a possible match (importReviewPossibleMatch) to skip. Rows whose only matches are under another title (importReviewPossibleTitleMatch) are left alone. Rows labelled importReviewUncheckedTitle (a title the duplicate check could not compare, #3119) are skipped too."
   },
   "importReviewOptionSkip": "Skip",
   "@importReviewOptionSkip": {
