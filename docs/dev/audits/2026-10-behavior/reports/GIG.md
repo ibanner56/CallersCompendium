@@ -95,6 +95,8 @@ For a program with 6 dances, 2 alternates, 1 break and 1 waltz note (10 slots):
 | Perform | "Slot N of 8" (groups, including the break and waltz) | `perform_program_screen.dart:641-648` |
 | Emailed set list / PDF | numbered 1–8, so the band sees "5. Break" | `program_text.dart:88-116` |
 
+- *Correction, 2026-12-18:* the Summary row no longer holds. Its heading now counts planned dances (`plannedDanceCount`, so "Set list (7)" for this program), and since #3096, with **Hide alternates in set list** on, the summary still shows each alternate marked performed, so it renders 8 to 10 rows here, not always 8 (`program_summary_screen.dart`, `_buildSetList`). The table is the finding as audited.
+
 programs.md says the count is "the number of dances the evening is planned for, so alternates and breaks are not counted." Only the list tile follows that, and its unit is "slots". (Traced.)
 
 ### GIG-11 — Medium — A dance in Recently deleted is rendered five ways, and the band gets "Untitled dance"
