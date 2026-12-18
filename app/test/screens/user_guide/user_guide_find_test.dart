@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:convert' show utf8;
 
 import 'package:flutter/rendering.dart' show RenderImage, RenderParagraph;
@@ -10,7 +11,10 @@ import 'package:compendium_app/src/screens/user_guide/user_guide_doc_view.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_find_panel.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_screen.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_search.dart';
+import 'package:compendium_app/src/utils/perform_route_observer.dart';
 import 'package:compendium_app/src/widgets/app_shortcuts.dart';
+import 'package:compendium_app/src/widgets/command_palette.dart'
+    show performRouteName;
 
 import '../../support/announcements.dart';
 import '../../support/l10n_harness.dart';
@@ -646,6 +650,102 @@ void main() {
       await _type(tester, 'slot');
       expect(_countText(tester), '2 headings match');
     });
+
+    /// The guide on a page of its own, as About pushes it, with the keyboard
+    /// focus on its Back button inside the loaded guide; with [overPerform],
+    /// that page is pushed over a route named as Perform's is, in an app that
+    /// watches its routes as the real one does.
+    Future<int Function()> pumpPushedGuide(
+      WidgetTester tester, {
+      required bool overPerform,
+    }) async {
+      var appSearches = 0;
+      final navigator = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: navigator,
+          navigatorObservers: [PerformRouteObserver()],
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          shortcuts: {
+            ...WidgetsApp.defaultShortcuts,
+            const SingleActivator(LogicalKeyboardKey.keyF, control: true):
+                const FocusSearchIntent(),
+          },
+          actions: {
+            ...WidgetsApp.defaultActions,
+            FocusSearchIntent: CallbackAction<FocusSearchIntent>(
+              onInvoke: (_) => appSearches++,
+            ),
+          },
+          home: const Scaffold(body: Text('home')),
+        ),
+      );
+      if (overPerform) {
+        unawaited(
+          navigator.currentState!.push(
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: performRouteName),
+              builder: (_) => const Scaffold(body: Text('performing')),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+      unawaited(
+        navigator.currentState!.push(
+          MaterialPageRoute<void>(
+            builder: (_) => Scaffold(
+              body: UserGuideScreen(
+                bundle: _GuideBundle(_docs),
+                initialDoc: 'dances.md',
+              ),
+            ),
+          ),
+        ),
+      );
+      await pumpUntilFound(tester, find.byType(Markdown));
+      await tester.pumpAndSettle();
+      _tapLink(tester, 'other.md');
+      await tester.pumpAndSettle();
+      Focus.of(
+        tester.element(
+          find.descendant(
+            of: find.byKey(const ValueKey('user-guide-back')),
+            matching: find.byIcon(Icons.arrow_back),
+          ),
+        ),
+      ).requestFocus();
+      await tester.pump();
+      return () => appSearches;
+    }
+
+    Future<void> pressCtrlF(WidgetTester tester) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Ctrl-F inside a guide pushed as a page opens its Find', (
+      tester,
+    ) async {
+      final appSearches = await pumpPushedGuide(tester, overPerform: false);
+      await pressCtrlF(tester);
+      expect(_findField, findsOneWidget);
+      expect(appSearches(), 0);
+    });
+
+    testWidgets(
+      'Ctrl-F inside a guide pushed over Perform does nothing, as the '
+      "app's own action does nothing there",
+      (tester) async {
+        final appSearches = await pumpPushedGuide(tester, overPerform: true);
+        await pressCtrlF(tester);
+        expect(_findField, findsNothing);
+        expect(appSearches(), 0);
+      },
+    );
 
     testWidgets('Ctrl-F inside a guide that failed to load reaches the '
         "app's own search", (tester) async {

@@ -278,11 +278,8 @@ void main() {
           tester.element(find.byType(BackButton).hitTestable()),
         )!;
         final guard = _AskingPopEntry();
+        addTearDown(guard.dispose);
         sectionRoute.registerPopEntry(guard);
-        addTearDown(() {
-          sectionRoute.unregisterPopEntry(guard);
-          guard.dispose();
-        });
 
         await _press(tester, LogicalKeyboardKey.keyF);
 
@@ -291,6 +288,8 @@ void main() {
         expect(find.byKey(_settingsSearch).hitTestable(), findsNothing);
         expect(find.byKey(_palette), findsNothing);
         expect(_pushedSettings, findsOneWidget);
+        // Off the route while it is still mounted, as a PopScope leaving it is.
+        sectionRoute.unregisterPopEntry(guard);
       },
       variant: _platforms,
     );
@@ -315,16 +314,29 @@ void main() {
     );
 
     testWidgets(
-      "the page's Perform guard reads the observer the app's own actions read",
+      "the page's Perform guard sees a Perform route on the app's navigator",
       (tester) async {
         await _pump(tester, size: _wide);
         await _openRowDisplay(tester);
         final page = tester.element(find.byKey(_settingsSearch));
+        expect(PerformRouteObserver.performingOf(page), isFalse);
+
+        // A route named as Perform's is, on the app's own navigator: the
+        // observer the app's actions read must see it, and so must the guard.
         final root = Navigator.of(page, rootNavigator: true);
-        expect(
-          root.widget.observers.whereType<PerformRouteObserver>(),
-          hasLength(1),
+        unawaited(
+          root.push(
+            MaterialPageRoute<void>(
+              settings: const RouteSettings(name: performRouteName),
+              builder: (_) => const Scaffold(body: Text('performing')),
+            ),
+          ),
         );
+        await tester.pumpAndSettle();
+        expect(PerformRouteObserver.performingOf(page), isTrue);
+
+        root.pop();
+        await tester.pumpAndSettle();
         expect(PerformRouteObserver.performingOf(page), isFalse);
       },
     );
