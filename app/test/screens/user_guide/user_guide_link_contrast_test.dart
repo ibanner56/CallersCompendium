@@ -85,8 +85,7 @@ void main() {
         if (color != scheme.primary) {
           failures.add('${s.name} $where: colour $color, not primary');
         }
-        if (!(style?.decoration?.contains(TextDecoration.underline) ??
-            false)) {
+        if (!(style?.decoration?.contains(TextDecoration.underline) ?? false)) {
           failures.add('${s.name} $where: not underlined');
         }
         if (color != null) {

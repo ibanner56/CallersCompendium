@@ -10,7 +10,6 @@
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/data/app_theme_scope.dart';
@@ -289,6 +288,8 @@ void main() {
               formationFor: (_) => const Formation(FormationShape.becketCcw),
               mixerFor: (_) => false,
               insertionTargetSlotIds: const {'b'},
+              // View details is built only with a callback.
+              onViewDanceDetails: (_) {},
               // A rule marker, painted on the fill too.
               ruleMarkers: const {
                 'b': SlotRuleMarker(ifCalled: false, rules: []),
@@ -304,6 +305,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('slot-1-view-details')), findsOneWidget);
       _checkLegible(tester, target, _fill(s), s.name, failures);
     }
     expect(failures, isEmpty);
@@ -327,12 +329,20 @@ void main() {
                 ProgramSlot(id: 'a', position: 0, danceId: 'd-a'),
                 // An alternate: its arrow and ALT badge are painted too.
                 ProgramSlot(id: 'b', position: 1, danceId: 'd-b', isAlt: true),
-                ProgramSlot(id: 'c', position: 2, danceId: 'd-c'),
+                // A placeholder: its Fill button is painted on the fill.
+                ProgramSlot(
+                  id: 'p',
+                  position: 2,
+                  text: 'Something new',
+                  placeholderSearchId: 'search-1',
+                ),
+                ProgramSlot(id: 'c', position: 3, danceId: 'd-c'),
               ],
               danceTitles: (id) => 'Dance $id',
               formationFor: (_) => null,
               mixerFor: (_) => false,
-              insertionTargetSlotIds: const {'b'},
+              insertionTargetSlotIds: const {'b', 'p'},
+              onFillPlaceholder: (_) {},
               onReorder: (_, _) {},
               onSlotChanged: (_, _) {},
               onPromoteAlternate: (_, _) {},
@@ -345,6 +355,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       _checkLegible(tester, target, _fill(s), s.name, failures);
+      expect(find.byKey(const ValueKey('slot-2-fill')), findsOneWidget);
+      _checkLegible(
+        tester,
+        find.byKey(const ValueKey('slot-p-insertion-target')),
+        _fill(s),
+        '${s.name} placeholder',
+        failures,
+      );
     }
     expect(failures, isEmpty);
   });
