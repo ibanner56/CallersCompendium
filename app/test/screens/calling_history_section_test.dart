@@ -260,6 +260,32 @@ void main() {
       );
     });
 
+    testWidgets('deleting the last program that holds the dance updates it', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Autumn Ball',
+          slots: [
+            ProgramSlot(id: 's1', position: 0, danceId: 'd1', isAlt: true),
+          ],
+        ),
+      );
+
+      await pumpSection(tester, repos);
+      expect(noneCounts, findsOne);
+
+      // No refresh scope is mounted: only the stream can deliver this.
+      await repos.programs.softDelete('p1', at: now);
+      await tester.pumpAndSettle();
+
+      expect(noneCounts, findsNothing);
+      expect(neverIncluded, findsOne);
+    });
+
     testWidgets('turning the gate off replaces the message with the rows', (
       tester,
     ) async {
