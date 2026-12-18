@@ -19,6 +19,7 @@ import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/theme/wcag.dart';
 import 'package:compendium_app/src/theme/app_theme_extension.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/capitalize_figures_scope.dart';
 import 'package:compendium_app/src/data/check_choreography_scope.dart';
 import 'package:compendium_app/src/data/choreography_check.dart';
@@ -399,17 +400,10 @@ void main() {
 
     testWidgets('the status banner on the details card draws its icon for '
         'the card tier, as the strip does', (tester) async {
-      // A Broken token that clears 3:1 on its tint over the canvas but not
-      // quite over the card (surfaceContainer), where the banner sits. No
-      // bundled palette's Broken or Deprecated token does since Everforest
-      // Light's onSurface was darkened for focused rows, so the test sets one.
-      final base = AppTheme.light;
-      final theme = base.copyWith(
-        extensions: [
-          base.extension<AppThemeExtension>()!.copyWith(
-            statusBroken: const Color(0xFFC6695E),
-          ),
-        ],
+      // Everforest Light's Broken token clears 3:1 on its tint over the canvas
+      // but not quite over the card (surfaceContainer), where the banner sits.
+      final theme = AppTheme.fromScheme(
+        AppThemeSelection.everforestLight.scheme!,
       );
       final scheme = theme.colorScheme;
       final token = theme.extension<AppThemeExtension>()!.statusBroken;

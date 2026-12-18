@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "In the Everforest Light theme, text is slightly darker, so it stays easy to read on a row you have moved to with the keyboard, in sheets, cards and dialogs as well as on the main screen. Its status colors shift with it: Broken is a stronger red, and Draft, Deprecated, Finalized and Performed are a little deeper."
+      "In the Everforest Light theme, text is slightly darker, so it stays easy to read on a row you have moved to with the keyboard, in sheets, cards and dialogs as well as on the main screen. Draft, Deprecated, Finalized and Performed status colors are a little deeper with it; Broken keeps its coral."
     ]
   }
 }
