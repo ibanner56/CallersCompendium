@@ -8875,6 +8875,17 @@ class AppLocalizationsNl extends AppLocalizations {
       'Dit is gemaakt met een nieuwere versie van Caller\'s Compendium. Werk de app bij voordat je importeert, anders ontbreken mogelijk sommige details.';
 
   @override
+  String importIssueArchiveEntriesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries couldn\'t be read and won\'t be imported.',
+      one: '1 entry couldn\'t be read and won\'t be imported.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importIssueArchiveCustomFieldKeyConflict(String label, String key) {
     return 'Je aangepaste veld “$label” heeft in dit bestand een ander type of andere keuzes, dus de waarden uit het bestand komen in plaats daarvan in het veld met de sleutel “$key”, dat wordt toegevoegd als je het nog niet hebt. Je aangepaste veld blijft ongewijzigd.';
   }
@@ -9374,6 +9385,28 @@ class AppLocalizationsNl extends AppLocalizations {
       'Misschien een dans die je al hebt, onder een andere titel — kies hoe je wilt importeren:';
 
   @override
+  String get importReviewUncheckedTitle => 'Couldn\'t check for duplicates';
+
+  @override
+  String importReviewCandidateFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figures',
+      one: '1 figure',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewCompareChoose =>
+      'Choose one of your dances below to compare it with this one.';
+
+  @override
+  String get importReviewCandidatesIndistinguishable =>
+      'More than one dance in your collection looks the same as this one, so none of them can be replaced from here. You can still import it as a variation or a new dance, or skip it.';
+
+  @override
   String importReviewOptionPossibleTitle(String title) {
     return 'Dezelfde dans onder een andere titel – “$title” vervangen door deze versie';
   }
@@ -9540,6 +9573,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String importReviewSummarySkipped(int count) {
     return 'Overgeslagen: $count';
+  }
+
+  @override
+  String importReviewSummaryUnreadable(int count) {
+    return 'Couldn\'t read: $count';
   }
 
   @override
@@ -9722,6 +9760,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get importReviewVariationRemoved => 'Verwijderd';
+
+  @override
+  String get importReviewVariationShowNote => 'Show note';
+
+  @override
+  String get importReviewVariationHideNote => 'Hide note';
+
+  @override
+  String importReviewVariationNote(String note) {
+    return 'Note: $note';
+  }
 
   @override
   String importReviewVariationMoreDifferences(int count) {

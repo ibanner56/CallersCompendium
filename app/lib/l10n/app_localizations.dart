@@ -13060,6 +13060,12 @@ abstract class AppLocalizations {
   /// **'This was made by a newer version of Caller\'s Compendium. Update the app before importing, or some details may be left out.'**
   String get importIssueArchiveNewerSchema;
 
+  /// Import review warning (#3119): this many dances or programs in what is being imported (a shared file, pasted JSON, or a dance code) are damaged or in a shape this app can't read, so they are left out. Counted apart from the dances the user chooses to skip. Never names the entries, whose text could echo the file's content. Shown once for the whole import, and again as a count in the completion summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry couldn\'t be read and won\'t be imported.} other{{count} entries couldn\'t be read and won\'t be imported.}}'**
+  String importIssueArchiveEntriesUnreadable(int count);
+
   /// Import review warning for a shared file (INTAKE-2): the file has a custom field under the same key as one of the user's, but of another type or with other choices for a choice field, so its values go into the field under the key shown (the user's key plus _2, _3, …), which is created unless an earlier import made it; the user's own field is not changed. {label} is the user's own field's name and {key} the new field's key, both rendered as plain text.
   ///
   /// In en, this message translates to:
@@ -13792,6 +13798,30 @@ abstract class AppLocalizations {
   /// **'Possibly a dance you already have, under another title — choose how to import:'**
   String get importReviewPossibleTitleMatch;
 
+  /// Import review label (#3119) on a dance whose title is written wholly in a script the duplicate check can't compare (for example, only Japanese characters), so it was not checked against the user's collection and is offered as a new dance. The bulk Skip all possible matches button skips these rows too.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check for duplicates'**
+  String get importReviewUncheckedTitle;
+
+  /// Import review (#3119): how many figures a dance already in the user's collection has. Shown beside a match option, with its credit and source, when two dances the import could replace share a title, so the user can tell them apart.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 figure} other{{count} figures}}'**
+  String importReviewCandidateFigures(int count);
+
+  /// Import review hint (#3119): this incoming dance matches more than one dance already in the user's collection whose figures differ from it. The figure comparison is shown for the one the user picks from the options below.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one of your dances below to compare it with this one.'**
+  String get importReviewCompareChoose;
+
+  /// Import review note (#3119): two or more dances in the user's collection share a title, credit, figure count and source, so the screen cannot show which one an option would replace. The replace options are withheld for them; the other options stay.
+  ///
+  /// In en, this message translates to:
+  /// **'More than one dance in your collection looks the same as this one, so none of them can be replaced from here. You can still import it as a variation or a new dance, or skip it.'**
+  String get importReviewCandidatesIndistinguishable;
+
   /// Per-record option: treat this record as the same dance as an existing dance whose title is written differently (for example A-1 Reel {variant} against A1 Reel (Imp Var)) but has the same choreographer. The existing dance keeps its identity but its content is replaced by the imported version. The title is an untrusted local value rendered as plain text.
   ///
   /// In en, this message translates to:
@@ -13917,6 +13947,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skipped: {count}'**
   String importReviewSummarySkipped(int count);
+
+  /// Import result summary line (#3119): number of entries in the file that couldn't be read and were left out. Shown only when there were any, below the Skipped line, and kept apart from it: Skipped counts the user's own choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read: {count}'**
+  String importReviewSummaryUnreadable(int count);
 
   /// Import result summary line: number of programs imported (Caller's Companion only).
   ///
@@ -14115,6 +14151,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed'**
   String get importReviewVariationRemoved;
+
+  /// Button (#3119) beside a figure line in the import comparison: shows the note the incoming figure carries. Notes never make two figures count as different.
+  ///
+  /// In en, this message translates to:
+  /// **'Show note'**
+  String get importReviewVariationShowNote;
+
+  /// Button (#3119): hides the incoming figure's note shown by Show note.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide note'**
+  String get importReviewVariationHideNote;
+
+  /// Import comparison (#3119): the note the incoming figure carries, shown under its line after the user taps Show note. {note} is the figure's note, from the imported dance, shown as plain text.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: {note}'**
+  String importReviewVariationNote(String note);
 
   /// Footer note in the issue #686 inline figure diff when the computed differences exceed the rendered cap (kMaxFigureDiffLines) or the comparison itself was too large to compute in full (kMaxFiguresForDiff).
   ///

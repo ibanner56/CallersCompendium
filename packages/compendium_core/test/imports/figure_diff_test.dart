@@ -552,4 +552,66 @@ void main() {
       expect(same([nested], [threeSides]), isFalse);
     });
   });
+
+  // F27 (#3119): a hey whose only change is its second pair, or a figure's
+  // note, must not read the same on both sides of the comparison.
+  group('comparison lines that would read alike (#3119)', () {
+    Figure hey(String? pass2, {String note = ''}) => testFigure(
+      move: 'hey',
+      params: {
+        'pass1': 'role2s',
+        'length': 'half',
+        'shoulder': 'right',
+        'pass2': ?pass2,
+      },
+      note: note,
+    );
+
+    test('a change of the second pair shows on the line', () {
+      final result = diff([hey('partners')], [hey('neighbors')]);
+      expect(result.identical, isFalse);
+      final removed = result.entries.singleWhere(
+        (e) => e.kind == FigureDiffKind.removed,
+      );
+      final added = result.entries.singleWhere(
+        (e) => e.kind == FigureDiffKind.added,
+      );
+      expect(removed.displayText, isNot(added.displayText));
+      expect(removed.displayText, contains('partners'));
+      expect(added.displayText, contains('neighbors'));
+    });
+
+    test('an unstated second pair reads as the hey always has', () {
+      final result = diff([hey(null)], [hey('neighbors')]);
+      final removed = result.entries.singleWhere(
+        (e) => e.kind == FigureDiffKind.removed,
+      );
+      expect(removed.displayText, renderer.renderSummary(hey(null), dialect));
+    });
+
+    test('the second pair stays off the ordinary summary', () {
+      expect(
+        renderer.renderSummary(hey('partners'), dialect),
+        renderer.renderSummary(hey(null), dialect),
+      );
+    });
+
+    test('a note never makes figures differ (#686/#711)', () {
+      expect(
+        diff(
+          [hey('partners')],
+          [hey('partners', note: 'watch the ends')],
+        ).identical,
+        isTrue,
+      );
+      expect(
+        figuresCanonicallyIdentical(
+          oldFigures: [hey('partners')],
+          newFigures: [hey('partners', note: 'watch the ends')],
+          taxonomy: tax,
+        ),
+        isTrue,
+      );
+    });
+  });
 }

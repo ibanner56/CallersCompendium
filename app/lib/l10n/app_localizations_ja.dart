@@ -8475,6 +8475,17 @@ class AppLocalizationsJa extends AppLocalizations {
       'これは新しいバージョンの Caller\'s Compendium で作成されました。インポートする前にアプリを更新してください。更新しないと、一部の詳細が含まれない場合があります。';
 
   @override
+  String importIssueArchiveEntriesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries couldn\'t be read and won\'t be imported.',
+      one: '1 entry couldn\'t be read and won\'t be imported.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importIssueArchiveCustomFieldKeyConflict(String label, String key) {
     return 'あなたのカスタムフィールド「$label」は、このファイルでは種類または選択肢が異なるため、ファイルの値は代わりにキー「$key」のフィールドに入ります（まだない場合は追加されます）。あなたのフィールドは変更されません。';
   }
@@ -8953,6 +8964,28 @@ class AppLocalizationsJa extends AppLocalizations {
       '別のタイトルで既にあるダンスかもしれません — インポート方法を選択してください:';
 
   @override
+  String get importReviewUncheckedTitle => 'Couldn\'t check for duplicates';
+
+  @override
+  String importReviewCandidateFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figures',
+      one: '1 figure',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewCompareChoose =>
+      'Choose one of your dances below to compare it with this one.';
+
+  @override
+  String get importReviewCandidatesIndistinguishable =>
+      'More than one dance in your collection looks the same as this one, so none of them can be replaced from here. You can still import it as a variation or a new dance, or skip it.';
+
+  @override
   String importReviewOptionPossibleTitle(String title) {
     return '別のタイトルの同じダンス – 「$title」をこのバージョンで置き換える';
   }
@@ -9103,6 +9136,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String importReviewSummarySkipped(int count) {
     return 'スキップ: $count';
+  }
+
+  @override
+  String importReviewSummaryUnreadable(int count) {
+    return 'Couldn\'t read: $count';
   }
 
   @override
@@ -9270,6 +9308,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importReviewVariationRemoved => '削除';
+
+  @override
+  String get importReviewVariationShowNote => 'Show note';
+
+  @override
+  String get importReviewVariationHideNote => 'Hide note';
+
+  @override
+  String importReviewVariationNote(String note) {
+    return 'Note: $note';
+  }
 
   @override
   String importReviewVariationMoreDifferences(int count) {
