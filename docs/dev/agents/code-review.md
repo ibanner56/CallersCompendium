@@ -177,10 +177,13 @@ push starts its own round, and the failed run is on a superseded commit,
 which `ci` does not read.
 
 By default the action hides
-the model's turns from the log, so a round with no review, or one where the
-action failed after Claude ran (at the 80-turn limit, for example), uploads its
-transcript as a `claude-review-transcript-<attempt>` artifact on the run, kept
-for 7 days. The values of both Claude credentials (the API key and the
+the model's turns from the log, so a failed round in which Claude ran (one
+that posted no review, or where the action failed after Claude ran, at the
+80-turn limit for example) uploads its transcript as a
+`claude-review-transcript-<attempt>` artifact on the run, kept for 7 days.
+Only a round that fails as a whole keeps one: a round whose API-key run
+failed but whose subscription fallback posted the review is green and keeps
+no transcript, so the API-key run's error is then not kept either. The values of both Claude credentials (the API key and the
 subscription token) and anything shaped like an Anthropic or GitHub token are
 replaced before upload, but the repository is public, so any signed-in GitHub
 user can download it. A round cancelled by a newer push or by the job's
@@ -417,8 +420,9 @@ File writes are confined the same way. The review writes its JSON under
 calls against `Edit(...)` rules, and a leading `/` anchors the path at the
 checkout. A bare `Write` rule would let the session write outside the
 checkout, including the action's own code on the runner, which a fallback run
-on the subscription, and the step that redacts the transcript, would then
-execute with the Claude credentials in their environment.
+on the subscription would then execute, and files that later steps load, such
+as the Python start-up files the transcript-redaction step would read without
+its `-I` flag, all with the Claude credentials in their environment.
 
 ## Answering findings
 
