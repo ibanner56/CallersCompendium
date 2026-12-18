@@ -2911,15 +2911,12 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     );
   }
 
-  /// Moves the slot at [oldIndex] to [newIndex] (`onReorderItem` semantics).
-  /// A primary leaves its alternates behind with the first one promoted in its
-  /// place, as cutting it does ([_removeSlot]).
-  void _reorderSlot(int oldIndex, int newIndex) {
-    if (oldIndex == newIndex) return;
+  /// Takes the slot list's new order ([ProgramSlotListEditor.onReorder]): a
+  /// primary moves with its alternates, and an alternate moved out of its
+  /// stack has become what its dialog chose.
+  void _reorderSlots(List<ProgramSlot> reordered) {
     setState(() {
-      _slots = _renumber(
-        Program.moveSlotPromotingAlternate(_slots, oldIndex, newIndex),
-      );
+      _slots = _renumber(reordered);
     });
     _markDirty();
   }
@@ -4907,7 +4904,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
             canonicalizeDiscouragedTerms: CanonicalDiscouragedTermsScope.of(
               context,
             ),
-            onReorder: _reorderSlot,
+            onReorder: _reorderSlots,
             onSlotChanged: _updateSlot,
             onPromoteAlternate: _promoteAlternate,
             onRemove: _removeSlot,

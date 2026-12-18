@@ -8952,6 +8952,78 @@
       }
     }
   },
+  "programsAltMoveOutTitle": "Where should {name} go?",
+  "@programsAltMoveOutTitle": {
+    "description": "Title of the dialog shown in the program builder when an alternate dance is dragged, or moved up or down, out of the group formed by its primary and its alternates.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Chorus Jig"
+      }
+    }
+  },
+  "programsAltMoveOutBody": "{name} is an alternate, and it was moved away from its primary. Make it a primary here, or an alternate of {target}?",
+  "@programsAltMoveOutBody": {
+    "description": "Body of that dialog when the alternate can become either a primary at the place it was moved to, or an alternate of the dance just above that place ({target}).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Chorus Jig"
+      },
+      "target": {
+        "type": "String",
+        "example": "Hull's Victory"
+      }
+    }
+  },
+  "programsAltMoveOutBodyPrimaryOnly": "{name} is an alternate, and it was moved away from its primary. Make it a primary here?",
+  "@programsAltMoveOutBodyPrimaryOnly": {
+    "description": "Body of that dialog when the alternate can only become a primary at the place it was moved to (there is no other dance above that place to be an alternate of).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Chorus Jig"
+      }
+    }
+  },
+  "programsAltMoveOutMakePrimary": "Make it a primary",
+  "@programsAltMoveOutMakePrimary": {
+    "description": "Dialog button: the moved alternate becomes a primary (a numbered dance of its own) at the place it was moved to."
+  },
+  "programsAltMoveOutMakeAlternate": "Make it an alternate of {target}",
+  "@programsAltMoveOutMakeAlternate": {
+    "description": "Dialog button: the moved alternate becomes an alternate of the dance just above the place it was moved to.",
+    "placeholders": {
+      "target": {
+        "type": "String",
+        "example": "Hull's Victory"
+      }
+    }
+  },
+  "programsAltMovedOutPrimary": "{name} is now a primary.",
+  "@programsAltMovedOutPrimary": {
+    "description": "Accessibility announcement after an alternate moved out of its group became a primary.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Chorus Jig"
+      }
+    }
+  },
+  "programsAltMovedOutAlternate": "{name} is now an alternate of {target}.",
+  "@programsAltMovedOutAlternate": {
+    "description": "Accessibility announcement after an alternate moved out of its group became an alternate of another dance.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Chorus Jig"
+      },
+      "target": {
+        "type": "String",
+        "example": "Hull's Victory"
+      }
+    }
+  },
   "programsAltOrdinal": "ALT",
   "@programsAltOrdinal": {
     "description": "Ordinal marker shown for an alternate slot instead of a running-order number."

@@ -7,6 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/l10n_harness.dart';
 
+/// [slots] as their ids in order, an alternate's marked `*`.
+List<String> _order(List<ProgramSlot> slots) => [
+  for (final s in slots) s.isAlt ? '${s.id}*' : s.id,
+];
+
 List<ProgramSlot> _slots() => [
   ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
   ProgramSlot(id: 's2', position: 1, danceId: 'd2'),
@@ -50,7 +55,7 @@ void main() {
               danceTitles: (id) => 'Dance $id',
               formationFor: (_) => null,
               mixerFor: (_) => false,
-              onReorder: (_, _) {},
+              onReorder: (_) {},
               onSlotChanged: (_, _) {},
               onPromoteAlternate: (_, _) {},
               onRemove: (_) {},
@@ -88,7 +93,7 @@ void main() {
                 formationFor: (_) => null,
                 mixerFor: (_) => false,
                 formFor: (id) => forms[id],
-                onReorder: (_, _) {},
+                onReorder: (_) {},
                 onSlotChanged: (_, _) {},
                 onPromoteAlternate: (_, _) {},
                 onRemove: (_) {},
@@ -138,7 +143,7 @@ void main() {
             danceTitles: (id) => 'Dance $id',
             formationFor: (_) => null,
             mixerFor: (_) => false,
-            onReorder: (_, _) {},
+            onReorder: (_) {},
             onSlotChanged: (_, updated) => changes.add(updated),
             onPromoteAlternate: (_, _) {},
             onRemove: (_) {},
@@ -205,7 +210,7 @@ void main() {
               danceTitles: (id) => 'Dance $id',
               formationFor: (_) => null,
               mixerFor: (_) => false,
-              onReorder: (_, _) {},
+              onReorder: (_) {},
               onSlotChanged: (_, updated) => changes.add(updated),
               onPromoteAlternate: (_, _) {},
               onRemove: (_) {},
@@ -273,7 +278,7 @@ void main() {
             danceTitles: (id) => 'Dance $id',
             formationFor: (_) => null,
             mixerFor: (_) => false,
-            onReorder: (_, _) {},
+            onReorder: (_) {},
             onSlotChanged: (_, _) {},
             onPromoteAlternate: (_, _) {},
             onRemove: (_) {},
@@ -322,7 +327,7 @@ void main() {
             danceTitles: (id) => 'Dance $id',
             formationFor: (_) => null,
             mixerFor: (_) => false,
-            onReorder: (_, _) {},
+            onReorder: (_) {},
             onSlotChanged: (_, _) {},
             onPromoteAlternate: (_, _) {},
             onRemove: (_) {},
@@ -364,7 +369,7 @@ void main() {
             danceTitles: (id) => 'Dance $id',
             formationFor: (_) => null,
             mixerFor: (_) => false,
-            onReorder: (_, _) {},
+            onReorder: (_) {},
             onSlotChanged: (_, updated) => changes.add(updated),
             onPromoteAlternate: (_, _) {},
             onRemove: (_) {},
@@ -416,7 +421,7 @@ void main() {
               danceTitles: (id) => 'Dance $id',
               formationFor: (_) => null,
               mixerFor: (_) => false,
-              onReorder: (_, _) {},
+              onReorder: (_) {},
               onSlotChanged: (_, _) {},
               onPromoteAlternate: (_, _) {},
               onRemove: (_) {},
@@ -450,7 +455,7 @@ void main() {
             danceTitles: (id) => 'Dance $id',
             formationFor: (_) => null,
             mixerFor: (_) => false,
-            onReorder: (_, _) {},
+            onReorder: (_) {},
             onSlotChanged: (_, _) {},
             onPromoteAlternate: (_, _) {},
             onRemove: onRemove,
@@ -577,7 +582,8 @@ void main() {
   // drag handle and "…" menu, and View details, move up/down and cut become
   // menu items, up and down first. Every path stays reachable without a drag.
   group('compact rows (360dp)', () {
-    late List<(int, int)> reorders;
+    // Each reorder as its slot ids in order, an alternate's marked `*`.
+    late List<List<String>> reorders;
     late List<int> removals;
     late List<String> viewed;
 
@@ -619,7 +625,7 @@ void main() {
                     danceTitles: (id) => 'Dance $id',
                     formationFor: (_) => null,
                     mixerFor: (_) => false,
-                    onReorder: (from, to) => reorders.add((from, to)),
+                    onReorder: (next) => reorders.add(_order(next)),
                     onSlotChanged: (_, _) {},
                     onPromoteAlternate: (_, _) {},
                     onRemove: removals.add,
@@ -686,17 +692,42 @@ void main() {
       await chooseFromMenu(tester, 2, 'move-up');
       await chooseFromMenu(tester, 0, 'move-down');
       await chooseFromMenu(tester, 2, 'remove');
-      expect(reorders, [(2, 1), (0, 1)]);
+      // p1 moves with its alternate a1 either way, and p2 never lands
+      // between them.
+      expect(reorders, [
+        ['p2', 'p1', 'a1*'],
+        ['p2', 'p1', 'a1*'],
+      ]);
       expect(removals, [2]);
     });
 
     testWidgets('an alternate row moves up, moves down and is cut from the '
         'menu', (tester) async {
       await pumpPhone(tester);
+      // a1 is p1's only alternate, so either move takes it out of its stack
+      // and asks where it goes.
       await chooseFromMenu(tester, 1, 'move-up');
+      expect(find.byKey(const ValueKey('alt-move-out-dialog')), findsOneWidget);
+      // Above p1 there is no dance to be an alternate of.
+      expect(
+        find.byKey(const ValueKey('alt-move-out-alternate')),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const ValueKey('alt-move-out-primary')));
+      await tester.pumpAndSettle();
       await chooseFromMenu(tester, 1, 'move-down');
+      // Just below its own stack it can only become a primary; Cancel
+      // changes nothing.
+      expect(
+        find.byKey(const ValueKey('alt-move-out-alternate')),
+        findsNothing,
+      );
+      await tester.tap(find.byKey(const ValueKey('alt-move-out-cancel')));
+      await tester.pumpAndSettle();
       await chooseFromMenu(tester, 1, 'remove');
-      expect(reorders, [(1, 0), (1, 2)]);
+      expect(reorders, [
+        ['a1', 'p1', 'p2'],
+      ]);
       expect(removals, [1]);
     });
 
@@ -806,7 +837,7 @@ void main() {
               danceTitles: (id) => 'Dance $id',
               formationFor: (_) => null,
               mixerFor: (_) => false,
-              onReorder: (_, _) {},
+              onReorder: (_) {},
               onSlotChanged: (_, _) {},
               onPromoteAlternate: (_, _) {},
               onRemove: (_) {},
@@ -920,6 +951,162 @@ void main() {
         find.byKey(const ValueKey('slot-brk-insertion-target')),
         findsNothing,
       );
+    });
+  });
+
+  group('a primary and its alternates reorder as a stack', () {
+    // p1 | p2, p2a, p2b | p3
+    List<ProgramSlot> stackSlots() => [
+      ProgramSlot(id: 'p1', position: 0, danceId: 'd1'),
+      ProgramSlot(id: 'p2', position: 1, danceId: 'd2'),
+      ProgramSlot(id: 'p2a', position: 2, danceId: 'd2a', isAlt: true),
+      ProgramSlot(id: 'p2b', position: 3, danceId: 'd2b', isAlt: true),
+      ProgramSlot(id: 'p3', position: 4, danceId: 'd3'),
+    ];
+    late List<List<String>> reorders;
+
+    Future<void> pumpStack(WidgetTester tester) async {
+      reorders = [];
+      tester.view.physicalSize = const Size(900, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: ProgramSlotListEditor(
+                slots: stackSlots(),
+                danceTitles: (id) => 'Dance $id',
+                formationFor: (_) => null,
+                mixerFor: (_) => false,
+                onReorder: (next) => reorders.add(_order(next)),
+                onSlotChanged: (_, _) {},
+                onPromoteAlternate: (_, _) {},
+                onRemove: (_) {},
+                onCreateDance: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    double rowHeight(WidgetTester tester) =>
+        tester.getSize(find.byKey(const ValueKey('slot-p1'))).height;
+
+    /// Drags slot [id] by its handle [rows] row heights down (up when
+    /// negative), in steps, and drops it.
+    Future<void> dragRows(WidgetTester tester, String id, double rows) async {
+      final handle = find.descendant(
+        of: find.byKey(ValueKey('slot-$id')),
+        matching: find.byIcon(Icons.drag_handle),
+      );
+      final dy = rows * rowHeight(tester);
+      final gesture = await tester.startGesture(tester.getCenter(handle));
+      // Past the touch slop first, so every later step moves the row.
+      await gesture.moveBy(Offset(0, dy.sign * 20));
+      await tester.pump();
+      for (var step = 0; step < 10; step++) {
+        await gesture.moveBy(Offset(0, (dy - dy.sign * 20) / 10));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('dragging a primary takes its alternates with it', (
+      tester,
+    ) async {
+      await pumpStack(tester);
+      await dragRows(tester, 'p2', 1.6);
+      expect(reorders, [
+        ['p1', 'p3', 'p2', 'p2a*', 'p2b*'],
+      ]);
+    });
+
+    testWidgets('a slot dragged onto a stack moves past all of it or none', (
+      tester,
+    ) async {
+      await pumpStack(tester);
+      // Into the stack's lower alternates: no place opens between them.
+      await dragRows(tester, 'p3', -1.2);
+      expect(reorders, isEmpty);
+      // Past the stack's middle: above the whole stack.
+      await dragRows(tester, 'p3', -2.6);
+      expect(reorders, [
+        ['p1', 'p3', 'p2', 'p2a*', 'p2b*'],
+      ]);
+    });
+
+    testWidgets('an alternate reorders within its stack', (tester) async {
+      await pumpStack(tester);
+      await dragRows(tester, 'p2b', -1);
+      expect(reorders, [
+        ['p1', 'p2', 'p2b*', 'p2a*', 'p3'],
+      ]);
+      expect(find.byKey(const ValueKey('alt-move-out-dialog')), findsNothing);
+    });
+
+    testWidgets('an alternate dragged out of its stack asks where it goes, '
+        'and can join the dance above', (tester) async {
+      await pumpStack(tester);
+      await dragRows(tester, 'p2a', 2.8);
+      expect(find.byKey(const ValueKey('alt-move-out-dialog')), findsOneWidget);
+      expect(reorders, isEmpty);
+      expect(find.text('Make it an alternate of Dance d3'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('alt-move-out-alternate')));
+      await tester.pumpAndSettle();
+      // Not also reordered within its stack.
+      expect(reorders, [
+        ['p1', 'p2', 'p2b*', 'p3', 'p2a*'],
+      ]);
+    });
+
+    testWidgets('an alternate dragged above its stack can become a primary', (
+      tester,
+    ) async {
+      await pumpStack(tester);
+      // Into p1's lower half: under p1, above p2's stack.
+      await dragRows(tester, 'p2a', -1.8);
+      expect(find.text('Make it an alternate of Dance d1'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('alt-move-out-primary')));
+      await tester.pumpAndSettle();
+      expect(reorders, [
+        ['p1', 'p2a', 'p2', 'p2b*', 'p3'],
+      ]);
+    });
+
+    testWidgets('cancelling the dialog leaves the stack as it was', (
+      tester,
+    ) async {
+      await pumpStack(tester);
+      await dragRows(tester, 'p2a', 2.8);
+      await tester.tap(find.byKey(const ValueKey('alt-move-out-cancel')));
+      await tester.pumpAndSettle();
+      expect(reorders, isEmpty);
+    });
+
+    testWidgets('move up and down on a primary move its whole stack', (
+      tester,
+    ) async {
+      await pumpStack(tester);
+      await tester.tap(find.byKey(const ValueKey('slot-1-move-up')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('slot-1-move-down')));
+      await tester.pumpAndSettle();
+      // An alternate in the middle of its stack moves within it.
+      await tester.tap(find.byKey(const ValueKey('slot-3-move-up')));
+      await tester.pumpAndSettle();
+      expect(reorders, [
+        ['p2', 'p2a*', 'p2b*', 'p1', 'p3'],
+        ['p1', 'p3', 'p2', 'p2a*', 'p2b*'],
+        ['p1', 'p2', 'p2b*', 'p2a*', 'p3'],
+      ]);
     });
   });
 }
