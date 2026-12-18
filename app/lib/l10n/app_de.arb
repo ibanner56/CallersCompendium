@@ -3020,9 +3020,9 @@
   "@settingsFormationColoursNotCustomisedSetLists": {
     "x-sourceSha256": "732c7c23bf7d6a41c58e8d7bc8a303b1b48588ff83ce2a9abb7ca6aee979f4bd"
   },
-  "settingsFormationColoursResetTooltip": "{label} auf den Familienstandard zurücksetzen",
+  "settingsFormationColoursResetTooltip": "Farbe von {label} entfernen",
   "@settingsFormationColoursResetTooltip": {
-    "x-sourceSha256": "b18cce77986f016a00ef3d1b1475468c13bf2aafc1210addaa1f6d0a6a1c54e8"
+    "x-sourceSha256": "bff367363822bbe4ffc518a39d0488ba76a9716caa17890047c0443f0ca24914"
   },
   "settingsAppearanceTagColoursHeader": "Tag-Farben",
   "@settingsAppearanceTagColoursHeader": {

@@ -3051,7 +3051,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String settingsFormationColoursResetTooltip(String label) {
-    return '$label opnieuw instellen op de familiestandaard';
+    return 'Kleur van $label verwijderen';
   }
 
   @override

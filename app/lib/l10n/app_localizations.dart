@@ -4641,10 +4641,10 @@ abstract class AppLocalizations {
   /// **'Not customized · set lists use the family color'**
   String get settingsFormationColoursNotCustomisedSetLists;
 
-  /// Tooltip on the button that resets one formation's custom color.
+  /// Tooltip on the button that removes the color the user gave one formation, so dance rows, dance detail and the Perform header show none for it again.
   ///
   /// In en, this message translates to:
-  /// **'Reset {label} to the family default'**
+  /// **'Remove the color from {label}'**
   String settingsFormationColoursResetTooltip(String label);
 
   /// Section header for the tag-color customisation entry in Appearance settings.

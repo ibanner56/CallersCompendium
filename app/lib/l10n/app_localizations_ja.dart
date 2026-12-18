@@ -2892,7 +2892,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String settingsFormationColoursResetTooltip(String label) {
-    return '$labelをファミリーデフォルトにリセット';
+    return '$labelの色を削除';
   }
 
   @override

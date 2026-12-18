@@ -15,8 +15,8 @@ const String kFormationColorOverridesKey = 'formation_color_overrides';
 /// render an invisible label:
 ///
 /// - A `null`, non-`Map`, or otherwise unexpected top-level value yields an
-///   empty (mutable) map — the "no overrides" state, so every label falls back
-///   to its family default.
+///   empty (mutable) map — the "no overrides" state, so no label is colored
+///   (set-list rows keep their family tint).
 /// - Only keys that exactly match a known [FormationShape] `.name` are kept;
 ///   unknown/removed shape keys are ignored gracefully (naturally bounding the
 ///   result to at most [FormationShape.values] entries).
@@ -58,8 +58,9 @@ Map<String, int> encodeFormationColorOverrides(
 /// Mirrors [CustomThemesController]: backed by the free-form
 /// `SettingsRepository`, every mutation persists immediately and notifies
 /// listeners so the formation labels re-tint live. Only shapes the user
-/// explicitly set are stored; clearing a shape removes its override so the
-/// label reverts to the family default.
+/// explicitly set are stored; clearing a shape removes its override, so its
+/// rows and label show no color again and its set-list rows go back to the
+/// family tint.
 class FormationColorsController extends ChangeNotifier {
   FormationColorsController(this._settings);
 
@@ -71,7 +72,8 @@ class FormationColorsController extends ChangeNotifier {
   Map<FormationShape, Color> get overrides => Map.unmodifiable(_overrides);
 
   /// The user's override color for [shape], or `null` when unset (the label
-  /// should then fall back to its family default and render without a badge).
+  /// then renders without a badge; only set-list rows fall back to the family
+  /// tint, through `setListAccentForRow`).
   Color? overrideFor(FormationShape shape) => _overrides[shape];
 
   /// Loads persisted overrides from storage. Safe to call once at startup;
@@ -97,7 +99,8 @@ class FormationColorsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Clears [shape]'s override (reverting it to the family default), persists,
+  /// Clears [shape]'s override (so only set lists tint it, with its family
+  /// color), persists,
   /// and notifies. No-op if the shape had no override.
   Future<void> clearColor(FormationShape shape) async {
     if (_overrides.remove(shape) == null) return;

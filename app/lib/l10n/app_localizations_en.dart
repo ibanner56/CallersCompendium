@@ -3010,7 +3010,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsFormationColoursResetTooltip(String label) {
-    return 'Reset $label to the family default';
+    return 'Remove the color from $label';
   }
 
   @override

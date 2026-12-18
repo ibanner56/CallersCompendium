@@ -3766,9 +3766,9 @@
   "@settingsFormationColoursNotCustomisedSetLists": {
     "description": "Subtitle of a formation the user has not given a color, on the Formation colors settings screen, while set-list color coding is on: dance rows, dance detail and the Perform header show no color for it, but set-list rows still show its formation family's color."
   },
-  "settingsFormationColoursResetTooltip": "Reset {label} to the family default",
+  "settingsFormationColoursResetTooltip": "Remove the color from {label}",
   "@settingsFormationColoursResetTooltip": {
-    "description": "Tooltip on the button that resets one formation's custom color.",
+    "description": "Tooltip on the button that removes the color the user gave one formation, so dance rows, dance detail and the Perform header show none for it again.",
     "placeholders": {
       "label": {
         "type": "String",
