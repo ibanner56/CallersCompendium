@@ -7476,7 +7476,7 @@
   },
   "danceMoreActions": "More actions",
   "@danceMoreActions": {
-    "description": "Tooltip for the dance detail overflow (⋮) menu on narrow layouts."
+    "description": "Tooltip for the overflow (⋮) menu on the dance detail, dance editor, dance list and programs list screens."
   },
   "programsMoreActions": "More actions",
   "@programsMoreActions": {

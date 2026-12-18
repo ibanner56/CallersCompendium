@@ -106,6 +106,18 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
       _loadCurrent();
       return docs;
     });
+    // The FutureBuilder shows the unavailable state; log the failure here,
+    // once, rather than in its builder, which reruns on every rebuild.
+    _docsFuture.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace stackTrace) {
+        logCaughtError(
+          error,
+          stackTrace,
+          source: 'user_guide_screen._loadDocs',
+        );
+      },
+    );
   }
 
   @override
@@ -154,9 +166,19 @@ class _UserGuideScreenState extends State<UserGuideScreen> {
           ),
         );
     // A guide that cannot be read shows the unavailable state, which handles
-    // the error; the read can fail before that builder listens, so mark it
-    // handled here rather than let it reach the zone as uncaught.
-    _bodyFuture!.ignore();
+    // the display; the read can fail before that builder listens, so handle it
+    // here rather than let it reach the zone as uncaught, and log it once per
+    // read (the builder reruns on every rebuild, so it must not log).
+    _bodyFuture!.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace stackTrace) {
+        logCaughtError(
+          error,
+          stackTrace,
+          source: 'user_guide_screen._loadCurrent',
+        );
+      },
+    );
   }
 
   /// Returns to the previous guide in the in-panel stack. Only reachable while
