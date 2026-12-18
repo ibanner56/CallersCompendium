@@ -1,7 +1,9 @@
-// The Formation colours settings screen previews each formation as its dance
-// rows show it (ROW-1, 2026-12-18 decision sheet): the row's leading circle,
-// filled with the user's colour and ringed, or plain where the user has not
-// customised the formation (#3095: rows show no family default).
+// The Formation colours settings screen previews each formation where its
+// colour shows (ROW-1, 2026-12-18 decision sheet; option B, the maintainer's
+// choice the same day): the dance row's leading circle, filled and ringed, and
+// the label on the badge dance detail and the Perform header use. A formation
+// the user has not customised shows neither (#3095); its subtitle says whether
+// set lists still give it the family colour.
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/formation_colors_controller.dart';
 import 'package:compendium_app/src/data/formation_colors_scope.dart';
+import 'package:compendium_app/src/data/set_list_color_coding_scope.dart';
 import 'package:compendium_app/src/models/dance_list_entry.dart';
 import 'package:compendium_app/src/screens/formation_colors_screen.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
@@ -43,19 +46,24 @@ Future<FormationColorsController> _pumpScreen(
   Color? colour = _yellow,
   ThemeData? theme,
   double textScale = 1,
+  ValueNotifier<bool>? colorCoding,
 }) async {
   final controller = await _controller(colour: colour);
+  final coding = colorCoding ?? ValueNotifier<bool>(true);
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? AppTheme.light,
       themeAnimationDuration: Duration.zero,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
+      builder: (context, child) => SetListColorCodingScope(
+        notifier: coding,
+        child: MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
       ),
       home: FormationColorsScreen(controller: controller),
     ),
@@ -74,6 +82,16 @@ CircleAvatar _avatar(WidgetTester tester, FormationShape shape) =>
     tester.widget<CircleAvatar>(
       find.descendant(of: _tile(shape), matching: find.byType(CircleAvatar)),
     );
+
+/// The label's [Text] in [shape]'s row.
+Finder _label(FormationShape shape, String name) =>
+    find.descendant(of: _tile(shape), matching: find.text(name));
+
+/// The badge round [shape]'s label, if any.
+Finder _badge(FormationShape shape, String name) => find.ancestor(
+  of: _label(shape, name),
+  matching: find.byType(FormationColorBadge),
+);
 
 Color _edgeOf(Decoration decoration) =>
     ((decoration as BoxDecoration).border! as Border).top.color;
@@ -109,23 +127,71 @@ void main() {
     expect(avatar.backgroundColor, scheme.secondaryContainer);
     expect(avatar.foregroundColor, scheme.onSecondaryContainer);
     expect(_ring(_plain), findsNothing);
-    // No tinted badge anywhere on the screen: that was the old preview.
-    expect(find.byType(FormationColorBadge), findsNothing);
   });
 
-  testWidgets('the label stays plain text, never coloured', (tester) async {
+  testWidgets('a customised formation\'s label sits on the badge dance '
+      'detail and the Perform header show, in its colour', (tester) async {
     await _pumpScreen(tester);
-    for (final (shape, name) in [
-      (_custom, 'Becket (CW)'),
-      (_plain, 'Improper'),
-    ]) {
-      final text = tester.widget<Text>(
-        find.descendant(of: _tile(shape), matching: find.text(name)),
-      );
-      expect(text.style?.color, isNull, reason: name);
-      expect(text.style?.backgroundColor, isNull, reason: name);
-    }
+    final badge = tester.widget<FormationColorBadge>(
+      _badge(_custom, 'Becket (CW)'),
+    );
+    expect(badge.color, _yellow);
   });
+
+  testWidgets('a formation left alone has a plain label: no badge and no '
+      'coloured box behind it, and the theme\'s own text colour', (
+    tester,
+  ) async {
+    await _pumpScreen(tester);
+    final label = _label(_plain, 'Improper');
+    expect(_badge(_plain, 'Improper'), findsNothing);
+    for (final box in tester.widgetList<DecoratedBox>(
+      find.ancestor(of: label, matching: find.byType(DecoratedBox)),
+    )) {
+      final decoration = box.decoration;
+      if (decoration is BoxDecoration) {
+        expect(decoration.color, isNull, reason: 'a fill behind the label');
+      }
+    }
+    // A badge recolours its text through DefaultTextStyle, not Text.style,
+    // so read the colour the paragraph is actually drawn in.
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: label, matching: find.byType(RichText)),
+    );
+    // ListTile draws a title in onSurface; a badge would swap in black or
+    // white, whichever reads on the fill.
+    expect(paragraph.text.style?.color, AppTheme.light.colorScheme.onSurface);
+  });
+
+  for (final (on, expected) in [
+    (true, 'Not customized · set lists use the family color'),
+    (false, 'Not customized'),
+  ]) {
+    testWidgets('a formation left alone, set-list colour coding '
+        '${on ? 'on' : 'off'}: the subtitle says "$expected", and follows '
+        'the setting live', (tester) async {
+      final coding = ValueNotifier<bool>(on);
+      addTearDown(coding.dispose);
+      await _pumpScreen(tester, colorCoding: coding);
+      String subtitle(FormationShape shape) => tester
+          .widgetList<Text>(
+            find.descendant(of: _tile(shape), matching: find.byType(Text)),
+          )
+          .map((t) => t.data)
+          .last!;
+      expect(subtitle(_plain), expected);
+      expect(subtitle(_custom), 'Custom color');
+      coding.value = !on;
+      await tester.pump();
+      expect(
+        subtitle(_plain),
+        on
+            ? 'Not customized'
+            : 'Not customized · set lists use the family color',
+      );
+      expect(subtitle(_custom), 'Custom color');
+    });
+  }
 
   testWidgets('the preview draws exactly what a dance row with the same '
       'formation colour draws', (tester) async {
@@ -183,10 +249,9 @@ void main() {
     }
   });
 
-  testWidgets('the preview\'s ring reads at 3:1 and its glyph at 4.5:1 on the '
-      'screen, plain, focused or hovered, in every shipped theme', (
-    tester,
-  ) async {
+  testWidgets('the preview\'s ring reads at 3:1, and its glyph and the '
+      'badge\'s text at 4.5:1, on the screen, plain, focused or hovered, in '
+      'every shipped theme', (tester) async {
     for (final MapEntry(key: name, value: theme) in _shippedThemes().entries) {
       await _pumpScreen(tester, theme: theme);
       final ring = _edgeOf(
@@ -212,19 +277,37 @@ void main() {
         final avatar = _avatar(tester, shape);
         expect(
           Wcag.contrastRatio(avatar.foregroundColor!, avatar.backgroundColor!),
-          greaterThanOrEqualTo(Wcag.aaNonText),
+          greaterThanOrEqualTo(Wcag.aaText),
           reason: '$name ${shape.name} glyph',
         );
       }
+      final badgeText = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: _label(_custom, 'Becket (CW)'),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(
+        Wcag.contrastRatio(badgeText.text.style!.color!, _yellow),
+        greaterThanOrEqualTo(Wcag.aaText),
+        reason: '$name badge text',
+      );
     }
   });
 
-  testWidgets('2× text at 360 dp: nothing overflows or is cut short, and '
-      'every row and reset button keeps a 48 dp target', (tester) async {
+  testWidgets('2× text at 360 dp, customised and plain rows: nothing '
+      'overflows, every line is laid out whole inside its row, and every row '
+      'and reset button keeps a 48 dp target', (tester) async {
     await loadBundledFonts(tester);
     await setScreenSize(tester, const Size(360, 780));
-    final controller = await _pumpScreen(tester, textScale: 2);
-    for (final shape in FormationShape.values) {
+    final controller = await _pumpScreen(tester, colour: null, textScale: 2);
+    // Every other formation customised, so both kinds of row (badge and
+    // reset button; plain label and the longer subtitle) are laid out.
+    final custom = {
+      for (final (i, shape) in FormationShape.values.indexed)
+        if (i.isEven) shape,
+    };
+    for (final shape in custom) {
       await controller.setColor(shape, _yellow);
     }
     await tester.pumpAndSettle();
@@ -233,21 +316,41 @@ void main() {
       await tester.scrollUntilVisible(_tile(shape), 200, scrollable: list);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: shape.name);
-      final tile = tester.getSize(_tile(shape));
-      expect(tile.height, greaterThanOrEqualTo(48), reason: shape.name);
-      final reset = tester.getSize(
-        find.byKey(ValueKey('formation-color-reset-${shape.name}')),
-      );
-      expect(reset.width, greaterThanOrEqualTo(48), reason: shape.name);
-      expect(reset.height, greaterThanOrEqualTo(48), reason: shape.name);
-      expect(tester.getSize(_ring(shape)).height, 40, reason: shape.name);
-      for (final paragraph in tester.renderObjectList<RenderParagraph>(
+      final tileRect = tester.getRect(_tile(shape));
+      expect(tileRect.height, greaterThanOrEqualTo(48), reason: shape.name);
+      if (custom.contains(shape)) {
+        final reset = tester.getSize(
+          find.byKey(ValueKey('formation-color-reset-${shape.name}')),
+        );
+        expect(reset.width, greaterThanOrEqualTo(48), reason: shape.name);
+        expect(reset.height, greaterThanOrEqualTo(48), reason: shape.name);
+        expect(tester.getSize(_ring(shape)).height, 40, reason: shape.name);
+      } else {
+        expect(_ring(shape), findsNothing, reason: shape.name);
+      }
+      final paragraphs = tester.renderObjectList<RenderParagraph>(
         find.descendant(of: _tile(shape), matching: find.byType(RichText)),
-      )) {
+      );
+      expect(paragraphs.length, greaterThanOrEqualTo(2), reason: shape.name);
+      for (final paragraph in paragraphs) {
+        final what = '${shape.name}: ${paragraph.text.toPlainText()}';
+        // Not truncated or ellipsised: no line limit, and all its lines fit.
+        expect(paragraph.maxLines, isNull, reason: what);
+        expect(paragraph.didExceedMaxLines, isFalse, reason: what);
         expect(
-          paragraph.didExceedMaxLines,
-          isFalse,
-          reason: '${shape.name}: ${paragraph.text.toPlainText()}',
+          paragraph.size.height,
+          greaterThanOrEqualTo(
+            paragraph.getMaxIntrinsicHeight(paragraph.size.width) - 0.5,
+          ),
+          reason: what,
+        );
+        // Not clipped by its row.
+        final rect = paragraph.localToGlobal(Offset.zero) & paragraph.size;
+        expect(
+          tileRect.inflate(0.5).contains(rect.topLeft) &&
+              tileRect.inflate(0.5).contains(rect.bottomRight),
+          isTrue,
+          reason: what,
         );
       }
     }
