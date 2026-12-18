@@ -280,10 +280,11 @@ void main() {
       'githubLight': 0xFF858789,
       'catppuccinLatte': 0xFF7E808A,
       'gruvboxLight': 0xFF847E6C,
-      // Not main's 0xFF828580: the icon is moved toward onSurface, which
-      // #3082 darkened in this palette (approved). The card tier would make
-      // it 0xFF80837F.
-      'everforestLight': 0xFF828480,
+      // Not main's 0xFF828580 from before #3082: the icon is moved toward
+      // onSurface, which #3082 and then CON-1 darkened in this palette (both
+      // approved), and CON-1's change also shifts the outline it starts from.
+      // The card tier would make it 0xFF81837F.
+      'everforestLight': 0xFF848580,
       'rosePineDawn': 0xFF86828C,
       'ayuLight': 0xFF868789,
       'tokyoNightLight': 0xFF737581,
