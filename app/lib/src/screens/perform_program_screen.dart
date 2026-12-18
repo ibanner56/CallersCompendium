@@ -1723,8 +1723,6 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     void setFit(bool value) => setState(() {
       _autoSizeUserSet = true;
       _autoSize = value;
-      // An explicit choice, which closing the walkthrough must not undo.
-      _walkthroughFitIdentity = null;
       if (value) _sizes.fit();
     });
     final activeDance = _danceForSlot(slot);

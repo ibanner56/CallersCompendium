@@ -523,8 +523,6 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
     void setFit(bool value) => setState(() {
       _autoSizeUserSet = true;
       _autoSize = value;
-      // An explicit choice, which closing the walkthrough must not undo.
-      _walkthroughOpenedFitting = false;
       if (value) _sizes.fit();
     });
 
