@@ -7213,6 +7213,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String performJumpOpensAlternate(
+    int alternate,
+    int alternates,
+    String label,
+  ) {
+    return 'Opens alternate $alternate of $alternates: $label';
+  }
+
+  @override
   String performMoveLabelUp(String label) {
     return 'Move \"$label\" up';
   }

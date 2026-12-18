@@ -6964,6 +6964,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String performJumpOpensAlternate(
+    int alternate,
+    int alternates,
+    String label,
+  ) {
+    return '代替 $alternate/$alternates を開きます: $label';
+  }
+
+  @override
   String performMoveLabelUp(String label) {
     return '「$label」を上に移動';
   }

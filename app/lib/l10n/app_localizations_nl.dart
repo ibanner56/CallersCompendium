@@ -7292,6 +7292,15 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String performJumpOpensAlternate(
+    int alternate,
+    int alternates,
+    String label,
+  ) {
+    return 'Opent alternatief $alternate van $alternates: $label';
+  }
+
+  @override
   String performMoveLabelUp(String label) {
     return '“$label” omhoog verplaatsen';
   }

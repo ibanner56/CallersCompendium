@@ -124,8 +124,25 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
   /// across app restarts (consistent with the #373 toggle decision).
   bool _showWalkthrough = false;
 
+  /// Whether the card was auto-fitting when the walkthrough opened. A−/A+
+  /// while it is open size the card and the walkthrough together; closing it
+  /// puts the card back to its automatic fit (#3117 F7, the maintainer's
+  /// decision of 2026-12-18).
+  bool _walkthroughOpenedFitting = false;
+
   void _toggleWalkthrough() {
-    setState(() => _showWalkthrough = !_showWalkthrough);
+    setState(() {
+      _showWalkthrough = !_showWalkthrough;
+      if (_showWalkthrough) {
+        _walkthroughOpenedFitting =
+            _autoSize && _sizes.overrideFor(widget.dance.id) == null;
+      } else {
+        if (_walkthroughOpenedFitting && _autoSize) {
+          _sizes.fitFor(widget.dance.id);
+        }
+        _walkthroughOpenedFitting = false;
+      }
+    });
     // Opened from the app bar with the keyboard, focus would stay on the
     // toolbar button, outside the body that handles the scroll keys. Bring it
     // back so the arrow and Page keys reach the card or the walkthrough.
@@ -506,7 +523,12 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
     void setFit(bool value) => setState(() {
       _autoSizeUserSet = true;
       _autoSize = value;
-      if (value) _sizes.fit();
+      if (value) {
+        _sizes.fit();
+        // From here the card is auto-sizing, so a size chosen while the
+        // walkthrough stays open is undone when it closes (#3117 F7).
+        if (_showWalkthrough) _walkthroughOpenedFitting = true;
+      }
     });
 
     return ColourDanceTheme(
@@ -638,7 +660,12 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
                 focusNode: _bodyFocus,
                 autofocus: true,
                 child: SafeArea(
+                  // Expanded to the body, so the walkthrough panel sits at the
+                  // foot of the screen and has the screen's height to grow
+                  // into, at the card's text size (#3117 F7), however short
+                  // the card is.
                   child: Stack(
+                    fit: StackFit.expand,
                     children: [
                       PerformCard(
                         dance: widget.dance,
@@ -670,6 +697,11 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
                             renderer: widget.renderer,
                             dialect: dialect,
                             onClose: _toggleWalkthrough,
+                            textScale: _autoSize
+                                ? _sizes.current?.scale ??
+                                      _sizes.overrideFor(widget.dance.id) ??
+                                      1.0
+                                : _textScale,
                             scrollController: _walkthroughScroll,
                           ),
                         ),

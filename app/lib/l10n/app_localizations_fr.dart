@@ -7353,6 +7353,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String performJumpOpensAlternate(
+    int alternate,
+    int alternates,
+    String label,
+  ) {
+    return 'Ouvre l’alternative $alternate sur $alternates : $label';
+  }
+
+  @override
   String performMoveLabelUp(String label) {
     return 'Déplacer « $label » vers le haut';
   }
