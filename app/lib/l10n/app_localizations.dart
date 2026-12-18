@@ -10424,7 +10424,7 @@ abstract class AppLocalizations {
   /// Checkbox helper text explaining that an alternate slot is indented under the slot above.
   ///
   /// In en, this message translates to:
-  /// **'Renders indented under the slot above it.'**
+  /// **'Sets as an alternate to the row above it.'**
   String get programsAlternateDanceSubtitle;
 
   /// Generic confirmation button label for finishing an edit dialog.

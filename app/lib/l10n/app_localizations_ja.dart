@@ -6608,7 +6608,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get programsAlternateDanceTitle => '代替ダンス';
 
   @override
-  String get programsAlternateDanceSubtitle => 'その上のスロットの下にインデントして表示されます。';
+  String get programsAlternateDanceSubtitle => '上の行の代替として設定されます。';
 
   @override
   String get commonDone => '完了';

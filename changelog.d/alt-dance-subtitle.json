@@ -1,0 +1,9 @@
+{
+  "id": "alt-dance-subtitle",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "The Alternate dance checkbox in the Edit dance slot dialog now says \"Sets as an alternate to the row above it.\", short enough to stay on one line, in all languages."
+    ]
+  }
+}

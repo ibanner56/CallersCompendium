@@ -9186,7 +9186,7 @@
   "@programsAlternateDanceTitle": {
     "description": "Checkbox label marking a program slot as an alternate dance."
   },
-  "programsAlternateDanceSubtitle": "Renders indented under the slot above it.",
+  "programsAlternateDanceSubtitle": "Sets as an alternate to the row above it.",
   "@programsAlternateDanceSubtitle": {
     "description": "Checkbox helper text explaining that an alternate slot is indented under the slot above."
   },

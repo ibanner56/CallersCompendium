@@ -6870,9 +6870,9 @@
   "@programsAlternateDanceTitle": {
     "x-sourceSha256": "cdcfa025c81969345b4ca8977297142d76aaa541e1ff2a4533fcd0a4ca8a4730"
   },
-  "programsAlternateDanceSubtitle": "Wird eingerückt unter dem darüberliegenden Slot angezeigt.",
+  "programsAlternateDanceSubtitle": "Wird als Alternative zur Zeile darüber festgelegt.",
   "@programsAlternateDanceSubtitle": {
-    "x-sourceSha256": "de1f52822c662c2f0af977f2bb662bcbcd6ac3ad0cdc7a4d1940ff58048fccfb"
+    "x-sourceSha256": "cac25f025993ab41426d61b3a3af225bb051d599ff5a63761faa877a5defaec8"
   },
   "commonDone": "Fertig",
   "@commonDone": {
