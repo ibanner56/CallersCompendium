@@ -2811,21 +2811,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsCollectionRowExampleLabel =>
-      'Example only · not in your collection';
+      'Alleen een voorbeeld · niet in je collectie';
 
   @override
   String get settingsCollectionRowExampleSemantics =>
-      'Example row, not in your collection. It shows how these settings change a dance row.';
+      'Voorbeeldrij, niet in je collectie. Hij laat zien hoe deze instellingen een dansrij veranderen.';
 
   @override
   String get settingsCollectionRowExampleWarningsNote =>
-      'Warnings about unreadable figures always show.';
+      'Waarschuwingen over onleesbare figuren worden altijd getoond.';
 
   @override
-  String get settingsCollectionRowExampleTitle => 'Sample Reel';
+  String get settingsCollectionRowExampleTitle => 'Voorbeeldreel';
 
   @override
-  String get settingsCollectionRowExampleAuthor => 'A. Sample';
+  String get settingsCollectionRowExampleAuthor => 'A. Voorbeeld';
 
   @override
   String get settingsCollectionRowExampleTag => 'Sample tag';
@@ -4562,7 +4562,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get collectionSelectDancesTooltip => 'Dansen selecteren';
 
   @override
-  String get collectionRowDisplayMenuItem => 'Row display…';
+  String get collectionRowDisplayMenuItem => 'Rijweergave…';
 
   @override
   String get collectionManageCustomFieldsTooltip => 'Aangepaste velden beheren';

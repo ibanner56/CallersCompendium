@@ -2797,21 +2797,21 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsCollectionRowExampleLabel =>
-      'Example only · not in your collection';
+      'Kun et eksempel · ikke i din samling';
 
   @override
   String get settingsCollectionRowExampleSemantics =>
-      'Example row, not in your collection. It shows how these settings change a dance row.';
+      'Eksempelrække, ikke i din samling. Den viser, hvordan disse indstillinger ændrer en dansrække.';
 
   @override
   String get settingsCollectionRowExampleWarningsNote =>
-      'Warnings about unreadable figures always show.';
+      'Advarsler om figurer, der ikke kan læses, vises altid.';
 
   @override
-  String get settingsCollectionRowExampleTitle => 'Sample Reel';
+  String get settingsCollectionRowExampleTitle => 'Eksempelreel';
 
   @override
-  String get settingsCollectionRowExampleAuthor => 'A. Sample';
+  String get settingsCollectionRowExampleAuthor => 'A. Eksempel';
 
   @override
   String get settingsCollectionRowExampleTag => 'Sample tag';
@@ -4534,7 +4534,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get collectionSelectDancesTooltip => 'Vælg danse';
 
   @override
-  String get collectionRowDisplayMenuItem => 'Row display…';
+  String get collectionRowDisplayMenuItem => 'Rækkevisning…';
 
   @override
   String get collectionManageCustomFieldsTooltip =>

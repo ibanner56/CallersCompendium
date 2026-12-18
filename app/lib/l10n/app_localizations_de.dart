@@ -2820,21 +2820,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsCollectionRowExampleLabel =>
-      'Example only · not in your collection';
+      'Nur ein Beispiel · nicht in deiner Sammlung';
 
   @override
   String get settingsCollectionRowExampleSemantics =>
-      'Example row, not in your collection. It shows how these settings change a dance row.';
+      'Beispielzeile, nicht in deiner Sammlung. Sie zeigt, wie diese Einstellungen eine Tanzzeile verändern.';
 
   @override
   String get settingsCollectionRowExampleWarningsNote =>
-      'Warnings about unreadable figures always show.';
+      'Warnungen zu nicht lesbaren Figuren werden immer angezeigt.';
 
   @override
-  String get settingsCollectionRowExampleTitle => 'Sample Reel';
+  String get settingsCollectionRowExampleTitle => 'Beispiel-Reel';
 
   @override
-  String get settingsCollectionRowExampleAuthor => 'A. Sample';
+  String get settingsCollectionRowExampleAuthor => 'A. Beispiel';
 
   @override
   String get settingsCollectionRowExampleTag => 'Sample tag';
@@ -4573,7 +4573,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get collectionSelectDancesTooltip => 'Tänze auswählen';
 
   @override
-  String get collectionRowDisplayMenuItem => 'Row display…';
+  String get collectionRowDisplayMenuItem => 'Zeilenanzeige…';
 
   @override
   String get collectionManageCustomFieldsTooltip =>

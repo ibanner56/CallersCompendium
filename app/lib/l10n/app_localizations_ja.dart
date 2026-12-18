@@ -2659,22 +2659,21 @@ class AppLocalizationsJa extends AppLocalizations {
       '各ダンス行に表示する詳細を選択します。既定ではすべての項目が表示されます。';
 
   @override
-  String get settingsCollectionRowExampleLabel =>
-      'Example only · not in your collection';
+  String get settingsCollectionRowExampleLabel => '例のみ · コレクションには含まれません';
 
   @override
   String get settingsCollectionRowExampleSemantics =>
-      'Example row, not in your collection. It shows how these settings change a dance row.';
+      '例の行です。コレクションには含まれません。これらの設定でダンス行がどう変わるかを示します。';
 
   @override
   String get settingsCollectionRowExampleWarningsNote =>
-      'Warnings about unreadable figures always show.';
+      '読み取れないフィギュアの警告は常に表示されます。';
 
   @override
-  String get settingsCollectionRowExampleTitle => 'Sample Reel';
+  String get settingsCollectionRowExampleTitle => 'サンプル・リール';
 
   @override
-  String get settingsCollectionRowExampleAuthor => 'A. Sample';
+  String get settingsCollectionRowExampleAuthor => 'A. サンプル';
 
   @override
   String get settingsCollectionRowExampleTag => 'Sample tag';
@@ -4325,7 +4324,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get collectionSelectDancesTooltip => 'ダンスを選択';
 
   @override
-  String get collectionRowDisplayMenuItem => 'Row display…';
+  String get collectionRowDisplayMenuItem => '行の表示…';
 
   @override
   String get collectionManageCustomFieldsTooltip => 'カスタムフィールドを管理';
