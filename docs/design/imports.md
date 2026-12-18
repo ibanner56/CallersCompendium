@@ -206,14 +206,27 @@ this loop as in the parse loop, so a large batch does not freeze the UI.
   can all be confident. The review computes the #686 comparison for each
   confident candidate against its own stored dance, and shows the one for the
   target the row has chosen (with only one differing candidate, it shows at
-  once). Options whose targets share a title carry the target's credit,
-  figure count and source. Targets that share all of those are offered for
-  neither replace, link nor variation. The commit and Undo were already by
-  target id. The comparison lines use
+  once, until another target is chosen). Options whose targets share a title
+  (ignoring surrounding spaces) carry the target's credit, figure count and
+  source, and so does the overwrite confirmation an Edit asks for. Targets
+  that share all of those, or a same-title group where one target's facts
+  could not be read, are offered for neither replace, link nor variation, as
+  candidates or as possible title matches, and the row says why when that
+  takes an option away. The commit and Undo were already by target id.
+  Implementer's calls: no date is shown (a stored dance's dates are when it
+  was saved here, not when its edition was written), and a withheld target
+  loses its variation option too (its label would read alike, and it links
+  the two dances). The comparison lines use
   `FigureRenderer.renderComparisonSummary`, which adds a stated hey `pass2`
-  (the maintainer's option A); the summary other screens show is unchanged.
-  An added line carries the incoming figure's note for the review to show on
-  demand. Notes stay out of the canonical key (#686/#711).
+  (F27 option A); `renderSummary`, which every other screen and export uses,
+  is unchanged and pinned by a test. Showing the second pair there too would
+  need the shared line reader (`parseFigureLinesFanOut`, behind
+  `parseFreeTextFigureEntry` and the dance-card text reader) to read it back:
+  today it keeps "- then partners pass left" as a note, and the spreadsheet
+  reader shares it. An added line carries the
+  incoming figure's note for the review to show on demand. Notes stay out of
+  the canonical key (#686/#711). The single-dance online dialog and the
+  non-interactive program imports still take the first confident candidate.
 - **Seam for #686.** `confident`/`hasConfidentMatch` is deliberately exposed
   as plain data with no UI/behavior branching baked into `dedupe.dart` — issue
   #686 will layer a richer resolution (a figure-diff "variation?" prompt) on
@@ -2334,7 +2347,8 @@ beats change. The issue's own census, from the maintainer's mirror, counts
   it as an `ArchiveError` with the in-memory `entrySkipped` flag; an entry
   dropped for a value a newer version wrote is listed in `droppedEntities`.
   `GenericJsonAdapter.discover` counts both (`unreadableEntryCount`), for
-  dances and programs only, and raises one `archive_entries_unreadable` batch
+  dances and programs only (implementer's call: those are what the review
+  offers as rows; a skipped choreographer or level is not), and raises one `archive_entries_unreadable` batch
   warning whose `data` holds only `count`. Both the dance path and a shared
   bundle plan through this adapter. The review shows it with the other batch
   warnings, and the completion summary shows **Couldn't read: N** on its own
