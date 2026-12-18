@@ -214,9 +214,9 @@ the slot you reach, even if that dance has a walkthrough too. A long walkthrough
 reads like a long card: **down** and **Page Down** scroll it first, and move on
 only once you can see its end; **up** and **Page Up** scroll back to its top
 before going back. **Left** and **right** change slot straight away. Taps are
-different: while the walkthrough is open, nothing behind it reacts to a tap. A
-tap anywhere outside it, the edge zones included, only closes it and keeps your
-slot, as do **Esc** and its close button. A tap on the walkthrough itself does
+different: while the walkthrough is open, the card behind it does not react to
+a tap. A tap on the card, the edge zones included, only closes the walkthrough
+and keeps your slot, as do **Esc** and its close button. A tap on the walkthrough itself does
 nothing.
 
 Between the two buttons, **Slot N of M** shows where you are. A dance and its

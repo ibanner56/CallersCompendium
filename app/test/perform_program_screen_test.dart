@@ -2863,10 +2863,11 @@ void main() {
       );
     });
 
-    // F6 (#3117, the maintainer's decision of 2026-12-18): every input that
-    // changes the slot stays live while the walkthrough is open, changes the
-    // slot, and closes the walkthrough, which then stays closed on the slot
-    // it lands on even when that dance has a walkthrough too.
+    // F6 (#3117, the maintainer's decisions of 2026-12-18): the footer
+    // buttons, the keys and a pedal stay live while the walkthrough is open,
+    // change the slot, and close the walkthrough, which then stays closed on
+    // the slot it lands on even when that dance has a walkthrough too. A tap
+    // on the card, the edge zones included, only closes it.
     group('slot changes close the walkthrough (#3117 F6)', () {
       const shortWalkthrough = 'A1: neighbours balance and swing.';
       final longWalkthrough = List.generate(

@@ -408,6 +408,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
           ? identity
           : null;
     });
+    if (!_showWalkthrough) return;
     // Opened from the app bar with the keyboard, focus would stay on the
     // toolbar button, outside the body whose keys change slot and close the
     // walkthrough. Bring it back, as single-dance Perform does.
@@ -1899,8 +1900,8 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
             ),
             body: CallbackShortcuts(
               // While the walkthrough overlay is open, the slot keys still
-              // change slot, closing it, as the footer buttons and the edge
-              // zones do (#3117 F6). The vertical keys first read the
+              // change slot, closing it, as the footer buttons do (#3117 F6);
+              // taps on the card, the edge zones included, only close it. The vertical keys first read the
               // walkthrough to its end, as they read a long card; ←/→ change
               // slot at once (bound, too, at the first and last slot: left
               // unbound they would reach the framework's default scroll
