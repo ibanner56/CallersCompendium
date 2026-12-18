@@ -2427,7 +2427,6 @@ void main() {
       await _pump(tester, repos, payload: payload);
       await _toReview(tester);
 
-      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
       for (final id in ['base-1', 'base-2']) {
         expect(find.byKey(ValueKey('import-row-0-link-$id')), findsNothing);
       }

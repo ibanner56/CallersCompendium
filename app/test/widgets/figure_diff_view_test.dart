@@ -220,11 +220,7 @@ void main() {
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
       final result = compare(
         Figure(move: 'swing', params: {'who': 'neighbors'}),
-        Figure(
-          move: 'swing',
-          params: {'who': 'partners'},
-          note: 'long swing',
-        ),
+        Figure(move: 'swing', params: {'who': 'partners'}, note: 'long swing'),
       );
       await _pump(tester, result);
       final added = result.entries.singleWhere((e) => e.note.isNotEmpty);
