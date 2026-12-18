@@ -1,13 +1,13 @@
 # Claude code review, requested per pull request.
 #
 # Claude is the default reviewer, but nothing here runs on a PR unless someone
-# with write access applies the `review: claude` label (the action rejects any
-# actor whose repository permission is not write or admin, so triage is not
+# with write access applies the `review: claude` label (any actor whose
+# repository permission is not write or admin is rejected, so triage is not
 # enough). While the label is on the PR, every push by a human is reviewed
 # again, so each round lands on the new head the way
 # `tools/ci/check_pr_review_gates.py review` expects. A push by a non-human
-# actor (such as Copilot) still starts a run, but the action's actor check
-# fails it: no review is posted, and the `claude-review` check goes red on that
+# actor (such as Copilot) still starts a run, but the actor check fails it:
+# no review is posted, and the `claude-review` check goes red on that
 # head. Someone with write access can remove and re-apply the label to get a
 # review of that head, but the new round is a new check suite, so the red run
 # stays in the gate's view and the CI gate fails until a human pushes a newer
@@ -102,7 +102,9 @@
 # Who pays for a round: the Console API key (`ANTHROPIC_API_KEY`, the monthly
 # API credits) first, the Claude subscription (`CLAUDE_CODE_OAUTH_TOKEN`)
 # when that cannot. Before the round, a one-token request with the API key
-# (`credit-probe`) checks that the key can be billed. If it can, the round runs
+# (`credit-probe`) checks that the key can be billed. It runs only after the
+# workflow's own actor check (`actor-check`), so a run that the action would
+# refuse spends nothing on either credential. If it can, the round runs
 # on the key (`api-run`); if that run fails, and no review of the head was
 # posted during it, the round runs again on the subscription (`sub-run`). If
 # the probe fails, the round runs on the subscription alone. Either way the
@@ -449,6 +451,47 @@ jobs:
             sleep $((attempt * 2))
           done
           echo "::warning::could not read earlier reviews; the review check falls back to the round's start time"
+
+      # The action's actor checks, run here first so that a run the action
+      # would refuse spends nothing, not even the credit check's one token.
+      # The action requires the actor (`github.actor`) to have write or admin
+      # permission (`checkWritePermissions`) and to be a `User` account,
+      # since this workflow sets no allowed_bots (`checkHumanActor`); see its
+      # src/github/validation/. A GitHub App such as Copilot is "not a user"
+      # to the permission endpoint and is refused. The step fails the job
+      # when it refuses, as the action did, and when it cannot read the
+      # permission (the action throws then too). Re-check against the action
+      # when the pin moves.
+      - name: Check that the actor may start a round
+        id: actor-check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -uo pipefail
+          out=""
+          for attempt in 1 2 3; do
+            if out=$(gh api "repos/${REPO}/collaborators/${ACTOR}/permission" \
+                       --jq '"\(.permission) \(.user.type)"' 2>&1); then
+              break
+            fi
+            case "${out}" in
+              *"is not a user"*|*"Not Found"*) out="none not-a-user"; break ;;
+            esac
+            if [ "${attempt}" -eq 3 ]; then
+              echo "::error::could not read the repository permission of ${ACTOR}: ${out}"
+              exit 1
+            fi
+            sleep $((attempt * 2))
+          done
+          read -r level type <<< "${out}"
+          if { [ "${level}" = admin ] || [ "${level}" = write ]; } && [ "${type}" = User ]; then
+            echo "${ACTOR} is a User with ${level} access; the round may start."
+          else
+            echo "::error::${ACTOR} (permission ${level}, account ${type}) may not start a review round; no credential was used."
+            exit 1
+          fi
 
       # Which credential pays for this round: see "Who pays for a round" in the
       # header. A one-token request asks whether the Console API key can still
