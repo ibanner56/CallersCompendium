@@ -140,7 +140,9 @@ jobs:
         && github.run_id || 'round' }}
       cancel-in-progress: true
     # A round that runs this long is stuck (or the model is looping), not slow.
-    timeout-minutes: 30
+    # Each review run has its own 30-minute limit; the job's allows for both
+    # (an API-key run that fails late, then the subscription run).
+    timeout-minutes: 65
     # Only when the label is present, not on a draft, and not on a fork (whose
     # runs receive no secrets). A `labeled` event for some other label must
     # not start a round on its own.
@@ -460,7 +462,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           set -u
-          status=000
+          status="no key set"
           if [ -n "${ANTHROPIC_API_KEY}" ]; then
             status=$(printf 'x-api-key: %s\n' "${ANTHROPIC_API_KEY}" |
               curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
@@ -468,12 +470,13 @@ jobs:
                 -H 'anthropic-version: 2023-06-01' \
                 -H 'content-type: application/json' \
                 --data '{"model":"claude-haiku-4-5","max_tokens":1,"messages":[{"role":"user","content":"ping"}]}' \
-                https://api.anthropic.com/v1/messages) || status=000
+                https://api.anthropic.com/v1/messages) || true
           fi
-          if [ "${status}" = "200" ]; then
+          case "${status}" in [0-9][0-9][0-9]) status="HTTP ${status}" ;; esac
+          if [ "${status}" = "HTTP 200" ]; then
             echo "has_credit=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::The API key probe got HTTP ${status}; this round runs on the Claude subscription."
+            echo "::notice::The API key probe got ${status}; this round runs on the Claude subscription."
             echo "has_credit=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -484,6 +487,7 @@ jobs:
         id: api-run
         if: steps.credit-probe.outputs.has_credit == 'true'
         continue-on-error: true
+        timeout-minutes: 30
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -548,7 +552,10 @@ jobs:
       # so without this the fallback round would find the BASE copies under
       # .claude-pr/, where the prompt says the PR's are. Put the checkout's own
       # (PR-merged) copies back first. The list is the pinned action's
-      # `SENSITIVE_PATHS`; re-check it when the pin moves.
+      # `SENSITIVE_PATHS`; re-check it when the pin moves. This is the first
+      # git command after a Claude session, which had Write and so could have
+      # planted a hook in .git/hooks (a path checkout runs post-checkout), so
+      # hooks are off for it, as the action does for its own git calls.
       - name: Put the PR's config paths back for the fallback round
         if: steps.api-run.outcome == 'failure' && steps.api-posted.outputs.posted != 'true'
         run: |
@@ -556,8 +563,8 @@ jobs:
           for p in .claude .mcp.json .claude.json .gitmodules .ripgreprc \
                    CLAUDE.md CLAUDE.local.md AGENTS.md .husky; do
             rm -rf -- "${p}"
-            if git cat-file -e "HEAD:${p}" 2>/dev/null; then
-              git checkout HEAD -- "${p}"
+            if git -c core.hooksPath=/dev/null cat-file -e "HEAD:${p}" 2>/dev/null; then
+              git -c core.hooksPath=/dev/null checkout HEAD -- "${p}"
             fi
           done
 
@@ -568,6 +575,7 @@ jobs:
         if: >-
           steps.credit-probe.outputs.has_credit != 'true' ||
           (steps.api-run.outcome == 'failure' && steps.api-posted.outputs.posted != 'true')
+        timeout-minutes: 30
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -617,7 +625,8 @@ jobs:
       # Only for a failed round in which Claude finished: the log hides the
       # model's turns, and the file is gone once the runner is. Token values
       # are replaced first (see the header). Both runs write the same file, so
-      # after a fallback this is `sub-run`'s transcript.
+      # after a fallback this is normally `sub-run`'s transcript, or still
+      # `api-run`'s if `sub-run` failed before its session started.
       - name: Redact the transcript of a failed round
         id: redact
         if: failure() && (steps.api-run.outputs.execution_file != '' || steps.sub-run.outputs.execution_file != '')
