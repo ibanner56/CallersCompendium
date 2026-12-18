@@ -3564,7 +3564,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsCallingHistoryWhatCountsHeader =>
-      'Calling history: what counts';
+      'Historique d’appel : ce qui compte';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3572,7 +3572,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Détermine ce qui compte comme appelé. Activé : seuls les créneaux marqués comme joués comptent partout où l’historique d’appel est lu : la liste d’historique, le compteur ×N, le filtre Appelé et le tri par dernier appel. Désactivé : un créneau compte dès que son programme contient la danse. Prioritaire sur les quatre réglages ci-dessous.';
+      'Détermine ce qui compte comme appelé. Activé : seuls les créneaux marqués comme joués comptent partout où l’historique d’appel est lu : la liste d’historique, le compteur ×N, le filtre Appelé et le tri par dernier appel. Désactivé : un créneau compte dès que son programme contient la danse. Un créneau exclu ainsi reste exclu, quels que soient les réglages de datation et de tri.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -3596,15 +3596,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsGeneralRequireEventDateForHistorySubtitle =>
-      'Détermine ce qui compte comme appelé. Activé : un programme sans date d’événement ne compte nulle part dans l’historique d’appel tant que vous ne lui en donnez pas une. Les programmes dupliqués et reçus arrivent sans date. Désactivé : un programme compte, qu’il ait une date ou non. Prioritaire sur les quatre réglages ci-dessous.';
+      'Détermine ce qui compte comme appelé. Activé : un programme sans date d’événement ne compte nulle part dans l’historique d’appel tant que vous ne lui en donnez pas une. Les programmes dupliqués et reçus arrivent sans date. Désactivé : un programme compte, qu’il ait une date ou non. Un programme exclu ainsi reste exclu, quels que soient les réglages de datation et de tri.';
 
   @override
   String get settingsCallingHistoryDateSortHeader =>
-      'Calling history: how to date and sort';
+      'Historique d’appel : datation et tri';
 
   @override
   String get settingsCallingHistoryProgramControlsHeader =>
-      'Calling history: controls on a program';
+      'Historique d’appel : commandes d’un programme';
 
   @override
   String get settingsRecencyRequireEventDateTitle =>
@@ -5957,7 +5957,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get callingHistoryRequireMarksOnHelp =>
-      'Require \"mark performed\" for calling history is on, so only marked slots count. This changes inclusion; it does not add or remove marks.';
+      'Exiger « marquer comme joué » pour l’historique d’appel est activé : seuls les créneaux marqués comptent. Cela change les éléments inclus ; aucune marque n’est ajoutée ni supprimée.';
 
   @override
   String get callingHistoryPrimaryRule =>
@@ -6010,11 +6010,11 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'In $count programs, but none of them counts under your calling history settings.',
+          'Dans $count programmes, mais aucun ne compte selon vos réglages d’historique d’appel.',
       one:
-          'In 1 program, but it doesn\'t count under your calling history settings.',
+          'Dans $count programme, mais il ne compte pas selon vos réglages d’historique d’appel.',
     );
-    return '$_temp0 About calling history explains why.';
+    return '$_temp0 À propos de l’historique d’appel explique pourquoi.';
   }
 
   @override
@@ -10708,7 +10708,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get danceEditorChoreographerDetailsIntro =>
-      'Ces détails sont partagés entre toutes les danses créditées à cet auteur. L’e-mail, le lieu et la mention « décédé(e) » sont privés — stockés uniquement sur cet appareil, jamais partagés ni exportés.';
+      'Ces détails sont partagés entre toutes les danses créditées à cet auteur. L’e-mail, le lieu et la mention « décédé(e) » sont privés : ils ne figurent dans rien de ce que vous partagez, ni dans la synchronisation des appareils. Votre propre sauvegarde les contient.';
 
   @override
   String get danceEditorNameRequiredLabel => 'Nom';

@@ -3330,8 +3330,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'プログラムをパフォームするとき、空でないスロットごとのコーラーメモをダンス名の上に表示します。';
 
   @override
-  String get settingsCallingHistoryWhatCountsHeader =>
-      'Calling history: what counts';
+  String get settingsCallingHistoryWhatCountsHeader => 'コーリング履歴：数える対象';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3339,7 +3338,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      '「コール済み」とみなす範囲を決めます。オンにすると、コーリング履歴を参照するすべての場所（履歴リスト、コール回数 ×N、コール済みフィルター、最終コール順）で、「実施済み」とマークされたスロットのみが数えられます。オフにすると、プログラムにそのダンスが含まれていればスロットが数えられます。下の4つの設定より優先されます。';
+      '「コール済み」とみなす範囲を決めます。オンにすると、コーリング履歴を参照するすべての場所（履歴リスト、コール回数 ×N、コール済みフィルター、最終コール順）で、「実施済み」とマークされたスロットのみが数えられます。オフにすると、プログラムにそのダンスが含まれていればスロットが数えられます。この設定で除外されたスロットは、日付と並び順の設定にかかわらず除外されたままです。';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle => '「実施済み」切り替えを表示';
@@ -3361,15 +3360,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsGeneralRequireEventDateForHistorySubtitle =>
-      '「コール済み」とみなす範囲を決めます。オンにすると、イベント日のないプログラムは、日付を設定するまでコーリング履歴を参照するどの場所でも数えられません。複製したプログラムや受け取ったプログラムは日付なしで追加されます。オフにすると、日付の有無にかかわらずプログラムが数えられます。下の4つの設定より優先されます。';
+      '「コール済み」とみなす範囲を決めます。オンにすると、イベント日のないプログラムは、日付を設定するまでコーリング履歴を参照するどの場所でも数えられません。複製したプログラムや受け取ったプログラムは日付なしで追加されます。オフにすると、日付の有無にかかわらずプログラムが数えられます。この設定で除外されたプログラムは、日付と並び順の設定にかかわらず除外されたままです。';
 
   @override
-  String get settingsCallingHistoryDateSortHeader =>
-      'Calling history: how to date and sort';
+  String get settingsCallingHistoryDateSortHeader => 'コーリング履歴：日付と並び順';
 
   @override
-  String get settingsCallingHistoryProgramControlsHeader =>
-      'Calling history: controls on a program';
+  String get settingsCallingHistoryProgramControlsHeader => 'コーリング履歴：プログラム上の操作';
 
   @override
   String get settingsRecencyRequireEventDateTitle => '新しさは日付のあるプログラムのみ対象';
@@ -5616,7 +5613,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get callingHistoryRequireMarksOnHelp =>
-      'Require \"mark performed\" for calling history is on, so only marked slots count. This changes inclusion; it does not add or remove marks.';
+      'コーリング履歴には「実施済み」マークが必要がオンなので、マークのあるスロットだけが数えられます。対象となるスロットが変わるだけで、マークの追加や削除は行われません。';
 
   @override
   String get callingHistoryPrimaryRule =>
@@ -5664,12 +5661,9 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'In $count programs, but none of them counts under your calling history settings.',
-      one:
-          'In 1 program, but it doesn\'t count under your calling history settings.',
+      other: '$count件のプログラムに含まれていますが、コーリング履歴の設定ではどれも数えられません。',
     );
-    return '$_temp0 About calling history explains why.';
+    return '$_temp0 理由はコーリング履歴についてで確認できます。';
   }
 
   @override
@@ -10147,7 +10141,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get danceEditorChoreographerDetailsIntro =>
-      'これらの詳細は、この作者のすべてのダンスで共有されます。メール、場所、故人の印はプライベートです — このデバイスにのみ保存され、共有またはエクスポートされることはありません。';
+      'これらの詳細は、この作者のすべてのダンスで共有されます。メール、場所、故人の印はプライベートです。共有するものにもデバイス同期にも含まれません。ご自身のバックアップには含まれます。';
 
   @override
   String get danceEditorNameRequiredLabel => '名前';

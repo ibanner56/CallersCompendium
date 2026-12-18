@@ -3501,7 +3501,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsCallingHistoryWhatCountsHeader =>
-      'Calling history: what counts';
+      'Kaldshistorik: hvad der tæller';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3509,7 +3509,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Afgør, hvad der tæller som kaldt. Når aktiveret tæller kun slots markeret som fremført overalt, hvor kaldshistorik bruges: historiklisten, antal kald (×N), Kaldt-filteret og sorteringen efter sidst kaldt. Når deaktiveret tæller et slot, så snart dets program indeholder dansen. Har forrang over de fire indstillinger nedenfor.';
+      'Afgør, hvad der tæller som kaldt. Når aktiveret tæller kun slots markeret som fremført overalt, hvor kaldshistorik bruges: historiklisten, antal kald (×N), Kaldt-filteret og sorteringen efter sidst kaldt. Når deaktiveret tæller et slot, så snart dets program indeholder dansen. Et slot, som dette udelader, forbliver udeladt, uanset hvad indstillingerne for datering og sortering siger.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -3533,15 +3533,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralRequireEventDateForHistorySubtitle =>
-      'Afgør, hvad der tæller som kaldt. Når aktiveret tæller et program uden begivenhedsdato ingen steder, hvor kaldshistorik bruges, før du giver det en. Duplikerede og modtagne programmer kommer uden dato. Når deaktiveret tæller et program, uanset om det har en dato. Har forrang over de fire indstillinger nedenfor.';
+      'Afgør, hvad der tæller som kaldt. Når aktiveret tæller et program uden begivenhedsdato ingen steder, hvor kaldshistorik bruges, før du giver det en. Duplikerede og modtagne programmer kommer uden dato. Når deaktiveret tæller et program, uanset om det har en dato. Et program, som dette udelader, forbliver udeladt, uanset hvad indstillingerne for datering og sortering siger.';
 
   @override
   String get settingsCallingHistoryDateSortHeader =>
-      'Calling history: how to date and sort';
+      'Kaldshistorik: datering og sortering';
 
   @override
   String get settingsCallingHistoryProgramControlsHeader =>
-      'Calling history: controls on a program';
+      'Kaldshistorik: knapper på et program';
 
   @override
   String get settingsRecencyRequireEventDateTitle =>
@@ -5881,7 +5881,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get callingHistoryRequireMarksOnHelp =>
-      'Require \"mark performed\" for calling history is on, so only marked slots count. This changes inclusion; it does not add or remove marks.';
+      'Kræv \"markeret som fremført\" til kaldshistorik er slået til, så kun markerede slots tæller. Det ændrer, hvad der medregnes; det tilføjer eller fjerner ikke markeringer.';
 
   @override
   String get callingHistoryPrimaryRule =>
@@ -5934,11 +5934,11 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'In $count programs, but none of them counts under your calling history settings.',
+          'I $count programmer, men ingen af dem tæller med dine indstillinger for kaldshistorik.',
       one:
-          'In 1 program, but it doesn\'t count under your calling history settings.',
+          'I 1 program, men det tæller ikke med dine indstillinger for kaldshistorik.',
     );
-    return '$_temp0 About calling history explains why.';
+    return '$_temp0 Om kaldshistorik forklarer hvorfor.';
   }
 
   @override
@@ -10569,7 +10569,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorChoreographerDetailsIntro =>
-      'Disse detaljer deles på tværs af alle danse krediteret til denne forfatter. E-mail, placering og markeringen som afdød er private – gemmes kun på denne enhed og deles eller eksporteres aldrig.';
+      'Disse detaljer deles på tværs af alle danse krediteret til denne forfatter. E-mail, placering og markeringen som afdød er private: de indgår ikke i noget, du deler, eller i Enhedssynkronisering. Din egen sikkerhedskopi indeholder dem.';
 
   @override
   String get danceEditorNameRequiredLabel => 'Navn';

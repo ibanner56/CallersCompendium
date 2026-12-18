@@ -3526,7 +3526,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsCallingHistoryWhatCountsHeader =>
-      'Calling history: what counts';
+      'Callerhistorie: wat telt';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3534,7 +3534,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Bepaalt wat als gecalld telt. Als ingeschakeld, tellen alleen slots die als uitgevoerd zijn gemarkeerd overal waar callerhistorie wordt gelezen: de historielijst, het aantal calls (×N), het filter Gecalld en de sortering op laatst gecalld. Als uitgeschakeld, telt een slot zodra het programma de dans bevat. Gaat vóór de vier instellingen hieronder.';
+      'Bepaalt wat als gecalld telt. Als ingeschakeld, tellen alleen slots die als uitgevoerd zijn gemarkeerd overal waar callerhistorie wordt gelezen: de historielijst, het aantal calls (×N), het filter Gecalld en de sortering op laatst gecalld. Als uitgeschakeld, telt een slot zodra het programma de dans bevat. Een slot dat hierdoor wegvalt, blijft weg, wat de instellingen voor dateren en sorteren ook zeggen.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -3558,15 +3558,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsGeneralRequireEventDateForHistorySubtitle =>
-      'Bepaalt wat als gecalld telt. Als ingeschakeld, telt een programma zonder eventdatum nergens mee in de callerhistorie tot je het een datum geeft. Gedupliceerde en ontvangen programma’s komen zonder datum binnen. Als uitgeschakeld, telt een programma mee, of het nu een datum heeft of niet. Gaat vóór de vier instellingen hieronder.';
+      'Bepaalt wat als gecalld telt. Als ingeschakeld, telt een programma zonder eventdatum nergens mee in de callerhistorie tot je het een datum geeft. Gedupliceerde en ontvangen programma’s komen zonder datum binnen. Als uitgeschakeld, telt een programma mee, of het nu een datum heeft of niet. Een programma dat hierdoor wegvalt, blijft weg, wat de instellingen voor dateren en sorteren ook zeggen.';
 
   @override
   String get settingsCallingHistoryDateSortHeader =>
-      'Calling history: how to date and sort';
+      'Callerhistorie: dateren en sorteren';
 
   @override
   String get settingsCallingHistoryProgramControlsHeader =>
-      'Calling history: controls on a program';
+      'Callerhistorie: knoppen bij een programma';
 
   @override
   String get settingsRecencyRequireEventDateTitle =>
@@ -5909,7 +5909,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get callingHistoryRequireMarksOnHelp =>
-      'Require \"mark performed\" for calling history is on, so only marked slots count. This changes inclusion; it does not add or remove marks.';
+      '“Markeer als uitgevoerd” vereisen voor callerhistorie staat aan, dus alleen gemarkeerde slots tellen. Dit verandert wat meetelt; het voegt geen markeringen toe en verwijdert ze niet.';
 
   @override
   String get callingHistoryPrimaryRule =>
@@ -5960,11 +5960,11 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'In $count programs, but none of them counts under your calling history settings.',
+          'In $count programma’s, maar geen ervan telt mee volgens je instellingen voor callerhistorie.',
       one:
-          'In 1 program, but it doesn\'t count under your calling history settings.',
+          'In 1 programma, maar het telt niet mee volgens je instellingen voor callerhistorie.',
     );
-    return '$_temp0 About calling history explains why.';
+    return '$_temp0 Over callerhistorie legt uit waarom.';
   }
 
   @override
@@ -10627,7 +10627,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get danceEditorChoreographerDetailsIntro =>
-      'Deze details zijn gedeeld over elke dans op naam van deze auteur. E-mail, locatie en de markering “overleden” zijn privé — alleen opgeslagen op dit apparaat en nooit gedeeld of geëxporteerd.';
+      'Deze details zijn gedeeld over elke dans op naam van deze auteur. E-mail, locatie en de markering “overleden” zijn privé: ze zitten niet in iets wat je deelt en niet in Apparaatsynchronisatie. Je eigen back-up bevat ze wel.';
 
   @override
   String get danceEditorNameRequiredLabel => 'Naam';

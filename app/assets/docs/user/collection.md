@@ -94,7 +94,7 @@ appears once your collection has a dance. You can sort by:
   dance is dated by its program's event date, else when its slot was marked
   performed, else when the program was last changed. Dances you have not called
   come last. Two settings under
-  [Recency and history order](./settings.md#recency-and-history-order) can leave
+  [How to date and sort](./settings.md#how-to-date-and-sort) can leave
   undated programs, or slots not marked performed, out of this date: a dance
   whose only calls are left out then sorts with the dances you have not called,
   and still shows its ×N count.
@@ -375,7 +375,7 @@ them and two more choices narrow what counts as a call:
   next month's program is not "not called within 3 months". By default only
   programs with an event date fall in a window; a program with no event date
   counts as called but never as recent. Two settings under
-  [Recency and history order](./settings.md#recency-and-history-order) change
+  [How to date and sort](./settings.md#how-to-date-and-sort) change
   that: turn off *Recency only counts dated programs* to date an undated program
   by the mark-performed time or its last edit, or turn on *Recency only counts
   slots marked performed* to skip slots you did not mark.
@@ -728,7 +728,7 @@ From the detail view you can:
   larks and robins) — see [Share, print & export](./sharing.md#which-words-a-dance-export-uses).
 - **Perform this dance** — open it in [Perform mode](./glossary.md#perform-mode),
   the large-print calling view, to call it on its own.
-- **Delete dance** — see [Keep your collection tidy](#keep-your-collection-tidy).
+- **Delete dance** — see [Delete a dance](#delete-a-dance).
 
 On a tablet or computer, **Perform** (a labeled button), **Share** and **Add to
 program** sit in the title bar; the dialect choice, **Duplicate**, **Re-import**
@@ -819,43 +819,55 @@ undone.
   tags or create new ones, and the change can be undone. The same menu also
   has **Duplicate**, **Add to program** and **Delete**. On a computer,
   right-clicking a row opens it too.
-- **Delete** a dance and it is only *soft-deleted* — an **Undo** option appears
-  right away, and the dance moves to a **Recently deleted** area rather than
-  vanishing. To delete several at once, select them and use **Delete** at the
-  bottom of **More batch actions** (see
-  [Change many dances at once](#change-many-dances-at-once)).
-- **Restore or remove** from **Recently deleted** (in the **More actions**
-  menu on the **Collection** page) — bring a dance back, or delete
-  it permanently when you are sure. Anything left there is purged automatically
-  after 30 days; you can choose a longer window, or never, in
-  [Settings](./settings.md#recently-deleted).
-  - If you use [Device Sync](./device-sync.md), a dance it has already
-    shared can't disappear outright, or your other devices would send it back. When
-    you delete one permanently, its title, notes, figures and everything else
-    are erased, here and on your other devices when they next sync, and it
-    leaves Recently deleted. Only a small deletion record is kept, with no
-    names or text, so your other devices delete it too. A program that
-    included the dance keeps its title as a line of text, as it does for any
-    dance that is gone for good. Programs work the same way.
-  - If another device permanently deleted a dance while **Recently deleted**
-    was open here, tapping **Restore** on it restores nothing and shows no
-    "restored" message. The entry disappears when the list refreshes.
-  - A device still on an older version of the app shows that deletion record
-    in its Recently deleted as an untitled "—" entry until you update it. Don't
-    restore it there: it is empty.
-  - If another device added the dance to a program before it heard about the
-    deletion, that slot shows "Deleted dance" instead, because the title is
-    already gone. Sharing that program sends the words "Deleted dance" in
-    that slot, not an empty dance.
-  - A shared dance left in Recently deleted is cleared the same way when the
-    window you chose in Settings runs out, on all your devices. One
-    difference: while a program or another dance still includes it, it keeps
-    its title, which they show, and they are left exactly as they are. The
-    title goes once nothing includes the dance.
-  - A dance in Recently deleted doesn't stop you deleting its level or a custom
-    field it uses. Restoring the dance brings back any you deleted meanwhile,
-    so it returns as it was. A restored program brings back its saved
-    [venue](./settings.md#venues) the same way.
+
+### Delete a dance
+
+Delete a dance from the actions menu on its row, or from its detail view. It is
+only *soft-deleted*: an **Undo** option appears right away, and the dance moves
+to **Recently deleted** rather than vanishing. To delete several at once,
+select them and use **Delete** at the bottom of **More batch actions** (see
+[Change many dances at once](#change-many-dances-at-once)).
+
+### Restore a deleted dance
+
+1. On the **Collection** page, open **⋮ More actions**.
+2. Choose **Recently deleted**.
+3. Choose **Restore** on the dance. It comes back as it was.
+
+In **Recently deleted** you can also delete a dance permanently when you are
+sure. Anything left there is removed automatically after 30 days; you can
+choose a longer window, or never, in
+[Settings ▸ General ▸ Recently deleted](./settings.md#recently-deleted).
+Programs work the same way: on the **Programs** page, open **⋮ More actions**
+and choose **Recently deleted**.
+
+- If you use [Device Sync](./device-sync.md), a dance it has already
+  shared can't disappear outright, or your other devices would send it back. When
+  you delete one permanently, its title, notes, figures and everything else
+  are erased, here and on your other devices when they next sync, and it
+  leaves Recently deleted. Only a small deletion record is kept, with no
+  names or text, so your other devices delete it too. A program that
+  included the dance keeps its title as a line of text, as it does for any
+  dance that is gone for good. Programs work the same way.
+- If another device permanently deleted a dance while **Recently deleted**
+  was open here, tapping **Restore** on it restores nothing and shows no
+  "restored" message. The entry disappears when the list refreshes.
+- A device still on an older version of the app shows that deletion record
+  in its Recently deleted as an untitled "—" entry until you update it. Don't
+  restore it there: it is empty.
+- If another device added the dance to a program before it heard about the
+  deletion, that slot shows "Deleted dance" instead, because the title is
+  already gone. Sharing that program sends the words "Deleted dance" in
+  that slot, not an empty dance.
+- A shared dance left in Recently deleted is cleared the same way when the
+  window you chose in Settings runs out, on all your devices. One
+  difference: while a program or another dance still includes it, it keeps
+  its title, which they show, and they are left exactly as they are. The
+  title goes once nothing includes the dance.
+- A dance in Recently deleted doesn't stop you deleting its level or a custom
+  field it uses. Restoring the dance brings back any you deleted meanwhile,
+  so it returns as it was. A restored program brings back its saved
+  [venue](./settings.md#venues) the same way.
 
 ### Change many dances at once
 

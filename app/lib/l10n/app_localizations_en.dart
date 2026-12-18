@@ -10524,7 +10524,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get danceEditorChoreographerDetailsIntro =>
-      'These details are shared across every dance credited to this author. Email, location, and the deceased mark are private — stored only on this device and never shared or exported.';
+      'These details are shared across every dance credited to this author. Email, location, and the deceased mark are private: not included in anything you share or in Device Sync. Your own backup includes them.';
 
   @override
   String get danceEditorNameRequiredLabel => 'Name';
