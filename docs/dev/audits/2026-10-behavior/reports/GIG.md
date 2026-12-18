@@ -165,6 +165,7 @@ settings.md:298-300 says the choice "controls how program event dates appear". C
 - A venue rename reaches history rows and the summary (#944 handling in `calling_history_section.dart`).
 - Event dates are stored as UTC midnight and shown without conversion in the list and summary, so the right calendar day is shown.
 - `hideAlternates` is applied consistently to the summary, text and PDF via `outputGrouped`. Perform intentionally shows every slot, as documented.
+  - *Correction, 2026-12-18:* since #3096 the program summary no longer uses `outputGrouped` for this. With Hide alternates on it keeps alternates marked performed visible and hides only the unmarked ones (`program_summary_screen.dart`). The set list, PDF and exports still use `outputGrouped`. The line above is the finding as audited.
 - Matrix alternates are compared against neighbouring groups and not against each other, as documented.
 - Perform is reachable from the builder, the summary (wide and narrow) and dance detail. It is not on collection rows or search results, which matches ux.md.
 

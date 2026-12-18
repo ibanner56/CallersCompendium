@@ -8669,7 +8669,7 @@ abstract class AppLocalizations {
   /// **'Delete dance'**
   String get danceDeleteTooltip;
 
-  /// Tooltip for the dance detail overflow (⋮) menu on narrow layouts.
+  /// Tooltip for the overflow (⋮) menu on the dance detail, dance editor, dance list and programs list screens.
   ///
   /// In en, this message translates to:
   /// **'More actions'**
