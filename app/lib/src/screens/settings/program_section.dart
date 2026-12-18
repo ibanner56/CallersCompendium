@@ -508,9 +508,9 @@ class _ProgramView extends StatelessWidget {
   final int venueCallCount;
   final ValueChanged<int> onVenueCallCountChanged;
 
-  /// The resolved recency and history-order toggles, shown under their own
-  /// header so the two global gates above (which decide what counts) read apart
-  /// from these four (which only date and order).
+  /// The resolved recency and history-order toggles, shown under the "how to
+  /// date and sort" header so the settings above it (which decide what
+  /// counts) read apart from these four (which only date and order).
   final CallingHistoryTracking tracking;
   final ValueChanged<bool> onRecencyRequireEventDateChanged;
   final ValueChanged<bool> onRecencyRequirePerformedChanged;
