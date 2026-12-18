@@ -92,8 +92,12 @@ evidence about the world. See
 ## Requesting a Claude review
 
 Apply the label. The label is the request, and whoever applies it needs write
-access to the repository: the action rejects any other actor, so triage access,
-which is enough to label a PR, is not enough to start a round:
+access to the repository: the workflow's actor check rejects any other actor,
+so triage access, which is enough to label a PR, is not enough to start a
+round. That check mirrors the action's own (write or admin access, on a human
+`User` account) and runs before either Claude credential is used, so a refused
+run costs nothing. If it cannot read the actor's permission after three tries,
+it fails the job the same way:
 
 ```sh
 gh pr edit <PR_NUMBER> --add-label "review: claude"
@@ -102,18 +106,24 @@ gh pr edit <PR_NUMBER> --add-label "review: claude"
 [`claude-code-review.yml`](../../../.github/workflows/claude-code-review.yml)
 then reviews the head. It **reviews again on every push by a human** while the
 label stays on, so freshness takes care of itself. A push by a non-human actor,
-such as Copilot, fails the action's actor check: no round runs, the
+such as Copilot, fails the actor check: no round runs, the
 `claude-review` check on that head goes red (so `check_pr_review_gates.py ci`
 fails on it), and the head has no Claude review. Have someone with write access
 remove the label and add it back to start a round on that head. That round
 reviews the head, but it runs as a new check suite, so the red run stays in
 the gate's view (see [Retrying a failed round](#retrying-a-failed-round)) and
 `ci` keeps failing until the next push by a human moves the head. Whether
-re-running the red run instead would pass the action's actor check is
+re-running the red run instead would pass the actor check is
 untested. To re-request a review of a head whose last round succeeded, remove
 the label and add it back; that adds no red run. To stop further rounds,
-remove the label. Each round costs a model run on the maintainer's Claude
-subscription, so remove the label once you no longer need reviews.
+remove the label. Each round costs a model run, so remove the label once you
+no longer need reviews. A round is billed to the Console API key (the
+monthly API credits) when a one-token request shows the key can still be
+billed, and to the maintainer's Claude subscription otherwise. When the
+API-key run fails, the job looks for a `claude[bot]` review of the head newer
+than the round's start: if there is one, the round is done; if not, it runs
+again on the subscription. If the job cannot read the PR's reviews at that
+point, it runs the fallback anyway, so that head can get two reviews.
 
 A round can also end with Claude finished and no review posted: the model ends
 its turn without submitting (#1893 had three such rounds). The job then fails
@@ -127,7 +137,9 @@ the step.
 ### Retrying a failed round
 
 When a round on the current head failed (no review posted, the action
-erroring, or, as on #2222, the maintainer's usage limit cutting it off),
+erroring, or, as on #2222, the maintainer's subscription usage limit cutting
+it off, which can now happen only on a round that fell back to the
+subscription),
 **re-run the failed job; do not remove the label and add it back.** The
 reason is how the `ci` gate sees check runs. It reads the head's check runs
 from the REST API, whose default `filter=latest` keeps the newest run of each
@@ -165,13 +177,19 @@ push starts its own round, and the failed run is on a superseded commit,
 which `ci` does not read.
 
 By default the action hides
-the model's turns from the log, so a round with no review, or one where the
-action failed after Claude ran (at the 80-turn limit, for example), uploads its
-transcript as a `claude-review-transcript-<attempt>` artifact on the run, kept
-for 7 days. The Claude token's value and anything shaped like an Anthropic or
-GitHub token are replaced before upload, but the repository is public, so any
-signed-in GitHub user can download it. A round stopped by the 30-minute timeout,
-or cancelled by a newer push, writes no transcript.
+the model's turns from the log, so a failed round in which Claude ran (one
+that posted no review, or where the action failed after Claude ran, at the
+80-turn limit for example) uploads its transcript as a
+`claude-review-transcript-<attempt>` artifact on the run, kept for 7 days.
+Only a round that fails as a whole keeps one: a round whose API-key run
+failed but whose subscription fallback posted the review is green and keeps
+no transcript, so the API-key run's error is then not kept either. The values of both Claude credentials (the API key and the
+subscription token) and anything shaped like an Anthropic or GitHub token are
+replaced before upload, but the repository is public, so any signed-in GitHub
+user can download it. A round cancelled by a newer push or by the job's
+65-minute limit keeps no transcript. One stopped by a review run's 30-minute
+limit keeps only a transcript that an earlier, failed API-key run in the same
+round left behind.
 
 ### What a round posts
 
@@ -217,9 +235,9 @@ A round that does not end in a review leaves `claude: reviewing` standing. The
 status workflow sets that label when a round is requested and changes it only
 when `claude[bot]` submits a review of the current head or the `review: claude`
 label is removed, so a failed round, one stopped by the job's limits (30
-minutes, 80 model turns), a push whose actor check failed and a round that
-posted no review (see above) all look "in progress" until someone reads the
-run.
+minutes for each review run and 65 for the job, 80 model turns), a push whose
+actor check failed and a round that posted no review (see above) all look
+"in progress" until someone reads the run.
 
 What a round is given and asked for:
 
@@ -379,7 +397,8 @@ Traps:
 ### The tool boundary
 
 The review job passes `--allowedTools` with only `Read`, `Glob`, `Grep`,
-`Write`, `gh pr diff` and the one `gh api` call that posts the review (allow
+`Edit(/.claude-review/out/**)`, `gh pr diff` and the one `gh api` call that
+posts the review (allow
 rules in the base branch's `.claude/settings.json` are added to it; today they
 name only GitHub MCP tools, which the review has no server for). From
 `anthropics/claude-code-action` 1.0.273, the action starts its sessions in
@@ -395,6 +414,15 @@ it a call outside the list is denied, because a workflow has no one to
 approve it. Without that flag the list is advisory again. `claude.yml` sets no
 permission mode, so `@claude` runs in auto mode (or `acceptEdits` where auto
 mode is unavailable).
+
+File writes are confined the same way. The review writes its JSON under
+`.claude-review/out/` and can write nowhere else: Claude Code matches Write
+calls against `Edit(...)` rules, and a leading `/` anchors the path at the
+checkout. A bare `Write` rule would let the session write outside the
+checkout, including the action's own code on the runner, which a fallback run
+on the subscription would then execute, and files that later steps load, such
+as the Python start-up files the transcript-redaction step would read without
+its `-I` flag, all with the Claude credentials in their environment.
 
 ## Answering findings
 
