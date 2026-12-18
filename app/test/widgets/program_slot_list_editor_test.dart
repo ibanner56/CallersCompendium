@@ -1159,7 +1159,7 @@ void main() {
           .contains(CustomSemanticsAction.getIdentifier(moveUp))) {
         node = node.parent!;
       }
-      tester.binding.pipelineOwner.semanticsOwner!.performAction(
+      node.owner!.performAction(
         node.id,
         SemanticsAction.customAction,
         CustomSemanticsAction.getIdentifier(moveUp),
