@@ -374,8 +374,7 @@ void main() {
     await tester.pumpAndSettle();
     final pane = tester.getSize(find.byType(Scrollable).first).height;
     final example = tester.getSize(_example).height;
-    // Never taller than the pane, so a switch is always a short scroll away:
-    // about 430 of 640 dp with the bundled fonts.
+    // Never taller than the pane, so a switch is always a short scroll away.
     expect(example, lessThan(pane), reason: 'example $example of $pane dp');
     for (final field in CollectionTileField.values) {
       final box = find.byKey(ValueKey('collection-tile-field-${field.name}'));
