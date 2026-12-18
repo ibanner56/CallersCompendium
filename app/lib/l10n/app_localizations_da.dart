@@ -3019,7 +3019,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsFormationColoursIntro =>
-      'Giv en formation sin egen farve for at fylde ikonerne for dens danse med farven på rækkerne i danselister, fremhæve dens etiket i dansdetaljer og Perform-overskriften og farve dens sætlisterækker (mixer-danse beholder mixer-farven). Kun de formationer, du tilpasser, fremhæves; de øvrige viser deres etiket som normalt. Formationen vises altid som tekst, så etiketter forbliver læsbare uden farver.';
+      'Giv en formation sin egen farve for at fylde ikonerne for dens danse med farven på rækkerne i danselister, fremhæve dens etiket i dansdetaljer og Perform-overskriften og farve dens sætlisterækker (mixer-danse beholder mixer-farven). Mens du vælger flere danse, er ikonerne afkrydsningsfelter, så en lille prik foran formationen viser farven i stedet. Kun de formationer, du tilpasser, fremhæves; de øvrige viser deres etiket som normalt. Formationen vises altid som tekst, så etiketter forbliver læsbare uden farver.';
 
   @override
   String get settingsFormationColoursListHeader => 'Formationer';
@@ -3028,11 +3028,15 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsFormationColoursCustom => 'Brugerdefineret farve';
 
   @override
-  String get settingsFormationColoursFamilyDefault => 'Familiestandard';
+  String get settingsFormationColoursNotCustomised => 'Ikke tilpasset';
+
+  @override
+  String get settingsFormationColoursNotCustomisedSetLists =>
+      'Ikke tilpasset · sætlister bruger familiefarven';
 
   @override
   String settingsFormationColoursResetTooltip(String label) {
-    return 'Nulstil $label til familiestandarden';
+    return 'Fjern farven fra $label';
   }
 
   @override

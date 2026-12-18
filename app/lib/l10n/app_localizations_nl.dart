@@ -3034,7 +3034,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsFormationColoursIntro =>
-      'Geef een formatie een eigen kleur om de pictogrammen van haar dansen op de rijen van danslijsten ermee te vullen, het label te markeren in dansdetails en de uitvoerheader, en de rijen in de dansvolgorde te kleuren (mixers houden de mixerkleur). Alleen de formaties die je aanpast worden gemarkeerd; de overige tonen hun label zoals gewoonlijk. De formatie wordt ook altijd als tekst weergegeven, zodat labels leesbaar blijven zonder kleur.';
+      'Geef een formatie een eigen kleur om de pictogrammen van haar dansen op de rijen van danslijsten ermee te vullen, het label te markeren in dansdetails en de uitvoerheader, en de rijen in de dansvolgorde te kleuren (mixers houden de mixerkleur). Terwijl je meerdere dansen selecteert, zijn die pictogrammen selectievakjes; dan toont een klein bolletje vóór de formatie de kleur. Alleen de formaties die je aanpast worden gemarkeerd; de overige tonen hun label zoals gewoonlijk. De formatie wordt ook altijd als tekst weergegeven, zodat labels leesbaar blijven zonder kleur.';
 
   @override
   String get settingsFormationColoursListHeader => 'Formaties';
@@ -3043,11 +3043,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsFormationColoursCustom => 'Aangepaste kleur';
 
   @override
-  String get settingsFormationColoursFamilyDefault => 'Familiestandaard';
+  String get settingsFormationColoursNotCustomised => 'Niet aangepast';
+
+  @override
+  String get settingsFormationColoursNotCustomisedSetLists =>
+      'Niet aangepast · setlijsten gebruiken de familiekleur';
 
   @override
   String settingsFormationColoursResetTooltip(String label) {
-    return '$label opnieuw instellen op de familiestandaard';
+    return 'Kleur van $label verwijderen';
   }
 
   @override

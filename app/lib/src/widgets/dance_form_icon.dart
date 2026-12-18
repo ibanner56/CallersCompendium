@@ -11,8 +11,11 @@ import 'package:flutter/widgets.dart';
 /// * **Square** — four couples, one on each side of the square.
 ///
 /// Used for the Collection tile's leading avatar and the command palette's
-/// dance rows. Always paired with a text label (the form name) so meaning is
-/// never carried by the glyph alone (`docs/design/iconography.md`).
+/// dance rows, where it is paired with the form's name so meaning is never
+/// carried by the glyph alone (`docs/design/iconography.md`). The Formation
+/// colours settings screen also leads each formation with the tile's avatar,
+/// to preview the formation's colour; there the glyph stands for no form of
+/// its own, and the row's label names the formation.
 ///
 /// Drawn rather than taken from the Material icon font, which has no glyph for
 /// any of the three sets. Takes its size, colour and opacity as an [Icon] does:
@@ -21,8 +24,8 @@ import 'package:flutter/widgets.dart';
 /// opacity is honoured. Unlike an [Icon] it does not grow with the text size
 /// when its theme asks icons to, nor draw shadows; the app asks for neither.
 /// Like an [Icon] without a label it adds nothing to the semantics tree; its
-/// paired label (the Collection avatar's tooltip, the palette row's subtitle)
-/// is what a screen reader reads.
+/// paired label (the Collection avatar's tooltip, the palette row's subtitle,
+/// the settings row's formation name) is what a screen reader reads.
 class DanceFormIcon extends StatelessWidget {
   const DanceFormIcon(this.form, {super.key, this.size, this.color});
 

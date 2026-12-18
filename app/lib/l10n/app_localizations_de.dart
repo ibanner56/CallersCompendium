@@ -3043,7 +3043,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsFormationColoursIntro =>
-      'Einer Formation eine eigene Farbe geben, um die Symbole ihrer Tänze in den Zeilen von Tanzlisten damit zu füllen, ihre Bezeichnung in Tanzdetails und im Perform-Header hervorzuheben und ihre Zeilen in der Tanzfolge einzufärben (Mixer behalten die Mixer-Farbe). Nur die angepassten Formationen werden hervorgehoben; die übrigen zeigen ihre Bezeichnung wie gewöhnlich. Die Formation wird immer als Text angezeigt, sodass Bezeichnungen auch ohne Farbe lesbar bleiben.';
+      'Einer Formation eine eigene Farbe geben, um die Symbole ihrer Tänze in den Zeilen von Tanzlisten damit zu füllen, ihre Bezeichnung in Tanzdetails und im Perform-Header hervorzuheben und ihre Zeilen in der Tanzfolge einzufärben (Mixer behalten die Mixer-Farbe). Während du mehrere Tänze auswählst, sind diese Symbole Kontrollkästchen; dann zeigt stattdessen ein kleiner Punkt vor der Formation die Farbe. Nur die angepassten Formationen werden hervorgehoben; die übrigen zeigen ihre Bezeichnung wie gewöhnlich. Die Formation wird immer als Text angezeigt, sodass Bezeichnungen auch ohne Farbe lesbar bleiben.';
 
   @override
   String get settingsFormationColoursListHeader => 'Formationen';
@@ -3052,11 +3052,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsFormationColoursCustom => 'Benutzerdefinierte Farbe';
 
   @override
-  String get settingsFormationColoursFamilyDefault => 'Familienstandard';
+  String get settingsFormationColoursNotCustomised => 'Nicht angepasst';
+
+  @override
+  String get settingsFormationColoursNotCustomisedSetLists =>
+      'Nicht angepasst · Setlisten verwenden die Familienfarbe';
 
   @override
   String settingsFormationColoursResetTooltip(String label) {
-    return '$label auf den Familienstandard zurücksetzen';
+    return 'Farbe von $label entfernen';
   }
 
   @override

@@ -3000,9 +3000,9 @@
   "@settingsFormationColoursTitle": {
     "x-sourceSha256": "f5bed80cba5128dbbd3dba32dca30f420f7d065cee301344178bcc0378aa067c"
   },
-  "settingsFormationColoursIntro": "Geef een formatie een eigen kleur om de pictogrammen van haar dansen op de rijen van danslijsten ermee te vullen, het label te markeren in dansdetails en de uitvoerheader, en de rijen in de dansvolgorde te kleuren (mixers houden de mixerkleur). Alleen de formaties die je aanpast worden gemarkeerd; de overige tonen hun label zoals gewoonlijk. De formatie wordt ook altijd als tekst weergegeven, zodat labels leesbaar blijven zonder kleur.",
+  "settingsFormationColoursIntro": "Geef een formatie een eigen kleur om de pictogrammen van haar dansen op de rijen van danslijsten ermee te vullen, het label te markeren in dansdetails en de uitvoerheader, en de rijen in de dansvolgorde te kleuren (mixers houden de mixerkleur). Terwijl je meerdere dansen selecteert, zijn die pictogrammen selectievakjes; dan toont een klein bolletje vóór de formatie de kleur. Alleen de formaties die je aanpast worden gemarkeerd; de overige tonen hun label zoals gewoonlijk. De formatie wordt ook altijd als tekst weergegeven, zodat labels leesbaar blijven zonder kleur.",
   "@settingsFormationColoursIntro": {
-    "x-sourceSha256": "dc2681f90bcfe23e4dc8ec61c03b85f6a78d70484b09a5f2761050b18b8b084e"
+    "x-sourceSha256": "5e45e9225da60a10cc67b57d428b23b7f7df3d0f818e6e99aab6c5bd579275a5"
   },
   "settingsFormationColoursListHeader": "Formaties",
   "@settingsFormationColoursListHeader": {
@@ -3012,13 +3012,17 @@
   "@settingsFormationColoursCustom": {
     "x-sourceSha256": "a5f69a181be084106b38312a3ec6dfbeb6264c248861cf57d49da4b856ccb7aa"
   },
-  "settingsFormationColoursFamilyDefault": "Familiestandaard",
-  "@settingsFormationColoursFamilyDefault": {
-    "x-sourceSha256": "987e6b8969151084f126d4483f3812a83c6da75b996ec8462c666cc03cacdc70"
+  "settingsFormationColoursNotCustomised": "Niet aangepast",
+  "@settingsFormationColoursNotCustomised": {
+    "x-sourceSha256": "43344ee26d9dbfb57a115b1bb847e4da46aa80adaf53f0443e6fa41ebe0440c5"
   },
-  "settingsFormationColoursResetTooltip": "{label} opnieuw instellen op de familiestandaard",
+  "settingsFormationColoursNotCustomisedSetLists": "Niet aangepast · setlijsten gebruiken de familiekleur",
+  "@settingsFormationColoursNotCustomisedSetLists": {
+    "x-sourceSha256": "732c7c23bf7d6a41c58e8d7bc8a303b1b48588ff83ce2a9abb7ca6aee979f4bd"
+  },
+  "settingsFormationColoursResetTooltip": "Kleur van {label} verwijderen",
   "@settingsFormationColoursResetTooltip": {
-    "x-sourceSha256": "b18cce77986f016a00ef3d1b1475468c13bf2aafc1210addaa1f6d0a6a1c54e8"
+    "x-sourceSha256": "bff367363822bbe4ffc518a39d0488ba76a9716caa17890047c0443f0ca24914"
   },
   "settingsAppearanceTagColoursHeader": "Tagkleuren",
   "@settingsAppearanceTagColoursHeader": {

@@ -10,10 +10,11 @@ import '../theme/app_shapes.dart';
 /// applied to any text and icons in [child].
 ///
 /// Used to color the **formation label** in dance detail and the Perform
-/// header, and to preview the badge in the settings picker. (Collection and
-/// picker rows fill the dance's leading icon with the color instead:
-/// `dance_list_tile.dart`.) The label text itself is always present, so color
-/// stays a redundant cue (`docs/design/ux.md` §4 "never colour alone").
+/// header, and previewed beside the row's circle on the Formation colours
+/// settings screen. (Collection and picker rows fill the dance's leading icon
+/// with the color instead: `DanceFormAvatar`.) The label text itself is
+/// always present, so color stays a redundant cue (`docs/design/ux.md` §4
+/// "never colour alone").
 class FormationColorBadge extends StatelessWidget {
   const FormationColorBadge({
     super.key,

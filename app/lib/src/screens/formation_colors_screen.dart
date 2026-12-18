@@ -3,23 +3,29 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../data/formation_colors_controller.dart';
+import '../data/set_list_color_coding_scope.dart';
 import '../search/facet_labels.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import '../theme/set_list_accents.dart';
 import '../widgets/color_edit_dialog.dart';
+import '../widgets/dance_form_avatar.dart';
 import '../widgets/formation_color_badge.dart';
 import '../widgets/section_header.dart';
 
-/// Settings screen for the user's per-[FormationShape] label colors
-/// (issue #367). Lists every formation shape with a live preview of how its
-/// label highlight looks; tapping a row opens the shared [ColorEditDialog] to
-/// set a custom color, and overridden shapes expose a reset action to revert to
-/// the family default.
+/// Settings screen for the user's per-[FormationShape] colors (issue #367).
+/// Lists every formation shape as its color shows (ROW-1, option B, the
+/// maintainer's choice of 2026-12-18): led by the circle its dance rows lead
+/// with ([DanceFormAvatar]), its label on the [FormationColorBadge] dance
+/// detail and the Perform header use. Both show only a color the user chose,
+/// as those surfaces do (#3095); a formation left alone has a plain circle
+/// and label, and its subtitle says whether set lists still tint it with its
+/// family color, which they do while set-list color coding is on
+/// ([setListAccentForRow]). Tapping a row opens the shared [ColorEditDialog]
+/// to set a custom color, and overridden shapes expose a reset action to
+/// clear it.
 ///
-/// Only shapes the user explicitly overrides are highlighted across the app;
-/// the family default shown here is just the picker's starting seed (and the
-/// fallback), never applied app-wide on its own.
+/// The family color is also the picker's starting seed here.
 class FormationColorsScreen extends StatelessWidget {
   const FormationColorsScreen({super.key, required this.controller});
 
@@ -48,7 +54,6 @@ class FormationColorsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final brightAccents = setListAccentsBright(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsFormationColoursTitle)),
       body: AnimatedBuilder(
@@ -73,10 +78,6 @@ class FormationColorsScreen extends StatelessWidget {
                 _FormationColorTile(
                   shape: shape,
                   overrideColor: controller.overrideFor(shape),
-                  familyDefault: setListAccentForShape(
-                    shape,
-                    brightPalette: brightAccents,
-                  ),
                   onEdit: () => _edit(context, shape),
                   onReset: () => controller.clearColor(shape),
                 ),
@@ -93,14 +94,12 @@ class _FormationColorTile extends StatelessWidget {
   const _FormationColorTile({
     required this.shape,
     required this.overrideColor,
-    required this.familyDefault,
     required this.onEdit,
     required this.onReset,
   });
 
   final FormationShape shape;
   final Color? overrideColor;
-  final Color? familyDefault;
   final VoidCallback onEdit;
   final VoidCallback onReset;
 
@@ -108,25 +107,30 @@ class _FormationColorTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final label = formationShapeLabel(l10n, shape);
-    final overridden = overrideColor != null;
-    // Preview the exact badge for an override; for a not-yet-customised shape,
-    // preview against the family seed so the user sees where it starts.
-    final previewColor = overrideColor ?? familyDefault;
+    final override = overrideColor;
+    final overridden = override != null;
     return ListTile(
       key: ValueKey('formation-color-${shape.name}'),
-      title: previewColor == null
+      // The dance row's own circle, and the label on the badge dance detail
+      // and the Perform header use, so each previews where the colour shows.
+      // The label is always written, so the colour is never the only cue.
+      leading: DanceFormAvatar(
+        form: _previewForm(shape),
+        fill: override,
+        ringKey: ValueKey('formation-color-ring-${shape.name}'),
+      ),
+      title: override == null
           ? Text(label)
           : Align(
-              alignment: Alignment.centerLeft,
-              child: FormationColorBadge(
-                color: previewColor,
-                child: Text(label),
-              ),
+              alignment: AlignmentDirectional.centerStart,
+              child: FormationColorBadge(color: override, child: Text(label)),
             ),
       subtitle: Text(
         overridden
             ? l10n.settingsFormationColoursCustom
-            : l10n.settingsFormationColoursFamilyDefault,
+            : SetListColorCodingScope.of(context)
+            ? l10n.settingsFormationColoursNotCustomisedSetLists
+            : l10n.settingsFormationColoursNotCustomised,
       ),
       trailing: overridden
           ? IconButton(
@@ -138,5 +142,19 @@ class _FormationColorTile extends StatelessWidget {
           : const Icon(Icons.edit_outlined),
       onTap: onEdit,
     );
+  }
+
+  /// Whose glyph previews [shape]. A shape can be danced in more than one
+  /// form, and a row shows its own dance's form, so this picks one, as an
+  /// implementer's call (ROW-1): contra's glyph for every shape contra offers
+  /// (ADR-006 §12, F2: contra's own shapes, which predate the others), the
+  /// square glyph for [FormationShape.square], the square set a traditional
+  /// square dances in (ADR-007 §8.1) though ECD offers it too, and ECD's
+  /// figure eight for the rest, which ECD added (a circle among them, which
+  /// squares also offer).
+  static DanceForm _previewForm(FormationShape shape) {
+    if (contraFormationShapes.contains(shape)) return DanceForm.contra;
+    if (shape == FormationShape.square) return DanceForm.square;
+    return DanceForm.ecd;
   }
 }

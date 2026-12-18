@@ -4614,7 +4614,7 @@ abstract class AppLocalizations {
   /// Intro paragraph explaining per-formation label colors.
   ///
   /// In en, this message translates to:
-  /// **'Give a formation its own color to fill its dances\' icons on dance list rows, to highlight its label in dance detail and the Perform header, and to color its set-list rows (mixers keep the mixer color). Only the formations you customize are highlighted; the rest show their label as usual. The formation is always shown as text too, so labels stay readable without color.'**
+  /// **'Give a formation its own color to fill its dances\' icons on dance list rows, to highlight its label in dance detail and the Perform header, and to color its set-list rows (mixers keep the mixer color). While you select several dances, those icons are checkboxes, so a small dot before the formation shows the color instead. Only the formations you customize are highlighted; the rest show their label as usual. The formation is always shown as text too, so labels stay readable without color.'**
   String get settingsFormationColoursIntro;
 
   /// Section header above the list of formation shapes.
@@ -4629,16 +4629,22 @@ abstract class AppLocalizations {
   /// **'Custom color'**
   String get settingsFormationColoursCustom;
 
-  /// Subtitle shown when a formation uses its family-default label color.
+  /// Subtitle of a formation the user has not given a color, on the Formation colors settings screen, while set-list color coding is off: no surface colors it.
   ///
   /// In en, this message translates to:
-  /// **'Family default'**
-  String get settingsFormationColoursFamilyDefault;
+  /// **'Not customized'**
+  String get settingsFormationColoursNotCustomised;
 
-  /// Tooltip on the button that resets one formation's custom color.
+  /// Subtitle of a formation the user has not given a color, on the Formation colors settings screen, while set-list color coding is on: dance rows, dance detail and the Perform header show no color for it, but set-list rows still show its formation family's color.
   ///
   /// In en, this message translates to:
-  /// **'Reset {label} to the family default'**
+  /// **'Not customized · set lists use the family color'**
+  String get settingsFormationColoursNotCustomisedSetLists;
+
+  /// Tooltip on the button that removes the color the user gave one formation, so dance rows, dance detail and the Perform header show none for it again.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the color from {label}'**
   String settingsFormationColoursResetTooltip(String label);
 
   /// Section header for the tag-color customisation entry in Appearance settings.

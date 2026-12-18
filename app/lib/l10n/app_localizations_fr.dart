@@ -3073,7 +3073,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsFormationColoursIntro =>
-      'Attribuez une couleur propre à une formation pour remplir de cette couleur les icônes de ses danses sur les lignes des listes de danses, mettre en évidence son étiquette dans le détail de la danse et l’en-tête Perform, et colorer ses lignes dans la liste de danses (les mixers gardent la couleur mixer). Seules les formations que vous personnalisez sont surlignées ; les autres affichent leur étiquette normalement. La formation est toujours affichée en texte également, donc les étiquettes restent lisibles sans couleur.';
+      'Attribuez une couleur propre à une formation pour remplir de cette couleur les icônes de ses danses sur les lignes des listes de danses, mettre en évidence son étiquette dans le détail de la danse et l’en-tête Perform, et colorer ses lignes dans la liste de danses (les mixers gardent la couleur mixer). Quand vous sélectionnez plusieurs danses, ces icônes sont des cases à cocher : un petit point devant la formation montre alors la couleur. Seules les formations que vous personnalisez sont surlignées ; les autres affichent leur étiquette normalement. La formation est toujours affichée en texte également, donc les étiquettes restent lisibles sans couleur.';
 
   @override
   String get settingsFormationColoursListHeader => 'Formations';
@@ -3082,12 +3082,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsFormationColoursCustom => 'Couleur personnalisée';
 
   @override
-  String get settingsFormationColoursFamilyDefault =>
-      'Couleur par défaut de la famille';
+  String get settingsFormationColoursNotCustomised => 'Non personnalisée';
+
+  @override
+  String get settingsFormationColoursNotCustomisedSetLists =>
+      'Non personnalisée · les listes de danses utilisent la couleur de la famille';
 
   @override
   String settingsFormationColoursResetTooltip(String label) {
-    return 'Réinitialiser $label à la couleur par défaut de la famille';
+    return 'Retirer la couleur de $label';
   }
 
   @override

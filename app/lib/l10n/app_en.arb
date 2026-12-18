@@ -3746,7 +3746,7 @@
   "@settingsFormationColoursTitle": {
     "description": "App-bar title of the per-formation label-color settings screen."
   },
-  "settingsFormationColoursIntro": "Give a formation its own color to fill its dances' icons on dance list rows, to highlight its label in dance detail and the Perform header, and to color its set-list rows (mixers keep the mixer color). Only the formations you customize are highlighted; the rest show their label as usual. The formation is always shown as text too, so labels stay readable without color.",
+  "settingsFormationColoursIntro": "Give a formation its own color to fill its dances' icons on dance list rows, to highlight its label in dance detail and the Perform header, and to color its set-list rows (mixers keep the mixer color). While you select several dances, those icons are checkboxes, so a small dot before the formation shows the color instead. Only the formations you customize are highlighted; the rest show their label as usual. The formation is always shown as text too, so labels stay readable without color.",
   "@settingsFormationColoursIntro": {
     "description": "Intro paragraph explaining per-formation label colors."
   },
@@ -3758,13 +3758,17 @@
   "@settingsFormationColoursCustom": {
     "description": "Subtitle shown when a formation has a custom label color set."
   },
-  "settingsFormationColoursFamilyDefault": "Family default",
-  "@settingsFormationColoursFamilyDefault": {
-    "description": "Subtitle shown when a formation uses its family-default label color."
+  "settingsFormationColoursNotCustomised": "Not customized",
+  "@settingsFormationColoursNotCustomised": {
+    "description": "Subtitle of a formation the user has not given a color, on the Formation colors settings screen, while set-list color coding is off: no surface colors it."
   },
-  "settingsFormationColoursResetTooltip": "Reset {label} to the family default",
+  "settingsFormationColoursNotCustomisedSetLists": "Not customized · set lists use the family color",
+  "@settingsFormationColoursNotCustomisedSetLists": {
+    "description": "Subtitle of a formation the user has not given a color, on the Formation colors settings screen, while set-list color coding is on: dance rows, dance detail and the Perform header show no color for it, but set-list rows still show its formation family's color."
+  },
+  "settingsFormationColoursResetTooltip": "Remove the color from {label}",
   "@settingsFormationColoursResetTooltip": {
-    "description": "Tooltip on the button that resets one formation's custom color.",
+    "description": "Tooltip on the button that removes the color the user gave one formation, so dance rows, dance detail and the Perform header show none for it again.",
     "placeholders": {
       "label": {
         "type": "String",
