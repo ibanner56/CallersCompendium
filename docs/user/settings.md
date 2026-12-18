@@ -278,7 +278,7 @@ Above the switches, an example row shows what they change. It is labelled
 **Example only · not in your collection**: a made-up dance, *Sample reel*,
 with a value for every detail, drawn as the Collection draws a row. Turning a
 switch off or on changes it straight away, as it changes your own rows. It is
-never saved, and you can't open, select or filter it. A formation colour you
+never saved, and you can't open, select or filter it. A formation color you
 chose for **Improper** shows on it, as on your dances. The **Can't be read**
 warning on a dance whose figures or tunes can't be read isn't one of these
 details: it always shows, as the note under the example says.
