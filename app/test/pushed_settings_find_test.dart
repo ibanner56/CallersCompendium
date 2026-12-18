@@ -10,6 +10,7 @@ import 'package:compendium_app/main.dart';
 import 'package:compendium_app/src/data/app_database.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_screen.dart';
+import 'package:compendium_app/src/widgets/app_shortcuts.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/foundation.dart';
@@ -347,5 +348,58 @@ void main() {
       expect(find.byKey(_palette), findsOneWidget);
       expect(find.byKey(_guideFindField), findsNothing);
     }, variant: _platforms);
+  });
+
+  group('PageSearchScope', () {
+    /// A page in a scope whose search takes the key when [takes] says so, in
+    /// an app whose own action counts the keys that reach it.
+    Future<({List<int> app, List<int> page})> pumpScope(
+      WidgetTester tester, {
+      required bool takes,
+    }) async {
+      final app = <int>[];
+      final page = <int>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          shortcuts: {...WidgetsApp.defaultShortcuts, ...appShortcuts},
+          actions: {
+            ...WidgetsApp.defaultActions,
+            FocusSearchIntent: CallbackAction<FocusSearchIntent>(
+              onInvoke: (_) => app.add(1),
+            ),
+          },
+          home: PageSearchScope(
+            onSearch: () {
+              page.add(1);
+              return takes;
+            },
+            child: const Scaffold(body: Text('page')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (app: app, page: page);
+    }
+
+    testWidgets('a page that takes the key keeps it from the app', (
+      tester,
+    ) async {
+      final counts = await pumpScope(tester, takes: true);
+      await _press(tester, LogicalKeyboardKey.keyF);
+      expect(counts.page, [1]);
+      expect(counts.app, isEmpty);
+    }, variant: _platforms);
+
+    testWidgets(
+      'a page that does not take the key (a guide that did not load) passes '
+      'it on to the app',
+      (tester) async {
+        final counts = await pumpScope(tester, takes: false);
+        await _press(tester, LogicalKeyboardKey.keyF);
+        expect(counts.page, [1]);
+        expect(counts.app, [1]);
+      },
+      variant: _platforms,
+    );
   });
 }
