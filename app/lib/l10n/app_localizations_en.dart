@@ -2785,7 +2785,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Warnings about unreadable figures always show.';
 
   @override
-  String get settingsCollectionRowExampleTitle => 'Sample Reel';
+  String get settingsCollectionRowExampleTitle => 'Sample reel';
 
   @override
   String get settingsCollectionRowExampleAuthor => 'A. Sample';

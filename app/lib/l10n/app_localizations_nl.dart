@@ -2828,10 +2828,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsCollectionRowExampleAuthor => 'A. Voorbeeld';
 
   @override
-  String get settingsCollectionRowExampleTag => 'Voorbeeld';
+  String get settingsCollectionRowExampleTag => 'Proef';
 
   @override
-  String get settingsCollectionRowExampleCustomField => 'Toonsoort';
+  String get settingsCollectionRowExampleCustomField => 'Toon';
 
   @override
   String get settingsCollectionRowExampleCustomFieldValue => 'G';

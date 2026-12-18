@@ -2863,10 +2863,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsCollectionRowExampleAuthor => 'A. Exemple';
 
   @override
-  String get settingsCollectionRowExampleTag => 'Exemple';
+  String get settingsCollectionRowExampleTag => 'Essai';
 
   @override
-  String get settingsCollectionRowExampleCustomField => 'Tonalité';
+  String get settingsCollectionRowExampleCustomField => 'Ton';
 
   @override
   String get settingsCollectionRowExampleCustomFieldValue => 'Sol';

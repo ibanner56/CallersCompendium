@@ -2814,7 +2814,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsCollectionRowExampleAuthor => 'A. Eksempel';
 
   @override
-  String get settingsCollectionRowExampleTag => 'Eksempel';
+  String get settingsCollectionRowExampleTag => 'Ny';
 
   @override
   String get settingsCollectionRowExampleCustomField => 'Toneart';

@@ -2854,8 +2854,9 @@ class _DanceListScreenState extends State<DanceListScreen>
 
   /// The ⋮ menu: always holds Select dances, Manage custom fields, Row
   /// display… (#3098) and Recently deleted, Repertoire while its Experimental
-  /// switch is on (#2357), the saved-search entries ([_savedSearchMenuItems]: Save this search…, and for
-  /// a loaded search Update, Save as a new search…, Rename and Delete), plus
+  /// switch is on (#2357), the saved-search entries ([_savedSearchMenuItems]:
+  /// Save this search…, and for a loaded search Update, Save as a new
+  /// search…, Rename and Delete), plus
   /// whichever of the [_CollectionBarGlyph]s did not fit on the bar ([onBar]
   /// is what did). Sorting is left out while [hasDances] is false, as on the
   /// bar.

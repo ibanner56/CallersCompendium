@@ -275,7 +275,7 @@ and *Mixer*) and **Rating** on the details line; **Times called**, **Tags** and
 **+N more**. See [Browse and sort your dances](./collection.md#browse-and-sort-your-dances).
 
 Above the switches, an example row shows what they change. It is labelled
-**Example only · not in your collection**: a made-up dance, *Sample Reel*,
+**Example only · not in your collection**: a made-up dance, *Sample reel*,
 with a value for every detail, drawn as the Collection draws a row. Turning a
 switch off or on changes it straight away, as it changes your own rows. It is
 never saved, and you can't open, select or filter it. A formation colour you
@@ -284,8 +284,10 @@ warning on a dance whose figures or tunes can't be read isn't one of these
 details: it always shows, as the note under the example says.
 
 To come here from the Collection, choose **Row display…** from its **More
-actions** (**⋮**) menu. Settings opens at this group; **Back** returns you to
-the Collection with your search and the dance you had selected as they were.
+actions** (**⋮**) menu. Settings opens at this group. Going back returns you
+to the Collection with your search and the dance you had selected as they
+were: on a phone, press **Back** twice, once to the list of Settings sections
+and once to the Collection.
 
 ### Shared dance fields
 

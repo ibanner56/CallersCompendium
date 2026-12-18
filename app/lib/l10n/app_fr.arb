@@ -2758,17 +2758,17 @@
   },
   "settingsCollectionRowExampleTitle": "Reel d’exemple",
   "@settingsCollectionRowExampleTitle": {
-    "x-sourceSha256": "c24ed0d2fd2395b35b9d1faf55285ed84eaceae9a57ec2d198fb0bb580e5b95b"
+    "x-sourceSha256": "e2b54fe8cda9cb33dae985265fc2ec6cca8a9a06df7cd34459a139515f5c3f98"
   },
   "settingsCollectionRowExampleAuthor": "A. Exemple",
   "@settingsCollectionRowExampleAuthor": {
     "x-sourceSha256": "ae9371e11c5cf8e1abef506b0a631c197c5e589c1200c428d99a0797e3b038fc"
   },
-  "settingsCollectionRowExampleTag": "Exemple",
+  "settingsCollectionRowExampleTag": "Essai",
   "@settingsCollectionRowExampleTag": {
     "x-sourceSha256": "95a2f1edb08a76120b82cec7c93ca477618639f04beac7d2aeba2dc039d43715"
   },
-  "settingsCollectionRowExampleCustomField": "Tonalité",
+  "settingsCollectionRowExampleCustomField": "Ton",
   "@settingsCollectionRowExampleCustomField": {
     "x-sourceSha256": "99a52df3ff3d499488e2fa28150c4106a2cb5e928891a830a9aa3922b2d32160"
   },

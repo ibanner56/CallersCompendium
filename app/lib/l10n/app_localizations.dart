@@ -4248,7 +4248,7 @@ abstract class AppLocalizations {
   /// The made-up title of the example dance row in Settings > Collection > Collection card fields (#3098). An obviously invented contra dance title; translate so it reads as a sample, not a real dance.
   ///
   /// In en, this message translates to:
-  /// **'Sample Reel'**
+  /// **'Sample reel'**
   String get settingsCollectionRowExampleTitle;
 
   /// The made-up author name on the example dance row in Settings > Collection > Collection card fields (#3098). An obviously invented person's name: an initial and a surname meaning 'sample'.
@@ -4257,13 +4257,13 @@ abstract class AppLocalizations {
   /// **'A. Sample'**
   String get settingsCollectionRowExampleAuthor;
 
-  /// The made-up tag on the example dance row in Settings > Collection > Collection card fields (#3098). Keep it one short word: the row's chips must fit on one line at phone width.
+  /// The made-up tag on the example dance row in Settings > Collection > Collection card fields (#3098). Keep it one short word, of any meaning (such as 'New'): the row's three chips must fit on one line on a 360 dp phone, which a test checks in every language.
   ///
   /// In en, this message translates to:
   /// **'Sample'**
   String get settingsCollectionRowExampleTag;
 
-  /// The made-up custom field's name on the example dance row in Settings > Collection > Collection card fields (#3098). Shown as 'Key: G' (the musical key the tune is in). Keep it short: the row's chips must fit on one line at phone width.
+  /// The made-up custom field's name on the example dance row in Settings > Collection > Collection card fields (#3098). Shown as 'Key: G' (the musical key the tune is in). Keep it short, even at the cost of the fullest term: the row's three chips must fit on one line on a 360 dp phone, which a test checks in every language.
   ///
   /// In en, this message translates to:
   /// **'Key'**

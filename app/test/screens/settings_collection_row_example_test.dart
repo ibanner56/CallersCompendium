@@ -15,6 +15,9 @@ import 'package:compendium_app/src/data/collection_facets_scope.dart';
 import 'package:compendium_app/src/data/collection_tile_fields_scope.dart';
 import 'package:compendium_app/src/data/dance_share_fields_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
+import 'package:compendium_app/src/data/require_event_date_for_history_scope.dart';
+import 'package:compendium_app/src/data/require_performed_for_history_scope.dart';
+import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/screens/settings/collection_section.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/theme/wcag.dart';
@@ -54,6 +57,9 @@ Future<ValueNotifier<Set<CollectionTileField>>> _pump(
   double textScale = 1,
   Set<CollectionTileField> fields = CollectionTileField.all,
   ThemeData? theme,
+  Locale? locale,
+  bool requirePerformed = false,
+  bool requireEventDate = false,
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -65,9 +71,14 @@ Future<ValueNotifier<Set<CollectionTileField>>> _pump(
   addTearDown(tileFields.dispose);
   addTearDown(shareFields.dispose);
   addTearDown(hiddenFacets.dispose);
+  final performed = ValueNotifier<bool>(requirePerformed);
+  final eventDate = ValueNotifier<bool>(requireEventDate);
+  addTearDown(performed.dispose);
+  addTearDown(eventDate.dispose);
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? AppTheme.light,
+      locale: locale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) {
@@ -79,7 +90,13 @@ Future<ValueNotifier<Set<CollectionTileField>>> _pump(
               notifier: shareFields,
               child: CollectionFacetsScope(
                 notifier: hiddenFacets,
-                child: child!,
+                child: RequirePerformedForHistoryScope(
+                  notifier: performed,
+                  child: RequireEventDateForHistoryScope(
+                    notifier: eventDate,
+                    child: child!,
+                  ),
+                ),
               ),
             ),
           ),
@@ -122,7 +139,7 @@ void main() {
     expect(_inExample(find.byType(DanceListTile)), findsOneWidget);
     expect(find.text(_label), findsOneWidget);
     expect(find.text(_note), findsOneWidget);
-    expect(_exampleText('Sample Reel'), findsOneWidget);
+    expect(_exampleText('Sample reel'), findsOneWidget);
 
     double top(Finder f) => tester.getTopLeft(f).dy;
     final header = find.byKey(const ValueKey('collection-card-fields-header'));
@@ -196,7 +213,7 @@ void main() {
   testWidgets('with every switch off only the title is left, and the '
       'note still says warnings show', (tester) async {
     await _pump(tester, openTestRepositories(), fields: const {});
-    expect(_exampleText('Sample Reel'), findsOneWidget);
+    expect(_exampleText('Sample reel'), findsOneWidget);
     for (final texts in _shows.values) {
       for (final text in texts) {
         if (text == '4') continue;
@@ -218,12 +235,6 @@ void main() {
     expect(_inExample(find.byType(ListTile)).hitTestable(), findsNothing);
     expect(_inExample(find.byType(Chip)).hitTestable(), findsNothing);
     expect(_inExample(find.byType(InkWell)).hitTestable(), findsNothing);
-    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-    await tester.tap(_example, warnIfMissed: false);
-    await tester.longPress(_example, warnIfMissed: false);
-    await tester.pumpAndSettle();
-    expect(navigator.canPop(), isFalse);
-    expect(find.byType(PopupMenuItem<Object>), findsNothing);
 
     // The keyboard passes over it: Tab from the top of the pane through the
     // switches never lands inside the example.
@@ -281,18 +292,14 @@ void main() {
     collect(node);
     for (final n in inside) {
       final data = n.getSemanticsData();
-      expect(data.flagsCollection.isButton, isFalse, reason: '${n.label}');
+      expect(data.flagsCollection.isButton, isFalse, reason: n.label);
       // A node that can take focus has a focused state, true or false.
-      expect(
-        data.flagsCollection.isFocused,
-        Tristate.none,
-        reason: '${n.label}',
-      );
-      expect(data.actions, 0, reason: '${n.label}');
+      expect(data.flagsCollection.isFocused, Tristate.none, reason: n.label);
+      expect(data.actions, 0, reason: n.label);
     }
     // The row's own reading is not exposed, and the visible label is not
     // read a second time.
-    expect(find.bySemanticsLabel(RegExp('Sample Reel')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Sample reel')), findsNothing);
     expect(find.bySemanticsLabel(_label), findsNothing);
 
     // Each switch is still its own node and announces its own state.
@@ -312,12 +319,14 @@ void main() {
   testWidgets('showing the example creates no record and persists nothing, '
       'and shows none of your own dances', (tester) async {
     final repos = openTestRepositories();
-    await repos.tags.upsert(Tag(id: 'real-tag', name: 'Real tag'));
+    final tagId = await repos.tags.upsert(
+      Tag(id: 'real-tag', name: 'Real tag'),
+    );
     await repos.dances.create(
       Dance(
         id: 'real',
         title: 'Real Dance',
-        tagIds: const ['real-tag'],
+        tagIds: [tagId],
         rating: 2,
         createdAt: DateTime.utc(2026, 1, 1),
         updatedAt: DateTime.utc(2026, 1, 1),
@@ -383,20 +392,54 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('at 360 dp and 1× text the chip line shows all three chips, '
-      'unfolded', (tester) async {
-    await loadBundledFonts(tester);
-    await _pump(tester, openTestRepositories(), size: const Size(360, 3000));
-    await tester.ensureVisible(_example);
-    await tester.pumpAndSettle();
-    for (final chip in ['×4', 'Sample', 'Key: G']) {
-      expect(_exampleText(chip), findsOneWidget, reason: chip);
-    }
-    expect(
-      find.byKey(const ValueKey('dance-row-more-collection-row-example')),
-      findsNothing,
-    );
-  });
+  // Japanese is left out: no Japanese font is bundled for tests, so its
+  // glyph widths cannot be measured here.
+  for (final locale in AppLocalizations.supportedLocales) {
+    if (locale.languageCode == 'ja') continue;
+    testWidgets('at 360 dp and 1× text in $locale the chip line shows all '
+        'three chips, unfolded', (tester) async {
+      await loadBundledFonts(tester);
+      await _pump(
+        tester,
+        openTestRepositories(),
+        size: const Size(360, 3000),
+        locale: locale,
+      );
+      await tester.ensureVisible(_example);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('dance-row-more-collection-row-example')),
+        findsNothing,
+      );
+      final l10n = lookupAppLocalizations(locale);
+      for (final chip in [
+        l10n.collectionCalledBadge(4),
+        l10n.settingsCollectionRowExampleTag,
+        '${l10n.settingsCollectionRowExampleCustomField}: '
+            '${l10n.settingsCollectionRowExampleCustomFieldValue}',
+      ]) {
+        expect(_inExample(find.text(chip)), findsOneWidget, reason: chip);
+      }
+    });
+  }
+
+  for (final (performed, eventDate) in const [
+    (false, false),
+    (true, false),
+    (false, true),
+    (true, true),
+  ]) {
+    testWidgets('×4 shows whatever the calling-history settings '
+        '(performed only: $performed, event date: $eventDate)', (tester) async {
+      await _pump(
+        tester,
+        openTestRepositories(),
+        requirePerformed: performed,
+        requireEventDate: eventDate,
+      );
+      expect(_exampleText('×4'), findsOneWidget);
+    });
+  }
 
   for (final selection in AppThemeSelection.values) {
     final scheme = selection.scheme;

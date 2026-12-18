@@ -3497,7 +3497,7 @@
   "@settingsCollectionRowExampleWarningsNote": {
     "description": "A muted note under the example dance row in Settings > Collection > Collection card fields (#3098): the warning a row shows when its stored figures or tunes cannot be read is not one of the fields these checkboxes hide."
   },
-  "settingsCollectionRowExampleTitle": "Sample Reel",
+  "settingsCollectionRowExampleTitle": "Sample reel",
   "@settingsCollectionRowExampleTitle": {
     "description": "The made-up title of the example dance row in Settings > Collection > Collection card fields (#3098). An obviously invented contra dance title; translate so it reads as a sample, not a real dance."
   },
@@ -3507,11 +3507,11 @@
   },
   "settingsCollectionRowExampleTag": "Sample",
   "@settingsCollectionRowExampleTag": {
-    "description": "The made-up tag on the example dance row in Settings > Collection > Collection card fields (#3098). Keep it one short word: the row's chips must fit on one line at phone width."
+    "description": "The made-up tag on the example dance row in Settings > Collection > Collection card fields (#3098). Keep it one short word, of any meaning (such as 'New'): the row's three chips must fit on one line on a 360 dp phone, which a test checks in every language."
   },
   "settingsCollectionRowExampleCustomField": "Key",
   "@settingsCollectionRowExampleCustomField": {
-    "description": "The made-up custom field's name on the example dance row in Settings > Collection > Collection card fields (#3098). Shown as 'Key: G' (the musical key the tune is in). Keep it short: the row's chips must fit on one line at phone width."
+    "description": "The made-up custom field's name on the example dance row in Settings > Collection > Collection card fields (#3098). Shown as 'Key: G' (the musical key the tune is in). Keep it short, even at the cost of the fullest term: the row's three chips must fit on one line on a 360 dp phone, which a test checks in every language."
   },
   "settingsCollectionRowExampleCustomFieldValue": "G",
   "@settingsCollectionRowExampleCustomFieldValue": {
