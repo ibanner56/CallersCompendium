@@ -3489,7 +3489,7 @@
   "@settingsCollectionRowExampleLabel": {
     "description": "Settings > Collection > Collection card fields: the label above a made-up example dance row that shows what the checkboxes below change (#3098). The row is never saved and never comes from the user's data."
   },
-  "settingsCollectionRowExampleSemantics": "Example row, not in your collection. It shows how these settings change a dance row.",
+  "settingsCollectionRowExampleSemantics": "Example row, not in your collection. It shows how your settings change a dance row.",
   "@settingsCollectionRowExampleSemantics": {
     "description": "What a screen reader says for the made-up example dance row in Settings > Collection > Collection card fields (#3098). The row itself is not read and cannot be activated."
   },
@@ -3505,13 +3505,17 @@
   "@settingsCollectionRowExampleAuthor": {
     "description": "The made-up author name on the example dance row in Settings > Collection > Collection card fields (#3098). An obviously invented person's name: an initial and a surname meaning 'sample'."
   },
-  "settingsCollectionRowExampleTag": "Sample tag",
+  "settingsCollectionRowExampleTag": "Sample",
   "@settingsCollectionRowExampleTag": {
-    "description": "The made-up tag on the example dance row in Settings > Collection > Collection card fields (#3098)."
+    "description": "The made-up tag on the example dance row in Settings > Collection > Collection card fields (#3098). Keep it one short word: the row's chips must fit on one line at phone width."
   },
-  "settingsCollectionRowExampleCustomField": "Tempo",
+  "settingsCollectionRowExampleCustomField": "Key",
   "@settingsCollectionRowExampleCustomField": {
-    "description": "The made-up custom field's name on the example dance row in Settings > Collection > Collection card fields (#3098). Shown as 'Tempo: 120' (beats per minute)."
+    "description": "The made-up custom field's name on the example dance row in Settings > Collection > Collection card fields (#3098). Shown as 'Key: G' (the musical key the tune is in). Keep it short: the row's chips must fit on one line at phone width."
+  },
+  "settingsCollectionRowExampleCustomFieldValue": "G",
+  "@settingsCollectionRowExampleCustomFieldValue": {
+    "description": "The made-up custom field's value on the example dance row in Settings > Collection > Collection card fields (#3098): a musical key, G major, as a caller would write it (e.g. 'Sol' in French). Shown after the field's name, as 'Key: G'."
   },
   "settingsDefaultsCollectionCardAuthors": "Authors",
   "@settingsDefaultsCollectionCardAuthors": {

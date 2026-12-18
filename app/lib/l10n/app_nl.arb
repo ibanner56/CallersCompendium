@@ -2748,9 +2748,9 @@
   "@settingsCollectionRowExampleLabel": {
     "x-sourceSha256": "fdafff4b51f92aa353b94215c9456e12ba34c5e0bf0699d3176721ea2fea3d4b"
   },
-  "settingsCollectionRowExampleSemantics": "Voorbeeldrij, niet in je collectie. Hij laat zien hoe deze instellingen een dansrij veranderen.",
+  "settingsCollectionRowExampleSemantics": "Voorbeeldrij, niet in je collectie. Hij laat zien hoe je instellingen een dansrij veranderen.",
   "@settingsCollectionRowExampleSemantics": {
-    "x-sourceSha256": "666bff49be45d9fc87301b2e93043b6cc492528d123e10ef314c3569d5db0f03"
+    "x-sourceSha256": "6e45abd41d098dc23dccf9c885491455811a6f20b6a3e8c8e42b05e8666963ed"
   },
   "settingsCollectionRowExampleWarningsNote": "Waarschuwingen over onleesbare figuren worden altijd getoond.",
   "@settingsCollectionRowExampleWarningsNote": {
@@ -2763,6 +2763,18 @@
   "settingsCollectionRowExampleAuthor": "A. Voorbeeld",
   "@settingsCollectionRowExampleAuthor": {
     "x-sourceSha256": "ae9371e11c5cf8e1abef506b0a631c197c5e589c1200c428d99a0797e3b038fc"
+  },
+  "settingsCollectionRowExampleTag": "Voorbeeld",
+  "@settingsCollectionRowExampleTag": {
+    "x-sourceSha256": "95a2f1edb08a76120b82cec7c93ca477618639f04beac7d2aeba2dc039d43715"
+  },
+  "settingsCollectionRowExampleCustomField": "Toonsoort",
+  "@settingsCollectionRowExampleCustomField": {
+    "x-sourceSha256": "99a52df3ff3d499488e2fa28150c4106a2cb5e928891a830a9aa3922b2d32160"
+  },
+  "settingsCollectionRowExampleCustomFieldValue": "G",
+  "@settingsCollectionRowExampleCustomFieldValue": {
+    "x-sourceSha256": "333e0a1e27815d0ceee55c473fe3dc93d56c63e3bee2b3b4aee8eed6d70191a3"
   },
   "settingsDefaultsCollectionCardAuthors": "Auteurs",
   "@settingsDefaultsCollectionCardAuthors": {

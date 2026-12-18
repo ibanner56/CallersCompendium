@@ -59,7 +59,10 @@ class CollectionRowExample extends StatelessWidget {
       ),
     ],
     listCustomFields: [
-      (label: l10n.settingsCollectionRowExampleCustomField, value: '120'),
+      (
+        label: l10n.settingsCollectionRowExampleCustomField,
+        value: l10n.settingsCollectionRowExampleCustomFieldValue,
+      ),
     ],
     // The same count under every calling-history setting, so ×4 always shows.
     callCounts: const DanceCallCounts(all: 4, performed: 4),

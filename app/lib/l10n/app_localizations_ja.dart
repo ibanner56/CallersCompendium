@@ -2663,7 +2663,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsCollectionRowExampleSemantics =>
-      '例の行です。コレクションには含まれません。これらの設定でダンス行がどう変わるかを示します。';
+      '例の行です。コレクションには含まれません。設定によってダンス行がどう変わるかを示します。';
 
   @override
   String get settingsCollectionRowExampleWarningsNote =>
@@ -2676,10 +2676,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsCollectionRowExampleAuthor => 'A. サンプル';
 
   @override
-  String get settingsCollectionRowExampleTag => 'Sample tag';
+  String get settingsCollectionRowExampleTag => 'サンプル';
 
   @override
-  String get settingsCollectionRowExampleCustomField => 'Tempo';
+  String get settingsCollectionRowExampleCustomField => '調';
+
+  @override
+  String get settingsCollectionRowExampleCustomFieldValue => 'ト長調';
 
   @override
   String get settingsDefaultsCollectionCardAuthors => '作者';

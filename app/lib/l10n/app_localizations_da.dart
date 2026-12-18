@@ -2801,7 +2801,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsCollectionRowExampleSemantics =>
-      'Eksempelrække, ikke i din samling. Den viser, hvordan disse indstillinger ændrer en dansrække.';
+      'Eksempelrække, ikke i din samling. Den viser, hvordan dine indstillinger ændrer en dansrække.';
 
   @override
   String get settingsCollectionRowExampleWarningsNote =>
@@ -2814,10 +2814,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsCollectionRowExampleAuthor => 'A. Eksempel';
 
   @override
-  String get settingsCollectionRowExampleTag => 'Sample tag';
+  String get settingsCollectionRowExampleTag => 'Eksempel';
 
   @override
-  String get settingsCollectionRowExampleCustomField => 'Tempo';
+  String get settingsCollectionRowExampleCustomField => 'Toneart';
+
+  @override
+  String get settingsCollectionRowExampleCustomFieldValue => 'G';
 
   @override
   String get settingsDefaultsCollectionCardAuthors => 'Forfattere';

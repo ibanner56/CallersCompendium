@@ -2815,7 +2815,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsCollectionRowExampleSemantics =>
-      'Voorbeeldrij, niet in je collectie. Hij laat zien hoe deze instellingen een dansrij veranderen.';
+      'Voorbeeldrij, niet in je collectie. Hij laat zien hoe je instellingen een dansrij veranderen.';
 
   @override
   String get settingsCollectionRowExampleWarningsNote =>
@@ -2828,10 +2828,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsCollectionRowExampleAuthor => 'A. Voorbeeld';
 
   @override
-  String get settingsCollectionRowExampleTag => 'Sample tag';
+  String get settingsCollectionRowExampleTag => 'Voorbeeld';
 
   @override
-  String get settingsCollectionRowExampleCustomField => 'Tempo';
+  String get settingsCollectionRowExampleCustomField => 'Toonsoort';
+
+  @override
+  String get settingsCollectionRowExampleCustomFieldValue => 'G';
 
   @override
   String get settingsDefaultsCollectionCardAuthors => 'Auteurs';

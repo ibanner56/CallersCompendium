@@ -4236,7 +4236,7 @@ abstract class AppLocalizations {
   /// What a screen reader says for the made-up example dance row in Settings > Collection > Collection card fields (#3098). The row itself is not read and cannot be activated.
   ///
   /// In en, this message translates to:
-  /// **'Example row, not in your collection. It shows how these settings change a dance row.'**
+  /// **'Example row, not in your collection. It shows how your settings change a dance row.'**
   String get settingsCollectionRowExampleSemantics;
 
   /// A muted note under the example dance row in Settings > Collection > Collection card fields (#3098): the warning a row shows when its stored figures or tunes cannot be read is not one of the fields these checkboxes hide.
@@ -4257,17 +4257,23 @@ abstract class AppLocalizations {
   /// **'A. Sample'**
   String get settingsCollectionRowExampleAuthor;
 
-  /// The made-up tag on the example dance row in Settings > Collection > Collection card fields (#3098).
+  /// The made-up tag on the example dance row in Settings > Collection > Collection card fields (#3098). Keep it one short word: the row's chips must fit on one line at phone width.
   ///
   /// In en, this message translates to:
-  /// **'Sample tag'**
+  /// **'Sample'**
   String get settingsCollectionRowExampleTag;
 
-  /// The made-up custom field's name on the example dance row in Settings > Collection > Collection card fields (#3098). Shown as 'Tempo: 120' (beats per minute).
+  /// The made-up custom field's name on the example dance row in Settings > Collection > Collection card fields (#3098). Shown as 'Key: G' (the musical key the tune is in). Keep it short: the row's chips must fit on one line at phone width.
   ///
   /// In en, this message translates to:
-  /// **'Tempo'**
+  /// **'Key'**
   String get settingsCollectionRowExampleCustomField;
+
+  /// The made-up custom field's value on the example dance row in Settings > Collection > Collection card fields (#3098): a musical key, G major, as a caller would write it (e.g. 'Sol' in French). Shown after the field's name, as 'Key: G'.
+  ///
+  /// In en, this message translates to:
+  /// **'G'**
+  String get settingsCollectionRowExampleCustomFieldValue;
 
   /// Label for the Authors field-visibility toggle (#767).
   ///

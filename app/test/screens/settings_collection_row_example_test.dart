@@ -2,18 +2,22 @@
 // row, drawn by the real DanceListTile, that each of the eight switches
 // changes at once through CollectionTileFieldsScope, and that cannot be
 // tapped, focused, expanded or saved.
+import 'dart:ui' show CheckedState, Tristate;
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/collection_facets_scope.dart';
 import 'package:compendium_app/src/data/collection_tile_fields_scope.dart';
 import 'package:compendium_app/src/data/dance_share_fields_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/settings/collection_section.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/theme/wcag.dart';
 import 'package:compendium_app/src/widgets/dance_list_tile.dart';
 
 import '../support/l10n_harness.dart';
@@ -25,7 +29,7 @@ const _exampleKey = ValueKey('collection-row-example');
 const _label = 'Example only · not in your collection';
 const _note = 'Warnings about unreadable figures always show.';
 const _spoken =
-    'Example row, not in your collection. It shows how these settings '
+    'Example row, not in your collection. It shows how your settings '
     'change a dance row.';
 
 Finder get _example => find.byKey(_exampleKey);
@@ -33,10 +37,15 @@ Finder get _example => find.byKey(_exampleKey);
 Finder _inExample(Finder matching) =>
     find.descendant(of: _example, matching: matching);
 
-/// [text] anywhere in the example, including inside the detail line's
-/// single rich text.
-Finder _exampleText(String text) =>
-    _inExample(find.textContaining(text, findRichText: true));
+/// The example's chip labels, matched whole: "Sample" is also part of the
+/// title and the author.
+const _chipLabels = {'×4', 'Draft', 'Sample', 'Key: G'};
+
+/// [text] in the example: a chip's whole label, or part of the title or the
+/// detail line's single rich text.
+Finder _exampleText(String text) => _chipLabels.contains(text)
+    ? _inExample(find.text(text))
+    : _inExample(find.textContaining(text, findRichText: true));
 
 Future<ValueNotifier<Set<CollectionTileField>>> _pump(
   WidgetTester tester,
@@ -44,6 +53,7 @@ Future<ValueNotifier<Set<CollectionTileField>>> _pump(
   Size size = const Size(800, 6400),
   double textScale = 1,
   Set<CollectionTileField> fields = CollectionTileField.all,
+  ThemeData? theme,
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -57,7 +67,7 @@ Future<ValueNotifier<Set<CollectionTileField>>> _pump(
   addTearDown(hiddenFacets.dispose);
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light,
+      theme: theme ?? AppTheme.light,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) {
@@ -99,8 +109,8 @@ const _shows = <CollectionTileField, List<String>>{
   CollectionTileField.status: ['Draft'],
   CollectionTileField.level: ['Intermediate', 'Mixed level', 'Mixer'],
   CollectionTileField.rating: ['4'],
-  CollectionTileField.tags: ['Sample tag'],
-  CollectionTileField.customFields: ['Tempo: 120'],
+  CollectionTileField.tags: ['Sample'],
+  CollectionTileField.customFields: ['Key: G'],
 };
 
 void main() {
@@ -249,7 +259,7 @@ void main() {
   });
 
   testWidgets('a screen reader hears one example node, apart from the '
-      'switches, with no action and no button', (tester) async {
+      'switches, with no button, focus or action inside it', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pump(tester, openTestRepositories(), size: const Size(800, 2400));
     await tester.ensureVisible(_example);
@@ -257,22 +267,45 @@ void main() {
 
     final node = tester.getSemantics(_example);
     expect(node.label, _spoken);
-    final data = node.getSemanticsData();
-    expect(data.flagsCollection.isButton, isFalse);
-    expect(data.hasAction(SemanticsAction.tap), isFalse);
-    expect(data.hasAction(SemanticsAction.longPress), isFalse);
-    expect(data.hasAction(SemanticsAction.focus), isFalse);
-    // The row's own reading is not exposed: nothing under it is a button
-    // or reads its title, and the visible label is not read twice.
-    expect(node.mergeAllDescendantsIntoThisNode || !node.hasChildren, isTrue);
+    // Neither the example's node nor any node inside it is a button, can
+    // take focus, or offers an action.
+    final inside = <SemanticsNode>[node];
+    void collect(SemanticsNode n) {
+      n.visitChildren((child) {
+        inside.add(child);
+        collect(child);
+        return true;
+      });
+    }
+
+    collect(node);
+    for (final n in inside) {
+      final data = n.getSemanticsData();
+      expect(data.flagsCollection.isButton, isFalse, reason: '${n.label}');
+      // A node that can take focus has a focused state, true or false.
+      expect(
+        data.flagsCollection.isFocused,
+        Tristate.none,
+        reason: '${n.label}',
+      );
+      expect(data.actions, 0, reason: '${n.label}');
+    }
+    // The row's own reading is not exposed, and the visible label is not
+    // read a second time.
     expect(find.bySemanticsLabel(RegExp('Sample Reel')), findsNothing);
     expect(find.bySemanticsLabel(_label), findsNothing);
-    // The switches stay their own nodes.
-    final authors = tester.getSemantics(
-      find.byKey(const ValueKey('collection-tile-field-authors')),
+
+    // Each switch is still its own node and announces its own state.
+    final authorsBox = find.byKey(
+      const ValueKey('collection-tile-field-authors'),
     );
-    expect(authors.label, contains('Authors'));
-    expect(identical(authors, node), isFalse);
+    SemanticsData authors() =>
+        tester.getSemantics(authorsBox).getSemanticsData();
+    expect(identical(tester.getSemantics(authorsBox), node), isFalse);
+    expect(authors().label, contains('Authors'));
+    expect(authors().flagsCollection.isChecked, CheckedState.isTrue);
+    await _toggle(tester, CollectionTileField.authors);
+    expect(authors().flagsCollection.isChecked, CheckedState.isFalse);
     semantics.dispose();
   });
 
@@ -349,4 +382,54 @@ void main() {
     // Overflow (clipping) is reported as an exception, which fails the test.
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('at 360 dp and 1× text the chip line shows all three chips, '
+      'unfolded', (tester) async {
+    await loadBundledFonts(tester);
+    await _pump(tester, openTestRepositories(), size: const Size(360, 3000));
+    await tester.ensureVisible(_example);
+    await tester.pumpAndSettle();
+    for (final chip in ['×4', 'Sample', 'Key: G']) {
+      expect(_exampleText(chip), findsOneWidget, reason: chip);
+    }
+    expect(
+      find.byKey(const ValueKey('dance-row-more-collection-row-example')),
+      findsNothing,
+    );
+  });
+
+  for (final selection in AppThemeSelection.values) {
+    final scheme = selection.scheme;
+    if (scheme == null) continue;
+    testWidgets('the label and note read at 4.5:1 on the Settings pane in '
+        '${selection.name}', (tester) async {
+      final theme = selection.isHighContrast
+          ? AppTheme.highContrast
+          : AppTheme.fromScheme(scheme);
+      await _pump(
+        tester,
+        openTestRepositories(),
+        size: const Size(800, 2400),
+        theme: theme,
+      );
+      await tester.ensureVisible(_example);
+      await tester.pumpAndSettle();
+      // The pane sits on the Scaffold's background; a section page's too.
+      final backgrounds = [
+        theme.scaffoldBackgroundColor,
+        theme.colorScheme.surface,
+      ];
+      for (final text in [_label, _note]) {
+        final color = tester.widget<Text>(find.text(text)).style!.color!;
+        for (final background in backgrounds) {
+          final ratio = Wcag.contrastRatio(color, background);
+          expect(
+            ratio,
+            greaterThanOrEqualTo(Wcag.aaText),
+            reason: '$text on $background: ${ratio.toStringAsFixed(2)}',
+          );
+        }
+      }
+    });
+  }
 }

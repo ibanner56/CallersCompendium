@@ -2850,7 +2850,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsCollectionRowExampleSemantics =>
-      'Ligne d’exemple, pas dans votre collection. Elle montre comment ces réglages modifient une ligne de danse.';
+      'Ligne d’exemple, pas dans votre collection. Elle montre comment vos réglages modifient une ligne de danse.';
 
   @override
   String get settingsCollectionRowExampleWarningsNote =>
@@ -2863,10 +2863,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsCollectionRowExampleAuthor => 'A. Exemple';
 
   @override
-  String get settingsCollectionRowExampleTag => 'Sample tag';
+  String get settingsCollectionRowExampleTag => 'Exemple';
 
   @override
-  String get settingsCollectionRowExampleCustomField => 'Tempo';
+  String get settingsCollectionRowExampleCustomField => 'Tonalité';
+
+  @override
+  String get settingsCollectionRowExampleCustomFieldValue => 'Sol';
 
   @override
   String get settingsDefaultsCollectionCardAuthors => 'Auteurs';
