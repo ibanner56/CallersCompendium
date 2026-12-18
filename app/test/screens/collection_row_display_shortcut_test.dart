@@ -101,7 +101,7 @@ void main() {
 
   testWidgets('narrow: it opens Collection card fields revealed, and Back '
       'returns to the same search', (tester) async {
-    await _pumpShell(tester, size: const Size(400, 800));
+    await _pumpShell(tester, size: const Size(390, 640));
     await _search(tester, 'Reel');
     expect(_inList('Alpha Reel'), findsOneWidget);
     expect(_inList('Becket Jig'), findsNothing);
@@ -138,7 +138,7 @@ void main() {
       'sections, and Back returns to the same search and dance', (
     tester,
   ) async {
-    await _pumpShell(tester, size: const Size(1400, 900));
+    await _pumpShell(tester, size: const Size(1400, 640));
     await _search(tester, 'Reel');
     await tester.tap(_inList('Alpha Reel'));
     await tester.pumpAndSettle();
