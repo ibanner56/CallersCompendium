@@ -4618,9 +4618,12 @@ def _fake_dart_setup(root: Path, script: list[dict]) -> tuple[Path, Path, Path, 
     return core, dart, state, env
 
 
-def _drive_core_coverage(script: list[dict], **kwargs) -> tuple[int, list[dict], str]:
+def _drive_core_coverage(
+    script: list[dict], *, seen: list[dict] | None = None, **kwargs
+) -> tuple[int, list[dict], str]:
     """Runs the core coverage driver against _FAKE_DART, each run following
-    the next entry of [script]; returns its exit code, the runs, and output."""
+    the next entry of [script]; returns its exit code, the runs, and output.
+    The runs are also added to [seen], if given, however the driver ends."""
     driver = _core_coverage_driver()
     with tempfile.TemporaryDirectory() as tmp:
         core, dart, state, env = _fake_dart_setup(Path(tmp), script)
@@ -4636,8 +4639,51 @@ def _drive_core_coverage(script: list[dict], **kwargs) -> tuple[int, list[dict],
                     os.environ.pop(k, None)
                 else:
                     os.environ[k] = v
-        runs = json.loads(state.read_text()) if state.exists() else []
+            runs = json.loads(state.read_text()) if state.exists() else []
+            if seen is not None:
+                seen.extend(runs)
     return code, runs, out.getvalue()
+
+
+def _end_runs(runs: list[dict]) -> None:
+    """Kills each fake runner and the `sleep` it started that is still
+    running, so a failed driver or assertion leaves nothing behind."""
+    for run in runs:
+        for pid in (run["pid"], run["child"]):
+            if pid is not None and _alive(pid):
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+
+
+def test_drive_core_coverage_ends_the_runners_leftovers_when_the_driver_raises() -> None:
+    """A driver that raises returns no runs to its caller, so a caller's own
+    cleanup cannot reach the fake runner's `sleep 120`: the helper ends it."""
+    if os.name != "posix":
+        return
+    real_killpg = os.killpg
+
+    def explode(pgid: int, sig: int) -> None:
+        raise RuntimeError("the driver broke")
+
+    seen: list[dict] = []
+    os.killpg = explode
+    try:
+        try:
+            _drive_core_coverage([{"child": True}], seen=seen, grace=3, deadline=60)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError("the driver was made to raise")
+    finally:
+        os.killpg = real_killpg
+    try:
+        (run,) = seen
+        give_up = time.monotonic() + 10
+        while (alive := _alive(run["child"])) and time.monotonic() < give_up:
+            time.sleep(0.1)
+        assert not alive, "the fake runner's child outlived a driver that raised"
+    finally:
+        _end_runs(seen)
 
 
 def test_core_coverage_driver_forwards_jobs_to_dart_test() -> None:
@@ -4672,18 +4718,25 @@ def test_core_coverage_driver_reruns_after_a_dropped_load_that_hangs() -> None:
     if os.name != "posix":
         return
     started = time.monotonic()
-    code, runs, out = _drive_core_coverage(
-        [{"fail": [_DROP], "hang": True, "child": True}, {}], grace=60, deadline=120
-    )
-    assert code == 0, out
-    assert len(runs) == 2, runs
-    assert "did not exit" not in out, out
-    assert "stopping it now" in out, out
-    assert time.monotonic() - started < 50, "it did not wait out the grace"
-    assert "test/b_test.dart" in out, out
-    assert not _alive(runs[0]["pid"]), "the hung runner is stopped"
-    assert not _alive(runs[0]["child"]), "and so is what it started"
-    assert not runs[1]["stale_coverage"], "the rerun starts without the first run's LCOV"
+    runs: list[dict] = []
+    try:
+        code, _, out = _drive_core_coverage(
+            [{"fail": [_DROP], "hang": True, "child": True}, {}],
+            seen=runs,
+            grace=60,
+            deadline=120,
+        )
+        assert code == 0, out
+        assert len(runs) == 2, runs
+        assert "did not exit" not in out, out
+        assert "stopping it now" in out, out
+        assert time.monotonic() - started < 50, "it did not wait out the grace"
+        assert "test/b_test.dart" in out, out
+        assert not _alive(runs[0]["pid"]), "the hung runner is stopped"
+        assert not _alive(runs[0]["child"]), "and so is what it started"
+        assert not runs[1]["stale_coverage"], "the rerun starts without the first run's LCOV"
+    finally:
+        _end_runs(runs)  # only what a failed assertion would leave
 
 
 def test_core_coverage_driver_leaves_nothing_running_after_a_clean_run() -> None:
@@ -4691,14 +4744,57 @@ def test_core_coverage_driver_leaves_nothing_running_after_a_clean_run() -> None
     keep the step's output open; the driver ends it."""
     if os.name != "posix":
         return
-    code, runs, out = _drive_core_coverage([{"child": True}], grace=3, deadline=60)
-    assert code == 0, out
-    give_up = time.monotonic() + 10
-    # The reading that ends the loop is the one asserted, so a process that
-    # has ended is not asked about again.
-    while (alive := _alive(runs[0]["child"])) and time.monotonic() < give_up:
-        time.sleep(0.1)
-    assert not alive, "the runner's leftover process is ended"
+    runs: list[dict] = []
+    try:
+        code, _, out = _drive_core_coverage([{"child": True}], seen=runs, grace=3, deadline=60)
+        assert code == 0, out
+        give_up = time.monotonic() + 10
+        # The reading that ends the loop is the one asserted, so a process that
+        # has ended is not asked about again.
+        while (alive := _alive(runs[0]["child"])) and time.monotonic() < give_up:
+            time.sleep(0.1)
+        assert not alive, "the runner's leftover process is ended"
+    finally:
+        _end_runs(runs)
+
+
+def test_core_coverage_driver_signals_the_group_before_reaping_its_leader() -> None:
+    """The runner's group id is the runner's own pid. Once the driver has
+    reaped the runner, an empty group's id is free for the kernel to hand to
+    an unrelated group, which a later killpg would then kill. So the leftovers
+    are signalled while the runner is still an unreaped zombie, which keeps
+    the id reserved. Linux only: elsewhere the driver reaps first."""
+    if not sys.platform.startswith("linux"):
+        return
+    real_killpg = os.killpg
+    unreaped: list[bool] = []
+
+    def check(pgid: int, sig: int) -> None:
+        try:
+            unreaped.append(
+                os.waitid(os.P_PID, pgid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None
+            )
+        except ChildProcessError:
+            unreaped.append(False)  # already reaped
+        real_killpg(pgid, sig)
+
+    runs: list[dict] = []
+    os.killpg = check
+    try:
+        code, _, out = _drive_core_coverage(
+            [{"child": True}], seen=runs, grace=3, deadline=60
+        )
+        assert code == 0, out
+        assert unreaped == [True], unreaped
+        unreaped.clear()
+        code, _, out = _drive_core_coverage(
+            [{"fail": [("test/c_test.dart: fails", "boom")]}], seen=runs, grace=3, deadline=60
+        )
+        assert code == 1, "the runner's own exit code is still the step's"
+        assert unreaped == [True], unreaped
+    finally:
+        os.killpg = real_killpg
+        _end_runs(runs)
 
 
 def test_core_coverage_driver_reports_a_failure_to_end_leftovers() -> None:
@@ -4716,12 +4812,10 @@ def test_core_coverage_driver_reports_a_failure_to_end_leftovers() -> None:
         os.killpg = refuse
         runs: list[dict] = []
         try:
-            code, runs, out = _drive_core_coverage([{"child": True}], grace=3, deadline=60)
+            code, _, out = _drive_core_coverage([{"child": True}], seen=runs, grace=3, deadline=60)
         finally:
             os.killpg = real_killpg
-            for run in runs:
-                with contextlib.suppress(ProcessLookupError):
-                    os.kill(run["child"], signal.SIGKILL)
+            _end_runs(runs)
         assert code == 0, out
         named = named and sys.platform.startswith("linux")
         assert ("could not end what dart test left running" in out) == named, out
