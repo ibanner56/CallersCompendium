@@ -2,6 +2,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'palette_schemes.dart';
 import 'wcag.dart';
 
 /// Semantic color tokens that Material 3's [ColorScheme] does not model
@@ -88,7 +89,10 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
       statusFinalized: _doneColor(scheme),
       statusPerformed: _chipSafe(scheme.tertiary, scheme),
       statusDeprecated: _chipSafe(scheme.onSurfaceVariant, scheme),
-      statusBroken: _chipSafe(scheme.error, scheme),
+      statusBroken: _chipSafe(
+        GalleryPalettes.statusBrokenFor(scheme) ?? scheme.error,
+        scheme,
+      ),
       dialectAccent: scheme.tertiary,
       performSurface: const Color(0xFF0A0705),
       performOnSurface: const Color(0xFFFFF3EC),

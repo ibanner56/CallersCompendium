@@ -508,6 +508,20 @@ class GalleryPalettes {
     );
   }
 
+  // ---- Hand-kept status tokens -------------------------------------------
+
+  /// The Broken status token a palette keeps by hand, in place of the one
+  /// [AppThemeExtension.fromColorScheme] derives from its `error`; null for
+  /// every palette but Everforest Light.
+  ///
+  /// Everforest Light's Broken was this coral until its onSurface was
+  /// darkened for focused rows; derived from the darker onSurface it would
+  /// be the raw error red (#D00C08). The maintainer chose to keep the coral
+  /// (2026-12-18). It still passes through the same easing and contrast
+  /// checks as a derived token (`palette_contrast_test.dart`).
+  static Color? statusBrokenFor(ColorScheme scheme) =>
+      scheme == everforestLight ? const Color(0xFFDE524A) : null;
+
   // ---- WCAG helpers -------------------------------------------------------
 
   /// Relative luminance per WCAG 2.x.
