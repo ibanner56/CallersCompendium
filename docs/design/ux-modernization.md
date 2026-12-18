@@ -231,7 +231,10 @@ icon+text by `program_status_chip.dart`; tokens add theme-driven color):
 
 - `statusActive` → no chip (default)
 - `statusDeprecated` → onSurfaceVariant, eased by `_chipSafe` + `history_toggle_off` "Deprecated"
-- `statusBroken` → error, eased by `_chipSafe` + `report_problem_outlined` "Broken"
+- `statusBroken` → error, eased by `_chipSafe` + `report_problem_outlined` "Broken".
+  Everforest Light (and a custom theme copied from it, until a role Broken is
+  derived from is edited) keeps a hand-picked coral, #DE524A, instead:
+  `GalleryPalettes.statusBrokenFor`.
 
 - `draft` → statusDeprecated + `edit_note_outlined` "Draft"
 - `variation` → statusDeprecated + `alt_route` "Variation"

@@ -511,7 +511,7 @@ class GalleryPalettes {
   // ---- Hand-kept status tokens -------------------------------------------
 
   /// The Broken status token a palette keeps by hand, in place of the one
-  /// [AppThemeExtension.fromColorScheme] derives from its `error`; null for
+  /// `AppThemeExtension.fromColorScheme` derives from its `error`; null for
   /// every palette but Everforest Light.
   ///
   /// Everforest Light's Broken was this coral until its onSurface was

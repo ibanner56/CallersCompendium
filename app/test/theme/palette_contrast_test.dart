@@ -480,17 +480,43 @@ void main() {
     // "New custom theme" starts from a copy of the theme in use, stored as
     // 8-bit roles over Material's defaults, so the copy is not == the
     // palette; nothing on screen should change when it becomes active.
-    final copy = CustomTheme(
+    final theme = CustomTheme(
       id: 'copy',
       name: 'Copy',
       brightness: Brightness.light,
       roles: CustomTheme.rolesFromScheme(GalleryPalettes.everforestLight),
-    ).toScheme();
+    );
     expect(
       AppTheme.fromScheme(
-        copy,
+        theme.toScheme(),
       ).extension<AppThemeExtension>()!.statusBroken.toARGB32(),
       0xFFDE524A,
+    );
+    // Editing a role a derived Broken depends on hands the copy its own,
+    // derived Broken; editing any other role keeps the coral. [nudged] is
+    // the role's colour one step away in red.
+    Color nudged(String role) => Color(theme.roles[role]! ^ 0x00010000);
+
+    for (final role in [
+      'error',
+      'onSurface',
+      'surface',
+      'surfaceContainerLow',
+      'surfaceContainer',
+    ]) {
+      expect(
+        GalleryPalettes.statusBrokenFor(
+          theme.withColor(role, nudged(role)).toScheme(),
+        ),
+        isNull,
+        reason: 'copy with $role edited',
+      );
+    }
+    expect(
+      GalleryPalettes.statusBrokenFor(
+        theme.withColor('outline', nudged('outline')).toScheme(),
+      ),
+      const Color(0xFFDE524A),
     );
     for (final MapEntry(key: name, value: scheme) in _allSchemes.entries) {
       if (name == 'everforestLight') continue;
