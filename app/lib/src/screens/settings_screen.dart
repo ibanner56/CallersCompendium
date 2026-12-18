@@ -67,6 +67,10 @@ class SettingsScreen extends StatefulWidget {
 
   /// The shell's handle on this screen's commands (the settings search, which
   /// Ctrl/Cmd-F focuses), as `CollectionCommands` is for the Collection.
+  ///
+  /// `null` means no shell hosts this Settings (a page pushed from the
+  /// Collection or a dance, or one shown alone): the screen then routes
+  /// Ctrl/Cmd-F to its own search box itself (`PageSearchScope`).
   final SettingsCommands? commands;
 
   /// Delivers the dances CSV export from General ▸ Backup & restore (#2332);
@@ -93,8 +97,8 @@ class SettingsScreen extends StatefulWidget {
 
   /// Selects the shell's User Guide destination instead of the About section
   /// pushing a full-screen guide route. Supplied by [AppShell]; when `null`
-  /// (e.g. Settings shown standalone in a test) the About tile falls back to
-  /// pushing the guide.
+  /// (a Settings pushed as a page, or one shown alone in a test) the About
+  /// tile falls back to pushing the guide.
   final VoidCallback? onOpenGuide;
 
   /// Test seam for the Diagnostics section's crash-log store; defaults to the
@@ -302,6 +306,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// Ctrl/Cmd-F on a section page of a Settings pushed as a page: goes back
   /// from [route] to this page and focuses its search box, as the shell does
   /// for its own Settings. Settings search covers every section.
+  ///
+  /// It pops without asking: no section page has a `PopScope`. One that gains
+  /// one (unsaved edits) must ask first here, as the shell's
+  /// `_returnToShellThen` does.
   bool _searchFromSectionPage(Route<void> route) {
     if (!route.isCurrent) return false;
     route.navigator!.pop();
