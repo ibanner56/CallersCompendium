@@ -37,6 +37,7 @@ Future<void> _pumpPerform(
   ThemeData? theme,
   bool stageMode = false,
   Locale? locale,
+  bool boldText = false,
 }) async {
   await loadBundledFonts(tester);
   await tester.binding.setSurfaceSize(size);
@@ -62,9 +63,10 @@ Future<void> _pumpPerform(
         child: ActiveDialectScope(
           notifier: notifier,
           child: MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              boldText: boldText,
+            ),
             child: child!,
           ),
         ),
@@ -226,6 +228,47 @@ void main() {
     final bar = tester.getRect(find.byType(BottomAppBar));
     expect(bar.height, greaterThan(80));
     _expectInside(tester.getRect(find.byKey(_timingCaption)), bar, 'caption');
+  });
+
+  // With the app's fonts the toggle and its caption fit inside the height the
+  // text-size rule gives the bar (A11Y-01: 80 px grown with the text, capped
+  // at 2×), so the caption never makes the bar taller.
+  for (final scale in const [1.0, 1.3, 2.0, 3.0]) {
+    testWidgets('the footer keeps its text-size height at ${scale}x', (
+      tester,
+    ) async {
+      await _pumpPerform(tester, size: const Size(360, 800), textScale: scale);
+      expect(tester.takeException(), isNull);
+      final capped = scale < 2 ? scale : 2.0;
+      final bar = tester.getRect(find.byType(BottomAppBar));
+      expect(bar.height, 80 * capped);
+      final clock = tester.getRect(find.byKey(const ValueKey('perform-clock')));
+      expect(bar.contains(clock.topLeft), isTrue);
+      expect(bar.contains(clock.bottomRight), isTrue);
+      _expectInside(tester.getRect(find.byKey(_timingCaption)), bar, 'caption');
+    });
+  }
+
+  // Bold text (iOS Bold Text, Android's bold font) draws the caption wider, so
+  // it can wrap where the regular weight does not. Across a range of sizes,
+  // some wrap differently in bold; the bar must fit every one.
+  testWidgets('bold text never overflows the footer', (tester) async {
+    for (var size = 10.0; size <= 30; size += 1) {
+      await _pumpPerform(
+        tester,
+        boldText: true,
+        theme: ThemeData(
+          textTheme: TextTheme(labelSmall: TextStyle(fontSize: size)),
+        ),
+      );
+      expect(tester.takeException(), isNull, reason: 'labelSmall $size px');
+      _expectInside(
+        tester.getRect(find.byKey(_timingCaption)),
+        tester.getRect(find.byType(BottomAppBar)),
+        'caption at $size px',
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   group('Adjust says how its edits last', () {

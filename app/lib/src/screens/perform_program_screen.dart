@@ -2349,6 +2349,37 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   static bool _hasSeparateWalkthrough(ProgramSlot slot) =>
       (slot.walkthroughMinutes ?? 0) > 0;
 
+  /// The caption's widest line: one line at the usual size, wrapping at a
+  /// large one rather than taking the readout's width.
+  static const double _danceStartCaptionMaxWidth = 88;
+
+  /// The height [_buildDanceStartButton] lays out to under [context]'s text
+  /// size: the 44 px target and the caption as it wraps. The caption is
+  /// measured as its [Text] draws it: the ambient [DefaultTextStyle] merged
+  /// with the caption's style, bold when the platform asks for bold text
+  /// ([MediaQuery.boldTextOf]), and in the app's locale.
+  double _danceStartHeight(BuildContext context) {
+    final ambient = DefaultTextStyle.of(context);
+    var style = ambient.style.merge(Theme.of(context).textTheme.labelSmall);
+    if (MediaQuery.boldTextOf(context)) {
+      style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    final painter = TextPainter(
+      text: TextSpan(
+        text: AppLocalizations.of(context).performDanceStartCaption,
+        style: style,
+      ),
+      textAlign: TextAlign.center,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      textHeightBehavior: ambient.textHeightBehavior,
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout(maxWidth: _danceStartCaptionMaxWidth);
+    final height = painter.height;
+    painter.dispose();
+    return 44 + height;
+  }
+
   /// Icon-only, 44px round toggle that marks the walkthrough as ended and the
   /// dance as started (issue #1659). Pressed state is never colour-only: the
   /// glyph goes outlined → filled, the tooltip/label flips, and the state is
@@ -2361,27 +2392,6 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// is excluded so it is not a second stop. It wraps, never truncates, within
   /// a fixed width. It is wider than the button, so on a narrow phone the
   /// readout beside it scales down to make room.
-  /// The caption's widest line: one line at the usual size, wrapping at a
-  /// large one rather than taking the readout's width.
-  static const double _danceStartCaptionMaxWidth = 88;
-
-  /// The height [_buildDanceStartButton] lays out to under [context]'s text
-  /// size: the 44 px target and the caption as it wraps.
-  double _danceStartHeight(BuildContext context) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: AppLocalizations.of(context).performDanceStartCaption,
-        style: Theme.of(context).textTheme.labelSmall,
-      ),
-      textAlign: TextAlign.center,
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout(maxWidth: _danceStartCaptionMaxWidth);
-    final height = painter.height;
-    painter.dispose();
-    return 44 + height;
-  }
-
   Widget _buildDanceStartButton(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);

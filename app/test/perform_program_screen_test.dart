@@ -28,7 +28,6 @@ import 'package:compendium_app/src/search/collection_data.dart';
 import 'package:compendium_app/src/theme/color_schemes.dart';
 import 'package:compendium_app/src/theme/wcag.dart';
 
-import 'support/real_fonts.dart';
 import 'support/test_repositories.dart';
 import 'support/fake_wakelock.dart';
 import 'support/l10n_harness.dart';
@@ -3681,24 +3680,17 @@ void main() {
         'the bottom bar shows the clock inside its bounds at $scale× system '
         'text',
         (tester) async {
-          // The app's fonts: the bar is never shorter than the dance-start
-          // toggle and its wrapped caption (#3130), and with the test font's
-          // full-em glyphs "Timing only" breaks into more lines than any
-          // real font gives it, growing the bar past the rule pinned here.
-          await loadBundledFonts(tester);
+          // No walkthrough minutes, so no dance-start toggle: with it, the
+          // bar is also never shorter than the toggle and its caption
+          // (#3130), which `perform_stage_captions_test.dart` checks in the
+          // app's fonts. This file draws the test font's full-em glyphs.
           final data = await _dataWith([
             _dance(id: 'd1', title: 'First Dance'),
           ]);
           await pumpPushed(
             tester,
             program: _program([
-              _slot(
-                id: 's1',
-                position: 0,
-                danceId: 'd1',
-                walkthroughMinutes: 3,
-                danceMinutes: 8,
-              ),
+              _slot(id: 's1', position: 0, danceId: 'd1', danceMinutes: 8),
             ]),
             data: data,
             textScale: scale,
