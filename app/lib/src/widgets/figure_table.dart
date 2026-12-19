@@ -236,12 +236,12 @@ class _FigureRow extends StatelessWidget {
     // English dance by default (ADR-006 §5.5).
     final countLabel = figureCountLabel(context, beats);
     final capitalize = CapitalizeFiguresScope.of(context);
-    final main = mainSpans;
+    final custom = mainSpans;
     final notes = noteSpans;
     final note = notes == null ? '' : emphasisPlainText(notes).trim();
     // The marks are drawn, not spoken: a screen reader hears the words.
     final semanticsLabel = [
-      main == null ? verboseText : emphasisPlainText(main),
+      custom == null ? verboseText : emphasisPlainText(custom),
       if (isImportGap) l10n.importGapMessage,
       if (progression) l10n.danceFigureProgressionSemantic,
       figureCountSemantics(context, beats),
@@ -292,9 +292,9 @@ class _FigureRow extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (main != null)
+                        if (custom != null)
                           _EmphasisLine(
-                            spans: capitalizedEmphasisLead(main, capitalize),
+                            spans: capitalizedEmphasisLead(custom, capitalize),
                             style: theme.textTheme.bodyLarge,
                           )
                         else
