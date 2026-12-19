@@ -17,9 +17,11 @@ import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/suggestions_scope.dart';
 import 'package:compendium_app/src/screens/program_editor_screen.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/theme/app_theme_extension.dart';
 import 'package:compendium_app/src/theme/wcag.dart';
 import 'package:compendium_app/src/widgets/command_palette.dart';
 import 'package:compendium_app/src/widgets/notice_card.dart';
+import 'package:compendium_app/src/widgets/online_search_toggle.dart';
 import 'package:compendium_app/src/widgets/dance_form_icon.dart';
 import 'package:compendium_app/src/widgets/program_slot_list_editor.dart';
 import 'package:compendium_app/src/widgets/saved_search_field.dart';
@@ -128,6 +130,73 @@ Widget _app(
         ),
   home: home,
 );
+
+// --- Focus ring and outlines on the fill (#3136) ----------------------------
+
+/// The theme's border for [button] in [states]: its own `style.side`, else the
+/// button theme's, else Material's default (an outlined button's `outline`).
+BorderSide? _sideOf(
+  ThemeData t,
+  ButtonStyleButton button,
+  Set<WidgetState> states,
+) {
+  final themed = switch (button) {
+    OutlinedButton() => t.outlinedButtonTheme.style,
+    FilledButton() => t.filledButtonTheme.style,
+    TextButton() => t.textButtonTheme.style,
+    IconButton() => t.iconButtonTheme.style,
+    _ => null,
+  };
+  final side = button.style?.side ?? themed?.side;
+  if (side != null) return side.resolve(states);
+  return button is OutlinedButton
+      ? BorderSide(color: t.colorScheme.outline)
+      : null;
+}
+
+/// Every button in [region]: the focus ring its theme draws and its outline,
+/// resting and focused, each held to 3:1 against [fill].
+void _checkRingAndOutline(
+  WidgetTester tester,
+  Finder region,
+  Color fill,
+  String context,
+  List<String> out,
+) {
+  expect(region, findsOneWidget, reason: '$context: region not found');
+  final buttons = find
+      .descendant(
+        of: region,
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      )
+      .evaluate()
+      .toList();
+  expect(buttons, isNotEmpty, reason: '$context: no button on the fill');
+  for (final e in buttons) {
+    final t = Theme.of(e);
+    final ring = t.extension<AppThemeExtension>()!.focusRing;
+    final name = e.widget.runtimeType;
+    void check(String what, Color c) {
+      final ratio = Wcag.contrastRatio(Color.alphaBlend(c, fill), fill);
+      if (ratio < Wcag.aaNonText) {
+        out.add(
+          '$context: $name $what ${ratio.toStringAsFixed(2)}:1 < ${Wcag.aaNonText}:1',
+        );
+      }
+    }
+
+    check('focus ring', ring);
+    for (final states in [
+      <WidgetState>{},
+      {WidgetState.focused},
+    ]) {
+      final side = _sideOf(t, e.widget as ButtonStyleButton, states);
+      if (side != null && side.style != BorderStyle.none) {
+        check('outline${states.isEmpty ? '' : ' (focused)'}', side.color);
+      }
+    }
+  }
+}
 
 final _now = DateTime.utc(2026, 1, 1);
 
@@ -464,6 +533,116 @@ void main() {
           failures,
         );
       }
+    }
+    expect(failures, isEmpty);
+  });
+
+  testWidgets('focus ring and outlines: buttons in a notice on the fill', (
+    tester,
+  ) async {
+    final failures = <String>[];
+    for (final s in _selections) {
+      await tester.pumpWidget(
+        _app(
+          s,
+          Scaffold(
+            body: NoticeCard(
+              key: const ValueKey('notice'),
+              kind: NoticeKind.info,
+              child: Column(
+                children: [
+                  OutlinedButton(onPressed: () {}, child: const Text('Out')),
+                  FilledButton(onPressed: () {}, child: const Text('Fill')),
+                  TextButton(onPressed: () {}, child: const Text('Text')),
+                  IconButton(
+                    onPressed: () {},
+                    icon: const Icon(Icons.content_copy_outlined),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      _checkRingAndOutline(
+        tester,
+        find.byKey(const ValueKey('notice')),
+        _fill(s),
+        s.name,
+        failures,
+      );
+    }
+    expect(failures, isEmpty);
+  });
+
+  testWidgets('focus ring and outlines: the online-search toggle when on', (
+    tester,
+  ) async {
+    final failures = <String>[];
+    for (final s in _selections) {
+      await tester.pumpWidget(
+        _app(
+          s,
+          Scaffold(body: OnlineSearchToggle(enabled: true, onChanged: (_) {})),
+        ),
+      );
+      _checkRingAndOutline(
+        tester,
+        find.byType(OnlineSearchToggle),
+        _fill(s),
+        s.name,
+        failures,
+      );
+    }
+    expect(failures, isEmpty);
+  });
+
+  testWidgets('focus ring and outlines: the insertion-target row', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final failures = <String>[];
+    for (final s in _selections) {
+      await tester.pumpWidget(
+        _app(
+          s,
+          Scaffold(
+            body: ProgramSlotListEditor(
+              slots: [
+                ProgramSlot(id: 'a', position: 0, danceId: 'd-a'),
+                ProgramSlot(
+                  id: 'p',
+                  position: 1,
+                  text: 'Something new',
+                  placeholderSearchId: 'search-1',
+                ),
+                ProgramSlot(id: 'c', position: 2, danceId: 'd-c'),
+              ],
+              danceTitles: (id) => 'Dance $id',
+              formationFor: (_) => null,
+              mixerFor: (_) => false,
+              insertionTargetSlotIds: const {'p'},
+              onFillPlaceholder: (_) {},
+              onReorder: (_) {},
+              onSlotChanged: (_, _) {},
+              onPromoteAlternate: (_, _) {},
+              onRemove: (_) {},
+              onCreateDance: (_) {},
+              onPickReplacementDance: (_) async => null,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      _checkRingAndOutline(
+        tester,
+        find.byKey(const ValueKey('slot-p-insertion-target')),
+        _fill(s),
+        s.name,
+        failures,
+      );
     }
     expect(failures, isEmpty);
   });
