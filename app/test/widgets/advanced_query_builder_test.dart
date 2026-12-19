@@ -1266,9 +1266,10 @@ void _paramChoiceTests() {
       'changed by #741: the "Any" option names the param in human terms',
       (tester) async {
         await pumpHey(tester, Dialect.larksRobins);
-        // "Any meetTarget" leaked an internal identifier into the UI.
+        // "Any meetTarget" leaked an internal identifier into the UI. Since
+        // #3120 (F29) the hey's meeting param is worded as a caller says it.
         expect(find.text('Any meetTarget'), findsNothing);
-        expect(find.text('Any meet target'), findsWidgets);
+        expect(find.text('Any until meeting'), findsWidgets);
       },
     );
 

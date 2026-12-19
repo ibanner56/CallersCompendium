@@ -59,10 +59,19 @@ class SelectableContent extends StatelessWidget {
 /// sentence, joined without a break.
 ///
 /// Like [SelectableContent] it returns [child] unchanged where selection is off.
+///
+/// With [copyText], a copy of the line is what [copyText] gives for the
+/// selected stretch of its drawn text, in place of the drawn text: a figure
+/// row whose emphasis marks are drawn as bold and underline copies them back
+/// as `*` and `_` (#3120 P9).
 class SelectableLine extends StatefulWidget {
-  const SelectableLine({super.key, required this.child});
+  const SelectableLine({super.key, required this.child, this.copyText});
 
   final Widget child;
+
+  /// The text a copy of characters `start` to `end` of the drawn text
+  /// carries, or `null` to copy the drawn text itself.
+  final String Function(int start, int end)? copyText;
 
   @override
   State<SelectableLine> createState() => _SelectableLineState();
@@ -80,11 +89,14 @@ class _SelectableLineState extends State<SelectableLine> {
   @override
   Widget build(BuildContext context) {
     if (!SelectableContent.selectionEnabledOnThisPlatform) return widget.child;
+    _delegate.copyText = widget.copyText;
     return SelectionContainer(delegate: _delegate, child: widget.child);
   }
 }
 
 class _LineDelegate extends StaticSelectionContainerDelegate {
+  String Function(int start, int end)? copyText;
+
   @override
   SelectedContent? getSelectedContent() {
     final content = super.getSelectedContent();
@@ -98,8 +110,10 @@ class _LineDelegate extends StaticSelectionContainerDelegate {
                 ? range.startOffset
                 : range.endOffset) >=
             contentLength;
-    return reachesEnd
-        ? SelectedContent(plainText: '${content.plainText}\n')
-        : content;
+    final mapped = copyText;
+    final text = mapped != null && range != null
+        ? mapped(range.startOffset, range.endOffset)
+        : content.plainText;
+    return SelectedContent(plainText: reachesEnd ? '$text\n' : text);
   }
 }

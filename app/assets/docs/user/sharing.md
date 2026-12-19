@@ -38,7 +38,9 @@ is what the page shows: it follows your dialect and, once **Canonical figure
 text** is on in [Settings](./settings.md#dance-details--shorthands), the dance
 page's **Canonical** switch. It also carries **Always show verbose figure text**,
 figure capitalization and **Show turns as decimals** when those are on. (Decimal
-turns show only while verbose text is off.) **Copy dance** applies neither the
+turns show only while verbose text is off.) Bold and underline in a figure's
+note or your own figure text copy as the `*` and `_` marks you typed.
+**Copy dance** applies neither the
 switch nor those three preferences: it always uses your active dialect,
 whatever the switch says — see
 [Which words a dance export uses](#which-words-a-dance-export-uses).

@@ -4156,6 +4156,23 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     }
   }
 
+  /// Why auto-save is holding a change it cannot store, or `null` when it is
+  /// off or has nothing it is holding. [_autoCommit] stores only a program
+  /// with a title and a readable pay amount; until then the change stays
+  /// unsaved (and the guard on leaving stays), and the page says so on both
+  /// tabs (#3120 F32).
+  String? _autoSavePausedReason(AppLocalizations l10n) {
+    if (!_autoCommitEnabled || !_loaded || _loadError != null || !_dirty) {
+      return null;
+    }
+    if (_titleController.text.trim().isEmpty) {
+      return l10n.programsAutoSavePausedNoTitle;
+    }
+    if (_parsedPay().isInvalid) return l10n.programsAutoSavePausedPay;
+    if (_draftProgram == null) return l10n.programsAutoSavePausedInvalid;
+    return null;
+  }
+
   // --- Unsaved-changes guard ------------------------------------------------
 
   Future<bool> _confirmDiscard() async {
@@ -4336,12 +4353,29 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
               ),
           ],
         ),
-        body: TabBarView(
-          controller: _tabController,
-          physics: _pickerImporting
-              ? const NeverScrollableScrollPhysics()
-              : null,
-          children: [_buildBody(), _buildMatrixTab()],
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Rebuilt as the title and pay change, not only when the program
+            // first becomes unsaved: emptying the title after that has no
+            // other rebuild until auto-save's pause is over.
+            ListenableBuilder(
+              listenable: Listenable.merge([_titleController, _payController]),
+              builder: (context, _) => switch (_autoSavePausedReason(l10n)) {
+                final reason? => _AutoSavePausedNotice(message: reason),
+                null => const SizedBox.shrink(),
+              },
+            ),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                physics: _pickerImporting
+                    ? const NeverScrollableScrollPhysics()
+                    : null,
+                children: [_buildBody(), _buildMatrixTab()],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -5553,6 +5587,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
         TextFormField(
           key: const ValueKey('program-title'),
           controller: _titleController,
+          // Re-checks itself as Pay does, so a cleared title says why the
+          // program is not saving before Save is pressed (#3120 F32).
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           autofocus: widget.isNew && !hasPersistedProgram,
           textInputAction: TextInputAction.next,
           onChanged: (_) => _markDirty(),
@@ -6120,6 +6157,51 @@ class _FreeTextSlotDialogState extends State<_FreeTextSlotDialog> {
             child: Text(l10n.commonAdd),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A line above both tabs saying auto-save is holding a change and why
+/// (#3120 F32). Announced as it appears, so a screen reader hears that
+/// leaving will ask about the change.
+class _AutoSavePausedNotice extends StatelessWidget {
+  const _AutoSavePausedNotice({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    return Semantics(
+      key: const ValueKey('program-autosave-paused'),
+      container: true,
+      liveRegion: true,
+      label: message,
+      child: ExcludeSemantics(
+        child: ColoredBox(
+          color: theme.colorScheme.surfaceContainerHighest,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.pause_circle_outline, size: 20, color: color),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: color),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

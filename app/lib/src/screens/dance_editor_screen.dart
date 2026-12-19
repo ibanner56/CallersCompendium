@@ -581,7 +581,10 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
         null;
   }
 
-  Future<void> _save({bool backAtTop = false}) async {
+  Future<void> _save({
+    bool backAtTop = false,
+    bool detailsRevealed = false,
+  }) async {
     // Text typed into a Move box and not yet applied is settled as leaving the
     // box settles it (AUTH-1): a move name or shorthand is applied, anything
     // else put back. Tapping Save does not always take focus from the box.
@@ -610,8 +613,25 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       return;
     }
     final hasInvalidCustomFieldNumber = _controller.hasInvalidCustomFieldNumber;
+    final hasUnresolvedRelatedDance = _controller.hasUnresolvedRelatedDance;
+    // A custom number and a related dance are in More details, at the far end
+    // of the form's lazy list, which may not have built them; `validate()`
+    // cannot ask a field that is not built, nor can the form scroll to it. So
+    // the list is first scrolled until they are, and the save runs again
+    // there to show the error on the field itself (#3120, F15 and F24). Not
+    // while the title or setup panel is invalid too: that error, at the top,
+    // is shown first, and the message there names the field further down.
+    if (!detailsRevealed &&
+        (hasInvalidCustomFieldNumber || hasUnresolvedRelatedDance) &&
+        !isBuiltUnder(_formKey, const ValueKey('more-details-tile')) &&
+        !_firstItemInvalid()) {
+      unawaited(_revealMoreDetailsAndSave());
+      return;
+    }
     final formIsValid = _formKey.currentState?.validate() ?? false;
-    if (!formIsValid || hasInvalidCustomFieldNumber) {
+    if (!formIsValid ||
+        hasInvalidCustomFieldNumber ||
+        hasUnresolvedRelatedDance) {
       // A field folded away in a panel cannot show its message, so the panel
       // holding it is opened. It opens without its animation, so the field
       // is in its final place by the time it is scrolled to: scrolled to
@@ -630,20 +650,23 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       final opensMoreDetails =
           !_moreDetailsController.isExpanded &&
           (hasInvalidCustomFieldNumber ||
+              hasUnresolvedRelatedDance ||
               hasInvalidFieldUnder(
                 _formKey,
                 const ValueKey('more-details-tile'),
               ));
       void scrollToTheError() {
         // `validate()` has put each message on its own field, and scrolls to
-        // none of them, so the first is brought into view here. The
-        // custom-number message is the list's first entry, above every
-        // field, and a lazy list may have let go of it: scroll to the top
-        // instead.
-        if (hasInvalidCustomFieldNumber) {
+        // none of them, so the first is brought into view here, and focused
+        // so it can be corrected at once. Only when More details could not
+        // be built (it always can be by scrolling, so this is a fallback) is
+        // there no field to go to: the message at the top of the form, which
+        // names the field, is shown instead.
+        if (!isBuiltUnder(_formKey, const ValueKey('more-details-tile')) &&
+            (hasInvalidCustomFieldNumber || hasUnresolvedRelatedDance)) {
           scrollToTopForError(context, _formScroll);
         } else {
-          scrollToFirstInvalidField(context, _formKey);
+          scrollToFirstInvalidField(context, _formKey, focus: true);
         }
       }
 
@@ -737,6 +760,28 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
     if (mounted) {
       Navigator.of(context).pop(dance.id);
     }
+  }
+
+  /// Scrolls the form's list down a screen at a time until More details is
+  /// built, then saves again ([_save]'s `detailsRevealed`), so the error on a
+  /// custom number or a related dance shows on its field and the field can be
+  /// brought into view. Stops at the end of the list.
+  Future<void> _revealMoreDetailsAndSave() async {
+    final scroll = _formScroll;
+    while (mounted &&
+        scroll.hasClients &&
+        !isBuiltUnder(_formKey, const ValueKey('more-details-tile'))) {
+      final position = scroll.position;
+      if (position.pixels >= position.maxScrollExtent) break;
+      scroll.jumpTo(
+        (position.pixels + position.viewportDimension).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        ),
+      );
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    if (mounted) await _save(backAtTop: true, detailsRevealed: true);
   }
 
   /// Records [form] as the form of the last new dance, which a new dance

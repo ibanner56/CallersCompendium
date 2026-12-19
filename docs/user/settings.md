@@ -356,7 +356,10 @@ Settings that shape how you build, share, perform and track your
   phrase (A1, A2, B1, B2…) is flagged. The matrix legend and the printed legend
   always match.
 - **Auto-save program changes** (off) — saves valid changes as you work, so
-  leaving the program editor never asks whether to discard them.
+  leaving the program editor doesn't ask whether to discard them. A change
+  that can't be saved yet — a blank title, or a pay amount the app can't
+  read — is held: a line at the top of the editor says **Auto-save is
+  paused** and why, the field shows what to fix, and leaving still asks.
 - **Show pay** (on) — shows the [Pay](./programs.md#event-details) field in the
   program editor and the pay line on the program's summary. Off, both are
   hidden, and so is pay in the
