@@ -462,11 +462,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSearchAliasesDialects =>
-      'larks, robins, leads, follows, role names, roles, gents, ladies, preset, presets, active dialect, terminology, terms';
+      'lærker, rødhalse, førere, følgere, rollenavne, roller, herrer, damer, forudindstilling, forudindstillinger, aktiv dialekt, terminologi, betegnelser, larks, robins, leads, follows, gents, ladies';
 
   @override
   String get settingsSearchAliasesTextSize =>
-      'text size, font size, bigger text, larger text, smaller text, zoom';
+      'tekststørrelse, skriftstørrelse, større tekst, mindre tekst, zoom';
 
   @override
   String settingsSearchNoMatches(String query) {
@@ -3897,7 +3897,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralImportDancesSubtitle =>
-      'Tilføj danse til din samling fra en Caller\'s Compendium JSON-fil. Du gennemgår hver dans og bekræfter, inden noget tilføjes.';
+      'Tilføj danse til din samling fra The Caller\'s Box eller ContraDB, et regneark eller en tekstfil, en Caller\'s Compendium-fil eller et Caller\'s Companion- eller Dance Organiser-bibliotek. Du gennemgår hver dans og bekræfter, inden noget tilføjes.';
 
   @override
   String get settingsGeneralImportEllipsisAction => 'Importér…';
@@ -4069,12 +4069,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ($size MB). Choose another file.';
+    return 'Denne fil kan ikke gendannes: den bestod ikke sikkerhedstjekket, så den kan være beskadiget eller ændret efter eksporten ($size MB). Vælg en anden fil.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'Denne fil ligner ikke en læsbar sikkerhedskopi ($size MB). Hvis den ikke kan gendannes, får du at vide hvorfor, når du erstatter.';
+    return 'Denne fil kan ikke gendannes: det er ikke en sikkerhedskopi, som denne app kan læse ($size MB). Vælg en anden fil.';
   }
 
   @override
@@ -4881,7 +4881,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String collectionSavedNotInResults(String title) {
-    return 'Not in these results: $title. Your search or filters leave it out.';
+    return 'Ikke i disse resultater: $title. Din søgning eller dine filtre udelader den.';
   }
 
   @override
@@ -7673,7 +7673,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get exportJsonShare => 'Del';
 
   @override
-  String get exportSaveEllipsis => 'Save…';
+  String get exportSaveEllipsis => 'Gem…';
 
   @override
   String get exportJsonCancel => 'Annuller';
@@ -11576,9 +11576,9 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count figures',
-      one: '1 figure',
-      zero: 'No figures',
+      other: '$count figurer',
+      one: '1 figur',
+      zero: 'Ingen figurer',
     );
     return '$_temp0';
   }

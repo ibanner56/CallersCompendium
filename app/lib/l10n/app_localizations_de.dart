@@ -463,11 +463,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSearchAliasesDialects =>
-      'larks, robins, leads, follows, role names, roles, gents, ladies, preset, presets, active dialect, terminology, terms';
+      'lerchen, rotkehlchen, führende, folgende, rollennamen, rollen, herren, damen, vorlage, vorlagen, aktiver dialekt, terminologie, begriffe, larks, robins, leads, follows, gents, ladies';
 
   @override
   String get settingsSearchAliasesTextSize =>
-      'text size, font size, bigger text, larger text, smaller text, zoom';
+      'textgröße, schriftgröße, größere schrift, größerer text, kleinere schrift, kleinerer text, zoom';
 
   @override
   String settingsSearchNoMatches(String query) {
@@ -3932,7 +3932,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsGeneralImportDancesSubtitle =>
-      'Tänze aus einer Caller\'s Compendium JSON-Datei in deine Sammlung importieren. Du überprüfst jeden Tanz und bestätigst, bevor etwas hinzugefügt wird.';
+      'Hol dir Tänze aus The Caller\'s Box oder ContraDB, einer Tabelle oder Textdatei, einer Caller\'s Compendium-Datei oder einer Caller\'s Companion- oder Dance-Organiser-Bibliothek in deine Sammlung. Du überprüfst jeden Tanz und bestätigst, bevor etwas hinzugefügt wird.';
 
   @override
   String get settingsGeneralImportEllipsisAction => 'Importieren…';
@@ -4104,12 +4104,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ($size MB). Choose another file.';
+    return 'Diese Datei lässt sich nicht wiederherstellen: Sie hat die Sicherheitsprüfung nicht bestanden, ist also womöglich beschädigt oder wurde nach dem Export verändert ($size MB). Wähle eine andere Datei.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'Diese Datei sieht nicht wie eine lesbare Sicherung aus ($size MB). Beim Ersetzen erfährst du, warum sie sich nicht wiederherstellen lässt.';
+    return 'Diese Datei lässt sich nicht wiederherstellen: Sie ist keine Sicherung, die diese App lesen kann ($size MB). Wähle eine andere Datei.';
   }
 
   @override
@@ -4922,7 +4922,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String collectionSavedNotInResults(String title) {
-    return 'Not in these results: $title. Your search or filters leave it out.';
+    return 'Nicht in diesen Ergebnissen: $title. Deine Suche oder deine Filter blenden ihn aus.';
   }
 
   @override
@@ -7732,7 +7732,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exportJsonShare => 'Teilen';
 
   @override
-  String get exportSaveEllipsis => 'Save…';
+  String get exportSaveEllipsis => 'Speichern…';
 
   @override
   String get exportJsonCancel => 'Abbrechen';
@@ -11677,9 +11677,9 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count figures',
-      one: '1 figure',
-      zero: 'No figures',
+      other: '$count Figuren',
+      one: '1 Figur',
+      zero: 'Keine Figuren',
     );
     return '$_temp0';
   }

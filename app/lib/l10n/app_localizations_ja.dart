@@ -444,11 +444,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSearchAliasesDialects =>
-      'larks, robins, leads, follows, role names, roles, gents, ladies, preset, presets, active dialect, terminology, terms';
+      'ラーク, ロビン, リード, フォロー, ロール名, ロール, 役割, ジェント, レディ, 男性, 女性, プリセット, 有効なダイアレクト, 用語, larks, robins, leads, follows, gents, ladies';
 
   @override
   String get settingsSearchAliasesTextSize =>
-      'text size, font size, bigger text, larger text, smaller text, zoom';
+      '文字サイズ, フォントサイズ, 大きい文字, 小さい文字, 拡大, ズーム, zoom';
 
   @override
   String settingsSearchNoMatches(String query) {
@@ -3703,7 +3703,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsGeneralImportDancesSubtitle =>
-      'Caller\'s Compendium JSONファイルからダンスをコレクションに取り込みます。追加前にすべてのダンスを確認して承認することができます。';
+      'The Caller\'s Box や ContraDB、スプレッドシートやテキストファイル、Caller\'s Compendium のファイル、Caller\'s Companion や Dance Organiser のライブラリからダンスをコレクションに取り込みます。追加前にすべてのダンスを確認して承認します。';
 
   @override
   String get settingsGeneralImportEllipsisAction => 'インポート…';
@@ -3867,12 +3867,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ($size MB). Choose another file.';
+    return 'このファイルは復元できません。安全チェックに失敗したため、破損しているか、エクスポート後に変更された可能性があります（$size MB）。別のファイルを選んでください。';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'このファイルは読み取れるバックアップではないようです（$size MB）。復元できない場合は、置き換えを実行するとその理由が表示されます。';
+    return 'このファイルは復元できません。このアプリが読み取れるバックアップではありません（$size MB）。別のファイルを選んでください。';
   }
 
   @override
@@ -4656,7 +4656,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String collectionSavedNotInResults(String title) {
-    return 'Not in these results: $title. Your search or filters leave it out.';
+    return 'この結果には含まれていません：$title。検索またはフィルターで除外されています。';
   }
 
   @override
@@ -7360,7 +7360,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exportJsonShare => '共有';
 
   @override
-  String get exportSaveEllipsis => 'Save…';
+  String get exportSaveEllipsis => '保存…';
 
   @override
   String get exportJsonCancel => 'キャンセル';
@@ -11121,9 +11121,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count figures',
-      one: '1 figure',
-      zero: 'No figures',
+      other: '$count個のフィギュア',
+      zero: 'フィギュアなし',
     );
     return '$_temp0';
   }

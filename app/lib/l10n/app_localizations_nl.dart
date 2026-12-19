@@ -462,11 +462,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsSearchAliasesDialects =>
-      'larks, robins, leads, follows, role names, roles, gents, ladies, preset, presets, active dialect, terminology, terms';
+      'leeuweriken, roodborstjes, leiders, volgers, rolnamen, rollen, heren, dames, voorinstelling, voorinstellingen, actief dialect, terminologie, termen, larks, robins, leads, follows, gents, ladies';
 
   @override
   String get settingsSearchAliasesTextSize =>
-      'text size, font size, bigger text, larger text, smaller text, zoom';
+      'tekstgrootte, lettergrootte, grotere tekst, kleinere tekst, zoom';
 
   @override
   String settingsSearchNoMatches(String query) {
@@ -3922,7 +3922,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsGeneralImportDancesSubtitle =>
-      'Breng dansen in je collectie vanuit een Caller\'s Compendium JSON-bestand. Je bekijkt elke dans en bevestigt voordat er iets wordt toegevoegd.';
+      'Breng dansen in je collectie vanuit The Caller\'s Box of ContraDB, een spreadsheet of tekstbestand, een Caller\'s Compendium-bestand, of een Caller\'s Companion- of Dance Organiser-bibliotheek. Je bekijkt elke dans en bevestigt voordat er iets wordt toegevoegd.';
 
   @override
   String get settingsGeneralImportEllipsisAction => 'Importeren…';
@@ -4094,12 +4094,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ($size MB). Choose another file.';
+    return 'Dit bestand kan niet worden hersteld: het is niet door de veiligheidscontrole gekomen, dus het is mogelijk beschadigd of na het exporteren gewijzigd ($size MB). Kies een ander bestand.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'Dit bestand lijkt geen leesbare back-up te zijn ($size MB). Bij het vervangen zie je waarom herstellen niet lukt.';
+    return 'Dit bestand kan niet worden hersteld: het is geen back-up die deze app kan lezen ($size MB). Kies een ander bestand.';
   }
 
   @override
@@ -4908,7 +4908,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String collectionSavedNotInResults(String title) {
-    return 'Not in these results: $title. Your search or filters leave it out.';
+    return 'Niet in deze resultaten: $title. Je zoekopdracht of filters laten hem weg.';
   }
 
   @override
@@ -7708,7 +7708,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get exportJsonShare => 'Delen';
 
   @override
-  String get exportSaveEllipsis => 'Save…';
+  String get exportSaveEllipsis => 'Opslaan…';
 
   @override
   String get exportJsonCancel => 'Annuleren';
@@ -11639,9 +11639,9 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count figures',
-      one: '1 figure',
-      zero: 'No figures',
+      other: '$count figuren',
+      one: '1 figuur',
+      zero: 'Geen figuren',
     );
     return '$_temp0';
   }
