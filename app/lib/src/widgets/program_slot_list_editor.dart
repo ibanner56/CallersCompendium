@@ -637,6 +637,14 @@ class _SlotTile extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final performed = slot.performedAt != null;
+    // On the insertion target's fill, every glyph takes the fill's own
+    // foreground (#3118): the row's usual colours are written for the
+    // surface, and several are unreadable on the fill (High contrast's
+    // onSurface reads at 1.19:1 on its mint). The ALT, performed and rule
+    // marks keep their text or icon, so colour is never the only cue.
+    final Color? targetForeground = insertionTarget
+        ? theme.colorScheme.onSecondaryContainer
+        : null;
     final previewable =
         isDanceSlot && !isTombstone && onPreviewDanceStarted != null;
     final canViewDetails = onViewDanceDetails != null && !isTombstone;
@@ -737,7 +745,9 @@ class _SlotTile extends StatelessWidget {
                                   ? theme.textTheme.labelMedium
                                   : theme.textTheme.labelSmall)
                               ?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                                color:
+                                    targetForeground ??
+                                    theme.colorScheme.onSurfaceVariant,
                                 fontFeatures: const [
                                   FontFeature.tabularFigures(),
                                 ],
@@ -749,9 +759,11 @@ class _SlotTile extends StatelessWidget {
                   index: index,
                   child: Semantics(
                     label: l10n.programsDragToReorder(title),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
-                      child: Icon(Icons.drag_handle),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xxs,
+                      ),
+                      child: Icon(Icons.drag_handle, color: targetForeground),
                     ),
                   ),
                 ),
@@ -765,7 +777,7 @@ class _SlotTile extends StatelessWidget {
                       ? Icons.manage_search
                       : Icons.notes_outlined,
                   size: 20,
-                  color: theme.colorScheme.onSurfaceVariant,
+                  color: targetForeground ?? theme.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -783,14 +795,18 @@ class _SlotTile extends StatelessWidget {
                               Icon(
                                 Icons.subdirectory_arrow_right,
                                 size: 16,
-                                color: theme.colorScheme.tertiary,
+                                color:
+                                    targetForeground ??
+                                    theme.colorScheme.tertiary,
                               ),
                               const SizedBox(width: 2),
                               Text(
                                 l10n.programsAltBadge,
                                 key: ValueKey('slot-${slot.id}-alt-badge'),
                                 style: theme.textTheme.labelSmall?.copyWith(
-                                  color: theme.colorScheme.tertiary,
+                                  color:
+                                      targetForeground ??
+                                      theme.colorScheme.tertiary,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -800,7 +816,9 @@ class _SlotTile extends StatelessWidget {
                               child: Text(
                                 title,
                                 key: ValueKey('slot-${slot.id}-title'),
-                                style: theme.textTheme.titleSmall,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  color: targetForeground,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -809,7 +827,9 @@ class _SlotTile extends StatelessWidget {
                               Icon(
                                 Icons.check_circle_outline,
                                 size: 16,
-                                color: theme.colorScheme.primary,
+                                color:
+                                    targetForeground ??
+                                    theme.colorScheme.primary,
                                 semanticLabel: l10n.programsPerformed,
                               ),
                             ],
@@ -819,11 +839,17 @@ class _SlotTile extends StatelessWidget {
                           Text(
                             subtitleParts.join(' · '),
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                              color:
+                                  targetForeground ??
+                                  theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                         if (ruleMarker case final marker?)
-                          _RuleMarker(slotId: slot.id, marker: marker),
+                          _RuleMarker(
+                            slotId: slot.id,
+                            marker: marker,
+                            color: targetForeground,
+                          ),
                       ],
                     ),
                   ),
@@ -831,6 +857,11 @@ class _SlotTile extends StatelessWidget {
                 if (onFill case final fill?)
                   TextButton(
                     key: ValueKey('slot-$index-fill'),
+                    style: targetForeground == null
+                        ? null
+                        : TextButton.styleFrom(
+                            foregroundColor: targetForeground,
+                          ),
                     onPressed: fill,
                     child: Text(
                       l10n.programsFillPlaceholderButton,
@@ -843,18 +874,21 @@ class _SlotTile extends StatelessWidget {
                   if (canViewDetails)
                     IconButton(
                       key: ValueKey('slot-$index-view-details'),
+                      color: targetForeground,
                       tooltip: l10n.viewDetails,
                       icon: const Icon(Icons.visibility_outlined, size: 18),
                       onPressed: onViewDanceDetails,
                     ),
                   IconButton(
                     key: ValueKey('slot-$index-move-up'),
+                    color: targetForeground,
                     tooltip: l10n.programsMoveSlotUp(title),
                     icon: const Icon(Icons.arrow_upward, size: 18),
                     onPressed: onMoveUp,
                   ),
                   IconButton(
                     key: ValueKey('slot-$index-move-down'),
+                    color: targetForeground,
                     tooltip: l10n.programsMoveSlotDown(title),
                     icon: const Icon(Icons.arrow_downward, size: 18),
                     onPressed: onMoveDown,
@@ -863,6 +897,7 @@ class _SlotTile extends StatelessWidget {
                   // decision (issue #1270), but the action is removal.
                   IconButton(
                     key: ValueKey('slot-$index-remove'),
+                    color: targetForeground,
                     tooltip: l10n.programsCutSlot(title),
                     icon: const Icon(Icons.content_cut, size: 18),
                     onPressed: onRemove,
@@ -870,6 +905,7 @@ class _SlotTile extends StatelessWidget {
                 ],
                 PopupMenuButton<String>(
                   key: ValueKey('slot-$index-menu'),
+                  iconColor: targetForeground,
                   tooltip: l10n.programsMoreActionsForSlot(title),
                   onSelected: (value) {
                     switch (value) {
@@ -1420,16 +1456,20 @@ class SlotRuleMarker {
 }
 
 class _RuleMarker extends StatelessWidget {
-  const _RuleMarker({required this.slotId, required this.marker});
+  const _RuleMarker({required this.slotId, required this.marker, this.color});
 
   final String slotId;
   final SlotRuleMarker marker;
+
+  /// The marker's colour on a filled row (the insertion target, #3118), or
+  /// null for the error colour it takes on the surface.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final color = theme.colorScheme.error;
+    final color = this.color ?? theme.colorScheme.error;
     final spoken = marker.rules
         .map((r) => r.spoken)
         .join(l10n.commonClauseSeparator);

@@ -2860,6 +2860,11 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
             ),
             TextButton(
               key: const ValueKey('insertion-banner-cancel'),
+              // The banner's own foreground: the theme's primary is not
+              // legible on its fill in every theme (#3118).
+              style: TextButton.styleFrom(
+                foregroundColor: colors.onSecondaryContainer,
+              ),
               onPressed: _cancelInsertion,
               child: Text(l10n.commonCancel),
             ),

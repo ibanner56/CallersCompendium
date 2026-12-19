@@ -378,6 +378,15 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
               // its default sheet, built from the SDK Material theme the bridge
               // above maps from the app's (#2702).
               styleSheet: MarkdownStyleSheet(
+                // Links in the theme's primary colour, underlined so colour is
+                // not the only cue (#3118). The package default is #2196F3
+                // with no underline, 2.89:1 on the light page; primary clears
+                // 4.5:1 on the page and on a quote's fill in every theme.
+                a: TextStyle(
+                  color: theme.colorScheme.primary,
+                  decoration: TextDecoration.underline,
+                  decorationColor: theme.colorScheme.primary,
+                ),
                 // Give tables a visible frame in both light and dark themes.
                 tableBorder: TableBorder.all(
                   color: theme.colorScheme.outlineVariant,

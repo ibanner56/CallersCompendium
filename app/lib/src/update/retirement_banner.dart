@@ -71,6 +71,12 @@ class RetirementBanner extends StatelessWidget {
 
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    // After the date the banner is on the error container, so its actions
+    // take that fill's own foreground (#3118): the theme's primary reads at
+    // 1.30:1 on it in High contrast.
+    final actionStyle = notice.isPast
+        ? TextButton.styleFrom(foregroundColor: scheme.onErrorContainer)
+        : null;
     return MaterialBanner(
       key: const ValueKey('retirement-banner'),
       backgroundColor: notice.isPast ? scheme.errorContainer : null,
@@ -85,12 +91,14 @@ class RetirementBanner extends StatelessWidget {
       actions: [
         TextButton(
           key: const ValueKey('retirement-banner-later'),
+          style: actionStyle,
           onPressed: () =>
               UpdateScope.controllerOf(context).hideRetirementBanner(),
           child: Text(l10n.retirementBannerLater),
         ),
         TextButton(
           key: const ValueKey('retirement-banner-update'),
+          style: actionStyle,
           onPressed: () => openRetirementUpdatePage(context, controller),
           child: Text(l10n.retirementBannerGetUpdate),
         ),

@@ -436,6 +436,12 @@ class _PanelToggle extends StatelessWidget {
         key: panel.key,
         focusNode: focusNode,
         backgroundColor: open && enabled ? scheme.secondaryContainer : null,
+        // On that fill, the label and chevron take the fill's own foreground
+        // (#3118): the chip's resting label colour is unreadable on it in
+        // High contrast.
+        labelStyle: open && enabled
+            ? TextStyle(color: scheme.onSecondaryContainer)
+            : null,
         // The open tool's mark: its fill alone has well under 3:1 against
         // the bar in most themes, so a 2dp border in the primary colour,
         // which clears it in every theme, carries the state (#3087).
@@ -470,6 +476,9 @@ class _PanelToggle extends StatelessWidget {
                     Icon(
                       open ? Icons.expand_less : Icons.expand_more,
                       size: 16,
+                      color: open && enabled
+                          ? scheme.onSecondaryContainer
+                          : null,
                     ),
                   ],
                 )
