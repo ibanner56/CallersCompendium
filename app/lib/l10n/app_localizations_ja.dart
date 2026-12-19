@@ -6233,16 +6233,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get programsPayInvalid => 'この通貨で 250 や 250.50 のような金額を入力してください。';
 
   @override
-  String get programsAutoSavePausedNoTitle =>
-      'Auto-save is paused: give the program a title.';
+  String get programsAutoSavePausedNoTitle => '自動保存を一時停止中：プログラムにタイトルを付けてください。';
 
   @override
-  String get programsAutoSavePausedPay =>
-      'Auto-save is paused: fix the pay amount.';
+  String get programsAutoSavePausedPay => '自動保存を一時停止中：報酬の金額を修正してください。';
 
   @override
-  String get programsAutoSavePausedInvalid =>
-      'Auto-save is paused: these changes can\'t be saved yet.';
+  String get programsAutoSavePausedInvalid => '自動保存を一時停止中：この変更はまだ保存できません。';
 
   @override
   String get programsStatusFieldLabel => 'ステータス';
@@ -10169,16 +10166,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceEditorRelatedDanceLabel => '関連ダンス';
 
   @override
-  String get danceEditorRelatedDanceUnresolved =>
-      'Pick a dance from the list, or remove this row';
+  String get danceEditorRelatedDanceUnresolved => '一覧からダンスを選ぶか、この行を削除してください';
 
   @override
   String get danceEditorRelatedDanceUnresolvedBanner =>
-      'Related dances: a row has no dance picked. Pick one from the list, or remove the row.';
+      '関連ダンス：ダンスが選ばれていない行があります。一覧から選ぶか、その行を削除してください。';
 
   @override
   String danceEditorCustomNumberInvalidNamed(String field) {
-    return '$field: enter a number';
+    return '$field：数値を入力してください';
   }
 
   @override
@@ -11019,45 +11015,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get figureParamFacingStarBackingUp => '後退する人';
 
   @override
-  String get figureParamHeyShoulderToStart => 'shoulder to start';
+  String get figureParamHeyShoulderToStart => '最初に合わせる肩';
 
   @override
-  String get figureParamHeyStartsInCenter => 'starts in the center';
+  String get figureParamHeyStartsInCenter => '中央から始める人';
 
   @override
-  String get figureParamHeyStartsOnEnds => 'starts on the ends';
+  String get figureParamHeyStartsOnEnds => '端から始める人';
 
   @override
-  String get figureParamHeyUntilMeeting => 'until meeting';
+  String get figureParamHeyUntilMeeting => '出会うまで';
 
   @override
-  String get figureParamHeyRicochetStartersFirst =>
-      'starters ricochet, 1st time';
+  String get figureParamHeyRicochetStartersFirst => '始める人のリコシェ（1回目）';
 
   @override
-  String get figureParamHeyRicochetOthersFirst => 'others ricochet, 1st time';
+  String get figureParamHeyRicochetOthersFirst => 'ほかの人のリコシェ（1回目）';
 
   @override
-  String get figureParamHeyRicochetStartersSecond =>
-      'starters ricochet, 2nd time';
+  String get figureParamHeyRicochetStartersSecond => '始める人のリコシェ（2回目）';
 
   @override
-  String get figureParamHeyRicochetOthersSecond => 'others ricochet, 2nd time';
+  String get figureParamHeyRicochetOthersSecond => 'ほかの人のリコシェ（2回目）';
 
   @override
-  String get figureParamHeyPassesFirst => 'passes first';
+  String get figureParamHeyPassesFirst => '最初にすれ違う人';
 
   @override
-  String get figureParamHeyPassesSecond => 'passes second';
+  String get figureParamHeyPassesSecond => '2番目にすれ違う人';
 
   @override
-  String get figureParamHeyStarts => 'starts';
+  String get figureParamHeyStarts => '始める人';
 
   @override
-  String get figureParamHeyDolphin => 'dolphin';
+  String get figureParamHeyDolphin => 'ドルフィン';
 
   @override
-  String get figureParamHeyPassedFirst => 'passed first';
+  String get figureParamHeyPassedFirst => '最初にすれ違う相手';
 
   @override
   String get figureParamSetAndRight => '続けて右';

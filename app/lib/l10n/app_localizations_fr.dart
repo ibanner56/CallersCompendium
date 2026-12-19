@@ -6605,15 +6605,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get programsAutoSavePausedNoTitle =>
-      'Auto-save is paused: give the program a title.';
+      'Enregistrement automatique en pause : donnez un titre au programme.';
 
   @override
   String get programsAutoSavePausedPay =>
-      'Auto-save is paused: fix the pay amount.';
+      'Enregistrement automatique en pause : corrigez le montant du cachet.';
 
   @override
   String get programsAutoSavePausedInvalid =>
-      'Auto-save is paused: these changes can\'t be saved yet.';
+      'Enregistrement automatique en pause : ces modifications ne peuvent pas encore être enregistrées.';
 
   @override
   String get programsStatusFieldLabel => 'Statut';
@@ -10741,15 +10741,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get danceEditorRelatedDanceUnresolved =>
-      'Pick a dance from the list, or remove this row';
+      'Choisissez une danse dans la liste, ou supprimez cette ligne';
 
   @override
   String get danceEditorRelatedDanceUnresolvedBanner =>
-      'Related dances: a row has no dance picked. Pick one from the list, or remove the row.';
+      'Danses associées : une ligne n’a pas de danse choisie. Choisissez-en une dans la liste, ou supprimez la ligne.';
 
   @override
   String danceEditorCustomNumberInvalidNamed(String field) {
-    return '$field: enter a number';
+    return '$field : saisissez un nombre';
   }
 
   @override
@@ -11637,45 +11637,47 @@ class AppLocalizationsFr extends AppLocalizations {
   String get figureParamFacingStarBackingUp => 'à reculons';
 
   @override
-  String get figureParamHeyShoulderToStart => 'shoulder to start';
+  String get figureParamHeyShoulderToStart => 'épaule pour commencer';
 
   @override
-  String get figureParamHeyStartsInCenter => 'starts in the center';
+  String get figureParamHeyStartsInCenter => 'commence au centre';
 
   @override
-  String get figureParamHeyStartsOnEnds => 'starts on the ends';
+  String get figureParamHeyStartsOnEnds => 'commence aux extrémités';
 
   @override
-  String get figureParamHeyUntilMeeting => 'until meeting';
+  String get figureParamHeyUntilMeeting => 'jusqu’à la rencontre';
 
   @override
   String get figureParamHeyRicochetStartersFirst =>
-      'starters ricochet, 1st time';
+      'ricochet de ceux qui commencent, 1re fois';
 
   @override
-  String get figureParamHeyRicochetOthersFirst => 'others ricochet, 1st time';
+  String get figureParamHeyRicochetOthersFirst =>
+      'ricochet des autres, 1re fois';
 
   @override
   String get figureParamHeyRicochetStartersSecond =>
-      'starters ricochet, 2nd time';
+      'ricochet de ceux qui commencent, 2e fois';
 
   @override
-  String get figureParamHeyRicochetOthersSecond => 'others ricochet, 2nd time';
+  String get figureParamHeyRicochetOthersSecond =>
+      'ricochet des autres, 2e fois';
 
   @override
-  String get figureParamHeyPassesFirst => 'passes first';
+  String get figureParamHeyPassesFirst => 'passe en premier';
 
   @override
-  String get figureParamHeyPassesSecond => 'passes second';
+  String get figureParamHeyPassesSecond => 'passe en second';
 
   @override
-  String get figureParamHeyStarts => 'starts';
+  String get figureParamHeyStarts => 'commence';
 
   @override
-  String get figureParamHeyDolphin => 'dolphin';
+  String get figureParamHeyDolphin => 'dauphin';
 
   @override
-  String get figureParamHeyPassedFirst => 'passed first';
+  String get figureParamHeyPassedFirst => 'croisé en premier';
 
   @override
   String get figureParamSetAndRight => 'et à droite';

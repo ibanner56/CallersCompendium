@@ -6520,15 +6520,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programsAutoSavePausedNoTitle =>
-      'Auto-save is paused: give the program a title.';
+      'Automatisk gem er sat på pause: giv programmet en titel.';
 
   @override
   String get programsAutoSavePausedPay =>
-      'Auto-save is paused: fix the pay amount.';
+      'Automatisk gem er sat på pause: ret honorarbeløbet.';
 
   @override
   String get programsAutoSavePausedInvalid =>
-      'Auto-save is paused: these changes can\'t be saved yet.';
+      'Automatisk gem er sat på pause: ændringerne kan ikke gemmes endnu.';
 
   @override
   String get programsStatusFieldLabel => 'Status';
@@ -10600,15 +10600,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorRelatedDanceUnresolved =>
-      'Pick a dance from the list, or remove this row';
+      'Vælg en dans på listen, eller fjern rækken';
 
   @override
   String get danceEditorRelatedDanceUnresolvedBanner =>
-      'Related dances: a row has no dance picked. Pick one from the list, or remove the row.';
+      'Relaterede danse: en række har ingen valgt dans. Vælg en på listen, eller fjern rækken.';
 
   @override
   String danceEditorCustomNumberInvalidNamed(String field) {
-    return '$field: enter a number';
+    return '$field: indtast et tal';
   }
 
   @override
@@ -11481,45 +11481,45 @@ class AppLocalizationsDa extends AppLocalizations {
   String get figureParamFacingStarBackingUp => 'bakker baglæns';
 
   @override
-  String get figureParamHeyShoulderToStart => 'shoulder to start';
+  String get figureParamHeyShoulderToStart => 'skulder at starte med';
 
   @override
-  String get figureParamHeyStartsInCenter => 'starts in the center';
+  String get figureParamHeyStartsInCenter => 'starter i midten';
 
   @override
-  String get figureParamHeyStartsOnEnds => 'starts on the ends';
+  String get figureParamHeyStartsOnEnds => 'starter i enderne';
 
   @override
-  String get figureParamHeyUntilMeeting => 'until meeting';
+  String get figureParamHeyUntilMeeting => 'indtil man mødes';
 
   @override
   String get figureParamHeyRicochetStartersFirst =>
-      'starters ricochet, 1st time';
+      'startere ricochet, 1. gang';
 
   @override
-  String get figureParamHeyRicochetOthersFirst => 'others ricochet, 1st time';
+  String get figureParamHeyRicochetOthersFirst => 'de andre ricochet, 1. gang';
 
   @override
   String get figureParamHeyRicochetStartersSecond =>
-      'starters ricochet, 2nd time';
+      'startere ricochet, 2. gang';
 
   @override
-  String get figureParamHeyRicochetOthersSecond => 'others ricochet, 2nd time';
+  String get figureParamHeyRicochetOthersSecond => 'de andre ricochet, 2. gang';
 
   @override
-  String get figureParamHeyPassesFirst => 'passes first';
+  String get figureParamHeyPassesFirst => 'passerer først';
 
   @override
-  String get figureParamHeyPassesSecond => 'passes second';
+  String get figureParamHeyPassesSecond => 'passerer som nummer to';
 
   @override
-  String get figureParamHeyStarts => 'starts';
+  String get figureParamHeyStarts => 'starter';
 
   @override
-  String get figureParamHeyDolphin => 'dolphin';
+  String get figureParamHeyDolphin => 'delfin';
 
   @override
-  String get figureParamHeyPassedFirst => 'passed first';
+  String get figureParamHeyPassedFirst => 'passeres først';
 
   @override
   String get figureParamSetAndRight => 'og til højre';

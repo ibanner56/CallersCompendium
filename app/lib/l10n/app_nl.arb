@@ -6484,6 +6484,18 @@
   "@programsPayInvalid": {
     "x-sourceSha256": "f7e744867967bec656bbfe43ffe944c899acdeb54bd5a0ed819baddafc1cb0bf"
   },
+  "programsAutoSavePausedNoTitle": "Automatisch opslaan is gepauzeerd: geef het programma een titel.",
+  "@programsAutoSavePausedNoTitle": {
+    "x-sourceSha256": "ff326d00edcaac4fa2f4da8d94848a928cbf302f0f261970381750d582eaf2ee"
+  },
+  "programsAutoSavePausedPay": "Automatisch opslaan is gepauzeerd: verbeter het gagebedrag.",
+  "@programsAutoSavePausedPay": {
+    "x-sourceSha256": "88594e88e1cd2efe89969a5be774895f01f0c6e91bf6c0c9c6c83dcc68a08e14"
+  },
+  "programsAutoSavePausedInvalid": "Automatisch opslaan is gepauzeerd: deze wijzigingen kunnen nog niet worden opgeslagen.",
+  "@programsAutoSavePausedInvalid": {
+    "x-sourceSha256": "af4b0d57a1f376159b67a71436570ccd1ae70102934acce99e3f568d85f60ca0"
+  },
   "programsStatusFieldLabel": "Status",
   "@programsStatusFieldLabel": {
     "x-sourceSha256": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355"
@@ -10186,6 +10198,18 @@
   "@danceEditorRelatedDanceLabel": {
     "x-sourceSha256": "0e18aebf3f693d0515df20a74afb99ac6a97f68499961f6bcb98d89938f9978c"
   },
+  "danceEditorRelatedDanceUnresolved": "Kies een dans uit de lijst, of verwijder deze rij",
+  "@danceEditorRelatedDanceUnresolved": {
+    "x-sourceSha256": "20aae352054a711731cf4e54d7d9ba70907ab947d8e96ca402c72d050f06a23c"
+  },
+  "danceEditorRelatedDanceUnresolvedBanner": "Gerelateerde dansen: in een rij is geen dans gekozen. Kies er een uit de lijst, of verwijder de rij.",
+  "@danceEditorRelatedDanceUnresolvedBanner": {
+    "x-sourceSha256": "7819d0589d938e51fed3ed1bd77836740d3eea43d1133d818de38799fafacce7"
+  },
+  "danceEditorCustomNumberInvalidNamed": "{field}: voer een getal in",
+  "@danceEditorCustomNumberInvalidNamed": {
+    "x-sourceSha256": "a20158411db3f7b60a6d4b23e17ff7a6609d2db2a6987781e9774ffbf16600a0"
+  },
   "danceEditorTypeToSearchHint": "Typ om te zoeken…",
   "@danceEditorTypeToSearchHint": {
     "x-sourceSha256": "1e825b4f95587a80947ae38c367f27593ec670b55f6ec4a02e2a9c4625f533cd"
@@ -10889,6 +10913,58 @@
   "figureParamFacingStarBackingUp": "achteruit",
   "@figureParamFacingStarBackingUp": {
     "x-sourceSha256": "49f28675862c00650eb5afa2fa95181cf4958c29f0200e5a5b64a047b19d460d"
+  },
+  "figureParamHeyShoulderToStart": "schouder om te beginnen",
+  "@figureParamHeyShoulderToStart": {
+    "x-sourceSha256": "f12d4e6c894cfde057dfeb08b83e5258a71c41569cb6f551d88dbc5ce82fd933"
+  },
+  "figureParamHeyStartsInCenter": "begint in het midden",
+  "@figureParamHeyStartsInCenter": {
+    "x-sourceSha256": "41cb014e15a1340ae01bb93e56882eee791125d9e34b701748ab48b507606530"
+  },
+  "figureParamHeyStartsOnEnds": "begint aan de uiteinden",
+  "@figureParamHeyStartsOnEnds": {
+    "x-sourceSha256": "22ecea7a5036cb794433e2384dbdce194f3d001b6ff6565d7f1d7d5627c591fe"
+  },
+  "figureParamHeyUntilMeeting": "tot de ontmoeting",
+  "@figureParamHeyUntilMeeting": {
+    "x-sourceSha256": "90f09ff71474ebbc753ec001e6957279154425e7ca1e771d95fc974c37c2755d"
+  },
+  "figureParamHeyRicochetStartersFirst": "starters ricochet, 1e keer",
+  "@figureParamHeyRicochetStartersFirst": {
+    "x-sourceSha256": "78019601eb10dd249e33a494ec466f0e5e0ad335827caa69088a9de919dd9e6d"
+  },
+  "figureParamHeyRicochetOthersFirst": "anderen ricochet, 1e keer",
+  "@figureParamHeyRicochetOthersFirst": {
+    "x-sourceSha256": "b5539d88cf307ffbbe7a343f045677f9d4716ee5258e8cc69f464f27ef7a978e"
+  },
+  "figureParamHeyRicochetStartersSecond": "starters ricochet, 2e keer",
+  "@figureParamHeyRicochetStartersSecond": {
+    "x-sourceSha256": "982f7948eae9da63a69a692b187909ffef61ba17a88bb41e812ac59dd391d380"
+  },
+  "figureParamHeyRicochetOthersSecond": "anderen ricochet, 2e keer",
+  "@figureParamHeyRicochetOthersSecond": {
+    "x-sourceSha256": "cc24d50149bd4dc622a66512c3a0ecb6b85d9e9571fea7089acd3659ef01dd0d"
+  },
+  "figureParamHeyPassesFirst": "passeert eerst",
+  "@figureParamHeyPassesFirst": {
+    "x-sourceSha256": "662c18c4961a69c0d1de5e13f13e5147de0fb04ff3568c31c58cad860d969559"
+  },
+  "figureParamHeyPassesSecond": "passeert als tweede",
+  "@figureParamHeyPassesSecond": {
+    "x-sourceSha256": "5b1c6219053b8a5671d3098bfb078a92d1e681541541bed04e7542308502fcfc"
+  },
+  "figureParamHeyStarts": "begint",
+  "@figureParamHeyStarts": {
+    "x-sourceSha256": "89ae673c344bb1fb06614687a9560abd185419911c4c81430ed63b376ac87a72"
+  },
+  "figureParamHeyDolphin": "dolfijn",
+  "@figureParamHeyDolphin": {
+    "x-sourceSha256": "532f011ec89ff0e2e1be76953593b588d47e8a454d18f554e4f2ea6d89615a10"
+  },
+  "figureParamHeyPassedFirst": "wordt eerst gepasseerd",
+  "@figureParamHeyPassedFirst": {
+    "x-sourceSha256": "c45680111e8013853e2bc7ee114946e9ee44e6d3be9e19af3649f6396138aa5a"
   },
   "figureParamSetAndRight": "en rechts",
   "@figureParamSetAndRight": {
