@@ -4092,11 +4092,11 @@
   "@backupFileSummary": {
     "x-sourceSha256": "d3ca7f78a56484717b1cbd4241cfaccd2f4218c5a2fa31aef25f4a04498a15f6"
   },
-  "backupFileIntegrityFailed": "Diese Datei lässt sich nicht wiederherstellen: Sie hat die Sicherheitsprüfung nicht bestanden, ist also womöglich beschädigt oder wurde nach dem Export verändert ({size} MB). Wähle eine andere Datei.",
+  "backupFileIntegrityFailed": "Diese Datei lässt sich nicht wiederherstellen, denn sie hat die Sicherheitsprüfung nicht bestanden. Womöglich ist sie beschädigt oder wurde nach dem Export verändert ({size} MB). Wähle eine andere Datei.",
   "@backupFileIntegrityFailed": {
     "x-sourceSha256": "0925ef51c867c1042c35f39077329c89d15207d03abc95555874ec079076ce81"
   },
-  "backupFileUnreadable": "Diese Datei lässt sich nicht wiederherstellen: Sie ist keine Sicherung, die diese App lesen kann ({size} MB). Wähle eine andere Datei.",
+  "backupFileUnreadable": "Diese Datei lässt sich nicht wiederherstellen, denn sie ist keine Sicherung, die diese App lesen kann ({size} MB). Wähle eine andere Datei.",
   "@backupFileUnreadable": {
     "x-sourceSha256": "77b823d126099d3a43b363e7ffb9b97bf81f6b0ece2db31ce000268d829be829"
   },

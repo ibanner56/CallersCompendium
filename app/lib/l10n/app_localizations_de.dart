@@ -4104,12 +4104,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'Diese Datei lässt sich nicht wiederherstellen: Sie hat die Sicherheitsprüfung nicht bestanden, ist also womöglich beschädigt oder wurde nach dem Export verändert ($size MB). Wähle eine andere Datei.';
+    return 'Diese Datei lässt sich nicht wiederherstellen, denn sie hat die Sicherheitsprüfung nicht bestanden. Womöglich ist sie beschädigt oder wurde nach dem Export verändert ($size MB). Wähle eine andere Datei.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'Diese Datei lässt sich nicht wiederherstellen: Sie ist keine Sicherung, die diese App lesen kann ($size MB). Wähle eine andere Datei.';
+    return 'Diese Datei lässt sich nicht wiederherstellen, denn sie ist keine Sicherung, die diese App lesen kann ($size MB). Wähle eine andere Datei.';
   }
 
   @override
