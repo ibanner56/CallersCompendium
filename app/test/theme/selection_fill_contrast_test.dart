@@ -147,6 +147,9 @@ BorderSide? _sideOf(
     FilledButton() => t.filledButtonTheme.style,
     TextButton() => t.textButtonTheme.style,
     IconButton() => t.iconButtonTheme.style,
+    // IconButton builds a private button of its own, which is what is found.
+    _ when button.runtimeType.toString().contains('IconButton') =>
+      t.iconButtonTheme.style,
     _ => null,
   };
   final side = button.style?.side ?? themed?.side;
@@ -492,6 +495,7 @@ void main() {
         findsOneWidget,
       );
       _checkLegible(tester, banner, _fill(s), s.name, failures);
+      _checkRingAndOutline(tester, banner, _fill(s), s.name, failures);
       // A fresh screen for the next theme.
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
