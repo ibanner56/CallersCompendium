@@ -3508,17 +3508,17 @@
   "@settingsShowProgramSlotCallerNotesSubtitle": {
     "x-sourceSha256": "d3d7906907ed4a49509bad69a58ec24c1e2e2eacadece45075e7131c881e964a"
   },
-  "settingsGeneralCallingHistoryHeader": "Kaldshistorik",
-  "@settingsGeneralCallingHistoryHeader": {
-    "x-sourceSha256": "c031a28388c659300d676a3d5637c3824e7e7ef28ae0c47cbf75e35b1eb700f1"
+  "settingsCallingHistoryWhatCountsHeader": "Kaldshistorik: hvad der tæller",
+  "@settingsCallingHistoryWhatCountsHeader": {
+    "x-sourceSha256": "c87e13be0e2fed3fc769254a1f9c7709658fc691e53d478db1bf31ac1bbae4bd"
   },
   "settingsGeneralRequirePerformedForHistoryTitle": "Kræv \"markeret som fremført\" til kaldshistorik",
   "@settingsGeneralRequirePerformedForHistoryTitle": {
     "x-sourceSha256": "c229e5493c13424977f1ffd0e094821fb9822043e8210e315b0a45629debb6ee"
   },
-  "settingsGeneralRequirePerformedForHistorySubtitle": "Afgør, hvad der tæller som kaldt. Når aktiveret tæller kun slots markeret som fremført overalt, hvor kaldshistorik bruges: historiklisten, antal kald (×N), Kaldt-filteret og sorteringen efter sidst kaldt. Når deaktiveret tæller et slot, så snart dets program indeholder dansen. Har forrang over de fire indstillinger nedenfor.",
+  "settingsGeneralRequirePerformedForHistorySubtitle": "Afgør, hvad der tæller som kaldt. Når aktiveret tæller kun slots markeret som fremført overalt, hvor kaldshistorik bruges: historiklisten, antal kald (×N), Kaldt-filteret og sorteringen efter sidst kaldt. Når deaktiveret tæller et slot, så snart dets program indeholder dansen. Et slot, som dette udelader, forbliver udeladt, uanset hvad indstillingerne for datering og sortering siger.",
   "@settingsGeneralRequirePerformedForHistorySubtitle": {
-    "x-sourceSha256": "c57fe5cbb3c3e81580b073a7def34a5ccd59ff6da81979456fb4a0441168d663"
+    "x-sourceSha256": "ef1a3fafc5c508380025bbe84b887cc69eb903e4b73c65aed6fa09a9a101dfb5"
   },
   "settingsGeneralShowPerformedTogglesTitle": "Vis knapper til markering som fremført",
   "@settingsGeneralShowPerformedTogglesTitle": {
@@ -3540,13 +3540,17 @@
   "@settingsGeneralRequireEventDateForHistoryTitle": {
     "x-sourceSha256": "f62790f3e48e6bd9f8b81f3fee8782bbeba76923cdb1d175e50df7d053afe6a2"
   },
-  "settingsGeneralRequireEventDateForHistorySubtitle": "Afgør, hvad der tæller som kaldt. Når aktiveret tæller et program uden begivenhedsdato ingen steder, hvor kaldshistorik bruges, før du giver det en. Duplikerede og modtagne programmer kommer uden dato. Når deaktiveret tæller et program, uanset om det har en dato. Har forrang over de fire indstillinger nedenfor.",
+  "settingsGeneralRequireEventDateForHistorySubtitle": "Afgør, hvad der tæller som kaldt. Når aktiveret tæller et program uden begivenhedsdato ingen steder, hvor kaldshistorik bruges, før du giver det en. Duplikerede og modtagne programmer kommer uden dato. Når deaktiveret tæller et program, uanset om det har en dato. Et program, som dette udelader, forbliver udeladt, uanset hvad indstillingerne for datering og sortering siger.",
   "@settingsGeneralRequireEventDateForHistorySubtitle": {
-    "x-sourceSha256": "28cda7212851d084501c8744628b7097b330c4442b65eccc7e660c867a0b3956"
+    "x-sourceSha256": "8fd6db7fa202a2d2079e8b78b79278974fc073daf82e1fe40ac630701a32af22"
   },
-  "settingsTrackingHeader": "Aktualitet og historikrækkefølge",
-  "@settingsTrackingHeader": {
-    "x-sourceSha256": "618f36841e967c647d75bbaeeb13d209487f073872d4c75657e09cbef7990166"
+  "settingsCallingHistoryDateSortHeader": "Kaldshistorik: datering og sortering",
+  "@settingsCallingHistoryDateSortHeader": {
+    "x-sourceSha256": "65faddaafb4e0b97f6b0e494edd2798a33f70f8ca17b370258d05440166c32a4"
+  },
+  "settingsCallingHistoryProgramControlsHeader": "Kaldshistorik: knapper på et program",
+  "@settingsCallingHistoryProgramControlsHeader": {
+    "x-sourceSha256": "8fc8e005c5a888e36173ac1633ac636c098b37061d562e46ea31854787e17e54"
   },
   "settingsRecencyRequireEventDateTitle": "Aktualitet tæller kun programmer med dato",
   "@settingsRecencyRequireEventDateTitle": {
@@ -5848,6 +5852,10 @@
   "@callingHistoryRequireMarksHelp": {
     "x-sourceSha256": "b2038c6198a0b1d90cf8312273e434db90ad60c6c6b13c8987544a2ca22ccec5"
   },
+  "callingHistoryRequireMarksOnHelp": "Kræv \"markeret som fremført\" til kaldshistorik er slået til, så kun markerede slots tæller. Det ændrer, hvad der medregnes; det tilføjer eller fjerner ikke markeringer.",
+  "@callingHistoryRequireMarksOnHelp": {
+    "x-sourceSha256": "484762e21f6ac0b923bd3aebaa5b264eb8879ecb662029883849f4bd66fc0467"
+  },
   "callingHistoryPrimaryRule": "Primære slots tæller uden en fremførelsesmarkering; alternativer tæller kun, når de er markeret.",
   "@callingHistoryPrimaryRule": {
     "x-sourceSha256": "78f1f068cd98e787e021facd2274229cbcc11a67e5c216a8b8fa41c06bb44d1d"
@@ -5887,6 +5895,10 @@
   "danceCallingHistoryEmpty": "Endnu ikke inkluderet i noget program.",
   "@danceCallingHistoryEmpty": {
     "x-sourceSha256": "05283fd1209490c845bc66f2df15365833619fea0568f7aed1fb95e7de1d67b0"
+  },
+  "danceCallingHistoryNoneCounts": "{count, plural, =1{I 1 program, men det tæller ikke med dine indstillinger for kaldshistorik.} other{I {count} programmer, men ingen af dem tæller med dine indstillinger for kaldshistorik.}} Om kaldshistorik forklarer hvorfor.",
+  "@danceCallingHistoryNoneCounts": {
+    "x-sourceSha256": "7b94311e9fdd8619ecebe87a8bf1e9f2085ae4886528025fc1d129fe4ee30452"
   },
   "danceCallingHistoryError": "Kunne ikke indlæse calling-historikken. Intet blev ændret. Prøv igen.",
   "@danceCallingHistoryError": {
@@ -6721,6 +6733,34 @@
   "programsAlternatePromoted": "{name} træder i stedet.",
   "@programsAlternatePromoted": {
     "x-sourceSha256": "8fd3844581800cadbfd3ddf3f0fdbd84728d04cc2c71dbb276f6573a3c95ace1"
+  },
+  "programsAltMoveOutTitle": "Hvor skal {name} placeres?",
+  "@programsAltMoveOutTitle": {
+    "x-sourceSha256": "74e7e4ac4a857e9abc66f93bd2ed9b5deaa72394193a572f1df8cb90a4e8754e"
+  },
+  "programsAltMoveOutBody": "{name} er et alternativ og er flyttet væk fra sin primære dans. Skal den være primær her eller et alternativ til {target}?",
+  "@programsAltMoveOutBody": {
+    "x-sourceSha256": "983fa02ce3ed0925fb78c3ca207a3515855267c4050cbb328c9f74b3a92a68f0"
+  },
+  "programsAltMoveOutBodyPrimaryOnly": "{name} er et alternativ og er flyttet væk fra sin primære dans. Skal den være primær her?",
+  "@programsAltMoveOutBodyPrimaryOnly": {
+    "x-sourceSha256": "01237b8539fdab34788c162926cd4436cf338d88c1fbe9491e5bb03893609720"
+  },
+  "programsAltMoveOutMakePrimary": "Gør primær",
+  "@programsAltMoveOutMakePrimary": {
+    "x-sourceSha256": "07d68ed8fbd7664e5fb4a6f54706b5a0fee75a65e21269c124032a165bd11a16"
+  },
+  "programsAltMoveOutMakeAlternate": "Gør til alternativ til {target}",
+  "@programsAltMoveOutMakeAlternate": {
+    "x-sourceSha256": "7f25c2a163448e2bcf0d1dccba62d8a7c7a9c64f05d3486d7e477527e0987c25"
+  },
+  "programsAltMovedOutPrimary": "{name} er nu primær.",
+  "@programsAltMovedOutPrimary": {
+    "x-sourceSha256": "048dfd4a284f5181bfebc7e8db8c0cce2f136299e8d20612bea6a2cab53f3ec6"
+  },
+  "programsAltMovedOutAlternate": "{name} er nu et alternativ til {target}.",
+  "@programsAltMovedOutAlternate": {
+    "x-sourceSha256": "af77f5fc4b91025ca6aa3dc67d1081e374c5058b1f16a3deb2849a0b007d86a8"
   },
   "programsAltOrdinal": "ALT",
   "@programsAltOrdinal": {
@@ -10250,9 +10290,9 @@
   "@danceEditorChoreographerDetailsTitle": {
     "x-sourceSha256": "37df1019715359df173fa9d26d75e501c4a6f3c840f28a9320cc171621656ed8"
   },
-  "danceEditorChoreographerDetailsIntro": "Disse detaljer deles på tværs af alle danse krediteret til denne forfatter. E-mail, placering og markeringen som afdød er private – gemmes kun på denne enhed og deles eller eksporteres aldrig.",
+  "danceEditorChoreographerDetailsIntro": "Disse detaljer deles på tværs af alle danse krediteret til denne forfatter. E-mail, placering og markeringen som afdød er private: de indgår ikke i noget, du deler, eller i Enhedssynkronisering. Din egen sikkerhedskopi indeholder dem.",
   "@danceEditorChoreographerDetailsIntro": {
-    "x-sourceSha256": "2f019ad38a0c76ed265a40383c91046bfac31624abeaa26d381d7c6617613e69"
+    "x-sourceSha256": "f51d7182d06fb2ce127677e4bcf524c9c6faed7d80af0a444f38a80217108131"
   },
   "danceEditorNameRequiredLabel": "Navn",
   "@danceEditorNameRequiredLabel": {

@@ -3822,8 +3822,10 @@ void main() {
       requirePerformed.value = true;
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('calling-history-s1')), findsNothing);
+      // The program still holds the dance, so the section says none counts
+      // rather than "not yet included in any program" (#3116).
       expect(
-        find.byKey(const ValueKey('calling-history-empty')),
+        find.byKey(const ValueKey('calling-history-none-counts')),
         findsOneWidget,
       );
 

@@ -498,7 +498,13 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   is up, and either is announced. It is announced ("Added *X* before *Y*");
   Cancel and the menu items meet the 24 px target minimum and are
   keyboard-operable.
-- Reorder: drag + non-drag alternative; slot notes inline. Below the 600dp
+- Reorder: drag + non-drag alternative; slot notes inline. A primary and its
+  alternates reorder as one stack: the primary's handle (or its move up / move
+  down) moves the whole stack past the next one, and nothing drops between a
+  primary and its alternates. An alternate reorders within its stack; dropped
+  outside it, or moved past either end, it opens a dialog: make it a primary
+  there, or an alternate of the dance just above (offered when that is another
+  stack not led by the break), or cancel. Below the 600dp
   compact breakpoint (or in a program pane narrower than the full row), a slot
   row keeps only its drag handle and overflow menu; move up / move down lead
   that menu, followed by View details and cut. This is maintainer decision

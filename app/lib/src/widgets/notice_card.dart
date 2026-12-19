@@ -24,7 +24,11 @@ enum NoticeKind {
 /// is a plain [Container] rather than a [Card].
 ///
 /// The body inherits the notice's foreground colour and `bodyMedium` through
-/// [DefaultTextStyle]; a `Text` that sets its own colour overrides it.
+/// [DefaultTextStyle]; a `Text` that sets its own colour overrides it. A
+/// [TextButton] or [IconButton] in the body takes the same foreground (#3118):
+/// the theme's primary and onSurfaceVariant are written for the surface, and
+/// on a notice's fill they fall below AA in several themes (High contrast's
+/// primary reads at about 1.0:1 on its info fill).
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
     super.key,
@@ -78,27 +82,62 @@ class NoticeCard extends StatelessWidget {
           Icon(icon ?? _defaultIcon(kind), size: 20, color: foreground),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: DefaultTextStyle.merge(
-              style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (title != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-                      child: Text(
-                        title!,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: foreground,
+            child: _ButtonForeground(
+              color: foreground,
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (title != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                        child: Text(
+                          title!,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: foreground,
+                          ),
                         ),
                       ),
-                    ),
-                  child,
-                ],
+                    child,
+                  ],
+                ),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Gives the [TextButton]s and [IconButton]s under [child] the foreground
+/// [color], keeping the rest of the theme's button styles (High contrast's
+/// focus outline, for one). A disabled button dims it, as Material's do.
+class _ButtonForeground extends StatelessWidget {
+  const _ButtonForeground({required this.color, required this.child});
+
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = color.withValues(alpha: 0.38);
+    return TextButtonTheme(
+      data: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: color,
+          disabledForegroundColor: disabled,
+        ).merge(TextButtonTheme.of(context).style),
+      ),
+      child: IconButtonTheme(
+        data: IconButtonThemeData(
+          style: IconButton.styleFrom(
+            foregroundColor: color,
+            disabledForegroundColor: disabled,
+          ).merge(IconButtonTheme.of(context).style),
+        ),
+        child: child,
       ),
     );
   }

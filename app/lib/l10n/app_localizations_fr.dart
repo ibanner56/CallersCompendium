@@ -3563,7 +3563,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Affiche au-dessus du titre de la danse les notes du caller de chaque créneau, lorsqu’elles ne sont pas vides, quand vous exécutez un programme.';
 
   @override
-  String get settingsGeneralCallingHistoryHeader => 'Historique d’appel';
+  String get settingsCallingHistoryWhatCountsHeader =>
+      'Historique d’appel : ce qui compte';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3571,7 +3572,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Détermine ce qui compte comme appelé. Activé : seuls les créneaux marqués comme joués comptent partout où l’historique d’appel est lu : la liste d’historique, le compteur ×N, le filtre Appelé et le tri par dernier appel. Désactivé : un créneau compte dès que son programme contient la danse. Prioritaire sur les quatre réglages ci-dessous.';
+      'Détermine ce qui compte comme appelé. Activé : seuls les créneaux marqués comme joués comptent partout où l’historique d’appel est lu : la liste d’historique, le compteur ×N, le filtre Appelé et le tri par dernier appel. Désactivé : un créneau compte dès que son programme contient la danse. Un créneau exclu ainsi reste exclu, quels que soient les réglages de datation et de tri.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -3595,10 +3596,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsGeneralRequireEventDateForHistorySubtitle =>
-      'Détermine ce qui compte comme appelé. Activé : un programme sans date d’événement ne compte nulle part dans l’historique d’appel tant que vous ne lui en donnez pas une. Les programmes dupliqués et reçus arrivent sans date. Désactivé : un programme compte, qu’il ait une date ou non. Prioritaire sur les quatre réglages ci-dessous.';
+      'Détermine ce qui compte comme appelé. Activé : un programme sans date d’événement ne compte nulle part dans l’historique d’appel tant que vous ne lui en donnez pas une. Les programmes dupliqués et reçus arrivent sans date. Désactivé : un programme compte, qu’il ait une date ou non. Un programme exclu ainsi reste exclu, quels que soient les réglages de datation et de tri.';
 
   @override
-  String get settingsTrackingHeader => 'Récence et ordre de l’historique';
+  String get settingsCallingHistoryDateSortHeader =>
+      'Historique d’appel : datation et tri';
+
+  @override
+  String get settingsCallingHistoryProgramControlsHeader =>
+      'Historique d’appel : commandes d’un programme';
 
   @override
   String get settingsRecencyRequireEventDateTitle =>
@@ -5950,6 +5956,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Pour ne compter que les créneaux marqués, activez Exiger « marquer comme joué » pour l’historique d’appel. Cela change les éléments inclus ; aucune marque n’est ajoutée ni supprimée.';
 
   @override
+  String get callingHistoryRequireMarksOnHelp =>
+      'Exiger « marquer comme joué » pour l’historique d’appel est activé : seuls les créneaux marqués comptent. Cela change les éléments inclus ; aucune marque n’est ajoutée ni supprimée.';
+
+  @override
   String get callingHistoryPrimaryRule =>
       'Les créneaux principaux comptent sans marque de jeu ; les alternatives ne comptent que si elles sont marquées.';
 
@@ -5993,6 +6003,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get danceCallingHistoryEmpty => 'Pas encore inclus dans un programme.';
+
+  @override
+  String danceCallingHistoryNoneCounts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dans $count programmes, mais aucun ne compte selon vos réglages d’historique d’appel.',
+      one:
+          'Dans $count programme, mais il ne compte pas selon vos réglages d’historique d’appel.',
+    );
+    return '$_temp0 À propos de l’historique d’appel explique pourquoi.';
+  }
 
   @override
   String get danceCallingHistoryError =>
@@ -6839,6 +6862,39 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String programsAlternatePromoted(String name) {
     return '$name prend sa place.';
+  }
+
+  @override
+  String programsAltMoveOutTitle(String name) {
+    return 'Où placer « $name » ?';
+  }
+
+  @override
+  String programsAltMoveOutBody(String name, String target) {
+    return '« $name » est une danse alternative et a été éloignée de sa danse principale. La définir comme principale ici, ou comme alternative de « $target » ?';
+  }
+
+  @override
+  String programsAltMoveOutBodyPrimaryOnly(String name) {
+    return '« $name » est une danse alternative et a été éloignée de sa danse principale. La définir comme principale ici ?';
+  }
+
+  @override
+  String get programsAltMoveOutMakePrimary => 'Définir comme principal';
+
+  @override
+  String programsAltMoveOutMakeAlternate(String target) {
+    return 'Définir comme alternative de « $target »';
+  }
+
+  @override
+  String programsAltMovedOutPrimary(String name) {
+    return '« $name » est maintenant principale.';
+  }
+
+  @override
+  String programsAltMovedOutAlternate(String name, String target) {
+    return '« $name » est maintenant une alternative de « $target ».';
   }
 
   @override
@@ -10744,7 +10800,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get danceEditorChoreographerDetailsIntro =>
-      'Ces détails sont partagés entre toutes les danses créditées à cet auteur. L’e-mail, le lieu et la mention « décédé(e) » sont privés — stockés uniquement sur cet appareil, jamais partagés ni exportés.';
+      'Ces détails sont partagés entre toutes les danses créditées à cet auteur. L’e-mail, le lieu et la mention « décédé(e) » sont privés : ils ne figurent dans rien de ce que vous partagez, ni dans la synchronisation des appareils. Votre propre sauvegarde les contient.';
 
   @override
   String get danceEditorNameRequiredLabel => 'Nom';

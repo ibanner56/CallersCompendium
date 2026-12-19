@@ -38,10 +38,13 @@ String callingHistoryAlternateClause({required String slotTable}) =>
 /// The four performance-tracking toggles that decide which slots date a
 /// recency window and which slots date the history order. They never change
 /// what counts as called: the counts, the Called filter's yes/no, venue stats
-/// and half stats are decided by the two global gates alone
-/// (`require_performed_for_history`, `require_event_date_for_history`).
+/// and half stats are decided by the inclusion rules alone — the two global
+/// gates (`require_performed_for_history`, `require_event_date_for_history`),
+/// the alternate rule ([callingHistoryAlternateClause]) and the caller scope
+/// ([callingHistoryCallerClause], set by "track calling history for all
+/// callers" and the default caller).
 ///
-/// A slot a global gate already excludes is excluded everywhere, whatever
+/// A slot an inclusion rule already excludes is excluded everywhere, whatever
 /// these say. Every SQL helper below has a Dart mirror on [DanceCallingRecord]
 /// that takes the same flags; the two must agree.
 @immutable

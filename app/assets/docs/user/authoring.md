@@ -23,8 +23,11 @@ one end to end. This guide is the fuller reference.
 
 There are three ways in:
 
-- **New dance**, from your [collection](./glossary.md#collection) — starts a blank
-  dance. The screen is titled **New dance**.
+- **New dance**, from your [collection](./glossary.md#collection) — starts a new
+  dance with your
+  [starting figures](#start-new-dances-the-way-you-work): eight stand stills of
+  eight beats unless you change them, or none while
+  [Free-text entry](#free-text-entry) is on. The screen is titled **New dance**.
 - **Edit**, from a dance's detail view — opens that dance. The screen is titled
   **Edit dance**.
 - **Import and edit**, on a row in the [import review](./imports.md) list — brings
@@ -630,7 +633,8 @@ explicit about two things, and both matter:
   both back. The same merge is in **Settings ▸ Collection ▸ Dances ▸ Authors**;
   see [Settings](./settings.md#dances).
 - **Email and location are private, and so is the deceased mark.** They are
-  stored only on this device and are never shared or exported. See
+  not included in anything you share or in [Device Sync](./device-sync.md).
+  Your own [backup](./backup-portability.md) includes them. See
   [Share, print & export](./sharing.md#what-stays-private) for exactly what
   leaves the app.
 
@@ -746,7 +750,7 @@ phone, it is under **More actions** ⋮, away from **Save**) removes the dance. 
 everywhere else in the app, deletion is a soft delete with an **Undo** offered
 right away (if you turned on **Confirm before delete** in
 [Settings](./settings.md#accessibility), the app asks first) — see
-[Keep your collection tidy](./collection.md#keep-your-collection-tidy).
+[Delete a dance](./collection.md#delete-a-dance).
 
 ## Faster ways to enter figures
 

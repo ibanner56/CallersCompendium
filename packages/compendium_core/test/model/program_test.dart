@@ -606,23 +606,6 @@ void main() {
       expect(Program.alternatePromotedByRemoving(slots, 1), 2);
     });
 
-    test('a moved primary leaves its alternate group whole', () {
-      // Down one: the drop lands inside the promoted group, so it moves past
-      // the group instead of taking b-alt2 with it.
-      final down = Program.moveSlotPromotingAlternate(slots, 1, 2);
-      expect(down.map((s) => s.id), ['brk', 'b-alt1', 'b-alt2', 'b', 'c']);
-      expect(Program.alternateGroupsForSlots(down), [0, 1, 1, 2, 3]);
-
-      // Up one: the group stays where it was.
-      final up = Program.moveSlotPromotingAlternate(slots, 1, 0);
-      expect(up.map((s) => s.id), ['b', 'brk', 'b-alt1', 'b-alt2', 'c']);
-      expect(Program.alternateGroupsForSlots(up), [0, 1, 2, 2, 3]);
-
-      // An alternate moves as itself.
-      final alt = Program.moveSlotPromotingAlternate(slots, 3, 4);
-      expect(alt.map((s) => s.id), ['brk', 'b', 'b-alt1', 'c', 'b-alt2']);
-    });
-
     test('promotes nothing when an alternate or a lone primary is removed', () {
       final withoutAlt = Program.removeSlotPromotingAlternate(slots, 2);
       expect(withoutAlt.map((s) => s.id), ['brk', 'b', 'b-alt2', 'c']);
@@ -633,6 +616,150 @@ void main() {
       expect(withoutLast.map((s) => s.isAlt), [false, false, true, true]);
       expect(Program.alternatePromotedByRemoving(slots, 4), isNull);
       expect(Program.alternatePromotedByRemoving(slots, 0), isNull);
+    });
+  });
+
+  group('moving alternate groups', () {
+    // brk | b, b-alt1, b-alt2 | c, c-alt | d
+    final slots = [
+      ProgramSlot(id: 'brk', position: 0, text: Program.breakSlotText),
+      ProgramSlot(id: 'b', position: 1, danceId: 'd1'),
+      ProgramSlot(id: 'b-alt1', position: 2, danceId: 'd2', isAlt: true),
+      ProgramSlot(id: 'b-alt2', position: 3, danceId: 'd3', isAlt: true),
+      ProgramSlot(id: 'c', position: 4, danceId: 'd4'),
+      ProgramSlot(id: 'c-alt', position: 5, danceId: 'd5', isAlt: true),
+      ProgramSlot(id: 'd', position: 6, danceId: 'd6'),
+    ];
+    List<String> ids(List<ProgramSlot> s) => [for (final x in s) x.id];
+    List<bool> alts(List<ProgramSlot> s) => [for (final x in s) x.isAlt];
+
+    test('alternateGroupRanges lists each primary with its alternates', () {
+      expect(Program.alternateGroupRanges(slots), [
+        (start: 0, end: 1),
+        (start: 1, end: 4),
+        (start: 4, end: 6),
+        (start: 6, end: 7),
+      ]);
+      expect(Program.alternateGroupRanges(const []), isEmpty);
+    });
+
+    test('a moved primary takes its alternates with it', () {
+      // b's group down past c's group (onReorderItem: 1 -> 2).
+      final down = Program.moveAlternateGroup(slots, 1, 2);
+      expect(ids(down), ['brk', 'c', 'c-alt', 'b', 'b-alt1', 'b-alt2', 'd']);
+      expect(alts(down), [false, false, true, false, true, true, false]);
+
+      // d up to the top.
+      final up = Program.moveAlternateGroup(slots, 3, 0);
+      expect(ids(up), ['d', 'brk', 'b', 'b-alt1', 'b-alt2', 'c', 'c-alt']);
+      expect(alts(up), [false, false, false, true, true, false, true]);
+      // Every group is the same group it was.
+      expect(Program.alternateGroupsForSlots(up), [0, 1, 2, 2, 2, 3, 3]);
+    });
+
+    test('a group moved past a stack never lands inside it', () {
+      // d up one: it goes above c's whole group, not between c and c-alt.
+      final next = Program.moveAlternateGroup(slots, 3, 2);
+      expect(ids(next), ['brk', 'b', 'b-alt1', 'b-alt2', 'd', 'c', 'c-alt']);
+      expect(alts(next), [false, false, true, true, false, false, true]);
+    });
+
+    test('an orphaned leading run keeps its slots when a group moves', () {
+      final orphaned = [
+        ProgramSlot(id: 'o1', position: 0, danceId: 'd1', isAlt: true),
+        ProgramSlot(id: 'o2', position: 1, danceId: 'd2', isAlt: true),
+        ProgramSlot(id: 'p', position: 2, danceId: 'd3'),
+      ];
+      // p above the run: the run's first slot is promoted rather than the
+      // run becoming p's alternates.
+      final above = Program.moveAlternateGroup(orphaned, 1, 0);
+      expect(ids(above), ['p', 'o1', 'o2']);
+      expect(alts(above), [false, false, true]);
+      // The run moved below p: likewise promoted rather than joining p.
+      final below = Program.moveAlternateGroup(orphaned, 0, 1);
+      expect(ids(below), ['p', 'o1', 'o2']);
+      expect(alts(below), [false, false, true]);
+    });
+
+    test('an alternate reorders within its own group only', () {
+      final next = Program.moveAlternateWithinGroup(slots, 3, 2);
+      expect(ids(next), ['brk', 'b', 'b-alt2', 'b-alt1', 'c', 'c-alt', 'd']);
+      expect(alts(next), alts(slots));
+      // Not above its primary, not into the next group, not a primary.
+      expect(
+        () => Program.moveAlternateWithinGroup(slots, 2, 1),
+        throwsRangeError,
+      );
+      expect(
+        () => Program.moveAlternateWithinGroup(slots, 3, 4),
+        throwsRangeError,
+      );
+      expect(
+        () => Program.moveAlternateWithinGroup(slots, 1, 2),
+        throwsRangeError,
+      );
+    });
+
+    test('an alternate taken out becomes a primary at the boundary', () {
+      // b-alt1 out below c's group (gap 3, before d).
+      final next = Program.moveAlternateOutOfGroup(
+        slots,
+        2,
+        gap: 3,
+        asAlternate: false,
+      );
+      expect(ids(next), ['brk', 'b', 'b-alt2', 'c', 'c-alt', 'b-alt1', 'd']);
+      expect(alts(next), [false, false, true, false, true, false, false]);
+    });
+
+    test('an alternate taken out joins the group above the boundary', () {
+      final next = Program.moveAlternateOutOfGroup(
+        slots,
+        2,
+        gap: 3,
+        asAlternate: true,
+      );
+      expect(ids(next), ['brk', 'b', 'b-alt2', 'c', 'c-alt', 'b-alt1', 'd']);
+      expect(alts(next), [false, false, true, false, true, true, false]);
+      expect(Program.alternateGroupsForSlots(next), [0, 1, 1, 2, 2, 2, 3]);
+      // There is no group above the first boundary to join.
+      expect(
+        () => Program.moveAlternateOutOfGroup(
+          slots,
+          2,
+          gap: 0,
+          asAlternate: true,
+        ),
+        throwsRangeError,
+      );
+    });
+
+    test('a primary is not taken out as an alternate', () {
+      expect(
+        () => Program.moveAlternateOutOfGroup(
+          slots,
+          1,
+          gap: 3,
+          asAlternate: false,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('a new primary above an orphaned run promotes its first slot', () {
+      final orphaned = [
+        ProgramSlot(id: 'o1', position: 0, danceId: 'd1', isAlt: true),
+        ProgramSlot(id: 'p', position: 1, danceId: 'd3'),
+        ProgramSlot(id: 'p-alt', position: 2, danceId: 'd4', isAlt: true),
+      ];
+      final next = Program.moveAlternateOutOfGroup(
+        orphaned,
+        2,
+        gap: 0,
+        asAlternate: false,
+      );
+      expect(ids(next), ['p-alt', 'o1', 'p']);
+      expect(alts(next), [false, false, false]);
     });
   });
 

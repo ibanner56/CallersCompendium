@@ -3508,17 +3508,17 @@
   "@settingsShowProgramSlotCallerNotesSubtitle": {
     "x-sourceSha256": "d3d7906907ed4a49509bad69a58ec24c1e2e2eacadece45075e7131c881e964a"
   },
-  "settingsGeneralCallingHistoryHeader": "コーリング履歴",
-  "@settingsGeneralCallingHistoryHeader": {
-    "x-sourceSha256": "c031a28388c659300d676a3d5637c3824e7e7ef28ae0c47cbf75e35b1eb700f1"
+  "settingsCallingHistoryWhatCountsHeader": "コーリング履歴：数える対象",
+  "@settingsCallingHistoryWhatCountsHeader": {
+    "x-sourceSha256": "c87e13be0e2fed3fc769254a1f9c7709658fc691e53d478db1bf31ac1bbae4bd"
   },
   "settingsGeneralRequirePerformedForHistoryTitle": "コーリング履歴には「実施済み」マークが必要",
   "@settingsGeneralRequirePerformedForHistoryTitle": {
     "x-sourceSha256": "c229e5493c13424977f1ffd0e094821fb9822043e8210e315b0a45629debb6ee"
   },
-  "settingsGeneralRequirePerformedForHistorySubtitle": "「コール済み」とみなす範囲を決めます。オンにすると、コーリング履歴を参照するすべての場所（履歴リスト、コール回数 ×N、コール済みフィルター、最終コール順）で、「実施済み」とマークされたスロットのみが数えられます。オフにすると、プログラムにそのダンスが含まれていればスロットが数えられます。下の4つの設定より優先されます。",
+  "settingsGeneralRequirePerformedForHistorySubtitle": "「コール済み」とみなす範囲を決めます。オンにすると、コーリング履歴を参照するすべての場所（履歴リスト、コール回数 ×N、コール済みフィルター、最終コール順）で、「実施済み」とマークされたスロットのみが数えられます。オフにすると、プログラムにそのダンスが含まれていればスロットが数えられます。この設定で除外されたスロットは、日付と並び順の設定にかかわらず除外されたままです。",
   "@settingsGeneralRequirePerformedForHistorySubtitle": {
-    "x-sourceSha256": "c57fe5cbb3c3e81580b073a7def34a5ccd59ff6da81979456fb4a0441168d663"
+    "x-sourceSha256": "ef1a3fafc5c508380025bbe84b887cc69eb903e4b73c65aed6fa09a9a101dfb5"
   },
   "settingsGeneralShowPerformedTogglesTitle": "「実施済み」切り替えを表示",
   "@settingsGeneralShowPerformedTogglesTitle": {
@@ -3540,13 +3540,17 @@
   "@settingsGeneralRequireEventDateForHistoryTitle": {
     "x-sourceSha256": "f62790f3e48e6bd9f8b81f3fee8782bbeba76923cdb1d175e50df7d053afe6a2"
   },
-  "settingsGeneralRequireEventDateForHistorySubtitle": "「コール済み」とみなす範囲を決めます。オンにすると、イベント日のないプログラムは、日付を設定するまでコーリング履歴を参照するどの場所でも数えられません。複製したプログラムや受け取ったプログラムは日付なしで追加されます。オフにすると、日付の有無にかかわらずプログラムが数えられます。下の4つの設定より優先されます。",
+  "settingsGeneralRequireEventDateForHistorySubtitle": "「コール済み」とみなす範囲を決めます。オンにすると、イベント日のないプログラムは、日付を設定するまでコーリング履歴を参照するどの場所でも数えられません。複製したプログラムや受け取ったプログラムは日付なしで追加されます。オフにすると、日付の有無にかかわらずプログラムが数えられます。この設定で除外されたプログラムは、日付と並び順の設定にかかわらず除外されたままです。",
   "@settingsGeneralRequireEventDateForHistorySubtitle": {
-    "x-sourceSha256": "28cda7212851d084501c8744628b7097b330c4442b65eccc7e660c867a0b3956"
+    "x-sourceSha256": "8fd6db7fa202a2d2079e8b78b79278974fc073daf82e1fe40ac630701a32af22"
   },
-  "settingsTrackingHeader": "新しさと履歴の並び順",
-  "@settingsTrackingHeader": {
-    "x-sourceSha256": "618f36841e967c647d75bbaeeb13d209487f073872d4c75657e09cbef7990166"
+  "settingsCallingHistoryDateSortHeader": "コーリング履歴：日付と並び順",
+  "@settingsCallingHistoryDateSortHeader": {
+    "x-sourceSha256": "65faddaafb4e0b97f6b0e494edd2798a33f70f8ca17b370258d05440166c32a4"
+  },
+  "settingsCallingHistoryProgramControlsHeader": "コーリング履歴：プログラム上の操作",
+  "@settingsCallingHistoryProgramControlsHeader": {
+    "x-sourceSha256": "8fc8e005c5a888e36173ac1633ac636c098b37061d562e46ea31854787e17e54"
   },
   "settingsRecencyRequireEventDateTitle": "新しさは日付のあるプログラムのみ対象",
   "@settingsRecencyRequireEventDateTitle": {
@@ -5848,6 +5852,10 @@
   "@callingHistoryRequireMarksHelp": {
     "x-sourceSha256": "b2038c6198a0b1d90cf8312273e434db90ad60c6c6b13c8987544a2ca22ccec5"
   },
+  "callingHistoryRequireMarksOnHelp": "コーリング履歴には「実施済み」マークが必要がオンなので、マークのあるスロットだけが数えられます。対象となるスロットが変わるだけで、マークの追加や削除は行われません。",
+  "@callingHistoryRequireMarksOnHelp": {
+    "x-sourceSha256": "484762e21f6ac0b923bd3aebaa5b264eb8879ecb662029883849f4bd66fc0467"
+  },
   "callingHistoryPrimaryRule": "主要スロットは実施済みマークがなくても数えられます。代替スロットはマークがある場合だけ数えられます。",
   "@callingHistoryPrimaryRule": {
     "x-sourceSha256": "78f1f068cd98e787e021facd2274229cbcc11a67e5c216a8b8fa41c06bb44d1d"
@@ -5887,6 +5895,10 @@
   "danceCallingHistoryEmpty": "まだプログラムに含まれていません。",
   "@danceCallingHistoryEmpty": {
     "x-sourceSha256": "05283fd1209490c845bc66f2df15365833619fea0568f7aed1fb95e7de1d67b0"
+  },
+  "danceCallingHistoryNoneCounts": "{count, plural, other{{count}件のプログラムに含まれていますが、コーリング履歴の設定ではどれも数えられません。}} 理由はコーリング履歴についてで確認できます。",
+  "@danceCallingHistoryNoneCounts": {
+    "x-sourceSha256": "7b94311e9fdd8619ecebe87a8bf1e9f2085ae4886528025fc1d129fe4ee30452"
   },
   "danceCallingHistoryError": "コーリング履歴を読み込めませんでした。何も変更されていません。もう一度お試しください。",
   "@danceCallingHistoryError": {
@@ -6721,6 +6733,34 @@
   "programsAlternatePromoted": "{name} が代わりに入ります。",
   "@programsAlternatePromoted": {
     "x-sourceSha256": "8fd3844581800cadbfd3ddf3f0fdbd84728d04cc2c71dbb276f6573a3c95ace1"
+  },
+  "programsAltMoveOutTitle": "「{name}」をどこに置きますか？",
+  "@programsAltMoveOutTitle": {
+    "x-sourceSha256": "74e7e4ac4a857e9abc66f93bd2ed9b5deaa72394193a572f1df8cb90a4e8754e"
+  },
+  "programsAltMoveOutBody": "「{name}」は代替ダンスで、メインのダンスから離れた位置に移動されました。ここでメインにしますか、それとも「{target}」の代替にしますか？",
+  "@programsAltMoveOutBody": {
+    "x-sourceSha256": "983fa02ce3ed0925fb78c3ca207a3515855267c4050cbb328c9f74b3a92a68f0"
+  },
+  "programsAltMoveOutBodyPrimaryOnly": "「{name}」は代替ダンスで、メインのダンスから離れた位置に移動されました。ここでメインにしますか？",
+  "@programsAltMoveOutBodyPrimaryOnly": {
+    "x-sourceSha256": "01237b8539fdab34788c162926cd4436cf338d88c1fbe9491e5bb03893609720"
+  },
+  "programsAltMoveOutMakePrimary": "メインにする",
+  "@programsAltMoveOutMakePrimary": {
+    "x-sourceSha256": "07d68ed8fbd7664e5fb4a6f54706b5a0fee75a65e21269c124032a165bd11a16"
+  },
+  "programsAltMoveOutMakeAlternate": "「{target}」の代替にする",
+  "@programsAltMoveOutMakeAlternate": {
+    "x-sourceSha256": "7f25c2a163448e2bcf0d1dccba62d8a7c7a9c64f05d3486d7e477527e0987c25"
+  },
+  "programsAltMovedOutPrimary": "「{name}」はメインになりました。",
+  "@programsAltMovedOutPrimary": {
+    "x-sourceSha256": "048dfd4a284f5181bfebc7e8db8c0cce2f136299e8d20612bea6a2cab53f3ec6"
+  },
+  "programsAltMovedOutAlternate": "「{name}」は「{target}」の代替になりました。",
+  "@programsAltMovedOutAlternate": {
+    "x-sourceSha256": "af77f5fc4b91025ca6aa3dc67d1081e374c5058b1f16a3deb2849a0b007d86a8"
   },
   "programsAltOrdinal": "ALT",
   "@programsAltOrdinal": {
@@ -10250,9 +10290,9 @@
   "@danceEditorChoreographerDetailsTitle": {
     "x-sourceSha256": "37df1019715359df173fa9d26d75e501c4a6f3c840f28a9320cc171621656ed8"
   },
-  "danceEditorChoreographerDetailsIntro": "これらの詳細は、この作者のすべてのダンスで共有されます。メール、場所、故人の印はプライベートです — このデバイスにのみ保存され、共有またはエクスポートされることはありません。",
+  "danceEditorChoreographerDetailsIntro": "これらの詳細は、この作者のすべてのダンスで共有されます。メール、場所、故人の印はプライベートです。共有するものにもデバイス同期にも含まれません。ご自身のバックアップには含まれます。",
   "@danceEditorChoreographerDetailsIntro": {
-    "x-sourceSha256": "2f019ad38a0c76ed265a40383c91046bfac31624abeaa26d381d7c6617613e69"
+    "x-sourceSha256": "f51d7182d06fb2ce127677e4bcf524c9c6faed7d80af0a444f38a80217108131"
   },
   "danceEditorNameRequiredLabel": "名前",
   "@danceEditorNameRequiredLabel": {

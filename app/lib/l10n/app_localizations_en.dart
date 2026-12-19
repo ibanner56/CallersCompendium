@@ -3471,7 +3471,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show non-empty per-slot caller notes above the dance title when you perform a program.';
 
   @override
-  String get settingsGeneralCallingHistoryHeader => 'Calling history';
+  String get settingsCallingHistoryWhatCountsHeader =>
+      'Calling history: what counts';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3479,7 +3480,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Decides what counts as called. When on, only slots marked performed count anywhere calling history is read: the history list, the ×N call count, the Called filter and the Last called sort. When off, a slot counts as soon as its program contains the dance. Overrides the four settings below.';
+      'Decides what counts as called. When on, only slots marked performed count anywhere calling history is read: the history list, the ×N call count, the Called filter and the Last called sort. When off, a slot counts as soon as its program contains the dance. A slot this leaves out stays out, whatever the dating and sort settings say.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -3503,10 +3504,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGeneralRequireEventDateForHistorySubtitle =>
-      'Decides what counts as called. When on, a program with no event date counts nowhere calling history is read until you give it one. Duplicated and received programs arrive without a date. When off, a program counts whether or not it has a date. Overrides the four settings below.';
+      'Decides what counts as called. When on, a program with no event date counts nowhere calling history is read until you give it one. Duplicated and received programs arrive without a date. When off, a program counts whether or not it has a date. A program this leaves out stays out, whatever the dating and sort settings say.';
 
   @override
-  String get settingsTrackingHeader => 'Recency and history order';
+  String get settingsCallingHistoryDateSortHeader =>
+      'Calling history: how to date and sort';
+
+  @override
+  String get settingsCallingHistoryProgramControlsHeader =>
+      'Calling history: controls on a program';
 
   @override
   String get settingsRecencyRequireEventDateTitle =>
@@ -5833,6 +5839,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'To count only marked slots, turn on Require \"mark performed\" for calling history. This changes inclusion; it does not add or remove marks.';
 
   @override
+  String get callingHistoryRequireMarksOnHelp =>
+      'Require \"mark performed\" for calling history is on, so only marked slots count. This changes inclusion; it does not add or remove marks.';
+
+  @override
   String get callingHistoryPrimaryRule =>
       'Primary slots count without a performed mark; alternates count only when marked.';
 
@@ -5873,6 +5883,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get danceCallingHistoryEmpty => 'Not yet included in any program.';
+
+  @override
+  String danceCallingHistoryNoneCounts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'In $count programs, but none of them counts under your calling history settings.',
+      one:
+          'In 1 program, but it doesn\'t count under your calling history settings.',
+    );
+    return '$_temp0 About calling history explains why.';
+  }
 
   @override
   String get danceCallingHistoryError =>
@@ -6708,6 +6731,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String programsAlternatePromoted(String name) {
     return '$name takes its place.';
+  }
+
+  @override
+  String programsAltMoveOutTitle(String name) {
+    return 'Where should $name go?';
+  }
+
+  @override
+  String programsAltMoveOutBody(String name, String target) {
+    return '$name is an alternate, and it was moved away from its primary. Make it a primary here, or an alternate of $target?';
+  }
+
+  @override
+  String programsAltMoveOutBodyPrimaryOnly(String name) {
+    return '$name is an alternate, and it was moved away from its primary. Make it a primary here?';
+  }
+
+  @override
+  String get programsAltMoveOutMakePrimary => 'Make primary';
+
+  @override
+  String programsAltMoveOutMakeAlternate(String target) {
+    return 'Make alternate of $target';
+  }
+
+  @override
+  String programsAltMovedOutPrimary(String name) {
+    return '$name is now a primary.';
+  }
+
+  @override
+  String programsAltMovedOutAlternate(String name, String target) {
+    return '$name is now an alternate of $target.';
   }
 
   @override
@@ -10559,7 +10615,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get danceEditorChoreographerDetailsIntro =>
-      'These details are shared across every dance credited to this author. Email, location, and the deceased mark are private — stored only on this device and never shared or exported.';
+      'These details are shared across every dance credited to this author. Email, location, and the deceased mark are private: not included in anything you share or in Device Sync. Your own backup includes them.';
 
   @override
   String get danceEditorNameRequiredLabel => 'Name';

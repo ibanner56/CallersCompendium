@@ -552,18 +552,6 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     keywords: ['performed', 'calling history'],
   ),
   SettingsSearchEntry(
-    'program.showPerformedToggles',
-    SettingsSection.program,
-    (l) => l.settingsGeneralShowPerformedTogglesTitle,
-    keywords: ['performed', 'toggles'],
-  ),
-  SettingsSearchEntry(
-    'program.markAllSetsStatus',
-    SettingsSection.program,
-    (l) => l.settingsGeneralMarkAllSetsStatusTitle,
-    keywords: ['mark all', 'bulk', 'status'],
-  ),
-  SettingsSearchEntry(
     'program.requireEventDateForHistory',
     SettingsSection.program,
     (l) => l.settingsGeneralRequireEventDateForHistoryTitle,
@@ -574,12 +562,6 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     SettingsSection.program,
     (l) => l.settingsGeneralTrackHistoryForAllCallersTitle,
     keywords: ['history', 'callers', 'track'],
-  ),
-  SettingsSearchEntry(
-    'program.venueCallCount',
-    SettingsSection.program,
-    (l) => l.settingsProgramVenueCallCountTitle,
-    keywords: ['venue count', 'repeats', 'history'],
   ),
   SettingsSearchEntry(
     'program.recencyRequireEventDate',
@@ -604,6 +586,24 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     SettingsSection.program,
     (l) => l.settingsHistoryOrderIgnoreUnperformedTitle,
     keywords: ['history order', 'performed', 'last called'],
+  ),
+  SettingsSearchEntry(
+    'program.venueCallCount',
+    SettingsSection.program,
+    (l) => l.settingsProgramVenueCallCountTitle,
+    keywords: ['venue count', 'repeats', 'history'],
+  ),
+  SettingsSearchEntry(
+    'program.showPerformedToggles',
+    SettingsSection.program,
+    (l) => l.settingsGeneralShowPerformedTogglesTitle,
+    keywords: ['performed', 'toggles'],
+  ),
+  SettingsSearchEntry(
+    'program.markAllSetsStatus',
+    SettingsSection.program,
+    (l) => l.settingsGeneralMarkAllSetsStatusTitle,
+    keywords: ['mark all', 'bulk', 'status'],
   ),
   // The Calendar group (`CalendarSettingsTiles`), at the end of the pane. Its
   // At startup row shows only while Import calendar when the app starts is
