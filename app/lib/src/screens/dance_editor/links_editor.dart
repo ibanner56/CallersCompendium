@@ -287,9 +287,15 @@ class _RelatedDancePickerState extends State<_RelatedDancePicker> {
     super.didUpdateWidget(oldWidget);
     final target = widget.draft.targetDanceId;
     if (target != _shownTarget) {
-      // Undo or redo put another dance (or none) on this row.
+      // Undo or redo put another dance (or none) on this row. The field
+      // shows it from the next frame: writing its text now, mid-build, would
+      // rebuild the form around it.
       _shownTarget = target;
-      _write(_titleOf(target));
+      final text = _titleOf(target);
+      widget.draft.targetText = text;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _shownTarget == target) _write(text);
+      });
     } else if (!identical(oldWidget.draft, widget.draft)) {
       // The same row rebuilt from a snapshot: it keeps what is typed.
       widget.draft.targetText = _controller.text;
