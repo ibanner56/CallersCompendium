@@ -5064,19 +5064,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get collectionByPhraseContains => 'Contains';
+  String get collectionByPhraseContains => '含む';
 
   @override
-  String get collectionByPhraseMustNotContain => 'Must not contain';
+  String get collectionByPhraseMustNotContain => '含まない';
 
   @override
   String collectionByPhraseFieldMatch(String caption) {
-    return '$caption、フィギュアが一致';
+    return '含む、$caption';
   }
 
   @override
   String collectionByPhraseFieldExclude(String caption) {
-    return '$caption、一致しない';
+    return '含まない、$caption';
   }
 
   @override
@@ -6359,16 +6359,14 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       dances,
       locale: localeName,
-      other: '$dances dances',
-      one: '1 dance',
+      other: '$dances件のダンス',
     );
     String _temp1 = intl.Intl.pluralLogic(
       notes,
       locale: localeName,
-      other: '$notes notes',
-      one: '1 note',
+      other: '$notes件のノート',
     );
-    return 'Set list ($_temp0 · $_temp1)';
+    return 'セットリスト ($_temp0 · $_temp1)';
   }
 
   @override
@@ -6422,14 +6420,12 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       dances,
       locale: localeName,
-      other: '$dances dances',
-      one: '1 dance',
+      other: '$dances件のダンス',
     );
     String _temp1 = intl.Intl.pluralLogic(
       notes,
       locale: localeName,
-      other: '$notes notes',
-      one: '1 note',
+      other: '$notes件のノート',
     );
     return '$_temp0 · $_temp1';
   }
@@ -6439,20 +6435,17 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count positions now have both the planned dance and its alternate marked.',
-      one:
-          '1 position now has both the planned dance and its alternate marked.',
+      other: '$countか所で、予定のダンスとその代替の両方が実施済みになっています。',
     );
     return '$_temp0';
   }
 
   @override
-  String get programsMarkAllBothMarkedReview => 'Review';
+  String get programsMarkAllBothMarkedReview => '確認';
 
   @override
   String programsMarkAllBothMarkedRevealed(String dance) {
-    return '$dance and its alternate are both marked performed.';
+    return '$danceとその代替の両方が実施済みになっています。';
   }
 
   @override
@@ -6638,7 +6631,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get programsMakePrimaryMenu => 'メインにする';
 
   @override
-  String get programsSwapWithPrimaryMenu => 'Swap with primary';
+  String get programsSwapWithPrimaryMenu => 'メインと入れ替える';
 
   @override
   String get programsMarkAlternateMenu => '代替としてマーク';
@@ -6891,16 +6884,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get programsMatrixLegendFirstFigure => 'ダンスの最初のフィギュア';
 
   @override
-  String get programsMatrixLegendNoFigures => 'No structured figures';
+  String get programsMatrixLegendNoFigures => '構造化されたフィギュアなし';
 
   @override
   String programsMatrixRowNoFigures(String row) {
-    return '$row, no structured figures';
+    return '$row、構造化されたフィギュアなし';
   }
 
   @override
   String programsMatrixCellNoFiguresSemantic(String dance, String move) {
-    return '$dance, $move: no structured figures';
+    return '$dance、$move：構造化されたフィギュアなし';
   }
 
   @override

@@ -5352,19 +5352,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get collectionByPhraseContains => 'Contains';
+  String get collectionByPhraseContains => 'Enthält';
 
   @override
-  String get collectionByPhraseMustNotContain => 'Must not contain';
+  String get collectionByPhraseMustNotContain => 'Darf nicht enthalten';
 
   @override
   String collectionByPhraseFieldMatch(String caption) {
-    return '$caption, Figuren stimmen überein';
+    return 'Enthält, $caption';
   }
 
   @override
   String collectionByPhraseFieldExclude(String caption) {
-    return '$caption, Figuren stimmen nicht überein';
+    return 'Darf nicht enthalten, $caption';
   }
 
   @override
@@ -6695,16 +6695,16 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       dances,
       locale: localeName,
-      other: '$dances dances',
-      one: '1 dance',
+      other: '$dances Tänze',
+      one: '1 Tanz',
     );
     String _temp1 = intl.Intl.pluralLogic(
       notes,
       locale: localeName,
-      other: '$notes notes',
-      one: '1 note',
+      other: '$notes Notizen',
+      one: '1 Notiz',
     );
-    return 'Set list ($_temp0 · $_temp1)';
+    return 'Setliste ($_temp0 · $_temp1)';
   }
 
   @override
@@ -6759,14 +6759,14 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       dances,
       locale: localeName,
-      other: '$dances dances',
-      one: '1 dance',
+      other: '$dances Tänze',
+      one: '1 Tanz',
     );
     String _temp1 = intl.Intl.pluralLogic(
       notes,
       locale: localeName,
-      other: '$notes notes',
-      one: '1 note',
+      other: '$notes Notizen',
+      one: '1 Notiz',
     );
     return '$_temp0 · $_temp1';
   }
@@ -6777,19 +6777,19 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count positions now have both the planned dance and its alternate marked.',
+          'Bei $count Positionen sind jetzt der geplante Tanz und seine Alternative markiert.',
       one:
-          '1 position now has both the planned dance and its alternate marked.',
+          'Bei 1 Position sind jetzt der geplante Tanz und seine Alternative markiert.',
     );
     return '$_temp0';
   }
 
   @override
-  String get programsMarkAllBothMarkedReview => 'Review';
+  String get programsMarkAllBothMarkedReview => 'Prüfen';
 
   @override
   String programsMarkAllBothMarkedRevealed(String dance) {
-    return '$dance and its alternate are both marked performed.';
+    return '$dance und seine Alternative sind beide als aufgeführt markiert.';
   }
 
   @override
@@ -6976,7 +6976,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get programsMakePrimaryMenu => 'Primär machen';
 
   @override
-  String get programsSwapWithPrimaryMenu => 'Swap with primary';
+  String get programsSwapWithPrimaryMenu => 'Mit Primärem tauschen';
 
   @override
   String get programsMarkAlternateMenu => 'Als Alternative markieren';
@@ -7236,16 +7236,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get programsMatrixLegendFirstFigure => 'Erste Figur des Tanzes';
 
   @override
-  String get programsMatrixLegendNoFigures => 'No structured figures';
+  String get programsMatrixLegendNoFigures => 'Keine strukturierten Figuren';
 
   @override
   String programsMatrixRowNoFigures(String row) {
-    return '$row, no structured figures';
+    return '$row, keine strukturierten Figuren';
   }
 
   @override
   String programsMatrixCellNoFiguresSemantic(String dance, String move) {
-    return '$dance, $move: no structured figures';
+    return '$dance, $move: keine strukturierten Figuren';
   }
 
   @override
