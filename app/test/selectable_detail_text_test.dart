@@ -224,6 +224,116 @@ void main() {
     });
   });
 
+  // `*bold*` and `_underline_` in a figure note or a custom figure's text
+  // are drawn as bold and underline, as Perform draws them, and a copy keeps
+  // the marks as written (#3120 P9).
+  group('inline emphasis (#3120 P9)', () {
+    final figures = [
+      Figure(
+        move: 'swing',
+        params: const {'who': 'partners', 'beats': 8},
+        note: 'swing *hard*',
+      ),
+      Figure(
+        move: customMove,
+        params: const {'text': '_slowly_ forward', 'beats': 8},
+      ),
+    ];
+
+    Future<void> pumpTable(WidgetTester tester) => tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: Scaffold(
+          body: SelectableContent(
+            child: FigureTable(
+              figures: figures,
+              phraseStructure: PhraseStructure.parse('1*2*4'),
+              renderer: FigureRenderer(contraTaxonomy),
+              dialect: Dialect.larksRobins,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    /// The visible text runs of the paragraph showing [plain], as
+    /// (text, bold, underline).
+    List<(String, bool, bool)> runs(WidgetTester tester, String plain) {
+      final paragraph = tester.widget<RichText>(
+        find.byWidgetPredicate(
+          (w) => w is RichText && w.text.toPlainText() == plain,
+        ),
+      );
+      final out = <(String, bool, bool)>[];
+      void visit(InlineSpan span, TextStyle? inherited) {
+        final style = inherited?.merge(span.style) ?? span.style;
+        if (span is TextSpan) {
+          if (span.text case final text? when text.isNotEmpty) {
+            out.add((
+              text,
+              style?.fontWeight == FontWeight.bold,
+              style?.decoration == TextDecoration.underline,
+            ));
+          }
+          for (final child in span.children ?? const <InlineSpan>[]) {
+            visit(child, style);
+          }
+        }
+      }
+
+      visit(paragraph.text, null);
+      return out;
+    }
+
+    for (final platform in [TargetPlatform.android, TargetPlatform.linux]) {
+      _testOn(platform, 'the marks are drawn, not shown, on $platform', (
+        tester,
+      ) async {
+        await pumpTable(tester);
+        expect(runs(tester, 'swing hard'), [
+          ('swing ', false, false),
+          ('hard', true, false),
+        ]);
+        expect(runs(tester, 'Slowly forward'), [
+          ('Slowly', false, true),
+          (' forward', false, false),
+        ]);
+        expect(find.textContaining('*'), findsNothing);
+        expect(find.textContaining('_slowly_'), findsNothing);
+      });
+    }
+
+    testWidgets('a screen reader hears the words, not the marks', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpTable(tester);
+      final labels = [
+        for (final node in find
+            .byWidgetPredicate(
+              (w) => w is Semantics && (w.properties.label ?? '') != '',
+            )
+            .evaluate())
+          (node.widget as Semantics).properties.label!,
+      ];
+      expect(labels.where((l) => l.contains('swing hard')), hasLength(1));
+      expect(labels.where((l) => l.contains('slowly forward')), hasLength(1));
+      expect(labels.where((l) => l.contains('*') || l.contains('_')), isEmpty);
+      handle.dispose();
+    });
+
+    _testOn(TargetPlatform.linux, 'a copy keeps the marks as written', (
+      tester,
+    ) async {
+      await pumpTable(tester);
+      final copied = await _copyAll(tester, find.text('swing hard'));
+      final lines = copied.trim().split('\n');
+      expect(lines, contains('swing *hard*'));
+      expect(lines, contains('_Slowly_ forward'));
+    });
+  });
+
   group('dance detail', () {
     void detailTest(
       String description,

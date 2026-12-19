@@ -885,6 +885,30 @@ void main() {
       expect(text, isNot(contains('Meter')));
       expect(text, isNot(contains('Barnes')));
     });
+
+    // The page draws the marks as bold and underline; an export keeps the
+    // text as written, marks and all (#3120 P9).
+    testWidgets('Copy dance keeps emphasis marks as written', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(id: 'marks').copyWith(
+          figures: [
+            Figure(
+              move: 'swing',
+              params: const {'who': 'partners', 'beats': 8},
+              note: 'swing *hard*',
+            ),
+            Figure(
+              move: customMove,
+              params: const {'text': '_slowly_ forward', 'beats': 8},
+            ),
+          ],
+        ),
+      );
+      final text = await copyFromDetail(tester, repos, 'marks');
+      expect(text, contains('swing *hard*'));
+      expect(text, contains('_slowly_ forward'));
+    });
   });
 
   testWidgets('shows the meter and key in the header when they are set', (
