@@ -628,6 +628,95 @@ void main() {
     expect(find.text('Called 1 time at Alpha Hall'), findsNothing);
   });
 
+  group('a program that holds the dance more than once (#3122 P6)', () {
+    // Maintainer ruling 2026-12-19: one row per program, "×N" only when N>1.
+    // The counts are unchanged: the venue summary and the ×N still count every
+    // slot, so collapsing the rows must not collapse the arithmetic.
+    Future<void> seed(
+      CompendiumRepositories repos, {
+      required List<DateTime?> marks,
+    }) async {
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Autumn Ball',
+          venue: 'Town Hall',
+          eventDate: DateTime.utc(2026, 10, 3),
+          slots: [
+            for (var i = 0; i < marks.length; i++)
+              ProgramSlot(
+                id: 's${i + 1}',
+                position: i,
+                danceId: 'd1',
+                performedAt: marks[i],
+              ),
+          ],
+        ),
+      );
+      await repos.programs.create(
+        program(
+          id: 'p2',
+          title: 'Spring Social',
+          venue: 'Town Hall',
+          eventDate: DateTime.utc(2026, 4, 3),
+          slots: [ProgramSlot(id: 't1', position: 0, danceId: 'd1')],
+        ),
+      );
+    }
+
+    final marked = DateTime.utc(2026, 10, 3);
+
+    testWidgets('shows one row with ×N, and the venue count still counts '
+        'every slot', (tester) async {
+      final repos = openTestRepositories();
+      await seed(repos, marks: [marked, null, marked]);
+
+      await pumpSection(tester, repos);
+
+      expect(historyRows(), findsNWidgets(2));
+      expect(find.text('Autumn Ball'), findsOneWidget);
+      expect(find.text('×3'), findsOneWidget);
+      // A program that holds the dance once carries no ×1.
+      expect(find.text('×1'), findsNothing);
+      expect(find.text('2 of 3 marked performed'), findsOneWidget);
+      expect(find.text('Called 4 times at Town Hall'), findsOneWidget);
+    });
+
+    testWidgets('a row whose slots are all marked, or none, says so plainly', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await seed(repos, marks: [marked, marked]);
+
+      await pumpSection(tester, repos);
+
+      expect(historyRows(), findsNWidgets(2));
+      expect(find.text('Marked performed'), findsOneWidget);
+      expect(find.text('Not marked performed'), findsOneWidget);
+      expect(find.text('×2'), findsOneWidget);
+    });
+
+    testWidgets('a screen reader hears the program once, with its count', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final repos = openTestRepositories();
+      await seed(repos, marks: [marked, null, marked]);
+
+      await pumpSection(tester, repos);
+
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'^Open program: Autumn Ball, .*3 counted appearances.*'
+              r'2 of 3 marked performed$'),
+        ),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+  });
+
   testWidgets('setting zero hides only the venue summary', (tester) async {
     final repos = openTestRepositories();
     await repos.dances.create(dance('d1', 'Petronella'));
