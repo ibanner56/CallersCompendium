@@ -251,10 +251,26 @@ Future<bool> revealSettingsRow(
 
 /// The control a revealed [row] gives the keyboard focus to: the first
 /// focusable control in it, else in the nearest element around it that holds
-/// one, up to [root] (the pane). A row's title sits beside its control (a
-/// switch, a button) or inside it (a tile's own ink well), so the search
-/// widens from the title until it meets one. Null when the pane has none.
+/// one at or below the row, up to [root] (the pane). A row's title sits
+/// beside its control (a switch, a button) or inside it (a tile's own ink
+/// well), so the search widens from the title until it meets one. A heading
+/// has no control of its own, and widening reaches the controls above it
+/// too, which the reveal may have scrolled out of view: only a control whose
+/// rect reaches below the row's top, and lies wholly inside the pane, counts.
+/// Null when the pane shows none (a heading over an empty list), and focus
+/// stays where it was rather than going somewhere unseen.
 FocusNode? _focusTargetOf(Element row, Element root) {
+  Rect? globalRect(Element element) {
+    final box = element.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || !box.attached) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+
+  final rowTop = globalRect(row)?.top ?? double.negativeInfinity;
+  final pane = globalRect(root);
+  bool shown(Rect rect) =>
+      pane == null ||
+      (rect.top >= pane.top - 0.5 && rect.bottom <= pane.bottom + 0.5);
   FocusNode? inside(Element top) {
     FocusNode? found;
     void visit(Element element) {
@@ -268,7 +284,9 @@ FocusNode? _focusTargetOf(Element row, Element root) {
         if (node != null &&
             node!.canRequestFocus &&
             !node!.skipTraversal &&
-            node is! FocusScopeNode) {
+            node is! FocusScopeNode &&
+            node!.rect.bottom > rowTop &&
+            shown(node!.rect)) {
           found = node;
           return;
         }

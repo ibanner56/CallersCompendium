@@ -8433,9 +8433,14 @@ void main() {
         await tester.pumpAndSettle();
         await chooseWithKeyboard(tester, id);
 
+        // Where the pane shows no control at or below the heading (no saved
+        // searches yet), focus stays in Search rather than going unseen.
+        if (searchHasFocus(tester)) {
+          expect(id, 'collection.savedSearches');
+          return;
+        }
         final focused = FocusManager.instance.primaryFocus!;
         expect(focused, isNot(isA<FocusScopeNode>()));
-        expect(searchHasFocus(tester), isFalse);
         final title = rowKey != null
             ? find.byKey(ValueKey(rowKey))
             : find.text(heading(l10n)).hitTestable();
