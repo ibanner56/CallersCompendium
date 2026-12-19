@@ -261,7 +261,7 @@ void main() {
     for (final (name, scaler) in [
       ('2x', const TextScaler.linear(2)),
       ('nonlinear 2x', const _NonlinearScaler()),
-    ])
+    ]) {
       for (final locale in AppLocalizations.supportedLocales) {
         testWidgets('at $name text on a 360dp phone neither label is cut short '
             '(${locale.languageCode})', (tester) async {
@@ -298,6 +298,7 @@ void main() {
           }
         });
       }
+    }
   });
 }
 
