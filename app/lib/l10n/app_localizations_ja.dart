@@ -7240,7 +7240,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get performDanceStartUsed => 'ダンス開始済み — タップで取り消し';
 
   @override
-  String get performDanceStartCaption => '時間表示のみ';
+  String get performDanceStartCaption => '計時のみ';
 
   @override
   String performWalkthroughActual(

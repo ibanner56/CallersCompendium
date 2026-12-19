@@ -11176,7 +11176,7 @@ abstract class AppLocalizations {
   /// **'Dance started — tap to undo'**
   String get performDanceStartUsed;
 
-  /// Short caption under the dance-start toggle (a music note) in program Perform's footer, also read after the toggle's label by screen readers. Says the mark changes only the timing cues for this slot and is never saved to the program or the dance. Keep it as short as possible: it sits under a 44 px round button.
+  /// Short caption under the dance-start toggle (a music note) in program Perform's footer, read by screen readers as the toggle's hint, after its name. Says the mark changes only the timing cues for this slot and is never saved to the program or the dance. Keep it as short as possible: it sits under a 44 px round button.
   ///
   /// In en, this message translates to:
   /// **'Timing only'**

@@ -7381,7 +7381,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get performAdjustKeepsCaption =>
-      'Closing keeps these changes · undo together';
+      'Sluiten bewaart deze wijzigingen · samen ongedaan maken';
 
   @override
   String get performCurrentSlotSection => 'Huidig slot';
@@ -7588,7 +7588,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get performDanceStartUsed => 'Dans gestart — tik om ongedaan te maken';
 
   @override
-  String get performDanceStartCaption => 'Timing only';
+  String get performDanceStartCaption => 'Alleen timing';
 
   @override
   String performWalkthroughActual(

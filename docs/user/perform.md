@@ -275,7 +275,7 @@ reads "Walkthrough done — start the dance"; once marked it becomes a filled
 circle and reads "Dance started — tap to undo". Tap it again to undo a
 mis-tap. You can press it early or late, while paused, or after **over** is
 already showing. Its caption, **Timing only**, is a reminder that the mark
-changes only this slot's timing cues; a screen reader reads it with the
+changes only this slot's timing cues; a screen reader reads it after the
 button's name.
 
 While a slot is marked:
@@ -324,7 +324,9 @@ An inserted dance and an ad-hoc note both land right after the current slot, so
 the sheet — **Done**, swiping it down, tapping outside it, or **Back** — so a
 hurried swipe doesn't throw away a reorder or a performed mark. Once you have
 changed something, the sheet says so under its title: **Closing keeps these
-changes · undo together**. A note you typed
+changes · undo together**. If your changes cancel each other out, for example
+a slot marked performed and then cleared, the line goes away again, as there is nothing to
+keep. A note you typed
 but didn't add yet isn't added, but it isn't lost either: it is back in the note
 box the next time you open the sheet, until you add it or clear the box, for as
 long as you stay in Perform. Everything you

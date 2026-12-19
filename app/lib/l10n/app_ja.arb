@@ -7350,7 +7350,7 @@
   "@performDanceStartUsed": {
     "x-sourceSha256": "df3731aa1e3f5c58ae6888723a837fcd8e88af4f6475c48b3ce532aa30605d37"
   },
-  "performDanceStartCaption": "時間表示のみ",
+  "performDanceStartCaption": "計時のみ",
   "@performDanceStartCaption": {
     "x-sourceSha256": "6456b58f2d6ca7d4faa2ab0ba81e442f21db85d7f5b5011b97ad259665143455"
   },
