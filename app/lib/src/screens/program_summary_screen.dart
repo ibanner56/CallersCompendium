@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -53,6 +54,7 @@ import 'program_editor_screen.dart';
 import '../theme/app_breakpoints.dart';
 import '../widgets/adaptive_fab.dart';
 import '../utils/program_count_label.dart';
+import '../utils/program_bulk_mark.dart';
 
 /// How many times a row toggle re-reads and retries after losing a race with
 /// another writer before it gives up and says so.
@@ -219,6 +221,9 @@ class ProgramSummaryPane extends StatefulWidget {
 }
 
 class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
+  /// The set list's scroll, which Mark all performed's **Review** steps
+  /// through to find a row the list has not built yet (#3121 P2).
+  final ScrollController _listController = ScrollController();
   late CompendiumRepositories _repos;
   late DanceReimportCoordinator _reimport;
   bool _started = false;
@@ -538,6 +543,7 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
   @override
   void dispose() {
     _replaceSubscription();
+    _listController.dispose();
     super.dispose();
   }
 
@@ -1117,6 +1123,7 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
           );
 
     return ListView(
+      controller: _listController,
       // The bottom inset lets the last slot scroll clear of the Edit FAB.
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -1398,15 +1405,26 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final exceptAlternates = updatedSlots.any(_isUnmarkedAlternate);
+    // A position left with both its planned dance and an alternate marked is
+    // named, with Review; both marks stay (#3121 P2).
+    final bothMarked = positionsWithBothMarked(updatedSlots, markedSlotIds);
     _bulkUndoSnackBar = showUndoSnackBar(
       messenger,
-      message: switch ((exceptAlternates, setsStatus)) {
+      message: withBothMarkedCue(l10n, switch ((exceptAlternates, setsStatus)) {
         (true, true) =>
           l10n.programsMarkedAllPerformedExceptAlternatesSetStatus,
         (true, false) => l10n.programsMarkedAllPerformedExceptAlternates,
         (false, true) => l10n.programsMarkedAllPerformedSetStatus,
         (false, false) => l10n.programsMarkedAllPerformed,
-      },
+      }, bothMarked),
+      extraActions: [
+        if (bothMarked.isNotEmpty)
+          TextButton(
+            key: const ValueKey('mark-all-review'),
+            onPressed: () => unawaited(_reviewBothMarked(bothMarked.first)),
+            child: Text(l10n.programsMarkAllBothMarkedReview),
+          ),
+      ],
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,
       accessibleNavigation: MediaQuery.accessibleNavigationOf(context),
@@ -1426,6 +1444,30 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
     // for that reason; the badge and the calling history watch `program_slots`
     // themselves now, so the write reaches them unaided and this pane's own
     // stream re-emits for it.
+  }
+
+  /// **Review**: scrolls the set list to [primary]'s row, the first position
+  /// Mark all performed left with both marks, and says which it is. The
+  /// message stays, so its Undo is still there.
+  Future<void> _reviewBothMarked(ProgramSlot primary) async {
+    final l10n = AppLocalizations.of(context);
+    final found = await revealKeyed(
+      context,
+      ValueKey('summary-slot-${primary.id}'),
+      controller: _listController,
+    );
+    if (!found || !mounted) return;
+    final danceId = primary.danceId;
+    final title = danceId == null
+        ? l10n.programsSlotNoteFallback
+        : _dances[danceId]?.title ??
+              _danceTitles[danceId] ??
+              l10n.programsDeletedDanceFallback;
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      l10n.programsMarkAllBothMarkedRevealed(title),
+      Directionality.maybeOf(context) ?? TextDirection.ltr,
+    );
   }
 
   /// The per-row mark-performed toggle (shown while "Show mark-performed

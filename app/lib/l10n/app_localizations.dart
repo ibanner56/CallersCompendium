@@ -10109,6 +10109,24 @@ abstract class AppLocalizations {
   /// **'{dances, plural, =1{1 dance} other{{dances} dances}} · {notes, plural, =1{1 note} other{{notes} notes}}'**
   String programsDanceAndNoteCount(int dances, int notes);
 
+  /// Second line of the Mark all performed message when the planned dance it just marked has an alternate the caller had already marked performed: both now count as called. Shown with Review and Undo; nothing is blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 position now has both the planned dance and its alternate marked.} other{{count} positions now have both the planned dance and its alternate marked.}}'**
+  String programsMarkAllBothMarkedCue(int count);
+
+  /// Button beside Undo in the Mark all performed message: scrolls to the first position that now has both the planned dance and its alternate marked performed.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get programsMarkAllBothMarkedReview;
+
+  /// Screen-reader announcement after Review scrolls to a position whose planned dance and alternate are both marked performed.
+  ///
+  /// In en, this message translates to:
+  /// **'{dance} and its alternate are both marked performed.'**
+  String programsMarkAllBothMarkedRevealed(String dance);
+
   /// Fallback title for a free-text program slot that has no text yet.
   ///
   /// In en, this message translates to:

@@ -6435,6 +6435,27 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String programsMarkAllBothMarkedCue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count positions now have both the planned dance and its alternate marked.',
+      one:
+          '1 position now has both the planned dance and its alternate marked.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMarkAllBothMarkedReview => 'Review';
+
+  @override
+  String programsMarkAllBothMarkedRevealed(String dance) {
+    return '$dance and its alternate are both marked performed.';
+  }
+
+  @override
   String get programsSlotNoteFallback => 'ノート';
 
   @override

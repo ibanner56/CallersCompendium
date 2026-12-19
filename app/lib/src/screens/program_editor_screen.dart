@@ -90,6 +90,7 @@ import '../utils/slot_dance_title.dart';
 import '../utils/slot_display_text.dart';
 import '../theme/app_breakpoints.dart';
 import '../utils/program_count_label.dart';
+import '../utils/program_bulk_mark.dart';
 
 /// Full-screen Program Builder (`docs/design/ux.md` §4).
 ///
@@ -3106,16 +3107,47 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
 
   /// What Mark all performed reports: it says so when it left an alternate
   /// unmarked, so the caller knows to mark the one they used, and when it also
-  /// set the status, so the caller knows Undo puts that back too.
-  String _markedAllPerformedMessage(AppLocalizations l10n) => switch ((
-    _slots.any(_isUnmarkedAlternate),
-    _pendingBulkUndoPriorStatus != null,
-  )) {
-    (true, true) => l10n.programsMarkedAllPerformedExceptAlternatesSetStatus,
-    (true, false) => l10n.programsMarkedAllPerformedExceptAlternates,
-    (false, true) => l10n.programsMarkedAllPerformedSetStatus,
-    (false, false) => l10n.programsMarkedAllPerformed,
-  };
+  /// set the status, so the caller knows Undo puts that back too. A position
+  /// it left with both its planned dance and an alternate marked is named on
+  /// a line of its own (#3121 P2).
+  String _markedAllPerformedMessage(AppLocalizations l10n) => withBothMarkedCue(
+    l10n,
+    switch ((
+      _slots.any(_isUnmarkedAlternate),
+      _pendingBulkUndoPriorStatus != null,
+    )) {
+      (true, true) => l10n.programsMarkedAllPerformedExceptAlternatesSetStatus,
+      (true, false) => l10n.programsMarkedAllPerformedExceptAlternates,
+      (false, true) => l10n.programsMarkedAllPerformedSetStatus,
+      (false, false) => l10n.programsMarkedAllPerformed,
+    },
+    _bothMarkedPositions(),
+  );
+
+  /// The positions Mark all performed left with both marks, while its Undo
+  /// can still run ([positionsWithBothMarked]).
+  List<ProgramSlot> _bothMarkedPositions() {
+    final marked = _pendingBulkUndoSlotIds;
+    return marked == null ? const [] : positionsWithBothMarked(_slots, marked);
+  }
+
+  /// **Review**: scrolls to the first position left with both marks and says
+  /// which it is. The message stays, so its Undo is still there.
+  Future<void> _reviewBothMarked() async {
+    final positions = _bothMarkedPositions();
+    if (positions.isEmpty) return;
+    final first = positions.first;
+    final l10n = AppLocalizations.of(context);
+    final found = await revealKeyed(context, ValueKey('slot-${first.id}'));
+    if (!found || !mounted) return;
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      l10n.programsMarkAllBothMarkedRevealed(
+        _slotTitleById(first.id) ?? l10n.programsSlotNoteFallback,
+      ),
+      Directionality.maybeOf(context) ?? TextDirection.ltr,
+    );
+  }
 
   void _showBulkUndoSnackBar({String? message}) {
     final markedSlotIds = _pendingBulkUndoSlotIds;
@@ -3138,6 +3170,14 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     final snackBar = showUndoSnackBar(
       messenger,
       message: message ?? _markedAllPerformedMessage(l10n),
+      extraActions: [
+        if (_bothMarkedPositions().isNotEmpty)
+          TextButton(
+            key: const ValueKey('mark-all-review'),
+            onPressed: () => unawaited(_reviewBothMarked()),
+            child: Text(l10n.programsMarkAllBothMarkedReview),
+          ),
+      ],
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,
       accessibleNavigation: MediaQuery.accessibleNavigationOf(context),
