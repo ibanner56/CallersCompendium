@@ -7081,6 +7081,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get programsMatrixLegendFirstFigure => 'Dance\'s first figure';
 
   @override
+  String get programsMatrixLegendNoFigures => 'No structured figures';
+
+  @override
+  String programsMatrixRowNoFigures(String row) {
+    return '$row, no structured figures';
+  }
+
+  @override
+  String programsMatrixCellNoFiguresSemantic(String dance, String move) {
+    return '$dance, $move: no structured figures';
+  }
+
+  @override
   String get programsMatrixLegendPresent => 'Present';
 
   @override

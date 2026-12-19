@@ -9504,6 +9504,34 @@
   "@programsMatrixLegendFirstFigure": {
     "description": "Matrix legend label for the flag marker: the move a dance opens with."
   },
+  "programsMatrixLegendNoFigures": "No structured figures",
+  "@programsMatrixLegendNoFigures": {
+    "description": "Program matrix legend entry (beside a dash) and compact-view heading for dances that have no structured figures, so their empty cells mean 'not transcribed', not 'move absent'."
+  },
+  "programsMatrixRowNoFigures": "{row}, no structured figures",
+  "@programsMatrixRowNoFigures": {
+    "description": "Screen-reader label of a program matrix row whose dance has no structured figures: the row's usual label, then this note.",
+    "placeholders": {
+      "row": {
+        "type": "String",
+        "example": "Dance: Chorus Jig, section 1st"
+      }
+    }
+  },
+  "programsMatrixCellNoFiguresSemantic": "{dance}, {move}: no structured figures",
+  "@programsMatrixCellNoFiguresSemantic": {
+    "description": "Screen-reader label of a program matrix cell whose dance has no structured figures, said instead of 'not present' because nobody has transcribed its moves.",
+    "placeholders": {
+      "dance": {
+        "type": "String",
+        "example": "Chorus Jig"
+      },
+      "move": {
+        "type": "String",
+        "example": "balance"
+      }
+    }
+  },
   "programsMatrixLegendPresent": "Present",
   "@programsMatrixLegendPresent": {
     "description": "Matrix legend label for the check marker: the dance uses the move."

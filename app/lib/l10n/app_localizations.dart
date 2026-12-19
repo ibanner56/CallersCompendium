@@ -10653,6 +10653,24 @@ abstract class AppLocalizations {
   /// **'Dance\'s first figure'**
   String get programsMatrixLegendFirstFigure;
 
+  /// Program matrix legend entry (beside a dash) and compact-view heading for dances that have no structured figures, so their empty cells mean 'not transcribed', not 'move absent'.
+  ///
+  /// In en, this message translates to:
+  /// **'No structured figures'**
+  String get programsMatrixLegendNoFigures;
+
+  /// Screen-reader label of a program matrix row whose dance has no structured figures: the row's usual label, then this note.
+  ///
+  /// In en, this message translates to:
+  /// **'{row}, no structured figures'**
+  String programsMatrixRowNoFigures(String row);
+
+  /// Screen-reader label of a program matrix cell whose dance has no structured figures, said instead of 'not present' because nobody has transcribed its moves.
+  ///
+  /// In en, this message translates to:
+  /// **'{dance}, {move}: no structured figures'**
+  String programsMatrixCellNoFiguresSemantic(String dance, String move);
+
   /// Matrix legend label for the check marker: the dance uses the move.
   ///
   /// In en, this message translates to:
