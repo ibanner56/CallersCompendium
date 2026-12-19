@@ -164,8 +164,9 @@ auto-size off, A− and A+ change the shared manual size as they always do.
 **Full screen.** On a computer, this takes the window over the whole display,
 covering the taskbar or Dock, and back again. The keyboard does the same:
 **F11** on Windows and Linux, **Ctrl-Cmd-F** on macOS. **Esc** also leaves full
-screen. It never leaves Perform, which asks first unless you have turned that
-off (see [Leaving Perform](#leaving-perform)). When you exit Perform,
+screen, once nothing is open on top: it closes an open panel or the
+walkthrough first. It never leaves Perform, which asks first unless you have
+turned that off (see [Leaving Perform](#leaving-perform)). When you exit Perform,
 the window goes back to how it was when you came in. If you close the app while
 it is full screen, it opens in its usual window next time. Phones and tablets
 have no button for this, because Perform is always full screen there.
@@ -207,7 +208,8 @@ at once.
 When you perform a single dance, the same **up**, **down**, **Page Up** and
 **Page Down** keys scroll a long card, most of a screen at a time, or the
 walkthrough while it is open. There is no next slot to move to, so they stop at
-the top and the end.
+the top and the end. **Esc** closes the walkthrough, as it does when you are
+calling a program.
 
 When you are calling a program and the walkthrough overlay is open, the
 **Previous slot** and **Next slot** buttons, the keys and a pedal still change
@@ -263,7 +265,7 @@ For a program, the status area additionally shows:
 - a **Pause timers** button (**Resume timers** while paused) that freezes both
   clocks for interruptions; and
 - when the slot has a walkthrough length, a round **dance-start** button (a
-  music note) at the end of the readout.
+  music note) at the end of the readout, captioned **Timing only**.
 
 ### Mark when the walkthrough really ended
 
@@ -272,7 +274,9 @@ the dance-start button the moment the dancers actually start dancing. Its toolti
 reads "Walkthrough done — start the dance"; once marked it becomes a filled
 circle and reads "Dance started — tap to undo". Tap it again to undo a
 mis-tap. You can press it early or late, while paused, or after **over** is
-already showing.
+already showing. Its caption, **Timing only**, is a reminder that the mark
+changes only this slot's timing cues; a screen reader reads it with the
+button's name.
 
 While a slot is marked:
 
@@ -318,7 +322,9 @@ From it you can:
 An inserted dance and an ad-hoc note both land right after the current slot, so
 "play this next" is one action away. Your changes are kept however you close
 the sheet — **Done**, swiping it down, tapping outside it, or **Back** — so a
-hurried swipe doesn't throw away a reorder or a performed mark. A note you typed
+hurried swipe doesn't throw away a reorder or a performed mark. Once you have
+changed something, the sheet says so under its title: **Closing keeps these
+changes · undo together**. A note you typed
 but didn't add yet isn't added, but it isn't lost either: it is back in the note
 box the next time you open the sheet, until you add it or clear the box, for as
 long as you stay in Perform. Everything you
@@ -494,9 +500,19 @@ Choose **Exit Perform mode** and the app checks first:
 > are kept, so you can resume where you left off.
 
 On a computer, **Ctrl-W** (**Cmd-W** on a Mac) and a mouse's **Back** button
-ask the same question. **Esc** never leaves Perform: when you are calling a
-program it closes an open walkthrough, and otherwise it takes the window out of
-full screen.
+ask the same question. **Esc** never leaves Perform. Each press closes one
+thing, in this order, the same whether you are calling a program or a single
+dance:
+
+1. the topmost panel or question, such as **Jump to slot**, **Adjust program**
+   (and anything it opened), **Tap tempo**, or this **Exit Perform?** question,
+   which Esc answers with **Keep performing**;
+2. then the walkthrough, keeping your place;
+3. then full screen, on a computer.
+
+After that, Esc does nothing. To leave, use **Exit Perform mode** (the **×** at
+the start of the toolbar, which you can reach with **Tab**), **Ctrl-W**
+(**Cmd-W**), or a mouse's **Back** button.
 
 When the stage theme is on, this question — like the other panels Perform
 opens, such as **Tap tempo** and **Adjust program** — appears in the stage theme

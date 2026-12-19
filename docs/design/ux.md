@@ -560,8 +560,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   on their single shared beat span; the screen-reader announcement reads the
   pair as one continuous "A while B" phrase.
 - Full screen (PLAT-9): phones and tablets go immersive for the whole view.
-  Desktop offers a toolbar toggle plus F11 (Ctrl-Cmd-F on macOS); Esc leaves
-  full screen but never Perform. Ctrl/Cmd-W and mouse Back reach Perform's
+  Desktop offers a toolbar toggle plus F11 (Ctrl-Cmd-F on macOS). Esc has
+  one order in program and single-dance Perform (#3130): the topmost sheet or
+  dialog, then the walkthrough, then full screen, and never Perform itself. Ctrl/Cmd-W and mouse Back reach Perform's
   exit confirmation, as system back does, while **Confirm before leaving
   Perform** is on (the default); with it off, all three leave at once. The app-wide shortcuts
   (Ctrl/Cmd-K, -N, -F, -,) do nothing while performing. Exit restores the window's entry state, and no
