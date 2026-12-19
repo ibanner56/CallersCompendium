@@ -8148,6 +8148,11 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String onlineImportConfidentMatchNoneOffered(String incomingTitle) {
+    return 'Mere end én dans i din samling har titlen og forfatteren fra „$incomingTitle“, og de ligner hinanden fuldstændigt, så ingen af dem kan vælges her. Du kan importere denne som en ny dans.';
+  }
+
+  @override
   String get onlineImportConfidentMatchWithheld =>
       'Nogle af dem ligner hinanden fuldstændigt, så de tilbydes ikke her. Du kan stadig importere denne som en ny dans.';
 

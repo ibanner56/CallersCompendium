@@ -7813,6 +7813,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String onlineImportConfidentMatchNoneOffered(String incomingTitle) {
+    return 'コレクション内に「$incomingTitle」とタイトルと作者が同じダンスが複数あり、まったく同じに見えるため、ここではどれも選べません。このダンスは新しいダンスとしてインポートできます。';
+  }
+
+  @override
   String get onlineImportConfidentMatchWithheld =>
       'まったく同じに見えるダンスがあるため、それらはここに表示していません。このダンスは新しいダンスとしてインポートできます。';
 

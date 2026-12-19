@@ -8211,6 +8211,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String onlineImportConfidentMatchNoneOffered(String incomingTitle) {
+    return 'Mehr als ein Tanz in deiner Sammlung hat den Titel und die Autorschaft von „$incomingTitle“, und sie sehen genau gleich aus, daher kann hier keiner davon gewählt werden. Du kannst diesen als neuen Tanz importieren.';
+  }
+
+  @override
   String get onlineImportConfidentMatchWithheld =>
       'Einige davon sehen genau gleich aus, daher werden sie hier nicht angeboten. Du kannst diesen trotzdem als neuen Tanz importieren.';
 

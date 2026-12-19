@@ -10945,6 +10945,16 @@
       }
     }
   },
+  "onlineImportConfidentMatchNoneOffered": "More than one dance in your collection has the title and author of \"{incomingTitle}\", and they look exactly alike, so none of them can be chosen here. You can import this one as a new dance.",
+  "@onlineImportConfidentMatchNoneOffered": {
+    "description": "Body of the choose-a-dance dialog (issue #3135) when every matching dance looks exactly like another (same title, credit, figure count and source), so none is listed: choosing between them would be a guess about which one is replaced. Only Cancel and Import as a new dance remain. incomingTitle is the online dance's title, an untrusted external value rendered as plain text.",
+    "placeholders": {
+      "incomingTitle": {
+        "type": "String",
+        "example": "Mad Robin Medley"
+      }
+    }
+  },
   "onlineImportConfidentMatchWithheld": "Some of them look exactly alike, so they aren't offered here. You can still import this one as a new dance.",
   "@onlineImportConfidentMatchWithheld": {
     "description": "Note in the choose-a-dance dialog (issue #3135) when two or more of the matching dances have the same title, credit, figure count and source: choosing between them would be a guess about which one is replaced, so they are left out of the list (the rule importReviewCandidatesIndistinguishable states for the import review)."

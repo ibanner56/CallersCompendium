@@ -248,10 +248,13 @@ typedef OnlineConfidentMatchChoice = ({String? danceId});
 /// [offered] pairs each choosable dance's id with its title and, when another
 /// offered dance shares its title, what tells it apart ([importTargetDetails],
 /// #3119). [someWithheld] adds a note that dances which look exactly alike
-/// were left out ([indistinguishableImportTargets]).
+/// were left out ([indistinguishableImportTargets]). When they all were,
+/// [offered] is empty and the body says that none can be chosen instead of
+/// asking for a choice.
 ///
-/// Laid out like [showOnlineImportPossibleMatchDialog], so the two questions
-/// about which of your dances this is look the same.
+/// Built like [showOnlineImportPossibleMatchDialog] (a list of tappable dances
+/// above Cancel and **Import as a new dance**), with a trailing chevron instead
+/// of its replace icon, since choosing here leads to a further question.
 Future<OnlineConfidentMatchChoice?> showOnlineImportConfidentMatchDialog(
   BuildContext context,
   AppLocalizations l10n, {
@@ -269,7 +272,14 @@ Future<OnlineConfidentMatchChoice?> showOnlineImportConfidentMatchDialog(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.onlineImportConfidentMatchDialogBody(incomingTitle)),
+          Text(
+            offered.isEmpty
+                ? l10n.onlineImportConfidentMatchNoneOffered(incomingTitle)
+                : l10n.onlineImportConfidentMatchDialogBody(incomingTitle),
+            key: offered.isEmpty
+                ? const ValueKey('online-import-confident-match-none-offered')
+                : null,
+          ),
           const SizedBox(height: 8),
           for (final dance in offered)
             ListTile(
@@ -281,7 +291,7 @@ Future<OnlineConfidentMatchChoice?> showOnlineImportConfidentMatchDialog(
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(ctx).pop((danceId: dance.id)),
             ),
-          if (someWithheld) ...[
+          if (someWithheld && offered.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
               l10n.onlineImportConfidentMatchWithheld,
@@ -418,8 +428,7 @@ Future<OnlineImportResult?> resolveAndImportOnline(
   if (first.kind == OnlineImportKind.needsConfidentMatchChoice) {
     final titles = <String, String>{
       for (final id in first.confidentMatchIds)
-        if ((await repos.dances.getById(id))?.title case final title?)
-          id: title,
+        id: ?(await repos.dances.getById(id))?.title,
     };
     // Every candidate was deleted since the preview was planned: a new dance.
     if (titles.isEmpty) return commit(DedupeResolution.duplicate());
@@ -470,9 +479,19 @@ Future<OnlineImportResult?> resolveAndImportOnline(
       preview.plan,
       targetId,
     );
-    // The chosen dance was deleted while the dialog was open: nothing to
-    // compare with, and nothing is written on a guess.
-    if (comparison == null || !context.mounted) return null;
+    if (!context.mounted) return null;
+    // The chosen dance was deleted while the dialog was open: ask again about
+    // the dances that are left (none left imports a new dance). Each round
+    // follows a deletion, so it ends.
+    if (comparison == null) {
+      return resolveAndImportOnline(
+        context,
+        service: service,
+        repos: repos,
+        preview: preview,
+        l10n: l10n,
+      );
+    }
     return switch (comparison) {
       OnlineTargetComparison.differs => askAbout(targetId, identical: false),
       OnlineTargetComparison.identical => askAbout(targetId, identical: true),

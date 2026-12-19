@@ -7954,6 +7954,10 @@
   "@onlineImportConfidentMatchDialogBody": {
     "x-sourceSha256": "59ef04b79cf975a919c004dab4886e364eaa27349b2c49cf34649697076069e0"
   },
+  "onlineImportConfidentMatchNoneOffered": "Mehr als ein Tanz in deiner Sammlung hat den Titel und die Autorschaft von „{incomingTitle}“, und sie sehen genau gleich aus, daher kann hier keiner davon gewählt werden. Du kannst diesen als neuen Tanz importieren.",
+  "@onlineImportConfidentMatchNoneOffered": {
+    "x-sourceSha256": "d8630182d22b6a1b47c80bb4393f3e76bfdfd1a0b3616aecc9d49872eee62721"
+  },
   "onlineImportConfidentMatchWithheld": "Einige davon sehen genau gleich aus, daher werden sie hier nicht angeboten. Du kannst diesen trotzdem als neuen Tanz importieren.",
   "@onlineImportConfidentMatchWithheld": {
     "x-sourceSha256": "d28c538424ad2356f18c349ac14157b76e192f818fea6bdd0e73b0459177c095"

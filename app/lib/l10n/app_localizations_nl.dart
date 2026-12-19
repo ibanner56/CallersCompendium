@@ -8186,6 +8186,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String onlineImportConfidentMatchNoneOffered(String incomingTitle) {
+    return 'Meer dan één dans in je verzameling heeft de titel en auteur van “$incomingTitle”, en ze zien er precies hetzelfde uit, dus geen ervan kan hier gekozen worden. Je kunt deze als nieuwe dans importeren.';
+  }
+
+  @override
   String get onlineImportConfidentMatchWithheld =>
       'Sommige ervan zien er precies hetzelfde uit, dus die worden hier niet aangeboden. Je kunt deze nog wel als nieuwe dans importeren.';
 

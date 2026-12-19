@@ -12094,6 +12094,12 @@ abstract class AppLocalizations {
   /// **'More than one dance in your collection has the title and author of \"{incomingTitle}\". Choose the one to compare it with, or import it as a new dance.'**
   String onlineImportConfidentMatchDialogBody(String incomingTitle);
 
+  /// Body of the choose-a-dance dialog (issue #3135) when every matching dance looks exactly like another (same title, credit, figure count and source), so none is listed: choosing between them would be a guess about which one is replaced. Only Cancel and Import as a new dance remain. incomingTitle is the online dance's title, an untrusted external value rendered as plain text.
+  ///
+  /// In en, this message translates to:
+  /// **'More than one dance in your collection has the title and author of \"{incomingTitle}\", and they look exactly alike, so none of them can be chosen here. You can import this one as a new dance.'**
+  String onlineImportConfidentMatchNoneOffered(String incomingTitle);
+
   /// Note in the choose-a-dance dialog (issue #3135) when two or more of the matching dances have the same title, credit, figure count and source: choosing between them would be a guess about which one is replaced, so they are left out of the list (the rule importReviewCandidatesIndistinguishable states for the import review).
   ///
   /// In en, this message translates to:

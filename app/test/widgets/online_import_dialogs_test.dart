@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/data/callersbox_online.dart';
+import 'package:compendium_app/src/data/import_io.dart'
+    show UrlFetchFailureReason;
 import 'package:compendium_app/src/data/online_search.dart';
 import 'package:compendium_app/src/search/dance_detail_data.dart';
 import 'package:compendium_app/src/widgets/online_import_dialogs.dart';
@@ -650,6 +652,17 @@ void main() {
       ],
     });
 
+    // The same dance as The Caller's Box serves it without the choreographer's
+    // permission to share figures: replacing a dance with it would erase them.
+    final incomingFigurelessJson = jsonEncode({
+      'ID': '2201',
+      'Name': 'Mad Robin Medley',
+      'Authors': ['Chris Weiler'],
+      'Permission': 'limited',
+      'FormationBase': 'Duple Minor - Improper',
+      'Progression': 'Single',
+    });
+
     Future<
       ({
         CompendiumRepositories repos,
@@ -659,6 +672,7 @@ void main() {
     pump(
       WidgetTester tester, {
       bool alike = false,
+      bool figureless = false,
       Size size = const Size(800, 1200),
       double textScale = 1,
     }) async {
@@ -706,7 +720,10 @@ void main() {
           updatedAt: stamp,
         ),
       );
-      final service = CallersBoxOnline(jsonFetcher: (_) async => incomingJson);
+      final service = CallersBoxOnline(
+        jsonFetcher: (_) async =>
+            figureless ? incomingFigurelessJson : incomingJson,
+      );
       final preview = await service.loadPreview(
         repos,
         const OnlineSearchResultRow(
@@ -872,9 +889,16 @@ void main() {
       );
       expect(option('mine'), findsNothing);
       expect(option('other'), findsNothing);
+      // Nothing is left to choose, so the dialog does not ask for a choice.
+      expect(
+        find.byKey(
+          const ValueKey('online-import-confident-match-none-offered'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const ValueKey('online-import-confident-match-withheld')),
-        findsOneWidget,
+        findsNothing,
       );
       await tester.tap(
         find.byKey(const ValueKey('online-import-confident-match-new')),
@@ -886,8 +910,10 @@ void main() {
       expect(await repos.dances.listAll(), hasLength(3));
     });
 
-    testWidgets('at 2x text on a 360 dp phone the choices wrap, keep their '
-        'details whole and stay at least 48 dp tall', (tester) async {
+    // Overflow is what this can catch (shown red by removing the scroll
+    // view); the 48 dp heights pin today's ListTile and button sizes.
+    testWidgets('at 2x text on a 360 dp phone the dialog does not overflow and '
+        'its targets stay at least 48 dp tall', (tester) async {
       await pump(tester, size: const Size(360, 740), textScale: 2);
 
       expect(tester.takeException(), isNull);
@@ -908,6 +934,105 @@ void main() {
           greaterThanOrEqualTo(48),
         );
       }
+    });
+
+    testWidgets('a chosen dance deleted while the dialog was open is not '
+        'imported over: the question is asked again about the one left', (
+      tester,
+    ) async {
+      final (:repos, :run) = await pump(tester);
+      await repos.dances.softDelete('other', at: DateTime.utc(2026, 2));
+      await tester.tap(option('other'));
+      await tester.pumpAndSettle();
+
+      // One dance is left, so it is asked about directly.
+      expect(
+        find.byKey(const ValueKey('online-import-variation-dialog')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('online-import-variation-same-dance')),
+      );
+      final result = await run();
+
+      expect(result?.kind, OnlineImportKind.created);
+      expect(result?.danceId, 'mine');
+      expect(figuresOf((await repos.dances.getById('mine'))!), hasLength(1));
+    });
+
+    testWidgets('a record with no figures can vary the chosen dance but not '
+        'replace it', (tester) async {
+      final (:repos, :run) = await pump(tester, figureless: true);
+      await tester.tap(option('other'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('online-import-variation-same-dance')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('online-import-no-figures-note')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('online-import-variation-as-variation')),
+      );
+      final result = await run();
+
+      expect(result?.kind, OnlineImportKind.created);
+      expect(result?.danceId, isNot(anyOf('mine', 'other')));
+      expect(figuresOf((await repos.dances.getById('other'))!), hasLength(3));
+    });
+
+    test('the service asks for a choice, in candidate order, and writes '
+        'nothing', () async {
+      final repos = openTestRepositories();
+      final stamp = DateTime.utc(2026);
+      for (final id in ['a', 'b']) {
+        await repos.dances.create(
+          Dance(
+            id: id,
+            title: 'Mad Robin Medley',
+            createdAt: stamp,
+            updatedAt: stamp,
+          ),
+        );
+      }
+      final incoming = Dance(
+        id: '',
+        title: 'Mad Robin Medley',
+        figures: [customFigure('Long lines forward and back')],
+        createdAt: stamp,
+        updatedAt: stamp,
+      );
+      final result = await commitPreviewedOnlinePlan(
+        repos,
+        ImportRecordPlan(
+          draft: StructuredDraft(
+            dance: incoming,
+            raw: const RawRecord(
+              source: ProvenanceSource.contradb,
+              externalId: '9',
+              payload: '{}',
+            ),
+          ),
+          verdict: DedupeVerdict.ambiguous(const [
+            DedupeCandidate(danceId: 'b', score: 1, confident: true),
+            DedupeCandidate(danceId: 'x', score: 0.8),
+            DedupeCandidate(danceId: 'a', score: 1, confident: true),
+          ]),
+        ),
+        now: stamp,
+        ambiguousResolution: null,
+        defaultTagIds: const [],
+        importFailedReason: UrlFetchFailureReason.contraDbImportFailed,
+        debugLabel: 'test',
+      );
+
+      expect(result.kind, OnlineImportKind.needsConfidentMatchChoice);
+      expect(result.confidentMatchIds, ['b', 'a']);
+      expect(result.danceId, isNull);
+      expect(await repos.dances.listAll(), hasLength(2));
     });
 
     testWidgets('Cancel returns null and writes nothing', (tester) async {

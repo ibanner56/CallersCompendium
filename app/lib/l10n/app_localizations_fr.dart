@@ -8248,6 +8248,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String onlineImportConfidentMatchNoneOffered(String incomingTitle) {
+    return 'Plusieurs danses de votre collection ont le titre et l’auteur de « $incomingTitle » et se ressemblent exactement : aucune ne peut donc être choisie ici. Vous pouvez importer celle-ci comme nouvelle danse.';
+  }
+
+  @override
   String get onlineImportConfidentMatchWithheld =>
       'Certaines se ressemblent exactement : elles ne sont donc pas proposées ici. Vous pouvez toujours importer celle-ci comme nouvelle danse.';
 

@@ -556,7 +556,8 @@ Future<OnlineImportResult> commitPreviewedOnlinePlan(
   // When the verdict is ambiguous and a confident candidate exists, check
   // whether the figures differ. If they do and no resolution has been
   // supplied yet, return needsConfirmation so the caller can prompt the user
-  // before writing anything (issue #797). Mirrors the detection in
+  // before writing anything (issue #797). For one confident candidate this
+  // mirrors the detection in
   // program_import_online_resolver.dart:resolveConfidentOnlineDanceId.
   // With several confident candidates there is no one dance to compare with,
   // so the user chooses first (#3135) and the comparison is made against the
