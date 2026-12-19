@@ -30,8 +30,9 @@ bool _replacedExistingDance(OnlineImportResult result) {
 /// rendered as plain text by the caller's `Text` widget.
 ///
 /// [OnlineImportKind.needsConfirmation],
-/// [OnlineImportKind.needsConfirmationIdentical] and
-/// [OnlineImportKind.needsPossibleMatchChoice] must never reach this function
+/// [OnlineImportKind.needsConfirmationIdentical],
+/// [OnlineImportKind.needsPossibleMatchChoice] and
+/// [OnlineImportKind.needsConfidentMatchChoice] must never reach this function
 /// — every call site is responsible for intercepting them and showing a
 /// resolution dialog before calling this function with the final result. This is
 /// enforced by the [StateError]s below; a call site that forgets to intercept
@@ -62,6 +63,12 @@ String onlineImportMessage(AppLocalizations l10n, OnlineImportResult result) =>
         'onlineImportMessage reached with needsPossibleMatchChoice for '
         '"${result.title}". The call site must intercept '
         'OnlineImportKind.needsPossibleMatchChoice and let the user choose '
+        'before passing the final result to this function.',
+      ),
+      OnlineImportKind.needsConfidentMatchChoice => throw StateError(
+        'onlineImportMessage reached with needsConfidentMatchChoice for '
+        '"${result.title}". The call site must intercept '
+        'OnlineImportKind.needsConfidentMatchChoice and let the user choose '
         'before passing the final result to this function.',
       ),
     };

@@ -7946,6 +7946,18 @@
   "@onlineImportPossibleMatchDialogActionNew": {
     "x-sourceSha256": "089403b562dec94cbf73616fbd4d3b4a350782b551e644af55248c51840ec8ca"
   },
+  "onlineImportConfidentMatchDialogTitle": "Welcher deiner Tänze ist das?",
+  "@onlineImportConfidentMatchDialogTitle": {
+    "x-sourceSha256": "0382c7578e56ea645fb375c048b78e2e417e3e1b17e262cb87b1e3a415c337cd"
+  },
+  "onlineImportConfidentMatchDialogBody": "Mehr als ein Tanz in deiner Sammlung hat den Titel und die Autorschaft von „{incomingTitle}“. Wähle den Tanz, mit dem verglichen werden soll, oder importiere ihn als neuen Tanz.",
+  "@onlineImportConfidentMatchDialogBody": {
+    "x-sourceSha256": "59ef04b79cf975a919c004dab4886e364eaa27349b2c49cf34649697076069e0"
+  },
+  "onlineImportConfidentMatchWithheld": "Einige davon sehen genau gleich aus, daher werden sie hier nicht angeboten. Du kannst diesen trotzdem als neuen Tanz importieren.",
+  "@onlineImportConfidentMatchWithheld": {
+    "x-sourceSha256": "d28c538424ad2356f18c349ac14157b76e192f818fea6bdd0e73b0459177c095"
+  },
   "onlineAttributionCallersBox": "Aus The Caller's Box (online)",
   "@onlineAttributionCallersBox": {
     "x-sourceSha256": "6d0ed987e5f9bcf41e8e04cf8625b504c5e9f1dc2b9b9183a085c2d47ee80840"

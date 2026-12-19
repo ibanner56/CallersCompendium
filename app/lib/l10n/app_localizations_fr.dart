@@ -8239,6 +8239,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Importer comme nouvelle danse';
 
   @override
+  String get onlineImportConfidentMatchDialogTitle =>
+      'Laquelle de vos danses est-ce ?';
+
+  @override
+  String onlineImportConfidentMatchDialogBody(String incomingTitle) {
+    return 'Plusieurs danses de votre collection ont le titre et l’auteur de « $incomingTitle ». Choisissez celle avec laquelle la comparer, ou importez-la comme nouvelle danse.';
+  }
+
+  @override
+  String get onlineImportConfidentMatchWithheld =>
+      'Certaines se ressemblent exactement : elles ne sont donc pas proposées ici. Vous pouvez toujours importer celle-ci comme nouvelle danse.';
+
+  @override
   String get onlineAttributionCallersBox =>
       'Depuis The Caller\'s Box (en ligne)';
 

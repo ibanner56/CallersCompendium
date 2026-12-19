@@ -8177,6 +8177,19 @@ class AppLocalizationsNl extends AppLocalizations {
       'Importeren als nieuwe dans';
 
   @override
+  String get onlineImportConfidentMatchDialogTitle =>
+      'Welke van je dansen is dit?';
+
+  @override
+  String onlineImportConfidentMatchDialogBody(String incomingTitle) {
+    return 'Meer dan één dans in je verzameling heeft de titel en auteur van “$incomingTitle”. Kies de dans om mee te vergelijken, of importeer deze als nieuwe dans.';
+  }
+
+  @override
+  String get onlineImportConfidentMatchWithheld =>
+      'Sommige ervan zien er precies hetzelfde uit, dus die worden hier niet aangeboden. Je kunt deze nog wel als nieuwe dans importeren.';
+
+  @override
   String get onlineAttributionCallersBox => 'Van The Caller\'s Box (online)';
 
   @override

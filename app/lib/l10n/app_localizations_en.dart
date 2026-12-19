@@ -8093,6 +8093,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Import as a new dance';
 
   @override
+  String get onlineImportConfidentMatchDialogTitle =>
+      'Which of your dances is this?';
+
+  @override
+  String onlineImportConfidentMatchDialogBody(String incomingTitle) {
+    return 'More than one dance in your collection has the title and author of \"$incomingTitle\". Choose the one to compare it with, or import it as a new dance.';
+  }
+
+  @override
+  String get onlineImportConfidentMatchWithheld =>
+      'Some of them look exactly alike, so they aren\'t offered here. You can still import this one as a new dance.';
+
+  @override
   String get onlineAttributionCallersBox => 'From The Caller\'s Box (online)';
 
   @override
