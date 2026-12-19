@@ -66,7 +66,7 @@ void scrollToFirstInvalidField(
   bool focus = false,
 }) {
   final reduceMotion = ReduceMotionScope.of(context);
-  WidgetsBinding.instance.addPostFrameCallback((_) {
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
     final formContext = formKey.currentContext;
     if (formContext == null || !formContext.mounted) return;
     BuildContext? firstInvalid;
@@ -85,12 +85,17 @@ void scrollToFirstInvalidField(
     (formContext as Element).visitChildren(visit);
     final target = firstInvalid;
     if (target == null || !target.mounted) return;
-    Scrollable.ensureVisible(
+    final shown = Scrollable.ensureVisible(
       target,
       duration: reduceMotion ? Duration.zero : AppMotion.short,
       alignment: 0.1,
     );
     if (focus) {
+      // Focus once the field is in place: focusing starts the field's own
+      // scroll to its caret, which run alongside this one left the label
+      // above the fold.
+      await shown;
+      if (!target.mounted) return;
       FocusNode? node;
       void findText(Element element) {
         if (node != null) return;

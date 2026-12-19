@@ -5784,7 +5784,7 @@ void main() {
     });
   });
 
-  testWidgets('a failed Save scrolls back to the custom-number message even '
+  testWidgets('a failed Save brings back the invalid custom number even '
       'when the list has let go of it', (tester) async {
     final repos = openTestRepositories();
     // ignore: unused_result
@@ -5830,10 +5830,18 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('save-dance')));
     await tester.pumpAndSettle();
 
+    // The field itself is brought back and focused, its own message beside
+    // it; the banner at the top names it (#3120 F15).
+    final field = find.byKey(const ValueKey('custom-f-num'));
     final viewport = tester.getRect(list);
-    final rect = tester.getRect(banner);
+    final rect = tester.getRect(field);
     expect(rect.top, greaterThanOrEqualTo(viewport.top));
     expect(rect.bottom, lessThanOrEqualTo(viewport.bottom));
+    expect(_editableIn(tester, field).focusNode.hasFocus, isTrue);
+    expect(
+      find.descendant(of: field, matching: find.text('Enter a number')),
+      findsOneWidget,
+    );
   });
 
   // A failed Save puts each message on its own field. Nothing scrolled to the
