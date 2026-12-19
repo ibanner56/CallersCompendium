@@ -30,6 +30,7 @@ import '../data/dance_reimport.dart';
 import '../export/dance_code.dart' show DanceLinkException;
 import '../data/import_diagnostic_labels.dart';
 import '../data/import_error_labels.dart';
+import '../data/import_target_facts.dart';
 import '../data/import_io.dart';
 import '../editor/pay_currency.dart' show payLocaleTag;
 import '../data/online_search.dart';
@@ -727,7 +728,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// Loaded in [_adoptBatch] only for targets whose title another target in
   /// their row shares; every other target has no entry and its option shows
   /// the title alone, as before.
-  Map<String, _TargetFacts> _targetFacts = const {};
+  Map<String, ImportTargetFacts> _targetFacts = const {};
 
   /// Row index → how re-importing that row onto its matched dance changes the
   /// dance's form ([reimportFormChange]), computed once per plan in
@@ -2079,58 +2080,32 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       if (!verdict.candidates.any((c) => c.danceId == id)) id,
   ];
 
-  /// The key under which two targets' titles would read alike on screen
-  /// (#3119 F26): as written, with runs of spaces folded to one and the ends
-  /// trimmed. Titles that read differently ("A1 Reel" and "A-1 Reel") are
-  /// told apart by their labels already.
-  static String _sameTitleKey(String title) =>
-      title.trim().replaceAll(_spaceRunRe, ' ');
-
-  static final RegExp _spaceRunRe = RegExp(r'\s+');
-
-  /// Loads [_TargetFacts] for every target that shares its title with
+  /// Loads [ImportTargetFacts] for every target that shares its title with
   /// another target its row offers (#3119 F26). [titles] is the id → title
   /// lookup [_adoptBatch] built. A batch where no row offers two targets
   /// under one title (the common case) reads nothing.
-  Future<Map<String, _TargetFacts>> _loadTargetFacts(
+  Future<Map<String, ImportTargetFacts>> _loadTargetFacts(
     ImportBatchResult batch,
     Map<String, String> titles,
   ) async {
-    final wanted = <String>{};
-    for (final plan in batch.records) {
-      final ids = _offeredTargetIds(plan.verdict);
-      final byTitle = <String, List<String>>{};
-      for (final id in ids) {
-        (byTitle[_sameTitleKey(titles[id] ?? id)] ??= []).add(id);
-      }
-      for (final group in byTitle.values) {
-        if (group.length > 1) wanted.addAll(group);
-      }
-    }
+    final wanted = <String>{
+      for (final plan in batch.records)
+        ...sameTitleImportTargets(
+          _offeredTargetIds(plan.verdict),
+          (id) => titles[id] ?? id,
+        ),
+    };
     if (wanted.isEmpty) return const {};
     final authorNames = <String, String?>{};
-    final facts = <String, _TargetFacts>{};
+    final facts = <String, ImportTargetFacts>{};
     for (final id in wanted) {
       if (!mounted) return facts;
-      final dance = await _repos.dances.getById(id);
-      if (dance == null) continue;
-      final names = <String>[];
-      for (final authorId in dance.authorIds) {
-        final name = authorNames.containsKey(authorId)
-            ? authorNames[authorId]
-            : authorNames[authorId] = (await _repos.choreographers.getById(
-                authorId,
-              ))?.name;
-        if (name != null && name.trim().isNotEmpty) names.add(name.trim());
-      }
-      facts[id] = _TargetFacts(
-        authorNames: names,
-        figureCount: switch (dance.figuresSource) {
-          DecodedFigures(:final figures) => figures.length,
-          UnreadableFigures() => null,
-        },
-        source: dance.provenance?.source,
+      final loaded = await loadImportTargetFacts(
+        _repos,
+        id,
+        authorNames: authorNames,
       );
+      if (loaded != null) facts[id] = loaded;
     }
     return facts;
   }
@@ -6383,55 +6358,21 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   }
 
   /// What tells target [danceId] apart from another its row offers under the
-  /// same title (#3119 F26): "By … · N figures · From …", in the order and
-  /// wording the row's own details use ([_buildMetadata]). Null for a
-  /// target whose title no other target in its row shares.
-  String? _targetDetails(AppLocalizations l10n, String danceId) {
-    final facts = _targetFacts[danceId];
-    if (facts == null) return null;
-    final authors = joinPersonNames(
-      facts.authorNames,
-      separator: l10n.commonListSeparator,
-    );
-    final details = [
-      if (authors.isNotEmpty) l10n.importReviewMetadataAuthor(authors),
-      if (facts.figureCount case final count?)
-        l10n.importReviewCandidateFigures(count),
-      if (facts.source case final source?)
-        l10n.importReviewMetadataSource(provenanceSourceLabel(l10n, source)),
-    ];
-    return details.isEmpty ? null : details.join(' · ');
-  }
+  /// same title (#3119 F26), per [importTargetDetails]. Null for a target
+  /// whose title no other target in its row shares.
+  String? _targetDetails(AppLocalizations l10n, String danceId) =>
+      importTargetDetails(l10n, _targetFacts[danceId]);
 
-  /// The targets [verdict] offers that cannot be told apart (#3119 F26):
-  /// two or more sharing a title ([_sameTitleKey]) and every fact
-  /// [_targetDetails] shows. When the facts of any target in a same-title
-  /// group could not be loaded, the whole group is withheld, since nothing
-  /// on screen would tell its options apart. Their replace, link and
-  /// variation options are withheld, since a choice between options that
-  /// read alike would be a guess about which dance is overwritten.
-  Set<String> _indistinguishableTargets(DedupeVerdict verdict) {
-    final byTitle = <String, List<String>>{};
-    for (final id in _offeredTargetIds(verdict)) {
-      (byTitle[_sameTitleKey(_titlesById[id] ?? id)] ??= []).add(id);
-    }
-    final withheld = <String>{};
-    for (final group in byTitle.values) {
-      if (group.length < 2) continue;
-      if (group.any((id) => _targetFacts[id] == null)) {
-        withheld.addAll(group);
-        continue;
-      }
-      final byIdentity = <String, List<String>>{};
-      for (final id in group) {
-        (byIdentity[_targetFacts[id]!.identity] ??= []).add(id);
-      }
-      for (final same in byIdentity.values) {
-        if (same.length > 1) withheld.addAll(same);
-      }
-    }
-    return withheld;
-  }
+  /// The targets [verdict] offers that cannot be told apart (#3119 F26), per
+  /// [indistinguishableImportTargets]. Their replace, link and variation
+  /// options are withheld, since a choice between options that read alike
+  /// would be a guess about which dance is overwritten.
+  Set<String> _indistinguishableTargets(DedupeVerdict verdict) =>
+      indistinguishableImportTargets(
+        _offeredTargetIds(verdict),
+        titleOf: (id) => _titlesById[id] ?? id,
+        factsOf: (id) => _targetFacts[id],
+      );
 
   _Option _option(
     int i,
@@ -6539,29 +6480,6 @@ class _Option {
   /// What tells this option's target apart from another of the same title
   /// (#3119 F26), or null.
   final String? subtitle;
-}
-
-/// The facts the import review shows to tell apart two existing dances a row
-/// offers under the same title (#3119 F26). [figureCount] is null when the
-/// dance's figures cannot be read.
-@immutable
-class _TargetFacts {
-  const _TargetFacts({
-    required this.authorNames,
-    required this.figureCount,
-    required this.source,
-  });
-
-  final List<String> authorNames;
-  final int? figureCount;
-  final ProvenanceSource? source;
-
-  /// Equal for two dances whose details read alike.
-  String get identity => [
-    ...authorNames,
-    '${figureCount ?? ''}',
-    source?.name ?? '',
-  ].join('\u0000');
 }
 
 /// What a Dance Organiser file's events will become (#2807), for the review.
