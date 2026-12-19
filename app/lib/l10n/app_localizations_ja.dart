@@ -7828,6 +7828,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onlineImportPossibleMatchDialogActionNew => '新しいダンスとしてインポート';
 
   @override
+  String get onlineImportConfidentMatchDialogTitle => 'コレクションのどのダンスですか？';
+
+  @override
+  String onlineImportConfidentMatchDialogBody(String incomingTitle) {
+    return 'コレクション内に「$incomingTitle」とタイトルと作者が同じダンスが複数あります。比較するダンスを選ぶか、新しいダンスとしてインポートしてください。';
+  }
+
+  @override
+  String onlineImportConfidentMatchNoneOffered(String incomingTitle) {
+    return 'コレクション内に「$incomingTitle」とタイトルと作者が同じダンスが複数あり、まったく同じに見えるため、ここではどれも選べません。このダンスは新しいダンスとしてインポートできます。';
+  }
+
+  @override
+  String get onlineImportConfidentMatchWithheld =>
+      'まったく同じに見えるダンスがあるため、それらはここに表示していません。このダンスは新しいダンスとしてインポートできます。';
+
+  @override
   String get onlineAttributionCallersBox => 'The Caller\'s Box（オンライン）より';
 
   @override

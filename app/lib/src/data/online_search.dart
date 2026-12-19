@@ -304,6 +304,15 @@ enum OnlineImportKind {
   /// [ambiguousResolution] set. Never returned once a resolution is supplied,
   /// so the unattended program imports, which always pass one, never see it.
   needsPossibleMatchChoice,
+
+  /// Two or more dances in the collection are confident title+author matches
+  /// (#3135), so there is no one dance to compare the incoming one with;
+  /// nothing was written. The caller must let the user choose one of
+  /// [OnlineImportResult.confidentMatchIds] (or none), compare against the
+  /// chosen one ([compareWithOnlineTarget]) and retry
+  /// [OnlineSearchService.import] with [ambiguousResolution] set. Like
+  /// [needsPossibleMatchChoice], never returned once a resolution is supplied.
+  needsConfidentMatchChoice,
 }
 
 /// Outcome of [OnlineSearchService.import].
@@ -314,6 +323,7 @@ class OnlineImportResult {
     this.danceId,
     this.danceCount = 1,
     this.possibleMatchIds = const [],
+    this.confidentMatchIds = const [],
     this.session,
   });
 
@@ -323,6 +333,11 @@ class OnlineImportResult {
   /// For [OnlineImportKind.needsPossibleMatchChoice]: the existing dances the
   /// user may choose between, in collection order. Empty otherwise.
   final List<String> possibleMatchIds;
+
+  /// For [OnlineImportKind.needsConfidentMatchChoice]: the existing dances
+  /// that are confident matches, in the verdict's candidate order. Empty
+  /// otherwise.
+  final List<String> confidentMatchIds;
 
   /// Id of the written dance for [OnlineImportKind.created] (the replaced
   /// dance's own id when the user chose one to replace), or the id of the
@@ -416,6 +431,9 @@ abstract interface class OnlineSearchService {
   /// when a confident title+author match already exists with differing figures
   /// and no [ambiguousResolution] has been supplied. The caller must show a
   /// resolution dialog and retry with [ambiguousResolution] set (issue #797).
+  /// The other outcomes that write nothing are listed at
+  /// [commitPreviewedOnlinePlan], including the choice between several
+  /// confident matches (#3135).
   Future<OnlineImportResult> import(
     CompendiumRepositories repos,
     ImportRecordPlan plan, {
@@ -423,6 +441,50 @@ abstract interface class OnlineSearchService {
     DedupeResolution? ambiguousResolution,
     List<String> defaultTagIds = const [],
   });
+}
+
+/// How an online [ImportRecordPlan]'s dance compares with an existing dance it
+/// confidently matches, which decides the question a single-dance online
+/// import asks (#797, #811, #3135).
+enum OnlineTargetComparison {
+  /// The figures differ, or either side's cannot be read (#1347): the user
+  /// chooses between a variation and replacing the dance (#797).
+  differs,
+
+  /// Canonically identical figures (same moves and order; beats and notes may
+  /// differ), and the existing dance came from another source or was entered
+  /// by hand (INTAKE-5): the user is asked before a second copy is made
+  /// (#811).
+  identical,
+
+  /// Canonically identical figures from the same source: a re-import whose
+  /// id has drifted. Imported without asking when it is the only confident
+  /// match.
+  identicalSameSource,
+}
+
+/// Compares [plan]'s dance with existing dance [targetId], or returns null
+/// when that dance is gone. Used for the one confident candidate, and for the
+/// one the user chose among several (#3135), so the question asked is always
+/// about the dance it acts on.
+Future<OnlineTargetComparison?> compareWithOnlineTarget(
+  CompendiumRepositories repos,
+  ImportRecordPlan plan,
+  String targetId,
+) async {
+  final existing = await repos.dances.getById(targetId);
+  if (existing == null) return null;
+  if (!_figuresComparablyIdentical(existing, plan.draft.dance)) {
+    return OnlineTargetComparison.differs;
+  }
+  // Canonically identical figures from a different source (issue #811), or
+  // matching a dance the user entered by hand (null provenance, INTAKE-5):
+  // prompt the user instead of silently creating a second copy. The dialog's
+  // wording names no source, so it is true of both.
+  return existing.provenance?.source == null ||
+          plan.draft.raw.source != existing.provenance!.source
+      ? OnlineTargetComparison.identical
+      : OnlineTargetComparison.identicalSameSource;
 }
 
 /// The single-dance commit flow shared by every [OnlineSearchService]
@@ -439,7 +501,10 @@ abstract interface class OnlineSearchService {
 ///   (figures differ or cannot be compared) or
 ///   [OnlineImportKind.needsConfirmationIdentical] (canonically identical
 ///   figures from a different source, or matching a hand-entered dance),
-///   writing nothing (issues #797, #811; INTAKE-5);
+///   writing nothing (issues #797, #811; INTAKE-5); with two or more
+///   confident candidates it returns
+///   [OnlineImportKind.needsConfidentMatchChoice] instead, writing nothing,
+///   so the user chooses which dance to compare with (#3135);
 /// - otherwise, with no [ambiguousResolution] and a non-empty
 ///   [DedupeVerdict.possibleMatchIds], returns
 ///   [OnlineImportKind.needsPossibleMatchChoice], writing nothing (#1907);
@@ -491,40 +556,46 @@ Future<OnlineImportResult> commitPreviewedOnlinePlan(
   // When the verdict is ambiguous and a confident candidate exists, check
   // whether the figures differ. If they do and no resolution has been
   // supplied yet, return needsConfirmation so the caller can prompt the user
-  // before writing anything (issue #797). Mirrors the detection in
+  // before writing anything (issue #797). For one confident candidate this
+  // mirrors the detection in
   // program_import_online_resolver.dart:resolveConfidentOnlineDanceId.
+  // With several confident candidates there is no one dance to compare with,
+  // so the user chooses first (#3135) and the comparison is made against the
+  // chosen one ([compareWithOnlineTarget]).
   if (ambiguousResolution == null &&
       plan.verdict.kind == DedupeKind.ambiguous &&
       plan.verdict.hasConfidentMatch) {
-    final candidateId = plan.verdict.candidates
-        .firstWhere((c) => c.confident)
-        .danceId;
-    final existing = await repos.dances.getById(candidateId);
-    if (existing != null) {
-      final identical = _figuresComparablyIdentical(existing, plan.draft.dance);
-      if (!identical) {
-        return OnlineImportResult(
-          kind: OnlineImportKind.needsConfirmation,
-          title: title,
-          danceId: candidateId,
-          danceCount: 1,
-        );
-      } else if (existing.provenance?.source == null ||
-          plan.draft.raw.source != existing.provenance!.source) {
-        // Canonically identical figures (same moves and order; beats and
-        // notes may differ) from a different source (issue #811), or matching
-        // a dance the user entered by hand (null provenance, INTAKE-5): prompt
-        // the user instead of silently creating a second copy. The dialog's
-        // wording names no source, so it is true of both. Only a same-source
-        // re-import with a drifted externalId stays silent
-        // (DedupeResolution.duplicate() below).
-        return OnlineImportResult(
-          kind: OnlineImportKind.needsConfirmationIdentical,
-          title: title,
-          danceId: candidateId,
-          danceCount: 1,
-        );
-      }
+    final confidentIds = [
+      ...{
+        for (final c in plan.verdict.candidates)
+          if (c.confident) c.danceId,
+      },
+    ];
+    if (confidentIds.length > 1) {
+      return OnlineImportResult(
+        kind: OnlineImportKind.needsConfidentMatchChoice,
+        title: title,
+        danceCount: 1,
+        confidentMatchIds: confidentIds,
+      );
+    }
+    final candidateId = confidentIds.single;
+    final comparison = await compareWithOnlineTarget(repos, plan, candidateId);
+    final kind = switch (comparison) {
+      OnlineTargetComparison.differs => OnlineImportKind.needsConfirmation,
+      OnlineTargetComparison.identical =>
+        OnlineImportKind.needsConfirmationIdentical,
+      // Only a same-source re-import with a drifted externalId stays silent
+      // (DedupeResolution.duplicate() below).
+      OnlineTargetComparison.identicalSameSource || null => null,
+    };
+    if (kind != null) {
+      return OnlineImportResult(
+        kind: kind,
+        title: title,
+        danceId: candidateId,
+        danceCount: 1,
+      );
     }
   }
 

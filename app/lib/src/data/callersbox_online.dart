@@ -195,6 +195,9 @@ class CallersBoxOnline implements OnlineSearchService {
   ///   written) so the caller can show the duplicate dialog (issue #811;
   ///   INTAKE-5); only a same-source re-import whose id has drifted is created
   ///   without asking;
+  /// - two or more confident candidates return
+  ///   [OnlineImportKind.needsConfidentMatchChoice] (nothing written) so the
+  ///   caller can let the user choose which one to compare with (issue #3135);
   /// - with no confident candidate, a possible match under another title
   ///   ([DedupeVerdict.possibleMatchIds]) returns
   ///   [OnlineImportKind.needsPossibleMatchChoice] (nothing written) so the

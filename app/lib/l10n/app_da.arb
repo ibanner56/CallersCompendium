@@ -7966,6 +7966,22 @@
   "@onlineImportPossibleMatchDialogActionNew": {
     "x-sourceSha256": "089403b562dec94cbf73616fbd4d3b4a350782b551e644af55248c51840ec8ca"
   },
+  "onlineImportConfidentMatchDialogTitle": "Hvilken af dine danse er det?",
+  "@onlineImportConfidentMatchDialogTitle": {
+    "x-sourceSha256": "0382c7578e56ea645fb375c048b78e2e417e3e1b17e262cb87b1e3a415c337cd"
+  },
+  "onlineImportConfidentMatchDialogBody": "Mere end én dans i din samling har titlen og forfatteren fra „{incomingTitle}“. Vælg den, den skal sammenlignes med, eller importér den som en ny dans.",
+  "@onlineImportConfidentMatchDialogBody": {
+    "x-sourceSha256": "59ef04b79cf975a919c004dab4886e364eaa27349b2c49cf34649697076069e0"
+  },
+  "onlineImportConfidentMatchNoneOffered": "Mere end én dans i din samling har titlen og forfatteren fra „{incomingTitle}“, og de ligner hinanden fuldstændigt, så ingen af dem kan vælges her. Du kan importere denne som en ny dans.",
+  "@onlineImportConfidentMatchNoneOffered": {
+    "x-sourceSha256": "d8630182d22b6a1b47c80bb4393f3e76bfdfd1a0b3616aecc9d49872eee62721"
+  },
+  "onlineImportConfidentMatchWithheld": "Nogle af dem ligner hinanden fuldstændigt, så de tilbydes ikke her. Du kan stadig importere denne som en ny dans.",
+  "@onlineImportConfidentMatchWithheld": {
+    "x-sourceSha256": "d28c538424ad2356f18c349ac14157b76e192f818fea6bdd0e73b0459177c095"
+  },
   "onlineAttributionCallersBox": "Fra The Caller's Box (online)",
   "@onlineAttributionCallersBox": {
     "x-sourceSha256": "6d0ed987e5f9bcf41e8e04cf8625b504c5e9f1dc2b9b9183a085c2d47ee80840"

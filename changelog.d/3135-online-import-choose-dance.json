@@ -1,0 +1,9 @@
+{
+  "id": "3135-online-import-choose-dance",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "When you import a dance from The Caller's Box or ContraDB and several of your dances have its title and author, you now choose which one it is. Each is listed with the credit, figure count and source that tell them apart, the comparison is against the one you pick, and Same dance and Undo change only that dance. Before, the import asked only about the first one it found."
+    ]
+  }
+}

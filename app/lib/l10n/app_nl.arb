@@ -7966,6 +7966,22 @@
   "@onlineImportPossibleMatchDialogActionNew": {
     "x-sourceSha256": "089403b562dec94cbf73616fbd4d3b4a350782b551e644af55248c51840ec8ca"
   },
+  "onlineImportConfidentMatchDialogTitle": "Welke van je dansen is dit?",
+  "@onlineImportConfidentMatchDialogTitle": {
+    "x-sourceSha256": "0382c7578e56ea645fb375c048b78e2e417e3e1b17e262cb87b1e3a415c337cd"
+  },
+  "onlineImportConfidentMatchDialogBody": "Meer dan één dans in je verzameling heeft de titel en auteur van “{incomingTitle}”. Kies de dans om mee te vergelijken, of importeer deze als nieuwe dans.",
+  "@onlineImportConfidentMatchDialogBody": {
+    "x-sourceSha256": "59ef04b79cf975a919c004dab4886e364eaa27349b2c49cf34649697076069e0"
+  },
+  "onlineImportConfidentMatchNoneOffered": "Meer dan één dans in je verzameling heeft de titel en auteur van “{incomingTitle}”, en ze zien er precies hetzelfde uit, dus geen ervan kan hier gekozen worden. Je kunt deze als nieuwe dans importeren.",
+  "@onlineImportConfidentMatchNoneOffered": {
+    "x-sourceSha256": "d8630182d22b6a1b47c80bb4393f3e76bfdfd1a0b3616aecc9d49872eee62721"
+  },
+  "onlineImportConfidentMatchWithheld": "Sommige ervan zien er precies hetzelfde uit, dus die worden hier niet aangeboden. Je kunt deze nog wel als nieuwe dans importeren.",
+  "@onlineImportConfidentMatchWithheld": {
+    "x-sourceSha256": "d28c538424ad2356f18c349ac14157b76e192f818fea6bdd0e73b0459177c095"
+  },
   "onlineAttributionCallersBox": "Van The Caller's Box (online)",
   "@onlineAttributionCallersBox": {
     "x-sourceSha256": "6d0ed987e5f9bcf41e8e04cf8625b504c5e9f1dc2b9b9183a085c2d47ee80840"
