@@ -334,7 +334,8 @@ class ProgramExportLabels {
   final String breakLabel;
 
   /// A figure-appendix card's title repeated at the top of a page it runs
-  /// onto in the set-list PDF, e.g. `"Petronella (continued)"` (#3132).
+  /// onto in the set-list PDF, e.g. `"3. Petronella (continued)"` (#3132):
+  /// [title] is the card's title as printed, with its set-list number.
   final String Function(String title) continued;
 }
 

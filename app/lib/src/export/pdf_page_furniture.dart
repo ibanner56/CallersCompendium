@@ -8,7 +8,7 @@ import 'package:pdf/widgets.dart' as pw;
 ///
 /// [continued], when given, is printed under the running title as a dance
 /// card's heading: the set list's figure appendix passes it on a page that a
-/// dance card runs onto, such as "Petronella (continued)" (#3132).
+/// dance card runs onto, such as "3. Petronella (continued)" (#3132).
 pw.Widget pdfRunningHeader(
   pw.Context context,
   String title, {

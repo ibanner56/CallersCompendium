@@ -11758,7 +11758,7 @@ abstract class AppLocalizations {
   /// **'Page {page} of {pages}'**
   String exportPageOfPages(int page, int pages);
 
-  /// Top of a page in the set-list PDF's figures section when a dance's figures run on from the page before: the dance's title (as printed on its card, e.g. 'Petronella' or 'Alternate: Petronella') followed by a word saying it is continued.
+  /// Top of a page in the set-list PDF's figures section when a dance's figures run on from the page before: the dance's number and title (as printed on its card, e.g. '3. Petronella', or 'Alternate: Petronella' for an alternate) followed by a word saying it is continued.
   ///
   /// In en, this message translates to:
   /// **'{title} (continued)'**

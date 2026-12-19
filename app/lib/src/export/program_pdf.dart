@@ -151,10 +151,12 @@ Future<pw.Font> loadProgramMatrixMarkerFont() async {
 /// - [appendDances] — when non-null and non-empty, appends a figure appendix
 ///   after the set list: one compact dance card per entry using
 ///   [figureBlocks] (the same layout as the single-dance PDF but at a
-///   smaller scale). A card that fits on a page is kept whole, and a longer
-///   one repeats its title, [ProgramExportLabels.continued], at the top of the
-///   page it runs onto (#3132; see [_paginatedAppendix]). Alternates in the
-///   list are labelled with [labels.alternate].
+///   smaller scale), titled with the dance's set-list number
+///   ([appendixSetListNumbers]). A card that fits on a page is kept whole,
+///   and a longer one repeats its number and title,
+///   [ProgramExportLabels.continued], at the top of the page it runs onto
+///   (#3132; see [_paginatedAppendix]). Alternates are labelled with
+///   [labels.alternate] instead of a number.
 ///   Each card reads in its own dance's form's dialect from [dialects]; the
 ///   program's own text reads in contra's. Both [dialects] and [renderer]
 ///   default sensibly ([dialects] falls back to [DialectsByForm.defaults],
@@ -366,8 +368,9 @@ Future<Uint8List> buildProgramPdf(
 
 /// The widgets of each figure-appendix card, in reading order, without the
 /// page grouping [buildProgramPdf] adds: the card's title (a bold
-/// sub-header; alternates prefixed with [labels.alternate]), then its
-/// details, figures and notes.
+/// sub-header, prefixed with the dance's number in [numbers], or with
+/// [labels.alternate] for an alternate), then its details, figures and
+/// notes.
 ///
 /// Each entry's `content` is the field-gated card added by issue #1434 (author
 /// line, formation/level/mixer/status/phrase, calling notes, walkthrough,

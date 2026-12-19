@@ -227,10 +227,14 @@ list (text)**, **Copy set list**, or **Export / print PDF**, the app asks
   the two would not read back as two figures (a hey or a mad robin, whose
   wording has a comma, or an unrecognized figure).
 
-In the PDF, a dance's card that fits on one page is never split: when it would
-run past the bottom of a page, the whole card starts on the next one. A card
-longer than a page continues on the next page under the dance's title with
-"(continued)", so you can always tell whose figures you're reading. It breaks
+In the PDF, each dance's card starts with its number from the set list, such
+as "3. Petronella", so you can find it from its line (a dance in two slots
+takes the first slot's number; an alternate's card says "Alternate" instead).
+A card that fits on one page is never split: when it would run past the
+bottom of a page, the whole card starts on the next one. A card longer than a
+page continues on the next page under its number and title with "(continued)",
+such as "3. Petronella (continued)", so you can always tell whose figures
+you're reading. It breaks
 between two figures, carrying at least two of them over, or after its figures.
 A phrase label (such as *B1*) stays on the same page as the figure under it, in
 a single dance's PDF too. Only very long text can break elsewhere: figure notes
