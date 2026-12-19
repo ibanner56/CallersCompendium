@@ -487,6 +487,47 @@ void main() {
     expect(find.text('smooth'), findsOneWidget);
   });
 
+  testWidgets('the tag row folds onto one line with "+N more", which opens '
+      'it in place, as a Collection row does (#3120 P1)', (tester) async {
+    final repos = openTestRepositories();
+    const names = ['smooth', 'beginner friendly', 'gender-free', 'Becket'];
+    for (var i = 0; i < names.length; i++) {
+      // ignore: unused_result
+      await repos.tags.upsert(Tag(id: 't$i', name: names[i]));
+    }
+    await repos.dances.create(
+      _dance(
+        id: 'd1',
+        title: 'Folded Tags',
+        tagIds: [for (var i = 0; i < names.length; i++) 't$i'],
+      ),
+    );
+
+    await _pumpDetail(tester, repos, 'd1', surfaceSize: const Size(360, 1600));
+
+    final more = find.byKey(const ValueKey('dance-row-more-d1'));
+    expect(more, findsOneWidget);
+    // The first tag stays; what does not fit is behind "+N more".
+    expect(find.text('smooth'), findsOneWidget);
+    final hidden = names.where((n) => find.text(n).evaluate().isEmpty).length;
+    expect(hidden, greaterThan(0));
+    expect(find.text('+$hidden more'), findsOneWidget);
+    // Read as one control, naming the dance and what it hides.
+    expect(
+      tester.getSemantics(more).label,
+      allOf(contains('Folded Tags'), contains('Show $hidden more')),
+    );
+
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    for (final name in names) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
+    await tester.tap(find.byKey(const ValueKey('dance-row-less-d1')));
+    await tester.pumpAndSettle();
+    expect(more, findsOneWidget);
+  });
+
   testWidgets('a use of a figure of your own shows its figure\'s current '
       'wording, and follows an edit (#1023)', (tester) async {
     final repos = openTestRepositories();
