@@ -730,6 +730,49 @@ void main() {
       expect(find.text('1 of 2 marked performed'), findsOneWidget);
     });
 
+    testWidgets('a collapsed row sits where the date it shows puts it', (
+      tester,
+    ) async {
+      // P is undated: its unmarked slot is dated by the later edit and sorts
+      // first, but the row shows the marked slot's earlier date, so it must
+      // sit after Q, whose event date falls between the two.
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p',
+          title: 'Undated',
+          updatedAt: DateTime.utc(2026, 12, 1, 12),
+          slots: [
+            ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
+            ProgramSlot(
+              id: 's2',
+              position: 1,
+              danceId: 'd1',
+              performedAt: DateTime.utc(2025, 1, 1, 12),
+            ),
+          ],
+        ),
+      );
+      await repos.programs.create(
+        program(
+          id: 'q',
+          title: 'Dated',
+          eventDate: DateTime.utc(2026, 6, 1),
+          slots: [ProgramSlot(id: 't1', position: 0, danceId: 'd1')],
+        ),
+      );
+
+      await pumpSection(tester, repos);
+
+      expect(
+        tester
+            .widgetList<CallingHistoryRow>(find.byType(CallingHistoryRow))
+            .map((row) => row.record.programId),
+        ['q', 'p'],
+      );
+    });
+
     testWidgets('a screen reader hears the program once, with its count', (
       tester,
     ) async {
