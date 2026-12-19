@@ -14332,31 +14332,31 @@ abstract class AppLocalizations {
   /// **'Beats per bar'**
   String get danceEditorPhraseRowsBeatsLabel;
 
-  /// Short error under a number field of the phrase-structure rows in a contra or square dance when it is empty, zero or too large: the numbers it may hold. Also used for the default phrase structure in Settings.
+  /// Short error under a number field of the phrase-structure rows in a dance when it is empty, zero or too large: the numbers it may hold. Also used for the default phrase structure in Settings.
   ///
   /// In en, this message translates to:
   /// **'1 to {max}'**
   String danceEditorPhraseRowsRange(int max);
 
-  /// Button that adds a row to the phrase-structure rows of a contra or square dance. Also used for the default phrase structure in Settings.
+  /// Button that adds a row to the phrase-structure rows of a dance. Also used for the default phrase structure in Settings.
   ///
   /// In en, this message translates to:
   /// **'Add row'**
   String get danceEditorPhraseRowsAdd;
 
-  /// Tooltip of the button that removes one row from the phrase-structure rows of a contra or square dance. The number counts the rows from 1. Also used for the default phrase structure in Settings.
+  /// Tooltip of the button that removes one row from the phrase-structure rows of a dance. The number counts the rows from 1. Also used for the default phrase structure in Settings.
   ///
   /// In en, this message translates to:
   /// **'Remove row {number}'**
   String danceEditorPhraseRowsRemove(int number);
 
-  /// What a screen reader says before each field of one row of the phrase-structure rows of a contra or square dance (the fields are Phrases, Bars per phrase and Beats per bar), so the rows can be told apart. Not shown on screen. The number counts the rows from 1, as in danceEditorPhraseRowsRemove. Also used for the default phrase structure in Settings.
+  /// What a screen reader says before each field of one row of the phrase-structure rows of a dance (the fields are Phrases, Bars per phrase and Beats per bar), so the rows can be told apart. Not shown on screen. The number counts the rows from 1, as in danceEditorPhraseRowsRemove. Also used for the default phrase structure in Settings.
   ///
   /// In en, this message translates to:
   /// **'Row {number}'**
   String danceEditorPhraseRowsRow(int number);
 
-  /// Error under the phrase-structure rows of a contra or square dance when a number is empty, zero or above {max}, or the structure is too long. The phrase structure is kept as it was until it is fixed, and anything that saves it saves that kept structure. Also used for the default phrase structure in Settings.
+  /// Error under the phrase-structure rows of a dance when a number is empty, zero or above {max}, or the structure is too long. The phrase structure is kept as it was until it is fixed, and anything that saves it saves that kept structure. Also used for the default phrase structure in Settings.
   ///
   /// In en, this message translates to:
   /// **'Give each field a whole number from 1 to {max}, in a structure that is not too long. Until then the last valid phrase structure is kept.'**
@@ -14368,7 +14368,7 @@ abstract class AppLocalizations {
   /// **'{labels} · {beats, plural, =1{1 beat} other{{beats} beats}}'**
   String danceEditorPhraseRowsSummary(String labels, int beats);
 
-  /// Note under the phrase-structure rows of a contra or square dance while the phrase structure text below them is not valid, or holds phrase names that only an English dance keeps. The rows are disabled until it is. Also used for the default phrase structure in Settings.
+  /// Note under the phrase-structure rows of a dance while the phrase structure text below them is not valid, or holds phrase names that only an English dance keeps. The rows are disabled until it is. Also used for the default phrase structure in Settings.
   ///
   /// In en, this message translates to:
   /// **'These rows show the last valid phrase structure. Fix the phrase structure below to edit them again.'**

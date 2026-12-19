@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../theme/app_spacing.dart';
 
-/// A dance's phrase structure as rows, for a form whose phrases are not named
-/// (contra and square; #2304). Each row is one `phrases*bars*beatsPerBar`
+/// A dance's phrase structure as rows, while its phrases are not named: for
+/// every form (#2304), an English dance until its phrases are named. Each row is one `phrases*bars*beatsPerBar`
 /// component of the text: how many phrases, the bars in each, and the beats in
 /// a bar. The rows write that same text ([PhraseStructure.raw]); they store no
 /// names and no pass marker, so labels (A1 A2 B1 B2 …) are as they were, and a
