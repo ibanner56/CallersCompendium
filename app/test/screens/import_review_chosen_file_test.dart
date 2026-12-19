@@ -329,4 +329,57 @@ void main() {
     expect(chosenImportFileSize(l10n, 1024 * 1024 - 1), '1,024 KB');
     expect(chosenImportFileSize(l10n, 5 * 1024 * 1024 + 300 * 1024), '5.3 MB');
   });
+
+  // A file shared into the app is seeded into the editable box, not held as a
+  // chosen file, so a hand edit there is what makes it a paste (CS-05). The
+  // chosen file's Clear does that for a picked file; this keeps the edit's
+  // own reset covered.
+  testWidgets('editing a shared file by hand counts as a paste', (
+    tester,
+  ) async {
+    final archive = CompendiumArchive(exportedAt: DateTime.utc(2026, 7, 15));
+    final repos = openTestRepositories();
+    await tester.binding.setSurfaceSize(const Size(1000, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: RepositoriesScope(
+          repositories: repos,
+          child: ImportReviewScreen(
+            sources: [
+              ImportSource(
+                kind: ImportSourceKind.genericJson,
+                adapterFactory: GenericJsonAdapter.new,
+              ),
+            ],
+            sharedBundle: SharedBundleImport(
+              json: encodeArchive(archive),
+              archive: archive,
+              entityCount: 0,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    Finder back(String label) => find.descendant(
+      of: find.byKey(const ValueKey('import-back-to-input')),
+      matching: find.text(label),
+    );
+    expect(back(l10n.importReviewTryAnother), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('import-back-to-input')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('import-paste-field')),
+      'hello',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('import-continue')));
+    await tester.pumpAndSettle();
+    expect(back(l10n.commonTryAgain), findsOneWidget);
+  });
 }

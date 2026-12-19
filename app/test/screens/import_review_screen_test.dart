@@ -1607,7 +1607,7 @@ void main() {
       expect(find.text(l10n.commonTryAgain), findsNothing);
     });
 
-    testWidgets('a hand edit after a file pick counts as a paste', (
+    testWidgets('Clear after a file pick, then a paste, counts as a paste', (
       tester,
     ) async {
       final repos = openTestRepositories();
