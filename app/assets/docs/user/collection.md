@@ -759,6 +759,11 @@ a phone, it opens on its own page, and **Back** returns you to the
 list. Saving changes to a dance you opened with
 **Edit** returns you to that dance.
 
+If your search or filters leave out a dance you have just saved, new or edited,
+a line above the list says so: "Not in these results: *its title*. Your search
+or filters leave it out." It stays until the dance is listed again (when you
+change or clear the search) or you choose another dance.
+
 **[Write & edit dances](./authoring.md)** is the full guide to the editor:
 figures, meanwhile groups, walkthroughs, credits, drafts, and undo. The
 [Getting started guide](./getting-started.md#add-your-first-dance) walks through
