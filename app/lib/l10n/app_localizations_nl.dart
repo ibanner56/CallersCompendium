@@ -5342,13 +5342,19 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get collectionByPhraseContains => 'Bevat';
+
+  @override
+  String get collectionByPhraseMustNotContain => 'Mag niet bevatten';
+
+  @override
   String collectionByPhraseFieldMatch(String caption) {
-    return '$caption, figuren komen overeen';
+    return 'Bevat, $caption';
   }
 
   @override
   String collectionByPhraseFieldExclude(String caption) {
-    return '$caption, maar komen niet overeen';
+    return 'Mag niet bevatten, $caption';
   }
 
   @override
@@ -6687,6 +6693,23 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String programsSetListHeaderWithNotes(int dances, int notes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances dansen',
+      one: '1 dans',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes notities',
+      one: '1 notitie',
+    );
+    return 'Setlijst ($_temp0 · $_temp1)';
+  }
+
+  @override
   String get programsSummaryEmptySetList =>
       'Nog geen slots — open de opbouwer om dansen toe te voegen.';
 
@@ -6731,6 +6754,44 @@ class AppLocalizationsNl extends AppLocalizations {
       one: '1 dans',
     );
     return '$_temp0';
+  }
+
+  @override
+  String programsDanceAndNoteCount(int dances, int notes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances dansen',
+      one: '1 dans',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes notities',
+      one: '1 notitie',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String programsMarkAllBothMarkedCue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bij $count posities zijn nu zowel de geplande dans als het alternatief gemarkeerd.',
+      one:
+          'Bij 1 positie zijn nu zowel de geplande dans als het alternatief gemarkeerd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMarkAllBothMarkedReview => 'Bekijken';
+
+  @override
+  String programsMarkAllBothMarkedRevealed(String dance) {
+    return '$dance en het alternatief zijn allebei gemarkeerd als uitgevoerd.';
   }
 
   @override
@@ -6915,6 +6976,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get programsMakePrimaryMenu => 'Als primair instellen';
+
+  @override
+  String get programsSwapWithPrimaryMenu => 'Wisselen met primair';
 
   @override
   String get programsMarkAlternateMenu => 'Markeren als alternatief';
@@ -7171,6 +7235,19 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get programsMatrixLegendFirstFigure => 'Eerste figuur van de dans';
+
+  @override
+  String get programsMatrixLegendNoFigures => 'Geen gestructureerde figuren';
+
+  @override
+  String programsMatrixRowNoFigures(String row) {
+    return '$row, geen gestructureerde figuren';
+  }
+
+  @override
+  String programsMatrixCellNoFiguresSemantic(String dance, String move) {
+    return '$dance, $move: geen gestructureerde figuren';
+  }
 
   @override
   String get programsMatrixLegendPresent => 'Aanwezig';

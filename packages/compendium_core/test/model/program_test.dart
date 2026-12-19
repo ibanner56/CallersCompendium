@@ -1502,6 +1502,26 @@ void main() {
       test('empty slot list yields empty sections', () {
         expect(Program.sectionsForSlots(const []), isEmpty);
       });
+
+      // #3121 F11 (maintainer's option A): the builder no longer makes a break
+      // an alternate, but one saved as an alternate is not reinterpreted. It
+      // still divides the sections, is not numbered and is not counted.
+      test('a break saved as an alternate still counts as a break', () {
+        final slots = [
+          dance('a', 0),
+          ProgramSlot(
+            id: 'brk',
+            position: 1,
+            text: Program.breakSlotText,
+            isAlt: true,
+          ),
+          dance('c', 2),
+        ];
+        expect(slots[1].isBreak, isTrue);
+        expect(Program.sectionsForSlots(slots), [1, null, 2]);
+        expect(Program.danceNumbersForSlots(slots), [1, null, 2]);
+        expect(Program.plannedDanceCountOf(slots), 2);
+      });
     });
   });
 

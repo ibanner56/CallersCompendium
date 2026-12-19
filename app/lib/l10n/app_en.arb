@@ -6864,9 +6864,17 @@
       }
     }
   },
-  "collectionByPhraseFieldMatch": "{caption}, figures match",
+  "collectionByPhraseContains": "Contains",
+  "@collectionByPhraseContains": {
+    "description": "Visible label of a by-phrase row's first input: moves a dance's phrase must contain to match. The row's heading names the phrase."
+  },
+  "collectionByPhraseMustNotContain": "Must not contain",
+  "@collectionByPhraseMustNotContain": {
+    "description": "Visible label of a by-phrase row's second input: moves a dance's phrase must not contain to match. The row's heading names the phrase."
+  },
+  "collectionByPhraseFieldMatch": "Contains, {caption}",
   "@collectionByPhraseFieldMatch": {
-    "description": "Accessible label for the 'figures match' input of a by-phrase row.",
+    "description": "Accessible name of a by-phrase row's Contains input: the visible label (collectionByPhraseContains) first, then the phrase. Keep it starting with the visible label's words.",
     "placeholders": {
       "caption": {
         "type": "String",
@@ -6874,9 +6882,9 @@
       }
     }
   },
-  "collectionByPhraseFieldExclude": "{caption}, but do not match",
+  "collectionByPhraseFieldExclude": "Must not contain, {caption}",
   "@collectionByPhraseFieldExclude": {
-    "description": "Accessible label for the 'but do not match' input of a by-phrase row.",
+    "description": "Accessible name of a by-phrase row's Must not contain input: the visible label (collectionByPhraseMustNotContain) first, then the phrase. Keep it starting with the visible label's words.",
     "placeholders": {
       "caption": {
         "type": "String",
@@ -6894,7 +6902,7 @@
       },
       "field": {
         "type": "String",
-        "example": "first phrase (usually A1), figures match"
+        "example": "Contains, first phrase (usually A1)"
       }
     }
   },
@@ -8776,6 +8784,20 @@
       }
     }
   },
+  "programsSetListHeaderWithNotes": "Set list ({dances, plural, =1{1 dance} other{{dances} dances}} · {notes, plural, =1{1 note} other{{notes} notes}})",
+  "@programsSetListHeaderWithNotes": {
+    "description": "Heading of the program's set list when some numbered slots are notes rather than linked dances: the dances, then the notes (see programsDanceAndNoteCount).",
+    "placeholders": {
+      "dances": {
+        "type": "int",
+        "example": "6"
+      },
+      "notes": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
   "programsSummaryEmptySetList": "No slots yet — open the builder to add dances.",
   "@programsSummaryEmptySetList": {
     "description": "Empty state shown under the set list heading when a program has no slots."
@@ -8838,11 +8860,49 @@
   },
   "programsDanceCount": "{count, plural, =1{1 dance} other{{count} dances}}",
   "@programsDanceCount": {
-    "description": "How many dances a program is planned for (alternates and the break are not counted), shown on the Programs list tile, the add-to-program sheet and the program builder's slot heading.",
+    "description": "How many dances a program is planned for (alternates and the break are not counted), shown on the Programs list tile, the add-to-program sheet and the program builder's slot heading. With a note among the numbered slots, programsDanceAndNoteCount is shown instead.",
     "placeholders": {
       "count": {
         "type": "int",
         "example": "8"
+      }
+    }
+  },
+  "programsDanceAndNoteCount": "{dances, plural, =1{1 dance} other{{dances} dances}} · {notes, plural, =1{1 note} other{{notes} notes}}",
+  "@programsDanceAndNoteCount": {
+    "description": "A program's count when some numbered slots are notes (a waltz, an announcement, an unfilled placeholder) rather than linked dances: the dances, then the notes. Together they are the numbered slots. Shown where programsDanceCount is.",
+    "placeholders": {
+      "dances": {
+        "type": "int",
+        "example": "6"
+      },
+      "notes": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "programsMarkAllBothMarkedCue": "{count, plural, =1{1 position now has both the planned dance and its alternate marked.} other{{count} positions now have both the planned dance and its alternate marked.}}",
+  "@programsMarkAllBothMarkedCue": {
+    "description": "Second line of the Mark all performed message when the planned dance it just marked has an alternate the caller had already marked performed: both now count as called. Shown with Review and Undo; nothing is blocked.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "programsMarkAllBothMarkedReview": "Review",
+  "@programsMarkAllBothMarkedReview": {
+    "description": "Button beside Undo in the Mark all performed message: scrolls to the first position that now has both the planned dance and its alternate marked performed."
+  },
+  "programsMarkAllBothMarkedRevealed": "{dance} and its alternate are both marked performed.",
+  "@programsMarkAllBothMarkedRevealed": {
+    "description": "Screen-reader announcement after Review scrolls to a position whose planned dance and alternate are both marked performed.",
+    "placeholders": {
+      "dance": {
+        "type": "String",
+        "example": "Chorus Jig"
       }
     }
   },
@@ -9184,6 +9244,10 @@
   "@programsMakePrimaryMenu": {
     "description": "Overflow menu item to change an alternate slot into a primary slot."
   },
+  "programsSwapWithPrimaryMenu": "Swap with primary",
+  "@programsSwapWithPrimaryMenu": {
+    "description": "Overflow menu item on an alternate slot: the alternate and the primary dance it is listed under trade places, so the alternate becomes the planned dance and the old primary its alternate."
+  },
   "programsMarkAlternateMenu": "Mark as alternate",
   "@programsMarkAlternateMenu": {
     "description": "Overflow menu item to change a primary slot into an alternate slot."
@@ -9509,6 +9573,34 @@
   "programsMatrixLegendFirstFigure": "Dance's first figure",
   "@programsMatrixLegendFirstFigure": {
     "description": "Matrix legend label for the flag marker: the move a dance opens with."
+  },
+  "programsMatrixLegendNoFigures": "No structured figures",
+  "@programsMatrixLegendNoFigures": {
+    "description": "Program matrix legend entry (beside a dash) and compact-view heading for dances that have no structured figures, so their empty cells mean 'not transcribed', not 'move absent'."
+  },
+  "programsMatrixRowNoFigures": "{row}, no structured figures",
+  "@programsMatrixRowNoFigures": {
+    "description": "Screen-reader label of a program matrix row whose dance has no structured figures: the row's usual label, then this note.",
+    "placeholders": {
+      "row": {
+        "type": "String",
+        "example": "Dance: Chorus Jig, section 1st"
+      }
+    }
+  },
+  "programsMatrixCellNoFiguresSemantic": "{dance}, {move}: no structured figures",
+  "@programsMatrixCellNoFiguresSemantic": {
+    "description": "Screen-reader label of a program matrix cell whose dance has no structured figures, said instead of 'not present' because nobody has transcribed its moves.",
+    "placeholders": {
+      "dance": {
+        "type": "String",
+        "example": "Chorus Jig"
+      },
+      "move": {
+        "type": "String",
+        "example": "balance"
+      }
+    }
   },
   "programsMatrixLegendPresent": "Present",
   "@programsMatrixLegendPresent": {

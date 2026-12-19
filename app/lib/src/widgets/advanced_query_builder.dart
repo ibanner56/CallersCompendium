@@ -1111,6 +1111,7 @@ class MoveTypeAheadField extends StatelessWidget {
     this.initialText = '',
     this.onCleared,
     this.labelText,
+    this.semanticLabel,
     this.hintText,
     this.fieldKey,
     this.userFigures = UserFigureCatalog.empty,
@@ -1144,6 +1145,10 @@ class MoveTypeAheadField extends StatelessWidget {
   final String initialText;
   final VoidCallback? onCleared;
   final String? labelText;
+
+  /// The field's accessible name, when it says more than [labelText]
+  /// ([MoveAutocomplete.semanticLabel]).
+  final String? semanticLabel;
   final String? hintText;
 
   /// Optional key stem for the inner [TextField] (`<fieldKey>-input`) and
@@ -1190,6 +1195,7 @@ class MoveTypeAheadField extends StatelessWidget {
       initialText: initialText,
       fieldKey: fieldKey,
       labelText: labelText ?? l10n.collectionQueryMoveLabel,
+      semanticLabel: semanticLabel,
       hintText: hintText ?? l10n.collectionQueryMoveHint,
       includeAliases: false,
       compoundMarkerLabel: l10n.glossaryCustomMarker,

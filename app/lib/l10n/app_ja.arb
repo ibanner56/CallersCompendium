@@ -5292,13 +5292,21 @@
   "@collectionByPhraseCaption": {
     "x-sourceSha256": "ec3c1fd5d559c7b99be7cdd3dd4a4bac0d83f25538deb7125bb8845f3b74aae8"
   },
-  "collectionByPhraseFieldMatch": "{caption}、フィギュアが一致",
-  "@collectionByPhraseFieldMatch": {
-    "x-sourceSha256": "3d6a528de121ee9aa822ebb2f5ba97184c5faa4937c685b860f6166e2826d28c"
+  "collectionByPhraseContains": "含む",
+  "@collectionByPhraseContains": {
+    "x-sourceSha256": "2eaecb3d0cf1282f01fc09568b63dc633753a0dbf337365d929d9c28df3d6ca4"
   },
-  "collectionByPhraseFieldExclude": "{caption}、一致しない",
+  "collectionByPhraseMustNotContain": "含まない",
+  "@collectionByPhraseMustNotContain": {
+    "x-sourceSha256": "6d200fc56c691a9d8fac41e086d3a4f38389ef6a1e0b1bffdad223dfbc57f5e8"
+  },
+  "collectionByPhraseFieldMatch": "含む、{caption}",
+  "@collectionByPhraseFieldMatch": {
+    "x-sourceSha256": "d158f55b59320c2f43416e46b28580d1ae684d418c9cdbaf19d4e789e75e4809"
+  },
+  "collectionByPhraseFieldExclude": "含まない、{caption}",
   "@collectionByPhraseFieldExclude": {
-    "x-sourceSha256": "6a41457bf7183459f0db9a4a83ed7a9728e76ce65e0244f013b090fdccb7610b"
+    "x-sourceSha256": "bec5865b18e663ce3fd2584248eeb49aab2dedeae1e7d29dcf3f96ca69cde92d"
   },
   "collectionByPhraseRemoveMove": "{field}から{move}を削除",
   "@collectionByPhraseRemoveMove": {
@@ -6618,6 +6626,10 @@
   "@programsSetListHeader": {
     "x-sourceSha256": "2bdbaeaf4dad5019b3e017aae262fab73e2b630c3e675a2e8fcf0beb5daf11e8"
   },
+  "programsSetListHeaderWithNotes": "セットリスト ({dances, plural, other{{dances}件のダンス}} · {notes, plural, other{{notes}件のノート}})",
+  "@programsSetListHeaderWithNotes": {
+    "x-sourceSha256": "da55e39b4a6b4af7e9cb3b54b1e8001fc35453173f7fd8b0c43938ec04fe9d9f"
+  },
   "programsSummaryEmptySetList": "スロットがまだありません — ビルダーを開いてダンスを追加してください。",
   "@programsSummaryEmptySetList": {
     "x-sourceSha256": "fc27512d49a7c5d1cba0f3d62033088f8047872f8d0137a777e9e59b5994a84d"
@@ -6657,6 +6669,22 @@
   "programsDanceCount": "{count, plural, other{{count}件のダンス}}",
   "@programsDanceCount": {
     "x-sourceSha256": "494f9853fc3774e0f786711a47fd9eadd58c8bb7368cc1b789ad71cb16de9db3"
+  },
+  "programsDanceAndNoteCount": "{dances, plural, other{{dances}件のダンス}} · {notes, plural, other{{notes}件のノート}}",
+  "@programsDanceAndNoteCount": {
+    "x-sourceSha256": "7141c8644dd2444d86593c35d1f4f459b4eaedd4c30bf574d1721b1cf9337684"
+  },
+  "programsMarkAllBothMarkedCue": "{count, plural, other{{count}か所で、予定のダンスとその代替の両方が実施済みになっています。}}",
+  "@programsMarkAllBothMarkedCue": {
+    "x-sourceSha256": "ce52338fe5384ceca56615a42d6ec30437c492a9b98d420bea5a54250b2e0dc0"
+  },
+  "programsMarkAllBothMarkedReview": "確認",
+  "@programsMarkAllBothMarkedReview": {
+    "x-sourceSha256": "aff0766a5290e117b8433c351bae7b7b23bed682b2369bd822d88a647cc58512"
+  },
+  "programsMarkAllBothMarkedRevealed": "{dance}とその代替の両方が実施済みになっています。",
+  "@programsMarkAllBothMarkedRevealed": {
+    "x-sourceSha256": "d874c7f62ec961f451552f6895671a6729ba22cb1db625b280ad6e4389bf4e7a"
   },
   "programsSlotNoteFallback": "ノート",
   "@programsSlotNoteFallback": {
@@ -6829,6 +6857,10 @@
   "programsMakePrimaryMenu": "メインにする",
   "@programsMakePrimaryMenu": {
     "x-sourceSha256": "07d68ed8fbd7664e5fb4a6f54706b5a0fee75a65e21269c124032a165bd11a16"
+  },
+  "programsSwapWithPrimaryMenu": "メインと入れ替える",
+  "@programsSwapWithPrimaryMenu": {
+    "x-sourceSha256": "b2de2eea55b95677154b5cb3ae92fd5027561dcc121d0f6622e3cf0e1a525599"
   },
   "programsMarkAlternateMenu": "代替としてマーク",
   "@programsMarkAlternateMenu": {
@@ -7013,6 +7045,18 @@
   "programsMatrixLegendFirstFigure": "ダンスの最初のフィギュア",
   "@programsMatrixLegendFirstFigure": {
     "x-sourceSha256": "a89889f7f2cf6ffbe89688e36c0db63ddbe2cbcf495fbd29217be30b99e5fa3e"
+  },
+  "programsMatrixLegendNoFigures": "構造化されたフィギュアなし",
+  "@programsMatrixLegendNoFigures": {
+    "x-sourceSha256": "cf1e0957e720d99ed2f642f3b9522cecc72b10b579a7fd6b79bc1d25fd703603"
+  },
+  "programsMatrixRowNoFigures": "{row}、構造化されたフィギュアなし",
+  "@programsMatrixRowNoFigures": {
+    "x-sourceSha256": "df10a54895207294f1d5528a5503d7623deabe468a5c71025c9817e38edfff48"
+  },
+  "programsMatrixCellNoFiguresSemantic": "{dance}、{move}：構造化されたフィギュアなし",
+  "@programsMatrixCellNoFiguresSemantic": {
+    "x-sourceSha256": "621e9098701237522b12702a5bbddd850ca3d1d0dcb8cfe27a2db78179dbd060"
   },
   "programsMatrixLegendPresent": "使用中",
   "@programsMatrixLegendPresent": {

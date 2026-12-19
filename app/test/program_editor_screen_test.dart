@@ -2021,9 +2021,8 @@ void main() {
     expect(saved!.slots[1].isAlt, isTrue);
   });
 
-  testWidgets('promoting a middle alternate swaps with its nearest primary', (
-    tester,
-  ) async {
+  testWidgets('Swap with primary swaps a middle alternate with its nearest '
+      'primary (#1236)', (tester) async {
     final repos = openTestRepositories();
     await repos.programs.create(
       _program(
@@ -2064,7 +2063,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('slot-2-menu')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Make primary'));
+    await tester.tap(find.text('Swap with primary'));
     await tester.pumpAndSettle();
 
     final slots = tester
@@ -2110,7 +2109,7 @@ void main() {
     expect(saved.slots.map((slot) => slot.position).toList(), [0, 1, 2, 3, 4]);
   });
 
-  testWidgets('promotion selects the nearest preceding primary', (
+  testWidgets('Swap with primary selects the nearest preceding primary', (
     tester,
   ) async {
     final repos = openTestRepositories();
@@ -2146,7 +2145,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('slot-3-menu')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Make primary'));
+    await tester.tap(find.text('Swap with primary'));
     await tester.pumpAndSettle();
 
     final slots = tester
@@ -2285,6 +2284,282 @@ void main() {
     final saved = await repos.programs.getById('p1');
     expect(saved!.slots.map((slot) => slot.text).toList(), ['Orphan', 'Next']);
     expect(saved.slots.map((slot) => slot.isAlt).toList(), [false, false]);
+  });
+
+  // #3121 F10: "Make primary" makes an alternate a planned dance again: it
+  // promotes the alternate to a planned dance of its own just after its group
+  // (Program.moveAlternateOutOfGroup, the primitive #3134's drag dialog uses),
+  // and the group's other alternates stay with their primary. "Swap with
+  // primary" is the old #1236 swap, renamed.
+  group('Make primary and Swap with primary (#3121 F10)', () {
+    /// The builder's working slots as text, an alternate's marked `*`.
+    List<String> order(WidgetTester tester) => [
+      for (final s
+          in tester
+              .widget<ProgramSlotListEditor>(find.byType(ProgramSlotListEditor))
+              .slots)
+        s.isAlt ? '${s.text}*' : s.text!,
+    ];
+
+    List<ProgramSlot> slotsOf(List<String> spec) => [
+      for (var i = 0; i < spec.length; i++)
+        ProgramSlot(
+          id: 'id-${spec[i].replaceAll('*', '')}',
+          position: i,
+          text: spec[i].replaceAll('*', ''),
+          isAlt: spec[i].endsWith('*'),
+        ),
+    ];
+
+    Future<void> choose(
+      WidgetTester tester,
+      CompendiumRepositories repos,
+      List<String> spec,
+      int index,
+      String item,
+    ) async {
+      await repos.programs.create(
+        _program(id: 'p1', title: 'Night', slots: slotsOf(spec)),
+      );
+      await _pumpBuilder(tester, repos, programId: 'p1');
+      await tester.tap(find.byKey(ValueKey('slot-$index-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(item));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Make primary puts the alternate after its group, keeping '
+        'the primary and the other alternates', (tester) async {
+      final repos = openTestRepositories();
+      // The issue's example: 1 A · 2 B (→ C, → D) · 3 E.
+      await choose(
+        tester,
+        repos,
+        ['A', 'B', 'C*', 'D*', 'E'],
+        2,
+        'Make primary',
+      );
+      expect(order(tester), ['A', 'B', 'D*', 'C', 'E']);
+
+      await tester.tap(find.byKey(const ValueKey('save-program')));
+      await tester.pumpAndSettle();
+      final saved = await repos.programs.getById('p1');
+      expect(
+        [for (final s in saved!.slots) s.isAlt ? '${s.text}*' : s.text],
+        ['A', 'B', 'D*', 'C', 'E'],
+      );
+      expect(saved.slots.map((s) => s.position).toList(), [0, 1, 2, 3, 4]);
+    });
+
+    testWidgets('Swap with primary swaps the alternate with its primary', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await choose(
+        tester,
+        repos,
+        ['A', 'B', 'C*', 'D*', 'E'],
+        2,
+        'Swap with primary',
+      );
+      expect(order(tester), ['A', 'C', 'B*', 'D*', 'E']);
+    });
+
+    testWidgets('Make primary in the first position', (tester) async {
+      final repos = openTestRepositories();
+      await choose(tester, repos, ['B', 'C*', 'D*', 'E'], 2, 'Make primary');
+      expect(order(tester), ['B', 'C*', 'D', 'E']);
+    });
+
+    testWidgets('Make primary in the last position, with one alternate', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await choose(tester, repos, ['A', 'B', 'C*'], 2, 'Make primary');
+      expect(order(tester), ['A', 'B', 'C']);
+    });
+
+    testWidgets('Swap with primary in the first position, with one alternate', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await choose(tester, repos, ['B', 'C*', 'E'], 1, 'Swap with primary');
+      expect(order(tester), ['C', 'B*', 'E']);
+    });
+
+    testWidgets('an alternate offers both, a primary offers neither', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await choose(tester, repos, ['A', 'B*'], 1, 'Edit slot');
+      await tester.tap(find.byKey(const ValueKey('slot-edit-cancel')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('slot-1-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Make primary'), findsOneWidget);
+      expect(find.text('Swap with primary'), findsOneWidget);
+      expect(find.text('Mark as alternate'), findsNothing);
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('slot-0-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Mark as alternate'), findsOneWidget);
+      expect(find.text('Make primary'), findsNothing);
+      expect(find.text('Swap with primary'), findsNothing);
+    });
+
+    testWidgets('an orphaned alternate offers Make primary but nothing to '
+        'swap with', (tester) async {
+      final repos = openTestRepositories();
+      await choose(tester, repos, ['O*', 'N'], 0, 'Edit slot');
+      await tester.tap(find.byKey(const ValueKey('slot-edit-cancel')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('slot-0-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Make primary'), findsOneWidget);
+      expect(find.text('Swap with primary'), findsNothing);
+    });
+  });
+
+  // #3121 F11 (maintainer: option A): a break cannot be made an alternate
+  // from the builder. One that already is keeps counting as it does.
+  group('a break is never offered Mark as alternate (#3121 F11)', () {
+    testWidgets('the menu and the edit dialog leave it out on a break', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(
+        _program(
+          id: 'p1',
+          title: 'Night',
+          slots: [
+            ProgramSlot(id: 's0', position: 0, text: 'Opener'),
+            ProgramSlot(id: 'br', position: 1, text: Program.breakSlotText),
+            ProgramSlot(id: 's2', position: 2, text: 'Closer'),
+          ],
+        ),
+      );
+      await _pumpBuilder(tester, repos, programId: 'p1');
+
+      await tester.tap(find.byKey(const ValueKey('slot-1-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit slot'), findsOneWidget);
+      expect(find.text('Mark as alternate'), findsNothing);
+      await tester.tap(find.text('Edit slot'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('slot-edit-alt')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('slot-edit-cancel')));
+      await tester.pumpAndSettle();
+
+      // Positive control: the note above it still offers it.
+      await tester.tap(find.byKey(const ValueKey('slot-0-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Mark as alternate'), findsOneWidget);
+    });
+
+    testWidgets('an alternate note edited into the break becomes a primary', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(
+        _program(
+          id: 'p1',
+          title: 'Night',
+          slots: [
+            ProgramSlot(id: 's0', position: 0, text: 'Opener'),
+            ProgramSlot(id: 's1', position: 1, text: 'Maybe', isAlt: true),
+            ProgramSlot(id: 's2', position: 2, text: 'Closer'),
+          ],
+        ),
+      );
+      await _pumpBuilder(tester, repos, programId: 'p1');
+      await tester.tap(find.byKey(const ValueKey('slot-1-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit slot'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('slot-edit-note')),
+        Program.breakSlotText,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('slot-edit-alt')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('slot-edit-save')));
+      await tester.pumpAndSettle();
+      final slots = tester
+          .widget<ProgramSlotListEditor>(find.byType(ProgramSlotListEditor))
+          .slots;
+      expect(slots.map((s) => s.id).toList(), ['s0', 's1', 's2']);
+      expect(slots[1].isBreak, isTrue);
+      expect(slots.map((s) => s.isAlt).toList(), [false, false, false]);
+    });
+
+    testWidgets('an alternate break moved out of its group is not offered '
+        'Make alternate of', (tester) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(
+        _program(
+          id: 'p1',
+          title: 'Night',
+          slots: [
+            ProgramSlot(id: 's0', position: 0, text: 'A'),
+            ProgramSlot(id: 's1', position: 1, text: 'B'),
+            ProgramSlot(
+              id: 'br',
+              position: 2,
+              text: Program.breakSlotText,
+              isAlt: true,
+            ),
+          ],
+        ),
+      );
+      await _pumpBuilder(tester, repos, programId: 'p1');
+      await tester.tap(find.byKey(const ValueKey('slot-2-move-up')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('alt-move-out-dialog')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('alt-move-out-alternate')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('alt-move-out-primary')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an existing alternate break offers only Make primary', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(
+        _program(
+          id: 'p1',
+          title: 'Night',
+          slots: [
+            ProgramSlot(id: 's0', position: 0, text: 'Opener'),
+            ProgramSlot(
+              id: 'br',
+              position: 1,
+              text: Program.breakSlotText,
+              isAlt: true,
+            ),
+            ProgramSlot(id: 's2', position: 2, text: 'Closer'),
+          ],
+        ),
+      );
+      await _pumpBuilder(tester, repos, programId: 'p1');
+
+      await tester.tap(find.byKey(const ValueKey('slot-1-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Make primary'), findsOneWidget);
+      expect(find.text('Swap with primary'), findsNothing);
+      await tester.tap(find.text('Make primary'));
+      await tester.pumpAndSettle();
+      final slots = tester
+          .widget<ProgramSlotListEditor>(find.byType(ProgramSlotListEditor))
+          .slots;
+      expect(slots.map((s) => s.id).toList(), ['s0', 'br', 's2']);
+      expect(slots.map((s) => s.isAlt).toList(), [false, false, false]);
+    });
   });
 
   testWidgets('a leading alternate surfaces an orphaned_alt warning', (
@@ -2807,6 +3082,146 @@ void main() {
     expect(saved.slots[0].performedAt!.isUtc, isTrue);
     // Free-text slots are not stamped.
     expect(saved.slots[1].performedAt, isNull);
+  });
+
+  // #3121 P2: the builder's Mark all performed gives the same cue as the
+  // summary's when a position ends with both marks.
+  group('mark all performed and a position with both marks (#3121 P2)', () {
+    Future<CompendiumRepositories> seed() async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Chorus Jig'));
+      await repos.dances.create(_dance(id: 'd2', title: "Hull's Victory"));
+      await repos.programs.create(
+        _program(
+          id: 'p1',
+          title: 'Night',
+          slots: [
+            // Enough rows that the position starts out of view.
+            for (var i = 0; i < 40; i++)
+              ProgramSlot(id: 'f$i', position: i, text: 'Note $i'),
+            ProgramSlot(id: 's0', position: 40, danceId: 'd1'),
+            ProgramSlot(
+              id: 's1',
+              position: 41,
+              danceId: 'd2',
+              isAlt: true,
+              performedAt: DateTime.utc(2026, 1, 1, 20),
+            ),
+          ],
+        ),
+      );
+      return repos;
+    }
+
+    List<String> captureAnnouncements() {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final messages = <String>[];
+      messenger.setMockMessageHandler(SystemChannels.accessibility.name, (
+        message,
+      ) async {
+        final decoded = SystemChannels.accessibility.codec.decodeMessage(
+          message,
+        );
+        if (decoded is Map && decoded['data'] is Map) {
+          final text = (decoded['data'] as Map)['message'];
+          if (text is String) messages.add(text);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMessageHandler(
+          SystemChannels.accessibility.name,
+          null,
+        ),
+      );
+      return messages;
+    }
+
+    final row = find.byKey(const ValueKey('slot-s0'));
+    final review = find.byKey(const ValueKey('mark-all-review'));
+
+    testWidgets('the message says so, and Review scrolls to the position', (
+      tester,
+    ) async {
+      final announced = captureAnnouncements();
+      final repos = await seed();
+      await _pumpBuilder(
+        tester,
+        repos,
+        programId: 'p1',
+        size: const Size(1200, 900),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(
+          '1 position now has both the planned dance and its alternate '
+          'marked.',
+        ),
+        findsOneWidget,
+      );
+      expect(review, findsOneWidget);
+      expect(row.hitTestable(), findsNothing);
+      await tester.tap(review);
+      await tester.pumpAndSettle();
+      expect(row.hitTestable(), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+      expect(announced, contains(contains('Chorus Jig')));
+    });
+
+    // A short window leaves the whole slot list below the list's build
+    // extent, so the row is not in the tree until Review steps the list down
+    // to it.
+    testWidgets('Review reaches a row the list has not built yet', (
+      tester,
+    ) async {
+      final repos = await seed();
+      await _pumpBuilder(
+        tester,
+        repos,
+        programId: 'p1',
+        size: const Size(1200, 700),
+      );
+      await _expandMoreDetails(tester);
+
+      await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('slot-s0'), skipOffstage: false),
+        findsNothing,
+        reason: 'the row starts out unbuilt',
+      );
+      await tester.tap(review);
+      await tester.pumpAndSettle();
+      expect(row.hitTestable(), findsOneWidget);
+    });
+
+    // Mark all performed is on the Matrix tab's app bar too; Review takes the
+    // person to Build, where the slots are.
+    testWidgets('Review from the Matrix tab goes to Build and the position', (
+      tester,
+    ) async {
+      final announced = captureAnnouncements();
+      final repos = await seed();
+      await _pumpBuilder(
+        tester,
+        repos,
+        programId: 'p1',
+        size: const Size(1200, 900),
+      );
+      await tester.tap(find.byKey(const ValueKey('program-matrix-tab')));
+      await tester.pumpAndSettle();
+      expect(row, findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+      await tester.pumpAndSettle();
+      await tester.tap(review);
+      await tester.pumpAndSettle();
+      expect(row.hitTestable(), findsOneWidget);
+      expect(announced, contains(contains('Chorus Jig')));
+    });
   });
 
   // GIG-12 (maintainer decision 2026-10-29, with the note): Mark all

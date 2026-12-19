@@ -1,9 +1,13 @@
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/widgets/by_phrase_panel.dart';
+import 'package:compendium_app/l10n/app_localizations.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
 import '../support/l10n_harness.dart';
+import '../support/real_fonts.dart';
 import '../support/screen_size.dart';
 
 Future<void> _pump(
@@ -17,6 +21,10 @@ Future<void> _pump(
   // migration.
   Size? screenSize,
   Taxonomy? taxonomy,
+  double textScale = 1,
+  TextScaler? textScaler,
+  Locale? locale,
+  ThemeData? theme,
   required VoidCallback onChanged,
 }) async {
   if (screenSize != null) {
@@ -26,6 +34,14 @@ Future<void> _pump(
     MaterialApp(
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
+      locale: locale,
+      theme: theme,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: textScaler ?? TextScaler.linear(textScale)),
+        child: child!,
+      ),
       home: Scaffold(
         body: StatefulBuilder(
           builder: (context, setState) => SingleChildScrollView(
@@ -200,4 +216,107 @@ void main() {
     expect(selections.isEmpty, isTrue);
     expect(changes, 1);
   });
+
+  // #3121 F21 (maintainer): the two inputs read "Contains" and "Must not
+  // contain", the deciding words first; the phrase is the row's heading and
+  // follows the visible label in each field's accessible name.
+  group('Contains and Must not contain (#3121 F21)', () {
+    testWidgets('each phrase labels its inputs Contains and Must not contain, '
+        'and names the phrase to a screen reader', (tester) async {
+      await _pump(tester, selections: ByPhraseSelections(), onChanged: () {});
+      expect(find.text('Contains'), findsNWidgets(4));
+      expect(find.text('Must not contain'), findsNWidgets(4));
+      final handle = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(
+          find.descendant(
+            of: find.byKey(const ValueKey('match-A1-input-0')),
+            matching: find.byType(TextField),
+          ),
+        ),
+        isSemantics(
+          label: 'Contains, first phrase (usually A1)',
+          isTextField: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(
+          find.descendant(
+            of: find.byKey(const ValueKey('exclude-B2-input-0')),
+            matching: find.byType(TextField),
+          ),
+        ),
+        isSemantics(
+          label: 'Must not contain, fourth phrase (usually B2)',
+          isTextField: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    // Measured with the app's own fonts and theme: the Ahem test font draws
+    // every glyph a full em wide and would fail a label that fits. The
+    // nonlinear run scales small text as Android 14+ does: the 16sp label
+    // doubles while a number as large as the field's 260 barely grows.
+    for (final (name, scaler) in [
+      ('2x', const TextScaler.linear(2)),
+      ('nonlinear 2x', const _NonlinearScaler()),
+    ]) {
+      for (final locale in AppLocalizations.supportedLocales) {
+        testWidgets('at $name text on a 360dp phone neither label is cut short '
+            '(${locale.languageCode})', (tester) async {
+          await loadBundledFonts(tester);
+          final l10n = lookupAppLocalizations(locale);
+          await _pump(
+            tester,
+            selections: ByPhraseSelections(),
+            screenSize: const Size(360, 1600),
+            textScaler: scaler,
+            locale: locale,
+            theme: AppTheme.light,
+            onChanged: () {},
+          );
+          for (final label in [
+            l10n.collectionByPhraseContains,
+            l10n.collectionByPhraseMustNotContain,
+          ]) {
+            final paragraph = tester.renderObject<RenderParagraph>(
+              find
+                  .descendant(
+                    of: find.text(label).first,
+                    matching: find.byType(RichText),
+                    matchRoot: true,
+                  )
+                  .first,
+            );
+            expect(
+              paragraph.getMaxIntrinsicWidth(double.infinity),
+              lessThanOrEqualTo(paragraph.size.width + 0.5),
+              reason: '"$label" is ellipsized',
+            );
+            expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+          }
+        });
+      }
+    }
+  });
+}
+
+/// Doubles small sizes and leaves large ones nearly as they are, like the
+/// nonlinear font scaling of Android 14 and later.
+class _NonlinearScaler extends TextScaler {
+  const _NonlinearScaler();
+
+  @override
+  double scale(double fontSize) =>
+      fontSize <= 24 ? fontSize * 2 : fontSize + 24;
+
+  @override
+  double get textScaleFactor => 2;
+
+  @override
+  bool operator ==(Object other) => other is _NonlinearScaler;
+
+  @override
+  int get hashCode => (_NonlinearScaler).hashCode;
 }

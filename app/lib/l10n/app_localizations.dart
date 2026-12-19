@@ -8057,16 +8057,28 @@ abstract class AppLocalizations {
   /// **'{ordinal} (usually {label})'**
   String collectionByPhraseCaption(String ordinal, String label);
 
-  /// Accessible label for the 'figures match' input of a by-phrase row.
+  /// Visible label of a by-phrase row's first input: moves a dance's phrase must contain to match. The row's heading names the phrase.
   ///
   /// In en, this message translates to:
-  /// **'{caption}, figures match'**
+  /// **'Contains'**
+  String get collectionByPhraseContains;
+
+  /// Visible label of a by-phrase row's second input: moves a dance's phrase must not contain to match. The row's heading names the phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Must not contain'**
+  String get collectionByPhraseMustNotContain;
+
+  /// Accessible name of a by-phrase row's Contains input: the visible label (collectionByPhraseContains) first, then the phrase. Keep it starting with the visible label's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains, {caption}'**
   String collectionByPhraseFieldMatch(String caption);
 
-  /// Accessible label for the 'but do not match' input of a by-phrase row.
+  /// Accessible name of a by-phrase row's Must not contain input: the visible label (collectionByPhraseMustNotContain) first, then the phrase. Keep it starting with the visible label's words.
   ///
   /// In en, this message translates to:
-  /// **'{caption}, but do not match'**
+  /// **'Must not contain, {caption}'**
   String collectionByPhraseFieldExclude(String caption);
 
   /// Tooltip on a chosen-move chip that removes it from a by-phrase input.
@@ -10043,6 +10055,12 @@ abstract class AppLocalizations {
   /// **'Set list ({count, plural, =1{1 dance} other{{count} dances}})'**
   String programsSetListHeader(int count);
 
+  /// Heading of the program's set list when some numbered slots are notes rather than linked dances: the dances, then the notes (see programsDanceAndNoteCount).
+  ///
+  /// In en, this message translates to:
+  /// **'Set list ({dances, plural, =1{1 dance} other{{dances} dances}} · {notes, plural, =1{1 note} other{{notes} notes}})'**
+  String programsSetListHeaderWithNotes(int dances, int notes);
+
   /// Empty state shown under the set list heading when a program has no slots.
   ///
   /// In en, this message translates to:
@@ -10097,11 +10115,35 @@ abstract class AppLocalizations {
   /// **'Performed'**
   String get programsPerformed;
 
-  /// How many dances a program is planned for (alternates and the break are not counted), shown on the Programs list tile, the add-to-program sheet and the program builder's slot heading.
+  /// How many dances a program is planned for (alternates and the break are not counted), shown on the Programs list tile, the add-to-program sheet and the program builder's slot heading. With a note among the numbered slots, programsDanceAndNoteCount is shown instead.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 dance} other{{count} dances}}'**
   String programsDanceCount(int count);
+
+  /// A program's count when some numbered slots are notes (a waltz, an announcement, an unfilled placeholder) rather than linked dances: the dances, then the notes. Together they are the numbered slots. Shown where programsDanceCount is.
+  ///
+  /// In en, this message translates to:
+  /// **'{dances, plural, =1{1 dance} other{{dances} dances}} · {notes, plural, =1{1 note} other{{notes} notes}}'**
+  String programsDanceAndNoteCount(int dances, int notes);
+
+  /// Second line of the Mark all performed message when the planned dance it just marked has an alternate the caller had already marked performed: both now count as called. Shown with Review and Undo; nothing is blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 position now has both the planned dance and its alternate marked.} other{{count} positions now have both the planned dance and its alternate marked.}}'**
+  String programsMarkAllBothMarkedCue(int count);
+
+  /// Button beside Undo in the Mark all performed message: scrolls to the first position that now has both the planned dance and its alternate marked performed.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get programsMarkAllBothMarkedReview;
+
+  /// Screen-reader announcement after Review scrolls to a position whose planned dance and alternate are both marked performed.
+  ///
+  /// In en, this message translates to:
+  /// **'{dance} and its alternate are both marked performed.'**
+  String programsMarkAllBothMarkedRevealed(String dance);
 
   /// Fallback title for a free-text program slot that has no text yet.
   ///
@@ -10360,6 +10402,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Make primary'**
   String get programsMakePrimaryMenu;
+
+  /// Overflow menu item on an alternate slot: the alternate and the primary dance it is listed under trade places, so the alternate becomes the planned dance and the old primary its alternate.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap with primary'**
+  String get programsSwapWithPrimaryMenu;
 
   /// Overflow menu item to change a primary slot into an alternate slot.
   ///
@@ -10652,6 +10700,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dance\'s first figure'**
   String get programsMatrixLegendFirstFigure;
+
+  /// Program matrix legend entry (beside a dash) and compact-view heading for dances that have no structured figures, so their empty cells mean 'not transcribed', not 'move absent'.
+  ///
+  /// In en, this message translates to:
+  /// **'No structured figures'**
+  String get programsMatrixLegendNoFigures;
+
+  /// Screen-reader label of a program matrix row whose dance has no structured figures: the row's usual label, then this note.
+  ///
+  /// In en, this message translates to:
+  /// **'{row}, no structured figures'**
+  String programsMatrixRowNoFigures(String row);
+
+  /// Screen-reader label of a program matrix cell whose dance has no structured figures, said instead of 'not present' because nobody has transcribed its moves.
+  ///
+  /// In en, this message translates to:
+  /// **'{dance}, {move}: no structured figures'**
+  String programsMatrixCellNoFiguresSemantic(String dance, String move);
 
   /// Matrix legend label for the check marker: the dance uses the move.
   ///

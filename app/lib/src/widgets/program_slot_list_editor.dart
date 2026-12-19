@@ -112,15 +112,18 @@ class ProgramSlotListEditor extends StatefulWidget {
 
   /// Replace the slots with [reordered]: the same slots in a new order, some
   /// of them with `isAlt` changed when a stack's leading orphaned alternate
-  /// is kept whole or an alternate is moved out of its stack.
+  /// is kept whole or an alternate is moved out of its stack. An alternate
+  /// made primary from **Edit slot** also carries that dialog's edits.
   final void Function(List<ProgramSlot> reordered) onReorder;
 
   /// Replace the slot at [index] with [updated] (same id).
   final void Function(int index, ProgramSlot updated) onSlotChanged;
 
-  /// Atomically promote an alternate at [index] using the fully edited
-  /// [updated] slot. The parent swaps it with the nearest preceding primary,
-  /// preserving the promoted slot's edits and its own dirty/undo state.
+  /// Atomically **Swap with primary** (#1236): the alternate at [index],
+  /// as the fully edited [updated] slot, trades places with the nearest
+  /// preceding primary, preserving the promoted slot's edits and its own
+  /// dirty/undo state. **Make primary**, which keeps the primary and puts the
+  /// alternate after its group (#3121), goes through [onReorder] instead.
   final void Function(int index, ProgramSlot updated) onPromoteAlternate;
 
   /// A performed timestamp reserved by an active bulk Undo action. A manual
@@ -381,7 +384,13 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
             onMoveUp: _canMoveUp(stacks, i) ? () => _moveUp(i) : null,
             onMoveDown: _canMoveDown(stacks, i) ? () => _moveDown(i) : null,
             onEdit: () => _editSlot(i),
-            onToggleAlt: () => _toggleAlt(i),
+            onMarkAlternate: _canMarkAlternate(slots[i])
+                ? () => _markAlternate(i)
+                : null,
+            onMakePrimary: slots[i].isAlt ? () => _makePrimary(i) : null,
+            onSwapWithPrimary: _canSwapWithPrimary(slots, i)
+                ? () => _swapWithPrimary(i)
+                : null,
             onTogglePerformed: () => _togglePerformed(i),
             onRemove: () => _remove(i),
             onCreateDance: () => widget.onCreateDance(i),
@@ -602,8 +611,9 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
   /// Asks where the alternate at [index], taken out of its stack at stack
   /// boundary [gap], goes: a primary of its own there, or an alternate of the
   /// dance just above the boundary. That second choice is offered only when
-  /// the stack above is another stack, led by a primary other than the break.
-  /// Cancel leaves the program as it was.
+  /// the stack above is another stack, led by a primary other than the break,
+  /// and the slot moved is not itself a break (#3121 F11). Cancel leaves the
+  /// program as it was.
   Future<void> _moveAlternateOut(int index, int gap) async {
     final slots = widget.slots;
     final slot = slots[index];
@@ -611,8 +621,14 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
     final own = _stackOf(stacks, index);
     final above = gap > 0 && gap - 1 != own ? stacks[gap - 1].start : null;
     // Not the break, and not a leading run of orphaned alternates, which has
-    // no primary to be an alternate of.
-    final target = above != null && !slots[above].isBreak && !slots[above].isAlt
+    // no primary to be an alternate of. A break saved as an alternate is
+    // only ever made a primary: it is not made an alternate again (#3121
+    // F11).
+    final target =
+        above != null &&
+            !slot.isBreak &&
+            !slots[above].isBreak &&
+            !slots[above].isAlt
         ? above
         : null;
     final l10n = AppLocalizations.of(context);
@@ -672,17 +688,77 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
     );
   }
 
-  void _toggleAlt(int i) {
-    final slot = widget.slots[i];
+  /// Whether [slot] is offered **Mark as alternate**: a primary that is not
+  /// the break. A break is never made an alternate (#3121 F11, maintainer's
+  /// option A); one already saved as an alternate keeps counting as it did.
+  static bool _canMarkAlternate(ProgramSlot slot) =>
+      !slot.isAlt && !slot.isBreak;
+
+  /// Whether the alternate at [i] is offered **Swap with primary**: its
+  /// stack has a primary to trade places with, and neither is the break,
+  /// which a swap would make an alternate or a stack's primary.
+  static bool _canSwapWithPrimary(List<ProgramSlot> slots, int i) {
+    final slot = slots[i];
+    if (!slot.isAlt || slot.isBreak) return false;
+    final head = slots[Program.alternateGroupRange(slots, i).start];
+    return !head.isAlt && !head.isBreak;
+  }
+
+  void _markAlternate(int i) {
     final l10n = AppLocalizations.of(context);
-    if (slot.isAlt) {
-      widget.onPromoteAlternate(i, slot.copyWith(isAlt: false));
+    widget.onSlotChanged(i, widget.slots[i].copyWith(isAlt: true));
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      l10n.programsMarkedAlternate,
+      Directionality.maybeOf(context) ?? TextDirection.ltr,
+    );
+  }
+
+  /// **Make primary**: the alternate at [i], as [updated] (its edits from
+  /// Edit slot, or the slot as it is), becomes a planned dance of its own
+  /// just after its stack, by the same [Program.moveAlternateOutOfGroup] that
+  /// the drag dialog's Make primary uses (#3134). The stack's primary and
+  /// other alternates stay as they are. The first slot of a leading run of
+  /// orphaned alternates has no stack above it to leave, so it becomes a
+  /// primary where it is and the rest of the run its alternates.
+  void _makePrimary(int i, [ProgramSlot? updated]) {
+    final l10n = AppLocalizations.of(context);
+    final slots = [...widget.slots];
+    if (updated != null) slots[i] = updated.copyWith(isAlt: true);
+    final name = _slotTitle(l10n, slots[i]);
+    final stacks = Program.alternateGroupRanges(slots);
+    final g = _stackOf(stacks, i);
+    if (stacks[g].start == i) {
+      slots[i] = slots[i].copyWith(isAlt: false);
+      widget.onReorder(slots);
     } else {
-      widget.onSlotChanged(i, slot.copyWith(isAlt: true));
+      widget.onReorder(
+        Program.moveAlternateOutOfGroup(
+          slots,
+          i,
+          gap: g + 1,
+          asAlternate: false,
+        ),
+      );
     }
     SemanticsService.sendAnnouncement(
       View.of(context),
-      slot.isAlt ? l10n.programsMarkedPrimary : l10n.programsMarkedAlternate,
+      l10n.programsAltMovedOutPrimary(name),
+      Directionality.maybeOf(context) ?? TextDirection.ltr,
+    );
+  }
+
+  /// **Swap with primary** (#1236): the alternate at [i], as [updated],
+  /// trades places with its stack's primary ([onPromoteAlternate]).
+  void _swapWithPrimary(int i, [ProgramSlot? updated]) {
+    final l10n = AppLocalizations.of(context);
+    widget.onPromoteAlternate(
+      i,
+      (updated ?? widget.slots[i]).copyWith(isAlt: false),
+    );
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      l10n.programsMarkedPrimary,
       Directionality.maybeOf(context) ?? TextDirection.ltr,
     );
   }
@@ -742,10 +818,22 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
       animationStyle: AppMotion.styleFor(context),
     );
     if (result != null && mounted) {
+      // The list may have changed while the dialog was open: the edit goes
+      // to the slot it was made on, wherever that is now.
+      final at = widget.slots.indexWhere((s) => s.id == slot.id);
+      if (at < 0) return;
       if (slot.isAlt && !result.isAlt) {
-        widget.onPromoteAlternate(index, result);
+        // Unticking Alternate dance swaps, as it did before #3121, where a
+        // swap can be made; otherwise (an orphaned alternate, a stack led by
+        // the break, or a slot edited into the break) it makes the slot a
+        // primary, as the menu does.
+        if (_canSwapWithPrimary(widget.slots, at) && !result.isBreak) {
+          _swapWithPrimary(at, result);
+        } else {
+          _makePrimary(at, result);
+        }
       } else {
-        widget.onSlotChanged(index, result);
+        widget.onSlotChanged(at, result);
       }
     }
   }
@@ -806,7 +894,9 @@ class _SlotTile extends StatelessWidget {
     required this.onMoveUp,
     required this.onMoveDown,
     required this.onEdit,
-    required this.onToggleAlt,
+    required this.onMarkAlternate,
+    required this.onMakePrimary,
+    required this.onSwapWithPrimary,
     required this.onTogglePerformed,
     required this.onRemove,
     required this.onCreateDance,
@@ -866,7 +956,16 @@ class _SlotTile extends StatelessWidget {
   final VoidCallback? onMoveUp;
   final VoidCallback? onMoveDown;
   final VoidCallback onEdit;
-  final VoidCallback onToggleAlt;
+
+  /// **Mark as alternate**, or `null` where it is not offered (an alternate,
+  /// or the break).
+  final VoidCallback? onMarkAlternate;
+
+  /// **Make primary**, or `null` on a primary.
+  final VoidCallback? onMakePrimary;
+
+  /// **Swap with primary**, or `null` where there is no primary to swap with.
+  final VoidCallback? onSwapWithPrimary;
   final VoidCallback onTogglePerformed;
   final VoidCallback onRemove;
 
@@ -1193,8 +1292,12 @@ class _SlotTile extends StatelessWidget {
                         onAddDanceAfter?.call();
                       case 'edit':
                         onEdit();
-                      case 'alt':
-                        onToggleAlt();
+                      case 'mark_alternate':
+                        onMarkAlternate?.call();
+                      case 'make_primary':
+                        onMakePrimary?.call();
+                      case 'swap_primary':
+                        onSwapWithPrimary?.call();
                       case 'performed':
                         onTogglePerformed();
                       case 'create_dance':
@@ -1286,18 +1389,36 @@ class _SlotTile extends StatelessWidget {
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
-                    PopupMenuItem(
-                      value: 'alt',
-                      child: ListTile(
-                        leading: const Icon(Icons.alt_route),
-                        title: Text(
-                          slot.isAlt
-                              ? l10n.programsMakePrimaryMenu
-                              : l10n.programsMarkAlternateMenu,
+                    if (onMarkAlternate != null)
+                      PopupMenuItem(
+                        key: ValueKey('slot-$index-mark-alternate'),
+                        value: 'mark_alternate',
+                        child: ListTile(
+                          leading: const Icon(Icons.alt_route),
+                          title: Text(l10n.programsMarkAlternateMenu),
+                          contentPadding: EdgeInsets.zero,
                         ),
-                        contentPadding: EdgeInsets.zero,
                       ),
-                    ),
+                    if (onMakePrimary != null)
+                      PopupMenuItem(
+                        key: ValueKey('slot-$index-make-primary'),
+                        value: 'make_primary',
+                        child: ListTile(
+                          leading: const Icon(Icons.alt_route),
+                          title: Text(l10n.programsMakePrimaryMenu),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                    if (onSwapWithPrimary != null)
+                      PopupMenuItem(
+                        key: ValueKey('slot-$index-swap-primary'),
+                        value: 'swap_primary',
+                        child: ListTile(
+                          leading: const Icon(Icons.swap_vert),
+                          title: Text(l10n.programsSwapWithPrimaryMenu),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
                     PopupMenuItem(
                       value: 'performed',
                       child: ListTile(
@@ -1420,6 +1541,12 @@ class _SlotEditDialogState extends State<_SlotEditDialog> {
         ),
       );
 
+  /// Whether the dialog offers **Alternate dance**: not on a break, which is
+  /// never made an alternate (#3121 F11). A break already saved as one keeps
+  /// the box, so it can be unticked.
+  bool get _offersAlternate =>
+      !_isBreakNote || (widget.slot.isAlt && widget.slot.isBreak);
+
   @override
   void dispose() {
     _note.dispose();
@@ -1506,7 +1633,7 @@ class _SlotEditDialogState extends State<_SlotEditDialog> {
       isPurgedDance: _danceId == null && noteText == widget.slot.text
           ? widget.slot.isPurgedDance
           : false,
-      isAlt: _isAlt,
+      isAlt: _isAlt && _offersAlternate,
       guestCaller: guestText.isEmpty ? null : guestText,
       walkthroughMinutes: walkthroughMinutes,
       danceMinutes: danceMinutes,
@@ -1642,15 +1769,17 @@ class _SlotEditDialogState extends State<_SlotEditDialog> {
                   border: const OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 4),
-              CheckboxListTile(
-                key: const ValueKey('slot-edit-alt'),
-                contentPadding: EdgeInsets.zero,
-                value: _isAlt,
-                onChanged: (v) => setState(() => _isAlt = v ?? false),
-                title: Text(l10n.programsAlternateDanceTitle),
-                subtitle: Text(l10n.programsAlternateDanceSubtitle),
-              ),
+              if (_offersAlternate) ...[
+                const SizedBox(height: 4),
+                CheckboxListTile(
+                  key: const ValueKey('slot-edit-alt'),
+                  contentPadding: EdgeInsets.zero,
+                  value: _isAlt,
+                  onChanged: (v) => setState(() => _isAlt = v ?? false),
+                  title: Text(l10n.programsAlternateDanceTitle),
+                  subtitle: Text(l10n.programsAlternateDanceSubtitle),
+                ),
+              ],
             ],
           ),
         ),

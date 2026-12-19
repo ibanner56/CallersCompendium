@@ -7,6 +7,7 @@ import '../data/regional_formats.dart';
 import '../data/venue_label.dart';
 import '../theme/app_spacing.dart';
 import 'program_status_chip.dart';
+import '../utils/program_count_label.dart';
 
 /// The program count above which [AddToProgramList] shows its search field
 /// (`docs/design/add-to-program-sheet.md` §4.1: "above about 8"). At roughly
@@ -312,7 +313,7 @@ class _AddToProgramListState extends State<AddToProgramList> {
     // The venue is shown because search matches it: a row that appears for text
     // it does not display looks like a wrong result.
     final venueLabel = resolveVenueLabel(program, widget.venuesById);
-    final countLabel = l10n.programsDanceCount(program.plannedDanceCount);
+    final countLabel = programCountLabel(l10n, program.slots);
     final heldCount = program.danceSlotCount(widget.danceId);
     final heldLabel = heldCount == 0
         ? null
