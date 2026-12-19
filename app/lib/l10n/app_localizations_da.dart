@@ -4880,6 +4880,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'Kunne ikke køre søgningen. Intet blev ændret. Prøv igen.';
 
   @override
+  String collectionSavedNotInResults(String title) {
+    return 'Not in these results: $title. Your search or filters leave it out.';
+  }
+
+  @override
   String get collectionNoResults => 'Ingen danse matcher din søgning.';
 
   @override

@@ -4655,6 +4655,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get collectionSearchError => '検索を実行できませんでした。何も変更されていません。もう一度お試しください。';
 
   @override
+  String collectionSavedNotInResults(String title) {
+    return 'Not in these results: $title. Your search or filters leave it out.';
+  }
+
+  @override
   String get collectionNoResults => '検索に一致するダンスがありません。';
 
   @override

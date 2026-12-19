@@ -683,6 +683,12 @@ class _DanceListScreenState extends State<DanceListScreen>
     if (!identical(widget.contraDbOnline, oldWidget.contraDbOnline)) {
       _contraDb = widget.contraDbOnline ?? ContraDbOnline();
     }
+    // Another dance chosen: the one the notice names is no longer the one in
+    // hand.
+    if (widget.selectedDanceId != oldWidget.selectedDanceId &&
+        widget.selectedDanceId != _savedLeftOutId) {
+      _savedLeftOutId = null;
+    }
   }
 
   /// Reacts to an app-level tag request (issue #414) by adding the tag to the current search ([_applyExternalTagFilter]).
@@ -3300,14 +3306,21 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// and [_results] lacks is one the search leaves out.
   CollectionData? _searchedData;
 
+  /// A dance just saved that the search or filters leave out (#3122 P7), which
+  /// the list names above its rows ([_buildSavedLeftOutNotice]) until the
+  /// dance is listed again or another dance is chosen.
+  String? _savedLeftOutId;
+
   @override
   void revealDance(String danceId) {
     // The search after a save can complete before the request arrives (the
     // save is written before the editor closes), so a dance it already left
     // out is dropped here; otherwise the next search would scroll to it.
     _revealGen++;
-    _revealId = _leftOutBySearch(danceId) ? null : danceId;
+    final leftOut = _leftOutBySearch(danceId);
+    _revealId = leftOut ? null : danceId;
     _revealSearchesLeft = _revealSearchBudget;
+    setState(() => _savedLeftOutId = leftOut ? danceId : null);
     _scheduleRevealIfListed();
   }
 
@@ -3327,10 +3340,16 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// if the search left the dance out or the request has waited long enough,
   /// and starts the scroll if the dance is listed.
   void _onSearchCompletedForReveal() {
+    // The saved dance the notice names is listed again: nothing to say.
+    if (_savedLeftOutId case final saved?
+        when _results.any((e) => e.dance.id == saved)) {
+      setState(() => _savedLeftOutId = null);
+    }
     final id = _revealId;
     if (id == null) return;
     if (_leftOutBySearch(id)) {
       _cancelReveal();
+      setState(() => _savedLeftOutId = id);
       return;
     }
     if (_results.any((e) => e.dance.id == id)) {
@@ -3527,6 +3546,8 @@ class _DanceListScreenState extends State<DanceListScreen>
         builder: (_) => DanceDetailScreen(
           danceId: danceId,
           onReimport: _beginReimportRoute,
+          // An edit can take the dance out of the results: the list says so.
+          onSaved: revealDance,
         ),
       ),
     );
@@ -3818,6 +3839,7 @@ class _DanceListScreenState extends State<DanceListScreen>
                     else ...[
                       if (_onlyTheSampleDance(data) && !_hasActiveQuery)
                         _buildImportCardSliver(),
+                      ?_buildSavedLeftOutNotice(),
                       _buildResultsSliver(),
                     ],
                     // Lets the last row scroll clear of the floating New dance.
@@ -4380,6 +4402,56 @@ class _DanceListScreenState extends State<DanceListScreen>
     );
   }
 
+  /// The line that names a dance just saved that the search or filters leave
+  /// out ([_savedLeftOutId]), so its absence from the list is explained, not
+  /// a mystery (#3122 P7). Announced once, as it appears. Null while there is
+  /// nothing to say.
+  Widget? _buildSavedLeftOutNotice() {
+    final id = _savedLeftOutId;
+    final dance = id == null ? null : _searchedData?.dancesById[id];
+    if (dance == null) return null;
+    final theme = Theme.of(context);
+    return SliverToBoxAdapter(
+      child: _NotTheResultList(
+        child: Semantics(
+          liveRegion: true,
+          child: Padding(
+            key: const ValueKey('collection-saved-not-in-results'),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.md,
+              AppSpacing.xs,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: Icon(
+                    Icons.info_outline,
+                    size: 18,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    AppLocalizations.of(
+                      context,
+                    ).collectionSavedNotInResults(dance.title),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildResultsSliver() {
     final l10n = AppLocalizations.of(context);
     if (_searchError != null) {
@@ -4631,11 +4703,16 @@ class _DanceListScreenState extends State<DanceListScreen>
           ? () => _toggleSelected(entry.dance.id)
           : widget.onSelectDance != null
           ? () {
-              // The user picked a row: a pending reveal no longer applies.
+              // The user picked a row: a pending reveal no longer applies,
+              // nor does a notice about another dance.
               _cancelReveal();
+              setState(() => _savedLeftOutId = null);
               widget.onSelectDance!(entry.dance.id);
             }
-          : () => _pushDanceDetail(entry.dance.id),
+          : () {
+              setState(() => _savedLeftOutId = null);
+              _pushDanceDetail(entry.dance.id);
+            },
     );
     // Swipe-to-delete is disabled while selecting to avoid gesture
     // conflicts with tap-to-toggle.

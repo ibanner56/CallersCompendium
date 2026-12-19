@@ -7517,6 +7517,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t run the search. Nothing was changed. Try again.'**
   String get collectionSearchError;
 
+  /// One line above the Collection's results after the user saves a dance (a new one, or an edit) that the current search or filters leave out, so its absence from the list is explained. It stays until the dance is listed again or another dance is chosen (#3122). {title} is the dance's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in these results: {title}. Your search or filters leave it out.'**
+  String collectionSavedNotInResults(String title);
+
   /// Empty-state message when the local search returns no dances.
   ///
   /// In en, this message translates to:

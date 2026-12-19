@@ -4948,6 +4948,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de lancer la recherche. Rien n’a été modifié. Réessayez.';
 
   @override
+  String collectionSavedNotInResults(String title) {
+    return 'Not in these results: $title. Your search or filters leave it out.';
+  }
+
+  @override
   String get collectionNoResults =>
       'Aucune danse ne correspond à votre recherche.';
 

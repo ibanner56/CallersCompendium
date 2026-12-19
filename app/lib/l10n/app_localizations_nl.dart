@@ -4907,6 +4907,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'De zoekopdracht kon niet worden uitgevoerd. Er is niets gewijzigd. Probeer het opnieuw.';
 
   @override
+  String collectionSavedNotInResults(String title) {
+    return 'Not in these results: $title. Your search or filters leave it out.';
+  }
+
+  @override
   String get collectionNoResults =>
       'Geen dansen komen overeen met je zoekopdracht.';
 

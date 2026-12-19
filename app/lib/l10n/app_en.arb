@@ -6322,6 +6322,16 @@
   "@collectionSearchError": {
     "description": "Message shown when the local search fails."
   },
+  "collectionSavedNotInResults": "Not in these results: {title}. Your search or filters leave it out.",
+  "@collectionSavedNotInResults": {
+    "description": "One line above the Collection's results after the user saves a dance (a new one, or an edit) that the current search or filters leave out, so its absence from the list is explained. It stays until the dance is listed again or another dance is chosen (#3122). {title} is the dance's title.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Chorus Jig"
+      }
+    }
+  },
   "collectionNoResults": "No dances match your search.",
   "@collectionNoResults": {
     "description": "Empty-state message when the local search returns no dances."

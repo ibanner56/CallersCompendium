@@ -4844,6 +4844,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t run the search. Nothing was changed. Try again.';
 
   @override
+  String collectionSavedNotInResults(String title) {
+    return 'Not in these results: $title. Your search or filters leave it out.';
+  }
+
+  @override
   String get collectionNoResults => 'No dances match your search.';
 
   @override
