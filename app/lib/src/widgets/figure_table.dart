@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'bar_timing.dart';
+import 'emphasis_text.dart';
 import 'figure_count.dart';
 import '../data/verbose_figure_rendering_scope.dart';
 import '../data/capitalize_figures_scope.dart';
@@ -109,6 +110,10 @@ class FigureTable extends StatelessWidget {
             );
     }
 
+    String substitute(String text) => canonicalDiscouragedTerms
+        ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(text, dialect)
+        : renderer.renderFreeText(text, dialect);
+
     String? lastLabel;
     var isFirstRowInSection = true;
     for (final sf in sectioned) {
@@ -121,23 +126,30 @@ class FigureTable extends StatelessWidget {
       if (!isFirstRowInSection) {
         rows.add(const Divider(height: 1));
       }
+      final text = renderSummary(sf.figure, decimals: decimals);
+      // A note and a custom figure's own text are the caller's words, so they
+      // may carry `*bold*` and `_underline_`, drawn as Perform draws them
+      // (#3120 P9). A custom figure drawn from a user figure's wording is not
+      // its own text, so it stays as rendered.
+      final customText = sf.figure.isCustom
+          ? (sf.figure.params['text'] as String?)?.trim() ?? ''
+          : '';
+      final rawNote = sf.figure.note?.trim() ?? '';
       rows.add(
         FigureStartScope(
           startBeat: sf.startBeat,
           child: _FigureRow(
-            text: renderSummary(sf.figure, decimals: decimals),
+            text: text,
             verboseText: renderSummary(sf.figure, verbose: true),
             showVerbose: verbose,
             beats: sf.figure.beats,
             progression: sf.figure.progression,
-            note: sf.figure.note == null
+            mainSpans: customText.isNotEmpty && substitute(customText) == text
+                ? substitutedEmphasisSpans(customText, substitute)
+                : null,
+            noteSpans: rawNote.isEmpty
                 ? null
-                : canonicalDiscouragedTerms
-                ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(
-                    sf.figure.note!,
-                    dialect,
-                  )
-                : renderer.renderFreeText(sf.figure.note!, dialect),
+                : substitutedEmphasisSpans(rawNote, substitute),
             isImportGap:
                 sf.figure.isCustom &&
                 sf.figure.customOrigin == CustomOrigin.importGap,
@@ -185,7 +197,8 @@ class _FigureRow extends StatelessWidget {
     required this.showVerbose,
     required this.beats,
     required this.progression,
-    required this.note,
+    required this.mainSpans,
+    required this.noteSpans,
     required this.isImportGap,
   });
 
@@ -202,7 +215,14 @@ class _FigureRow extends StatelessWidget {
   final bool showVerbose;
   final int beats;
   final bool progression;
-  final String? note;
+
+  /// A custom figure's own text as emphasis runs, dialect applied, drawn in
+  /// place of [text] and [verboseText] (they are the same words); `null` for
+  /// any other figure.
+  final List<EmphasisSpan>? mainSpans;
+
+  /// The figure's note as emphasis runs, dialect applied, or `null` for none.
+  final List<EmphasisSpan>? noteSpans;
 
   /// Whether this is a parser-gap custom figure ([CustomOrigin.importGap]),
   /// which gets a badge + subtle row shading.
@@ -215,13 +235,17 @@ class _FigureRow extends StatelessWidget {
     // In the format chosen for the dance's form (#2231); in bars for an
     // English dance by default (ADR-006 §5.5).
     final countLabel = figureCountLabel(context, beats);
+    final capitalize = CapitalizeFiguresScope.of(context);
+    final main = mainSpans;
+    final notes = noteSpans;
+    final note = notes == null ? '' : emphasisPlainText(notes).trim();
+    // The marks are drawn, not spoken: a screen reader hears the words.
     final semanticsLabel = [
-      verboseText,
+      main == null ? verboseText : emphasisPlainText(main),
       if (isImportGap) l10n.importGapMessage,
       if (progression) l10n.danceFigureProgressionSemantic,
       figureCountSemantics(context, beats),
-      if (note != null && note!.trim().isNotEmpty)
-        l10n.danceFigureNote(note!.trim()),
+      if (note.isNotEmpty) l10n.danceFigureNote(note),
     ].join(', ');
     return Semantics(
       label: semanticsLabel,
@@ -268,23 +292,27 @@ class _FigureRow extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SelectableLine(
-                          child: Text(
-                            capitalizeFirstLetter(
-                              showVerbose ? verboseText : text,
-                              capitalize: CapitalizeFiguresScope.of(context),
-                            ),
+                        if (main != null)
+                          _EmphasisLine(
+                            spans: capitalizedEmphasisLead(main, capitalize),
                             style: theme.textTheme.bodyLarge,
-                          ),
-                        ),
-                        if (note != null && note!.trim().isNotEmpty)
+                          )
+                        else
                           SelectableLine(
                             child: Text(
-                              note!.trim(),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                fontStyle: FontStyle.italic,
-                                color: theme.colorScheme.onSurfaceVariant,
+                              capitalizeFirstLetter(
+                                showVerbose ? verboseText : text,
+                                capitalize: capitalize,
                               ),
+                              style: theme.textTheme.bodyLarge,
+                            ),
+                          ),
+                        if (notes != null && note.isNotEmpty)
+                          _EmphasisLine(
+                            spans: notes,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontStyle: FontStyle.italic,
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                       ],
@@ -304,4 +332,19 @@ class _FigureRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A line of the caller's own words with its emphasis drawn: the marks show as
+/// bold and underline, and a copy writes them back (#3120 P9).
+class _EmphasisLine extends StatelessWidget {
+  const _EmphasisLine({required this.spans, required this.style});
+
+  final List<EmphasisSpan> spans;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => SelectableLine(
+    copyText: (start, end) => emphasisMarkup(spans, start, end),
+    child: Text.rich(emphasisTextSpan(spans), style: style),
+  );
 }

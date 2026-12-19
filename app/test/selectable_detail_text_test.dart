@@ -295,8 +295,8 @@ void main() {
           ('swing ', false, false),
           ('hard', true, false),
         ]);
-        expect(runs(tester, 'Slowly forward'), [
-          ('Slowly', false, true),
+        expect(runs(tester, 'slowly forward'), [
+          ('slowly', false, true),
           (' forward', false, false),
         ]);
         expect(find.textContaining('*'), findsNothing);
@@ -310,11 +310,12 @@ void main() {
       final handle = tester.ensureSemantics();
       await pumpTable(tester);
       final labels = [
-        for (final node in find
-            .byWidgetPredicate(
-              (w) => w is Semantics && (w.properties.label ?? '') != '',
-            )
-            .evaluate())
+        for (final node
+            in find
+                .byWidgetPredicate(
+                  (w) => w is Semantics && (w.properties.label ?? '') != '',
+                )
+                .evaluate())
           (node.widget as Semantics).properties.label!,
       ];
       expect(labels.where((l) => l.contains('swing hard')), hasLength(1));
@@ -330,7 +331,7 @@ void main() {
       final copied = await _copyAll(tester, find.text('swing hard'));
       final lines = copied.trim().split('\n');
       expect(lines, contains('swing *hard*'));
-      expect(lines, contains('_Slowly_ forward'));
+      expect(lines, contains('_slowly_ forward'));
     });
   });
 
