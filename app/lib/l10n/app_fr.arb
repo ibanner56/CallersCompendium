@@ -3508,17 +3508,17 @@
   "@settingsShowProgramSlotCallerNotesSubtitle": {
     "x-sourceSha256": "d3d7906907ed4a49509bad69a58ec24c1e2e2eacadece45075e7131c881e964a"
   },
-  "settingsGeneralCallingHistoryHeader": "Historique d’appel",
-  "@settingsGeneralCallingHistoryHeader": {
-    "x-sourceSha256": "c031a28388c659300d676a3d5637c3824e7e7ef28ae0c47cbf75e35b1eb700f1"
+  "settingsCallingHistoryWhatCountsHeader": "Historique d’appel : ce qui compte",
+  "@settingsCallingHistoryWhatCountsHeader": {
+    "x-sourceSha256": "c87e13be0e2fed3fc769254a1f9c7709658fc691e53d478db1bf31ac1bbae4bd"
   },
   "settingsGeneralRequirePerformedForHistoryTitle": "Exiger « marquer comme joué » pour l’historique d’appel",
   "@settingsGeneralRequirePerformedForHistoryTitle": {
     "x-sourceSha256": "c229e5493c13424977f1ffd0e094821fb9822043e8210e315b0a45629debb6ee"
   },
-  "settingsGeneralRequirePerformedForHistorySubtitle": "Détermine ce qui compte comme appelé. Activé : seuls les créneaux marqués comme joués comptent partout où l’historique d’appel est lu : la liste d’historique, le compteur ×N, le filtre Appelé et le tri par dernier appel. Désactivé : un créneau compte dès que son programme contient la danse. Prioritaire sur les quatre réglages ci-dessous.",
+  "settingsGeneralRequirePerformedForHistorySubtitle": "Détermine ce qui compte comme appelé. Activé : seuls les créneaux marqués comme joués comptent partout où l’historique d’appel est lu : la liste d’historique, le compteur ×N, le filtre Appelé et le tri par dernier appel. Désactivé : un créneau compte dès que son programme contient la danse. Un créneau exclu ainsi reste exclu, quels que soient les réglages de datation et de tri.",
   "@settingsGeneralRequirePerformedForHistorySubtitle": {
-    "x-sourceSha256": "c57fe5cbb3c3e81580b073a7def34a5ccd59ff6da81979456fb4a0441168d663"
+    "x-sourceSha256": "ef1a3fafc5c508380025bbe84b887cc69eb903e4b73c65aed6fa09a9a101dfb5"
   },
   "settingsGeneralShowPerformedTogglesTitle": "Afficher les commutateurs « marquer comme joué »",
   "@settingsGeneralShowPerformedTogglesTitle": {
@@ -3540,13 +3540,17 @@
   "@settingsGeneralRequireEventDateForHistoryTitle": {
     "x-sourceSha256": "f62790f3e48e6bd9f8b81f3fee8782bbeba76923cdb1d175e50df7d053afe6a2"
   },
-  "settingsGeneralRequireEventDateForHistorySubtitle": "Détermine ce qui compte comme appelé. Activé : un programme sans date d’événement ne compte nulle part dans l’historique d’appel tant que vous ne lui en donnez pas une. Les programmes dupliqués et reçus arrivent sans date. Désactivé : un programme compte, qu’il ait une date ou non. Prioritaire sur les quatre réglages ci-dessous.",
+  "settingsGeneralRequireEventDateForHistorySubtitle": "Détermine ce qui compte comme appelé. Activé : un programme sans date d’événement ne compte nulle part dans l’historique d’appel tant que vous ne lui en donnez pas une. Les programmes dupliqués et reçus arrivent sans date. Désactivé : un programme compte, qu’il ait une date ou non. Un programme exclu ainsi reste exclu, quels que soient les réglages de datation et de tri.",
   "@settingsGeneralRequireEventDateForHistorySubtitle": {
-    "x-sourceSha256": "28cda7212851d084501c8744628b7097b330c4442b65eccc7e660c867a0b3956"
+    "x-sourceSha256": "8fd6db7fa202a2d2079e8b78b79278974fc073daf82e1fe40ac630701a32af22"
   },
-  "settingsTrackingHeader": "Récence et ordre de l’historique",
-  "@settingsTrackingHeader": {
-    "x-sourceSha256": "618f36841e967c647d75bbaeeb13d209487f073872d4c75657e09cbef7990166"
+  "settingsCallingHistoryDateSortHeader": "Historique d’appel : datation et tri",
+  "@settingsCallingHistoryDateSortHeader": {
+    "x-sourceSha256": "65faddaafb4e0b97f6b0e494edd2798a33f70f8ca17b370258d05440166c32a4"
+  },
+  "settingsCallingHistoryProgramControlsHeader": "Historique d’appel : commandes d’un programme",
+  "@settingsCallingHistoryProgramControlsHeader": {
+    "x-sourceSha256": "8fc8e005c5a888e36173ac1633ac636c098b37061d562e46ea31854787e17e54"
   },
   "settingsRecencyRequireEventDateTitle": "La récence ne compte que les programmes datés",
   "@settingsRecencyRequireEventDateTitle": {
@@ -5848,6 +5852,10 @@
   "@callingHistoryRequireMarksHelp": {
     "x-sourceSha256": "b2038c6198a0b1d90cf8312273e434db90ad60c6c6b13c8987544a2ca22ccec5"
   },
+  "callingHistoryRequireMarksOnHelp": "Exiger « marquer comme joué » pour l’historique d’appel est activé : seuls les créneaux marqués comptent. Cela change les éléments inclus ; aucune marque n’est ajoutée ni supprimée.",
+  "@callingHistoryRequireMarksOnHelp": {
+    "x-sourceSha256": "484762e21f6ac0b923bd3aebaa5b264eb8879ecb662029883849f4bd66fc0467"
+  },
   "callingHistoryPrimaryRule": "Les créneaux principaux comptent sans marque de jeu ; les alternatives ne comptent que si elles sont marquées.",
   "@callingHistoryPrimaryRule": {
     "x-sourceSha256": "78f1f068cd98e787e021facd2274229cbcc11a67e5c216a8b8fa41c06bb44d1d"
@@ -5887,6 +5895,10 @@
   "danceCallingHistoryEmpty": "Pas encore inclus dans un programme.",
   "@danceCallingHistoryEmpty": {
     "x-sourceSha256": "05283fd1209490c845bc66f2df15365833619fea0568f7aed1fb95e7de1d67b0"
+  },
+  "danceCallingHistoryNoneCounts": "{count, plural, =1{Dans {count} programme, mais il ne compte pas selon vos réglages d’historique d’appel.} other{Dans {count} programmes, mais aucun ne compte selon vos réglages d’historique d’appel.}} À propos de l’historique d’appel explique pourquoi.",
+  "@danceCallingHistoryNoneCounts": {
+    "x-sourceSha256": "7b94311e9fdd8619ecebe87a8bf1e9f2085ae4886528025fc1d129fe4ee30452"
   },
   "danceCallingHistoryError": "Impossible de charger l’historique des appels. Rien n’a été modifié. Réessayez.",
   "@danceCallingHistoryError": {
@@ -10242,9 +10254,9 @@
   "@danceEditorChoreographerDetailsTitle": {
     "x-sourceSha256": "37df1019715359df173fa9d26d75e501c4a6f3c840f28a9320cc171621656ed8"
   },
-  "danceEditorChoreographerDetailsIntro": "Ces détails sont partagés entre toutes les danses créditées à cet auteur. L’e-mail, le lieu et la mention « décédé(e) » sont privés — stockés uniquement sur cet appareil, jamais partagés ni exportés.",
+  "danceEditorChoreographerDetailsIntro": "Ces détails sont partagés entre toutes les danses créditées à cet auteur. L’e-mail, le lieu et la mention « décédé(e) » sont privés : ils ne figurent dans rien de ce que vous partagez, ni dans la synchronisation des appareils. Votre propre sauvegarde les contient.",
   "@danceEditorChoreographerDetailsIntro": {
-    "x-sourceSha256": "2f019ad38a0c76ed265a40383c91046bfac31624abeaa26d381d7c6617613e69"
+    "x-sourceSha256": "f51d7182d06fb2ce127677e4bcf524c9c6faed7d80af0a444f38a80217108131"
   },
   "danceEditorNameRequiredLabel": "Nom",
   "@danceEditorNameRequiredLabel": {

@@ -162,7 +162,16 @@ void main() {
     expect(find.text('Cancel'), findsOneWidget);
     // Privacy / shared-entity helper copy.
     expect(find.textContaining('shared'), findsOneWidget);
-    expect(find.textContaining('never shared or exported'), findsOneWidget);
+    // #3116: the backup does include them, so the copy must not say "never
+    // exported"; it names what leaves them out and what keeps them.
+    expect(find.textContaining('never shared or exported'), findsNothing);
+    expect(
+      find.textContaining(
+        'not included in anything you share or in Device Sync. Your own '
+        'backup includes them.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('saving returns updated email/location/deceased', (tester) async {

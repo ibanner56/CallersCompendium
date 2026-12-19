@@ -11,8 +11,9 @@ import '../../theme/app_spacing.dart';
 import '../../widgets/calling_history_explanation.dart';
 
 /// The dance-detail screen's **Calling history** section: the programs that
-/// include this dance, its first/second-half calling stats, and the empty state
-/// when it has never been called.
+/// count toward this dance's history, its first/second-half calling stats, and
+/// the empty state when none does — which says whether the dance is in no
+/// program or in programs the calling history settings leave out (#3116).
 ///
 /// ## This is the app-side reference implementation for issue #768
 ///
@@ -286,8 +287,9 @@ class _CallingHistorySectionState extends State<CallingHistorySection> {
       stream: _history,
       builder: (context, snapshot) {
         // A failed query must not render the empty state: "not yet included in
-        // any program" is a claim about the data, and saying it when the read
-        // failed tells the user this dance has never been called. Only when
+        // any program" is a claim about the data, and so is "none counts";
+        // saying either when the read failed tells the user something about
+        // this dance's history that nobody checked. Only when
         // there is no value to fall back on — a later failure keeps showing the
         // last good history, which is still true of the database.
         final failed = snapshot.hasError && !snapshot.hasData;
@@ -335,12 +337,24 @@ class _CallingHistorySectionState extends State<CallingHistorySection> {
                 ),
               )
             else if (history.records.isEmpty)
+              // Two different claims (issue #3116): "in no program" is true
+              // only when no live program contains the dance. When some do and
+              // the settings in force count none of them, say that, and point
+              // at the About button beside the heading for the rules.
               Padding(
-                key: const ValueKey('calling-history-empty'),
+                key: ValueKey(
+                  history.uncountedProgramCount > 0
+                      ? 'calling-history-none-counts'
+                      : 'calling-history-empty',
+                ),
                 // intentional: 2px optical inset, below the 4px AppSpacing grid
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxxs),
                 child: Text(
-                  l10n.danceCallingHistoryEmpty,
+                  history.uncountedProgramCount > 0
+                      ? l10n.danceCallingHistoryNoneCounts(
+                          history.uncountedProgramCount,
+                        )
+                      : l10n.danceCallingHistoryEmpty,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

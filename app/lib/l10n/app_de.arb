@@ -3508,17 +3508,17 @@
   "@settingsShowProgramSlotCallerNotesSubtitle": {
     "x-sourceSha256": "d3d7906907ed4a49509bad69a58ec24c1e2e2eacadece45075e7131c881e964a"
   },
-  "settingsGeneralCallingHistoryHeader": "Calling-Verlauf",
-  "@settingsGeneralCallingHistoryHeader": {
-    "x-sourceSha256": "c031a28388c659300d676a3d5637c3824e7e7ef28ae0c47cbf75e35b1eb700f1"
+  "settingsCallingHistoryWhatCountsHeader": "Calling-Verlauf: was zählt",
+  "@settingsCallingHistoryWhatCountsHeader": {
+    "x-sourceSha256": "c87e13be0e2fed3fc769254a1f9c7709658fc691e53d478db1bf31ac1bbae4bd"
   },
   "settingsGeneralRequirePerformedForHistoryTitle": "„Als aufgeführt markieren“ für Calling-Verlauf erfordern",
   "@settingsGeneralRequirePerformedForHistoryTitle": {
     "x-sourceSha256": "c229e5493c13424977f1ffd0e094821fb9822043e8210e315b0a45629debb6ee"
   },
-  "settingsGeneralRequirePerformedForHistorySubtitle": "Legt fest, was als gecallt zählt. Wenn aktiviert, zählen nur als aufgeführt markierte Slots überall, wo der Calling-Verlauf gelesen wird: Verlaufsliste, die Anzahl der Calls (×N), Gecallt-Filter und die Sortierung nach zuletzt gecallt. Wenn deaktiviert, zählt ein Slot, sobald sein Programm den Tanz enthält. Hat Vorrang vor den vier Einstellungen darunter.",
+  "settingsGeneralRequirePerformedForHistorySubtitle": "Legt fest, was als gecallt zählt. Wenn aktiviert, zählen nur als aufgeführt markierte Slots überall, wo der Calling-Verlauf gelesen wird: Verlaufsliste, die Anzahl der Calls (×N), Gecallt-Filter und die Sortierung nach zuletzt gecallt. Wenn deaktiviert, zählt ein Slot, sobald sein Programm den Tanz enthält. Ein Slot, den dies ausschließt, bleibt ausgeschlossen, was auch immer die Einstellungen zu Datierung und Sortierung sagen.",
   "@settingsGeneralRequirePerformedForHistorySubtitle": {
-    "x-sourceSha256": "c57fe5cbb3c3e81580b073a7def34a5ccd59ff6da81979456fb4a0441168d663"
+    "x-sourceSha256": "ef1a3fafc5c508380025bbe84b887cc69eb903e4b73c65aed6fa09a9a101dfb5"
   },
   "settingsGeneralShowPerformedTogglesTitle": "Schalter „Als aufgeführt markieren“ anzeigen",
   "@settingsGeneralShowPerformedTogglesTitle": {
@@ -3540,13 +3540,17 @@
   "@settingsGeneralRequireEventDateForHistoryTitle": {
     "x-sourceSha256": "f62790f3e48e6bd9f8b81f3fee8782bbeba76923cdb1d175e50df7d053afe6a2"
   },
-  "settingsGeneralRequireEventDateForHistorySubtitle": "Legt fest, was als gecallt zählt. Wenn aktiviert, zählt ein Programm ohne Veranstaltungsdatum nirgends im Calling-Verlauf, bis du ihm eines gibst. Duplizierte und empfangene Programme kommen ohne Datum an. Wenn deaktiviert, zählt ein Programm unabhängig davon, ob es ein Datum hat. Hat Vorrang vor den vier Einstellungen darunter.",
+  "settingsGeneralRequireEventDateForHistorySubtitle": "Legt fest, was als gecallt zählt. Wenn aktiviert, zählt ein Programm ohne Veranstaltungsdatum nirgends im Calling-Verlauf, bis du ihm eines gibst. Duplizierte und empfangene Programme kommen ohne Datum an. Wenn deaktiviert, zählt ein Programm unabhängig davon, ob es ein Datum hat. Ein Programm, das hierdurch ausgeschlossen wird, bleibt ausgeschlossen, was auch immer die Einstellungen zu Datierung und Sortierung sagen.",
   "@settingsGeneralRequireEventDateForHistorySubtitle": {
-    "x-sourceSha256": "28cda7212851d084501c8744628b7097b330c4442b65eccc7e660c867a0b3956"
+    "x-sourceSha256": "8fd6db7fa202a2d2079e8b78b79278974fc073daf82e1fe40ac630701a32af22"
   },
-  "settingsTrackingHeader": "Aktualität und Verlaufsreihenfolge",
-  "@settingsTrackingHeader": {
-    "x-sourceSha256": "618f36841e967c647d75bbaeeb13d209487f073872d4c75657e09cbef7990166"
+  "settingsCallingHistoryDateSortHeader": "Calling-Verlauf: Datierung und Sortierung",
+  "@settingsCallingHistoryDateSortHeader": {
+    "x-sourceSha256": "65faddaafb4e0b97f6b0e494edd2798a33f70f8ca17b370258d05440166c32a4"
+  },
+  "settingsCallingHistoryProgramControlsHeader": "Calling-Verlauf: Bedienelemente im Programm",
+  "@settingsCallingHistoryProgramControlsHeader": {
+    "x-sourceSha256": "8fc8e005c5a888e36173ac1633ac636c098b37061d562e46ea31854787e17e54"
   },
   "settingsRecencyRequireEventDateTitle": "Aktualität zählt nur Programme mit Datum",
   "@settingsRecencyRequireEventDateTitle": {
@@ -5848,6 +5852,10 @@
   "@callingHistoryRequireMarksHelp": {
     "x-sourceSha256": "b2038c6198a0b1d90cf8312273e434db90ad60c6c6b13c8987544a2ca22ccec5"
   },
+  "callingHistoryRequireMarksOnHelp": "„Als aufgeführt markieren“ für Calling-Verlauf erfordern ist aktiviert, daher zählen nur markierte Slots. Das ändert, was berücksichtigt wird; Markierungen werden weder hinzugefügt noch entfernt.",
+  "@callingHistoryRequireMarksOnHelp": {
+    "x-sourceSha256": "484762e21f6ac0b923bd3aebaa5b264eb8879ecb662029883849f4bd66fc0467"
+  },
   "callingHistoryPrimaryRule": "Haupt-Slots zählen ohne Aufführungsmarkierung; Alternativen zählen nur, wenn sie markiert sind.",
   "@callingHistoryPrimaryRule": {
     "x-sourceSha256": "78f1f068cd98e787e021facd2274229cbcc11a67e5c216a8b8fa41c06bb44d1d"
@@ -5887,6 +5895,10 @@
   "danceCallingHistoryEmpty": "Noch in keinem Programm enthalten.",
   "@danceCallingHistoryEmpty": {
     "x-sourceSha256": "05283fd1209490c845bc66f2df15365833619fea0568f7aed1fb95e7de1d67b0"
+  },
+  "danceCallingHistoryNoneCounts": "{count, plural, =1{In 1 Programm, aber es zählt nach deinen Einstellungen für den Calling-Verlauf nicht.} other{In {count} Programmen, aber keines davon zählt nach deinen Einstellungen für den Calling-Verlauf.}} Über den Calling-Verlauf erklärt, warum.",
+  "@danceCallingHistoryNoneCounts": {
+    "x-sourceSha256": "7b94311e9fdd8619ecebe87a8bf1e9f2085ae4886528025fc1d129fe4ee30452"
   },
   "danceCallingHistoryError": "Der Calling-Verlauf konnte nicht geladen werden. Es wurde nichts geändert. Versuche es erneut.",
   "@danceCallingHistoryError": {
@@ -10242,9 +10254,9 @@
   "@danceEditorChoreographerDetailsTitle": {
     "x-sourceSha256": "37df1019715359df173fa9d26d75e501c4a6f3c840f28a9320cc171621656ed8"
   },
-  "danceEditorChoreographerDetailsIntro": "Diese Details werden für alle Tänze geteilt, die diesem Autor zugeschrieben werden. E-Mail, Standort und die Markierung „verstorben“ sind privat – nur auf diesem Gerät gespeichert und nie geteilt oder exportiert.",
+  "danceEditorChoreographerDetailsIntro": "Diese Details werden für alle Tänze geteilt, die diesem Autor zugeschrieben werden. E-Mail, Standort und die Markierung „verstorben“ sind privat: nicht enthalten in allem, was du teilst, und nicht in der Gerätesynchronisierung. Deine eigene Sicherung enthält sie.",
   "@danceEditorChoreographerDetailsIntro": {
-    "x-sourceSha256": "2f019ad38a0c76ed265a40383c91046bfac31624abeaa26d381d7c6617613e69"
+    "x-sourceSha256": "f51d7182d06fb2ce127677e4bcf524c9c6faed7d80af0a444f38a80217108131"
   },
   "danceEditorNameRequiredLabel": "Name",
   "@danceEditorNameRequiredLabel": {

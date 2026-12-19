@@ -319,15 +319,28 @@ class DanceCallingHistory {
     required this.records,
     required this.halfStats,
     required this.venueCounts,
+    this.uncountedProgramCount = 0,
   });
 
-  /// Empty history with empty stats — what a dance that has never been called
+  /// Empty history with empty stats — what a dance that is in no program
   /// resolves to.
   static const empty = DanceCallingHistory(
     records: [],
     halfStats: HalfCallingStats.empty,
     venueCounts: [],
   );
+
+  /// When [records] is empty: how many live (not deleted) programs contain the
+  /// dance in some slot, although the calling history settings in force count
+  /// none of them — an unmarked alternate, an unmarked slot while "require
+  /// mark performed" is on, an undated program while "require an event date"
+  /// is on, or another caller's program under caller scope (issue #3116).
+  ///
+  /// It lets the section tell "in no program" apart from "in programs, none of
+  /// which counts", which are different claims about the data. It is computed
+  /// only for an empty history, since that is the only case that renders it,
+  /// and is 0 whenever [records] is not empty.
+  final int uncountedProgramCount;
 
   /// Programs including the dance, most-recent first. Same value and ordering
   /// as [ProgramRepository.callingHistoryForDance].
@@ -2129,8 +2142,33 @@ class ProgramRepository {
           performedOnly: performedOnly,
         ),
         venueCounts: _venueCountsFromRecords(records),
+        // Read inside the same emit, from `program_slots` + `programs` only —
+        // a subset of the declared read set (rule 2 above), so a write that
+        // changes it re-emits this stream. Skipped when anything counts: the
+        // section renders it only for an empty history.
+        uncountedProgramCount: records.isEmpty
+            ? await _liveProgramCountContaining(danceId)
+            : 0,
       );
     });
+  }
+
+  /// How many live programs contain [danceId] in any slot, regardless of the
+  /// calling history settings. Only [DanceCallingHistory.uncountedProgramCount]
+  /// reads it; deleted programs are left out, as they are everywhere calling
+  /// history is read.
+  Future<int> _liveProgramCountContaining(String danceId) async {
+    final row = await _db
+        .customSelect(
+          'SELECT COUNT(DISTINCT program_slots.program_id) AS n '
+          'FROM program_slots '
+          'JOIN programs ON programs.id = program_slots.program_id '
+          'WHERE program_slots.dance_id = ? AND programs.deleted_at IS NULL',
+          variables: [Variable<String>(danceId)],
+          readsFrom: _programDerivedTables,
+        )
+        .getSingle();
+    return row.read<int>('n');
   }
 
   /// First/second-half positional calling stats for the dance identified by

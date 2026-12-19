@@ -5377,11 +5377,11 @@ abstract class AppLocalizations {
   /// **'Show non-empty per-slot caller notes above the dance title when you perform a program.'**
   String get settingsShowProgramSlotCallerNotesSubtitle;
 
-  /// General settings section header for calling-history preferences.
+  /// Settings ▸ Program section header over the calling-history settings that decide which program slots count as called (require mark performed, require an event date, track all callers).
   ///
   /// In en, this message translates to:
-  /// **'Calling history'**
-  String get settingsGeneralCallingHistoryHeader;
+  /// **'Calling history: what counts'**
+  String get settingsCallingHistoryWhatCountsHeader;
 
   /// Title of the General settings toggle that limits dance calling history to program slots marked performed.
   ///
@@ -5392,7 +5392,7 @@ abstract class AppLocalizations {
   /// Subtitle explaining the require-mark-performed calling history toggle.
   ///
   /// In en, this message translates to:
-  /// **'Decides what counts as called. When on, only slots marked performed count anywhere calling history is read: the history list, the ×N call count, the Called filter and the Last called sort. When off, a slot counts as soon as its program contains the dance. Overrides the four settings below.'**
+  /// **'Decides what counts as called. When on, only slots marked performed count anywhere calling history is read: the history list, the ×N call count, the Called filter and the Last called sort. When off, a slot counts as soon as its program contains the dance. A slot this leaves out stays out, whatever the dating and sort settings say.'**
   String get settingsGeneralRequirePerformedForHistorySubtitle;
 
   /// Title of the Calling history setting that adds a mark-performed toggle to each dance row in the program view.
@@ -5428,14 +5428,20 @@ abstract class AppLocalizations {
   /// Subtitle explaining the require-an-event-date calling history toggle.
   ///
   /// In en, this message translates to:
-  /// **'Decides what counts as called. When on, a program with no event date counts nowhere calling history is read until you give it one. Duplicated and received programs arrive without a date. When off, a program counts whether or not it has a date. Overrides the four settings below.'**
+  /// **'Decides what counts as called. When on, a program with no event date counts nowhere calling history is read until you give it one. Duplicated and received programs arrive without a date. When off, a program counts whether or not it has a date. A program this leaves out stays out, whatever the dating and sort settings say.'**
   String get settingsGeneralRequireEventDateForHistorySubtitle;
 
-  /// Header above the settings that change only how calling history is dated and ordered, never what counts as called.
+  /// Settings ▸ Program section header over the calling-history settings that change only how calls are dated, ordered and summarized (recency windows, history order, repeated venues), never what counts as called.
   ///
   /// In en, this message translates to:
-  /// **'Recency and history order'**
-  String get settingsTrackingHeader;
+  /// **'Calling history: how to date and sort'**
+  String get settingsCallingHistoryDateSortHeader;
+
+  /// Settings ▸ Program section header over the calling-history settings that change the controls on a saved program's own view (mark-performed toggles, Mark all performed).
+  ///
+  /// In en, this message translates to:
+  /// **'Calling history: controls on a program'**
+  String get settingsCallingHistoryProgramControlsHeader;
 
   /// Title of the toggle that makes the Called filter time windows count only programs with an event date.
   ///
@@ -8891,6 +8897,12 @@ abstract class AppLocalizations {
   /// **'To count only marked slots, turn on Require \"mark performed\" for calling history. This changes inclusion; it does not add or remove marks.'**
   String get callingHistoryRequireMarksHelp;
 
+  /// About calling history dialog, shown instead of callingHistoryRequireMarksHelp while the Require "mark performed" for calling history setting is already on.
+  ///
+  /// In en, this message translates to:
+  /// **'Require \"mark performed\" for calling history is on, so only marked slots count. This changes inclusion; it does not add or remove marks.'**
+  String get callingHistoryRequireMarksOnHelp;
+
   /// Existing inclusion rule while the global performed gate is off.
   ///
   /// In en, this message translates to:
@@ -8954,6 +8966,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not yet included in any program.'**
   String get danceCallingHistoryEmpty;
+
+  /// Dance detail ▸ Calling history, shown instead of the 'not yet included in any program' empty state when live programs contain the dance but the calling history settings in force (require mark performed, require an event date, caller scope, the alternate rule) count none of them. 'About calling history' is the button beside the section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{In 1 program, but it doesn\'t count under your calling history settings.} other{In {count} programs, but none of them counts under your calling history settings.}} About calling history explains why.'**
+  String danceCallingHistoryNoneCounts(int count);
 
   /// Shown in the calling-history section when its query fails, instead of the empty state — which would otherwise claim the dance has never been called.
   ///
@@ -15549,7 +15567,7 @@ abstract class AppLocalizations {
   /// Introductory copy explaining shared and private choreographer details.
   ///
   /// In en, this message translates to:
-  /// **'These details are shared across every dance credited to this author. Email, location, and the deceased mark are private — stored only on this device and never shared or exported.'**
+  /// **'These details are shared across every dance credited to this author. Email, location, and the deceased mark are private: not included in anything you share or in Device Sync. Your own backup includes them.'**
   String get danceEditorChoreographerDetailsIntro;
 
   /// Required name field label; the asterisk marks the field as required.

@@ -1,0 +1,20 @@
+{
+  "id": "3116-calling-history-wording",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "The calling history settings in Settings ▸ Program are now in three groups: what counts, how to date and sort, and controls on a program. Every setting keeps its value."
+    ],
+    "fixed": [
+      "A dance's calling history no longer says it is in no program when it is in programs your calling history settings leave out; it says how many programs hold it and that none counts.",
+      "The two settings that decide what counts as called no longer say they override the settings below them, and About calling history no longer tells you to turn on Require \"mark performed\" when it is already on.",
+      "The author details panel now says an author's email, location and deceased mark stay out of anything you share and out of Device Sync, and that your own backup includes them.",
+      "The guide now has a Restore a deleted dance section with the steps, and corrects what it said about a caller note, a new dance's starting figures and which programs a dance's history lists."
+    ]
+  },
+  "core": {
+    "added": [
+      "DanceCallingHistory.uncountedProgramCount: for an empty history, how many live programs contain the dance although the settings in force count none of them."
+    ]
+  }
+}
