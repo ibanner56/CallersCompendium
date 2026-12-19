@@ -8403,6 +8403,54 @@ void main() {
       });
     }
 
+    // A heading with no control of its own: focus widens from the heading,
+    // and must land on a control at or below it, on screen, never on one
+    // above it that the reveal scrolled away.
+    // The row the reveal lands on: the heading, or the entry's keyed row.
+    for (final (id, heading, rowKey)
+        in <(String, String Function(AppLocalizations), String?)>[
+          (
+            'collection.savedSearches',
+            (l) => l.settingsSavedSearchesHeader,
+            null,
+          ),
+          ('program.matrixColumns', (l) => l.settingsMatrixColumnsHeader, null),
+          (
+            'collection.figureCounts',
+            (l) => l.settingsFigureCountFormatHeader,
+            'collection-figure-count-contra',
+          ),
+          ('appearance.theme', (l) => l.settingsAppearanceThemeHeader, null),
+          ('dialect.library', (l) => l.settingsDialectHeader, null),
+        ]) {
+      testWidgets('Enter on the heading result $id focuses a control at or '
+          'below it', (tester) async {
+        await _pumpSettings(tester, surfaceSize: const Size(1000, 600));
+        final l10n = AppLocalizations.of(
+          tester.element(find.byType(SettingsScreen)),
+        );
+        await tester.enterText(find.byKey(searchField), heading(l10n));
+        await tester.pumpAndSettle();
+        await chooseWithKeyboard(tester, id);
+
+        final focused = FocusManager.instance.primaryFocus!;
+        expect(focused, isNot(isA<FocusScopeNode>()));
+        expect(searchHasFocus(tester), isFalse);
+        final title = rowKey != null
+            ? find.byKey(ValueKey(rowKey))
+            : find.text(heading(l10n)).hitTestable();
+        expect(title, findsWidgets);
+        final top = tester.getRect(title.last).top;
+        expect(
+          focused.rect.bottom,
+          greaterThan(top),
+          reason: 'focus ${focused.rect} is above the heading at $top',
+        );
+        expect(focused.rect.top, greaterThanOrEqualTo(0));
+        expect(focused.rect.bottom, lessThanOrEqualTo(600));
+      });
+    }
+
     testWidgets('Enter on a result far down a section moves focus there', (
       tester,
     ) async {
