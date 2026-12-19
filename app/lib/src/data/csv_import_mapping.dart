@@ -299,3 +299,32 @@ CsvValueVocabulary csvValueVocabulary(
   yes: {for (final l10n in languages) csvFold(l10n.commonYes)},
   no: {for (final l10n in languages) csvFold(l10n.commonNo)},
 );
+
+/// Up to [perColumn] examples for each of [columnCount] columns, as the
+/// map-columns step shows them under each column's name (#3131): the first
+/// non-blank values of that column, trimmed, from wherever they first appear
+/// among [dataRows]. A column whose values all fall past the first few rows
+/// still gets an example; only a column with no value at all gets none.
+///
+/// Display only: it reads the rows the spreadsheet reader already produced
+/// and changes nothing the import reads.
+List<List<String>> csvColumnExamples(
+  List<List<String>> dataRows,
+  int columnCount, {
+  int perColumn = 3,
+}) {
+  final examples = [for (var i = 0; i < columnCount; i++) <String>[]];
+  var open = columnCount;
+  for (final row in dataRows) {
+    if (open == 0) break;
+    for (var i = 0; i < columnCount && i < row.length; i++) {
+      final column = examples[i];
+      if (column.length >= perColumn) continue;
+      final cell = row[i].trim();
+      if (cell.isEmpty) continue;
+      column.add(cell);
+      if (column.length == perColumn) open--;
+    }
+  }
+  return examples;
+}

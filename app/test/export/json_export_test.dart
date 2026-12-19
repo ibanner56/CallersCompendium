@@ -40,8 +40,10 @@ void main() {
   });
 
   for (final unsupported in [true, false]) {
-    testWidgets('choice dialog third button is '
-        '${unsupported ? 'Save as… on Linux' : 'Share elsewhere'}', (
+    // On Linux the share sheet cannot carry files, so Share is not offered:
+    // it would save through the same dialog as Save (#3122).
+    testWidgets('choice dialog '
+        '${unsupported ? 'offers no Share on Linux' : 'shares elsewhere'}', (
       tester,
     ) async {
       final saved = isBundleShareUnsupported;
@@ -64,14 +66,14 @@ void main() {
       );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Save as…'),
-        unsupported ? findsOneWidget : findsNothing,
-      );
+      expect(find.text('Save as…'), findsNothing);
       expect(find.text('Share'), unsupported ? findsNothing : findsOneWidget);
-      await tester.tap(find.text(unsupported ? 'Save as…' : 'Share'));
+      await tester.tap(find.text(unsupported ? 'Save…' : 'Share'));
       await tester.pumpAndSettle();
-      expect(choice, JsonExportChoice.share);
+      expect(
+        choice,
+        unsupported ? JsonExportChoice.save : JsonExportChoice.share,
+      );
     });
   }
 

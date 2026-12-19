@@ -29,8 +29,8 @@ typedef ProgramsCsvChoicePicker =
     });
 
 /// Shows the programs CSV export dialog (#3075): what the file will hold, then
-/// **Save**, **Share** (**Save as…** where the share sheet cannot carry files,
-/// [isBundleShareUnsupported]) and **Cancel**. Dismissing it returns `null`,
+/// **Save**, **Share** and **Cancel**; where the share sheet cannot carry
+/// files ([isBundleShareUnsupported]), one **Save…** and **Cancel** (#3122). Dismissing it returns `null`,
 /// which the caller treats as Cancel.
 ///
 /// [summary] counts the programs, how many are archived and how many have pay
@@ -130,17 +130,20 @@ class _ProgramsCsvExportDialogState extends State<_ProgramsCsvExportDialog> {
         TextButton(
           key: const ValueKey('csv-export-save'),
           onPressed: () => _pop(CsvExportChoice.save),
-          child: Text(l10n.exportJsonSave),
-        ),
-        TextButton(
-          key: const ValueKey('csv-export-share'),
-          onPressed: () => _pop(CsvExportChoice.share),
           child: Text(
             isBundleShareUnsupported()
-                ? l10n.exportJsonSaveAs
-                : l10n.exportJsonShare,
+                ? l10n.exportSaveEllipsis
+                : l10n.exportJsonSave,
           ),
         ),
+        // Linux's share sheet cannot carry files: Share would save
+        // through the same dialog as Save, so it is left out (#3122).
+        if (!isBundleShareUnsupported())
+          TextButton(
+            key: const ValueKey('csv-export-share'),
+            onPressed: () => _pop(CsvExportChoice.share),
+            child: Text(l10n.exportJsonShare),
+          ),
         TextButton(
           key: const ValueKey('csv-export-cancel'),
           onPressed: () => Navigator.of(context).pop(),

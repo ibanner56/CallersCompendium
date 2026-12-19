@@ -462,6 +462,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSearchClear => 'Suche löschen';
 
   @override
+  String get settingsSearchAliasesDialects =>
+      'lerchen, rotkehlchen, führende, folgende, rollennamen, rollen, herren, damen, vorlage, vorlagen, aktiver dialekt, terminologie, begriffe, larks, robins, leads, follows, gents, ladies, role names, roles';
+
+  @override
+  String get settingsSearchAliasesTextSize =>
+      'textgröße, schriftgröße, größere schrift, größerer text, kleinere schrift, kleinerer text, zoom';
+
+  @override
   String settingsSearchNoMatches(String query) {
     return 'Keine Einstellungen passen zu „$query“.';
   }
@@ -3924,7 +3932,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsGeneralImportDancesSubtitle =>
-      'Tänze aus einer Caller\'s Compendium JSON-Datei in deine Sammlung importieren. Du überprüfst jeden Tanz und bestätigst, bevor etwas hinzugefügt wird.';
+      'Hol dir Tänze aus The Caller\'s Box oder ContraDB, einer Tabelle oder Textdatei, einer Caller\'s Compendium-Datei oder einer Caller\'s Companion- oder Dance-Organiser-Bibliothek in deine Sammlung. Du überprüfst jeden Tanz und bestätigst, bevor etwas hinzugefügt wird.';
 
   @override
   String get settingsGeneralImportEllipsisAction => 'Importieren…';
@@ -4095,8 +4103,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String backupFileIntegrityFailed(String size) {
+    return 'Diese Datei lässt sich nicht wiederherstellen, denn sie hat die Sicherheitsprüfung nicht bestanden. Womöglich ist sie beschädigt oder wurde nach dem Export verändert ($size MB). Wähle eine andere Datei.';
+  }
+
+  @override
   String backupFileUnreadable(String size) {
-    return 'Diese Datei sieht nicht wie eine lesbare Sicherung aus ($size MB). Beim Ersetzen erfährst du, warum sie sich nicht wiederherstellen lässt.';
+    return 'Diese Datei lässt sich nicht wiederherstellen, denn sie ist keine Sicherung, die diese App lesen kann ($size MB). Wähle eine andere Datei.';
   }
 
   @override
@@ -4906,6 +4919,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get collectionSearchError =>
       'Die Suche konnte nicht ausgeführt werden. Es wurde nichts geändert. Versuche es erneut.';
+
+  @override
+  String collectionSavedNotInResults(String title) {
+    return 'Nicht in diesen Ergebnissen: $title. Deine Suche oder deine Filter blenden ihn aus.';
+  }
 
   @override
   String get collectionNoResults => 'Keine Tänze entsprechen deiner Suche.';
@@ -5908,6 +5926,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get callingHistoryMarked => 'Als aufgeführt markiert';
+
+  @override
+  String callingHistoryMarkedSome(int marked, int count) {
+    return '$marked von $count als aufgeführt markiert';
+  }
 
   @override
   String get callingHistoryUnmarked => 'Nicht als aufgeführt markiert';
@@ -7803,7 +7826,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exportJsonShare => 'Teilen';
 
   @override
-  String get exportJsonSaveAs => 'Speichern unter…';
+  String get exportSaveEllipsis => 'Speichern…';
 
   @override
   String get exportJsonCancel => 'Abbrechen';
@@ -8517,6 +8540,49 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get importReviewDiscardBody =>
       'Wenn du jetzt gehst, werden die Liste, die du gerade prüfst, und deine Auswahl darauf verworfen.';
+
+  @override
+  String importReviewDiscardBodyImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Die $count Tänze, die du schon importiert hast, bleiben in deiner Sammlung.',
+      one:
+          'Der 1 Tanz, den du schon importiert hast, bleibt in deiner Sammlung.',
+    );
+    return 'Wenn du jetzt gehst, werden die Liste, die du gerade prüfst, und deine Auswahl darauf verworfen. $_temp0';
+  }
+
+  @override
+  String importReviewAlreadyImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bereits importiert · bleiben, wenn du gehst',
+      one: '1 bereits importiert · bleibt, wenn du gehst',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewSelectedOnly(int count) {
+    return 'Auswahl prüfen ($count)';
+  }
+
+  @override
+  String importReviewShowingSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ausgewählte Tänze werden angezeigt',
+      one: '1 ausgewählter Tanz wird angezeigt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewShowAll => 'Alle anzeigen';
 
   @override
   String get importReviewKeepReviewing => 'Weiter prüfen';
@@ -9438,7 +9504,74 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dance-Organiser-Veranstaltung';
 
   @override
-  String get importReviewFileReady => 'Datei bereit.';
+  String importReviewChosenFileKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'share': 'Caller\'s-Compendium-Freigabedatei',
+      'json': 'JSON-Datei',
+      'usr': 'Caller\'s-Companion-Datei',
+      'mdb': 'Dance-Organiser-Datenbank',
+      'csv': 'Tabelle (CSV)',
+      'text': 'Text- oder Markdown-Datei',
+      'other': 'Datei',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewChosenFileSizeKb(int size) {
+    final intl.NumberFormat sizeNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return '$sizeString KB';
+  }
+
+  @override
+  String importReviewChosenFileSizeMb(double size) {
+    final intl.NumberFormat sizeNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return '$sizeString MB';
+  }
+
+  @override
+  String importReviewChosenFileDetails(String kind, String size) {
+    return '$kind · $size';
+  }
+
+  @override
+  String importReviewChosenFileDances(int dances) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances Tänze',
+      one: '1 Tanz',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewChosenFileDancesAndPrograms(int dances, int programs) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances Tänze',
+      one: '1 Tanz',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      programs,
+      locale: localeName,
+      other: '$programs Programme',
+      one: '1 Programm',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String get importReviewChosenFileClear => 'Entfernen';
 
   @override
   String get importReviewGenericSubtitle =>
@@ -11847,6 +11980,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get commandPaletteNoMatches =>
       'Keine Übereinstimmungen für diese Suche.';
+
+  @override
+  String commandPaletteDanceFigureCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Figuren',
+      one: '1 Figur',
+      zero: 'Keine Figuren',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get commandPaletteGroupDances => 'Tänze';

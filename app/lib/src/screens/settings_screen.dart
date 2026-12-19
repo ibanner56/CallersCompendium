@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart' show KeyDownEvent;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -202,7 +203,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// layout, as its own page on the narrow one, and clears the query so the
   /// normal navigation comes back. Then [revealSettingsRow] opens the groups
   /// around the row and scrolls it into view.
-  void _openResult(SettingsSearchEntry entry, {required bool sideBySide}) {
+  ///
+  /// [byKeyboard] moves the keyboard focus to the row once it is in view
+  /// (#3122, maintainer): a result chosen with a tap or click leaves focus
+  /// where it was.
+  void _openResult(
+    SettingsSearchEntry entry, {
+    required bool sideBySide,
+    bool byKeyboard = false,
+  }) {
     final label = entry.label(AppLocalizations.of(context));
     setState(() {
       _search.clear();
@@ -218,6 +227,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         groups: entry.groups,
         alignment: entry.revealAlignment,
         stillWanted: () => mounted && generation == _revealGeneration,
+        focusRow: byKeyboard,
       ),
     );
   }
@@ -228,6 +238,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// Counts the results chosen, so a reveal still scrolling toward an earlier
   /// one stops once the user moves on (another result, typing, the sidebar).
   int _revealGeneration = 0;
+
+  /// Whether the latest press on the result list was a key (Enter, Space)
+  /// rather than a pointer, so [_openResult] knows how a result was chosen:
+  /// a tile's tap handler is called the same way for both.
+  bool _resultsKeyed = false;
 
   /// Builds the content pane for [section]. Each section is its own widget that
   /// owns its async I/O and load-race guards; this shell only routes to them and
@@ -411,10 +426,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
         // pane on the wide layout, the section list on the narrow one — because
         // a match can live in any section.
         final Widget panes = query.isNotEmpty
-            ? _SettingsSearchResults(
-                entries: results,
-                query: query,
-                onOpen: (entry) => _openResult(entry, sideBySide: sideBySide),
+            ? Listener(
+                onPointerDown: (_) => _resultsKeyed = false,
+                child: Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  onKeyEvent: (_, event) {
+                    if (event is KeyDownEvent) _resultsKeyed = true;
+                    return KeyEventResult.ignored;
+                  },
+                  child: _SettingsSearchResults(
+                    entries: results,
+                    query: query,
+                    onOpen: (entry) => _openResult(
+                      entry,
+                      sideBySide: sideBySide,
+                      byKeyboard: _resultsKeyed,
+                    ),
+                  ),
+                ),
               )
             : sideBySide
             ? Row(

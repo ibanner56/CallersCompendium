@@ -8,10 +8,12 @@ import '../data/program_forms.dart';
 import '../data/reduce_motion_scope.dart';
 import '../data/repositories_scope.dart';
 import '../data/sort_ignore_articles_scope.dart';
+import '../diagnostics/error_log.dart';
 import '../search/facet_labels.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import 'dance_form_icon.dart';
+import 'provenance_labels.dart';
 import 'skeleton.dart';
 
 /// The kind of entity a [CommandResult] points at, so the shell knows which
@@ -150,6 +152,7 @@ class _CommandPaletteState extends State<CommandPalette> {
     final programs = await programsFuture;
     final formsById = await formsFuture;
     final archived = await archivedFuture;
+    final facts = await _sameTitleFacts(repos, dances);
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final all = <CommandResult>[
@@ -158,7 +161,12 @@ class _CommandPaletteState extends State<CommandPalette> {
           kind: CommandResultKind.dance,
           id: d.id,
           title: d.title,
-          subtitle: danceFormLabel(l10n, d.form),
+          // Two dances of one title and type would read alike, so each says
+          // just enough to tell them apart (#3122 P7).
+          subtitle: [
+            danceFormLabel(l10n, d.form),
+            ?_factsLabel(l10n, facts[d.id]),
+          ].join(' · '),
           danceForm: d.form,
         ),
       for (final p in programs)
@@ -186,6 +194,74 @@ class _CommandPaletteState extends State<CommandPalette> {
       _loading = false;
       _applyFilter(_query.value);
     });
+  }
+
+  /// What tells apart the dances that share a title and type, by id: their
+  /// credits, figure count and source (#3122 P7, the shell's counterpart of
+  /// the import review's same-title detail line, #3119). Read only for those
+  /// dances, so a library without such a pair costs no query. Empty if the
+  /// read fails: the rows then show their title and type, as before.
+  static Future<Map<String, _DanceFacts>> _sameTitleFacts(
+    CompendiumRepositories repos,
+    List<({String id, String title, DanceForm form})> dances,
+  ) async {
+    final groups = <(String, DanceForm), List<String>>{};
+    for (final d in dances) {
+      (groups[(foldForTitleMatch(d.title).trim(), d.form)] ??= []).add(d.id);
+    }
+    final ids = [
+      for (final group in groups.values)
+        if (group.length > 1) ...group,
+    ];
+    if (ids.isEmpty) return const {};
+    try {
+      final names = <String, String?>{};
+      final facts = <String, _DanceFacts>{};
+      for (final dance in await repos.dances.getByIds(ids)) {
+        final authors = <String>[];
+        for (final authorId in dance.authorIds) {
+          final name = names.containsKey(authorId)
+              ? names[authorId]
+              : names[authorId] = (await repos.choreographers.getById(
+                  authorId,
+                ))?.name.trim();
+          if (name != null && name.isNotEmpty) authors.add(name);
+        }
+        facts[dance.id] = _DanceFacts(
+          authors: authors,
+          figureCount: switch (dance.figuresSource) {
+            DecodedFigures(:final figures) => figures.length,
+            UnreadableFigures() => null,
+          },
+          source: dance.provenance?.source,
+        );
+      }
+      return facts;
+    } on Object catch (error, stackTrace) {
+      logCaughtError(
+        error,
+        stackTrace,
+        source: 'command_palette._sameTitleFacts',
+      );
+      return const {};
+    }
+  }
+
+  /// [facts] as one line: "By Jane Caller · 12 figures · From ContraDB".
+  static String? _factsLabel(AppLocalizations l10n, _DanceFacts? facts) {
+    if (facts == null) return null;
+    final authors = joinPersonNames(
+      facts.authors,
+      separator: l10n.commonListSeparator,
+    );
+    final parts = [
+      if (authors.isNotEmpty) l10n.importReviewMetadataAuthor(authors),
+      if (facts.figureCount case final count?)
+        l10n.commandPaletteDanceFigureCount(count),
+      if (facts.source case final source?)
+        l10n.importReviewMetadataSource(provenanceSourceLabel(l10n, source)),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
   }
 
   /// Whether every word of [raw] starts a word of [forms] (a program's
@@ -539,4 +615,19 @@ class _ResultTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What [_CommandPaletteState._sameTitleFacts] read for one dance.
+class _DanceFacts {
+  const _DanceFacts({
+    required this.authors,
+    required this.figureCount,
+    required this.source,
+  });
+
+  final List<String> authors;
+
+  /// Null when the dance's figures could not be read.
+  final int? figureCount;
+  final ProvenanceSource? source;
 }

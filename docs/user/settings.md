@@ -59,9 +59,19 @@ gallery. In English, **row**, **dance row**, **dance rows** or **list details**
 finds **Collection card fields**, where you choose which
 details appear on each dance row. Setting names remain searchable in your app
 language; these English aliases are not translated search terms.
+A longer form of a word works too, so **performance** finds the Perform
+settings. The role names you call find the dialect list, where you choose
+them: **larks**, **robins**, **leads**, **follows** or **role names**, in your
+app language as well as in English, go to
+[Dialects](#dialect). **Text size** finds the settings that size text in
+Perform and on calling cards, and **spreadsheet**, **CSV** or the name of an
+archive or program you're moving from finds **Import dances**.
 On a computer, **Ctrl-F** (**Cmd-F** on a Mac) puts the cursor in the search bar
 from Settings or from one of its sections (see
-[Using the keyboard](./accessibility.md#using-the-keyboard)).
+[Using the keyboard](./accessibility.md#using-the-keyboard)). If you choose a
+result with the keyboard (**Tab** to it, then **Enter**), the keyboard focus
+moves to that setting, so you can change it straight away; choosing it with a
+tap or click leaves the focus where it was.
 
 ## General
 
@@ -154,8 +164,10 @@ deleted, Import, and Backup & restore.
 
 ### Import
 
-- **Import dances** — **Import…** brings in dances from a Caller's Compendium
-  file; you review every dance before anything is added. See
+- **Import dances** — **Import…** brings in dances from The Caller's Box or
+  ContraDB, a spreadsheet or text file, a Caller's Compendium file, or a Caller's
+  Companion or Dance Organiser library; you review every dance before anything
+  is added. See
   [Imports & migration](./imports.md).
 - **Published collections** — browse and import signed dance collections from
   the trusted catalog. See

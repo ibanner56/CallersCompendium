@@ -1,0 +1,13 @@
+{
+  "id": "3131-import-review-cues",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "When you choose a file to import, the import screen shows its name, kind, size and how many dances it holds, instead of putting its contents in the paste box.",
+      "When you map a spreadsheet's columns, each column shows an example from wherever in the file it first has a value, not only from the first three rows."
+    ],
+    "added": [
+      "In the import review, Review selected shows only the dances Import would bring in, and a note says how many you already brought in with Import and edit, which stay if you leave."
+    ]
+  }
+}

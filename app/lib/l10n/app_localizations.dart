@@ -791,6 +791,18 @@ abstract class AppLocalizations {
   /// **'Clear search'**
   String get settingsSearchClear;
 
+  /// Search-only words, never shown: what a caller might type into the Settings search to find the dialect list (the presets such as Larks/Robins and Leads/Follows, and their own dialects, which set the role names the app shows). A comma-separated list; translate each term into the words callers in your language use, and keep the English role words too if callers there use them. Keep 'gents' and 'ladies' (or their equivalents): they only lead to the role-neutral presets and are never displayed.
+  ///
+  /// In en, this message translates to:
+  /// **'larks, robins, leads, follows, role names, roles, gents, ladies, preset, presets, active dialect, terminology, terms'**
+  String get settingsSearchAliasesDialects;
+
+  /// Search-only words, never shown: what a caller might type into the Settings search to find the settings that size text (Perform's auto-sized cards, the calling-card layout). A comma-separated list; translate each term.
+  ///
+  /// In en, this message translates to:
+  /// **'text size, font size, bigger text, larger text, smaller text, zoom'**
+  String get settingsSearchAliasesTextSize;
+
   /// Shown in Settings when no setting name matches the search text.
   ///
   /// In en, this message translates to:
@@ -5989,10 +6001,10 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get settingsGeneralImportHeader;
 
-  /// Subtitle for the Import dances row in General settings. 'Caller's Compendium JSON' is the app's backup/import format name.
+  /// Subtitle for the Import dances row in General settings, naming the kinds of source the import screen reads. The Caller's Box, ContraDB, Caller's Compendium, Caller's Companion and Dance Organiser are product names: keep them as written.
   ///
   /// In en, this message translates to:
-  /// **'Bring dances into your collection from a Caller\'s Compendium JSON file. You review every dance and confirm before anything is added.'**
+  /// **'Bring dances into your collection from The Caller\'s Box or ContraDB, a spreadsheet or text file, a Caller\'s Compendium file, or a Caller\'s Companion or Dance Organiser library. You review every dance and confirm before anything is added.'**
   String get settingsGeneralImportDancesSubtitle;
 
   /// Button label that opens the import-dances flow from General settings; the ellipsis indicates more choices follow.
@@ -6241,10 +6253,16 @@ abstract class AppLocalizations {
   /// **'Backup from {date}: {dances, plural, one {{dances} dance} other {{dances} dances}}, {programs, plural, one {{programs} program} other {{programs} programs}}, {size} MB'**
   String backupFileSummary(String date, int dances, int programs, String size);
 
-  /// Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not valid, or failed its integrity check). The Replace button stays enabled; the restore itself explains the refusal and leaves data unchanged. 'MB' is the megabyte unit.
+  /// Summary shown in the restore-from-backup dialog for a chosen file whose integrity checksum did not verify (issue #536). The Replace button is off for it (#3122), so the summary says the file is refused and why. 'MB' is the megabyte unit.
   ///
   /// In en, this message translates to:
-  /// **'This file doesn\'t look like a readable backup ({size} MB). Replacing will tell you why if it can\'t be restored.'**
+  /// **'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ({size} MB). Choose another file.'**
+  String backupFileIntegrityFailed(String size);
+
+  /// Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not a backup, damaged, or not valid). The Replace button is off for it (#3122), so the summary says the file is refused and why. A file that failed its integrity check has its own summary (backupFileIntegrityFailed). 'MB' is the megabyte unit.
+  ///
+  /// In en, this message translates to:
+  /// **'This file can\'t be restored: it isn\'t a backup this app can read ({size} MB). Choose another file.'**
   String backupFileUnreadable(String size);
 
   /// Button in the restore-from-backup dialog that forgets the chosen backup file so another file can be chosen or text pasted.
@@ -7498,6 +7516,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t run the search. Nothing was changed. Try again.'**
   String get collectionSearchError;
+
+  /// One line above the Collection's results after the user saves a dance (a new one, or an edit) that the current search or filters leave out, so its absence from the list is explained. It stays until the dance is listed again or another dance is chosen (#3122). {title} is the dance's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in these results: {title}. Your search or filters leave it out.'**
+  String collectionSavedNotInResults(String title);
 
   /// Empty-state message when the local search returns no dances.
   ///
@@ -8872,6 +8896,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Marked performed'**
   String get callingHistoryMarked;
+
+  /// On one calling-history row that stands for several slots of the same program holding this dance: how many of those slots carry a performed mark. Some, but not all, are marked.
+  ///
+  /// In en, this message translates to:
+  /// **'{marked} of {count} marked performed'**
+  String callingHistoryMarkedSome(int marked, int count);
 
   /// No performed mark exists. Does not assert that the dance was not performed or that it is planned.
   ///
@@ -11488,11 +11518,11 @@ abstract class AppLocalizations {
   /// **'Share'**
   String get exportJsonShare;
 
-  /// JSON export delivery-choice button shown instead of 'Share' on Linux, where the OS share sheet cannot carry files: it saves the file through the system Save As dialog.
+  /// The one save button of an export delivery dialog (JSON, dances CSV, programs CSV, calendar file) on Linux, where the share sheet cannot carry files and so no Share button is offered: it saves the file through the system Save As dialog. The ellipsis says a dialog follows.
   ///
   /// In en, this message translates to:
-  /// **'Save as…'**
-  String get exportJsonSaveAs;
+  /// **'Save…'**
+  String get exportSaveEllipsis;
 
   /// JSON export delivery-choice button that produces no output.
   ///
@@ -12483,6 +12513,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If you leave now, the list you are reviewing and the choices you made on it are discarded.'**
   String get importReviewDiscardBody;
+
+  /// Body of the dialog shown when the user leaves the import review screen before importing, once one or more dances have already been brought in with Import and edit (#3131): those stay, since Import and edit adds a dance straight away.
+  ///
+  /// In en, this message translates to:
+  /// **'If you leave now, the list you are reviewing and the choices you made on it are discarded. {count, plural, =1{The 1 dance you already imported stays in your collection.} other{The {count} dances you already imported stay in your collection.}}'**
+  String importReviewDiscardBodyImported(int count);
+
+  /// Note above the Import button on the import review screen (#3131), once dances have been brought in with Import and edit: they are already in the collection, and leaving the review does not take them out.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 already imported · leaving won\'t remove it} other{{count} already imported · leaving won\'t remove them}}'**
+  String importReviewAlreadyImported(int count);
+
+  /// Button above the import review list (#3131) that narrows the list to the dances the Import button would bring in, so they can be checked before importing. The count is how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'Review selected ({count})'**
+  String importReviewSelectedOnly(int count);
+
+  /// Line above the narrowed import review list (#3131): it shows the dances that were set to be imported when the user chose Review selected (importReviewSelectedOnly). A row changed after that stays in view.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Showing 1 selected dance} other{Showing {count} selected dances}}'**
+  String importReviewShowingSelected(int count);
+
+  /// Button above the narrowed import review list (#3131) that shows every dance in the file again.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get importReviewShowAll;
 
   /// Button that stays on the import review screen instead of discarding the list.
   ///
@@ -13744,11 +13804,47 @@ abstract class AppLocalizations {
   /// **'Dance Organiser event'**
   String get importDanceOrganiserEventUntitled;
 
-  /// Confirmation that a binary import file was picked.
+  /// On the import screen (#3131), what kind of file the user chose with Choose file…, worked out from its name: shown under the file's name in the chosen-file summary, which takes the place of pasting the file into the text box. Caller's Compendium, Caller's Companion and Dance Organiser are product names. Keep the select keys (share, json, usr, mdb, csv, text, other) unchanged.
   ///
   /// In en, this message translates to:
-  /// **'File ready.'**
-  String get importReviewFileReady;
+  /// **'{kind, select, share{Caller\'s Compendium share file} json{JSON file} usr{Caller\'s Companion file} mdb{Dance Organiser database} csv{Spreadsheet (CSV)} text{Text or Markdown file} other{File}}'**
+  String importReviewChosenFileKind(String kind);
+
+  /// Size of the file chosen on the import screen (#3131), in kilobytes, rounded up so a non-empty file never reads 0 KB. 'KB' is the kilobyte unit.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String importReviewChosenFileSizeKb(int size);
+
+  /// Size of the file chosen on the import screen (#3131), in megabytes with one decimal place, used from 1 MB up. 'MB' is the megabyte unit.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String importReviewChosenFileSizeMb(double size);
+
+  /// Line under the chosen file's name on the import screen (#3131): the kind of file (importReviewChosenFileKind) and its size (importReviewChosenFileSizeKb or importReviewChosenFileSizeMb), joined by a middle dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} · {size}'**
+  String importReviewChosenFileDetails(String kind, String size);
+
+  /// How many dances the file chosen on the import screen holds (#3131), shown in the chosen-file summary when the file is one whose dances can be counted before review.
+  ///
+  /// In en, this message translates to:
+  /// **'{dances, plural, =1{1 dance} other{{dances} dances}}'**
+  String importReviewChosenFileDances(int dances);
+
+  /// How many dances and programs the file chosen on the import screen holds (#3131), shown in the chosen-file summary when the file also carries programs.
+  ///
+  /// In en, this message translates to:
+  /// **'{dances, plural, =1{1 dance} other{{dances} dances}}, {programs, plural, =1{1 program} other{{programs} programs}}'**
+  String importReviewChosenFileDancesAndPrograms(int dances, int programs);
+
+  /// Button in the chosen-file summary on the import screen (#3131) that forgets the chosen file, so another can be chosen or text pasted.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get importReviewChosenFileClear;
 
   /// Explanatory text for a text/URL import source.
   ///
@@ -16995,6 +17091,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No matches for that search.'**
   String get commandPaletteNoMatches;
+
+  /// Global search (Ctrl-K): how many figures a dance has. Shown in a dance's row, with its credit and source, only when another dance has the same title and type, so the two can be told apart (#3122).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No figures} =1{1 figure} other{{count} figures}}'**
+  String commandPaletteDanceFigureCount(int count);
 
   /// Command-palette group header for dance results.
   ///

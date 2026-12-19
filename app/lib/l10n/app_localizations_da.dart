@@ -461,6 +461,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsSearchClear => 'Ryd søgning';
 
   @override
+  String get settingsSearchAliasesDialects =>
+      'lærker, rødhalse, førere, følgere, rollenavne, roller, herrer, damer, forudindstilling, forudindstillinger, aktiv dialekt, terminologi, betegnelser, larks, robins, leads, follows, gents, ladies, role names, roles';
+
+  @override
+  String get settingsSearchAliasesTextSize =>
+      'tekststørrelse, skriftstørrelse, større tekst, mindre tekst, zoom';
+
+  @override
   String settingsSearchNoMatches(String query) {
     return 'Ingen indstillinger matcher “$query”.';
   }
@@ -3889,7 +3897,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralImportDancesSubtitle =>
-      'Tilføj danse til din samling fra en Caller\'s Compendium JSON-fil. Du gennemgår hver dans og bekræfter, inden noget tilføjes.';
+      'Tilføj danse til din samling fra The Caller\'s Box eller ContraDB, et regneark eller en tekstfil, en Caller\'s Compendium-fil eller et Caller\'s Companion- eller Dance Organiser-bibliotek. Du gennemgår hver dans og bekræfter, inden noget tilføjes.';
 
   @override
   String get settingsGeneralImportEllipsisAction => 'Importér…';
@@ -4060,8 +4068,13 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String backupFileIntegrityFailed(String size) {
+    return 'Denne fil kan ikke gendannes: den bestod ikke sikkerhedstjekket, så den kan være beskadiget eller ændret efter eksporten ($size MB). Vælg en anden fil.';
+  }
+
+  @override
   String backupFileUnreadable(String size) {
-    return 'Denne fil ligner ikke en læsbar sikkerhedskopi ($size MB). Hvis den ikke kan gendannes, får du at vide hvorfor, når du erstatter.';
+    return 'Denne fil kan ikke gendannes: det er ikke en sikkerhedskopi, som denne app kan læse ($size MB). Vælg en anden fil.';
   }
 
   @override
@@ -4865,6 +4878,11 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get collectionSearchError =>
       'Kunne ikke køre søgningen. Intet blev ændret. Prøv igen.';
+
+  @override
+  String collectionSavedNotInResults(String title) {
+    return 'Ikke i disse resultater: $title. Din søgning eller dine filtre udelader den.';
+  }
 
   @override
   String get collectionNoResults => 'Ingen danse matcher din søgning.';
@@ -5863,6 +5881,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get callingHistoryMarked => 'Markeret som fremført';
+
+  @override
+  String callingHistoryMarkedSome(int marked, int count) {
+    return '$marked af $count markeret som fremført';
+  }
 
   @override
   String get callingHistoryUnmarked => 'Ikke markeret som fremført';
@@ -7744,7 +7767,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get exportJsonShare => 'Del';
 
   @override
-  String get exportJsonSaveAs => 'Gem som…';
+  String get exportSaveEllipsis => 'Gem…';
 
   @override
   String get exportJsonCancel => 'Annuller';
@@ -8451,6 +8474,48 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get importReviewDiscardBody =>
       'Hvis du forlader siden nu, kasseres den liste, du gennemgår, og de valg, du har truffet på den.';
+
+  @override
+  String importReviewDiscardBodyImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'De $count danse, du allerede har importeret, bliver i din samling.',
+      one: 'Den 1 dans, du allerede har importeret, bliver i din samling.',
+    );
+    return 'Hvis du forlader siden nu, kasseres den liste, du gennemgår, og de valg, du har truffet på den. $_temp0';
+  }
+
+  @override
+  String importReviewAlreadyImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count allerede importeret · de fjernes ikke, hvis du går',
+      one: '1 allerede importeret · den fjernes ikke, hvis du går',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewSelectedOnly(int count) {
+    return 'Gennemgå valgte ($count)';
+  }
+
+  @override
+  String importReviewShowingSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Viser $count valgte danse',
+      one: 'Viser 1 valgt dans',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewShowAll => 'Vis alle';
 
   @override
   String get importReviewKeepReviewing => 'Fortsæt gennemgang';
@@ -9361,7 +9426,74 @@ class AppLocalizationsDa extends AppLocalizations {
   String get importDanceOrganiserEventUntitled => 'Dance Organiser-arrangement';
 
   @override
-  String get importReviewFileReady => 'Filen er klar.';
+  String importReviewChosenFileKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'share': 'Caller\'s Compendium-delingsfil',
+      'json': 'JSON-fil',
+      'usr': 'Caller\'s Companion-fil',
+      'mdb': 'Dance Organiser-database',
+      'csv': 'Regneark (CSV)',
+      'text': 'Tekst- eller Markdown-fil',
+      'other': 'Fil',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewChosenFileSizeKb(int size) {
+    final intl.NumberFormat sizeNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return '$sizeString KB';
+  }
+
+  @override
+  String importReviewChosenFileSizeMb(double size) {
+    final intl.NumberFormat sizeNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return '$sizeString MB';
+  }
+
+  @override
+  String importReviewChosenFileDetails(String kind, String size) {
+    return '$kind · $size';
+  }
+
+  @override
+  String importReviewChosenFileDances(int dances) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances danse',
+      one: '1 dans',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewChosenFileDancesAndPrograms(int dances, int programs) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances danse',
+      one: '1 dans',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      programs,
+      locale: localeName,
+      other: '$programs programmer',
+      one: '1 program',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String get importReviewChosenFileClear => 'Ryd';
 
   @override
   String get importReviewGenericSubtitle =>
@@ -11744,6 +11876,18 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get commandPaletteNoMatches => 'Ingen matches for den søgning.';
+
+  @override
+  String commandPaletteDanceFigureCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figurer',
+      one: '1 figur',
+      zero: 'Ingen figurer',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get commandPaletteGroupDances => 'Danse';

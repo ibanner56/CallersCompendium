@@ -509,4 +509,53 @@ void main() {
       expect(dancesShown(tester), ['c', 'b']);
     });
   });
+
+  // #3122 P7 (3): two dances of one title and type read alike, so each gets
+  // just enough to tell them apart: credits, figure count and source.
+  testWidgets('dances that share a title and type say how they differ', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    final jane = await repos.choreographers.upsert(
+      Choreographer(id: 'c1', name: 'Jane Caller'),
+    );
+    await repos.dances.create(
+      _dance('d1', 'Chorus Jig').copyWith(
+        authorIds: [jane],
+        figures: [
+          Figure(move: 'swing'),
+          Figure(move: 'circle'),
+        ],
+        provenance: Provenance(
+          source: ProvenanceSource.callersbox,
+          importedAt: DateTime.utc(2026, 1, 1),
+        ),
+      ),
+    );
+    await repos.dances.create(
+      _dance('d2', 'chorus jig').copyWith(figures: [Figure(move: 'swing')]),
+    );
+    // Another type, and another title: nothing to tell apart.
+    await repos.dances.create(
+      _dance('e1', 'Chorus Jig').copyWith(form: DanceForm.ecd),
+    );
+    await repos.dances.create(_dance('d3', 'Broken Sixpence'));
+
+    await _openPalette(tester, repos);
+
+    String subtitleOf(String id) {
+      final tile = tester.widget<ListTile>(
+        find.byKey(ValueKey('command-result-dance-$id')),
+      );
+      return (tile.subtitle! as Text).data!;
+    }
+
+    expect(subtitleOf('d1'), contains('By Jane Caller'));
+    expect(subtitleOf('d1'), contains('2 figures'));
+    expect(subtitleOf('d1'), contains("The Caller's Box"));
+    expect(subtitleOf('d2'), contains('1 figure'));
+    expect(subtitleOf('d1'), isNot(subtitleOf('d2')));
+    expect(subtitleOf('e1'), 'English (ECD)');
+    expect(subtitleOf('d3'), 'Contra');
+  });
 }

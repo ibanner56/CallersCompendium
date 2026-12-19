@@ -581,6 +581,14 @@
   "@settingsSearchClear": {
     "description": "Tooltip of the button that clears the Settings search field."
   },
+  "settingsSearchAliasesDialects": "larks, robins, leads, follows, role names, roles, gents, ladies, preset, presets, active dialect, terminology, terms",
+  "@settingsSearchAliasesDialects": {
+    "description": "Search-only words, never shown: what a caller might type into the Settings search to find the dialect list (the presets such as Larks/Robins and Leads/Follows, and their own dialects, which set the role names the app shows). A comma-separated list; translate each term into the words callers in your language use, and keep the English role words too if callers there use them. Keep 'gents' and 'ladies' (or their equivalents): they only lead to the role-neutral presets and are never displayed."
+  },
+  "settingsSearchAliasesTextSize": "text size, font size, bigger text, larger text, smaller text, zoom",
+  "@settingsSearchAliasesTextSize": {
+    "description": "Search-only words, never shown: what a caller might type into the Settings search to find the settings that size text (Perform's auto-sized cards, the calling-card layout). A comma-separated list; translate each term."
+  },
   "settingsSearchNoMatches": "No settings match \"{query}\".",
   "@settingsSearchNoMatches": {
     "description": "Shown in Settings when no setting name matches the search text.",
@@ -4869,9 +4877,9 @@
   "@settingsGeneralImportHeader": {
     "description": "General settings section header for import actions."
   },
-  "settingsGeneralImportDancesSubtitle": "Bring dances into your collection from a Caller's Compendium JSON file. You review every dance and confirm before anything is added.",
+  "settingsGeneralImportDancesSubtitle": "Bring dances into your collection from The Caller's Box or ContraDB, a spreadsheet or text file, a Caller's Compendium file, or a Caller's Companion or Dance Organiser library. You review every dance and confirm before anything is added.",
   "@settingsGeneralImportDancesSubtitle": {
-    "description": "Subtitle for the Import dances row in General settings. 'Caller's Compendium JSON' is the app's backup/import format name."
+    "description": "Subtitle for the Import dances row in General settings, naming the kinds of source the import screen reads. The Caller's Box, ContraDB, Caller's Compendium, Caller's Companion and Dance Organiser are product names: keep them as written."
   },
   "settingsGeneralImportEllipsisAction": "Import…",
   "@settingsGeneralImportEllipsisAction": {
@@ -5073,9 +5081,19 @@
       }
     }
   },
-  "backupFileUnreadable": "This file doesn't look like a readable backup ({size} MB). Replacing will tell you why if it can't be restored.",
+  "backupFileIntegrityFailed": "This file can't be restored: it failed its safety check, so it may be damaged or was changed after it was exported ({size} MB). Choose another file.",
+  "@backupFileIntegrityFailed": {
+    "description": "Summary shown in the restore-from-backup dialog for a chosen file whose integrity checksum did not verify (issue #536). The Replace button is off for it (#3122), so the summary says the file is refused and why. 'MB' is the megabyte unit.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "5.3"
+      }
+    }
+  },
+  "backupFileUnreadable": "This file can't be restored: it isn't a backup this app can read ({size} MB). Choose another file.",
   "@backupFileUnreadable": {
-    "description": "Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not valid, or failed its integrity check). The Replace button stays enabled; the restore itself explains the refusal and leaves data unchanged. 'MB' is the megabyte unit.",
+    "description": "Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not a backup, damaged, or not valid). The Replace button is off for it (#3122), so the summary says the file is refused and why. A file that failed its integrity check has its own summary (backupFileIntegrityFailed). 'MB' is the megabyte unit.",
     "placeholders": {
       "size": {
         "type": "String",
@@ -6303,6 +6321,16 @@
   "collectionSearchError": "Couldn't run the search. Nothing was changed. Try again.",
   "@collectionSearchError": {
     "description": "Message shown when the local search fails."
+  },
+  "collectionSavedNotInResults": "Not in these results: {title}. Your search or filters leave it out.",
+  "@collectionSavedNotInResults": {
+    "description": "One line above the Collection's results after the user saves a dance (a new one, or an edit) that the current search or filters leave out, so its absence from the list is explained. It stays until the dance is listed again or another dance is chosen (#3122). {title} is the dance's title.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Chorus Jig"
+      }
+    }
   },
   "collectionNoResults": "No dances match your search.",
   "@collectionNoResults": {
@@ -7656,6 +7684,20 @@
   "callingHistoryMarked": "Marked performed",
   "@callingHistoryMarked": {
     "description": "A performed mark exists on this program slot."
+  },
+  "callingHistoryMarkedSome": "{marked} of {count} marked performed",
+  "@callingHistoryMarkedSome": {
+    "description": "On one calling-history row that stands for several slots of the same program holding this dance: how many of those slots carry a performed mark. Some, but not all, are marked.",
+    "placeholders": {
+      "marked": {
+        "type": "int",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   },
   "callingHistoryUnmarked": "Not marked performed",
   "@callingHistoryUnmarked": {
@@ -10340,9 +10382,9 @@
   "@exportJsonShare": {
     "description": "JSON export delivery-choice button that invokes the existing OS share flow."
   },
-  "exportJsonSaveAs": "Save as…",
-  "@exportJsonSaveAs": {
-    "description": "JSON export delivery-choice button shown instead of 'Share' on Linux, where the OS share sheet cannot carry files: it saves the file through the system Save As dialog."
+  "exportSaveEllipsis": "Save…",
+  "@exportSaveEllipsis": {
+    "description": "The one save button of an export delivery dialog (JSON, dances CSV, programs CSV, calendar file) on Linux, where the share sheet cannot carry files and so no Share button is offered: it saves the file through the system Save As dialog. The ellipsis says a dialog follows."
   },
   "exportJsonCancel": "Cancel",
   "@exportJsonCancel": {
@@ -11272,6 +11314,46 @@
   "importReviewDiscardBody": "If you leave now, the list you are reviewing and the choices you made on it are discarded.",
   "@importReviewDiscardBody": {
     "description": "Body of the dialog shown when the user leaves the import review screen before importing; the list is the planned import, with the choices made on it."
+  },
+  "importReviewDiscardBodyImported": "If you leave now, the list you are reviewing and the choices you made on it are discarded. {count, plural, =1{The 1 dance you already imported stays in your collection.} other{The {count} dances you already imported stay in your collection.}}",
+  "@importReviewDiscardBodyImported": {
+    "description": "Body of the dialog shown when the user leaves the import review screen before importing, once one or more dances have already been brought in with Import and edit (#3131): those stay, since Import and edit adds a dance straight away.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importReviewAlreadyImported": "{count, plural, =1{1 already imported · leaving won't remove it} other{{count} already imported · leaving won't remove them}}",
+  "@importReviewAlreadyImported": {
+    "description": "Note above the Import button on the import review screen (#3131), once dances have been brought in with Import and edit: they are already in the collection, and leaving the review does not take them out.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importReviewSelectedOnly": "Review selected ({count})",
+  "@importReviewSelectedOnly": {
+    "description": "Button above the import review list (#3131) that narrows the list to the dances the Import button would bring in, so they can be checked before importing. The count is how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importReviewShowingSelected": "{count, plural, =1{Showing 1 selected dance} other{Showing {count} selected dances}}",
+  "@importReviewShowingSelected": {
+    "description": "Line above the narrowed import review list (#3131): it shows the dances that were set to be imported when the user chose Review selected (importReviewSelectedOnly). A row changed after that stays in view.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importReviewShowAll": "Show all",
+  "@importReviewShowAll": {
+    "description": "Button above the narrowed import review list (#3131) that shows every dance in the file again."
   },
   "importReviewKeepReviewing": "Keep reviewing",
   "@importReviewKeepReviewing": {
@@ -12383,9 +12465,76 @@
   "@importDanceOrganiserEventUntitled": {
     "description": "Title of an imported event with no organisation, event name or venue (#2807). Dance Organiser is a product name."
   },
-  "importReviewFileReady": "File ready.",
-  "@importReviewFileReady": {
-    "description": "Confirmation that a binary import file was picked."
+  "importReviewChosenFileKind": "{kind, select, share{Caller's Compendium share file} json{JSON file} usr{Caller's Companion file} mdb{Dance Organiser database} csv{Spreadsheet (CSV)} text{Text or Markdown file} other{File}}",
+  "@importReviewChosenFileKind": {
+    "description": "On the import screen (#3131), what kind of file the user chose with Choose file…, worked out from its name: shown under the file's name in the chosen-file summary, which takes the place of pasting the file into the text box. Caller's Compendium, Caller's Companion and Dance Organiser are product names. Keep the select keys (share, json, usr, mdb, csv, text, other) unchanged.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "json"
+      }
+    }
+  },
+  "importReviewChosenFileSizeKb": "{size} KB",
+  "@importReviewChosenFileSizeKb": {
+    "description": "Size of the file chosen on the import screen (#3131), in kilobytes, rounded up so a non-empty file never reads 0 KB. 'KB' is the kilobyte unit.",
+    "placeholders": {
+      "size": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "245"
+      }
+    }
+  },
+  "importReviewChosenFileSizeMb": "{size} MB",
+  "@importReviewChosenFileSizeMb": {
+    "description": "Size of the file chosen on the import screen (#3131), in megabytes with one decimal place, used from 1 MB up. 'MB' is the megabyte unit.",
+    "placeholders": {
+      "size": {
+        "type": "double",
+        "format": "decimalPattern",
+        "example": "5.3"
+      }
+    }
+  },
+  "importReviewChosenFileDetails": "{kind} · {size}",
+  "@importReviewChosenFileDetails": {
+    "description": "Line under the chosen file's name on the import screen (#3131): the kind of file (importReviewChosenFileKind) and its size (importReviewChosenFileSizeKb or importReviewChosenFileSizeMb), joined by a middle dot.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "JSON file"
+      },
+      "size": {
+        "type": "String",
+        "example": "245 KB"
+      }
+    }
+  },
+  "importReviewChosenFileDances": "{dances, plural, =1{1 dance} other{{dances} dances}}",
+  "@importReviewChosenFileDances": {
+    "description": "How many dances the file chosen on the import screen holds (#3131), shown in the chosen-file summary when the file is one whose dances can be counted before review.",
+    "placeholders": {
+      "dances": {
+        "type": "int"
+      }
+    }
+  },
+  "importReviewChosenFileDancesAndPrograms": "{dances, plural, =1{1 dance} other{{dances} dances}}, {programs, plural, =1{1 program} other{{programs} programs}}",
+  "@importReviewChosenFileDancesAndPrograms": {
+    "description": "How many dances and programs the file chosen on the import screen holds (#3131), shown in the chosen-file summary when the file also carries programs.",
+    "placeholders": {
+      "dances": {
+        "type": "int"
+      },
+      "programs": {
+        "type": "int"
+      }
+    }
+  },
+  "importReviewChosenFileClear": "Clear",
+  "@importReviewChosenFileClear": {
+    "description": "Button in the chosen-file summary on the import screen (#3131) that forgets the chosen file, so another can be chosen or text pasted."
   },
   "importReviewGenericSubtitle": "Choose a file, paste its contents, or fetch it from a URL. Nothing is added to your collection until you review and confirm.",
   "@importReviewGenericSubtitle": {
@@ -15698,6 +15847,15 @@
   "commandPaletteNoMatches": "No matches for that search.",
   "@commandPaletteNoMatches": {
     "description": "Command-palette empty state when a query matches nothing."
+  },
+  "commandPaletteDanceFigureCount": "{count, plural, =0{No figures} =1{1 figure} other{{count} figures}}",
+  "@commandPaletteDanceFigureCount": {
+    "description": "Global search (Ctrl-K): how many figures a dance has. Shown in a dance's row, with its credit and source, only when another dance has the same title and type, so the two can be told apart (#3122).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "commandPaletteGroupDances": "Dances",
   "@commandPaletteGroupDances": {

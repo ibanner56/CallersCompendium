@@ -456,6 +456,14 @@
   "@settingsSearchClear": {
     "x-sourceSha256": "3b7ea51793e9d906afa06afb86252abb48e1125cc96a7f5efabcfd8597ea183a"
   },
+  "settingsSearchAliasesDialects": "alouettes, rouges-gorges, meneurs, suiveurs, noms des rôles, rôles, cavaliers, cavalières, messieurs, dames, préréglage, préréglages, dialecte actif, terminologie, termes, larks, robins, leads, follows, gents, ladies, role names, roles",
+  "@settingsSearchAliasesDialects": {
+    "x-sourceSha256": "69602cd03b7a56aa43948073c7f1b5144966c1e704f8e09740baa8030551f7fd"
+  },
+  "settingsSearchAliasesTextSize": "taille du texte, taille de police, texte plus grand, texte plus petit, zoom",
+  "@settingsSearchAliasesTextSize": {
+    "x-sourceSha256": "156125422d8fd34b80162bf4335bed0a34ecd47574ddcc53a1dbc523f644ae4f"
+  },
   "settingsSearchNoMatches": "Aucun paramètre ne correspond à « {query} ».",
   "@settingsSearchNoMatches": {
     "x-sourceSha256": "8d6060f28408ab9488d8f92217b668d4c107009b90757be2ed3b6efd9827e6c5"
@@ -3916,9 +3924,9 @@
   "@settingsGeneralImportHeader": {
     "x-sourceSha256": "2cff9baabf56ca002610e113bc94deb6ededddfc3c130365b6e88ed5195bf774"
   },
-  "settingsGeneralImportDancesSubtitle": "Importez des danses dans votre collection depuis un fichier JSON Caller's Compendium. Vous passez en revue chaque danse et confirmez avant tout ajout.",
+  "settingsGeneralImportDancesSubtitle": "Importez des danses dans votre collection depuis The Caller's Box ou ContraDB, un tableur ou un fichier texte, un fichier Caller's Compendium, ou une bibliothèque Caller's Companion ou Dance Organiser. Vous passez en revue chaque danse et confirmez avant tout ajout.",
   "@settingsGeneralImportDancesSubtitle": {
-    "x-sourceSha256": "4e8cd89ead18732f1dba206589efddc5df63f8b52587c08f979bfcecb98a7029"
+    "x-sourceSha256": "a656aef5ca7b20191c6f5ac2b9bbdac7a83299bf3c825758ccc35d6137f63046"
   },
   "settingsGeneralImportEllipsisAction": "Importer…",
   "@settingsGeneralImportEllipsisAction": {
@@ -4084,9 +4092,13 @@
   "@backupFileSummary": {
     "x-sourceSha256": "d3ca7f78a56484717b1cbd4241cfaccd2f4218c5a2fa31aef25f4a04498a15f6"
   },
-  "backupFileUnreadable": "Ce fichier ne ressemble pas à une sauvegarde lisible ({size} Mo). Le remplacement vous dira pourquoi s’il ne peut pas être restauré.",
+  "backupFileIntegrityFailed": "Ce fichier ne peut pas être restauré : il a échoué au contrôle de sécurité, il est donc peut-être endommagé ou a été modifié après son export ({size} Mo). Choisissez un autre fichier.",
+  "@backupFileIntegrityFailed": {
+    "x-sourceSha256": "0925ef51c867c1042c35f39077329c89d15207d03abc95555874ec079076ce81"
+  },
+  "backupFileUnreadable": "Ce fichier ne peut pas être restauré : ce n’est pas une sauvegarde que cette application sait lire ({size} Mo). Choisissez un autre fichier.",
   "@backupFileUnreadable": {
-    "x-sourceSha256": "04a82a832fe8002275a7c27c5f3547dc0a009e0ed8c5f4d66eedd819dcee2dbc"
+    "x-sourceSha256": "77b823d126099d3a43b363e7ffb9b97bf81f6b0ece2db31ce000268d829be829"
   },
   "backupFileClearAction": "Effacer",
   "@backupFileClearAction": {
@@ -4919,6 +4931,10 @@
   "collectionSearchError": "Impossible de lancer la recherche. Rien n’a été modifié. Réessayez.",
   "@collectionSearchError": {
     "x-sourceSha256": "1399b15e3a7aa1feb3aa0456a1ac71be613a75b142b0ab85e2e46ee8ff09a703"
+  },
+  "collectionSavedNotInResults": "Absente de ces résultats : {title}. Votre recherche ou vos filtres l’excluent.",
+  "@collectionSavedNotInResults": {
+    "x-sourceSha256": "ca435b41ae8a42a2d2d3250d8ae607f95245a9b78afd4a90d34104618d860ebf"
   },
   "collectionNoResults": "Aucune danse ne correspond à votre recherche.",
   "@collectionNoResults": {
@@ -5835,6 +5851,10 @@
   "callingHistoryMarked": "Marqué comme joué",
   "@callingHistoryMarked": {
     "x-sourceSha256": "1911f06f06f2f6fb6cff7a2e79d8ecb1826022f83d0cf44254413c364c172871"
+  },
+  "callingHistoryMarkedSome": "{marked} sur {count} marqués comme joués",
+  "@callingHistoryMarkedSome": {
+    "x-sourceSha256": "52f477598e0e679b7d42cf3b249a03cda8d856771557de7e1637fe6871ae72f1"
   },
   "callingHistoryUnmarked": "Non marqué comme joué",
   "@callingHistoryUnmarked": {
@@ -7550,9 +7570,9 @@
   "@exportJsonShare": {
     "x-sourceSha256": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223"
   },
-  "exportJsonSaveAs": "Enregistrer sous…",
-  "@exportJsonSaveAs": {
-    "x-sourceSha256": "06359c03b085b86f1189c396647ef1b5dafee568af02ff4374f0ac13652ccd2c"
+  "exportSaveEllipsis": "Enregistrer…",
+  "@exportSaveEllipsis": {
+    "x-sourceSha256": "a5d0d97e6a235f1306ff1efd84c15c0cc1fd1ba94832b55af8acb761d08c20d6"
   },
   "exportJsonCancel": "Annuler",
   "@exportJsonCancel": {
@@ -8213,6 +8233,26 @@
   "importReviewDiscardBody": "Si vous quittez maintenant, la liste en cours de vérification et vos choix sont abandonnés.",
   "@importReviewDiscardBody": {
     "x-sourceSha256": "f4968c3ef36dafa2266c4f32f30b7f49b88aa6538effeaf7b7275afccbc84336"
+  },
+  "importReviewDiscardBodyImported": "Si vous quittez maintenant, la liste en cours de vérification et vos choix sont abandonnés. {count, plural, =1{{count} danse déjà importée reste dans votre collection.} other{{count} danses déjà importées restent dans votre collection.}}",
+  "@importReviewDiscardBodyImported": {
+    "x-sourceSha256": "4d107ba5c7a745fd5748db2bc2e746b07051ff3da96909c3bb28d469a4998abc"
+  },
+  "importReviewAlreadyImported": "{count, plural, =1{{count} déjà importée · elle reste si vous quittez} other{{count} déjà importées · elles restent si vous quittez}}",
+  "@importReviewAlreadyImported": {
+    "x-sourceSha256": "ad1e602a2e68a5cc57628ab91eac95967409d64f689104d6d548d3a5accc032e"
+  },
+  "importReviewSelectedOnly": "Vérifier la sélection ({count})",
+  "@importReviewSelectedOnly": {
+    "x-sourceSha256": "267e8d9a583b0f2ee6c45ead4a484310d0747adccb311cbd38a32baf968a4b8a"
+  },
+  "importReviewShowingSelected": "{count, plural, =1{{count} danse sélectionnée affichée} other{{count} danses sélectionnées affichées}}",
+  "@importReviewShowingSelected": {
+    "x-sourceSha256": "8cc9f3b7d36e4d7e3a0489c2054781e1b2317cdaf205df6860b6386986482cab"
+  },
+  "importReviewShowAll": "Tout afficher",
+  "@importReviewShowAll": {
+    "x-sourceSha256": "2150d8df37e489573fb8f0f19ef89d2eda2ba4b49b3beb36333e5096a99a6dc0"
   },
   "importReviewKeepReviewing": "Continuer la vérification",
   "@importReviewKeepReviewing": {
@@ -9054,9 +9094,33 @@
   "@importDanceOrganiserEventUntitled": {
     "x-sourceSha256": "3fab154e49b3e28d43c6c54c4d85a6f1312aac6143404bac451686eb9198d7b7"
   },
-  "importReviewFileReady": "Fichier prêt.",
-  "@importReviewFileReady": {
-    "x-sourceSha256": "3b785af06b03677999e52f1303cf130749e038d707c0a5e707dbb42384623d97"
+  "importReviewChosenFileKind": "{kind, select, share{Fichier de partage Caller's Compendium} json{Fichier JSON} usr{Fichier Caller's Companion} mdb{Base de données Dance Organiser} csv{Tableur (CSV)} text{Fichier texte ou Markdown} other{Fichier}}",
+  "@importReviewChosenFileKind": {
+    "x-sourceSha256": "053defa74539da228399dace69322bbea32532234f198e063aff82f1b9627b20"
+  },
+  "importReviewChosenFileSizeKb": "{size} Ko",
+  "@importReviewChosenFileSizeKb": {
+    "x-sourceSha256": "9d5d72c6a1cccb0cdb1a3ba875da3e6bf6a96f981801b90667794fd8e6c0b04e"
+  },
+  "importReviewChosenFileSizeMb": "{size} Mo",
+  "@importReviewChosenFileSizeMb": {
+    "x-sourceSha256": "55aa0a3318ad1002e3c2f776afaaf4973406672e4a95e77d992204d0afa291b2"
+  },
+  "importReviewChosenFileDetails": "{kind} · {size}",
+  "@importReviewChosenFileDetails": {
+    "x-sourceSha256": "83db687ce48acd8a5c8b423125c910c6dea69aaffc41b5ddbf7e7709fdb3c3b0"
+  },
+  "importReviewChosenFileDances": "{dances, plural, =1{{dances} danse} other{{dances} danses}}",
+  "@importReviewChosenFileDances": {
+    "x-sourceSha256": "33d960f85bba52b73e1b4cc7104218233f40b2baa1e6f5ecda488dbb8a45c622"
+  },
+  "importReviewChosenFileDancesAndPrograms": "{dances, plural, =1{{dances} danse} other{{dances} danses}}, {programs, plural, =1{{programs} programme} other{{programs} programmes}}",
+  "@importReviewChosenFileDancesAndPrograms": {
+    "x-sourceSha256": "3dd2f6365d1a3d9ecd8c9fc12eabc760b2c3e25c7108066257cd730628fc4562"
+  },
+  "importReviewChosenFileClear": "Effacer",
+  "@importReviewChosenFileClear": {
+    "x-sourceSha256": "83b12c2216efb4fdc924e1deb5182e905e4926ed0c1c324d467107f46d5a26a9"
   },
   "importReviewGenericSubtitle": "Choisissez un fichier, collez son contenu ou récupérez-le depuis une URL. Rien n’est ajouté à votre collection tant que vous n’avez pas passé en revue et confirmé.",
   "@importReviewGenericSubtitle": {
@@ -11197,6 +11261,10 @@
   "commandPaletteNoMatches": "Aucun résultat pour cette recherche.",
   "@commandPaletteNoMatches": {
     "x-sourceSha256": "b1b3ed73cecdbea743cb8e791a801a40ccaccefe60bec485c1d366b3a713a095"
+  },
+  "commandPaletteDanceFigureCount": "{count, plural, =0{Aucune figure} =1{1 figure} other{{count} figures}}",
+  "@commandPaletteDanceFigureCount": {
+    "x-sourceSha256": "51f8d786fbd3f72168cc584ecfdf18498848ec338c8e202c7bfdefdaf470a5bb"
   },
   "commandPaletteGroupDances": "Danses",
   "@commandPaletteGroupDances": {

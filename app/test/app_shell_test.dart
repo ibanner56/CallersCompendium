@@ -1029,6 +1029,60 @@ void main() {
     expect(find.byKey(const ValueKey('command-palette')), findsOneWidget);
   });
 
+  testWidgets('a dance opened from Ctrl-K and edited out of the Collection '
+      "results is named there (#3122 P7)", (tester) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(
+      Dance(
+        id: 'd1',
+        title: 'Aa Dance 1',
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      ),
+    );
+    await _pump(tester, repos, size: const Size(1200, 900));
+    await tester.enterText(
+      find.byKey(const ValueKey('collection-search-field')),
+      'Dance 1',
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('command-palette')),
+        matching: find.byType(TextField),
+      ),
+      'Aa Dance 1',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('command-result-dance-d1')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('edit-dance')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('title-field')),
+      'Zz Renamed',
+    );
+    await tester.tap(find.byKey(const ValueKey('save-dance')));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('collection-saved-not-in-results')),
+        matching: find.textContaining('Zz Renamed'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the rail search button opens the palette (wide)', (
     tester,
   ) async {

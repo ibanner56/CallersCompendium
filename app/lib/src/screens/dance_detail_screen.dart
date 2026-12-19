@@ -85,6 +85,7 @@ class DanceDetailScreen extends StatefulWidget {
     this.onDeleted,
     this.onNavigateTo,
     this.onReimport,
+    this.onSaved,
     this.readOnly = false,
     this.onPreviewNavigate,
     this.jsonExportDelivery,
@@ -111,6 +112,7 @@ class DanceDetailScreen extends StatefulWidget {
        onDeleted = null,
        onNavigateTo = null,
        onReimport = null,
+       onSaved = null,
        readOnly = false,
        onPreviewNavigate = null,
        onClose = null,
@@ -133,6 +135,7 @@ class DanceDetailScreen extends StatefulWidget {
        onDeleted = null,
        onNavigateTo = null,
        onReimport = null,
+       onSaved = null,
        readOnly = true,
        jsonExportDelivery = null,
        shareInvoker = null,
@@ -184,6 +187,10 @@ class DanceDetailScreen extends StatefulWidget {
   /// Opens the owner-controlled re-import flow for this saved dance. The list
   /// owns routed navigation; the collection shell owns its split-pane preview.
   final Future<void> Function(DanceDetailData detail)? onReimport;
+
+  /// Called with the dance's id after its editor saves it, so the list it was
+  /// opened from can say when the search no longer lists it (#3122 P7).
+  final ValueChanged<String>? onSaved;
 
   /// Shared JSON delivery seam for exports in both layouts. Its
   /// `saveInvoker` also receives the `.ccshare` bundle where
@@ -495,11 +502,12 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
   }
 
   Future<void> _openEditor() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+    final saved = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
         builder: (_) => DanceEditorScreen(danceId: widget.danceId!),
       ),
     );
+    if (saved != null) widget.onSaved?.call(saved);
     // Nothing to reload: a save writes `dances`, which this screen watches, so
     // the edit arrives on its own — with no broadcast to remember and no
     // dependence on a scope being mounted. Reloading here as well would load
@@ -526,8 +534,11 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
     }
     await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) =>
-            DanceDetailScreen(danceId: danceId, onReimport: widget.onReimport),
+        builder: (_) => DanceDetailScreen(
+          danceId: danceId,
+          onReimport: widget.onReimport,
+          onSaved: widget.onSaved,
+        ),
       ),
     );
   }
@@ -560,6 +571,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
           builder: (_) => DanceDetailScreen(
             danceId: copy.id,
             onReimport: widget.onReimport,
+            onSaved: widget.onSaved,
           ),
         ),
       );
