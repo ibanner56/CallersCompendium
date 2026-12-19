@@ -37,8 +37,9 @@ Future<void> _pumpPerform(
   ThemeData? theme,
   bool stageMode = false,
   Locale? locale,
+  bool appFonts = true,
 }) async {
-  await loadBundledFonts(tester);
+  if (appFonts) await loadBundledFonts(tester);
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final notifier = ValueNotifier<Dialect>(Dialect.larksRobins);
@@ -209,6 +210,18 @@ void main() {
       });
     }
   }
+
+  // A platform font or a translation can wrap the caption onto more lines
+  // than the app's fonts do. The test font's full-em glyphs stand in for one.
+  testWidgets('a wider font grows the footer rather than overflowing it', (
+    tester,
+  ) async {
+    await _pumpPerform(tester, appFonts: false);
+    expect(tester.takeException(), isNull);
+    final bar = tester.getRect(find.byType(BottomAppBar));
+    expect(bar.height, greaterThan(80));
+    _expectInside(tester.getRect(find.byKey(_timingCaption)), bar, 'caption');
+  });
 
   group('Adjust says how its edits last', () {
     Future<void> openAdjust(WidgetTester tester) async {

@@ -2100,8 +2100,17 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
         builder: (context) => BottomAppBar(
           // Grow with the (capped) system text size (A11Y-01): the fixed
           // 80 px bar cannot hold the position + timing lines at large
-          // scales.
-          height: math.max(80.0, MediaQuery.textScalerOf(context).scale(80)),
+          // scales. With the dance-start toggle showing, never shorter than
+          // the toggle and its wrapped caption, so a font or translation
+          // that wraps the caption onto one more line grows the bar rather
+          // than overflowing it. With the app's fonts that is never more
+          // than the text-size rule asks for.
+          height: math.max(
+            math.max(80.0, MediaQuery.textScalerOf(context).scale(80)),
+            _hasSeparateWalkthrough(slot)
+                ? _danceStartHeight(context) + 2 * AppSpacing.xs
+                : 0,
+          ),
           // 8 px above and below rather than Material's 12, so the
           // dance-start toggle's "Timing only" caption fits under its 44 px
           // target (#3130) without a taller bar. Everything else in the
@@ -2352,6 +2361,27 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// is excluded so it is not a second stop. It wraps, never truncates, within
   /// a fixed width. It is wider than the button, so on a narrow phone the
   /// readout beside it scales down to make room.
+  /// The caption's widest line: one line at the usual size, wrapping at a
+  /// large one rather than taking the readout's width.
+  static const double _danceStartCaptionMaxWidth = 88;
+
+  /// The height [_buildDanceStartButton] lays out to under [context]'s text
+  /// size: the 44 px target and the caption as it wraps.
+  double _danceStartHeight(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: AppLocalizations.of(context).performDanceStartCaption,
+        style: Theme.of(context).textTheme.labelSmall,
+      ),
+      textAlign: TextAlign.center,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: _danceStartCaptionMaxWidth);
+    final height = painter.height;
+    painter.dispose();
+    return 44 + height;
+  }
+
   Widget _buildDanceStartButton(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
@@ -2385,9 +2415,9 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
               onPressed: _toggleDanceStart,
             ),
             ConstrainedBox(
-              // One line at the usual size; two short lines at a large one,
-              // rather than taking the readout's width.
-              constraints: const BoxConstraints(maxWidth: 88),
+              constraints: const BoxConstraints(
+                maxWidth: _danceStartCaptionMaxWidth,
+              ),
               child: ExcludeSemantics(
                 child: Text(
                   l10n.performDanceStartCaption,
