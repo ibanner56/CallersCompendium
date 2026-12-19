@@ -549,7 +549,9 @@ _AppendixCardParts? _appendixCardParts(
 /// that holds it, counted as the set list counts ([setListPrimaryLine]). The
 /// appendix prints a dance once, so a dance in two slots takes its first
 /// slot's number (agent's call on #3132). A dance only in an alternate slot
-/// has none.
+/// has none; a card whose first slot is an alternate is labelled
+/// [ProgramExportLabels.alternate] instead (its entry's `isAlternate`), as
+/// its calling card is (`callingCardPlaces`).
 @visibleForTesting
 Map<String, int> appendixSetListNumbers(Program program) {
   final numbers = <String, int>{};

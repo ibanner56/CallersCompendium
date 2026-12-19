@@ -919,7 +919,10 @@ class ProgramExportMenu extends StatelessWidget {
 
 /// The dances a program export appends (the PDF's "Include figures" pages and
 /// the text export's figures): every primary and alternate [resolveDance]
-/// resolves, in slot order, deduped by id, alternates tagged.
+/// resolves, in slot order, deduped by id, alternates tagged. A dance is
+/// tagged as its first slot is, so a leading alternate with no dance above it
+/// (a group's primary that is itself an alternate) is tagged too, as its set
+/// list line ("ALT: …") and calling card ([callingCardPlaces]) mark it.
 ///
 /// A dance another device permanently deleted ([isBlankedDance]) is left out:
 /// it has no figures, and its page would be titled "—". Its slot still reads
@@ -939,7 +942,7 @@ List<({Dance dance, bool isAlternate})> orderedProgramExportDances(
   }
 
   for (final group in program.outputGrouped) {
-    add(group.primary.danceId, isAlternate: false);
+    add(group.primary.danceId, isAlternate: group.primary.isAlt);
     for (final alt in group.alternates) {
       add(alt.danceId, isAlternate: true);
     }

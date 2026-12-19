@@ -3,7 +3,8 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "A set list PDF with figures no longer splits a dance so that the next page starts partway through with no title. Each dance's card now starts with its number from the set list, such as \"3. Petronella\". A dance that fits on one page moves whole to the next page, and a longer one repeats its number and title with \"(continued)\" at the top of the page it runs onto. A phrase label such as B1 now stays on the same page as the figure under it, in a single dance's PDF too."
+      "A set list PDF with figures no longer splits a dance so that the next page starts partway through with no title. Each dance's card now starts with its number from the set list, such as \"3. Petronella\". A dance that fits on one page moves whole to the next page, and a longer one repeats its number and title with \"(continued)\" at the top of the page it runs onto. A phrase label such as B1 now stays on the same page as the figure under it, in a single dance's PDF too.",
+      "In a set list shared or printed with figures, an alternate at the top of the program, with no dance above it, is now marked \"Alternate\" on its card, as it is in the set list."
     ]
   },
   "core": {

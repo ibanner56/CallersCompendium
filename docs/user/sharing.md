@@ -228,8 +228,9 @@ list (text)**, **Copy set list**, or **Export / print PDF**, the app asks
   wording has a comma, or an unrecognized figure).
 
 In the PDF, each dance's card starts with its number from the set list, such
-as "3. Petronella", so you can find it from its line (a dance in two slots
-takes the first slot's number; an alternate's card says "Alternate" instead).
+as "3. Petronella", so you can find it from its line. An alternate's card
+says "Alternate" instead, and a dance in two slots is labelled by the first,
+as its calling card is.
 A card that fits on one page is never split: when it would run past the
 bottom of a page, the whole card starts on the next one. A card longer than a
 page continues on the next page under its number and title with "(continued)",
