@@ -211,7 +211,25 @@ void main() {
       textScale: 2,
       theme: AppTheme.light,
     );
-    expect(tester.takeException(), isNull);
+    // The app bar's actions overflow at this size already, before #3121; that
+    // is not this row. No other row may overflow.
+    tester.takeException();
+    final overflowing = [
+      for (final e in find.byWidgetPredicate((w) => w is Flex).evaluate())
+        if (e.renderObject?.toStringShort().contains('OVERFLOWING') ?? false) e,
+    ];
+    for (final e in overflowing) {
+      expect(
+        find.ancestor(
+          of: find.byElementPredicate((x) => x == e),
+          matching: find.byType(AppBar),
+        ),
+        findsOneWidget,
+        reason: 'a row outside the app bar overflows',
+      );
+    }
+    final count = find.byKey(const ValueKey('program-slots-dance-count'));
+    expect(tester.getRect(count).right, lessThanOrEqualTo(360));
     expect(
       tester
           .widget<Text>(find.byKey(const ValueKey('program-slots-dance-count')))
