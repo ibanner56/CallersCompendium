@@ -5271,13 +5271,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get collectionByPhraseContains => 'Contains';
+
+  @override
+  String get collectionByPhraseMustNotContain => 'Must not contain';
+
+  @override
   String collectionByPhraseFieldMatch(String caption) {
-    return '$caption, figures match';
+    return 'Contains, $caption';
   }
 
   @override
   String collectionByPhraseFieldExclude(String caption) {
-    return '$caption, but do not match';
+    return 'Must not contain, $caption';
   }
 
   @override

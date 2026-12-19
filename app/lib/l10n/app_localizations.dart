@@ -8051,16 +8051,28 @@ abstract class AppLocalizations {
   /// **'{ordinal} (usually {label})'**
   String collectionByPhraseCaption(String ordinal, String label);
 
-  /// Accessible label for the 'figures match' input of a by-phrase row.
+  /// Visible label of a by-phrase row's first input: moves a dance's phrase must contain to match. The row's heading names the phrase.
   ///
   /// In en, this message translates to:
-  /// **'{caption}, figures match'**
+  /// **'Contains'**
+  String get collectionByPhraseContains;
+
+  /// Visible label of a by-phrase row's second input: moves a dance's phrase must not contain to match. The row's heading names the phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Must not contain'**
+  String get collectionByPhraseMustNotContain;
+
+  /// Accessible name of a by-phrase row's Contains input: the visible label (collectionByPhraseContains) first, then the phrase. Keep it starting with the visible label's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains, {caption}'**
   String collectionByPhraseFieldMatch(String caption);
 
-  /// Accessible label for the 'but do not match' input of a by-phrase row.
+  /// Accessible name of a by-phrase row's Must not contain input: the visible label (collectionByPhraseMustNotContain) first, then the phrase. Keep it starting with the visible label's words.
   ///
   /// In en, this message translates to:
-  /// **'{caption}, but do not match'**
+  /// **'Must not contain, {caption}'**
   String collectionByPhraseFieldExclude(String caption);
 
   /// Tooltip on a chosen-move chip that removes it from a by-phrase input.

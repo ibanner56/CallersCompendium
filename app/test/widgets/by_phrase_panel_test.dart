@@ -4,7 +4,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/widgets/by_phrase_panel.dart';
+import 'package:compendium_app/l10n/app_localizations.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
 import '../support/l10n_harness.dart';
+import '../support/real_fonts.dart';
 import '../support/screen_size.dart';
 
 Future<void> _pump(
@@ -19,6 +22,8 @@ Future<void> _pump(
   Size? screenSize,
   Taxonomy? taxonomy,
   double textScale = 1,
+  Locale? locale,
+  ThemeData? theme,
   required VoidCallback onChanged,
 }) async {
   if (screenSize != null) {
@@ -28,6 +33,8 @@ Future<void> _pump(
     MaterialApp(
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
+      locale: locale,
+      theme: theme,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(
           context,
@@ -246,27 +253,43 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('at 2x text on a 360dp phone neither label is cut short', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        selections: ByPhraseSelections(),
-        screenSize: const Size(360, 1600),
-        textScale: 2,
-        onChanged: () {},
-      );
-      for (final label in ['Contains', 'Must not contain']) {
-        final paragraph = tester.renderObject<RenderParagraph>(
-          find.text(label).first,
+    // Measured with the app's own fonts and theme: the Ahem test font draws
+    // every glyph a full em wide and would fail a label that fits.
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('at 2x text on a 360dp phone neither label is cut short '
+          '(${locale.languageCode})', (tester) async {
+        await loadBundledFonts(tester);
+        final l10n = lookupAppLocalizations(locale);
+        await _pump(
+          tester,
+          selections: ByPhraseSelections(),
+          screenSize: const Size(360, 1600),
+          textScale: 2,
+          locale: locale,
+          theme: AppTheme.light,
+          onChanged: () {},
         );
-        expect(
-          paragraph.getMaxIntrinsicWidth(double.infinity),
-          lessThanOrEqualTo(paragraph.size.width + 0.5),
-          reason: '"$label" is ellipsized',
-        );
-        expect(paragraph.didExceedMaxLines, isFalse, reason: label);
-      }
-    });
+        for (final label in [
+          l10n.collectionByPhraseContains,
+          l10n.collectionByPhraseMustNotContain,
+        ]) {
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find
+                .descendant(
+                  of: find.text(label).first,
+                  matching: find.byType(RichText),
+                  matchRoot: true,
+                )
+                .first,
+          );
+          expect(
+            paragraph.getMaxIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(paragraph.size.width + 0.5),
+            reason: '"$label" is ellipsized',
+          );
+          expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+        }
+      });
+    }
   });
 }

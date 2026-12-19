@@ -10,14 +10,14 @@ import 'move_autocomplete.dart' show moveLabelWithForm;
 /// (https://www.ibiblio.org/contradance/thecallersbox/). For each phrase in
 /// [sectionLabels] (the standard A1, A2, B1, B2, plus any label an English
 /// dance's named phrases give, from `sectionLabelsFor`) the caller
-/// lists figures that MUST occur in that phrase ("figures match") and figures
-/// that must NOT ("but do not match").
+/// lists figures that phrase MUST contain (**Contains**) and figures it must
+/// NOT (**Must not contain**), the deciding words first (#3121 F21).
 ///
 /// It edits the mutable [selections] in place and calls [onChanged] after every
 /// edit so the parent recompiles and re-runs the search. The selections compile
 /// to the existing section-aware figure query in [buildCollectionFilter]:
-/// within a phrase every "match" move must be present (AND) and no "do not
-/// match" move may be present (each negated); across phrases all constraints
+/// within a phrase every Contains move must be present (AND) and no Must not
+/// contain move may be present (each negated); across phrases all constraints
 /// AND together.
 ///
 /// A phrase that holds a pick but that no dance has any more (or that came in
@@ -123,6 +123,7 @@ class _PhraseRow extends StatelessWidget {
           const SizedBox(height: 4),
           _MoveMultiField(
             keyPrefix: 'match-$label',
+            visibleLabel: l10n.collectionByPhraseContains,
             fieldLabel: l10n.collectionByPhraseFieldMatch(caption),
             moves: selections.match.putIfAbsent(label, () => []),
             taxonomy: taxonomy,
@@ -132,6 +133,7 @@ class _PhraseRow extends StatelessWidget {
           const SizedBox(height: 4),
           _MoveMultiField(
             keyPrefix: 'exclude-$label',
+            visibleLabel: l10n.collectionByPhraseMustNotContain,
             fieldLabel: l10n.collectionByPhraseFieldExclude(caption),
             moves: selections.exclude.putIfAbsent(label, () => []),
             taxonomy: taxonomy,
@@ -144,13 +146,14 @@ class _PhraseRow extends StatelessWidget {
   }
 }
 
-/// One "figures match" / "but do not match" input: a labeled row of removable
-/// chips (the chosen moves) plus a [MoveTypeAheadField] to add more. Multiple
-/// moves accumulate; the compile step ANDs "match" moves and negates each
-/// "do not match" move.
+/// One Contains / Must not contain input: a labeled row of removable chips
+/// (the chosen moves) plus a [MoveTypeAheadField] to add more. Multiple moves
+/// accumulate; the compile step ANDs Contains moves and negates each Must not
+/// contain move.
 class _MoveMultiField extends StatelessWidget {
   const _MoveMultiField({
     required this.keyPrefix,
+    required this.visibleLabel,
     required this.fieldLabel,
     required this.moves,
     required this.taxonomy,
@@ -159,6 +162,12 @@ class _MoveMultiField extends StatelessWidget {
   });
 
   final String keyPrefix;
+
+  /// The field's visible label ("Contains"); the row's heading names the
+  /// phrase.
+  final String visibleLabel;
+
+  /// The field's accessible name: [visibleLabel], then the phrase.
   final String fieldLabel;
   final List<String> moves;
   final Taxonomy taxonomy;
@@ -210,8 +219,12 @@ class _MoveMultiField extends StatelessWidget {
               ],
             ),
           ),
-        SizedBox(
-          width: 260,
+        // 260dp at 1x text, growing with the text scale up to the row's
+        // width, so the label is never cut short at large text (#3121 F21).
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.textScalerOf(context).scale(260),
+          ),
           child: MoveTypeAheadField(
             // Remount (clearing the input) after each pick so the next move can
             // be typed into an empty field. The key also stays stable per moves
@@ -219,7 +232,8 @@ class _MoveMultiField extends StatelessWidget {
             key: ValueKey('$keyPrefix-input-${moves.length}'),
             taxonomy: taxonomy,
             dialect: dialect,
-            labelText: fieldLabel,
+            labelText: visibleLabel,
+            semanticLabel: fieldLabel,
             // New capability (see MoveTypeAheadField.fieldKey doc comment):
             // this call site had no ValueKeys on the field/options before.
             fieldKey: keyPrefix,

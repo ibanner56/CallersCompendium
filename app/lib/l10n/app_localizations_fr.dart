@@ -5379,6 +5379,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get collectionByPhraseContains => 'Contains';
+
+  @override
+  String get collectionByPhraseMustNotContain => 'Must not contain';
+
+  @override
   String collectionByPhraseFieldMatch(String caption) {
     return '$caption, les figures correspondent';
   }

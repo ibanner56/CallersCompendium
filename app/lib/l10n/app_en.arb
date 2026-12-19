@@ -6860,9 +6860,17 @@
       }
     }
   },
-  "collectionByPhraseFieldMatch": "{caption}, figures match",
+  "collectionByPhraseContains": "Contains",
+  "@collectionByPhraseContains": {
+    "description": "Visible label of a by-phrase row's first input: moves a dance's phrase must contain to match. The row's heading names the phrase."
+  },
+  "collectionByPhraseMustNotContain": "Must not contain",
+  "@collectionByPhraseMustNotContain": {
+    "description": "Visible label of a by-phrase row's second input: moves a dance's phrase must not contain to match. The row's heading names the phrase."
+  },
+  "collectionByPhraseFieldMatch": "Contains, {caption}",
   "@collectionByPhraseFieldMatch": {
-    "description": "Accessible label for the 'figures match' input of a by-phrase row.",
+    "description": "Accessible name of a by-phrase row's Contains input: the visible label (collectionByPhraseContains) first, then the phrase. Keep it starting with the visible label's words.",
     "placeholders": {
       "caption": {
         "type": "String",
@@ -6870,9 +6878,9 @@
       }
     }
   },
-  "collectionByPhraseFieldExclude": "{caption}, but do not match",
+  "collectionByPhraseFieldExclude": "Must not contain, {caption}",
   "@collectionByPhraseFieldExclude": {
-    "description": "Accessible label for the 'but do not match' input of a by-phrase row.",
+    "description": "Accessible name of a by-phrase row's Must not contain input: the visible label (collectionByPhraseMustNotContain) first, then the phrase. Keep it starting with the visible label's words.",
     "placeholders": {
       "caption": {
         "type": "String",
@@ -6890,7 +6898,7 @@
       },
       "field": {
         "type": "String",
-        "example": "first phrase (usually A1), figures match"
+        "example": "Contains, first phrase (usually A1)"
       }
     }
   },
