@@ -461,6 +461,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsSearchClear => 'Zoekopdracht wissen';
 
   @override
+  String get settingsSearchAliasesDialects =>
+      'leeuweriken, roodborstjes, leiders, volgers, rolnamen, rollen, heren, dames, voorinstelling, voorinstellingen, actief dialect, terminologie, termen, larks, robins, leads, follows, gents, ladies, role names, roles';
+
+  @override
+  String get settingsSearchAliasesTextSize =>
+      'tekstgrootte, lettergrootte, grotere tekst, kleinere tekst, zoom';
+
+  @override
   String settingsSearchNoMatches(String query) {
     return 'Geen instellingen komen overeen met ‘$query’.';
   }
@@ -3914,7 +3922,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsGeneralImportDancesSubtitle =>
-      'Breng dansen in je collectie vanuit een Caller\'s Compendium JSON-bestand. Je bekijkt elke dans en bevestigt voordat er iets wordt toegevoegd.';
+      'Breng dansen in je collectie vanuit The Caller\'s Box of ContraDB, een spreadsheet of tekstbestand, een Caller\'s Compendium-bestand, of een Caller\'s Companion- of Dance Organiser-bibliotheek. Je bekijkt elke dans en bevestigt voordat er iets wordt toegevoegd.';
 
   @override
   String get settingsGeneralImportEllipsisAction => 'Importeren…';
@@ -4085,8 +4093,13 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String backupFileIntegrityFailed(String size) {
+    return 'Dit bestand kan niet worden hersteld: het is niet door de veiligheidscontrole gekomen, dus het is mogelijk beschadigd of na het exporteren gewijzigd ($size MB). Kies een ander bestand.';
+  }
+
+  @override
   String backupFileUnreadable(String size) {
-    return 'Dit bestand lijkt geen leesbare back-up te zijn ($size MB). Bij het vervangen zie je waarom herstellen niet lukt.';
+    return 'Dit bestand kan niet worden hersteld: het is geen back-up die deze app kan lezen ($size MB). Kies een ander bestand.';
   }
 
   @override
@@ -4892,6 +4905,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get collectionSearchError =>
       'De zoekopdracht kon niet worden uitgevoerd. Er is niets gewijzigd. Probeer het opnieuw.';
+
+  @override
+  String collectionSavedNotInResults(String title) {
+    return 'Niet in deze resultaten: $title. Je zoekopdracht of filters laten hem weg.';
+  }
 
   @override
   String get collectionNoResults =>
@@ -5891,6 +5909,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get callingHistoryMarked => 'Gemarkeerd als uitgevoerd';
+
+  @override
+  String callingHistoryMarkedSome(int marked, int count) {
+    return '$marked van $count gemarkeerd als uitgevoerd';
+  }
 
   @override
   String get callingHistoryUnmarked => 'Niet gemarkeerd als uitgevoerd';
@@ -7767,7 +7790,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get exportJsonShare => 'Delen';
 
   @override
-  String get exportJsonSaveAs => 'Opslaan als…';
+  String get exportSaveEllipsis => 'Opslaan…';
 
   @override
   String get exportJsonCancel => 'Annuleren';
@@ -11870,6 +11893,18 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get commandPaletteNoMatches =>
       'Geen overeenkomsten voor die zoekopdracht.';
+
+  @override
+  String commandPaletteDanceFigureCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figuren',
+      one: '1 figuur',
+      zero: 'Geen figuren',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get commandPaletteGroupDances => 'Dansen';

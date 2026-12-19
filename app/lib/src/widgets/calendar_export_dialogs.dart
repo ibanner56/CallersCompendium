@@ -11,8 +11,8 @@ import '../theme/app_spacing.dart';
 /// The delivery choices for a calendar file (issue #2351).
 enum CalendarExportChoice { save, share }
 
-/// Asks how to deliver a calendar file: Save, Share (Save as… where the share
-/// sheet cannot carry files) or Cancel. Dismissing returns `null`, as Cancel
+/// Asks how to deliver a calendar file: Save, Share or Cancel; where the share
+/// sheet cannot carry files, one Save… and Cancel (#3122). Dismissing returns `null`, as Cancel
 /// does.
 Future<CalendarExportChoice?> showCalendarExportChoiceDialog(
   BuildContext context,
@@ -28,18 +28,21 @@ Future<CalendarExportChoice?> showCalendarExportChoiceDialog(
         TextButton(
           key: const ValueKey('calendar-export-save'),
           onPressed: () => Navigator.of(context).pop(CalendarExportChoice.save),
-          child: Text(l10n.exportJsonSave),
-        ),
-        TextButton(
-          key: const ValueKey('calendar-export-share'),
-          onPressed: () =>
-              Navigator.of(context).pop(CalendarExportChoice.share),
           child: Text(
             isBundleShareUnsupported()
-                ? l10n.exportJsonSaveAs
-                : l10n.exportJsonShare,
+                ? l10n.exportSaveEllipsis
+                : l10n.exportJsonSave,
           ),
         ),
+        // Linux's share sheet cannot carry files: Share would save
+        // through the same dialog as Save, so it is left out (#3122).
+        if (!isBundleShareUnsupported())
+          TextButton(
+            key: const ValueKey('calendar-export-share'),
+            onPressed: () =>
+                Navigator.of(context).pop(CalendarExportChoice.share),
+            child: Text(l10n.exportJsonShare),
+          ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.exportJsonCancel),

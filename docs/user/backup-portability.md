@@ -149,7 +149,11 @@ setting up a new device or recovering after a problem.
    or paste the backup text into **Or paste backup JSON**. A chosen file is
    shown as a short summary (its date, how many dances and programs it
    holds, and its size) rather than as text in the box; the box is for
-   pasted text only. Choose **Clear** to forget the file. Once the box
+   pasted text only. **Replace all data** waits until the file has been
+   read. A file the app can't read as a backup, or one that fails its safety
+   check (it may be damaged, or was changed after it was exported), is refused
+   there and then: its summary says so and why, and **Replace all data** stays
+   off, so choose another file. Choose **Clear** to forget the file. Once the box
    holds text or a file is chosen, a tap outside the dialog, **Esc** or
    **Back** will not close it, so a stray tap can't lose what you pasted;
    choose **Cancel** to close it on purpose.

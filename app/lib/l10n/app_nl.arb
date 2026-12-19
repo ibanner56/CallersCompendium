@@ -456,6 +456,14 @@
   "@settingsSearchClear": {
     "x-sourceSha256": "3b7ea51793e9d906afa06afb86252abb48e1125cc96a7f5efabcfd8597ea183a"
   },
+  "settingsSearchAliasesDialects": "leeuweriken, roodborstjes, leiders, volgers, rolnamen, rollen, heren, dames, voorinstelling, voorinstellingen, actief dialect, terminologie, termen, larks, robins, leads, follows, gents, ladies, role names, roles",
+  "@settingsSearchAliasesDialects": {
+    "x-sourceSha256": "69602cd03b7a56aa43948073c7f1b5144966c1e704f8e09740baa8030551f7fd"
+  },
+  "settingsSearchAliasesTextSize": "tekstgrootte, lettergrootte, grotere tekst, kleinere tekst, zoom",
+  "@settingsSearchAliasesTextSize": {
+    "x-sourceSha256": "156125422d8fd34b80162bf4335bed0a34ecd47574ddcc53a1dbc523f644ae4f"
+  },
   "settingsSearchNoMatches": "Geen instellingen komen overeen met ‘{query}’.",
   "@settingsSearchNoMatches": {
     "x-sourceSha256": "8d6060f28408ab9488d8f92217b668d4c107009b90757be2ed3b6efd9827e6c5"
@@ -3916,9 +3924,9 @@
   "@settingsGeneralImportHeader": {
     "x-sourceSha256": "2cff9baabf56ca002610e113bc94deb6ededddfc3c130365b6e88ed5195bf774"
   },
-  "settingsGeneralImportDancesSubtitle": "Breng dansen in je collectie vanuit een Caller's Compendium JSON-bestand. Je bekijkt elke dans en bevestigt voordat er iets wordt toegevoegd.",
+  "settingsGeneralImportDancesSubtitle": "Breng dansen in je collectie vanuit The Caller's Box of ContraDB, een spreadsheet of tekstbestand, een Caller's Compendium-bestand, of een Caller's Companion- of Dance Organiser-bibliotheek. Je bekijkt elke dans en bevestigt voordat er iets wordt toegevoegd.",
   "@settingsGeneralImportDancesSubtitle": {
-    "x-sourceSha256": "4e8cd89ead18732f1dba206589efddc5df63f8b52587c08f979bfcecb98a7029"
+    "x-sourceSha256": "a656aef5ca7b20191c6f5ac2b9bbdac7a83299bf3c825758ccc35d6137f63046"
   },
   "settingsGeneralImportEllipsisAction": "Importeren…",
   "@settingsGeneralImportEllipsisAction": {
@@ -4084,9 +4092,13 @@
   "@backupFileSummary": {
     "x-sourceSha256": "d3ca7f78a56484717b1cbd4241cfaccd2f4218c5a2fa31aef25f4a04498a15f6"
   },
-  "backupFileUnreadable": "Dit bestand lijkt geen leesbare back-up te zijn ({size} MB). Bij het vervangen zie je waarom herstellen niet lukt.",
+  "backupFileIntegrityFailed": "Dit bestand kan niet worden hersteld: het is niet door de veiligheidscontrole gekomen, dus het is mogelijk beschadigd of na het exporteren gewijzigd ({size} MB). Kies een ander bestand.",
+  "@backupFileIntegrityFailed": {
+    "x-sourceSha256": "0925ef51c867c1042c35f39077329c89d15207d03abc95555874ec079076ce81"
+  },
+  "backupFileUnreadable": "Dit bestand kan niet worden hersteld: het is geen back-up die deze app kan lezen ({size} MB). Kies een ander bestand.",
   "@backupFileUnreadable": {
-    "x-sourceSha256": "04a82a832fe8002275a7c27c5f3547dc0a009e0ed8c5f4d66eedd819dcee2dbc"
+    "x-sourceSha256": "77b823d126099d3a43b363e7ffb9b97bf81f6b0ece2db31ce000268d829be829"
   },
   "backupFileClearAction": "Wissen",
   "@backupFileClearAction": {
@@ -4919,6 +4931,10 @@
   "collectionSearchError": "De zoekopdracht kon niet worden uitgevoerd. Er is niets gewijzigd. Probeer het opnieuw.",
   "@collectionSearchError": {
     "x-sourceSha256": "1399b15e3a7aa1feb3aa0456a1ac71be613a75b142b0ab85e2e46ee8ff09a703"
+  },
+  "collectionSavedNotInResults": "Niet in deze resultaten: {title}. Je zoekopdracht of filters laten hem weg.",
+  "@collectionSavedNotInResults": {
+    "x-sourceSha256": "ca435b41ae8a42a2d2d3250d8ae607f95245a9b78afd4a90d34104618d860ebf"
   },
   "collectionNoResults": "Geen dansen komen overeen met je zoekopdracht.",
   "@collectionNoResults": {
@@ -5835,6 +5851,10 @@
   "callingHistoryMarked": "Gemarkeerd als uitgevoerd",
   "@callingHistoryMarked": {
     "x-sourceSha256": "1911f06f06f2f6fb6cff7a2e79d8ecb1826022f83d0cf44254413c364c172871"
+  },
+  "callingHistoryMarkedSome": "{marked} van {count} gemarkeerd als uitgevoerd",
+  "@callingHistoryMarkedSome": {
+    "x-sourceSha256": "52f477598e0e679b7d42cf3b249a03cda8d856771557de7e1637fe6871ae72f1"
   },
   "callingHistoryUnmarked": "Niet gemarkeerd als uitgevoerd",
   "@callingHistoryUnmarked": {
@@ -7538,9 +7558,9 @@
   "@exportJsonShare": {
     "x-sourceSha256": "29887a5ff9846ccc23327565a07e17fa6dcaea6211f1898ae825f84ae38f4223"
   },
-  "exportJsonSaveAs": "Opslaan als…",
-  "@exportJsonSaveAs": {
-    "x-sourceSha256": "06359c03b085b86f1189c396647ef1b5dafee568af02ff4374f0ac13652ccd2c"
+  "exportSaveEllipsis": "Opslaan…",
+  "@exportSaveEllipsis": {
+    "x-sourceSha256": "a5d0d97e6a235f1306ff1efd84c15c0cc1fd1ba94832b55af8acb761d08c20d6"
   },
   "exportJsonCancel": "Annuleren",
   "@exportJsonCancel": {
@@ -11181,6 +11201,10 @@
   "commandPaletteNoMatches": "Geen overeenkomsten voor die zoekopdracht.",
   "@commandPaletteNoMatches": {
     "x-sourceSha256": "b1b3ed73cecdbea743cb8e791a801a40ccaccefe60bec485c1d366b3a713a095"
+  },
+  "commandPaletteDanceFigureCount": "{count, plural, =0{Geen figuren} =1{1 figuur} other{{count} figuren}}",
+  "@commandPaletteDanceFigureCount": {
+    "x-sourceSha256": "51f8d786fbd3f72168cc584ecfdf18498848ec338c8e202c7bfdefdaf470a5bb"
   },
   "commandPaletteGroupDances": "Dansen",
   "@commandPaletteGroupDances": {

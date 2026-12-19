@@ -268,6 +268,8 @@ class AppShellState extends State<AppShell> {
           builder: (_) => DanceDetailScreen(
             danceId: result.id,
             onReimport: (detail) => _reimport.open(context, detail),
+            // The Collection names a save its search or filters leave out.
+            onSaved: _collectionCommands.revealDance,
           ),
         ),
       ),

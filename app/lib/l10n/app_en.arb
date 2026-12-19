@@ -581,6 +581,14 @@
   "@settingsSearchClear": {
     "description": "Tooltip of the button that clears the Settings search field."
   },
+  "settingsSearchAliasesDialects": "larks, robins, leads, follows, role names, roles, gents, ladies, preset, presets, active dialect, terminology, terms",
+  "@settingsSearchAliasesDialects": {
+    "description": "Search-only words, never shown: what a caller might type into the Settings search to find the dialect list (the presets such as Larks/Robins and Leads/Follows, and their own dialects, which set the role names the app shows). A comma-separated list; translate each term into the words callers in your language use, and keep the English role words too if callers there use them. Keep 'gents' and 'ladies' (or their equivalents): they only lead to the role-neutral presets and are never displayed."
+  },
+  "settingsSearchAliasesTextSize": "text size, font size, bigger text, larger text, smaller text, zoom",
+  "@settingsSearchAliasesTextSize": {
+    "description": "Search-only words, never shown: what a caller might type into the Settings search to find the settings that size text (Perform's auto-sized cards, the calling-card layout). A comma-separated list; translate each term."
+  },
   "settingsSearchNoMatches": "No settings match \"{query}\".",
   "@settingsSearchNoMatches": {
     "description": "Shown in Settings when no setting name matches the search text.",
@@ -4869,9 +4877,9 @@
   "@settingsGeneralImportHeader": {
     "description": "General settings section header for import actions."
   },
-  "settingsGeneralImportDancesSubtitle": "Bring dances into your collection from a Caller's Compendium JSON file. You review every dance and confirm before anything is added.",
+  "settingsGeneralImportDancesSubtitle": "Bring dances into your collection from The Caller's Box or ContraDB, a spreadsheet or text file, a Caller's Compendium file, or a Caller's Companion or Dance Organiser library. You review every dance and confirm before anything is added.",
   "@settingsGeneralImportDancesSubtitle": {
-    "description": "Subtitle for the Import dances row in General settings. 'Caller's Compendium JSON' is the app's backup/import format name."
+    "description": "Subtitle for the Import dances row in General settings, naming the kinds of source the import screen reads. The Caller's Box, ContraDB, Caller's Compendium, Caller's Companion and Dance Organiser are product names: keep them as written."
   },
   "settingsGeneralImportEllipsisAction": "Import…",
   "@settingsGeneralImportEllipsisAction": {
@@ -5073,9 +5081,19 @@
       }
     }
   },
-  "backupFileUnreadable": "This file doesn't look like a readable backup ({size} MB). Replacing will tell you why if it can't be restored.",
+  "backupFileIntegrityFailed": "This file can't be restored: it failed its safety check, so it may be damaged or was changed after it was exported ({size} MB). Choose another file.",
+  "@backupFileIntegrityFailed": {
+    "description": "Summary shown in the restore-from-backup dialog for a chosen file whose integrity checksum did not verify (issue #536). The Replace button is off for it (#3122), so the summary says the file is refused and why. 'MB' is the megabyte unit.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "5.3"
+      }
+    }
+  },
+  "backupFileUnreadable": "This file can't be restored: it isn't a backup this app can read ({size} MB). Choose another file.",
   "@backupFileUnreadable": {
-    "description": "Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not valid, or failed its integrity check). The Replace button stays enabled; the restore itself explains the refusal and leaves data unchanged. 'MB' is the megabyte unit.",
+    "description": "Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not a backup, damaged, or not valid). The Replace button is off for it (#3122), so the summary says the file is refused and why. A file that failed its integrity check has its own summary (backupFileIntegrityFailed). 'MB' is the megabyte unit.",
     "placeholders": {
       "size": {
         "type": "String",
@@ -6303,6 +6321,16 @@
   "collectionSearchError": "Couldn't run the search. Nothing was changed. Try again.",
   "@collectionSearchError": {
     "description": "Message shown when the local search fails."
+  },
+  "collectionSavedNotInResults": "Not in these results: {title}. Your search or filters leave it out.",
+  "@collectionSavedNotInResults": {
+    "description": "One line above the Collection's results after the user saves a dance (a new one, or an edit) that the current search or filters leave out, so its absence from the list is explained. It stays until the dance is listed again or another dance is chosen (#3122). {title} is the dance's title.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Chorus Jig"
+      }
+    }
   },
   "collectionNoResults": "No dances match your search.",
   "@collectionNoResults": {
@@ -7656,6 +7684,20 @@
   "callingHistoryMarked": "Marked performed",
   "@callingHistoryMarked": {
     "description": "A performed mark exists on this program slot."
+  },
+  "callingHistoryMarkedSome": "{marked} of {count} marked performed",
+  "@callingHistoryMarkedSome": {
+    "description": "On one calling-history row that stands for several slots of the same program holding this dance: how many of those slots carry a performed mark. Some, but not all, are marked.",
+    "placeholders": {
+      "marked": {
+        "type": "int",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   },
   "callingHistoryUnmarked": "Not marked performed",
   "@callingHistoryUnmarked": {
@@ -10328,9 +10370,9 @@
   "@exportJsonShare": {
     "description": "JSON export delivery-choice button that invokes the existing OS share flow."
   },
-  "exportJsonSaveAs": "Save as…",
-  "@exportJsonSaveAs": {
-    "description": "JSON export delivery-choice button shown instead of 'Share' on Linux, where the OS share sheet cannot carry files: it saves the file through the system Save As dialog."
+  "exportSaveEllipsis": "Save…",
+  "@exportSaveEllipsis": {
+    "description": "The one save button of an export delivery dialog (JSON, dances CSV, programs CSV, calendar file) on Linux, where the share sheet cannot carry files and so no Share button is offered: it saves the file through the system Save As dialog. The ellipsis says a dialog follows."
   },
   "exportJsonCancel": "Cancel",
   "@exportJsonCancel": {
@@ -15751,6 +15793,15 @@
   "commandPaletteNoMatches": "No matches for that search.",
   "@commandPaletteNoMatches": {
     "description": "Command-palette empty state when a query matches nothing."
+  },
+  "commandPaletteDanceFigureCount": "{count, plural, =0{No figures} =1{1 figure} other{{count} figures}}",
+  "@commandPaletteDanceFigureCount": {
+    "description": "Global search (Ctrl-K): how many figures a dance has. Shown in a dance's row, with its credit and source, only when another dance has the same title and type, so the two can be told apart (#3122).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "commandPaletteGroupDances": "Dances",
   "@commandPaletteGroupDances": {

@@ -133,6 +133,11 @@ class CollectionCommands {
   /// Moves the keyboard focus to the search box and selects its text. Returns
   /// false when the dance list, and so its search box, is not showing.
   bool focusSearch() => _shell?._focusSearch() ?? false;
+
+  /// Shows the dance [danceId] in the list, or names it there when the search
+  /// or filters leave it out, as a save from the Collection's own pages does
+  /// (#3122 P7). For a dance page opened from elsewhere, such as Ctrl-K.
+  void revealDance(String danceId) => _shell?._list?.revealDance(danceId);
 }
 
 class _CollectionShellState extends State<CollectionShell> {
@@ -316,10 +321,14 @@ class _CollectionShellState extends State<CollectionShell> {
       if (_selectedDanceId == danceId) _list?.revealDance(danceId);
       return;
     }
+    // Under the page about to cover it, the list finds the new dance, or says
+    // that the search leaves it out (#3122 P7), for when the user comes back.
+    _list?.revealDance(danceId);
     await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => DanceDetailScreen(
           danceId: danceId,
+          onSaved: (id) => _list?.revealDance(id),
           onReimport: (target) => DanceReimportCoordinator(
             repos: RepositoriesScope.of(context),
             callersBox: _callersBox,
@@ -857,6 +866,8 @@ class _CollectionShellState extends State<CollectionShell> {
         onRestored: _onDetailRestored,
         onNavigateTo: _onNavigateTo,
         onReimport: _beginReimport,
+        // An edit can take the dance out of the results: the list says so.
+        onSaved: (id) => _list?.revealDance(id),
       );
     }
     return const _EmptyDetailPane();

@@ -628,6 +628,173 @@ void main() {
     expect(find.text('Called 1 time at Alpha Hall'), findsNothing);
   });
 
+  group('a program that holds the dance more than once (#3122 P6)', () {
+    // Maintainer ruling 2026-12-19: one row per program, "×N" only when N>1.
+    // The counts are unchanged: the venue summary and the ×N still count every
+    // slot, so collapsing the rows must not collapse the arithmetic.
+    Future<void> seed(
+      CompendiumRepositories repos, {
+      required List<DateTime?> marks,
+    }) async {
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Autumn Ball',
+          venue: 'Town Hall',
+          eventDate: DateTime.utc(2026, 10, 3),
+          slots: [
+            for (var i = 0; i < marks.length; i++)
+              ProgramSlot(
+                id: 's${i + 1}',
+                position: i,
+                danceId: 'd1',
+                performedAt: marks[i],
+              ),
+          ],
+        ),
+      );
+      await repos.programs.create(
+        program(
+          id: 'p2',
+          title: 'Spring Social',
+          venue: 'Town Hall',
+          eventDate: DateTime.utc(2026, 4, 3),
+          slots: [ProgramSlot(id: 't1', position: 0, danceId: 'd1')],
+        ),
+      );
+    }
+
+    final marked = DateTime.utc(2026, 10, 3);
+
+    testWidgets('shows one row with ×N, and the venue count still counts '
+        'every slot', (tester) async {
+      final repos = openTestRepositories();
+      await seed(repos, marks: [marked, null, marked]);
+
+      await pumpSection(tester, repos);
+
+      expect(historyRows(), findsNWidgets(2));
+      expect(find.text('Autumn Ball'), findsOneWidget);
+      expect(find.text('×3'), findsOneWidget);
+      // A program that holds the dance once carries no ×1.
+      expect(find.text('×1'), findsNothing);
+      expect(find.text('2 of 3 marked performed'), findsOneWidget);
+      expect(find.text('Called 4 times at Town Hall'), findsOneWidget);
+    });
+
+    testWidgets('a row whose slots are all marked, or none, says so plainly', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await seed(repos, marks: [marked, marked]);
+
+      await pumpSection(tester, repos);
+
+      expect(historyRows(), findsNWidgets(2));
+      expect(find.text('Marked performed'), findsOneWidget);
+      expect(find.text('Not marked performed'), findsOneWidget);
+      expect(find.text('×2'), findsOneWidget);
+    });
+
+    testWidgets('an undated program shows the date of its marked slot', (
+      tester,
+    ) async {
+      // Undated, a marked slot is dated when it was marked and an unmarked
+      // one when the program was last edited, which sorts first. The row
+      // dates the program by its call, not by the later edit.
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Autumn Ball',
+          updatedAt: DateTime.utc(2026, 10, 9, 12),
+          slots: [
+            ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
+            ProgramSlot(
+              id: 's2',
+              position: 1,
+              danceId: 'd1',
+              performedAt: DateTime.utc(2026, 10, 3, 12),
+            ),
+          ],
+        ),
+      );
+
+      await pumpSection(tester, repos);
+
+      expect(historyRows(), findsOneWidget);
+      expect(find.textContaining('Marked date: '), findsOneWidget);
+      expect(find.textContaining('Program last edited: '), findsNothing);
+      expect(find.text('1 of 2 marked performed'), findsOneWidget);
+    });
+
+    testWidgets('a collapsed row sits where the date it shows puts it', (
+      tester,
+    ) async {
+      // P is undated: its unmarked slot is dated by the later edit and sorts
+      // first, but the row shows the marked slot's earlier date, so it must
+      // sit after Q, whose event date falls between the two.
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p',
+          title: 'Undated',
+          updatedAt: DateTime.utc(2026, 12, 1, 12),
+          slots: [
+            ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
+            ProgramSlot(
+              id: 's2',
+              position: 1,
+              danceId: 'd1',
+              performedAt: DateTime.utc(2025, 1, 1, 12),
+            ),
+          ],
+        ),
+      );
+      await repos.programs.create(
+        program(
+          id: 'q',
+          title: 'Dated',
+          eventDate: DateTime.utc(2026, 6, 1),
+          slots: [ProgramSlot(id: 't1', position: 0, danceId: 'd1')],
+        ),
+      );
+
+      await pumpSection(tester, repos);
+
+      expect(
+        tester
+            .widgetList<CallingHistoryRow>(find.byType(CallingHistoryRow))
+            .map((row) => row.record.programId),
+        ['q', 'p'],
+      );
+    });
+
+    testWidgets('a screen reader hears the program once, with its count', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final repos = openTestRepositories();
+      await seed(repos, marks: [marked, null, marked]);
+
+      await pumpSection(tester, repos);
+
+      expect(
+        find.bySemanticsLabel(
+          RegExp(
+            r'^Open program: Autumn Ball, .*3 counted appearances.*'
+            r'2 of 3 marked performed$',
+          ),
+        ),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+  });
+
   testWidgets('setting zero hides only the venue summary', (tester) async {
     final repos = openTestRepositories();
     await repos.dances.create(dance('d1', 'Petronella'));
@@ -1165,18 +1332,30 @@ void main() {
             'marked-alt',
             if (!performedOnly && !requireDate) 'unattributed',
           };
-          final rows = tester.widgetList<CallingHistoryRow>(
-            find.byType(CallingHistoryRow),
-          );
-          expect(rows.map((row) => row.record.slotId).toSet(), expected);
+          // One row per program (#3122 P6, maintainer ruling 2026-12-19),
+          // whose slot count still counts every slot the rules let in, so the
+          // rows add up to the same total the Collection's ×N shows.
+          final rows = tester
+              .widgetList<CallingHistoryRow>(find.byType(CallingHistoryRow))
+              .toList();
+          final slotsByProgram = {
+            for (final row in rows) row.record.programId: row.slotCount,
+          };
+          expect(slotsByProgram, {
+            'dated':
+                expected.length - (expected.contains('unattributed') ? 1 : 0),
+            if (expected.contains('unattributed')) 'undated': 1,
+          });
           expect(
             counts.countFor(performedOnly, requireEventDate: requireDate),
             expected.length,
           );
-          expect(find.text('Other caller'), findsNothing);
-          await tester.tap(
-            find.byKey(const ValueKey('calling-history-marked-alt')),
+          expect(
+            rows.fold<int>(0, (sum, row) => sum + row.slotCount),
+            expected.length,
           );
+          expect(find.text('Other caller'), findsNothing);
+          await tester.tap(find.text('Dated'));
           expect(opened, 'dated');
         }
       }

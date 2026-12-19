@@ -639,8 +639,12 @@ The detail view brings together:
   another caller's programs count. An alternate counts only once you mark it
   performed. If none counts, the section says whether the dance is in no
   program or in programs those settings leave out.
-  Each row names **Event date**, **Marked date**, or **Program last edited**
-  separately from **Marked performed** or **Not marked performed**. No mark
+  Each program gets one row, even when it holds the dance more than once: the
+  row then shows **×2**, **×3** and so on, and the venue and half counts still
+  count every slot. Each row names **Event date**, **Marked date**, or
+  **Program last edited** separately from **Marked performed** or **Not marked
+  performed**; a row for several slots says **Marked performed** when all of
+  them are marked, or how many are, such as **2 of 3 marked performed**. No mark
   does not mean the dance was not performed. Choose **About calling history**
   to understand the active inclusion rule and open **Calling history settings**.
 - **Custom fields** you have filled in.
@@ -757,6 +761,11 @@ row (unless your search or filters leave it out); where they are not, as on
 a phone, it opens on its own page, and **Back** returns you to the
 list. Saving changes to a dance you opened with
 **Edit** returns you to that dance.
+
+If your search or filters leave out a dance you have just saved, new or edited,
+a line above the list says so: "Not in these results: *its title*. Your search
+or filters leave it out." It stays until the dance is listed again (when you
+change or clear the search) or you choose another dance.
 
 **[Write & edit dances](./authoring.md)** is the full guide to the editor:
 figures, meanwhile groups, walkthroughs, credits, drafts, and undo. The
@@ -1030,7 +1039,10 @@ after any program whose title matches. Accents are ignored (typing `ecole` finds
 it, is listed ahead of titles that only contain it, so `hey` shows "Hey" before
 "Cheyenne". Within each, titles are alphabetical, and a leading "The", "A" or
 "An" is ignored when [Ignore leading articles when sorting](./settings.md#dances)
-is on. For searching *inside* dances — by move, by
+is on. Two dances with the same title and type would look alike in the list, so
+each of them also shows who it's by, how many figures it has and where it came
+from, for example "Contra · By Jane Caller · 12 figures · From ContraDB". For
+searching *inside* dances — by move, by
 level, by tag — use the Collection search and filters above.
 
 ## Where to go next

@@ -344,8 +344,8 @@ class _GeneralSectionState extends State<GeneralSection> {
         progressLabel: l10n.backupRestoreProgress,
       );
 
-      // A file the dialog already decoded is not decoded again; pasted text (or
-      // a file Replace was pressed on mid-decode) is decoded here, under the
+      // A file the dialog already decoded is not decoded again (Replace waits
+      // for the decode, #3122); pasted text is decoded here, under the
       // progress dialog. The result is kept for the settings retry below.
       final read =
           choice.read ??
@@ -1029,8 +1029,8 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
   final TextEditingController _controller = TextEditingController();
   bool _picking = false;
 
-  /// The chosen file's text, set the moment the picker returns so Replace is
-  /// enabled before the decode finishes.
+  /// The chosen file's text, set the moment the picker returns. Replace waits
+  /// for the decode ([_fileRestorable]).
   String? _pickedJson;
 
   /// The decoded [_pickedJson] and its UTF-8 size; `null` while being read.
@@ -1038,9 +1038,14 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
   BackupReadResult? _read;
   int? _sizeBytes;
 
-  /// Set when the decode itself threw: shown as unreadable, with the restore
-  /// left to own the refusal.
+  /// Set when the decode itself threw: shown as unreadable, and refused here.
   bool _decodeFailed = false;
+
+  /// Whether the chosen file has been read and can be offered to the restore:
+  /// not while it is still being read, and not when it could not be read at
+  /// all (#3122, maintainer). The restore's own refusal of a file it cannot
+  /// apply stays as a second line of defence.
+  bool get _fileRestorable => _read != null && !_read!.fatal;
 
   /// Guards a slow summary decode against a newer pick or a Clear.
   int _pickGeneration = 0;
@@ -1132,9 +1137,10 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
     if (read == null && !_decodeFailed) {
       text = l10n.backupRestorePreparing;
     } else if (read == null || read.fatal) {
-      text = l10n.backupFileUnreadable(
-        backupMegabytes(_sizeBytes ?? _pickedJson!.length),
-      );
+      final size = backupMegabytes(_sizeBytes ?? _pickedJson!.length);
+      text = read != null && read.integrityFailed
+          ? l10n.backupFileIntegrityFailed(size)
+          : l10n.backupFileUnreadable(size);
     } else {
       final core = read.document.core;
       text = l10n.backupFileSummary(
@@ -1154,7 +1160,9 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
       margin: EdgeInsets.zero,
       child: ListTile(
         leading: const Icon(Icons.description_outlined),
-        title: Text(text),
+        // Announced as it changes: reading, then the summary or the refusal
+        // that explains why Replace is off.
+        title: Semantics(liveRegion: true, child: Text(text)),
         trailing: TextButton(
           key: const ValueKey('restore-file-clear'),
           onPressed: _clearFile,
@@ -1168,7 +1176,9 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final holdsFile = _pickedJson != null;
-    final hasContent = holdsFile || _controller.text.trim().isNotEmpty;
+    final hasContent = holdsFile
+        ? _fileRestorable
+        : _controller.text.trim().isNotEmpty;
     // Dirty as typed (not trimmed): whitespace the user pasted still counts.
     // A chosen file counts too, so a stray tap does not drop it.
     return DirtyDialogGuard(

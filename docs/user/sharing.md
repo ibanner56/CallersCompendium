@@ -365,8 +365,8 @@ itself is the name: `.json` instead of `.ccshare`. A
 [JSON file](./glossary.md#json-file) is a plain-text format that almost any
 device can open.
 
-On Linux, the third button reads **Save as…** instead of **Share** and saves the
-file through the system dialog, because there is no file share sheet to open. On desktop, **Save** opens a native
+On Linux there is no file share sheet to open, so the dialog offers one
+**Save…** and no **Share**; it saves the file through the system dialog. On desktop, **Save** opens a native
 file-save dialog. On Android and iOS it
 opens the platform's document-save flow so you can choose a user-accessible
 location. If the platform reports the destination, the confirmation names it.
@@ -408,8 +408,8 @@ dance.
 A large collection takes a moment to turn into a spreadsheet; while it does,
 **Preparing the spreadsheet…** is shown. Then choose **Save** or **Share**, or
 **Cancel** to export nothing. On Linux
-the second button reads **Save as…** instead of **Share** and saves the file
-through the system dialog, because there is no file share sheet to open.
+there is no file share sheet to open, so the dialog offers one **Save…** and no
+**Share**; it saves the file through the system dialog.
 
 Each row holds the dance's title, authors and when it was composed, who
 interpreted it and when, type, formation, progression, level, whether it is a
@@ -464,7 +464,7 @@ Before you save it, the export dialog sums up what the file holds: how many
 programs, how many of them are archived, and that each program's notes are
 included. While **Show pay** is on, it also says how many programs have pay
 recorded; it never shows an amount.
-Then choose **Save** or **Share** (**Save as…** on Linux), or **Cancel**.
+Then choose **Save** or **Share** (on Linux, the one **Save…**), or **Cancel**.
 
 Each row is one program: its title, event date, status, the venue's name,
 caller, band, dancer level, **pay** (the amount and its currency), notes, the
@@ -508,7 +508,7 @@ you don't type them in twice. There are two ways to make one:
   **Export** to write them all into one file. A program with no date is not
   listed.
 
-You then choose **Save**, **Share** (**Save as…** on Linux), or **Cancel**, as
+You then choose **Save** or **Share** (on Linux, the one **Save…**), or **Cancel**, as
 for a JSON file. Open the file with your calendar app, or import it there.
 
 Each program becomes one calendar event:

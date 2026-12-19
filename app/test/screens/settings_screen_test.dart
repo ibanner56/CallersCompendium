@@ -8346,6 +8346,198 @@ void main() {
       );
     });
   });
+
+  // #3122 F22 (maintainer, option A): a result chosen with the keyboard moves
+  // the keyboard focus to its setting; one chosen with a tap or click leaves
+  // focus where it was.
+  group('SettingsScreen — focus after a search result', () {
+    const searchField = ValueKey('settings-search');
+
+    /// Whether the keyboard focus is on the row titled [title].
+    bool focusIsOn(WidgetTester tester, String title) {
+      final focused = FocusManager.instance.primaryFocus;
+      final row = find.text(title).hitTestable();
+      if (focused == null || row.evaluate().isEmpty) return false;
+      // A control, not a page's focus scope, whose rect would hold any row.
+      if (focused is FocusScopeNode) return false;
+      return focused.rect.contains(tester.getCenter(row.first)) &&
+          focused.rect.height < 200;
+    }
+
+    bool searchHasFocus(WidgetTester tester) => tester
+        .widget<TextField>(find.byKey(searchField, skipOffstage: false))
+        .focusNode!
+        .hasFocus;
+
+    Future<void> chooseWithKeyboard(WidgetTester tester, String id) async {
+      final result = find.byKey(ValueKey('settings-search-result-$id'));
+      Focus.of(
+        tester.element(
+          find.descendant(of: result, matching: find.byType(Text)).first,
+        ),
+      ).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+    }
+
+    for (final width in [1000.0, 390.0]) {
+      testWidgets('Enter on a result moves focus to its setting at $width dp', (
+        tester,
+      ) async {
+        await _pumpSettings(tester, surfaceSize: Size(width, 700));
+        final l10n = AppLocalizations.of(
+          tester.element(find.byType(SettingsScreen)),
+        );
+        await tester.tap(find.byKey(searchField));
+        await tester.enterText(find.byKey(searchField), 'reduce motion');
+        await tester.pumpAndSettle();
+        await chooseWithKeyboard(tester, 'general.reduceMotion');
+
+        expect(searchHasFocus(tester), isFalse);
+        expect(
+          focusIsOn(tester, l10n.settingsGeneralReduceMotionTitle),
+          isTrue,
+          reason: '${FocusManager.instance.primaryFocus}',
+        );
+      });
+    }
+
+    // A heading with no control of its own: focus widens from the heading,
+    // and must land on a control at or below it, on screen, never on one
+    // above it that the reveal scrolled away.
+    // The row the reveal lands on: the heading, or the entry's keyed row.
+    for (final (id, heading, rowKey)
+        in <(String, String Function(AppLocalizations), String?)>[
+          (
+            'collection.savedSearches',
+            (l) => l.settingsSavedSearchesHeader,
+            null,
+          ),
+          ('program.matrixColumns', (l) => l.settingsMatrixColumnsHeader, null),
+          (
+            'collection.figureCounts',
+            (l) => l.settingsFigureCountFormatHeader,
+            'collection-figure-count-contra',
+          ),
+          ('appearance.theme', (l) => l.settingsAppearanceThemeHeader, null),
+          ('dialect.library', (l) => l.settingsDialectHeader, null),
+        ]) {
+      testWidgets('Enter on the heading result $id focuses a control at or '
+          'below it', (tester) async {
+        await _pumpSettings(tester, surfaceSize: const Size(1000, 600));
+        final l10n = AppLocalizations.of(
+          tester.element(find.byType(SettingsScreen)),
+        );
+        await tester.enterText(find.byKey(searchField), heading(l10n));
+        await tester.pumpAndSettle();
+        await chooseWithKeyboard(tester, id);
+
+        // Where the pane shows no control at or below the heading (no saved
+        // searches yet), focus stays in Search rather than going unseen.
+        if (searchHasFocus(tester)) {
+          expect(id, 'collection.savedSearches');
+          return;
+        }
+        final focused = FocusManager.instance.primaryFocus!;
+        expect(focused, isNot(isA<FocusScopeNode>()));
+        final title = rowKey != null
+            ? find.byKey(ValueKey(rowKey))
+            : find.text(heading(l10n)).hitTestable();
+        expect(title, findsWidgets);
+        final top = tester.getRect(title.last).top;
+        expect(
+          focused.rect.bottom,
+          greaterThan(top),
+          reason: 'focus ${focused.rect} is above the heading at $top',
+        );
+        expect(focused.rect.top, greaterThanOrEqualTo(0));
+        expect(focused.rect.bottom, lessThanOrEqualTo(600));
+      });
+    }
+
+    testWidgets('Enter on a result far down a section moves focus there', (
+      tester,
+    ) async {
+      await _pumpSettings(tester, surfaceSize: const Size(1000, 600));
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(SettingsScreen)),
+      );
+      await tester.enterText(
+        find.byKey(searchField),
+        l10n.settingsGeneralSoftDeleteRetentionTitle,
+      );
+      await tester.pumpAndSettle();
+      await chooseWithKeyboard(tester, 'general.deletedItemsRetention');
+
+      expect(searchHasFocus(tester), isFalse);
+      expect(FocusManager.instance.primaryFocus, isNot(isA<FocusScopeNode>()));
+      // The row's control is its dropdown, beside the title.
+      final dropdown = tester.getRect(
+        find.byKey(const ValueKey('general-soft-delete-retention')),
+      );
+      expect(
+        dropdown.contains(FocusManager.instance.primaryFocus!.rect.center),
+        isTrue,
+        reason: '${FocusManager.instance.primaryFocus} outside $dropdown',
+      );
+    });
+
+    testWidgets('a tapped result leaves focus in Search', (tester) async {
+      await _pumpSettings(tester, surfaceSize: const Size(1000, 700));
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(SettingsScreen)),
+      );
+      await tester.tap(find.byKey(searchField));
+      await tester.enterText(find.byKey(searchField), 'reduce motion');
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(
+          const ValueKey('settings-search-result-general.reduceMotion'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(searchHasFocus(tester), isTrue);
+      expect(focusIsOn(tester, l10n.settingsGeneralReduceMotionTitle), isFalse);
+    });
+
+    testWidgets('"gents" and "ladies" find the dialect list and are never '
+        'shown', (tester) async {
+      await _pumpSettings(tester, surfaceSize: const Size(1000, 700));
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(SettingsScreen)),
+      );
+      final hidden = find.textContaining(
+        RegExp(r'\b(gents?|gentlemen|ladies)\b', caseSensitive: false),
+      );
+      for (final query in ['gents', 'ladies']) {
+        await tester.enterText(find.byKey(searchField), query);
+        await tester.pumpAndSettle();
+        final result = find.byKey(
+          const ValueKey('settings-search-result-dialect.library'),
+        );
+        expect(result, findsOneWidget, reason: query);
+        expect(
+          find.descendant(
+            of: result,
+            matching: find.text(l10n.settingsDialectHeader),
+          ),
+          findsOneWidget,
+        );
+        // The query is in the search box; nothing else reads it.
+        expect(
+          hidden,
+          findsNWidgets(1),
+          reason: 'only the search field holds "$query"',
+        );
+        await tester.tap(result);
+        await tester.pumpAndSettle();
+        expect(hidden, findsNothing, reason: query);
+        expect(find.text(l10n.settingsDialectHeader), findsWidgets);
+      }
+    });
+  });
 }
 
 /// Records the `source` of every logged caught error.
