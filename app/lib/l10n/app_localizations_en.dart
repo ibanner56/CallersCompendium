@@ -4033,6 +4033,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String backupFileIntegrityFailed(String size) {
+    return 'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ($size MB). Choose another file.';
+  }
+
+  @override
   String backupFileUnreadable(String size) {
     return 'This file doesn\'t look like a readable backup ($size MB). Replacing will tell you why if it can\'t be restored.';
   }

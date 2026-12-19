@@ -5081,6 +5081,16 @@
       }
     }
   },
+  "backupFileIntegrityFailed": "This file can't be restored: it failed its safety check, so it may be damaged or was changed after it was exported ({size} MB). Choose another file.",
+  "@backupFileIntegrityFailed": {
+    "description": "Summary shown in the restore-from-backup dialog for a chosen file whose integrity checksum did not verify (issue #536). The Replace button is off for it (#3122), so the summary says the file is refused and why. 'MB' is the megabyte unit.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "5.3"
+      }
+    }
+  },
   "backupFileUnreadable": "This file doesn't look like a readable backup ({size} MB). Replacing will tell you why if it can't be restored.",
   "@backupFileUnreadable": {
     "description": "Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not valid, or failed its integrity check). The Replace button stays enabled; the restore itself explains the refusal and leaves data unchanged. 'MB' is the megabyte unit.",
