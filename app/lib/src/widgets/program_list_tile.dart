@@ -11,6 +11,7 @@ import '../theme/selected_row.dart';
 import 'calendar_flag_label.dart';
 import 'program_status_chip.dart';
 import 'right_click_menu.dart';
+import '../utils/program_count_label.dart';
 
 /// One Programs list row: title, event date, venue, planned dance count
 /// ([Program.plannedDanceCount]), and a status chip (icon+text). Tapping calls
@@ -79,7 +80,6 @@ class ProgramListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final danceCount = program.plannedDanceCount;
     final eventDate = program.eventDate;
     final dateLabel = eventDate == null
         ? null
@@ -95,7 +95,7 @@ class ProgramListTile extends StatelessWidget {
       ?programFormsLabel(l10n, forms),
       ?dateLabel,
       if (venue != null && venue.isNotEmpty) venue,
-      l10n.programsDanceCount(danceCount),
+      programCountLabel(l10n, program.slots),
     ];
 
     final tile = ListTile(

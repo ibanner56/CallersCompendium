@@ -6691,6 +6691,23 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String programsSetListHeaderWithNotes(int dances, int notes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances dances',
+      one: '1 dance',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes notes',
+      one: '1 note',
+    );
+    return 'Set list ($_temp0 · $_temp1)';
+  }
+
+  @override
   String get programsSummaryEmptySetList =>
       'Noch keine Slots – öffne den Builder, um Tänze hinzuzufügen.';
 
@@ -6735,6 +6752,23 @@ class AppLocalizationsDe extends AppLocalizations {
       one: '1 Tanz',
     );
     return '$_temp0';
+  }
+
+  @override
+  String programsDanceAndNoteCount(int dances, int notes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances dances',
+      one: '1 dance',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes notes',
+      one: '1 note',
+    );
+    return '$_temp0 · $_temp1';
   }
 
   @override

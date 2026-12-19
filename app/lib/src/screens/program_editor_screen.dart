@@ -89,6 +89,7 @@ import '../widgets/program_status_chip.dart';
 import '../utils/slot_dance_title.dart';
 import '../utils/slot_display_text.dart';
 import '../theme/app_breakpoints.dart';
+import '../utils/program_count_label.dart';
 
 /// Full-screen Program Builder (`docs/design/ux.md` §4).
 ///
@@ -4836,7 +4837,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
               ),
               const Spacer(),
               Text(
-                l10n.programsDanceCount(Program.plannedDanceCountOf(_slots)),
+                programCountLabel(l10n, _slots),
                 key: const ValueKey('program-slots-dance-count'),
                 style: Theme.of(context).textTheme.bodySmall,
               ),

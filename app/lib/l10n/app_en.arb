@@ -8766,6 +8766,20 @@
       }
     }
   },
+  "programsSetListHeaderWithNotes": "Set list ({dances, plural, =1{1 dance} other{{dances} dances}} · {notes, plural, =1{1 note} other{{notes} notes}})",
+  "@programsSetListHeaderWithNotes": {
+    "description": "Heading of the program's set list when some numbered slots are notes rather than linked dances: the dances, then the notes (see programsDanceAndNoteCount).",
+    "placeholders": {
+      "dances": {
+        "type": "int",
+        "example": "6"
+      },
+      "notes": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
   "programsSummaryEmptySetList": "No slots yet — open the builder to add dances.",
   "@programsSummaryEmptySetList": {
     "description": "Empty state shown under the set list heading when a program has no slots."
@@ -8828,11 +8842,25 @@
   },
   "programsDanceCount": "{count, plural, =1{1 dance} other{{count} dances}}",
   "@programsDanceCount": {
-    "description": "How many dances a program is planned for (alternates and the break are not counted), shown on the Programs list tile, the add-to-program sheet and the program builder's slot heading.",
+    "description": "How many dances a program is planned for (alternates and the break are not counted), shown on the Programs list tile, the add-to-program sheet and the program builder's slot heading. With a note among the numbered slots, programsDanceAndNoteCount is shown instead.",
     "placeholders": {
       "count": {
         "type": "int",
         "example": "8"
+      }
+    }
+  },
+  "programsDanceAndNoteCount": "{dances, plural, =1{1 dance} other{{dances} dances}} · {notes, plural, =1{1 note} other{{notes} notes}}",
+  "@programsDanceAndNoteCount": {
+    "description": "A program's count when some numbered slots are notes (a waltz, an announcement, an unfilled placeholder) rather than linked dances: the dances, then the notes. Together they are the numbered slots. Shown where programsDanceCount is.",
+    "placeholders": {
+      "dances": {
+        "type": "int",
+        "example": "6"
+      },
+      "notes": {
+        "type": "int",
+        "example": "1"
       }
     }
   },

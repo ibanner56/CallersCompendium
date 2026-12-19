@@ -52,6 +52,7 @@ import 'recently_deleted_screen.dart';
 import 'program_editor_screen.dart';
 import '../theme/app_breakpoints.dart';
 import '../widgets/adaptive_fab.dart';
+import '../utils/program_count_label.dart';
 
 /// How many times a row toggle re-reads and retries after losing a race with
 /// another writer before it gives up and says so.
@@ -1106,7 +1107,6 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
     }
 
     final theme = Theme.of(context);
-    final danceCount = program.plannedDanceCount;
     final dateLabel = program.eventDate == null
         ? null
         : formatEventDate(
@@ -1224,7 +1224,7 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
         ],
         const SizedBox(height: 24),
         Text(
-          l10n.programsSetListHeader(danceCount),
+          programSetListHeader(l10n, program.slots),
           style: theme.textTheme.titleSmall,
         ),
         const SizedBox(height: 8),

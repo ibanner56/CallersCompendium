@@ -10037,6 +10037,12 @@ abstract class AppLocalizations {
   /// **'Set list ({count, plural, =1{1 dance} other{{count} dances}})'**
   String programsSetListHeader(int count);
 
+  /// Heading of the program's set list when some numbered slots are notes rather than linked dances: the dances, then the notes (see programsDanceAndNoteCount).
+  ///
+  /// In en, this message translates to:
+  /// **'Set list ({dances, plural, =1{1 dance} other{{dances} dances}} · {notes, plural, =1{1 note} other{{notes} notes}})'**
+  String programsSetListHeaderWithNotes(int dances, int notes);
+
   /// Empty state shown under the set list heading when a program has no slots.
   ///
   /// In en, this message translates to:
@@ -10091,11 +10097,17 @@ abstract class AppLocalizations {
   /// **'Performed'**
   String get programsPerformed;
 
-  /// How many dances a program is planned for (alternates and the break are not counted), shown on the Programs list tile, the add-to-program sheet and the program builder's slot heading.
+  /// How many dances a program is planned for (alternates and the break are not counted), shown on the Programs list tile, the add-to-program sheet and the program builder's slot heading. With a note among the numbered slots, programsDanceAndNoteCount is shown instead.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 dance} other{{count} dances}}'**
   String programsDanceCount(int count);
+
+  /// A program's count when some numbered slots are notes (a waltz, an announcement, an unfilled placeholder) rather than linked dances: the dances, then the notes. Together they are the numbered slots. Shown where programsDanceCount is.
+  ///
+  /// In en, this message translates to:
+  /// **'{dances, plural, =1{1 dance} other{{dances} dances}} · {notes, plural, =1{1 note} other{{notes} notes}}'**
+  String programsDanceAndNoteCount(int dances, int notes);
 
   /// Fallback title for a free-text program slot that has no text yet.
   ///
