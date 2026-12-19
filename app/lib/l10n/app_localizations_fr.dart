@@ -7765,7 +7765,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get exportJsonShare => 'Partager';
 
   @override
-  String get exportJsonSaveAs => 'Enregistrer sous…';
+  String get exportSaveEllipsis => 'Save…';
 
   @override
   String get exportJsonCancel => 'Annuler';

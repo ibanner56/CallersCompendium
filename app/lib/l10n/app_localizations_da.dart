@@ -7668,7 +7668,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get exportJsonShare => 'Del';
 
   @override
-  String get exportJsonSaveAs => 'Gem som…';
+  String get exportSaveEllipsis => 'Save…';
 
   @override
   String get exportJsonCancel => 'Annuller';

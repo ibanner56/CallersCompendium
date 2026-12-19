@@ -7355,7 +7355,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exportJsonShare => '共有';
 
   @override
-  String get exportJsonSaveAs => '名前を付けて保存…';
+  String get exportSaveEllipsis => 'Save…';
 
   @override
   String get exportJsonCancel => 'キャンセル';

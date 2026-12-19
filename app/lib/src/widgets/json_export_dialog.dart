@@ -22,21 +22,24 @@ Future<JsonExportChoice?> showJsonExportChoiceDialog(BuildContext context) =>
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(JsonExportChoice.save),
-              child: Text(l10n.exportJsonSave),
+              child: Text(
+                isBundleShareUnsupported()
+                    ? l10n.exportSaveEllipsis
+                    : l10n.exportJsonSave,
+              ),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(JsonExportChoice.copy),
               child: Text(l10n.exportJsonCopy),
             ),
-            TextButton(
-              onPressed: () =>
-                  Navigator.of(context).pop(JsonExportChoice.share),
-              child: Text(
-                isBundleShareUnsupported()
-                    ? l10n.exportJsonSaveAs
-                    : l10n.exportJsonShare,
+            // Linux's share sheet cannot carry files: Share would save
+            // through the same dialog as Save, so it is left out (#3122).
+            if (!isBundleShareUnsupported())
+              TextButton(
+                onPressed: () =>
+                    Navigator.of(context).pop(JsonExportChoice.share),
+                child: Text(l10n.exportJsonShare),
               ),
-            ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(l10n.exportJsonCancel),

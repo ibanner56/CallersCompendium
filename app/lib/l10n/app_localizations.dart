@@ -11422,11 +11422,11 @@ abstract class AppLocalizations {
   /// **'Share'**
   String get exportJsonShare;
 
-  /// JSON export delivery-choice button shown instead of 'Share' on Linux, where the OS share sheet cannot carry files: it saves the file through the system Save As dialog.
+  /// The one save button of an export delivery dialog (JSON, dances CSV, programs CSV, calendar file) on Linux, where the share sheet cannot carry files and so no Share button is offered: it saves the file through the system Save As dialog. The ellipsis says a dialog follows.
   ///
   /// In en, this message translates to:
-  /// **'Save as…'**
-  String get exportJsonSaveAs;
+  /// **'Save…'**
+  String get exportSaveEllipsis;
 
   /// JSON export delivery-choice button that produces no output.
   ///
