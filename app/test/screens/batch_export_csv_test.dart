@@ -109,7 +109,7 @@ void main() {
     expect(saved, isFalse);
   });
 
-  testWidgets('on Linux the second button reads Save as… and saves', (
+  testWidgets('on Linux one Save… saves, and no Share is offered', (
     tester,
   ) async {
     final previous = isBundleShareUnsupported;
@@ -138,12 +138,14 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('batch-export-csv')));
     await tester.pumpAndSettle();
 
-    final second = find.byKey(const ValueKey('csv-export-share'));
+    // #3122: Share would save through the same dialog as Save there.
+    expect(find.byKey(const ValueKey('csv-export-share')), findsNothing);
+    final save = find.byKey(const ValueKey('csv-export-save'));
     expect(
-      find.descendant(of: second, matching: find.text('Save as…')),
+      find.descendant(of: save, matching: find.text('Save…')),
       findsOneWidget,
     );
-    await tester.tap(second);
+    await tester.tap(save);
     await tester.pumpAndSettle();
     expect(saved, endsWith('.csv'));
     expect(shared, isFalse);

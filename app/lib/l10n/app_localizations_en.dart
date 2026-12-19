@@ -456,6 +456,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSearchClear => 'Clear search';
 
   @override
+  String get settingsSearchAliasesDialects =>
+      'larks, robins, leads, follows, role names, roles, gents, ladies, preset, presets, active dialect, terminology, terms';
+
+  @override
+  String get settingsSearchAliasesTextSize =>
+      'text size, font size, bigger text, larger text, smaller text, zoom';
+
+  @override
   String settingsSearchNoMatches(String query) {
     return 'No settings match \"$query\".';
   }
@@ -3856,7 +3864,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGeneralImportDancesSubtitle =>
-      'Bring dances into your collection from a Caller\'s Compendium JSON file. You review every dance and confirm before anything is added.';
+      'Bring dances into your collection from The Caller\'s Box or ContraDB, a spreadsheet or text file, a Caller\'s Compendium file, or a Caller\'s Companion or Dance Organiser library. You review every dance and confirm before anything is added.';
 
   @override
   String get settingsGeneralImportEllipsisAction => 'Import…';
@@ -4025,8 +4033,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String backupFileIntegrityFailed(String size) {
+    return 'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ($size MB). Choose another file.';
+  }
+
+  @override
   String backupFileUnreadable(String size) {
-    return 'This file doesn\'t look like a readable backup ($size MB). Replacing will tell you why if it can\'t be restored.';
+    return 'This file can\'t be restored: it isn\'t a backup this app can read ($size MB). Choose another file.';
   }
 
   @override
@@ -4829,6 +4842,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get collectionSearchError =>
       'Couldn\'t run the search. Nothing was changed. Try again.';
+
+  @override
+  String collectionSavedNotInResults(String title) {
+    return 'Not in these results: $title. Your search or filters leave it out.';
+  }
 
   @override
   String get collectionNoResults => 'No dances match your search.';
@@ -5822,6 +5840,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get callingHistoryMarked => 'Marked performed';
+
+  @override
+  String callingHistoryMarkedSome(int marked, int count) {
+    return '$marked of $count marked performed';
+  }
 
   @override
   String get callingHistoryUnmarked => 'Not marked performed';
@@ -7685,7 +7708,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportJsonShare => 'Share';
 
   @override
-  String get exportJsonSaveAs => 'Save as…';
+  String get exportSaveEllipsis => 'Save…';
 
   @override
   String get exportJsonCancel => 'Cancel';
@@ -11739,6 +11762,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commandPaletteNoMatches => 'No matches for that search.';
+
+  @override
+  String commandPaletteDanceFigureCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figures',
+      one: '1 figure',
+      zero: 'No figures',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get commandPaletteGroupDances => 'Dances';

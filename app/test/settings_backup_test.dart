@@ -1030,9 +1030,15 @@ void main() {
     );
   });
 
-  testWidgets('an unreadable file is summarised as such and Replace stays on', (
-    tester,
-  ) async {
+  // #3122 F17: the maintainer reversed the earlier design, where Replace
+  // stayed on for a file the dialog already called unreadable and left the
+  // restore to refuse it. Replace is now off for such a file, and the summary
+  // says it is refused and why; the restore's own refusal stays behind it.
+  FilledButton replaceButton(WidgetTester tester) => tester
+      .widget<FilledButton>(find.byKey(const ValueKey('restore-confirm')));
+
+  testWidgets('an unreadable file is refused in its summary and Replace is '
+      'off', (tester) async {
     final repos = openTestRepositories();
     await repos.dances.create(_dance('keep', 'Keep Me'));
     await _pumpGeneral(tester, repos, picker: () async => 'not a backup');
@@ -1051,15 +1057,77 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.byKey(const ValueKey('restore-confirm')));
+    expect(replaceButton(tester).onPressed, isNull);
+    // Clear still lets the caller choose again or paste instead.
+    await tester.tap(find.byKey(const ValueKey('restore-file-clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('restore-file-summary')), findsNothing);
+    expect((await repos.dances.listAll()).map((d) => d.id), ['keep']);
+  });
+
+  testWidgets('a file that fails its integrity check says so and Replace is '
+      'off', (tester) async {
+    final source = openTestRepositories();
+    await source.dances.create(_dance('d1', 'Restored Dance'));
+    final envelope =
+        jsonDecode(await BackupService(source).exportToJson())
+            as Map<String, Object?>;
+    envelope['payload'] = (envelope['payload'] as String).replaceFirst(
+      'Restored Dance',
+      'Tampered Dance',
+    );
+    final tampered = jsonEncode(envelope);
+
+    final repos = openTestRepositories();
+    await _pumpGeneral(tester, repos, picker: () async => tampered);
+    await tester.tap(find.byKey(const ValueKey('backup-restore-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('restore-choose-file')));
     await tester.pumpAndSettle();
 
-    // The service owns the refusal; live data is untouched.
     expect(
-      find.text(AppLocalizationsEn().backupRestoreInvalidFile),
+      find.text(
+        AppLocalizationsEn().backupFileIntegrityFailed(
+          backupMegabytes(utf8.encode(tampered).length),
+        ),
+      ),
       findsOneWidget,
     );
-    expect((await repos.dances.listAll()).map((d) => d.id), ['keep']);
+    expect(replaceButton(tester).onPressed, isNull);
+  });
+
+  testWidgets('Replace is off while the chosen file is still being read', (
+    tester,
+  ) async {
+    final source = openTestRepositories();
+    await source.dances.create(_dance('d1', 'Restored Dance'));
+    final backup = await BackupService(source).exportToJson();
+    final gate = Completer<void>();
+    defaultBackupCodecRunner = <T>(T Function() work) async {
+      await gate.future;
+      return work();
+    };
+
+    final repos = openTestRepositories();
+    await _pumpGeneral(tester, repos, picker: () async => backup);
+    await tester.tap(find.byKey(const ValueKey('backup-restore-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('restore-choose-file')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(AppLocalizationsEn().backupRestorePreparing),
+      findsOneWidget,
+    );
+    expect(replaceButton(tester).onPressed, isNull);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(
+      find.text(AppLocalizationsEn().backupRestorePreparing),
+      findsNothing,
+    );
+    expect(replaceButton(tester).onPressed, isNotNull);
   });
 
   testWidgets('a picker that throws FormatException shows a message', (

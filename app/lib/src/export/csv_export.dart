@@ -32,9 +32,9 @@ typedef CsvChoicePicker =
     Future<CsvExportChoice?> Function(BuildContext context, {String? notice});
 
 /// Shows the CSV delivery choice: **Save**, **Share** and **Cancel**. Where
-/// the share sheet cannot carry files ([isBundleShareUnsupported], Linux) the
-/// Share button reads **Save as…** and saves through the system dialog, as the
-/// JSON export's does. Dismissing the dialog returns `null`, which callers
+/// the share sheet cannot carry files ([isBundleShareUnsupported], Linux)
+/// Share would save through the same system dialog as Save, so there is one
+/// **Save…** and no Share, as in the JSON export's (#3122). Dismissing the dialog returns `null`, which callers
 /// treat as Cancel.
 ///
 /// [notice], when given, is shown under the message. The programs CSV, which
@@ -64,17 +64,20 @@ Future<CsvExportChoice?> showCsvExportChoiceDialog(
         TextButton(
           key: const ValueKey('csv-export-save'),
           onPressed: () => Navigator.of(context).pop(CsvExportChoice.save),
-          child: Text(l10n.exportJsonSave),
-        ),
-        TextButton(
-          key: const ValueKey('csv-export-share'),
-          onPressed: () => Navigator.of(context).pop(CsvExportChoice.share),
           child: Text(
             isBundleShareUnsupported()
-                ? l10n.exportJsonSaveAs
-                : l10n.exportJsonShare,
+                ? l10n.exportSaveEllipsis
+                : l10n.exportJsonSave,
           ),
         ),
+        // Linux's share sheet cannot carry files: Share would save
+        // through the same dialog as Save, so it is left out (#3122).
+        if (!isBundleShareUnsupported())
+          TextButton(
+            key: const ValueKey('csv-export-share'),
+            onPressed: () => Navigator.of(context).pop(CsvExportChoice.share),
+            child: Text(l10n.exportJsonShare),
+          ),
         TextButton(
           key: const ValueKey('csv-export-cancel'),
           onPressed: () => Navigator.of(context).pop(),

@@ -443,6 +443,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSearchClear => '検索をクリア';
 
   @override
+  String get settingsSearchAliasesDialects =>
+      'ラーク, ロビン, リード, フォロー, ロール名, ロール, 役割, ジェント, レディ, 男性, 女性, プリセット, 有効なダイアレクト, 用語, larks, robins, leads, follows, gents, ladies, role names, roles';
+
+  @override
+  String get settingsSearchAliasesTextSize =>
+      '文字サイズ, フォントサイズ, 大きい文字, 小さい文字, 拡大, ズーム, zoom';
+
+  @override
   String settingsSearchNoMatches(String query) {
     return '「$query」に一致する設定はありません。';
   }
@@ -3695,7 +3703,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsGeneralImportDancesSubtitle =>
-      'Caller\'s Compendium JSONファイルからダンスをコレクションに取り込みます。追加前にすべてのダンスを確認して承認することができます。';
+      'The Caller\'s Box や ContraDB、スプレッドシートやテキストファイル、Caller\'s Compendium のファイル、Caller\'s Companion や Dance Organiser のライブラリからダンスをコレクションに取り込みます。追加前にすべてのダンスを確認して承認します。';
 
   @override
   String get settingsGeneralImportEllipsisAction => 'インポート…';
@@ -3858,8 +3866,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String backupFileIntegrityFailed(String size) {
+    return 'このファイルは復元できません。安全チェックに失敗したため、破損しているか、エクスポート後に変更された可能性があります（$size MB）。別のファイルを選んでください。';
+  }
+
+  @override
   String backupFileUnreadable(String size) {
-    return 'このファイルは読み取れるバックアップではないようです（$size MB）。復元できない場合は、置き換えを実行するとその理由が表示されます。';
+    return 'このファイルは復元できません。このアプリが読み取れるバックアップではありません（$size MB）。別のファイルを選んでください。';
   }
 
   @override
@@ -4640,6 +4653,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get collectionSearchError => '検索を実行できませんでした。何も変更されていません。もう一度お試しください。';
+
+  @override
+  String collectionSavedNotInResults(String title) {
+    return 'この結果には含まれていません：$title。検索またはフィルターで除外されています。';
+  }
 
   @override
   String get collectionNoResults => '検索に一致するダンスがありません。';
@@ -5595,6 +5613,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get callingHistoryMarked => '実施済みマークあり';
+
+  @override
+  String callingHistoryMarkedSome(int marked, int count) {
+    return '$count件中$marked件に実施済みマークあり';
+  }
 
   @override
   String get callingHistoryUnmarked => '実施済みマークなし';
@@ -7412,7 +7435,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exportJsonShare => '共有';
 
   @override
-  String get exportJsonSaveAs => '名前を付けて保存…';
+  String get exportSaveEllipsis => '保存…';
 
   @override
   String get exportJsonCancel => 'キャンセル';
@@ -11315,6 +11338,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commandPaletteNoMatches => 'その検索に一致するものがありません。';
+
+  @override
+  String commandPaletteDanceFigureCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のフィギュア',
+      zero: 'フィギュアなし',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get commandPaletteGroupDances => 'ダンス';
