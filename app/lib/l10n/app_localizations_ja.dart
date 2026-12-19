@@ -8022,10 +8022,9 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'The $count dances you already imported stay in your collection.',
-      one: 'The 1 dance you already imported stays in your collection.',
+      other: 'すでにインポートしたダンス$count件はコレクションに残ります。',
     );
-    return 'If you leave now, the list you are reviewing and the choices you made on it are discarded. $_temp0';
+    return '今ここを離れると、確認中のリストとその選択内容は破棄されます。$_temp0';
   }
 
   @override
@@ -8033,15 +8032,14 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count already imported · leaving won\'t remove them',
-      one: '1 already imported · leaving won\'t remove it',
+      other: '$count件インポート済み・離れても削除されません',
     );
     return '$_temp0';
   }
 
   @override
   String importReviewSelectedOnly(int count) {
-    return 'Review selected ($count)';
+    return '選択したものを確認（$count）';
   }
 
   @override
@@ -8049,14 +8047,13 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Showing $count selected dances',
-      one: 'Showing 1 selected dance',
+      other: '選択したダンス$count件を表示中',
     );
     return '$_temp0';
   }
 
   @override
-  String get importReviewShowAll => 'Show all';
+  String get importReviewShowAll => 'すべて表示';
 
   @override
   String get importReviewKeepReviewing => '確認を続ける';
@@ -8939,13 +8936,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String importReviewChosenFileKind(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'share': 'Caller\'s Compendium share file',
-      'json': 'JSON file',
-      'usr': 'Caller\'s Companion file',
-      'mdb': 'Dance Organiser database',
-      'csv': 'Spreadsheet (CSV)',
-      'text': 'Text or Markdown file',
-      'other': 'File',
+      'share': 'Caller\'s Compendium 共有ファイル',
+      'json': 'JSONファイル',
+      'usr': 'Caller\'s Companion ファイル',
+      'mdb': 'Dance Organiser データベース',
+      'csv': '表計算ファイル（CSV）',
+      'text': 'テキストまたはMarkdownファイル',
+      'other': 'ファイル',
     });
     return '$_temp0';
   }
@@ -8972,7 +8969,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String importReviewChosenFileDetails(String kind, String size) {
-    return '$kind · $size';
+    return '$kind・$size';
   }
 
   @override
@@ -8980,8 +8977,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       dances,
       locale: localeName,
-      other: '$dances dances',
-      one: '1 dance',
+      other: 'ダンス$dances件',
     );
     return '$_temp0';
   }
@@ -8991,20 +8987,18 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       dances,
       locale: localeName,
-      other: '$dances dances',
-      one: '1 dance',
+      other: 'ダンス$dances件',
     );
     String _temp1 = intl.Intl.pluralLogic(
       programs,
       locale: localeName,
-      other: '$programs programs',
-      one: '1 program',
+      other: 'プログラム$programs件',
     );
-    return '$_temp0, $_temp1';
+    return '$_temp0、$_temp1';
   }
 
   @override
-  String get importReviewChosenFileClear => 'Clear';
+  String get importReviewChosenFileClear => 'クリア';
 
   @override
   String get importReviewGenericSubtitle =>

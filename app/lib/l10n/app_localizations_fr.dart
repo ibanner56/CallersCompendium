@@ -8474,10 +8474,10 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'The $count dances you already imported stay in your collection.',
-      one: 'The 1 dance you already imported stays in your collection.',
+      other: '$count danses déjà importées restent dans votre collection.',
+      one: '$count danse déjà importée reste dans votre collection.',
     );
-    return 'If you leave now, the list you are reviewing and the choices you made on it are discarded. $_temp0';
+    return 'Si vous quittez maintenant, la liste en cours de vérification et vos choix sont abandonnés. $_temp0';
   }
 
   @override
@@ -8485,15 +8485,15 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count already imported · leaving won\'t remove them',
-      one: '1 already imported · leaving won\'t remove it',
+      other: '$count déjà importées · elles restent si vous quittez',
+      one: '$count déjà importée · elle reste si vous quittez',
     );
     return '$_temp0';
   }
 
   @override
   String importReviewSelectedOnly(int count) {
-    return 'Review selected ($count)';
+    return 'Vérifier la sélection ($count)';
   }
 
   @override
@@ -8501,14 +8501,14 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Showing $count selected dances',
-      one: 'Showing 1 selected dance',
+      other: '$count danses sélectionnées affichées',
+      one: '$count danse sélectionnée affichée',
     );
     return '$_temp0';
   }
 
   @override
-  String get importReviewShowAll => 'Show all';
+  String get importReviewShowAll => 'Tout afficher';
 
   @override
   String get importReviewKeepReviewing => 'Continuer la vérification';
@@ -9429,13 +9429,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String importReviewChosenFileKind(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'share': 'Caller\'s Compendium share file',
-      'json': 'JSON file',
-      'usr': 'Caller\'s Companion file',
-      'mdb': 'Dance Organiser database',
-      'csv': 'Spreadsheet (CSV)',
-      'text': 'Text or Markdown file',
-      'other': 'File',
+      'share': 'Fichier de partage Caller\'s Compendium',
+      'json': 'Fichier JSON',
+      'usr': 'Fichier Caller\'s Companion',
+      'mdb': 'Base de données Dance Organiser',
+      'csv': 'Tableur (CSV)',
+      'text': 'Fichier texte ou Markdown',
+      'other': 'Fichier',
     });
     return '$_temp0';
   }
@@ -9447,7 +9447,7 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     final String sizeString = sizeNumberFormat.format(size);
 
-    return '$sizeString KB';
+    return '$sizeString Ko';
   }
 
   @override
@@ -9457,7 +9457,7 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     final String sizeString = sizeNumberFormat.format(size);
 
-    return '$sizeString MB';
+    return '$sizeString Mo';
   }
 
   @override
@@ -9470,8 +9470,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       dances,
       locale: localeName,
-      other: '$dances dances',
-      one: '1 dance',
+      other: '$dances danses',
+      one: '$dances danse',
     );
     return '$_temp0';
   }
@@ -9481,20 +9481,20 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       dances,
       locale: localeName,
-      other: '$dances dances',
-      one: '1 dance',
+      other: '$dances danses',
+      one: '$dances danse',
     );
     String _temp1 = intl.Intl.pluralLogic(
       programs,
       locale: localeName,
-      other: '$programs programs',
-      one: '1 program',
+      other: '$programs programmes',
+      one: '$programs programme',
     );
     return '$_temp0, $_temp1';
   }
 
   @override
-  String get importReviewChosenFileClear => 'Clear';
+  String get importReviewChosenFileClear => 'Effacer';
 
   @override
   String get importReviewGenericSubtitle =>

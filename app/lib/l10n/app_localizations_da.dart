@@ -8368,10 +8368,11 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'The $count dances you already imported stay in your collection.',
-      one: 'The 1 dance you already imported stays in your collection.',
+      other:
+          'De $count danse, du allerede har importeret, bliver i din samling.',
+      one: 'Den 1 dans, du allerede har importeret, bliver i din samling.',
     );
-    return 'If you leave now, the list you are reviewing and the choices you made on it are discarded. $_temp0';
+    return 'Hvis du forlader siden nu, kasseres den liste, du gennemgår, og de valg, du har truffet på den. $_temp0';
   }
 
   @override
@@ -8379,15 +8380,15 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count already imported · leaving won\'t remove them',
-      one: '1 already imported · leaving won\'t remove it',
+      other: '$count allerede importeret · de fjernes ikke, hvis du går',
+      one: '1 allerede importeret · den fjernes ikke, hvis du går',
     );
     return '$_temp0';
   }
 
   @override
   String importReviewSelectedOnly(int count) {
-    return 'Review selected ($count)';
+    return 'Gennemgå valgte ($count)';
   }
 
   @override
@@ -8395,14 +8396,14 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Showing $count selected dances',
-      one: 'Showing 1 selected dance',
+      other: 'Viser $count valgte danse',
+      one: 'Viser 1 valgt dans',
     );
     return '$_temp0';
   }
 
   @override
-  String get importReviewShowAll => 'Show all';
+  String get importReviewShowAll => 'Vis alle';
 
   @override
   String get importReviewKeepReviewing => 'Fortsæt gennemgang';
@@ -9315,13 +9316,13 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String importReviewChosenFileKind(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'share': 'Caller\'s Compendium share file',
-      'json': 'JSON file',
-      'usr': 'Caller\'s Companion file',
-      'mdb': 'Dance Organiser database',
-      'csv': 'Spreadsheet (CSV)',
-      'text': 'Text or Markdown file',
-      'other': 'File',
+      'share': 'Caller\'s Compendium-delingsfil',
+      'json': 'JSON-fil',
+      'usr': 'Caller\'s Companion-fil',
+      'mdb': 'Dance Organiser-database',
+      'csv': 'Regneark (CSV)',
+      'text': 'Tekst- eller Markdown-fil',
+      'other': 'Fil',
     });
     return '$_temp0';
   }
@@ -9356,8 +9357,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       dances,
       locale: localeName,
-      other: '$dances dances',
-      one: '1 dance',
+      other: '$dances danse',
+      one: '1 dans',
     );
     return '$_temp0';
   }
@@ -9367,20 +9368,20 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       dances,
       locale: localeName,
-      other: '$dances dances',
-      one: '1 dance',
+      other: '$dances danse',
+      one: '1 dans',
     );
     String _temp1 = intl.Intl.pluralLogic(
       programs,
       locale: localeName,
-      other: '$programs programs',
+      other: '$programs programmer',
       one: '1 program',
     );
     return '$_temp0, $_temp1';
   }
 
   @override
-  String get importReviewChosenFileClear => 'Clear';
+  String get importReviewChosenFileClear => 'Ryd';
 
   @override
   String get importReviewGenericSubtitle =>
