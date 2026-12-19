@@ -223,9 +223,10 @@ class ProgramEditorScreen extends StatefulWidget {
 
 class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     with SingleTickerProviderStateMixin {
-  /// The editor column's scroll, which Mark all performed's **Review** steps
-  /// through to reach a slot the lazy list has not built (#3121 P2).
-  final ScrollController _editorScroll = ScrollController();
+  /// The editor column's list, which Mark all performed's **Review** steps
+  /// through to reach a slot the lazy list has not built (#3121 P2). A key,
+  /// not a controller, so the list keeps the primary scroll controller.
+  final GlobalKey _editorList = GlobalKey();
   late CompendiumRepositories _repos;
 
   /// Soft-deleted dances behind [_slots], from [resolveDeletedSlotDances], so
@@ -1319,7 +1320,6 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
 
   @override
   void dispose() {
-    _editorScroll.dispose();
     _releaseOfferedDraftKey();
     _openDraftKeys.remove(_newProgramDraftKey);
     _unregisterShutdownFlush?.call();
@@ -3142,10 +3142,15 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     if (positions.isEmpty) return;
     final first = positions.first;
     final l10n = AppLocalizations.of(context);
+    // Mark all performed is on the Matrix tab's app bar too; the slots are
+    // only built on Build.
+    if (!await _settleOnBuildTab() || !mounted) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
     final found = await revealKeyed(
       context,
       ValueKey('slot-${first.id}'),
-      controller: _editorScroll,
+      scrollView: _editorList,
     );
     if (!found || !mounted) return;
     SemanticsService.sendAnnouncement(
@@ -4857,7 +4862,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     return Form(
       key: _formKey,
       child: ListView(
-        controller: _editorScroll,
+        key: _editorList,
         keyboardDismissBehavior: textEntryKeyboardDismiss(),
         // Nothing floats over the slots, so the bottom inset is an ordinary
         // section gap.

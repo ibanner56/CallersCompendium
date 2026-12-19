@@ -3086,52 +3086,137 @@ void main() {
 
   // #3121 P2: the builder's Mark all performed gives the same cue as the
   // summary's when a position ends with both marks.
-  testWidgets('mark all performed says when a position has both the planned '
-      'dance and its alternate marked (#3121 P2)', (tester) async {
-    final repos = openTestRepositories();
-    await repos.dances.create(_dance(id: 'd1', title: 'Chorus Jig'));
-    await repos.dances.create(_dance(id: 'd2', title: "Hull's Victory"));
-    await repos.programs.create(
-      _program(
-        id: 'p1',
-        title: 'Night',
-        slots: [
-          // Enough rows that the position starts out of view.
-          for (var i = 0; i < 40; i++)
-            ProgramSlot(id: 'f$i', position: i, text: 'Note $i'),
-          ProgramSlot(id: 's0', position: 40, danceId: 'd1'),
-          ProgramSlot(
-            id: 's1',
-            position: 41,
-            danceId: 'd2',
-            isAlt: true,
-            performedAt: DateTime.utc(2026, 1, 1, 20),
-          ),
-        ],
-      ),
-    );
-    await _pumpBuilder(
-      tester,
-      repos,
-      programId: 'p1',
-      size: const Size(1200, 900),
-    );
+  group('mark all performed and a position with both marks (#3121 P2)', () {
+    Future<CompendiumRepositories> seed() async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Chorus Jig'));
+      await repos.dances.create(_dance(id: 'd2', title: "Hull's Victory"));
+      await repos.programs.create(
+        _program(
+          id: 'p1',
+          title: 'Night',
+          slots: [
+            // Enough rows that the position starts out of view.
+            for (var i = 0; i < 40; i++)
+              ProgramSlot(id: 'f$i', position: i, text: 'Note $i'),
+            ProgramSlot(id: 's0', position: 40, danceId: 'd1'),
+            ProgramSlot(
+              id: 's1',
+              position: 41,
+              danceId: 'd2',
+              isAlt: true,
+              performedAt: DateTime.utc(2026, 1, 1, 20),
+            ),
+          ],
+        ),
+      );
+      return repos;
+    }
 
-    await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
-    await tester.pumpAndSettle();
-    expect(
-      find.textContaining(
-        '1 position now has both the planned dance and its alternate marked.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey('mark-all-review')), findsOneWidget);
+    List<String> captureAnnouncements() {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final messages = <String>[];
+      messenger.setMockMessageHandler(SystemChannels.accessibility.name, (
+        message,
+      ) async {
+        final decoded = SystemChannels.accessibility.codec.decodeMessage(
+          message,
+        );
+        if (decoded is Map && decoded['data'] is Map) {
+          final text = (decoded['data'] as Map)['message'];
+          if (text is String) messages.add(text);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMessageHandler(
+          SystemChannels.accessibility.name,
+          null,
+        ),
+      );
+      return messages;
+    }
+
     final row = find.byKey(const ValueKey('slot-s0'));
-    expect(row.hitTestable(), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('mark-all-review')));
-    await tester.pumpAndSettle();
-    expect(row.hitTestable(), findsOneWidget);
-    expect(find.text('Undo'), findsOneWidget);
+    final review = find.byKey(const ValueKey('mark-all-review'));
+
+    testWidgets('the message says so, and Review scrolls to the position', (
+      tester,
+    ) async {
+      final announced = captureAnnouncements();
+      final repos = await seed();
+      await _pumpBuilder(
+        tester,
+        repos,
+        programId: 'p1',
+        size: const Size(1200, 900),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(
+          '1 position now has both the planned dance and its alternate '
+          'marked.',
+        ),
+        findsOneWidget,
+      );
+      expect(review, findsOneWidget);
+      expect(row.hitTestable(), findsNothing);
+      await tester.tap(review);
+      await tester.pumpAndSettle();
+      expect(row.hitTestable(), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+      expect(announced, contains(contains('Chorus Jig')));
+    });
+
+    // A short window leaves the whole slot list below the list's build
+    // extent, so the row is not in the tree until Review steps the list down
+    // to it.
+    testWidgets('Review reaches a row the list has not built yet', (
+      tester,
+    ) async {
+      final repos = await seed();
+      await _pumpBuilder(
+        tester,
+        repos,
+        programId: 'p1',
+        size: const Size(1200, 400),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+      await tester.pumpAndSettle();
+      expect(row, findsNothing, reason: 'the row starts out unbuilt');
+      await tester.tap(review);
+      await tester.pumpAndSettle();
+      expect(row.hitTestable(), findsOneWidget);
+    });
+
+    // Mark all performed is on the Matrix tab's app bar too; Review takes the
+    // person to Build, where the slots are.
+    testWidgets('Review from the Matrix tab goes to Build and the position', (
+      tester,
+    ) async {
+      final announced = captureAnnouncements();
+      final repos = await seed();
+      await _pumpBuilder(
+        tester,
+        repos,
+        programId: 'p1',
+        size: const Size(1200, 900),
+      );
+      await tester.tap(find.byKey(const ValueKey('program-matrix-tab')));
+      await tester.pumpAndSettle();
+      expect(row, findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+      await tester.pumpAndSettle();
+      await tester.tap(review);
+      await tester.pumpAndSettle();
+      expect(row.hitTestable(), findsOneWidget);
+      expect(announced, contains(contains('Chorus Jig')));
+    });
   });
 
   // GIG-12 (maintainer decision 2026-10-29, with the note): Mark all

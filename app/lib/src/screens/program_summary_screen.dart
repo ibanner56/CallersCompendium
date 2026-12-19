@@ -221,9 +221,10 @@ class ProgramSummaryPane extends StatefulWidget {
 }
 
 class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
-  /// The set list's scroll, which Mark all performed's **Review** steps
-  /// through to find a row the list has not built yet (#3121 P2).
-  final ScrollController _listController = ScrollController();
+  /// The set list, which Mark all performed's **Review** steps through to
+  /// find a row the list has not built yet (#3121 P2). A key, not a
+  /// controller, so the list keeps the primary scroll controller.
+  final GlobalKey _setList = GlobalKey();
   late CompendiumRepositories _repos;
   late DanceReimportCoordinator _reimport;
   bool _started = false;
@@ -543,7 +544,6 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
   @override
   void dispose() {
     _replaceSubscription();
-    _listController.dispose();
     super.dispose();
   }
 
@@ -1123,7 +1123,7 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
           );
 
     return ListView(
-      controller: _listController,
+      key: _setList,
       // The bottom inset lets the last slot scroll clear of the Edit FAB.
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -1454,7 +1454,7 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
     final found = await revealKeyed(
       context,
       ValueKey('summary-slot-${primary.id}'),
-      controller: _listController,
+      scrollView: _setList,
     );
     if (!found || !mounted) return;
     final danceId = primary.danceId;

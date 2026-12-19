@@ -34,39 +34,66 @@ String withBothMarkedCue(
 
 /// Scrolls the widget keyed [key] below [root] into view, and returns whether
 /// it was found. A row a lazy list has not built yet is looked for by
-/// stepping [controller] through the list from the top.
+/// stepping the list keyed [scrollView] through from the top; when it is not
+/// there either, the list goes back to where it was.
+///
+/// The list is found by its key rather than given a controller of its own, so
+/// it still inherits the [PrimaryScrollController] (on iOS, a tap on the
+/// status bar scrolls it to the top).
 Future<bool> revealKeyed(
   BuildContext root,
   Key key, {
-  ScrollController? controller,
+  GlobalKey? scrollView,
 }) async {
-  Element? find() {
+  Element? findBelow(Element from, bool Function(Element) test) {
     Element? found;
     void visit(Element e) {
       if (found != null) return;
-      if (e.widget.key == key) {
+      if (test(e)) {
         found = e;
         return;
       }
       e.visitChildElements(visit);
     }
 
-    root.visitChildElements(visit);
+    from.visitChildElements(visit);
     return found;
+  }
+
+  Element? find() => root.mounted
+      ? findBelow(root as Element, (e) => e.widget.key == key)
+      : null;
+
+  ScrollPosition? listPosition() {
+    final list = scrollView?.currentContext;
+    if (list == null || !list.mounted) return null;
+    final scrollable = findBelow(
+      list as Element,
+      (e) => e is StatefulElement && e.state is ScrollableState,
+    );
+    if (scrollable is! StatefulElement) return null;
+    final position = (scrollable.state as ScrollableState).position;
+    return position.hasPixels && position.hasContentDimensions
+        ? position
+        : null;
   }
 
   final duration = MediaQuery.disableAnimationsOf(root)
       ? Duration.zero
       : const Duration(milliseconds: 300);
   var element = find();
-  if (element == null && controller != null && controller.hasClients) {
-    controller.jumpTo(0);
+  final start = listPosition();
+  if (element == null && start != null) {
+    final from = start.pixels;
+    start.jumpTo(0);
     await WidgetsBinding.instance.endOfFrame;
     element = find();
-    while (element == null && root.mounted && controller.hasClients) {
-      final position = controller.position;
-      if (position.pixels >= position.maxScrollExtent) break;
-      controller.jumpTo(
+    while (element == null) {
+      final position = listPosition();
+      if (position == null || position.pixels >= position.maxScrollExtent) {
+        break;
+      }
+      position.jumpTo(
         math.min(
           position.pixels + position.viewportDimension * 0.8,
           position.maxScrollExtent,
@@ -74,6 +101,12 @@ Future<bool> revealKeyed(
       );
       await WidgetsBinding.instance.endOfFrame;
       element = find();
+    }
+    if (element == null) {
+      final position = listPosition();
+      if (position != null) {
+        position.jumpTo(math.min(from, position.maxScrollExtent));
+      }
     }
   }
   if (element == null || !element.mounted) return false;
