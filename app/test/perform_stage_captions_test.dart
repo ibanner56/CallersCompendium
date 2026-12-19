@@ -37,9 +37,8 @@ Future<void> _pumpPerform(
   ThemeData? theme,
   bool stageMode = false,
   Locale? locale,
-  bool appFonts = true,
 }) async {
-  if (appFonts) await loadBundledFonts(tester);
+  await loadBundledFonts(tester);
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final notifier = ValueNotifier<Dialect>(Dialect.larksRobins);
@@ -212,11 +211,17 @@ void main() {
   }
 
   // A platform font or a translation can wrap the caption onto more lines
-  // than the app's fonts do. The test font's full-em glyphs stand in for one.
+  // than the app's fonts do. A larger caption style stands in for one: it
+  // wraps "Timing only" whatever font measures it.
   testWidgets('a wider font grows the footer rather than overflowing it', (
     tester,
   ) async {
-    await _pumpPerform(tester, appFonts: false);
+    await _pumpPerform(
+      tester,
+      theme: ThemeData(
+        textTheme: const TextTheme(labelSmall: TextStyle(fontSize: 24)),
+      ),
+    );
     expect(tester.takeException(), isNull);
     final bar = tester.getRect(find.byType(BottomAppBar));
     expect(bar.height, greaterThan(80));
