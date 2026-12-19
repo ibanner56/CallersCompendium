@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show StringExpressionOperators;
 import 'package:material_ui/material_ui.dart';
@@ -1263,6 +1265,99 @@ void main() {
         ),
         isFalse,
       );
+    });
+  });
+
+  // Auto-save holds a change it cannot store, and the guard on leaving stays:
+  // the page says so and why, and the field re-checks itself as it is
+  // corrected (#3120 F32).
+  group('auto-save says when it is paused (#3120 F32)', () {
+    final paused = find.byKey(const ValueKey('program-autosave-paused'));
+
+    testWidgets('a cleared title: the notice and the title error show, and go '
+        'as a title is typed back', (tester) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(_program(id: 'p1', title: 'Saved'));
+      await _pumpEditor(tester, repos, programId: 'p1', autoCommit: true);
+      expect(paused, findsNothing);
+
+      final title = find.byKey(const ValueKey('program-title'));
+      await tester.enterText(title, '');
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+
+      expect(paused, findsOneWidget);
+      expect(
+        find.descendant(
+          of: paused,
+          matching: find.text('Auto-save is paused: give the program a title.'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: title, matching: find.text('A title is required.')),
+        findsOneWidget,
+        reason: 'the title re-checks itself, without a Save',
+      );
+      expect((await repos.programs.getById('p1'))!.title, 'Saved');
+
+      await tester.enterText(title, 'Fixed');
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+
+      expect(paused, findsNothing);
+      expect(find.text('A title is required.'), findsNothing);
+      expect((await repos.programs.getById('p1'))!.title, 'Fixed');
+    });
+
+    testWidgets('an unreadable pay amount names the pay, and leaving still '
+        'asks', (tester) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(_program(id: 'p1', title: 'Saved'));
+      await _pumpEditor(tester, repos, programId: 'p1', autoCommit: true);
+
+      final pay = find.byKey(const ValueKey('program-pay'));
+      await tester.ensureVisible(pay);
+      await tester.enterText(pay, 'abc');
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: paused,
+          matching: find.text('Auto-save is paused: fix the pay amount.'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getSemantics(paused),
+        matchesSemantics(
+          label: 'Auto-save is paused: fix the pay amount.',
+          isLiveRegion: true,
+        ),
+      );
+
+      final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+      unawaited(nav.maybePop());
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget, reason: 'the guard');
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(pay, '');
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      expect(paused, findsNothing);
+    });
+
+    testWidgets('with auto-save off there is no notice', (tester) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(_program(id: 'p1', title: 'Saved'));
+      await _pumpEditor(tester, repos, programId: 'p1');
+      await tester.enterText(find.byKey(const ValueKey('program-title')), '');
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      expect(paused, findsNothing);
     });
   });
 }
