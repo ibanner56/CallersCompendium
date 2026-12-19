@@ -472,7 +472,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsSearchAliasesDialects =>
-      'alouettes, rouges-gorges, meneurs, suiveurs, noms des rôles, rôles, cavaliers, cavalières, messieurs, dames, préréglage, préréglages, dialecte actif, terminologie, termes, larks, robins, leads, follows, gents, ladies';
+      'alouettes, rouges-gorges, meneurs, suiveurs, noms des rôles, rôles, cavaliers, cavalières, messieurs, dames, préréglage, préréglages, dialecte actif, terminologie, termes, larks, robins, leads, follows, gents, ladies, role names, roles';
 
   @override
   String get settingsSearchAliasesTextSize =>

@@ -462,7 +462,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSearchAliasesDialects =>
-      'lærker, rødhalse, førere, følgere, rollenavne, roller, herrer, damer, forudindstilling, forudindstillinger, aktiv dialekt, terminologi, betegnelser, larks, robins, leads, follows, gents, ladies';
+      'lærker, rødhalse, førere, følgere, rollenavne, roller, herrer, damer, forudindstilling, forudindstillinger, aktiv dialekt, terminologi, betegnelser, larks, robins, leads, follows, gents, ladies, role names, roles';
 
   @override
   String get settingsSearchAliasesTextSize =>

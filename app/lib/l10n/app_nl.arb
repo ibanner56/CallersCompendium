@@ -456,7 +456,7 @@
   "@settingsSearchClear": {
     "x-sourceSha256": "3b7ea51793e9d906afa06afb86252abb48e1125cc96a7f5efabcfd8597ea183a"
   },
-  "settingsSearchAliasesDialects": "leeuweriken, roodborstjes, leiders, volgers, rolnamen, rollen, heren, dames, voorinstelling, voorinstellingen, actief dialect, terminologie, termen, larks, robins, leads, follows, gents, ladies",
+  "settingsSearchAliasesDialects": "leeuweriken, roodborstjes, leiders, volgers, rolnamen, rollen, heren, dames, voorinstelling, voorinstellingen, actief dialect, terminologie, termen, larks, robins, leads, follows, gents, ladies, role names, roles",
   "@settingsSearchAliasesDialects": {
     "x-sourceSha256": "69602cd03b7a56aa43948073c7f1b5144966c1e704f8e09740baa8030551f7fd"
   },

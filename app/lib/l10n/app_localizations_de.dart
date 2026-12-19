@@ -463,7 +463,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSearchAliasesDialects =>
-      'lerchen, rotkehlchen, führende, folgende, rollennamen, rollen, herren, damen, vorlage, vorlagen, aktiver dialekt, terminologie, begriffe, larks, robins, leads, follows, gents, ladies';
+      'lerchen, rotkehlchen, führende, folgende, rollennamen, rollen, herren, damen, vorlage, vorlagen, aktiver dialekt, terminologie, begriffe, larks, robins, leads, follows, gents, ladies, role names, roles';
 
   @override
   String get settingsSearchAliasesTextSize =>

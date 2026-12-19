@@ -444,7 +444,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSearchAliasesDialects =>
-      'ラーク, ロビン, リード, フォロー, ロール名, ロール, 役割, ジェント, レディ, 男性, 女性, プリセット, 有効なダイアレクト, 用語, larks, robins, leads, follows, gents, ladies';
+      'ラーク, ロビン, リード, フォロー, ロール名, ロール, 役割, ジェント, レディ, 男性, 女性, プリセット, 有効なダイアレクト, 用語, larks, robins, leads, follows, gents, ladies, role names, roles';
 
   @override
   String get settingsSearchAliasesTextSize =>

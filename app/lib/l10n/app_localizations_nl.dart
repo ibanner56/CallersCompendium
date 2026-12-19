@@ -462,7 +462,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settingsSearchAliasesDialects =>
-      'leeuweriken, roodborstjes, leiders, volgers, rolnamen, rollen, heren, dames, voorinstelling, voorinstellingen, actief dialect, terminologie, termen, larks, robins, leads, follows, gents, ladies';
+      'leeuweriken, roodborstjes, leiders, volgers, rolnamen, rollen, heren, dames, voorinstelling, voorinstellingen, actief dialect, terminologie, termen, larks, robins, leads, follows, gents, ladies, role names, roles';
 
   @override
   String get settingsSearchAliasesTextSize =>
