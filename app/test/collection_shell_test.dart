@@ -1813,6 +1813,82 @@ void main() {
       expect(_listRow('d00'), findsNothing);
     });
 
+    List<String> notices(WidgetTester tester) => [
+      for (final a in tester.takeAnnouncements())
+        if (a.message.startsWith('Not in these results')) a.message,
+    ];
+
+    String told(String title) =>
+        'Not in these results: $title. Your search or filters leave it out.';
+
+    testWidgets('a rename of a dance already left out is told with its new '
+        'title, and a rename back into the results is not told', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+      await repos.dances.create(_dance(id: 'd2', title: 'Aa Dance 2'));
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance');
+      await tester.tap(_listRow('d1'));
+      await tester.pumpAndSettle();
+      tester.takeAnnouncements();
+
+      Future<void> rename(String title) async {
+        await tester.tap(find.byKey(const ValueKey('edit-dance')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey('title-field')),
+          title,
+        );
+        await tester.tap(find.byKey(const ValueKey('save-dance')));
+        await tester.pumpAndSettle();
+      }
+
+      await rename('Zz One');
+      expect(notices(tester), [told('Zz One')]);
+      await rename('Zz Two');
+      expect(notices(tester), [told('Zz Two')]);
+      await rename('Aa Dance back');
+      expect(notices(tester), isEmpty);
+      expect(find.byKey(notice), findsNothing);
+    });
+
+    testWidgets('on a phone it is told on coming back to the list, not under '
+        'the page above it', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+      await _pumpShell(tester, repos, size: const Size(400, 800));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance 1');
+      tester.takeAnnouncements();
+
+      await saveNewDance(tester, 'Zz Unrelated');
+      expect(find.byType(DanceDetailScreen), findsOneWidget);
+      expect(notices(tester), isEmpty);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(notices(tester), [told('Zz Unrelated')]);
+      // Told by the announcement only: a live region as well would say it
+      // twice where it is in view.
+      final node = tester.getSemantics(
+        find.descendant(
+          of: find.byKey(notice),
+          matching: find.textContaining('Not in these results'),
+        ),
+      );
+      var live = false;
+      for (SemanticsNode? n = node; n != null; n = n.parent) {
+        // ignore: deprecated_member_use
+        if (n.hasFlag(SemanticsFlag.isLiveRegion)) live = true;
+      }
+      expect(live, isFalse);
+      semantics.dispose();
+    });
+
     testWidgets('a new dance the search lists gets no notice', (tester) async {
       final repos = openTestRepositories();
       await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
