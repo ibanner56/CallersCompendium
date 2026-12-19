@@ -1,5 +1,6 @@
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/widgets/by_phrase_panel.dart';
@@ -17,6 +18,7 @@ Future<void> _pump(
   // migration.
   Size? screenSize,
   Taxonomy? taxonomy,
+  double textScale = 1,
   required VoidCallback onChanged,
 }) async {
   if (screenSize != null) {
@@ -26,6 +28,12 @@ Future<void> _pump(
     MaterialApp(
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
       home: Scaffold(
         body: StatefulBuilder(
           builder: (context, setState) => SingleChildScrollView(
@@ -199,5 +207,66 @@ void main() {
     await tester.pumpAndSettle();
     expect(selections.isEmpty, isTrue);
     expect(changes, 1);
+  });
+
+  // #3121 F21 (maintainer): the two inputs read "Contains" and "Must not
+  // contain", the deciding words first; the phrase is the row's heading and
+  // follows the visible label in each field's accessible name.
+  group('Contains and Must not contain (#3121 F21)', () {
+    testWidgets('each phrase labels its inputs Contains and Must not contain, '
+        'and names the phrase to a screen reader', (tester) async {
+      await _pump(tester, selections: ByPhraseSelections(), onChanged: () {});
+      expect(find.text('Contains'), findsNWidgets(4));
+      expect(find.text('Must not contain'), findsNWidgets(4));
+      final handle = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(
+          find.descendant(
+            of: find.byKey(const ValueKey('match-A1-input-0')),
+            matching: find.byType(TextField),
+          ),
+        ),
+        isSemantics(
+          label: 'Contains, first phrase (usually A1)',
+          isTextField: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(
+          find.descendant(
+            of: find.byKey(const ValueKey('exclude-B2-input-0')),
+            matching: find.byType(TextField),
+          ),
+        ),
+        isSemantics(
+          label: 'Must not contain, fourth phrase (usually B2)',
+          isTextField: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('at 2x text on a 360dp phone neither label is cut short', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        selections: ByPhraseSelections(),
+        screenSize: const Size(360, 1600),
+        textScale: 2,
+        onChanged: () {},
+      );
+      for (final label in ['Contains', 'Must not contain']) {
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.text(label).first,
+        );
+        expect(
+          paragraph.getMaxIntrinsicWidth(double.infinity),
+          lessThanOrEqualTo(paragraph.size.width + 0.5),
+          reason: '"$label" is ellipsized',
+        );
+        expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+      }
+    });
   });
 }
