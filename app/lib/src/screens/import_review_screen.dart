@@ -5765,7 +5765,6 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
   }
 
-  /// Whether row [i] is the first row of an ambiguity group.
   /// Whether row [i] is the first of its ambiguity group that [shows], so
   /// the group's heading goes above it, also when the list is narrowed to the
   /// selection (#3131) and the group's first row is out of view.
