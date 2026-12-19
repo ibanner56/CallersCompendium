@@ -2133,13 +2133,20 @@ class _LinkRow extends StatelessWidget {
         (ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults)
             .forForm(form);
     final renderer = FigureRenderer(shippedTaxonomies.anyForm);
+    final note = label == null || label.isEmpty
+        ? null
+        : canonicalizeDiscouragedTerms
+        ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(label, dialect)
+        : label;
     final String display;
-    if (label != null && label.isNotEmpty) {
-      display = canonicalizeDiscouragedTerms
-          ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(label, dialect)
-          : label;
-    } else if (link.kind == LinkKind.relatedDance) {
-      display = relatedDanceTitle ?? link.targetDanceId ?? '';
+    if (link.kind == LinkKind.relatedDance) {
+      // The dance is always named, and a note follows it rather than
+      // standing in for it (#3120 P10), as a cited source's details follow
+      // its title.
+      final title = relatedDanceTitle ?? link.targetDanceId ?? '';
+      display = note == null ? title : '$title — $note';
+    } else if (note != null) {
+      display = note;
     } else {
       display = link.url ?? '';
     }
@@ -2205,7 +2212,18 @@ class _LinkRow extends StatelessWidget {
       ),
     );
     if (onTap != null) {
-      content = InkWell(onTap: onTap, child: content);
+      // One node, read as a button: the dance and its note together, the
+      // icons decorative.
+      content = MergeSemantics(
+        child: Semantics(
+          button: true,
+          label: display,
+          child: InkWell(
+            onTap: onTap,
+            child: ExcludeSemantics(child: content),
+          ),
+        ),
+      );
     }
     return content;
   }
