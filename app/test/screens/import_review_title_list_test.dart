@@ -850,4 +850,43 @@ void main() {
       );
     });
   });
+
+  // #3131: Review selected narrows the list to the rows Import would bring
+  // in. A group whose first candidate is out of view still gets its heading
+  // above the candidate that is selected.
+  testWidgets('Review selected keeps an ambiguity group heading above its '
+      'chosen candidate', (tester) async {
+    final repos = openTestRepositories();
+    final service = _FakeOnline(
+      rowsByTitle: {
+        'twice over': [
+          _row('Twice Over', id: 'one'),
+          _row('Twice Over', id: 'two'),
+        ],
+        'money musk': [_row('Money Musk', id: '10600')],
+      },
+    );
+    await _pump(tester, repos, service: service);
+    await _paste(tester, 'Twice Over\nMoney Musk');
+
+    const heading = ValueKey('import-ambiguous-group-title:Twice Over');
+    // The group's second candidate is chosen; its first stays at Skip.
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('import-row-1-create')),
+    );
+    await tester.tap(find.byKey(const ValueKey('import-row-1-create')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('import-review-selected')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('import-row-0')), findsNothing);
+    expect(find.byKey(const ValueKey('import-row-1')), findsOneWidget);
+    expect(find.byKey(heading), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(heading)).dy,
+      lessThan(
+        tester.getTopLeft(find.byKey(const ValueKey('import-row-1'))).dy,
+      ),
+    );
+  });
 }

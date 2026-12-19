@@ -349,6 +349,11 @@ never replaces what you already have.
    `.ccshare` file in the next step, the source switches to this one for you.
 3. Choose the file with **Choose file…**, paste its contents into the text
    box, or enter its web address in **Import from URL** and choose **Fetch**.
+   A file you choose isn't copied into the text box. Instead the screen shows
+   its name, what kind of file it is, its size and, if it's a file of dances,
+   how many dances and programs it holds. The text box is turned off while
+   the file is chosen. To pick another file or paste text instead, choose
+   **Clear**.
 4. Review and commit, as described in
    [Review before anything changes](#review-before-anything-changes).
 
@@ -547,8 +552,10 @@ column of figures, some notes — you can bring them in without retyping them.
    and, under **Source**, choose **Your own spreadsheet (CSV)**. Choosing a
    `.csv` file from another source switches to it for you.
 3. Choose the file with **Choose a CSV file…**, then **Continue**.
-4. **Map the columns.** The app shows each column with a few of its values and
-   asks what it holds:
+4. **Map the columns.** The app shows each column with its first few values.
+   They come from anywhere in the file, so a column that's only filled in
+   further down still shows an example; a column with nothing in it shows
+   none. Then it asks what each column holds:
    - **Title** (needed: **Continue** waits until one column is the title);
    - Authors, Composed, Interpreted by, Interpreted in, Type, Formation,
      Progression, Level, Mixed level, Status, Mixer, Rating, Tags, Tunes,
@@ -1350,11 +1357,20 @@ row imports that one dance straight away and opens it in the editor. If the row
 is set to re-import or replace, it updates the matching dance as that choice
 would, and asks you first. The row then shows **Imported**. A dance brought in
 this way stays even if you leave the review, and the summary's **Undo** doesn't
-remove it.
+remove it. A note above **Import** keeps count, such as *"2 already imported ·
+leaving won't remove them"*.
+
+Want to check what **Import** will bring in before you choose it? When only
+some of the rows are set to come in, **Review selected** above the list
+narrows it to those rows. A row you change while the list is narrowed stays in
+view, so you can change it back. **Show all** brings back the rest of the list
+and the tools for choosing rows, such as **Set all matched dances to**.
+**Import** always counts the whole list, not just the rows on show.
 
 If you go back or close the screen while you are still deciding, the app asks
 **Discard this import?**, because leaving throws away the list and your choices
-on it. Choose **Keep reviewing** to stay.
+on it. If you already brought dances in with **Import and edit**, the question
+says they stay in your collection. Choose **Keep reviewing** to stay.
 
 ![The import review screen listing each dance with its structured-figure count; each possible match offers to replace the existing dance with this version, import it as a duplicate, or skip it, and a Skip all possible matches button sits at the top](images/import-review.png)
 

@@ -12466,6 +12466,36 @@ abstract class AppLocalizations {
   /// **'If you leave now, the list you are reviewing and the choices you made on it are discarded.'**
   String get importReviewDiscardBody;
 
+  /// Body of the dialog shown when the user leaves the import review screen before importing, once one or more dances have already been brought in with Import and edit (#3131): those stay, since Import and edit adds a dance straight away.
+  ///
+  /// In en, this message translates to:
+  /// **'If you leave now, the list you are reviewing and the choices you made on it are discarded. {count, plural, =1{The 1 dance you already imported stays in your collection.} other{The {count} dances you already imported stay in your collection.}}'**
+  String importReviewDiscardBodyImported(int count);
+
+  /// Note above the Import button on the import review screen (#3131), once dances have been brought in with Import and edit: they are already in the collection, and leaving the review does not take them out.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 already imported · leaving won\'t remove it} other{{count} already imported · leaving won\'t remove them}}'**
+  String importReviewAlreadyImported(int count);
+
+  /// Button above the import review list (#3131) that narrows the list to the dances the Import button would bring in, so they can be checked before importing. The count is how many there are.
+  ///
+  /// In en, this message translates to:
+  /// **'Review selected ({count})'**
+  String importReviewSelectedOnly(int count);
+
+  /// Line above the narrowed import review list (#3131): it shows the dances that were set to be imported when the user chose Review selected (importReviewSelectedOnly). A row changed after that stays in view.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Showing 1 selected dance} other{Showing {count} selected dances}}'**
+  String importReviewShowingSelected(int count);
+
+  /// Button above the narrowed import review list (#3131) that shows every dance in the file again.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get importReviewShowAll;
+
   /// Button that stays on the import review screen instead of discarding the list.
   ///
   /// In en, this message translates to:
@@ -13726,11 +13756,47 @@ abstract class AppLocalizations {
   /// **'Dance Organiser event'**
   String get importDanceOrganiserEventUntitled;
 
-  /// Confirmation that a binary import file was picked.
+  /// On the import screen (#3131), what kind of file the user chose with Choose file…, worked out from its name: shown under the file's name in the chosen-file summary, which takes the place of pasting the file into the text box. Caller's Compendium, Caller's Companion and Dance Organiser are product names. Keep the select keys (share, json, usr, mdb, csv, text, other) unchanged.
   ///
   /// In en, this message translates to:
-  /// **'File ready.'**
-  String get importReviewFileReady;
+  /// **'{kind, select, share{Caller\'s Compendium share file} json{JSON file} usr{Caller\'s Companion file} mdb{Dance Organiser database} csv{Spreadsheet (CSV)} text{Text or Markdown file} other{File}}'**
+  String importReviewChosenFileKind(String kind);
+
+  /// Size of the file chosen on the import screen (#3131), in kilobytes, rounded up so a non-empty file never reads 0 KB. 'KB' is the kilobyte unit.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String importReviewChosenFileSizeKb(int size);
+
+  /// Size of the file chosen on the import screen (#3131), in megabytes with one decimal place, used from 1 MB up. 'MB' is the megabyte unit.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String importReviewChosenFileSizeMb(double size);
+
+  /// Line under the chosen file's name on the import screen (#3131): the kind of file (importReviewChosenFileKind) and its size (importReviewChosenFileSizeKb or importReviewChosenFileSizeMb), joined by a middle dot.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} · {size}'**
+  String importReviewChosenFileDetails(String kind, String size);
+
+  /// How many dances the file chosen on the import screen holds (#3131), shown in the chosen-file summary when the file is one whose dances can be counted before review.
+  ///
+  /// In en, this message translates to:
+  /// **'{dances, plural, =1{1 dance} other{{dances} dances}}'**
+  String importReviewChosenFileDances(int dances);
+
+  /// How many dances and programs the file chosen on the import screen holds (#3131), shown in the chosen-file summary when the file also carries programs.
+  ///
+  /// In en, this message translates to:
+  /// **'{dances, plural, =1{1 dance} other{{dances} dances}}, {programs, plural, =1{1 program} other{{programs} programs}}'**
+  String importReviewChosenFileDancesAndPrograms(int dances, int programs);
+
+  /// Button in the chosen-file summary on the import screen (#3131) that forgets the chosen file, so another can be chosen or text pasted.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get importReviewChosenFileClear;
 
   /// Explanatory text for a text/URL import source.
   ///

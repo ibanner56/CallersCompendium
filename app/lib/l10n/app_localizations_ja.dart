@@ -8088,6 +8088,44 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importReviewDiscardBody => '今ここを離れると、確認中のリストとその選択内容は破棄されます。';
 
   @override
+  String importReviewDiscardBodyImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'すでにインポートしたダンス$count件はコレクションに残ります。',
+    );
+    return '今ここを離れると、確認中のリストとその選択内容は破棄されます。$_temp0';
+  }
+
+  @override
+  String importReviewAlreadyImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件インポート済み・離れても削除されません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewSelectedOnly(int count) {
+    return '選択したものを確認（$count）';
+  }
+
+  @override
+  String importReviewShowingSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '選択したダンス$count件を表示中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewShowAll => 'すべて表示';
+
+  @override
   String get importReviewKeepReviewing => '確認を続ける';
 
   @override
@@ -8966,7 +9004,71 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importDanceOrganiserEventUntitled => 'Dance Organiser のイベント';
 
   @override
-  String get importReviewFileReady => 'ファイルの準備ができました。';
+  String importReviewChosenFileKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'share': 'Caller\'s Compendium 共有ファイル',
+      'json': 'JSONファイル',
+      'usr': 'Caller\'s Companion ファイル',
+      'mdb': 'Dance Organiser データベース',
+      'csv': '表計算ファイル（CSV）',
+      'text': 'テキストまたはMarkdownファイル',
+      'other': 'ファイル',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewChosenFileSizeKb(int size) {
+    final intl.NumberFormat sizeNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return '$sizeString KB';
+  }
+
+  @override
+  String importReviewChosenFileSizeMb(double size) {
+    final intl.NumberFormat sizeNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return '$sizeString MB';
+  }
+
+  @override
+  String importReviewChosenFileDetails(String kind, String size) {
+    return '$kind・$size';
+  }
+
+  @override
+  String importReviewChosenFileDances(int dances) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: 'ダンス$dances件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewChosenFileDancesAndPrograms(int dances, int programs) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: 'ダンス$dances件',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      programs,
+      locale: localeName,
+      other: 'プログラム$programs件',
+    );
+    return '$_temp0、$_temp1';
+  }
+
+  @override
+  String get importReviewChosenFileClear => 'クリア';
 
   @override
   String get importReviewGenericSubtitle =>

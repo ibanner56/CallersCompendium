@@ -8202,6 +8202,26 @@
   "@importReviewDiscardBody": {
     "x-sourceSha256": "f4968c3ef36dafa2266c4f32f30b7f49b88aa6538effeaf7b7275afccbc84336"
   },
+  "importReviewDiscardBodyImported": "Als je nu weggaat, worden de lijst die je aan het nakijken bent en je keuzes erop verworpen. {count, plural, =1{De 1 dans die je al hebt geïmporteerd, blijft in je collectie.} other{De {count} dansen die je al hebt geïmporteerd, blijven in je collectie.}}",
+  "@importReviewDiscardBodyImported": {
+    "x-sourceSha256": "4d107ba5c7a745fd5748db2bc2e746b07051ff3da96909c3bb28d469a4998abc"
+  },
+  "importReviewAlreadyImported": "{count, plural, =1{1 al geïmporteerd · blijft als je weggaat} other{{count} al geïmporteerd · blijven als je weggaat}}",
+  "@importReviewAlreadyImported": {
+    "x-sourceSha256": "ad1e602a2e68a5cc57628ab91eac95967409d64f689104d6d548d3a5accc032e"
+  },
+  "importReviewSelectedOnly": "Selectie nakijken ({count})",
+  "@importReviewSelectedOnly": {
+    "x-sourceSha256": "267e8d9a583b0f2ee6c45ead4a484310d0747adccb311cbd38a32baf968a4b8a"
+  },
+  "importReviewShowingSelected": "{count, plural, =1{1 geselecteerde dans wordt getoond} other{{count} geselecteerde dansen worden getoond}}",
+  "@importReviewShowingSelected": {
+    "x-sourceSha256": "8cc9f3b7d36e4d7e3a0489c2054781e1b2317cdaf205df6860b6386986482cab"
+  },
+  "importReviewShowAll": "Alles tonen",
+  "@importReviewShowAll": {
+    "x-sourceSha256": "2150d8df37e489573fb8f0f19ef89d2eda2ba4b49b3beb36333e5096a99a6dc0"
+  },
   "importReviewKeepReviewing": "Doorgaan met nakijken",
   "@importReviewKeepReviewing": {
     "x-sourceSha256": "34411a1bde474b8b970fa70e63207be862a681492556993d0fb99031dcc78b0b"
@@ -9042,9 +9062,33 @@
   "@importDanceOrganiserEventUntitled": {
     "x-sourceSha256": "3fab154e49b3e28d43c6c54c4d85a6f1312aac6143404bac451686eb9198d7b7"
   },
-  "importReviewFileReady": "Bestand klaar.",
-  "@importReviewFileReady": {
-    "x-sourceSha256": "3b785af06b03677999e52f1303cf130749e038d707c0a5e707dbb42384623d97"
+  "importReviewChosenFileKind": "{kind, select, share{Caller's Compendium-deelbestand} json{JSON-bestand} usr{Caller's Companion-bestand} mdb{Dance Organiser-database} csv{Spreadsheet (CSV)} text{Tekst- of Markdown-bestand} other{Bestand}}",
+  "@importReviewChosenFileKind": {
+    "x-sourceSha256": "053defa74539da228399dace69322bbea32532234f198e063aff82f1b9627b20"
+  },
+  "importReviewChosenFileSizeKb": "{size} KB",
+  "@importReviewChosenFileSizeKb": {
+    "x-sourceSha256": "9d5d72c6a1cccb0cdb1a3ba875da3e6bf6a96f981801b90667794fd8e6c0b04e"
+  },
+  "importReviewChosenFileSizeMb": "{size} MB",
+  "@importReviewChosenFileSizeMb": {
+    "x-sourceSha256": "55aa0a3318ad1002e3c2f776afaaf4973406672e4a95e77d992204d0afa291b2"
+  },
+  "importReviewChosenFileDetails": "{kind} · {size}",
+  "@importReviewChosenFileDetails": {
+    "x-sourceSha256": "83db687ce48acd8a5c8b423125c910c6dea69aaffc41b5ddbf7e7709fdb3c3b0"
+  },
+  "importReviewChosenFileDances": "{dances, plural, =1{1 dans} other{{dances} dansen}}",
+  "@importReviewChosenFileDances": {
+    "x-sourceSha256": "33d960f85bba52b73e1b4cc7104218233f40b2baa1e6f5ecda488dbb8a45c622"
+  },
+  "importReviewChosenFileDancesAndPrograms": "{dances, plural, =1{1 dans} other{{dances} dansen}}, {programs, plural, =1{1 programma} other{{programs} programma's}}",
+  "@importReviewChosenFileDancesAndPrograms": {
+    "x-sourceSha256": "3dd2f6365d1a3d9ecd8c9fc12eabc760b2c3e25c7108066257cd730628fc4562"
+  },
+  "importReviewChosenFileClear": "Wissen",
+  "@importReviewChosenFileClear": {
+    "x-sourceSha256": "83b12c2216efb4fdc924e1deb5182e905e4926ed0c1c324d467107f46d5a26a9"
   },
   "importReviewGenericSubtitle": "Kies een bestand, plak de inhoud of haal het op via een URL. Er wordt niets aan je collectie toegevoegd totdat je controleert en bevestigt.",
   "@importReviewGenericSubtitle": {

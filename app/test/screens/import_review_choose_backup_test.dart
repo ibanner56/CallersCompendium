@@ -93,6 +93,8 @@ void main() {
       // The backup is not put up for review: the input stays empty, so there
       // is nothing for Review to read.
       expect(_pasteField(tester).controller!.text, isEmpty);
+      // Nor is it held as a chosen file (#3131).
+      expect(find.byKey(const ValueKey('import-chosen-file')), findsNothing);
       // Nor does a .ccshare name switch the source: the file is not taken.
       expect(_dropdown(tester).initialValue!.kind, ImportSourceKind.callersBox);
       expect(await repos.dances.listAll(), isEmpty);
@@ -100,8 +102,8 @@ void main() {
   }
 
   // The backup check reads the chosen text as JSON; text that is not JSON (a
-  // title list, or a file cut off part way) must still reach the input as
-  // before, not be reported as unreadable.
+  // title list, or a file cut off part way) must still be taken as the
+  // chosen file, not be reported as unreadable.
   // The last is a backup cut off part way: it names the envelope, so it is
   // parsed, and the parse fails.
   for (final text in [
@@ -109,8 +111,8 @@ void main() {
     '{"dances": [',
     '{"backupContainer": 1, "payload": "',
   ]) {
-    testWidgets('choosing a file that is not JSON still fills the input '
-        '(${text.split('\n').first})', (tester) async {
+    testWidgets('choosing a file that is not JSON is still taken as the '
+        'chosen file (${text.split('\n').first})', (tester) async {
       await _pump(
         tester,
         filePicker: () async => PickedImportFile(
@@ -123,7 +125,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SnackBar), findsNothing);
-      expect(_pasteField(tester).controller!.text, text);
+      // Described, not pasted into the box (#3131).
+      expect(_pasteField(tester).controller!.text, isEmpty);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('import-chosen-file')),
+          matching: find.text('titles.json'),
+        ),
+        findsOneWidget,
+      );
     });
   }
 }

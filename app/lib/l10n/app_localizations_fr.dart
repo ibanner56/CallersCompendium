@@ -8547,6 +8547,47 @@ class AppLocalizationsFr extends AppLocalizations {
       'Si vous quittez maintenant, la liste en cours de vérification et vos choix sont abandonnés.';
 
   @override
+  String importReviewDiscardBodyImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count danses déjà importées restent dans votre collection.',
+      one: '$count danse déjà importée reste dans votre collection.',
+    );
+    return 'Si vous quittez maintenant, la liste en cours de vérification et vos choix sont abandonnés. $_temp0';
+  }
+
+  @override
+  String importReviewAlreadyImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count déjà importées · elles restent si vous quittez',
+      one: '$count déjà importée · elle reste si vous quittez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewSelectedOnly(int count) {
+    return 'Vérifier la sélection ($count)';
+  }
+
+  @override
+  String importReviewShowingSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count danses sélectionnées affichées',
+      one: '$count danse sélectionnée affichée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewShowAll => 'Tout afficher';
+
+  @override
   String get importReviewKeepReviewing => 'Continuer la vérification';
 
   @override
@@ -9463,7 +9504,74 @@ class AppLocalizationsFr extends AppLocalizations {
   String get importDanceOrganiserEventUntitled => 'Événement Dance Organiser';
 
   @override
-  String get importReviewFileReady => 'Fichier prêt.';
+  String importReviewChosenFileKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'share': 'Fichier de partage Caller\'s Compendium',
+      'json': 'Fichier JSON',
+      'usr': 'Fichier Caller\'s Companion',
+      'mdb': 'Base de données Dance Organiser',
+      'csv': 'Tableur (CSV)',
+      'text': 'Fichier texte ou Markdown',
+      'other': 'Fichier',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewChosenFileSizeKb(int size) {
+    final intl.NumberFormat sizeNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return '$sizeString Ko';
+  }
+
+  @override
+  String importReviewChosenFileSizeMb(double size) {
+    final intl.NumberFormat sizeNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return '$sizeString Mo';
+  }
+
+  @override
+  String importReviewChosenFileDetails(String kind, String size) {
+    return '$kind · $size';
+  }
+
+  @override
+  String importReviewChosenFileDances(int dances) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances danses',
+      one: '$dances danse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewChosenFileDancesAndPrograms(int dances, int programs) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances danses',
+      one: '$dances danse',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      programs,
+      locale: localeName,
+      other: '$programs programmes',
+      one: '$programs programme',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String get importReviewChosenFileClear => 'Effacer';
 
   @override
   String get importReviewGenericSubtitle =>
