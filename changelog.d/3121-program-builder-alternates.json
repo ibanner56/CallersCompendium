@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "In the program builder, an alternate's Make primary now makes it a planned dance of its own just after its group, keeping the dance it was listed under, so it undoes Mark as alternate. The old swap is still there as Swap with primary.",
+      "In the program builder, an alternate's Make primary now makes it a planned dance of its own just after its group, keeping the dance it was listed under. The old swap is still there as Swap with primary.",
       "A program's count names a note slot apart from the dances, such as \"6 dances · 1 note\", in the Programs list, the builder, the summary and the Add to program sheet. The numbering is unchanged.",
       "The By phrase inputs now read Contains and Must not contain, and grow with large text so their labels aren't cut short.",
       "When Mark all performed leaves a position with both its planned dance and an alternate you had marked, its message says so, with Review beside Undo. Both marks stay."

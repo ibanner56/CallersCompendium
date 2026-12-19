@@ -2286,7 +2286,7 @@ void main() {
     expect(saved.slots.map((slot) => slot.isAlt).toList(), [false, false]);
   });
 
-  // #3121 F10: "Make primary" is the inverse of "Mark as alternate": it
+  // #3121 F10: "Make primary" makes an alternate a planned dance again: it
   // promotes the alternate to a planned dance of its own just after its group
   // (Program.moveAlternateOutOfGroup, the primitive #3134's drag dialog uses),
   // and the group's other alternates stay with their primary. "Swap with
