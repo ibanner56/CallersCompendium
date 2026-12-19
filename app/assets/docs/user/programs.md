@@ -428,7 +428,7 @@ A program is made of three kinds of slots:
   the evening into sections; see the [matrix](#check-your-evening-with-the-matrix).
 - **[Alts](./glossary.md#alt)**: an alternate dance you might call instead of
   the one above it. Choose **Mark as alternate** from a slot's **…** menu, and
-  **Make primary** to undo it. An alt is indented under its planned dance and
+  **Make primary** to make it a planned dance again. An alt is indented under its planned dance and
   marked with an icon and text, never color alone. A break can't be made an
   alternate.
 
@@ -805,7 +805,8 @@ Here is how to read it:
   a dash, explained in the legend as **No structured figures**, and screen
   readers say so instead of "not present". A dance with some figures is not
   marked, however few. On a narrow screen these dances are listed under their
-  own **No structured figures** heading.
+  own **No structured figures** heading. The exported matrix PDF does not
+  mark them.
 - **Large text.** Rows and headers grow with your system text size. A title or
   move name that still doesn't fit ends in an ellipsis; press and hold it to
   read it in full.
