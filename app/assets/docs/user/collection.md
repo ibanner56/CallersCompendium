@@ -640,8 +640,12 @@ The detail view brings together:
   another caller's programs count. An alternate counts only once you mark it
   performed. If none counts, the section says whether the dance is in no
   program or in programs those settings leave out.
-  Each row names **Event date**, **Marked date**, or **Program last edited**
-  separately from **Marked performed** or **Not marked performed**. No mark
+  Each program gets one row, even when it holds the dance more than once: the
+  row then shows **×2**, **×3** and so on, and the venue and half counts still
+  count every slot. Each row names **Event date**, **Marked date**, or
+  **Program last edited** separately from **Marked performed** or **Not marked
+  performed**; a row for several slots says **Marked performed** when all of
+  them are marked, or how many are, such as **2 of 3 marked performed**. No mark
   does not mean the dance was not performed. Choose **About calling history**
   to understand the active inclusion rule and open **Calling history settings**.
 - **Custom fields** you have filled in.

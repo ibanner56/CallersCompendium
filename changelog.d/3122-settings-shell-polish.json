@@ -1,0 +1,18 @@
+{
+  "id": "3122-settings-shell-polish",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Settings search finds more of what you type: \"performance\" finds Perform settings, role names such as \"larks\" or \"robins\" find your dialects, \"text size\" finds the settings that size text, and the names of the apps and files you can import from find Import dances. When you choose a result with the keyboard, focus moves to that setting; when you tap one, it stays in the search field.",
+      "The Import dances row in Settings names everything you can import from: The Caller's Box, ContraDB, a spreadsheet or text file, a Caller's Compendium file, or a Caller's Companion or Dance Organiser library.",
+      "On Linux, the JSON, spreadsheet and calendar export dialogs offer one Save… button instead of a Share button that could only save.",
+      "When a dance appears in a program more than once, its calling history shows that program once, with ×2, ×3 and so on. The venue and half counts still count every time.",
+      "When two dances share a title and type, the command palette shows who wrote each, how many figures it has and where it came from, so you can tell them apart.",
+      "When you save a dance that your current search or filters leave out, the Collection says so at the top of the list instead of leaving you to wonder where it went."
+    ],
+    "fixed": [
+      "When you restore a backup, Replace stays off while the file is still being read. If the file can't be restored, Replace stays off and the dialog tells you why before you try.",
+      "Moving through a list with Tab or the arrow keys scrolls the focused row clear of the floating button, so it is no longer hidden under it."
+    ]
+  }
+}
