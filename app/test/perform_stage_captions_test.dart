@@ -4,9 +4,14 @@
 // changes · undo together". Each is read by a screen reader and wraps at twice
 // the text size on a 360 dp screen.
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
+import 'package:compendium_app/src/data/app_theme_scope.dart';
+import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/perform_program_screen.dart';
 import 'package:compendium_app/src/search/collection_data.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/theme/color_schemes.dart';
+import 'package:compendium_app/src/theme/wcag.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:material_ui/material_ui.dart';
@@ -29,6 +34,9 @@ Future<void> _pumpPerform(
   Size size = const Size(1200, 1600),
   double textScale = 1,
   int? walkthroughMinutes = 5,
+  ThemeData? theme,
+  bool stageMode = false,
+  Locale? locale,
 }) async {
   await loadBundledFonts(tester);
   await tester.binding.setSurfaceSize(size);
@@ -36,6 +44,7 @@ Future<void> _pumpPerform(
   final notifier = ValueNotifier<Dialect>(Dialect.larksRobins);
   addTearDown(notifier.dispose);
   final repos = openTestRepositories();
+  await repos.settings.set(kPerformStageModeKey, stageMode);
   for (final id in ['d1', 'd2']) {
     await repos.dances.create(
       Dance(id: id, title: 'Dance $id', createdAt: _now, updatedAt: _now),
@@ -44,6 +53,8 @@ Future<void> _pumpPerform(
   final data = await CollectionData.load(repos);
   await tester.pumpWidget(
     MaterialApp(
+      theme: theme,
+      locale: locale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) => RepositoriesScope(
@@ -170,6 +181,34 @@ void main() {
     });
   });
 
+  // The caption sits under a 44 px target in a bar of fixed height: one line
+  // fits there at the usual size, two only at a larger one. A translation too
+  // long for one line at 1× would overflow the footer.
+  for (final locale in testSupportedLocales) {
+    for (final (size, scale) in [
+      (const Size(1200, 1600), 1.0),
+      (const Size(360, 800), 1.0),
+      (const Size(360, 800), 2.0),
+    ]) {
+      testWidgets('the footer fits the caption in $locale at ${scale}x on a '
+          '${size.width.toInt()} dp screen', (tester) async {
+        await _pumpPerform(
+          tester,
+          size: size,
+          textScale: scale,
+          locale: locale,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(_timingCaption), findsOneWidget);
+        _expectInside(
+          tester.getRect(find.byKey(_timingCaption)),
+          tester.getRect(find.byType(BottomAppBar)),
+          'the caption',
+        );
+      });
+    }
+  }
+
   group('Adjust says how its edits last', () {
     Future<void> openAdjust(WidgetTester tester) async {
       await tester.tap(find.byKey(const ValueKey('perform-adjust')));
@@ -221,5 +260,72 @@ void main() {
       );
       _expectWraps(tester, _adjustCaption);
     });
+  });
+
+  testWidgets('both captions read at AA in every shipped palette and the '
+      'stage theme', (tester) async {
+    final themes = <String, (ThemeData, bool)>{
+      'stage': (AppTheme.light, true),
+      'system light': (AppTheme.light, false),
+      'system dark': (AppTheme.dark, false),
+      'high contrast': (AppTheme.highContrast, false),
+      for (final selection in AppThemeSelection.values)
+        if (selection.scheme case final scheme?)
+          selection.name: (
+            scheme == AppColorSchemes.highContrast
+                ? AppTheme.highContrast
+                : AppTheme.fromScheme(scheme),
+            false,
+          ),
+    };
+    expect(themes.length, greaterThan(30));
+    Color textColour(ValueKey<String> key) => tester
+        .renderObject<RenderParagraph>(
+          find.descendant(of: find.byKey(key), matching: find.byType(RichText)),
+        )
+        .text
+        .style!
+        .color!;
+    // The surface's own opaque fill: the first painted colour inside it.
+    Color fill(Finder surface) {
+      final painted = find.descendant(
+        of: surface,
+        matching: find.byWidgetPredicate(
+          (w) =>
+              (w is Material && (w.color?.a ?? 0) == 1) ||
+              (w is PhysicalShape && w.color.a == 1),
+        ),
+      );
+      final widget = tester.widget(painted.first);
+      return widget is Material
+          ? widget.color!
+          : (widget as PhysicalShape).color;
+    }
+
+    for (final MapEntry(key: name, value: (theme, stage)) in themes.entries) {
+      await _pumpPerform(tester, theme: theme, stageMode: stage);
+      expect(
+        Wcag.contrastRatio(
+          textColour(_timingCaption),
+          fill(find.byType(BottomAppBar)),
+        ),
+        greaterThanOrEqualTo(Wcag.aaText),
+        reason: '$name: "Timing only" on the footer',
+      );
+      await tester.tap(find.byKey(const ValueKey('perform-adjust')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('adjust-mark-performed')));
+      await tester.pumpAndSettle();
+      expect(
+        Wcag.contrastRatio(
+          textColour(_adjustCaption),
+          fill(find.byType(BottomSheet)),
+        ),
+        greaterThanOrEqualTo(Wcag.aaText),
+        reason: '$name: the Adjust caption on the sheet',
+      );
+      // A fresh tree for the next theme.
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }
