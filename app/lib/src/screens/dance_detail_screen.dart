@@ -41,6 +41,7 @@ import '../widgets/add_to_program_sheet.dart';
 import '../widgets/command_palette.dart';
 import '../widgets/dance_export_actions.dart';
 import '../widgets/dance_export_menu.dart';
+import '../widgets/dance_row_chip_line.dart';
 import '../widgets/dialect_quick_switch.dart';
 import '../widgets/choreography_check_chip.dart';
 import '../widgets/colour_dance_theme.dart';
@@ -1480,21 +1481,32 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
                   : CollectionFilterScope.maybeOf(context);
               // Chips are controls, not copy text: a drag that starts on a tag
               // name must not select it, and its name stays out of a copy.
+              //
+              // The tags fold onto one line with "+N more", which opens it in
+              // place, as a Collection row's chips do (#3120, P1): the same
+              // line, so the same thing reads the same way in both places.
               return SelectionContainer.disabled(
-                child: Wrap(
-                  spacing: 8,
-                  children: [
+                child: DanceRowChipLine(
+                  danceId: dance.id,
+                  danceTitle: dance.title,
+                  chips: [
                     for (final tag in detail.tags)
-                      if (filter != null)
-                        TagChip(
-                          key: ValueKey('tag-filter-chip-${tag.id}'),
-                          name: tag.name,
-                          color: tag.color,
-                          tooltip: l10n.commonShowDancesTaggedTooltip(tag.name),
-                          onPressed: () => filter.filterByTag(tag.id),
-                        )
-                      else
-                        TagChip(name: tag.name, color: tag.color),
+                      DanceRowChip(
+                        label: tag.name,
+                        spoken: tag.name,
+                        hasAvatar: true,
+                        chip: filter != null
+                            ? TagChip(
+                                key: ValueKey('tag-filter-chip-${tag.id}'),
+                                name: tag.name,
+                                color: tag.color,
+                                tooltip: l10n.commonShowDancesTaggedTooltip(
+                                  tag.name,
+                                ),
+                                onPressed: () => filter.filterByTag(tag.id),
+                              )
+                            : TagChip(name: tag.name, color: tag.color),
+                      ),
                   ],
                 ),
               );
