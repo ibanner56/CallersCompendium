@@ -8598,6 +8598,18 @@
   "@programsPayInvalid": {
     "description": "Validation error shown under the program pay amount field when the text is not a valid amount for the selected currency."
   },
+  "programsAutoSavePausedNoTitle": "Auto-save is paused: give the program a title.",
+  "@programsAutoSavePausedNoTitle": {
+    "description": "Program editor: a line above the tabs while auto-save is on and holding a change it cannot store because the title is empty. Leaving the editor still asks about the change."
+  },
+  "programsAutoSavePausedPay": "Auto-save is paused: fix the pay amount.",
+  "@programsAutoSavePausedPay": {
+    "description": "Program editor: a line above the tabs while auto-save is on and holding a change it cannot store because the Pay amount cannot be read."
+  },
+  "programsAutoSavePausedInvalid": "Auto-save is paused: these changes can't be saved yet.",
+  "@programsAutoSavePausedInvalid": {
+    "description": "Program editor: a line above the tabs while auto-save is on and holding a change it cannot store for another reason."
+  },
   "programsStatusFieldLabel": "Status",
   "@programsStatusFieldLabel": {
     "description": "Field label for the program status dropdown in the editor."

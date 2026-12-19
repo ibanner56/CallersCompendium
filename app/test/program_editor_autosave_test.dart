@@ -1316,6 +1316,8 @@ void main() {
       await repos.programs.create(_program(id: 'p1', title: 'Saved'));
       await _pumpEditor(tester, repos, programId: 'p1', autoCommit: true);
 
+      await tester.tap(find.text('More details'));
+      await tester.pumpAndSettle();
       final pay = find.byKey(const ValueKey('program-pay'));
       await tester.ensureVisible(pay);
       await tester.enterText(pay, 'abc');

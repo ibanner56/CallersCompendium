@@ -6604,6 +6604,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Saisissez un montant comme 250 ou 250.50 dans cette devise.';
 
   @override
+  String get programsAutoSavePausedNoTitle =>
+      'Auto-save is paused: give the program a title.';
+
+  @override
+  String get programsAutoSavePausedPay =>
+      'Auto-save is paused: fix the pay amount.';
+
+  @override
+  String get programsAutoSavePausedInvalid =>
+      'Auto-save is paused: these changes can\'t be saved yet.';
+
+  @override
   String get programsStatusFieldLabel => 'Statut';
 
   @override

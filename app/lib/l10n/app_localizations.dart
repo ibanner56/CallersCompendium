@@ -9857,6 +9857,24 @@ abstract class AppLocalizations {
   /// **'Enter an amount like 250 or 250.50 in this currency.'**
   String get programsPayInvalid;
 
+  /// Program editor: a line above the tabs while auto-save is on and holding a change it cannot store because the title is empty. Leaving the editor still asks about the change.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-save is paused: give the program a title.'**
+  String get programsAutoSavePausedNoTitle;
+
+  /// Program editor: a line above the tabs while auto-save is on and holding a change it cannot store because the Pay amount cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-save is paused: fix the pay amount.'**
+  String get programsAutoSavePausedPay;
+
+  /// Program editor: a line above the tabs while auto-save is on and holding a change it cannot store for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-save is paused: these changes can\'t be saved yet.'**
+  String get programsAutoSavePausedInvalid;
+
   /// Field label for the program status dropdown in the editor.
   ///
   /// In en, this message translates to:

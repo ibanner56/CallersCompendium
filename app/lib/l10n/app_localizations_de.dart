@@ -6570,6 +6570,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gib einen Betrag wie 250 oder 250.50 in dieser Währung ein.';
 
   @override
+  String get programsAutoSavePausedNoTitle =>
+      'Auto-save is paused: give the program a title.';
+
+  @override
+  String get programsAutoSavePausedPay =>
+      'Auto-save is paused: fix the pay amount.';
+
+  @override
+  String get programsAutoSavePausedInvalid =>
+      'Auto-save is paused: these changes can\'t be saved yet.';
+
+  @override
   String get programsStatusFieldLabel => 'Status';
 
   @override

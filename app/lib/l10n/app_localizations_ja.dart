@@ -6233,6 +6233,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get programsPayInvalid => 'この通貨で 250 や 250.50 のような金額を入力してください。';
 
   @override
+  String get programsAutoSavePausedNoTitle =>
+      'Auto-save is paused: give the program a title.';
+
+  @override
+  String get programsAutoSavePausedPay =>
+      'Auto-save is paused: fix the pay amount.';
+
+  @override
+  String get programsAutoSavePausedInvalid =>
+      'Auto-save is paused: these changes can\'t be saved yet.';
+
+  @override
   String get programsStatusFieldLabel => 'ステータス';
 
   @override

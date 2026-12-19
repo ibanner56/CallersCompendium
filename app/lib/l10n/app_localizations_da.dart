@@ -6519,6 +6519,18 @@ class AppLocalizationsDa extends AppLocalizations {
       'Angiv et beløb som 250 eller 250.50 i denne valuta.';
 
   @override
+  String get programsAutoSavePausedNoTitle =>
+      'Auto-save is paused: give the program a title.';
+
+  @override
+  String get programsAutoSavePausedPay =>
+      'Auto-save is paused: fix the pay amount.';
+
+  @override
+  String get programsAutoSavePausedInvalid =>
+      'Auto-save is paused: these changes can\'t be saved yet.';
+
+  @override
   String get programsStatusFieldLabel => 'Status';
 
   @override
