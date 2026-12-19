@@ -1310,6 +1310,24 @@ void main() {
       expect((await repos.programs.getById('p1'))!.title, 'Fixed');
     });
 
+    testWidgets('the notice follows the field when it is emptied one change '
+        'at a time, inside the auto-save pause', (tester) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(_program(id: 'p1', title: 'Saved'));
+      await _pumpEditor(tester, repos, programId: 'p1', autoCommit: true);
+
+      final title = find.byKey(const ValueKey('program-title'));
+      // The first change makes the program unsaved while it still has a
+      // title; the second empties it before auto-save's pause is over.
+      await tester.enterText(title, 'Save');
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.enterText(title, '');
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+
+      expect(paused, findsOneWidget);
+    });
+
     testWidgets('an unreadable pay amount names the pay, and leaving still '
         'asks', (tester) async {
       final repos = openTestRepositories();

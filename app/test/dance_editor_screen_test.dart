@@ -2582,6 +2582,87 @@ void main() {
         );
       });
 
+      // On a phone the dance field is a launcher that opens the picker sheet
+      // when it takes focus. Save leaves it unfocused, so the sheet does not
+      // cover the message saying why Save stopped (#3120 F24).
+      testWidgets('on a phone, Save stops on the row without opening the '
+          'picker over its message', (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        const size = Size(390, 844);
+        tester.view.physicalSize = size * tester.view.devicePixelRatio;
+        addTearDown(tester.view.resetPhysicalSize);
+        await _pumpEditor(tester, repos, surfaceSize: size);
+        await titled(tester, 'Phone Noted');
+        final form = find
+            .descendant(
+              of: find.byType(ListView).first,
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('more-details-tile')),
+          300,
+          scrollable: form,
+        );
+        await tester.tap(find.byKey(const ValueKey('more-details-tile')));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('related-dance-add')),
+          300,
+          scrollable: form,
+        );
+        await tester.drag(form, const Offset(0, -250));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('related-dance-add')));
+        await tester.pumpAndSettle();
+        final noteField = find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey &&
+              (w.key as ValueKey).value.toString().startsWith(
+                'related-dance-note-',
+              ),
+        );
+        await tester.enterText(noteField.first, 'same caller');
+        await tester.pumpAndSettle();
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        await save(tester);
+
+        expect(await repos.dances.listAll(), hasLength(1));
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(errorText(), findsOneWidget);
+      });
+
+      testWidgets('a row corrected after Save takes its message away, and a '
+          'new row is not flagged before the next Save', (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        await _pumpEditor(tester, repos);
+        await titled(tester, 'Fixed Then Added');
+        await addRelatedDance(tester);
+        await tester.enterText(pickerField().first, 'nothing like it');
+        await tester.pumpAndSettle();
+        await save(tester);
+        final banner = find.byKey(
+          const ValueKey('related-dance-validation-error'),
+        );
+        expect(banner, findsOneWidget);
+
+        await tester.enterText(pickerField().first, 'Target');
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('link-dance-option-target')),
+        );
+        await tester.pumpAndSettle();
+        expect(banner, findsNothing);
+
+        await addRelatedDance(tester);
+        await tester.enterText(pickerField().last, 'also nothing');
+        await tester.pumpAndSettle();
+        expect(banner, findsNothing, reason: 'not flagged until Save');
+      });
+
       testWidgets('a row left blank is dropped and the dance saves', (
         tester,
       ) async {
