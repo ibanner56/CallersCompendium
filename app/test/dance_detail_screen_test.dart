@@ -487,6 +487,47 @@ void main() {
     expect(find.text('smooth'), findsOneWidget);
   });
 
+  testWidgets('the tag row folds onto one line with "+N more", which opens '
+      'it in place, as a Collection row does (#3120 P1)', (tester) async {
+    final repos = openTestRepositories();
+    const names = ['smooth', 'beginner friendly', 'gender-free', 'Becket'];
+    for (var i = 0; i < names.length; i++) {
+      // ignore: unused_result
+      await repos.tags.upsert(Tag(id: 't$i', name: names[i]));
+    }
+    await repos.dances.create(
+      _dance(
+        id: 'd1',
+        title: 'Folded Tags',
+        tagIds: [for (var i = 0; i < names.length; i++) 't$i'],
+      ),
+    );
+
+    await _pumpDetail(tester, repos, 'd1', surfaceSize: const Size(360, 1600));
+
+    final more = find.byKey(const ValueKey('dance-row-more-d1'));
+    expect(more, findsOneWidget);
+    // The first tag stays; what does not fit is behind "+N more".
+    expect(find.text('smooth'), findsOneWidget);
+    final hidden = names.where((n) => find.text(n).evaluate().isEmpty).length;
+    expect(hidden, greaterThan(0));
+    expect(find.text('+$hidden more'), findsOneWidget);
+    // Read as one control, naming the dance and what it hides.
+    expect(
+      tester.getSemantics(more).label,
+      allOf(contains('Folded Tags'), contains('Show $hidden more')),
+    );
+
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    for (final name in names) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
+    await tester.tap(find.byKey(const ValueKey('dance-row-less-d1')));
+    await tester.pumpAndSettle();
+    expect(more, findsOneWidget);
+  });
+
   testWidgets('a use of a figure of your own shows its figure\'s current '
       'wording, and follows an edit (#1023)', (tester) async {
     final repos = openTestRepositories();
@@ -843,6 +884,30 @@ void main() {
       expect(text, contains('Pat Shaw (1951)'));
       expect(text, isNot(contains('Meter')));
       expect(text, isNot(contains('Barnes')));
+    });
+
+    // The page draws the marks as bold and underline; an export keeps the
+    // text as written, marks and all (#3120 P9).
+    testWidgets('Copy dance keeps emphasis marks as written', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(id: 'marks').copyWith(
+          figures: [
+            Figure(
+              move: 'swing',
+              params: const {'who': 'partners', 'beats': 8},
+              note: 'swing *hard*',
+            ),
+            Figure(
+              move: 'custom',
+              params: const {'text': '_slowly_ forward', 'beats': 8},
+            ),
+          ],
+        ),
+      );
+      final text = await copyFromDetail(tester, repos, 'marks');
+      expect(text, contains('swing *hard*'));
+      expect(text, contains('_slowly_ forward'));
     });
   });
 
@@ -2790,9 +2855,8 @@ void main() {
     expect(find.text('target'), findsNothing);
   });
 
-  testWidgets('relatedDance link with label shows label (not title or id)', (
-    tester,
-  ) async {
+  testWidgets('relatedDance link with a note shows "Title — note", read '
+      'together as one button (#3120 P10)', (tester) async {
     final repos = openTestRepositories();
     await repos.dances.create(_dance(id: 'target', title: 'Hidden Title'));
     await repos.dances.create(
@@ -2812,8 +2876,20 @@ void main() {
     await _pumpDetail(tester, repos, 'd1');
     await expandDanceLinks(tester);
 
-    // Label takes priority.
-    expect(find.text('See this one'), findsOneWidget);
+    // The note follows the title; it no longer stands in for it.
+    expect(find.text('Hidden Title — See this one'), findsOneWidget);
+    final semantics = tester.ensureSemantics();
+    expect(
+      tester.getSemantics(find.byKey(const ValueKey('link-row-l1'))),
+      matchesSemantics(
+        label: 'Hidden Title — See this one',
+        isButton: true,
+        isFocusable: true,
+        hasTapAction: true,
+        hasFocusAction: true,
+      ),
+    );
+    semantics.dispose();
   });
 
   testWidgets('relatedDance link to a soft-deleted target is hidden', (

@@ -87,6 +87,10 @@ class CustomFieldEditor extends StatelessWidget {
             controller: textController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(labelText: def.label),
+            // Re-checks itself as it is edited, as the program's Pay field
+            // does, so a corrected number loses its error at once rather
+            // than at the next Save (#3120, F15).
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             onChanged: (_) => onTextChanged(),
             validator: (value) {
               final text = value?.trim() ?? '';

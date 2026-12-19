@@ -6245,6 +6245,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get programsPayInvalid => 'この通貨で 250 や 250.50 のような金額を入力してください。';
 
   @override
+  String get programsAutoSavePausedNoTitle => '自動保存を一時停止中：プログラムにタイトルを付けてください。';
+
+  @override
+  String get programsAutoSavePausedPay => '自動保存を一時停止中：報酬の金額を修正してください。';
+
+  @override
+  String get programsAutoSavePausedInvalid => '自動保存を一時停止中：この変更はまだ保存できません。';
+
+  @override
   String get programsStatusFieldLabel => 'ステータス';
 
   @override
@@ -10294,6 +10303,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceEditorRelatedDanceLabel => '関連ダンス';
 
   @override
+  String get danceEditorRelatedDanceUnresolved => '一覧からダンスを選ぶか、この行を削除してください';
+
+  @override
+  String get danceEditorRelatedDanceUnresolvedBanner =>
+      '関連ダンス：ダンスが選ばれていない行があります。一覧から選ぶか、その行を削除してください。';
+
+  @override
+  String danceEditorCustomNumberInvalidNamed(String field) {
+    return '$field：数値を入力してください';
+  }
+
+  @override
   String get danceEditorTypeToSearchHint => '検索するには入力…';
 
   @override
@@ -11129,6 +11150,45 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get figureParamFacingStarBackingUp => '後退する人';
+
+  @override
+  String get figureParamHeyShoulderToStart => '最初に合わせる肩';
+
+  @override
+  String get figureParamHeyStartsInCenter => '中央から始める人';
+
+  @override
+  String get figureParamHeyStartsOnEnds => '端から始める人';
+
+  @override
+  String get figureParamHeyUntilMeeting => '出会うまで';
+
+  @override
+  String get figureParamHeyRicochetStartersFirst => '始める人のリコシェ（1回目）';
+
+  @override
+  String get figureParamHeyRicochetOthersFirst => 'ほかの人のリコシェ（1回目）';
+
+  @override
+  String get figureParamHeyRicochetStartersSecond => '始める人のリコシェ（2回目）';
+
+  @override
+  String get figureParamHeyRicochetOthersSecond => 'ほかの人のリコシェ（2回目）';
+
+  @override
+  String get figureParamHeyPassesFirst => '最初にすれ違う人';
+
+  @override
+  String get figureParamHeyPassesSecond => '2番目にすれ違う人';
+
+  @override
+  String get figureParamHeyStarts => '始める人';
+
+  @override
+  String get figureParamHeyDolphin => 'ドルフィン';
+
+  @override
+  String get figureParamHeyPassedFirst => '最初にすれ違う相手';
 
   @override
   String get figureParamSetAndRight => '続けて右';

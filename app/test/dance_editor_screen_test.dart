@@ -227,6 +227,12 @@ Future<void> _expandMoreDetails(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// The text box inside the field found by [field].
+EditableText _editableIn(WidgetTester tester, Finder field) =>
+    tester.widget<EditableText>(
+      find.descendant(of: field, matching: find.byType(EditableText)),
+    );
+
 /// Reads the value a dropdown's own [FormFieldState] is holding, which is what
 /// the closed field displays.
 ///
@@ -1756,6 +1762,68 @@ void main() {
     }
   });
 
+  // A Save with a blank title and a bad custom number shows the title first:
+  // going down to the number would let the lazy list drop the title, whose
+  // error would then not show until the next Save (#3120 review N1).
+  testWidgets('a blank title is shown before a bad custom number further down', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    // ignore: unused_result
+    await repos.customFieldDefs.upsert(
+      CustomFieldDef(
+        id: 'f-num',
+        key: 'number',
+        label: 'Number',
+        type: CustomFieldType.number,
+      ),
+    );
+    await repos.dances.create(
+      _dance(
+        id: 'legacy',
+        title: 'Legacy',
+        figures: [
+          for (var i = 0; i < 40; i++)
+            Figure(move: 'balance', params: const {'beats': 4}),
+        ],
+      ),
+    );
+    await repos.db.customUpdate(
+      'INSERT INTO ${repos.db.customFieldValues.actualTableName} '
+      '(dance_id, field_id, value_text, value_num) VALUES (?, ?, NULL, 1e400)',
+      variables: [
+        drift.Variable.withString('legacy'),
+        drift.Variable.withString('f-num'),
+      ],
+      updates: {repos.db.customFieldValues},
+    );
+    await _pumpEditor(
+      tester,
+      repos,
+      danceId: 'legacy',
+      surfaceSize: const Size(600, 500),
+    );
+    await tester.enterText(find.byKey(const ValueKey('title-field')), '');
+    await tester.pumpAndSettle();
+    // Leave the emptied title: a focused field keeps its list item built,
+    // which would hide a reveal that let the lazy list drop it.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('save-dance')));
+    await tester.pumpAndSettle();
+
+    expect((await repos.dances.getById('legacy'))!.title, 'Legacy');
+    final title = find.byKey(const ValueKey('title-field'));
+    expect(
+      find.descendant(of: title, matching: find.text('Title is required')),
+      findsOneWidget,
+    );
+    final viewport = tester.getRect(find.byType(ListView).first);
+    expect(tester.getRect(title).top, greaterThanOrEqualTo(viewport.top));
+    expect(tester.getRect(title).bottom, lessThanOrEqualTo(viewport.bottom));
+  });
+
   testWidgets(
     'legacy invalid custom number blocks save before its section mounts',
     (tester) async {
@@ -1787,20 +1855,109 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('custom-f-num')), findsNothing);
+      // The message at the top names the field (#3120 F15).
       expect(
-        find.byKey(const ValueKey('custom-field-validation-error')),
+        find.descendant(
+          of: find.byKey(const ValueKey('custom-field-validation-error')),
+          matching: find.text('Number: enter a number'),
+        ),
         findsOneWidget,
       );
       await tester.tap(find.byKey(const ValueKey('save-dance')));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('save-dance')), findsOneWidget);
+      // Save goes to the field, out of view and not yet built, rather than
+      // to the top: it is on screen with its error, and focused (#3120 F15).
+      final field = find.byKey(const ValueKey('custom-f-num'));
+      expect(field, findsOneWidget);
       expect(
-        find.byKey(const ValueKey('custom-field-validation-error')),
+        find.descendant(of: field, matching: find.text('Enter a number')),
         findsOneWidget,
+      );
+      expect(_editableIn(tester, field).focusNode.hasFocus, isTrue);
+      expect(
+        tester.getRect(field).overlaps(Offset.zero & const Size(1200, 800)),
+        isTrue,
       );
     },
   );
+
+  testWidgets('an invalid custom number on screen: Save stays on the field, '
+      'focuses it, and the error goes as it is corrected (#3120 F15)', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    // ignore: unused_result
+    await repos.customFieldDefs.upsert(
+      CustomFieldDef(
+        id: 'f-num',
+        key: 'number',
+        label: 'Difficulty',
+        type: CustomFieldType.number,
+      ),
+    );
+    await _pumpEditor(tester, repos, surfaceSize: const Size(1200, 800));
+    await tester.enterText(find.byKey(const ValueKey('title-field')), 'CF');
+    final form = find
+        .descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('more-details-tile')),
+      300,
+      scrollable: form,
+    );
+    // Clear of the Save button floating over the bottom of the form.
+    await tester.drag(form, const Offset(0, -250));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('more-details-tile')));
+    await tester.pumpAndSettle();
+    final field = find.byKey(const ValueKey('custom-f-num'));
+    await tester.scrollUntilVisible(field, 300, scrollable: form);
+    await tester.drag(form, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await tester.enterText(field, 'abc');
+    await tester.pumpAndSettle();
+    final offset = tester.state<ScrollableState>(form).position.pixels;
+    expect(offset, greaterThan(0));
+    // Move the focus away, as tapping Save does on a desktop.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('save-dance')));
+    await tester.pumpAndSettle();
+
+    expect(await repos.dances.listAll(), isEmpty);
+    // Not sent back to the top of the form.
+    expect(field, findsOneWidget);
+    expect(
+      tester.getRect(field).overlaps(Offset.zero & const Size(1200, 800)),
+      isTrue,
+    );
+    expect(_editableIn(tester, field).focusNode.hasFocus, isTrue);
+    expect(
+      find.descendant(of: field, matching: find.text('Enter a number')),
+      findsOneWidget,
+    );
+
+    // Corrected, the field's error goes without another Save.
+    await tester.enterText(field, '4');
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: field, matching: find.text('Enter a number')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(
+        const ValueKey('custom-field-validation-error'),
+        skipOffstage: false,
+      ),
+      findsNothing,
+    );
+  });
 
   testWidgets('inline add-option on a choice field persists and selects it', (
     tester,
@@ -2323,6 +2480,301 @@ void main() {
     expect(created.links.single.targetDanceId, 'target');
     expect(created.links.single.label, 'same author');
   });
+
+  group(
+    'relatedDance: a row saves the dance it shows, or stops (#3120 F24)',
+    () {
+      Finder errorText() =>
+          find.text('Pick a dance from the list, or remove this row');
+
+      Future<void> titled(WidgetTester tester, String title) =>
+          tester.enterText(find.byKey(const ValueKey('title-field')), title);
+
+      Future<void> save(WidgetTester tester) async {
+        await tester.tap(find.byKey(const ValueKey('save-dance')));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('Enter in the field picks the first suggestion', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        await _pumpEditor(tester, repos);
+        await titled(tester, 'Entered');
+        await addRelatedDance(tester);
+
+        await tester.enterText(pickerField().first, 'Targ');
+        await tester.pumpAndSettle();
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<TextField>(pickerField().first).controller!.text,
+          'Target Dance',
+        );
+
+        await save(tester);
+        final created = (await repos.dances.listAll()).firstWhere(
+          (d) => d.id != 'target',
+        );
+        expect(created.links.single.targetDanceId, 'target');
+      });
+
+      testWidgets('Enter in the phone picker sheet picks the first suggestion', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        // A phone (the size the picker reads to use its sheet).
+        const size = Size(390, 844);
+        tester.view.physicalSize = size * tester.view.devicePixelRatio;
+        addTearDown(tester.view.resetPhysicalSize);
+        await _pumpEditor(tester, repos, surfaceSize: size);
+        await titled(tester, 'Sheet Entered');
+        final form = find
+            .descendant(
+              of: find.byType(ListView).first,
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('more-details-tile')),
+          300,
+          scrollable: form,
+        );
+        await tester.tap(find.byKey(const ValueKey('more-details-tile')));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('related-dance-add')),
+          300,
+          scrollable: form,
+        );
+        // Clear of the Save button floating over the bottom of the form.
+        await tester.drag(form, const Offset(0, -250));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('related-dance-add')));
+        await tester.pumpAndSettle();
+
+        // The launcher opens the sheet; its field is the only one labelled so.
+        // The launcher's own field absorbs the tap, which its wrapper takes.
+        await tester.tap(pickerField().first, warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsOneWidget);
+        await tester.enterText(pickerField().first, 'Targ');
+        await tester.pumpAndSettle();
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsNothing);
+
+        await save(tester);
+        final created = (await repos.dances.listAll()).firstWhere(
+          (d) => d.id != 'target',
+        );
+        expect(created.links.single.targetDanceId, 'target');
+      });
+
+      testWidgets('editing the text clears the dance it named, and Save stops '
+          'on the row instead of saving the old dance', (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        await repos.dances.create(_dance(id: 'other', title: 'Other Dance'));
+        await _pumpEditor(tester, repos);
+        await titled(tester, 'Edited');
+        await addRelatedDance(tester);
+        await tester.enterText(pickerField().first, 'Target');
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('link-dance-option-target')),
+        );
+        await tester.pumpAndSettle();
+
+        // Typed over, nothing picked: the field no longer names Target Dance.
+        await tester.enterText(pickerField().first, 'Something else');
+        await tester.pumpAndSettle();
+        await save(tester);
+
+        expect(find.byKey(const ValueKey('save-dance')), findsOneWidget);
+        expect(errorText(), findsOneWidget);
+        expect(await repos.dances.listAll(), hasLength(2));
+
+        // Picking a dance clears the message without another Save.
+        await tester.enterText(pickerField().first, 'Other');
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('link-dance-option-other')));
+        await tester.pumpAndSettle();
+        expect(errorText(), findsNothing);
+        await save(tester);
+        final created = (await repos.dances.listAll()).firstWhere(
+          (d) => d.id != 'target' && d.id != 'other',
+        );
+        expect(created.links.single.targetDanceId, 'other');
+      });
+
+      testWidgets('a row with a note but no dance stops Save, with the message '
+          'on the row and the field focused', (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        await _pumpEditor(tester, repos);
+        await titled(tester, 'Noted Only');
+        await addRelatedDance(tester);
+        final noteField = find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey &&
+              (w.key as ValueKey).value.toString().startsWith(
+                'related-dance-note-',
+              ),
+        );
+        await tester.enterText(noteField.first, 'same caller');
+        await tester.pumpAndSettle();
+        await save(tester);
+
+        expect(await repos.dances.listAll(), hasLength(1));
+        expect(errorText(), findsOneWidget);
+        expect(
+          tester
+              .widget<EditableText>(
+                find.descendant(
+                  of: pickerField().first,
+                  matching: find.byType(EditableText),
+                ),
+              )
+              .focusNode
+              .hasFocus,
+          isTrue,
+        );
+      });
+
+      // On a phone the dance field is a launcher that opens the picker sheet
+      // when it takes focus. Save leaves it unfocused, so the sheet does not
+      // cover the message saying why Save stopped (#3120 F24).
+      testWidgets('on a phone, Save stops on the row without opening the '
+          'picker over its message', (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        const size = Size(390, 844);
+        tester.view.physicalSize = size * tester.view.devicePixelRatio;
+        addTearDown(tester.view.resetPhysicalSize);
+        await _pumpEditor(tester, repos, surfaceSize: size);
+        await titled(tester, 'Phone Noted');
+        final form = find
+            .descendant(
+              of: find.byType(ListView).first,
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('more-details-tile')),
+          300,
+          scrollable: form,
+        );
+        await tester.tap(find.byKey(const ValueKey('more-details-tile')));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('related-dance-add')),
+          300,
+          scrollable: form,
+        );
+        await tester.drag(form, const Offset(0, -250));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('related-dance-add')));
+        await tester.pumpAndSettle();
+        final noteField = find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey &&
+              (w.key as ValueKey).value.toString().startsWith(
+                'related-dance-note-',
+              ),
+        );
+        await tester.enterText(noteField.first, 'same caller');
+        await tester.pumpAndSettle();
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        await save(tester);
+
+        expect(await repos.dances.listAll(), hasLength(1));
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(errorText(), findsOneWidget);
+      });
+
+      testWidgets('a row corrected after Save takes its message away, and a '
+          'new row is not flagged before the next Save', (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        await _pumpEditor(tester, repos);
+        await titled(tester, 'Fixed Then Added');
+        await addRelatedDance(tester);
+        await tester.enterText(pickerField().first, 'nothing like it');
+        await tester.pumpAndSettle();
+        await save(tester);
+        final banner = find.byKey(
+          const ValueKey('related-dance-validation-error'),
+        );
+        expect(banner, findsOneWidget);
+
+        await tester.enterText(pickerField().first, 'Target');
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('link-dance-option-target')),
+        );
+        await tester.pumpAndSettle();
+        expect(banner, findsNothing);
+
+        await addRelatedDance(tester);
+        await tester.enterText(pickerField().last, 'also nothing');
+        await tester.pumpAndSettle();
+        expect(banner, findsNothing, reason: 'not flagged until Save');
+      });
+
+      testWidgets('a row left blank is dropped and the dance saves', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await _pumpEditor(tester, repos);
+        await titled(tester, 'Blank Row');
+        await addRelatedDance(tester);
+        await save(tester);
+
+        final created = (await repos.dances.listAll()).single;
+        expect(created.title, 'Blank Row');
+        expect(created.links, isEmpty);
+      });
+
+      testWidgets('undo after typing over a picked dance shows it again', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        await _pumpEditor(tester, repos);
+        await titled(tester, 'Undone');
+        await addRelatedDance(tester);
+        await tester.enterText(pickerField().first, 'Target');
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('link-dance-option-target')),
+        );
+        await tester.pumpAndSettle();
+        // Let the pick settle into its own undo step.
+        await tester.pump(const Duration(seconds: 1));
+        await tester.enterText(pickerField().first, 'Typed over');
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+
+        final undo = find.byKey(const ValueKey('undo-button'));
+        await tester.ensureVisible(undo);
+        await tester.tap(undo);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<TextField>(pickerField().first).controller!.text,
+          'Target Dance',
+        );
+        await save(tester);
+        final created = (await repos.dances.listAll()).firstWhere(
+          (d) => d.id != 'target',
+        );
+        expect(created.links.single.targetDanceId, 'target');
+      });
+    },
+  );
 
   testWidgets(
     'relatedDance: a loaded link surfaces in the related-dances editor '
@@ -5475,7 +5927,7 @@ void main() {
     });
   });
 
-  testWidgets('a failed Save scrolls back to the custom-number message even '
+  testWidgets('a failed Save brings back the invalid custom number even '
       'when the list has let go of it', (tester) async {
     final repos = openTestRepositories();
     // ignore: unused_result
@@ -5521,10 +5973,18 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('save-dance')));
     await tester.pumpAndSettle();
 
+    // The field itself is brought back and focused, its own message beside
+    // it; the banner at the top names it (#3120 F15).
+    final field = find.byKey(const ValueKey('custom-f-num'));
     final viewport = tester.getRect(list);
-    final rect = tester.getRect(banner);
+    final rect = tester.getRect(field);
     expect(rect.top, greaterThanOrEqualTo(viewport.top));
     expect(rect.bottom, lessThanOrEqualTo(viewport.bottom));
+    expect(_editableIn(tester, field).focusNode.hasFocus, isTrue);
+    expect(
+      find.descendant(of: field, matching: find.text('Enter a number')),
+      findsOneWidget,
+    );
   });
 
   // A failed Save puts each message on its own field. Nothing scrolled to the

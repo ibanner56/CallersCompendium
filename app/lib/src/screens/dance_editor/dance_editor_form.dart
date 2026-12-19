@@ -103,8 +103,9 @@ class DanceEditorForm extends StatelessWidget {
   final DanceEditorController controller;
   final GlobalKey<FormState> formKey;
 
-  /// The form's scroll position, so Save can bring the top of the page, where
-  /// the custom-number message is, into view.
+  /// The form's scroll position, so a failed Save can reveal More details and
+  /// go to the field it names (the top of the page, where its message is, is
+  /// the fallback).
   final ScrollController scrollController;
 
   /// The figures pane's scroll position, where the form shows the details
@@ -496,19 +497,36 @@ class DanceEditorForm extends StatelessWidget {
         scrollController: scrollController,
         figuresScrollController: figuresScrollController,
         lead: [
-          if (controller.hasInvalidCustomFieldNumber)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.sm,
-                AppSpacing.md,
-                0,
-              ),
-              child: Text(
-                l10n.collectionBatchCustomFieldNumberInvalid,
-                key: const ValueKey('custom-field-validation-error'),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+          // Shown at the top of the form for the fields in More details,
+          // at the far end of its lazy list, while they hold a value Save
+          // refuses; each names its field (#3120, F15 and F24). Save itself
+          // goes to the field.
+          if (controller.fieldDefs.any((d) => d.type == CustomFieldType.number))
+            // Typing in a field does not rebuild the form, so the message
+            // follows the number fields themselves.
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                for (final def in controller.fieldDefs)
+                  if (def.type == CustomFieldType.number)
+                    controller.customTextControllers[def.id],
+              ]),
+              builder: (context, _) =>
+                  switch (controller.firstInvalidCustomFieldNumber) {
+                    final def? => _LeadError(
+                      key: const ValueKey('custom-field-validation-error'),
+                      message: l10n.danceEditorCustomNumberInvalidNamed(
+                        def.label,
+                      ),
+                    ),
+                    null => const SizedBox.shrink(),
+                  },
+            ),
+          // Only a row Save has flagged and that is still unresolved: a row
+          // fixed since, or one added after, does not bring the message back.
+          if (controller.links.any((l) => l.unresolved && l.unresolvedShown))
+            _LeadError(
+              key: const ValueKey('related-dance-validation-error'),
+              message: l10n.danceEditorRelatedDanceUnresolvedBanner,
             ),
         ],
         detailsHeader: SectionHeader(title: l10n.danceEditorDetailsSection),
@@ -2215,18 +2233,42 @@ String? phraseStructureFieldError(
   }
 }
 
-/// The form: [lead] (the custom-number message), the Details section
+/// A message at the top of the form about a field further down it.
+class _LeadError extends StatelessWidget {
+  const _LeadError({super.key, required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        0,
+      ),
+      child: Text(
+        message,
+        style: TextStyle(color: Theme.of(context).colorScheme.error),
+      ),
+    );
+  }
+}
+
+/// The form: [lead] (the messages naming a custom number or related-dance row
+/// further down), the Details section
 /// ([detailsHeader], [title] and the [setup] panel), [figures] and [notes]
 /// (Notes and More details). One list in that order, or, with Settings ›
 /// Appearance › "Dance details beside the figures" on and the form at least
 /// [AppBreakpoints.sidePanel] wide, two panes (#2231, maintainer): Title above
-/// the figures on the left, and on the right the custom-number message, the
+/// the figures on the left, and on the right those messages, the
 /// Details heading over the setup panel (credits, formation and music kept
 /// together), Notes and More details.
 ///
 /// Split, the left pane scrolls by [figuresScrollController] and the right by
-/// [scrollController], so the save's scroll to the custom-number message
-/// still finds it. The left pane comes first in focus order: a new dance's
+/// [scrollController], so a failed Save can reveal More details and go to the
+/// field in it. The left pane comes first in focus order: a new dance's
 /// Title is first, its Next opens the first figure, and Tab goes on through
 /// the figures before the right pane.
 ///
