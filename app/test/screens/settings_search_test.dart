@@ -527,6 +527,31 @@ void main() {
     });
   });
 
+  // The guide promises the English words work in every app language
+  // (docs/user/settings.md, Finding settings).
+  test(
+    'every language finds the dialect list by the English role words',
+    () async {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final local = await AppLocalizations.delegate.load(locale);
+        for (final query in [
+          'larks',
+          'robins',
+          'leads',
+          'follows',
+          'role names',
+          'roles',
+        ]) {
+          expect(
+            [for (final e in searchSettings(local, query: query)) e.id],
+            contains('dialect.library'),
+            reason: '$locale "$query"',
+          );
+        }
+      }
+    },
+  );
+
   test('"gents" and "ladies" appear in no visible English string', () {
     // They are search-only aliases (#3122, maintainer): the only ARB values
     // that may hold them are the search alias lists, which no widget shows.
