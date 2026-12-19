@@ -899,7 +899,7 @@ void main() {
               note: 'swing *hard*',
             ),
             Figure(
-              move: customMove,
+              move: 'custom',
               params: const {'text': '_slowly_ forward', 'beats': 8},
             ),
           ],

@@ -103,8 +103,9 @@ class DanceEditorForm extends StatelessWidget {
   final DanceEditorController controller;
   final GlobalKey<FormState> formKey;
 
-  /// The form's scroll position, so Save can bring the top of the page, where
-  /// the custom-number message is, into view.
+  /// The form's scroll position, so a failed Save can reveal More details and
+  /// go to the field it names (the top of the page, where its message is, is
+  /// the fallback).
   final ScrollController scrollController;
 
   /// The figures pane's scroll position, where the form shows the details
@@ -520,8 +521,9 @@ class DanceEditorForm extends StatelessWidget {
                     null => const SizedBox.shrink(),
                   },
             ),
-          if (controller.hasUnresolvedRelatedDance &&
-              controller.links.any((l) => l.unresolvedShown))
+          // Only a row Save has flagged and that is still unresolved: a row
+          // fixed since, or one added after, does not bring the message back.
+          if (controller.links.any((l) => l.unresolved && l.unresolvedShown))
             _LeadError(
               key: const ValueKey('related-dance-validation-error'),
               message: l10n.danceEditorRelatedDanceUnresolvedBanner,
@@ -2231,25 +2233,6 @@ String? phraseStructureFieldError(
   }
 }
 
-/// The form: [lead] (the custom-number message), the Details section
-/// ([detailsHeader], [title] and the [setup] panel), [figures] and [notes]
-/// (Notes and More details). One list in that order, or, with Settings ›
-/// Appearance › "Dance details beside the figures" on and the form at least
-/// [AppBreakpoints.sidePanel] wide, two panes (#2231, maintainer): Title above
-/// the figures on the left, and on the right the custom-number message, the
-/// Details heading over the setup panel (credits, formation and music kept
-/// together), Notes and More details.
-///
-/// Split, the left pane scrolls by [figuresScrollController] and the right by
-/// [scrollController], so the save's scroll to the custom-number message
-/// still finds it. The left pane comes first in focus order: a new dance's
-/// Title is first, its Next opens the first figure, and Tab goes on through
-/// the figures before the right pane.
-///
-/// The sections that hold state (Title, the setup panel, Figures, Notes and
-/// More details, each a [KeptSection]) are kept across a change of layout (a
-/// window crossing the cut, or the setting changing) by [keepAcrossLayouts],
-/// so an open figure, what is typed in it and the focus stay put.
 /// A message at the top of the form about a field further down it.
 class _LeadError extends StatelessWidget {
   const _LeadError({super.key, required this.message});
@@ -2273,6 +2256,26 @@ class _LeadError extends StatelessWidget {
   }
 }
 
+/// The form: [lead] (the messages naming a custom number or related-dance row
+/// further down), the Details section
+/// ([detailsHeader], [title] and the [setup] panel), [figures] and [notes]
+/// (Notes and More details). One list in that order, or, with Settings ›
+/// Appearance › "Dance details beside the figures" on and the form at least
+/// [AppBreakpoints.sidePanel] wide, two panes (#2231, maintainer): Title above
+/// the figures on the left, and on the right those messages, the
+/// Details heading over the setup panel (credits, formation and music kept
+/// together), Notes and More details.
+///
+/// Split, the left pane scrolls by [figuresScrollController] and the right by
+/// [scrollController], so a failed Save can reveal More details and go to the
+/// field in it. The left pane comes first in focus order: a new dance's
+/// Title is first, its Next opens the first figure, and Tab goes on through
+/// the figures before the right pane.
+///
+/// The sections that hold state (Title, the setup panel, Figures, Notes and
+/// More details, each a [KeptSection]) are kept across a change of layout (a
+/// window crossing the cut, or the setting changing) by [keepAcrossLayouts],
+/// so an open figure, what is typed in it and the focus stay put.
 class _DanceFormLayout extends StatefulWidget {
   const _DanceFormLayout({
     required this.scrollController,

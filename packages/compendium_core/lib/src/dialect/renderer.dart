@@ -1410,8 +1410,9 @@ class FigureRenderer {
   /// note has a line of its own on every surface, but a child has no row of
   /// its own, so without this its note would be shown nowhere outside the
   /// editor. The note is free text: its role words are shown in [dialect]
-  /// and its emphasis marks are dropped, as the surfaces do for a top-level
-  /// note. Display only: [renderCanonical] never carries a note.
+  /// and its emphasis marks are dropped: this plain line has no way to draw
+  /// them, which the app's figure rows do for a top-level note. Display only:
+  /// [renderCanonical] never carries a note.
   String _withChildNote(
     String line,
     Figure child,

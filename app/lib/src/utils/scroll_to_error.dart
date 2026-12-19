@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/reduce_motion_scope.dart';
 import '../theme/app_motion.dart';
+import '../widgets/responsive_autocomplete.dart';
 
 /// Scrolls the nearest [Scrollable] so the widget keyed by [target] is on
 /// screen, once the frame that shows it has been built.
@@ -59,7 +60,8 @@ void scrollToTopForError(BuildContext context, ScrollController controller) {
 /// reads. Only a field that is built can be found: a field a lazy list has not
 /// built is not validated either, so it has no message to show. It does
 /// nothing when no field has one. With [focus], the field's text box also
-/// takes the focus, so the value can be corrected at once.
+/// takes the focus, so the value can be corrected at once, unless it is a
+/// phone's picker launcher, which would open its sheet over the message.
 void scrollToFirstInvalidField(
   BuildContext context,
   GlobalKey<FormState> formKey, {
@@ -96,18 +98,24 @@ void scrollToFirstInvalidField(
       // above the fold.
       await shown;
       if (!target.mounted) return;
-      FocusNode? node;
+      Element? field;
       void findText(Element element) {
-        if (node != null) return;
-        if (element.widget case final EditableText text) {
-          node = text.focusNode;
+        if (field != null) return;
+        if (element.widget is EditableText) {
+          field = element;
           return;
         }
         element.visitChildren(findText);
       }
 
       (target as Element).visitChildren(findText);
-      node?.requestFocus();
+      final found = field;
+      // A phone's picker launcher opens its sheet on focus, which would
+      // cover the message: it is shown, not focused.
+      if (found == null || ResponsiveAutocomplete.opensSheetOnFocus(found)) {
+        return;
+      }
+      (found.widget as EditableText).focusNode.requestFocus();
     }
   });
 }

@@ -4352,8 +4352,16 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_autoSavePausedReason(l10n) case final reason?)
-              _AutoSavePausedNotice(message: reason),
+            // Rebuilt as the title and pay change, not only when the program
+            // first becomes unsaved: emptying the title after that has no
+            // other rebuild until auto-save's pause is over.
+            ListenableBuilder(
+              listenable: Listenable.merge([_titleController, _payController]),
+              builder: (context, _) => switch (_autoSavePausedReason(l10n)) {
+                final reason? => _AutoSavePausedNotice(message: reason),
+                null => const SizedBox.shrink(),
+              },
+            ),
             Expanded(
               child: TabBarView(
                 controller: _tabController,

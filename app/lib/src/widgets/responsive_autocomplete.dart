@@ -162,6 +162,17 @@ class ResponsiveAutocomplete<T extends Object> extends StatefulWidget {
   /// [DraggableScrollableSheet]).
   final BoxConstraints overlayConstraints;
 
+  /// Whether a text field at [context] is the compact launcher of a
+  /// [ResponsiveAutocomplete], which opens the picker sheet when it takes
+  /// focus. Code that focuses a field for another reason, such as showing a
+  /// validation message, leaves such a field unfocused so the sheet does not
+  /// cover the message (#3120 F24).
+  static bool opensSheetOnFocus(BuildContext context) {
+    final state = context
+        .findAncestorStateOfType<_ResponsiveAutocompleteState<Object>>();
+    return state != null && state._isCompact(state.context);
+  }
+
   @override
   State<ResponsiveAutocomplete<T>> createState() =>
       _ResponsiveAutocompleteState<T>();

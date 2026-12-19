@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/capitalize_figures_scope.dart';
 
-/// Inline emphasis (`*bold*`, `_underline_`) in user-authored figure text, as
+/// Inline emphasis (asterisks for bold, underscores for underline) in user-authored figure text, as
 /// read-only rows draw it: Perform and the dance page's figure table
 /// (`parseInlineEmphasis` in `compendium_core` has the syntax).
 ///

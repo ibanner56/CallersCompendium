@@ -128,7 +128,7 @@ class FigureTable extends StatelessWidget {
       }
       final text = renderSummary(sf.figure, decimals: decimals);
       // A note and a custom figure's own text are the caller's words, so they
-      // may carry `*bold*` and `_underline_`, drawn as Perform draws them
+      // may carry bold and underline marks, drawn as Perform draws them
       // (#3120 P9). A custom figure drawn from a user figure's wording is not
       // its own text, so it stays as rendered.
       final customText = sf.figure.isCustom
