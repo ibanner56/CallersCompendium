@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "A set list PDF with figures no longer splits a dance so that the next page starts partway through with no title. A dance that fits on one page moves whole to the next page, and a longer one repeats its title with \"(continued)\" at the top of the page it runs onto. A phrase label such as B1 always stays with the figure under it, in a single dance's PDF too."
+      "A set list PDF with figures no longer splits a dance so that the next page starts partway through with no title. A dance that fits on one page moves whole to the next page, and a longer one repeats its title with \"(continued)\" at the top of the page it runs onto. A phrase label such as B1 now stays on the same page as the figure under it, in a single dance's PDF too."
     ]
   },
   "core": {
