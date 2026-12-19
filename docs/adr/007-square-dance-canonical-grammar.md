@@ -988,8 +988,9 @@ is not used for squares, but the editor still shows it, as it does for ECD.
 `squareKind`, `order`, `newPartner`, `freeForm` and `singing` are new
 `dances` columns, each with a privacy-registry entry. Like ECD's meter, key
 and interpreters, they are kept for every form, shown up front for squares
-and under More details for other forms, so a dance whose form is changed and
-changed back loses nothing. ECD's `improper`, which is cleared in other
+(and, until the editor change of 18 December 2026, under More details for
+other forms, which now do not show them), so a dance whose form is changed
+and changed back loses nothing. ECD's `improper`, which is cleared in other
 forms, was the rejected precedent. An
 archive is stamped with a newer version only when a dance carries a
 non-default value, and sync omits default values, so existing wire hashes
