@@ -5,14 +5,18 @@ import 'package:pdf/widgets.dart' as pw;
 import 'pdf_keep_together.dart';
 import 'pdf_layout_probe.dart';
 
-/// Renders the figure table for [dance] as a list of [pw.Widget]s: one block
-/// per [buildFigureBlocks] group, each kept on one page.
+/// Renders the figure table for [dance] as a list of [pw.Widget]s.
 ///
-/// Used by both [buildDancePdf] (as the main content of a single-dance card)
-/// and by the program-PDF figure appendix ([buildProgramPdf] when the caller
-/// opts into "set list and figures"). Extracted here to avoid the mutual import
-/// that would arise if either PDF builder imported the other directly
-/// (`dance_pdf.dart` already imports `program_pdf.dart` for [loadProgramPdfTheme]).
+/// With a [fitter], each [buildFigureBlocks] group that fits on a page is
+/// kept on one page, so a phrase heading never ends a page (#3132); without
+/// one the lines are laid out one by one.
+///
+/// Used by [buildDancePdf] (as the main content of a single-dance card). The
+/// program-PDF figure appendix ([buildProgramPdf] when the caller opts into
+/// "set list and figures") groups [buildFigureBlocks] itself. Kept here to
+/// avoid the mutual import that would arise if either PDF builder imported
+/// the other directly (`dance_pdf.dart` already imports `program_pdf.dart` for
+/// [loadProgramPdfTheme]).
 ///
 /// Layout: bold section-heading rows (A1 / A2 / B1 / B2 …) in blueGrey,
 /// indented figure rows with their count (in bars for an English dance, as
@@ -24,10 +28,11 @@ List<pw.Widget> buildFigureWidgets(
   Dialect dialect,
   DanceExportLabels labels, {
   bool canonicalizeDiscouragedTerms = false,
+  PdfBlockFitter? fitter,
   PdfLayoutProbe? probe,
   int card = 0,
-}) => [
-  for (final block in buildFigureBlocks(
+}) {
+  List<List<pw.Widget>> blocks({PdfLayoutProbe? probe}) => buildFigureBlocks(
     dance,
     renderer,
     dialect,
@@ -35,14 +40,21 @@ List<pw.Widget> buildFigureWidgets(
     canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
     probe: probe,
     card: card,
-  ))
-    pdfKeepTogether(block),
-];
+  );
+  final output = blocks(probe: probe);
+  if (fitter == null) return [for (final block in output) ...block];
+  // Measured on twins: a widget keeps what its last layout found.
+  final measured = blocks();
+  return [
+    for (final (i, block) in output.indexed)
+      ...fitter.place(measured[i], block),
+  ];
+}
 
 /// [buildFigureWidgets]'s figure table as groups that must not be split by a
 /// page break (#3132): a move with its note, and a phrase heading (A1, B2 …)
 /// with the first move under it, so a heading is never the last line on a
-/// page. A caller lays each group out with [pdfKeepTogether].
+/// page. A caller keeps each group together with [PdfBlockFitter.place].
 ///
 /// [probe] (tests only) records the page each line lands on, as card [card].
 List<List<pw.Widget>> buildFigureBlocks(

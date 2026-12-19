@@ -71,3 +71,28 @@ class _ContinuationMark extends pw.Widget {
     box = PdfRect.zero;
   }
 }
+
+/// Keeps a group of widgets on one page only when it fits there (#3132).
+///
+/// [pw.MultiPage] cannot place a kept-together block that is taller than the
+/// room a page leaves for content: if it is still shorter than the page
+/// itself, it starts page after page without placing it (an endless loop in a
+/// release build, where its page cap is an assert). So every group is
+/// measured first, on a twin built for measuring, against [available]: the
+/// page's height for content less the tallest header and the footer.
+class PdfBlockFitter {
+  PdfBlockFitter(this.context, {required this.width, required this.available});
+
+  final pw.Context context;
+  final double width;
+  final double available;
+
+  /// Whether [measured], kept together, fits on one page.
+  bool fits(List<pw.Widget> measured) =>
+      pdfMeasuredHeight(context, pdfKeepTogether(measured), width) <= available;
+
+  /// [output] kept together when its twin [measured] [fits], otherwise its
+  /// widgets one by one, as they were laid out before #3132.
+  List<pw.Widget> place(List<pw.Widget> measured, List<pw.Widget> output) =>
+      fits(measured) ? [pdfKeepTogether(output)] : output;
+}

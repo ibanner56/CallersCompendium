@@ -4,6 +4,7 @@ import 'package:compendium_app/src/export/program_pdf.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/pdf.dart';
 
 /// #3132: a dance card in a PDF stays identifiable across a page break. A
 /// short dance moves whole to the next page, a long one repeats its title
@@ -29,9 +30,11 @@ Dance _dance(
   String title, {
   int noteWords = 0,
   int firstNoteWords = 0,
+  String callingNotes = '',
 }) => Dance(
   id: id,
   title: title,
+  callingNotes: callingNotes,
   figures: [
     for (var i = 0; i < 8; i++)
       testFigure(
@@ -46,6 +49,15 @@ Dance _dance(
   createdAt: _now,
   updatedAt: _now,
   formation: const Formation(FormationShape.dupleImproper),
+);
+
+DanceCardLabels _cardLabels(Dance _) => (
+  authorNames: const ['Jane Caller'],
+  interpreterNames: const <String>[],
+  formationLabel: 'Duple improper',
+  levelLabel: null,
+  statusLabel: 'Active',
+  sourceLines: const [],
 );
 
 /// A program whose set list holds [fillers] free-text lines before the slots
@@ -64,13 +76,24 @@ Program _program(int fillers, List<Dance> dances) => Program(
   updatedAt: _now,
 );
 
-Future<PdfLayoutProbe> _layOutProgram(int fillers, List<Dance> dances) async {
+Future<PdfLayoutProbe> _layOutProgram(
+  int fillers,
+  List<Dance> dances, {
+  PdfPageFormat pageFormat = PdfPageFormat.a4,
+  Set<String> alternates = const {},
+  bool withCards = false,
+}) async {
   final probe = PdfLayoutProbe();
   final byId = {for (final d in dances) d.id: d};
   await buildProgramPdf(
     _program(fillers, dances),
     titleFor: (id) => byId[id]?.title,
-    appendDances: [for (final d in dances) (dance: d, isAlternate: false)],
+    appendDances: [
+      for (final d in dances)
+        (dance: d, isAlternate: alternates.contains(d.id)),
+    ],
+    cardLabelsFor: withCards ? _cardLabels : null,
+    pageFormat: pageFormat,
     layoutProbe: probe,
   );
   for (final line in probe.lines) {
@@ -221,6 +244,61 @@ void main() {
       );
       pagesSeen.addAll(probe.lines.map((l) => l.page).whereType<int>());
       _expectHeadingsKeptWithMoves(probe, 'first note +$extra');
+    }
+    expect(pagesSeen, containsAll([1, 2]));
+  });
+
+  group('cards close to a page tall still lay out', () {
+    // Each of these once made `MultiPage` start page after page without
+    // placing the block: a hang in a release build, where its page cap is an
+    // assert.
+    test('a first card with the Figures heading above it', () async {
+      for (final fillers in [0, 40]) {
+        for (var extra = 140; extra <= 240; extra += 2) {
+          await _layOutProgram(fillers, [
+            _dance('d1', 'Tall Dance', noteWords: 40, firstNoteWords: extra),
+          ]);
+        }
+      }
+    });
+
+    test('a long card whose last two moves have long notes', () async {
+      for (var words = 380; words <= 480; words += 20) {
+        await _layOutProgram(0, [
+          _dance('d0', 'Tiny Dance'),
+          _dance('d1', 'Long Dance', noteWords: words),
+        ]);
+      }
+    });
+  });
+
+  test('an alternate whose calling notes run over a page repeats its '
+      'labelled title', () async {
+    final long = _dance(
+      'd1',
+      'Long Dance',
+      callingNotes: _words(3000, 'swing'),
+    );
+    final probe = await _layOutProgram(
+      0,
+      [long],
+      alternates: {'d1'},
+      withCards: true,
+    );
+    expect(probe.continuedTitles, isNotEmpty);
+    expect(probe.continuedTitles.values.toSet(), {'Alternate: Long Dance'});
+  });
+
+  test('a short dance moves whole on Letter paper too', () async {
+    final short = _dance('d1', 'Short Dance', noteWords: 6);
+    final pagesSeen = <int>{};
+    for (var fillers = 0; fillers <= sweep; fillers++) {
+      final probe = await _layOutProgram(fillers, [
+        short,
+      ], pageFormat: PdfPageFormat.letter);
+      final pages = {for (final l in _card(probe, 0)) l.page};
+      expect(pages, hasLength(1), reason: 'fillers $fillers');
+      pagesSeen.addAll(pages.whereType<int>());
     }
     expect(pagesSeen, containsAll([1, 2]));
   });

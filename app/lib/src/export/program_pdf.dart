@@ -319,7 +319,7 @@ Future<Uint8List> buildProgramPdf(
         if (appendCards.isNotEmpty)
           ..._paginatedAppendix(
             context,
-            [
+            () => [
               pw.SizedBox(height: 16),
               pw.Text(
                 labels.figures,
@@ -543,26 +543,30 @@ _AppendixCardParts? _appendixCardParts(
   return _AppendixCardParts(title, head, figures, tail);
 }
 
-/// The figure appendix as [buildProgramPdf] lays it out: [lead] (the
-/// section's heading) and then each card, grouped so a page break keeps each
+/// The figure appendix as [buildProgramPdf] lays it out: the section's
+/// heading ([lead]) and then each card, grouped so a page break keeps each
 /// dance identifiable (#3132).
 ///
 /// - A card that fits on one page is one block, so [pw.MultiPage] moves it
-///   whole to the next page rather than splitting it.
-/// - A longer card breaks only between groups: its title and details stay
-///   with its first move, a phrase heading with the move under it
-///   ([buildFigureBlocks]), and a section heading with its text when that
-///   text fits on a page. Its last two moves stay together, so a page it runs
-///   onto never holds one move alone (agent's call: the smallest carry-over
-///   that is more than a single line). [continuation] marks the card as in
-///   progress, so the next page's header repeats its title, "continued".
+///   whole to the next page rather than splitting it. The first card takes
+///   the section heading with it.
+/// - A longer card breaks between groups: its title and details stay with its
+///   first move, a phrase heading with the move under it
+///   ([buildFigureBlocks]), and a section heading with its text when that text
+///   fits on a page. Its last two moves stay together, so a break among its
+///   figures never leaves one move alone on the next page (agent's call: the
+///   smallest carry-over that is more than a single line). [continuation]
+///   marks the card as in progress, so the next page's header repeats its
+///   title, "continued".
+/// - Every group is measured first ([PdfBlockFitter]): one that would not fit
+///   on a page is laid out line by line instead, as before #3132.
 ///
 /// [context] is the [pw.MultiPage] build context, used to measure each card at
 /// [width] against [availableHeightFor] its title: the page's height for
 /// content, less a header that repeats that title and the footer.
 List<pw.Widget> _paginatedAppendix(
   pw.Context context,
-  List<pw.Widget> lead,
+  List<pw.Widget> Function() lead,
   List<ProgramAppendixCard> cards,
   FigureRenderer renderer,
   DialectsByForm dialects,
@@ -576,7 +580,7 @@ List<pw.Widget> _paginatedAppendix(
 }) {
   final widgets = <pw.Widget>[];
   // The section heading goes with the first card, so it never ends a page.
-  var pendingLead = lead;
+  var leadPending = true;
   for (final (index, entry) in cards.indexed) {
     _AppendixCardParts? build({PdfLayoutProbe? probe}) => _appendixCardParts(
       entry,
@@ -588,53 +592,71 @@ List<pw.Widget> _paginatedAppendix(
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
       probe: probe,
     );
-    // Measured on instances built for measuring: a spanning text keeps where
-    // it stopped, so the placed instances are built afresh below.
+    // Every group is measured on a twin built for measuring: a spanning text
+    // keeps where its last layout stopped, so the placed widgets are built
+    // separately.
     final measured = build();
     if (measured == null) continue;
-    final available = availableHeightFor(measured.title);
-    double heightOf(List<pw.Widget> children) =>
-        pdfMeasuredHeight(context, pdfKeepTogether(children), width);
-    final fitsOnePage = heightOf(measured.all) <= available;
-    final tailFits = [
-      for (final block in measured.tail) heightOf(block) <= available,
-    ];
     final parts = build(probe: probe)!;
-    final leadNow = pendingLead;
-    pendingLead = const [];
-    if (fitsOnePage) {
-      widgets.add(pdfKeepTogether([...leadNow, ...parts.all]));
+    final withLead = leadPending;
+    leadPending = false;
+    final fitter = PdfBlockFitter(
+      context,
+      width: width,
+      available: availableHeightFor(parts.title),
+    );
+    // The last two moves stay together only when the two fit on a page.
+    final mergeLastTwo =
+        measured.figures.length >= 3 &&
+        fitter.fits([
+          ...measured.figures[measured.figures.length - 2],
+          ...measured.figures.last,
+        ]);
+    final measuredGroups = _cardGroups(
+      measured,
+      withLead ? lead() : const [],
+      mergeLastTwo: mergeLastTwo,
+    );
+    final groups = _cardGroups(
+      parts,
+      withLead ? lead() : const [],
+      mergeLastTwo: mergeLastTwo,
+    );
+    if (fitter.fits([for (final g in measuredGroups) ...g])) {
+      widgets.add(pdfKeepTogether([for (final g in groups) ...g]));
       continue;
     }
-    final figures = [...parts.figures];
-    final first = <pw.Widget>[
-      ...leadNow,
-      ...parts.head,
-      if (figures.isNotEmpty) ...figures.removeAt(0),
-    ];
-    if (figures.length >= 2) {
-      figures.add([
-        ...figures.removeAt(figures.length - 2),
-        ...figures.removeLast(),
-      ]);
-    }
-    widgets
-      ..add(pdfKeepTogether(first))
-      ..add(continuation.mark(parts.title));
-    for (final block in figures) {
-      widgets.add(pdfKeepTogether(block));
-    }
-    for (final (i, block) in parts.tail.indexed) {
-      if (tailFits[i]) {
-        widgets.add(pdfKeepTogether(block));
-      } else {
-        // Longer than a page: the text must span, so it can't be grouped.
-        widgets.addAll(block);
-      }
+    for (final (i, group) in groups.indexed) {
+      widgets.addAll(fitter.place(measuredGroups[i], group));
+      // The card is under way once its first group is placed.
+      if (i == 0) widgets.add(continuation.mark(parts.title));
     }
     widgets.add(continuation.mark(null));
   }
-  return [...pendingLead, ...widgets];
+  if (leadPending) widgets.addAll(lead());
+  return widgets;
+}
+
+/// [parts] as the groups [_paginatedAppendix] keeps on one page: [lead],
+/// the title and details with the first figure group, the other figure
+/// groups (the last two as one when [mergeLastTwo]), then each section of the
+/// tail.
+List<List<pw.Widget>> _cardGroups(
+  _AppendixCardParts parts,
+  List<pw.Widget> lead, {
+  required bool mergeLastTwo,
+}) {
+  final figures = [...parts.figures];
+  final first = [
+    ...lead,
+    ...parts.head,
+    if (figures.isNotEmpty) ...figures.removeAt(0),
+  ];
+  if (mergeLastTwo && figures.length >= 2) {
+    final last = figures.removeLast();
+    figures.add([...figures.removeLast(), ...last]);
+  }
+  return [first, ...figures, ...parts.tail];
 }
 
 pw.Widget _appendixHeading(String text) => pw.Text(

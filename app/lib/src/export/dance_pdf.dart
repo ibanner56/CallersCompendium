@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_keep_together.dart';
 import 'pdf_layout_probe.dart';
 import 'pdf_page_furniture.dart';
 import 'program_figure_widgets.dart';
@@ -93,6 +94,24 @@ Future<Uint8List> buildDancePdf(
         dialect,
         labels,
         canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        fitter: PdfBlockFitter(
+          context,
+          width: pageFormat.availableWidth,
+          available:
+              pageFormat.availableHeight -
+              pdfMeasuredHeight(
+                context,
+                pdfRunningHeaderContent(content.title),
+                pageFormat.availableWidth,
+              ) -
+              pdfMeasuredHeight(
+                context,
+                pdfPageFooterContent(labels.pageOf(999, 999)),
+                pageFormat.availableWidth,
+              ) -
+              // Rounding slack: a block measured as fitting must fit.
+              1,
+        ),
         probe: layoutProbe,
       ),
     ),
@@ -104,6 +123,7 @@ Future<Uint8List> buildDancePdf(
 /// Lays out a [DanceCardContent] as the single-dance PDF's widgets. Layout
 /// only: every gating and dialect decision was made when [content] was built.
 /// Exposed so tests can assert on what is laid out rather than on PDF bytes.
+/// [fitter] keeps each phrase heading with its first move ([buildFigureWidgets]).
 @visibleForTesting
 List<pw.Widget> danceCardWidgets(
   Dance dance,
@@ -112,6 +132,7 @@ List<pw.Widget> danceCardWidgets(
   Dialect dialect,
   DanceExportLabels labels, {
   bool canonicalizeDiscouragedTerms = false,
+  PdfBlockFitter? fitter,
   PdfLayoutProbe? probe,
 }) {
   pw.Widget heading(String text) => pw.Text(
@@ -149,6 +170,7 @@ List<pw.Widget> danceCardWidgets(
         content.dialect,
         labels,
         canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        fitter: fitter,
         probe: probe,
       ),
     ],
