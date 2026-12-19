@@ -3321,8 +3321,26 @@ class _DanceListScreenState extends State<DanceListScreen>
     final leftOut = _leftOutBySearch(danceId);
     _revealId = leftOut ? null : danceId;
     _revealSearchesLeft = _revealSearchBudget;
-    setState(() => _savedLeftOutId = leftOut ? danceId : null);
+    _setSavedLeftOut(leftOut ? danceId : null);
     _scheduleRevealIfListed();
+  }
+
+  /// Names [danceId], just saved and left out by the search, in the notice
+  /// above the rows, or clears the notice when null. A screen reader is told
+  /// as the notice is set, whether or not it is in view: with the list
+  /// scrolled it sits above the visible rows, and the list does not move to
+  /// it (maintainer, 2026-12-19). Each save that leaves a dance out is told
+  /// once: both callers act on one save at most once.
+  void _setSavedLeftOut(String? danceId) {
+    setState(() => _savedLeftOutId = danceId);
+    if (danceId == null) return;
+    final dance = _searchedData?.dancesById[danceId];
+    if (dance == null) return;
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      AppLocalizations.of(context).collectionSavedNotInResults(dance.title),
+      Directionality.of(context),
+    );
   }
 
   /// Drops any pending reveal: the user picked a row, or the list cannot say
@@ -3350,7 +3368,7 @@ class _DanceListScreenState extends State<DanceListScreen>
     if (id == null) return;
     if (_leftOutBySearch(id)) {
       _cancelReveal();
-      setState(() => _savedLeftOutId = id);
+      _setSavedLeftOut(id);
       return;
     }
     if (_results.any((e) => e.dance.id == id)) {
@@ -4405,8 +4423,9 @@ class _DanceListScreenState extends State<DanceListScreen>
 
   /// The line that names a dance just saved that the search or filters leave
   /// out ([_savedLeftOutId]), so its absence from the list is explained, not
-  /// a mystery (#3122 P7). Announced once, as it appears. Null while there is
-  /// nothing to say.
+  /// a mystery (#3122 P7). Not a live region: [_setSavedLeftOut] announces it,
+  /// in view or not, and a live region would say it twice where it is in
+  /// view. Null while there is nothing to say.
   Widget? _buildSavedLeftOutNotice() {
     final id = _savedLeftOutId;
     final dance = id == null ? null : _searchedData?.dancesById[id];
@@ -4415,7 +4434,7 @@ class _DanceListScreenState extends State<DanceListScreen>
     return SliverToBoxAdapter(
       child: _NotTheResultList(
         child: Semantics(
-          liveRegion: true,
+          container: true,
           child: Padding(
             key: const ValueKey('collection-saved-not-in-results'),
             padding: const EdgeInsets.fromLTRB(

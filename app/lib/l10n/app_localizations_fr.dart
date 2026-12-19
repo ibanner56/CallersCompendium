@@ -5956,17 +5956,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get callingHistoryMarked => 'Marqué comme joué';
-
-  @override
-  String callingHistoryMarkedSome(int marked, int count) {
-    return '$marked sur $count marqués comme joués';
-  }
-
-  @override
-  String get callingHistoryUnmarked => 'Non marqué comme joué';
-
-  @override
   String get callingHistoryAbout => 'À propos de l’historique d’appel';
 
   @override

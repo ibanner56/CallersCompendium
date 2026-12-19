@@ -714,8 +714,9 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
     );
   }
 
-  /// **Make primary**: the alternate at [i], as [updated] (its edits from
-  /// Edit slot, or the slot as it is), becomes a planned dance of its own
+  /// **Make primary**, and unticking **Alternate dance** in Edit slot: the
+  /// alternate at [i], as [updated] (its edits from Edit slot, or the slot as
+  /// it is), becomes a planned dance of its own
   /// just after its stack, by the same [Program.moveAlternateOutOfGroup] that
   /// the drag dialog's Make primary uses (#3134). The stack's primary and
   /// other alternates stay as they are. The first slot of a leading run of
@@ -748,14 +749,11 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
     );
   }
 
-  /// **Swap with primary** (#1236): the alternate at [i], as [updated],
+  /// **Swap with primary** (#1236), from the slot menu: the alternate at [i]
   /// trades places with its stack's primary ([onPromoteAlternate]).
-  void _swapWithPrimary(int i, [ProgramSlot? updated]) {
+  void _swapWithPrimary(int i) {
     final l10n = AppLocalizations.of(context);
-    widget.onPromoteAlternate(
-      i,
-      (updated ?? widget.slots[i]).copyWith(isAlt: false),
-    );
+    widget.onPromoteAlternate(i, widget.slots[i].copyWith(isAlt: false));
     SemanticsService.sendAnnouncement(
       View.of(context),
       l10n.programsMarkedPrimary,
@@ -823,15 +821,9 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
       final at = widget.slots.indexWhere((s) => s.id == slot.id);
       if (at < 0) return;
       if (slot.isAlt && !result.isAlt) {
-        // Unticking Alternate dance swaps, as it did before #3121, where a
-        // swap can be made; otherwise (an orphaned alternate, a stack led by
-        // the break, or a slot edited into the break) it makes the slot a
-        // primary, as the menu does.
-        if (_canSwapWithPrimary(widget.slots, at) && !result.isBreak) {
-          _swapWithPrimary(at, result);
-        } else {
-          _makePrimary(at, result);
-        }
+        // Unticking Alternate dance is the menu's Make primary: the slot
+        // becomes a primary just after its stack (maintainer, 2026-12-19).
+        _makePrimary(at, result);
       } else {
         widget.onSlotChanged(at, result);
       }

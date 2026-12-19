@@ -1786,7 +1786,14 @@ void main() {
       );
       await tester.drag(list.first, const Offset(0, -1500));
       await tester.pumpAndSettle();
-      final scrolled = tester.getTopLeft(list.first).dy;
+      double offset() => tester
+          .state<ScrollableState>(
+            find.descendant(of: list.first, matching: find.byType(Scrollable)),
+          )
+          .position
+          .pixels;
+      final scrolled = offset();
+      expect(scrolled, greaterThan(0));
       tester.takeAnnouncements();
 
       await saveNewDance(tester, 'Zz Unrelated');
@@ -1798,12 +1805,11 @@ void main() {
         tester.takeAnnouncements().where((a) => a.message == message),
         hasLength(1),
       );
-      // Nothing visible moved: the notice is above the rows in view, and
-      // the list was not scrolled back to it.
-      expect(
-        tester.getBottomLeft(find.byKey(notice)).dy,
-        lessThanOrEqualTo(scrolled),
-      );
+      // Nothing visible moved: the notice is there, above the rows in view,
+      // and the list was not scrolled back to it.
+      expect(find.byKey(notice, skipOffstage: false), findsOneWidget);
+      expect(find.byKey(notice), findsNothing);
+      expect(offset(), scrolled);
       expect(_listRow('d00'), findsNothing);
     });
 

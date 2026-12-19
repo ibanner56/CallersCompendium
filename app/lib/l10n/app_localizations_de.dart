@@ -5925,17 +5925,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get callingHistoryMarked => 'Als aufgeführt markiert';
-
-  @override
-  String callingHistoryMarkedSome(int marked, int count) {
-    return '$marked von $count als aufgeführt markiert';
-  }
-
-  @override
-  String get callingHistoryUnmarked => 'Nicht als aufgeführt markiert';
-
-  @override
   String get callingHistoryAbout => 'Über den Calling-Verlauf';
 
   @override

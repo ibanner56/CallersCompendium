@@ -366,7 +366,6 @@ class _CallingHistorySectionState extends State<CallingHistorySection> {
                   key: ValueKey('calling-history-${slots.first.slotId}'),
                   record: callingHistoryRowRecord(slots),
                   slotCount: slots.length,
-                  markedCount: slots.where((r) => r.performedAt != null).length,
                   venueLabel: resolveVenueLabelParts(
                     slots.first.venueId,
                     slots.first.venue,
@@ -496,16 +495,17 @@ List<List<DanceCallingRecord>> groupCallingHistoryByProgram(
 DanceCallingRecord callingHistoryRowRecord(List<DanceCallingRecord> slots) =>
     slots.firstWhere((r) => r.performedAt != null, orElse: () => slots.first);
 
-/// One program's counted slots: program, date-source and mark evidence, and
-/// venue, from [record] ([callingHistoryRowRecord]); "×N" when the program holds the
-/// dance in more than one counted slot. Tapping opens the program; absence of
-/// a mark does not mean not performed.
+/// One program's counted slots: program, date source and venue, from [record]
+/// ([callingHistoryRowRecord]); "×N" when the program holds the dance in more
+/// than one slot that counts under the settings in force. Nothing more is said
+/// about marks (maintainer ruling 2026-12-19: "Just report the ones which
+/// count for that users calling history, don't try to qualify or
+/// elaborate."). Tapping opens the program.
 class CallingHistoryRow extends StatelessWidget {
   const CallingHistoryRow({
     super.key,
     required this.record,
     this.slotCount = 1,
-    this.markedCount,
     this.venueLabel,
     this.onTap,
   });
@@ -515,12 +515,9 @@ class CallingHistoryRow extends StatelessWidget {
   /// venue and event date.
   final DanceCallingRecord record;
 
-  /// How many counted slots of this program hold the dance.
+  /// How many of this program's slots hold the dance and count toward the
+  /// calling history: the history query has already left out the rest.
   final int slotCount;
-
-  /// How many of those [slotCount] slots are marked performed. Null reads it
-  /// from [record], for a row that stands for one slot.
-  final int? markedCount;
 
   /// The venue label to display: the linked [Venue]'s display name when the
   /// program's `venueId` resolves, otherwise the free-text `venue`. Null falls
@@ -546,15 +543,6 @@ class CallingHistoryRow extends StatelessWidget {
         : record.performedAt != null
         ? l10n.callingHistoryMarkedDate(date)
         : l10n.callingHistoryEditedDate(date);
-    // A collapsed row reports its marks in one line (my call in #3122 P6):
-    // all, none, or how many of the slots are marked.
-    final markedSlots = markedCount ?? (record.performedAt != null ? 1 : 0);
-    final marked = markedSlots > 0;
-    final markLabel = markedSlots >= slotCount
-        ? l10n.callingHistoryMarked
-        : markedSlots == 0
-        ? l10n.callingHistoryUnmarked
-        : l10n.callingHistoryMarkedSome(markedSlots, slotCount);
     final repeated = slotCount > 1;
     final venue = (venueLabel ?? record.venue)?.trim();
     final subtitleParts = <String>[
@@ -571,7 +559,6 @@ class CallingHistoryRow extends StatelessWidget {
           [
             if (repeated) l10n.collectionCalledBadgeSemantic(slotCount),
             ...subtitleParts,
-            markLabel,
           ].join(', '),
         ),
         child: InkWell(
@@ -612,26 +599,6 @@ class CallingHistoryRow extends StatelessWidget {
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
-                        Row(
-                          children: [
-                            Icon(
-                              marked
-                                  ? Icons.check_circle_outline
-                                  : Icons.radio_button_unchecked,
-                              size: 14,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: AppSpacing.xxs),
-                            Expanded(
-                              child: Text(
-                                markLabel,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                       ],
                     ),
                   ),

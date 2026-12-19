@@ -5848,18 +5848,6 @@
   "@callingHistoryEditedDate": {
     "x-sourceSha256": "99bd7e638b59a7c39eadfdc55255e0fcc2a852c93b546b632f0fba9ead9c7a9a"
   },
-  "callingHistoryMarked": "Marqué comme joué",
-  "@callingHistoryMarked": {
-    "x-sourceSha256": "1911f06f06f2f6fb6cff7a2e79d8ecb1826022f83d0cf44254413c364c172871"
-  },
-  "callingHistoryMarkedSome": "{marked} sur {count} marqués comme joués",
-  "@callingHistoryMarkedSome": {
-    "x-sourceSha256": "52f477598e0e679b7d42cf3b249a03cda8d856771557de7e1637fe6871ae72f1"
-  },
-  "callingHistoryUnmarked": "Non marqué comme joué",
-  "@callingHistoryUnmarked": {
-    "x-sourceSha256": "23645f50e8fd38049c08b79c0a782e34e4e31c353ff84659d0921be810ccfedb"
-  },
   "callingHistoryAbout": "À propos de l’historique d’appel",
   "@callingHistoryAbout": {
     "x-sourceSha256": "21d27713e229f45d4a3e7ea55b1e23291ba49c82458debaf429055428c220d4c"
