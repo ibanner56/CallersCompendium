@@ -1,6 +1,8 @@
 import 'package:compendium_app/src/export/dance_pdf.dart';
 import 'package:compendium_app/src/export/pdf_layout_probe.dart';
 import 'package:compendium_app/src/export/program_pdf.dart';
+import 'package:compendium_app/src/widgets/program_export_menu.dart'
+    show orderedProgramExportDances;
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -402,6 +404,55 @@ void main() {
       ];
       // The break is not numbered: Other Dance is 1, Short Dance 2.
       expect(titles, ['1. Other Dance', '2. Short Dance']);
+    });
+
+    test('each card is labelled as the calling cards label it: by its first '
+        'slot', () async {
+      // Slots: a leading alternate (no dance above it), then 1. Main, an
+      // alternate Late, 2. Other, and 3. Late again. Alternates are not
+      // counted, so Other is 2, as on the set list. Late's first slot is an
+      // alternate, so its card says so (as its calling card does), and the
+      // leading alternate is marked too.
+      final dances = {
+        for (final (id, title) in [
+          ('lead', 'Lead Dance'),
+          ('main', 'Main Dance'),
+          ('late', 'Late Dance'),
+          ('other', 'Other Dance'),
+        ])
+          id: _dance(id, title, noteWords: 6),
+      };
+      final program = Program(
+        id: 'p1',
+        title: 'Friday Contra',
+        slots: [
+          ProgramSlot(id: 's0', position: 0, danceId: 'lead', isAlt: true),
+          ProgramSlot(id: 's1', position: 1, danceId: 'main'),
+          ProgramSlot(id: 's2', position: 2, danceId: 'late', isAlt: true),
+          ProgramSlot(id: 's3', position: 3, danceId: 'other'),
+          ProgramSlot(id: 's4', position: 4, danceId: 'late'),
+        ],
+        createdAt: _now,
+        updatedAt: _now,
+      );
+      final probe = PdfLayoutProbe();
+      await buildProgramPdf(
+        program,
+        titleFor: (id) => dances[id]?.title,
+        // The entries the export menu appends.
+        appendDances: orderedProgramExportDances(program, (id) => dances[id]),
+        layoutProbe: probe,
+      );
+      final titles = [
+        for (final l in probe.lines)
+          if (l.kind == PdfProbeKind.cardTitle) l.text,
+      ];
+      expect(titles, [
+        'Alternate: Lead Dance',
+        '1. Main Dance',
+        'Alternate: Late Dance',
+        '2. Other Dance',
+      ]);
     });
 
     test('an alternate keeps its label and takes no number', () async {
