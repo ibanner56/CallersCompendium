@@ -311,11 +311,14 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   150 px,
   scaled with the text), an English dance's two credit lines share one row, and the
   improper and mixer flags are filter chips with their explanations as
-  tooltips, rather than two-line checkbox rows. Measured in a widget test of
-  an English dance with nothing yet entered, the Figures header was 1,088 px
-  from the top of a 1000 px wide window and 1,176 px on a 390 px phone; with
-  the panel it is 710 px on the wide window for a new dance (panel open) and
-  266 px for an existing one, and 266-286 px on the phone.
+  tooltips, rather than two-line checkbox rows. Measured in a widget test
+  (`app/test/dance_editor_figures_offset_test.dart`, which fails when the
+  figures move, so update both together) of an English dance, in the test
+  font, so they are layout figures and not what a device's own fonts give: the
+  Figures header sits 716 px from the top of a 1000 px wide window for a new
+  dance with nothing yet entered (panel open) and 246 px for an existing one
+  (panel folded); on a 390 px phone it is 270 px for both (panel folded).
+  Taken on `92a62faae`.
 - **Name pickers** (Authors, Interpreted by, Tags) are multi-select
   dropdowns: the closed field reads the chosen names as text, and opens a
   list of every name with a checkbox, a search box that narrows it, a row
