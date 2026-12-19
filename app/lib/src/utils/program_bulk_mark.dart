@@ -30,7 +30,7 @@ String withBothMarkedCue(
   List<ProgramSlot> positions,
 ) => positions.isEmpty
     ? message
-    : '$message\n${l10n.programsMarkAllBothMarkedCue(positions.length)}';
+    : [message, l10n.programsMarkAllBothMarkedCue(positions.length)].join('\n');
 
 /// Scrolls the widget keyed [key] below [root] into view, and returns whether
 /// it was found. A row a lazy list has not built yet is looked for by

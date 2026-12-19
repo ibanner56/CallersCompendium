@@ -3004,7 +3004,9 @@ void main() {
       expect(find.text('Barn Dance'), findsOneWidget);
       expect(find.text('Contra Jam'), findsOneWidget);
       // Subtitle: status, event date (when set) + slot count, joined with ' · '.
-      expect(find.textContaining('· 1 dance'), findsOneWidget);
+      // The one slot is a numbered note with no dance linked, so the count
+      // names it as a note (#3121 P4).
+      expect(find.textContaining('· 0 dances · 1 note'), findsOneWidget);
       // A program without an event date shows only status and slot count — no
       // literal "null" leaks in from the omitted date label.
       expect(find.text('Draft · 0 dances'), findsOneWidget);
