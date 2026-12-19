@@ -1491,6 +1491,7 @@ class _DanceListScreenState extends State<DanceListScreen>
         builder: (_) => DanceDetailScreen(
           danceId: danceId,
           onReimport: _beginReimportRoute,
+          onSaved: revealDance,
         ),
       );
       navigator.push(landed);

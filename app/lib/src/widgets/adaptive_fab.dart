@@ -30,11 +30,13 @@ Widget adaptiveExtendedFab(
   String? semanticLabel,
 }) {
   final short = AppBreakpoints.isShort(context);
-  // The key goes on the outermost widget, which Scaffold compares to animate
-  // one button into another.
+  // Scaffold compares its floating button's key to animate one button into
+  // another, so the wrapper carries one derived from the button's own, which
+  // stays on the button for the finders that read it.
   return FabFocusClearance(
-    key: key,
+    key: ValueKey<(Type, Key)>((FabFocusClearance, key)),
     child: FloatingActionButton.extended(
+      key: key,
       heroTag: heroTag,
       onPressed: onPressed,
       isExtended: !short,

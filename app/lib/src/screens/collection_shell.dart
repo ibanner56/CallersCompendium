@@ -133,6 +133,11 @@ class CollectionCommands {
   /// Moves the keyboard focus to the search box and selects its text. Returns
   /// false when the dance list, and so its search box, is not showing.
   bool focusSearch() => _shell?._focusSearch() ?? false;
+
+  /// Shows the dance [danceId] in the list, or names it there when the search
+  /// or filters leave it out, as a save from the Collection's own pages does
+  /// (#3122 P7). For a dance page opened from elsewhere, such as Ctrl-K.
+  void revealDance(String danceId) => _shell?._list?.revealDance(danceId);
 }
 
 class _CollectionShellState extends State<CollectionShell> {

@@ -533,8 +533,11 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
     }
     await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
-        builder: (_) =>
-            DanceDetailScreen(danceId: danceId, onReimport: widget.onReimport),
+        builder: (_) => DanceDetailScreen(
+          danceId: danceId,
+          onReimport: widget.onReimport,
+          onSaved: widget.onSaved,
+        ),
       ),
     );
   }
@@ -567,6 +570,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
           builder: (_) => DanceDetailScreen(
             danceId: copy.id,
             onReimport: widget.onReimport,
+            onSaved: widget.onSaved,
           ),
         ),
       );
