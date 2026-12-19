@@ -1823,6 +1823,42 @@ void main() {
       },
     );
 
+    testWidgets('a duplicate opened on a phone still says when an edit takes '
+        'it out', (tester) async {
+      // Duplicate replaces the dance's page with the copy's, which must keep
+      // telling the list what it saved.
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+      await _pumpShell(tester, repos, size: const Size(400, 800));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance 1');
+      await tester.tap(_listRow('d1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('dance-actions-overflow')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('duplicate-dance')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('edit-dance')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Zz Copy',
+      );
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byKey(notice),
+          matching: find.textContaining('Zz Copy'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('on a phone the notice is there on coming back to the list', (
       tester,
     ) async {
