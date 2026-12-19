@@ -12130,6 +12130,30 @@ abstract class AppLocalizations {
   /// **'Import as a new dance'**
   String get onlineImportPossibleMatchDialogActionNew;
 
+  /// Title of the dialog shown during a single-dance online import when two or more dances in the collection have the incoming dance's title and author (issue #3135). The user picks one to compare with before anything is imported. Nothing has been imported yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Which of your dances is this?'**
+  String get onlineImportConfidentMatchDialogTitle;
+
+  /// Body of the choose-a-dance dialog (issue #3135), above a list of the matching dances, each with its credit, figure count and source. Choosing one opens the usual question for that dance (import as a variation, replace it, or import a second copy). incomingTitle is the online dance's title, an untrusted external value rendered as plain text.
+  ///
+  /// In en, this message translates to:
+  /// **'More than one dance in your collection has the title and author of \"{incomingTitle}\". Choose the one to compare it with, or import it as a new dance.'**
+  String onlineImportConfidentMatchDialogBody(String incomingTitle);
+
+  /// Body of the choose-a-dance dialog (issue #3135) when every matching dance looks exactly like another (same title, credit, figure count and source), so none is listed: choosing between them would be a guess about which one is replaced. Only Cancel and Import as a new dance remain. incomingTitle is the online dance's title, an untrusted external value rendered as plain text.
+  ///
+  /// In en, this message translates to:
+  /// **'More than one dance in your collection has the title and author of \"{incomingTitle}\", and they look exactly alike, so none of them can be chosen here. You can import this one as a new dance.'**
+  String onlineImportConfidentMatchNoneOffered(String incomingTitle);
+
+  /// Note in the choose-a-dance dialog (issue #3135) when two or more of the matching dances have the same title, credit, figure count and source: choosing between them would be a guess about which one is replaced, so they are left out of the list (the rule importReviewCandidatesIndistinguishable states for the import review).
+  ///
+  /// In en, this message translates to:
+  /// **'Some of them look exactly alike, so they aren\'t offered here. You can still import this one as a new dance.'**
+  String get onlineImportConfidentMatchWithheld;
+
   /// Attribution line under an online result row sourced from The Caller's Box.
   ///
   /// In en, this message translates to:

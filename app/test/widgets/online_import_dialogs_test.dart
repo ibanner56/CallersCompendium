@@ -6,12 +6,17 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/data/callersbox_online.dart';
+import 'package:compendium_app/src/data/import_io.dart'
+    show UrlFetchFailureReason;
 import 'package:compendium_app/src/data/online_search.dart';
 import 'package:compendium_app/src/search/dance_detail_data.dart';
 import 'package:compendium_app/src/widgets/online_import_dialogs.dart';
+import 'package:compendium_app/src/widgets/online_import_snack_bar.dart';
 
 import '../support/l10n_harness.dart';
+import '../support/screen_size.dart';
 import '../support/test_repositories.dart';
+import '../support/text_scale.dart';
 
 /// Pumps a trigger button, opens [showOnlineImportVariationDialog], and
 /// returns the result future.
@@ -626,6 +631,423 @@ void main() {
       final result = await run();
       expect(result?.kind, OnlineImportKind.created);
       expect(await repos.dances.listAll(), hasLength(1));
+    });
+  });
+
+  group('resolveAndImportOnline: several of your dances match (#3135)', () {
+    // Two of the caller's dances share the incoming Caller's Box dance's title
+    // and author, so both are confident matches. #3119's rule for the import
+    // review applies here too: each is offered with what tells it apart, and
+    // the one the caller picks is the one compared, replaced and undone.
+    final incomingJson = jsonEncode({
+      'ID': '2201',
+      'Name': 'Mad Robin Medley',
+      'Authors': ['Chris Weiler'],
+      'Permission': 'full',
+      'phrases': [
+        {
+          'name': 'A1',
+          'figures': ['(8) Long lines forward and back'],
+        },
+      ],
+    });
+
+    // The same dance as The Caller's Box serves it without the choreographer's
+    // permission to share figures: replacing a dance with it would erase them.
+    final incomingFigurelessJson = jsonEncode({
+      'ID': '2201',
+      'Name': 'Mad Robin Medley',
+      'Authors': ['Chris Weiler'],
+      'Permission': 'limited',
+      'FormationBase': 'Duple Minor - Improper',
+      'Progression': 'Single',
+    });
+
+    Future<
+      ({
+        CompendiumRepositories repos,
+        Future<OnlineImportResult?> Function() run,
+      })
+    >
+    pump(
+      WidgetTester tester, {
+      bool alike = false,
+      bool figureless = false,
+      Size size = const Size(800, 1200),
+      double textScale = 1,
+    }) async {
+      await setScreenSize(tester, size);
+      final repos = openTestRepositories();
+      // ignore: unused_result
+      await repos.choreographers.upsert(
+        Choreographer(id: 'weiler', name: 'Chris Weiler'),
+      );
+      final stamp = DateTime.utc(2026);
+      // Your own edition: two figures, entered by hand.
+      await repos.dances.create(
+        Dance(
+          id: 'mine',
+          title: 'Mad Robin Medley',
+          authorIds: const ['weiler'],
+          figures: [
+            customFigure('Circle left once around'),
+            customFigure('Neighbor swing'),
+          ],
+          createdAt: stamp,
+          updatedAt: stamp,
+        ),
+      );
+      // A second edition: three figures, from ContraDB (or, when [alike],
+      // exactly like the first, so nothing tells them apart).
+      await repos.dances.create(
+        Dance(
+          id: 'other',
+          title: 'Mad Robin Medley',
+          authorIds: const ['weiler'],
+          figures: [
+            customFigure('Circle left once around'),
+            customFigure('Neighbor swing'),
+            if (!alike) customFigure('Partner balance and swing'),
+          ],
+          provenance: alike
+              ? null
+              : Provenance(
+                  source: ProvenanceSource.contradb,
+                  externalId: '77',
+                  importedAt: stamp,
+                ),
+          createdAt: stamp,
+          updatedAt: stamp,
+        ),
+      );
+      final service = CallersBoxOnline(
+        jsonFetcher: (_) async =>
+            figureless ? incomingFigurelessJson : incomingJson,
+      );
+      final preview = await service.loadPreview(
+        repos,
+        const OnlineSearchResultRow(
+          source: OnlineSource.callersBox,
+          id: '2201',
+          name: '',
+          author: '',
+          formation: '',
+        ),
+      );
+      OnlineImportResult? result;
+      var completed = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: textScaleBuilder(textScale),
+          home: Scaffold(
+            body: Builder(
+              builder: (ctx) => TextButton(
+                key: const ValueKey('open-dialog'),
+                onPressed: () async {
+                  final l10n = AppLocalizations.of(ctx);
+                  final messenger = ScaffoldMessenger.of(ctx);
+                  result = await resolveAndImportOnline(
+                    ctx,
+                    service: service,
+                    repos: repos,
+                    preview: preview,
+                    l10n: l10n,
+                  );
+                  // As every surface does: report the result, with Undo.
+                  if (result case final done?) {
+                    showOnlineImportSnackBar(
+                      messenger,
+                      l10n: l10n,
+                      result: done,
+                      repos: repos,
+                      accessibleNavigation: true,
+                    );
+                  }
+                  completed = true;
+                },
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('open-dialog')));
+      await tester.pumpAndSettle();
+      return (
+        repos: repos,
+        run: () async {
+          while (!completed) {
+            await tester.pumpAndSettle();
+          }
+          return result;
+        },
+      );
+    }
+
+    List<Figure> figuresOf(Dance dance) =>
+        (dance.figuresSource as DecodedFigures).figures;
+
+    Finder option(String id) =>
+        find.byKey(ValueKey('online-import-confident-match-$id'));
+
+    testWidgets('offers both, each with what tells it apart', (tester) async {
+      await pump(tester);
+
+      expect(
+        find.byKey(const ValueKey('online-import-confident-match-dialog')),
+        findsOneWidget,
+      );
+      expect(option('mine'), findsOneWidget);
+      expect(option('other'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: option('mine'),
+          matching: find.text('By Chris Weiler · 2 figures'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: option('other'),
+          matching: find.text('By Chris Weiler · 3 figures · From ContraDB'),
+        ),
+        findsOneWidget,
+      );
+      // Nothing is asked about either dance until the caller picks one.
+      expect(
+        find.byKey(const ValueKey('online-import-variation-dialog')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('Same dance replaces only the chosen dance, and Undo restores '
+        'only that one', (tester) async {
+      final (:repos, :run) = await pump(tester);
+      final mineBefore = figuresOf((await repos.dances.getById('mine'))!);
+      final otherBefore = figuresOf((await repos.dances.getById('other'))!);
+
+      await tester.tap(option('other'));
+      await tester.pumpAndSettle();
+      // The comparison is against the chosen dance: its figures differ.
+      expect(
+        find.byKey(const ValueKey('online-import-variation-dialog')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('online-import-variation-same-dance')),
+      );
+      final result = await run();
+
+      expect(result?.kind, OnlineImportKind.created);
+      expect(result?.danceId, 'other');
+      expect(await repos.dances.listAll(), hasLength(2));
+      // The incoming record's one figure, over the chosen dance's three.
+      expect(figuresOf((await repos.dances.getById('other'))!), hasLength(1));
+      expect(figuresOf((await repos.dances.getById('mine'))!), mineBefore);
+
+      await tester.tap(find.byKey(const ValueKey('online-import-undo')));
+      await tester.pumpAndSettle();
+
+      expect(await repos.dances.listAll(), hasLength(2));
+      expect(figuresOf((await repos.dances.getById('other'))!), otherBefore);
+      expect(figuresOf((await repos.dances.getById('mine'))!), mineBefore);
+    });
+
+    testWidgets('Import as a variation varies the chosen dance', (
+      tester,
+    ) async {
+      final (:repos, :run) = await pump(tester);
+      await tester.tap(option('mine'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('online-import-variation-as-variation')),
+      );
+      final result = await run();
+
+      expect(result?.kind, OnlineImportKind.created);
+      final created = (await repos.dances.getById(result!.danceId!))!;
+      expect(created.id, isNot(anyOf('mine', 'other')));
+      expect(
+        [
+          for (final link in created.links)
+            if (link.kind == LinkKind.relatedDance) link.targetDanceId,
+        ],
+        ['mine'],
+      );
+    });
+
+    testWidgets('dances that look exactly alike are not offered to replace', (
+      tester,
+    ) async {
+      final (:repos, :run) = await pump(tester, alike: true);
+
+      expect(
+        find.byKey(const ValueKey('online-import-confident-match-dialog')),
+        findsOneWidget,
+      );
+      expect(option('mine'), findsNothing);
+      expect(option('other'), findsNothing);
+      // Nothing is left to choose, so the dialog does not ask for a choice.
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(
+                const ValueKey('online-import-confident-match-none-offered'),
+              ),
+            )
+            .data,
+        contains('none of them can be chosen here'),
+      );
+      expect(find.textContaining('Choose the one'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('online-import-confident-match-withheld')),
+        findsNothing,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('online-import-confident-match-new')),
+      );
+      final result = await run();
+
+      expect(result?.kind, OnlineImportKind.created);
+      expect(result?.danceId, isNot(anyOf('mine', 'other')));
+      expect(await repos.dances.listAll(), hasLength(3));
+    });
+
+    // Overflow is what this can catch (shown red by removing the scroll
+    // view); the 48 dp heights pin today's ListTile and button sizes.
+    testWidgets('at 2x text on a 360 dp phone the dialog does not overflow and '
+        'its targets stay at least 48 dp tall', (tester) async {
+      await pump(tester, size: const Size(360, 740), textScale: 2);
+
+      expect(tester.takeException(), isNull);
+      for (final id in ['mine', 'other']) {
+        await tester.ensureVisible(option(id));
+        expect(tester.getSize(option(id)).height, greaterThanOrEqualTo(48));
+      }
+      expect(
+        find.text('By Chris Weiler · 3 figures · From ContraDB'),
+        findsOneWidget,
+      );
+      for (final key in [
+        'online-import-confident-match-cancel',
+        'online-import-confident-match-new',
+      ]) {
+        expect(
+          tester.getSize(find.byKey(ValueKey(key))).height,
+          greaterThanOrEqualTo(48),
+        );
+      }
+    });
+
+    testWidgets('a chosen dance deleted while the dialog was open is not '
+        'imported over: the question is asked again about the one left', (
+      tester,
+    ) async {
+      final (:repos, :run) = await pump(tester);
+      await repos.dances.softDelete('other', at: DateTime.utc(2026, 2));
+      await tester.tap(option('other'));
+      await tester.pumpAndSettle();
+
+      // One dance is left, so it is asked about directly.
+      expect(
+        find.byKey(const ValueKey('online-import-variation-dialog')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('online-import-variation-same-dance')),
+      );
+      final result = await run();
+
+      expect(result?.kind, OnlineImportKind.created);
+      expect(result?.danceId, 'mine');
+      expect(figuresOf((await repos.dances.getById('mine'))!), hasLength(1));
+    });
+
+    testWidgets('a record with no figures can vary the chosen dance but not '
+        'replace it', (tester) async {
+      final (:repos, :run) = await pump(tester, figureless: true);
+      await tester.tap(option('other'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('online-import-variation-same-dance')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('online-import-no-figures-note')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey('online-import-variation-as-variation')),
+      );
+      final result = await run();
+
+      expect(result?.kind, OnlineImportKind.created);
+      expect(result?.danceId, isNot(anyOf('mine', 'other')));
+      expect(figuresOf((await repos.dances.getById('other'))!), hasLength(3));
+    });
+
+    test('the service asks for a choice, in candidate order, and writes '
+        'nothing', () async {
+      final repos = openTestRepositories();
+      final stamp = DateTime.utc(2026);
+      for (final id in ['a', 'b']) {
+        await repos.dances.create(
+          Dance(
+            id: id,
+            title: 'Mad Robin Medley',
+            createdAt: stamp,
+            updatedAt: stamp,
+          ),
+        );
+      }
+      final incoming = Dance(
+        id: '',
+        title: 'Mad Robin Medley',
+        figures: [customFigure('Long lines forward and back')],
+        createdAt: stamp,
+        updatedAt: stamp,
+      );
+      final result = await commitPreviewedOnlinePlan(
+        repos,
+        ImportRecordPlan(
+          draft: StructuredDraft(
+            dance: incoming,
+            raw: const RawRecord(
+              source: ProvenanceSource.contradb,
+              externalId: '9',
+              payload: '{}',
+            ),
+          ),
+          verdict: DedupeVerdict.ambiguous(const [
+            DedupeCandidate(danceId: 'b', score: 1, confident: true),
+            DedupeCandidate(danceId: 'x', score: 0.8),
+            DedupeCandidate(danceId: 'a', score: 1, confident: true),
+          ]),
+        ),
+        now: stamp,
+        ambiguousResolution: null,
+        defaultTagIds: const [],
+        importFailedReason: UrlFetchFailureReason.contraDbImportFailed,
+        debugLabel: 'test',
+      );
+
+      expect(result.kind, OnlineImportKind.needsConfidentMatchChoice);
+      expect(result.confidentMatchIds, ['b', 'a']);
+      expect(result.danceId, isNull);
+      expect(await repos.dances.listAll(), hasLength(2));
+    });
+
+    testWidgets('Cancel returns null and writes nothing', (tester) async {
+      final (:repos, :run) = await pump(tester);
+      await tester.tap(
+        find.byKey(const ValueKey('online-import-confident-match-cancel')),
+      );
+
+      expect(await run(), isNull);
+      expect(await repos.dances.listAll(), hasLength(2));
     });
   });
 

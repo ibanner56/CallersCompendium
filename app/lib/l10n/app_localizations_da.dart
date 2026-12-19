@@ -8174,6 +8174,24 @@ class AppLocalizationsDa extends AppLocalizations {
       'Importér som en ny dans';
 
   @override
+  String get onlineImportConfidentMatchDialogTitle =>
+      'Hvilken af dine danse er det?';
+
+  @override
+  String onlineImportConfidentMatchDialogBody(String incomingTitle) {
+    return 'Mere end én dans i din samling har titlen og forfatteren fra „$incomingTitle“. Vælg den, den skal sammenlignes med, eller importér den som en ny dans.';
+  }
+
+  @override
+  String onlineImportConfidentMatchNoneOffered(String incomingTitle) {
+    return 'Mere end én dans i din samling har titlen og forfatteren fra „$incomingTitle“, og de ligner hinanden fuldstændigt, så ingen af dem kan vælges her. Du kan importere denne som en ny dans.';
+  }
+
+  @override
+  String get onlineImportConfidentMatchWithheld =>
+      'Nogle af dem ligner hinanden fuldstændigt, så de tilbydes ikke her. Du kan stadig importere denne som en ny dans.';
+
+  @override
   String get onlineAttributionCallersBox => 'Fra The Caller\'s Box (online)';
 
   @override

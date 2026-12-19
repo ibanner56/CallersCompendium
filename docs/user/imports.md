@@ -1460,6 +1460,15 @@ watches for matches:
   replaces the existing dance with the incoming version, including your edits
   and tags (and its rating, if the incoming record carries one), but keeps its
   custom fields, its place in your programs and its calling history.
+
+  If **several of your dances** have the online dance's title and author, the
+  online import first asks **Which of your dances is this?** and lists each
+  one, with its credit, how many figures it has, and where it came from when
+  their titles are the same. Pick one, and the usual question is asked about
+  that dance: its figures are compared with the online version's, and **Same
+  dance** replaces exactly that dance, which **Undo** puts back. Or choose
+  **Import as a new dance**. Dances that look exactly alike are not listed,
+  for the same reason as in the review.
 - **A record with no figures.** Some sources send a dance without its figures —
   The Caller's Box does when the choreographer has not allowed them to be
   shared. Replacing one of your dances with such a record would erase its
