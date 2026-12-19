@@ -1,4 +1,6 @@
+import 'package:flutter/gestures.dart' show GestureBinding, PointerDownEvent;
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart' show HardwareKeyboard, KeyDownEvent;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_breakpoints.dart';
@@ -28,9 +30,11 @@ Widget adaptiveExtendedFab(
   String? semanticLabel,
 }) {
   final short = AppBreakpoints.isShort(context);
+  // The key goes on the outermost widget, which Scaffold compares to animate
+  // one button into another.
   return FabFocusClearance(
+    key: key,
     child: FloatingActionButton.extended(
-      key: key,
       heroTag: heroTag,
       onPressed: onPressed,
       isExtended: !short,
@@ -51,7 +55,12 @@ Widget adaptiveExtendedFab(
 /// move the list. Where the list cannot scroll that far (its last rows, which
 /// [AppSpacing.fabClearance] usually clears), it scrolls as far as it can,
 /// which the maintainer accepted. Focus on another page (a dialog over this
-/// one) or on the button itself is left alone.
+/// one) or on the button itself is left alone, and so is everything while the
+/// button is hidden (a tab the shell keeps alive but does not show).
+///
+/// "From the keyboard" is the highlight mode plus the latest input: a mouse
+/// leaves a desktop in keyboard highlight mode, so focus that follows a press
+/// of any pointer (a click into a field under the button) moves nothing.
 class FabFocusClearance extends StatefulWidget {
   const FabFocusClearance({super.key, required this.child});
 
@@ -62,9 +71,33 @@ class FabFocusClearance extends StatefulWidget {
 }
 
 class _FabFocusClearanceState extends State<FabFocusClearance> {
+  /// Whether the latest input, app-wide, was a key rather than a pointer
+  /// press. True until either arrives, so focus moved by code at start-up
+  /// in keyboard highlight mode still counts as the keyboard's.
+  static bool _lastInputWasKey = true;
+  static bool _tracking = false;
+
+  static void _track() {
+    if (_tracking) return;
+    _tracking = true;
+    HardwareKeyboard.instance.addHandler((event) {
+      if (event is KeyDownEvent) _lastInputWasKey = true;
+      return false;
+    });
+    GestureBinding.instance.pointerRouter.addGlobalRoute((event) {
+      if (event is PointerDownEvent) _lastInputWasKey = false;
+    });
+  }
+
+  /// Whether this button is on show: an IndexedStack reports its hidden
+  /// children through [Visibility.of]. Read in [build], where depending on it
+  /// is allowed.
+  bool _visible = true;
+
   @override
   void initState() {
     super.initState();
+    _track();
     FocusManager.instance.addListener(_onFocusChange);
   }
 
@@ -75,7 +108,9 @@ class _FabFocusClearanceState extends State<FabFocusClearance> {
   }
 
   void _onFocusChange() {
-    if (FocusManager.instance.highlightMode != FocusHighlightMode.traditional) {
+    if (FocusManager.instance.highlightMode != FocusHighlightMode.traditional ||
+        !_lastInputWasKey ||
+        !_visible) {
       return;
     }
     final node = FocusManager.instance.primaryFocus;
@@ -87,7 +122,9 @@ class _FabFocusClearanceState extends State<FabFocusClearance> {
   }
 
   void _clear(FocusNode node) {
-    if (!mounted || node != FocusManager.instance.primaryFocus) return;
+    if (!mounted || !_visible || node != FocusManager.instance.primaryFocus) {
+      return;
+    }
     final focused = node.context;
     if (focused == null || !focused.mounted) return;
     // The button itself, or something inside it.
@@ -120,5 +157,8 @@ class _FabFocusClearanceState extends State<FabFocusClearance> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    _visible = Visibility.of(context);
+    return widget.child;
+  }
 }

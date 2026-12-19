@@ -53,7 +53,10 @@ Future<void> _pump(WidgetTester tester) async {
 /// The trailing button of the last row whose button sits, at least partly,
 /// under the floating button.
 int _coveredRow(WidgetTester tester) {
-  final fab = tester.getRect(find.byKey(const ValueKey('fab')));
+  // A hidden tab's button counts as offstage, and is still laid out.
+  final fab = tester.getRect(
+    find.byKey(const ValueKey('fab'), skipOffstage: false),
+  );
   for (var i = _rows - 1; i >= 0; i--) {
     final button = find.byKey(ValueKey('trailing-$i'));
     if (button.evaluate().isEmpty) continue;
