@@ -9,7 +9,7 @@
     "changed": [
       "The dance page fits its tags on one line, with \"+N more\" to show the rest, as a Collection row does.",
       "A related dance with a note now shows as \"Title — note\", and a screen reader reads the two together, instead of the note taking the title's place.",
-      "A hey's options are named in plain words, such as \"starts in the center\" and \"until meeting\", in your language, wherever they appear: the figure editor, the **Advanced** search panel and the glossary."
+      "A hey's options are named in plain words, such as \"starts in the center\" and \"until meeting\", in your language, wherever they appear: the figure editor, the Advanced search panel and the glossary."
     ],
     "fixed": [
       "A related-dance row now saves the dance it shows. Enter picks the first suggestion, in the phone picker too; changing the text after picking clears the dance; and Save stops on a row with no dance picked instead of quietly dropping it. A blank row is still dropped.",
