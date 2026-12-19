@@ -1805,6 +1805,10 @@ void main() {
     );
     await tester.enterText(find.byKey(const ValueKey('title-field')), '');
     await tester.pumpAndSettle();
+    // Leave the emptied title: a focused field keeps its list item built,
+    // which would hide a reveal that let the lazy list drop it.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('save-dance')));
     await tester.pumpAndSettle();
