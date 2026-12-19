@@ -5908,17 +5908,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get callingHistoryMarked => 'Gemarkeerd als uitgevoerd';
-
-  @override
-  String callingHistoryMarkedSome(int marked, int count) {
-    return '$marked van $count gemarkeerd als uitgevoerd';
-  }
-
-  @override
-  String get callingHistoryUnmarked => 'Niet gemarkeerd als uitgevoerd';
-
-  @override
   String get callingHistoryAbout => 'Over callerhistorie';
 
   @override

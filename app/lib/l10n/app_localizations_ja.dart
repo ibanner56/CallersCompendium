@@ -5612,17 +5612,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get callingHistoryMarked => '実施済みマークあり';
-
-  @override
-  String callingHistoryMarkedSome(int marked, int count) {
-    return '$count件中$marked件に実施済みマークあり';
-  }
-
-  @override
-  String get callingHistoryUnmarked => '実施済みマークなし';
-
-  @override
   String get callingHistoryAbout => 'コーリング履歴について';
 
   @override
