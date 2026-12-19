@@ -704,7 +704,7 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
     keyboard focus under the button is scrolled clear of it, with a small
     gap (`FabFocusClearance`; maintainer, 2026-12-18, #3122). At the very
     end of a list that may not be possible, which the maintainer accepted;
-    focus from touch does not move the list.
+    focus from touch, or from a mouse click, does not move the list.
   - **New.** A full-screen manager (Collection, Programs, venues, custom
     fields, your figures, shorthands) floats New once it has a list, and the
     Theme screen floats **Custom theme** above its themes; a list inside a
