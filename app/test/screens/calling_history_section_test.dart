@@ -630,8 +630,12 @@ void main() {
 
   group('a program that holds the dance more than once (#3122 P6)', () {
     // Maintainer ruling 2026-12-19: one row per program, "×N" only when N>1.
-    // The counts are unchanged: the venue summary and the ×N still count every
-    // slot, so collapsing the rows must not collapse the arithmetic.
+    // N is the program's appearances that count toward the calling history
+    // under the settings in force, with no mark line: "Just report the ones
+    // which count for that users calling history, don't try to qualify or
+    // elaborate." The totals are unchanged: the venue summary still counts
+    // every counted slot, so collapsing the rows must not collapse the
+    // arithmetic.
     Future<void> seed(
       CompendiumRepositories repos, {
       required List<DateTime?> marks,
@@ -679,21 +683,73 @@ void main() {
       expect(find.text('×3'), findsOneWidget);
       // A program that holds the dance once carries no ×1.
       expect(find.text('×1'), findsNothing);
-      expect(find.text('2 of 3 marked performed'), findsOneWidget);
       expect(find.text('Called 4 times at Town Hall'), findsOneWidget);
     });
 
-    testWidgets('a row whose slots are all marked, or none, says so plainly', (
-      tester,
-    ) async {
+    /// Any form of the mark line a row once carried.
+    Finder markLine() => find.textContaining(
+      RegExp(r'^(Not marked performed|Marked performed|\d+ of \d+ marked)'),
+    );
+
+    testWidgets('with Require "mark performed" off, ×N counts every slot and '
+        'the row says nothing about marks', (tester) async {
+      final repos = openTestRepositories();
+      await seed(repos, marks: [marked, null, marked]);
+
+      await pumpSection(tester, repos);
+
+      final row = find.ancestor(
+        of: find.text('Autumn Ball'),
+        matching: find.byType(CallingHistoryRow),
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('×3')),
+        findsOneWidget,
+      );
+      expect(find.descendant(of: row, matching: markLine()), findsNothing);
+    });
+
+    testWidgets('with Require "mark performed" on, ×N counts only the marked '
+        'slots and the row says nothing about marks', (tester) async {
+      final repos = openTestRepositories();
+      await seed(repos, marks: [marked, null, marked]);
+
+      await pumpSection(tester, repos, performedOnly: true);
+
+      // Spring Social's only slot is unmarked, so it does not count: no row,
+      // as for any program that does not count.
+      expect(historyRows(), findsOneWidget);
+      expect(find.text('Spring Social'), findsNothing);
+      expect(find.text('×2'), findsOneWidget);
+      expect(find.text('×3'), findsNothing);
+      expect(markLine(), findsNothing);
+      // The total is the same counted slots.
+      expect(find.text('Called 2 times at Town Hall'), findsOneWidget);
+    });
+
+    testWidgets('with Require "mark performed" on, one counted slot of three '
+        'shows no ×N', (tester) async {
+      final repos = openTestRepositories();
+      await seed(repos, marks: [null, marked, null]);
+
+      await pumpSection(tester, repos, performedOnly: true);
+
+      expect(historyRows(), findsOneWidget);
+      expect(find.text('Autumn Ball'), findsOneWidget);
+      expect(find.textContaining('×'), findsNothing);
+      expect(markLine(), findsNothing);
+    });
+
+    testWidgets('a row whose slots are all marked, or none, says nothing '
+        'about marks', (tester) async {
       final repos = openTestRepositories();
       await seed(repos, marks: [marked, marked]);
 
       await pumpSection(tester, repos);
 
       expect(historyRows(), findsNWidgets(2));
-      expect(find.text('Marked performed'), findsOneWidget);
-      expect(find.text('Not marked performed'), findsOneWidget);
+      expect(find.textContaining('marked performed'), findsNothing);
+      expect(find.textContaining('Marked performed'), findsNothing);
       expect(find.text('×2'), findsOneWidget);
     });
 
@@ -727,7 +783,8 @@ void main() {
       expect(historyRows(), findsOneWidget);
       expect(find.textContaining('Marked date: '), findsOneWidget);
       expect(find.textContaining('Program last edited: '), findsNothing);
-      expect(find.text('1 of 2 marked performed'), findsOneWidget);
+      expect(find.text('×2'), findsOneWidget);
+      expect(find.textContaining('marked performed'), findsNothing);
     });
 
     testWidgets('a collapsed row sits where the date it shows puts it', (
@@ -785,8 +842,8 @@ void main() {
       expect(
         find.bySemanticsLabel(
           RegExp(
-            r'^Open program: Autumn Ball, .*3 counted appearances.*'
-            r'2 of 3 marked performed$',
+            r'^Open program: Autumn Ball, 3 counted appearances, '
+            r'Event date: [^,]+, Town Hall$',
           ),
         ),
         findsOneWidget,
@@ -1190,7 +1247,9 @@ void main() {
     );
   });
 
-  testWidgets('history names each date source and independent performed mark', (
+  // A row names where its date comes from, and nothing more about marks
+  // (maintainer ruling 2026-12-19: "don't try to qualify or elaborate").
+  testWidgets('history names each date source, with no mark line', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
@@ -1212,7 +1271,6 @@ void main() {
             : hasMark
             ? 'Marked date: 26/10/2026'
             : 'Program last edited: 28/10/2026';
-        final markLabel = hasMark ? 'Marked performed' : 'Not marked performed';
         String? opened;
         await tester.pumpWidget(
           MaterialApp(
@@ -1238,10 +1296,10 @@ void main() {
           ),
         );
         expect(find.text('$dateLabel · Town Hall'), findsOneWidget);
-        expect(find.text(markLabel), findsOneWidget);
+        expect(find.textContaining('arked performed'), findsNothing);
         expect(
           find.bySemanticsLabel(
-            'Open program: Autumn Ball, $dateLabel, Town Hall, $markLabel',
+            'Open program: Autumn Ball, $dateLabel, Town Hall',
           ),
           findsOneWidget,
         );

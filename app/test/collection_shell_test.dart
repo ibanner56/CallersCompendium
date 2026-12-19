@@ -1767,6 +1767,46 @@ void main() {
       expect(find.byKey(notice), findsNothing);
     });
 
+    // Maintainer, 2026-12-19: when the list is scrolled, the notice can sit
+    // above the rows in view. A screen reader is told; nothing visible
+    // changes, and the list does not scroll to it.
+    testWidgets('a screen reader is told once, even when the list is scrolled '
+        'past the notice', (tester) async {
+      final repos = openTestRepositories();
+      for (var i = 0; i < 40; i++) {
+        final n = '$i'.padLeft(2, '0');
+        await repos.dances.create(_dance(id: 'd$n', title: 'Aa Dance $n'));
+      }
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance');
+      final list = find.descendant(
+        of: find.byType(DanceListScreen),
+        matching: find.byType(CustomScrollView),
+      );
+      await tester.drag(list.first, const Offset(0, -1500));
+      await tester.pumpAndSettle();
+      final scrolled = tester.getTopLeft(list.first).dy;
+      tester.takeAnnouncements();
+
+      await saveNewDance(tester, 'Zz Unrelated');
+
+      const message =
+          'Not in these results: Zz Unrelated. '
+          'Your search or filters leave it out.';
+      expect(
+        tester.takeAnnouncements().where((a) => a.message == message),
+        hasLength(1),
+      );
+      // Nothing visible moved: the notice is above the rows in view, and
+      // the list was not scrolled back to it.
+      expect(
+        tester.getBottomLeft(find.byKey(notice)).dy,
+        lessThanOrEqualTo(scrolled),
+      );
+      expect(_listRow('d00'), findsNothing);
+    });
+
     testWidgets('a new dance the search lists gets no notice', (tester) async {
       final repos = openTestRepositories();
       await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
