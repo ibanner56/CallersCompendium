@@ -211,6 +211,13 @@ walkthrough when you are calling a program and otherwise only leaves full screen
 does, asking first while **Confirm before leaving Perform mode** is on
 ([Settings ▸ Program ▸ Perform mode](./settings.md#perform-mode)).
 
+**Moving with Tab.** When **Tab** or an arrow key moves the keyboard focus to a
+row hidden under a screen's floating button, such as **New dance**, the list
+scrolls so the row sits clear of the button. On the very last rows of a list
+there may not be room. In **Settings**' search, **Enter** on a result moves the
+keyboard focus to that setting
+([Finding Settings](./settings.md#finding-settings)).
+
 **Right-click.** On a computer, right-click a dance in the **Collection**, or a
 program in **Programs**, to open its **⋮** menu.
 
