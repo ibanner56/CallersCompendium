@@ -1762,6 +1762,64 @@ void main() {
     }
   });
 
+  // A Save with a blank title and a bad custom number shows the title first:
+  // going down to the number would let the lazy list drop the title, whose
+  // error would then not show until the next Save (#3120 review N1).
+  testWidgets('a blank title is shown before a bad custom number further down', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    // ignore: unused_result
+    await repos.customFieldDefs.upsert(
+      CustomFieldDef(
+        id: 'f-num',
+        key: 'number',
+        label: 'Number',
+        type: CustomFieldType.number,
+      ),
+    );
+    await repos.dances.create(
+      _dance(
+        id: 'legacy',
+        title: 'Legacy',
+        figures: [
+          for (var i = 0; i < 40; i++)
+            Figure(move: 'balance', params: const {'beats': 4}),
+        ],
+      ),
+    );
+    await repos.db.customUpdate(
+      'INSERT INTO ${repos.db.customFieldValues.actualTableName} '
+      '(dance_id, field_id, value_text, value_num) VALUES (?, ?, NULL, 1e400)',
+      variables: [
+        drift.Variable.withString('legacy'),
+        drift.Variable.withString('f-num'),
+      ],
+      updates: {repos.db.customFieldValues},
+    );
+    await _pumpEditor(
+      tester,
+      repos,
+      danceId: 'legacy',
+      surfaceSize: const Size(600, 500),
+    );
+    await tester.enterText(find.byKey(const ValueKey('title-field')), '');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('save-dance')));
+    await tester.pumpAndSettle();
+
+    expect((await repos.dances.getById('legacy'))!.title, 'Legacy');
+    final title = find.byKey(const ValueKey('title-field'));
+    expect(
+      find.descendant(of: title, matching: find.text('Title is required')),
+      findsOneWidget,
+    );
+    final viewport = tester.getRect(find.byType(ListView).first);
+    expect(tester.getRect(title).top, greaterThanOrEqualTo(viewport.top));
+    expect(tester.getRect(title).bottom, lessThanOrEqualTo(viewport.bottom));
+  });
+
   testWidgets(
     'legacy invalid custom number blocks save before its section mounts',
     (tester) async {

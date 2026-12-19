@@ -618,10 +618,13 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
     // of the form's lazy list, which may not have built them; `validate()`
     // cannot ask a field that is not built, nor can the form scroll to it. So
     // the list is first scrolled until they are, and the save runs again
-    // there to show the error on the field itself (#3120, F15 and F24).
+    // there to show the error on the field itself (#3120, F15 and F24). Not
+    // while the title or setup panel is invalid too: that error, at the top,
+    // is shown first, and the message there names the field further down.
     if (!detailsRevealed &&
         (hasInvalidCustomFieldNumber || hasUnresolvedRelatedDance) &&
-        !isBuiltUnder(_formKey, const ValueKey('more-details-tile'))) {
+        !isBuiltUnder(_formKey, const ValueKey('more-details-tile')) &&
+        !_firstItemInvalid()) {
       unawaited(_revealMoreDetailsAndSave());
       return;
     }
