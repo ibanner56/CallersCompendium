@@ -227,6 +227,21 @@ list (text)**, **Copy set list**, or **Export / print PDF**, the app asks
   the two would not read back as two figures (a hey or a mad robin, whose
   wording has a comma, or an unrecognized figure).
 
+In the PDF, each dance's card starts with its number from the set list, such
+as "3. Petronella", so you can find it from its line. An alternate's card
+says "Alternate" instead, and a dance in two slots is labelled by the first,
+as its calling card is.
+A card that fits on one page is never split: when it would run past the
+bottom of a page, the whole card starts on the next one. A card longer than a
+page continues on the next page under its number and title with "(continued)",
+such as "3. Petronella (continued)", so you can always tell whose figures
+you're reading. It breaks
+between two figures, carrying at least two of them over, or after its figures.
+A phrase label (such as *B1*) stays on the same page as the figure under it, in
+a single dance's PDF too. Only very long text can break elsewhere: figure notes
+long enough that two figures no longer fit on one page, and calling notes or a
+walkthrough longer than a page.
+
 A program's [times](./programs.md#times) appear in the set list too: the
 dance's start and end beside the date, such as "7:30 PM–10:30 PM", with
 "(next day)" when it ends after midnight, and the **Beginner lesson** on its

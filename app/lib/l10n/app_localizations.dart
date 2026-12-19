@@ -11758,6 +11758,12 @@ abstract class AppLocalizations {
   /// **'Page {page} of {pages}'**
   String exportPageOfPages(int page, int pages);
 
+  /// Top of a page in the set-list PDF's figures section when a dance's figures run on from the page before: the dance's number and title (as printed on its card, e.g. '3. Petronella', or 'Alternate: Petronella' for an alternate) followed by a word saying it is continued.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} (continued)'**
+  String exportContinuedTitle(String title);
+
   /// Label for the beginner lesson's time on an exported set list (text and PDF), followed by the label separator and the time, e.g. 'Lesson: 7:00 PM'.
   ///
   /// In en, this message translates to:

@@ -75,6 +75,7 @@ ProgramExportLabels programExportLabels(AppLocalizations l10n) =>
       endsAt: l10n.exportEndsAt,
       nextDay: l10n.exportNextDay,
       breakLabel: l10n.programsBreakSlotLabel,
+      continued: l10n.exportContinuedTitle,
     );
 
 ProgramMatrixExportLabels programMatrixExportLabels(AppLocalizations l10n) =>

@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_keep_together.dart';
+import 'pdf_layout_probe.dart';
 import 'pdf_page_furniture.dart';
 import 'program_figure_widgets.dart';
 import 'program_pdf.dart';
@@ -22,7 +24,8 @@ import 'program_pdf.dart';
 /// It reuses the bundled Unicode font theme from the program export
 /// ([loadProgramPdfTheme]) so accents, curly quotes and the `¶` progression
 /// marker render correctly, and paginates automatically via [pw.MultiPage] for
-/// a long card.
+/// a long card, keeping each phrase heading on the same page as its first move
+/// ([buildFigureWidgets], #3132).
 ///
 /// The caller resolves and passes in the display strings the app owns
 /// ([authorNames], [interpreterNames], [formationLabel], [levelLabel],
@@ -41,7 +44,8 @@ import 'program_pdf.dart';
 /// cards lay out. Defaults to
 /// [DanceShareField.allExceptTunes]: every block this builder rendered
 /// before the picker existed, plus the meter, key and Barnes lines.
-/// [pageFormat] defaults to A4.
+/// [pageFormat] defaults to A4. [layoutProbe] (tests only) records the page
+/// each figure line lands on.
 Future<Uint8List> buildDancePdf(
   Dance dance, {
   required Dialect dialect,
@@ -57,6 +61,7 @@ Future<Uint8List> buildDancePdf(
   Set<DanceShareField> fields = DanceShareField.allExceptTunes,
   List<String> sourceLines = const [],
   PdfPageFormat pageFormat = PdfPageFormat.a4,
+  @visibleForTesting PdfLayoutProbe? layoutProbe,
 }) async {
   final fig = renderer ?? FigureRenderer(shippedTaxonomies.anyForm);
   final resolvedTheme = theme ?? await loadProgramPdfTheme();
@@ -89,6 +94,25 @@ Future<Uint8List> buildDancePdf(
         dialect,
         labels,
         canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        fitter: PdfBlockFitter(
+          context,
+          width: pageFormat.availableWidth,
+          available:
+              pageFormat.availableHeight -
+              pdfMeasuredHeight(
+                context,
+                pdfRunningHeaderContent(content.title),
+                pageFormat.availableWidth,
+              ) -
+              pdfMeasuredHeight(
+                context,
+                pdfPageFooterContent(labels.pageOf(999, 999)),
+                pageFormat.availableWidth,
+              ) -
+              // Rounding slack: a block measured as fitting must fit.
+              1,
+        ),
+        probe: layoutProbe,
       ),
     ),
   );
@@ -99,6 +123,7 @@ Future<Uint8List> buildDancePdf(
 /// Lays out a [DanceCardContent] as the single-dance PDF's widgets. Layout
 /// only: every gating and dialect decision was made when [content] was built.
 /// Exposed so tests can assert on what is laid out rather than on PDF bytes.
+/// [fitter] keeps each phrase heading with its first move ([buildFigureWidgets]).
 @visibleForTesting
 List<pw.Widget> danceCardWidgets(
   Dance dance,
@@ -107,6 +132,8 @@ List<pw.Widget> danceCardWidgets(
   Dialect dialect,
   DanceExportLabels labels, {
   bool canonicalizeDiscouragedTerms = false,
+  PdfBlockFitter? fitter,
+  PdfLayoutProbe? probe,
 }) {
   pw.Widget heading(String text) => pw.Text(
     text,
@@ -143,6 +170,8 @@ List<pw.Widget> danceCardWidgets(
         content.dialect,
         labels,
         canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        fitter: fitter,
+        probe: probe,
       ),
     ],
     if (content.callingNotes case final notes?) ...[
