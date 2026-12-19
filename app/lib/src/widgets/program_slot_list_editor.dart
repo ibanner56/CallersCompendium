@@ -611,8 +611,9 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
   /// Asks where the alternate at [index], taken out of its stack at stack
   /// boundary [gap], goes: a primary of its own there, or an alternate of the
   /// dance just above the boundary. That second choice is offered only when
-  /// the stack above is another stack, led by a primary other than the break.
-  /// Cancel leaves the program as it was.
+  /// the stack above is another stack, led by a primary other than the break,
+  /// and the slot moved is not itself a break (#3121 F11). Cancel leaves the
+  /// program as it was.
   Future<void> _moveAlternateOut(int index, int gap) async {
     final slots = widget.slots;
     final slot = slots[index];

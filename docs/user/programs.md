@@ -428,9 +428,9 @@ A program is made of three kinds of slots:
   the evening into sections; see the [matrix](#check-your-evening-with-the-matrix).
 - **[Alts](./glossary.md#alt)**: an alternate dance you might call instead of
   the one above it. Choose **Mark as alternate** from a slot's **…** menu, and
-  **Make primary** to make it a planned dance again. An alt is indented under its planned dance and
-  marked with an icon and text, never color alone. A break can't be made an
-  alternate.
+  **Make primary** to make it a planned dance again. An alt is indented under
+  its planned dance and marked with an icon and text, never color alone. A
+  break can't be made an alternate.
 
 An alternate's **…** menu has two ways to make it a planned dance:
 
@@ -442,9 +442,12 @@ An alternate's **…** menu has two ways to make it a planned dance:
   becomes the planned dance and B its alternate, giving
   *1 A · 2 C (alternates B and D) · 3 E*.
 
-Unticking **Alternate dance** in **Edit slot** swaps the same way. An
-alternate with no planned dance above it, or under a break, has nothing to swap
-with: it offers only **Make primary**.
+Unticking **Alternate dance** in **Edit slot** swaps the same way when the
+alternate has a planned dance to swap with, and makes it primary when it has
+not. An alternate with no planned dance above it, one under a break, and a
+break saved as an alternate have nothing to swap with: they offer only
+**Make primary**. Retyping an alternate as a break makes it a planned slot,
+as **Make primary** does.
 
 The builder numbers the dances the way the set list does: alternates show
 **ALT**, and a break has no number.

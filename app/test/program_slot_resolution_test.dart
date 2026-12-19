@@ -6,12 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/program_editor_screen.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/widgets/program_matrix_table.dart';
 
 import 'support/l10n_harness.dart';
-import 'support/test_repositories.dart';
-import 'package:compendium_app/src/theme/app_theme.dart';
 import 'support/real_fonts.dart';
+import 'support/test_repositories.dart';
 
 final _now = DateTime.utc(2026, 1, 1);
 
