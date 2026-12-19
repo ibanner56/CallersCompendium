@@ -294,7 +294,7 @@ void main() {
               ruleMarkers: const {
                 'b': SlotRuleMarker(ifCalled: false, rules: []),
               },
-              onReorder: (_, _) {},
+              onReorder: (_) {},
               onSlotChanged: (_, _) {},
               onPromoteAlternate: (_, _) {},
               onRemove: (_) {},
@@ -343,7 +343,7 @@ void main() {
               mixerFor: (_) => false,
               insertionTargetSlotIds: const {'b', 'p'},
               onFillPlaceholder: (_) {},
-              onReorder: (_, _) {},
+              onReorder: (_) {},
               onSlotChanged: (_, _) {},
               onPromoteAlternate: (_, _) {},
               onRemove: (_) {},
