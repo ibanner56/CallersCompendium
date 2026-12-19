@@ -697,6 +697,39 @@ void main() {
       expect(find.text('×2'), findsOneWidget);
     });
 
+    testWidgets('an undated program shows the date of its marked slot', (
+      tester,
+    ) async {
+      // Undated, a marked slot is dated when it was marked and an unmarked
+      // one when the program was last edited, which sorts first. The row
+      // dates the program by its call, not by the later edit.
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Autumn Ball',
+          updatedAt: DateTime.utc(2026, 10, 9, 12),
+          slots: [
+            ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
+            ProgramSlot(
+              id: 's2',
+              position: 1,
+              danceId: 'd1',
+              performedAt: DateTime.utc(2026, 10, 3, 12),
+            ),
+          ],
+        ),
+      );
+
+      await pumpSection(tester, repos);
+
+      expect(historyRows(), findsOneWidget);
+      expect(find.textContaining('Marked date: '), findsOneWidget);
+      expect(find.textContaining('Program last edited: '), findsNothing);
+      expect(find.text('1 of 2 marked performed'), findsOneWidget);
+    });
+
     testWidgets('a screen reader hears the program once, with its count', (
       tester,
     ) async {
