@@ -708,8 +708,10 @@ void main() {
 
       expect(
         find.bySemanticsLabel(
-          RegExp(r'^Open program: Autumn Ball, .*3 counted appearances.*'
-              r'2 of 3 marked performed$'),
+          RegExp(
+            r'^Open program: Autumn Ball, .*3 counted appearances.*'
+            r'2 of 3 marked performed$',
+          ),
         ),
         findsOneWidget,
       );
@@ -1254,18 +1256,30 @@ void main() {
             'marked-alt',
             if (!performedOnly && !requireDate) 'unattributed',
           };
-          final rows = tester.widgetList<CallingHistoryRow>(
-            find.byType(CallingHistoryRow),
-          );
-          expect(rows.map((row) => row.record.slotId).toSet(), expected);
+          // One row per program (#3122 P6, maintainer ruling 2026-12-19),
+          // whose slot count still counts every slot the rules let in, so the
+          // rows add up to the same total the Collection's ×N shows.
+          final rows = tester
+              .widgetList<CallingHistoryRow>(find.byType(CallingHistoryRow))
+              .toList();
+          final slotsByProgram = {
+            for (final row in rows) row.record.programId: row.slotCount,
+          };
+          expect(slotsByProgram, {
+            'dated':
+                expected.length - (expected.contains('unattributed') ? 1 : 0),
+            if (expected.contains('unattributed')) 'undated': 1,
+          });
           expect(
             counts.countFor(performedOnly, requireEventDate: requireDate),
             expected.length,
           );
-          expect(find.text('Other caller'), findsNothing);
-          await tester.tap(
-            find.byKey(const ValueKey('calling-history-marked-alt')),
+          expect(
+            rows.fold<int>(0, (sum, row) => sum + row.slotCount),
+            expected.length,
           );
+          expect(find.text('Other caller'), findsNothing);
+          await tester.tap(find.text('Dated'));
           expect(opened, 'dated');
         }
       }

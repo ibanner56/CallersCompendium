@@ -5836,6 +5836,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get callingHistoryMarked => 'Marked performed';
 
   @override
+  String callingHistoryMarkedSome(int marked, int count) {
+    return '$marked of $count marked performed';
+  }
+
+  @override
   String get callingHistoryUnmarked => 'Not marked performed';
 
   @override

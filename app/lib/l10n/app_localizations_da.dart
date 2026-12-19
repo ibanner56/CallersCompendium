@@ -5877,6 +5877,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get callingHistoryMarked => 'Markeret som fremført';
 
   @override
+  String callingHistoryMarkedSome(int marked, int count) {
+    return '$marked af $count markeret som fremført';
+  }
+
+  @override
   String get callingHistoryUnmarked => 'Ikke markeret som fremført';
 
   @override

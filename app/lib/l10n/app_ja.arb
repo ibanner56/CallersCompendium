@@ -5844,6 +5844,10 @@
   "@callingHistoryMarked": {
     "x-sourceSha256": "1911f06f06f2f6fb6cff7a2e79d8ecb1826022f83d0cf44254413c364c172871"
   },
+  "callingHistoryMarkedSome": "{count}件中{marked}件に実施済みマークあり",
+  "@callingHistoryMarkedSome": {
+    "x-sourceSha256": "52f477598e0e679b7d42cf3b249a03cda8d856771557de7e1637fe6871ae72f1"
+  },
   "callingHistoryUnmarked": "実施済みマークなし",
   "@callingHistoryUnmarked": {
     "x-sourceSha256": "23645f50e8fd38049c08b79c0a782e34e4e31c353ff84659d0921be810ccfedb"

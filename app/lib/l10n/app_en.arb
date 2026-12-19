@@ -7677,6 +7677,20 @@
   "@callingHistoryMarked": {
     "description": "A performed mark exists on this program slot."
   },
+  "callingHistoryMarkedSome": "{marked} of {count} marked performed",
+  "@callingHistoryMarkedSome": {
+    "description": "On one calling-history row that stands for several slots of the same program holding this dance: how many of those slots carry a performed mark. Some, but not all, are marked.",
+    "placeholders": {
+      "marked": {
+        "type": "int",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "callingHistoryUnmarked": "Not marked performed",
   "@callingHistoryUnmarked": {
     "description": "No performed mark exists. Does not assert that the dance was not performed or that it is planned."

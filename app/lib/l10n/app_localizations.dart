@@ -8885,6 +8885,12 @@ abstract class AppLocalizations {
   /// **'Marked performed'**
   String get callingHistoryMarked;
 
+  /// On one calling-history row that stands for several slots of the same program holding this dance: how many of those slots carry a performed mark. Some, but not all, are marked.
+  ///
+  /// In en, this message translates to:
+  /// **'{marked} of {count} marked performed'**
+  String callingHistoryMarkedSome(int marked, int count);
+
   /// No performed mark exists. Does not assert that the dance was not performed or that it is planned.
   ///
   /// In en, this message translates to:

@@ -361,16 +361,18 @@ class _CallingHistorySectionState extends State<CallingHistorySection> {
                 ),
               )
             else
-              for (final record in history.records)
+              for (final slots in groupCallingHistoryByProgram(history.records))
                 CallingHistoryRow(
-                  key: ValueKey('calling-history-${record.slotId}'),
-                  record: record,
+                  key: ValueKey('calling-history-${slots.first.slotId}'),
+                  record: slots.first,
+                  slotCount: slots.length,
+                  markedCount: slots.where((r) => r.performedAt != null).length,
                   venueLabel: resolveVenueLabelParts(
-                    record.venueId,
-                    record.venue,
+                    slots.first.venueId,
+                    slots.first.venue,
                     _venuesById,
                   ),
-                  onTap: () => widget.onOpenProgram(record.programId),
+                  onTap: () => widget.onOpenProgram(slots.first.programId),
                 ),
             if (venueCounts.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
@@ -451,17 +453,49 @@ DateTime Function(DateTime instant) callingHistoryToLocal = _toLocal;
 
 DateTime _toLocal(DateTime instant) => instant.toLocal();
 
-/// One counted slot: program, date-source and mark evidence, and venue.
-/// Tapping opens the program; absence of a mark does not mean not performed.
+/// [records] gathered into one list per program, in the order each program
+/// first appears, so a program that holds the dance in several slots shows as
+/// one row (#3122 P6, maintainer ruling 2026-12-19). Each list keeps its
+/// records' order, so its first record is the one the history ordered first.
+///
+/// Only the rows are grouped: every count that reads the history (the venue
+/// summary, the half stats, the Collection's ×N) still counts each slot.
+@visibleForTesting
+List<List<DanceCallingRecord>> groupCallingHistoryByProgram(
+  List<DanceCallingRecord> records,
+) {
+  final byProgram = <String, List<DanceCallingRecord>>{};
+  for (final record in records) {
+    (byProgram[record.programId] ??= []).add(record);
+  }
+  return byProgram.values.toList(growable: false);
+}
+
+/// One program's counted slots: program, date-source and mark evidence, and
+/// venue, from [record], the first of them; "×N" when the program holds the
+/// dance in more than one counted slot. Tapping opens the program; absence of
+/// a mark does not mean not performed.
 class CallingHistoryRow extends StatelessWidget {
   const CallingHistoryRow({
     super.key,
     required this.record,
+    this.slotCount = 1,
+    this.markedCount,
     this.venueLabel,
     this.onTap,
   });
 
+  /// The program's first counted slot, which the row's date and venue are
+  /// read from: every slot in one program shares its title, venue and event
+  /// date.
   final DanceCallingRecord record;
+
+  /// How many counted slots of this program hold the dance.
+  final int slotCount;
+
+  /// How many of those [slotCount] slots are marked performed. Null reads it
+  /// from [record], for a row that stands for one slot.
+  final int? markedCount;
 
   /// The venue label to display: the linked [Venue]'s display name when the
   /// program's `venueId` resolves, otherwise the free-text `venue`. Null falls
@@ -487,10 +521,16 @@ class CallingHistoryRow extends StatelessWidget {
         : record.performedAt != null
         ? l10n.callingHistoryMarkedDate(date)
         : l10n.callingHistoryEditedDate(date);
-    final marked = record.performedAt != null;
-    final markLabel = marked
+    // A collapsed row reports its marks in one line (my call in #3122 P6):
+    // all, none, or how many of the slots are marked.
+    final markedSlots = markedCount ?? (record.performedAt != null ? 1 : 0);
+    final marked = markedSlots > 0;
+    final markLabel = markedSlots >= slotCount
         ? l10n.callingHistoryMarked
-        : l10n.callingHistoryUnmarked;
+        : markedSlots == 0
+        ? l10n.callingHistoryUnmarked
+        : l10n.callingHistoryMarkedSome(markedSlots, slotCount);
+    final repeated = slotCount > 1;
     final venue = (venueLabel ?? record.venue)?.trim();
     final subtitleParts = <String>[
       dateLabel,
@@ -503,7 +543,11 @@ class CallingHistoryRow extends StatelessWidget {
         button: true,
         label: l10n.danceOpenProgramSemantic(
           record.programTitle,
-          [...subtitleParts, markLabel].join(', '),
+          [
+            if (repeated) l10n.collectionCalledBadgeSemantic(slotCount),
+            ...subtitleParts,
+            markLabel,
+          ].join(', '),
         ),
         child: InkWell(
           onTap: onTap,
@@ -518,9 +562,23 @@ class CallingHistoryRow extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          record.programTitle,
-                          style: theme.textTheme.bodyLarge,
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              record.programTitle,
+                              style: theme.textTheme.bodyLarge,
+                            ),
+                            if (repeated)
+                              Text(
+                                l10n.collectionCalledBadge(slotCount),
+                                key: const ValueKey('history-row-slot-count'),
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                          ],
                         ),
                         if (subtitle.isNotEmpty)
                           Text(
