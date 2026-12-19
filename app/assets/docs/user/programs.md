@@ -54,9 +54,11 @@ both), its event date, venue, dance count, and its status: **Draft**,
 included, but a dance you have deleted does not.
 
 The dance count is the number of dances the evening is planned for. Alternates
-and breaks are not counted. A free-text slot such as a waltz counts, because it
-stands in for a dance. The same count appears beside **Slots** in the builder,
-in the summary's set-list heading, and on the **Add to program** sheet.
+and breaks are not counted. A free-text slot such as a waltz is numbered in the
+set list, because it stands in for a dance, so it is counted on its own as a
+note: a program of six dances and a waltz reads **6 dances · 1 note**. The same
+count appears beside **Slots** in the builder, in the summary's set-list
+heading, and on the **Add to program** sheet.
 
 Across the top, a strip shows the current week, with a dot on each day that has
 a program's event date. To choose which day the week starts on, see
@@ -427,7 +429,22 @@ A program is made of three kinds of slots:
 - **[Alts](./glossary.md#alt)**: an alternate dance you might call instead of
   the one above it. Choose **Mark as alternate** from a slot's **…** menu, and
   **Make primary** to undo it. An alt is indented under its planned dance and
-  marked with an icon and text, never color alone.
+  marked with an icon and text, never color alone. A break can't be made an
+  alternate.
+
+An alternate's **…** menu has two ways to make it a planned dance:
+
+- **Make primary** makes it a planned dance of its own, just after its group.
+  The dance it was listed under stays, with any other alternates. For example,
+  with *1 A · 2 B (alternates C and D) · 3 E*, making C primary gives
+  *1 A · 2 B (alternate D) · 3 C · 4 E*.
+- **Swap with primary** trades places with the dance it is listed under: C
+  becomes the planned dance and B its alternate, giving
+  *1 A · 2 C (alternates B and D) · 3 E*.
+
+Unticking **Alternate dance** in **Edit slot** swaps the same way. An
+alternate with no planned dance above it, or under a break, has nothing to swap
+with: it offers only **Make primary**.
 
 The builder numbers the dances the way the set list does: alternates show
 **ALT**, and a break has no number.
@@ -783,6 +800,12 @@ Here is how to read it:
   same named phrase (A1, A2, B1, B2…) even when the beats don't overlap, turn off
   **Flag exact beat overlap only** in
   [Settings ▸ Program ▸ Programs](./settings.md#programs).
+- **Dances with no structured figures.** A dance you have only notes for has
+  no moves to show, which is not the same as having none of them. Its cells show
+  a dash, explained in the legend as **No structured figures**, and screen
+  readers say so instead of "not present". A dance with some figures is not
+  marked, however few. On a narrow screen these dances are listed under their
+  own **No structured figures** heading.
 - **Large text.** Rows and headers grow with your system text size. A title or
   move name that still doesn't fit ends in an ellipsis; press and hold it to
   read it in full.
@@ -1126,7 +1149,11 @@ same way.
   program**. Marking from the summary offers **Undo**.
 - **Every unmarked dance**: choose **Mark all performed** in the builder or on
   the summary, with **Undo**. On a narrow screen it is in the **More actions**
-  (⋮) menu. It skips alternates: mark the ones you called yourself.
+  (⋮) menu. It skips alternates: mark the ones you called yourself. If you
+  had already marked an alternate, its planned dance is now marked too, and
+  both count. The message then says how many positions have both marked, with
+  **Review**, which scrolls to the first of them, beside **Undo**. Clear
+  whichever mark you didn't call.
 
 **Mark all performed** also sets the program's status to **Performed**, so a
 finished gig doesn't stay a Draft. Its **Undo** puts the marks and the status

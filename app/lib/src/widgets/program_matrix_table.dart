@@ -26,7 +26,8 @@ import '../theme/app_breakpoints.dart';
 /// pinned while the body scrolls in both directions. The grid is exposed as a
 /// semantic table: header cells are flagged headers and every data cell
 /// announces `<dance>, <move>: present/not present[, introduced here]`
-/// `[, dance's first figure]`.
+/// `[, dance's first figure]`, or `<dance>, <move>: no structured figures`
+/// on the row of a dance with none (#3121 F9).
 class ProgramMatrixTable extends StatefulWidget {
   const ProgramMatrixTable({
     super.key,

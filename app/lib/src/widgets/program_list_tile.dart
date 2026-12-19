@@ -14,7 +14,8 @@ import 'right_click_menu.dart';
 import '../utils/program_count_label.dart';
 
 /// One Programs list row: title, event date, venue, planned dance count
-/// ([Program.plannedDanceCount]), and a status chip (icon+text). Tapping calls
+/// ([Program.plannedDanceCount], named as dances and notes by
+/// [programCountLabel]), and a status chip (icon+text). Tapping calls
 /// [onTap]; [selected] highlights the row in split-pane mode with a primary bar
 /// down its left edge ([selectedRowShape]). An archived program also shows a
 /// [ProgramArchivedChip]. Mirrors
