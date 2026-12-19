@@ -2099,6 +2099,14 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
           // 80 px bar cannot hold the position + timing lines at large
           // scales.
           height: math.max(80.0, MediaQuery.textScalerOf(context).scale(80)),
+          // 8 px above and below rather than Material's 12, so the
+          // dance-start toggle's "Timing only" caption fits under its 44 px
+          // target (#3130) without a taller bar. Everything else in the
+          // row is centred, so it sits where it did.
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
           child: Row(
             children: [
               _buildPauseButton(),
@@ -2334,32 +2342,57 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// glyph goes outlined → filled, the tooltip/label flips, and the state is
   /// exposed as toggled — same single-node pattern as [_buildPauseButton].
   /// [context] must sit below the stage theme so the colours follow it.
+  ///
+  /// A "Timing only" caption under it says the mark changes nothing but this
+  /// slot's timing cues (#3130). It is part of the button's one semantics
+  /// node, so a screen reader reads it with the button's name rather than as
+  /// a second stop. It wraps, never truncates, within a fixed width, so at a
+  /// large text size it never squeezes the readout beside it.
   Widget _buildDanceStartButton(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final marked = _walkthroughEndedAt != null;
     return MergeSemantics(
       child: Semantics(
         toggled: marked,
-        child: IconButton(
-          key: const ValueKey('perform-dance-start'),
-          tooltip: marked
-              ? l10n.performDanceStartUsed
-              : l10n.performDanceStartUnused,
-          isSelected: marked,
-          icon: const Icon(Icons.music_note_outlined),
-          selectedIcon: const Icon(Icons.music_note),
-          style: IconButton.styleFrom(
-            fixedSize: const Size(44, 44),
-            minimumSize: const Size(44, 44),
-            padding: EdgeInsets.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            shape: const CircleBorder(),
-            foregroundColor: marked ? scheme.onTertiary : scheme.onSurface,
-            backgroundColor: marked ? scheme.tertiary : Colors.transparent,
-            side: marked ? null : BorderSide(color: scheme.outline),
-          ),
-          onPressed: _toggleDanceStart,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              key: const ValueKey('perform-dance-start'),
+              tooltip: marked
+                  ? l10n.performDanceStartUsed
+                  : l10n.performDanceStartUnused,
+              isSelected: marked,
+              icon: const Icon(Icons.music_note_outlined),
+              selectedIcon: const Icon(Icons.music_note),
+              style: IconButton.styleFrom(
+                fixedSize: const Size(44, 44),
+                minimumSize: const Size(44, 44),
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                shape: const CircleBorder(),
+                foregroundColor: marked ? scheme.onTertiary : scheme.onSurface,
+                backgroundColor: marked ? scheme.tertiary : Colors.transparent,
+                side: marked ? null : BorderSide(color: scheme.outline),
+              ),
+              onPressed: _toggleDanceStart,
+            ),
+            ConstrainedBox(
+              // One line at the usual size; two short lines at a large one,
+              // rather than taking the readout's width.
+              constraints: const BoxConstraints(maxWidth: 88),
+              child: Text(
+                l10n.performDanceStartCaption,
+                key: const ValueKey('perform-dance-start-caption'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurface,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

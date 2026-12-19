@@ -645,7 +645,7 @@ class _PerformAdjustSheetState extends State<PerformAdjustSheet> {
 
   Widget _buildHeader(ThemeData theme) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
+    final titleRow = Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
         AppSpacing.xxs,
@@ -678,6 +678,35 @@ class _PerformAdjustSheetState extends State<PerformAdjustSheet> {
           ),
         ],
       ),
+    );
+    if (!_changed) return titleRow;
+    // Once there is something to keep, say how the edits last (#3130): any
+    // way of closing keeps them ([PerformAdjustSheet.onEdited]), and the one
+    // Undo the reading view offers afterwards reverses them together. Shown
+    // while the working copy differs, so it never promises to keep edits that
+    // have cancelled out. Plain text that wraps at any size, read in order
+    // after the title by a screen reader.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        titleRow,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            0,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
+          child: Text(
+            l10n.performAdjustKeepsCaption,
+            key: const ValueKey('adjust-keeps-caption'),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
