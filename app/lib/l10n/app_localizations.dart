@@ -16780,6 +16780,12 @@ abstract class AppLocalizations {
   /// **'No matches for that search.'**
   String get commandPaletteNoMatches;
 
+  /// Global search (Ctrl-K): how many figures a dance has. Shown in a dance's row, with its credit and source, only when another dance has the same title and type, so the two can be told apart (#3122).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No figures} =1{1 figure} other{{count} figures}}'**
+  String commandPaletteDanceFigureCount(int count);
+
   /// Command-palette group header for dance results.
   ///
   /// In en, this message translates to:

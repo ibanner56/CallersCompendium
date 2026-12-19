@@ -1031,7 +1031,10 @@ after any program whose title matches. Accents are ignored (typing `ecole` finds
 it, is listed ahead of titles that only contain it, so `hey` shows "Hey" before
 "Cheyenne". Within each, titles are alphabetical, and a leading "The", "A" or
 "An" is ignored when [Ignore leading articles when sorting](./settings.md#dances)
-is on. For searching *inside* dances — by move, by
+is on. Two dances with the same title and type would look alike in the list, so
+each of them also shows who it's by, how many figures it has and where it came
+from, for example "Contra · By Jane Caller · 12 figures · From ContraDB". For
+searching *inside* dances — by move, by
 level, by tag — use the Collection search and filters above.
 
 ## Where to go next

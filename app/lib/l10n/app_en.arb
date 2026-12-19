@@ -15487,6 +15487,15 @@
   "@commandPaletteNoMatches": {
     "description": "Command-palette empty state when a query matches nothing."
   },
+  "commandPaletteDanceFigureCount": "{count, plural, =0{No figures} =1{1 figure} other{{count} figures}}",
+  "@commandPaletteDanceFigureCount": {
+    "description": "Global search (Ctrl-K): how many figures a dance has. Shown in a dance's row, with its credit and source, only when another dance has the same title and type, so the two can be told apart (#3122).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "commandPaletteGroupDances": "Dances",
   "@commandPaletteGroupDances": {
     "description": "Command-palette group header for dance results."

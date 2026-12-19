@@ -11520,6 +11520,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commandPaletteNoMatches => 'No matches for that search.';
 
   @override
+  String commandPaletteDanceFigureCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figures',
+      one: '1 figure',
+      zero: 'No figures',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commandPaletteGroupDances => 'Dances';
 
   @override
