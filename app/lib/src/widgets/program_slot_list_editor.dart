@@ -30,6 +30,14 @@ import '../theme/app_breakpoints.dart';
 /// `isAlt` slots render **indented** under their primary with an alt icon +
 /// "Alt" text (never colour alone), matching [Program.grouped] semantics.
 ///
+/// A primary and its alternates are one **stack**
+/// ([Program.alternateGroupRanges]) that reorders as a unit: dragging or
+/// moving the primary takes its alternates with it, and another slot dragged
+/// past a stack moves above or below the whole stack, never into it. An
+/// alternate drags and moves within its stack; dropped outside it (or moved
+/// up or down past either end), a dialog asks whether it becomes a primary at
+/// that place or an alternate of the dance just above it.
+///
 /// All mutations flow through callbacks so the parent builder owns the slot
 /// list and its dirty/undo state. Positions are the parent's responsibility to
 /// renumber contiguously after each [onReorder] or [onPromoteAlternate].
@@ -102,9 +110,10 @@ class ProgramSlotListEditor extends StatefulWidget {
   /// its subtitle (ADR-006 §12.2, S5). `null` names no form.
   final DanceForm? Function(String danceId)? formFor;
 
-  /// Reorder from [oldIndex] to [newIndex] using [ReorderableListView]'s
-  /// `onReorderItem` semantics (newIndex is the post-removal insertion index).
-  final void Function(int oldIndex, int newIndex) onReorder;
+  /// Replace the slots with [reordered]: the same slots in a new order, some
+  /// of them with `isAlt` changed when a stack's leading orphaned alternate
+  /// is kept whole or an alternate is moved out of its stack.
+  final void Function(List<ProgramSlot> reordered) onReorder;
 
   /// Replace the slot at [index] with [updated] (same id).
   final void Function(int index, ProgramSlot updated) onSlotChanged;
@@ -196,7 +205,38 @@ class ProgramSlotListEditor extends StatefulWidget {
   State<ProgramSlotListEditor> createState() => _ProgramSlotListEditorState();
 }
 
+/// What an alternate moved out of its stack becomes.
+enum _AltMoveOut { primary, alternate }
+
 class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
+  /// Where the pointer last was during a drag, in global coordinates: an
+  /// alternate's drop is placed by it, since the stack's own list only knows
+  /// places inside the stack.
+  Offset? _lastPointer;
+
+  /// Each stack's box, by its first slot's id, to place an alternate dropped
+  /// outside its stack.
+  final Map<String, GlobalKey> _stackKeys = {};
+
+  GlobalKey _stackKey(String id) => _stackKeys.putIfAbsent(id, GlobalKey.new);
+
+  /// Each stack's first row, by its slot's id: a drop over the lower half of
+  /// a primary's row is under that primary.
+  final Map<String, GlobalKey> _headKeys = {};
+
+  GlobalKey _headKey(String id) => _headKeys.putIfAbsent(id, GlobalKey.new);
+
+  /// The stack (by its first slot's id) whose alternates list will still
+  /// report a reorder for an alternate dropped outside it, when its drop
+  /// animation ends. That one report is swallowed, since the dialog decides
+  /// where the alternate goes; the list's other reorders, its screen-reader
+  /// actions included, still apply.
+  String? _swallowReorderFor;
+
+  /// The alternate being dragged: its stack's first slot id, its slot index
+  /// and its place among the stack's alternates.
+  ({String stack, int index, int offset})? _altDrag;
+
   bool _isAltAtIndex(int index) {
     final slot = widget.slots[index];
     // A leading alt (no preceding primary) is degenerate — treat it as a
@@ -231,8 +271,8 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
   }
 
   /// [message] followed, when [index]'s first alternate takes its place on a
-  /// cut or move ([Program.removeSlotPromotingAlternate]), by which alternate
-  /// that is: the row changes level without the caller asking.
+  /// cut ([Program.removeSlotPromotingAlternate]), by which alternate that
+  /// is: the row changes level without the caller asking.
   String _withPromotion(AppLocalizations l10n, int index, String message) {
     final promoted = Program.alternatePromotedByRemoving(widget.slots, index);
     if (promoted == null) return message;
@@ -308,74 +348,162 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
     // the full row left the title 8dp and overflowed an alternate row by 24dp.
     final narrowWindow =
         MediaQuery.sizeOf(context).width < AppBreakpoints.compact;
-    return LayoutBuilder(
-      builder: (context, constraints) => ReorderableListView(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        buildDefaultDragHandles: false,
-        onReorderItem: widget.onReorder,
-        children: [
-          for (var i = 0; i < slots.length; i++)
-            _SlotTile(
-              key: ValueKey('slot-${slots[i].id}'),
-              compact:
-                  narrowWindow ||
-                  constraints.maxWidth < ProgramSlotListEditor.minFullRowWidth,
-              index: i,
-              slot: slots[i],
-              title: _slotTitle(l10n, slots[i]),
-              note: _slotNote(slots[i]),
-              dialect: widget.dialect,
-              formationDialect: switch (slots[i].danceId) {
-                final id? => widget.dialectFor?.call(id),
-                null => null,
-              },
-              canonicalizeDiscouragedTerms: widget.canonicalizeDiscouragedTerms,
-              formation: _slotFormation(slots[i]),
-              mixer: _slotMixer(slots[i]),
-              form: mixesForms ? forms[i] : null,
-              ordinal: danceNumbers[i],
-              isDanceSlot: slots[i].danceId != null,
-              isTombstone: _isTombstone(slots[i]),
-              indented: _isAltAtIndex(i),
-              onMoveUp: i == 0 ? null : () => _moveUp(i),
-              onMoveDown: i == slots.length - 1 ? null : () => _moveDown(i),
-              onEdit: () => _editSlot(i),
-              onToggleAlt: () => _toggleAlt(i),
-              onTogglePerformed: () => _togglePerformed(i),
-              onRemove: () => _remove(i),
-              onCreateDance: () => widget.onCreateDance(i),
-              onRestoreDance: _restoreCallback(slots[i]),
-              onPreviewDanceStarted:
-                  widget.onPreviewDanceStarted == null ||
-                      slots[i].danceId == null
-                  ? null
-                  : () => widget.onPreviewDanceStarted!(slots[i].danceId!),
-              onPreviewDanceEnded:
-                  widget.onPreviewDanceEnded == null || slots[i].danceId == null
-                  ? null
-                  : () => widget.onPreviewDanceEnded!(slots[i].danceId!),
-              onViewDanceDetails:
-                  widget.onViewDanceDetails == null || slots[i].danceId == null
-                  ? null
-                  : () => widget.onViewDanceDetails!(slots[i].danceId!),
-              onAddDanceBefore: widget.onAddDanceAt == null
-                  ? null
-                  : () => _addDanceAt(i, after: false),
-              onAddDanceAfter: widget.onAddDanceAt == null
-                  ? null
-                  : () => _addDanceAt(i, after: true),
-              insertionTarget: widget.insertionTargetSlotIds.contains(
-                slots[i].id,
-              ),
-              ruleMarker: widget.ruleMarkers[slots[i].id],
-              onFill:
-                  widget.onFillPlaceholder == null || !slots[i].isPlaceholder
-                  ? null
-                  : () => widget.onFillPlaceholder!(i),
+    final stacks = Program.alternateGroupRanges(slots);
+    return Listener(
+      onPointerDown: (e) => _lastPointer = e.position,
+      onPointerMove: (e) => _lastPointer = e.position,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact =
+              narrowWindow ||
+              constraints.maxWidth < ProgramSlotListEditor.minFullRowWidth;
+          Widget tile(int i, {required int dragIndex}) => _SlotTile(
+            key: ValueKey('slot-${slots[i].id}'),
+            compact: compact,
+            index: i,
+            dragIndex: dragIndex,
+            slot: slots[i],
+            title: _slotTitle(l10n, slots[i]),
+            note: _slotNote(slots[i]),
+            dialect: widget.dialect,
+            formationDialect: switch (slots[i].danceId) {
+              final id? => widget.dialectFor?.call(id),
+              null => null,
+            },
+            canonicalizeDiscouragedTerms: widget.canonicalizeDiscouragedTerms,
+            formation: _slotFormation(slots[i]),
+            mixer: _slotMixer(slots[i]),
+            form: mixesForms ? forms[i] : null,
+            ordinal: danceNumbers[i],
+            isDanceSlot: slots[i].danceId != null,
+            isTombstone: _isTombstone(slots[i]),
+            indented: _isAltAtIndex(i),
+            onMoveUp: _canMoveUp(stacks, i) ? () => _moveUp(i) : null,
+            onMoveDown: _canMoveDown(stacks, i) ? () => _moveDown(i) : null,
+            onEdit: () => _editSlot(i),
+            onToggleAlt: () => _toggleAlt(i),
+            onTogglePerformed: () => _togglePerformed(i),
+            onRemove: () => _remove(i),
+            onCreateDance: () => widget.onCreateDance(i),
+            onRestoreDance: _restoreCallback(slots[i]),
+            onPreviewDanceStarted:
+                widget.onPreviewDanceStarted == null || slots[i].danceId == null
+                ? null
+                : () => widget.onPreviewDanceStarted!(slots[i].danceId!),
+            onPreviewDanceEnded:
+                widget.onPreviewDanceEnded == null || slots[i].danceId == null
+                ? null
+                : () => widget.onPreviewDanceEnded!(slots[i].danceId!),
+            onViewDanceDetails:
+                widget.onViewDanceDetails == null || slots[i].danceId == null
+                ? null
+                : () => widget.onViewDanceDetails!(slots[i].danceId!),
+            onAddDanceBefore: widget.onAddDanceAt == null
+                ? null
+                : () => _addDanceAt(i, after: false),
+            onAddDanceAfter: widget.onAddDanceAt == null
+                ? null
+                : () => _addDanceAt(i, after: true),
+            insertionTarget: widget.insertionTargetSlotIds.contains(
+              slots[i].id,
             ),
-        ],
+            ruleMarker: widget.ruleMarkers[slots[i].id],
+            onFill: widget.onFillPlaceholder == null || !slots[i].isPlaceholder
+                ? null
+                : () => widget.onFillPlaceholder!(i),
+          );
+          // One reorderable item per stack: a primary drags its alternates
+          // with it, and nothing can be dropped between them.
+          return ReorderableListView(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            buildDefaultDragHandles: false,
+            onReorderItem: (from, to) =>
+                widget.onReorder(Program.moveAlternateGroup(slots, from, to)),
+            children: [
+              for (var g = 0; g < stacks.length; g++)
+                KeyedSubtree(
+                  key: ValueKey('slot-stack-${slots[stacks[g].start].id}'),
+                  child: Column(
+                    key: _stackKey(slots[stacks[g].start].id),
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      KeyedSubtree(
+                        key: _headKey(slots[stacks[g].start].id),
+                        child: tile(stacks[g].start, dragIndex: g),
+                      ),
+                      if (stacks[g].end - stacks[g].start > 1)
+                        _alternatesList(
+                          stacks,
+                          g,
+                          (offset) => tile(
+                            stacks[g].start + 1 + offset,
+                            dragIndex: offset,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
       ),
+    );
+  }
+
+  /// The alternates of stack [g], reorderable among themselves. One dropped
+  /// outside the stack asks where it goes ([_moveAlternateOut]).
+  Widget _alternatesList(
+    List<({int start, int end})> stacks,
+    int g,
+    Widget Function(int offset) tile,
+  ) {
+    final stack = stacks[g];
+    final stackId = widget.slots[stack.start].id;
+    final count = stack.end - stack.start - 1;
+    return ReorderableListView(
+      key: ValueKey('slot-stack-$stackId-alternates'),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      buildDefaultDragHandles: false,
+      onReorderStart: (offset) {
+        _swallowReorderFor = null;
+        _altDrag = (
+          stack: stackId,
+          index: stack.start + 1 + offset,
+          offset: offset,
+        );
+      },
+      onReorderEnd: (insertIndex) {
+        final drag = _altDrag;
+        _altDrag = null;
+        if (drag == null || drag.stack != stackId) return;
+        final gap = _gapOutsideStack(stacks, g);
+        if (gap == null) return;
+        // The list reorders the row within the stack when the drop animation
+        // ends, unless it lands back where it was (insertIndex counts the
+        // dragged row as still in place). That reorder is swallowed: the
+        // dialog decides.
+        if (insertIndex != drag.offset && insertIndex != drag.offset + 1) {
+          _swallowReorderFor = stackId;
+        }
+        _moveAlternateOut(drag.index, gap);
+      },
+      onReorderItem: (from, to) {
+        if (_swallowReorderFor == stackId) {
+          _swallowReorderFor = null;
+          return;
+        }
+        widget.onReorder(
+          Program.moveAlternateWithinGroup(
+            widget.slots,
+            stack.start + 1 + from,
+            stack.start + 1 + to,
+          ),
+        );
+      },
+      children: [for (var offset = 0; offset < count; offset++) tile(offset)],
     );
   }
 
@@ -384,26 +512,162 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
     widget.onAddDanceAt?.call(primary, after: after);
   }
 
-  void _moveUp(int i) {
+  /// Whether [a] and [b] hold the same slots in the same order and stacks.
+  static bool _sameOrder(List<ProgramSlot> a, List<ProgramSlot> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].id != b[i].id || a[i].isAlt != b[i].isAlt) return false;
+    }
+    return true;
+  }
+
+  /// The stack holding slot [i] in [stacks], by number.
+  static int _stackOf(List<({int start, int end})> stacks, int i) =>
+      stacks.indexWhere((r) => r.start <= i && i < r.end);
+
+  /// Whether slot [i] has somewhere to move up to. A stack's first slot moves
+  /// the whole stack, so not from the top; an alternate always can, since
+  /// past the top of its stack it is asked where it goes.
+  bool _canMoveUp(List<({int start, int end})> stacks, int i) =>
+      _stackOf(stacks, i) > 0 || stacks[0].start != i;
+
+  /// Whether slot [i] has somewhere to move down to; as [_canMoveUp].
+  bool _canMoveDown(List<({int start, int end})> stacks, int i) =>
+      _stackOf(stacks, i) < stacks.length - 1 || stacks.last.start != i;
+
+  /// The stack boundary an alternate of stack [g] was dropped at, or null
+  /// when the pointer is still within the stack (or nothing can be measured),
+  /// counted as [Program.moveAlternateOutOfGroup] counts it. A drop over the
+  /// upper half of a stack's primary is above that stack; one over its lower
+  /// half or any of its alternates is under it, so the stack's primary is
+  /// the dance it was dragged underneath.
+  int? _gapOutsideStack(List<({int start, int end})> stacks, int g) {
+    final pointer = _lastPointer;
+    if (pointer == null) return null;
+    RenderBox? measure(Map<String, GlobalKey> keys, int stack) {
+      final box = keys[widget.slots[stacks[stack].start].id]?.currentContext
+          ?.findRenderObject();
+      if (box is! RenderBox || !box.hasSize || !box.attached) return null;
+      return box;
+    }
+
+    RenderBox? boxOf(int stack) => measure(_stackKeys, stack);
+
+    final own = boxOf(g);
+    if (own == null) return null;
+    final ownRect = own.localToGlobal(Offset.zero) & own.size;
+    if (pointer.dy >= ownRect.top && pointer.dy <= ownRect.bottom) return null;
+    var gap = 0;
+    for (var k = 0; k < stacks.length; k++) {
+      final head = measure(_headKeys, k);
+      if (head == null) continue;
+      final top = head.localToGlobal(Offset.zero).dy;
+      if (top + head.size.height / 2 < pointer.dy) gap = k + 1;
+    }
+    return gap;
+  }
+
+  void _moveUp(int i) => _moveBy(i, up: true);
+
+  void _moveDown(int i) => _moveBy(i, up: false);
+
+  /// Moves slot [i] one place: a stack's first slot moves the whole stack
+  /// past the next stack; an alternate moves within its stack, and past
+  /// either end of it is asked where it goes ([_moveAlternateOut]).
+  void _moveBy(int i, {required bool up}) {
+    final slots = widget.slots;
+    final stacks = Program.alternateGroupRanges(slots);
+    final g = _stackOf(stacks, i);
+    final stack = stacks[g];
+    final List<ProgramSlot> next;
+    if (i == stack.start) {
+      // onReorderItem semantics: newIndex is the post-removal insertion
+      // index, so moving down one stack targets g + 1.
+      next = Program.moveAlternateGroup(slots, g, up ? g - 1 : g + 1);
+    } else if (up ? i - 1 > stack.start : i + 1 < stack.end) {
+      next = Program.moveAlternateWithinGroup(slots, i, up ? i - 1 : i + 1);
+    } else {
+      _moveAlternateOut(i, up ? g : g + 1);
+      return;
+    }
     final l10n = AppLocalizations.of(context);
-    final message = _withPromotion(l10n, i, l10n.programsSlotMovedUp);
-    widget.onReorder(i, i - 1);
+    widget.onReorder(next);
     SemanticsService.sendAnnouncement(
       View.of(context),
-      message,
+      up ? l10n.programsSlotMovedUp : l10n.programsSlotMovedDown,
       Directionality.maybeOf(context) ?? TextDirection.ltr,
     );
   }
 
-  void _moveDown(int i) {
-    // onReorderItem semantics: newIndex is the post-removal insertion index,
-    // so moving down one slot targets i + 1.
+  /// Asks where the alternate at [index], taken out of its stack at stack
+  /// boundary [gap], goes: a primary of its own there, or an alternate of the
+  /// dance just above the boundary. That second choice is offered only when
+  /// the stack above is another stack, led by a primary other than the break.
+  /// Cancel leaves the program as it was.
+  Future<void> _moveAlternateOut(int index, int gap) async {
+    final slots = widget.slots;
+    final slot = slots[index];
+    final stacks = Program.alternateGroupRanges(slots);
+    final own = _stackOf(stacks, index);
+    final above = gap > 0 && gap - 1 != own ? stacks[gap - 1].start : null;
+    // Not the break, and not a leading run of orphaned alternates, which has
+    // no primary to be an alternate of.
+    final target = above != null && !slots[above].isBreak && !slots[above].isAlt
+        ? above
+        : null;
     final l10n = AppLocalizations.of(context);
-    final message = _withPromotion(l10n, i, l10n.programsSlotMovedDown);
-    widget.onReorder(i, i + 1);
+    final name = _slotTitle(l10n, slot);
+    final targetName = target == null ? null : _slotTitle(l10n, slots[target]);
+    final choice = await showDialog<_AltMoveOut>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const ValueKey('alt-move-out-dialog'),
+        title: Text(l10n.programsAltMoveOutTitle(name)),
+        content: Text(
+          targetName == null
+              ? l10n.programsAltMoveOutBodyPrimaryOnly(name)
+              : l10n.programsAltMoveOutBody(name, targetName),
+        ),
+        actions: [
+          TextButton(
+            key: const ValueKey('alt-move-out-cancel'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.commonCancel),
+          ),
+          if (targetName != null)
+            TextButton(
+              key: const ValueKey('alt-move-out-alternate'),
+              onPressed: () => Navigator.of(context).pop(_AltMoveOut.alternate),
+              child: Text(l10n.programsAltMoveOutMakeAlternate(targetName)),
+            ),
+          TextButton(
+            key: const ValueKey('alt-move-out-primary'),
+            onPressed: () => Navigator.of(context).pop(_AltMoveOut.primary),
+            child: Text(l10n.programsAltMoveOutMakePrimary),
+          ),
+        ],
+      ),
+      animationStyle: AppMotion.styleFor(context),
+    );
+    // The list may have changed while the dialog was open; the move applies
+    // only to the order it was asked about.
+    if (choice == null || !mounted || !_sameOrder(widget.slots, slots)) return;
+    final asAlternate = choice == _AltMoveOut.alternate;
+    widget.onReorder(
+      // The current slots: the same order, with any other edit kept.
+      Program.moveAlternateOutOfGroup(
+        widget.slots,
+        index,
+        gap: gap,
+        asAlternate: asAlternate,
+      ),
+    );
+    if (!mounted) return;
     SemanticsService.sendAnnouncement(
       View.of(context),
-      message,
+      asAlternate
+          ? l10n.programsAltMovedOutAlternate(name, targetName!)
+          : l10n.programsAltMovedOutPrimary(name),
       Directionality.maybeOf(context) ?? TextDirection.ltr,
     );
   }
@@ -525,6 +789,7 @@ class _SlotTile extends StatelessWidget {
     super.key,
     required this.compact,
     required this.index,
+    required this.dragIndex,
     required this.slot,
     required this.title,
     required this.note,
@@ -564,6 +829,11 @@ class _SlotTile extends StatelessWidget {
   /// [AppBreakpoints.compact]).
   final bool compact;
   final int index;
+
+  /// The row's index in the reorderable list its drag handle belongs to: its
+  /// stack's number for a stack's first slot, its place among the stack's
+  /// alternates for an alternate.
+  final int dragIndex;
   final ProgramSlot slot;
   final String title;
   final String? note;
@@ -756,7 +1026,7 @@ class _SlotTile extends StatelessWidget {
                   ),
                 ),
                 ReorderableDragStartListener(
-                  index: index,
+                  index: dragIndex,
                   child: Semantics(
                     label: l10n.programsDragToReorder(title),
                     child: Padding(

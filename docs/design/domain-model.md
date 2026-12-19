@@ -555,8 +555,12 @@ URLs. (Every settings key is classified in
   warning** — surfaced by `Program.validate()` (`orphaned_alt`), never a
   construction error, so a program with bad ALT ordering (a reorder bug, an
   import, or marking the first slot as an alternate) always stays loadable and
-  fixable. The builder does not create one by cutting or moving a primary: its
-  first alternate takes its place (`Program.removeSlotPromotingAlternate`).
+  fixable. The builder does not create one by cutting a primary: its first
+  alternate takes its place (`Program.removeSlotPromotingAlternate`). Nor by
+  moving one: the builder reorders a primary and its alternates as one group
+  (`Program.moveAlternateGroup`), and an alternate taken out of its group
+  becomes a primary or another group's last alternate, as the caller chooses
+  (`Program.moveAlternateOutOfGroup`).
   `grouped` is total: an orphaned alt renders as its own degenerate group.
 - Deleting a dance (soft) keeps program slots valid. While the dance is in
   Recently deleted every program view shows its title marked as deleted

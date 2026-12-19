@@ -10193,11 +10193,53 @@ abstract class AppLocalizations {
   /// **'Removed {name}.'**
   String programsRemovedSlot(String name);
 
-  /// Accessibility announcement appended after a primary slot is removed or moved, naming its first alternate, which becomes the primary in its place.
+  /// Accessibility announcement appended after a primary slot is removed (cut), naming its first alternate, which becomes the primary in its place.
   ///
   /// In en, this message translates to:
   /// **'{name} takes its place.'**
   String programsAlternatePromoted(String name);
+
+  /// Title of the dialog shown in the program builder when an alternate dance is dragged, or moved up or down, out of the group formed by its primary and its alternates.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should {name} go?'**
+  String programsAltMoveOutTitle(String name);
+
+  /// Body of that dialog when the alternate can become either a primary at the place it was moved to, or an alternate of the dance just above that place ({target}).
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is an alternate, and it was moved away from its primary. Make it a primary here, or an alternate of {target}?'**
+  String programsAltMoveOutBody(String name, String target);
+
+  /// Body of that dialog when the alternate can only become a primary at the place it was moved to (there is no other dance above that place to be an alternate of).
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is an alternate, and it was moved away from its primary. Make it a primary here?'**
+  String programsAltMoveOutBodyPrimaryOnly(String name);
+
+  /// Dialog button: the moved alternate becomes a primary (a numbered dance of its own) at the place it was moved to.
+  ///
+  /// In en, this message translates to:
+  /// **'Make primary'**
+  String get programsAltMoveOutMakePrimary;
+
+  /// Dialog button: the moved alternate becomes an alternate of the dance just above the place it was moved to.
+  ///
+  /// In en, this message translates to:
+  /// **'Make alternate of {target}'**
+  String programsAltMoveOutMakeAlternate(String target);
+
+  /// Accessibility announcement after an alternate moved out of its group became a primary.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now a primary.'**
+  String programsAltMovedOutPrimary(String name);
+
+  /// Accessibility announcement after an alternate moved out of its group became an alternate of another dance.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now an alternate of {target}.'**
+  String programsAltMovedOutAlternate(String name, String target);
 
   /// Ordinal marker shown for an alternate slot instead of a running-order number.
   ///

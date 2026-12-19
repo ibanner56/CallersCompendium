@@ -99,8 +99,9 @@ _Announcements _recordAnnouncements() {
 }
 
 /// The program builder resolves every slot the way Perform does (GIG-11),
-/// counts and numbers dances the way the set list does (GIG-10), and promotes
-/// an alternate when its primary is cut or moved (LIFE-10). Kept out of
+/// counts and numbers dances the way the set list does (GIG-10), promotes an
+/// alternate when its primary is cut (LIFE-10), and moves a primary with its
+/// alternates. Kept out of
 /// `program_editor_screen_test.dart` so it cannot conflict with other edits to
 /// that file.
 void main() {
@@ -201,81 +202,88 @@ void main() {
     expect(toggle(phrases).isSelected, isTrue);
   });
 
-  group(
-    'cutting or moving a primary promotes its first alternate (LIFE-10)',
-    () {
-      Future<void> seed(CompendiumRepositories repos) async {
-        await repos.dances.create(_dance('d1', 'Petronella'));
-        await repos.dances.create(_dance('d2', 'Chorus Jig'));
-        await repos.dances.create(_dance('d3', 'Rory O\'More'));
-        await repos.dances.create(_dance('d4', 'Hull\'s Victory'));
-        await _createProgram(repos, [
-          ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
-          ProgramSlot(id: 's2', position: 1, danceId: 'd2'),
-          ProgramSlot(id: 's3', position: 2, danceId: 'd3', isAlt: true),
-          ProgramSlot(id: 's4', position: 3, danceId: 'd4'),
-        ]);
-      }
+  group('cutting a primary promotes its first alternate (LIFE-10); moving one '
+      'takes its alternates with it', () {
+    Future<void> seed(CompendiumRepositories repos) async {
+      await repos.dances.create(_dance('d1', 'Petronella'));
+      await repos.dances.create(_dance('d2', 'Chorus Jig'));
+      await repos.dances.create(_dance('d3', 'Rory O\'More'));
+      await repos.dances.create(_dance('d4', 'Hull\'s Victory'));
+      await _createProgram(repos, [
+        ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
+        ProgramSlot(id: 's2', position: 1, danceId: 'd2'),
+        ProgramSlot(id: 's3', position: 2, danceId: 'd3', isAlt: true),
+        ProgramSlot(id: 's4', position: 3, danceId: 'd4'),
+      ]);
+    }
 
-      testWidgets('cut', (tester) async {
-        final announcements = _recordAnnouncements();
-        final repos = openTestRepositories();
-        await seed(repos);
-        await _pumpEditor(tester, repos);
-        expect(_ordinals(tester, 4), ['1', '2', 'ALT', '3']);
+    testWidgets('cut', (tester) async {
+      final announcements = _recordAnnouncements();
+      final repos = openTestRepositories();
+      await seed(repos);
+      await _pumpEditor(tester, repos);
+      expect(_ordinals(tester, 4), ['1', '2', 'ALT', '3']);
 
-        await tester.tap(find.byKey(const ValueKey('slot-1-remove')));
-        await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('slot-1-remove')));
+      await tester.pumpAndSettle();
 
-        // Rory O'More takes Chorus Jig's place instead of becoming an
-        // alternate of Petronella.
-        expect(_ordinals(tester, 3), ['1', '2', '3']);
-        expect(
-          announcements.messages,
-          contains('Removed Chorus Jig. Rory O\'More takes its place.'),
-        );
-      });
+      // Rory O'More takes Chorus Jig's place instead of becoming an
+      // alternate of Petronella.
+      expect(_ordinals(tester, 3), ['1', '2', '3']);
+      expect(
+        announcements.messages,
+        contains('Removed Chorus Jig. Rory O\'More takes its place.'),
+      );
+    });
 
-      testWidgets('moving down keeps the promoted group whole', (tester) async {
-        final repos = openTestRepositories();
-        await repos.dances.create(_dance('d1', 'Petronella'));
-        await repos.dances.create(_dance('d2', 'Chorus Jig'));
-        await repos.dances.create(_dance('d3', 'Rory O\'More'));
-        await repos.dances.create(_dance('d4', 'Hull\'s Victory'));
-        await _createProgram(repos, [
-          ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
-          ProgramSlot(id: 's2', position: 1, danceId: 'd2', isAlt: true),
-          ProgramSlot(id: 's3', position: 2, danceId: 'd3', isAlt: true),
-          ProgramSlot(id: 's4', position: 3, danceId: 'd4'),
-        ]);
-        await _pumpEditor(tester, repos);
-        expect(_ordinals(tester, 4), ['1', 'ALT', 'ALT', '2']);
+    testWidgets('moving down takes the alternates along', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance('d1', 'Petronella'));
+      await repos.dances.create(_dance('d2', 'Chorus Jig'));
+      await repos.dances.create(_dance('d3', 'Rory O\'More'));
+      await repos.dances.create(_dance('d4', 'Hull\'s Victory'));
+      await _createProgram(repos, [
+        ProgramSlot(id: 's1', position: 0, danceId: 'd1'),
+        ProgramSlot(id: 's2', position: 1, danceId: 'd2', isAlt: true),
+        ProgramSlot(id: 's3', position: 2, danceId: 'd3', isAlt: true),
+        ProgramSlot(id: 's4', position: 3, danceId: 'd4'),
+      ]);
+      await _pumpEditor(tester, repos);
+      expect(_ordinals(tester, 4), ['1', 'ALT', 'ALT', '2']);
 
-        await tester.tap(find.byKey(const ValueKey('slot-0-move-down')));
-        await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('slot-0-move-down')));
+      await tester.pumpAndSettle();
 
-        // Chorus Jig leads with Rory O'More still its alternate, and
-        // Petronella follows the group rather than splitting it.
-        expect(_ordinals(tester, 4), ['1', 'ALT', '2', '3']);
-      });
+      // Petronella moves below Hull's Victory with both its alternates.
+      expect(_ordinals(tester, 4), ['1', '2', 'ALT', 'ALT']);
+      double top(String id) =>
+          tester.getTopLeft(find.byKey(ValueKey('slot-$id'))).dy;
+      expect(top('s4'), lessThan(top('s1')));
+      expect(top('s1'), lessThan(top('s2')));
+      expect(top('s2'), lessThan(top('s3')));
+    });
 
-      testWidgets('move', (tester) async {
-        final announcements = _recordAnnouncements();
-        final repos = openTestRepositories();
-        await seed(repos);
-        await _pumpEditor(tester, repos);
+    testWidgets('move', (tester) async {
+      final announcements = _recordAnnouncements();
+      final repos = openTestRepositories();
+      await seed(repos);
+      await _pumpEditor(tester, repos);
 
-        await tester.tap(find.byKey(const ValueKey('slot-1-move-up')));
-        await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('slot-1-move-up')));
+      await tester.pumpAndSettle();
 
-        // Chorus Jig now leads, and its alternate stays at its old position as
-        // a dance in its own right rather than joining Petronella.
-        expect(_ordinals(tester, 4), ['1', '2', '3', '4']);
-        expect(
-          announcements.messages,
-          contains('Slot moved up. Rory O\'More takes its place.'),
-        );
-      });
-    },
-  );
+      // Chorus Jig moves above Petronella with Rory O'More still its
+      // alternate, and nothing is promoted.
+      expect(_ordinals(tester, 4), ['1', 'ALT', '2', '3']);
+      double top(String id) =>
+          tester.getTopLeft(find.byKey(ValueKey('slot-$id'))).dy;
+      expect(top('s2'), lessThan(top('s3')));
+      expect(top('s3'), lessThan(top('s1')));
+      expect(announcements.messages, contains('Slot moved up.'));
+      expect(
+        announcements.messages.where((m) => '$m'.contains('takes its place')),
+        isEmpty,
+      );
+    });
+  });
 }
