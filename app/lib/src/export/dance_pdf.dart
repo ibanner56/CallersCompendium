@@ -23,7 +23,8 @@ import 'program_pdf.dart';
 /// It reuses the bundled Unicode font theme from the program export
 /// ([loadProgramPdfTheme]) so accents, curly quotes and the `¶` progression
 /// marker render correctly, and paginates automatically via [pw.MultiPage] for
-/// a long card.
+/// a long card, keeping each phrase heading on the same page as its first move
+/// ([buildFigureWidgets], #3132).
 ///
 /// The caller resolves and passes in the display strings the app owns
 /// ([authorNames], [interpreterNames], [formationLabel], [levelLabel],
@@ -42,7 +43,8 @@ import 'program_pdf.dart';
 /// cards lay out. Defaults to
 /// [DanceShareField.allExceptTunes]: every block this builder rendered
 /// before the picker existed, plus the meter, key and Barnes lines.
-/// [pageFormat] defaults to A4.
+/// [pageFormat] defaults to A4. [layoutProbe] (tests only) records the page
+/// each figure line lands on.
 Future<Uint8List> buildDancePdf(
   Dance dance, {
   required Dialect dialect,

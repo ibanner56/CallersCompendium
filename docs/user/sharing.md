@@ -225,6 +225,14 @@ list (text)**, **Copy set list**, or **Export / print PDF**, the app asks
   the two would not read back as two figures (a hey or a mad robin, whose
   wording has a comma, or an unrecognized figure).
 
+In the PDF, a dance's card that fits on one page is never split: when it would
+run past the bottom of a page, the whole card starts on the next one. A card
+longer than a page breaks only between figures, carries at least two figures
+onto the next page, and repeats the dance's title there with "(continued)", so
+you can always tell whose figures you're reading. A phrase label (such as *B1*)
+always stays on the same page as the figure under it, in a single dance's PDF
+too.
+
 A program's [times](./programs.md#times) appear in the set list too: the
 dance's start and end beside the date, such as "7:30 PM–10:30 PM", with
 "(next day)" when it ends after midnight, and the **Beginner lesson** on its

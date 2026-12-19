@@ -150,9 +150,11 @@ Future<pw.Font> loadProgramMatrixMarkerFont() async {
 ///   bundled asset via [loadProgramPdfTheme].
 /// - [appendDances] — when non-null and non-empty, appends a figure appendix
 ///   after the set list: one compact dance card per entry using
-///   [buildFigureWidgets] (the same layout as the single-dance PDF but at a
-///   smaller scale and without forced page breaks — [pw.MultiPage] paginates
-///   naturally). Alternates in the list are labelled with [labels.alternate].
+///   [buildFigureBlocks] (the same layout as the single-dance PDF but at a
+///   smaller scale). A card that fits on a page is kept whole, and a longer
+///   one repeats its title, [ProgramExportLabels.continued], at the top of the
+///   page it runs onto (#3132; see [_paginatedAppendix]). Alternates in the
+///   list are labelled with [labels.alternate].
 ///   Each card reads in its own dance's form's dialect from [dialects]; the
 ///   program's own text reads in contra's. Both [dialects] and [renderer]
 ///   default sensibly ([dialects] falls back to [DialectsByForm.defaults],
@@ -174,6 +176,7 @@ Future<pw.Font> loadProgramMatrixMarkerFont() async {
 ///   [DanceShareField.allExceptTunes]) and laid out here, so the two builders
 ///   can't drift.
 /// - [pageFormat] is the page size; defaults to A4.
+/// - [layoutProbe] (tests only) records the page each appendix line lands on.
 Future<Uint8List> buildProgramPdf(
   Program program, {
   required String? Function(String danceId) titleFor,
