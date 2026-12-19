@@ -3371,7 +3371,7 @@ class _DanceListScreenState extends State<DanceListScreen>
   void _announceSavedLeftOutIfSettled() {
     final pending = _pendingAnnouncement;
     if (pending == null || !mounted) return;
-    // Dance equality covers every field but the figures.
+    // Dance equality compares every field, figures included.
     final known = _searchedData?.dancesById[pending.id];
     if (known == null || known != pending) return;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
