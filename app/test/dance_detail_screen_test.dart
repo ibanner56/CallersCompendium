@@ -2831,9 +2831,8 @@ void main() {
     expect(find.text('target'), findsNothing);
   });
 
-  testWidgets('relatedDance link with label shows label (not title or id)', (
-    tester,
-  ) async {
+  testWidgets('relatedDance link with a note shows "Title — note", read '
+      'together as one button (#3120 P10)', (tester) async {
     final repos = openTestRepositories();
     await repos.dances.create(_dance(id: 'target', title: 'Hidden Title'));
     await repos.dances.create(
@@ -2853,8 +2852,20 @@ void main() {
     await _pumpDetail(tester, repos, 'd1');
     await expandDanceLinks(tester);
 
-    // Label takes priority.
-    expect(find.text('See this one'), findsOneWidget);
+    // The note follows the title; it no longer stands in for it.
+    expect(find.text('Hidden Title — See this one'), findsOneWidget);
+    final semantics = tester.ensureSemantics();
+    expect(
+      tester.getSemantics(find.byKey(const ValueKey('link-row-l1'))),
+      matchesSemantics(
+        label: 'Hidden Title — See this one',
+        isButton: true,
+        isFocusable: true,
+        hasTapAction: true,
+        hasFocusAction: true,
+      ),
+    );
+    semantics.dispose();
   });
 
   testWidgets('relatedDance link to a soft-deleted target is hidden', (
