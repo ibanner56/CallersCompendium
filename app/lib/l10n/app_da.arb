@@ -6734,6 +6734,34 @@
   "@programsAlternatePromoted": {
     "x-sourceSha256": "8fd3844581800cadbfd3ddf3f0fdbd84728d04cc2c71dbb276f6573a3c95ace1"
   },
+  "programsAltMoveOutTitle": "Hvor skal {name} placeres?",
+  "@programsAltMoveOutTitle": {
+    "x-sourceSha256": "74e7e4ac4a857e9abc66f93bd2ed9b5deaa72394193a572f1df8cb90a4e8754e"
+  },
+  "programsAltMoveOutBody": "{name} er et alternativ og er flyttet væk fra sin primære dans. Skal den være primær her eller et alternativ til {target}?",
+  "@programsAltMoveOutBody": {
+    "x-sourceSha256": "983fa02ce3ed0925fb78c3ca207a3515855267c4050cbb328c9f74b3a92a68f0"
+  },
+  "programsAltMoveOutBodyPrimaryOnly": "{name} er et alternativ og er flyttet væk fra sin primære dans. Skal den være primær her?",
+  "@programsAltMoveOutBodyPrimaryOnly": {
+    "x-sourceSha256": "01237b8539fdab34788c162926cd4436cf338d88c1fbe9491e5bb03893609720"
+  },
+  "programsAltMoveOutMakePrimary": "Gør primær",
+  "@programsAltMoveOutMakePrimary": {
+    "x-sourceSha256": "07d68ed8fbd7664e5fb4a6f54706b5a0fee75a65e21269c124032a165bd11a16"
+  },
+  "programsAltMoveOutMakeAlternate": "Gør til alternativ til {target}",
+  "@programsAltMoveOutMakeAlternate": {
+    "x-sourceSha256": "7f25c2a163448e2bcf0d1dccba62d8a7c7a9c64f05d3486d7e477527e0987c25"
+  },
+  "programsAltMovedOutPrimary": "{name} er nu primær.",
+  "@programsAltMovedOutPrimary": {
+    "x-sourceSha256": "048dfd4a284f5181bfebc7e8db8c0cce2f136299e8d20612bea6a2cab53f3ec6"
+  },
+  "programsAltMovedOutAlternate": "{name} er nu et alternativ til {target}.",
+  "@programsAltMovedOutAlternate": {
+    "x-sourceSha256": "af77f5fc4b91025ca6aa3dc67d1081e374c5058b1f16a3deb2849a0b007d86a8"
+  },
   "programsAltOrdinal": "ALT",
   "@programsAltOrdinal": {
     "x-sourceSha256": "c8b33fbc6e56a0e3ab37708d3d12d3d6390006e950b89b4cb2ac20178f7607fb"

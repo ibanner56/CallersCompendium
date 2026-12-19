@@ -618,7 +618,8 @@ class Program {
   /// any further alternates stay with it (LIFE-10); without this the group's
   /// alternates would silently join the slot above (see
   /// [alternateGroupsForSlots]). Positions are left for the caller to
-  /// renumber. Shared by cutting a slot and moving one.
+  /// renumber. Used by cutting a slot; moving a primary takes its alternates
+  /// with it instead ([moveAlternateGroup]).
   static List<ProgramSlot> removeSlotPromotingAlternate(
     List<ProgramSlot> slots,
     int index,
@@ -743,7 +744,8 @@ class Program {
   /// `isAlt` cleared. Positions are left for the caller to renumber.
   ///
   /// The one group with no primary is a leading run of orphaned alternates
-  /// (`orphaned_alt`, reachable by dragging an alternate to the top). Inserting
+  /// (`orphaned_alt`, left by marking the first slot as an alternate, or by an
+  /// import). Inserting
   /// before it would make the run the new dance's alternates, so the run's
   /// first slot is promoted to a planned primary instead: it loses its ALT
   /// badge, gains a dance number, and is no longer hidden by
@@ -763,33 +765,122 @@ class Program {
       ..insert(after ? range.end : range.start, slot.copyWith(isAlt: false));
   }
 
-  /// [slots] with the slot at [oldIndex] moved to [newIndex], where
-  /// [newIndex] is the insertion index after the removal (Flutter's
-  /// `onReorderItem` convention). A moved primary leaves its alternates behind
-  /// with the first promoted in its place, as [removeSlotPromotingAlternate]
-  /// does; a drop inside that promoted group's alternates lands after them,
-  /// so the group stays whole rather than its later alternates joining the
-  /// moved slot. Positions are left for the caller to renumber.
-  static List<ProgramSlot> moveSlotPromotingAlternate(
+  /// Every alternate group in a **position-ordered** [slots] list, in order,
+  /// as the half-open ranges [alternateGroupRange] gives: each primary with
+  /// its alternates, and a leading run of orphaned alternates as one group.
+  static List<({int start, int end})> alternateGroupRanges(
     List<ProgramSlot> slots,
-    int oldIndex,
+  ) {
+    final ranges = <({int start, int end})>[];
+    var i = 0;
+    while (i < slots.length) {
+      final range = alternateGroupRange(slots, i);
+      ranges.add(range);
+      i = range.end;
+    }
+    return ranges;
+  }
+
+  /// [slots] with alternate group number [oldGroup] ([alternateGroupRanges])
+  /// moved, whole, to group number [newGroup], where [newGroup] is the
+  /// insertion index after the removal (Flutter's `onReorderItem`
+  /// convention, counted in groups). A primary takes its alternates with it,
+  /// and the move cannot land between another group's primary and its
+  /// alternates, so no group is split or gains alternates.
+  ///
+  /// The one group with no primary, a leading run of orphaned alternates,
+  /// would join the group above it if it moved down, or gain the moved group
+  /// as its primary if one moved above it; its first slot is promoted to a
+  /// primary instead, as [insertSlotAtGroupBoundary] does. Positions are left
+  /// for the caller to renumber.
+  static List<ProgramSlot> moveAlternateGroup(
+    List<ProgramSlot> slots,
+    int oldGroup,
+    int newGroup,
+  ) {
+    final groups = _groupLists(slots);
+    final moved = groups.removeAt(oldGroup);
+    groups.insert(newGroup.clamp(0, groups.length), moved);
+    return _joinGroups(groups);
+  }
+
+  /// [slots] with the alternate at [index] moved to [newIndex] (the
+  /// insertion index after the removal) **within its own alternate group**:
+  /// both are slot indices among that group's alternates, after its primary.
+  /// Positions are left for the caller to renumber.
+  static List<ProgramSlot> moveAlternateWithinGroup(
+    List<ProgramSlot> slots,
+    int index,
     int newIndex,
   ) {
-    final item = slots[oldIndex];
-    final promoted = alternatePromotedByRemoving(slots, oldIndex);
-    final next = removeSlotPromotingAlternate(slots, oldIndex);
-    var target = newIndex.clamp(0, next.length);
-    if (promoted != null && target > oldIndex) {
-      // The promoted slot now sits at oldIndex; its alternates follow it.
-      var groupEnd = oldIndex + 1;
-      while (groupEnd < next.length && next[groupEnd].isAlt) {
-        groupEnd++;
-      }
-      if (target < groupEnd) target = groupEnd;
+    final range = alternateGroupRange(slots, index);
+    if (index <= range.start ||
+        newIndex <= range.start ||
+        newIndex >= range.end) {
+      throw RangeError(
+        'moveAlternateWithinGroup: $index -> $newIndex is not within the '
+        'alternates of the group [${range.start}, ${range.end})',
+      );
     }
-    next.insert(target, item);
+    final next = [...slots];
+    final item = next.removeAt(index);
+    next.insert(newIndex, item);
     return next;
   }
+
+  /// [slots] with the alternate at [index] taken out of its alternate group
+  /// and placed at group boundary [gap]: the boundary before group number
+  /// [gap] of [alternateGroupRanges] (as [slots] stands, before the move;
+  /// taking an alternate out leaves its group in place). With [asAlternate]
+  /// it becomes the last alternate of the group just above that boundary
+  /// (group `gap - 1`, which must exist); otherwise it becomes a primary of
+  /// its own at the boundary. A leading run of orphaned alternates that a new
+  /// primary lands above has its first slot promoted, as
+  /// [moveAlternateGroup] does. Positions are left for the caller to
+  /// renumber.
+  static List<ProgramSlot> moveAlternateOutOfGroup(
+    List<ProgramSlot> slots,
+    int index, {
+    required int gap,
+    required bool asAlternate,
+  }) {
+    final ranges = alternateGroupRanges(slots);
+    final from = ranges.indexWhere((r) => r.start <= index && index < r.end);
+    if (from < 0 || index == ranges[from].start) {
+      throw ArgumentError.value(index, 'index', 'is not an alternate');
+    }
+    RangeError.checkValueInInterval(
+      gap,
+      asAlternate ? 1 : 0,
+      ranges.length,
+      'gap',
+    );
+    final groups = _groupLists(slots);
+    final slot = groups[from].removeAt(index - ranges[from].start);
+    if (asAlternate) {
+      groups[gap - 1].add(slot.copyWith(isAlt: true));
+    } else {
+      groups.insert(gap, [slot.copyWith(isAlt: false)]);
+    }
+    return _joinGroups(groups);
+  }
+
+  /// [slots] split into its alternate groups, each a growable list.
+  static List<List<ProgramSlot>> _groupLists(List<ProgramSlot> slots) => [
+    for (final range in alternateGroupRanges(slots))
+      slots.sublist(range.start, range.end),
+  ];
+
+  /// [groups] joined back into one list, each group kept whole: a group led
+  /// by an alternate anywhere but first would join the group above it, so its
+  /// first slot is promoted to a primary.
+  static List<ProgramSlot> _joinGroups(List<List<ProgramSlot>> groups) => [
+    for (var g = 0; g < groups.length; g++)
+      for (var i = 0; i < groups[g].length; i++)
+        g > 0 && i == 0 && groups[g][i].isAlt
+            ? groups[g][i].copyWith(isAlt: false)
+            : groups[g][i],
+  ];
 
   /// Index into [slots] of the alternate that
   /// [removeSlotPromotingAlternate] would promote when removing [index], or

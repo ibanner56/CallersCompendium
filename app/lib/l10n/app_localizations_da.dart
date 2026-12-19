@@ -6779,6 +6779,39 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String programsAltMoveOutTitle(String name) {
+    return 'Hvor skal $name placeres?';
+  }
+
+  @override
+  String programsAltMoveOutBody(String name, String target) {
+    return '$name er et alternativ og er flyttet væk fra sin primære dans. Skal den være primær her eller et alternativ til $target?';
+  }
+
+  @override
+  String programsAltMoveOutBodyPrimaryOnly(String name) {
+    return '$name er et alternativ og er flyttet væk fra sin primære dans. Skal den være primær her?';
+  }
+
+  @override
+  String get programsAltMoveOutMakePrimary => 'Gør primær';
+
+  @override
+  String programsAltMoveOutMakeAlternate(String target) {
+    return 'Gør til alternativ til $target';
+  }
+
+  @override
+  String programsAltMovedOutPrimary(String name) {
+    return '$name er nu primær.';
+  }
+
+  @override
+  String programsAltMovedOutAlternate(String name, String target) {
+    return '$name er nu et alternativ til $target.';
+  }
+
+  @override
   String get programsAltOrdinal => 'ALT';
 
   @override

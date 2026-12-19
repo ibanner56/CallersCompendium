@@ -498,9 +498,20 @@ To remove a slot, choose the scissors button on its row (its tooltip reads
 move up, and screen readers announce the removal. Removing a slot never deletes
 the dance from your collection.
 
-When you cut or move a dance that has alternates, its first alternate takes its
-place as the planned dance, and any other alternates stay with it. Screen
-readers announce which alternate took its place.
+A dance and its alternates move together. Dragging the dance, or using **Move
+up** or **Move down** on it, takes its alternates along, and another slot
+dragged onto the group moves above or below the whole group rather than landing
+between a dance and its alternates.
+
+You can reorder an alternate among the other alternates of its dance. If you drag
+one out of its group, or move it up or down past either end of the group, the
+builder asks where it goes: **Make primary** makes it a planned dance at
+that place, and **Make alternate of** a dance makes it the last alternate
+of the dance just above that place. **Cancel** leaves it where it was.
+
+When you cut a dance that has alternates, its first alternate takes its place
+as the planned dance, and any other alternates stay with it. Screen readers
+announce which alternate took its place.
 
 On a phone, or wherever the program pane is narrow, each row keeps only its
 drag handle and its **…** menu, so the title has room. The menu then starts

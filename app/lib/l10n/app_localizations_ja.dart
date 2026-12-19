@@ -6487,6 +6487,39 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String programsAltMoveOutTitle(String name) {
+    return '「$name」をどこに置きますか？';
+  }
+
+  @override
+  String programsAltMoveOutBody(String name, String target) {
+    return '「$name」は代替ダンスで、メインのダンスから離れた位置に移動されました。ここでメインにしますか、それとも「$target」の代替にしますか？';
+  }
+
+  @override
+  String programsAltMoveOutBodyPrimaryOnly(String name) {
+    return '「$name」は代替ダンスで、メインのダンスから離れた位置に移動されました。ここでメインにしますか？';
+  }
+
+  @override
+  String get programsAltMoveOutMakePrimary => 'メインにする';
+
+  @override
+  String programsAltMoveOutMakeAlternate(String target) {
+    return '「$target」の代替にする';
+  }
+
+  @override
+  String programsAltMovedOutPrimary(String name) {
+    return '「$name」はメインになりました。';
+  }
+
+  @override
+  String programsAltMovedOutAlternate(String name, String target) {
+    return '「$name」は「$target」の代替になりました。';
+  }
+
+  @override
   String get programsAltOrdinal => 'ALT';
 
   @override

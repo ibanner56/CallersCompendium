@@ -15,6 +15,7 @@ import '../support/l10n_harness.dart';
 import '../support/pdf_probe.dart';
 import '../support/test_repositories.dart';
 import 'package:compendium_app/src/theme/app_breakpoints.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
 
 /// A 1 × 1 transparent PNG: what the fake rasterizer hands the preview.
 final _png = Uint8List.fromList(const [
@@ -40,6 +41,7 @@ Future<_Harness> _pump(
   WidgetTester tester,
   Widget child, {
   CallingCardSettings settings = CallingCardSettings.defaults,
+  ThemeData? theme,
 }) async {
   final repos = openTestRepositories();
   final notifier = ValueNotifier(settings);
@@ -52,6 +54,7 @@ Future<_Harness> _pump(
         child: CallingCardSettingsScope(
           notifier: notifier,
           child: MaterialApp(
+            theme: theme,
             localizationsDelegates: testLocalizationsDelegates,
             supportedLocales: testSupportedLocales,
             home: child,
@@ -270,6 +273,7 @@ void main() {
       CallingCardSettings settings = const CallingCardSettings(enabled: true),
       bool wide = true,
       Size? size,
+      ThemeData? theme,
     }) async {
       if (wide || size != null) {
         // Two panes: the preview and help have a column of their own.
@@ -281,6 +285,7 @@ void main() {
         tester,
         CallingCardLayoutEditorScreen(rasterizer: rasterizer),
         settings: settings,
+        theme: theme,
       );
       await drawn(tester, 1);
       return h;
@@ -329,6 +334,27 @@ void main() {
       );
       expect(find.byKey(const ValueKey('calling-card-issues')), findsNothing);
       expect(controller(tester).text, kDefaultCallingCardLayout);
+    });
+
+    // The raster is ink on a transparent page, so without paper under it a
+    // dark theme shows black ink on a dark surface (#3118, audit F23).
+    testWidgets('the preview draws the card on white paper in a dark theme', (
+      tester,
+    ) async {
+      await pumpEditor(tester, theme: AppTheme.dark);
+      final image = find.byKey(const ValueKey('calling-card-preview-image'));
+      final frame = tester.widget<DecoratedBox>(
+        find.ancestor(of: image, matching: find.byType(DecoratedBox)).first,
+      );
+      final decoration = frame.decoration as BoxDecoration;
+      expect(decoration.color, const Color(0xFFFFFFFF));
+      // Under the raster, not over it.
+      expect(frame.position, DecorationPosition.background);
+      // The page behind it is dark, so the paper is what the ink sits on.
+      expect(
+        AppTheme.dark.colorScheme.surface.computeLuminance(),
+        lessThan(0.2),
+      );
     });
 
     testWidgets('typing shows problems at once, and saves after a pause', (

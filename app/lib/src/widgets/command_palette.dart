@@ -531,6 +531,10 @@ class _ResultTile extends StatelessWidget {
         title: Text(result.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: result.subtitle == null ? null : Text(result.subtitle!),
         selected: highlighted,
+        // The highlight's fill takes its own foreground, not the theme's
+        // selected-row colour, which is unreadable on it in High contrast
+        // (#3118).
+        selectedColor: theme.colorScheme.onSecondaryContainer,
         onTap: onTap,
       ),
     );

@@ -1,0 +1,17 @@
+{
+  "id": "alternates-move-with-primary",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "In the program builder, a dance and its alternates now move together: dragging the dance, or moving it up or down, takes its alternates along, and a dance dragged onto the group moves above or below all of it instead of landing between a dance and its alternates. Dragging an alternate reorders it among its dance's alternates; dragging it out of the group, or moving it past either end, asks whether to make it a primary (a planned dance) there or an alternate of the dance just above."
+    ]
+  },
+  "core": {
+    "added": [
+      "Add `Program.alternateGroupRanges`, `Program.moveAlternateGroup`, `Program.moveAlternateWithinGroup` and `Program.moveAlternateOutOfGroup`, which move a primary with its alternates, reorder an alternate within its group, and take one out of its group as a primary or as another group's alternate."
+    ],
+    "removed": [
+      "Remove `Program.moveSlotPromotingAlternate`; the builder now moves a primary together with its alternates."
+    ]
+  }
+}
