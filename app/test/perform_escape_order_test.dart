@@ -10,12 +10,15 @@
 // "back" that slipped through would leave Perform at once, where a test sees
 // it, rather than stopping at a dialog.
 import 'package:compendium_app/main.dart';
+import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/app_database.dart';
+import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/screens/perform_dance_screen.dart';
 import 'package:compendium_app/src/screens/perform_full_screen.dart';
 import 'package:compendium_app/src/screens/perform_program_screen.dart';
 import 'package:compendium_app/src/screens/perform_walkthrough_overlay.dart';
+import 'package:compendium_app/src/search/collection_data.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:material_ui/material_ui.dart';
@@ -23,14 +26,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/full_app_harness.dart';
+import 'support/l10n_harness.dart';
+import 'support/test_repositories.dart';
 
 /// Plays a desktop window that can go full screen.
 class _WindowBackend extends PerformFullScreenBackend {
+  _WindowBackend([this.support = PerformFullScreenSupport.window]);
+
   bool fullScreen = false;
   final List<ValueChanged<bool>> _watchers = [];
 
   @override
-  PerformFullScreenSupport get support => PerformFullScreenSupport.window;
+  final PerformFullScreenSupport support;
 
   @override
   Future<void> setImmersive(bool on) async {}
@@ -54,9 +61,11 @@ class _WindowBackend extends PerformFullScreenBackend {
   }
 }
 
-_WindowBackend _installBackend() {
+_WindowBackend _installBackend([
+  PerformFullScreenSupport support = PerformFullScreenSupport.window,
+]) {
   final previous = performFullScreenBackend;
-  final backend = _WindowBackend();
+  final backend = _WindowBackend(support);
   performFullScreenBackend = backend;
   addTearDown(() => performFullScreenBackend = previous);
   return backend;
@@ -337,5 +346,64 @@ void main() {
       await _escape(tester);
       expect(_dancePerform, findsOneWidget);
     });
+  });
+
+  testWidgets('on a phone, Esc closes the walkthrough and then does nothing', (
+    tester,
+  ) async {
+    _installBackend(PerformFullScreenSupport.immersive);
+    await _pumpApp(tester);
+    await _openProgramPerform(tester);
+    await _tapKey(tester, 'perform-walkthrough-toggle');
+    expect(_walkthrough, findsOneWidget);
+
+    await _escape(tester);
+    expect(_walkthrough, findsNothing);
+    await _escape(tester);
+    expect(_programPerform, findsOneWidget);
+    expect(find.byKey(_exitDialog), findsNothing);
+  });
+
+  // The entry points hide Perform for a program with no slots, but the screen
+  // still guards it (#434). Nothing in that state takes the focus, so on main
+  // it rested on the route's scope and Esc went on to the app's own binding.
+  testWidgets('Esc in an empty program never reaches the app', (tester) async {
+    _installBackend();
+    final repos = openTestRepositories();
+    final data = await CollectionData.load(repos);
+    final notifier = ValueNotifier<Dialect>(Dialect.larksRobins);
+    addTearDown(notifier.dispose);
+    var appEscapes = 0;
+    await tester.pumpWidget(
+      CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): () => appEscapes++,
+        },
+        child: MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => RepositoriesScope(
+            repositories: repos,
+            child: ActiveDialectScope(notifier: notifier, child: child!),
+          ),
+          home: PerformProgramScreen(
+            program: Program(
+              id: 'p0',
+              title: 'Empty',
+              slots: const [],
+              createdAt: DateTime.utc(2026, 1, 1),
+              updatedAt: DateTime.utc(2026, 1, 1),
+            ),
+            data: data,
+            renderer: FigureRenderer(contraTaxonomy),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _escape(tester);
+    expect(appEscapes, 0);
+    expect(_programPerform, findsOneWidget);
   });
 }

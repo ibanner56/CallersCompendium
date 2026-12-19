@@ -420,12 +420,15 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   @override
   bool closePerformOverlay() {
     if (!_showWalkthrough || _groups.isEmpty) return false;
-    final hasWalkthrough =
-        _danceForSlot(_currentSlot)?.walkthrough.trim().isNotEmpty ?? false;
-    if (!hasWalkthrough) return false;
+    if (!_slotHasWalkthrough(_currentSlot)) return false;
     _toggleWalkthrough();
     return true;
   }
+
+  /// Whether [slot]'s dance has a walkthrough to show: what offers the toggle
+  /// and draws the overlay while [_showWalkthrough] is on.
+  bool _slotHasWalkthrough(ProgramSlot slot) =>
+      _danceForSlot(slot)?.walkthrough.trim().isNotEmpty ?? false;
 
   /// Closes the walkthrough, for its close controls and for every move to
   /// another card ([_resetSlotTimer]), so it never reopens on the next card
@@ -1759,7 +1762,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       }
     });
     final activeDance = _danceForSlot(slot);
-    final hasWalkthrough = activeDance?.walkthrough.trim().isNotEmpty ?? false;
+    final hasWalkthrough = _slotHasWalkthrough(slot);
     // The dance on screen reads in its own form's dialect; a slot of text
     // alone, with no dance, in contra's.
     final form = activeDance?.form ?? DanceForm.contra;
@@ -2344,10 +2347,11 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// [context] must sit below the stage theme so the colours follow it.
   ///
   /// A "Timing only" caption under it says the mark changes nothing but this
-  /// slot's timing cues (#3130). It is part of the button's one semantics
-  /// node, so a screen reader reads it with the button's name rather than as
-  /// a second stop. It wraps, never truncates, within a fixed width, so at a
-  /// large text size it never squeezes the readout beside it.
+  /// slot's timing cues (#3130). A screen reader hears it as the button's hint,
+  /// after its name (the tooltip), on the button's one stop; the visible text
+  /// is excluded so it is not a second stop. It wraps, never truncates, within
+  /// a fixed width. It is wider than the button, so on a narrow phone the
+  /// readout beside it scales down to make room.
   Widget _buildDanceStartButton(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
@@ -2356,6 +2360,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     return MergeSemantics(
       child: Semantics(
         toggled: marked,
+        hint: l10n.performDanceStartCaption,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -2383,12 +2388,14 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
               // One line at the usual size; two short lines at a large one,
               // rather than taking the readout's width.
               constraints: const BoxConstraints(maxWidth: 88),
-              child: Text(
-                l10n.performDanceStartCaption,
-                key: const ValueKey('perform-dance-start-caption'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: scheme.onSurface,
+              child: ExcludeSemantics(
+                child: Text(
+                  l10n.performDanceStartCaption,
+                  key: const ValueKey('perform-dance-start-caption'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurface,
+                  ),
                 ),
               ),
             ),

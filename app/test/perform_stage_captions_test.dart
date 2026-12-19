@@ -140,16 +140,17 @@ void main() {
       final node = tester.getSemantics(
         find.byKey(const ValueKey('perform-dance-start')),
       );
-      // The button's name is its tooltip; the caption is its label, on the
-      // same node, so both are read at the one stop.
+      // The button's name is its tooltip, as before; the caption is its hint,
+      // which every platform reads after the name, on the same stop.
       final data = node.getSemanticsData();
       expect(data.tooltip, 'Walkthrough done — start the dance');
-      expect(data.label, 'Timing only');
+      expect(data.label, isEmpty);
+      expect(data.hint, 'Timing only');
       expect(data.flagsCollection.isButton, isTrue);
       expect(
         find.bySemanticsLabel(RegExp('Timing only')),
-        findsOneWidget,
-        reason: 'one stop, not a second node of its own',
+        findsNothing,
+        reason: 'the visible caption is not a second stop',
       );
       handle.dispose();
     });
