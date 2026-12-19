@@ -60,6 +60,69 @@ void main() {
     });
   });
 
+  group('the hey family (#3120 F29)', () {
+    test('no hey param is labelled by its storage key', () {
+      // A key that humanizes to a word run into a number or into another
+      // word (`pass1`, `rico3`, `who2`) is a storage name, not a caller's.
+      final heys = shippedTaxonomies.anyForm.moves.values.where(
+        (m) => m.id.contains('hey'),
+      );
+      expect(heys, isNotEmpty);
+      for (final move in heys) {
+        for (final key in move.params.keys) {
+          final label = figureParamKeyLabel(l10n, key, moveId: move.id);
+          expect(label, isNot(matches(RegExp(r'[a-z]\d'))), reason: move.id);
+          expect(label, isNot(matches(RegExp('[a-z][A-Z]'))), reason: move.id);
+        }
+      }
+    });
+
+    test('words the contra hey\'s params as a caller would', () {
+      String label(String key) => figureParamKeyLabel(l10n, key, moveId: 'hey');
+      expect(label('pass1'), 'starts in the center');
+      expect(label('pass2'), 'starts on the ends');
+      expect(label('meetTarget'), 'until meeting');
+      expect(label('shoulder'), 'shoulder to start');
+      expect(label('rico1'), 'starters ricochet, 1st time');
+      expect(label('rico2'), 'others ricochet, 1st time');
+      expect(label('rico3'), 'starters ricochet, 2nd time');
+      expect(label('rico4'), 'others ricochet, 2nd time');
+      // A key with nothing to add keeps its own word.
+      expect(label('length'), 'length');
+      expect(label('where'), 'where');
+    });
+
+    test('words who starts and who is passed in the other heys', () {
+      expect(
+        figureParamKeyLabel(l10n, 'who', moveId: 'circular_hey'),
+        'passes first',
+      );
+      expect(
+        figureParamKeyLabel(l10n, 'who2', moveId: 'circular_hey'),
+        'passes second',
+      );
+      expect(figureParamKeyLabel(l10n, 'who', moveId: 'dolphin_hey'), 'starts');
+      expect(
+        figureParamKeyLabel(l10n, 'whom', moveId: 'dolphin_hey'),
+        'dolphin',
+      );
+      expect(
+        figureParamKeyLabel(l10n, 'whom', moveId: 'hey_for_three'),
+        'passed first',
+      );
+      // Only the heys: another move's `who` keeps its word.
+      expect(figureParamKeyLabel(l10n, 'who', moveId: 'swing'), 'who');
+    });
+
+    test('is localized', () async {
+      final de = await AppLocalizations.delegate.load(const Locale('de'));
+      expect(
+        figureParamKeyLabel(de, 'pass1', moveId: 'hey'),
+        isNot(figureParamKeyLabel(l10n, 'pass1', moveId: 'hey')),
+      );
+    });
+  });
+
   group('an English set\'s both-sides switch (#2850)', () {
     String label(Map<String, Object?>? params) => figureParamKeyLabel(
       l10n,

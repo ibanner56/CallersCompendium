@@ -6582,6 +6582,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gib einen Betrag wie 250 oder 250.50 in dieser Währung ein.';
 
   @override
+  String get programsAutoSavePausedNoTitle =>
+      'Automatisches Speichern pausiert: Gib dem Programm einen Titel.';
+
+  @override
+  String get programsAutoSavePausedPay =>
+      'Automatisches Speichern pausiert: Korrigiere den Gagenbetrag.';
+
+  @override
+  String get programsAutoSavePausedInvalid =>
+      'Automatisches Speichern pausiert: Diese Änderungen können noch nicht gespeichert werden.';
+
+  @override
   String get programsStatusFieldLabel => 'Status';
 
   @override
@@ -10834,6 +10846,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get danceEditorRelatedDanceLabel => 'Verwandter Tanz';
 
   @override
+  String get danceEditorRelatedDanceUnresolved =>
+      'Wähle einen Tanz aus der Liste oder entferne diese Zeile';
+
+  @override
+  String get danceEditorRelatedDanceUnresolvedBanner =>
+      'Verwandte Tänze: In einer Zeile ist kein Tanz gewählt. Wähle einen aus der Liste oder entferne die Zeile.';
+
+  @override
+  String danceEditorCustomNumberInvalidNamed(String field) {
+    return '$field: Gib eine Zahl ein';
+  }
+
+  @override
   String get danceEditorTypeToSearchHint => 'Zum Suchen eingeben…';
 
   @override
@@ -11707,6 +11732,48 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get figureParamFacingStarBackingUp => 'rückwärts';
+
+  @override
+  String get figureParamHeyShoulderToStart => 'Schulter zum Start';
+
+  @override
+  String get figureParamHeyStartsInCenter => 'beginnt in der Mitte';
+
+  @override
+  String get figureParamHeyStartsOnEnds => 'beginnt an den Enden';
+
+  @override
+  String get figureParamHeyUntilMeeting => 'bis zum Treffen';
+
+  @override
+  String get figureParamHeyRicochetStartersFirst =>
+      'Startende mit Ricochet, 1. Mal';
+
+  @override
+  String get figureParamHeyRicochetOthersFirst => 'Übrige mit Ricochet, 1. Mal';
+
+  @override
+  String get figureParamHeyRicochetStartersSecond =>
+      'Startende mit Ricochet, 2. Mal';
+
+  @override
+  String get figureParamHeyRicochetOthersSecond =>
+      'Übrige mit Ricochet, 2. Mal';
+
+  @override
+  String get figureParamHeyPassesFirst => 'passiert zuerst';
+
+  @override
+  String get figureParamHeyPassesSecond => 'passiert als Zweite';
+
+  @override
+  String get figureParamHeyStarts => 'beginnt';
+
+  @override
+  String get figureParamHeyDolphin => 'Delfin';
+
+  @override
+  String get figureParamHeyPassedFirst => 'wird zuerst passiert';
 
   @override
   String get figureParamSetAndRight => 'und rechts';

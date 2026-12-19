@@ -226,6 +226,7 @@ class EditorSnapshot {
     this.savedAt,
     this.baseUpdatedAt,
     this.unconfirmedRollAwayPaths = const {},
+    this.pendingFreeText = '',
   });
 
   /// A copy with the given figure state, authors, tags and draft stamps in
@@ -240,6 +241,7 @@ class EditorSnapshot {
     DateTime? savedAt,
     DateTime? baseUpdatedAt,
     Set<String>? unconfirmedRollAwayPaths,
+    String? pendingFreeText,
   }) => EditorSnapshot(
     title: title,
     hook: hook,
@@ -294,6 +296,7 @@ class EditorSnapshot {
     unconfirmedRollAwayPaths: unconfirmedRollAwayPaths == null
         ? this.unconfirmedRollAwayPaths
         : Set.unmodifiable(unconfirmedRollAwayPaths),
+    pendingFreeText: pendingFreeText ?? this.pendingFreeText,
   );
 
   // ---- Text fields ----
@@ -439,4 +442,10 @@ class EditorSnapshot {
   /// for a new dance, an in-memory undo entry, or a draft written before this
   /// was recorded.
   final DateTime? baseUpdatedAt;
+
+  /// A line typed into the figure list's "Type a figure" box and not yet
+  /// added (#3120, F30), as typed; empty when there is none. Only an
+  /// autosave draft carries it, so a restore can put the line back in the
+  /// box. An undo entry never does: undo and redo leave the box alone.
+  final String pendingFreeText;
 }

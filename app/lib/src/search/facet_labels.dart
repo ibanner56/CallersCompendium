@@ -332,6 +332,7 @@ String figureParamKeyLabel(
   if (moveId == 'facing_star' && paramKey == 'who') {
     return l10n.figureParamFacingStarBackingUp;
   }
+  if (_heyParamLabel(l10n, paramKey, moveId) case final label?) return label;
   // A forward and back's `custom` formation, in the caller's words (#2808).
   // A balance's custom shape (#2809) shares the key but names no dancers, so
   // it keeps the humanized key ("formation text").
@@ -340,6 +341,42 @@ String figureParamKeyLabel(
     return l10n.figureParamFormationText;
   }
   return humanizeToken(paramKey);
+}
+
+/// The hey family's own words for its params (#3120, F29), whose keys are
+/// storage names (`pass1`, `rico3`, `who2`) that humanize to nothing a
+/// caller says. Each label is the meaning the taxonomy's comments and the
+/// renderer's wording give the param for that move; a key with no entry
+/// here keeps the humanized key. Display only: the keys are unchanged.
+String? _heyParamLabel(AppLocalizations l10n, String paramKey, String? moveId) {
+  if (moveId == null) return null;
+  // The shoulder of a hey's first pass ("right shoulder to start"), in
+  // every hey that states one (the square hey's comment: "The shoulder of
+  // the first pass").
+  if (paramKey == 'shoulder' && moveId.contains('hey')) {
+    return l10n.figureParamHeyShoulderToStart;
+  }
+  return switch ((moveId, paramKey)) {
+    // The contra hey: `pass1` starts in the center, `pass2` on the ends;
+    // the ricochet flags are (1st, 2nd time) x (starters, others), as the
+    // renderer reads them.
+    ('hey', 'pass1') => l10n.figureParamHeyStartsInCenter,
+    ('hey', 'pass2') => l10n.figureParamHeyStartsOnEnds,
+    ('hey', 'meetTarget') => l10n.figureParamHeyUntilMeeting,
+    ('hey', 'rico1') => l10n.figureParamHeyRicochetStartersFirst,
+    ('hey', 'rico2') => l10n.figureParamHeyRicochetOthersFirst,
+    ('hey', 'rico3') => l10n.figureParamHeyRicochetStartersSecond,
+    ('hey', 'rico4') => l10n.figureParamHeyRicochetOthersSecond,
+    // The contra circular hey: `who` passes first, `who2` second.
+    ('circular_hey', 'who') => l10n.figureParamHeyPassesFirst,
+    ('circular_hey', 'who2') => l10n.figureParamHeyPassesSecond,
+    // "start with {who} passing {whom}": the dolphin hey's `whom` is its
+    // lead (dolphin) dancer; the hey for three's is the one passed first.
+    ('dolphin_hey' || 'hey_for_three', 'who') => l10n.figureParamHeyStarts,
+    ('dolphin_hey', 'whom') => l10n.figureParamHeyDolphin,
+    ('hey_for_three', 'whom') => l10n.figureParamHeyPassedFirst,
+    _ => null,
+  };
 }
 
 /// Display label for a single figure-param [choice].

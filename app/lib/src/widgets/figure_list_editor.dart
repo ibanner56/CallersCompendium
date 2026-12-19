@@ -481,19 +481,30 @@ class _FigureListEditorState extends State<FigureListEditor>
   void initState() {
     super.initState();
     _freeTextController.addListener(_reportPendingLine);
-    widget.freeTextComposerController?.attach(_submitPendingLine);
-    widget.figureEntryController?.attach(_startFigureEntry);
     // A fresh editor has no line; this clears a flag left by one it replaced.
     _reportPendingLine();
+    widget.freeTextComposerController?.attach(
+      _submitPendingLine,
+      restore: _restorePendingLine,
+    );
+    widget.figureEntryController?.attach(_startFigureEntry);
+    _initialized = true;
   }
+
+  /// Set at the end of [initState], before which [_restorePendingLine] may
+  /// not call setState.
+  bool _initialized = false;
 
   @override
   void didUpdateWidget(FigureListEditor old) {
     super.didUpdateWidget(old);
     if (old.freeTextComposerController != widget.freeTextComposerController) {
       old.freeTextComposerController?.detach(_submitPendingLine);
-      widget.freeTextComposerController?.attach(_submitPendingLine);
       _reportPendingLine();
+      widget.freeTextComposerController?.attach(
+        _submitPendingLine,
+        restore: _restorePendingLine,
+      );
     }
     if (old.figureEntryController != widget.figureEntryController) {
       old.figureEntryController?.detach(_startFigureEntry);
@@ -934,6 +945,28 @@ class _FigureListEditorState extends State<FigureListEditor>
   bool get _hasPendingLine =>
       _freeTextComposing && _freeTextController.text.trim().isNotEmpty;
 
+  /// [FreeTextComposerController.restorePendingLine]: opens the composer with
+  /// [line] in it, still to be added, as it was when its draft was written
+  /// (#3120, F30). Without free-text entry, or adding, there is no box to put
+  /// it in, and it is left out.
+  void _restorePendingLine(String line) {
+    if (!_freeTextEnabled || !widget.allowAdding) return;
+    void open() {
+      _freeTextComposing = true;
+      _freeTextConfirmation = null;
+      _freeTextController.value = TextEditingValue(
+        text: line,
+        selection: TextSelection.collapsed(offset: line.length),
+      );
+    }
+
+    if (_initialized) {
+      setState(open);
+    } else {
+      open();
+    }
+  }
+
   /// A lazy list around the editor (the dance editor's form) would otherwise
   /// dispose it, and the line with it, once it scrolls out of view while the
   /// box is not focused.
@@ -943,7 +976,10 @@ class _FigureListEditorState extends State<FigureListEditor>
   /// Tells [FigureListEditor.freeTextComposerController] whether a line is
   /// waiting in the composer, and keeps the editor alive while one is.
   void _reportPendingLine() {
-    widget.freeTextComposerController?.updatePendingLine(_hasPendingLine);
+    widget.freeTextComposerController?.updatePendingLine(
+      _hasPendingLine,
+      text: _freeTextController.text,
+    );
     updateKeepAlive();
   }
 
@@ -4526,8 +4562,8 @@ void _rerouteInversePair(FigureDraft draft, Taxonomy taxonomy) {
 /// Wraps the current selection of [controller] in [delimiter] (e.g. `*` for
 /// bold, `_` for underline) so callers can mark up their own note / custom
 /// text. With no selection it inserts an empty `delimiter+delimiter` pair and
-/// places the caret between them. The markup lives verbatim in the string; the
-/// Perform view renders it via `parseInlineEmphasis`.
+/// places the caret between them. The markup lives verbatim in the string;
+/// Perform and the dance page's figure table draw it (`emphasis_text.dart`).
 @visibleForTesting
 void wrapSelectionWith(TextEditingController controller, String delimiter) {
   final value = controller.value;

@@ -9869,6 +9869,24 @@ abstract class AppLocalizations {
   /// **'Enter an amount like 250 or 250.50 in this currency.'**
   String get programsPayInvalid;
 
+  /// Program editor: a line above the tabs while auto-save is on and holding a change it cannot store because the title is empty. Leaving the editor still asks about the change.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-save is paused: give the program a title.'**
+  String get programsAutoSavePausedNoTitle;
+
+  /// Program editor: a line above the tabs while auto-save is on and holding a change it cannot store because the Pay amount cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-save is paused: fix the pay amount.'**
+  String get programsAutoSavePausedPay;
+
+  /// Program editor: a line above the tabs while auto-save is on and holding a change it cannot store for another reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-save is paused: these changes can\'t be saved yet.'**
+  String get programsAutoSavePausedInvalid;
+
   /// Field label for the program status dropdown in the editor.
   ///
   /// In en, this message translates to:
@@ -15582,6 +15600,24 @@ abstract class AppLocalizations {
   /// **'Related dance'**
   String get danceEditorRelatedDanceLabel;
 
+  /// Error under a related-dance row's dance field when Save finds text, a note or the group box on the row but no dance picked from the suggestions (#3120). The row is not saved until a dance is picked or the row is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a dance from the list, or remove this row'**
+  String get danceEditorRelatedDanceUnresolved;
+
+  /// Message at the top of the dance editor while a related-dance row further down holds text, a note or the group box but no dance picked (#3120). Names the section, as the row may be off screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Related dances: a row has no dance picked. Pick one from the list, or remove the row.'**
+  String get danceEditorRelatedDanceUnresolvedBanner;
+
+  /// Message at the top of the dance editor while a number custom field further down holds text that is not a number (#3120). Names the field, as it may be off screen.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: enter a number'**
+  String danceEditorCustomNumberInvalidNamed(String field);
+
   /// Hint text for a type-ahead search field.
   ///
   /// In en, this message translates to:
@@ -16653,6 +16689,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'backing up'**
   String get figureParamFacingStarBackingUp;
+
+  /// Label of a hey's shoulder parameter in the figure editor and search: the shoulder of the hey's first pass (#3120). Lower case, as the other parameter labels are.
+  ///
+  /// In en, this message translates to:
+  /// **'shoulder to start'**
+  String get figureParamHeyShoulderToStart;
+
+  /// Label of a contra hey's first-pass parameter: which dancers start the hey in the center (#3120). Lower case, as the other parameter labels are.
+  ///
+  /// In en, this message translates to:
+  /// **'starts in the center'**
+  String get figureParamHeyStartsInCenter;
+
+  /// Label of a contra hey's second-pass parameter: which dancers start the hey on the ends (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'starts on the ends'**
+  String get figureParamHeyStartsOnEnds;
+
+  /// Label of a contra hey's meeting parameter: the dancers who, on meeting, end a partial hey (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'until meeting'**
+  String get figureParamHeyUntilMeeting;
+
+  /// Label of a contra hey switch: the dancers who start in the center ricochet the first time they meet there (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'starters ricochet, 1st time'**
+  String get figureParamHeyRicochetStartersFirst;
+
+  /// Label of a contra hey switch: the other dancers (not those who start in the center) ricochet the first time (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'others ricochet, 1st time'**
+  String get figureParamHeyRicochetOthersFirst;
+
+  /// Label of a contra hey switch: the dancers who start in the center ricochet the second time (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'starters ricochet, 2nd time'**
+  String get figureParamHeyRicochetStartersSecond;
+
+  /// Label of a contra hey switch: the other dancers ricochet the second time (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'others ricochet, 2nd time'**
+  String get figureParamHeyRicochetOthersSecond;
+
+  /// Label of a circular hey's parameter: the dancers who pass first (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'passes first'**
+  String get figureParamHeyPassesFirst;
+
+  /// Label of a circular hey's parameter: the dancers who pass second, by the other shoulder (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'passes second'**
+  String get figureParamHeyPassesSecond;
+
+  /// Label of a dolphin hey's or hey for three's parameter: the dancers (or dancer) who start the hey (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'starts'**
+  String get figureParamHeyStarts;
+
+  /// Label of a dolphin hey's parameter: the dancer who leads, the dolphin (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'dolphin'**
+  String get figureParamHeyDolphin;
+
+  /// Label of a hey for three's parameter: the dancer the starter passes first (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'passed first'**
+  String get figureParamHeyPassedFirst;
 
   /// Label for an English country dance set's both-sides switch in the figure editor, when the set goes to the left first: on, the set goes left and then right; off, to the left only.
   ///

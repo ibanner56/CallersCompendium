@@ -21,6 +21,7 @@ import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
 import '../theme/set_list_accents.dart';
 import '../widgets/formation_color_badge.dart';
+import '../widgets/emphasis_text.dart';
 import '../widgets/import_gap_badge.dart';
 import '../widgets/program_status_chip.dart';
 import '../theme/app_breakpoints.dart';
@@ -1597,6 +1598,9 @@ class _Figures extends StatelessWidget {
         );
         lastLabel = sf.label;
       }
+      String substitute(String text) => canonicalDiscouragedTerms
+          ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(text, dialect)
+          : renderer.renderFreeText(text, dialect);
       // Custom-figure text is user-authored, so it may carry inline emphasis
       // markup. Parse the RAW text into styled spans and dialect-substitute
       // each span individually — stripping the delimiters BEFORE substitution
@@ -1607,19 +1611,7 @@ class _Figures extends StatelessWidget {
       if (sf.figure.isCustom) {
         final raw = (sf.figure.params['text'] as String?) ?? '';
         if (raw.isNotEmpty) {
-          mainSpans = [
-            for (final span in parseInlineEmphasis(raw))
-              EmphasisSpan(
-                text: canonicalDiscouragedTerms
-                    ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(
-                        span.text,
-                        dialect,
-                      )
-                    : renderer.renderFreeText(span.text, dialect),
-                bold: span.bold,
-                underline: span.underline,
-              ),
-          ];
+          mainSpans = substitutedEmphasisSpans(raw, substitute);
         }
       }
       // Figure notes may also carry inline emphasis markup, so apply the same
@@ -1630,19 +1622,7 @@ class _Figures extends StatelessWidget {
       List<EmphasisSpan>? noteSpans;
       final rawNote = sf.figure.note?.trim();
       if (rawNote != null && rawNote.isNotEmpty) {
-        noteSpans = [
-          for (final span in parseInlineEmphasis(rawNote))
-            EmphasisSpan(
-              text: canonicalDiscouragedTerms
-                  ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(
-                      span.text,
-                      dialect,
-                    )
-                  : renderer.renderFreeText(span.text, dialect),
-              bold: span.bold,
-              underline: span.underline,
-            ),
-        ];
+        noteSpans = substitutedEmphasisSpans(rawNote, substitute);
       }
       children.add(
         FigureStartScope(
@@ -1835,8 +1815,8 @@ class _FigureRow extends StatelessWidget {
                       children: [
                         if (mainSpans != null)
                           Text.rich(
-                            _emphasisSpan(
-                              _capitalizedLead(mainSpans!, capitalize),
+                            emphasisTextSpan(
+                              capitalizedEmphasisLead(mainSpans!, capitalize),
                             ),
                             style: textStyle,
                           )
@@ -1850,7 +1830,7 @@ class _FigureRow extends StatelessWidget {
                             context,
                             fontSize: noteStyle?.fontSize,
                             child: Text.rich(
-                              _emphasisSpan(noteSpans!),
+                              emphasisTextSpan(noteSpans!),
                               style: noteStyle,
                             ),
                           ),
@@ -1867,43 +1847,6 @@ class _FigureRow extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  /// [spans] with the first letter of the first span capitalized when
-  /// [capitalize] is set (the "Capitalize figures" setting). Only the visible
-  /// text changes; the semantics label is built from the unmodified spans.
-  static List<EmphasisSpan> _capitalizedLead(
-    List<EmphasisSpan> spans,
-    bool capitalize,
-  ) {
-    if (!capitalize || spans.isEmpty) return spans;
-    final lead = spans.first;
-    return [
-      EmphasisSpan(
-        text: capitalizeFirstLetter(lead.text, capitalize: true),
-        bold: lead.bold,
-        underline: lead.underline,
-      ),
-      ...spans.skip(1),
-    ];
-  }
-
-  /// Builds a `TextSpan` tree from parsed [EmphasisSpan]s, applying bold and/or
-  /// underline per span. Base styling is supplied by the enclosing
-  /// `Text.rich(style: ...)`. Purely visual — the text itself is unchanged.
-  static TextSpan _emphasisSpan(List<EmphasisSpan> spans) {
-    return TextSpan(
-      children: [
-        for (final span in spans)
-          TextSpan(
-            text: span.text,
-            style: TextStyle(
-              fontWeight: span.bold ? FontWeight.bold : null,
-              decoration: span.underline ? TextDecoration.underline : null,
-            ),
-          ),
-      ],
     );
   }
 }

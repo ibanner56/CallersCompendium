@@ -169,19 +169,16 @@ class RelatedDancesEditor extends StatelessWidget {
                   child: Column(
                     children: [
                       _RelatedDancePicker(
-                        key: ValueKey(
-                          'related-dance-picker-${draft.id}-'
-                          '${draft.targetDanceId ?? 'null'}',
-                        ),
-                        initialTitle: draft.targetDanceId == null
-                            ? ''
-                            : (danceNamesById[draft.targetDanceId!] ??
-                                  l10n.danceEditorMissingDance),
+                        // Keyed by row alone, so typing that clears the
+                        // row's dance keeps the field, and its focus; a dance
+                        // changed from outside (undo, redo) is taken up in
+                        // didUpdateWidget.
+                        key: ValueKey('related-dance-picker-${draft.id}'),
+                        draft: draft,
+                        titleFor: (id) =>
+                            danceNamesById[id] ?? l10n.danceEditorMissingDance,
                         danceOptions: danceOptions,
-                        onSelected: (id) {
-                          draft.targetDanceId = id;
-                          onChanged();
-                        },
+                        onChanged: onChanged,
                       ),
                       const SizedBox(height: AppSpacing.xxs),
                       TextField(
@@ -234,42 +231,159 @@ class RelatedDancesEditor extends StatelessWidget {
 
 /// Dance type-ahead for selecting a related dance in a link row.
 ///
-/// Keyed externally on `draft.id + targetDanceId` so it is recreated (and
-/// [initialTitle] applied) whenever the selection changes via undo/redo.
-class _RelatedDancePicker extends StatelessWidget {
+/// Enter picks the first suggestion, in the inline list and in the phone's
+/// picker sheet, as the other pickers do. Editing the text clears the dance
+/// it named, so a row never shows one dance's title while saving another, or
+/// saving one that is no longer in the field (#3120, F24). A field holding
+/// text with no dance picked is refused at Save by its validator.
+class _RelatedDancePicker extends StatefulWidget {
   const _RelatedDancePicker({
     super.key,
-    required this.initialTitle,
+    required this.draft,
+    required this.titleFor,
     required this.danceOptions,
-    required this.onSelected,
+    required this.onChanged,
   });
 
-  final String initialTitle;
+  final LinkDraft draft;
+
+  /// The title shown for a picked dance id.
+  final String Function(String id) titleFor;
   final List<NameOption> danceOptions;
-  final ValueChanged<String> onSelected;
+  final VoidCallback onChanged;
+
+  @override
+  State<_RelatedDancePicker> createState() => _RelatedDancePickerState();
+}
+
+class _RelatedDancePickerState extends State<_RelatedDancePicker> {
+  late final TextEditingController _controller;
+
+  /// The dance this field last showed, to tell a dance changed from outside
+  /// (undo, redo) from one this field picked or cleared.
+  String? _shownTarget;
+
+  /// Set while this field writes its own text, so the write is not read as
+  /// typing.
+  bool _writing = false;
+
+  String _titleOf(String? id) =>
+      id == null || id.isEmpty ? '' : widget.titleFor(id);
+
+  @override
+  void initState() {
+    super.initState();
+    _shownTarget = widget.draft.targetDanceId;
+    final text = _shownTarget == null
+        ? widget.draft.targetText
+        : _titleOf(_shownTarget);
+    _controller = TextEditingController(text: text);
+    widget.draft.targetText = text;
+    _controller.addListener(_onText);
+  }
+
+  @override
+  void didUpdateWidget(_RelatedDancePicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final target = widget.draft.targetDanceId;
+    if (target != _shownTarget) {
+      // Undo or redo put another dance (or none) on this row. The field
+      // shows it from the next frame: writing its text now, mid-build, would
+      // rebuild the form around it.
+      _shownTarget = target;
+      final text = _titleOf(target);
+      widget.draft.targetText = text;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _shownTarget == target) _write(text);
+      });
+    } else if (!identical(oldWidget.draft, widget.draft)) {
+      // The same row rebuilt from a snapshot: it keeps what is typed.
+      widget.draft.targetText = _controller.text;
+    }
+  }
+
+  void _write(String text) {
+    widget.draft.targetText = text;
+    if (_controller.text == text) return;
+    _writing = true;
+    try {
+      _controller.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+    } finally {
+      _writing = false;
+    }
+  }
+
+  void _onText() {
+    if (_writing) return;
+    final draft = widget.draft;
+    final text = _controller.text;
+    if (text == draft.targetText) return;
+    draft.targetText = text;
+    // Text that no longer names the picked dance un-picks it.
+    if (draft.targetDanceId != null && text != _titleOf(draft.targetDanceId)) {
+      draft.targetDanceId = null;
+      _shownTarget = null;
+    }
+    widget.onChanged();
+  }
+
+  void _select(NameOption choice) {
+    final draft = widget.draft;
+    draft.targetDanceId = choice.id;
+    _shownTarget = choice.id;
+    draft.targetText = _controller.text;
+    widget.onChanged();
+  }
+
+  @override
+  void dispose() {
+    _controller
+      ..removeListener(_onText)
+      ..dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final draft = widget.draft;
     return ResponsiveAutocomplete<NameOption>(
-      initialValue: TextEditingValue(text: initialTitle),
+      textEditingController: _controller,
       sheetSemanticLabel: l10n.danceEditorRelatedDanceLabel,
+      selectFirstOnSheetSubmit: true,
       displayStringForOption: (opt) => opt.name,
       optionsBuilder: (value) {
         final q = value.text.trim().toLowerCase();
         if (q.isEmpty) return const Iterable<NameOption>.empty();
-        return danceOptions.where((o) => o.name.toLowerCase().contains(q));
+        return widget.danceOptions.where(
+          (o) => o.name.toLowerCase().contains(q),
+        );
       },
-      onSelected: (choice) => onSelected(choice.id),
+      onSelected: _select,
       fieldViewBuilder: (context, controller, focusNode, onSubmit, _) {
-        return TextField(
+        return TextFormField(
+          key: ValueKey('related-dance-target-${draft.id}'),
           controller: controller,
           focusNode: focusNode,
+          // Once Save has refused the row, it re-checks itself as it is
+          // edited, so the message goes as soon as a dance is picked.
+          autovalidateMode: draft.unresolvedShown
+              ? AutovalidateMode.always
+              : AutovalidateMode.disabled,
+          validator: (_) {
+            if (!draft.unresolved) return null;
+            draft.unresolvedShown = true;
+            return l10n.danceEditorRelatedDanceUnresolved;
+          },
           decoration: InputDecoration(
             labelText: l10n.danceEditorRelatedDanceLabel,
             hintText: l10n.danceEditorTypeToSearchHint,
             isDense: true,
           ),
+          onFieldSubmitted: (_) => onSubmit(),
         );
       },
       optionTileBuilder: (context, choice, onSelected) {

@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/display_defaults.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
+import 'package:compendium_app/src/data/settings_keys.dart';
 import 'package:compendium_app/src/editor/editor_draft_codec.dart';
 import 'package:compendium_app/src/editor/editor_snapshot.dart';
 import 'package:compendium_app/src/editor/figure_draft.dart';
@@ -908,6 +909,173 @@ void main() {
   // =========================================================================
   // Autosave draft widget tests
   // =========================================================================
+  group('A line typed and not added is kept in the draft (#3120 F30)', () {
+    const composer = ValueKey('figure-free-text-field');
+
+    Future<void> openComposer(WidgetTester tester) async {
+      await tester.ensureVisible(find.byKey(const ValueKey('figure-add')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('figure-add')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('figure-add-figure')));
+      await tester.pumpAndSettle();
+    }
+
+    String composerText(WidgetTester tester) => tester
+        .widget<EditableText>(
+          find.descendant(
+            of: find.byKey(composer),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .controller
+        .text;
+
+    test('the codec round-trips the line, and a draft without it still '
+        'decodes, with the box empty', () {
+      final withLine = decodeDraft(
+        encodeDraft(_snap(title: 'T').copyWith(pendingFreeText: 'swing')),
+      );
+      expect(withLine.pendingFreeText, 'swing');
+      expect(withLine.title, 'T');
+
+      // A draft as every earlier build wrote it: no such field.
+      final older = jsonDecode(encodeDraft(_snap(title: 'Old'))) as Map;
+      expect(older.containsKey('pendingFreeText'), isFalse);
+      final decoded = decodeDraft(jsonEncode(older));
+      expect(decoded.title, 'Old');
+      expect(decoded.pendingFreeText, isEmpty);
+    });
+
+    testWidgets('a line alone is written to the draft after the pause', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(kFreeTextEntryKey, true);
+      await _pumpEditor(tester, repos);
+      await openComposer(tester);
+
+      await tester.enterText(find.byKey(composer), 'neighbors swing');
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+
+      final raw = await newDanceDraft(repos);
+      expect(raw, isNotNull);
+      final draft = decodeDraft(raw);
+      expect(draft.pendingFreeText, 'neighbors swing');
+      // Not added as a figure.
+      expect(draft.figureDrafts, isEmpty);
+
+      // Cleared again with nothing else changed, the draft goes.
+      await tester.enterText(find.byKey(composer), '');
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      expect(await hasNewDanceDraft(repos), isFalse);
+    });
+
+    testWidgets('restoring puts the line back in the box, not added', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.settings.set(kFreeTextEntryKey, true);
+      await repos.settings.set(
+        'editor_draft:new',
+        encodeDraft(
+          _snap(title: 'Restored').copyWith(pendingFreeText: 'circle left'),
+        ),
+      );
+      await _pumpEditor(tester, repos);
+      await tester.tap(find.byKey(const ValueKey('draft-restore')));
+      await tester.pumpAndSettle();
+
+      expect(_titleText(tester), 'Restored');
+      expect(find.byKey(composer), findsOneWidget);
+      expect(composerText(tester), 'circle left');
+      // Still a line to add: no figure row came of it.
+      expect(find.byKey(const ValueKey('figure-0-summary')), findsNothing);
+
+      // Escape still throws the typed line away (#1983).
+      await tester.tap(find.byKey(composer));
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.byKey(composer), findsNothing);
+    });
+  });
+
+  group('Undo back to the saved dance leaves nothing unsaved (#3120 F31)', () {
+    testWidgets('undoing every edit: Back leaves without asking, and the '
+        'draft goes', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Stored'));
+      await _pumpEditor(tester, repos, danceId: 'd1');
+
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Changed',
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(await repos.settings.get('editor_draft:d1'), isNotNull);
+
+      await tester.tap(find.byKey(const ValueKey('undo-button')));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      expect(_titleText(tester), 'Stored');
+      expect(await repos.settings.get('editor_draft:d1'), isNull);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Discard changes?'), findsNothing);
+      expect(find.byKey(const ValueKey('title-field')), findsNothing);
+    });
+
+    testWidgets('undoing part of the edits still asks before discarding', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Stored'));
+      await _pumpEditor(tester, repos, danceId: 'd1');
+
+      await tester.enterText(find.byKey(const ValueKey('title-field')), 'One');
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.enterText(find.byKey(const ValueKey('title-field')), 'Two');
+      await tester.pump(const Duration(milliseconds: 600));
+
+      await tester.tap(find.byKey(const ValueKey('undo-button')));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      expect(_titleText(tester), 'One');
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Discard changes?'), findsOneWidget);
+    });
+
+    testWidgets('redo after undoing to the saved dance is unsaved again', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Stored'));
+      await _pumpEditor(tester, repos, danceId: 'd1');
+
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Changed',
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.tap(find.byKey(const ValueKey('undo-button')));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.tap(find.byKey(const ValueKey('redo-button')));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      expect(_titleText(tester), 'Changed');
+      expect(await repos.settings.get('editor_draft:d1'), isNotNull);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Discard changes?'), findsOneWidget);
+    });
+  });
+
   group('Autosave drafts', () {
     testWidgets('draft saved after title edit (debounced)', (tester) async {
       final repos = openTestRepositories();

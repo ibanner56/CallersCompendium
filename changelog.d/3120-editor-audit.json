@@ -1,0 +1,21 @@
+{
+  "id": "3120-editor-audit",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "With Auto-save program changes on, the program editor says when auto-save is paused and why: a blank title, or a pay amount it can't read. The Title field now checks itself as you type, as Pay does, and leaving still asks about a change that hasn't been saved.",
+      "Bold and underline marks (`*bold*`, `_underline_`) in a figure's note or your own figure text now show as bold and underline on the dance page, as they do in Perform. Exports keep the marks as you typed them, and so does copying a selection on a computer."
+    ],
+    "changed": [
+      "The dance page fits its tags on one line, with \"+N more\" to show the rest, as a Collection row does.",
+      "A related dance with a note now shows as \"Title — note\", and a screen reader reads the two together, instead of the note taking the title's place.",
+      "A hey's options are named in plain words, such as \"starts in the center\" and \"until meeting\", in your language, wherever they appear: the figure editor, the Advanced search panel and the glossary."
+    ],
+    "fixed": [
+      "A related-dance row now saves the dance it shows. Enter picks the first suggestion, in the phone picker too; changing the text after picking clears the dance; and Save stops on a row with no dance picked instead of quietly dropping it. A blank row is still dropped.",
+      "When a number custom field holds something that isn't a number, the message at the top of the dance editor names the field, Save takes you to it with the cursor in it, and the message goes as you correct it.",
+      "A line you typed in the Type a figure box but hadn't added is kept in the dance editor's draft: if the app closes, restoring the draft puts it back in the box, not yet added.",
+      "Undoing every change back to the dance as you last saved it no longer leaves the editor asking to discard changes, and clears the draft."
+    ]
+  }
+}

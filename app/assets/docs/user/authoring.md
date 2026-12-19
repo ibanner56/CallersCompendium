@@ -138,7 +138,9 @@ a blank box to close it too. Escape closes the box without adding what is in it.
 
 A line you have typed but not added is not lost if you move on. **Save** adds it
 first, as Enter would, and leaving the editor with a line in the box asks
-**Discard changes?**.
+**Discard changes?**. If the app closes first, the line is kept in the
+[draft](#your-work-is-kept-while-you-type): restoring the draft puts it back in
+the box, still not added.
 
 Anything you add that the app can't recognize is still kept: it becomes an
 [unrecognized figure](#unrecognized-figure) holding your text. Nothing you add
@@ -328,10 +330,16 @@ couldn't read as a known figure, kept exactly as written. It has two fields:
 - **Unrecognized figure text**: your words.
 - **Beats**: how many beats it takes, as for any other figure.
 
-The text field accepts two formatting marks, with buttons for both:
+The text field accepts two formatting marks, with buttons for both, and so
+does a figure's note:
 
 - `*text*` for **bold**
 - `_text_` for underline
+
+The dance page and Perform show the marks as bold and underline; the editor
+keeps them as you typed them. Exports keep your text as written, marks and
+all, and so does copying a selection on the dance page. (A note on a figure
+inside another figure shows in brackets after it, without its marks.)
 
 As you type, the app styles what it recognizes: move names get a dotted
 underline, role terms are underlined, and
@@ -619,7 +627,7 @@ updates the default used everywhere.
 | **Tunes** | Tunes you like with this dance |
 | **Links** | A URL with an optional label, marked **Source**, **Video**, or **Other** |
 | **Published sources** | Citations, with optional page and number |
-| **Related dances** | Cross-references to other dances, each with an optional note |
+| **Related dances** | Cross-references to other dances, each with an optional note. Pick the dance from the suggestions as you type (Enter picks the first). A row with text, a note or **Include in related-dance group** but no dance picked stops **Save** until you pick one or remove the row; a blank row is dropped |
 | **Custom fields** | Any [custom fields](./glossary.md#custom-field) you have defined — see [Collection & search](./collection.md#make-your-own-fields) |
 
 To tie a whole family of dances together — several variations of one dance, say —
@@ -671,6 +679,11 @@ referenced. To combine two copies of the same source, use **Merge into…** in
 
 The tooltips on the Undo and Redo buttons show the shortcut for your platform.
 
+Undoing every change back to the dance as you last saved it leaves nothing
+unsaved: leaving the editor does not ask **Discard changes?**, and the
+[draft](#your-work-is-kept-while-you-type) is cleared. Redo makes the change
+unsaved again.
+
 ### Figure keyboard shortcuts
 
 With a keyboard attached, these work on the figure list in the dance editor:
@@ -713,7 +726,9 @@ the distinction, so they do not need this extra confirmation.
 
 The draft is written about half a second after you stop typing, and at once
 when you switch away from the app on a phone or tablet, or close it on a
-computer, so even the last few keystrokes are kept. Drafts stay on your device:
+computer. It holds your changes and a line typed in the **Type a figure** box
+but not yet added; restoring the draft puts that line back in the box, not
+added. Drafts stay on your device:
 the app never uploads or shares them or puts them in an export, though your
 [device's own backup](./backup-portability.md#your-devices-own-backup) can copy
 them with the rest of the app's data.

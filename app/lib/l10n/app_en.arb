@@ -8618,6 +8618,18 @@
   "@programsPayInvalid": {
     "description": "Validation error shown under the program pay amount field when the text is not a valid amount for the selected currency."
   },
+  "programsAutoSavePausedNoTitle": "Auto-save is paused: give the program a title.",
+  "@programsAutoSavePausedNoTitle": {
+    "description": "Program editor: a line above the tabs while auto-save is on and holding a change it cannot store because the title is empty. Leaving the editor still asks about the change."
+  },
+  "programsAutoSavePausedPay": "Auto-save is paused: fix the pay amount.",
+  "@programsAutoSavePausedPay": {
+    "description": "Program editor: a line above the tabs while auto-save is on and holding a change it cannot store because the Pay amount cannot be read."
+  },
+  "programsAutoSavePausedInvalid": "Auto-save is paused: these changes can't be saved yet.",
+  "@programsAutoSavePausedInvalid": {
+    "description": "Program editor: a line above the tabs while auto-save is on and holding a change it cannot store for another reason."
+  },
   "programsStatusFieldLabel": "Status",
   "@programsStatusFieldLabel": {
     "description": "Field label for the program status dropdown in the editor."
@@ -14239,6 +14251,24 @@
   "@danceEditorRelatedDanceLabel": {
     "description": "Type-ahead field label for choosing a related dance."
   },
+  "danceEditorRelatedDanceUnresolved": "Pick a dance from the list, or remove this row",
+  "@danceEditorRelatedDanceUnresolved": {
+    "description": "Error under a related-dance row's dance field when Save finds text, a note or the group box on the row but no dance picked from the suggestions (#3120). The row is not saved until a dance is picked or the row is removed."
+  },
+  "danceEditorRelatedDanceUnresolvedBanner": "Related dances: a row has no dance picked. Pick one from the list, or remove the row.",
+  "@danceEditorRelatedDanceUnresolvedBanner": {
+    "description": "Message at the top of the dance editor while a related-dance row further down holds text, a note or the group box but no dance picked (#3120). Names the section, as the row may be off screen."
+  },
+  "danceEditorCustomNumberInvalidNamed": "{field}: enter a number",
+  "@danceEditorCustomNumberInvalidNamed": {
+    "description": "Message at the top of the dance editor while a number custom field further down holds text that is not a number (#3120). Names the field, as it may be off screen.",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "Difficulty"
+      }
+    }
+  },
   "danceEditorTypeToSearchHint": "Type to search…",
   "@danceEditorTypeToSearchHint": {
     "description": "Hint text for a type-ahead search field."
@@ -15437,6 +15467,58 @@
   "figureParamFacingStarBackingUp": "backing up",
   "@figureParamFacingStarBackingUp": {
     "description": "Display-only label for the facing star move's `who` parameter in figure editors and search controls."
+  },
+  "figureParamHeyShoulderToStart": "shoulder to start",
+  "@figureParamHeyShoulderToStart": {
+    "description": "Label of a hey's shoulder parameter in the figure editor and search: the shoulder of the hey's first pass (#3120). Lower case, as the other parameter labels are."
+  },
+  "figureParamHeyStartsInCenter": "starts in the center",
+  "@figureParamHeyStartsInCenter": {
+    "description": "Label of a contra hey's first-pass parameter: which dancers start the hey in the center (#3120). Lower case, as the other parameter labels are."
+  },
+  "figureParamHeyStartsOnEnds": "starts on the ends",
+  "@figureParamHeyStartsOnEnds": {
+    "description": "Label of a contra hey's second-pass parameter: which dancers start the hey on the ends (#3120). Lower case."
+  },
+  "figureParamHeyUntilMeeting": "until meeting",
+  "@figureParamHeyUntilMeeting": {
+    "description": "Label of a contra hey's meeting parameter: the dancers who, on meeting, end a partial hey (#3120). Lower case."
+  },
+  "figureParamHeyRicochetStartersFirst": "starters ricochet, 1st time",
+  "@figureParamHeyRicochetStartersFirst": {
+    "description": "Label of a contra hey switch: the dancers who start in the center ricochet the first time they meet there (#3120). Lower case."
+  },
+  "figureParamHeyRicochetOthersFirst": "others ricochet, 1st time",
+  "@figureParamHeyRicochetOthersFirst": {
+    "description": "Label of a contra hey switch: the other dancers (not those who start in the center) ricochet the first time (#3120). Lower case."
+  },
+  "figureParamHeyRicochetStartersSecond": "starters ricochet, 2nd time",
+  "@figureParamHeyRicochetStartersSecond": {
+    "description": "Label of a contra hey switch: the dancers who start in the center ricochet the second time (#3120). Lower case."
+  },
+  "figureParamHeyRicochetOthersSecond": "others ricochet, 2nd time",
+  "@figureParamHeyRicochetOthersSecond": {
+    "description": "Label of a contra hey switch: the other dancers ricochet the second time (#3120). Lower case."
+  },
+  "figureParamHeyPassesFirst": "passes first",
+  "@figureParamHeyPassesFirst": {
+    "description": "Label of a circular hey's parameter: the dancers who pass first (#3120). Lower case."
+  },
+  "figureParamHeyPassesSecond": "passes second",
+  "@figureParamHeyPassesSecond": {
+    "description": "Label of a circular hey's parameter: the dancers who pass second, by the other shoulder (#3120). Lower case."
+  },
+  "figureParamHeyStarts": "starts",
+  "@figureParamHeyStarts": {
+    "description": "Label of a dolphin hey's or hey for three's parameter: the dancers (or dancer) who start the hey (#3120). Lower case."
+  },
+  "figureParamHeyDolphin": "dolphin",
+  "@figureParamHeyDolphin": {
+    "description": "Label of a dolphin hey's parameter: the dancer who leads, the dolphin (#3120). Lower case."
+  },
+  "figureParamHeyPassedFirst": "passed first",
+  "@figureParamHeyPassedFirst": {
+    "description": "Label of a hey for three's parameter: the dancer the starter passes first (#3120). Lower case."
   },
   "figureParamSetAndRight": "and right",
   "@figureParamSetAndRight": {
