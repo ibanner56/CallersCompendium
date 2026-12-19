@@ -84,8 +84,14 @@ class _CountingRenderer extends FigureRenderer {
 }
 
 /// A program whose set list holds [fillers] free-text lines before the slots
-/// for [dances], so the figures appendix starts further down the page.
-Program _program(int fillers, List<Dance> dances) => Program(
+/// for [dances], so the figures appendix starts further down the page. The
+/// free-text lines are numbered like dances (GIG-10), so the first dance is
+/// number `fillers + 1`. A dance in [alternates] is an alternate slot.
+Program _program(
+  int fillers,
+  List<Dance> dances, {
+  Set<String> alternates = const {},
+}) => Program(
   id: 'p1',
   title: 'Friday Contra',
   eventDate: DateTime.utc(2026, 3, 9),
@@ -93,7 +99,12 @@ Program _program(int fillers, List<Dance> dances) => Program(
     for (var i = 0; i < fillers; i++)
       ProgramSlot(id: 'f$i', position: i, text: 'Filler line $i'),
     for (final (i, d) in dances.indexed)
-      ProgramSlot(id: 's$i', position: fillers + i, danceId: d.id),
+      ProgramSlot(
+        id: 's$i',
+        position: fillers + i,
+        danceId: d.id,
+        isAlt: alternates.contains(d.id),
+      ),
   ],
   createdAt: _now,
   updatedAt: _now,
@@ -109,7 +120,7 @@ Future<PdfLayoutProbe> _layOutProgram(
   final probe = PdfLayoutProbe();
   final byId = {for (final d in dances) d.id: d};
   await buildProgramPdf(
-    _program(fillers, dances),
+    _program(fillers, dances, alternates: alternates),
     titleFor: (id) => byId[id]?.title,
     appendDances: [
       for (final d in dances)
@@ -182,7 +193,7 @@ void main() {
       for (final page in runOnto) {
         expect(
           probe.continuedTitles[page],
-          'Long Dance',
+          '${fillers + 1}. Long Dance',
           reason: 'fillers $fillers, page $page',
         );
       }
@@ -341,5 +352,67 @@ void main() {
       renderer: spy,
     );
     expect(spy.summaries, 16);
+  });
+
+  group('appendix cards carry their set-list number (#3132, maintainer '
+      'ruling 2026-12-19)', () {
+    test('a card shows its slot number, and continues with it', () async {
+      final short = _dance('d1', 'Short Dance', noteWords: 6);
+      final long = _dance('d2', 'Long Dance', noteWords: 140);
+      final probe = await _layOutProgram(4, [short, long]);
+      final titles = [
+        for (final l in probe.lines)
+          if (l.kind == PdfProbeKind.cardTitle) l.text,
+      ];
+      expect(titles, ['5. Short Dance', '6. Long Dance']);
+      expect(probe.continuedTitles.values.toSet(), {'6. Long Dance'});
+    });
+
+    test('a dance in two slots takes its first slot\'s number', () async {
+      // Agent's call: the appendix prints a dance once, so it takes the
+      // number of the first slot it fills.
+      final short = _dance('d1', 'Short Dance', noteWords: 6);
+      final other = _dance('d2', 'Other Dance', noteWords: 6);
+      final probe = PdfLayoutProbe();
+      final program = Program(
+        id: 'p1',
+        title: 'Friday Contra',
+        slots: [
+          ProgramSlot(id: 's0', position: 0, danceId: 'd2'),
+          ProgramSlot(id: 's1', position: 1, text: 'Break'),
+          ProgramSlot(id: 's2', position: 2, danceId: 'd1'),
+          ProgramSlot(id: 's3', position: 3, danceId: 'd2'),
+          ProgramSlot(id: 's4', position: 4, danceId: 'd1'),
+        ],
+        createdAt: _now,
+        updatedAt: _now,
+      );
+      await buildProgramPdf(
+        program,
+        titleFor: (id) => {'d1': short, 'd2': other}[id]?.title,
+        appendDances: [
+          (dance: other, isAlternate: false),
+          (dance: short, isAlternate: false),
+        ],
+        layoutProbe: probe,
+      );
+      final titles = [
+        for (final l in probe.lines)
+          if (l.kind == PdfProbeKind.cardTitle) l.text,
+      ];
+      // The break is not numbered: Other Dance is 1, Short Dance 2.
+      expect(titles, ['1. Other Dance', '2. Short Dance']);
+    });
+
+    test('an alternate keeps its label and takes no number', () async {
+      final main = _dance('d1', 'Main Dance', noteWords: 6);
+      final alt = _dance('d2', 'Alt Dance', noteWords: 6);
+      final probe = await _layOutProgram(0, [main, alt], alternates: {'d2'});
+      final titles = [
+        for (final l in probe.lines)
+          if (l.kind == PdfProbeKind.cardTitle) l.text,
+      ];
+      expect(titles, ['1. Main Dance', 'Alternate: Alt Dance']);
+    });
   });
 }
