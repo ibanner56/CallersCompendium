@@ -34,6 +34,7 @@ class SettingsSearchEntry {
     this.section,
     this.label, {
     this.keywords = const [],
+    this.aliases,
     this.groups = const [],
     this.rowKey,
     this.visible,
@@ -52,6 +53,14 @@ class SettingsSearchEntry {
 
   /// Extra lowercase English search terms.
   final List<String> keywords;
+
+  /// Search-only words in the UI language, as one ARB string of
+  /// comma-separated terms ([aliasesFor]). Never shown: a result lists only
+  /// [label] and its section.
+  final String Function(AppLocalizations l10n)? aliases;
+
+  /// [aliases] in [l10n]'s language, split at commas, trimmed and lowercase.
+  List<String> aliasesFor(AppLocalizations l10n) => const [];
 
   /// The keys of the collapsible groups ([ExpansionTile]s) the row sits in,
   /// outermost first, which choosing the result opens (`revealSettingsRow`).

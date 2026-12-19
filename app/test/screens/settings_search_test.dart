@@ -1,6 +1,7 @@
 // The Settings search index and its matching (Ctrl/Cmd-F on the Settings tab).
 // The shell-level routing lives in `desktop_shortcuts_test.dart`; these tests
 // pin the index's coverage and the matching rules.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:compendium_app/l10n/app_localizations.dart';
@@ -433,6 +434,115 @@ void main() {
     test('a query with no match returns nothing', () {
       expect(searchSettings(l10n, query: 'zzzzz-not-a-setting'), isEmpty);
     });
+
+    // #3122 F16: the caller's own words find the setting.
+    test('a longer form of a word finds the setting ("performance")', () {
+      // "perform" is a keyword of the Perform rows; the query only contained
+      // it, so a substring match found nothing.
+      expect(idsFor('performance'), contains('program.autoSizePerform'));
+      expect(idsFor('performance timer'), contains('program.performTimer'));
+      expect(idsFor('colours'), contains('appearance.formationColours'));
+    });
+
+    test('a short word does not stand in for a longer query word', () {
+      // The stem rule needs four letters, so "key" (a keyword of Share music)
+      // does not answer "keyboard".
+      expect(idsFor('keyboard'), isNot(contains('collection.shareMusic')));
+    });
+
+    test('role names and dialect presets lead to the dialect list', () {
+      for (final query in [
+        'larks',
+        'Robins',
+        'leads',
+        'follows',
+        'role names',
+        'roles',
+        'preset',
+        'active dialect',
+      ]) {
+        expect(idsFor(query), contains('dialect.library'), reason: query);
+      }
+    });
+
+    test('"gents" and "ladies" are search-only aliases of the dialect list', () {
+      expect(idsFor('gents'), ['dialect.library']);
+      expect(idsFor('ladies'), ['dialect.library']);
+    });
+
+    test('text-size words find the settings that size text', () {
+      for (final query in ['text size', 'font size', 'bigger text']) {
+        expect(
+          idsFor(query),
+          containsAll(['program.autoSizePerform', 'experimental.callingCardLayout']),
+          reason: query,
+        );
+      }
+    });
+
+    test('Import is found by the sources it reads, not only JSON', () {
+      for (final query in [
+        'csv',
+        'spreadsheet',
+        "caller's box",
+        'callers box',
+        'contradb',
+        'caller\'s companion',
+        'dance organiser',
+        'markdown',
+      ]) {
+        expect(idsFor(query), contains('general.importDances'), reason: query);
+      }
+    });
+
+    test('the Import subtitle names more than the JSON file', () {
+      final subtitle = l10n.settingsGeneralImportDancesSubtitle;
+      expect(subtitle, contains("The Caller's Box"));
+      expect(subtitle, contains('spreadsheet'));
+    });
+
+    test('aliases are localized: each language finds the dialect list by its '
+        'own alias', () async {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final local = await AppLocalizations.delegate.load(locale);
+        final entry = settingsSearchIndex.singleWhere(
+          (e) => e.id == 'dialect.library',
+        );
+        final aliases = entry.aliasesFor(local);
+        expect(aliases, isNotEmpty, reason: '$locale');
+        for (final alias in aliases) {
+          expect(
+            [for (final e in searchSettings(local, query: alias)) e.id],
+            contains('dialect.library'),
+            reason: '$locale "$alias"',
+          );
+        }
+      }
+    });
+  });
+
+  test('"gents" and "ladies" appear in no visible English string', () {
+    // They are search-only aliases (#3122, maintainer): the only ARB values
+    // that may hold them are the search alias lists, which no widget shows.
+    final arb =
+        jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync())
+            as Map<String, dynamic>;
+    final word = RegExp(r'\b(gents?|gentlemen|ladies)\b', caseSensitive: false);
+    final holders = [
+      for (final MapEntry(:key, :value) in arb.entries)
+        if (!key.startsWith('@') && value is String && word.hasMatch(value))
+          key,
+    ];
+    expect(holders, ['settingsSearchAliasesDialects']);
+    // And no source file reads that key except the search index.
+    final readers = [
+      for (final file in Directory('lib/src').listSync(recursive: true))
+        if (file is File &&
+            file.path.endsWith('.dart') &&
+            file.readAsStringSync().contains('settingsSearchAliasesDialects'))
+          file.path,
+    ];
+    expect(readers, ['lib/src/screens/settings/settings_search.dart']);
   });
 }
 
