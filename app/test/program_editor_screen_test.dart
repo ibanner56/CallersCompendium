@@ -2167,9 +2167,8 @@ void main() {
     ]);
   });
 
-  testWidgets('dialog promotion preserves all edited slot fields', (
-    tester,
-  ) async {
+  testWidgets('dialog promotion preserves all edited slot fields and puts '
+      'the slot after its stack', (tester) async {
     final repos = openTestRepositories();
     await repos.programs.create(
       _program(
@@ -2227,29 +2226,30 @@ void main() {
     expect(slots.map((slot) => slot.text).toList(), [
       'Primary 1',
       'Alternate 1',
-      'Promoted note',
       'Primary 2',
       'Alternate 3',
+      'Promoted note',
     ]);
     expect(slots.map((slot) => slot.isAlt).toList(), [
       false,
       true,
       false,
       true,
-      true,
+      false,
     ]);
-    expect(slots[2].guestCaller, 'Guest caller');
-    expect(slots[2].danceMinutes, 12);
+    expect(slots[4].guestCaller, 'Guest caller');
+    expect(slots[4].danceMinutes, 12);
 
     await tester.tap(find.byKey(const ValueKey('save-program')));
     await tester.pumpAndSettle();
     final saved = await repos.programs.getById('p1');
-    expect(saved!.slots[2].text, 'Promoted note');
-    expect(saved.slots[2].guestCaller, 'Guest caller');
-    expect(saved.slots[2].danceMinutes, 12);
+    expect(saved!.slots[4].text, 'Promoted note');
+    expect(saved.slots[4].guestCaller, 'Guest caller');
+    expect(saved.slots[4].danceMinutes, 12);
+    expect(saved.slots[4].isAlt, isFalse);
+    expect(saved.slots[2].text, 'Primary 2');
     expect(saved.slots[2].isAlt, isFalse);
-    expect(saved.slots[3].text, 'Primary 2');
-    expect(saved.slots[3].isAlt, isTrue);
+    expect(saved.slots.map((slot) => slot.position).toList(), [0, 1, 2, 3, 4]);
   });
 
   testWidgets('promoting an orphaned alternate clears its flag in place', (
@@ -2385,6 +2385,53 @@ void main() {
       final repos = openTestRepositories();
       await choose(tester, repos, ['B', 'C*', 'E'], 1, 'Swap with primary');
       expect(order(tester), ['C', 'B*', 'E']);
+    });
+
+    // Maintainer, 2026-12-19: unticking Alternate dance in Edit slot makes
+    // the alternate "a primary, below its parent's stack (its parent + any
+    // other remaining alternates)", exactly as the menu's Make primary does.
+    Future<void> untick(
+      WidgetTester tester,
+      CompendiumRepositories repos,
+      List<String> spec,
+      int index,
+    ) async {
+      await choose(tester, repos, spec, index, 'Edit slot');
+      await tester.tap(find.byKey(const ValueKey('slot-edit-alt')));
+      await tester.tap(find.byKey(const ValueKey('slot-edit-save')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('unticking Alternate dance in Edit slot puts the alternate '
+        'after its stack, as Make primary does', (tester) async {
+      final repos = openTestRepositories();
+      // The issue's example: 1 A · 2 B (→ C, → D) · 3 E.
+      await untick(tester, repos, ['A', 'B', 'C*', 'D*', 'E'], 2);
+      expect(order(tester), ['A', 'B', 'D*', 'C', 'E']);
+
+      await tester.tap(find.byKey(const ValueKey('save-program')));
+      await tester.pumpAndSettle();
+      final saved = await repos.programs.getById('p1');
+      expect(
+        [for (final s in saved!.slots) s.isAlt ? '${s.text}*' : s.text],
+        ['A', 'B', 'D*', 'C', 'E'],
+      );
+      expect(saved.slots.map((s) => s.position).toList(), [0, 1, 2, 3, 4]);
+    });
+
+    testWidgets('unticking Alternate dance in the first position', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await untick(tester, repos, ['B', 'C*', 'D*', 'E'], 1);
+      expect(order(tester), ['B', 'D*', 'C', 'E']);
+    });
+
+    testWidgets('unticking Alternate dance in the last position, with one '
+        'alternate', (tester) async {
+      final repos = openTestRepositories();
+      await untick(tester, repos, ['A', 'B', 'C*'], 2);
+      expect(order(tester), ['A', 'B', 'C']);
     });
 
     testWidgets('an alternate offers both, a primary offers neither', (

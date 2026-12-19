@@ -643,12 +643,10 @@ The detail view brings together:
   performed. If none counts, the section says whether the dance is in no
   program or in programs those settings leave out.
   Each program gets one row, even when it holds the dance more than once: the
-  row then shows **×2**, **×3** and so on, and the venue and half counts still
-  count every slot. Each row names **Event date**, **Marked date**, or
-  **Program last edited** separately from **Marked performed** or **Not marked
-  performed**; a row for several slots says **Marked performed** when all of
-  them are marked, or how many are, such as **2 of 3 marked performed**. No mark
-  does not mean the dance was not performed. Choose **About calling history**
+  row then shows **×2**, **×3** and so on, counting only the times that count
+  under those settings, and the venue and half counts still count each of
+  them. Each row names its date: **Event date**, **Marked date**, or
+  **Program last edited**. Choose **About calling history**
   to understand the active inclusion rule and open **Calling history settings**.
 - **Custom fields** you have filled in.
 - **Published-source citation** — the book and page a dance came from, when you
@@ -768,7 +766,8 @@ list. Saving changes to a dance you opened with
 If your search or filters leave out a dance you have just saved, new or edited,
 a line above the list says so: "Not in these results: *its title*. Your search
 or filters leave it out." It stays until the dance is listed again (when you
-change or clear the search) or you choose another dance.
+change or clear the search) or you choose another dance. A screen reader reads
+the line out when it appears, even if you have scrolled down past it.
 
 **[Write & edit dances](./authoring.md)** is the full guide to the editor:
 figures, meanwhile groups, walkthroughs, credits, drafts, and undo. The
