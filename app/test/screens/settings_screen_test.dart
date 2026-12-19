@@ -626,6 +626,94 @@ void main() {
       }
     }
 
+    // Issue #3116 (audit F2): the calling history settings sit in three groups
+    // — what counts, how to date and sort, controls on a program — with every
+    // row keeping its key and its default. A row in the wrong group would put
+    // a setting under a heading that misdescribes it, which is the defect.
+    testWidgets('calling history settings are in their three groups (#3116)', (
+      tester,
+    ) async {
+      // Tall enough that the lazy list builds the whole Program pane.
+      await _pumpSettings(tester, surfaceSize: const Size(1000, 9000));
+      await openProgram(tester);
+
+      const groups = <String, List<(String, bool)>>{
+        'Calling history: what counts': [
+          ('general-require-performed-for-history', false),
+          ('general-require-event-date-for-history', false),
+          ('general-track-history-for-all-callers', false),
+        ],
+        'Calling history: how to date and sort': [
+          ('general-recency-require-event-date', true),
+          ('general-recency-require-performed', false),
+          ('general-history-order-ignore-undated', false),
+          ('general-history-order-ignore-unperformed', false),
+          ('general-venue-call-count', false),
+        ],
+        'Calling history: controls on a program': [
+          ('general-show-performed-toggles', true),
+          ('general-mark-all-sets-status', true),
+        ],
+      };
+      final headerYs = [
+        for (final e in find.byType(SectionHeader).evaluate())
+          tester.getTopLeft(find.byElementPredicate((x) => x == e)).dy,
+      ]..sort();
+      var previous = double.negativeInfinity;
+      for (final MapEntry(key: heading, value: rows) in groups.entries) {
+        final header = find.widgetWithText(SectionHeader, heading);
+        expect(header, findsOneWidget, reason: heading);
+        final headerY = tester.getTopLeft(header).dy;
+        expect(headerY, greaterThan(previous), reason: '$heading order');
+        // The next section header after this one bounds the group.
+        final nextHeaderY = headerYs.firstWhere(
+          (y) => y > headerY,
+          orElse: () => double.infinity,
+        );
+        var rowY = headerY;
+        for (final (key, defaultValue) in rows) {
+          final row = find.byKey(ValueKey(key));
+          expect(row, findsOneWidget, reason: key);
+          final y = tester.getTopLeft(row).dy;
+          expect(y, greaterThan(rowY), reason: '$key order under $heading');
+          expect(y, lessThan(nextHeaderY), reason: '$key under $heading');
+          rowY = y;
+          final widget = tester.widget(row);
+          if (widget is SwitchListTile) {
+            expect(widget.value, defaultValue, reason: '$key default');
+          }
+        }
+        previous = rowY;
+      }
+      // The old headings are gone, so no row sits under a misleading one.
+      expect(find.text('Recency and history order'), findsNothing);
+      expect(
+        find.widgetWithText(SectionHeader, 'Calling history'),
+        findsNothing,
+      );
+    });
+
+    test('calling history search targets keep their ids, in pane order '
+        '(#3116)', () {
+      const expected = [
+        'program.requirePerformedForHistory',
+        'program.requireEventDateForHistory',
+        'program.trackHistoryForAllCallers',
+        'program.recencyRequireEventDate',
+        'program.recencyRequirePerformed',
+        'program.historyOrderIgnoreUndated',
+        'program.historyOrderIgnoreUnperformed',
+        'program.venueCallCount',
+        'program.showPerformedToggles',
+        'program.markAllSetsStatus',
+      ];
+      final ids = [for (final e in settingsSearchIndex) e.id];
+      final positions = [for (final id in expected) ids.indexOf(id)];
+      expect(positions, isNot(contains(-1)));
+      expect(positions, orderedEquals([...positions]..sort()));
+      expect(positions.last - positions.first, expected.length - 1);
+    });
+
     testWidgets('require-performed toggle is present and off by default', (
       tester,
     ) async {

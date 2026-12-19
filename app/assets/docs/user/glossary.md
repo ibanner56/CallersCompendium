@@ -80,8 +80,8 @@ calling cards on in **Settings ▸ Experimental ▸ Calling cards**. See
 
 ## Calling history
 
-The list, on each [dance](#dance), of the [programs](#program) that include it,
-most recent first — so you can see when you last called it. The same history
+The list, on each [dance](#dance), of the [programs](#program) that count as
+calling it, most recent first — so you can see when you last called it. The same history
 feeds the ×N call count, the **Last called** sort, and the **Calling
 history** filter. Settings decide what counts — for example, whether every
 program counts or only slots you have marked performed; an [alt](#alt) counts
@@ -301,7 +301,8 @@ How dancers move on to the next couple as a dance repeats. Like
 
 Where a [dance](#dance) or [program](#program) goes when you delete it. Nothing
 is gone right away: open **Recently deleted** to restore an item, or remove it
-for good. Items are cleared automatically after the time you choose under
+for good (see
+[Restore a deleted dance](./collection.md#restore-a-deleted-dance)). Items are cleared automatically after the time you choose under
 **Settings ▸ General ▸ Recently deleted**, or kept until you remove them if you
 choose **Never**.
 

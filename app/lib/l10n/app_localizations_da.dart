@@ -3500,7 +3500,8 @@ class AppLocalizationsDa extends AppLocalizations {
       'Vis callernoter, der ikke er tomme, for hvert slot over dansens titel, når du fremfører et program.';
 
   @override
-  String get settingsGeneralCallingHistoryHeader => 'Kaldshistorik';
+  String get settingsCallingHistoryWhatCountsHeader =>
+      'Kaldshistorik: hvad der tæller';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3508,7 +3509,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Afgør, hvad der tæller som kaldt. Når aktiveret tæller kun slots markeret som fremført overalt, hvor kaldshistorik bruges: historiklisten, antal kald (×N), Kaldt-filteret og sorteringen efter sidst kaldt. Når deaktiveret tæller et slot, så snart dets program indeholder dansen. Har forrang over de fire indstillinger nedenfor.';
+      'Afgør, hvad der tæller som kaldt. Når aktiveret tæller kun slots markeret som fremført overalt, hvor kaldshistorik bruges: historiklisten, antal kald (×N), Kaldt-filteret og sorteringen efter sidst kaldt. Når deaktiveret tæller et slot, så snart dets program indeholder dansen. Et slot, som dette udelader, forbliver udeladt, uanset hvad indstillingerne for datering og sortering siger.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -3532,10 +3533,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralRequireEventDateForHistorySubtitle =>
-      'Afgør, hvad der tæller som kaldt. Når aktiveret tæller et program uden begivenhedsdato ingen steder, hvor kaldshistorik bruges, før du giver det en. Duplikerede og modtagne programmer kommer uden dato. Når deaktiveret tæller et program, uanset om det har en dato. Har forrang over de fire indstillinger nedenfor.';
+      'Afgør, hvad der tæller som kaldt. Når aktiveret tæller et program uden begivenhedsdato ingen steder, hvor kaldshistorik bruges, før du giver det en. Duplikerede og modtagne programmer kommer uden dato. Når deaktiveret tæller et program, uanset om det har en dato. Et program, som dette udelader, forbliver udeladt, uanset hvad indstillingerne for datering og sortering siger.';
 
   @override
-  String get settingsTrackingHeader => 'Aktualitet og historikrækkefølge';
+  String get settingsCallingHistoryDateSortHeader =>
+      'Kaldshistorik: datering og sortering';
+
+  @override
+  String get settingsCallingHistoryProgramControlsHeader =>
+      'Kaldshistorik: knapper på et program';
 
   @override
   String get settingsRecencyRequireEventDateTitle =>
@@ -5880,6 +5886,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'For kun at tælle markerede slots skal du slå Kræv \"markeret som fremført\" til kaldshistorik til. Det ændrer, hvad der medregnes; det tilføjer eller fjerner ikke markeringer.';
 
   @override
+  String get callingHistoryRequireMarksOnHelp =>
+      'Kræv \"markeret som fremført\" til kaldshistorik er slået til, så kun markerede slots tæller. Det ændrer, hvad der medregnes; det tilføjer eller fjerner ikke markeringer.';
+
+  @override
   String get callingHistoryPrimaryRule =>
       'Primære slots tæller uden en fremførelsesmarkering; alternativer tæller kun, når de er markeret.';
 
@@ -5923,6 +5933,19 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get danceCallingHistoryEmpty =>
       'Endnu ikke inkluderet i noget program.';
+
+  @override
+  String danceCallingHistoryNoneCounts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'I $count programmer, men ingen af dem tæller med dine indstillinger for kaldshistorik.',
+      one:
+          'I 1 program, men det tæller ikke med dine indstillinger for kaldshistorik.',
+    );
+    return '$_temp0 Om kaldshistorik forklarer hvorfor.';
+  }
 
   @override
   String get danceCallingHistoryError =>
@@ -10665,7 +10688,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorChoreographerDetailsIntro =>
-      'Disse detaljer deles på tværs af alle danse krediteret til denne forfatter. E-mail, placering og markeringen som afdød er private – gemmes kun på denne enhed og deles eller eksporteres aldrig.';
+      'Disse detaljer deles på tværs af alle danse krediteret til denne forfatter. E-mail, placering og markeringen som afdød er private: de indgår ikke i noget, du deler, eller i Enhedssynkronisering. Din egen sikkerhedskopi indeholder dem.';
 
   @override
   String get danceEditorNameRequiredLabel => 'Navn';

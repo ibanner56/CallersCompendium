@@ -3534,7 +3534,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zeigt nicht leere Caller-Notizen pro Slot über dem Tanztitel an, wenn du ein Programm im Perform-Modus callst.';
 
   @override
-  String get settingsGeneralCallingHistoryHeader => 'Calling-Verlauf';
+  String get settingsCallingHistoryWhatCountsHeader =>
+      'Calling-Verlauf: was zählt';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
@@ -3542,7 +3543,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Legt fest, was als gecallt zählt. Wenn aktiviert, zählen nur als aufgeführt markierte Slots überall, wo der Calling-Verlauf gelesen wird: Verlaufsliste, die Anzahl der Calls (×N), Gecallt-Filter und die Sortierung nach zuletzt gecallt. Wenn deaktiviert, zählt ein Slot, sobald sein Programm den Tanz enthält. Hat Vorrang vor den vier Einstellungen darunter.';
+      'Legt fest, was als gecallt zählt. Wenn aktiviert, zählen nur als aufgeführt markierte Slots überall, wo der Calling-Verlauf gelesen wird: Verlaufsliste, die Anzahl der Calls (×N), Gecallt-Filter und die Sortierung nach zuletzt gecallt. Wenn deaktiviert, zählt ein Slot, sobald sein Programm den Tanz enthält. Ein Slot, den dies ausschließt, bleibt ausgeschlossen, was auch immer die Einstellungen zu Datierung und Sortierung sagen.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -3566,10 +3567,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsGeneralRequireEventDateForHistorySubtitle =>
-      'Legt fest, was als gecallt zählt. Wenn aktiviert, zählt ein Programm ohne Veranstaltungsdatum nirgends im Calling-Verlauf, bis du ihm eines gibst. Duplizierte und empfangene Programme kommen ohne Datum an. Wenn deaktiviert, zählt ein Programm unabhängig davon, ob es ein Datum hat. Hat Vorrang vor den vier Einstellungen darunter.';
+      'Legt fest, was als gecallt zählt. Wenn aktiviert, zählt ein Programm ohne Veranstaltungsdatum nirgends im Calling-Verlauf, bis du ihm eines gibst. Duplizierte und empfangene Programme kommen ohne Datum an. Wenn deaktiviert, zählt ein Programm unabhängig davon, ob es ein Datum hat. Ein Programm, das hierdurch ausgeschlossen wird, bleibt ausgeschlossen, was auch immer die Einstellungen zu Datierung und Sortierung sagen.';
 
   @override
-  String get settingsTrackingHeader => 'Aktualität und Verlaufsreihenfolge';
+  String get settingsCallingHistoryDateSortHeader =>
+      'Calling-Verlauf: Datierung und Sortierung';
+
+  @override
+  String get settingsCallingHistoryProgramControlsHeader =>
+      'Calling-Verlauf: Bedienelemente im Programm';
 
   @override
   String get settingsRecencyRequireEventDateTitle =>
@@ -5925,6 +5931,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Um nur markierte Slots zu zählen, aktiviere „Als aufgeführt markieren“ für Calling-Verlauf erfordern. Das ändert, was berücksichtigt wird; Markierungen werden weder hinzugefügt noch entfernt.';
 
   @override
+  String get callingHistoryRequireMarksOnHelp =>
+      '„Als aufgeführt markieren“ für Calling-Verlauf erfordern ist aktiviert, daher zählen nur markierte Slots. Das ändert, was berücksichtigt wird; Markierungen werden weder hinzugefügt noch entfernt.';
+
+  @override
   String get callingHistoryPrimaryRule =>
       'Haupt-Slots zählen ohne Aufführungsmarkierung; Alternativen zählen nur, wenn sie markiert sind.';
 
@@ -5968,6 +5978,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get danceCallingHistoryEmpty => 'Noch in keinem Programm enthalten.';
+
+  @override
+  String danceCallingHistoryNoneCounts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'In $count Programmen, aber keines davon zählt nach deinen Einstellungen für den Calling-Verlauf.',
+      one:
+          'In 1 Programm, aber es zählt nach deinen Einstellungen für den Calling-Verlauf nicht.',
+    );
+    return '$_temp0 Über den Calling-Verlauf erklärt, warum.';
+  }
 
   @override
   String get danceCallingHistoryError =>
@@ -10758,7 +10781,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get danceEditorChoreographerDetailsIntro =>
-      'Diese Details werden für alle Tänze geteilt, die diesem Autor zugeschrieben werden. E-Mail, Standort und die Markierung „verstorben“ sind privat – nur auf diesem Gerät gespeichert und nie geteilt oder exportiert.';
+      'Diese Details werden für alle Tänze geteilt, die diesem Autor zugeschrieben werden. E-Mail, Standort und die Markierung „verstorben“ sind privat: nicht enthalten in allem, was du teilst, und nicht in der Gerätesynchronisierung. Deine eigene Sicherung enthält sie.';
 
   @override
   String get danceEditorNameRequiredLabel => 'Name';

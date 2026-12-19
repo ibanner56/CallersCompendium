@@ -5,7 +5,8 @@ import 'require_performed_for_history_scope.dart';
 
 /// The four performance-tracking toggles. They decide which slots date a
 /// recency window and which date the history order; they never change what
-/// counts as called (that is the two global gates). [callingHistoryTrackingOf]
+/// counts as called (that is the inclusion rules: the two global gates, the
+/// alternate rule and the caller scope). [callingHistoryTrackingOf]
 /// folds the four into the value the repositories take.
 
 /// "Recency only counts dated programs" (on by default).

@@ -3508,17 +3508,17 @@
   "@settingsShowProgramSlotCallerNotesSubtitle": {
     "x-sourceSha256": "d3d7906907ed4a49509bad69a58ec24c1e2e2eacadece45075e7131c881e964a"
   },
-  "settingsGeneralCallingHistoryHeader": "Callerhistorie",
-  "@settingsGeneralCallingHistoryHeader": {
-    "x-sourceSha256": "c031a28388c659300d676a3d5637c3824e7e7ef28ae0c47cbf75e35b1eb700f1"
+  "settingsCallingHistoryWhatCountsHeader": "Callerhistorie: wat telt",
+  "@settingsCallingHistoryWhatCountsHeader": {
+    "x-sourceSha256": "c87e13be0e2fed3fc769254a1f9c7709658fc691e53d478db1bf31ac1bbae4bd"
   },
   "settingsGeneralRequirePerformedForHistoryTitle": "“Markeer als uitgevoerd” vereisen voor callerhistorie",
   "@settingsGeneralRequirePerformedForHistoryTitle": {
     "x-sourceSha256": "c229e5493c13424977f1ffd0e094821fb9822043e8210e315b0a45629debb6ee"
   },
-  "settingsGeneralRequirePerformedForHistorySubtitle": "Bepaalt wat als gecalld telt. Als ingeschakeld, tellen alleen slots die als uitgevoerd zijn gemarkeerd overal waar callerhistorie wordt gelezen: de historielijst, het aantal calls (×N), het filter Gecalld en de sortering op laatst gecalld. Als uitgeschakeld, telt een slot zodra het programma de dans bevat. Gaat vóór de vier instellingen hieronder.",
+  "settingsGeneralRequirePerformedForHistorySubtitle": "Bepaalt wat als gecalld telt. Als ingeschakeld, tellen alleen slots die als uitgevoerd zijn gemarkeerd overal waar callerhistorie wordt gelezen: de historielijst, het aantal calls (×N), het filter Gecalld en de sortering op laatst gecalld. Als uitgeschakeld, telt een slot zodra het programma de dans bevat. Een slot dat hierdoor wegvalt, blijft weg, wat de instellingen voor dateren en sorteren ook zeggen.",
   "@settingsGeneralRequirePerformedForHistorySubtitle": {
-    "x-sourceSha256": "c57fe5cbb3c3e81580b073a7def34a5ccd59ff6da81979456fb4a0441168d663"
+    "x-sourceSha256": "ef1a3fafc5c508380025bbe84b887cc69eb903e4b73c65aed6fa09a9a101dfb5"
   },
   "settingsGeneralShowPerformedTogglesTitle": "Schakelaars voor ‘markeren als uitgevoerd’ tonen",
   "@settingsGeneralShowPerformedTogglesTitle": {
@@ -3540,13 +3540,17 @@
   "@settingsGeneralRequireEventDateForHistoryTitle": {
     "x-sourceSha256": "f62790f3e48e6bd9f8b81f3fee8782bbeba76923cdb1d175e50df7d053afe6a2"
   },
-  "settingsGeneralRequireEventDateForHistorySubtitle": "Bepaalt wat als gecalld telt. Als ingeschakeld, telt een programma zonder eventdatum nergens mee in de callerhistorie tot je het een datum geeft. Gedupliceerde en ontvangen programma’s komen zonder datum binnen. Als uitgeschakeld, telt een programma mee, of het nu een datum heeft of niet. Gaat vóór de vier instellingen hieronder.",
+  "settingsGeneralRequireEventDateForHistorySubtitle": "Bepaalt wat als gecalld telt. Als ingeschakeld, telt een programma zonder eventdatum nergens mee in de callerhistorie tot je het een datum geeft. Gedupliceerde en ontvangen programma’s komen zonder datum binnen. Als uitgeschakeld, telt een programma mee, of het nu een datum heeft of niet. Een programma dat hierdoor wegvalt, blijft weg, wat de instellingen voor dateren en sorteren ook zeggen.",
   "@settingsGeneralRequireEventDateForHistorySubtitle": {
-    "x-sourceSha256": "28cda7212851d084501c8744628b7097b330c4442b65eccc7e660c867a0b3956"
+    "x-sourceSha256": "8fd6db7fa202a2d2079e8b78b79278974fc073daf82e1fe40ac630701a32af22"
   },
-  "settingsTrackingHeader": "Recentheid en historievolgorde",
-  "@settingsTrackingHeader": {
-    "x-sourceSha256": "618f36841e967c647d75bbaeeb13d209487f073872d4c75657e09cbef7990166"
+  "settingsCallingHistoryDateSortHeader": "Callerhistorie: dateren en sorteren",
+  "@settingsCallingHistoryDateSortHeader": {
+    "x-sourceSha256": "65faddaafb4e0b97f6b0e494edd2798a33f70f8ca17b370258d05440166c32a4"
+  },
+  "settingsCallingHistoryProgramControlsHeader": "Callerhistorie: knoppen bij een programma",
+  "@settingsCallingHistoryProgramControlsHeader": {
+    "x-sourceSha256": "8fc8e005c5a888e36173ac1633ac636c098b37061d562e46ea31854787e17e54"
   },
   "settingsRecencyRequireEventDateTitle": "Recentheid telt alleen programma’s met datum",
   "@settingsRecencyRequireEventDateTitle": {
@@ -5856,6 +5860,10 @@
   "@callingHistoryRequireMarksHelp": {
     "x-sourceSha256": "b2038c6198a0b1d90cf8312273e434db90ad60c6c6b13c8987544a2ca22ccec5"
   },
+  "callingHistoryRequireMarksOnHelp": "“Markeer als uitgevoerd” vereisen voor callerhistorie staat aan, dus alleen gemarkeerde slots tellen. Dit verandert wat meetelt; het voegt geen markeringen toe en verwijdert ze niet.",
+  "@callingHistoryRequireMarksOnHelp": {
+    "x-sourceSha256": "484762e21f6ac0b923bd3aebaa5b264eb8879ecb662029883849f4bd66fc0467"
+  },
   "callingHistoryPrimaryRule": "Primaire slots tellen zonder uitvoeringsmarkering; alternatieven tellen alleen als ze gemarkeerd zijn.",
   "@callingHistoryPrimaryRule": {
     "x-sourceSha256": "78f1f068cd98e787e021facd2274229cbcc11a67e5c216a8b8fa41c06bb44d1d"
@@ -5895,6 +5903,10 @@
   "danceCallingHistoryEmpty": "Nog niet opgenomen in een programma.",
   "@danceCallingHistoryEmpty": {
     "x-sourceSha256": "05283fd1209490c845bc66f2df15365833619fea0568f7aed1fb95e7de1d67b0"
+  },
+  "danceCallingHistoryNoneCounts": "{count, plural, =1{In 1 programma, maar het telt niet mee volgens je instellingen voor callerhistorie.} other{In {count} programma’s, maar geen ervan telt mee volgens je instellingen voor callerhistorie.}} Over callerhistorie legt uit waarom.",
+  "@danceCallingHistoryNoneCounts": {
+    "x-sourceSha256": "7b94311e9fdd8619ecebe87a8bf1e9f2085ae4886528025fc1d129fe4ee30452"
   },
   "danceCallingHistoryError": "De callinggeschiedenis kon niet worden geladen. Er is niets gewijzigd. Probeer het opnieuw.",
   "@danceCallingHistoryError": {
@@ -10286,9 +10298,9 @@
   "@danceEditorChoreographerDetailsTitle": {
     "x-sourceSha256": "37df1019715359df173fa9d26d75e501c4a6f3c840f28a9320cc171621656ed8"
   },
-  "danceEditorChoreographerDetailsIntro": "Deze details zijn gedeeld over elke dans op naam van deze auteur. E-mail, locatie en de markering “overleden” zijn privé — alleen opgeslagen op dit apparaat en nooit gedeeld of geëxporteerd.",
+  "danceEditorChoreographerDetailsIntro": "Deze details zijn gedeeld over elke dans op naam van deze auteur. E-mail, locatie en de markering “overleden” zijn privé: ze zitten niet in iets wat je deelt en niet in Apparaatsynchronisatie. Je eigen back-up bevat ze wel.",
   "@danceEditorChoreographerDetailsIntro": {
-    "x-sourceSha256": "2f019ad38a0c76ed265a40383c91046bfac31624abeaa26d381d7c6617613e69"
+    "x-sourceSha256": "f51d7182d06fb2ce127677e4bcf524c9c6faed7d80af0a444f38a80217108131"
   },
   "danceEditorNameRequiredLabel": "Naam",
   "@danceEditorNameRequiredLabel": {

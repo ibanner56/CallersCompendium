@@ -43,10 +43,12 @@ void main() {
     String? venueId,
     DateTime? updatedAt,
     DateTime? eventDate,
+    String? caller,
   }) => Program(
     id: id,
     title: title,
     eventDate: eventDate,
+    caller: caller,
     venue: venue,
     venueId: venueId,
     slots: slots,
@@ -104,6 +106,261 @@ void main() {
     await pumpSection(tester, repos);
 
     expect(find.byKey(const ValueKey('calling-history-empty')), findsOne);
+  });
+
+  // Issue #3116 (audit F1): "Not yet included in any program" is a claim
+  // about the data. It is true only when no live program contains the dance;
+  // when programs do, but the calling history settings in force count none of
+  // them, the section says that instead. One test per rule that can do it.
+  group('empty state follows the settings in force (#3116)', () {
+    final noneCounts = find.byKey(
+      const ValueKey('calling-history-none-counts'),
+    );
+    final neverIncluded = find.byKey(const ValueKey('calling-history-empty'));
+    const noneCountsText =
+        "In 1 program, but it doesn't count under your calling history "
+        'settings. About calling history explains why.';
+
+    testWidgets('no program at all: not yet included in any program', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.dances.create(dance('d2', 'Chorus Jig'));
+      // A program without this dance must not make it "uncounted".
+      await repos.programs.create(
+        program(
+          id: 'p-other',
+          title: 'Other',
+          slots: [ProgramSlot(id: 's-other', position: 0, danceId: 'd2')],
+        ),
+      );
+
+      await pumpSection(tester, repos);
+
+      expect(neverIncluded, findsOne);
+      expect(find.text('Not yet included in any program.'), findsOne);
+      expect(noneCounts, findsNothing);
+    });
+
+    testWidgets('a deleted program does not count as including the dance', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Gone',
+          slots: [ProgramSlot(id: 's1', position: 0, danceId: 'd1')],
+        ),
+      );
+      await repos.programs.softDelete('p1', at: now);
+
+      await pumpSection(tester, repos);
+
+      expect(neverIncluded, findsOne);
+      expect(noneCounts, findsNothing);
+    });
+
+    testWidgets('only an unmarked alternate, with default settings', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Autumn Ball',
+          slots: [
+            ProgramSlot(id: 's1', position: 0, danceId: 'd1', isAlt: true),
+          ],
+        ),
+      );
+
+      await pumpSection(tester, repos);
+
+      expect(neverIncluded, findsNothing);
+      expect(noneCounts, findsOne);
+      expect(find.text(noneCountsText), findsOne);
+    });
+
+    testWidgets('unmarked slot while Require "mark performed" is on', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Autumn Ball',
+          slots: [ProgramSlot(id: 's1', position: 0, danceId: 'd1')],
+        ),
+      );
+
+      await pumpSection(tester, repos, performedOnly: true);
+
+      expect(neverIncluded, findsNothing);
+      expect(find.text(noneCountsText), findsOne);
+    });
+
+    testWidgets('undated program while Require an event date is on', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Autumn Ball',
+          slots: [ProgramSlot(id: 's1', position: 0, danceId: 'd1')],
+        ),
+      );
+
+      await pumpSection(tester, repos, requireEventDate: true);
+
+      expect(neverIncluded, findsNothing);
+      expect(find.text(noneCountsText), findsOne);
+    });
+
+    testWidgets("another caller's program while caller scope is on", (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.settings.set(kDefaultProgramCallerKey, 'Test caller');
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Autumn Ball',
+          caller: 'Someone else',
+          slots: [ProgramSlot(id: 's1', position: 0, danceId: 'd1')],
+        ),
+      );
+      await repos.programs.create(
+        program(
+          id: 'p2',
+          title: 'Spring Fling',
+          caller: 'Another caller',
+          slots: [
+            ProgramSlot(id: 's2', position: 0, danceId: 'd1'),
+            ProgramSlot(id: 's3', position: 1, danceId: 'd1'),
+          ],
+        ),
+      );
+
+      await pumpSection(tester, repos, trackAllCallers: false);
+
+      expect(neverIncluded, findsNothing);
+      // Two programs, counted once each however many slots hold the dance.
+      expect(
+        find.text(
+          'In 2 programs, but none of them counts under your calling '
+          'history settings. About calling history explains why.',
+        ),
+        findsOne,
+      );
+    });
+
+    testWidgets('deleting the last program that holds the dance updates it', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Autumn Ball',
+          slots: [
+            ProgramSlot(id: 's1', position: 0, danceId: 'd1', isAlt: true),
+          ],
+        ),
+      );
+
+      await pumpSection(tester, repos);
+      expect(noneCounts, findsOne);
+
+      // No refresh scope is mounted: only the stream can deliver this.
+      await repos.programs.softDelete('p1', at: now);
+      await tester.pumpAndSettle();
+
+      expect(noneCounts, findsNothing);
+      expect(neverIncluded, findsOne);
+    });
+
+    testWidgets('the message wraps at 2x text at 320 dp in every locale', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(320, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Autumn Ball',
+          slots: [
+            ProgramSlot(id: 's1', position: 0, danceId: 'd1', isAlt: true),
+          ],
+        ),
+      );
+      for (final locale in AppLocalizations.supportedLocales) {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: locale,
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            home: MediaQuery(
+              data: const MediaQueryData(
+                size: Size(320, 900),
+                textScaler: TextScaler.linear(2),
+              ),
+              child: Scaffold(
+                body: SingleChildScrollView(
+                  child: CallingHistorySection(
+                    repositories: repos,
+                    danceId: 'd1',
+                    performedOnly: false,
+                    trackAllCallers: true,
+                    onOpenProgram: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(noneCounts, findsOne, reason: '$locale');
+        final text = tester.widget<Text>(
+          find.descendant(of: noneCounts, matching: find.byType(Text)),
+        );
+        // Wrapping, not clipping: no line limit and no ellipsis.
+        expect(text.maxLines, isNull, reason: '$locale');
+        expect(text.overflow, isNot(TextOverflow.ellipsis), reason: '$locale');
+        expect(tester.takeException(), isNull, reason: '$locale');
+      }
+    });
+
+    testWidgets('turning the gate off replaces the message with the rows', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(dance('d1', 'Petronella'));
+      await repos.programs.create(
+        program(
+          id: 'p1',
+          title: 'Autumn Ball',
+          slots: [ProgramSlot(id: 's1', position: 0, danceId: 'd1')],
+        ),
+      );
+
+      await pumpSection(tester, repos, performedOnly: true);
+      expect(noneCounts, findsOne);
+
+      await pumpSection(tester, repos);
+      expect(noneCounts, findsNothing);
+      expect(find.byKey(const ValueKey('calling-history-s1')), findsOne);
+    });
   });
 
   testWidgets('renders the programs that include the dance', (tester) async {
@@ -950,6 +1207,31 @@ void main() {
       expect(await repos.programs.countByDance(), isEmpty);
     },
   );
+
+  // Issue #3116 (audit F2): the advice to turn the setting on must not show
+  // while it is already on; the dialog says it is on instead.
+  for (final performedOnly in [false, true]) {
+    testWidgets('About calling history advice matches Require "mark '
+        'performed" ($performedOnly) (#3116)', (tester) async {
+      final repos = openTestRepositories();
+      addTearDown(repos.db.close);
+      await repos.ensureMigrated();
+      await pumpSection(tester, repos, performedOnly: performedOnly);
+      await tester.tap(find.byKey(const ValueKey('about-calling-history')));
+      await tester.pumpAndSettle();
+      final turnOn = find.textContaining('To count only marked slots, turn on');
+      final isOn = find.textContaining(
+        'Require "mark performed" for calling history is on',
+      );
+      expect(turnOn, performedOnly ? findsNothing : findsOneWidget);
+      expect(isOn, performedOnly ? findsOneWidget : findsNothing);
+      // Either way the dialog says marks are not changed by the setting.
+      expect(
+        find.textContaining('does not add or remove marks'),
+        findsOneWidget,
+      );
+    });
+  }
 
   testWidgets(
     'history evidence and help wrap at enlarged text in every locale',
