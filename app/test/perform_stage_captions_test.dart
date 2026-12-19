@@ -253,12 +253,18 @@ void main() {
   // it can wrap where the regular weight does not. Across a range of sizes,
   // some wrap differently in bold; the bar must fit every one.
   testWidgets('bold text never overflows the footer', (tester) async {
-    for (var size = 10.0; size <= 30; size += 1) {
+    // The app's UI font, which ships a real bold.
+    for (var size = 10.0; size <= 30; size += 0.5) {
       await _pumpPerform(
         tester,
         boldText: true,
         theme: ThemeData(
-          textTheme: TextTheme(labelSmall: TextStyle(fontSize: size)),
+          textTheme: TextTheme(
+            labelSmall: TextStyle(
+              fontSize: size,
+              fontFamily: 'AtkinsonHyperlegible',
+            ),
+          ),
         ),
       );
       expect(tester.takeException(), isNull, reason: 'labelSmall $size px');
