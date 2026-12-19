@@ -3332,10 +3332,11 @@ class _DanceListScreenState extends State<DanceListScreen>
     unawaited(_awaitSavedForAnnouncement(danceId, ++_announceGen));
   }
 
-  /// The dance just saved whose notice a screen reader has yet to hear, and
-  /// the save's `updatedAt`: [_announceSavedLeftOutIfSettled] waits for a
-  /// search that has seen that save.
-  ({String id, DateTime savedAt})? _pendingAnnouncement;
+  /// The dance just saved, as read back after the save, whose notice a
+  /// screen reader has yet to hear: [_announceSavedLeftOutIfSettled] waits for
+  /// a search whose copy of the dance equals it. Equality, not `updatedAt`:
+  /// stamps are whole seconds, so two quick saves can share one.
+  Dance? _pendingAnnouncement;
 
   /// Bumped by each [revealDance], so a read-back that a later save overtook
   /// is dropped.
@@ -3356,7 +3357,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       return;
     }
     if (!mounted || gen != _announceGen || saved == null) return;
-    _pendingAnnouncement = (id: danceId, savedAt: saved.updatedAt);
+    _pendingAnnouncement = saved;
     _announceSavedLeftOutIfSettled();
   }
 
@@ -3370,8 +3371,9 @@ class _DanceListScreenState extends State<DanceListScreen>
   void _announceSavedLeftOutIfSettled() {
     final pending = _pendingAnnouncement;
     if (pending == null || !mounted) return;
+    // Dance equality covers every field but the figures.
     final known = _searchedData?.dancesById[pending.id];
-    if (known == null || known.updatedAt.isBefore(pending.savedAt)) return;
+    if (known == null || known != pending) return;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
     _pendingAnnouncement = null;
     if (!_leftOutBySearch(pending.id) || _savedLeftOutId != pending.id) return;
