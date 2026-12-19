@@ -3015,6 +3015,45 @@ void main() {
     expect(saved.slots[1].performedAt, isNull);
   });
 
+  // #3121 P2: the builder's Mark all performed gives the same cue as the
+  // summary's when a position ends with both marks.
+  testWidgets('mark all performed says when a position has both the planned '
+      'dance and its alternate marked (#3121 P2)', (tester) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(_dance(id: 'd1', title: 'Chorus Jig'));
+    await repos.dances.create(_dance(id: 'd2', title: "Hull's Victory"));
+    await repos.programs.create(
+      _program(
+        id: 'p1',
+        title: 'Night',
+        slots: [
+          ProgramSlot(id: 's0', position: 0, danceId: 'd1'),
+          ProgramSlot(
+            id: 's1',
+            position: 1,
+            danceId: 'd2',
+            isAlt: true,
+            performedAt: DateTime.utc(2026, 1, 1, 20),
+          ),
+        ],
+      ),
+    );
+    await _pumpBuilder(tester, repos, programId: 'p1');
+
+    await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining(
+        '1 position now has both the planned dance and its alternate marked.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('mark-all-review')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('mark-all-review')));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsOneWidget);
+  });
+
   // GIG-12 (maintainer decision 2026-10-29, with the note): Mark all
   // performed also sets the status, behind a setting that is on by default,
   // and Undo puts the marks and the status back together.

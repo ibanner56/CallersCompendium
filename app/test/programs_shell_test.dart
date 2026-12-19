@@ -992,6 +992,95 @@ void main() {
     expect(saved.slots[1].performedAt, isNull);
   });
 
+  // #3121 P2 (maintainer): after Mark all performed, a position whose
+  // alternate was already marked by hand now has both marked. The rule is
+  // unchanged (both stay marked); a non-blocking cue says so, with Review
+  // beside Undo.
+  group('both the planned dance and its alternate marked (#3121 P2)', () {
+    const cue =
+        '1 position now has both the planned dance and its alternate marked.';
+
+    Future<CompendiumRepositories> seed({
+      required bool alternateMarked,
+      int filler = 0,
+    }) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'chorus', title: 'Chorus Jig'));
+      await repos.dances.create(_dance(id: 'hulls', title: "Hull's Victory"));
+      await repos.programs.create(
+        Program(
+          id: 'p1',
+          title: 'Barn Dance',
+          status: ProgramStatus.draft,
+          slots: [
+            for (var i = 0; i < filler; i++)
+              ProgramSlot(id: 'f$i', position: i, text: 'Note $i'),
+            ProgramSlot(id: 's0', position: filler, danceId: 'chorus'),
+            ProgramSlot(
+              id: 's1',
+              position: filler + 1,
+              danceId: 'hulls',
+              isAlt: true,
+              performedAt: alternateMarked
+                  ? DateTime.utc(2026, 1, 1, 20)
+                  : null,
+            ),
+          ],
+          createdAt: _now,
+          updatedAt: _now,
+        ),
+      );
+      return repos;
+    }
+
+    testWidgets('the summary says so, beside Review and Undo, and keeps both '
+        'marks', (tester) async {
+      final repos = await seed(alternateMarked: true);
+      await _pumpWide(tester, repos);
+      await tester.tap(find.text('Barn Dance'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining(cue), findsOneWidget);
+      expect(find.byKey(const ValueKey('mark-all-review')), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+      final saved = (await repos.programs.getById('p1'))!;
+      expect(saved.slots.every((s) => s.performedAt != null), isTrue);
+    });
+
+    testWidgets('no cue when the alternate was not marked', (tester) async {
+      final repos = await seed(alternateMarked: false);
+      await _pumpWide(tester, repos);
+      await tester.tap(find.text('Barn Dance'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('position'), findsNothing);
+      expect(find.byKey(const ValueKey('mark-all-review')), findsNothing);
+      expect(find.text('Undo'), findsOneWidget);
+    });
+
+    testWidgets('Review brings the position into view and keeps Undo', (
+      tester,
+    ) async {
+      final repos = await seed(alternateMarked: true, filler: 40);
+      await _pumpWide(tester, repos);
+      await tester.tap(find.text('Barn Dance'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+      await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey('summary-slot-s0'));
+      expect(row.hitTestable(), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('mark-all-review')));
+      await tester.pumpAndSettle();
+      expect(row.hitTestable(), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+    });
+  });
+
   testWidgets('summary mark-all explains an alternate left unmarked', (
     tester,
   ) async {
