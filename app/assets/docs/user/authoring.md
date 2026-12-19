@@ -374,7 +374,9 @@ it, and tap its header again to fold it. It starts folded when you edit a
 dance, and when you start one on a phone; it starts open when you start one on
 a wider screen. If **Save** finds a mistake in one of its fields, it opens to
 show you. Inside, fields sit side by side where there is room and one under
-another where there is not.
+another where there is not. The phrase structure and the tune's meter fold
+into a panel of their own inside it, **Phrase structure**, which works the
+same way (see **Phrase structure** below).
 
 - **Title** — required. On a new dance, the keyboard's **Next** (or Enter)
   takes you straight to the figures: it opens the first figure still to
@@ -458,12 +460,21 @@ another where there is not.
     too. **Mixer** still says whether partners change; this says to whom.
   - **Singing call**: put the song under **Tunes**.
 
-  The dance's page shows each one you've set. Another type of dance keeps
-  them in **More details**, so changing the type and back loses nothing.
-- **Phrase structure** — leave it blank for the standard A1 A2 B1 B2, or write
+  The dance's page shows each one you've set. Another type of dance doesn't
+  show them, but keeps the ones it has, so changing the type and back loses
+  nothing.
+- **Phrase structure** — a panel that folds to a summary of the structure:
+  the labels its phrases get and the beats in all, such as *A1 A2 B1 B2 · 64
+  beats*, or *Free form* for free-form patter. It starts folded; tap it to
+  open it. If **Save** finds a mistake in one of its fields, it opens to show
+  you. Every type of dance has the same fields in it: the rows, the **Meter**,
+  and the phrase structure's own field under them; an English dance adds
+  **Counted in** beside the **Meter**, and **Name the phrases**. Free-form
+  patter shows only the **Meter**.
+  Leave the field blank for the standard A1 A2 B1 B2, or write
   your own (the field suggests `6*8*2` as an example). The app checks that what you
   write is a valid structure, and uses it for the beat count above.
-  A contra or square dance also shows it as rows above the field, one for each
+  The rows above the field show it too, one for each
   run of equal phrases: **Phrases** (how many), **Bars per phrase** and **Beats
   per bar**. `8*8*2` is one row, 8 phrases of 8 bars with 2 beats in a bar;
   `3*8*2 + 1*4*2` is two, three 8-bar phrases and then one of 4 bars; a slip
@@ -478,8 +489,9 @@ another where there is not.
   names (which only an English dance keeps), the rows stay as they were and are
   dimmed until it can. A dance that opens with a structure that can't be read
   shows no rows until it can.
-- **Phrases** (English dances) — choose **Name the phrases** to give the
-  tune's parts their own names instead: one row each for A, B and C, with
+- **Phrases** (English dances) — choose **Name the phrases**, under the rows,
+  to give the tune's parts their own names instead; the named phrases then
+  take the rows' place: one row each for A, B and C, with
   its **Bars**, its **Beats per bar** and whether it plays **Once** or
   **Twice**, the repeat straight after it. A=4 played twice and B=8 played once
   labels the figures A1, A2 and B; A=4, B=4 and C=8 each once labels them A, B
@@ -512,13 +524,17 @@ another where there is not.
   `AAB (A 4 bars, B 8 bars)`, with your language's punctuation (in
   Japanese, `AAB（A 4小節、B 8小節）`).
 - **Meter** and **Key** — the tune's written meter, such as `3/2`, and its key,
-  such as `G minor`, in your own words. They sit here for an English dance and
-  in **More details** for other types. The dance's detail view and its Perform
-  card show them on one line, such as *Meter: 6/8 · Key: G minor*.
+  such as `G minor`, in your own words. The **Meter** is in the **Phrase
+  structure** panel, for every type of dance. The **Key** is for an English
+  dance only, above the **Phrase structure** panel with **Tempo**; another
+  type of dance doesn't show it, but keeps a key it already has (one it was
+  imported with, or entered while it was an English dance), and saving
+  doesn't clear it. The dance's detail view and its Perform card show them on
+  one line, such as *Meter: 6/8 · Key: G minor*.
 - **Barnes reference** — for an English dance only: where the tune is printed
   in the Barnes books, book and page in one line, such as `BIII p. 92`, or `NiB`
-  when it is not in them. It sits beside **Meter** and **Key**, or under them
-  on a narrow screen. Changing a
+  when it is not in them. It sits right under the credits, across the whole
+  panel. Changing a
   dance to another type clears it when you save. The dance's detail view shows it under
   **Barnes books**, and its Perform card as *Barnes: BIII p. 92*. It shows as you
   typed it, as the title does, everywhere, printed and shared cards included:
@@ -529,15 +545,15 @@ another where there is not.
 - **Tempo** — for an English dance only: how fast the tune is played, in
   beats per minute, as a whole number from 30 to 300, such as `112`. The
   field takes digits only, and leaving it empty means the tempo is not
-  stated. It sits beside **Meter** and **Key**. Changing a dance to another
-  type clears it when you save. The dance's detail view and its Perform card
+  stated. It sits beside **Key**, above the **Phrase structure** panel.
+  Changing a dance to another type clears it when you save. The dance's detail view and its Perform card
   show it after the meter and key, such as *Meter: 3/2 · Key: G minor ·
   Tempo: 112 BPM*. It does not set the Perform metronome.
 - **Counted in** — for an English dance only: how many beats a bar is counted
   in, when that differs from what the meter says, as a whole number from 1 to
   12. A dance written in 4/4 is often counted in 2: type `2`, and its bars hold
   two beats each. Leave it empty to count by the **Meter**. It sits beside
-  **Meter** and works the same way: changing it sets the phrases and the
+  **Meter**, in the **Phrase structure** panel, and works the same way: changing it sets the phrases and the
   figures' counts as a Meter edit does (see
   [When you change the Meter](#when-you-change-the-meter)). Where the phrases
   differ in beats to the bar (an A in 3/4 and a B in 6/8), each phrase counts
@@ -599,8 +615,6 @@ updates the default used everywhere.
 | **Mixed level** | For dances that span the difficulty scale |
 | **Composed** / **Revised** | A year, optionally with a month and day; for an English dance, Composed is a year, up front beside the authors |
 | **Interpreted by** / **Interpreted in** | Who reconstructed the dance from its original, and when; for an English dance, up front, with Interpreted in as a year beside the names |
-| **Meter** / **Key** | The tune's written meter and key; up front for an English dance, with its **Barnes reference** and **Tempo** |
-| **Kind of square** / **Repeat order** / **New partner** / **Singing call** | A square's own fields; up front for a square dance (**Free form** shows for a square only) |
 | **Tags** | Your own labels |
 | **Tunes** | Tunes you like with this dance |
 | **Links** | A URL with an optional label, marked **Source**, **Video**, or **Other** |
@@ -1550,7 +1564,7 @@ as:
 
 - **Type**, **Formation**, and **Progression** — what a new dance begins with.
 - **Default phrase structure** — seeded into new dances; blank means the standard
-  4×16 (A1 A2 B1 B2). It is set as the same rows as a contra or square dance's
+  4×16 (A1 A2 B1 B2). It is set as the same rows as a dance's
   **Phrase structure**, with the field under them. Phrase names
   (`A:2*8*2 + B:1*8*2`, for English dances) go in the field; the rows don't
   show for a default that has them, and are dimmed if you type them.

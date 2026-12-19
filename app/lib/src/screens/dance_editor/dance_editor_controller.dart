@@ -442,9 +442,9 @@ class DanceEditorController extends ChangeNotifier {
   /// an interpreter (ADR-006 §9.2, point 7).
   bool get showsCreditsUpFront => _form == DanceForm.ecd;
 
-  /// Whether a square's own fields (ADR-007 §8.1) sit up front: for a square
-  /// dance. Other forms show them in More details, since the dance keeps
-  /// them whatever its form.
+  /// Whether the editor shows a square's own fields (ADR-007 §8.1), up
+  /// front: for a square dance only. Other forms do not show them, though
+  /// the dance keeps them whatever its form.
   bool get showsSquareFieldsUpFront => _form == DanceForm.square;
 
   // ---- Multi-value draft lists ----
