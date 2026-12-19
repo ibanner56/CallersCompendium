@@ -81,6 +81,8 @@ class _OnFill extends StatelessWidget {
   Widget build(BuildContext context) => enabled
       ? OnSelectionFill(
           color: Theme.of(context).colorScheme.onSecondaryContainer,
+          // The toggle is its own fill: its ring is drawn outside it, on the bar.
+          ring: false,
           child: child,
         )
       : child;

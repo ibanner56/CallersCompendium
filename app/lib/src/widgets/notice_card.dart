@@ -83,7 +83,9 @@ class NoticeCard extends StatelessWidget {
           Icon(icon ?? _defaultIcon(kind), size: 20, color: foreground),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: OnSelectionFill(
+            // Only the info notice's fill is the selection fill (#3136).
+            child: _OnFillIf(
+              fill: kind == NoticeKind.info,
               color: foreground,
               child: _ButtonForeground(
                 color: foreground,
@@ -149,4 +151,21 @@ class _ButtonForeground extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [OnSelectionFill] when [fill] (the notice is on the selection fill).
+class _OnFillIf extends StatelessWidget {
+  const _OnFillIf({
+    required this.fill,
+    required this.color,
+    required this.child,
+  });
+
+  final bool fill;
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      fill ? OnSelectionFill(color: color, child: child) : child;
 }

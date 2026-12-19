@@ -1005,6 +1005,14 @@ class _SlotTile extends StatelessWidget {
     // surface, and several are unreadable on the fill (High contrast's
     // onSurface reads at 1.19:1 on its mint). The ALT, performed and rule
     // marks keep their text or icon, so colour is never the only cue.
+    // The row's buttons wear the fill's foreground for their focus ring and
+    // outlines while it is the insertion target (#3136).
+    Widget onTarget(Widget button) => insertionTarget
+        ? OnSelectionFill(
+            color: theme.colorScheme.onSecondaryContainer,
+            child: button,
+          )
+        : button;
     final Color? targetForeground = insertionTarget
         ? theme.colorScheme.onSecondaryContainer
         : null;
@@ -1059,168 +1067,166 @@ class _SlotTile extends StatelessWidget {
         top: AppSpacing.xxs,
         bottom: AppSpacing.xxs,
       ),
-      child: _OnFillIf(
-        color: insertionTarget ? theme.colorScheme.onSecondaryContainer : null,
-        child: Card(
-          key: insertionTarget
-              ? ValueKey('slot-${slot.id}-insertion-target')
-              : null,
-          margin: EdgeInsets.zero,
-          color: insertionTarget ? theme.colorScheme.secondaryContainer : null,
-          shape: insertionTarget
-              ? AppShapes.cardShape.copyWith(
-                  side: BorderSide(color: theme.colorScheme.primary, width: 2),
+      child: Card(
+        key: insertionTarget
+            ? ValueKey('slot-${slot.id}-insertion-target')
+            : null,
+        margin: EdgeInsets.zero,
+        color: insertionTarget ? theme.colorScheme.secondaryContainer : null,
+        shape: insertionTarget
+            ? AppShapes.cardShape.copyWith(
+                side: BorderSide(color: theme.colorScheme.primary, width: 2),
+              )
+            : null,
+        child: Container(
+          key: accent != null ? ValueKey('slot-${slot.id}-accent') : null,
+          decoration: accent != null
+              ? BoxDecoration(
+                  border: Border(left: BorderSide(color: accent, width: 4)),
                 )
               : null,
-          child: Container(
-            key: accent != null ? ValueKey('slot-${slot.id}-accent') : null,
-            decoration: accent != null
-                ? BoxDecoration(
-                    border: Border(left: BorderSide(color: accent, width: 4)),
-                  )
-                : null,
-            child: Padding(
-              padding: EdgeInsets.only(
-                left: accent != null ? AppSpacing.sm : AppSpacing.xs,
-                right: AppSpacing.xs,
-                top: AppSpacing.xs,
-                bottom: AppSpacing.xs,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Ordinal: the slot's 1-based dance number; the break has none.
-                  // Alternates are grouped under their primary, so they show an
-                  // "ALT" marker instead of a number (never color alone) to
-                  // avoid implying a separate running-order position.
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.xxs),
-                    child: SizedBox(
-                      width: 24,
-                      child: Text(
-                        ordinal != null
-                            ? '$ordinal'
-                            : slot.isAlt
-                            ? l10n.programsAltOrdinal
-                            : '',
-                        key: ValueKey('slot-$index-ordinal'),
-                        textAlign: TextAlign.center,
-                        style:
-                            (ordinal != null
-                                    ? theme.textTheme.labelMedium
-                                    : theme.textTheme.labelSmall)
-                                ?.copyWith(
-                                  color:
-                                      targetForeground ??
-                                      theme.colorScheme.onSurfaceVariant,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                      ),
-                    ),
-                  ),
-                  ReorderableDragStartListener(
-                    index: dragIndex,
-                    child: Semantics(
-                      label: l10n.programsDragToReorder(title),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xxs,
-                        ),
-                        child: Icon(Icons.drag_handle, color: targetForeground),
-                      ),
-                    ),
-                  ),
-                  // Type icon (icon + text, never colour alone).
-                  Icon(
-                    isDanceSlot
-                        ? (isTombstone
-                              ? Icons.report_gmailerrorred_outlined
-                              : Icons.music_note_outlined)
-                        : onFill != null
-                        ? Icons.manage_search
-                        : Icons.notes_outlined,
-                    size: 20,
-                    color:
-                        targetForeground ?? theme.colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: PreviewHoldListener(
-                      onPreviewStarted: previewable
-                          ? onPreviewDanceStarted
-                          : null,
-                      onPreviewEnded: onPreviewDanceEnded,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              if (slot.isAlt) ...[
-                                Icon(
-                                  Icons.subdirectory_arrow_right,
-                                  size: 16,
-                                  color:
-                                      targetForeground ??
-                                      theme.colorScheme.tertiary,
-                                ),
-                                const SizedBox(width: 2),
-                                Text(
-                                  l10n.programsAltBadge,
-                                  key: ValueKey('slot-${slot.id}-alt-badge'),
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color:
-                                        targetForeground ??
-                                        theme.colorScheme.tertiary,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                              ],
-                              Flexible(
-                                child: Text(
-                                  title,
-                                  key: ValueKey('slot-${slot.id}-title'),
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    color: targetForeground,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              if (performed) ...[
-                                const SizedBox(width: 6),
-                                Icon(
-                                  Icons.check_circle_outline,
-                                  size: 16,
-                                  color:
-                                      targetForeground ??
-                                      theme.colorScheme.primary,
-                                  semanticLabel: l10n.programsPerformed,
-                                ),
-                              ],
-                            ],
-                          ),
-                          if (subtitleParts.isNotEmpty)
-                            Text(
-                              subtitleParts.join(' · '),
-                              style: theme.textTheme.bodySmall?.copyWith(
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: accent != null ? AppSpacing.sm : AppSpacing.xs,
+              right: AppSpacing.xs,
+              top: AppSpacing.xs,
+              bottom: AppSpacing.xs,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Ordinal: the slot's 1-based dance number; the break has none.
+                // Alternates are grouped under their primary, so they show an
+                // "ALT" marker instead of a number (never color alone) to
+                // avoid implying a separate running-order position.
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xxs),
+                  child: SizedBox(
+                    width: 24,
+                    child: Text(
+                      ordinal != null
+                          ? '$ordinal'
+                          : slot.isAlt
+                          ? l10n.programsAltOrdinal
+                          : '',
+                      key: ValueKey('slot-$index-ordinal'),
+                      textAlign: TextAlign.center,
+                      style:
+                          (ordinal != null
+                                  ? theme.textTheme.labelMedium
+                                  : theme.textTheme.labelSmall)
+                              ?.copyWith(
                                 color:
                                     targetForeground ??
                                     theme.colorScheme.onSurfaceVariant,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
-                            ),
-                          if (ruleMarker case final marker?)
-                            _RuleMarker(
-                              slotId: slot.id,
-                              marker: marker,
-                              color: targetForeground,
-                            ),
-                        ],
-                      ),
                     ),
                   ),
-                  if (onFill case final fill?)
+                ),
+                ReorderableDragStartListener(
+                  index: dragIndex,
+                  child: Semantics(
+                    label: l10n.programsDragToReorder(title),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xxs,
+                      ),
+                      child: Icon(Icons.drag_handle, color: targetForeground),
+                    ),
+                  ),
+                ),
+                // Type icon (icon + text, never colour alone).
+                Icon(
+                  isDanceSlot
+                      ? (isTombstone
+                            ? Icons.report_gmailerrorred_outlined
+                            : Icons.music_note_outlined)
+                      : onFill != null
+                      ? Icons.manage_search
+                      : Icons.notes_outlined,
+                  size: 20,
+                  color: targetForeground ?? theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: PreviewHoldListener(
+                    onPreviewStarted: previewable
+                        ? onPreviewDanceStarted
+                        : null,
+                    onPreviewEnded: onPreviewDanceEnded,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            if (slot.isAlt) ...[
+                              Icon(
+                                Icons.subdirectory_arrow_right,
+                                size: 16,
+                                color:
+                                    targetForeground ??
+                                    theme.colorScheme.tertiary,
+                              ),
+                              const SizedBox(width: 2),
+                              Text(
+                                l10n.programsAltBadge,
+                                key: ValueKey('slot-${slot.id}-alt-badge'),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color:
+                                      targetForeground ??
+                                      theme.colorScheme.tertiary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                            ],
+                            Flexible(
+                              child: Text(
+                                title,
+                                key: ValueKey('slot-${slot.id}-title'),
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  color: targetForeground,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (performed) ...[
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.check_circle_outline,
+                                size: 16,
+                                color:
+                                    targetForeground ??
+                                    theme.colorScheme.primary,
+                                semanticLabel: l10n.programsPerformed,
+                              ),
+                            ],
+                          ],
+                        ),
+                        if (subtitleParts.isNotEmpty)
+                          Text(
+                            subtitleParts.join(' · '),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color:
+                                  targetForeground ??
+                                  theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        if (ruleMarker case final marker?)
+                          _RuleMarker(
+                            slotId: slot.id,
+                            marker: marker,
+                            color: targetForeground,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (onFill case final fill?)
+                  onTarget(
                     TextButton(
                       key: ValueKey('slot-$index-fill'),
                       style: targetForeground == null
@@ -1236,8 +1242,10 @@ class _SlotTile extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (!compact) ...[
-                    if (canViewDetails)
+                  ),
+                if (!compact) ...[
+                  if (canViewDetails)
+                    onTarget(
                       IconButton(
                         key: ValueKey('slot-$index-view-details'),
                         color: targetForeground,
@@ -1245,6 +1253,8 @@ class _SlotTile extends StatelessWidget {
                         icon: const Icon(Icons.visibility_outlined, size: 18),
                         onPressed: onViewDanceDetails,
                       ),
+                    ),
+                  onTarget(
                     IconButton(
                       key: ValueKey('slot-$index-move-up'),
                       color: targetForeground,
@@ -1252,6 +1262,8 @@ class _SlotTile extends StatelessWidget {
                       icon: const Icon(Icons.arrow_upward, size: 18),
                       onPressed: onMoveUp,
                     ),
+                  ),
+                  onTarget(
                     IconButton(
                       key: ValueKey('slot-$index-move-down'),
                       color: targetForeground,
@@ -1259,8 +1271,10 @@ class _SlotTile extends StatelessWidget {
                       icon: const Icon(Icons.arrow_downward, size: 18),
                       onPressed: onMoveDown,
                     ),
-                    // Scissors icon and "Cut …" tooltip kept by maintainer
-                    // decision (issue #1270), but the action is removal.
+                  ),
+                  // Scissors icon and "Cut …" tooltip kept by maintainer
+                  // decision (issue #1270), but the action is removal.
+                  onTarget(
                     IconButton(
                       key: ValueKey('slot-$index-remove'),
                       color: targetForeground,
@@ -1268,7 +1282,9 @@ class _SlotTile extends StatelessWidget {
                       icon: const Icon(Icons.content_cut, size: 18),
                       onPressed: onRemove,
                     ),
-                  ],
+                  ),
+                ],
+                onTarget(
                   PopupMenuButton<String>(
                     key: ValueKey('slot-$index-menu'),
                     iconColor: targetForeground,
@@ -1450,8 +1466,8 @@ class _SlotTile extends StatelessWidget {
                         ),
                     ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -1902,17 +1918,4 @@ class _RuleMarker extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A slot row's controls wear the selection fill's foreground for their focus
-/// ring and outlines while the row is the insertion target (#3136).
-class _OnFillIf extends StatelessWidget {
-  const _OnFillIf({required this.color, required this.child});
-
-  final Color? color;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      color == null ? child : OnSelectionFill(color: color!, child: child);
 }
