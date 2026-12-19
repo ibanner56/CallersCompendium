@@ -301,6 +301,10 @@ accent color, or a thicker yellow ring in **High contrast** — so you can alway
 see which control has focus. Text fields show the same ring as their border. The
 outline appears only while you're using the keyboard, not when you tap or click.
 
+On a highlighted background, such as a notice, the open insertion row in a program or
+the Online search button while it's on, the outline and the buttons' borders switch
+to that background's own text color, so focus stays visible there in every theme.
+
 ## Motion, deleting, and other comforts
 
 A few smaller settings and behaviors round out the experience:

@@ -37,8 +37,8 @@ ThemeData onSelectionFillTheme(ThemeData theme, Color color) {
   final ext = theme.extension<AppThemeExtension>();
   final replaced = {scheme.outline, ?ext?.focusRing};
 
-  BorderSide? recolor(BorderSide? side) => side != null &&
-          replaced.contains(side.color)
+  BorderSide? recolor(BorderSide? side) =>
+      side != null && replaced.contains(side.color)
       ? side.copyWith(color: color)
       : side;
 

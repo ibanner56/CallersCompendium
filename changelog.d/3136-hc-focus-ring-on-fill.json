@@ -1,0 +1,9 @@
+{
+  "id": "3136-hc-focus-ring-on-fill",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "You can now see keyboard focus and button outlines on a highlighted background in every theme. In High contrast the focus ring and the button borders on the pale green highlight, such as in a notice, the program insertion row and its banner, and the Online search button while it's on, were almost invisible; they now use the highlight's own text color. A few other themes had the same problem with button outlines or the focus ring on that background."
+    ]
+  }
+}
