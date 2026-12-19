@@ -1721,6 +1721,123 @@ void main() {
       },
     );
   });
+
+  // #3122 P7 (2): a dance saved while the search or filters leave it out says
+  // so in the list, until the dance shows again or another is chosen. A
+  // persistent line, not a snackbar, which times out (orchestrator's call).
+  group('Not in these results', () {
+    const notice = ValueKey('collection-saved-not-in-results');
+
+    Future<Finder> searchFor(WidgetTester tester, String text) async {
+      final search = find.byKey(const ValueKey('collection-search-field'));
+      await tester.enterText(search, text);
+      await _pumpPastSearchDebounce(tester);
+      return search;
+    }
+
+    Future<void> saveNewDance(WidgetTester tester, String title) async {
+      await tester.tap(find.byKey(const ValueKey('new-dance')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('title-field')), title);
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a new dance the search leaves out is named in the list until '
+        'it shows again', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+      await repos.dances.create(_dance(id: 'd2', title: 'Aa Dance 2'));
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance 1');
+      expect(find.byKey(notice), findsNothing);
+
+      await saveNewDance(tester, 'Zz Unrelated');
+      expect(find.byKey(notice), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(notice),
+          matching: find.textContaining('Zz Unrelated'),
+        ),
+        findsOneWidget,
+      );
+
+      await searchFor(tester, '');
+      expect(find.byKey(notice), findsNothing);
+    });
+
+    testWidgets('a new dance the search lists gets no notice', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance');
+      await saveNewDance(tester, 'Bb Dance');
+      expect(find.byKey(notice), findsNothing);
+    });
+
+    testWidgets('choosing another dance takes the notice away', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance 1');
+      await saveNewDance(tester, 'Zz Unrelated');
+      expect(find.byKey(notice), findsOneWidget);
+
+      await tester.tap(_listRow('d1'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(notice), findsNothing);
+    });
+
+    testWidgets(
+      'an edit that takes the open dance out of the results says so',
+      (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+        await repos.dances.create(_dance(id: 'd2', title: 'Aa Dance 2'));
+        await _pumpShell(tester, repos, size: const Size(1400, 700));
+        await tester.pumpAndSettle();
+        await searchFor(tester, 'Dance');
+        await tester.tap(_listRow('d1'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const ValueKey('edit-dance')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey('title-field')),
+          'Zz Renamed',
+        );
+        await tester.tap(find.byKey(const ValueKey('save-dance')));
+        await tester.pumpAndSettle();
+
+        expect(_listRow('d1'), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(notice),
+            matching: find.textContaining('Zz Renamed'),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('on a phone the notice is there on coming back to the list', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+      await _pumpShell(tester, repos, size: const Size(400, 800));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance 1');
+      await saveNewDance(tester, 'Zz Unrelated');
+      // The new dance's page is on top; back to the list.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byKey(notice), findsOneWidget);
+    });
+  });
 }
 
 /// The collection list's Sort menu (its items are typed `Object` since the
