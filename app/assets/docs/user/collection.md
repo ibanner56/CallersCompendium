@@ -612,8 +612,9 @@ The detail view brings together:
   just before its words and a marker showing where the
   [progression](./glossary.md#progression) happens. You choose how the count is
   written in [Settings ▸ Collection ▸ Figure counts](./settings.md#figure-counts).
-- **Tags** — select one to add it to the Collection's **Tags** filter; see
-  [Filter by tags](#filter-by-tags).
+- **Tags** — on one line; when they don't fit, **+N more** shows the rest, as
+  on a Collection row. Select one to add it to the Collection's **Tags**
+  filter; see [Filter by tags](#filter-by-tags).
 - **Barnes books** — for an English dance, where the tune is printed in the
   Barnes books, when you have filled that in.
 - **A Canonical switch** — flip between your dialect and the neutral, shared
@@ -627,7 +628,9 @@ The detail view brings together:
   **Fill from snippets** can build it from wording you have used for the same
   figures before — see [Walkthrough](./authoring.md#walkthrough).
 - **Tunes** you like with the dance.
-- **Links** — to the source, a video, and related dances. The section starts
+- **Links** — to the source, a video, and related dances. A related dance
+  shows as its title, then its note if it has one ("Title — note"). The
+  section starts
   folded so a long list doesn't push the rest of the page down, and its
   heading says how many links it holds; select **Links** to open it.
 - **Calling history** — which of your [programs](./glossary.md#program) count
@@ -775,7 +778,9 @@ own fields. Deleting a field offers **Undo**; a field still filled in on a
 dance can't be deleted until you clear it there.
 
 A custom field can be a choice list, a yes/no switch, a text note, or a number.
-Once you define one, it:
+A number field checks itself as you type. If it holds something that isn't a
+number, **Save** stops: the message at the top of the editor names the field,
+and **Save** takes you to it. Once you define one, it:
 
 - appears in the dance editor, ready to fill in;
 - can show in the dance list, if you turn that on; and

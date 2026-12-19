@@ -4562,8 +4562,8 @@ void _rerouteInversePair(FigureDraft draft, Taxonomy taxonomy) {
 /// Wraps the current selection of [controller] in [delimiter] (e.g. `*` for
 /// bold, `_` for underline) so callers can mark up their own note / custom
 /// text. With no selection it inserts an empty `delimiter+delimiter` pair and
-/// places the caret between them. The markup lives verbatim in the string; the
-/// Perform view renders it via `parseInlineEmphasis`.
+/// places the caret between them. The markup lives verbatim in the string;
+/// Perform and the dance page's figure table draw it (`emphasis_text.dart`).
 @visibleForTesting
 void wrapSelectionWith(TextEditingController controller, String delimiter) {
   final value = controller.value;
