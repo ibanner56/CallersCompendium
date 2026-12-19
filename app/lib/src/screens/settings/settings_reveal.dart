@@ -33,6 +33,10 @@ import 'package:material_ui/material_ui.dart';
 /// section still loading, it gives up and scrolls the pane back to where it
 /// started; a group it opened stays open.
 /// It never throws: an error in a step is reported and ends the reveal.
+///
+/// With [focusRow], a row that came to rest also takes the keyboard focus:
+/// its first focusable control, or the nearest one around it
+/// ([_focusTargetOf]), for a result chosen with the keyboard (#3122).
 Future<bool> revealSettingsRow(
   GlobalKey pane, {
   required String label,
@@ -41,6 +45,7 @@ Future<bool> revealSettingsRow(
   required bool Function() stillWanted,
   int frameBudget = 240,
   double alignment = 0.2,
+  bool focusRow = false,
 }) {
   final done = Completer<bool>();
   final scheduler = SchedulerBinding.instance;
@@ -93,6 +98,15 @@ Future<bool> revealSettingsRow(
     if (done.isCompleted) return;
     GestureBinding.instance.pointerRouter.removeGlobalRoute(onPointer);
     HardwareKeyboard.instance.removeHandler(onKey);
+    final found = row;
+    final root = pane.currentContext as Element?;
+    if (revealed &&
+        focusRow &&
+        found != null &&
+        found.mounted &&
+        root != null) {
+      _focusTargetOf(found, root)?.requestFocus();
+    }
     done.complete(revealed);
   }
 
@@ -233,6 +247,51 @@ Future<bool> revealSettingsRow(
   };
   next();
   return done.future;
+}
+
+/// The control a revealed [row] gives the keyboard focus to: the first
+/// focusable control in it, else in the nearest element around it that holds
+/// one, up to [root] (the pane). A row's title sits beside its control (a
+/// switch, a button) or inside it (a tile's own ink well), so the search
+/// widens from the title until it meets one. Null when the pane has none.
+FocusNode? _focusTargetOf(Element row, Element root) {
+  FocusNode? inside(Element top) {
+    FocusNode? found;
+    void visit(Element element) {
+      if (found != null) return;
+      final widget = element.widget;
+      if (widget is Focus && widget is! FocusScope) {
+        FocusNode? node;
+        element.visitChildElements(
+          (child) => node ??= Focus.maybeOf(child, createDependency: false),
+        );
+        if (node != null &&
+            node!.canRequestFocus &&
+            !node!.skipTraversal &&
+            node is! FocusScopeNode) {
+          found = node;
+          return;
+        }
+      }
+      element.visitChildElements(visit);
+    }
+
+    visit(top);
+    return found;
+  }
+
+  Element? current = row;
+  while (current != null) {
+    if (inside(current) case final node?) return node;
+    if (identical(current, root)) return null;
+    Element? parent;
+    current.visitAncestorElements((ancestor) {
+      parent = ancestor;
+      return false;
+    });
+    current = parent;
+  }
+  return null;
 }
 
 /// Whether [element] is a [Text] that reads exactly [label].

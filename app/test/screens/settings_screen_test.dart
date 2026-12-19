@@ -8419,14 +8419,14 @@ void main() {
 
       expect(searchHasFocus(tester), isFalse);
       expect(FocusManager.instance.primaryFocus, isNot(isA<FocusScopeNode>()));
+      // The row's control is its dropdown, beside the title.
+      final dropdown = tester.getRect(
+        find.byKey(const ValueKey('general-soft-delete-retention')),
+      );
       expect(
-        FocusManager.instance.primaryFocus!.rect.overlaps(
-          tester.getRect(
-            find.text(l10n.settingsGeneralSoftDeleteRetentionTitle).first,
-          ),
-        ),
+        dropdown.contains(FocusManager.instance.primaryFocus!.rect.center),
         isTrue,
-        reason: '${FocusManager.instance.primaryFocus}',
+        reason: '${FocusManager.instance.primaryFocus} outside $dropdown',
       );
     });
 
