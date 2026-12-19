@@ -569,9 +569,9 @@ void main() {
     Finder inPicker(Finder f) => find.descendant(of: picker, matching: f);
     Set<String> listed() => {
       for (final id in ['both', 'easy', 'none'])
-        if (inPicker(
-          find.byKey(ValueKey('picker-tile-$id')),
-        ).evaluate().isNotEmpty)
+        if (inPicker(find.byKey(ValueKey('picker-tile-$id')))
+            .evaluate()
+            .isNotEmpty)
           id,
     };
     expect(listed(), {'both', 'easy', 'none'});
@@ -2021,9 +2021,8 @@ void main() {
     expect(saved!.slots[1].isAlt, isTrue);
   });
 
-  testWidgets('promoting a middle alternate swaps with its nearest primary', (
-    tester,
-  ) async {
+  testWidgets('Swap with primary swaps a middle alternate with its nearest '
+      'primary (#1236)', (tester) async {
     final repos = openTestRepositories();
     await repos.programs.create(
       _program(
@@ -2064,7 +2063,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('slot-2-menu')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Make primary'));
+    await tester.tap(find.text('Swap with primary'));
     await tester.pumpAndSettle();
 
     final slots = tester
@@ -2110,7 +2109,7 @@ void main() {
     expect(saved.slots.map((slot) => slot.position).toList(), [0, 1, 2, 3, 4]);
   });
 
-  testWidgets('promotion selects the nearest preceding primary', (
+  testWidgets('Swap with primary selects the nearest preceding primary', (
     tester,
   ) async {
     final repos = openTestRepositories();
@@ -2146,7 +2145,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('slot-3-menu')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Make primary'));
+    await tester.tap(find.text('Swap with primary'));
     await tester.pumpAndSettle();
 
     final slots = tester
@@ -2285,6 +2284,213 @@ void main() {
     final saved = await repos.programs.getById('p1');
     expect(saved!.slots.map((slot) => slot.text).toList(), ['Orphan', 'Next']);
     expect(saved.slots.map((slot) => slot.isAlt).toList(), [false, false]);
+  });
+
+  // #3121 F10: "Make primary" is the inverse of "Mark as alternate": it
+  // promotes the alternate to a planned dance of its own just after its group
+  // (Program.moveAlternateOutOfGroup, the primitive #3134's drag dialog uses),
+  // and the group's other alternates stay with their primary. "Swap with
+  // primary" is the old #1236 swap, renamed.
+  group('Make primary and Swap with primary (#3121 F10)', () {
+    /// The builder's working slots as text, an alternate's marked `*`.
+    List<String> order(WidgetTester tester) => [
+      for (final s
+          in tester
+              .widget<ProgramSlotListEditor>(find.byType(ProgramSlotListEditor))
+              .slots)
+        s.isAlt ? '${s.text}*' : s.text!,
+    ];
+
+    List<ProgramSlot> slotsOf(List<String> spec) => [
+      for (var i = 0; i < spec.length; i++)
+        ProgramSlot(
+          id: 'id-${spec[i].replaceAll('*', '')}',
+          position: i,
+          text: spec[i].replaceAll('*', ''),
+          isAlt: spec[i].endsWith('*'),
+        ),
+    ];
+
+    Future<void> choose(
+      WidgetTester tester,
+      CompendiumRepositories repos,
+      List<String> spec,
+      int index,
+      String item,
+    ) async {
+      await repos.programs.create(
+        _program(id: 'p1', title: 'Night', slots: slotsOf(spec)),
+      );
+      await _pumpBuilder(tester, repos, programId: 'p1');
+      await tester.tap(find.byKey(ValueKey('slot-$index-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(item));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Make primary puts the alternate after its group, keeping '
+        'the primary and the other alternates', (tester) async {
+      final repos = openTestRepositories();
+      // The issue's example: 1 A · 2 B (→ C, → D) · 3 E.
+      await choose(
+        tester,
+        repos,
+        ['A', 'B', 'C*', 'D*', 'E'],
+        2,
+        'Make primary',
+      );
+      expect(order(tester), ['A', 'B', 'D*', 'C', 'E']);
+
+      await tester.tap(find.byKey(const ValueKey('save-program')));
+      await tester.pumpAndSettle();
+      final saved = await repos.programs.getById('p1');
+      expect(
+        [for (final s in saved!.slots) s.isAlt ? '${s.text}*' : s.text],
+        ['A', 'B', 'D*', 'C', 'E'],
+      );
+      expect(saved.slots.map((s) => s.position).toList(), [0, 1, 2, 3, 4]);
+    });
+
+    testWidgets('Swap with primary swaps the alternate with its primary', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await choose(
+        tester,
+        repos,
+        ['A', 'B', 'C*', 'D*', 'E'],
+        2,
+        'Swap with primary',
+      );
+      expect(order(tester), ['A', 'C', 'B*', 'D*', 'E']);
+    });
+
+    testWidgets('Make primary in the first position', (tester) async {
+      final repos = openTestRepositories();
+      await choose(tester, repos, ['B', 'C*', 'D*', 'E'], 2, 'Make primary');
+      expect(order(tester), ['B', 'C*', 'D', 'E']);
+    });
+
+    testWidgets('Make primary in the last position, with one alternate', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await choose(tester, repos, ['A', 'B', 'C*'], 2, 'Make primary');
+      expect(order(tester), ['A', 'B', 'C']);
+    });
+
+    testWidgets('Swap with primary in the first position, with one alternate', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await choose(tester, repos, ['B', 'C*', 'E'], 1, 'Swap with primary');
+      expect(order(tester), ['C', 'B*', 'E']);
+    });
+
+    testWidgets('an alternate offers both, a primary offers neither', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await choose(tester, repos, ['A', 'B*'], 1, 'Edit slot');
+      await tester.tap(find.byKey(const ValueKey('slot-edit-cancel')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('slot-1-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Make primary'), findsOneWidget);
+      expect(find.text('Swap with primary'), findsOneWidget);
+      expect(find.text('Mark as alternate'), findsNothing);
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('slot-0-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Mark as alternate'), findsOneWidget);
+      expect(find.text('Make primary'), findsNothing);
+      expect(find.text('Swap with primary'), findsNothing);
+    });
+
+    testWidgets('an orphaned alternate offers Make primary but nothing to '
+        'swap with', (tester) async {
+      final repos = openTestRepositories();
+      await choose(tester, repos, ['O*', 'N'], 0, 'Edit slot');
+      await tester.tap(find.byKey(const ValueKey('slot-edit-cancel')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('slot-0-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Make primary'), findsOneWidget);
+      expect(find.text('Swap with primary'), findsNothing);
+    });
+  });
+
+  // #3121 F11 (maintainer: option A): a break cannot be made an alternate
+  // from the builder. One that already is keeps counting as it does.
+  group('a break is never offered Mark as alternate (#3121 F11)', () {
+    testWidgets('the menu and the edit dialog leave it out on a break', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(
+        _program(
+          id: 'p1',
+          title: 'Night',
+          slots: [
+            ProgramSlot(id: 's0', position: 0, text: 'Opener'),
+            ProgramSlot(id: 'br', position: 1, text: Program.breakSlotText),
+            ProgramSlot(id: 's2', position: 2, text: 'Closer'),
+          ],
+        ),
+      );
+      await _pumpBuilder(tester, repos, programId: 'p1');
+
+      await tester.tap(find.byKey(const ValueKey('slot-1-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit slot'), findsOneWidget);
+      expect(find.text('Mark as alternate'), findsNothing);
+      await tester.tap(find.text('Edit slot'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('slot-edit-alt')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('slot-edit-cancel')));
+      await tester.pumpAndSettle();
+
+      // Positive control: the note above it still offers it.
+      await tester.tap(find.byKey(const ValueKey('slot-0-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Mark as alternate'), findsOneWidget);
+    });
+
+    testWidgets('an existing alternate break offers only Make primary', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(
+        _program(
+          id: 'p1',
+          title: 'Night',
+          slots: [
+            ProgramSlot(id: 's0', position: 0, text: 'Opener'),
+            ProgramSlot(
+              id: 'br',
+              position: 1,
+              text: Program.breakSlotText,
+              isAlt: true,
+            ),
+            ProgramSlot(id: 's2', position: 2, text: 'Closer'),
+          ],
+        ),
+      );
+      await _pumpBuilder(tester, repos, programId: 'p1');
+
+      await tester.tap(find.byKey(const ValueKey('slot-1-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Make primary'), findsOneWidget);
+      expect(find.text('Swap with primary'), findsNothing);
+      await tester.tap(find.text('Make primary'));
+      await tester.pumpAndSettle();
+      final slots = tester
+          .widget<ProgramSlotListEditor>(find.byType(ProgramSlotListEditor))
+          .slots;
+      expect(slots.map((s) => s.id).toList(), ['s0', 'br', 's2']);
+      expect(slots.map((s) => s.isAlt).toList(), [false, false, false]);
+    });
   });
 
   testWidgets('a leading alternate surfaces an orphaned_alt warning', (
@@ -3678,48 +3884,51 @@ void main() {
     expect(saved.slots.single.performedAt, isNull);
   });
 
-  testWidgets('persisted Undo reports refresh failure after rollback succeeds', (
-    tester,
-  ) async {
-    final delayed = openTestRepositoriesWithDelayedPrograms();
-    await delayed.repos.dances.create(_dance(id: 'd1', title: 'Newly Called'));
-    await delayed.repos.programs.create(
-      _program(
-        id: 'p1',
-        slots: [ProgramSlot(id: 's0', position: 0, danceId: 'd1')],
-      ),
-    );
-    await _pumpBuilder(
-      tester,
-      delayed.repos,
-      programId: 'p1',
-      autoCommit: true,
-    );
+  testWidgets(
+    'persisted Undo reports refresh failure after rollback succeeds',
+    (tester) async {
+      final delayed = openTestRepositoriesWithDelayedPrograms();
+      await delayed.repos.dances.create(
+        _dance(id: 'd1', title: 'Newly Called'),
+      );
+      await delayed.repos.programs.create(
+        _program(
+          id: 'p1',
+          slots: [ProgramSlot(id: 's0', position: 0, danceId: 'd1')],
+        ),
+      );
+      await _pumpBuilder(
+        tester,
+        delayed.repos,
+        programId: 'p1',
+        autoCommit: true,
+      );
 
-    await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.pumpAndSettle();
-    delayed.programs.failNextRead = true;
-    await tester.tap(find.byType(SnackBarAction));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      delayed.programs.failNextRead = true;
+      await tester.tap(find.byType(SnackBarAction));
+      await tester.pumpAndSettle();
 
-    expect(
-      (await delayed.repos.programs.getById('p1'))!.slots.single.performedAt,
-      isNull,
-      reason: 'The conditional rollback committed before the refresh failed',
-    );
-    expect(
-      find.text(
-        'Undo was saved, but the editor couldn\'t refresh. Reopen the program to see it.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.byType(SnackBarAction), findsNothing);
-    expect(find.byKey(const ValueKey('save-program')), findsNothing);
-    expect(find.byKey(const ValueKey('mark-all-performed')), findsNothing);
-    expect(find.byKey(const ValueKey('duplicate-program')), findsNothing);
-    expect(find.byKey(const ValueKey('delete-program')), findsNothing);
-  });
+      expect(
+        (await delayed.repos.programs.getById('p1'))!.slots.single.performedAt,
+        isNull,
+        reason: 'The conditional rollback committed before the refresh failed',
+      );
+      expect(
+        find.text(
+          'Undo was saved, but the editor couldn\'t refresh. Reopen the program to see it.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(SnackBarAction), findsNothing);
+      expect(find.byKey(const ValueKey('save-program')), findsNothing);
+      expect(find.byKey(const ValueKey('mark-all-performed')), findsNothing);
+      expect(find.byKey(const ValueKey('duplicate-program')), findsNothing);
+      expect(find.byKey(const ValueKey('delete-program')), findsNothing);
+    },
+  );
 
   testWidgets('Undo uses conditional rollback after a later auto-commit', (
     tester,
@@ -6014,9 +6223,8 @@ void main() {
   });
 
   test('_exportMatrixPdf reads no BuildContext or state inside onLayout', () {
-    final src = File(
-      'lib/src/screens/program_editor_screen.dart',
-    ).readAsStringSync();
+    final src = File('lib/src/screens/program_editor_screen.dart')
+        .readAsStringSync();
     final start = src.indexOf('Future<void> _exportMatrixPdf(');
     expect(start, isNonNegative);
     final onLayout = src.indexOf('onLayout:', start);
