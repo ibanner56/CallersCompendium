@@ -7,13 +7,13 @@ import 'pdf_layout_probe.dart';
 
 /// Renders the figure table for [dance] as a list of [pw.Widget]s.
 ///
-/// With a [fitter], each [buildFigureBlocks] group that fits on a page is
+/// With a [fitter], each [figureBlocks] group that fits on a page is
 /// kept on one page, so a phrase heading never ends a page (#3132); without
 /// one the lines are laid out one by one.
 ///
 /// Used by [buildDancePdf] (as the main content of a single-dance card). The
 /// program-PDF figure appendix ([buildProgramPdf] when the caller opts into
-/// "set list and figures") groups [buildFigureBlocks] itself. Kept here to
+/// "set list and figures") groups [figureBlocks] itself. Kept here to
 /// avoid the mutual import that would arise if either PDF builder imported
 /// the other directly (`dance_pdf.dart` already imports `program_pdf.dart` for
 /// [loadProgramPdfTheme]).
@@ -32,41 +32,45 @@ List<pw.Widget> buildFigureWidgets(
   PdfLayoutProbe? probe,
   int card = 0,
 }) {
-  List<List<pw.Widget>> blocks({PdfLayoutProbe? probe}) => buildFigureBlocks(
+  final rows = figureRows(
     dance,
     renderer,
     dialect,
     labels,
     canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
-    probe: probe,
-    card: card,
   );
-  final output = blocks(probe: probe);
+  final output = figureBlocks(rows, probe: probe, card: card);
   if (fitter == null) return [for (final block in output) ...block];
   // Measured on twins: a widget keeps what its last layout found.
-  final measured = blocks();
+  final measured = figureBlocks(rows);
   return [
     for (final (i, block) in output.indexed)
       ...fitter.place(measured[i], block),
   ];
 }
 
-/// [buildFigureWidgets]'s figure table as groups that must not be split by a
-/// page break (#3132): a move with its note, and a phrase heading (A1, B2 …)
-/// with the first move under it, so a heading is never the last line on a
-/// page. A caller keeps each group together with [PdfBlockFitter.place].
-///
-/// [probe] (tests only) records the page each line lands on, as card [card].
-List<List<pw.Widget>> buildFigureBlocks(
+/// One line of a figure table, its text already rendered in the dance's
+/// dialect: the phrase [heading] it starts (A1, B2 …; `null` when it starts
+/// none), the move's [text] with any progression mark, its [count], and its
+/// [note].
+typedef FigureRow = ({
+  String? heading,
+  String text,
+  String count,
+  String? note,
+});
+
+/// [dance]'s figure table as [FigureRow]s: each figure rendered once, so a
+/// caller can build the table's widgets more than once (to measure, then to
+/// place) without rendering it again.
+List<FigureRow> figureRows(
   Dance dance,
   FigureRenderer renderer,
   Dialect dialect,
   DanceExportLabels labels, {
   bool canonicalizeDiscouragedTerms = false,
-  PdfLayoutProbe? probe,
-  int card = 0,
 }) {
-  final blocks = <List<pw.Widget>>[];
+  final rows = <FigureRow>[];
   final sectioned = deriveSections(
     switch (dance.figuresSource) {
       DecodedFigures(:final figures) => figures,
@@ -79,17 +83,48 @@ List<List<pw.Widget>> buildFigureBlocks(
   final timing = barTimingForDance(dance);
   String? lastLabel;
   for (final sf in sectioned) {
-    // One block per move: its phrase heading, when it starts a phrase, the
-    // move, and its note.
-    final widgets = <pw.Widget>[];
-    blocks.add(widgets);
     // A free-form dance's figures have no label, so no heading.
-    if (sf.label != lastLabel && sf.label.isNotEmpty) {
-      widgets.add(
+    final startsPhrase = sf.label != lastLabel && sf.label.isNotEmpty;
+    if (startsPhrase) lastLabel = sf.label;
+    final text = canonicalizeDiscouragedTerms
+        ? renderer.renderSummaryWithCanonicalDiscouragedTerms(
+            sf.figure,
+            dialect,
+          )
+        : renderer.renderSummary(sf.figure, dialect);
+    final note = sf.figure.note?.trim();
+    rows.add((
+      heading: startsPhrase ? sf.label : null,
+      text: '$text${sf.figure.progression ? ' ¶' : ''}',
+      count: labels.count(sf.figure.beats, timing, sf.startBeat),
+      note: note == null || note.isEmpty
+          ? null
+          : canonicalizeDiscouragedTerms
+          ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(note, dialect)
+          : renderer.renderFreeText(note, dialect),
+    ));
+  }
+  return rows;
+}
+
+/// [rows] as groups that must not be split by a page break (#3132): a move
+/// with its note, and a phrase heading (A1, B2 …) with the first move under
+/// it, so a heading is never the last line on a page. A caller keeps each
+/// group together with [PdfBlockFitter.place].
+///
+/// [probe] (tests only) records the page each line lands on, as card [card].
+List<List<pw.Widget>> figureBlocks(
+  List<FigureRow> rows, {
+  PdfLayoutProbe? probe,
+  int card = 0,
+}) => [
+  for (final row in rows)
+    [
+      if (row.heading case final heading?) ...[
         pw.Padding(
           padding: const pw.EdgeInsets.only(top: 6, bottom: 2),
           child: pw.Text(
-            sf.label,
+            heading,
             style: pw.TextStyle(
               fontSize: 12,
               fontWeight: pw.FontWeight.bold,
@@ -97,58 +132,30 @@ List<List<pw.Widget>> buildFigureBlocks(
             ),
           ),
         ),
-      );
-      if (probe != null) {
-        widgets.add(
-          probe.mark(PdfProbeKind.phraseHeading, sf.label, card: card),
-        );
-      }
-      lastLabel = sf.label;
-    }
-    final text = canonicalizeDiscouragedTerms
-        ? renderer.renderSummaryWithCanonicalDiscouragedTerms(
-            sf.figure,
-            dialect,
-          )
-        : renderer.renderSummary(sf.figure, dialect);
-    final beatsLabel = labels.count(sf.figure.beats, timing, sf.startBeat);
-    final marker = sf.figure.progression ? ' ¶' : '';
-    widgets.add(
+        ?probe?.mark(PdfProbeKind.phraseHeading, heading, card: card),
+      ],
       pw.Padding(
         padding: const pw.EdgeInsets.only(left: 12, top: 1, bottom: 1),
         child: pw.Row(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Expanded(
-              child: pw.Text(
-                '$text$marker',
-                style: const pw.TextStyle(fontSize: 12),
-              ),
+              child: pw.Text(row.text, style: const pw.TextStyle(fontSize: 12)),
             ),
             pw.SizedBox(width: 8),
             pw.Text(
-              beatsLabel,
+              row.count,
               style: pw.TextStyle(fontSize: 11, color: PdfColors.grey700),
             ),
           ],
         ),
       ),
-    );
-    if (probe != null) {
-      widgets.add(probe.mark(PdfProbeKind.move, text, card: card));
-    }
-    final note = sf.figure.note?.trim();
-    if (note != null && note.isNotEmpty) {
-      widgets.add(
+      ?probe?.mark(PdfProbeKind.move, row.text, card: card),
+      if (row.note case final note?) ...[
         pw.Padding(
           padding: const pw.EdgeInsets.only(left: 24, bottom: 1),
           child: pw.Text(
-            canonicalizeDiscouragedTerms
-                ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(
-                    note,
-                    dialect,
-                  )
-                : renderer.renderFreeText(note, dialect),
+            note,
             style: pw.TextStyle(
               fontSize: 10,
               fontStyle: pw.FontStyle.italic,
@@ -156,11 +163,7 @@ List<List<pw.Widget>> buildFigureBlocks(
             ),
           ),
         ),
-      );
-      if (probe != null) {
-        widgets.add(probe.mark(PdfProbeKind.note, note, card: card));
-      }
-    }
-  }
-  return blocks;
-}
+        ?probe?.mark(PdfProbeKind.note, note, card: card),
+      ],
+    ],
+];

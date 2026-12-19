@@ -150,7 +150,7 @@ Future<pw.Font> loadProgramMatrixMarkerFont() async {
 ///   bundled asset via [loadProgramPdfTheme].
 /// - [appendDances] — when non-null and non-empty, appends a figure appendix
 ///   after the set list: one compact dance card per entry using
-///   [buildFigureBlocks] (the same layout as the single-dance PDF but at a
+///   [figureBlocks] (the same layout as the single-dance PDF but at a
 ///   smaller scale). A card that fits on a page is kept whole, and a longer
 ///   one repeats its title, [ProgramExportLabels.continued], at the top of the
 ///   page it runs onto (#3132; see [_paginatedAppendix]). Alternates in the
@@ -386,11 +386,15 @@ List<pw.Widget> programAppendixWidgets(
     if (_appendixCardParts(
           entry,
           index,
-          renderer,
-          dialects,
+          _appendixFigureRows(
+            entry,
+            renderer,
+            dialects,
+            danceLabels,
+            canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+          ),
           danceLabels,
           labels,
-          canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
         )
         case final parts?)
       ...parts.all,
@@ -406,7 +410,7 @@ class _AppendixCardParts {
   /// The spacing above the card, its title and its detail lines.
   final List<pw.Widget> head;
 
-  /// [buildFigureBlocks]'s groups.
+  /// [figureBlocks]'s groups.
   final List<List<pw.Widget>> figures;
 
   /// Calling notes, walkthrough, tunes and sources: each a heading and its
@@ -423,14 +427,15 @@ class _AppendixCardParts {
 
 /// [entry]'s card as [_AppendixCardParts], or `null` when it has nothing
 /// beneath its title. [probe] (tests only) records where each line lands.
+///
+/// [rows] is the card's figure table from [_appendixFigureRows], rendered
+/// once however many times the card's widgets are built.
 _AppendixCardParts? _appendixCardParts(
   ProgramAppendixCard entry,
   int index,
-  FigureRenderer renderer,
-  DialectsByForm dialects,
+  List<FigureRow> rows,
   DanceExportLabels danceLabels,
   ProgramExportLabels labels, {
-  bool canonicalizeDiscouragedTerms = false,
   PdfLayoutProbe? probe,
 }) {
   final dance = entry.dance;
@@ -480,23 +485,7 @@ _AppendixCardParts? _appendixCardParts(
       );
     }
   }
-  final figures = buildFigureBlocks(
-    dance,
-    renderer,
-    // A built card carries the dance's own dialect (`dialectForDance`);
-    // without one only the title can say the dance requires larks and
-    // robins.
-    content?.dialect ??
-        dialectForDance(
-          dialects.wordingForDance(dance),
-          title: dance.title,
-          authorNames: const [],
-        ),
-    danceLabels,
-    canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
-    probe: probe,
-    card: index,
-  );
+  final figures = figureBlocks(rows, probe: probe, card: index);
   final tail = <List<pw.Widget>>[];
   if (content != null) {
     if (content.callingNotes case final notes?) {
@@ -543,6 +532,28 @@ _AppendixCardParts? _appendixCardParts(
   return _AppendixCardParts(title, head, figures, tail);
 }
 
+/// [entry]'s figure table, in its own dance's dialect.
+List<FigureRow> _appendixFigureRows(
+  ProgramAppendixCard entry,
+  FigureRenderer renderer,
+  DialectsByForm dialects,
+  DanceExportLabels danceLabels, {
+  bool canonicalizeDiscouragedTerms = false,
+}) => figureRows(
+  entry.dance,
+  renderer,
+  // A built card carries the dance's own dialect (`dialectForDance`); without
+  // one only the title can say the dance requires larks and robins.
+  entry.content?.dialect ??
+      dialectForDance(
+        dialects.wordingForDance(entry.dance),
+        title: entry.dance.title,
+        authorNames: const [],
+      ),
+  danceLabels,
+  canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+);
+
 /// The figure appendix as [buildProgramPdf] lays it out: the section's
 /// heading ([lead]) and then each card, grouped so a page break keeps each
 /// dance identifiable (#3132).
@@ -552,7 +563,7 @@ _AppendixCardParts? _appendixCardParts(
 ///   the section heading with it.
 /// - A longer card breaks between groups: its title and details stay with its
 ///   first move, a phrase heading with the move under it
-///   ([buildFigureBlocks]), and a section heading with its text when that text
+///   ([figureBlocks]), and a section heading with its text when that text
 ///   fits on a page. Its last two moves stay together, so a break among its
 ///   figures never leaves one move alone on the next page (agent's call: the
 ///   smallest carry-over that is more than a single line). [continuation]
@@ -582,14 +593,19 @@ List<pw.Widget> _paginatedAppendix(
   // The section heading goes with the first card, so it never ends a page.
   var leadPending = true;
   for (final (index, entry) in cards.indexed) {
-    _AppendixCardParts? build({PdfLayoutProbe? probe}) => _appendixCardParts(
+    final rows = _appendixFigureRows(
       entry,
-      index,
       renderer,
       dialects,
       danceLabels,
-      labels,
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+    );
+    _AppendixCardParts? build({PdfLayoutProbe? probe}) => _appendixCardParts(
+      entry,
+      index,
+      rows,
+      danceLabels,
+      labels,
       probe: probe,
     );
     // Every group is measured on a twin built for measuring: a spanning text

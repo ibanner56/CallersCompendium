@@ -60,6 +60,29 @@ DanceCardLabels _cardLabels(Dance _) => (
   sourceLines: const [],
 );
 
+/// Counts [renderSummary] calls: measuring a card must not render it twice.
+class _CountingRenderer extends FigureRenderer {
+  _CountingRenderer() : super(contraTaxonomy);
+
+  int summaries = 0;
+
+  @override
+  String renderSummary(
+    Figure figure,
+    Dialect dialect, {
+    bool verbose = false,
+    bool decimals = false,
+  }) {
+    summaries++;
+    return super.renderSummary(
+      figure,
+      dialect,
+      verbose: verbose,
+      decimals: decimals,
+    );
+  }
+}
+
 /// A program whose set list holds [fillers] free-text lines before the slots
 /// for [dances], so the figures appendix starts further down the page.
 Program _program(int fillers, List<Dance> dances) => Program(
@@ -301,5 +324,22 @@ void main() {
       pagesSeen.addAll(pages.whereType<int>());
     }
     expect(pagesSeen, containsAll([1, 2]));
+  });
+
+  test('measuring a card renders each figure once', () async {
+    // A short card and a long one: both are measured before they are placed.
+    final dances = [
+      _dance('d1', 'Short Dance', noteWords: 6),
+      _dance('d2', 'Long Dance', noteWords: 140),
+    ];
+    final spy = _CountingRenderer();
+    final byId = {for (final d in dances) d.id: d};
+    await buildProgramPdf(
+      _program(0, dances),
+      titleFor: (id) => byId[id]?.title,
+      appendDances: [for (final d in dances) (dance: d, isAlternate: false)],
+      renderer: spy,
+    );
+    expect(spy.summaries, 16);
   });
 }
