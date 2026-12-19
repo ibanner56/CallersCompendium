@@ -3182,12 +3182,17 @@ void main() {
         tester,
         repos,
         programId: 'p1',
-        size: const Size(1200, 400),
+        size: const Size(1200, 700),
       );
+      await _expandMoreDetails(tester);
 
       await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
       await tester.pumpAndSettle();
-      expect(row, findsNothing, reason: 'the row starts out unbuilt');
+      expect(
+        find.byKey(const ValueKey('slot-s0'), skipOffstage: false),
+        findsNothing,
+        reason: 'the row starts out unbuilt',
+      );
       await tester.tap(review);
       await tester.pumpAndSettle();
       expect(row.hitTestable(), findsOneWidget);
