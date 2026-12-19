@@ -131,10 +131,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.shiftLeft);
     await tester.tapAt(const Offset(10, 10), kind: PointerDeviceKind.mouse);
     await tester.pump();
-    expect(
-      FocusManager.instance.highlightMode,
-      FocusHighlightMode.traditional,
-    );
+    expect(FocusManager.instance.highlightMode, FocusHighlightMode.traditional);
     final before = tester.getRect(find.byKey(ValueKey('trailing-$row')));
     // What a click on a control under the button does: focus it.
     _focusOf(tester, row).requestFocus();

@@ -106,8 +106,7 @@ class _FabFocusClearanceState extends State<FabFocusClearance> {
     final rect = node.rect;
     if (!rect.overlaps(button)) return;
     final scrollable = Scrollable.maybeOf(focused, axis: Axis.vertical);
-    if (scrollable == null ||
-        scrollable.axisDirection != AxisDirection.down) {
+    if (scrollable == null || scrollable.axisDirection != AxisDirection.down) {
       return;
     }
     final position = scrollable.position;

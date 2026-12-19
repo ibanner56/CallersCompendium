@@ -465,16 +465,22 @@ void main() {
       }
     });
 
-    test('"gents" and "ladies" are search-only aliases of the dialect list', () {
-      expect(idsFor('gents'), ['dialect.library']);
-      expect(idsFor('ladies'), ['dialect.library']);
-    });
+    test(
+      '"gents" and "ladies" are search-only aliases of the dialect list',
+      () {
+        expect(idsFor('gents'), ['dialect.library']);
+        expect(idsFor('ladies'), ['dialect.library']);
+      },
+    );
 
     test('text-size words find the settings that size text', () {
       for (final query in ['text size', 'font size', 'bigger text']) {
         expect(
           idsFor(query),
-          containsAll(['program.autoSizePerform', 'experimental.callingCardLayout']),
+          containsAll([
+            'program.autoSizePerform',
+            'experimental.callingCardLayout',
+          ]),
           reason: query,
         );
       }

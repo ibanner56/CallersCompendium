@@ -1034,8 +1034,8 @@ void main() {
   // stayed on for a file the dialog already called unreadable and left the
   // restore to refuse it. Replace is now off for such a file, and the summary
   // says it is refused and why; the restore's own refusal stays behind it.
-  FilledButton replaceButton(WidgetTester tester) =>
-      tester.widget<FilledButton>(find.byKey(const ValueKey('restore-confirm')));
+  FilledButton replaceButton(WidgetTester tester) => tester
+      .widget<FilledButton>(find.byKey(const ValueKey('restore-confirm')));
 
   testWidgets('an unreadable file is refused in its summary and Replace is '
       'off', (tester) async {
@@ -1123,7 +1123,10 @@ void main() {
 
     gate.complete();
     await tester.pumpAndSettle();
-    expect(find.text(AppLocalizationsEn().backupRestorePreparing), findsNothing);
+    expect(
+      find.text(AppLocalizationsEn().backupRestorePreparing),
+      findsNothing,
+    );
     expect(replaceButton(tester).onPressed, isNotNull);
   });
 

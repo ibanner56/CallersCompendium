@@ -522,7 +522,10 @@ void main() {
     await repos.dances.create(
       _dance('d1', 'Chorus Jig').copyWith(
         authorIds: [jane],
-        figures: [Figure(move: 'swing'), Figure(move: 'circle')],
+        figures: [
+          Figure(move: 'swing'),
+          Figure(move: 'circle'),
+        ],
         provenance: Provenance(
           source: ProvenanceSource.callersbox,
           importedAt: DateTime.utc(2026, 1, 1),
