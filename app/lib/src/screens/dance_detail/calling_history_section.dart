@@ -364,7 +364,7 @@ class _CallingHistorySectionState extends State<CallingHistorySection> {
               for (final slots in groupCallingHistoryByProgram(history.records))
                 CallingHistoryRow(
                   key: ValueKey('calling-history-${slots.first.slotId}'),
-                  record: slots.first,
+                  record: callingHistoryRowRecord(slots),
                   slotCount: slots.length,
                   markedCount: slots.where((r) => r.performedAt != null).length,
                   venueLabel: resolveVenueLabelParts(
@@ -471,8 +471,17 @@ List<List<DanceCallingRecord>> groupCallingHistoryByProgram(
   return byProgram.values.toList(growable: false);
 }
 
+/// The record a program's row is read from: its first marked slot, else its
+/// first. Every slot shares the program's title, venue and event date, so
+/// this only decides the date of an undated program: when the dance was
+/// marked called there rather than when the program was last edited, which
+/// an unmarked slot reports and which sorts first.
+@visibleForTesting
+DanceCallingRecord callingHistoryRowRecord(List<DanceCallingRecord> slots) =>
+    slots.firstWhere((r) => r.performedAt != null, orElse: () => slots.first);
+
 /// One program's counted slots: program, date-source and mark evidence, and
-/// venue, from [record], the first of them; "×N" when the program holds the
+/// venue, from [record] ([callingHistoryRowRecord]); "×N" when the program holds the
 /// dance in more than one counted slot. Tapping opens the program; absence of
 /// a mark does not mean not performed.
 class CallingHistoryRow extends StatelessWidget {
@@ -485,9 +494,9 @@ class CallingHistoryRow extends StatelessWidget {
     this.onTap,
   });
 
-  /// The program's first counted slot, which the row's date and venue are
-  /// read from: every slot in one program shares its title, venue and event
-  /// date.
+  /// The program's slot the row's date and venue are read from
+  /// ([callingHistoryRowRecord]): every slot in one program shares its title,
+  /// venue and event date.
   final DanceCallingRecord record;
 
   /// How many counted slots of this program hold the dance.
