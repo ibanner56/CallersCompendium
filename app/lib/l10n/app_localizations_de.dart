@@ -10682,6 +10682,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get danceEditorRelatedDanceLabel => 'Verwandter Tanz';
 
   @override
+  String get danceEditorRelatedDanceUnresolved =>
+      'Pick a dance from the list, or remove this row';
+
+  @override
+  String get danceEditorRelatedDanceUnresolvedBanner =>
+      'Related dances: a row has no dance picked. Pick one from the list, or remove the row.';
+
+  @override
+  String danceEditorCustomNumberInvalidNamed(String field) {
+    return '$field: enter a number';
+  }
+
+  @override
   String get danceEditorTypeToSearchHint => 'Zum Suchen eingeben…';
 
   @override

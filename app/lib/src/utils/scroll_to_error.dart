@@ -58,11 +58,13 @@ void scrollToTopForError(BuildContext context, ScrollController controller) {
 /// this right after a failed `validate()`. "First" is in the order the page
 /// reads. Only a field that is built can be found: a field a lazy list has not
 /// built is not validated either, so it has no message to show. It does
-/// nothing when no field has one.
+/// nothing when no field has one. With [focus], the field's text box also
+/// takes the focus, so the value can be corrected at once.
 void scrollToFirstInvalidField(
   BuildContext context,
-  GlobalKey<FormState> formKey,
-) {
+  GlobalKey<FormState> formKey, {
+  bool focus = false,
+}) {
   final reduceMotion = ReduceMotionScope.of(context);
   WidgetsBinding.instance.addPostFrameCallback((_) {
     final formContext = formKey.currentContext;
@@ -88,6 +90,20 @@ void scrollToFirstInvalidField(
       duration: reduceMotion ? Duration.zero : AppMotion.short,
       alignment: 0.1,
     );
+    if (focus) {
+      FocusNode? node;
+      void findText(Element element) {
+        if (node != null) return;
+        if (element.widget case final EditableText text) {
+          node = text.focusNode;
+          return;
+        }
+        element.visitChildren(findText);
+      }
+
+      (target as Element).visitChildren(findText);
+      node?.requestFocus();
+    }
   });
 }
 

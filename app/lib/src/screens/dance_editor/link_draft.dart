@@ -79,9 +79,35 @@ class LinkDraft {
   /// Whether this related-dance link participates in a transitive group.
   bool transitive;
 
+  /// What a related-dance row's dance field shows: the picked dance's title,
+  /// or text typed to search for one. Kept by the row's picker and never
+  /// saved; it is how Save tells a row that names no dance yet ([unresolved])
+  /// from an untouched blank one.
+  String targetText = '';
+
+  /// Whether a related-dance row has been filled in without a dance being
+  /// picked: text in its dance field, a note, or the group box ticked, and
+  /// no target. Save stops on such a row rather than drop it (#3120, F24);
+  /// a row left wholly blank is still dropped, as it holds nothing.
+  bool get unresolved {
+    if (kind != LinkKind.relatedDance) return false;
+    final target = targetDanceId;
+    if (target != null && target.isNotEmpty) return false;
+    return targetText.trim().isNotEmpty ||
+        labelController.text.trim().isNotEmpty ||
+        transitive;
+  }
+
+  /// Set once Save has found this row [unresolved], so its dance field then
+  /// re-checks itself as it is edited and its message goes as soon as a
+  /// dance is picked or the row is emptied.
+  bool unresolvedShown = false;
+
   /// Builds a [DanceLink], or `null` when the required target is absent.
   ///
-  /// For relatedDance: returns `null` if no dance has been selected yet.
+  /// For relatedDance: returns `null` if no dance has been selected yet. Save
+  /// refuses an [unresolved] row before it gets here, so only a blank row is
+  /// dropped this way.
   /// For URL kinds: returns `null` if the URL field is blank.
   DanceLink? toLink() {
     final label = labelController.text.trim();

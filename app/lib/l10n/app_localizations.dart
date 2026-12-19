@@ -15462,6 +15462,24 @@ abstract class AppLocalizations {
   /// **'Related dance'**
   String get danceEditorRelatedDanceLabel;
 
+  /// Error under a related-dance row's dance field when Save finds text, a note or the group box on the row but no dance picked from the suggestions (#3120). The row is not saved until a dance is picked or the row is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a dance from the list, or remove this row'**
+  String get danceEditorRelatedDanceUnresolved;
+
+  /// Message at the top of the dance editor while a related-dance row further down holds text, a note or the group box but no dance picked (#3120). Names the section, as the row may be off screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Related dances: a row has no dance picked. Pick one from the list, or remove the row.'**
+  String get danceEditorRelatedDanceUnresolvedBanner;
+
+  /// Message at the top of the dance editor while a number custom field further down holds text that is not a number (#3120). Names the field, as it may be off screen.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: enter a number'**
+  String danceEditorCustomNumberInvalidNamed(String field);
+
   /// Hint text for a type-ahead search field.
   ///
   /// In en, this message translates to:

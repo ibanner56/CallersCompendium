@@ -496,19 +496,35 @@ class DanceEditorForm extends StatelessWidget {
         scrollController: scrollController,
         figuresScrollController: figuresScrollController,
         lead: [
-          if (controller.hasInvalidCustomFieldNumber)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.sm,
-                AppSpacing.md,
-                0,
-              ),
-              child: Text(
-                l10n.collectionBatchCustomFieldNumberInvalid,
-                key: const ValueKey('custom-field-validation-error'),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+          // Shown at the top of the form for the fields in More details,
+          // at the far end of its lazy list, while they hold a value Save
+          // refuses; each names its field (#3120, F15 and F24). Save itself
+          // goes to the field.
+          if (controller.fieldDefs.any(
+            (d) => d.type == CustomFieldType.number,
+          ))
+            // Typing in a field does not rebuild the form, so the message
+            // follows the number fields themselves.
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                for (final def in controller.fieldDefs)
+                  if (def.type == CustomFieldType.number)
+                    controller.customTextControllers[def.id],
+              ]),
+              builder: (context, _) => switch (controller
+                  .firstInvalidCustomFieldNumber) {
+                final def? => _LeadError(
+                  key: const ValueKey('custom-field-validation-error'),
+                  message: l10n.danceEditorCustomNumberInvalidNamed(def.label),
+                ),
+                null => const SizedBox.shrink(),
+              },
+            ),
+          if (controller.hasUnresolvedRelatedDance &&
+              controller.links.any((l) => l.unresolvedShown))
+            _LeadError(
+              key: const ValueKey('related-dance-validation-error'),
+              message: l10n.danceEditorRelatedDanceUnresolvedBanner,
             ),
         ],
         detailsHeader: SectionHeader(title: l10n.danceEditorDetailsSection),
@@ -2234,6 +2250,29 @@ String? phraseStructureFieldError(
 /// More details, each a [KeptSection]) are kept across a change of layout (a
 /// window crossing the cut, or the setting changing) by [keepAcrossLayouts],
 /// so an open figure, what is typed in it and the focus stay put.
+/// A message at the top of the form about a field further down it.
+class _LeadError extends StatelessWidget {
+  const _LeadError({super.key, required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        0,
+      ),
+      child: Text(
+        message,
+        style: TextStyle(color: Theme.of(context).colorScheme.error),
+      ),
+    );
+  }
+}
+
 class _DanceFormLayout extends StatefulWidget {
   const _DanceFormLayout({
     required this.scrollController,

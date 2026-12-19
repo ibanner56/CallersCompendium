@@ -660,14 +660,24 @@ class DanceEditorController extends ChangeNotifier {
 
   /// Whether a non-empty numeric custom field currently contains a value that
   /// cannot be persisted safely.
-  bool get hasInvalidCustomFieldNumber {
+  bool get hasInvalidCustomFieldNumber => firstInvalidCustomFieldNumber != null;
+
+  /// The first numeric custom field, in the form's order, whose text is not a
+  /// number, so its error can name it (#3120, F15); null when there is none.
+  CustomFieldDef? get firstInvalidCustomFieldNumber {
     for (final def in fieldDefs) {
       if (def.type != CustomFieldType.number) continue;
       final text = customTextControllers[def.id]?.text.trim() ?? '';
-      if (text.isNotEmpty && parseFiniteNumber(text) == null) return true;
+      if (text.isNotEmpty && parseFiniteNumber(text) == null) return def;
     }
-    return false;
+    return null;
   }
+
+  /// Whether a related-dance row has been filled in without a dance picked
+  /// ([LinkDraft.unresolved]). Save stops on it rather than drop the row
+  /// (#3120, F24). Asked of the drafts, not the form, because the row may be
+  /// in a part of the form's lazy list that is not built.
+  bool get hasUnresolvedRelatedDance => links.any((l) => l.unresolved);
 
   /// The dance being edited (null for a new dance); kept to preserve figures,
   /// createdAt, provenance, and schema version on save.
