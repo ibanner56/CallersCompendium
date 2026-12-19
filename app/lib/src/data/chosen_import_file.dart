@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../l10n/app_localizations.dart';
 import 'import_io.dart';
+import 'import_work_runner.dart';
 
 /// What the import screen shows for a file chosen with **Choose file…**
 /// instead of pouring it into the editable paste box (#3131): its name, the
@@ -11,11 +12,18 @@ import 'import_io.dart';
 
 /// The `importReviewChosenFileKind` select key for a file named [name], or,
 /// when the picker gave no name, for the byte source [kind] it was chosen
-/// for. `other` when neither says.
-String chosenImportFileKindKey(String? name, ImportSourceKind kind) {
+/// for. `other` when neither says. An extension whose source is not among
+/// [available] names nothing: such a file is read as text by the selected
+/// source, so calling it, say, a spreadsheet would name an importer that
+/// does not run.
+String chosenImportFileKindKey(
+  String? name,
+  ImportSourceKind kind, {
+  required Set<ImportSourceKind> available,
+}) {
   if (name != null) {
     final byName = importSourceKindForFileName(name);
-    if (byName != null) return _kindKey(byName);
+    if (byName != null && available.contains(byName)) return _kindKey(byName);
     if (name.toLowerCase().endsWith('.json')) return 'json';
     return 'other';
   }
@@ -32,12 +40,13 @@ String _kindKey(ImportSourceKind kind) => switch (kind) {
 };
 
 /// [bytes] as the chosen-file summary states a size: whole kilobytes, rounded
-/// up so a small file never reads 0 KB, below 1 MB; megabytes to one decimal
+/// up so a non-empty file never reads 0 KB, below 1 MB; megabytes to one decimal
 /// place from there.
 String chosenImportFileSize(AppLocalizations l10n, int bytes) {
   const mb = 1024 * 1024;
-  if (bytes < mb)
+  if (bytes < mb) {
     return l10n.importReviewChosenFileSizeKb((bytes / 1024).ceil());
+  }
   return l10n.importReviewChosenFileSizeMb(
     (bytes / mb * 10).roundToDouble() / 10,
   );
@@ -52,8 +61,8 @@ String chosenImportFileSize(AppLocalizations l10n, int bytes) {
 /// The count is of the entries in the file. Any that cannot be read are said
 /// at review, which counts them apart.
 ///
-/// Pure, so it can run on a worker (`importWorkRunner`): a file can be tens
-/// of megabytes.
+/// Pure, so it can run on a worker ([countChosenImportFileOnWorker]): a file
+/// can be tens of megabytes.
 ({int dances, int programs})? countChosenImportFile(String text) {
   final Object? root;
   try {
@@ -72,3 +81,12 @@ String chosenImportFileSize(AppLocalizations l10n, int bytes) {
     programs: programs is List ? programs.length : 0,
   );
 }
+
+/// [countChosenImportFile] on the import worker ([importWorkRunner]).
+///
+/// Top-level on purpose: a closure built inside a widget's State shares its
+/// context with the State's other closures, captures the State, and cannot be
+/// sent to a worker isolate, so the count would never arrive (#3131 review).
+Future<({int dances, int programs})?> countChosenImportFileOnWorker(
+  String text,
+) => importWorkRunner(() => countChosenImportFile(text));

@@ -12331,7 +12331,7 @@
   },
   "importReviewChosenFileSizeKb": "{size} KB",
   "@importReviewChosenFileSizeKb": {
-    "description": "Size of the file chosen on the import screen (#3131), in kilobytes, rounded up so a small file never reads 0 KB. 'KB' is the kilobyte unit.",
+    "description": "Size of the file chosen on the import screen (#3131), in kilobytes, rounded up so a non-empty file never reads 0 KB. 'KB' is the kilobyte unit.",
     "placeholders": {
       "size": {
         "type": "int",

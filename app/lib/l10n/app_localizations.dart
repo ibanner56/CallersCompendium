@@ -13696,7 +13696,7 @@ abstract class AppLocalizations {
   /// **'{kind, select, share{Caller\'s Compendium share file} json{JSON file} usr{Caller\'s Companion file} mdb{Dance Organiser database} csv{Spreadsheet (CSV)} text{Text or Markdown file} other{File}}'**
   String importReviewChosenFileKind(String kind);
 
-  /// Size of the file chosen on the import screen (#3131), in kilobytes, rounded up so a small file never reads 0 KB. 'KB' is the kilobyte unit.
+  /// Size of the file chosen on the import screen (#3131), in kilobytes, rounded up so a non-empty file never reads 0 KB. 'KB' is the kilobyte unit.
   ///
   /// In en, this message translates to:
   /// **'{size} KB'**

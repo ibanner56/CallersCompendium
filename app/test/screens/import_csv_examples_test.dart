@@ -90,7 +90,11 @@ void main() {
     for (var c = 1; c < _columns - 1; c++) {
       expect(_inColumn(c, 'value $c'), findsOneWidget, reason: 'column $c');
     }
-    // An empty column shows no example.
+    // An empty column shows no example (its row is there to show one).
+    expect(
+      find.byKey(const ValueKey('csv-column-row-${_columns - 1}')),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const ValueKey('csv-column-${_columns - 1}-example')),
       findsNothing,

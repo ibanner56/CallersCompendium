@@ -1,6 +1,10 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'dart:async';
+
+import 'package:compendium_app/l10n/app_localizations.dart';
+import 'package:compendium_app/src/data/chosen_import_file.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/import_work_runner.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
@@ -185,5 +189,144 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  // The count runs on a real worker isolate in production. A closure that
+  // captured the screen's State could not be sent there, and the count
+  // silently never appeared; the inline runner the other tests use hides it.
+  testWidgets('the count arrives from a real worker isolate', (tester) async {
+    importWorkRunner = runImportWorkOnWorker;
+    await _pump(
+      tester,
+      filePicker: _file('one.json', _archive([_dance('a', 'Rory')])),
+    );
+    await _choose(tester);
+    final deadline = DateTime.now().add(const Duration(seconds: 20));
+    while (_inCard('1 dance').evaluate().isEmpty &&
+        DateTime.now().isBefore(deadline)) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+    expect(_inCard('1 dance'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a count that arrives after a newer pick is dropped', (
+    tester,
+  ) async {
+    final slow = Completer<void>();
+    var calls = 0;
+    importWorkRunner = <T>(T Function() work) async {
+      // The first file's count is held back until the second is chosen.
+      if (calls++ == 0) await slow.future;
+      return work();
+    };
+    final files = [
+      ('first.json', _archive([_dance('a', 'Rory'), _dance('b', 'Anna')])),
+      ('second.json', _archive([_dance('c', 'Petronella')])),
+    ];
+    var pick = 0;
+    await _pump(
+      tester,
+      filePicker: () async {
+        final (name, text) = files[pick++];
+        return PickedImportFile(
+          name: name,
+          bytes: Uint8List.fromList(utf8.encode(text)),
+        );
+      },
+    );
+    await _choose(tester);
+    await _choose(tester);
+    expect(_inCard('second.json'), findsOneWidget);
+    expect(_inCard('1 dance'), findsOneWidget);
+
+    slow.complete();
+    await tester.pumpAndSettle();
+    expect(_inCard('2 dances'), findsNothing);
+    expect(_inCard('1 dance'), findsOneWidget);
+  });
+
+  testWidgets('Clear forgets a spreadsheet chosen with Choose file…', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      sources: defaultImportSources(),
+      filePicker: _file('my list.csv', 'Title\r\nRory\r\n'),
+    );
+    await _choose(tester);
+    await tester.tap(find.byKey(const ValueKey('import-usr-chosen-clear')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-usr-chosen')), findsNothing);
+    final review = tester.widget<ButtonStyleButton>(
+      find.byKey(const ValueKey('import-continue')),
+    );
+    expect(review.onPressed, isNull);
+  });
+
+  group('chosenImportFileKindKey', () {
+    const all = {
+      ImportSourceKind.genericJson,
+      ImportSourceKind.csv,
+      ImportSourceKind.callersCompanionUsr,
+    };
+    test('names a file by its extension', () {
+      expect(
+        chosenImportFileKindKey(
+          'a.ccshare',
+          ImportSourceKind.callersBox,
+          available: all,
+        ),
+        'share',
+      );
+      expect(
+        chosenImportFileKindKey(
+          'a.CSV',
+          ImportSourceKind.callersBox,
+          available: all,
+        ),
+        'csv',
+      );
+      expect(
+        chosenImportFileKindKey('a.json', ImportSourceKind.csv, available: all),
+        'json',
+      );
+      expect(
+        chosenImportFileKindKey('a.docx', ImportSourceKind.csv, available: all),
+        'other',
+      );
+    });
+
+    test('an extension whose importer is not offered names nothing', () {
+      expect(
+        chosenImportFileKindKey(
+          'a.csv',
+          ImportSourceKind.genericJson,
+          available: {ImportSourceKind.genericJson},
+        ),
+        'other',
+      );
+    });
+
+    test('with no name, the byte source it was chosen for', () {
+      expect(
+        chosenImportFileKindKey(
+          null,
+          ImportSourceKind.danceOrganiser,
+          available: all,
+        ),
+        'mdb',
+      );
+    });
+  });
+
+  test('sizes read in whole KB, rounded up, then MB', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    expect(chosenImportFileSize(l10n, 1), '1 KB');
+    expect(chosenImportFileSize(l10n, 1024 * 1024 - 1), '1,024 KB');
+    expect(chosenImportFileSize(l10n, 5 * 1024 * 1024 + 300 * 1024), '5.3 MB');
   });
 }

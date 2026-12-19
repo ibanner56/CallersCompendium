@@ -373,7 +373,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// The bytes of a picked file for a byte source (Caller's Companion `.USR`,
   /// or a spreadsheet), or `null` when none is chosen / the source is
   /// text-based. Byte sources plan/commit from these bytes instead of
-  /// [_pasteController]'s text (a spreadsheet through its decoded text).
+  /// [_textPayload] (a spreadsheet through its decoded text).
   Uint8List? _payloadBytes;
 
   /// The name of the file behind [_payloadBytes] when it was chosen with
@@ -416,7 +416,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// succeeds. Null for every other source, and reset with [_payloadBytes].
   CcUsrArchive? _usrArchive;
 
-  /// A [SharedBundleImport] decoded from the paste-field text when that text is
+  /// A [SharedBundleImport] decoded from the planned text ([_textPayload]: a
+  /// chosen file's, else the paste field's) when that text is
   /// a valid [CompendiumArchive] that carries programs, or a standalone dance
   /// plus referenced metadata.
   ///
@@ -433,8 +434,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// The bundle a dance link pasted into this screen carried (issue #2335),
   /// decoded and validated by [_openDanceLink]. It stands in for
   /// [ImportReviewScreen.sharedBundle], which a link pasted here cannot set,
-  /// and like it is authoritative only while the paste field still holds its
-  /// JSON.
+  /// and like it is authoritative only while the planned text ([_textPayload])
+  /// is still its JSON.
   SharedBundleImport? _linkBundle;
 
   /// The shared bundle this screen was seeded with: the share target's, else a
@@ -460,7 +461,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   bool get _isStandalonePublishedSeed => widget.publishedCollection != null;
 
-  /// The shared-bundle archive represented by the current paste-field text.
+  /// The shared-bundle archive represented by the current planned text
+  /// ([_textPayload]).
   ///
   /// The immutable [widget.sharedBundle] is authoritative only while the text is
   /// still the JSON seeded by the share target. After "Try another" returns the
@@ -604,8 +606,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// Whether the text payload came from a file (a pick, or a file shared into
   /// the app) rather than a paste or a URL fetch. Set by [_chooseFile] and the
-  /// share-target seed; cleared by a successful fetch and by any hand edit of
-  /// the paste field. It only chooses the back-to-input label in
+  /// share-target seed; cleared by a successful fetch, by any hand edit of
+  /// the paste field and by the chosen file's Clear. It only chooses the back-to-input label in
   /// [_tryAgainLabel], so it is never persisted.
   bool _payloadFromFile = false;
 
@@ -657,6 +659,26 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// chosen rather than worked out live, so a row changed while narrowed
   /// stays in view and can be changed back. Cleared with the batch.
   Set<int>? _reviewSelectedRows;
+
+  /// Review selected and Show all replace each other, so keyboard focus is
+  /// handed from one to the other instead of being lost with the button
+  /// that was pressed.
+  final FocusNode _reviewSelectedFocus = FocusNode();
+  final FocusNode _showAllFocus = FocusNode();
+
+  /// Narrows or widens the list ([narrowTo] null shows every row), and
+  /// moves focus to the button that takes the pressed one's place, if the
+  /// pressed one had it.
+  void _setReviewSelected(Set<int>? narrowTo) {
+    final from = narrowTo == null ? _showAllFocus : _reviewSelectedFocus;
+    final to = narrowTo == null ? _reviewSelectedFocus : _showAllFocus;
+    final hadFocus = from.hasFocus;
+    setState(() => _reviewSelectedRows = narrowTo);
+    if (!hadFocus) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && to.context != null) to.requestFocus();
+    });
+  }
 
   /// Caller's Companion `zk_Dance_ID` → dance id, for each `.USR` dance the
   /// per-row **Edit** action committed. Handed to the batch [_commit] so the
@@ -882,6 +904,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   void dispose() {
     _pasteController.dispose();
     _urlController.dispose();
+    _reviewSelectedFocus.dispose();
+    _showAllFocus.dispose();
     _doMinCalled.dispose();
     super.dispose();
   }
@@ -900,6 +924,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     try {
       final String text;
       String? fileName;
+      int? fileBytes;
       ImportSource? detected;
       Uint8List? usrBytes;
       if (textPicker != null) {
@@ -910,6 +935,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         final picked = await filePicker();
         if (!mounted || picked == null) return;
         fileName = picked.name;
+        fileBytes = picked.bytes.length;
         // The extension names the source: a `.ccshare` is never a Caller's Box
         // payload and a `.usr` is never text, so switch rather than make the
         // user do it before the import can work.
@@ -963,7 +989,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         _textFile = (
           name: fileName,
           text: text,
-          sizeBytes: utf8.encode(text).length,
+          // The picked bytes' length; only the text-only test seam has no
+          // bytes, and encodes its text to measure it.
+          sizeBytes: fileBytes ?? utf8.encode(text).length,
         );
         _textFileCounts = null;
         _pasteError = null;
@@ -1027,7 +1055,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   Future<void> _countTextFile(String text, int generation) async {
     ({int dances, int programs})? counts;
     try {
-      counts = await importWorkRunner(() => countChosenImportFile(text));
+      counts = await countChosenImportFileOnWorker(text);
     } on Object catch (e, stackTrace) {
       // Only the shape: the file is the user's own content (issue #963).
       logCaughtErrorTypeOnly(
@@ -1876,7 +1904,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     _titleListProgress = null;
     _planError = null;
     // _cachedPickedBundle does not need explicit clearing here; _plan
-    // re-derives it from the paste text it is about to plan (memoised on the
+    // re-derives it from the text it is about to plan (memoised on the
     // text, so an unchanged text is not decoded again).
   }
 
@@ -4285,7 +4313,11 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   }) {
     final l10n = AppLocalizations.of(context);
     final kind = l10n.importReviewChosenFileKind(
-      chosenImportFileKindKey(name, _selected.kind),
+      chosenImportFileKindKey(
+        name,
+        _selected.kind,
+        available: {for (final source in widget.sources) source.kind},
+      ),
     );
     final size = chosenImportFileSize(l10n, sizeBytes);
     final lines = [
@@ -5065,28 +5097,39 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           runSpacing: AppSpacing.xxs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              l10n.importReviewShowingSelected(narrowed.length),
-              key: const ValueKey('import-review-showing-selected'),
+            // Announced as it appears, so a screen reader hears that the
+            // list below now holds only the selection.
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: Text(
+                l10n.importReviewShowingSelected(narrowed.length),
+                key: const ValueKey('import-review-showing-selected'),
+              ),
             ),
             TextButton(
               key: const ValueKey('import-review-show-all'),
-              onPressed: () => setState(() => _reviewSelectedRows = null),
+              focusNode: _showAllFocus,
+              onPressed: () => _setReviewSelected(null),
               child: Text(l10n.importReviewShowAll),
             ),
           ],
         ),
       );
     }
-    if (selected.isEmpty || selected.length >= total) return null;
+    // Rows already brought in with Import and edit are not to decide, so
+    // narrowing that would hide only them is not offered.
+    if (selected.isEmpty || selected.length >= total - _committed.length) {
+      return null;
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: OutlinedButton.icon(
           key: const ValueKey('import-review-selected'),
-          onPressed: () =>
-              setState(() => _reviewSelectedRows = selected.toSet()),
+          focusNode: _reviewSelectedFocus,
+          onPressed: () => _setReviewSelected(selected.toSet()),
           icon: const Icon(Icons.filter_list),
           label: Text(l10n.importReviewSelectedOnly(selected.length)),
         ),
@@ -5418,9 +5461,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// Whether the shared bundle exceeds the soft entity cap (issue #432). True
   /// on the OS share-target path ([widget.sharedBundle]) and also when the
-  /// current paste-field text decodes to a bundle with programs
-  /// ([_effectivePickedBundle], issue #852). The banner tracks the current
-  /// paste-field text as decoded by the last [_plan].
+  /// current planned text ([_textPayload]) decodes to a bundle with programs
+  /// ([_effectivePickedBundle], issue #852). The banner tracks that text as
+  /// decoded by the last [_plan].
   bool get _showSoftCapWarning {
     final bundle = _effectiveSharedBundle;
     return bundle != null && bundle.entityCount > kSharedBundleSoftCapEntities;

@@ -552,10 +552,10 @@ column of figures, some notes — you can bring them in without retyping them.
    and, under **Source**, choose **Your own spreadsheet (CSV)**. Choosing a
    `.csv` file from another source switches to it for you.
 3. Choose the file with **Choose a CSV file…**, then **Continue**.
-4. **Map the columns.** The app shows each column with its first few values
-   and asks what it holds. The values come from anywhere in the file, so a
-   column that's only filled in further down still shows an example. A
-   column with nothing in it shows none. It asks what each column holds:
+4. **Map the columns.** The app shows each column with its first few values.
+   They come from anywhere in the file, so a column that's only filled in
+   further down still shows an example; a column with nothing in it shows
+   none. Then it asks what each column holds:
    - **Title** (needed: **Continue** waits until one column is the title);
    - Authors, Composed, Interpreted by, Interpreted in, Type, Formation,
      Progression, Level, Mixed level, Status, Mixer, Rating, Tags, Tunes,

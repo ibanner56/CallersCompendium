@@ -4,6 +4,7 @@ import 'package:compendium_app/src/data/import_work_runner.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/import_review_screen.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -152,5 +153,72 @@ void main() {
       repos.dances.listAll,
     ))!.map((d) => d.title).toList();
     expect(titles, ['Rory']);
+  });
+
+  testWidgets('while narrowed, the tools that choose rows wait for Show all', (
+    tester,
+  ) async {
+    // A title in a script the duplicate check can't compare brings up the
+    // bulk controls (#3119).
+    await _pump(tester, _archive(['Rory', 'ジグ', 'Anna']));
+    const bulk = ValueKey('import-bulk-skip-ambiguous');
+    expect(find.byKey(bulk), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('import-row-2-skip')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('import-review-selected')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(bulk), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('import-review-show-all')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(bulk), findsOneWidget);
+  });
+
+  testWidgets('keyboard focus moves between Review selected and Show all', (
+    tester,
+  ) async {
+    await _pump(tester, _archive(['Rory', 'Anna']));
+    await tester.tap(find.byKey(const ValueKey('import-row-1-skip')));
+    await tester.pumpAndSettle();
+
+    bool focused(String key) => Focus.of(
+      tester.element(
+        find
+            .descendant(
+              of: find.byKey(ValueKey(key)),
+              matching: find.byType(Text),
+            )
+            .first,
+      ),
+    ).hasFocus;
+
+    // Reach the button from the keyboard, as a keyboard user would.
+    final button = find.byKey(const ValueKey('import-review-selected'));
+    Focus.of(
+      tester.element(
+        find.descendant(of: button, matching: find.byType(Text)).first,
+      ),
+    ).requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(focused('import-review-show-all'), isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-review-show-all')), findsNothing);
+    expect(focused('import-review-selected'), isTrue);
+  });
+
+  testWidgets('Review selected is not offered when it would hide only dances '
+      'already imported', (tester) async {
+    await _pump(tester, _archive(['Rory', 'Anna', 'Petronella']));
+    await tester.tap(find.byKey(const ValueKey('import-row-0-edit')));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-row-0-imported')), findsOneWidget);
+    expect(find.byKey(const ValueKey('import-review-selected')), findsNothing);
   });
 }
