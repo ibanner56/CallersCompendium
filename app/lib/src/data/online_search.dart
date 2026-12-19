@@ -431,6 +431,9 @@ abstract interface class OnlineSearchService {
   /// when a confident title+author match already exists with differing figures
   /// and no [ambiguousResolution] has been supplied. The caller must show a
   /// resolution dialog and retry with [ambiguousResolution] set (issue #797).
+  /// The other outcomes that write nothing are listed at
+  /// [commitPreviewedOnlinePlan], including the choice between several
+  /// confident matches (#3135).
   Future<OnlineImportResult> import(
     CompendiumRepositories repos,
     ImportRecordPlan plan, {

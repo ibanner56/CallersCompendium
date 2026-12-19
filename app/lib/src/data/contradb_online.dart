@@ -310,8 +310,10 @@ class ContraDbOnline implements OnlineSearchService {
   /// order; beats and notes may differ), and either a different source or a
   /// hand-entered existing dance returns
   /// [OnlineImportKind.needsConfirmationIdentical] (nothing written) so the
-  /// caller can show the duplicate dialog (issue #811; INTAKE-5); with no
-  /// confident candidate, a possible match under
+  /// caller can show the duplicate dialog (issue #811; INTAKE-5); two or more
+  /// confident candidates return [OnlineImportKind.needsConfidentMatchChoice]
+  /// (nothing written) so the user chooses which to compare with (issue
+  /// #3135); with no confident candidate, a possible match under
   /// another title returns [OnlineImportKind.needsPossibleMatchChoice]
   /// (nothing written, issue #1907); any other fuzzy near-match is imported as
   /// a new dance.

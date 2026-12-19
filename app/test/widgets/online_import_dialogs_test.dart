@@ -12,7 +12,9 @@ import 'package:compendium_app/src/widgets/online_import_dialogs.dart';
 import 'package:compendium_app/src/widgets/online_import_snack_bar.dart';
 
 import '../support/l10n_harness.dart';
+import '../support/screen_size.dart';
 import '../support/test_repositories.dart';
+import '../support/text_scale.dart';
 
 /// Pumps a trigger button, opens [showOnlineImportVariationDialog], and
 /// returns the result future.
@@ -654,9 +656,13 @@ void main() {
         Future<OnlineImportResult?> Function() run,
       })
     >
-    pump(WidgetTester tester, {bool alike = false}) async {
-      await tester.binding.setSurfaceSize(const Size(800, 1200));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+    pump(
+      WidgetTester tester, {
+      bool alike = false,
+      Size size = const Size(800, 1200),
+      double textScale = 1,
+    }) async {
+      await setScreenSize(tester, size);
       final repos = openTestRepositories();
       // ignore: unused_result
       await repos.choreographers.upsert(
@@ -717,6 +723,7 @@ void main() {
         MaterialApp(
           localizationsDelegates: testLocalizationsDelegates,
           supportedLocales: testSupportedLocales,
+          builder: textScaleBuilder(textScale),
           home: Scaffold(
             body: Builder(
               builder: (ctx) => TextButton(
@@ -877,6 +884,30 @@ void main() {
       expect(result?.kind, OnlineImportKind.created);
       expect(result?.danceId, isNot(anyOf('mine', 'other')));
       expect(await repos.dances.listAll(), hasLength(3));
+    });
+
+    testWidgets('at 2x text on a 360 dp phone the choices wrap, keep their '
+        'details whole and stay at least 48 dp tall', (tester) async {
+      await pump(tester, size: const Size(360, 740), textScale: 2);
+
+      expect(tester.takeException(), isNull);
+      for (final id in ['mine', 'other']) {
+        await tester.ensureVisible(option(id));
+        expect(tester.getSize(option(id)).height, greaterThanOrEqualTo(48));
+      }
+      expect(
+        find.text('By Chris Weiler · 3 figures · From ContraDB'),
+        findsOneWidget,
+      );
+      for (final key in [
+        'online-import-confident-match-cancel',
+        'online-import-confident-match-new',
+      ]) {
+        expect(
+          tester.getSize(find.byKey(ValueKey(key))).height,
+          greaterThanOrEqualTo(48),
+        );
+      }
     });
 
     testWidgets('Cancel returns null and writes nothing', (tester) async {
