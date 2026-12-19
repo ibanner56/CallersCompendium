@@ -348,11 +348,7 @@ String figureParamKeyLabel(
 /// caller says. Each label is the meaning the taxonomy's comments and the
 /// renderer's wording give the param for that move; a key with no entry
 /// here keeps the humanized key. Display only: the keys are unchanged.
-String? _heyParamLabel(
-  AppLocalizations l10n,
-  String paramKey,
-  String? moveId,
-) {
+String? _heyParamLabel(AppLocalizations l10n, String paramKey, String? moveId) {
   if (moveId == null) return null;
   // The shoulder of a hey's first pass ("right shoulder to start"), in
   // every hey that states one (the square hey's comment: "The shoulder of

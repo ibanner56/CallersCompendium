@@ -736,8 +736,11 @@ class DanceEditorController extends ChangeNotifier {
       pendingMoveText.hasPendingText;
 
   /// The figure list's free-text composer (#419), so a line still in its box
-  /// counts as unsaved ([dirty]) and Save can add it first.
-  final freeTextComposer = FreeTextComposerController();
+  /// counts as unsaved ([dirty]), Save can add it first, and the autosave
+  /// draft keeps it (#3120, F30).
+  late final freeTextComposer = FreeTextComposerController(
+    onPendingTextChanged: _onPendingLineChanged,
+  );
 
   /// The figure list's way in from the Title field ([FigureEntryController]).
   final figureEntry = FigureEntryController();
@@ -1197,7 +1200,11 @@ class DanceEditorController extends ChangeNotifier {
     _countsInEnglishBars = _form == DanceForm.ecd;
     // Seed the initial undo entry so the user can always undo back to the
     // loaded (or restored-draft) state.
-    _undoStack.push(_snapshotForUndo());
+    final loaded = _snapshotForUndo();
+    _undoStack.push(loaded);
+    // The dance as stored (or a new dance, blank), which undo or redo can
+    // return to without leaving anything unsaved (#3120, F31).
+    _savedBaseline = encodeDraft(loaded);
 
     _loaded = true;
     _notify();
@@ -1324,6 +1331,9 @@ class DanceEditorController extends ChangeNotifier {
     _undoStack.push(_snapshotForUndo());
     // Restored content is unsaved work: guard the back gesture.
     _dirty = true;
+    // A line typed and not added goes back in its box, still to be added
+    // (#3120, F30): not a figure until the caller adds it.
+    freeTextComposer.restorePendingLine(draft.pendingFreeText);
     _notify();
   }
 
@@ -1822,7 +1832,7 @@ class DanceEditorController extends ChangeNotifier {
       _applyingSnapshot = false;
     }
     _notify();
-    scheduleAutosave();
+    _afterHistoryStep();
   }
 
   void redo() {
@@ -1839,12 +1849,79 @@ class DanceEditorController extends ChangeNotifier {
       _applyingSnapshot = false;
     }
     _notify();
-    scheduleAutosave();
+    _afterHistoryStep();
+  }
+
+  /// The draft encoding of the dance as last loaded or saved, which [undo]
+  /// and [redo] compare with ([_afterHistoryStep]). Null until [load].
+  String? _savedBaseline;
+
+  /// After an undo or redo: back at the dance as stored, nothing is unsaved,
+  /// so leaving does not ask to discard and the autosave draft goes (#3120,
+  /// F31). Anywhere else, it is an edit like any other. Compared through the
+  /// draft encoding, which holds everything a save would write, so any
+  /// difference at all keeps the warning.
+  void _afterHistoryStep() {
+    final baseline = _savedBaseline;
+    if (baseline == null || encodeDraft(captureSnapshot()) != baseline) {
+      scheduleAutosave();
+      return;
+    }
+    _autosaveTimer?.cancel();
+    if (_dirty) {
+      _dirty = false;
+      _notify();
+    }
+    unawaited(_writeOrClearDraft());
+  }
+
+  /// A line typed into, or cleared from, the free-text composer: the draft
+  /// keeps up with it as with any edit, after the same pause, without marking
+  /// the dance itself changed ([dirty] counts the line on its own).
+  void _onPendingLineChanged() {
+    if (!_loaded || _disposed) return;
+    _autosaveTimer?.cancel();
+    _autosaveTimer = Timer(_debounce, () => unawaited(_writeOrClearDraft()));
+  }
+
+  /// Writes the autosave draft, or, when there is nothing unsaved (no edit,
+  /// no line in the composer), removes the one an earlier write left, so a
+  /// later visit is not offered a draft that is only the stored dance.
+  Future<void> _writeOrClearDraft() {
+    if (_dirty || freeTextComposer.hasPendingLine) return _saveDraft();
+    if (!_loaded || _disposed) return Future<void>.value();
+    final generation = _draftGeneration;
+    final key = draftKey;
+    final future = _saveQueueTail.then((_) async {
+      if (generation != _draftGeneration) return;
+      // Something was edited while this waited its turn: leave the draft
+      // for that edit's own write.
+      if (_dirty || freeTextComposer.hasPendingLine) return;
+      try {
+        await _repos.settings.remove(key, permanent: true);
+      } catch (error, stackTrace) {
+        // diagnostics: logged, not shown — the draft left behind is the
+        // stored dance and the line, if any, so nothing is lost by it.
+        logCaughtErrorTypeOnly(
+          error,
+          stackTrace,
+          source: 'dance_editor_controller._writeOrClearDraft',
+        );
+      }
+    });
+    _saveQueueTail = future;
+    return future;
   }
 
   // -------------------------------------------------------------------------
   // Autosave
   // -------------------------------------------------------------------------
+
+  /// What the autosave draft holds: the editor's state, and the line in the
+  /// free-text composer not yet added (#3120, F30), which an undo entry
+  /// leaves out.
+  EditorSnapshot _draftSnapshot() =>
+      captureSnapshot().copyWith(pendingFreeText: freeTextComposer.pendingText);
 
   /// Debounces autosave writes (500 ms by default, after the last change).
   void scheduleAutosave() {
@@ -1861,18 +1938,22 @@ class DanceEditorController extends ChangeNotifier {
     final timer = _autosaveTimer;
     if (timer == null || !timer.isActive) return Future<void>.value();
     timer.cancel();
-    return _saveDraft();
+    return _writeOrClearDraft();
   }
 
   /// Cancels the pending debounce and queues one immutable final snapshot
   /// synchronously, before shutdown begins awaiting any editor operation.
   EditorDraftShutdownOperation prepareShutdownFlush() {
     _autosaveTimer?.cancel();
-    if (!_loaded || _disposed || !_dirty) {
+    // A line in the composer is kept even with nothing else changed (#3120,
+    // F30).
+    if (!_loaded ||
+        _disposed ||
+        (!_dirty && !freeTextComposer.hasPendingLine)) {
       return () async {};
     }
     final future = _saveDraft(
-      preparedSnapshot: captureSnapshot(),
+      preparedSnapshot: _draftSnapshot(),
       surfaceErrors: true,
     );
     return () => future;
@@ -1900,7 +1981,7 @@ class DanceEditorController extends ChangeNotifier {
   }) {
     if (!_loaded || _disposed) return Future<void>.value();
     final generation = _draftGeneration;
-    final captured = preparedSnapshot ?? captureSnapshot();
+    final captured = preparedSnapshot ?? _draftSnapshot();
     // Stamped with the dialect its text is in (AUTH-17), so a restore under
     // another converts it, and with the time and the dance version it was
     // edited from (AUTH-10).

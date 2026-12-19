@@ -500,9 +500,7 @@ class DanceEditorForm extends StatelessWidget {
           // at the far end of its lazy list, while they hold a value Save
           // refuses; each names its field (#3120, F15 and F24). Save itself
           // goes to the field.
-          if (controller.fieldDefs.any(
-            (d) => d.type == CustomFieldType.number,
-          ))
+          if (controller.fieldDefs.any((d) => d.type == CustomFieldType.number))
             // Typing in a field does not rebuild the form, so the message
             // follows the number fields themselves.
             ListenableBuilder(
@@ -511,14 +509,16 @@ class DanceEditorForm extends StatelessWidget {
                   if (def.type == CustomFieldType.number)
                     controller.customTextControllers[def.id],
               ]),
-              builder: (context, _) => switch (controller
-                  .firstInvalidCustomFieldNumber) {
-                final def? => _LeadError(
-                  key: const ValueKey('custom-field-validation-error'),
-                  message: l10n.danceEditorCustomNumberInvalidNamed(def.label),
-                ),
-                null => const SizedBox.shrink(),
-              },
+              builder: (context, _) =>
+                  switch (controller.firstInvalidCustomFieldNumber) {
+                    final def? => _LeadError(
+                      key: const ValueKey('custom-field-validation-error'),
+                      message: l10n.danceEditorCustomNumberInvalidNamed(
+                        def.label,
+                      ),
+                    ),
+                    null => const SizedBox.shrink(),
+                  },
             ),
           if (controller.hasUnresolvedRelatedDance &&
               controller.links.any((l) => l.unresolvedShown))
