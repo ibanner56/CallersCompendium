@@ -7040,6 +7040,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get performAdjustProgram => 'プログラムを調整';
 
   @override
+  String get performAdjustKeepsCaption => '閉じても変更は保持 · まとめて元に戻せます';
+
+  @override
   String get performCurrentSlotSection => '現在のスロット';
 
   @override
@@ -7235,6 +7238,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get performDanceStartUsed => 'ダンス開始済み — タップで取り消し';
+
+  @override
+  String get performDanceStartCaption => '計時のみ';
 
   @override
   String performWalkthroughActual(

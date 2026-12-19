@@ -415,6 +415,21 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     _focusNode.requestFocus();
   }
 
+  /// Escape closes the walkthrough first ([PerformEscapeIntent]; #3130), and
+  /// keeps the slot, as its close button does.
+  @override
+  bool closePerformOverlay() {
+    if (!_showWalkthrough || _groups.isEmpty) return false;
+    if (!_slotHasWalkthrough(_currentSlot)) return false;
+    _toggleWalkthrough();
+    return true;
+  }
+
+  /// Whether [slot]'s dance has a walkthrough to show: what offers the toggle
+  /// and draws the overlay while [_showWalkthrough] is on.
+  bool _slotHasWalkthrough(ProgramSlot slot) =>
+      _danceForSlot(slot)?.walkthrough.trim().isNotEmpty ?? false;
+
   /// Closes the walkthrough, for its close controls and for every move to
   /// another card ([_resetSlotTimer]), so it never reopens on the next card
   /// that has one (#3117 F6). Call inside `setState`.
@@ -1747,7 +1762,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       }
     });
     final activeDance = _danceForSlot(slot);
-    final hasWalkthrough = activeDance?.walkthrough.trim().isNotEmpty ?? false;
+    final hasWalkthrough = _slotHasWalkthrough(slot);
     // The dance on screen reads in its own form's dialect; a slot of text
     // alone, with no dance, in contra's.
     final form = activeDance?.form ?? DanceForm.contra;
@@ -1906,11 +1921,11 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
               // slot at once (bound, too, at the first and last slot: left
               // unbound they would reach the framework's default scroll
               // action, which asserts when the card and the overlay both hold
-              // a scroll position). Escape closes the overlay.
+              // a scroll position). Escape closes the overlay wherever the
+              // focus is in the view, toolbar included
+              // ([closePerformOverlay]).
               bindings: _showWalkthrough && hasWalkthrough
                   ? <ShortcutActivator, VoidCallback>{
-                      const SingleActivator(LogicalKeyboardKey.escape):
-                          _toggleWalkthrough,
                       const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
                           _readWalkthroughOrMove(1),
                       const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
@@ -2085,8 +2100,25 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
         builder: (context) => BottomAppBar(
           // Grow with the (capped) system text size (A11Y-01): the fixed
           // 80 px bar cannot hold the position + timing lines at large
-          // scales.
-          height: math.max(80.0, MediaQuery.textScalerOf(context).scale(80)),
+          // scales. With the dance-start toggle showing, never shorter than
+          // the toggle and its wrapped caption, so a font or translation
+          // that wraps the caption onto one more line grows the bar rather
+          // than overflowing it. With the app's fonts that is never more
+          // than the text-size rule asks for.
+          height: math.max(
+            math.max(80.0, MediaQuery.textScalerOf(context).scale(80)),
+            _hasSeparateWalkthrough(slot)
+                ? _danceStartHeight(context) + 2 * AppSpacing.xs
+                : 0,
+          ),
+          // 8 px above and below rather than Material's 12, so the
+          // dance-start toggle's "Timing only" caption fits under its 44 px
+          // target (#3130) without a taller bar. Everything else in the
+          // row is centred, so it sits where it did.
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
           child: Row(
             children: [
               _buildPauseButton(),
@@ -2317,37 +2349,97 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   static bool _hasSeparateWalkthrough(ProgramSlot slot) =>
       (slot.walkthroughMinutes ?? 0) > 0;
 
+  /// The caption's widest line: one line at the usual size, wrapping at a
+  /// large one rather than taking the readout's width.
+  static const double _danceStartCaptionMaxWidth = 88;
+
+  /// The height [_buildDanceStartButton] lays out to under [context]'s text
+  /// size: the 44 px target and the caption as it wraps. The caption is
+  /// measured as its [Text] draws it: the ambient [DefaultTextStyle] merged
+  /// with the caption's style, bold when the platform asks for bold text
+  /// ([MediaQuery.boldTextOf]), and in the app's locale.
+  double _danceStartHeight(BuildContext context) {
+    final ambient = DefaultTextStyle.of(context);
+    var style = ambient.style.merge(Theme.of(context).textTheme.labelSmall);
+    if (MediaQuery.boldTextOf(context)) {
+      style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    final painter = TextPainter(
+      text: TextSpan(
+        text: AppLocalizations.of(context).performDanceStartCaption,
+        style: style,
+      ),
+      textAlign: TextAlign.center,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      textHeightBehavior: ambient.textHeightBehavior,
+      locale: Localizations.maybeLocaleOf(context),
+    )..layout(maxWidth: _danceStartCaptionMaxWidth);
+    final height = painter.height;
+    painter.dispose();
+    return 44 + height;
+  }
+
   /// Icon-only, 44px round toggle that marks the walkthrough as ended and the
   /// dance as started (issue #1659). Pressed state is never colour-only: the
   /// glyph goes outlined → filled, the tooltip/label flips, and the state is
   /// exposed as toggled — same single-node pattern as [_buildPauseButton].
   /// [context] must sit below the stage theme so the colours follow it.
+  ///
+  /// A "Timing only" caption under it says the mark changes nothing but this
+  /// slot's timing cues (#3130). A screen reader hears it as the button's hint,
+  /// after its name (the tooltip), on the button's one stop; the visible text
+  /// is excluded so it is not a second stop. It wraps, never truncates, within
+  /// a fixed width. It is wider than the button, so on a narrow phone the
+  /// readout beside it scales down to make room.
   Widget _buildDanceStartButton(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final marked = _walkthroughEndedAt != null;
     return MergeSemantics(
       child: Semantics(
         toggled: marked,
-        child: IconButton(
-          key: const ValueKey('perform-dance-start'),
-          tooltip: marked
-              ? l10n.performDanceStartUsed
-              : l10n.performDanceStartUnused,
-          isSelected: marked,
-          icon: const Icon(Icons.music_note_outlined),
-          selectedIcon: const Icon(Icons.music_note),
-          style: IconButton.styleFrom(
-            fixedSize: const Size(44, 44),
-            minimumSize: const Size(44, 44),
-            padding: EdgeInsets.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            shape: const CircleBorder(),
-            foregroundColor: marked ? scheme.onTertiary : scheme.onSurface,
-            backgroundColor: marked ? scheme.tertiary : Colors.transparent,
-            side: marked ? null : BorderSide(color: scheme.outline),
-          ),
-          onPressed: _toggleDanceStart,
+        hint: l10n.performDanceStartCaption,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              key: const ValueKey('perform-dance-start'),
+              tooltip: marked
+                  ? l10n.performDanceStartUsed
+                  : l10n.performDanceStartUnused,
+              isSelected: marked,
+              icon: const Icon(Icons.music_note_outlined),
+              selectedIcon: const Icon(Icons.music_note),
+              style: IconButton.styleFrom(
+                fixedSize: const Size(44, 44),
+                minimumSize: const Size(44, 44),
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                shape: const CircleBorder(),
+                foregroundColor: marked ? scheme.onTertiary : scheme.onSurface,
+                backgroundColor: marked ? scheme.tertiary : Colors.transparent,
+                side: marked ? null : BorderSide(color: scheme.outline),
+              ),
+              onPressed: _toggleDanceStart,
+            ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: _danceStartCaptionMaxWidth,
+              ),
+              child: ExcludeSemantics(
+                child: Text(
+                  l10n.performDanceStartCaption,
+                  key: const ValueKey('perform-dance-start-caption'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurface,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

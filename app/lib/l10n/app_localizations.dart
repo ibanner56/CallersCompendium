@@ -10929,6 +10929,12 @@ abstract class AppLocalizations {
   /// **'Adjust program'**
   String get performAdjustProgram;
 
+  /// Caption under the title of Perform's Adjust program sheet, shown once the caller has made an edit there. Says that closing the sheet any way (Done, a swipe down, a tap outside, Back) keeps the edits, and that one Undo afterwards reverses them all together.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing keeps these changes · undo together'**
+  String get performAdjustKeepsCaption;
+
   /// Section title in the adjust sheet for the currently-performing slot.
   ///
   /// In en, this message translates to:
@@ -11169,6 +11175,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dance started — tap to undo'**
   String get performDanceStartUsed;
+
+  /// Short caption under the dance-start toggle (a music note) in program Perform's footer, read by screen readers as the toggle's hint, after its name. Says the mark changes only the timing cues for this slot and is never saved to the program or the dance. Keep it as short as possible: it sits under a 44 px round button.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing only'**
+  String get performDanceStartCaption;
 
   /// Visible readout shown after a manual walkthrough-end mark: the slot time at which the walkthrough ended, and in parentheses how far that ran over or under the planned walkthrough minutes.
   ///

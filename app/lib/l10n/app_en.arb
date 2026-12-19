@@ -9798,6 +9798,10 @@
   "@performAdjustProgram": {
     "description": "Heading of the Perform-mode adjust sheet."
   },
+  "performAdjustKeepsCaption": "Closing keeps these changes · undo together",
+  "@performAdjustKeepsCaption": {
+    "description": "Caption under the title of Perform's Adjust program sheet, shown once the caller has made an edit there. Says that closing the sheet any way (Done, a swipe down, a tap outside, Back) keeps the edits, and that one Undo afterwards reverses them all together."
+  },
   "performCurrentSlotSection": "Current slot",
   "@performCurrentSlotSection": {
     "description": "Section title in the adjust sheet for the currently-performing slot."
@@ -10107,6 +10111,10 @@
   "performDanceStartUsed": "Dance started — tap to undo",
   "@performDanceStartUsed": {
     "description": "Tooltip and screen-reader label of the icon-only dance-start toggle once the caller has marked the walkthrough as ended; tapping again clears the mark."
+  },
+  "performDanceStartCaption": "Timing only",
+  "@performDanceStartCaption": {
+    "description": "Short caption under the dance-start toggle (a music note) in program Perform's footer, read by screen readers as the toggle's hint, after its name. Says the mark changes only the timing cues for this slot and is never saved to the program or the dance. Keep it as short as possible: it sits under a 44 px round button."
   },
   "performWalkthroughActual": "walkthrough {actual}{direction, select, over{ (+{delta})} under{ (−{delta})} other{ (on plan)}}",
   "@performWalkthroughActual": {

@@ -7346,6 +7346,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get performAdjustProgram => 'Juster program';
 
   @override
+  String get performAdjustKeepsCaption =>
+      'Lukning beholder ændringerne · fortryd samlet';
+
+  @override
   String get performCurrentSlotSection => 'Nuværende slot';
 
   @override
@@ -7548,6 +7552,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get performDanceStartUsed => 'Dans startet — tryk for at fortryde';
+
+  @override
+  String get performDanceStartCaption => 'Kun timing';
 
   @override
   String performWalkthroughActual(

@@ -7440,6 +7440,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get performAdjustProgram => 'Ajuster le programme';
 
   @override
+  String get performAdjustKeepsCaption =>
+      'Fermer conserve ces changements · annulables ensemble';
+
+  @override
   String get performCurrentSlotSection => 'Créneau actuel';
 
   @override
@@ -7643,6 +7647,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get performDanceStartUsed => 'Danse lancée — touchez pour annuler';
+
+  @override
+  String get performDanceStartCaption => 'Chrono seul';
 
   @override
   String performWalkthroughActual(

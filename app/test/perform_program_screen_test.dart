@@ -3680,19 +3680,17 @@ void main() {
         'the bottom bar shows the clock inside its bounds at $scale× system '
         'text',
         (tester) async {
+          // No walkthrough minutes, so no dance-start toggle: with it, the
+          // bar is also never shorter than the toggle and its caption
+          // (#3130), which `perform_stage_captions_test.dart` checks in the
+          // app's fonts. This file draws the test font's full-em glyphs.
           final data = await _dataWith([
             _dance(id: 'd1', title: 'First Dance'),
           ]);
           await pumpPushed(
             tester,
             program: _program([
-              _slot(
-                id: 's1',
-                position: 0,
-                danceId: 'd1',
-                walkthroughMinutes: 3,
-                danceMinutes: 8,
-              ),
+              _slot(id: 's1', position: 0, danceId: 'd1', danceMinutes: 8),
             ]),
             data: data,
             textScale: scale,
