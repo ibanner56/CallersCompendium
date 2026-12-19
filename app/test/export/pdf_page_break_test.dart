@@ -146,16 +146,33 @@ void main() {
         reason: 'fillers $fillers: no other page says continued',
       );
       _expectHeadingsKeptWithMoves(probe, 'fillers $fillers');
-      // Agent's call (#3132): a continuation carries at least two moves, so
-      // a page never holds a repeated title over a single move.
-      final lastPage = pages.last;
-      if (lastPage != first) {
-        final carried = card.where(
-          (l) => l.page == lastPage && l.kind == PdfProbeKind.move,
-        );
-        expect(carried.length, greaterThanOrEqualTo(2), reason: '$card');
-      }
     }
+  });
+
+  test('a page a dance runs onto holds at least two of its moves', () async {
+    // Agent's call (#3132): a continuation never repeats a title over a
+    // single move. Notes of this length make the card a little longer than a
+    // page, so some starting position leaves only its last move over.
+    final long = _dance('d1', 'Long Dance', noteWords: 70);
+    var continued = 0;
+    for (var fillers = 0; fillers <= sweep; fillers++) {
+      final probe = await _layOutProgram(fillers, [long]);
+      final card = _card(probe, 0);
+      final first = card.first.page;
+      final last = card.last.page;
+      if (last == first) continue;
+      continued++;
+      final carried = card.where(
+        (l) => l.page == last && l.kind == PdfProbeKind.move,
+      );
+      expect(
+        carried.length,
+        greaterThanOrEqualTo(2),
+        reason: 'fillers $fillers: $card',
+      );
+    }
+    // Positive control: the card did run over a page.
+    expect(continued, greaterThan(0));
   });
 
   test('a phrase heading in the appendix is never the last line on a '
