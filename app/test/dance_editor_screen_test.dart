@@ -2419,214 +2419,219 @@ void main() {
     expect(created.links.single.label, 'same author');
   });
 
-  group('relatedDance: a row saves the dance it shows, or stops (#3120 F24)', () {
-    Finder errorText() =>
-        find.text('Pick a dance from the list, or remove this row');
+  group(
+    'relatedDance: a row saves the dance it shows, or stops (#3120 F24)',
+    () {
+      Finder errorText() =>
+          find.text('Pick a dance from the list, or remove this row');
 
-    Future<void> titled(WidgetTester tester, String title) => tester.enterText(
-      find.byKey(const ValueKey('title-field')),
-      title,
-    );
+      Future<void> titled(WidgetTester tester, String title) =>
+          tester.enterText(find.byKey(const ValueKey('title-field')), title);
 
-    Future<void> save(WidgetTester tester) async {
-      await tester.tap(find.byKey(const ValueKey('save-dance')));
-      await tester.pumpAndSettle();
-    }
+      Future<void> save(WidgetTester tester) async {
+        await tester.tap(find.byKey(const ValueKey('save-dance')));
+        await tester.pumpAndSettle();
+      }
 
-    testWidgets('Enter in the field picks the first suggestion', (
-      tester,
-    ) async {
-      final repos = openTestRepositories();
-      await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
-      await _pumpEditor(tester, repos);
-      await titled(tester, 'Entered');
-      await addRelatedDance(tester);
+      testWidgets('Enter in the field picks the first suggestion', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        await _pumpEditor(tester, repos);
+        await titled(tester, 'Entered');
+        await addRelatedDance(tester);
 
-      await tester.enterText(pickerField().first, 'Targ');
-      await tester.pumpAndSettle();
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<TextField>(pickerField().first).controller!.text,
-        'Target Dance',
-      );
+        await tester.enterText(pickerField().first, 'Targ');
+        await tester.pumpAndSettle();
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<TextField>(pickerField().first).controller!.text,
+          'Target Dance',
+        );
 
-      await save(tester);
-      final created = (await repos.dances.listAll()).firstWhere(
-        (d) => d.id != 'target',
-      );
-      expect(created.links.single.targetDanceId, 'target');
-    });
+        await save(tester);
+        final created = (await repos.dances.listAll()).firstWhere(
+          (d) => d.id != 'target',
+        );
+        expect(created.links.single.targetDanceId, 'target');
+      });
 
-    testWidgets('Enter in the phone picker sheet picks the first suggestion', (
-      tester,
-    ) async {
-      final repos = openTestRepositories();
-      await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
-      // A phone (the size the picker reads to use its sheet).
-      const size = Size(390, 844);
-      tester.view.physicalSize = size * tester.view.devicePixelRatio;
-      addTearDown(tester.view.resetPhysicalSize);
-      await _pumpEditor(tester, repos, surfaceSize: size);
-      await titled(tester, 'Sheet Entered');
-      final form = find
-          .descendant(
-            of: find.byType(ListView).first,
-            matching: find.byType(Scrollable),
-          )
-          .first;
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('more-details-tile')),
-        300,
-        scrollable: form,
-      );
-      await tester.tap(find.byKey(const ValueKey('more-details-tile')));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('related-dance-add')),
-        300,
-        scrollable: form,
-      );
-      // Clear of the Save button floating over the bottom of the form.
-      await tester.drag(form, const Offset(0, -250));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('related-dance-add')));
-      await tester.pumpAndSettle();
-
-      // The launcher opens the sheet; its field is the only one labelled so.
-      // The launcher's own field absorbs the tap, which its wrapper takes.
-      await tester.tap(pickerField().first, warnIfMissed: false);
-      await tester.pumpAndSettle();
-      expect(find.byType(BottomSheet), findsOneWidget);
-      await tester.enterText(pickerField().first, 'Targ');
-      await tester.pumpAndSettle();
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pumpAndSettle();
-      expect(find.byType(BottomSheet), findsNothing);
-
-      await save(tester);
-      final created = (await repos.dances.listAll()).firstWhere(
-        (d) => d.id != 'target',
-      );
-      expect(created.links.single.targetDanceId, 'target');
-    });
-
-    testWidgets('editing the text clears the dance it named, and Save stops '
-        'on the row instead of saving the old dance', (tester) async {
-      final repos = openTestRepositories();
-      await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
-      await repos.dances.create(_dance(id: 'other', title: 'Other Dance'));
-      await _pumpEditor(tester, repos);
-      await titled(tester, 'Edited');
-      await addRelatedDance(tester);
-      await tester.enterText(pickerField().first, 'Target');
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('link-dance-option-target')));
-      await tester.pumpAndSettle();
-
-      // Typed over, nothing picked: the field no longer names Target Dance.
-      await tester.enterText(pickerField().first, 'Something else');
-      await tester.pumpAndSettle();
-      await save(tester);
-
-      expect(find.byKey(const ValueKey('save-dance')), findsOneWidget);
-      expect(errorText(), findsOneWidget);
-      expect(await repos.dances.listAll(), hasLength(2));
-
-      // Picking a dance clears the message without another Save.
-      await tester.enterText(pickerField().first, 'Other');
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('link-dance-option-other')));
-      await tester.pumpAndSettle();
-      expect(errorText(), findsNothing);
-      await save(tester);
-      final created = (await repos.dances.listAll()).firstWhere(
-        (d) => d.id != 'target' && d.id != 'other',
-      );
-      expect(created.links.single.targetDanceId, 'other');
-    });
-
-    testWidgets('a row with a note but no dance stops Save, with the message '
-        'on the row and the field focused', (tester) async {
-      final repos = openTestRepositories();
-      await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
-      await _pumpEditor(tester, repos);
-      await titled(tester, 'Noted Only');
-      await addRelatedDance(tester);
-      final noteField = find.byWidgetPredicate(
-        (w) =>
-            w.key is ValueKey &&
-            (w.key as ValueKey).value.toString().startsWith(
-              'related-dance-note-',
-            ),
-      );
-      await tester.enterText(noteField.first, 'same caller');
-      await tester.pumpAndSettle();
-      await save(tester);
-
-      expect(await repos.dances.listAll(), hasLength(1));
-      expect(errorText(), findsOneWidget);
-      expect(
-        tester
-            .widget<EditableText>(
-              find.descendant(
-                of: pickerField().first,
-                matching: find.byType(EditableText),
-              ),
+      testWidgets('Enter in the phone picker sheet picks the first suggestion', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        // A phone (the size the picker reads to use its sheet).
+        const size = Size(390, 844);
+        tester.view.physicalSize = size * tester.view.devicePixelRatio;
+        addTearDown(tester.view.resetPhysicalSize);
+        await _pumpEditor(tester, repos, surfaceSize: size);
+        await titled(tester, 'Sheet Entered');
+        final form = find
+            .descendant(
+              of: find.byType(ListView).first,
+              matching: find.byType(Scrollable),
             )
-            .focusNode
-            .hasFocus,
-        isTrue,
-      );
-    });
+            .first;
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('more-details-tile')),
+          300,
+          scrollable: form,
+        );
+        await tester.tap(find.byKey(const ValueKey('more-details-tile')));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('related-dance-add')),
+          300,
+          scrollable: form,
+        );
+        // Clear of the Save button floating over the bottom of the form.
+        await tester.drag(form, const Offset(0, -250));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('related-dance-add')));
+        await tester.pumpAndSettle();
 
-    testWidgets('a row left blank is dropped and the dance saves', (
-      tester,
-    ) async {
-      final repos = openTestRepositories();
-      await _pumpEditor(tester, repos);
-      await titled(tester, 'Blank Row');
-      await addRelatedDance(tester);
-      await save(tester);
+        // The launcher opens the sheet; its field is the only one labelled so.
+        // The launcher's own field absorbs the tap, which its wrapper takes.
+        await tester.tap(pickerField().first, warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsOneWidget);
+        await tester.enterText(pickerField().first, 'Targ');
+        await tester.pumpAndSettle();
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsNothing);
 
-      final created = (await repos.dances.listAll()).single;
-      expect(created.title, 'Blank Row');
-      expect(created.links, isEmpty);
-    });
+        await save(tester);
+        final created = (await repos.dances.listAll()).firstWhere(
+          (d) => d.id != 'target',
+        );
+        expect(created.links.single.targetDanceId, 'target');
+      });
 
-    testWidgets('undo after typing over a picked dance shows it again', (
-      tester,
-    ) async {
-      final repos = openTestRepositories();
-      await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
-      await _pumpEditor(tester, repos);
-      await titled(tester, 'Undone');
-      await addRelatedDance(tester);
-      await tester.enterText(pickerField().first, 'Target');
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('link-dance-option-target')));
-      await tester.pumpAndSettle();
-      // Let the pick settle into its own undo step.
-      await tester.pump(const Duration(seconds: 1));
-      await tester.enterText(pickerField().first, 'Typed over');
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
+      testWidgets('editing the text clears the dance it named, and Save stops '
+          'on the row instead of saving the old dance', (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        await repos.dances.create(_dance(id: 'other', title: 'Other Dance'));
+        await _pumpEditor(tester, repos);
+        await titled(tester, 'Edited');
+        await addRelatedDance(tester);
+        await tester.enterText(pickerField().first, 'Target');
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('link-dance-option-target')),
+        );
+        await tester.pumpAndSettle();
 
-      final undo = find.byKey(const ValueKey('undo-button'));
-      await tester.ensureVisible(undo);
-      await tester.tap(undo);
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<TextField>(pickerField().first).controller!.text,
-        'Target Dance',
-      );
-      await save(tester);
-      final created = (await repos.dances.listAll()).firstWhere(
-        (d) => d.id != 'target',
-      );
-      expect(created.links.single.targetDanceId, 'target');
-    });
-  });
+        // Typed over, nothing picked: the field no longer names Target Dance.
+        await tester.enterText(pickerField().first, 'Something else');
+        await tester.pumpAndSettle();
+        await save(tester);
+
+        expect(find.byKey(const ValueKey('save-dance')), findsOneWidget);
+        expect(errorText(), findsOneWidget);
+        expect(await repos.dances.listAll(), hasLength(2));
+
+        // Picking a dance clears the message without another Save.
+        await tester.enterText(pickerField().first, 'Other');
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('link-dance-option-other')));
+        await tester.pumpAndSettle();
+        expect(errorText(), findsNothing);
+        await save(tester);
+        final created = (await repos.dances.listAll()).firstWhere(
+          (d) => d.id != 'target' && d.id != 'other',
+        );
+        expect(created.links.single.targetDanceId, 'other');
+      });
+
+      testWidgets('a row with a note but no dance stops Save, with the message '
+          'on the row and the field focused', (tester) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        await _pumpEditor(tester, repos);
+        await titled(tester, 'Noted Only');
+        await addRelatedDance(tester);
+        final noteField = find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey &&
+              (w.key as ValueKey).value.toString().startsWith(
+                'related-dance-note-',
+              ),
+        );
+        await tester.enterText(noteField.first, 'same caller');
+        await tester.pumpAndSettle();
+        await save(tester);
+
+        expect(await repos.dances.listAll(), hasLength(1));
+        expect(errorText(), findsOneWidget);
+        expect(
+          tester
+              .widget<EditableText>(
+                find.descendant(
+                  of: pickerField().first,
+                  matching: find.byType(EditableText),
+                ),
+              )
+              .focusNode
+              .hasFocus,
+          isTrue,
+        );
+      });
+
+      testWidgets('a row left blank is dropped and the dance saves', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await _pumpEditor(tester, repos);
+        await titled(tester, 'Blank Row');
+        await addRelatedDance(tester);
+        await save(tester);
+
+        final created = (await repos.dances.listAll()).single;
+        expect(created.title, 'Blank Row');
+        expect(created.links, isEmpty);
+      });
+
+      testWidgets('undo after typing over a picked dance shows it again', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'target', title: 'Target Dance'));
+        await _pumpEditor(tester, repos);
+        await titled(tester, 'Undone');
+        await addRelatedDance(tester);
+        await tester.enterText(pickerField().first, 'Target');
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('link-dance-option-target')),
+        );
+        await tester.pumpAndSettle();
+        // Let the pick settle into its own undo step.
+        await tester.pump(const Duration(seconds: 1));
+        await tester.enterText(pickerField().first, 'Typed over');
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+
+        final undo = find.byKey(const ValueKey('undo-button'));
+        await tester.ensureVisible(undo);
+        await tester.tap(undo);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<TextField>(pickerField().first).controller!.text,
+          'Target Dance',
+        );
+        await save(tester);
+        final created = (await repos.dances.listAll()).firstWhere(
+          (d) => d.id != 'target',
+        );
+        expect(created.links.single.targetDanceId, 'target');
+      });
+    },
+  );
 
   testWidgets(
     'relatedDance: a loaded link surfaces in the related-dances editor '
