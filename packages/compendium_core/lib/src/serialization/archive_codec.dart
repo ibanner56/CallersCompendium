@@ -547,6 +547,7 @@ List<T> _decodeList<T>(
           kind: ArchiveErrorKind.read,
           entityType: entityType,
           message: 'entry is not a JSON object; skipped',
+          entrySkipped: true,
         ),
       );
       continue;
@@ -578,6 +579,7 @@ List<T> _decodeList<T>(
           entityId: map['id'] is String ? map['id'] as String : null,
           message: 'could not be read: ${e.cause}',
           cause: e.cause,
+          entrySkipped: true,
         ),
       );
     } on Exception catch (e) {
@@ -590,6 +592,7 @@ List<T> _decodeList<T>(
           entityId: map['id'] is String ? map['id'] as String : null,
           message: 'could not be read: $e',
           cause: e,
+          entrySkipped: true,
         ),
       );
     }

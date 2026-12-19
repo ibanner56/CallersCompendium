@@ -13,6 +13,7 @@ import 'package:compendium_app/src/data/sync_writer_lifecycle_scope.dart';
 import 'package:compendium_app/src/screens/dance_editor_screen.dart';
 import 'package:compendium_app/src/screens/dance_detail_screen.dart';
 import 'package:compendium_app/src/screens/import_review_screen.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/widgets/figure_diff_view.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart' show testFigure;
@@ -30,6 +31,8 @@ import '../support/fmp_fixture_builder.dart';
 import '../support/test_repositories.dart';
 import '../support/l10n_harness.dart';
 import '../support/pump_until.dart';
+import '../support/real_fonts.dart';
+import '../support/screen_size.dart';
 import '../support/usr_english_question.dart';
 
 /// A drift [drift.QueryInterceptor] that can hold the first write of a commit
@@ -1991,6 +1994,520 @@ void main() {
         );
       },
     );
+  });
+
+  // F26 (#3119): several editions of one dance under the same title and
+  // credit. The comparison, the replacement and the Undo all follow the
+  // edition the caller chose, by its id, never the first one listed.
+  group('several editions of one dance (#3119)', () {
+    String archivePayload(Dance dance) => encodeArchive(
+      CompendiumArchive(
+        exportedAt: DateTime.utc(2026, 7, 15),
+        dances: [dance],
+        choreographers: [
+          Choreographer(id: 'archive-author', name: 'Bob Smith'),
+        ],
+      ),
+    );
+
+    Future<void> seedEditions(
+      CompendiumRepositories repos, {
+      required List<Figure> first,
+      required List<Figure> second,
+    }) async {
+      // ignore: unused_result
+      await repos.choreographers.upsert(
+        Choreographer(id: 'local-author', name: 'Bob Smith'),
+      );
+      for (final (id, figures) in [('ed-1', first), ('ed-2', second)]) {
+        await repos.dances.create(
+          Dance(
+            id: id,
+            title: 'Money Musk',
+            authorIds: const ['local-author'],
+            figures: figures,
+            createdAt: DateTime.utc(2026, 1, 1),
+            updatedAt: DateTime.utc(2026, 1, 1),
+          ),
+        );
+      }
+    }
+
+    final incoming = Dance(
+      id: 'incoming-1',
+      title: 'Money Musk',
+      authorIds: const ['archive-author'],
+      figures: [customFigure('Incoming line')],
+      createdAt: DateTime.utc(2026, 6, 1),
+      updatedAt: DateTime.utc(2026, 6, 1),
+    );
+
+    List<String> diffLines(WidgetTester tester) => [
+      for (final text in tester.widgetList<Text>(
+        find.descendant(
+          of: find.byType(FigureDiffView),
+          matching: find.byType(Text),
+        ),
+      ))
+        ?text.data,
+    ];
+
+    testWidgets('choosing the second edition compares, replaces and undoes '
+        'the second, by id', (tester) async {
+      final repos = openTestRepositories();
+      await seedEditions(
+        repos,
+        first: [customFigure('First edition line')],
+        second: [
+          customFigure('Second edition line'),
+          customFigure('Second edition coda'),
+        ],
+      );
+      await _pumpForEdit(tester, repos, payload: archivePayload(incoming));
+      await _toReview(tester);
+
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      // Each option says what tells the editions apart.
+      expect(
+        find.textContaining(l10n.importReviewCandidateFigures(1)),
+        findsWidgets,
+      );
+      expect(
+        find.textContaining(l10n.importReviewCandidateFigures(2)),
+        findsWidgets,
+      );
+      // Nothing chosen yet: no comparison is shown against either edition.
+      expect(find.byType(FigureDiffView), findsNothing);
+      expect(find.text(l10n.importReviewCompareChoose), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('import-row-0-link-ed-2')));
+      await tester.pumpAndSettle();
+
+      final lines = diffLines(tester);
+      expect(lines, contains('Second edition line'));
+      expect(lines, isNot(contains('First edition line')));
+      // The comparison names which edition it is against.
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey('import-row-0-variation-target')),
+            )
+            .data,
+        contains(l10n.importReviewCandidateFigures(2)),
+      );
+      expect(
+        find.byKey(const ValueKey('import-overwrite-warning')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+      await tester.pumpAndSettle();
+
+      Future<List<String>> lineTexts(String id) async => [
+        for (final f
+            in ((await repos.dances.getById(id))!.figuresSource
+                    as DecodedFigures)
+                .figures)
+          f.params['text']! as String,
+      ];
+      expect(await lineTexts('ed-2'), ['Incoming line']);
+      expect(await lineTexts('ed-1'), ['First edition line']);
+      expect((await repos.dances.listAll()).length, 2);
+
+      await tester.tap(find.byKey(const ValueKey('import-undo-button')));
+      await tester.pumpAndSettle();
+      expect(await lineTexts('ed-2'), [
+        'Second edition line',
+        'Second edition coda',
+      ]);
+      expect(await lineTexts('ed-1'), ['First edition line']);
+    });
+
+    testWidgets('choosing the first edition compares against the first', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await seedEditions(
+        repos,
+        first: [customFigure('First edition line')],
+        second: [
+          customFigure('Second edition line'),
+          customFigure('Second edition coda'),
+        ],
+      );
+      await _pumpForEdit(tester, repos, payload: archivePayload(incoming));
+      await _toReview(tester);
+
+      await tester.tap(
+        find.byKey(const ValueKey('import-row-0-variation-ed-1')),
+      );
+      await tester.pumpAndSettle();
+      final lines = diffLines(tester);
+      expect(lines, contains('First edition line'));
+      expect(lines, isNot(contains('Second edition line')));
+    });
+
+    testWidgets('editions that cannot be told apart are never replaced', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await seedEditions(
+        repos,
+        first: [customFigure('Same line')],
+        second: [customFigure('Same line')],
+      );
+      await _pumpForEdit(tester, repos, payload: archivePayload(incoming));
+      await _toReview(tester);
+
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      expect(
+        find.text(l10n.importReviewCandidatesIndistinguishable),
+        findsOneWidget,
+      );
+      for (final id in ['ed-1', 'ed-2']) {
+        expect(find.byKey(ValueKey('import-row-0-link-$id')), findsNothing);
+        expect(
+          find.byKey(ValueKey('import-row-0-variation-$id')),
+          findsNothing,
+        );
+      }
+      expect(
+        find.byKey(const ValueKey('import-row-0-duplicate')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('import-row-0-skip')), findsOneWidget);
+    });
+
+    // #3119: the options' details, the comparison and a note wrap, never
+    // clip, at 2× text on a 360 dp screen, with the bundled fonts.
+    testWidgets('wraps at 2x text on a 360 dp screen', (tester) async {
+      await loadBundledFonts(tester);
+      final repos = openTestRepositories();
+      await seedEditions(
+        repos,
+        first: [customFigure('First edition line')],
+        second: [
+          customFigure('Second edition line'),
+          customFigure('Second edition coda'),
+        ],
+      );
+      await setScreenSize(tester, const Size(360, 6000));
+      final notifier = ValueNotifier<Dialect>(Dialect.larksRobins);
+      addTearDown(notifier.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: RepositoriesScope(
+              repositories: repos,
+              child: ActiveDialectScope(notifier: notifier, child: child!),
+            ),
+          ),
+          home: ImportReviewScreen(
+            sources: [
+              ImportSource(
+                kind: ImportSourceKind.genericJson,
+                adapterFactory: GenericJsonAdapter.new,
+              ),
+            ],
+            picker: () async => archivePayload(
+              incoming.copyWith(
+                figures: [
+                  customFigure(
+                    'Incoming line',
+                  ).copyWith(note: 'A note that runs long enough to wrap'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _toReview(tester);
+      await tester.tap(find.byKey(const ValueKey('import-row-0-link-ed-2')));
+      await tester.pumpAndSettle();
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final toggle = find.widgetWithText(
+        TextButton,
+        l10n.importReviewVariationShowNote,
+      );
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.text(
+          '${l10n.importReviewMetadataAuthor('Bob Smith')} · '
+          '${l10n.importReviewCandidateFigures(2)}',
+        ),
+        // Its two options, and the comparison's heading.
+        findsNWidgets(3),
+      );
+      expect(
+        find.text(
+          l10n.importReviewVariationNote(
+            'A note that runs long enough to wrap',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .getSize(
+              find.widgetWithText(
+                TextButton,
+                l10n.importReviewVariationHideNote,
+              ),
+            )
+            .height,
+        greaterThanOrEqualTo(48),
+      );
+    });
+
+    testWidgets('one confident edition still shows its comparison at once', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      // ignore: unused_result
+      await repos.choreographers.upsert(
+        Choreographer(id: 'local-author', name: 'Bob Smith'),
+      );
+      await repos.dances.create(
+        Dance(
+          id: 'ed-1',
+          title: 'Money Musk',
+          authorIds: const ['local-author'],
+          figures: [customFigure('First edition line')],
+          createdAt: DateTime.utc(2026, 1, 1),
+          updatedAt: DateTime.utc(2026, 1, 1),
+        ),
+      );
+      await _pumpForEdit(tester, repos, payload: archivePayload(incoming));
+      await _toReview(tester);
+
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      expect(find.byType(FigureDiffView), findsOneWidget);
+      expect(find.text(l10n.importReviewCompareChoose), findsNothing);
+      // A title no other option shares needs no details.
+      expect(
+        find.textContaining(l10n.importReviewCandidateFigures(1)),
+        findsNothing,
+      );
+    });
+
+    testWidgets('titles differing only in spacing are told apart, and Edit '
+        'names the edition it overwrites', (tester) async {
+      final repos = openTestRepositories();
+      // ignore: unused_result
+      await repos.choreographers.upsert(
+        Choreographer(id: 'local-author', name: 'Bob Smith'),
+      );
+      for (final (id, title, figures) in [
+        ('ed-1', 'Money Musk', [customFigure('First edition line')]),
+        (
+          'ed-2',
+          ' Money  Musk ',
+          [customFigure('Second edition line'), customFigure('Second coda')],
+        ),
+      ]) {
+        await repos.dances.create(
+          Dance(
+            id: id,
+            title: title,
+            authorIds: const ['local-author'],
+            figures: figures,
+            createdAt: DateTime.utc(2026, 1, 1),
+            updatedAt: DateTime.utc(2026, 1, 1),
+          ),
+        );
+      }
+      await _pumpForEdit(tester, repos, payload: archivePayload(incoming));
+      await _toReview(tester);
+
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      expect(
+        find.textContaining(l10n.importReviewCandidateFigures(2)),
+        findsWidgets,
+      );
+      await tester.tap(find.byKey(const ValueKey('import-row-0-link-ed-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('import-row-0-edit')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('import-edit-overwrite-confirm')),
+          matching: find.textContaining(l10n.importReviewCandidateFigures(2)),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a figureless row loses no option to identical figureless '
+        'editions, so says nothing about them', (tester) async {
+      final repos = openTestRepositories();
+      await seedEditions(repos, first: const [], second: const []);
+      final figureless = Dance(
+        id: 'incoming-1',
+        title: 'Money Musk',
+        authorIds: const ['archive-author'],
+        createdAt: DateTime.utc(2026, 6, 1),
+        updatedAt: DateTime.utc(2026, 6, 1),
+      );
+      await _pumpForEdit(tester, repos, payload: archivePayload(figureless));
+      await _toReview(tester);
+
+      expect(
+        find.byKey(const ValueKey('import-row-0-targets-withheld')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('import-row-0-no-figures-note')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('choosing an identical edition shows no other comparison', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      // ed-1 differs from the incoming dance; ed-2 has its figures exactly.
+      await seedEditions(
+        repos,
+        first: [
+          customFigure('First edition line'),
+          customFigure('First edition coda'),
+        ],
+        second: [customFigure('Incoming line')],
+      );
+      await _pumpForEdit(tester, repos, payload: archivePayload(incoming));
+      await _toReview(tester);
+
+      // The one differing edition is compared at once, as before.
+      expect(diffLines(tester), contains('First edition line'));
+
+      await tester.tap(find.byKey(const ValueKey('import-row-0-link-ed-2')));
+      await tester.pumpAndSettle();
+      // ed-2 is chosen: ed-1's comparison would read as ed-2's.
+      expect(find.byType(FigureDiffView), findsNothing);
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      expect(find.text(l10n.importReviewCompareChoose), findsNothing);
+    });
+
+    testWidgets('a possible title match that cannot be told apart is not '
+        'offered', (tester) async {
+      final repos = openTestRepositories();
+      // ignore: unused_result
+      await repos.choreographers.upsert(
+        Choreographer(id: 'weiler', name: 'Chris Weiler'),
+      );
+      for (final id in ['base-1', 'base-2']) {
+        await repos.dances.create(
+          _dance(id, 'A1 Reel').copyWith(authorIds: const ['weiler']),
+        );
+      }
+      final payload = encodeArchive(
+        CompendiumArchive(
+          exportedAt: DateTime.utc(2026, 7, 15),
+          choreographers: [Choreographer(id: 'cw', name: 'Chris Weiler')],
+          dances: [
+            _dance(
+              'incoming',
+              'A-1 Reel {variant}',
+              figures: [customFigure('Circle right once around')],
+            ).copyWith(authorIds: const ['cw']),
+          ],
+        ),
+      );
+      await _pump(tester, repos, payload: payload);
+      await _toReview(tester);
+
+      for (final id in ['base-1', 'base-2']) {
+        expect(find.byKey(ValueKey('import-row-0-link-$id')), findsNothing);
+      }
+      expect(
+        find.byKey(const ValueKey('import-row-0-targets-withheld')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('import-row-0-create')), findsOneWidget);
+    });
+  });
+
+  // F28 (#3119): a title wholly in a script the duplicate check cannot
+  // compare is labelled and swept by "Skip all possible matches".
+  group('a title the duplicate check cannot read (#3119)', () {
+    testWidgets('is labelled and skipped by Skip all possible matches', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await _pump(
+        tester,
+        repos,
+        payload: _archivePayload([_dance('j', '六甲おろし'), _dance('a', 'Alpha')]),
+      );
+      await _toReview(tester);
+
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      Finder rowTitled(String title) => find.ancestor(
+        of: find.text(title),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              RegExp(
+                r'^import-row-\d+$',
+              ).hasMatch((w.key! as ValueKey<String>).value),
+        ),
+      );
+      expect(
+        find.descendant(
+          of: rowTitled('六甲おろし'),
+          matching: find.text(l10n.importReviewUncheckedTitle),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: rowTitled('Alpha'),
+          matching: find.text(l10n.importReviewUncheckedTitle),
+        ),
+        findsNothing,
+      );
+      // Still offered as new by default (#1443: such titles never match).
+      expect(find.text('Will import: 2 dances (of 2)'), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const ValueKey('import-bulk-skip-ambiguous')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Will import: 1 dance (of 2)'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+      await tester.pumpAndSettle();
+      expect((await repos.dances.listAll()).map((d) => d.title), ['Alpha']);
+    });
+
+    testWidgets('a punctuation-only or Latin title is not labelled', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await _pump(
+        tester,
+        repos,
+        payload: _archivePayload([_dance('p', '???'), _dance('a', 'Alpha')]),
+      );
+      await _toReview(tester);
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      expect(find.text(l10n.importReviewUncheckedTitle), findsNothing);
+      expect(
+        find.byKey(const ValueKey('import-bulk-skip-ambiguous')),
+        findsNothing,
+      );
+    });
   });
 
   group('end-to-end through the real pipeline', () {
@@ -3975,6 +4492,77 @@ void main() {
       await _toReview(tester);
 
       expect(find.byKey(const ValueKey('import-batch-warnings')), findsNothing);
+    });
+  });
+
+  // F20 (#3119): an entry the file could not be read is counted in review and
+  // at completion, apart from the dances the caller chose to skip.
+  group('a partly unreadable file (#3119)', () {
+    String partlyUnreadable() {
+      final json =
+          jsonDecode(
+                _archivePayload([
+                  _dance('a', 'Alpha'),
+                  _dance('b', 'Leaky <b>Text</b>'),
+                ]),
+              )
+              as Map<String, Object?>;
+      // Not a string: the codec skips this entry.
+      (json['dances'] as List).cast<Map<String, Object?>>().firstWhere(
+        (d) => d['id'] == 'b',
+      )['title'] = 42;
+      return jsonEncode(json);
+    }
+
+    testWidgets('reports the unreadable entry in review and at completion, '
+        'apart from Skipped', (tester) async {
+      final repos = openTestRepositories();
+      await _pump(tester, repos, payload: partlyUnreadable());
+      await _toReview(tester);
+
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      expect(
+        find.byKey(const ValueKey('import-batch-warnings')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('import-batch-warnings')),
+          matching: find.text(l10n.importIssueArchiveEntriesUnreadable(1)),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Leaky'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('import-summary-Unreadable')),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.importReviewSummaryUnreadable(1)), findsOneWidget);
+      expect(find.text(l10n.importReviewSummarySkipped(0)), findsOneWidget);
+      expect((await repos.dances.listAll()).map((d) => d.title), ['Alpha']);
+    });
+
+    testWidgets('a wholly readable file has no unreadable line', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await _pump(
+        tester,
+        repos,
+        payload: _archivePayload([_dance('a', 'Alpha')]),
+      );
+      await _toReview(tester);
+      await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('import-summary-Unreadable')),
+        findsNothing,
+      );
     });
   });
 

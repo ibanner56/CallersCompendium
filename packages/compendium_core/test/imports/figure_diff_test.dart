@@ -552,4 +552,95 @@ void main() {
       expect(same([nested], [threeSides]), isFalse);
     });
   });
+
+  // F27 (#3119): a hey whose only change is its second pair, or a figure's
+  // note, must not read the same on both sides of the comparison.
+  group('comparison lines that would read alike (#3119)', () {
+    Figure hey(String? pass2, {String note = ''}) => testFigure(
+      move: 'hey',
+      params: {
+        'pass1': 'role2s',
+        'length': 'half',
+        'shoulder': 'right',
+        'pass2': ?pass2,
+      },
+      note: note,
+    );
+
+    test('a change of the second pair shows on the line', () {
+      final result = diff([hey('partners')], [hey('neighbors')]);
+      expect(result.identical, isFalse);
+      final removed = result.entries.singleWhere(
+        (e) => e.kind == FigureDiffKind.removed,
+      );
+      final added = result.entries.singleWhere(
+        (e) => e.kind == FigureDiffKind.added,
+      );
+      expect(removed.displayText, isNot(added.displayText));
+      expect(removed.displayText, contains('partners'));
+      expect(added.displayText, contains('neighbors'));
+    });
+
+    test('an unstated second pair reads as the hey always has', () {
+      final result = diff([hey(null)], [hey('neighbors')]);
+      final removed = result.entries.singleWhere(
+        (e) => e.kind == FigureDiffKind.removed,
+      );
+      expect(removed.displayText, renderer.renderSummary(hey(null), dialect));
+    });
+
+    // Pins the hey line every other screen and export shows (calling cards,
+    // Perform, the plain-text card): the second pair is for comparisons only,
+    // since the line reader reads that line back (#2121). Mutation caught:
+    // adding the comparison clause to renderSummary.
+    test('the second pair stays off the ordinary summary', () {
+      const line = 'robins start a half hey - rights in center, lefts on ends';
+      expect(renderer.renderSummary(hey('partners'), dialect), line);
+      expect(renderer.renderSummary(hey(null), dialect), line);
+      expect(
+        renderer.renderComparisonSummary(hey('partners'), dialect),
+        '$line - then partners pass left',
+      );
+    });
+
+    test('an unspecified or wildcard pair or shoulder writes no sentinel', () {
+      String compare(
+        Map<String, Object?> params,
+      ) => renderer.renderComparisonSummary(
+        // invalid-fixture: the sentinel and wildcard values an import can carry
+        Figure(move: 'hey', params: {'pass1': 'role2s', ...params}),
+        dialect,
+      );
+      final plain = renderer.renderSummary(
+        testFigure(move: 'hey', params: {'pass1': 'role2s'}),
+        dialect,
+      );
+      expect(compare({'pass2': 'unspecified'}), plain);
+      expect(compare({'pass2': '*'}), isNot(contains('then')));
+      for (final shoulder in ['unspecified', '*']) {
+        final text = compare({'pass2': 'partners', 'shoulder': shoulder});
+        // The clause names the pair and no shoulder. (What the summary
+        // before it says of such a shoulder is the summary's own business.)
+        expect(text, endsWith(' - then partners'), reason: shoulder);
+      }
+    });
+
+    test('a note never makes figures differ (#686/#711)', () {
+      expect(
+        diff(
+          [hey('partners')],
+          [hey('partners', note: 'watch the ends')],
+        ).identical,
+        isTrue,
+      );
+      expect(
+        figuresCanonicallyIdentical(
+          oldFigures: [hey('partners')],
+          newFigures: [hey('partners', note: 'watch the ends')],
+          taxonomy: tax,
+        ),
+        isTrue,
+      );
+    });
+  });
 }

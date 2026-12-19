@@ -525,9 +525,16 @@ class ArchiveError {
     required this.message,
     this.entityId,
     this.cause,
+    this.entrySkipped = false,
   });
 
   final ArchiveErrorKind kind;
+
+  /// Whether the entity this error concerns was left out of the decoded
+  /// archive (an entry that is not an object, or that could not be read), as
+  /// opposed to one that was read with a problem noted. In memory only: an
+  /// import counts these to say how many entries it could not read (#3119).
+  final bool entrySkipped;
 
   /// The kind of entity this error concerns (e.g. `dance`, `program`), or
   /// `archive` for envelope-level problems.

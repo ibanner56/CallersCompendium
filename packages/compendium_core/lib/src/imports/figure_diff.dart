@@ -258,6 +258,7 @@ class FigureDiffEntry {
     required this.kind,
     required this.displayText,
     required this.phraseLabel,
+    this.note = '',
   });
 
   final FigureDiffKind kind;
@@ -266,6 +267,12 @@ class FigureDiffEntry {
   /// [Dialect] — the comparison itself is canonicalization-aware, but the
   /// user still reads the line in their own phrasing.
   final String displayText;
+
+  /// The incoming figure's [Figure.note] on an [FigureDiffKind.added] line,
+  /// trimmed, or '' (always '' on a removed line). Shown on demand next to
+  /// the line (#3119 F27); never part of the comparison, which ignores notes
+  /// (owner-locked, #686/#711). Imported content: display it as plain text.
+  final String note;
 
   /// Phrase label (e.g. `A2`) the source figure falls under, derived from
   /// whichever side (old/new) this entry came from. Empty when the source
@@ -438,12 +445,15 @@ bool figuresCanonicallyIdentical({
 /// identical, and a changed line inside a sequence is shown as that step,
 /// under the section the step starts in. [renderer] + [dialect] only control the *display* text of
 /// [FigureDiffEntry.displayText]; they never affect [FigureDiffResult.identical]
-/// or which lines are added/removed. The text is [FigureRenderer.renderSummary]
-/// (or its canonical-discouraged-terms variant, when
-/// [canonicalDiscouragedTerms]), with [decimals] applied, so a figure whose only
-/// change is a balance flag, a hall-direction ender or a hey length reads
+/// or which lines are added/removed. The text is
+/// [FigureRenderer.renderComparisonSummary] (the summary, or its
+/// canonical-discouraged-terms variant when [canonicalDiscouragedTerms], with
+/// [decimals] applied), so a figure whose only change is a balance flag, a
+/// hall-direction ender, a hey length or a hey's second pair (#3119) reads
 /// differently from its counterpart rather than as an identical
-/// removed/added pair.
+/// removed/added pair. An added line carries the incoming figure's
+/// [Figure.note] as [FigureDiffEntry.note], for a reader to show on demand; a
+/// note is never part of the comparison.
 ///
 /// Bounded per the module doc of [kMaxFiguresForDiff] (comparison cost) and
 /// [kMaxFigureDiffLines] (rendered output size) — a hostile/huge import can
@@ -467,13 +477,14 @@ FigureDiffResult diffFigures({
   bool oldFreeForm = false,
   bool newFreeForm = false,
 }) {
-  String display(Figure figure) => canonicalDiscouragedTerms
-      ? renderer.renderSummaryWithCanonicalDiscouragedTerms(
-          figure,
-          dialect,
-          decimals: decimals,
-        )
-      : renderer.renderSummary(figure, dialect, decimals: decimals);
+  // The comparison summary, so a change the plain summary leaves out (a
+  // hey's second pair, #3119) still shows on the line.
+  String display(Figure figure) => renderer.renderComparisonSummary(
+    figure,
+    dialect,
+    decimals: decimals,
+    canonicalDiscouragedTerms: canonicalDiscouragedTerms,
+  );
   // A top-level sequence is compared, and shown, as its steps.
   oldFigures = _comparableFigures(oldFigures, taxonomy);
   newFigures = _comparableFigures(newFigures, taxonomy);
@@ -532,6 +543,7 @@ FigureDiffResult diffFigures({
             kind: FigureDiffKind.added,
             displayText: display(newFigures[op.newIndex!]),
             phraseLabel: newSections[op.newIndex!].label,
+            note: newFigures[op.newIndex!].note?.trim() ?? '',
           ),
         );
     }

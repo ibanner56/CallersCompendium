@@ -2,6 +2,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/widgets/figure_diff_view.dart';
 
@@ -162,5 +163,95 @@ void main() {
 
     expect(find.byKey(const ValueKey('figure-diff-view')), findsOneWidget);
     expect(find.byKey(const ValueKey('figure-diff-truncated')), findsNothing);
+  });
+
+  // F27 (#3119): an incoming figure's note is shown on demand beside its line,
+  // through the real comparison, so a note the engine drops never shows.
+  group('an incoming figure note on demand (#3119)', () {
+    final tax = contraTaxonomy;
+    FigureDiffResult compare(Figure old, Figure incoming) => diffFigures(
+      oldFigures: [old],
+      oldStructure: PhraseStructure.standard,
+      newFigures: [incoming],
+      newStructure: PhraseStructure.standard,
+      taxonomy: tax,
+      renderer: FigureRenderer(tax),
+      dialect: Dialect.larksRobins,
+    );
+
+    testWidgets('Show note reveals the note and Hide note hides it', (
+      tester,
+    ) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      await _pump(
+        tester,
+        compare(
+          Figure(move: 'swing', params: {'who': 'neighbors'}),
+          Figure(
+            move: 'swing',
+            params: {'who': 'partners'},
+            note: 'long swing',
+          ),
+        ),
+      );
+      final noteText = l10n.importReviewVariationNote('long swing');
+      expect(find.text(noteText), findsNothing);
+      // Only the incoming line carries a note.
+      expect(find.text(l10n.importReviewVariationShowNote), findsOneWidget);
+      final button = find.widgetWithText(
+        TextButton,
+        l10n.importReviewVariationShowNote,
+      );
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+
+      await tester.tap(button);
+      await tester.pump();
+      expect(find.text(noteText), findsOneWidget);
+
+      await tester.tap(find.text(l10n.importReviewVariationHideNote));
+      await tester.pump();
+      expect(find.text(noteText), findsNothing);
+    });
+
+    testWidgets('the Show note button is announced with its line', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final result = compare(
+        Figure(move: 'swing', params: {'who': 'neighbors'}),
+        Figure(move: 'swing', params: {'who': 'partners'}, note: 'long swing'),
+      );
+      await _pump(tester, result);
+      final added = result.entries.singleWhere((e) => e.note.isNotEmpty);
+      expect(
+        tester.getSemantics(
+          find.widgetWithText(TextButton, l10n.importReviewVariationShowNote),
+        ),
+        matchesSemantics(
+          label: l10n.importReviewVariationShowNote,
+          hint: added.displayText,
+          isButton: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+          isFocusable: true,
+          hasEnabledState: true,
+          isEnabled: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('a line with no note offers no button', (tester) async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      await _pump(
+        tester,
+        compare(
+          Figure(move: 'swing', params: {'who': 'neighbors'}),
+          Figure(move: 'swing', params: {'who': 'partners'}),
+        ),
+      );
+      expect(find.text(l10n.importReviewVariationShowNote), findsNothing);
+    });
   });
 }

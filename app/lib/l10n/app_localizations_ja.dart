@@ -8534,6 +8534,16 @@ class AppLocalizationsJa extends AppLocalizations {
       'これは新しいバージョンの Caller\'s Compendium で作成されました。インポートする前にアプリを更新してください。更新しないと、一部の詳細が含まれない場合があります。';
 
   @override
+  String importIssueArchiveEntriesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件の項目を読み取れなかったため、インポートされません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importIssueArchiveCustomFieldKeyConflict(String label, String key) {
     return 'あなたのカスタムフィールド「$label」は、このファイルでは種類または選択肢が異なるため、ファイルの値は代わりにキー「$key」のフィールドに入ります（まだない場合は追加されます）。あなたのフィールドは変更されません。';
   }
@@ -9012,6 +9022,26 @@ class AppLocalizationsJa extends AppLocalizations {
       '別のタイトルで既にあるダンスかもしれません — インポート方法を選択してください:';
 
   @override
+  String get importReviewUncheckedTitle => '重複を確認できませんでした';
+
+  @override
+  String importReviewCandidateFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個のフィギュア',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewCompareChoose => '比較するダンスを下から選んでください。';
+
+  @override
+  String get importReviewCandidatesIndistinguishable =>
+      'コレクション内にまったく同じに見えるダンスがあるため、置き換えやリンクの対象としてはどれも表示していません。このダンスは新しいダンスとしてインポートするか、スキップできます。';
+
+  @override
   String importReviewOptionPossibleTitle(String title) {
     return '別のタイトルの同じダンス – 「$title」をこのバージョンで置き換える';
   }
@@ -9162,6 +9192,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String importReviewSummarySkipped(int count) {
     return 'スキップ: $count';
+  }
+
+  @override
+  String importReviewSummaryUnreadable(int count) {
+    return '読み取れなかった項目: $count';
   }
 
   @override
@@ -9329,6 +9364,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importReviewVariationRemoved => '削除';
+
+  @override
+  String get importReviewVariationShowNote => 'メモを表示';
+
+  @override
+  String get importReviewVariationHideNote => 'メモを隠す';
+
+  @override
+  String importReviewVariationNote(String note) {
+    return 'メモ: $note';
+  }
 
   @override
   String importReviewVariationMoreDifferences(int count) {

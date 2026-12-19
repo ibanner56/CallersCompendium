@@ -9007,6 +9007,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ceci a été créé avec une version plus récente de Caller\'s Compendium. Mettez l’application à jour avant d’importer, sinon certains détails risquent d’être omis.';
 
   @override
+  String importIssueArchiveEntriesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count entrées n’ont pas pu être lues et ne seront pas importées.',
+      one: '$count entrée n’a pas pu être lue et ne sera pas importée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importIssueArchiveCustomFieldKeyConflict(String label, String key) {
     return 'Votre champ personnalisé « $label » a un autre type ou d’autres choix dans ce fichier : ses valeurs venant du fichier vont donc dans le champ avec la clé « $key », qui est ajouté si vous ne l’avez pas encore. Votre champ n’est pas modifié.';
   }
@@ -9508,6 +9520,28 @@ class AppLocalizationsFr extends AppLocalizations {
       'Peut-être une danse que vous avez déjà, sous un autre titre — choisissez la méthode d’import :';
 
   @override
+  String get importReviewUncheckedTitle => 'Doublons non vérifiés';
+
+  @override
+  String importReviewCandidateFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figures',
+      one: '$count figure',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewCompareChoose =>
+      'Choisissez l’une de vos danses ci-dessous pour la comparer à celle-ci.';
+
+  @override
+  String get importReviewCandidatesIndistinguishable =>
+      'Certaines danses de votre collection se ressemblent exactement : aucune n’est donc proposée ici pour être remplacée ou liée. Vous pouvez toujours importer celle-ci comme nouvelle danse ou l’ignorer.';
+
+  @override
   String importReviewOptionPossibleTitle(String title) {
     return 'Même danse sous un autre titre – remplacer « $title » par cette version';
   }
@@ -9679,6 +9713,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String importReviewSummarySkipped(int count) {
     return 'Ignorés : $count';
+  }
+
+  @override
+  String importReviewSummaryUnreadable(int count) {
+    return 'Illisibles : $count';
   }
 
   @override
@@ -9862,6 +9901,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importReviewVariationRemoved => 'Supprimées';
+
+  @override
+  String get importReviewVariationShowNote => 'Afficher la note';
+
+  @override
+  String get importReviewVariationHideNote => 'Masquer la note';
+
+  @override
+  String importReviewVariationNote(String note) {
+    return 'Note : $note';
+  }
 
   @override
   String importReviewVariationMoreDifferences(int count) {

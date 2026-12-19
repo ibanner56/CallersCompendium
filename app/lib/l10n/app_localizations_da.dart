@@ -8898,6 +8898,17 @@ class AppLocalizationsDa extends AppLocalizations {
       'Dette er lavet med en nyere version af Caller\'s Compendium. Opdater appen, før du importerer, ellers kan nogle detaljer mangle.';
 
   @override
+  String importIssueArchiveEntriesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count poster kunne ikke læses og bliver ikke importeret.',
+      one: '1 post kunne ikke læses og bliver ikke importeret.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importIssueArchiveCustomFieldKeyConflict(String label, String key) {
     return 'Dit brugerdefinerede felt „$label“ har en anden type eller andre valgmuligheder i denne fil, så filens værdier for det lægges i stedet i feltet med nøglen „$key“, som tilføjes, hvis du ikke har det endnu. Dit felt er uændret.';
   }
@@ -9392,6 +9403,28 @@ class AppLocalizationsDa extends AppLocalizations {
       'Måske en dans, du allerede har, under en anden titel – vælg hvordan den importeres:';
 
   @override
+  String get importReviewUncheckedTitle => 'Kunne ikke tjekke for dubletter';
+
+  @override
+  String importReviewCandidateFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figurer',
+      one: '1 figur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewCompareChoose =>
+      'Vælg en af dine danse nedenfor for at sammenligne den med denne.';
+
+  @override
+  String get importReviewCandidatesIndistinguishable =>
+      'Nogle danse i din samling ligner hinanden fuldstændigt, så ingen af dem tilbydes her til at erstatte eller linke til. Du kan stadig importere denne som en ny dans eller springe den over.';
+
+  @override
   String importReviewOptionPossibleTitle(String title) {
     return 'Samme dans under en anden titel – erstat „$title“ med denne version';
   }
@@ -9556,6 +9589,11 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String importReviewSummarySkipped(int count) {
     return 'Sprunget over: $count';
+  }
+
+  @override
+  String importReviewSummaryUnreadable(int count) {
+    return 'Kunne ikke læses: $count';
   }
 
   @override
@@ -9736,6 +9774,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importReviewVariationRemoved => 'Fjernet';
+
+  @override
+  String get importReviewVariationShowNote => 'Vis note';
+
+  @override
+  String get importReviewVariationHideNote => 'Skjul note';
+
+  @override
+  String importReviewVariationNote(String note) {
+    return 'Note: $note';
+  }
 
   @override
   String importReviewVariationMoreDifferences(int count) {

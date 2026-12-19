@@ -25,6 +25,7 @@ import '../../l10n/app_localizations.dart';
 /// test that guards against a silent English leak.
 const Set<String> mappedImportIssueCodes = {
   'archive_custom_field_key_conflict',
+  'archive_entries_unreadable',
   'archive_newer_schema',
   'archive_program_empty_slot',
   'archive_program_unresolved_dance',
@@ -82,6 +83,18 @@ const Set<String> mappedImportIssueCodes = {
   'usr_terms_skipped',
 };
 
+/// How many entries the import's file-level [warnings] say could not be read
+/// (`archive_entries_unreadable`, #3119); 0 when none.
+int unreadableEntryCountOf(List<ImportIssue> warnings) {
+  var total = 0;
+  for (final w in warnings) {
+    if (w.code != archiveEntriesUnreadableCode) continue;
+    final count = w.data['count'];
+    if (count is int && count > 0) total += count;
+  }
+  return total;
+}
+
 /// Localized message for an [ImportIssue] surfaced in the import review.
 String importIssueMessage(AppLocalizations l10n, ImportIssue issue) {
   final localized = _localizedImportIssue(l10n, issue);
@@ -123,6 +136,12 @@ String? _localizedImportIssue(AppLocalizations l10n, ImportIssue issue) {
       return l10n.importIssueArchiveReadWarning;
     case 'archive_newer_schema':
       return l10n.importIssueArchiveNewerSchema;
+    case 'archive_entries_unreadable':
+      // Only the count: the entries' own text could echo the file (CWE-209).
+      final count = data['count'];
+      return count is int && count > 0
+          ? l10n.importIssueArchiveEntriesUnreadable(count)
+          : null;
     case 'archive_custom_field_key_conflict':
       // Both values are the receiver's own: their field's label, and their
       // key plus a number. A clash between two of the file's own fields

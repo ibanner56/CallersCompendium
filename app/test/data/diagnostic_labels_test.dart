@@ -355,6 +355,7 @@ void main() {
     // — must grow, or the code will silently render the generic fallback.
     const producedCodes = {
       'archive_custom_field_key_conflict',
+      'archive_entries_unreadable',
       'archive_newer_schema',
       'archive_program_empty_slot',
       'archive_program_unresolved_dance',
@@ -424,6 +425,7 @@ void main() {
         'cc_date_reduced_precision' => {'field': 'composed', 'year': 2004},
         'contradb_param_unmapped' => {'param': 'hand'},
         'cc_new_level' => {'level': 'Easy/Intermediate'},
+        'archive_entries_unreadable' => {'count': 2},
         'archive_custom_field_key_conflict' => {
           'label': 'Tempo',
           'key': 'tempo_2',
@@ -446,6 +448,32 @@ void main() {
         // match and this assertion could not fail.
         expect(msg, isNot(startsWith(l10n.importIssueGeneric)), reason: code);
       }
+    });
+
+    // #3119: only the count reaches the screen, and without one the generic
+    // message shows rather than a sentence about no entries.
+    test('unreadable entries show their count and nothing else', () {
+      ImportIssue issue(Map<String, Object?> data) => ImportIssue(
+        severity: ImportIssueSeverity.warning,
+        code: 'archive_entries_unreadable',
+        message: 'diagnostic english',
+        data: data,
+      );
+      expect(
+        importIssueMessage(l10n, issue({'count': 3})),
+        l10n.importIssueArchiveEntriesUnreadable(3),
+      );
+      expect(
+        importIssueMessage(l10n, issue(const {})),
+        startsWith(l10n.importIssueGeneric),
+      );
+      expect(
+        unreadableEntryCountOf([
+          issue({'count': 3}),
+        ]),
+        3,
+      );
+      expect(unreadableEntryCountOf([issue(const {})]), 0);
     });
 
     test('inactive levels use the localized unmapped-level message', () {
