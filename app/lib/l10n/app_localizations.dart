@@ -8891,24 +8891,6 @@ abstract class AppLocalizations {
   /// **'Program last edited: {date}'**
   String callingHistoryEditedDate(String date);
 
-  /// A performed mark exists on this program slot.
-  ///
-  /// In en, this message translates to:
-  /// **'Marked performed'**
-  String get callingHistoryMarked;
-
-  /// On one calling-history row that stands for several slots of the same program holding this dance: how many of those slots carry a performed mark. Some, but not all, are marked.
-  ///
-  /// In en, this message translates to:
-  /// **'{marked} of {count} marked performed'**
-  String callingHistoryMarkedSome(int marked, int count);
-
-  /// No performed mark exists. Does not assert that the dance was not performed or that it is planned.
-  ///
-  /// In en, this message translates to:
-  /// **'Not marked performed'**
-  String get callingHistoryUnmarked;
-
   /// Opens an explanation, not the Settings destination.
   ///
   /// In en, this message translates to:

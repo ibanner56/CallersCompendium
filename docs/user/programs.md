@@ -442,12 +442,13 @@ An alternate's **…** menu has two ways to make it a planned dance:
   becomes the planned dance and B its alternate, giving
   *1 A · 2 C (alternates B and D) · 3 E*.
 
-Unticking **Alternate dance** in **Edit slot** swaps the same way when the
-alternate has a planned dance to swap with, and makes it primary when it has
-not. An alternate with no planned dance above it, one under a break, and a
-break saved as an alternate have nothing to swap with: they offer only
-**Make primary**. Retyping an alternate as a break makes it a planned slot,
-as **Make primary** does.
+Unticking **Alternate dance** in **Edit slot** does what **Make primary**
+does: C becomes a planned dance of its own just after its group, with the
+changes you made in the dialog. An alternate at the very start of the program,
+with no planned dance above it, becomes a planned dance where it is. That
+alternate, one under a break, and a break saved as an alternate have nothing
+to swap with: their menu offers only **Make primary**. Retyping an alternate
+as a break makes it a planned slot, as **Make primary** does.
 
 The builder numbers the dances the way the set list does: alternates show
 **ALT**, and a break has no number.
@@ -1193,9 +1194,7 @@ Saturday. Change the program's date and its dances' history moves with it.
 A program with no event date counts too, by default, and is dated by when you
 marked the slot performed or, if you didn't, when you last changed the program.
 Each history row names its date source: **Event date**, **Marked date**, or
-**Program last edited**. It separately says **Marked performed** or
-**Not marked performed**. An absent mark does not mean you did not call the
-dance, and a program edit is not a performance date.
+**Program last edited**. A program edit is not a performance date.
 
 Choose **About calling history** beside the history heading for an explanation
 of the count and your current inclusion settings. Its **Calling history

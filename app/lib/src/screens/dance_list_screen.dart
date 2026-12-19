@@ -562,6 +562,12 @@ class _DanceListScreenState extends State<DanceListScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Registers a dependency on whether this list's page is on top, so a
+    // notice saved under another page is announced on coming back to it
+    // ([_announceSavedLeftOutIfSettled]).
+    if (ModalRoute.of(context)?.isCurrent ?? true) {
+      _announceSavedLeftOutIfSettled();
+    }
     // Read the active dialect from the scope (registers rebuild dependency so
     // didChangeDependencies fires again when the dialect changes).
     // The collection mixes forms; a query is read in contra's dialect (the
@@ -3323,6 +3329,59 @@ class _DanceListScreenState extends State<DanceListScreen>
     _revealSearchesLeft = _revealSearchBudget;
     setState(() => _savedLeftOutId = leftOut ? danceId : null);
     _scheduleRevealIfListed();
+    unawaited(_awaitSavedForAnnouncement(danceId, ++_announceGen));
+  }
+
+  /// The dance just saved, as read back after the save, whose notice a
+  /// screen reader has yet to hear: [_announceSavedLeftOutIfSettled] waits for
+  /// a search whose copy of the dance equals it. Equality, not `updatedAt`:
+  /// stamps are whole seconds, so two quick saves can share one.
+  Dance? _pendingAnnouncement;
+
+  /// Bumped by each [revealDance], so a read-back that a later save overtook
+  /// is dropped.
+  int _announceGen = 0;
+
+  /// Reads the save [revealDance] was told of, so the announcement can wait
+  /// for a search that reflects it: the search that decided the visible
+  /// notice may predate the save, and would name an old title, or call a
+  /// dance left out that the save brought back.
+  Future<void> _awaitSavedForAnnouncement(String danceId, int gen) async {
+    _pendingAnnouncement = null;
+    final Dance? saved;
+    try {
+      saved = await _repos.dances.getById(danceId);
+    } catch (_) {
+      // diagnostics: silent — the visible notice still shows; only its
+      // announcement is lost when the dance cannot be read back.
+      return;
+    }
+    if (!mounted || gen != _announceGen || saved == null) return;
+    _pendingAnnouncement = saved;
+    _announceSavedLeftOutIfSettled();
+  }
+
+  /// Tells a screen reader that the dance just saved is not in these results
+  /// (#3122 P7), whether or not the notice is in view: with the list
+  /// scrolled it sits above the visible rows, and the list does not move to
+  /// it (maintainer, 2026-12-19). Once per save, and only when the last
+  /// finished search has seen the save and still leaves the dance out, and
+  /// this list's page is on top; until then it waits, for the next search or
+  /// for the page above to close.
+  void _announceSavedLeftOutIfSettled() {
+    final pending = _pendingAnnouncement;
+    if (pending == null || !mounted) return;
+    // Dance equality compares every field, figures included.
+    final known = _searchedData?.dancesById[pending.id];
+    if (known == null || known != pending) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _pendingAnnouncement = null;
+    if (!_leftOutBySearch(pending.id) || _savedLeftOutId != pending.id) return;
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      AppLocalizations.of(context).collectionSavedNotInResults(known.title),
+      Directionality.of(context),
+    );
   }
 
   /// Drops any pending reveal: the user picked a row, or the list cannot say
@@ -3341,6 +3400,11 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// if the search left the dance out or the request has waited long enough,
   /// and starts the scroll if the dance is listed.
   void _onSearchCompletedForReveal() {
+    _settleRevealAfterSearch();
+    _announceSavedLeftOutIfSettled();
+  }
+
+  void _settleRevealAfterSearch() {
     // The saved dance the notice names is listed again: nothing to say.
     if (_savedLeftOutId case final saved?
         when _results.any((e) => e.dance.id == saved)) {
@@ -4405,8 +4469,10 @@ class _DanceListScreenState extends State<DanceListScreen>
 
   /// The line that names a dance just saved that the search or filters leave
   /// out ([_savedLeftOutId]), so its absence from the list is explained, not
-  /// a mystery (#3122 P7). Announced once, as it appears. Null while there is
-  /// nothing to say.
+  /// a mystery (#3122 P7). Not a live region: [_announceSavedLeftOutIfSettled]
+  /// announces it,
+  /// in view or not, and a live region would say it twice where it is in
+  /// view. Null while there is nothing to say.
   Widget? _buildSavedLeftOutNotice() {
     final id = _savedLeftOutId;
     final dance = id == null ? null : _searchedData?.dancesById[id];
@@ -4415,7 +4481,7 @@ class _DanceListScreenState extends State<DanceListScreen>
     return SliverToBoxAdapter(
       child: _NotTheResultList(
         child: Semantics(
-          liveRegion: true,
+          container: true,
           child: Padding(
             key: const ValueKey('collection-saved-not-in-results'),
             padding: const EdgeInsets.fromLTRB(
