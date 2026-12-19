@@ -791,6 +791,18 @@ abstract class AppLocalizations {
   /// **'Clear search'**
   String get settingsSearchClear;
 
+  /// Search-only words, never shown: what a caller might type into the Settings search to find the dialect list (the presets such as Larks/Robins and Leads/Follows, and their own dialects, which set the role names the app shows). A comma-separated list; translate each term into the words callers in your language use, and keep the English role words too if callers there use them. Keep 'gents' and 'ladies' (or their equivalents): they only lead to the role-neutral presets and are never displayed.
+  ///
+  /// In en, this message translates to:
+  /// **'larks, robins, leads, follows, role names, roles, gents, ladies, preset, presets, active dialect, terminology, terms'**
+  String get settingsSearchAliasesDialects;
+
+  /// Search-only words, never shown: what a caller might type into the Settings search to find the settings that size text (Perform's auto-sized cards, the calling-card layout). A comma-separated list; translate each term.
+  ///
+  /// In en, this message translates to:
+  /// **'text size, font size, bigger text, larger text, smaller text, zoom'**
+  String get settingsSearchAliasesTextSize;
+
   /// Shown in Settings when no setting name matches the search text.
   ///
   /// In en, this message translates to:
@@ -5989,10 +6001,10 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get settingsGeneralImportHeader;
 
-  /// Subtitle for the Import dances row in General settings. 'Caller's Compendium JSON' is the app's backup/import format name.
+  /// Subtitle for the Import dances row in General settings, naming the kinds of source the import screen reads. The Caller's Box, ContraDB, Caller's Compendium, Caller's Companion and Dance Organiser are product names: keep them as written.
   ///
   /// In en, this message translates to:
-  /// **'Bring dances into your collection from a Caller\'s Compendium JSON file. You review every dance and confirm before anything is added.'**
+  /// **'Bring dances into your collection from The Caller\'s Box or ContraDB, a spreadsheet or text file, a Caller\'s Compendium file, or a Caller\'s Companion or Dance Organiser library. You review every dance and confirm before anything is added.'**
   String get settingsGeneralImportDancesSubtitle;
 
   /// Button label that opens the import-dances flow from General settings; the ellipsis indicates more choices follow.

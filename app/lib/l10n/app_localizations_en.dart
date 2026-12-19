@@ -456,6 +456,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSearchClear => 'Clear search';
 
   @override
+  String get settingsSearchAliasesDialects =>
+      'larks, robins, leads, follows, role names, roles, gents, ladies, preset, presets, active dialect, terminology, terms';
+
+  @override
+  String get settingsSearchAliasesTextSize =>
+      'text size, font size, bigger text, larger text, smaller text, zoom';
+
+  @override
   String settingsSearchNoMatches(String query) {
     return 'No settings match \"$query\".';
   }
@@ -3856,7 +3864,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGeneralImportDancesSubtitle =>
-      'Bring dances into your collection from a Caller\'s Compendium JSON file. You review every dance and confirm before anything is added.';
+      'Bring dances into your collection from The Caller\'s Box or ContraDB, a spreadsheet or text file, a Caller\'s Compendium file, or a Caller\'s Companion or Dance Organiser library. You review every dance and confirm before anything is added.';
 
   @override
   String get settingsGeneralImportEllipsisAction => 'Import…';

@@ -462,6 +462,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSearchClear => 'Suche löschen';
 
   @override
+  String get settingsSearchAliasesDialects =>
+      'larks, robins, leads, follows, role names, roles, gents, ladies, preset, presets, active dialect, terminology, terms';
+
+  @override
+  String get settingsSearchAliasesTextSize =>
+      'text size, font size, bigger text, larger text, smaller text, zoom';
+
+  @override
   String settingsSearchNoMatches(String query) {
     return 'Keine Einstellungen passen zu „$query“.';
   }

@@ -60,7 +60,14 @@ class SettingsSearchEntry {
   final String Function(AppLocalizations l10n)? aliases;
 
   /// [aliases] in [l10n]'s language, split at commas, trimmed and lowercase.
-  List<String> aliasesFor(AppLocalizations l10n) => const [];
+  List<String> aliasesFor(AppLocalizations l10n) => [
+    for (final alias in (aliases?.call(l10n) ?? '').split(_aliasSeparator))
+      if (alias.trim().toLowerCase() case final term when term.isNotEmpty) term,
+  ];
+
+  /// What separates the terms of an alias list: a comma, or the ideographic
+  /// and full-width commas a Japanese list may use.
+  static final _aliasSeparator = RegExp('[,\u3001\uff0c]');
 
   /// The keys of the collapsible groups ([ExpansionTile]s) the row sits in,
   /// outermost first, which choosing the result opens (`revealSettingsRow`).
@@ -194,7 +201,26 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'general.importDances',
     SettingsSection.general,
     (l) => l.importDances,
-    keywords: ['import', 'import…', 'bring in', 'json'],
+    // The import sources by name (#3122): product and format names, the same
+    // in every language.
+    keywords: [
+      'import',
+      'import…',
+      'bring in',
+      'json',
+      'ccshare',
+      'csv',
+      'spreadsheet',
+      'excel',
+      "the caller's box",
+      'contradb',
+      "caller's companion",
+      'usr',
+      'dance organiser',
+      'dance organizer',
+      'markdown',
+      'text file',
+    ],
   ),
   SettingsSearchEntry(
     'general.publishedCollections',
@@ -529,6 +555,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     SettingsSection.program,
     (l) => l.settingsGeneralAutoSizePerformTitle,
     keywords: ['perform', 'cards', 'auto size'],
+    aliases: (l) => l.settingsSearchAliasesTextSize,
   ),
   SettingsSearchEntry(
     'program.performTimer',
@@ -734,6 +761,18 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
   ),
 
   // Dialect
+  // The dialect list: the presets and the caller's own dialects, the one
+  // chosen being the role names the app shows (#3122). Its aliases carry the
+  // role words, and "gents" and "ladies" too: searched for, never shown
+  // (maintainer, 2026-12-18). Only role-neutral presets ship.
+  SettingsSearchEntry(
+    'dialect.library',
+    SettingsSection.dialect,
+    (l) => l.settingsDialectHeader,
+    keywords: ['dialects', 'presets'],
+    aliases: (l) => l.settingsSearchAliasesDialects,
+    revealAlignment: 0,
+  ),
   SettingsSearchEntry(
     'dialect.new',
     SettingsSection.dialect,
@@ -1203,6 +1242,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     (l) => l.settingsCallingCardsLayoutTitle,
     groups: ['calling-card-section'],
     keywords: ['cards', 'layout', 'what goes on a card'],
+    aliases: (l) => l.settingsSearchAliasesTextSize,
   ),
   SettingsSearchEntry(
     'experimental.developerResetDatabase',
@@ -1276,8 +1316,11 @@ bool _syncPaired(BuildContext context) {
   return sync != null && sync.enabled && sync.paired;
 }
 
-/// The settings whose title, section name or synonym contains [query], in
-/// index order. Empty for a blank query, which shows the normal section
+/// The settings [query] finds, in index order: those whose title, section
+/// name, keywords or aliases ([SettingsSearchEntry.aliasesFor]) contain it,
+/// and those where every word of it begins a word of them, or is a longer
+/// form of one of four letters or more ("performance" finds "perform",
+/// #3122). Empty for a blank query, which shows the normal section
 /// navigation instead.
 List<SettingsSearchEntry> searchSettings(
   AppLocalizations l10n, {
@@ -1285,14 +1328,39 @@ List<SettingsSearchEntry> searchSettings(
 }) {
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return const [];
+  final queryWords = _words(q);
   return [
     for (final entry in settingsSearchIndex)
-      if (entry.label(l10n).toLowerCase().contains(q) ||
-          settingsSectionLabelOf(
-            l10n,
-            entry.section,
-          ).toLowerCase().contains(q) ||
-          entry.keywords.any((keyword) => keyword.contains(q)))
+      if (_matches(q, queryWords, [
+        entry.label(l10n).toLowerCase(),
+        settingsSectionLabelOf(l10n, entry.section).toLowerCase(),
+        ...entry.keywords,
+        ...entry.aliasesFor(l10n),
+      ]))
         entry,
   ];
+}
+
+/// The shortest word that a longer query word is taken as a form of: "sort"
+/// answers "sorting", but "key" does not answer "keyboard".
+const _minStemLength = 4;
+
+final _wordBreak = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+
+List<String> _words(String text) => [
+  for (final word in text.split(_wordBreak))
+    if (word.isNotEmpty) word,
+];
+
+bool _matches(String query, List<String> queryWords, List<String> terms) {
+  if (terms.any((term) => term.contains(query))) return true;
+  if (queryWords.isEmpty) return false;
+  final words = {for (final term in terms) ..._words(term)};
+  return queryWords.every(
+    (queryWord) => words.any(
+      (word) =>
+          word.startsWith(queryWord) ||
+          (word.length >= _minStemLength && queryWord.startsWith(word)),
+    ),
+  );
 }

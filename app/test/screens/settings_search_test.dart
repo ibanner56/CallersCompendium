@@ -549,7 +549,8 @@ void main() {
 /// The ARB key of each index entry's label, read from the index's source: a
 /// label is a closure, so the key cannot be read back at runtime.
 List<String> _indexedKeys() => [
-  for (final match in RegExp(r'\(l\) => l\.(\w+)').allMatches(
+  // An `aliases:` closure names a search-only list, not a label.
+  for (final match in RegExp(r'(?<!aliases: )\(l\) => l\.(\w+)').allMatches(
     File('lib/src/screens/settings/settings_search.dart').readAsStringSync(),
   ))
     match.group(1)!,

@@ -443,6 +443,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSearchClear => '検索をクリア';
 
   @override
+  String get settingsSearchAliasesDialects =>
+      'larks, robins, leads, follows, role names, roles, gents, ladies, preset, presets, active dialect, terminology, terms';
+
+  @override
+  String get settingsSearchAliasesTextSize =>
+      'text size, font size, bigger text, larger text, smaller text, zoom';
+
+  @override
   String settingsSearchNoMatches(String query) {
     return '「$query」に一致する設定はありません。';
   }

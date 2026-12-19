@@ -461,6 +461,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsSearchClear => 'Ryd søgning';
 
   @override
+  String get settingsSearchAliasesDialects =>
+      'larks, robins, leads, follows, role names, roles, gents, ladies, preset, presets, active dialect, terminology, terms';
+
+  @override
+  String get settingsSearchAliasesTextSize =>
+      'text size, font size, bigger text, larger text, smaller text, zoom';
+
+  @override
   String settingsSearchNoMatches(String query) {
     return 'Ingen indstillinger matcher “$query”.';
   }
