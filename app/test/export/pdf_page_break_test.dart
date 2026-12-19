@@ -128,10 +128,7 @@ void main() {
     for (var fillers = 0; fillers <= sweep; fillers += 3) {
       final probe = await _layOutProgram(fillers, [long]);
       final card = _card(probe, 0);
-      final pages = [
-        for (final l in card)
-          if (l.page case final p?) p,
-      ];
+      final pages = [for (final l in card) ?l.page];
       final first = pages.first;
       final runOnto = pages.toSet()..remove(first);
       // Positive control: the fixture is longer than a page.

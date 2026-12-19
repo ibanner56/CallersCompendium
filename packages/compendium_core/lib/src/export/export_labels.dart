@@ -23,6 +23,8 @@ library;
 import '../model/bar_timing.dart';
 import '../model/enums.dart' show DanceForm;
 
+String _englishContinued(String title) => '$title (continued)';
+
 String _englishBeats(int beats) => '$beats ${beats == 1 ? 'beat' : 'beats'}';
 
 String _englishNamedPhrases(String order, String bars) => '$order ($bars)';
@@ -267,6 +269,7 @@ class ProgramExportLabels {
     this.endsAt = _englishEndsAt,
     this.nextDay = _englishNextDay,
     this.breakLabel = 'Break',
+    this.continued = _englishContinued,
   });
 
   final String band;
@@ -329,6 +332,10 @@ class ProgramExportLabels {
   /// shared set list. The stored token stays [Program.breakSlotText]; only
   /// this label is translated.
   final String breakLabel;
+
+  /// A figure-appendix card's title repeated at the top of a page it runs
+  /// onto in the set-list PDF, e.g. `"Petronella (continued)"` (#3132).
+  final String Function(String title) continued;
 }
 
 /// Labels and fixed captions for the Programming Matrix PDF

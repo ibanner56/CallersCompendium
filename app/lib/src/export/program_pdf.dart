@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_keep_together.dart';
 import 'pdf_layout_probe.dart';
 import 'pdf_page_furniture.dart';
 import 'program_figure_widgets.dart';
@@ -254,10 +255,22 @@ Future<Uint8List> buildProgramPdf(
       ),
   ];
 
+  final runningTitle = program.title.trim();
+  final continuation = PdfContinuation();
   doc.addPage(
     pw.MultiPage(
       pageFormat: pageFormat,
-      header: (context) => pdfRunningHeader(context, program.title.trim()),
+      header: (context) {
+        final continued = continuation.titleForPage(context);
+        if (continued != null) {
+          layoutProbe?.continuedTitles[context.pageNumber] = continued;
+        }
+        return pdfRunningHeader(
+          context,
+          runningTitle,
+          continued: continued == null ? null : labels.continued(continued),
+        );
+      },
       footer: (context) => pdfPageFooter(context, labels.pageOf),
       build: (context) => [
         pw.Header(
@@ -300,22 +313,46 @@ Future<Uint8List> buildProgramPdf(
             overflow: pw.TextOverflow.span,
           ),
         ],
-        if (appendCards.isNotEmpty) ...[
-          pw.SizedBox(height: 16),
-          pw.Text(
-            labels.figures,
-            style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
-          ),
-          ...programAppendixWidgets(
+        if (appendCards.isNotEmpty)
+          ..._paginatedAppendix(
+            context,
+            [
+              pw.SizedBox(height: 16),
+              pw.Text(
+                labels.figures,
+                style: pw.TextStyle(
+                  fontSize: 16,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+            ],
             appendCards,
             fig,
             resolvedDialects,
             resolvedDanceLabels,
             labels,
+            width: pageFormat.availableWidth,
+            availableHeightFor: (title) =>
+                pageFormat.availableHeight -
+                pdfMeasuredHeight(
+                  context,
+                  pdfRunningHeaderContent(
+                    runningTitle,
+                    continued: labels.continued(title),
+                  ),
+                  pageFormat.availableWidth,
+                ) -
+                pdfMeasuredHeight(
+                  context,
+                  pdfPageFooterContent(labels.pageOf(999, 999)),
+                  pageFormat.availableWidth,
+                ) -
+                // Rounding slack: a block measured as fitting must fit.
+                1,
+            continuation: continuation,
             canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
             probe: layoutProbe,
           ),
-        ],
       ],
     ),
   );
@@ -323,10 +360,10 @@ Future<Uint8List> buildProgramPdf(
   return doc.save();
 }
 
-/// Renders one compact dance-card block per entry in the list for the figure
-/// appendix. Dance title is a bold sub-header; alternates are prefixed with
-/// [labels.alternate]. No forced page breaks — [pw.MultiPage] handles
-/// pagination naturally.
+/// The widgets of each figure-appendix card, in reading order, without the
+/// page grouping [buildProgramPdf] adds: the card's title (a bold
+/// sub-header; alternates prefixed with [labels.alternate]), then its
+/// details, figures and notes.
 ///
 /// Each entry's `content` is the field-gated card added by issue #1434 (author
 /// line, formation/level/mixer/status/phrase, calling notes, walkthrough,
@@ -341,126 +378,260 @@ List<pw.Widget> programAppendixWidgets(
   DanceExportLabels danceLabels,
   ProgramExportLabels labels, {
   bool canonicalizeDiscouragedTerms = false,
+}) => [
+  for (final (index, entry) in cards.indexed)
+    if (_appendixCardParts(
+          entry,
+          index,
+          renderer,
+          dialects,
+          danceLabels,
+          labels,
+          canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        )
+        case final parts?)
+      ...parts.all,
+];
+
+/// One appendix card's widgets, in the groups a page break must not split.
+class _AppendixCardParts {
+  _AppendixCardParts(this.title, this.head, this.figures, this.tail);
+
+  /// The card's title as printed.
+  final String title;
+
+  /// The spacing above the card, its title and its detail lines.
+  final List<pw.Widget> head;
+
+  /// [buildFigureBlocks]'s groups.
+  final List<List<pw.Widget>> figures;
+
+  /// Calling notes, walkthrough, tunes and sources: each a heading and its
+  /// text. The notes and walkthrough end in a spanning [pw.Text], which may be
+  /// longer than a page.
+  final List<List<pw.Widget>> tail;
+
+  List<pw.Widget> get all => [
+    ...head,
+    for (final block in figures) ...block,
+    for (final block in tail) ...block,
+  ];
+}
+
+/// [entry]'s card as [_AppendixCardParts], or `null` when it has nothing
+/// beneath its title. [probe] (tests only) records where each line lands.
+_AppendixCardParts? _appendixCardParts(
+  ProgramAppendixCard entry,
+  int index,
+  FigureRenderer renderer,
+  DialectsByForm dialects,
+  DanceExportLabels danceLabels,
+  ProgramExportLabels labels, {
+  bool canonicalizeDiscouragedTerms = false,
   PdfLayoutProbe? probe,
 }) {
-  final widgets = <pw.Widget>[];
-  for (final (index, entry) in cards.indexed) {
-    final dance = entry.dance;
-    final content = entry.content;
-    // A card needs something beneath its title: figures, or (with a built
-    // card) the selected calling notes or walkthrough. Without `content` this
-    // is the pre-#1434 figures-only appendix.
-    final hasBody =
-        switch (dance.figuresSource) {
-          DecodedFigures(:final figures) => figures.isNotEmpty,
-          UnreadableFigures() => false,
-        } ||
-        (content != null &&
-            (content.callingNotes != null ||
-                content.walkthrough != null ||
-                content.hook != null ||
-                content.sourceLines.isNotEmpty));
-    if (!hasBody) continue;
-    final titlePrefix = entry.isAlternate
-        ? labels.labelled(labels.alternate)
-        : '';
-    widgets.add(pw.SizedBox(height: 10));
-    widgets.add(
-      pw.Text(
-        '$titlePrefix${dance.title.trim()}',
-        style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold),
-      ),
-    );
-    if (probe != null) {
-      widgets.add(
-        probe.mark(
-          PdfProbeKind.cardTitle,
-          '$titlePrefix${dance.title.trim()}',
-          card: index,
+  final dance = entry.dance;
+  final content = entry.content;
+  // A card needs something beneath its title: figures, or (with a built
+  // card) the selected calling notes or walkthrough. Without `content` this
+  // is the pre-#1434 figures-only appendix.
+  final hasBody =
+      switch (dance.figuresSource) {
+        DecodedFigures(:final figures) => figures.isNotEmpty,
+        UnreadableFigures() => false,
+      } ||
+      (content != null &&
+          (content.callingNotes != null ||
+              content.walkthrough != null ||
+              content.hook != null ||
+              content.sourceLines.isNotEmpty));
+  if (!hasBody) return null;
+  final titlePrefix = entry.isAlternate
+      ? labels.labelled(labels.alternate)
+      : '';
+  final title = '$titlePrefix${dance.title.trim()}';
+  final head = <pw.Widget>[
+    pw.SizedBox(height: 10),
+    pw.Text(
+      title,
+      style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold),
+    ),
+    ?probe?.mark(PdfProbeKind.cardTitle, title, card: index),
+  ];
+  if (content != null) {
+    for (final line in content.creditLines) {
+      head.add(pw.Text(line, style: const pw.TextStyle(fontSize: 12)));
+    }
+    for (final line in content.metaLines) {
+      head.add(pw.Text(line, style: const pw.TextStyle(fontSize: 11)));
+    }
+    for (final line in content.musicLines) {
+      head.add(pw.Text(line, style: const pw.TextStyle(fontSize: 11)));
+    }
+    if (content.hook case final hook?) {
+      head.add(
+        pw.Text(
+          '${danceLabels.labelled(danceLabels.hook)}$hook',
+          style: const pw.TextStyle(fontSize: 11),
         ),
       );
     }
-    if (content != null) {
-      for (final line in content.creditLines) {
-        widgets.add(pw.Text(line, style: const pw.TextStyle(fontSize: 12)));
-      }
-      for (final line in content.metaLines) {
-        widgets.add(pw.Text(line, style: const pw.TextStyle(fontSize: 11)));
-      }
-      for (final line in content.musicLines) {
-        widgets.add(pw.Text(line, style: const pw.TextStyle(fontSize: 11)));
-      }
-      if (content.hook case final hook?) {
-        widgets.add(
-          pw.Text(
-            '${danceLabels.labelled(danceLabels.hook)}$hook',
-            style: const pw.TextStyle(fontSize: 11),
-          ),
-        );
-      }
+  }
+  final figures = buildFigureBlocks(
+    dance,
+    renderer,
+    // A built card carries the dance's own dialect (`dialectForDance`);
+    // without one only the title can say the dance requires larks and
+    // robins.
+    content?.dialect ??
+        dialectForDance(
+          dialects.wordingForDance(dance),
+          title: dance.title,
+          authorNames: const [],
+        ),
+    danceLabels,
+    canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+    probe: probe,
+    card: index,
+  );
+  final tail = <List<pw.Widget>>[];
+  if (content != null) {
+    if (content.callingNotes case final notes?) {
+      tail.add([
+        pw.SizedBox(height: 4),
+        _appendixHeading(danceLabels.callingNotes),
+        pw.Text(
+          notes,
+          style: const pw.TextStyle(fontSize: 11),
+          overflow: pw.TextOverflow.span,
+        ),
+      ]);
     }
-    widgets.addAll(
-      buildFigureWidgets(
-        dance,
-        renderer,
-        // A built card carries the dance's own dialect (`dialectForDance`);
-        // without one only the title can say the dance requires larks and
-        // robins.
-        content?.dialect ??
-            dialectForDance(
-              dialects.wordingForDance(dance),
-              title: dance.title,
-              authorNames: const [],
-            ),
-        danceLabels,
-        canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
-        probe: probe,
-        card: index,
-      ),
-    );
-    if (content != null) {
-      if (content.callingNotes case final notes?) {
-        widgets.add(pw.SizedBox(height: 4));
-        widgets.add(_appendixHeading(danceLabels.callingNotes));
-        widgets.add(
-          pw.Text(
-            notes,
-            style: const pw.TextStyle(fontSize: 11),
-            overflow: pw.TextOverflow.span,
-          ),
-        );
-      }
-      if (content.walkthrough case final walkthrough?) {
-        widgets.add(pw.SizedBox(height: 4));
-        widgets.add(_appendixHeading(danceLabels.walkthrough));
-        widgets.add(
-          pw.Text(
-            walkthrough,
-            style: const pw.TextStyle(fontSize: 11),
-            overflow: pw.TextOverflow.span,
-          ),
-        );
-      }
-      if (content.tuneNames.isNotEmpty) {
-        widgets.add(pw.SizedBox(height: 4));
-        widgets.add(_appendixHeading(danceLabels.tunes));
-        widgets.add(
-          pw.Text(
-            content.tuneNames.join(', '),
-            style: const pw.TextStyle(fontSize: 11),
-          ),
-        );
-      }
-      if (content.sourceLines.isNotEmpty) {
-        widgets.add(pw.SizedBox(height: 4));
-        widgets.add(_appendixHeading(danceLabels.sources));
-        for (final line in content.sourceLines) {
-          widgets.add(pw.Text(line, style: const pw.TextStyle(fontSize: 11)));
-        }
-      }
+    if (content.walkthrough case final walkthrough?) {
+      tail.add([
+        pw.SizedBox(height: 4),
+        _appendixHeading(danceLabels.walkthrough),
+        pw.Text(
+          walkthrough,
+          style: const pw.TextStyle(fontSize: 11),
+          overflow: pw.TextOverflow.span,
+        ),
+      ]);
+    }
+    if (content.tuneNames.isNotEmpty) {
+      tail.add([
+        pw.SizedBox(height: 4),
+        _appendixHeading(danceLabels.tunes),
+        pw.Text(
+          content.tuneNames.join(', '),
+          style: const pw.TextStyle(fontSize: 11),
+        ),
+      ]);
+    }
+    if (content.sourceLines.isNotEmpty) {
+      tail.add([
+        pw.SizedBox(height: 4),
+        _appendixHeading(danceLabels.sources),
+        for (final line in content.sourceLines)
+          pw.Text(line, style: const pw.TextStyle(fontSize: 11)),
+      ]);
     }
   }
-  return widgets;
+  return _AppendixCardParts(title, head, figures, tail);
+}
+
+/// The figure appendix as [buildProgramPdf] lays it out: [lead] (the
+/// section's heading) and then each card, grouped so a page break keeps each
+/// dance identifiable (#3132).
+///
+/// - A card that fits on one page is one block, so [pw.MultiPage] moves it
+///   whole to the next page rather than splitting it.
+/// - A longer card breaks only between groups: its title and details stay
+///   with its first move, a phrase heading with the move under it
+///   ([buildFigureBlocks]), and a section heading with its text when that
+///   text fits on a page. Its last two moves stay together, so a page it runs
+///   onto never holds one move alone (agent's call: the smallest carry-over
+///   that is more than a single line). [continuation] marks the card as in
+///   progress, so the next page's header repeats its title, "continued".
+///
+/// [context] is the [pw.MultiPage] build context, used to measure each card at
+/// [width] against [availableHeightFor] its title: the page's height for
+/// content, less a header that repeats that title and the footer.
+List<pw.Widget> _paginatedAppendix(
+  pw.Context context,
+  List<pw.Widget> lead,
+  List<ProgramAppendixCard> cards,
+  FigureRenderer renderer,
+  DialectsByForm dialects,
+  DanceExportLabels danceLabels,
+  ProgramExportLabels labels, {
+  required double width,
+  required double Function(String title) availableHeightFor,
+  required PdfContinuation continuation,
+  bool canonicalizeDiscouragedTerms = false,
+  PdfLayoutProbe? probe,
+}) {
+  final widgets = <pw.Widget>[];
+  // The section heading goes with the first card, so it never ends a page.
+  var pendingLead = lead;
+  for (final (index, entry) in cards.indexed) {
+    _AppendixCardParts? build({PdfLayoutProbe? probe}) => _appendixCardParts(
+      entry,
+      index,
+      renderer,
+      dialects,
+      danceLabels,
+      labels,
+      canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+      probe: probe,
+    );
+    // Measured on instances built for measuring: a spanning text keeps where
+    // it stopped, so the placed instances are built afresh below.
+    final measured = build();
+    if (measured == null) continue;
+    final available = availableHeightFor(measured.title);
+    double heightOf(List<pw.Widget> children) =>
+        pdfMeasuredHeight(context, pdfKeepTogether(children), width);
+    final fitsOnePage = heightOf(measured.all) <= available;
+    final tailFits = [
+      for (final block in measured.tail) heightOf(block) <= available,
+    ];
+    final parts = build(probe: probe)!;
+    final leadNow = pendingLead;
+    pendingLead = const [];
+    if (fitsOnePage) {
+      widgets.add(pdfKeepTogether([...leadNow, ...parts.all]));
+      continue;
+    }
+    final figures = [...parts.figures];
+    final first = <pw.Widget>[
+      ...leadNow,
+      ...parts.head,
+      if (figures.isNotEmpty) ...figures.removeAt(0),
+    ];
+    if (figures.length >= 2) {
+      figures.add([
+        ...figures.removeAt(figures.length - 2),
+        ...figures.removeLast(),
+      ]);
+    }
+    widgets
+      ..add(pdfKeepTogether(first))
+      ..add(continuation.mark(parts.title));
+    for (final block in figures) {
+      widgets.add(pdfKeepTogether(block));
+    }
+    for (final (i, block) in parts.tail.indexed) {
+      if (tailFits[i]) {
+        widgets.add(pdfKeepTogether(block));
+      } else {
+        // Longer than a page: the text must span, so it can't be grouped.
+        widgets.addAll(block);
+      }
+    }
+    widgets.add(continuation.mark(null));
+  }
+  return [...pendingLead, ...widgets];
 }
 
 pw.Widget _appendixHeading(String text) => pw.Text(

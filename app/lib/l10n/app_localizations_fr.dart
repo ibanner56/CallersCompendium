@@ -8008,6 +8008,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String exportContinuedTitle(String title) {
+    return '$title (suite)';
+  }
+
+  @override
   String get exportLabelLesson => 'Cours';
 
   @override

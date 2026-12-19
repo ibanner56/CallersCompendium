@@ -10587,6 +10587,16 @@
       }
     }
   },
+  "exportContinuedTitle": "{title} (continued)",
+  "@exportContinuedTitle": {
+    "description": "Top of a page in the set-list PDF's figures section when a dance's figures run on from the page before: the dance's title (as printed on its card, e.g. 'Petronella' or 'Alternate: Petronella') followed by a word saying it is continued.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Petronella"
+      }
+    }
+  },
   "exportLabelLesson": "Lesson",
   "@exportLabelLesson": {
     "description": "Label for the beginner lesson's time on an exported set list (text and PDF), followed by the label separator and the time, e.g. 'Lesson: 7:00 PM'."

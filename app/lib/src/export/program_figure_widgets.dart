@@ -2,9 +2,11 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_keep_together.dart';
 import 'pdf_layout_probe.dart';
 
-/// Renders the figure table for [dance] as a list of [pw.Widget]s.
+/// Renders the figure table for [dance] as a list of [pw.Widget]s: one block
+/// per [buildFigureBlocks] group, each kept on one page.
 ///
 /// Used by both [buildDancePdf] (as the main content of a single-dance card)
 /// and by the program-PDF figure appendix ([buildProgramPdf] when the caller
@@ -24,8 +26,35 @@ List<pw.Widget> buildFigureWidgets(
   bool canonicalizeDiscouragedTerms = false,
   PdfLayoutProbe? probe,
   int card = 0,
+}) => [
+  for (final block in buildFigureBlocks(
+    dance,
+    renderer,
+    dialect,
+    labels,
+    canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+    probe: probe,
+    card: card,
+  ))
+    pdfKeepTogether(block),
+];
+
+/// [buildFigureWidgets]'s figure table as groups that must not be split by a
+/// page break (#3132): a move with its note, and a phrase heading (A1, B2 …)
+/// with the first move under it, so a heading is never the last line on a
+/// page. A caller lays each group out with [pdfKeepTogether].
+///
+/// [probe] (tests only) records the page each line lands on, as card [card].
+List<List<pw.Widget>> buildFigureBlocks(
+  Dance dance,
+  FigureRenderer renderer,
+  Dialect dialect,
+  DanceExportLabels labels, {
+  bool canonicalizeDiscouragedTerms = false,
+  PdfLayoutProbe? probe,
+  int card = 0,
 }) {
-  final widgets = <pw.Widget>[];
+  final blocks = <List<pw.Widget>>[];
   final sectioned = deriveSections(
     switch (dance.figuresSource) {
       DecodedFigures(:final figures) => figures,
@@ -38,6 +67,10 @@ List<pw.Widget> buildFigureWidgets(
   final timing = barTimingForDance(dance);
   String? lastLabel;
   for (final sf in sectioned) {
+    // One block per move: its phrase heading, when it starts a phrase, the
+    // move, and its note.
+    final widgets = <pw.Widget>[];
+    blocks.add(widgets);
     // A free-form dance's figures have no label, so no heading.
     if (sf.label != lastLabel && sf.label.isNotEmpty) {
       widgets.add(
@@ -117,5 +150,5 @@ List<pw.Widget> buildFigureWidgets(
       }
     }
   }
-  return widgets;
+  return blocks;
 }

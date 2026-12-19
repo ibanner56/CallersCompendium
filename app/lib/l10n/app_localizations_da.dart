@@ -7910,6 +7910,11 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String exportContinuedTitle(String title) {
+    return '$title (fortsat)';
+  }
+
+  @override
   String get exportLabelLesson => 'Undervisning';
 
   @override
