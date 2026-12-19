@@ -344,8 +344,8 @@ class _GeneralSectionState extends State<GeneralSection> {
         progressLabel: l10n.backupRestoreProgress,
       );
 
-      // A file the dialog already decoded is not decoded again; pasted text (or
-      // a file Replace was pressed on mid-decode) is decoded here, under the
+      // A file the dialog already decoded is not decoded again (Replace waits
+      // for the decode, #3122); pasted text is decoded here, under the
       // progress dialog. The result is kept for the settings retry below.
       final read =
           choice.read ??
