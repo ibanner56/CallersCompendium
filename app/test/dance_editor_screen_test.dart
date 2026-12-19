@@ -227,6 +227,12 @@ Future<void> _expandMoreDetails(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// The text box inside the field found by [field].
+EditableText _editableIn(WidgetTester tester, Finder field) =>
+    tester.widget<EditableText>(
+      find.descendant(of: field, matching: find.byType(EditableText)),
+    );
+
 /// Reads the value a dropdown's own [FormFieldState] is holding, which is what
 /// the closed field displays.
 ///
@@ -1787,20 +1793,109 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('custom-f-num')), findsNothing);
+      // The message at the top names the field (#3120 F15).
       expect(
-        find.byKey(const ValueKey('custom-field-validation-error')),
+        find.descendant(
+          of: find.byKey(const ValueKey('custom-field-validation-error')),
+          matching: find.text('Number: enter a number'),
+        ),
         findsOneWidget,
       );
       await tester.tap(find.byKey(const ValueKey('save-dance')));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('save-dance')), findsOneWidget);
+      // Save goes to the field, out of view and not yet built, rather than
+      // to the top: it is on screen with its error, and focused (#3120 F15).
+      final field = find.byKey(const ValueKey('custom-f-num'));
+      expect(field, findsOneWidget);
       expect(
-        find.byKey(const ValueKey('custom-field-validation-error')),
+        find.descendant(of: field, matching: find.text('Enter a number')),
         findsOneWidget,
+      );
+      expect(_editableIn(tester, field).focusNode.hasFocus, isTrue);
+      expect(
+        tester.getRect(field).overlaps(Offset.zero & const Size(1200, 800)),
+        isTrue,
       );
     },
   );
+
+  testWidgets('an invalid custom number on screen: Save stays on the field, '
+      'focuses it, and the error goes as it is corrected (#3120 F15)', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    // ignore: unused_result
+    await repos.customFieldDefs.upsert(
+      CustomFieldDef(
+        id: 'f-num',
+        key: 'number',
+        label: 'Difficulty',
+        type: CustomFieldType.number,
+      ),
+    );
+    await _pumpEditor(tester, repos, surfaceSize: const Size(1200, 800));
+    await tester.enterText(find.byKey(const ValueKey('title-field')), 'CF');
+    final form = find
+        .descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('more-details-tile')),
+      300,
+      scrollable: form,
+    );
+    // Clear of the Save button floating over the bottom of the form.
+    await tester.drag(form, const Offset(0, -250));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('more-details-tile')));
+    await tester.pumpAndSettle();
+    final field = find.byKey(const ValueKey('custom-f-num'));
+    await tester.scrollUntilVisible(field, 300, scrollable: form);
+    await tester.drag(form, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await tester.enterText(field, 'abc');
+    await tester.pumpAndSettle();
+    final offset = tester.state<ScrollableState>(form).position.pixels;
+    expect(offset, greaterThan(0));
+    // Move the focus away, as tapping Save does on a desktop.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('save-dance')));
+    await tester.pumpAndSettle();
+
+    expect(await repos.dances.listAll(), isEmpty);
+    // Not sent back to the top of the form.
+    expect(field, findsOneWidget);
+    expect(
+      tester.getRect(field).overlaps(Offset.zero & const Size(1200, 800)),
+      isTrue,
+    );
+    expect(_editableIn(tester, field).focusNode.hasFocus, isTrue);
+    expect(
+      find.descendant(of: field, matching: find.text('Enter a number')),
+      findsOneWidget,
+    );
+
+    // Corrected, the field's error goes without another Save.
+    await tester.enterText(field, '4');
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: field, matching: find.text('Enter a number')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(
+        const ValueKey('custom-field-validation-error'),
+        skipOffstage: false,
+      ),
+      findsNothing,
+    );
+  });
 
   testWidgets('inline add-option on a choice field persists and selects it', (
     tester,
@@ -2374,7 +2469,12 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       await _pumpEditor(tester, repos, surfaceSize: size);
       await titled(tester, 'Sheet Entered');
-      final form = find.byType(Scrollable).first;
+      final form = find
+          .descendant(
+            of: find.byType(ListView).first,
+            matching: find.byType(Scrollable),
+          )
+          .first;
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('more-details-tile')),
         300,
