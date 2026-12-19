@@ -38,7 +38,7 @@ String withBothMarkedCue(
 /// there either, the list goes back to where it was.
 ///
 /// The list is found by its key rather than given a controller of its own, so
-/// it still inherits the [PrimaryScrollController] (on iOS, a tap on the
+/// it still inherits the primary scroll controller (on iOS, a tap on the
 /// status bar scrolls it to the top).
 Future<bool> revealKeyed(
   BuildContext root,
