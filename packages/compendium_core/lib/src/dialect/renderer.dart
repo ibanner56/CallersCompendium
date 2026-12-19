@@ -280,6 +280,55 @@ class FigureRenderer {
     canonicalizeDiscouragedTerms: true,
   );
 
+  /// [renderSummary] (or, with [canonicalDiscouragedTerms],
+  /// [renderSummaryWithCanonicalDiscouragedTerms]) plus what a **comparison**
+  /// line needs so that two figures that differ only in a param the summary
+  /// leaves out still read differently (#3119 F27, the maintainer's option
+  /// A): a hey's second pair (`pass2`), as " - then partners pass left".
+  /// An unstated pair adds nothing, so the line reads as the summary does.
+  ///
+  /// Display only, and only for a comparison such as [diffFigures]': the
+  /// summary every other screen shows, and the lines the figure reader reads
+  /// back, are unchanged. Calls the overridable summary methods, so a
+  /// renderer subclass's summary carries through.
+  String renderComparisonSummary(
+    Figure figure,
+    Dialect dialect, {
+    bool decimals = false,
+    bool canonicalDiscouragedTerms = false,
+  }) {
+    final summary = canonicalDiscouragedTerms
+        ? renderSummaryWithCanonicalDiscouragedTerms(
+            figure,
+            dialect,
+            decimals: decimals,
+          )
+        : renderSummary(figure, dialect, decimals: decimals);
+    final extra = _comparisonDetail(figure, dialect);
+    return extra.isEmpty ? summary : '$summary - $extra';
+  }
+
+  /// The words [renderComparisonSummary] adds for [figure], or ''.
+  String _comparisonDetail(Figure figure, Dialect dialect) {
+    if (figure.isCustom || figure.isContainer) return '';
+    if (taxonomy.resolve(figure.move)?.id != 'hey') return '';
+    final params = taxonomy.effectiveParams(figure);
+    final pass2 = params['pass2'];
+    // Only a named pair: the `unspecified` default and a `*` wildcard add
+    // nothing, so the sentinel's word is never written (#295).
+    if (pass2 is! String || !ParamVocab.pairDancerSets.contains(pass2)) {
+      return '';
+    }
+    final who = 'then ${_displayGroup(pass2, dialect)}';
+    // The second pass is by the other shoulder; an unstated or wildcard
+    // shoulder names none.
+    return switch (params['shoulder']) {
+      'right' => '$who pass left',
+      'left' => '$who pass right',
+      _ => who,
+    };
+  }
+
   String _renderSummary(
     Figure figure,
     Dialect dialect, {

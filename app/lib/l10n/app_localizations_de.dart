@@ -9045,6 +9045,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dies wurde mit einer neueren Version von Caller\'s Compendium erstellt. Aktualisiere die App vor dem Import, sonst fehlen möglicherweise einige Details.';
 
   @override
+  String importIssueArchiveEntriesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Einträge konnten nicht gelesen werden und werden nicht importiert.',
+      one: '1 Eintrag konnte nicht gelesen werden und wird nicht importiert.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importIssueArchiveCustomFieldKeyConflict(String label, String key) {
     return 'Dein benutzerdefiniertes Feld „$label“ hat in dieser Datei einen anderen Typ oder andere Auswahlwerte, daher kommen die Werte der Datei dafür stattdessen in das Feld mit dem Schlüssel „$key“, das angelegt wird, falls du es noch nicht hast. Dein Feld bleibt unverändert.';
   }
@@ -9548,6 +9560,28 @@ class AppLocalizationsDe extends AppLocalizations {
       'Möglicherweise ein Tanz, den du bereits unter einem anderen Titel hast — wähle, wie importiert werden soll:';
 
   @override
+  String get importReviewUncheckedTitle => 'Konnte nicht auf Duplikate prüfen';
+
+  @override
+  String importReviewCandidateFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Figuren',
+      one: '1 Figur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewCompareChoose =>
+      'Wähle unten einen deiner Tänze, um ihn mit diesem zu vergleichen.';
+
+  @override
+  String get importReviewCandidatesIndistinguishable =>
+      'Einige Tänze in deiner Sammlung sehen genau gleich aus, daher wird hier keiner davon zum Ersetzen oder Verknüpfen angeboten. Du kannst diesen trotzdem als neuen Tanz importieren oder überspringen.';
+
+  @override
   String importReviewOptionPossibleTitle(String title) {
     return 'Derselbe Tanz unter anderem Titel – „$title“ durch diese Version ersetzen';
   }
@@ -9714,6 +9748,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String importReviewSummarySkipped(int count) {
     return 'Übersprungen: $count';
+  }
+
+  @override
+  String importReviewSummaryUnreadable(int count) {
+    return 'Nicht lesbar: $count';
   }
 
   @override
@@ -9897,6 +9936,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importReviewVariationRemoved => 'Entfernt';
+
+  @override
+  String get importReviewVariationShowNote => 'Notiz zeigen';
+
+  @override
+  String get importReviewVariationHideNote => 'Notiz ausblenden';
+
+  @override
+  String importReviewVariationNote(String note) {
+    return 'Notiz: $note';
+  }
 
   @override
   String importReviewVariationMoreDifferences(int count) {

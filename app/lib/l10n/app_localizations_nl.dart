@@ -9017,6 +9017,18 @@ class AppLocalizationsNl extends AppLocalizations {
       'Dit is gemaakt met een nieuwere versie van Caller\'s Compendium. Werk de app bij voordat je importeert, anders ontbreken mogelijk sommige details.';
 
   @override
+  String importIssueArchiveEntriesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count items konden niet worden gelezen en worden niet geïmporteerd.',
+      one: '1 item kon niet worden gelezen en wordt niet geïmporteerd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importIssueArchiveCustomFieldKeyConflict(String label, String key) {
     return 'Je aangepaste veld “$label” heeft in dit bestand een ander type of andere keuzes, dus de waarden uit het bestand komen in plaats daarvan in het veld met de sleutel “$key”, dat wordt toegevoegd als je het nog niet hebt. Je aangepaste veld blijft ongewijzigd.';
   }
@@ -9516,6 +9528,29 @@ class AppLocalizationsNl extends AppLocalizations {
       'Misschien een dans die je al hebt, onder een andere titel — kies hoe je wilt importeren:';
 
   @override
+  String get importReviewUncheckedTitle =>
+      'Kon niet controleren op dubbele dansen';
+
+  @override
+  String importReviewCandidateFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figuren',
+      one: '1 figuur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewCompareChoose =>
+      'Kies hieronder een van je dansen om die met deze te vergelijken.';
+
+  @override
+  String get importReviewCandidatesIndistinguishable =>
+      'Sommige dansen in je verzameling zien er precies hetzelfde uit, dus geen van die dansen wordt hier aangeboden om te vervangen of aan te koppelen. Je kunt deze nog wel als nieuwe dans importeren of overslaan.';
+
+  @override
   String importReviewOptionPossibleTitle(String title) {
     return 'Dezelfde dans onder een andere titel – “$title” vervangen door deze versie';
   }
@@ -9682,6 +9717,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String importReviewSummarySkipped(int count) {
     return 'Overgeslagen: $count';
+  }
+
+  @override
+  String importReviewSummaryUnreadable(int count) {
+    return 'Niet leesbaar: $count';
   }
 
   @override
@@ -9864,6 +9904,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get importReviewVariationRemoved => 'Verwijderd';
+
+  @override
+  String get importReviewVariationShowNote => 'Notitie tonen';
+
+  @override
+  String get importReviewVariationHideNote => 'Notitie verbergen';
+
+  @override
+  String importReviewVariationNote(String note) {
+    return 'Notitie: $note';
+  }
 
   @override
   String importReviewVariationMoreDifferences(int count) {

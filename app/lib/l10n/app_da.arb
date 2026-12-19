@@ -8686,6 +8686,10 @@
   "@importIssueArchiveNewerSchema": {
     "x-sourceSha256": "9b86962b90d1d14a52c0efda353106a377827ed244a142001fc923380f1bc902"
   },
+  "importIssueArchiveEntriesUnreadable": "{count, plural, =1{1 post kunne ikke læses og bliver ikke importeret.} other{{count} poster kunne ikke læses og bliver ikke importeret.}}",
+  "@importIssueArchiveEntriesUnreadable": {
+    "x-sourceSha256": "9b3306e9dea7688d86b79f33161d276b20eea9ca584694ac9167c3aaef784b26"
+  },
   "importIssueArchiveCustomFieldKeyConflict": "Dit brugerdefinerede felt „{label}“ har en anden type eller andre valgmuligheder i denne fil, så filens værdier for det lægges i stedet i feltet med nøglen „{key}“, som tilføjes, hvis du ikke har det endnu. Dit felt er uændret.",
   "@importIssueArchiveCustomFieldKeyConflict": {
     "x-sourceSha256": "9564f8cbbc1191daf14b62e22227265143784d621e03cbc394125584cf11b1fc"
@@ -9174,6 +9178,22 @@
   "@importReviewPossibleTitleMatch": {
     "x-sourceSha256": "cf6adaa989c54db756c4f1dde8166ae0aa2e5889d024d12569508b37967317a7"
   },
+  "importReviewUncheckedTitle": "Kunne ikke tjekke for dubletter",
+  "@importReviewUncheckedTitle": {
+    "x-sourceSha256": "cd5dda12cddaf3ef7afe100e19e71f9a47209af5ac8cf3e4d27ef2bcbbc05fee"
+  },
+  "importReviewCandidateFigures": "{count, plural, =1{1 figur} other{{count} figurer}}",
+  "@importReviewCandidateFigures": {
+    "x-sourceSha256": "f67555b80b705855df1e81f5a6721972b29d19ddd5b623d9866285236c720c30"
+  },
+  "importReviewCompareChoose": "Vælg en af dine danse nedenfor for at sammenligne den med denne.",
+  "@importReviewCompareChoose": {
+    "x-sourceSha256": "0c00b6f8204f9b9eb15c5d3635b2f3707d58c03e6f3477bc849274c9dc51fdd5"
+  },
+  "importReviewCandidatesIndistinguishable": "Nogle danse i din samling ligner hinanden fuldstændigt, så ingen af dem tilbydes her til at erstatte eller linke til. Du kan stadig importere denne som en ny dans eller springe den over.",
+  "@importReviewCandidatesIndistinguishable": {
+    "x-sourceSha256": "4a1909f6bfd5b27e7972b91febdfb63a1151c645d7b5aa73ad1355f7e26188e4"
+  },
   "importReviewOptionPossibleTitle": "Samme dans under en anden titel – erstat „{title}“ med denne version",
   "@importReviewOptionPossibleTitle": {
     "x-sourceSha256": "c2065bbc745388eda9868b7938074ef161363f8c73758b386e33cf8e5931daa7"
@@ -9257,6 +9277,10 @@
   "importReviewSummarySkipped": "Sprunget over: {count}",
   "@importReviewSummarySkipped": {
     "x-sourceSha256": "c3856a32c559aac50f9d26c9bd9801acadaa2a5d0db8bf2dd489126e16c68f76"
+  },
+  "importReviewSummaryUnreadable": "Kunne ikke læses: {count}",
+  "@importReviewSummaryUnreadable": {
+    "x-sourceSha256": "ec176689541269c0f098c69d4a48b7fa45a6517cbb7413d09976c7f86d250262"
   },
   "importReviewSummaryPrograms": "Programmer: {count}",
   "@importReviewSummaryPrograms": {
@@ -9389,6 +9413,18 @@
   "importReviewVariationRemoved": "Fjernet",
   "@importReviewVariationRemoved": {
     "x-sourceSha256": "4118fb4fed0ecec996876cae9dc97177e50fb5f8702ddd8a26eff63813cfd6aa"
+  },
+  "importReviewVariationShowNote": "Vis note",
+  "@importReviewVariationShowNote": {
+    "x-sourceSha256": "5208eeafd510819cdb9f302f0498c8fee1367f4eaac82bc877f7f596abeb6150"
+  },
+  "importReviewVariationHideNote": "Skjul note",
+  "@importReviewVariationHideNote": {
+    "x-sourceSha256": "9ada26987203b516ddc7188e59af51832765805aedf9fafbc3429d8c3f700c59"
+  },
+  "importReviewVariationNote": "Note: {note}",
+  "@importReviewVariationNote": {
+    "x-sourceSha256": "fde7554e474d36dab6521aecb9fc8c4ef60c663fc627f64dc70a768cf6e331c0"
   },
   "importReviewVariationMoreDifferences": "{count, plural, =1{1 forskel mere vises ikke} other{{count} forskelle mere vises ikke}}",
   "@importReviewVariationMoreDifferences": {

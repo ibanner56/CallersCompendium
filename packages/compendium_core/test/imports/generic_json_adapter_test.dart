@@ -481,6 +481,84 @@ void main() {
         // The broken dance is skipped by the codec; enumeration survives.
         expect(discovered.map((r) => r.label), ['Good']);
       });
+
+      // F20 (#3119): a skipped entry is counted in a file-level warning, so a
+      // partly unreadable file cannot finish reading "Skipped: 0".
+      group('unreadable entries warning (#3119)', () {
+        Map<String, Object?> archiveMap() =>
+            jsonDecode(
+                  encodeArchive(
+                    _archive([_dance('ok', 'Good'), _dance('bad', 'Bad')]),
+                  ),
+                )
+                as Map<String, Object?>;
+
+        List<ImportIssue> unreadable(GenericJsonAdapter adapter) => [
+          for (final w in adapter.batchWarnings)
+            if (w.code == 'archive_entries_unreadable') w,
+        ];
+
+        test('counts a dance that could not be read', () async {
+          final map = archiveMap();
+          (map['dances'] as List).cast<Map<String, Object?>>().firstWhere(
+            (d) => d['id'] == 'bad',
+          )['title'] = 42;
+          final adapter = GenericJsonAdapter();
+          await adapter.discover(ImportRequest(payload: jsonEncode(map)));
+          final warning = unreadable(adapter).single;
+          expect(warning.severity, ImportIssueSeverity.warning);
+          expect(warning.data['count'], 1);
+        });
+
+        test('counts an entry that is not an object, and an unreadable '
+            'program', () async {
+          final map = archiveMap();
+          (map['dances'] as List).add('not a dance');
+          map['programs'] = [
+            {'id': 'p1'},
+          ];
+          final adapter = GenericJsonAdapter();
+          await adapter.discover(ImportRequest(payload: jsonEncode(map)));
+          expect(unreadable(adapter).single.data['count'], 2);
+        });
+
+        test('a dance with an unknown level reference is read, not '
+            'counted', () async {
+          final map = archiveMap();
+          (map['dances'] as List).cast<Map<String, Object?>>().firstWhere(
+            (d) => d['id'] == 'bad',
+          )['difficultyLevelId'] = 'missing-level';
+          final adapter = GenericJsonAdapter();
+          final discovered = await adapter.discover(
+            ImportRequest(payload: jsonEncode(map)),
+          );
+          expect(discovered, hasLength(2));
+          expect(unreadable(adapter), isEmpty);
+        });
+
+        test('a whole readable file raises no warning', () async {
+          final adapter = GenericJsonAdapter();
+          await adapter.discover(
+            ImportRequest(payload: jsonEncode(archiveMap())),
+          );
+          expect(unreadable(adapter), isEmpty);
+        });
+
+        test('the warning never carries the file text', () async {
+          final map = archiveMap();
+          (map['dances'] as List).cast<Map<String, Object?>>().firstWhere(
+            (d) => d['id'] == 'bad',
+          )['title'] = 42;
+          (map['dances'] as List).cast<Map<String, Object?>>().firstWhere(
+            (d) => d['id'] == 'bad',
+          )['id'] = 'SECRET-ID';
+          final adapter = GenericJsonAdapter();
+          await adapter.discover(ImportRequest(payload: jsonEncode(map)));
+          final warning = unreadable(adapter).single;
+          expect(warning.message, isNot(contains('SECRET-ID')));
+          expect(warning.data.values, everyElement(isA<int>()));
+        });
+      });
     });
 
     test('fetch rejects a record with an invalid locator', () async {
