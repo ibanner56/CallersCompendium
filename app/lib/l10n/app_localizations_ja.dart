@@ -6577,6 +6577,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get programsMakePrimaryMenu => 'メインにする';
 
   @override
+  String get programsSwapWithPrimaryMenu => 'Swap with primary';
+
+  @override
   String get programsMarkAlternateMenu => '代替としてマーク';
 
   @override

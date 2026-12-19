@@ -6949,6 +6949,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get programsMakePrimaryMenu => 'Définir comme principal';
 
   @override
+  String get programsSwapWithPrimaryMenu => 'Swap with primary';
+
+  @override
   String get programsMarkAlternateMenu => 'Marquer comme alternatif';
 
   @override

@@ -6894,6 +6894,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get programsMakePrimaryMenu => 'Als primair instellen';
 
   @override
+  String get programsSwapWithPrimaryMenu => 'Swap with primary';
+
+  @override
   String get programsMarkAlternateMenu => 'Markeren als alternatief';
 
   @override

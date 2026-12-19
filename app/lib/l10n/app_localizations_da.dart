@@ -6863,6 +6863,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get programsMakePrimaryMenu => 'Gør primær';
 
   @override
+  String get programsSwapWithPrimaryMenu => 'Swap with primary';
+
+  @override
   String get programsMarkAlternateMenu => 'Markér som alternativ';
 
   @override

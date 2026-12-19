@@ -10343,6 +10343,12 @@ abstract class AppLocalizations {
   /// **'Make primary'**
   String get programsMakePrimaryMenu;
 
+  /// Overflow menu item on an alternate slot: the alternate and the primary dance it is listed under trade places, so the alternate becomes the planned dance and the old primary its alternate.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap with primary'**
+  String get programsSwapWithPrimaryMenu;
+
   /// Overflow menu item to change a primary slot into an alternate slot.
   ///
   /// In en, this message translates to:
