@@ -4271,8 +4271,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     label: Text(label),
   );
 
-  /// The summary a chosen file gets in place of its text (#3131), laid out as
-  /// the Restore dialog's: the file's name (its kind when the picker gave
+  /// The summary a chosen file gets in place of its text (#3131), with the
+  /// Restore dialog's content: the file's name (its kind when the picker gave
   /// none), its kind and size, how many dances it holds when that could be
   /// counted, and Clear.
   Widget _buildChosenFile(
@@ -4301,19 +4301,62 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               )
             : l10n.importReviewChosenFileDances(counts.dances),
     ];
+    final theme = Theme.of(context);
+    final clear = TextButton(
+      key: ValueKey('$keyName-clear'),
+      onPressed: onClear,
+      child: Text(l10n.importReviewChosenFileClear),
+    );
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(name ?? kind, style: theme.textTheme.bodyLarge),
+        Text(
+          lines.join('\n'),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
     return Card(
       key: ValueKey(keyName),
       margin: EdgeInsets.zero,
-      child: ListTile(
-        leading: const ExcludeSemantics(
-          child: Icon(Icons.description_outlined),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.sm,
+          AppSpacing.sm,
         ),
-        title: Text(name ?? kind),
-        subtitle: Text(lines.join('\n')),
-        trailing: TextButton(
-          key: ValueKey('$keyName-clear'),
-          onPressed: onClear,
-          child: Text(l10n.importReviewChosenFileClear),
+        // On a narrow screen or with large text, Clear goes under the
+        // details so it never squeezes the file name into broken words, as
+        // [_buildImportAction] stacks its button.
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final stacked =
+                constraints.maxWidth < 480 ||
+                MediaQuery.textScalerOf(context).scale(14) > 21;
+            final row = Row(
+              crossAxisAlignment: stacked
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.center,
+              children: [
+                const ExcludeSemantics(child: Icon(Icons.description_outlined)),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(child: text),
+                if (!stacked) clear,
+              ],
+            );
+            if (!stacked) return row;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                row,
+                Align(alignment: AlignmentDirectional.centerEnd, child: clear),
+              ],
+            );
+          },
         ),
       ),
     );
