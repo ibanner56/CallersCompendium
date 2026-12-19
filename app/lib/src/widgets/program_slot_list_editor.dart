@@ -119,11 +119,12 @@ class ProgramSlotListEditor extends StatefulWidget {
   /// Replace the slot at [index] with [updated] (same id).
   final void Function(int index, ProgramSlot updated) onSlotChanged;
 
-  /// Atomically **Swap with primary** (#1236): the alternate at [index],
-  /// as the fully edited [updated] slot, trades places with the nearest
-  /// preceding primary, preserving the promoted slot's edits and its own
-  /// dirty/undo state. **Make primary**, which keeps the primary and puts the
-  /// alternate after its group (#3121), goes through [onReorder] instead.
+  /// Atomically **Swap with primary** (#1236), from the slot menu: the
+  /// alternate at [index], as [updated] (the slot with its flag cleared),
+  /// trades places with the nearest preceding primary, keeping its own
+  /// dirty/undo state. **Make primary**, and unticking **Alternate dance** in
+  /// Edit slot, keep the primary and put the alternate after its group
+  /// (#3121); they go through [onReorder] instead.
   final void Function(int index, ProgramSlot updated) onPromoteAlternate;
 
   /// A performed timestamp reserved by an active bulk Undo action. A manual

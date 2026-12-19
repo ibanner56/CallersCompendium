@@ -444,10 +444,11 @@ An alternate's **…** menu has two ways to make it a planned dance:
 
 Unticking **Alternate dance** in **Edit slot** does what **Make primary**
 does: C becomes a planned dance of its own just after its group, with the
-changes you made in the dialog. An alternate with no planned dance above it,
-one under a break, and a break saved as an alternate have nothing to swap
-with: their menu offers only **Make primary**. Retyping an alternate as a
-break makes it a planned slot, as **Make primary** does.
+changes you made in the dialog. An alternate at the very start of the program,
+with no planned dance above it, becomes a planned dance where it is. That
+alternate, one under a break, and a break saved as an alternate have nothing
+to swap with: their menu offers only **Make primary**. Retyping an alternate
+as a break makes it a planned slot, as **Make primary** does.
 
 The builder numbers the dances the way the set list does: alternates show
 **ALT**, and a break has no number.
