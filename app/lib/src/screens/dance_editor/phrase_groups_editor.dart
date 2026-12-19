@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../theme/app_spacing.dart';
 
-/// A dance's phrase structure as rows, for a form whose phrases are not named
-/// (contra and square; #2304). Each row is one `phrases*bars*beatsPerBar`
+/// A dance's phrase structure as rows, while its phrases are not named: for
+/// every form (#2304), an English dance until its phrases are named. Each row is one `phrases*bars*beatsPerBar`
 /// component of the text: how many phrases, the bars in each, and the beats in
 /// a bar. The rows write that same text ([PhraseStructure.raw]); they store no
 /// names and no pass marker, so labels (A1 A2 B1 B2 …) are as they were, and a
@@ -25,13 +25,14 @@ import '../../theme/app_spacing.dart';
 class PhraseGroupsEditor extends StatefulWidget {
   const PhraseGroupsEditor({
     super.key,
-    required this.title,
+    this.title,
     required this.structure,
     required this.onChanged,
   });
 
-  /// The heading above the rows.
-  final String title;
+  /// The heading above the rows, or null for none, where the rows sit under a
+  /// heading of their own (the dance editor's Phrase structure panel).
+  final String? title;
 
   /// The phrase structure as the text now reads, or null while the text holds
   /// one that does not parse.
@@ -48,6 +49,21 @@ class PhraseGroupsEditor extends StatefulWidget {
 
 /// The most labels the summary line lists before it stops with an ellipsis.
 const int _summaryLabelLimit = 12;
+
+/// [structure] in one line: the labels its phrases get (at most
+/// [_summaryLabelLimit], then an ellipsis) and the beats in all, such as
+/// `A1 A2 B1 B2 · 64 beats`.
+String phraseStructureSummary(
+  AppLocalizations l10n,
+  PhraseStructure structure,
+) {
+  final labels = structure.labels;
+  final shown = labels.take(_summaryLabelLimit).join(' ');
+  return l10n.danceEditorPhraseRowsSummary(
+    labels.length > _summaryLabelLimit ? '$shown …' : shown,
+    structure.totalBeats,
+  );
+}
 
 class _Row {
   _Row(PhraseComponent component)
@@ -196,15 +212,6 @@ class _PhraseGroupsEditorState extends State<PhraseGroupsEditor> {
     _write(typed: false);
   }
 
-  String _summary(AppLocalizations l10n, PhraseStructure structure) {
-    final labels = structure.labels;
-    final shown = labels.take(_summaryLabelLimit).join(' ');
-    return l10n.danceEditorPhraseRowsSummary(
-      labels.length > _summaryLabelLimit ? '$shown …' : shown,
-      structure.totalBeats,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     if (_rows.isEmpty) return const SizedBox.shrink();
@@ -218,8 +225,10 @@ class _PhraseGroupsEditorState extends State<PhraseGroupsEditor> {
         key: const ValueKey('phrase-rows'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(widget.title, style: theme.textTheme.titleSmall),
-          const SizedBox(height: AppSpacing.xs),
+          if (widget.title case final title?) ...[
+            Text(title, style: theme.textTheme.titleSmall),
+            const SizedBox(height: AppSpacing.xs),
+          ],
           Text(
             l10n.danceEditorPhraseRowsHelp,
             style: theme.textTheme.bodySmall,
@@ -263,7 +272,7 @@ class _PhraseGroupsEditorState extends State<PhraseGroupsEditor> {
                 maintainAnimation: true,
                 maintainState: true,
                 child: Text(
-                  _summary(l10n, shown),
+                  phraseStructureSummary(l10n, shown),
                   key: const ValueKey('phrase-rows-summary'),
                   style: theme.textTheme.bodySmall,
                 ),

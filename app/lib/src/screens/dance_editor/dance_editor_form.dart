@@ -70,6 +70,7 @@ class DanceEditorForm extends StatelessWidget {
     required this.scrollController,
     required this.figuresScrollController,
     required this.setupController,
+    required this.phraseStructureController,
     required this.moreDetailsController,
     this.openPanelsInstantly = false,
     required this.taxonomy,
@@ -113,9 +114,15 @@ class DanceEditorForm extends StatelessWidget {
   /// Folds and opens the setup panel ([_buildSetup]): the screen opens it
   /// when a save finds an error in one of its fields.
   final SetupPanelController setupController;
+
+  /// Folds and opens the Phrase structure panel inside the setup panel
+  /// ([_phraseStructureTile]): the screen opens it, with the setup panel,
+  /// when a save finds an error in one of its fields.
+  final ExpansibleController phraseStructureController;
   final ExpansibleController moreDetailsController;
 
-  /// Whether the setup panel and More details open and fold without their
+  /// Whether the setup panel, its Phrase structure panel and More details
+  /// open and fold without their
   /// animation: the screen sets it while it opens one to show a field's
   /// error, so the field is in its final place when it is scrolled to.
   final bool openPanelsInstantly;
@@ -1048,127 +1055,127 @@ class DanceEditorForm extends StatelessWidget {
     ];
   }
 
-  /// The tune's written meter and key, and for an English dance the beats a
-  /// bar it is counted in, where the tune is printed in the Barnes books and
-  /// its tempo, side by side where they fit ([FieldGrid]).
-  Widget _musicFields(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    Widget field({
-      required String key,
-      required TextEditingController textController,
-      required String label,
-      required String hint,
-      int? maxLength = kMaxMusicLabelLength,
-      List<TextInputFormatter>? inputFormatters,
-      TextInputType? keyboardType,
-      String? suffixText,
-      FormFieldValidator<String>? validator,
-    }) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        TextFormField(
-          key: ValueKey('$key-field'),
+  /// One of the tune's fields ([_meterField], [_beatsPerBarField],
+  /// [_musicalKeyField], [_barnesReferenceField], [_tempoField]), keyed
+  /// `<key>-field`.
+  Widget _musicField({
+    required String key,
+    required TextEditingController textController,
+    required String label,
+    required String hint,
+    int? maxLength = kMaxMusicLabelLength,
+    List<TextInputFormatter>? inputFormatters,
+    TextInputType? keyboardType,
+    String? suffixText,
+    FormFieldValidator<String>? validator,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      TextFormField(
+        key: ValueKey('$key-field'),
+        controller: textController,
+        maxLength: maxLength,
+        inputFormatters: inputFormatters,
+        keyboardType: keyboardType,
+        validator: validator,
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          suffixText: suffixText,
+          // A field's error can be long; let it wrap in a narrow cell.
+          errorMaxLines: 3,
+          // The cap is generous for a short label, so the counter would
+          // only be noise.
+          counterText: '',
+        ),
+        onChanged: (_) => switch (key) {
+          'meter' => controller.onMeterChanged(),
+          'beats-per-bar' => controller.onBeatsPerBarChanged(),
+          _ => controller.onTextEdited(),
+        },
+      ),
+      // The Barnes reference and the tempo are plain fields, with no
+      // terminology hint.
+      if (textController is LingoTextEditingController)
+        LingoDiscouragedHint(
           controller: textController,
-          maxLength: maxLength,
-          inputFormatters: inputFormatters,
-          keyboardType: keyboardType,
-          validator: validator,
-          decoration: InputDecoration(
-            labelText: label,
-            hintText: hint,
-            suffixText: suffixText,
-            // A field's error can be long; let it wrap in a narrow cell.
-            errorMaxLines: 3,
-            // The cap is generous for a short label, so the counter would
-            // only be noise.
-            counterText: '',
-          ),
-          onChanged: (_) => switch (key) {
-            'meter' => controller.onMeterChanged(),
-            'beats-per-bar' => controller.onBeatsPerBarChanged(),
-            _ => controller.onTextEdited(),
-          },
+          dialect: dialect,
+          fieldKey: key,
         ),
-        // The Barnes reference and the tempo are plain fields, with no
-        // terminology hint.
-        if (textController is LingoTextEditingController)
-          LingoDiscouragedHint(
-            controller: textController,
-            dialect: dialect,
-            fieldKey: key,
-          ),
-      ],
-    );
-    // Side by side where they fit: all of them on a wide form, two to a row
-    // on a phone.
-    return FieldGrid(
-      minChildWidth: 150,
-      children: [
-        field(
-          key: 'meter',
-          textController: controller.meterController,
-          label: l10n.danceEditorMeterLabel,
-          hint: l10n.danceEditorMeterHint,
-        ),
-        // Beside the Meter it outranks: only an English dance counts its
-        // figures in bars, so only it keeps a stated count (#2970).
-        if (formHasBeatsPerBar(controller.form))
-          field(
-            key: 'beats-per-bar',
-            textController: controller.beatsPerBarController,
-            label: l10n.danceEditorBeatsPerBarLabel,
-            hint: '1–$ecdMaxBeatsPerBar',
-            // Two digits reach every count the range allows.
-            maxLength: 2,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            keyboardType: TextInputType.number,
-            suffixText: l10n.danceEditorBeatsPerBarSuffix,
-            validator: (value) => danceBeatsPerBarFieldError(l10n, value ?? ''),
-          ),
-        field(
-          key: 'musical-key',
-          textController: controller.musicalKeyController,
-          label: l10n.danceEditorMusicalKeyLabel,
-          hint: l10n.danceEditorMusicalKeyHint,
-        ),
-        // Only an English dance keeps one; any other form clears it on save.
-        if (formHasBarnesReference(controller.form))
-          field(
-            key: 'barnes-reference',
-            textController: controller.barnesReferenceController,
-            label: l10n.danceEditorBarnesReferenceLabel,
-            hint: l10n.danceEditorBarnesReferenceHint,
-            // Counted in code units, as the [Dance] constructor bounds it,
-            // not in characters as `maxLength` counts, so nothing typed is
-            // cut on save.
-            maxLength: null,
-            inputFormatters: const [
-              CodeUnitLimitInputFormatter(kMaxBarnesReferenceLength),
-            ],
-          ),
-        // Only an English dance keeps one; any other form clears it on save,
-        // as the Barnes reference is cleared.
-        if (formHasTempo(controller.form))
-          field(
-            key: 'tempo',
-            textController: controller.tempoController,
-            label: l10n.danceEditorTempoLabel,
-            hint: '$kMinDanceTempo–$kMaxDanceTempo',
-            // Three digits reach every tempo the range allows.
-            maxLength: 3,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            keyboardType: TextInputType.number,
-            suffixText: l10n.danceEditorTempoSuffix,
-            validator: (value) => danceTempoFieldError(l10n, value ?? ''),
-          ),
-      ],
-    );
-  }
+    ],
+  );
+
+  /// The tune's written meter, for every form, in the Phrase structure panel
+  /// ([_phraseStructureTile]).
+  Widget _meterField(AppLocalizations l10n) => _musicField(
+    key: 'meter',
+    textController: controller.meterController,
+    label: l10n.danceEditorMeterLabel,
+    hint: l10n.danceEditorMeterHint,
+  );
+
+  /// An English dance's Counted in count (#2970), beside the Meter it
+  /// outranks: only an English dance counts its figures in bars, so only it
+  /// keeps a stated count. It is the dance's own field, not the phrase rows'
+  /// Beats per bar, which is part of the phrase structure's text.
+  Widget _beatsPerBarField(AppLocalizations l10n) => _musicField(
+    key: 'beats-per-bar',
+    textController: controller.beatsPerBarController,
+    label: l10n.danceEditorBeatsPerBarLabel,
+    hint: '1–$ecdMaxBeatsPerBar',
+    // Two digits reach every count the range allows.
+    maxLength: 2,
+    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+    keyboardType: TextInputType.number,
+    suffixText: l10n.danceEditorBeatsPerBarSuffix,
+    validator: (value) => danceBeatsPerBarFieldError(l10n, value ?? ''),
+  );
+
+  /// The tune's key, shown for an English dance only. Another form keeps the
+  /// key it has, unshown: the editor does not clear it on save.
+  Widget _musicalKeyField(AppLocalizations l10n) => _musicField(
+    key: 'musical-key',
+    textController: controller.musicalKeyController,
+    label: l10n.danceEditorMusicalKeyLabel,
+    hint: l10n.danceEditorMusicalKeyHint,
+  );
+
+  /// Where an English dance's tune is printed in the Barnes books. Only an
+  /// English dance keeps one; any other form clears it on save.
+  Widget _barnesReferenceField(AppLocalizations l10n) => _musicField(
+    key: 'barnes-reference',
+    textController: controller.barnesReferenceController,
+    label: l10n.danceEditorBarnesReferenceLabel,
+    hint: l10n.danceEditorBarnesReferenceHint,
+    // Counted in code units, as the [Dance] constructor bounds it, not in
+    // characters as `maxLength` counts, so nothing typed is cut on save.
+    maxLength: null,
+    inputFormatters: const [
+      CodeUnitLimitInputFormatter(kMaxBarnesReferenceLength),
+    ],
+  );
+
+  /// An English dance's tempo. Only an English dance keeps one; any other
+  /// form clears it on save, as the Barnes reference is cleared.
+  Widget _tempoField(AppLocalizations l10n) => _musicField(
+    key: 'tempo',
+    textController: controller.tempoController,
+    label: l10n.danceEditorTempoLabel,
+    hint: '$kMinDanceTempo–$kMaxDanceTempo',
+    // Three digits reach every tempo the range allows.
+    maxLength: 3,
+    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+    keyboardType: TextInputType.number,
+    suffixText: l10n.danceEditorTempoSuffix,
+    validator: (value) => danceTempoFieldError(l10n, value ?? ''),
+  );
 
   /// A square dance's own fields (ADR-007 §8.1): what the record holds,
-  /// whether it is free form, how its main part is repeated, who the new partner is, and whether it is a
-  /// singing call. A text field describes `other` for the repeat order and
-  /// the new partner, shown only while the dropdown says so.
+  /// whether it is free form, how its main part is repeated, who the new
+  /// partner is, and whether it is a singing call. A text field describes
+  /// `other` for the repeat order and the new partner, shown only while the
+  /// dropdown says so. Shown for a square only; another form keeps them,
+  /// unshown, so a form changed and back still has them.
   List<Widget> _squareFields(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     Widget otherText({
@@ -1208,17 +1215,14 @@ class DanceEditorForm extends StatelessWidget {
       ),
       // Free-form patter follows no phrasing (ADR-007 §8.1). Patter starts
       // free form and the other kinds phrased; the caller can change either.
-      // It means something only for a square, so another form does not offer
-      // it, though the dance keeps it.
-      if (controller.form == DanceForm.square)
-        SwitchListTile(
-          key: const ValueKey('free-form-field'),
-          value: controller.isFreeForm,
-          onChanged: controller.setFreeForm,
-          title: Text(l10n.danceEditorFreeFormLabel),
-          subtitle: Text(l10n.danceEditorFreeFormSubtitle),
-          contentPadding: EdgeInsets.zero,
-        ),
+      SwitchListTile(
+        key: const ValueKey('free-form-field'),
+        value: controller.isFreeForm,
+        onChanged: controller.setFreeForm,
+        title: Text(l10n.danceEditorFreeFormLabel),
+        subtitle: Text(l10n.danceEditorFreeFormSubtitle),
+        contentPadding: EdgeInsets.zero,
+      ),
       const SizedBox(height: AppSpacing.md),
       EnumDropdown<SquareRepeatOrder>(
         fieldKey: 'repeat-order',
@@ -1268,8 +1272,8 @@ class DanceEditorForm extends StatelessWidget {
   /// What the collapsed setup panel says of the dance, so a caller can see
   /// its credits, formation and music without opening it: the authors, the
   /// type, the formation (and improper, mixer), the phrase structure as typed,
-  /// and an English dance's meter and key. Fields left empty are left out, and
-  /// so is the phrase structure of a free-form square, which hides it.
+  /// the meter, and an English dance's key. Fields left empty are left out,
+  /// and so is the phrase structure of a free-form square, which hides it.
   String _setupSummary(AppLocalizations l10n) {
     String? text(String value) {
       final trimmed = value.trim();
@@ -1288,10 +1292,8 @@ class DanceEditorForm extends StatelessWidget {
       if (controller.mixer) l10n.commonMixer,
       // A free-form square keeps its phrase text hidden, so it is left out.
       if (!controller.isFreeForm) ?text(controller.phraseController.text),
-      if (controller.showsCreditsUpFront) ...[
-        ?text(controller.meterController.text),
-        ?text(controller.musicalKeyController.text),
-      ],
+      ?text(controller.meterController.text),
+      if (_showsMusicalKey) ?text(controller.musicalKeyController.text),
     ].join(' · ');
   }
 
@@ -1398,11 +1400,16 @@ class DanceEditorForm extends StatelessWidget {
     return [
       // An English dance usually credits its original and a later
       // interpretation, so both are entered here, up front, each name beside
-      // its year (ADR-006 §9.2, point 7). Other forms keep the dates and
+      // its year (ADR-006 §9.2, point 7), with where its tune is printed in
+      // the Barnes books under them. Other forms keep the dates and
       // interpreters in More details.
-      if (controller.showsCreditsUpFront)
-        _upFrontCredits(context)
-      else
+      if (controller.showsCreditsUpFront) ...[
+        _upFrontCredits(context),
+        if (formHasBarnesReference(controller.form)) ...[
+          const SizedBox(height: AppSpacing.md),
+          _barnesReferenceField(l10n),
+        ],
+      ] else
         ..._authorsField(context),
       const SizedBox(height: AppSpacing.md),
       FieldGrid(
@@ -1502,39 +1509,169 @@ class DanceEditorForm extends StatelessWidget {
           ),
         ],
       ),
-      // A square's own fields sit up front for a square, beside the mixer
-      // flag they refine; other forms keep them in More details, so a form
-      // changed and back still shows them (ADR-007 §8.1).
+      // A square's own fields, beside the mixer flag they refine (ADR-007
+      // §8.1). Another form does not show them, though the dance keeps them.
       if (controller.showsSquareFieldsUpFront) ...[
         const SizedBox(height: AppSpacing.sm),
         ..._squareFields(context),
       ],
-      const SizedBox(height: AppSpacing.md),
-      // An English dance's phrases are named by the caller (A, B, C, each
-      // once or twice); the text stays for a structure they have not named,
-      // such as a tune of several meters.
-      if (controller.offersNamedPhrases)
-        NamedPhrasesEditor(
-          structure: controller.typedPhraseStructure,
-          beatsPerBar: controller.statedBeatsPerBar,
-          onChanged: controller.setPhraseStructureText,
+      // An English dance's tune is usually given with its key and tempo, so
+      // they sit above its phrase structure (ADR-006 §12.1, F3). Other forms
+      // show neither.
+      if (_showsMusicalKey || formHasTempo(controller.form)) ...[
+        const SizedBox(height: AppSpacing.md),
+        FieldGrid(
+          minChildWidth: 150,
+          children: [
+            if (_showsMusicalKey) _musicalKeyField(l10n),
+            if (formHasTempo(controller.form)) _tempoField(l10n),
+          ],
         ),
-      // A form whose phrases are not named (contra, square) reads and sets
-      // its phrase structure as rows over the same text; the formula field
-      // below stays beside them (#2304). Free-form patter follows no phrasing
-      // (ADR-007 §8.1), so neither shows for it; the text is kept for when
-      // the toggle goes off.
-      if (!controller.offersNamedPhrases && !controller.isFreeForm)
+      ],
+      const SizedBox(height: AppSpacing.md),
+      _phraseStructureTile(context),
+    ];
+  }
+
+  /// Whether the editor shows the tune's key: for an English dance only.
+  /// Another form keeps a key it has (an import's, or one entered before it
+  /// was changed to that form), as it keeps a square's fields: nothing
+  /// clears it on save.
+  bool get _showsMusicalKey => controller.form == DanceForm.ecd;
+
+  /// What the folded Phrase structure panel says: the labels and beats in
+  /// all ([phraseStructureSummary]) of the structure as typed, the text
+  /// itself while it does not parse, or Free form for free-form patter,
+  /// which has none.
+  String _phraseStructureSummary(AppLocalizations l10n) {
+    if (controller.isFreeForm) return l10n.danceEditorFreeFormLabel;
+    final structure = controller.typedPhraseStructure;
+    if (structure == null) return controller.phraseController.text.trim();
+    return phraseStructureSummary(l10n, structure);
+  }
+
+  /// The dance's phrase structure and the tune's meter, in a panel inside
+  /// the setup panel that folds away to its summary
+  /// ([_phraseStructureSummary]). Every form has the same fields: the phrase
+  /// rows ([PhraseGroupsEditor]: Phrases, Bars per phrase, Beats per bar),
+  /// the Meter, and the phrase structure's text under them. An English dance
+  /// adds its Counted in count beside the Meter, and Name the phrases, which
+  /// changes the rows to its named phrases ([NamedPhrasesEditor]). Free-form
+  /// patter follows no phrasing (ADR-007 §8.1), so it shows only the Meter;
+  /// the text is kept for when the toggle goes off.
+  ///
+  /// Like the setup panel, it folds without unmounting its fields, so their
+  /// validators still run on save, which opens it to show an error
+  /// (DanceEditorScreen); they leave the focus order while it is folded.
+  Widget _phraseStructureTile(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
+    final sectionShape = RoundedRectangleBorder(
+      borderRadius: AppShapes.borderRadiusMedium,
+      side: BorderSide(color: colorScheme.outlineVariant),
+    );
+    final named =
+        controller.offersNamedPhrases &&
+        controller.typedPhraseStructure?.isNamed == true;
+    return ExpansionTile(
+      key: const ValueKey('phrase-structure-tile'),
+      controller: phraseStructureController,
+      // As on the setup panel ([_setupTile]), the summary stands in for the
+      // fields while they are folded away; open, the rows' own line under
+      // them says the same.
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.danceEditorPhraseStructureLabel,
+            style: textTheme.titleSmall,
+          ),
+          ListenableBuilder(
+            listenable: phraseStructureController,
+            builder: (context, _) => phraseStructureController.isExpanded
+                ? const SizedBox.shrink()
+                : Text(
+                    _phraseStructureSummary(l10n),
+                    key: const ValueKey('phrase-structure-summary'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+          ),
+        ],
+      ),
+      expansionAnimationStyle: openPanelsInstantly
+          ? AnimationStyle.noAnimation
+          : null,
+      maintainState: true,
+      shape: sectionShape,
+      collapsedShape: sectionShape,
+      tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      childrenPadding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        0,
+        AppSpacing.sm,
+        AppSpacing.sm,
+      ),
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeFocusWhenCollapsed(
+          controller: phraseStructureController,
+          builder: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: _phraseStructureFields(context, named: named),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The fields of the Phrase structure panel ([_phraseStructureTile]), in
+  /// reading order. [named] is whether an English dance's phrases are named
+  /// now.
+  List<Widget> _phraseStructureFields(
+    BuildContext context, {
+    required bool named,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    final freeForm = controller.isFreeForm;
+    return [
+      // The rows read and set the phrase structure's text; the text field
+      // below stays beside them (#2304). An English dance whose phrases are
+      // named shows its named phrases instead, since the rows cannot hold
+      // names.
+      if (!freeForm && !named)
         PhraseGroupsEditor(
           key: const ValueKey('phrase-groups'),
-          title: l10n.danceEditorPhraseStructureLabel,
           structure: controller.typedPhraseStructure,
           onChanged: controller.setPhraseStructureText,
         ),
-      if (!controller.isFreeForm &&
-          (!controller.offersNamedPhrases ||
-              controller.typedPhraseStructure?.isNamed != true ||
-              controller.phraseFocusNode.hasFocus))
+      // An English dance's phrases can be named by the caller (A, B, C, each
+      // once or twice). With none named it shows only Name the phrases.
+      if (!freeForm && controller.offersNamedPhrases)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: NamedPhrasesEditor(
+            key: const ValueKey('named-phrases-editor'),
+            structure: controller.typedPhraseStructure,
+            beatsPerBar: controller.statedBeatsPerBar,
+            onChanged: controller.setPhraseStructureText,
+          ),
+        ),
+      FieldGrid(
+        minChildWidth: 150,
+        children: [
+          _meterField(l10n),
+          if (formHasBeatsPerBar(controller.form)) _beatsPerBarField(l10n),
+        ],
+      ),
+      // The text stays for a structure the rows cannot write, such as one
+      // an English dance has named while it is being typed.
+      if (!freeForm && (!named || controller.phraseFocusNode.hasFocus)) ...[
+        const SizedBox(height: AppSpacing.md),
         TextFormField(
           key: const ValueKey('phrase-field'),
           controller: controller.phraseController,
@@ -1550,19 +1687,13 @@ class DanceEditorForm extends StatelessWidget {
             offersNamedPhrases: controller.offersNamedPhrases,
           ),
         ),
-      if (!controller.isFreeForm)
+      ],
+      if (!freeForm)
         LingoDiscouragedHint(
           controller: controller.phraseController,
           dialect: dialect,
           fieldKey: 'phrase',
         ),
-      // An English dance's tune is usually given with its meter and key, so
-      // they sit beside the phrase structure; other forms keep them in More
-      // details (ADR-006 §12.1, F3).
-      if (controller.showsCreditsUpFront) ...[
-        const SizedBox(height: AppSpacing.md),
-        _musicFields(context),
-      ],
     ];
   }
 
@@ -1677,14 +1808,6 @@ class DanceEditorForm extends StatelessWidget {
                 sheetSemanticLabel: l10n.danceEditorTagsLabel,
               ),
               const SizedBox(height: AppSpacing.md),
-              if (!controller.showsCreditsUpFront) ...[
-                _musicFields(context),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              if (!controller.showsSquareFieldsUpFront) ...[
-                ..._squareFields(context),
-                const SizedBox(height: AppSpacing.md),
-              ],
               FieldLabel(l10n.danceEditorTunesLabel),
               // An empty tune list here would otherwise read as "this dance has no
               // tunes", when the stored text could not be decoded and is being
