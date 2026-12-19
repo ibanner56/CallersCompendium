@@ -144,6 +144,8 @@ void main() {
     expect(find.text(_backupMessage), findsOneWidget);
     expect(find.byKey(const ValueKey('import-file-too-large')), findsNothing);
     expect(_pasteField(tester).controller!.text, isEmpty);
+    // Nor is it held as a chosen file (#3131).
+    expect(find.byKey(const ValueKey('import-chosen-file')), findsNothing);
   });
 
   // Mutation caught: a .txt/.md/.csv Choose-file branch without the backup cap
@@ -241,6 +243,8 @@ void main() {
       );
       expect(find.text(_backupMessage), findsOneWidget);
       expect(_pasteField(tester).controller!.text, isEmpty);
+      // Nor is it held as a chosen file (#3131).
+      expect(find.byKey(const ValueKey('import-chosen-file')), findsNothing);
     });
   }
 
@@ -272,6 +276,8 @@ void main() {
     expect(find.byKey(const ValueKey('import-url-error')), findsOneWidget);
     expect(find.text(_backupMessage), findsOneWidget);
     expect(_pasteField(tester).controller!.text, isEmpty);
+    // Nor is it held as a chosen file (#3131).
+    expect(find.byKey(const ValueKey('import-chosen-file')), findsNothing);
   });
 
   // A sink that records each caught error's call site (source), to check what

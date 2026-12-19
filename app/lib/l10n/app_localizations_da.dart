@@ -8364,6 +8364,47 @@ class AppLocalizationsDa extends AppLocalizations {
       'Hvis du forlader siden nu, kasseres den liste, du gennemgår, og de valg, du har truffet på den.';
 
   @override
+  String importReviewDiscardBodyImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The $count dances you already imported stay in your collection.',
+      one: 'The 1 dance you already imported stays in your collection.',
+    );
+    return 'If you leave now, the list you are reviewing and the choices you made on it are discarded. $_temp0';
+  }
+
+  @override
+  String importReviewAlreadyImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count already imported · leaving won\'t remove them',
+      one: '1 already imported · leaving won\'t remove it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewSelectedOnly(int count) {
+    return 'Review selected ($count)';
+  }
+
+  @override
+  String importReviewShowingSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Showing $count selected dances',
+      one: 'Showing 1 selected dance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewShowAll => 'Show all';
+
+  @override
   String get importReviewKeepReviewing => 'Fortsæt gennemgang';
 
   @override
@@ -9272,7 +9313,74 @@ class AppLocalizationsDa extends AppLocalizations {
   String get importDanceOrganiserEventUntitled => 'Dance Organiser-arrangement';
 
   @override
-  String get importReviewFileReady => 'Filen er klar.';
+  String importReviewChosenFileKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'share': 'Caller\'s Compendium share file',
+      'json': 'JSON file',
+      'usr': 'Caller\'s Companion file',
+      'mdb': 'Dance Organiser database',
+      'csv': 'Spreadsheet (CSV)',
+      'text': 'Text or Markdown file',
+      'other': 'File',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewChosenFileSizeKb(int size) {
+    final intl.NumberFormat sizeNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return '$sizeString KB';
+  }
+
+  @override
+  String importReviewChosenFileSizeMb(double size) {
+    final intl.NumberFormat sizeNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String sizeString = sizeNumberFormat.format(size);
+
+    return '$sizeString MB';
+  }
+
+  @override
+  String importReviewChosenFileDetails(String kind, String size) {
+    return '$kind · $size';
+  }
+
+  @override
+  String importReviewChosenFileDances(int dances) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances dances',
+      one: '1 dance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importReviewChosenFileDancesAndPrograms(int dances, int programs) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances dances',
+      one: '1 dance',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      programs,
+      locale: localeName,
+      other: '$programs programs',
+      one: '1 program',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String get importReviewChosenFileClear => 'Clear';
 
   @override
   String get importReviewGenericSubtitle =>

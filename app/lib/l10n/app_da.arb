@@ -8998,10 +8998,6 @@
   "@importDanceOrganiserEventUntitled": {
     "x-sourceSha256": "3fab154e49b3e28d43c6c54c4d85a6f1312aac6143404bac451686eb9198d7b7"
   },
-  "importReviewFileReady": "Filen er klar.",
-  "@importReviewFileReady": {
-    "x-sourceSha256": "3b785af06b03677999e52f1303cf130749e038d707c0a5e707dbb42384623d97"
-  },
   "importReviewGenericSubtitle": "Vælg en fil, indsæt dens indhold, eller hent den fra en URL. Intet tilføjes til din samling, før du bekræfter.",
   "@importReviewGenericSubtitle": {
     "x-sourceSha256": "d54f8d39c19f7ed3fea3e7892447ba7510c9137facf9aaa9e560bad89212e96c"

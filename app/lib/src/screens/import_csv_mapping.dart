@@ -193,6 +193,23 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
         : auto;
   }
 
+  /// [csvColumnExamples] for the rows and header choice it was worked out
+  /// from, so a change of mapping does not scan a large file again.
+  (List<List<String>>, bool, List<List<String>>)? _examplesMemo;
+
+  List<List<String>> _columnExamples(List<List<String>> dataRows) {
+    if (_examplesMemo case (
+      final rows,
+      final hasHeader,
+      final examples,
+    ) when identical(rows, _rows) && hasHeader == _hasHeader) {
+      return examples;
+    }
+    final examples = csvColumnExamples(dataRows, _columns.length);
+    _examplesMemo = (_rows, _hasHeader, examples);
+    return examples;
+  }
+
   /// The rows that hold dances: past the header, and not blank.
   List<List<String>> get _dataRows => [
     for (final row in _hasHeader ? _rows.skip(1) : _rows)
@@ -267,6 +284,7 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
     final fieldsById = {for (final f in widget.fields) f.id: f};
     final error = _error;
     final dataRows = _dataRows;
+    final examples = _columnExamples(dataRows);
     final formAsked = _formAsked(dataRows);
     final formSettled = !formAsked || _defaultForm != null;
     return ListView(
@@ -370,10 +388,7 @@ class _CsvMappingStepState extends State<CsvMappingStep> {
               key: ValueKey('csv-column-row-$i'),
               index: i,
               name: _columnName(l10n, i),
-              samples: [
-                for (final row in dataRows.take(3))
-                  if (i < row.length && row[i].trim().isNotEmpty) row[i].trim(),
-              ],
+              samples: i < examples.length ? examples[i] : const [],
               value: _columns[i],
               choices: [
                 ...csvTargetChoices(widget.fields),
@@ -503,6 +518,7 @@ class _ColumnRow extends StatelessWidget {
           Text(name, style: theme.textTheme.labelLarge),
           if (samples.isNotEmpty)
             Text(
+              key: ValueKey('csv-column-$index-example'),
               samples.map((s) => s.replaceAll('\n', ' / ')).join(' · '),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

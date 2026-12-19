@@ -148,9 +148,9 @@ void main() {
     );
     await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
-    final titles = (await tester.runAsync(repos.dances.listAll))!
-        .map((d) => d.title)
-        .toList();
+    final titles = (await tester.runAsync(
+      repos.dances.listAll,
+    ))!.map((d) => d.title).toList();
     expect(titles, ['Rory']);
   });
 }

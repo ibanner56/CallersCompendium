@@ -1614,6 +1614,9 @@ void main() {
       await _pump(tester, repos, payload: 'not json at all');
       await tester.tap(find.byKey(const ValueKey('import-choose-file')));
       await tester.pumpAndSettle();
+      // A chosen file switches the box off until it is cleared (#3131).
+      await tester.tap(find.byKey(const ValueKey('import-chosen-file-clear')));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('import-paste-field')),
         'hello',
@@ -6930,7 +6933,12 @@ void main() {
         await pumpWithPicker(tester, repos, originalPayload);
         await tester.tap(find.byKey(const ValueKey('import-choose-file')));
         await tester.pumpAndSettle();
-        // Overwrite the paste field (simulates the user editing after pick).
+        // Clear the chosen file, which switches the box off while it is held
+        // (#3131), then paste over it (simulates the user editing after pick).
+        await tester.tap(
+          find.byKey(const ValueKey('import-chosen-file-clear')),
+        );
+        await tester.pumpAndSettle();
         await tester.enterText(
           find.byKey(const ValueKey('import-paste-field')),
           editedPayload,
@@ -7076,6 +7084,13 @@ void main() {
     );
 
     Future<void> edit(WidgetTester tester, String text) async {
+      // A chosen file is held apart and switches the box off until it is
+      // cleared (#3131).
+      final clear = find.byKey(const ValueKey('import-chosen-file-clear'));
+      if (clear.evaluate().isNotEmpty) {
+        await tester.tap(clear);
+        await tester.pumpAndSettle();
+      }
       await tester.enterText(
         find.byKey(const ValueKey('import-paste-field')),
         text,

@@ -88,7 +88,10 @@ void main() {
   testWidgets('a chosen file is described, not pasted into the box, and '
       'still imports', (tester) async {
     final json = _archive([_dance('a', 'Rory'), _dance('b', 'Anna')]);
-    final repos = await _pump(tester, filePicker: _file('my dances.json', json));
+    final repos = await _pump(
+      tester,
+      filePicker: _file('my dances.json', json),
+    );
     await _choose(tester);
 
     expect(_pasteField(tester).controller!.text, isEmpty);
@@ -103,9 +106,9 @@ void main() {
     expect(find.text('Anna'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('import-commit-button')));
     await tester.pumpAndSettle();
-    final titles = (await tester.runAsync(repos.dances.listAll))!
-        .map((d) => d.title)
-        .toSet();
+    final titles = (await tester.runAsync(
+      repos.dances.listAll,
+    ))!.map((d) => d.title).toSet();
     expect(titles, {'Rory', 'Anna'});
   });
 
