@@ -406,7 +406,7 @@ void main() {
         Dance(id: 'd1', title: 'Contra', createdAt: _now, updatedAt: _now),
       );
       await _pump(tester, repos, danceId: 'd1');
-      // Another form keeps its meter and key in More details.
+      // Not in More details either, where another form once kept its music.
       final more = find.byKey(const ValueKey('more-details-tile'));
       await tester.ensureVisible(more);
       await tester.tap(more);
@@ -479,7 +479,8 @@ void main() {
       await tester.ensureVisible(more);
       await tester.tap(more);
       await tester.pumpAndSettle();
-      // The Meter field is there, in More details, so the panel was read.
+      // The Meter field is there, in the Phrase structure panel, so the
+      // fields were built and searched.
       expect(
         find.byKey(const ValueKey('meter-field'), skipOffstage: false),
         findsOneWidget,
@@ -487,6 +488,200 @@ void main() {
       expect(
         find.byKey(const ValueKey('beats-per-bar-field'), skipOffstage: false),
         findsNothing,
+      );
+    });
+  });
+
+  group('the Phrase structure panel', () {
+    final phraseSummary = find.byKey(
+      const ValueKey('phrase-structure-summary'),
+    );
+    final phraseTile = find.byKey(const ValueKey('phrase-structure-tile'));
+
+    testWidgets('folds to the labels and beats of the structure, and opens '
+        'to its fields', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(id: 'd1', title: 'Contra', createdAt: _now, updatedAt: _now),
+      );
+      await _pump(tester, repos, danceId: 'd1');
+      await openDanceEditorSetup(tester, phraseStructure: false);
+      expect(tester.widget<Text>(phraseSummary).data, 'A1 A2 B1 B2 · 64 beats');
+      expect(find.byKey(const ValueKey('meter-field')), findsNothing);
+      expect(find.byKey(const ValueKey('phrase-rows')), findsNothing);
+
+      await openDanceEditorPhraseStructure(tester);
+      for (final key in ['phrase-rows', 'meter-field', 'phrase-field']) {
+        expect(
+          find.descendant(of: phraseTile, matching: find.byKey(ValueKey(key))),
+          findsOneWidget,
+          reason: key,
+        );
+      }
+      // Open, the summary gives way to the rows' own line.
+      expect(phraseSummary, findsNothing);
+      expect(find.byKey(const ValueKey('phrase-rows-summary')), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('phrase-row-0-phrases')),
+        '6',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Phrase structure').first);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(phraseSummary).data,
+        'A1 A2 B1 B2 C1 C2 · 96 beats',
+      );
+    });
+
+    testWidgets("folds an English dance's named phrases to their labels, "
+        'and text that does not read to the text', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(
+          id: 'd1',
+          title: 'Named',
+          form: DanceForm.ecd,
+          phraseStructure: 'A:2*4*2 + B:1*8*2',
+          createdAt: _now,
+          updatedAt: _now,
+        ),
+      );
+      await _pump(tester, repos, danceId: 'd1');
+      await openDanceEditorSetup(tester, phraseStructure: false);
+      expect(tester.widget<Text>(phraseSummary).data, 'A1 A2 B · 32 beats');
+
+      await openDanceEditorPhraseStructure(tester);
+      // Named, the rows give way to the named phrases.
+      expect(find.byKey(const ValueKey('named-phrases')), findsOneWidget);
+      expect(find.byKey(const ValueKey('phrase-rows')), findsNothing);
+      expect(find.byKey(const ValueKey('phrase-field')), findsNothing);
+      await tester.tap(find.text('Phrase structure').first);
+      await tester.pumpAndSettle();
+
+      // A contra dance's text that does not read shows as typed.
+      await repos.dances.create(
+        Dance(id: 'd2', title: 'Contra', createdAt: _now, updatedAt: _now),
+      );
+      await _pump(tester, repos, danceId: 'd2');
+      await openDanceEditorSetup(tester);
+      await tester.enterText(
+        find.byKey(const ValueKey('phrase-field')),
+        '2*8*2 +',
+      );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Phrase structure').first);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(phraseSummary).data, '2*8*2 +');
+    });
+
+    testWidgets('folded inside an open setup panel, its fields leave the '
+        'focus order, and open, they rejoin it', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(id: 'd1', title: 'Contra', createdAt: _now, updatedAt: _now),
+      );
+      await _pump(tester, repos, danceId: 'd1');
+      await openDanceEditorSetup(tester, phraseStructure: false);
+      List<FocusNode> nodes() => tester
+          .widgetList<EditableText>(
+            find.descendant(
+              of: find.byKey(
+                const ValueKey('phrase-structure-tile'),
+                skipOffstage: false,
+              ),
+              matching: find.byType(EditableText, skipOffstage: false),
+              skipOffstage: false,
+            ),
+          )
+          .map((field) => field.focusNode)
+          .toList();
+      // The rows' three fields, the Meter and the phrase structure's text.
+      expect(nodes(), hasLength(5));
+      for (final node in nodes()) {
+        expect(node.canRequestFocus, isFalse);
+      }
+      // The setup panel's own fields outside it still take focus.
+      final formationDetail = tester.widget<EditableText>(
+        find.descendant(
+          of: find.byKey(const ValueKey('formation-detail-field')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(formationDetail.focusNode.canRequestFocus, isTrue);
+
+      await openDanceEditorPhraseStructure(tester);
+      for (final node in nodes()) {
+        expect(node.canRequestFocus, isTrue);
+      }
+    });
+
+    testWidgets('says Free form for free-form patter, which has only its '
+        'Meter', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(
+          id: 'd1',
+          title: 'Patter',
+          form: DanceForm.square,
+          squareKind: SquareKind.patter,
+          freeForm: true,
+          createdAt: _now,
+          updatedAt: _now,
+        ),
+      );
+      await _pump(tester, repos, danceId: 'd1');
+      await openDanceEditorSetup(tester, phraseStructure: false);
+      expect(tester.widget<Text>(phraseSummary).data, 'Free form');
+      await openDanceEditorPhraseStructure(tester);
+      expect(find.byKey(const ValueKey('meter-field')), findsOneWidget);
+      expect(find.byKey(const ValueKey('phrase-rows')), findsNothing);
+      expect(find.byKey(const ValueKey('phrase-field')), findsNothing);
+    });
+
+    testWidgets('a failed Save opens it, and the setup panel, at the '
+        'message of a field folded inside it', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(id: 'd1', title: 'Contra', createdAt: _now, updatedAt: _now),
+      );
+      const size = Size(1200, 700);
+      await _pump(tester, repos, danceId: 'd1', size: size);
+      await openDanceEditorSetup(tester);
+      final phrase = find.byKey(const ValueKey('phrase-field'));
+      await tester.enterText(phrase, '2*8*2 +');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      // Both panels folded again, the inner one first.
+      for (final title in [
+        'Phrase structure',
+        'Credits, formation and music',
+      ]) {
+        final header = find.text(title).first;
+        await tester.ensureVisible(header);
+        await tester.pumpAndSettle();
+        await tester.tap(header);
+        await tester.pumpAndSettle();
+      }
+      expect(_summary, findsOneWidget);
+      expect(phrase, findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining("Couldn't save the dance"), findsNothing);
+      expect(phrase, findsOneWidget, reason: 'both panels opened');
+      expect(tester.state<FormFieldState<String>>(phrase).hasError, isTrue);
+      final rect = tester.getRect(phrase);
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.bottom, lessThanOrEqualTo(size.height));
+      expect(
+        (await tester.runAsync(
+          () => repos.dances.getById('d1'),
+        ))!.phraseStructure.raw,
+        '',
       );
     });
   });

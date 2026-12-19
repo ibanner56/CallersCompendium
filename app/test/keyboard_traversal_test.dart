@@ -778,6 +778,10 @@ Future<void> _openTile(
     300,
     scrollable: find.byType(Scrollable).first,
   );
+  // `scrollUntilVisible` stops once any of the tile shows, which can leave
+  // its header's centre, where the tap lands, below the window.
+  await tester.ensureVisible(tile);
+  await tester.pumpAndSettle();
   await tester.tap(tile);
   await tester.pumpAndSettle();
   // Guards against walking a tile that did not open.

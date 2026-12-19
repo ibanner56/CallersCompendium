@@ -3864,15 +3864,17 @@ void main() {
         expect(await savedStructure(tester, repos), '8*8*2');
       });
 
-      testWidgets('an English dance keeps its named phrases and gets no '
-          'rows', (tester) async {
+      testWidgets('an English dance gets the rows too, and the offer to '
+          'name its phrases', (tester) async {
         final repos = await ecdDance();
         await _pumpEditor(tester, repos, danceId: 'd3');
         expect(
           find.byKey(const ValueKey('named-phrases-start')),
           findsOneWidget,
         );
-        expect(find.byKey(const ValueKey('phrase-rows')), findsNothing);
+        expect(find.byKey(const ValueKey('phrase-rows')), findsOneWidget);
+        await setRow(tester, 0, 'phrases', '6');
+        expect(await savedStructure(tester, repos), '6*8*2');
       });
 
       testWidgets('changing an English dance to contra shows its phrases as '
@@ -4005,6 +4007,73 @@ void main() {
       expect(saved.interpreterIds, ['pat']);
       expect(saved.authorIds, ['playford']);
       expect(saved.composedOn, PartialDate(1695));
+    });
+
+    testWidgets('an English dance has its Barnes reference under its '
+        'credits, its key and tempo above its phrase structure, and its '
+        'Meter and Counted in inside it', (tester) async {
+      final repos = await withEcdDance();
+      await _pumpEditor(tester, repos, danceId: 'd1');
+
+      Finder byKey(String key) => find.byKey(ValueKey(key));
+      final phraseTile = byKey('phrase-structure-tile');
+      bool inPhraseTile(String key) => find
+          .descendant(of: phraseTile, matching: byKey(key))
+          .evaluate()
+          .isNotEmpty;
+
+      final barnes = tester.getRect(byKey('barnes-reference-field'));
+      final authors = tester.getRect(byKey('authors-credit-line'));
+      final interpreters = tester.getRect(byKey('interpreters-credit-line'));
+      // Directly under both credit lines, as wide as the two together.
+      expect(barnes.top, greaterThanOrEqualTo(authors.bottom));
+      expect(barnes.top, greaterThanOrEqualTo(interpreters.bottom));
+      expect(barnes.left, authors.left);
+      expect(barnes.right, interpreters.right);
+      expect(
+        barnes.bottom,
+        lessThanOrEqualTo(tester.getRect(byKey('form-field')).top),
+      );
+
+      final tile = tester.getRect(phraseTile);
+      for (final key in ['musical-key-field', 'tempo-field']) {
+        expect(inPhraseTile(key), isFalse, reason: key);
+        expect(
+          tester.getRect(byKey(key)).bottom,
+          lessThanOrEqualTo(tile.top),
+          reason: key,
+        );
+        expect(
+          tester.getRect(byKey(key)).top,
+          greaterThanOrEqualTo(tester.getRect(byKey('improper-field')).bottom),
+          reason: key,
+        );
+      }
+      for (final key in [
+        'phrase-rows',
+        'named-phrases-start',
+        'meter-field',
+        'beats-per-bar-field',
+        'phrase-field',
+      ]) {
+        expect(inPhraseTile(key), isTrue, reason: key);
+      }
+      // None of them is left in More details.
+      await _expandMoreDetails(tester);
+      final moreDetails = byKey('more-details-tile');
+      for (final key in [
+        'barnes-reference-field',
+        'musical-key-field',
+        'tempo-field',
+        'meter-field',
+        'beats-per-bar-field',
+      ]) {
+        expect(
+          find.descendant(of: moreDetails, matching: byKey(key)),
+          findsNothing,
+          reason: key,
+        );
+      }
     });
 
     testWidgets("a square's own fields sit up front for a square, and the "
@@ -4263,15 +4332,45 @@ void main() {
       );
     });
 
-    testWidgets('another form does not offer the free-form switch', (
-      tester,
-    ) async {
+    testWidgets("another form shows none of a square's own fields, and "
+        'keeps the ones it has on save', (tester) async {
       final repos = openTestRepositories();
-      await repos.dances.create(_dance(id: 'd1', title: 'Contra'));
+      await repos.dances.create(
+        _dance(id: 'd1', title: 'Contra').copyWith(
+          squareKind: SquareKind.breakPart,
+          repeatOrder: SquareRepeatOrder.other,
+          repeatOrderText: 'Heads once',
+          newPartner: SquareNewPartner.corner,
+          singing: true,
+        ),
+      );
       await _pumpEditor(tester, repos, danceId: 'd1');
       await _expandMoreDetails(tester);
-      expect(find.byKey(const ValueKey('square-kind-field')), findsOneWidget);
-      expect(find.byKey(const ValueKey('free-form-field')), findsNothing);
+      for (final key in [
+        'square-kind',
+        'free-form',
+        'repeat-order',
+        'repeat-order-text',
+        'new-partner',
+        'singing',
+      ]) {
+        expect(
+          find.byKey(ValueKey('$key-field'), skipOffstage: false),
+          findsNothing,
+          reason: key,
+        );
+      }
+
+      await tester.enterText(find.byKey(const ValueKey('title-field')), 'C2');
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+      final saved = (await repos.dances.getById('d1'))!;
+      expect(saved.title, 'C2');
+      expect(saved.squareKind, SquareKind.breakPart);
+      expect(saved.repeatOrder, SquareRepeatOrder.other);
+      expect(saved.repeatOrderText, 'Heads once');
+      expect(saved.newPartner, SquareNewPartner.corner);
+      expect(saved.singing, isTrue);
     });
 
     testWidgets('only a main part offers the singing call box', (tester) async {
@@ -4286,18 +4385,6 @@ void main() {
 
       expect(find.byKey(const ValueKey('square-kind-field')), findsOneWidget);
       expect(find.byKey(const ValueKey('singing-field')), findsNothing);
-    });
-
-    testWidgets("another form keeps a square's own fields in More details", (
-      tester,
-    ) async {
-      final repos = openTestRepositories();
-      await repos.dances.create(_dance(id: 'd1', title: 'Contra'));
-      await _pumpEditor(tester, repos, danceId: 'd1');
-
-      expect(find.byKey(const ValueKey('square-kind-field')), findsNothing);
-      await _expandMoreDetails(tester);
-      expect(find.byKey(const ValueKey('square-kind-field')), findsOneWidget);
     });
 
     testWidgets('other titles and the Barnes reference load, and save '
@@ -4570,24 +4657,53 @@ void main() {
       expect(saved.composedOn, PartialDate(1695, 3, 14));
     });
 
-    testWidgets('a contra dance keeps them in More details, with no '
-        'improper chip', (tester) async {
+    testWidgets('a contra dance keeps its credits in More details, its '
+        'Meter with its phrase structure, and no key, tempo, Barnes '
+        'reference or improper chip', (tester) async {
       final repos = openTestRepositories();
       await repos.dances.create(
-        _dance(id: 'd1', title: 'Original').copyWith(meter: '2/4'),
+        _dance(
+          id: 'd1',
+          title: 'Original',
+        ).copyWith(meter: '2/4', musicalKey: 'G major'),
       );
       await _pumpEditor(tester, repos, danceId: 'd1');
 
-      expect(find.byKey(const ValueKey('improper-field')), findsNothing);
-      expect(find.byKey(const ValueKey('meter-field')), findsNothing);
+      final meter = find.byKey(const ValueKey('meter-field'));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('phrase-structure-tile')),
+          matching: meter,
+        ),
+        findsOneWidget,
+      );
+      expect(tester.widget<TextFormField>(meter).controller?.text, '2/4');
       expect(find.byKey(const ValueKey('interpreter-field')), findsNothing);
 
       await _expandMoreDetails(tester);
-      expect(find.byKey(const ValueKey('improper-field')), findsNothing);
-      final meter = find.byKey(const ValueKey('meter-field'));
-      expect(tester.widget<TextFormField>(meter).controller?.text, '2/4');
+      for (final key in [
+        'improper',
+        'musical-key',
+        'tempo',
+        'barnes-reference',
+        'beats-per-bar',
+      ]) {
+        expect(
+          find.byKey(ValueKey('$key-field'), skipOffstage: false),
+          findsNothing,
+          reason: key,
+        );
+      }
       expect(find.byKey(const ValueKey('interpreter-field')), findsOneWidget);
       expect(find.byKey(const ValueKey('interpreted-on-year')), findsOneWidget);
+
+      // The key it has is kept, not cleared: only the field is gone.
+      await tester.enterText(meter, '6/8');
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+      final saved = (await repos.dances.getById('d1'))!;
+      expect(saved.meter, '6/8');
+      expect(saved.musicalKey, 'G major');
     });
 
     testWidgets('a date half entered keeps its text when a change of form '
