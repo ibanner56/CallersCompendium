@@ -228,12 +228,12 @@ list (text)**, **Copy set list**, or **Export / print PDF**, the app asks
 In the PDF, a dance's card that fits on one page is never split: when it would
 run past the bottom of a page, the whole card starts on the next one. A card
 longer than a page continues on the next page under the dance's title with
-"(continued)", so you can always tell whose figures you're reading. When the
-break falls among its figures, it comes between two figures, and at least two
-of them carry over; it can also fall after the figures, or partway through
-long calling notes or a walkthrough. A phrase label (such as *B1*) stays on
-the same page as the figure under it, in a single dance's PDF too, unless that
-figure's note alone is nearly a page long.
+"(continued)", so you can always tell whose figures you're reading. It breaks
+between two figures, carrying at least two of them over, or after its figures.
+A phrase label (such as *B1*) stays on the same page as the figure under it, in
+a single dance's PDF too. Only very long text can break elsewhere: figure notes
+long enough that two figures no longer fit on one page, and calling notes or a
+walkthrough longer than a page.
 
 A program's [times](./programs.md#times) appear in the set list too: the
 dance's start and end beside the date, such as "7:30 PM–10:30 PM", with

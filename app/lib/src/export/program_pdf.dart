@@ -335,13 +335,13 @@ Future<Uint8List> buildProgramPdf(
             resolvedDanceLabels,
             labels,
             width: pageFormat.availableWidth,
-            availableHeightFor: (title) =>
+            availableHeightFor: (String? title) =>
                 pageFormat.availableHeight -
                 pdfMeasuredHeight(
                   context,
                   pdfRunningHeaderContent(
                     runningTitle,
-                    continued: labels.continued(title),
+                    continued: title == null ? null : labels.continued(title),
                   ),
                   pageFormat.availableWidth,
                 ) -
@@ -573,8 +573,10 @@ List<FigureRow> _appendixFigureRows(
 ///   on a page is laid out line by line instead, as before #3132.
 ///
 /// [context] is the [pw.MultiPage] build context, used to measure each card at
-/// [width] against [availableHeightFor] its title: the page's height for
-/// content, less a header that repeats that title and the footer.
+/// [width] against [availableHeightFor]: the page's height for content, less
+/// the footer and the header, one that repeats the card's title for its
+/// groups, and a plain one (`null`) for the whole card. A whole card is never
+/// placed under a "continued" title: the card before it has ended by then.
 List<pw.Widget> _paginatedAppendix(
   pw.Context context,
   List<pw.Widget> Function() lead,
@@ -584,7 +586,7 @@ List<pw.Widget> _paginatedAppendix(
   DanceExportLabels danceLabels,
   ProgramExportLabels labels, {
   required double width,
-  required double Function(String title) availableHeightFor,
+  required double Function(String? title) availableHeightFor,
   required PdfContinuation continuation,
   bool canonicalizeDiscouragedTerms = false,
   PdfLayoutProbe? probe,
@@ -638,7 +640,12 @@ List<pw.Widget> _paginatedAppendix(
       withLead ? lead() : const [],
       mergeLastTwo: mergeLastTwo,
     );
-    if (fitter.fits([for (final g in measuredGroups) ...g])) {
+    final wholeCard = PdfBlockFitter(
+      context,
+      width: width,
+      available: availableHeightFor(null),
+    );
+    if (wholeCard.fits([for (final g in measuredGroups) ...g])) {
       widgets.add(pdfKeepTogether([for (final g in groups) ...g]));
       continue;
     }
