@@ -353,6 +353,7 @@ Future<Uint8List> buildProgramPdf(
                 // Rounding slack: a block measured as fitting must fit.
                 1,
             continuation: continuation,
+            numbers: appendixSetListNumbers(program),
             canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
             probe: layoutProbe,
           ),
@@ -381,6 +382,7 @@ List<pw.Widget> programAppendixWidgets(
   DanceExportLabels danceLabels,
   ProgramExportLabels labels, {
   bool canonicalizeDiscouragedTerms = false,
+  Map<String, int> numbers = const {},
 }) => [
   for (final (index, entry) in cards.indexed)
     if (_appendixCardParts(
@@ -395,6 +397,7 @@ List<pw.Widget> programAppendixWidgets(
           ),
           danceLabels,
           labels,
+          number: numbers[entry.dance.id],
         )
         case final parts?)
       ...parts.all,
@@ -436,6 +439,7 @@ _AppendixCardParts? _appendixCardParts(
   List<FigureRow> rows,
   DanceExportLabels danceLabels,
   ProgramExportLabels labels, {
+  int? number,
   PdfLayoutProbe? probe,
 }) {
   final dance = entry.dance;
@@ -454,9 +458,14 @@ _AppendixCardParts? _appendixCardParts(
               content.hook != null ||
               content.sourceLines.isNotEmpty));
   if (!hasBody) return null;
+  // An alternate keeps its label; a planned dance takes its set-list number,
+  // written as the set list writes it (`setListPrimaryLine`), so the card can
+  // be matched to its line (maintainer ruling on #3132, 2026-12-19).
   final titlePrefix = entry.isAlternate
       ? labels.labelled(labels.alternate)
-      : '';
+      : number == null
+      ? ''
+      : '$number. ';
   final title = '$titlePrefix${dance.title.trim()}';
   final head = <pw.Widget>[
     pw.SizedBox(height: 10),
@@ -532,6 +541,25 @@ _AppendixCardParts? _appendixCardParts(
   return _AppendixCardParts(title, head, figures, tail);
 }
 
+/// Each dance's set-list number in [program], for its figure-appendix card:
+/// the number of the first planned-dance slot ([ProgramSlot.isPlannedDance])
+/// that holds it, counted as the set list counts ([setListPrimaryLine]). The
+/// appendix prints a dance once, so a dance in two slots takes its first
+/// slot's number (agent's call on #3132). A dance only in an alternate slot
+/// has none.
+@visibleForTesting
+Map<String, int> appendixSetListNumbers(Program program) {
+  final numbers = <String, int>{};
+  var n = 0;
+  for (final group in program.outputGrouped) {
+    final primary = group.primary;
+    if (!primary.isPlannedDance) continue;
+    n++;
+    if (primary.danceId case final id?) numbers.putIfAbsent(id, () => n);
+  }
+  return numbers;
+}
+
 /// [entry]'s figure table, in its own dance's dialect.
 List<FigureRow> _appendixFigureRows(
   ProgramAppendixCard entry,
@@ -588,6 +616,7 @@ List<pw.Widget> _paginatedAppendix(
   required double width,
   required double Function(String? title) availableHeightFor,
   required PdfContinuation continuation,
+  Map<String, int> numbers = const {},
   bool canonicalizeDiscouragedTerms = false,
   PdfLayoutProbe? probe,
 }) {
@@ -608,6 +637,7 @@ List<pw.Widget> _paginatedAppendix(
       rows,
       danceLabels,
       labels,
+      number: numbers[entry.dance.id],
       probe: probe,
     );
     // Every group is measured on a twin built for measuring: a spanning text
