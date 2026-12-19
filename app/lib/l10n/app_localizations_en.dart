@@ -4039,7 +4039,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String backupFileUnreadable(String size) {
-    return 'This file doesn\'t look like a readable backup ($size MB). Replacing will tell you why if it can\'t be restored.';
+    return 'This file can\'t be restored: it isn\'t a backup this app can read ($size MB). Choose another file.';
   }
 
   @override

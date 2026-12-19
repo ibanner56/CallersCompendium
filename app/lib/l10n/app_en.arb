@@ -5091,9 +5091,9 @@
       }
     }
   },
-  "backupFileUnreadable": "This file doesn't look like a readable backup ({size} MB). Replacing will tell you why if it can't be restored.",
+  "backupFileUnreadable": "This file can't be restored: it isn't a backup this app can read ({size} MB). Choose another file.",
   "@backupFileUnreadable": {
-    "description": "Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not valid, or failed its integrity check). The Replace button stays enabled; the restore itself explains the refusal and leaves data unchanged. 'MB' is the megabyte unit.",
+    "description": "Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not a backup, damaged, or not valid). The Replace button is off for it (#3122), so the summary says the file is refused and why. A file that failed its integrity check has its own summary (backupFileIntegrityFailed). 'MB' is the megabyte unit.",
     "placeholders": {
       "size": {
         "type": "String",

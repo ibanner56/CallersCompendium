@@ -6259,10 +6259,10 @@ abstract class AppLocalizations {
   /// **'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ({size} MB). Choose another file.'**
   String backupFileIntegrityFailed(String size);
 
-  /// Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not valid, or failed its integrity check). The Replace button stays enabled; the restore itself explains the refusal and leaves data unchanged. 'MB' is the megabyte unit.
+  /// Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not a backup, damaged, or not valid). The Replace button is off for it (#3122), so the summary says the file is refused and why. A file that failed its integrity check has its own summary (backupFileIntegrityFailed). 'MB' is the megabyte unit.
   ///
   /// In en, this message translates to:
-  /// **'This file doesn\'t look like a readable backup ({size} MB). Replacing will tell you why if it can\'t be restored.'**
+  /// **'This file can\'t be restored: it isn\'t a backup this app can read ({size} MB). Choose another file.'**
   String backupFileUnreadable(String size);
 
   /// Button in the restore-from-backup dialog that forgets the chosen backup file so another file can be chosen or text pasted.
