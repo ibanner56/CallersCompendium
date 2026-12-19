@@ -7210,6 +7210,10 @@
   "@performAdjustProgram": {
     "x-sourceSha256": "8a58898c33e554a56303a9eb4dd4c4639f38be9b2f7e10054f038fecfd620e86"
   },
+  "performAdjustKeepsCaption": "閉じても変更は保持 · まとめて元に戻せます",
+  "@performAdjustKeepsCaption": {
+    "x-sourceSha256": "e17de6908f8537b09801b3c452fb3d2aee9c25fc19673c82e87b8afc9a0d953e"
+  },
   "performCurrentSlotSection": "現在のスロット",
   "@performCurrentSlotSection": {
     "x-sourceSha256": "53d11c90b11ca8438374a1d9980f652a1858cfe6558e9c60794c7bd95586ea7b"
@@ -7357,6 +7361,10 @@
   "performDanceStartUsed": "ダンス開始済み — タップで取り消し",
   "@performDanceStartUsed": {
     "x-sourceSha256": "df3731aa1e3f5c58ae6888723a837fcd8e88af4f6475c48b3ce532aa30605d37"
+  },
+  "performDanceStartCaption": "計時のみ",
+  "@performDanceStartCaption": {
+    "x-sourceSha256": "6456b58f2d6ca7d4faa2ab0ba81e442f21db85d7f5b5011b97ad259665143455"
   },
   "performWalkthroughActual": "ウォークスルー {actual}{direction, select, over{ (+{delta})} under{ (−{delta})} other{（予定どおり）}}",
   "@performWalkthroughActual": {

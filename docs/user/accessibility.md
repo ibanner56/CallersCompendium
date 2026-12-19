@@ -205,9 +205,9 @@ Ctrl-N and Ctrl-, take you out of whatever page you're on, and so does Ctrl-F
 from a Settings section page, which goes back to the Settings search bar. If
 that page is an editor with unsaved changes, it asks about them first; answer,
 then press the keys again. They do nothing while a dialog is open. While
-performing, Ctrl-N, Ctrl-F and Ctrl-, do nothing, and Esc closes an open
-walkthrough when you are calling a program and otherwise only leaves full screen
-(see below); Ctrl-W and a mouse's Back button leave Perform as the back button
+performing, Ctrl-N, Ctrl-F and Ctrl-, do nothing, and Esc closes an open panel,
+then the walkthrough, then leaves full screen, and never leaves Perform
+([Leaving Perform](./perform.md#leaving-perform)); Ctrl-W and a mouse's Back button leave Perform as the back button
 does, asking first while **Confirm before leaving Perform mode** is on
 ([Settings ▸ Program ▸ Perform mode](./settings.md#perform-mode)).
 
@@ -250,11 +250,13 @@ keys only scroll a long card.
 These work alongside the on-screen next and previous controls and the large edge
 zones, so you can use whichever suits you. On a computer, **F11** (**Ctrl-Cmd-F**
 on macOS) takes Perform full screen and back, and **Esc** leaves full screen
-without leaving Perform. When you are calling a program and a dance's walkthrough overlay is
+without leaving Perform, once no panel or walkthrough is open. When you are calling a program and a dance's walkthrough overlay is
 open, those keys still change slot, and that closes the walkthrough. **Down**
 and **Page Down** scroll a long walkthrough to its end before they move on, as
 they do a long card, and **up** and **Page Up** scroll back to its top first.
-**Esc** closes the walkthrough without changing slot. The walkthrough's text
+**Esc** closes the walkthrough without changing slot, wherever the keyboard
+focus is in Perform, toolbar included, and so it does when you are performing a
+single dance. The walkthrough's text
 follows the card's text size, so A− and A+ change both.
 
 **Reordering without dragging.** Program slots and figures also offer **move-up**

@@ -149,6 +149,15 @@ class _PerformDanceScreenState extends State<PerformDanceScreen>
     _bodyFocus.requestFocus();
   }
 
+  /// Escape closes the walkthrough first ([PerformEscapeIntent]; #3130), as
+  /// it does in program Perform.
+  @override
+  bool closePerformOverlay() {
+    if (!_showWalkthrough || !_hasWalkthrough) return false;
+    _toggleWalkthrough();
+    return true;
+  }
+
   /// The body's focus, which the arrow and Page keys are handled under.
   final FocusNode _bodyFocus = FocusNode(debugLabel: 'perform-dance-body');
 

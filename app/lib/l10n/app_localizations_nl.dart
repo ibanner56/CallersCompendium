@@ -7392,6 +7392,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get performAdjustProgram => 'Programma aanpassen';
 
   @override
+  String get performAdjustKeepsCaption =>
+      'Sluiten bewaart deze wijzigingen · samen ongedaan maken';
+
+  @override
   String get performCurrentSlotSection => 'Huidig slot';
 
   @override
@@ -7594,6 +7598,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get performDanceStartUsed => 'Dans gestart — tik om ongedaan te maken';
+
+  @override
+  String get performDanceStartCaption => 'Alleen timing';
 
   @override
   String performWalkthroughActual(

@@ -1,0 +1,10 @@
+{
+  "id": "3130-perform-esc-captions",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "In Perform, Esc works the same whether you are calling a program or a single dance: each press closes the topmost panel, then the walkthrough, then leaves full screen. It never leaves Perform, wherever the keyboard focus is.",
+      "The dance-start button in program Perform is captioned \"Timing only\", and Adjust program says \"Closing keeps these changes · undo together\" once you have changed something."
+    ]
+  }
+}

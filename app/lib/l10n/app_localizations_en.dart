@@ -7313,6 +7313,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get performAdjustProgram => 'Adjust program';
 
   @override
+  String get performAdjustKeepsCaption =>
+      'Closing keeps these changes · undo together';
+
+  @override
   String get performCurrentSlotSection => 'Current slot';
 
   @override
@@ -7514,6 +7518,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get performDanceStartUsed => 'Dance started — tap to undo';
+
+  @override
+  String get performDanceStartCaption => 'Timing only';
 
   @override
   String performWalkthroughActual(

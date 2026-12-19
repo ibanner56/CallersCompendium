@@ -7414,6 +7414,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get performAdjustProgram => 'Programm anpassen';
 
   @override
+  String get performAdjustKeepsCaption =>
+      'Schließen behält diese Änderungen · gemeinsam rückgängig';
+
+  @override
   String get performCurrentSlotSection => 'Aktueller Slot';
 
   @override
@@ -7618,6 +7622,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get performDanceStartUsed =>
       'Tanz gestartet — zum Rückgängigmachen tippen';
+
+  @override
+  String get performDanceStartCaption => 'Nur Timing';
 
   @override
   String performWalkthroughActual(
