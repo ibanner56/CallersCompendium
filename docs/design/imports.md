@@ -244,7 +244,10 @@ this loop as in the parse loop, so a large batch does not freeze the UI.
   dialog, rather than one combined dialog (it reuses both existing questions
   unchanged); and a same-source identical dance the user picks from several
   gets the #811 question instead of the silent second copy a lone match gets,
-  since the user has just said it is that dance.
+  since the user has just said it is that dance. A dance deleted while the
+  choose dialog was open is not guessed at: the question is asked again
+  about the dances left. When every match looks alike, the dialog says none
+  can be chosen and offers only a new dance or Cancel.
 - **Seam for #686.** `confident`/`hasConfidentMatch` is deliberately exposed
   as plain data with no UI/behavior branching baked into `dedupe.dart` — issue
   #686 will layer a richer resolution (a figure-diff "variation?" prompt) on

@@ -891,11 +891,16 @@ void main() {
       expect(option('other'), findsNothing);
       // Nothing is left to choose, so the dialog does not ask for a choice.
       expect(
-        find.byKey(
-          const ValueKey('online-import-confident-match-none-offered'),
-        ),
-        findsOneWidget,
+        tester
+            .widget<Text>(
+              find.byKey(
+                const ValueKey('online-import-confident-match-none-offered'),
+              ),
+            )
+            .data,
+        contains('none of them can be chosen here'),
       );
+      expect(find.textContaining('Choose the one'), findsNothing);
       expect(
         find.byKey(const ValueKey('online-import-confident-match-withheld')),
         findsNothing,
