@@ -8944,7 +8944,7 @@
   },
   "programsAlternatePromoted": "{name} takes its place.",
   "@programsAlternatePromoted": {
-    "description": "Accessibility announcement appended after a primary slot is removed or moved, naming its first alternate, which becomes the primary in its place.",
+    "description": "Accessibility announcement appended after a primary slot is removed (cut), naming its first alternate, which becomes the primary in its place.",
     "placeholders": {
       "name": {
         "type": "String",

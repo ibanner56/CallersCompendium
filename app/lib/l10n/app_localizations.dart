@@ -10193,7 +10193,7 @@ abstract class AppLocalizations {
   /// **'Removed {name}.'**
   String programsRemovedSlot(String name);
 
-  /// Accessibility announcement appended after a primary slot is removed or moved, naming its first alternate, which becomes the primary in its place.
+  /// Accessibility announcement appended after a primary slot is removed (cut), naming its first alternate, which becomes the primary in its place.
   ///
   /// In en, this message translates to:
   /// **'{name} takes its place.'**
