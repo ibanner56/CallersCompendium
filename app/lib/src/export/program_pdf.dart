@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_layout_probe.dart';
 import 'pdf_page_furniture.dart';
 import 'program_figure_widgets.dart';
 import 'share_sanitization.dart';
@@ -192,6 +193,7 @@ Future<Uint8List> buildProgramPdf(
   Set<DanceShareField> fields = DanceShareField.allExceptTunes,
   PdfPageFormat pageFormat = PdfPageFormat.a4,
   Set<VenueContactField> includeVenueContact = const {},
+  @visibleForTesting PdfLayoutProbe? layoutProbe,
 }) async {
   final resolvedTheme = theme ?? await loadProgramPdfTheme();
   final doc = pw.Document(title: program.title, theme: resolvedTheme);
@@ -311,6 +313,7 @@ Future<Uint8List> buildProgramPdf(
             resolvedDanceLabels,
             labels,
             canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+            probe: layoutProbe,
           ),
         ],
       ],
@@ -338,9 +341,10 @@ List<pw.Widget> programAppendixWidgets(
   DanceExportLabels danceLabels,
   ProgramExportLabels labels, {
   bool canonicalizeDiscouragedTerms = false,
+  PdfLayoutProbe? probe,
 }) {
   final widgets = <pw.Widget>[];
-  for (final entry in cards) {
+  for (final (index, entry) in cards.indexed) {
     final dance = entry.dance;
     final content = entry.content;
     // A card needs something beneath its title: figures, or (with a built
@@ -367,6 +371,15 @@ List<pw.Widget> programAppendixWidgets(
         style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold),
       ),
     );
+    if (probe != null) {
+      widgets.add(
+        probe.mark(
+          PdfProbeKind.cardTitle,
+          '$titlePrefix${dance.title.trim()}',
+          card: index,
+        ),
+      );
+    }
     if (content != null) {
       for (final line in content.creditLines) {
         widgets.add(pw.Text(line, style: const pw.TextStyle(fontSize: 12)));
@@ -401,6 +414,8 @@ List<pw.Widget> programAppendixWidgets(
             ),
         danceLabels,
         canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        probe: probe,
+        card: index,
       ),
     );
     if (content != null) {

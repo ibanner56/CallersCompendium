@@ -2,6 +2,8 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_layout_probe.dart';
+
 /// Renders the figure table for [dance] as a list of [pw.Widget]s.
 ///
 /// Used by both [buildDancePdf] (as the main content of a single-dance card)
@@ -20,6 +22,8 @@ List<pw.Widget> buildFigureWidgets(
   Dialect dialect,
   DanceExportLabels labels, {
   bool canonicalizeDiscouragedTerms = false,
+  PdfLayoutProbe? probe,
+  int card = 0,
 }) {
   final widgets = <pw.Widget>[];
   final sectioned = deriveSections(
@@ -49,6 +53,11 @@ List<pw.Widget> buildFigureWidgets(
           ),
         ),
       );
+      if (probe != null) {
+        widgets.add(
+          probe.mark(PdfProbeKind.phraseHeading, sf.label, card: card),
+        );
+      }
       lastLabel = sf.label;
     }
     final text = canonicalizeDiscouragedTerms
@@ -80,6 +89,9 @@ List<pw.Widget> buildFigureWidgets(
         ),
       ),
     );
+    if (probe != null) {
+      widgets.add(probe.mark(PdfProbeKind.move, text, card: card));
+    }
     final note = sf.figure.note?.trim();
     if (note != null && note.isNotEmpty) {
       widgets.add(
@@ -100,6 +112,9 @@ List<pw.Widget> buildFigureWidgets(
           ),
         ),
       );
+      if (probe != null) {
+        widgets.add(probe.mark(PdfProbeKind.note, note, card: card));
+      }
     }
   }
   return widgets;

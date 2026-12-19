@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_layout_probe.dart';
 import 'pdf_page_furniture.dart';
 import 'program_figure_widgets.dart';
 import 'program_pdf.dart';
@@ -57,6 +58,7 @@ Future<Uint8List> buildDancePdf(
   Set<DanceShareField> fields = DanceShareField.allExceptTunes,
   List<String> sourceLines = const [],
   PdfPageFormat pageFormat = PdfPageFormat.a4,
+  @visibleForTesting PdfLayoutProbe? layoutProbe,
 }) async {
   final fig = renderer ?? FigureRenderer(shippedTaxonomies.anyForm);
   final resolvedTheme = theme ?? await loadProgramPdfTheme();
@@ -89,6 +91,7 @@ Future<Uint8List> buildDancePdf(
         dialect,
         labels,
         canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        probe: layoutProbe,
       ),
     ),
   );
@@ -107,6 +110,7 @@ List<pw.Widget> danceCardWidgets(
   Dialect dialect,
   DanceExportLabels labels, {
   bool canonicalizeDiscouragedTerms = false,
+  PdfLayoutProbe? probe,
 }) {
   pw.Widget heading(String text) => pw.Text(
     text,
@@ -143,6 +147,7 @@ List<pw.Widget> danceCardWidgets(
         content.dialect,
         labels,
         canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        probe: probe,
       ),
     ],
     if (content.callingNotes case final notes?) ...[
