@@ -453,10 +453,15 @@ DateTime Function(DateTime instant) callingHistoryToLocal = _toLocal;
 
 DateTime _toLocal(DateTime instant) => instant.toLocal();
 
-/// [records] gathered into one list per program, in the order each program
-/// first appears, so a program that holds the dance in several slots shows as
-/// one row (#3122 P6, maintainer ruling 2026-12-19). Each list keeps its
-/// records' order, so its first record is the one the history ordered first.
+/// [records] gathered into one list per program, so a program that holds the
+/// dance in several slots shows as one row (#3122 P6, maintainer ruling
+/// 2026-12-19). Each list keeps its records' order.
+///
+/// A group sits where the record its row shows ([callingHistoryRowRecord])
+/// sits in [records], which the history query has already ordered under the
+/// settings in force, so the dates the rows show stay in order: an undated
+/// program's unmarked slot, dated by the program's last edit, can sort
+/// ahead of the marked slot whose date the row shows.
 ///
 /// Only the rows are grouped: every count that reads the history (the venue
 /// summary, the half stats, the Collection's ×N) still counts each slot.
@@ -468,14 +473,25 @@ List<List<DanceCallingRecord>> groupCallingHistoryByProgram(
   for (final record in records) {
     (byProgram[record.programId] ??= []).add(record);
   }
-  return byProgram.values.toList(growable: false);
+  final position = {
+    for (final (i, record) in records.indexed) record.slotId: i,
+  };
+  final groups = byProgram.values.toList();
+  // Positions are distinct, one per slot, so the order is total.
+  groups.sort(
+    (a, b) => position[callingHistoryRowRecord(a).slotId]!.compareTo(
+      position[callingHistoryRowRecord(b).slotId]!,
+    ),
+  );
+  return List.unmodifiable(groups);
 }
 
 /// The record a program's row is read from: its first marked slot, else its
 /// first. Every slot shares the program's title, venue and event date, so
 /// this only decides the date of an undated program: when the dance was
 /// marked called there rather than when the program was last edited, which
-/// an unmarked slot reports and which sorts first.
+/// an unmarked slot reports. [groupCallingHistoryByProgram] places the row
+/// by this record's date.
 @visibleForTesting
 DanceCallingRecord callingHistoryRowRecord(List<DanceCallingRecord> slots) =>
     slots.firstWhere((r) => r.performedAt != null, orElse: () => slots.first);
