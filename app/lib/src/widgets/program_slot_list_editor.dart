@@ -7,6 +7,7 @@ import '../data/display_defaults.dart' show isProgramTemplateBreakText;
 import '../data/formation_colors_scope.dart';
 import '../data/set_list_color_coding_scope.dart';
 import '../search/facet_labels.dart';
+import '../theme/on_selection_fill.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_shapes.dart';
 import '../theme/app_spacing.dart';
@@ -1004,6 +1005,14 @@ class _SlotTile extends StatelessWidget {
     // surface, and several are unreadable on the fill (High contrast's
     // onSurface reads at 1.19:1 on its mint). The ALT, performed and rule
     // marks keep their text or icon, so colour is never the only cue.
+    // The row's buttons wear the fill's foreground for their focus ring and
+    // outlines while it is the insertion target (#3136).
+    Widget onTarget(Widget button) => insertionTarget
+        ? OnSelectionFill(
+            color: theme.colorScheme.onSecondaryContainer,
+            child: button,
+          )
+        : button;
     final Color? targetForeground = insertionTarget
         ? theme.colorScheme.onSecondaryContainer
         : null;
@@ -1217,234 +1226,246 @@ class _SlotTile extends StatelessWidget {
                   ),
                 ),
                 if (onFill case final fill?)
-                  TextButton(
-                    key: ValueKey('slot-$index-fill'),
-                    style: targetForeground == null
-                        ? null
-                        : TextButton.styleFrom(
-                            foregroundColor: targetForeground,
-                          ),
-                    onPressed: fill,
-                    child: Text(
-                      l10n.programsFillPlaceholderButton,
-                      semanticsLabel: l10n.programsFillPlaceholderSemantics(
-                        title,
+                  onTarget(
+                    TextButton(
+                      key: ValueKey('slot-$index-fill'),
+                      style: targetForeground == null
+                          ? null
+                          : TextButton.styleFrom(
+                              foregroundColor: targetForeground,
+                            ),
+                      onPressed: fill,
+                      child: Text(
+                        l10n.programsFillPlaceholderButton,
+                        semanticsLabel: l10n.programsFillPlaceholderSemantics(
+                          title,
+                        ),
                       ),
                     ),
                   ),
                 if (!compact) ...[
                   if (canViewDetails)
-                    IconButton(
-                      key: ValueKey('slot-$index-view-details'),
-                      color: targetForeground,
-                      tooltip: l10n.viewDetails,
-                      icon: const Icon(Icons.visibility_outlined, size: 18),
-                      onPressed: onViewDanceDetails,
+                    onTarget(
+                      IconButton(
+                        key: ValueKey('slot-$index-view-details'),
+                        color: targetForeground,
+                        tooltip: l10n.viewDetails,
+                        icon: const Icon(Icons.visibility_outlined, size: 18),
+                        onPressed: onViewDanceDetails,
+                      ),
                     ),
-                  IconButton(
-                    key: ValueKey('slot-$index-move-up'),
-                    color: targetForeground,
-                    tooltip: l10n.programsMoveSlotUp(title),
-                    icon: const Icon(Icons.arrow_upward, size: 18),
-                    onPressed: onMoveUp,
+                  onTarget(
+                    IconButton(
+                      key: ValueKey('slot-$index-move-up'),
+                      color: targetForeground,
+                      tooltip: l10n.programsMoveSlotUp(title),
+                      icon: const Icon(Icons.arrow_upward, size: 18),
+                      onPressed: onMoveUp,
+                    ),
                   ),
-                  IconButton(
-                    key: ValueKey('slot-$index-move-down'),
-                    color: targetForeground,
-                    tooltip: l10n.programsMoveSlotDown(title),
-                    icon: const Icon(Icons.arrow_downward, size: 18),
-                    onPressed: onMoveDown,
+                  onTarget(
+                    IconButton(
+                      key: ValueKey('slot-$index-move-down'),
+                      color: targetForeground,
+                      tooltip: l10n.programsMoveSlotDown(title),
+                      icon: const Icon(Icons.arrow_downward, size: 18),
+                      onPressed: onMoveDown,
+                    ),
                   ),
                   // Scissors icon and "Cut …" tooltip kept by maintainer
                   // decision (issue #1270), but the action is removal.
-                  IconButton(
-                    key: ValueKey('slot-$index-remove'),
-                    color: targetForeground,
-                    tooltip: l10n.programsCutSlot(title),
-                    icon: const Icon(Icons.content_cut, size: 18),
-                    onPressed: onRemove,
+                  onTarget(
+                    IconButton(
+                      key: ValueKey('slot-$index-remove'),
+                      color: targetForeground,
+                      tooltip: l10n.programsCutSlot(title),
+                      icon: const Icon(Icons.content_cut, size: 18),
+                      onPressed: onRemove,
+                    ),
                   ),
                 ],
-                PopupMenuButton<String>(
-                  key: ValueKey('slot-$index-menu'),
-                  iconColor: targetForeground,
-                  tooltip: l10n.programsMoreActionsForSlot(title),
-                  onSelected: (value) {
-                    switch (value) {
-                      case 'move_up':
-                        onMoveUp?.call();
-                      case 'move_down':
-                        onMoveDown?.call();
-                      case 'view_details':
-                        onViewDanceDetails?.call();
-                      case 'remove':
-                        onRemove();
-                      case 'add_before':
-                        onAddDanceBefore?.call();
-                      case 'add_after':
-                        onAddDanceAfter?.call();
-                      case 'edit':
-                        onEdit();
-                      case 'mark_alternate':
-                        onMarkAlternate?.call();
-                      case 'make_primary':
-                        onMakePrimary?.call();
-                      case 'swap_primary':
-                        onSwapWithPrimary?.call();
-                      case 'performed':
-                        onTogglePerformed();
-                      case 'create_dance':
-                        onCreateDance();
-                      case 'restore_dance':
-                        onRestoreDance?.call();
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    // A compact row's inline actions, under the same keys and
-                    // labels as the buttons they replace. Up and down come
-                    // first so the non-drag reorder stays one step away.
-                    if (compact) ...[
-                      PopupMenuItem(
-                        key: ValueKey('slot-$index-move-up'),
-                        value: 'move_up',
-                        enabled: onMoveUp != null,
-                        child: ListTile(
-                          leading: const Icon(Icons.arrow_upward),
-                          title: Text(l10n.programsMoveSlotUp(title)),
-                          enabled: onMoveUp != null,
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                      PopupMenuItem(
-                        key: ValueKey('slot-$index-move-down'),
-                        value: 'move_down',
-                        enabled: onMoveDown != null,
-                        child: ListTile(
-                          leading: const Icon(Icons.arrow_downward),
-                          title: Text(l10n.programsMoveSlotDown(title)),
-                          enabled: onMoveDown != null,
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                      if (canViewDetails)
+                onTarget(
+                  PopupMenuButton<String>(
+                    key: ValueKey('slot-$index-menu'),
+                    iconColor: targetForeground,
+                    tooltip: l10n.programsMoreActionsForSlot(title),
+                    onSelected: (value) {
+                      switch (value) {
+                        case 'move_up':
+                          onMoveUp?.call();
+                        case 'move_down':
+                          onMoveDown?.call();
+                        case 'view_details':
+                          onViewDanceDetails?.call();
+                        case 'remove':
+                          onRemove();
+                        case 'add_before':
+                          onAddDanceBefore?.call();
+                        case 'add_after':
+                          onAddDanceAfter?.call();
+                        case 'edit':
+                          onEdit();
+                        case 'mark_alternate':
+                          onMarkAlternate?.call();
+                        case 'make_primary':
+                          onMakePrimary?.call();
+                        case 'swap_primary':
+                          onSwapWithPrimary?.call();
+                        case 'performed':
+                          onTogglePerformed();
+                        case 'create_dance':
+                          onCreateDance();
+                        case 'restore_dance':
+                          onRestoreDance?.call();
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      // A compact row's inline actions, under the same keys and
+                      // labels as the buttons they replace. Up and down come
+                      // first so the non-drag reorder stays one step away.
+                      if (compact) ...[
                         PopupMenuItem(
-                          key: ValueKey('slot-$index-view-details'),
-                          value: 'view_details',
+                          key: ValueKey('slot-$index-move-up'),
+                          value: 'move_up',
+                          enabled: onMoveUp != null,
                           child: ListTile(
-                            leading: const Icon(Icons.visibility_outlined),
-                            title: Text(l10n.viewDetails),
+                            leading: const Icon(Icons.arrow_upward),
+                            title: Text(l10n.programsMoveSlotUp(title)),
+                            enabled: onMoveUp != null,
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
-                      // Scissors icon and "Cut …" wording kept by maintainer
-                      // decision (issue #1270), but the action is removal.
+                        PopupMenuItem(
+                          key: ValueKey('slot-$index-move-down'),
+                          value: 'move_down',
+                          enabled: onMoveDown != null,
+                          child: ListTile(
+                            leading: const Icon(Icons.arrow_downward),
+                            title: Text(l10n.programsMoveSlotDown(title)),
+                            enabled: onMoveDown != null,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                        if (canViewDetails)
+                          PopupMenuItem(
+                            key: ValueKey('slot-$index-view-details'),
+                            value: 'view_details',
+                            child: ListTile(
+                              leading: const Icon(Icons.visibility_outlined),
+                              title: Text(l10n.viewDetails),
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                          ),
+                        // Scissors icon and "Cut …" wording kept by maintainer
+                        // decision (issue #1270), but the action is removal.
+                        PopupMenuItem(
+                          key: ValueKey('slot-$index-remove'),
+                          value: 'remove',
+                          child: ListTile(
+                            leading: const Icon(Icons.content_cut),
+                            title: Text(l10n.programsCutSlot(title)),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                        const PopupMenuDivider(),
+                      ],
+                      // After the compact row's inline actions (D-2's order
+                      // stays intact) and before Edit slot (#2339).
+                      if (onAddDanceBefore != null &&
+                          onAddDanceAfter != null) ...[
+                        PopupMenuItem(
+                          key: ValueKey('slot-$index-add-before'),
+                          value: 'add_before',
+                          child: ListTile(
+                            leading: const Icon(Icons.vertical_align_top),
+                            title: Text(l10n.programsAddDanceBeforeMenu),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                        PopupMenuItem(
+                          key: ValueKey('slot-$index-add-after'),
+                          value: 'add_after',
+                          child: ListTile(
+                            leading: const Icon(Icons.vertical_align_bottom),
+                            title: Text(l10n.programsAddDanceAfterMenu),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                        const PopupMenuDivider(),
+                      ],
                       PopupMenuItem(
-                        key: ValueKey('slot-$index-remove'),
-                        value: 'remove',
+                        key: ValueKey('slot-$index-edit'),
+                        value: 'edit',
                         child: ListTile(
-                          leading: const Icon(Icons.content_cut),
-                          title: Text(l10n.programsCutSlot(title)),
+                          leading: const Icon(Icons.edit_outlined),
+                          title: Text(l10n.programsEditSlotMenu),
                           contentPadding: EdgeInsets.zero,
                         ),
                       ),
-                      const PopupMenuDivider(),
+                      if (onMarkAlternate != null)
+                        PopupMenuItem(
+                          key: ValueKey('slot-$index-mark-alternate'),
+                          value: 'mark_alternate',
+                          child: ListTile(
+                            leading: const Icon(Icons.alt_route),
+                            title: Text(l10n.programsMarkAlternateMenu),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      if (onMakePrimary != null)
+                        PopupMenuItem(
+                          key: ValueKey('slot-$index-make-primary'),
+                          value: 'make_primary',
+                          child: ListTile(
+                            leading: const Icon(Icons.alt_route),
+                            title: Text(l10n.programsMakePrimaryMenu),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      if (onSwapWithPrimary != null)
+                        PopupMenuItem(
+                          key: ValueKey('slot-$index-swap-primary'),
+                          value: 'swap_primary',
+                          child: ListTile(
+                            leading: const Icon(Icons.swap_vert),
+                            title: Text(l10n.programsSwapWithPrimaryMenu),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      PopupMenuItem(
+                        value: 'performed',
+                        child: ListTile(
+                          leading: const Icon(Icons.check_circle_outline),
+                          title: Text(
+                            performed
+                                ? l10n.programsClearPerformedMenu
+                                : l10n.programsMarkPerformedMenu,
+                          ),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                      if (onRestoreDance != null)
+                        PopupMenuItem(
+                          key: ValueKey('slot-$index-restore-dance'),
+                          value: 'restore_dance',
+                          child: ListTile(
+                            leading: const Icon(Icons.restore_from_trash),
+                            title: Text(l10n.programsRestoreDeletedDance),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      if (_showCreateDance)
+                        PopupMenuItem(
+                          key: const ValueKey('slot-menu-create-dance'),
+                          value: 'create_dance',
+                          child: ListTile(
+                            leading: const Icon(Icons.library_music_outlined),
+                            title: Text(l10n.programsCreateDanceFromNoteMenu),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
                     ],
-                    // After the compact row's inline actions (D-2's order
-                    // stays intact) and before Edit slot (#2339).
-                    if (onAddDanceBefore != null &&
-                        onAddDanceAfter != null) ...[
-                      PopupMenuItem(
-                        key: ValueKey('slot-$index-add-before'),
-                        value: 'add_before',
-                        child: ListTile(
-                          leading: const Icon(Icons.vertical_align_top),
-                          title: Text(l10n.programsAddDanceBeforeMenu),
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                      PopupMenuItem(
-                        key: ValueKey('slot-$index-add-after'),
-                        value: 'add_after',
-                        child: ListTile(
-                          leading: const Icon(Icons.vertical_align_bottom),
-                          title: Text(l10n.programsAddDanceAfterMenu),
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                      const PopupMenuDivider(),
-                    ],
-                    PopupMenuItem(
-                      key: ValueKey('slot-$index-edit'),
-                      value: 'edit',
-                      child: ListTile(
-                        leading: const Icon(Icons.edit_outlined),
-                        title: Text(l10n.programsEditSlotMenu),
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                    if (onMarkAlternate != null)
-                      PopupMenuItem(
-                        key: ValueKey('slot-$index-mark-alternate'),
-                        value: 'mark_alternate',
-                        child: ListTile(
-                          leading: const Icon(Icons.alt_route),
-                          title: Text(l10n.programsMarkAlternateMenu),
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                    if (onMakePrimary != null)
-                      PopupMenuItem(
-                        key: ValueKey('slot-$index-make-primary'),
-                        value: 'make_primary',
-                        child: ListTile(
-                          leading: const Icon(Icons.alt_route),
-                          title: Text(l10n.programsMakePrimaryMenu),
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                    if (onSwapWithPrimary != null)
-                      PopupMenuItem(
-                        key: ValueKey('slot-$index-swap-primary'),
-                        value: 'swap_primary',
-                        child: ListTile(
-                          leading: const Icon(Icons.swap_vert),
-                          title: Text(l10n.programsSwapWithPrimaryMenu),
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                    PopupMenuItem(
-                      value: 'performed',
-                      child: ListTile(
-                        leading: const Icon(Icons.check_circle_outline),
-                        title: Text(
-                          performed
-                              ? l10n.programsClearPerformedMenu
-                              : l10n.programsMarkPerformedMenu,
-                        ),
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                    if (onRestoreDance != null)
-                      PopupMenuItem(
-                        key: ValueKey('slot-$index-restore-dance'),
-                        value: 'restore_dance',
-                        child: ListTile(
-                          leading: const Icon(Icons.restore_from_trash),
-                          title: Text(l10n.programsRestoreDeletedDance),
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                    if (_showCreateDance)
-                      PopupMenuItem(
-                        key: const ValueKey('slot-menu-create-dance'),
-                        value: 'create_dance',
-                        child: ListTile(
-                          leading: const Icon(Icons.library_music_outlined),
-                          title: Text(l10n.programsCreateDanceFromNoteMenu),
-                          contentPadding: EdgeInsets.zero,
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
               ],
             ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_shapes.dart';
 import '../theme/app_spacing.dart';
+import '../theme/on_selection_fill.dart';
 
 /// How loudly a [NoticeCard] speaks.
 enum NoticeKind {
@@ -82,25 +83,34 @@ class NoticeCard extends StatelessWidget {
           Icon(icon ?? _defaultIcon(kind), size: 20, color: foreground),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: _ButtonForeground(
+            // Only the info notice's fill is the selection fill (#3136).
+            child: _OnFillIf(
+              fill: kind == NoticeKind.info,
               color: foreground,
-              child: DefaultTextStyle.merge(
-                style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (title != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-                        child: Text(
-                          title!,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: foreground,
+              child: _ButtonForeground(
+                color: foreground,
+                child: DefaultTextStyle.merge(
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: foreground,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (title != null)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: AppSpacing.xxs,
+                          ),
+                          child: Text(
+                            title!,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: foreground,
+                            ),
                           ),
                         ),
-                      ),
-                    child,
-                  ],
+                      child,
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -141,4 +151,21 @@ class _ButtonForeground extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [OnSelectionFill] when [fill] (the notice is on the selection fill).
+class _OnFillIf extends StatelessWidget {
+  const _OnFillIf({
+    required this.fill,
+    required this.color,
+    required this.child,
+  });
+
+  final bool fill;
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      fill ? OnSelectionFill(color: color, child: child) : child;
 }

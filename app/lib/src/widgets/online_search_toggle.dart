@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../theme/on_selection_fill.dart';
 
 /// The Online search icon, on the toggle beside the search tools and on the
 /// search box while online, so the two read as one control. Shared by the
@@ -47,20 +48,42 @@ class OnlineSearchToggle extends StatelessWidget {
         // excludeSemantics drops the button's own tap action, so say it here.
         onTap: callback == null ? null : () => callback(!enabled),
         excludeSemantics: true,
-        child: IconButton(
-          isSelected: enabled,
-          icon: const Icon(kOnlineSearchIcon),
-          // Compact, so it adds 40dp rather than 48 to a row that must still
-          // hold Filters, By phrase and Advanced on a phone.
-          visualDensity: VisualDensity.compact,
-          style: IconButton.styleFrom(
-            // Filled like an open tool's chip while online mode is on.
-            backgroundColor: enabled ? scheme.secondaryContainer : null,
-            foregroundColor: enabled ? scheme.onSecondaryContainer : null,
+        child: _OnFill(
+          enabled: enabled,
+          child: IconButton(
+            isSelected: enabled,
+            icon: const Icon(kOnlineSearchIcon),
+            // Compact, so it adds 40dp rather than 48 to a row that must still
+            // hold Filters, By phrase and Advanced on a phone.
+            visualDensity: VisualDensity.compact,
+            style: IconButton.styleFrom(
+              // Filled like an open tool's chip while online mode is on.
+              backgroundColor: enabled ? scheme.secondaryContainer : null,
+              foregroundColor: enabled ? scheme.onSecondaryContainer : null,
+            ),
+            onPressed: callback == null ? null : () => callback(!enabled),
           ),
-          onPressed: callback == null ? null : () => callback(!enabled),
         ),
       ),
     );
   }
+}
+
+/// The toggle's button wears the fill's foreground for its focus ring and
+/// outline while it is filled (#3136).
+class _OnFill extends StatelessWidget {
+  const _OnFill({required this.enabled, required this.child});
+
+  final bool enabled;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => enabled
+      ? OnSelectionFill(
+          color: Theme.of(context).colorScheme.onSecondaryContainer,
+          // The toggle is its own fill: its ring is drawn outside it, on the bar.
+          ring: false,
+          child: child,
+        )
+      : child;
 }

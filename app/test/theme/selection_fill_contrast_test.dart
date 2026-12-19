@@ -17,9 +17,13 @@ import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/suggestions_scope.dart';
 import 'package:compendium_app/src/screens/program_editor_screen.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/theme/app_theme_extension.dart';
+import 'package:compendium_app/src/theme/on_selection_fill.dart';
 import 'package:compendium_app/src/theme/wcag.dart';
+import 'package:compendium_app/src/widgets/focus_ring_layer.dart';
 import 'package:compendium_app/src/widgets/command_palette.dart';
 import 'package:compendium_app/src/widgets/notice_card.dart';
+import 'package:compendium_app/src/widgets/online_search_toggle.dart';
 import 'package:compendium_app/src/widgets/dance_form_icon.dart';
 import 'package:compendium_app/src/widgets/program_slot_list_editor.dart';
 import 'package:compendium_app/src/widgets/saved_search_field.dart';
@@ -128,6 +132,85 @@ Widget _app(
         ),
   home: home,
 );
+
+// --- Focus ring and outlines on the fill (#3136) ----------------------------
+
+/// The theme's border for [button] in [states]: its own `style.side`, else the
+/// button theme's, else Material's default (an outlined button's `outline`).
+BorderSide? _sideOf(
+  ThemeData t,
+  ButtonStyleButton button,
+  Set<WidgetState> states,
+) {
+  final themed = switch (button) {
+    OutlinedButton() => t.outlinedButtonTheme.style,
+    FilledButton() => t.filledButtonTheme.style,
+    TextButton() => t.textButtonTheme.style,
+    IconButton() => t.iconButtonTheme.style,
+    // IconButton builds a private button of its own, which is what is found.
+    _ when button.runtimeType.toString().contains('IconButton') =>
+      t.iconButtonTheme.style,
+    _ => null,
+  };
+  final side = button.style?.side ?? themed?.side;
+  if (side != null) return side.resolve(states);
+  return button is OutlinedButton
+      ? BorderSide(color: t.colorScheme.outline)
+      : null;
+}
+
+/// Every button in [region]: the focus ring its theme draws and its outline,
+/// resting and focused, each held to 3:1 against [fill].
+void _checkRingAndOutline(
+  WidgetTester tester,
+  Finder region,
+  Color fill,
+  String context,
+  List<String> out, {
+  Color? ringOn,
+}) {
+  expect(region, findsOneWidget, reason: '$context: region not found');
+  final buttons = find
+      .descendant(
+        of: region,
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      )
+      .evaluate()
+      .toList();
+  expect(buttons, isNotEmpty, reason: '$context: no button on the fill');
+  for (final e in buttons) {
+    final t = Theme.of(e);
+    final ring =
+        OnSelectionFillScope.maybeOf(e) ??
+        t.extension<AppThemeExtension>()!.focusRing;
+    final name = e.widget.runtimeType;
+    void check(String what, Color c) {
+      final ratio = Wcag.contrastRatio(Color.alphaBlend(c, fill), fill);
+      if (ratio < Wcag.aaNonText) {
+        out.add(
+          '$context: $name $what ${ratio.toStringAsFixed(2)}:1 < ${Wcag.aaNonText}:1',
+        );
+      }
+    }
+
+    // A ring drawn outside the fill (its own fill's) is judged on [ringOn].
+    final ringRatio = Wcag.contrastRatio(ring, ringOn ?? fill);
+    if (ringRatio < Wcag.aaNonText) {
+      out.add(
+        '$context: $name focus ring ${ringRatio.toStringAsFixed(2)}:1 < ${Wcag.aaNonText}:1',
+      );
+    }
+    for (final states in [
+      <WidgetState>{},
+      {WidgetState.focused},
+    ]) {
+      final side = _sideOf(t, e.widget as ButtonStyleButton, states);
+      if (side != null && side.style != BorderStyle.none) {
+        check('outline${states.isEmpty ? '' : ' (focused)'}', side.color);
+      }
+    }
+  }
+}
 
 final _now = DateTime.utc(2026, 1, 1);
 
@@ -412,6 +495,7 @@ void main() {
         findsOneWidget,
       );
       _checkLegible(tester, banner, _fill(s), s.name, failures);
+      _checkRingAndOutline(tester, banner, _fill(s), s.name, failures);
       // A fresh screen for the next theme.
       await tester.pumpWidget(const SizedBox());
       await tester.pumpAndSettle();
@@ -466,5 +550,197 @@ void main() {
       }
     }
     expect(failures, isEmpty);
+  });
+
+  testWidgets('focus ring and outlines: buttons in a notice on the fill', (
+    tester,
+  ) async {
+    final failures = <String>[];
+    for (final s in _selections) {
+      await tester.pumpWidget(
+        _app(
+          s,
+          Scaffold(
+            body: NoticeCard(
+              key: const ValueKey('notice'),
+              kind: NoticeKind.info,
+              child: Column(
+                children: [
+                  OutlinedButton(onPressed: () {}, child: const Text('Out')),
+                  FilledButton(onPressed: () {}, child: const Text('Fill')),
+                  TextButton(onPressed: () {}, child: const Text('Text')),
+                  IconButton(
+                    onPressed: () {},
+                    icon: const Icon(Icons.content_copy_outlined),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      _checkRingAndOutline(
+        tester,
+        find.byKey(const ValueKey('notice')),
+        _fill(s),
+        s.name,
+        failures,
+      );
+    }
+    expect(failures, isEmpty);
+  });
+
+  testWidgets('focus ring and outlines: the online-search toggle when on', (
+    tester,
+  ) async {
+    final failures = <String>[];
+    for (final s in _selections) {
+      await tester.pumpWidget(
+        _app(
+          s,
+          Scaffold(body: OnlineSearchToggle(enabled: true, onChanged: (_) {})),
+        ),
+      );
+      _checkRingAndOutline(
+        tester,
+        find.byType(OnlineSearchToggle),
+        _fill(s),
+        s.name,
+        failures,
+        // Its ring is outside the fill, on the bar behind it.
+        ringOn: _themeFor(s).colorScheme.surface,
+      );
+    }
+    expect(failures, isEmpty);
+  });
+
+  testWidgets('focus ring and outlines: the insertion-target row', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final failures = <String>[];
+    for (final s in _selections) {
+      await tester.pumpWidget(
+        _app(
+          s,
+          Scaffold(
+            body: ProgramSlotListEditor(
+              slots: [
+                ProgramSlot(id: 'a', position: 0, danceId: 'd-a'),
+                ProgramSlot(
+                  id: 'p',
+                  position: 1,
+                  text: 'Something new',
+                  placeholderSearchId: 'search-1',
+                ),
+                ProgramSlot(id: 'c', position: 2, danceId: 'd-c'),
+              ],
+              danceTitles: (id) => 'Dance $id',
+              formationFor: (_) => null,
+              mixerFor: (_) => false,
+              insertionTargetSlotIds: const {'p'},
+              onFillPlaceholder: (_) {},
+              onReorder: (_) {},
+              onSlotChanged: (_, _) {},
+              onPromoteAlternate: (_, _) {},
+              onRemove: (_) {},
+              onCreateDance: (_) {},
+              onPickReplacementDance: (_) async => null,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      _checkRingAndOutline(
+        tester,
+        find.byKey(const ValueKey('slot-p-insertion-target')),
+        _fill(s),
+        s.name,
+        failures,
+      );
+    }
+    expect(failures, isEmpty);
+  });
+
+  testWidgets('a route opened from the fill does not take its focus ring', (
+    tester,
+  ) async {
+    final theme = AppTheme.highContrast;
+    final on = theme.colorScheme.onSecondaryContainer;
+    Color? inside;
+    var routeBuilt = false;
+    Color? inRoute = const Color(0x00000000);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: OnSelectionFill(
+            color: on,
+            child: Builder(
+              builder: (context) {
+                inside = OnSelectionFillScope.maybeOf(context);
+                return TextButton(
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (dialog) {
+                      routeBuilt = true;
+                      inRoute = OnSelectionFillScope.maybeOf(dialog);
+                      return const AlertDialog(content: Text('Hi'));
+                    },
+                  ),
+                  child: const Text('Open'),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(inside, on);
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(routeBuilt, isTrue);
+    expect(inRoute, isNull);
+  });
+
+  testWidgets('the focus ring is painted in the fill\'s foreground there', (
+    tester,
+  ) async {
+    final theme = AppTheme.highContrast;
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: FocusRingLayer(
+          child: Scaffold(
+            body: NoticeCard(
+              kind: NoticeKind.info,
+              child: TextButton(
+                focusNode: node,
+                onPressed: () {},
+                child: const Text('Go'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    node.requestFocus();
+    await tester.pumpAndSettle();
+    final painter = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((c) => c.painter)
+        .whereType<FocusRingPainter>()
+        .single;
+    expect(painter.color, theme.colorScheme.onSecondaryContainer);
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic,
+    );
   });
 }

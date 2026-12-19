@@ -3,6 +3,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../theme/app_shapes.dart';
 import '../theme/app_theme_extension.dart';
+import '../theme/on_selection_fill.dart';
 
 /// Draws the keyboard-focus ring ([AppThemeExtension.focusRing],
 /// [AppThemeExtension.focusRingWidth]) around whatever has keyboard focus, in
@@ -180,7 +181,11 @@ class FocusRingLayerState extends State<FocusRingLayer> {
     // button inside has a Material of its own, nearer the focus).
     Element? card;
     var inSnackBar = false;
+    Color? onFill;
     context.visitAncestorElements((element) {
+      if (element.widget case final OnSelectionFillScope scope) {
+        onFill ??= scope.color;
+      }
       if (element.widget is SnackBar) {
         inSnackBar = true;
         return false;
@@ -207,7 +212,9 @@ class FocusRingLayerState extends State<FocusRingLayer> {
       rect,
       clip,
       (
-        color: inSnackBar ? theme.colorScheme.inversePrimary : ext.focusRing,
+        color: inSnackBar
+            ? theme.colorScheme.inversePrimary
+            : onFill ?? ext.focusRing,
         width: ext.focusRingWidth,
       ),
     );
