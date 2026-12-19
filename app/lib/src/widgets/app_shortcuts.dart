@@ -62,8 +62,9 @@ class OpenGuideIntent extends Intent {
 /// gesture does, so an editor with unsaved changes asks first. Bound to Esc and
 /// Ctrl/Cmd-W, and sent by a mouse's Back button.
 ///
-/// Perform binds Esc itself and never lets it through
-/// (`ExitPerformFullScreenIntent`), so Esc never leaves Perform. Ctrl/Cmd-W
+/// Perform binds Esc itself and never lets it through (`PerformEscapeIntent`),
+/// so Esc never leaves Perform; it still closes a sheet or dialog Perform
+/// opened, which reaches this intent first. Ctrl/Cmd-W
 /// and mouse Back reach this intent there, and Perform's own guard asks
 /// before it closes, as it does for the system back gesture.
 class GoBackIntent extends Intent {

@@ -122,18 +122,23 @@ class TogglePerformFullScreenIntent extends Intent {
   const TogglePerformFullScreenIntent();
 }
 
-/// Leaves window full screen in a Perform view, bound to Escape.
+/// Escape in a Perform view: closes the walkthrough if it is open, and
+/// otherwise leaves window full screen (#3130).
 ///
-/// Its action is always enabled and always consumes the key, even when the
-/// window is not full screen: Escape must never fall through to an ancestor
-/// that would treat it as "back": Escape never leaves Perform
-/// (`docs/design/ux.md` §5), and with the exit confirmation turned off in
-/// Settings, a "back" would leave it at once. A binding nearer the focused widget
-/// still gets Escape first: in program Perform, the open walkthrough overlay's
-/// binding closes it. Single-dance Perform binds no Escape of its own, so there
-/// Escape always reaches this intent.
-class ExitPerformFullScreenIntent extends Intent {
-  const ExitPerformFullScreenIntent();
+/// A sheet or dialog Perform opens is a route above the view, so the app's own
+/// Escape binding (`GoBackIntent`) closes it before this intent ever sees the
+/// key. The whole order is: the topmost sheet or dialog, then the walkthrough,
+/// then full screen, and never Perform itself.
+///
+/// Its action is always enabled and always consumes the key, even when there is
+/// nothing left to close: Escape must never fall through to an ancestor that
+/// would treat it as "back". Escape never leaves Perform (`docs/design/ux.md`
+/// §5), and with the exit confirmation turned off in Settings, a "back" would
+/// leave it at once. [PerformFullScreenMixin.buildPerformFullScreenShortcuts]
+/// holds the focus inside the view even when no control in it has the focus,
+/// so the key always reaches this intent.
+class PerformEscapeIntent extends Intent {
+  const PerformEscapeIntent();
 }
 
 /// Takes a Perform view full screen (PLAT-9; `docs/design/ux.md` §5) and puts
@@ -245,6 +250,17 @@ mixin PerformFullScreenMixin<T extends StatefulWidget> on State<T> {
     });
   }
 
+  /// Closes whatever the view lays over its card for Escape, and returns
+  /// whether there was something to close. The view overrides it to close an
+  /// open walkthrough; by default there is nothing.
+  bool closePerformOverlay() => false;
+
+  /// Escape ([PerformEscapeIntent]): the overlay first, then full screen.
+  void performEscape() {
+    if (closePerformOverlay()) return;
+    exitPerformFullScreen();
+  }
+
   /// Leaves window full screen if the window is in it.
   void exitPerformFullScreen() {
     if (!canTogglePerformFullScreen) return;
@@ -293,12 +309,18 @@ mixin PerformFullScreenMixin<T extends StatefulWidget> on State<T> {
               : const SingleActivator(LogicalKeyboardKey.f11):
           const TogglePerformFullScreenIntent(),
     const SingleActivator(LogicalKeyboardKey.escape):
-        const ExitPerformFullScreenIntent(),
+        const PerformEscapeIntent(),
   };
 
-  /// Wraps the view's scaffold so its full-screen keys work wherever focus is
-  /// inside it, toolbar included, and so the intents can be invoked from
-  /// anywhere below it.
+  /// Wraps the view's scaffold so its full-screen keys and Escape work wherever
+  /// focus is inside it, toolbar included, and so the intents can be invoked
+  /// from anywhere below it.
+  ///
+  /// The [FocusScope] holds the view's focus when no control in it has the
+  /// focus (a focused control was unfocused or removed): without it the focus
+  /// would rest on the page route's own scope, above these keys, and Escape
+  /// would reach the app's "back" and leave Perform. The scope draws nothing,
+  /// is not a tab stop, and says nothing to a screen reader.
   Widget buildPerformFullScreenShortcuts({required Widget child}) {
     return Shortcuts(
       shortcuts: _fullScreenShortcuts,
@@ -311,15 +333,18 @@ mixin PerformFullScreenMixin<T extends StatefulWidget> on State<T> {
                   return null;
                 },
               ),
-          ExitPerformFullScreenIntent:
-              CallbackAction<ExitPerformFullScreenIntent>(
-                onInvoke: (_) {
-                  exitPerformFullScreen();
-                  return null;
-                },
-              ),
+          PerformEscapeIntent: CallbackAction<PerformEscapeIntent>(
+            onInvoke: (_) {
+              performEscape();
+              return null;
+            },
+          ),
         },
-        child: child,
+        child: FocusScope(
+          autofocus: true,
+          includeSemantics: false,
+          child: child,
+        ),
       ),
     );
   }

@@ -415,6 +415,18 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     _focusNode.requestFocus();
   }
 
+  /// Escape closes the walkthrough first ([PerformEscapeIntent]; #3130), and
+  /// keeps the slot, as its close button does.
+  @override
+  bool closePerformOverlay() {
+    if (!_showWalkthrough || _groups.isEmpty) return false;
+    final hasWalkthrough =
+        _danceForSlot(_currentSlot)?.walkthrough.trim().isNotEmpty ?? false;
+    if (!hasWalkthrough) return false;
+    _toggleWalkthrough();
+    return true;
+  }
+
   /// Closes the walkthrough, for its close controls and for every move to
   /// another card ([_resetSlotTimer]), so it never reopens on the next card
   /// that has one (#3117 F6). Call inside `setState`.
@@ -1906,11 +1918,11 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
               // slot at once (bound, too, at the first and last slot: left
               // unbound they would reach the framework's default scroll
               // action, which asserts when the card and the overlay both hold
-              // a scroll position). Escape closes the overlay.
+              // a scroll position). Escape closes the overlay wherever the
+              // focus is in the view, toolbar included
+              // ([closePerformOverlay]).
               bindings: _showWalkthrough && hasWalkthrough
                   ? <ShortcutActivator, VoidCallback>{
-                      const SingleActivator(LogicalKeyboardKey.escape):
-                          _toggleWalkthrough,
                       const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
                           _readWalkthroughOrMove(1),
                       const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
