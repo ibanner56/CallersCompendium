@@ -49,8 +49,8 @@ Future<void> _pumpEditor(
   String? danceId,
   Size surfaceSize = const Size(1200, 3200),
 }) async {
-  // Tall enough that More details, which grew with the meter, key and
-  // interpretation fields, lays out within the lazy ListView's cache extent;
+  // Tall enough that More details, which grew with the interpretation
+  // fields, lays out within the lazy ListView's cache extent;
   // past it `ensureVisible` under-scrolls the last fields (as in
   // dance_editor_screen_test.dart).
   await tester.binding.setSurfaceSize(surfaceSize);

@@ -83,6 +83,9 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
   final _figuresScroll = ScrollController();
   final _setupController = SetupPanelController();
 
+  /// The Phrase structure panel's, inside the setup panel.
+  final _phraseStructureController = ExpansibleController();
+
   /// True for the frame in which a failed save opens a folded panel to show
   /// an error inside it ([DanceEditorForm.openPanelsInstantly]).
   bool _openPanelsInstantly = false;
@@ -451,6 +454,7 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       _controller.titleController.removeListener(_syncEditorDialect);
       _controller.dispose();
       _setupController.dispose();
+      _phraseStructureController.dispose();
       _moreDetailsController.dispose();
     }
     // Unblocks a still-suspended `_load()` continuation if the widget is
@@ -549,8 +553,8 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
   /// the draft as it stands.
   bool _firstItemInvalid() {
     if (_controller.titleController.text.trim().isEmpty) return true;
-    // An English dance's music fields sit beside its phrase structure
-    // (showsCreditsUpFront), so its Tempo is in this item too.
+    // An English dance's music fields are in the setup panel, its Tempo
+    // above the phrase structure, so they are in this item too.
     if (formHasTempo(_controller.form) &&
         danceTempoFieldError(
               AppLocalizations.of(context),
@@ -615,6 +619,14 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       final opensSetup =
           !_setupController.isExpanded &&
           hasInvalidFieldUnder(_formKey, const ValueKey('setup-tile'));
+      // The Phrase structure panel folds inside the setup panel, so an error
+      // in it may need both opened.
+      final opensPhraseStructure =
+          !_phraseStructureController.isExpanded &&
+          hasInvalidFieldUnder(
+            _formKey,
+            const ValueKey('phrase-structure-tile'),
+          );
       final opensMoreDetails =
           !_moreDetailsController.isExpanded &&
           (hasInvalidCustomFieldNumber ||
@@ -635,7 +647,7 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
         }
       }
 
-      if (!opensSetup && !opensMoreDetails) {
+      if (!opensSetup && !opensPhraseStructure && !opensMoreDetails) {
         setState(() {});
         scrollToTheError();
         return;
@@ -645,6 +657,7 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         if (opensSetup) _setupController.expand();
+        if (opensPhraseStructure) _phraseStructureController.expand();
         if (opensMoreDetails) _moreDetailsController.expand();
         setState(() => _openPanelsInstantly = false);
         scrollToTheError();
@@ -1452,6 +1465,7 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       scrollController: _formScroll,
       figuresScrollController: _figuresScroll,
       setupController: _setupController,
+      phraseStructureController: _phraseStructureController,
       moreDetailsController: _moreDetailsController,
       openPanelsInstantly: _openPanelsInstantly,
       taxonomy: _controller.taxonomy,

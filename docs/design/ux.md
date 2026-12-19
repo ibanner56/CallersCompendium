@@ -282,22 +282,33 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   picker, custom fields.
 - **The setup panel** keeps the figures near the top of the page. Under the
   Title, the rest of Details (credits, Type, Formation and its detail,
-  Progression, the improper and mixer flags, Rating, the phrase structure,
-  and an English dance's Meter, Counted in, Key, Barnes reference and Tempo)
-  is one panel,
+  Progression, the improper and mixer flags, Rating, a square's own fields,
+  an English dance's Barnes reference (under its credits), Key and Tempo, and
+  the Phrase structure panel) is one panel,
   *Credits, formation and music*, that folds to a summary of at most two
   lines: the authors, Type, Formation, the improper and mixer flags, the
-  phrase structure as typed, and an English dance's Meter and Key. It starts folded on an existing dance, and on a new dance where the
+  phrase structure as typed, the Meter, and an English dance's Key. Inside
+  it, the **Phrase structure** panel folds the same way, to the structure's
+  labels and beats in all (`A1 A2 B1 B2 · 64 beats`, or *Free form*), and
+  holds the same fields for every form: the phrase rows (Phrases, Bars per
+  phrase, Beats per bar), the Meter, and the formula field; an English dance
+  adds Counted in beside the Meter (its own stored count, not the rows'
+  Beats per bar, which are part of the phrase structure's text) and Name the
+  phrases, whose named phrases take the rows' place. Key, Tempo and the
+  Barnes reference show for an English dance only, and a square's own
+  fields for a square only; the dance keeps those it has whatever its form,
+  except Tempo and the Barnes reference, which another form clears on save. It starts folded on an existing dance, and on a new dance where the
   form is narrower than 600 px; a new dance on a wider form starts with it
   open. Its fields stay mounted while folded, so a save validates them, and
-  a save that finds an error inside opens it, as it opens More details, and
+  a save that finds an error inside opens it (and the Phrase structure
+  panel, for an error in there), as it opens More details, and
   without the opening animation, so the field is in its final place when it
   is scrolled into view.
   The decision is made once per editor: built again after a lazy list let
   it go, the panel keeps the state the caller left it in. Inside, fields
   share rows where they fit (Type, Formation, Formation detail and
-  Progression at 200 px each, Meter, Counted in, Key, Barnes reference and
-  Tempo at 150 px,
+  Progression at 200 px each, Meter and Counted in, and Key and Tempo, at
+  150 px,
   scaled with the text), an English dance's two credit lines share one row, and the
   improper and mixer flags are filter chips with their explanations as
   tooltips, rather than two-line checkbox rows. Measured in a widget test of
