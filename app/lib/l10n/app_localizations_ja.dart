@@ -11007,6 +11007,47 @@ class AppLocalizationsJa extends AppLocalizations {
   String get figureParamFacingStarBackingUp => '後退する人';
 
   @override
+  String get figureParamHeyShoulderToStart => 'shoulder to start';
+
+  @override
+  String get figureParamHeyStartsInCenter => 'starts in the center';
+
+  @override
+  String get figureParamHeyStartsOnEnds => 'starts on the ends';
+
+  @override
+  String get figureParamHeyUntilMeeting => 'until meeting';
+
+  @override
+  String get figureParamHeyRicochetStartersFirst =>
+      'starters ricochet, 1st time';
+
+  @override
+  String get figureParamHeyRicochetOthersFirst => 'others ricochet, 1st time';
+
+  @override
+  String get figureParamHeyRicochetStartersSecond =>
+      'starters ricochet, 2nd time';
+
+  @override
+  String get figureParamHeyRicochetOthersSecond => 'others ricochet, 2nd time';
+
+  @override
+  String get figureParamHeyPassesFirst => 'passes first';
+
+  @override
+  String get figureParamHeyPassesSecond => 'passes second';
+
+  @override
+  String get figureParamHeyStarts => 'starts';
+
+  @override
+  String get figureParamHeyDolphin => 'dolphin';
+
+  @override
+  String get figureParamHeyPassedFirst => 'passed first';
+
+  @override
   String get figureParamSetAndRight => '続けて右';
 
   @override

@@ -16552,6 +16552,84 @@ abstract class AppLocalizations {
   /// **'backing up'**
   String get figureParamFacingStarBackingUp;
 
+  /// Label of a hey's shoulder parameter in the figure editor and search: the shoulder of the hey's first pass (#3120). Lower case, as the other parameter labels are.
+  ///
+  /// In en, this message translates to:
+  /// **'shoulder to start'**
+  String get figureParamHeyShoulderToStart;
+
+  /// Label of a contra hey's first-pass parameter: which dancers start the hey in the center (#3120). Lower case, as the other parameter labels are.
+  ///
+  /// In en, this message translates to:
+  /// **'starts in the center'**
+  String get figureParamHeyStartsInCenter;
+
+  /// Label of a contra hey's second-pass parameter: which dancers start the hey on the ends (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'starts on the ends'**
+  String get figureParamHeyStartsOnEnds;
+
+  /// Label of a contra hey's meeting parameter: the dancers who, on meeting, end a partial hey (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'until meeting'**
+  String get figureParamHeyUntilMeeting;
+
+  /// Label of a contra hey switch: the dancers who start in the center ricochet the first time they meet there (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'starters ricochet, 1st time'**
+  String get figureParamHeyRicochetStartersFirst;
+
+  /// Label of a contra hey switch: the other dancers (not those who start in the center) ricochet the first time (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'others ricochet, 1st time'**
+  String get figureParamHeyRicochetOthersFirst;
+
+  /// Label of a contra hey switch: the dancers who start in the center ricochet the second time (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'starters ricochet, 2nd time'**
+  String get figureParamHeyRicochetStartersSecond;
+
+  /// Label of a contra hey switch: the other dancers ricochet the second time (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'others ricochet, 2nd time'**
+  String get figureParamHeyRicochetOthersSecond;
+
+  /// Label of a circular hey's parameter: the dancers who pass first (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'passes first'**
+  String get figureParamHeyPassesFirst;
+
+  /// Label of a circular hey's parameter: the dancers who pass second, by the other shoulder (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'passes second'**
+  String get figureParamHeyPassesSecond;
+
+  /// Label of a dolphin hey's or hey for three's parameter: the dancers (or dancer) who start the hey (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'starts'**
+  String get figureParamHeyStarts;
+
+  /// Label of a dolphin hey's parameter: the dancer who leads, the dolphin (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'dolphin'**
+  String get figureParamHeyDolphin;
+
+  /// Label of a hey for three's parameter: the dancer the starter passes first (#3120). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'passed first'**
+  String get figureParamHeyPassedFirst;
+
   /// Label for an English country dance set's both-sides switch in the figure editor, when the set goes to the left first: on, the set goes left and then right; off, to the left only.
   ///
   /// In en, this message translates to:
