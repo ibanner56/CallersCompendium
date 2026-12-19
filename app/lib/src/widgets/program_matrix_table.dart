@@ -26,7 +26,8 @@ import '../theme/app_breakpoints.dart';
 /// pinned while the body scrolls in both directions. The grid is exposed as a
 /// semantic table: header cells are flagged headers and every data cell
 /// announces `<dance>, <move>: present/not present[, introduced here]`
-/// `[, dance's first figure]`.
+/// `[, dance's first figure]`, or `<dance>, <move>: no structured figures`
+/// on the row of a dance with none (#3121 F9).
 class ProgramMatrixTable extends StatefulWidget {
   const ProgramMatrixTable({
     super.key,
@@ -284,7 +285,10 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Legend(collisionMode: matrix.collisionMode),
+            _Legend(
+              collisionMode: matrix.collisionMode,
+              noFigures: visibleRows.any((r) => _hasNoFigures(matrix.rows[r])),
+            ),
             const Divider(height: 1, thickness: 1),
             Expanded(
               child: Semantics(
@@ -424,6 +428,9 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
                           _RowHeader(
                             height: rowHeights[visibleRows[i]]!,
                             title: matrix.rows[visibleRows[i]].title,
+                            noFigures: _hasNoFigures(
+                              matrix.rows[visibleRows[i]],
+                            ),
                             program: _blockLabelOf(visibleRows[i]),
                             isAlt: _isAlternateRow(visibleRows[i]),
                             section: widget.rowBlocks == null
@@ -493,6 +500,9 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
                                         _Cell(
                                           height: rowHeights[r]!,
                                           danceTitle: matrix.rows[r].title,
+                                          noFigures: _hasNoFigures(
+                                            matrix.rows[r],
+                                          ),
                                           moveLabel: labels[c],
                                           present: matrix.isPresent(r, c),
                                           first: matrix.isFirst(r, c),
@@ -895,6 +905,7 @@ class _RowHeader extends StatelessWidget {
   const _RowHeader({
     required this.height,
     required this.title,
+    required this.noFigures,
     required this.isAlt,
     this.section,
     this.program,
@@ -904,6 +915,10 @@ class _RowHeader extends StatelessWidget {
   final double height;
   final bool isAlt;
   final int? section;
+
+  /// Whether the dance has no structured figures ([_hasNoFigures]), which
+  /// the header announces; its cells carry the visible mark.
+  final bool noFigures;
 
   /// The program the row belongs to, on a matrix over several programs
   /// (#2349): announced with the title, since the block heading is read once.
@@ -917,15 +932,16 @@ class _RowHeader extends StatelessWidget {
     final sectionLabel = sectionValue == null
         ? 'none'
         : _localizedSectionLabel(l10n, sectionValue);
+    final rowLabel = l10n.programsMatrixSectionRowHeaderSemantic(
+      program == null
+          ? title
+          : l10n.programsCombinedRowInProgram(title, program!),
+      isAlt ? 'yes' : 'no',
+      sectionLabel,
+    );
     return Semantics(
       header: true,
-      label: l10n.programsMatrixSectionRowHeaderSemantic(
-        program == null
-            ? title
-            : l10n.programsCombinedRowInProgram(title, program!),
-        isAlt ? 'yes' : 'no',
-        sectionLabel,
-      ),
+      label: noFigures ? l10n.programsMatrixRowNoFigures(rowLabel) : rowLabel,
       excludeSemantics: true,
       child: Container(
         width: ProgramMatrixTable.rowHeaderWidth,
@@ -1075,6 +1091,7 @@ class _Cell extends StatelessWidget {
   const _Cell({
     required this.height,
     required this.danceTitle,
+    this.noFigures = false,
     required this.moveLabel,
     required this.present,
     required this.first,
@@ -1088,6 +1105,10 @@ class _Cell extends StatelessWidget {
   final String danceTitle;
   final double height;
   final String moveLabel;
+
+  /// The dance has no structured figures: the cell shows [_NoFiguresMark]
+  /// and says so, rather than "not present" (#3121 F9).
+  final bool noFigures;
   final bool present;
   final bool first;
   final bool programDebut;
@@ -1120,20 +1141,24 @@ class _Cell extends StatelessWidget {
       );
     } else if (present) {
       mark = Icon(Icons.check, size: 18, color: theme.colorScheme.onSurface);
+    } else if (noFigures) {
+      mark = const _NoFiguresMark();
     }
     final phraseText = phraseLabels.join(', ');
     final phraseMode = showPhrases && phraseLabels.isNotEmpty;
 
     return Semantics(
-      label: l10n.programsMatrixCellSemantic(
-        danceTitle,
-        moveLabel,
-        present ? 'yes' : 'no',
-        phraseMode ? phraseText : 'none',
-        _collisionSemanticsArg(collision, collisionMode),
-        programDebut ? 'yes' : 'no',
-        first ? 'yes' : 'no',
-      ),
+      label: noFigures
+          ? l10n.programsMatrixCellNoFiguresSemantic(danceTitle, moveLabel)
+          : l10n.programsMatrixCellSemantic(
+              danceTitle,
+              moveLabel,
+              present ? 'yes' : 'no',
+              phraseMode ? phraseText : 'none',
+              _collisionSemanticsArg(collision, collisionMode),
+              programDebut ? 'yes' : 'no',
+              first ? 'yes' : 'no',
+            ),
       excludeSemantics: true,
       child: Container(
         width: ProgramMatrixTable.columnWidth,
@@ -1350,6 +1375,65 @@ class _CompactMatrix extends StatelessWidget {
             ),
           );
         }
+      }
+    }
+
+    // Dances with no structured figures are in no move's card, so they are
+    // listed on their own rather than silently left out (#3121 F9).
+    final untranscribed = [
+      for (final r in visibleRows)
+        if (_hasNoFigures(matrix.rows[r])) r,
+    ];
+    if (untranscribed.isNotEmpty) {
+      children.add(_SectionHeader(label: l10n.programsMatrixLegendNoFigures));
+      for (final r in untranscribed) {
+        final title = blockLabelOf(r) == null
+            ? matrix.rows[r].title
+            : l10n.programsCombinedRowInProgram(
+                matrix.rows[r].title,
+                blockLabelOf(r)!,
+              );
+        final isAlt = altRowIndices != null
+            ? altRowIndices!.contains(r)
+            : altDanceIds.contains(matrix.rows[r].danceId);
+        final section = blockLabelOf(r) == null ? matrix.rows[r].section : null;
+        children.add(
+          Semantics(
+            label: l10n.programsMatrixRowNoFigures(
+              l10n.programsMatrixSectionRowHeaderSemantic(
+                title,
+                isAlt ? 'yes' : 'no',
+                section == null
+                    ? 'none'
+                    : _localizedSectionLabel(l10n, section),
+              ),
+            ),
+            excludeSemantics: true,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxxs),
+              child: Row(
+                children: [
+                  const _NoFiguresMark(),
+                  const SizedBox(width: AppSpacing.xs),
+                  if (isAlt) ...[
+                    Text(
+                      l10n.programsAltOrdinal,
+                      style: theme.textTheme.labelSmall,
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  if (section != null) ...[
+                    _SectionBadge(section: section),
+                    const SizedBox(width: 6),
+                  ],
+                  Expanded(
+                    child: Text(title, style: theme.textTheme.bodyMedium),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
       }
     }
 
@@ -1815,10 +1899,36 @@ class _DanceChip extends StatelessWidget {
   }
 }
 
+/// Whether [row]'s dance has no structured figures (none transcribed, or
+/// figures that can't be read): it uses no move at all, so an empty cell
+/// would say "not present" of a move nobody has checked (#3121 F9). A dance
+/// with some figures is not marked, however few.
+bool _hasNoFigures(MatrixRow row) => row.presentMoveIds.isEmpty;
+
+/// The mark on each cell of a row with no structured figures, and its legend
+/// entry: a dash, a shape rather than a colour, with the legend's text.
+class _NoFiguresMark extends StatelessWidget {
+  const _NoFiguresMark();
+
+  static const IconData icon = Icons.remove;
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    icon,
+    key: const ValueKey('matrix-no-figures-mark'),
+    size: 18,
+    color: Theme.of(context).colorScheme.onSurfaceVariant,
+  );
+}
+
 class _Legend extends StatelessWidget {
-  const _Legend({required this.collisionMode});
+  const _Legend({required this.collisionMode, required this.noFigures});
 
   final MatrixCollisionMode collisionMode;
+
+  /// Whether a shown row has no structured figures, so the legend explains
+  /// its mark ([_NoFiguresMark]).
+  final bool noFigures;
 
   @override
   Widget build(BuildContext context) {
@@ -1855,6 +1965,12 @@ class _Legend extends StatelessWidget {
             color: theme.colorScheme.onSurface,
             label: l10n.programsMatrixLegendPresent,
           ),
+          if (noFigures)
+            _LegendItem(
+              icon: _NoFiguresMark.icon,
+              color: theme.colorScheme.onSurfaceVariant,
+              label: l10n.programsMatrixLegendNoFigures,
+            ),
         ],
       ),
     );

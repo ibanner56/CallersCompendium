@@ -8081,16 +8081,28 @@ abstract class AppLocalizations {
   /// **'{ordinal} (usually {label})'**
   String collectionByPhraseCaption(String ordinal, String label);
 
-  /// Accessible label for the 'figures match' input of a by-phrase row.
+  /// Visible label of a by-phrase row's first input: moves a dance's phrase must contain to match. The row's heading names the phrase.
   ///
   /// In en, this message translates to:
-  /// **'{caption}, figures match'**
+  /// **'Contains'**
+  String get collectionByPhraseContains;
+
+  /// Visible label of a by-phrase row's second input: moves a dance's phrase must not contain to match. The row's heading names the phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Must not contain'**
+  String get collectionByPhraseMustNotContain;
+
+  /// Accessible name of a by-phrase row's Contains input: the visible label (collectionByPhraseContains) first, then the phrase. Keep it starting with the visible label's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains, {caption}'**
   String collectionByPhraseFieldMatch(String caption);
 
-  /// Accessible label for the 'but do not match' input of a by-phrase row.
+  /// Accessible name of a by-phrase row's Must not contain input: the visible label (collectionByPhraseMustNotContain) first, then the phrase. Keep it starting with the visible label's words.
   ///
   /// In en, this message translates to:
-  /// **'{caption}, but do not match'**
+  /// **'Must not contain, {caption}'**
   String collectionByPhraseFieldExclude(String caption);
 
   /// Tooltip on a chosen-move chip that removes it from a by-phrase input.
@@ -10073,6 +10085,12 @@ abstract class AppLocalizations {
   /// **'Set list ({count, plural, =1{1 dance} other{{count} dances}})'**
   String programsSetListHeader(int count);
 
+  /// Heading of the program's set list when some numbered slots are notes rather than linked dances: the dances, then the notes (see programsDanceAndNoteCount).
+  ///
+  /// In en, this message translates to:
+  /// **'Set list ({dances, plural, =1{1 dance} other{{dances} dances}} · {notes, plural, =1{1 note} other{{notes} notes}})'**
+  String programsSetListHeaderWithNotes(int dances, int notes);
+
   /// Empty state shown under the set list heading when a program has no slots.
   ///
   /// In en, this message translates to:
@@ -10127,11 +10145,35 @@ abstract class AppLocalizations {
   /// **'Performed'**
   String get programsPerformed;
 
-  /// How many dances a program is planned for (alternates and the break are not counted), shown on the Programs list tile, the add-to-program sheet and the program builder's slot heading.
+  /// How many dances a program is planned for (alternates and the break are not counted), shown on the Programs list tile, the add-to-program sheet and the program builder's slot heading. With a note among the numbered slots, programsDanceAndNoteCount is shown instead.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 dance} other{{count} dances}}'**
   String programsDanceCount(int count);
+
+  /// A program's count when some numbered slots are notes (a waltz, an announcement, an unfilled placeholder) rather than linked dances: the dances, then the notes. Together they are the numbered slots. Shown where programsDanceCount is.
+  ///
+  /// In en, this message translates to:
+  /// **'{dances, plural, =1{1 dance} other{{dances} dances}} · {notes, plural, =1{1 note} other{{notes} notes}}'**
+  String programsDanceAndNoteCount(int dances, int notes);
+
+  /// Second line of the Mark all performed message when the planned dance it just marked has an alternate the caller had already marked performed: both now count as called. Shown with Review and Undo; nothing is blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 position now has both the planned dance and its alternate marked.} other{{count} positions now have both the planned dance and its alternate marked.}}'**
+  String programsMarkAllBothMarkedCue(int count);
+
+  /// Button beside Undo in the Mark all performed message: scrolls to the first position that now has both the planned dance and its alternate marked performed.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get programsMarkAllBothMarkedReview;
+
+  /// Screen-reader announcement after Review scrolls to a position whose planned dance and alternate are both marked performed.
+  ///
+  /// In en, this message translates to:
+  /// **'{dance} and its alternate are both marked performed.'**
+  String programsMarkAllBothMarkedRevealed(String dance);
 
   /// Fallback title for a free-text program slot that has no text yet.
   ///
@@ -10390,6 +10432,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Make primary'**
   String get programsMakePrimaryMenu;
+
+  /// Overflow menu item on an alternate slot: the alternate and the primary dance it is listed under trade places, so the alternate becomes the planned dance and the old primary its alternate.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap with primary'**
+  String get programsSwapWithPrimaryMenu;
 
   /// Overflow menu item to change a primary slot into an alternate slot.
   ///
@@ -10682,6 +10730,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dance\'s first figure'**
   String get programsMatrixLegendFirstFigure;
+
+  /// Program matrix legend entry (beside a dash) and compact-view heading for dances that have no structured figures, so their empty cells mean 'not transcribed', not 'move absent'.
+  ///
+  /// In en, this message translates to:
+  /// **'No structured figures'**
+  String get programsMatrixLegendNoFigures;
+
+  /// Screen-reader label of a program matrix row whose dance has no structured figures: the row's usual label, then this note.
+  ///
+  /// In en, this message translates to:
+  /// **'{row}, no structured figures'**
+  String programsMatrixRowNoFigures(String row);
+
+  /// Screen-reader label of a program matrix cell whose dance has no structured figures, said instead of 'not present' because nobody has transcribed its moves.
+  ///
+  /// In en, this message translates to:
+  /// **'{dance}, {move}: no structured figures'**
+  String programsMatrixCellNoFiguresSemantic(String dance, String move);
 
   /// Matrix legend label for the check marker: the dance uses the move.
   ///
@@ -13156,6 +13222,12 @@ abstract class AppLocalizations {
   /// **'This was made by a newer version of Caller\'s Compendium. Update the app before importing, or some details may be left out.'**
   String get importIssueArchiveNewerSchema;
 
+  /// Import review warning (#3119): this many dances or programs in what is being imported (a shared file, pasted JSON, or a dance code) are damaged or in a shape this app can't read, so they are left out. Counted apart from the dances the user chooses to skip. Never names the entries, whose text could echo the file's content. Shown once for the whole import, and again as a count in the completion summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry couldn\'t be read and won\'t be imported.} other{{count} entries couldn\'t be read and won\'t be imported.}}'**
+  String importIssueArchiveEntriesUnreadable(int count);
+
   /// Import review warning for a shared file (INTAKE-2): the file has a custom field under the same key as one of the user's, but of another type or with other choices for a choice field, so its values go into the field under the key shown (the user's key plus _2, _3, …), which is created unless an earlier import made it; the user's own field is not changed. {label} is the user's own field's name and {key} the new field's key, both rendered as plain text.
   ///
   /// In en, this message translates to:
@@ -13840,7 +13912,7 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get importReviewBulkSkip;
 
-  /// Bulk button: set every row marked as a possible match (importReviewPossibleMatch) to skip. Rows whose only matches are under another title (importReviewPossibleTitleMatch) are left alone.
+  /// Bulk button: set every row marked as a possible match (importReviewPossibleMatch) to skip. Rows whose only matches are under another title (importReviewPossibleTitleMatch) are left alone. Rows labelled importReviewUncheckedTitle (a title the duplicate check could not compare, #3119) are skipped too.
   ///
   /// In en, this message translates to:
   /// **'Skip all possible matches'**
@@ -13887,6 +13959,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Possibly a dance you already have, under another title — choose how to import:'**
   String get importReviewPossibleTitleMatch;
+
+  /// Import review label (#3119) on a dance whose title is written wholly in a script the duplicate check can't compare (for example, only Japanese characters), so it was not checked against the user's collection and is offered as a new dance. The bulk Skip all possible matches button skips these rows too.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check for duplicates'**
+  String get importReviewUncheckedTitle;
+
+  /// Import review (#3119): how many figures a dance already in the user's collection has. Shown beside a match option, with its credit and source, when two dances the import could replace share a title, so the user can tell them apart.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 figure} other{{count} figures}}'**
+  String importReviewCandidateFigures(int count);
+
+  /// Import review hint (#3119): this incoming dance matches more than one dance already in the user's collection whose figures differ from it. The figure comparison is shown for the one the user picks from the options below.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one of your dances below to compare it with this one.'**
+  String get importReviewCompareChoose;
+
+  /// Import review note (#3119): two or more dances in the user's collection share a title, credit, figure count and source, or one of them could not be read, so the screen cannot show which one an option would replace. Their replace, link and variation options are withheld, since their labels would read alike; importing as a new dance and Skip stay. Shown only when a withheld dance would otherwise have been offered.
+  ///
+  /// In en, this message translates to:
+  /// **'Some dances in your collection look exactly alike, so none of them is offered here to replace or link to. You can still import this one as a new dance, or skip it.'**
+  String get importReviewCandidatesIndistinguishable;
 
   /// Per-record option: treat this record as the same dance as an existing dance whose title is written differently (for example A-1 Reel {variant} against A1 Reel (Imp Var)) but has the same choreographer. The existing dance keeps its identity but its content is replaced by the imported version. The title is an untrusted local value rendered as plain text.
   ///
@@ -14013,6 +14109,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skipped: {count}'**
   String importReviewSummarySkipped(int count);
+
+  /// Import result summary line (#3119): number of entries in the file that couldn't be read and were left out. Shown only when there were any, below the Skipped line, and kept apart from it: Skipped counts the user's own choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read: {count}'**
+  String importReviewSummaryUnreadable(int count);
 
   /// Import result summary line: number of programs imported (Caller's Companion only).
   ///
@@ -14211,6 +14313,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removed'**
   String get importReviewVariationRemoved;
+
+  /// Button (#3119) beside a figure line in the import comparison: shows the note the incoming figure carries. Notes never make two figures count as different.
+  ///
+  /// In en, this message translates to:
+  /// **'Show note'**
+  String get importReviewVariationShowNote;
+
+  /// Button (#3119): hides the incoming figure's note shown by Show note.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide note'**
+  String get importReviewVariationHideNote;
+
+  /// Import comparison (#3119): the note the incoming figure carries, shown under its line after the user taps Show note. {note} is the figure's note, from the imported dance, shown as plain text.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: {note}'**
+  String importReviewVariationNote(String note);
 
   /// Footer note in the issue #686 inline figure diff when the computed differences exceed the rendered cap (kMaxFigureDiffLines) or the comparison itself was too large to compute in full (kMaxFiguresForDiff).
   ///

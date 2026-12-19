@@ -648,15 +648,23 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// Existing dance id → title, for showing candidate/reimport target names.
   Map<String, String> _titlesById = const {};
 
-  /// Row index → the figure-level diff (issue #686) between that row's
-  /// confident candidate ([DedupeVerdict.hasConfidentMatch]) and the
-  /// previewed draft, computed once per plan in [_plan]. Only populated for
-  /// rows whose verdict has a confident match AND whose target dance could be
-  /// loaded; a row with no entry here falls back to the pre-#686 plain
-  /// ambiguous UI (either it has no confident match, or the target vanished
-  /// out from under the review — conservatively treated the same as any
-  /// other ambiguous candidate rather than guessed at).
-  Map<int, FigureDiffResult> _confidentDiffs = const {};
+  /// Row index → confident candidate's dance id → the figure-level diff
+  /// (issue #686) between that candidate ([DedupeCandidate.confident]) and
+  /// the previewed draft, computed once per plan in [_adoptBatch]. Every
+  /// confident candidate has its own entry (#3119 F26): several editions of
+  /// one dance can each be confident, and each must be compared as itself, so
+  /// the comparison shown is always the one for the target the row chose. A
+  /// candidate with no entry (no confident match, or its dance vanished out
+  /// from under the review) falls back to the pre-#686 plain link option,
+  /// conservatively, rather than being guessed at.
+  Map<int, Map<String, FigureDiffResult>> _confidentDiffs = const {};
+
+  /// Dance id → what tells that dance apart from another the same row offers
+  /// under the same title (#3119 F26): its credit, figure count and source.
+  /// Loaded in [_adoptBatch] only for targets whose title another target in
+  /// their row shares; every other target has no entry and its option shows
+  /// the title alone, as before.
+  Map<String, _TargetFacts> _targetFacts = const {};
 
   /// Row index → how re-importing that row onto its matched dance changes the
   /// dance's form ([reimportFormChange]), computed once per plan in
@@ -1675,6 +1683,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               e.id: e.title,
           };
     final confidentDiffs = await _computeConfidentDiffs(batch);
+    final targetFacts = await _loadTargetFacts(batch, titles);
     final formChanges = await _computeReimportFormChanges(batch);
     if (!mounted) return;
     setState(() {
@@ -1684,6 +1693,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       _ambiguousReview = ambiguousReview;
       _titlesById = titles;
       _confidentDiffs = confidentDiffs;
+      _targetFacts = targetFacts;
       _reimportFormChanges = formChanges;
       _ambiguousGroupOfRow = _groupsForBatch(batch, ambiguousReview);
       _programLineOfRow = _programLinesForBatch(batch, ambiguousReview);
@@ -1870,19 +1880,20 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     }
   }
 
-  /// Computes the issue #686 figure-level diff for every row whose verdict
-  /// has a confident title+author match ([DedupeVerdict.hasConfidentMatch]),
-  /// against that candidate's stored [Dance]. Rows with no confident match,
-  /// or whose confident candidate's target dance can no longer be loaded
-  /// (deleted mid-review), are simply absent from the result — [_buildActions]
-  /// falls back to the plain (pre-#686) ambiguous UI for those.
+  /// Computes the issue #686 figure-level diff for every confident
+  /// title+author candidate ([DedupeCandidate.confident]) of every row,
+  /// against that candidate's own stored [Dance] (#3119 F26: not only the
+  /// first, since several editions of one dance can all be confident). A
+  /// candidate whose dance can no longer be loaded (deleted mid-review) is
+  /// simply absent from the result — [_buildActions] falls back to the plain
+  /// (pre-#686) link option for it.
   ///
   /// Reuses the app's own [TaxonomyRegistry.anyForm], the live renderer
   /// (`UserFiguresScope.rendererOf`) and the currently active [Dialect] — the
   /// comparison itself never depends on the dialect (see [diffFigures]'s doc
   /// comment); the dialect only shapes the display text of any lines actually
   /// rendered.
-  Future<Map<int, FigureDiffResult>> _computeConfidentDiffs(
+  Future<Map<int, Map<String, FigureDiffResult>>> _computeConfidentDiffs(
     ImportBatchResult batch,
   ) async {
     // Only ever touch [ActiveDialectScope] when at least one row actually has
@@ -1899,48 +1910,116 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     final canonicalDiscouragedTerms = CanonicalDiscouragedTermsScope.of(
       context,
     );
-    final diffs = <int, FigureDiffResult>{};
+    final diffs = <int, Map<String, FigureDiffResult>>{};
     for (var i = 0; i < batch.records.length; i++) {
       if (!mounted) return diffs;
       final verdict = batch.records[i].verdict;
       if (!verdict.hasConfidentMatch) continue;
-      final candidate = verdict.candidates.firstWhere((c) => c.confident);
-      final target = await _repos.dances.getById(candidate.danceId);
-      if (target == null) continue;
       // As the import would store it: a borrowed figure a twin maps fully is
       // compared as that twin (ADR-010 §4.6), as the stored dance holds it.
       final draftDance = upgradeBorrowedTwins(
         batch.records[i].draft.dance,
       ).dance;
-      diffs[i] = diffFigures(
-        // A preview diff only. An undecodable side has no figures to show, so
-        // the diff renders as all-added; telling the user *why* is surfacing
-        // work and is deliberately not done here.
-        oldFigures: switch (target.figuresSource) {
-          DecodedFigures(:final figures) => figures,
-          UnreadableFigures() => const <Figure>[],
-        },
-        oldStructure: target.phraseStructure,
-        oldFreeForm: target.isFreeForm,
-        newFigures: switch (draftDance.figuresSource) {
-          DecodedFigures(:final figures) => figures,
-          UnreadableFigures() => const <Figure>[],
-        },
-        newStructure: draftDance.phraseStructure,
-        newFreeForm: draftDance.isFreeForm,
-        taxonomy: shippedTaxonomies.anyForm,
-        renderer: renderer,
-        // Lark and robin when the incoming dance's choreographer asked.
-        dialect: dialectForDance(
-          dialects.wordingForDance(draftDance),
-          title: draftDance.title,
-          authorNames: batch.records[i].draft.authorNames,
-        ),
-        decimals: decimals,
-        canonicalDiscouragedTerms: canonicalDiscouragedTerms,
-      );
+      for (final candidate in verdict.candidates) {
+        if (!candidate.confident) continue;
+        if (!mounted) return diffs;
+        final target = await _repos.dances.getById(candidate.danceId);
+        if (target == null) continue;
+        (diffs[i] ??= {})[candidate.danceId] = diffFigures(
+          // A preview diff only. An undecodable side has no figures to show, so
+          // the diff renders as all-added; telling the user *why* is surfacing
+          // work and is deliberately not done here.
+          oldFigures: switch (target.figuresSource) {
+            DecodedFigures(:final figures) => figures,
+            UnreadableFigures() => const <Figure>[],
+          },
+          oldStructure: target.phraseStructure,
+          oldFreeForm: target.isFreeForm,
+          newFigures: switch (draftDance.figuresSource) {
+            DecodedFigures(:final figures) => figures,
+            UnreadableFigures() => const <Figure>[],
+          },
+          newStructure: draftDance.phraseStructure,
+          newFreeForm: draftDance.isFreeForm,
+          taxonomy: shippedTaxonomies.anyForm,
+          renderer: renderer,
+          // Lark and robin when the incoming dance's choreographer asked.
+          dialect: dialectForDance(
+            dialects.wordingForDance(draftDance),
+            title: draftDance.title,
+            authorNames: batch.records[i].draft.authorNames,
+          ),
+          decimals: decimals,
+          canonicalDiscouragedTerms: canonicalDiscouragedTerms,
+        );
+      }
     }
     return diffs;
+  }
+
+  /// The existing dances row [plan] offers to replace or link to, in the
+  /// order its options list them: its fuzzy candidates, then its possible
+  /// matches under another title (#1907) not already among them.
+  static List<String> _offeredTargetIds(DedupeVerdict verdict) => [
+    for (final c in verdict.candidates) c.danceId,
+    for (final id in verdict.possibleMatchIds)
+      if (!verdict.candidates.any((c) => c.danceId == id)) id,
+  ];
+
+  /// The key under which two targets' titles would read alike on screen
+  /// (#3119 F26): as written, with runs of spaces folded to one and the ends
+  /// trimmed. Titles that read differently ("A1 Reel" and "A-1 Reel") are
+  /// told apart by their labels already.
+  static String _sameTitleKey(String title) =>
+      title.trim().replaceAll(_spaceRunRe, ' ');
+
+  static final RegExp _spaceRunRe = RegExp(r'\s+');
+
+  /// Loads [_TargetFacts] for every target that shares its title with
+  /// another target its row offers (#3119 F26). [titles] is the id → title
+  /// lookup [_adoptBatch] built. A batch where no row offers two targets
+  /// under one title (the common case) reads nothing.
+  Future<Map<String, _TargetFacts>> _loadTargetFacts(
+    ImportBatchResult batch,
+    Map<String, String> titles,
+  ) async {
+    final wanted = <String>{};
+    for (final plan in batch.records) {
+      final ids = _offeredTargetIds(plan.verdict);
+      final byTitle = <String, List<String>>{};
+      for (final id in ids) {
+        (byTitle[_sameTitleKey(titles[id] ?? id)] ??= []).add(id);
+      }
+      for (final group in byTitle.values) {
+        if (group.length > 1) wanted.addAll(group);
+      }
+    }
+    if (wanted.isEmpty) return const {};
+    final authorNames = <String, String?>{};
+    final facts = <String, _TargetFacts>{};
+    for (final id in wanted) {
+      if (!mounted) return facts;
+      final dance = await _repos.dances.getById(id);
+      if (dance == null) continue;
+      final names = <String>[];
+      for (final authorId in dance.authorIds) {
+        final name = authorNames.containsKey(authorId)
+            ? authorNames[authorId]
+            : authorNames[authorId] = (await _repos.choreographers.getById(
+                authorId,
+              ))?.name;
+        if (name != null && name.trim().isNotEmpty) names.add(name.trim());
+      }
+      facts[id] = _TargetFacts(
+        authorNames: names,
+        figureCount: switch (dance.figuresSource) {
+          DecodedFigures(:final figures) => figures.length,
+          UnreadableFigures() => null,
+        },
+        source: dance.provenance?.source,
+      );
+    }
+    return facts;
   }
 
   _RowChoice _defaultChoice(ImportRecordPlan plan) {
@@ -1964,8 +2043,26 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   }
 
   bool _hasBulkTargets(ImportBatchResult batch) => batch.records.any(
-    (r) => r.verdict.kind == DedupeKind.reimport || r.verdict.isAmbiguous,
+    (r) =>
+        r.verdict.kind == DedupeKind.reimport ||
+        r.verdict.isAmbiguous ||
+        _titleUnchecked(r),
   );
+
+  /// Whether [plan] would import as new only because its title could not be
+  /// compared (#3119 F28): written wholly in a script [normalizeTitle] folds
+  /// away, such as Japanese, so its dedupe key is empty and it never matches
+  /// (#1443, unchanged; [normalizeTitle] is also the sync title key). A title
+  /// with no letters at all, such as `???`, is not one: there is nothing
+  /// there to check. Such a row is labelled, and "Skip all possible matches"
+  /// skips it (the maintainer's decision on #3119, option A).
+  static bool _titleUnchecked(ImportRecordPlan plan) {
+    if (plan.verdict.kind != DedupeKind.isNew) return false;
+    final title = plan.draft.dance.title;
+    return normalizeTitle(title).isEmpty && _letterRe.hasMatch(title);
+  }
+
+  static final RegExp _letterRe = RegExp(r'\p{L}', unicode: true);
 
   /// Sets every not-yet-committed row whose verdict is [kind] in one pass.
   /// Rows already committed through Edit are left alone. A re-import row keeps
@@ -1990,7 +2087,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     setState(() {
       _choices = [
         for (var i = 0; i < _choices.length; i++)
-          if (!_committed.contains(i) && batch.records[i].verdict.isAmbiguous)
+          if (!_committed.contains(i) &&
+              (batch.records[i].verdict.isAmbiguous ||
+                  _titleUnchecked(batch.records[i])))
             _RowChoice(_ActionKind.skip)
           else
             _choices[i],
@@ -2160,14 +2259,17 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// Bulk controls above the rows, so a large re-import is not one tap per row.
   /// Shown only when the batch has a re-import match or a possible match (an
   /// ambiguous verdict; a row with only possible matches under another title,
-  /// #1907, is not one and is never swept). The
-  /// per-row defaults are unchanged (#446); these only rewrite the choices.
+  /// #1907, is not one and is never swept), or a title the duplicate check
+  /// could not compare ([_titleUnchecked], #3119), which "Skip all possible
+  /// matches" sweeps with them. The per-row defaults are unchanged (#446); these only rewrite the choices.
   Widget _buildBulkControls(BuildContext context, ImportBatchResult batch) {
     final l10n = AppLocalizations.of(context);
     final hasReimport = batch.records.any(
       (r) => r.verdict.kind == DedupeKind.reimport,
     );
-    final hasAmbiguous = batch.records.any((r) => r.verdict.isAmbiguous);
+    final hasAmbiguous = batch.records.any(
+      (r) => r.verdict.isAmbiguous || _titleUnchecked(r),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Wrap(
@@ -2399,6 +2501,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 : choice.alsoTitleAndCredit
                 ? l10n.importReviewEditReimportTitleAndCreditBody(matchedTitle)
                 : l10n.importReviewEditReimportBody(matchedTitle),
+            // Which of several same-titled dances is overwritten (#3119 F26).
+            ?_targetDetails(l10n, '${choice.linkTargetId}'),
             ?formNotice,
           ].join('\n\n'),
         ),
@@ -3600,6 +3704,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     ];
     final programIssues = programOutcome?.issues ?? const [];
     final notes = [...session.issues, ...extraNotes];
+    final unreadableEntries = unreadableEntryCountOf(
+      _batch?.warnings ?? const [],
+    );
     var undone = false;
     var undoing = false;
     await showDialog<void>(
@@ -3627,6 +3734,13 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 l10n.importReviewSummaryVariation(varied),
               ),
               _summaryLine('Skipped', l10n.importReviewSummarySkipped(skipped)),
+              // Entries the file could not be read, counted apart from the
+              // rows the caller chose to skip (#3119).
+              if (unreadableEntries > 0)
+                _summaryLine(
+                  'Unreadable',
+                  l10n.importReviewSummaryUnreadable(unreadableEntries),
+                ),
               // A pasted title list's non-importable answers would otherwise be
               // lost with the review screen when it auto-dismisses after a
               // commit — and "which of these do I already have?" is worth
@@ -5572,6 +5686,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     int i,
     FigureDiffResult diff,
     String targetTitle,
+    String targetId,
   ) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
@@ -5589,6 +5704,14 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               l10n.importReviewVariationTitle(targetTitle),
               style: theme.textTheme.titleSmall,
             ),
+            // Which of several same-titled dances this compares with
+            // (#3119 F26), as its option below says it.
+            if (_targetDetails(l10n, targetId) case final details?)
+              Text(
+                details,
+                key: ValueKey('import-row-$i-variation-target'),
+                style: theme.textTheme.bodySmall,
+              ),
             const SizedBox(height: 2),
             Text(
               l10n.importReviewVariationBody(targetTitle),
@@ -5629,33 +5752,43 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     );
     switch (verdict.kind) {
       case DedupeKind.isNew:
+        final withheld = figureless
+            ? const <String>{}
+            : _indistinguishableTargets(verdict);
         final possible = figureless
             ? const <_Option>[]
-            : _possibleTitleOptions(i, verdict, l10n);
+            : _possibleTitleOptions(i, verdict, l10n, withheld: withheld);
         final group = _radioGroup(i, choice, [
           _option(i, l10n.importReviewOptionNewDance, _ActionKind.create),
           ...possible,
           _option(i, l10n.importReviewOptionSkip, _ActionKind.skip),
         ]);
-        if (possible.isEmpty) {
-          if (!figureless || verdict.possibleMatchIds.isEmpty) return group;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [noFiguresNote, group],
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        final labelStyle = Theme.of(context).textTheme.labelMedium;
+        final header = <Widget>[
+          if (_titleUnchecked(_batch!.records[i]))
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+              child: Text(
+                l10n.importReviewUncheckedTitle,
+                key: ValueKey('import-row-$i-unchecked-title'),
+                style: labelStyle,
+              ),
+            ),
+          if (possible.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
               child: Text(
                 l10n.importReviewPossibleTitleMatch,
-                style: Theme.of(context).textTheme.labelMedium,
+                style: labelStyle,
               ),
             ),
-            group,
-          ],
+          if (figureless && verdict.possibleMatchIds.isNotEmpty) noFiguresNote,
+          if (withheld.isNotEmpty) _withheldNote(i, l10n),
+        ];
+        if (header.isEmpty) return group;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [...header, group],
         );
       case DedupeKind.reimport:
         final title =
@@ -5721,33 +5854,40 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
           ],
         );
       case DedupeKind.ambiguous:
-        final confidentDiff = _confidentDiffs[i];
+        final diffs = _confidentDiffs[i] ?? const <String, FigureDiffResult>{};
+        // Targets this screen cannot tell apart are neither replaced nor
+        // linked to (#3119 F26): their options would read alike.
+        final withheld = _indistinguishableTargets(verdict);
         final options = <_Option>[];
-        Widget? variationBlock;
+        // The confident candidates (issue #685) whose figures genuinely
+        // differ (issue #686), in option order. Each gets the richer
+        // "Variation?" treatment instead of the plain link row: a choice
+        // between importing as a distinct variation or treating it as the
+        // same dance, with an inline diff against it. A confident candidate
+        // whose figures are IDENTICAL falls through to the plain link row
+        // below unchanged — that's #685 territory (a true duplicate).
+        final differing = <String>[];
+        // Whether a withheld target would otherwise have been offered: a
+        // figureless row offers only variations, so a withheld plain link
+        // takes nothing away from it.
+        var withheldOffers = !figureless && withheld.isNotEmpty;
         for (final c in verdict.candidates) {
+          final diff = c.confident ? diffs[c.danceId] : null;
+          if (withheld.contains(c.danceId)) {
+            if (diff != null && !diff.identical) withheldOffers = true;
+            continue;
+          }
           final title = _titlesById[c.danceId] ?? c.danceId;
-          // A confident candidate (issue #685) whose figures genuinely
-          // differ (issue #686) gets the richer "Variation?" treatment
-          // instead of the plain link row: an inline diff plus a choice
-          // between importing as a distinct variation or treating it as the
-          // same dance. A confident candidate whose figures are IDENTICAL
-          // falls through to the plain link row below unchanged — that's
-          // #685 territory (a true duplicate), not #686's.
-          if (c.confident &&
-              confidentDiff != null &&
-              !confidentDiff.identical) {
-            variationBlock = _buildVariationBlock(
-              context,
-              i,
-              confidentDiff,
-              title,
-            );
+          final details = _targetDetails(l10n, c.danceId);
+          if (diff != null && !diff.identical) {
+            differing.add(c.danceId);
             options.add(
               _option(
                 i,
                 l10n.importReviewOptionVariation(title),
                 _ActionKind.variation,
                 targetId: c.danceId,
+                subtitle: details,
               ),
             );
             if (!figureless) {
@@ -5757,6 +5897,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                   l10n.importReviewOptionSameDance(title),
                   _ActionKind.link,
                   targetId: c.danceId,
+                  subtitle: details,
                 ),
               );
             }
@@ -5769,12 +5910,50 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               l10n.importReviewOptionLink(title, (c.score * 100).round()),
               _ActionKind.link,
               targetId: c.danceId,
+              subtitle: details,
             ),
           );
         }
         if (!figureless) {
-          options.addAll(_possibleTitleOptions(i, verdict, l10n));
+          options.addAll(
+            _possibleTitleOptions(i, verdict, l10n, withheld: withheld),
+          );
         }
+        // The comparison shown is the chosen target's (#3119 F26), so what
+        // the caller confirms is what they compared. With one differing
+        // candidate it shows at once, as before, until another target is
+        // chosen; with several, only once one is chosen, and a hint says so
+        // until then.
+        final selected =
+            (choice.kind == _ActionKind.link ||
+                choice.kind == _ActionKind.variation)
+            ? choice.linkTargetId
+            : null;
+        // A chosen target with nothing to compare (an identical edition, a
+        // possible title match) shows no comparison: another target's would
+        // read as this one's.
+        final compareWith = differing.contains(selected)
+            ? selected
+            : selected == null && differing.length == 1
+            ? differing.single
+            : null;
+        final Widget? variationBlock = compareWith == null
+            ? (differing.length > 1 && selected == null
+                  ? Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                      child: Text(
+                        l10n.importReviewCompareChoose,
+                        key: ValueKey('import-row-$i-compare-choose'),
+                      ),
+                    )
+                  : null)
+            : _buildVariationBlock(
+                context,
+                i,
+                diffs[compareWith]!,
+                _titlesById[compareWith] ?? compareWith,
+                compareWith,
+              );
         options.add(
           _option(i, l10n.importReviewOptionDuplicate, _ActionKind.duplicate),
         );
@@ -5790,12 +5969,23 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               ),
             ),
             if (figureless) noFiguresNote,
+            if (withheldOffers) _withheldNote(i, l10n),
             ?variationBlock,
             _radioGroup(i, choice, options),
           ],
         );
     }
   }
+
+  /// Says why a row offers none of the dances in the collection that look
+  /// exactly alike ([_indistinguishableTargets], #3119 F26).
+  Widget _withheldNote(int i, AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+    child: Text(
+      l10n.importReviewCandidatesIndistinguishable,
+      key: ValueKey('import-row-$i-targets-withheld'),
+    ),
+  );
 
   /// A stable identity string for the current selection, distinguishing link
   /// and variation rows by their target id (a row may offer several link
@@ -5827,6 +6017,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               contentPadding: EdgeInsets.zero,
               value: o.value,
               title: Text(o.label),
+              subtitle: o.subtitle == null ? null : Text(o.subtitle!),
             ),
         ],
       ),
@@ -5841,22 +6032,81 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   List<_Option> _possibleTitleOptions(
     int i,
     DedupeVerdict verdict,
-    AppLocalizations l10n,
-  ) {
+    AppLocalizations l10n, {
+    Set<String> withheld = const {},
+  }) {
     final listed = {for (final c in verdict.candidates) c.danceId};
     return [
       for (final id in verdict.possibleMatchIds)
-        if (!listed.contains(id))
+        if (!listed.contains(id) && !withheld.contains(id))
           _option(
             i,
             l10n.importReviewOptionPossibleTitle(_titlesById[id] ?? id),
             _ActionKind.link,
             targetId: id,
+            subtitle: _targetDetails(l10n, id),
           ),
     ];
   }
 
-  _Option _option(int i, String label, _ActionKind kind, {String? targetId}) {
+  /// What tells target [danceId] apart from another its row offers under the
+  /// same title (#3119 F26): "By … · N figures · From …", in the order and
+  /// wording the row's own details use ([_buildMetadata]). Null for a
+  /// target whose title no other target in its row shares.
+  String? _targetDetails(AppLocalizations l10n, String danceId) {
+    final facts = _targetFacts[danceId];
+    if (facts == null) return null;
+    final authors = joinPersonNames(
+      facts.authorNames,
+      separator: l10n.commonListSeparator,
+    );
+    final details = [
+      if (authors.isNotEmpty) l10n.importReviewMetadataAuthor(authors),
+      if (facts.figureCount case final count?)
+        l10n.importReviewCandidateFigures(count),
+      if (facts.source case final source?)
+        l10n.importReviewMetadataSource(provenanceSourceLabel(l10n, source)),
+    ];
+    return details.isEmpty ? null : details.join(' · ');
+  }
+
+  /// The targets [verdict] offers that cannot be told apart (#3119 F26):
+  /// two or more sharing a title ([_sameTitleKey]) and every fact
+  /// [_targetDetails] shows. When the facts of any target in a same-title
+  /// group could not be loaded, the whole group is withheld, since nothing
+  /// on screen would tell its options apart. Their replace, link and
+  /// variation options are withheld, since a choice between options that
+  /// read alike would be a guess about which dance is overwritten.
+  Set<String> _indistinguishableTargets(DedupeVerdict verdict) {
+    final byTitle = <String, List<String>>{};
+    for (final id in _offeredTargetIds(verdict)) {
+      (byTitle[_sameTitleKey(_titlesById[id] ?? id)] ??= []).add(id);
+    }
+    final withheld = <String>{};
+    for (final group in byTitle.values) {
+      if (group.length < 2) continue;
+      if (group.any((id) => _targetFacts[id] == null)) {
+        withheld.addAll(group);
+        continue;
+      }
+      final byIdentity = <String, List<String>>{};
+      for (final id in group) {
+        (byIdentity[_targetFacts[id]!.identity] ??= []).add(id);
+      }
+      for (final same in byIdentity.values) {
+        if (same.length > 1) withheld.addAll(same);
+      }
+    }
+    return withheld;
+  }
+
+  _Option _option(
+    int i,
+    String label,
+    _ActionKind kind, {
+    String? targetId,
+    String? subtitle,
+  }) {
     final value = switch (kind) {
       _ActionKind.link => 'link:$targetId',
       _ActionKind.variation => 'variation:$targetId',
@@ -5873,6 +6123,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       label: label,
       kind: kind,
       targetId: targetId,
+      subtitle: subtitle,
     );
   }
 
@@ -5943,6 +6194,7 @@ class _Option {
     required this.label,
     required this.kind,
     this.targetId,
+    this.subtitle,
   });
 
   final String value;
@@ -5950,6 +6202,33 @@ class _Option {
   final String label;
   final _ActionKind kind;
   final String? targetId;
+
+  /// What tells this option's target apart from another of the same title
+  /// (#3119 F26), or null.
+  final String? subtitle;
+}
+
+/// The facts the import review shows to tell apart two existing dances a row
+/// offers under the same title (#3119 F26). [figureCount] is null when the
+/// dance's figures cannot be read.
+@immutable
+class _TargetFacts {
+  const _TargetFacts({
+    required this.authorNames,
+    required this.figureCount,
+    required this.source,
+  });
+
+  final List<String> authorNames;
+  final int? figureCount;
+  final ProvenanceSource? source;
+
+  /// Equal for two dances whose details read alike.
+  String get identity => [
+    ...authorNames,
+    '${figureCount ?? ''}',
+    source?.name ?? '',
+  ].join('\u0000');
 }
 
 /// What a Dance Organiser file's events will become (#2807), for the review.

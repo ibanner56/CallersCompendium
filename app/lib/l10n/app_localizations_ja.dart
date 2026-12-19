@@ -5085,13 +5085,19 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get collectionByPhraseContains => '含む';
+
+  @override
+  String get collectionByPhraseMustNotContain => '含まない';
+
+  @override
   String collectionByPhraseFieldMatch(String caption) {
-    return '$caption、フィギュアが一致';
+    return '含む、$caption';
   }
 
   @override
   String collectionByPhraseFieldExclude(String caption) {
-    return '$caption、一致しない';
+    return '含まない、$caption';
   }
 
   @override
@@ -6389,6 +6395,21 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String programsSetListHeaderWithNotes(int dances, int notes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances件のダンス',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes件のノート',
+    );
+    return 'セットリスト ($_temp0 · $_temp1)';
+  }
+
+  @override
   String get programsSummaryEmptySetList =>
       'スロットがまだありません — ビルダーを開いてダンスを追加してください。';
 
@@ -6432,6 +6453,39 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '$count件のダンス',
     );
     return '$_temp0';
+  }
+
+  @override
+  String programsDanceAndNoteCount(int dances, int notes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances件のダンス',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes件のノート',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String programsMarkAllBothMarkedCue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countか所で、予定のダンスとその代替の両方が実施済みになっています。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMarkAllBothMarkedReview => '確認';
+
+  @override
+  String programsMarkAllBothMarkedRevealed(String dance) {
+    return '$danceとその代替の両方が実施済みになっています。';
   }
 
   @override
@@ -6615,6 +6669,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get programsMakePrimaryMenu => 'メインにする';
+
+  @override
+  String get programsSwapWithPrimaryMenu => 'メインと入れ替える';
 
   @override
   String get programsMarkAlternateMenu => '代替としてマーク';
@@ -6865,6 +6922,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get programsMatrixLegendFirstFigure => 'ダンスの最初のフィギュア';
+
+  @override
+  String get programsMatrixLegendNoFigures => '構造化されたフィギュアなし';
+
+  @override
+  String programsMatrixRowNoFigures(String row) {
+    return '$row、構造化されたフィギュアなし';
+  }
+
+  @override
+  String programsMatrixCellNoFiguresSemantic(String dance, String move) {
+    return '$dance、$move：構造化されたフィギュアなし';
+  }
 
   @override
   String get programsMatrixLegendPresent => '使用中';
@@ -8557,6 +8627,16 @@ class AppLocalizationsJa extends AppLocalizations {
       'これは新しいバージョンの Caller\'s Compendium で作成されました。インポートする前にアプリを更新してください。更新しないと、一部の詳細が含まれない場合があります。';
 
   @override
+  String importIssueArchiveEntriesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件の項目を読み取れなかったため、インポートされません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importIssueArchiveCustomFieldKeyConflict(String label, String key) {
     return 'あなたのカスタムフィールド「$label」は、このファイルでは種類または選択肢が異なるため、ファイルの値は代わりにキー「$key」のフィールドに入ります（まだない場合は追加されます）。あなたのフィールドは変更されません。';
   }
@@ -9035,6 +9115,26 @@ class AppLocalizationsJa extends AppLocalizations {
       '別のタイトルで既にあるダンスかもしれません — インポート方法を選択してください:';
 
   @override
+  String get importReviewUncheckedTitle => '重複を確認できませんでした';
+
+  @override
+  String importReviewCandidateFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個のフィギュア',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewCompareChoose => '比較するダンスを下から選んでください。';
+
+  @override
+  String get importReviewCandidatesIndistinguishable =>
+      'コレクション内にまったく同じに見えるダンスがあるため、置き換えやリンクの対象としてはどれも表示していません。このダンスは新しいダンスとしてインポートするか、スキップできます。';
+
+  @override
   String importReviewOptionPossibleTitle(String title) {
     return '別のタイトルの同じダンス – 「$title」をこのバージョンで置き換える';
   }
@@ -9185,6 +9285,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String importReviewSummarySkipped(int count) {
     return 'スキップ: $count';
+  }
+
+  @override
+  String importReviewSummaryUnreadable(int count) {
+    return '読み取れなかった項目: $count';
   }
 
   @override
@@ -9352,6 +9457,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importReviewVariationRemoved => '削除';
+
+  @override
+  String get importReviewVariationShowNote => 'メモを表示';
+
+  @override
+  String get importReviewVariationHideNote => 'メモを隠す';
+
+  @override
+  String importReviewVariationNote(String note) {
+    return 'メモ: $note';
+  }
 
   @override
   String importReviewVariationMoreDifferences(int count) {

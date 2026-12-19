@@ -43,8 +43,34 @@ void main() {
       ]),
     );
 
-    // Six rows, but only three planned dances.
-    expect(find.text('3 dances'), findsOneWidget);
+    // Six rows, three numbered: two dances and a note (#3121 P4, maintainer:
+    // name what is counted rather than a total and a subtotal).
+    expect(find.text('2 dances · 1 note'), findsOneWidget);
+    expect(find.text('3 dances'), findsNothing);
+  });
+
+  testWidgets('without a note the count is dances alone', (tester) async {
+    await _pumpTile(
+      tester,
+      _program([
+        ProgramSlot(id: 's0', position: 0, danceId: 'd1'),
+        ProgramSlot(id: 's1', position: 1, text: 'Break'),
+        ProgramSlot(id: 's2', position: 2, danceId: 'd2'),
+      ]),
+    );
+    expect(find.text('2 dances'), findsOneWidget);
+  });
+
+  testWidgets('notes are counted in the plural too', (tester) async {
+    await _pumpTile(
+      tester,
+      _program([
+        ProgramSlot(id: 's0', position: 0, danceId: 'd1'),
+        ProgramSlot(id: 's1', position: 1, text: 'Waltz'),
+        ProgramSlot(id: 's2', position: 2, text: 'Announcements'),
+      ]),
+    );
+    expect(find.text('1 dance · 2 notes'), findsOneWidget);
   });
 
   testWidgets('a single planned dance reads "1 dance"', (tester) async {

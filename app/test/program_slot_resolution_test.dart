@@ -6,9 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/program_editor_screen.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/widgets/program_matrix_table.dart';
 
 import 'support/l10n_harness.dart';
+import 'support/real_fonts.dart';
 import 'support/test_repositories.dart';
 
 final _now = DateTime.utc(2026, 1, 1);
@@ -25,9 +27,13 @@ Dance _dance(String id, String title, {List<Figure> figures = const []}) =>
 
 Future<void> _pumpEditor(
   WidgetTester tester,
-  CompendiumRepositories repos,
-) async {
-  await tester.binding.setSurfaceSize(const Size(1200, 2400));
+  CompendiumRepositories repos, {
+  Size size = const Size(1200, 2400),
+  Locale? locale,
+  double textScale = 1,
+  ThemeData? theme,
+}) async {
+  await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final dialect = ValueNotifier<Dialect>(Dialect.larksRobins);
   addTearDown(dialect.dispose);
@@ -35,9 +41,19 @@ Future<void> _pumpEditor(
     MaterialApp(
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
+      locale: locale,
+      theme: theme,
       builder: (context, child) => RepositoriesScope(
         repositories: repos,
-        child: ActiveDialectScope(notifier: dialect, child: child!),
+        child: ActiveDialectScope(
+          notifier: dialect,
+          child: MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+        ),
       ),
       home: ProgramEditorScreen(programId: 'p1', onSaved: (_) {}),
     ),
@@ -168,9 +184,58 @@ void main() {
       tester
           .widget<Text>(find.byKey(const ValueKey('program-slots-dance-count')))
           .data,
-      '3 dances',
+      // Numbered 1 to 3, and named: two dances and the waltz note (#3121 P4).
+      '2 dances · 1 note',
     );
     expect(_ordinals(tester, 5), ['1', 'ALT', '', '2', '3']);
+  });
+
+  // #3121 P4: the longer count ("12 danses · 2 notes") must wrap under the
+  // Slots heading at 2x text on a phone rather than overflow the row.
+  testWidgets('the slot heading and its count fit at 2x text in French on a '
+      '360dp phone', (tester) async {
+    await loadBundledFonts(tester);
+    final repos = openTestRepositories();
+    await repos.dances.create(_dance('d1', 'Petronella'));
+    await _createProgram(repos, [
+      for (var i = 0; i < 12; i++)
+        ProgramSlot(id: 'd$i', position: i, danceId: 'd1'),
+      ProgramSlot(id: 'n1', position: 12, text: 'Valse'),
+      ProgramSlot(id: 'n2', position: 13, text: 'Annonces'),
+    ]);
+    await _pumpEditor(
+      tester,
+      repos,
+      size: const Size(360, 2400),
+      locale: const Locale('fr'),
+      textScale: 2,
+      theme: AppTheme.light,
+    );
+    // The app bar's actions overflow at this size already, before #3121; that
+    // is not this row. No other row may overflow.
+    tester.takeException();
+    final overflowing = [
+      for (final e in find.byWidgetPredicate((w) => w is Flex).evaluate())
+        if (e.renderObject?.toStringShort().contains('OVERFLOWING') ?? false) e,
+    ];
+    for (final e in overflowing) {
+      expect(
+        find.ancestor(
+          of: find.byElementPredicate((x) => x == e),
+          matching: find.byType(AppBar),
+        ),
+        findsOneWidget,
+        reason: 'a row outside the app bar overflows',
+      );
+    }
+    final count = find.byKey(const ValueKey('program-slots-dance-count'));
+    expect(tester.getRect(count).right, lessThanOrEqualTo(360));
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('program-slots-dance-count')))
+          .data,
+      '12 danses · 2 notes',
+    );
   });
 
   testWidgets('the matrix toggles show their state (UX7-3d)', (tester) async {

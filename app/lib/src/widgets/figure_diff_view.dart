@@ -19,10 +19,33 @@ import '../theme/app_spacing.dart';
 ///
 /// Callers should not render this at all when [FigureDiffResult.identical] is
 /// true — there is nothing to show (see [ImportReviewScreen]'s usage).
-class FigureDiffView extends StatelessWidget {
+///
+/// An added line whose incoming figure carries a note ([FigureDiffEntry.note])
+/// gets a Show note button under it, which shows the note beneath the line
+/// (#3119 F27). The note is shown on demand only: notes never make two
+/// figures differ, so a note-only change has no line here at all.
+class FigureDiffView extends StatefulWidget {
   const FigureDiffView({super.key, required this.result});
 
   final FigureDiffResult result;
+
+  @override
+  State<FigureDiffView> createState() => _FigureDiffViewState();
+}
+
+class _FigureDiffViewState extends State<FigureDiffView> {
+  /// The entries (by index into [FigureDiffResult.entries]) whose note is
+  /// shown.
+  final Set<int> _shownNotes = {};
+
+  @override
+  void didUpdateWidget(FigureDiffView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Another comparison (another target chosen) starts with notes hidden.
+    if (!identical(oldWidget.result, widget.result)) _shownNotes.clear();
+  }
+
+  FigureDiffResult get result => widget.result;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +71,8 @@ class FigureDiffView extends StatelessWidget {
                 ),
               ),
             ),
-          for (final entry in group.entries) _buildLine(context, entry),
+          for (final (index, entry) in group.entries)
+            _buildLine(context, index, entry),
         ],
         if (result.truncated)
           Padding(
@@ -65,7 +89,59 @@ class FigureDiffView extends StatelessWidget {
     );
   }
 
-  Widget _buildLine(BuildContext context, FigureDiffEntry entry) {
+  Widget _buildLine(BuildContext context, int index, FigureDiffEntry entry) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final line = _buildLineText(context, entry);
+    if (entry.note.isEmpty) return line;
+    final shown = _shownNotes.contains(index);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        line,
+        Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: AppSpacing.md + AppSpacing.xxs,
+          ),
+          // The line it belongs to, so a screen reader can tell several
+          // Show note buttons apart. Merged, so the hint is on the button's
+          // own node rather than an unannounced parent.
+          child: MergeSemantics(
+            child: Semantics(
+              hint: entry.displayText,
+              child: TextButton(
+                key: ValueKey('figure-diff-note-toggle-$index'),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => setState(() {
+                  if (!_shownNotes.remove(index)) _shownNotes.add(index);
+                }),
+                child: Text(
+                  shown
+                      ? l10n.importReviewVariationHideNote
+                      : l10n.importReviewVariationShowNote,
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (shown)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: AppSpacing.md + AppSpacing.xxs,
+              bottom: AppSpacing.xxs,
+            ),
+            child: Text(
+              l10n.importReviewVariationNote(entry.note),
+              key: ValueKey('figure-diff-note-$index'),
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildLineText(BuildContext context, FigureDiffEntry entry) {
     final theme = Theme.of(context);
     final added = entry.kind == FigureDiffKind.added;
     // Color is never the only signal (accessibility): the leading glyph
@@ -116,11 +192,12 @@ class FigureDiffView extends StatelessWidget {
 
   List<_PhraseGroup> _groupByPhrase(List<FigureDiffEntry> entries) {
     final groups = <_PhraseGroup>[];
-    for (final entry in entries) {
+    for (var i = 0; i < entries.length; i++) {
+      final entry = entries[i];
       if (groups.isEmpty || groups.last.phraseLabel != entry.phraseLabel) {
-        groups.add(_PhraseGroup(entry.phraseLabel, [entry]));
+        groups.add(_PhraseGroup(entry.phraseLabel, [(i, entry)]));
       } else {
-        groups.last.entries.add(entry);
+        groups.last.entries.add((i, entry));
       }
     }
     return groups;
@@ -131,5 +208,7 @@ class _PhraseGroup {
   _PhraseGroup(this.phraseLabel, this.entries);
 
   final String phraseLabel;
-  final List<FigureDiffEntry> entries;
+
+  /// Each entry with its index into [FigureDiffResult.entries].
+  final List<(int, FigureDiffEntry)> entries;
 }

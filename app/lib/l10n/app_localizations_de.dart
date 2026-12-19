@@ -5376,13 +5376,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get collectionByPhraseContains => 'Enthält';
+
+  @override
+  String get collectionByPhraseMustNotContain => 'Darf nicht enthalten';
+
+  @override
   String collectionByPhraseFieldMatch(String caption) {
-    return '$caption, Figuren stimmen überein';
+    return 'Enthält, $caption';
   }
 
   @override
   String collectionByPhraseFieldExclude(String caption) {
-    return '$caption, Figuren stimmen nicht überein';
+    return 'Darf nicht enthalten, $caption';
   }
 
   @override
@@ -6731,6 +6737,23 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String programsSetListHeaderWithNotes(int dances, int notes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances Tänze',
+      one: '1 Tanz',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes Notizen',
+      one: '1 Notiz',
+    );
+    return 'Setliste ($_temp0 · $_temp1)';
+  }
+
+  @override
   String get programsSummaryEmptySetList =>
       'Noch keine Slots – öffne den Builder, um Tänze hinzuzufügen.';
 
@@ -6775,6 +6798,44 @@ class AppLocalizationsDe extends AppLocalizations {
       one: '1 Tanz',
     );
     return '$_temp0';
+  }
+
+  @override
+  String programsDanceAndNoteCount(int dances, int notes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dances,
+      locale: localeName,
+      other: '$dances Tänze',
+      one: '1 Tanz',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes Notizen',
+      one: '1 Notiz',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String programsMarkAllBothMarkedCue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bei $count Positionen sind jetzt der geplante Tanz und seine Alternative markiert.',
+      one:
+          'Bei 1 Position sind jetzt der geplante Tanz und seine Alternative markiert.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMarkAllBothMarkedReview => 'Prüfen';
+
+  @override
+  String programsMarkAllBothMarkedRevealed(String dance) {
+    return '$dance und seine Alternative sind beide als aufgeführt markiert.';
   }
 
   @override
@@ -6959,6 +7020,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get programsMakePrimaryMenu => 'Primär machen';
+
+  @override
+  String get programsSwapWithPrimaryMenu => 'Mit primärem Tanz tauschen';
 
   @override
   String get programsMarkAlternateMenu => 'Als Alternative markieren';
@@ -7216,6 +7280,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get programsMatrixLegendFirstFigure => 'Erste Figur des Tanzes';
+
+  @override
+  String get programsMatrixLegendNoFigures => 'Keine strukturierten Figuren';
+
+  @override
+  String programsMatrixRowNoFigures(String row) {
+    return '$row, keine strukturierten Figuren';
+  }
+
+  @override
+  String programsMatrixCellNoFiguresSemantic(String dance, String move) {
+    return '$dance, $move: keine strukturierten Figuren';
+  }
 
   @override
   String get programsMatrixLegendPresent => 'Vorhanden';
@@ -8991,6 +9068,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dies wurde mit einer neueren Version von Caller\'s Compendium erstellt. Aktualisiere die App vor dem Import, sonst fehlen möglicherweise einige Details.';
 
   @override
+  String importIssueArchiveEntriesUnreadable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Einträge konnten nicht gelesen werden und werden nicht importiert.',
+      one: '1 Eintrag konnte nicht gelesen werden und wird nicht importiert.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String importIssueArchiveCustomFieldKeyConflict(String label, String key) {
     return 'Dein benutzerdefiniertes Feld „$label“ hat in dieser Datei einen anderen Typ oder andere Auswahlwerte, daher kommen die Werte der Datei dafür stattdessen in das Feld mit dem Schlüssel „$key“, das angelegt wird, falls du es noch nicht hast. Dein Feld bleibt unverändert.';
   }
@@ -9494,6 +9583,28 @@ class AppLocalizationsDe extends AppLocalizations {
       'Möglicherweise ein Tanz, den du bereits unter einem anderen Titel hast — wähle, wie importiert werden soll:';
 
   @override
+  String get importReviewUncheckedTitle => 'Konnte nicht auf Duplikate prüfen';
+
+  @override
+  String importReviewCandidateFigures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Figuren',
+      one: '1 Figur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importReviewCompareChoose =>
+      'Wähle unten einen deiner Tänze, um ihn mit diesem zu vergleichen.';
+
+  @override
+  String get importReviewCandidatesIndistinguishable =>
+      'Einige Tänze in deiner Sammlung sehen genau gleich aus, daher wird hier keiner davon zum Ersetzen oder Verknüpfen angeboten. Du kannst diesen trotzdem als neuen Tanz importieren oder überspringen.';
+
+  @override
   String importReviewOptionPossibleTitle(String title) {
     return 'Derselbe Tanz unter anderem Titel – „$title“ durch diese Version ersetzen';
   }
@@ -9660,6 +9771,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String importReviewSummarySkipped(int count) {
     return 'Übersprungen: $count';
+  }
+
+  @override
+  String importReviewSummaryUnreadable(int count) {
+    return 'Nicht lesbar: $count';
   }
 
   @override
@@ -9843,6 +9959,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importReviewVariationRemoved => 'Entfernt';
+
+  @override
+  String get importReviewVariationShowNote => 'Notiz zeigen';
+
+  @override
+  String get importReviewVariationHideNote => 'Notiz ausblenden';
+
+  @override
+  String importReviewVariationNote(String note) {
+    return 'Notiz: $note';
+  }
 
   @override
   String importReviewVariationMoreDifferences(int count) {

@@ -14,6 +14,17 @@ import 'structured_draft.dart';
 /// by a newer app version than this one.
 const String archiveNewerSchemaCode = 'archive_newer_schema';
 
+/// [ImportIssue.code] of the batch warning raised when some of an archive's
+/// dances or programs could not be read and were left out (#3119). Its
+/// [ImportIssue.data] holds `count`, the number left out, and nothing taken
+/// from the file. In memory only: nothing about it is read from or written to
+/// a file.
+const String archiveEntriesUnreadableCode = 'archive_entries_unreadable';
+
+/// The entity types an import offers the caller, whose unreadable entries
+/// [archiveEntriesUnreadableCode] counts.
+const Set<String> _offeredEntityTypes = {'dance', 'program'};
+
 /// A [SourceAdapter] that imports dances from our own canonical
 /// [CompendiumArchive] JSON — the generic-JSON format written by
 /// `encodeArchive`/`archiveToJson` (`docs/design/imports.md` §"Generic JSON
@@ -77,8 +88,11 @@ class GenericJsonAdapter implements SourceAdapter, BatchWarningSource {
 
   List<ImportIssue> _batchWarnings = const [];
 
-  /// One `archive_newer_schema` warning when the archive was written by a newer
-  /// app version, whose extra fields this version drops; empty otherwise.
+  /// File-level warnings from the most recent [discover]: an
+  /// `archive_newer_schema` warning when the archive was written by a newer
+  /// app version, whose extra fields this version drops, and an
+  /// [archiveEntriesUnreadableCode] warning when some of its dances or
+  /// programs could not be read (#3119); empty otherwise.
   @override
   List<ImportIssue> get batchWarnings => _batchWarnings;
 
@@ -125,8 +139,9 @@ class GenericJsonAdapter implements SourceAdapter, BatchWarningSource {
       result.archive.difficultyLevels.map((l) => MapEntry(l.id, l)),
     );
     _schemaVersion = result.archive.schemaVersion;
-    if (_schemaVersion > archiveSchemaVersion) {
-      _batchWarnings = [
+    final unreadable = unreadableEntryCount(result);
+    _batchWarnings = [
+      if (_schemaVersion > archiveSchemaVersion)
         ImportIssue(
           severity: ImportIssueSeverity.warning,
           code: archiveNewerSchemaCode,
@@ -135,8 +150,14 @@ class GenericJsonAdapter implements SourceAdapter, BatchWarningSource {
               '$archiveSchemaVersion; fields added by the newer version are '
               'left out',
         ),
-      ];
-    }
+      if (unreadable > 0)
+        ImportIssue(
+          severity: ImportIssueSeverity.warning,
+          code: archiveEntriesUnreadableCode,
+          message: '$unreadable dance or program entries could not be read',
+          data: {'count': unreadable},
+        ),
+    ];
 
     return [
       for (final dance in result.archive.dances)
@@ -369,6 +390,25 @@ class GenericJsonAdapter implements SourceAdapter, BatchWarningSource {
       difficultyLevelLabel: difficultyLevel?.label,
       difficultyLevelIdIsCanonical: difficultyLevel != null,
     );
+  }
+
+  /// How many of [result]'s dances and programs were left out of the decoded
+  /// archive: entries that are not objects or could not be read
+  /// ([ArchiveError.entrySkipped]), and entries dropped for a value a newer
+  /// version wrote ([ArchiveReadResult.droppedEntities], `dance (id)`). A
+  /// problem noted on an entry that was still read, such as an unknown level
+  /// reference, is not counted.
+  static int unreadableEntryCount(ArchiveReadResult result) {
+    bool offered(String ref) => _offeredEntityTypes.any(
+      (type) => ref == type || ref.startsWith('$type ('),
+    );
+    return result.errors
+            .where(
+              (e) =>
+                  e.entrySkipped && _offeredEntityTypes.contains(e.entityType),
+            )
+            .length +
+        result.droppedEntities.where(offered).length;
   }
 
   /// The archive-level read error (the payload is not a decodable archive at

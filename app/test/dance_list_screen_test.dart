@@ -3187,14 +3187,14 @@ void main() {
     expect(
       tester.getSemantics(matchField),
       isSemantics(
-        label: 'first phrase (usually A1), figures match',
+        label: 'Contains, first phrase (usually A1)',
         isTextField: true,
       ),
     );
     expect(
       tester.getSemantics(excludeField),
       isSemantics(
-        label: 'first phrase (usually A1), but do not match',
+        label: 'Must not contain, first phrase (usually A1)',
         isTextField: true,
       ),
     );

@@ -5308,13 +5308,21 @@
   "@collectionByPhraseCaption": {
     "x-sourceSha256": "ec3c1fd5d559c7b99be7cdd3dd4a4bac0d83f25538deb7125bb8845f3b74aae8"
   },
-  "collectionByPhraseFieldMatch": "{caption}, Figuren stimmen überein",
-  "@collectionByPhraseFieldMatch": {
-    "x-sourceSha256": "3d6a528de121ee9aa822ebb2f5ba97184c5faa4937c685b860f6166e2826d28c"
+  "collectionByPhraseContains": "Enthält",
+  "@collectionByPhraseContains": {
+    "x-sourceSha256": "2eaecb3d0cf1282f01fc09568b63dc633753a0dbf337365d929d9c28df3d6ca4"
   },
-  "collectionByPhraseFieldExclude": "{caption}, Figuren stimmen nicht überein",
+  "collectionByPhraseMustNotContain": "Darf nicht enthalten",
+  "@collectionByPhraseMustNotContain": {
+    "x-sourceSha256": "6d200fc56c691a9d8fac41e086d3a4f38389ef6a1e0b1bffdad223dfbc57f5e8"
+  },
+  "collectionByPhraseFieldMatch": "Enthält, {caption}",
+  "@collectionByPhraseFieldMatch": {
+    "x-sourceSha256": "d158f55b59320c2f43416e46b28580d1ae684d418c9cdbaf19d4e789e75e4809"
+  },
+  "collectionByPhraseFieldExclude": "Darf nicht enthalten, {caption}",
   "@collectionByPhraseFieldExclude": {
-    "x-sourceSha256": "6a41457bf7183459f0db9a4a83ed7a9728e76ce65e0244f013b090fdccb7610b"
+    "x-sourceSha256": "bec5865b18e663ce3fd2584248eeb49aab2dedeae1e7d29dcf3f96ca69cde92d"
   },
   "collectionByPhraseRemoveMove": "{move} aus {field} entfernen",
   "@collectionByPhraseRemoveMove": {
@@ -6638,6 +6646,10 @@
   "@programsSetListHeader": {
     "x-sourceSha256": "2bdbaeaf4dad5019b3e017aae262fab73e2b630c3e675a2e8fcf0beb5daf11e8"
   },
+  "programsSetListHeaderWithNotes": "Setliste ({dances, plural, =1{1 Tanz} other{{dances} Tänze}} · {notes, plural, =1{1 Notiz} other{{notes} Notizen}})",
+  "@programsSetListHeaderWithNotes": {
+    "x-sourceSha256": "da55e39b4a6b4af7e9cb3b54b1e8001fc35453173f7fd8b0c43938ec04fe9d9f"
+  },
   "programsSummaryEmptySetList": "Noch keine Slots – öffne den Builder, um Tänze hinzuzufügen.",
   "@programsSummaryEmptySetList": {
     "x-sourceSha256": "fc27512d49a7c5d1cba0f3d62033088f8047872f8d0137a777e9e59b5994a84d"
@@ -6677,6 +6689,22 @@
   "programsDanceCount": "{count, plural, =1{1 Tanz} other{{count} Tänze}}",
   "@programsDanceCount": {
     "x-sourceSha256": "494f9853fc3774e0f786711a47fd9eadd58c8bb7368cc1b789ad71cb16de9db3"
+  },
+  "programsDanceAndNoteCount": "{dances, plural, =1{1 Tanz} other{{dances} Tänze}} · {notes, plural, =1{1 Notiz} other{{notes} Notizen}}",
+  "@programsDanceAndNoteCount": {
+    "x-sourceSha256": "7141c8644dd2444d86593c35d1f4f459b4eaedd4c30bf574d1721b1cf9337684"
+  },
+  "programsMarkAllBothMarkedCue": "{count, plural, =1{Bei 1 Position sind jetzt der geplante Tanz und seine Alternative markiert.} other{Bei {count} Positionen sind jetzt der geplante Tanz und seine Alternative markiert.}}",
+  "@programsMarkAllBothMarkedCue": {
+    "x-sourceSha256": "ce52338fe5384ceca56615a42d6ec30437c492a9b98d420bea5a54250b2e0dc0"
+  },
+  "programsMarkAllBothMarkedReview": "Prüfen",
+  "@programsMarkAllBothMarkedReview": {
+    "x-sourceSha256": "aff0766a5290e117b8433c351bae7b7b23bed682b2369bd822d88a647cc58512"
+  },
+  "programsMarkAllBothMarkedRevealed": "{dance} und seine Alternative sind beide als aufgeführt markiert.",
+  "@programsMarkAllBothMarkedRevealed": {
+    "x-sourceSha256": "d874c7f62ec961f451552f6895671a6729ba22cb1db625b280ad6e4389bf4e7a"
   },
   "programsSlotNoteFallback": "Notiz",
   "@programsSlotNoteFallback": {
@@ -6849,6 +6877,10 @@
   "programsMakePrimaryMenu": "Primär machen",
   "@programsMakePrimaryMenu": {
     "x-sourceSha256": "07d68ed8fbd7664e5fb4a6f54706b5a0fee75a65e21269c124032a165bd11a16"
+  },
+  "programsSwapWithPrimaryMenu": "Mit primärem Tanz tauschen",
+  "@programsSwapWithPrimaryMenu": {
+    "x-sourceSha256": "b2de2eea55b95677154b5cb3ae92fd5027561dcc121d0f6622e3cf0e1a525599"
   },
   "programsMarkAlternateMenu": "Als Alternative markieren",
   "@programsMarkAlternateMenu": {
@@ -7033,6 +7065,18 @@
   "programsMatrixLegendFirstFigure": "Erste Figur des Tanzes",
   "@programsMatrixLegendFirstFigure": {
     "x-sourceSha256": "a89889f7f2cf6ffbe89688e36c0db63ddbe2cbcf495fbd29217be30b99e5fa3e"
+  },
+  "programsMatrixLegendNoFigures": "Keine strukturierten Figuren",
+  "@programsMatrixLegendNoFigures": {
+    "x-sourceSha256": "cf1e0957e720d99ed2f642f3b9522cecc72b10b579a7fd6b79bc1d25fd703603"
+  },
+  "programsMatrixRowNoFigures": "{row}, keine strukturierten Figuren",
+  "@programsMatrixRowNoFigures": {
+    "x-sourceSha256": "df10a54895207294f1d5528a5503d7623deabe468a5c71025c9817e38edfff48"
+  },
+  "programsMatrixCellNoFiguresSemantic": "{dance}, {move}: keine strukturierten Figuren",
+  "@programsMatrixCellNoFiguresSemantic": {
+    "x-sourceSha256": "621e9098701237522b12702a5bbddd850ca3d1d0dcb8cfe27a2db78179dbd060"
   },
   "programsMatrixLegendPresent": "Vorhanden",
   "@programsMatrixLegendPresent": {
@@ -8662,6 +8706,10 @@
   "@importIssueArchiveNewerSchema": {
     "x-sourceSha256": "9b86962b90d1d14a52c0efda353106a377827ed244a142001fc923380f1bc902"
   },
+  "importIssueArchiveEntriesUnreadable": "{count, plural, =1{1 Eintrag konnte nicht gelesen werden und wird nicht importiert.} other{{count} Einträge konnten nicht gelesen werden und werden nicht importiert.}}",
+  "@importIssueArchiveEntriesUnreadable": {
+    "x-sourceSha256": "9b3306e9dea7688d86b79f33161d276b20eea9ca584694ac9167c3aaef784b26"
+  },
   "importIssueArchiveCustomFieldKeyConflict": "Dein benutzerdefiniertes Feld „{label}“ hat in dieser Datei einen anderen Typ oder andere Auswahlwerte, daher kommen die Werte der Datei dafür stattdessen in das Feld mit dem Schlüssel „{key}“, das angelegt wird, falls du es noch nicht hast. Dein Feld bleibt unverändert.",
   "@importIssueArchiveCustomFieldKeyConflict": {
     "x-sourceSha256": "9564f8cbbc1191daf14b62e22227265143784d621e03cbc394125584cf11b1fc"
@@ -9150,6 +9198,22 @@
   "@importReviewPossibleTitleMatch": {
     "x-sourceSha256": "cf6adaa989c54db756c4f1dde8166ae0aa2e5889d024d12569508b37967317a7"
   },
+  "importReviewUncheckedTitle": "Konnte nicht auf Duplikate prüfen",
+  "@importReviewUncheckedTitle": {
+    "x-sourceSha256": "cd5dda12cddaf3ef7afe100e19e71f9a47209af5ac8cf3e4d27ef2bcbbc05fee"
+  },
+  "importReviewCandidateFigures": "{count, plural, =1{1 Figur} other{{count} Figuren}}",
+  "@importReviewCandidateFigures": {
+    "x-sourceSha256": "f67555b80b705855df1e81f5a6721972b29d19ddd5b623d9866285236c720c30"
+  },
+  "importReviewCompareChoose": "Wähle unten einen deiner Tänze, um ihn mit diesem zu vergleichen.",
+  "@importReviewCompareChoose": {
+    "x-sourceSha256": "0c00b6f8204f9b9eb15c5d3635b2f3707d58c03e6f3477bc849274c9dc51fdd5"
+  },
+  "importReviewCandidatesIndistinguishable": "Einige Tänze in deiner Sammlung sehen genau gleich aus, daher wird hier keiner davon zum Ersetzen oder Verknüpfen angeboten. Du kannst diesen trotzdem als neuen Tanz importieren oder überspringen.",
+  "@importReviewCandidatesIndistinguishable": {
+    "x-sourceSha256": "4a1909f6bfd5b27e7972b91febdfb63a1151c645d7b5aa73ad1355f7e26188e4"
+  },
   "importReviewOptionPossibleTitle": "Derselbe Tanz unter anderem Titel – „{title}“ durch diese Version ersetzen",
   "@importReviewOptionPossibleTitle": {
     "x-sourceSha256": "c2065bbc745388eda9868b7938074ef161363f8c73758b386e33cf8e5931daa7"
@@ -9233,6 +9297,10 @@
   "importReviewSummarySkipped": "Übersprungen: {count}",
   "@importReviewSummarySkipped": {
     "x-sourceSha256": "c3856a32c559aac50f9d26c9bd9801acadaa2a5d0db8bf2dd489126e16c68f76"
+  },
+  "importReviewSummaryUnreadable": "Nicht lesbar: {count}",
+  "@importReviewSummaryUnreadable": {
+    "x-sourceSha256": "ec176689541269c0f098c69d4a48b7fa45a6517cbb7413d09976c7f86d250262"
   },
   "importReviewSummaryPrograms": "Programme: {count}",
   "@importReviewSummaryPrograms": {
@@ -9365,6 +9433,18 @@
   "importReviewVariationRemoved": "Entfernt",
   "@importReviewVariationRemoved": {
     "x-sourceSha256": "4118fb4fed0ecec996876cae9dc97177e50fb5f8702ddd8a26eff63813cfd6aa"
+  },
+  "importReviewVariationShowNote": "Notiz zeigen",
+  "@importReviewVariationShowNote": {
+    "x-sourceSha256": "5208eeafd510819cdb9f302f0498c8fee1367f4eaac82bc877f7f596abeb6150"
+  },
+  "importReviewVariationHideNote": "Notiz ausblenden",
+  "@importReviewVariationHideNote": {
+    "x-sourceSha256": "9ada26987203b516ddc7188e59af51832765805aedf9fafbc3429d8c3f700c59"
+  },
+  "importReviewVariationNote": "Notiz: {note}",
+  "@importReviewVariationNote": {
+    "x-sourceSha256": "fde7554e474d36dab6521aecb9fc8c4ef60c663fc627f64dc70a768cf6e331c0"
   },
   "importReviewVariationMoreDifferences": "{count, plural, =1{1 weiterer Unterschied nicht angezeigt} other{{count} weitere Unterschiede nicht angezeigt}}",
   "@importReviewVariationMoreDifferences": {

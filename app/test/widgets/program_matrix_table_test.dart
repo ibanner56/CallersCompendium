@@ -495,6 +495,65 @@ void main() {
     );
   });
 
+  // #3121 F9 (maintainer: option A): a dance with no structured figures is
+  // not transcribed, not "without" every move. Its row is marked, the mark is
+  // in the legend, and its cells and row say so to a screen reader.
+  group('a row with no structured figures (#3121 F9)', () {
+    final dances = [
+      dance('d1', 'A', [swing(), move('balance')]),
+      dance('d2', 'Notes Only', const []),
+    ];
+
+    testWidgets('is marked in every cell and announced distinctly', (
+      tester,
+    ) async {
+      await pump(tester, dances: dances);
+      expect(
+        find.bySemanticsLabel('Notes Only, balance: no structured figures'),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('Notes Only, balance: not present'),
+        findsNothing,
+      );
+      expect(
+        find.bySemanticsLabel('Dance: Notes Only, no structured figures'),
+        findsOneWidget,
+      );
+      // One dash per move column on that row, and one in the legend.
+      final columns = buildProgramMatrix(dances).columns.length;
+      expect(
+        find.byKey(const ValueKey('matrix-no-figures-mark')),
+        findsNWidgets(columns),
+      );
+      expect(find.text('No structured figures'), findsOneWidget);
+      // Positive control: a transcribed dance without a move is still "not
+      // present", and its row is not marked.
+      await pump(
+        tester,
+        dances: [
+          dance('d1', 'A', [swing()]),
+          dance('d2', 'B', [move('balance')]),
+        ],
+      );
+      expect(find.bySemanticsLabel('A, balance: not present'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('matrix-no-figures-mark')),
+        findsNothing,
+      );
+      expect(find.text('No structured figures'), findsNothing);
+    });
+
+    testWidgets('is listed in the compact view', (tester) async {
+      await pump(tester, dances: dances, width: 400);
+      expect(find.text('No structured figures'), findsWidgets);
+      expect(
+        find.bySemanticsLabel('Dance: Notes Only, no structured figures'),
+        findsOneWidget,
+      );
+    });
+  });
+
   testWidgets('empty matrix (no dances) shows the auto-fill empty state', (
     tester,
   ) async {

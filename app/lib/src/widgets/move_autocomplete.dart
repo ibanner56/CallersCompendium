@@ -70,6 +70,7 @@ class MoveAutocomplete extends StatefulWidget {
     this.sequenceOptionLabel = 'sequence',
     this.hintText = 'e.g. swing',
     this.labelText = 'Move',
+    this.semanticLabel,
     this.autofocus = false,
     this.borrowingFor,
     this.counterparts,
@@ -181,6 +182,11 @@ class MoveAutocomplete extends StatefulWidget {
 
   final String hintText;
   final String labelText;
+
+  /// The field's accessible name, when it says more than [labelText] (which
+  /// it should start with, so a spoken command naming the visible label
+  /// still finds it). `null` reads [labelText].
+  final String? semanticLabel;
   final bool autofocus;
 
   @override
@@ -697,7 +703,7 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
       // Reuses the field's own label as the sheet's a11y announcement (e.g.
       // "Move") — matches the field the user was just interacting with,
       // rather than introducing a separate string.
-      sheetSemanticLabel: widget.labelText,
+      sheetSemanticLabel: widget.semanticLabel ?? widget.labelText,
       autofocus: widget.autofocus,
       overlayConstraints: const BoxConstraints(maxHeight: 240, maxWidth: 280),
       optionsBuilder: (value) => _optionsFor(value.text),
@@ -741,7 +747,10 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
           focusNode: focusNode,
           autofocus: autofocus,
           decoration: InputDecoration(
-            labelText: widget.labelText,
+            labelText: widget.semanticLabel == null ? widget.labelText : null,
+            label: widget.semanticLabel == null
+                ? null
+                : Text(widget.labelText, semanticsLabel: widget.semanticLabel),
             hintText: widget.hintText,
             isDense: true,
             border: const OutlineInputBorder(),
