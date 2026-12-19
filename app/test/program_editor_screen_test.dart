@@ -569,9 +569,9 @@ void main() {
     Finder inPicker(Finder f) => find.descendant(of: picker, matching: f);
     Set<String> listed() => {
       for (final id in ['both', 'easy', 'none'])
-        if (inPicker(find.byKey(ValueKey('picker-tile-$id')))
-            .evaluate()
-            .isNotEmpty)
+        if (inPicker(
+          find.byKey(ValueKey('picker-tile-$id')),
+        ).evaluate().isNotEmpty)
           id,
     };
     expect(listed(), {'both', 'easy', 'none'});
@@ -3884,51 +3884,48 @@ void main() {
     expect(saved.slots.single.performedAt, isNull);
   });
 
-  testWidgets(
-    'persisted Undo reports refresh failure after rollback succeeds',
-    (tester) async {
-      final delayed = openTestRepositoriesWithDelayedPrograms();
-      await delayed.repos.dances.create(
-        _dance(id: 'd1', title: 'Newly Called'),
-      );
-      await delayed.repos.programs.create(
-        _program(
-          id: 'p1',
-          slots: [ProgramSlot(id: 's0', position: 0, danceId: 'd1')],
-        ),
-      );
-      await _pumpBuilder(
-        tester,
-        delayed.repos,
-        programId: 'p1',
-        autoCommit: true,
-      );
+  testWidgets('persisted Undo reports refresh failure after rollback succeeds', (
+    tester,
+  ) async {
+    final delayed = openTestRepositoriesWithDelayedPrograms();
+    await delayed.repos.dances.create(_dance(id: 'd1', title: 'Newly Called'));
+    await delayed.repos.programs.create(
+      _program(
+        id: 'p1',
+        slots: [ProgramSlot(id: 's0', position: 0, danceId: 'd1')],
+      ),
+    );
+    await _pumpBuilder(
+      tester,
+      delayed.repos,
+      programId: 'p1',
+      autoCommit: true,
+    );
 
-      await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pumpAndSettle();
-      delayed.programs.failNextRead = true;
-      await tester.tap(find.byType(SnackBarAction));
-      await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    delayed.programs.failNextRead = true;
+    await tester.tap(find.byType(SnackBarAction));
+    await tester.pumpAndSettle();
 
-      expect(
-        (await delayed.repos.programs.getById('p1'))!.slots.single.performedAt,
-        isNull,
-        reason: 'The conditional rollback committed before the refresh failed',
-      );
-      expect(
-        find.text(
-          'Undo was saved, but the editor couldn\'t refresh. Reopen the program to see it.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.byType(SnackBarAction), findsNothing);
-      expect(find.byKey(const ValueKey('save-program')), findsNothing);
-      expect(find.byKey(const ValueKey('mark-all-performed')), findsNothing);
-      expect(find.byKey(const ValueKey('duplicate-program')), findsNothing);
-      expect(find.byKey(const ValueKey('delete-program')), findsNothing);
-    },
-  );
+    expect(
+      (await delayed.repos.programs.getById('p1'))!.slots.single.performedAt,
+      isNull,
+      reason: 'The conditional rollback committed before the refresh failed',
+    );
+    expect(
+      find.text(
+        'Undo was saved, but the editor couldn\'t refresh. Reopen the program to see it.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(SnackBarAction), findsNothing);
+    expect(find.byKey(const ValueKey('save-program')), findsNothing);
+    expect(find.byKey(const ValueKey('mark-all-performed')), findsNothing);
+    expect(find.byKey(const ValueKey('duplicate-program')), findsNothing);
+    expect(find.byKey(const ValueKey('delete-program')), findsNothing);
+  });
 
   testWidgets('Undo uses conditional rollback after a later auto-commit', (
     tester,
@@ -6223,8 +6220,9 @@ void main() {
   });
 
   test('_exportMatrixPdf reads no BuildContext or state inside onLayout', () {
-    final src = File('lib/src/screens/program_editor_screen.dart')
-        .readAsStringSync();
+    final src = File(
+      'lib/src/screens/program_editor_screen.dart',
+    ).readAsStringSync();
     final start = src.indexOf('Future<void> _exportMatrixPdf(');
     expect(start, isNonNegative);
     final onLayout = src.indexOf('onLayout:', start);

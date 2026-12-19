@@ -168,7 +168,8 @@ void main() {
       tester
           .widget<Text>(find.byKey(const ValueKey('program-slots-dance-count')))
           .data,
-      '3 dances',
+      // Numbered 1 to 3, and named: two dances and the waltz note (#3121 P4).
+      '2 dances · 1 note',
     );
     expect(_ordinals(tester, 5), ['1', 'ALT', '', '2', '3']);
   });

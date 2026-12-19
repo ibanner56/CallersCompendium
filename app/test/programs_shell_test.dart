@@ -396,6 +396,29 @@ void main() {
     },
   );
 
+  testWidgets('the summary set-list heading names a note apart from the '
+      'dances (#3121 P4)', (tester) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(_dance(id: 'd1', title: 'Petronella'));
+    await repos.programs.create(
+      Program(
+        id: 'p1',
+        title: 'Barn Dance',
+        status: ProgramStatus.draft,
+        slots: [
+          ProgramSlot(id: 's0', position: 0, danceId: 'd1'),
+          ProgramSlot(id: 's1', position: 1, text: 'Waltz'),
+        ],
+        createdAt: _now,
+        updatedAt: _now,
+      ),
+    );
+    await _pumpWide(tester, repos);
+    await tester.tap(find.text('Barn Dance'));
+    await tester.pumpAndSettle();
+    expect(find.text('Set list (1 dance · 1 note)'), findsOneWidget);
+  });
+
   testWidgets(
     'summary pane renders the set list in order with ALT alternates indented '
     'under their primary and free-text slots as text',
