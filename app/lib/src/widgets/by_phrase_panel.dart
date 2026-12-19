@@ -219,11 +219,13 @@ class _MoveMultiField extends StatelessWidget {
               ],
             ),
           ),
-        // 260dp at 1x text, growing with the text scale up to the row's
+        // 260dp at 1x text, growing as the 16sp label does up to the row's
         // width, so the label is never cut short at large text (#3121 F21).
+        // Scaled by the label's own size, not 260's: Android 14+ scales a
+        // large number less than a small font.
         ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: MediaQuery.textScalerOf(context).scale(260),
+            maxWidth: MediaQuery.textScalerOf(context).scale(16) / 16 * 260,
           ),
           child: MoveTypeAheadField(
             // Remount (clearing the input) after each pick so the next move can

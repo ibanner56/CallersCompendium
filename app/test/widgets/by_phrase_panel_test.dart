@@ -22,6 +22,7 @@ Future<void> _pump(
   Size? screenSize,
   Taxonomy? taxonomy,
   double textScale = 1,
+  TextScaler? textScaler,
   Locale? locale,
   ThemeData? theme,
   required VoidCallback onChanged,
@@ -38,7 +39,7 @@ Future<void> _pump(
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(
           context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        ).copyWith(textScaler: textScaler ?? TextScaler.linear(textScale)),
         child: child!,
       ),
       home: Scaffold(
@@ -254,42 +255,67 @@ void main() {
     });
 
     // Measured with the app's own fonts and theme: the Ahem test font draws
-    // every glyph a full em wide and would fail a label that fits.
-    for (final locale in AppLocalizations.supportedLocales) {
-      testWidgets('at 2x text on a 360dp phone neither label is cut short '
-          '(${locale.languageCode})', (tester) async {
-        await loadBundledFonts(tester);
-        final l10n = lookupAppLocalizations(locale);
-        await _pump(
-          tester,
-          selections: ByPhraseSelections(),
-          screenSize: const Size(360, 1600),
-          textScale: 2,
-          locale: locale,
-          theme: AppTheme.light,
-          onChanged: () {},
-        );
-        for (final label in [
-          l10n.collectionByPhraseContains,
-          l10n.collectionByPhraseMustNotContain,
-        ]) {
-          final paragraph = tester.renderObject<RenderParagraph>(
-            find
-                .descendant(
-                  of: find.text(label).first,
-                  matching: find.byType(RichText),
-                  matchRoot: true,
-                )
-                .first,
+    // every glyph a full em wide and would fail a label that fits. The
+    // nonlinear run scales small text as Android 14+ does: the 16sp label
+    // doubles while a number as large as the field's 260 barely grows.
+    for (final (name, scaler) in [
+      ('2x', const TextScaler.linear(2)),
+      ('nonlinear 2x', const _NonlinearScaler()),
+    ])
+      for (final locale in AppLocalizations.supportedLocales) {
+        testWidgets('at $name text on a 360dp phone neither label is cut short '
+            '(${locale.languageCode})', (tester) async {
+          await loadBundledFonts(tester);
+          final l10n = lookupAppLocalizations(locale);
+          await _pump(
+            tester,
+            selections: ByPhraseSelections(),
+            screenSize: const Size(360, 1600),
+            textScaler: scaler,
+            locale: locale,
+            theme: AppTheme.light,
+            onChanged: () {},
           );
-          expect(
-            paragraph.getMaxIntrinsicWidth(double.infinity),
-            lessThanOrEqualTo(paragraph.size.width + 0.5),
-            reason: '"$label" is ellipsized',
-          );
-          expect(paragraph.didExceedMaxLines, isFalse, reason: label);
-        }
-      });
-    }
+          for (final label in [
+            l10n.collectionByPhraseContains,
+            l10n.collectionByPhraseMustNotContain,
+          ]) {
+            final paragraph = tester.renderObject<RenderParagraph>(
+              find
+                  .descendant(
+                    of: find.text(label).first,
+                    matching: find.byType(RichText),
+                    matchRoot: true,
+                  )
+                  .first,
+            );
+            expect(
+              paragraph.getMaxIntrinsicWidth(double.infinity),
+              lessThanOrEqualTo(paragraph.size.width + 0.5),
+              reason: '"$label" is ellipsized',
+            );
+            expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+          }
+        });
+      }
   });
+}
+
+/// Doubles small sizes and leaves large ones nearly as they are, like the
+/// nonlinear font scaling of Android 14 and later.
+class _NonlinearScaler extends TextScaler {
+  const _NonlinearScaler();
+
+  @override
+  double scale(double fontSize) =>
+      fontSize <= 24 ? fontSize * 2 : fontSize + 24;
+
+  @override
+  double get textScaleFactor => 2;
+
+  @override
+  bool operator ==(Object other) => other is _NonlinearScaler;
+
+  @override
+  int get hashCode => (_NonlinearScaler).hashCode;
 }

@@ -620,8 +620,14 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
     final own = _stackOf(stacks, index);
     final above = gap > 0 && gap - 1 != own ? stacks[gap - 1].start : null;
     // Not the break, and not a leading run of orphaned alternates, which has
-    // no primary to be an alternate of.
-    final target = above != null && !slots[above].isBreak && !slots[above].isAlt
+    // no primary to be an alternate of. A break saved as an alternate is
+    // only ever made a primary: it is not made an alternate again (#3121
+    // F11).
+    final target =
+        above != null &&
+            !slot.isBreak &&
+            !slots[above].isBreak &&
+            !slots[above].isAlt
         ? above
         : null;
     final l10n = AppLocalizations.of(context);
@@ -811,17 +817,22 @@ class _ProgramSlotListEditorState extends State<ProgramSlotListEditor> {
       animationStyle: AppMotion.styleFor(context),
     );
     if (result != null && mounted) {
+      // The list may have changed while the dialog was open: the edit goes
+      // to the slot it was made on, wherever that is now.
+      final at = widget.slots.indexWhere((s) => s.id == slot.id);
+      if (at < 0) return;
       if (slot.isAlt && !result.isAlt) {
         // Unticking Alternate dance swaps, as it did before #3121, where a
-        // swap can be made; otherwise (an orphaned alternate, or a stack led
-        // by the break) it makes the slot a primary, as the menu does.
-        if (_canSwapWithPrimary(widget.slots, index)) {
-          _swapWithPrimary(index, result);
+        // swap can be made; otherwise (an orphaned alternate, a stack led by
+        // the break, or a slot edited into the break) it makes the slot a
+        // primary, as the menu does.
+        if (_canSwapWithPrimary(widget.slots, at) && !result.isBreak) {
+          _swapWithPrimary(at, result);
         } else {
-          _makePrimary(index, result);
+          _makePrimary(at, result);
         }
       } else {
-        widget.onSlotChanged(index, result);
+        widget.onSlotChanged(at, result);
       }
     }
   }
@@ -1532,7 +1543,8 @@ class _SlotEditDialogState extends State<_SlotEditDialog> {
   /// Whether the dialog offers **Alternate dance**: not on a break, which is
   /// never made an alternate (#3121 F11). A break already saved as one keeps
   /// the box, so it can be unticked.
-  bool get _offersAlternate => widget.slot.isAlt || !_isBreakNote;
+  bool get _offersAlternate =>
+      !_isBreakNote || (widget.slot.isAlt && widget.slot.isBreak);
 
   @override
   void dispose() {

@@ -6976,7 +6976,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get programsMakePrimaryMenu => 'Primär machen';
 
   @override
-  String get programsSwapWithPrimaryMenu => 'Mit Primärem tauschen';
+  String get programsSwapWithPrimaryMenu => 'Mit primärem Tanz tauschen';
 
   @override
   String get programsMarkAlternateMenu => 'Als Alternative markieren';

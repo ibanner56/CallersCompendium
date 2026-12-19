@@ -2457,6 +2457,75 @@ void main() {
       expect(find.text('Mark as alternate'), findsOneWidget);
     });
 
+    testWidgets('an alternate note edited into the break becomes a primary', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(
+        _program(
+          id: 'p1',
+          title: 'Night',
+          slots: [
+            ProgramSlot(id: 's0', position: 0, text: 'Opener'),
+            ProgramSlot(id: 's1', position: 1, text: 'Maybe', isAlt: true),
+            ProgramSlot(id: 's2', position: 2, text: 'Closer'),
+          ],
+        ),
+      );
+      await _pumpBuilder(tester, repos, programId: 'p1');
+      await tester.tap(find.byKey(const ValueKey('slot-1-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit slot'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('slot-edit-note')),
+        Program.breakSlotText,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('slot-edit-alt')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('slot-edit-save')));
+      await tester.pumpAndSettle();
+      final slots = tester
+          .widget<ProgramSlotListEditor>(find.byType(ProgramSlotListEditor))
+          .slots;
+      expect(slots.map((s) => s.id).toList(), ['s0', 's1', 's2']);
+      expect(slots[1].isBreak, isTrue);
+      expect(slots.map((s) => s.isAlt).toList(), [false, false, false]);
+    });
+
+    testWidgets('an alternate break moved out of its group is not offered '
+        'Make alternate of', (tester) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(
+        _program(
+          id: 'p1',
+          title: 'Night',
+          slots: [
+            ProgramSlot(id: 's0', position: 0, text: 'A'),
+            ProgramSlot(id: 's1', position: 1, text: 'B'),
+            ProgramSlot(
+              id: 'br',
+              position: 2,
+              text: Program.breakSlotText,
+              isAlt: true,
+            ),
+          ],
+        ),
+      );
+      await _pumpBuilder(tester, repos, programId: 'p1');
+      await tester.tap(find.byKey(const ValueKey('slot-2-move-up')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('alt-move-out-dialog')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('alt-move-out-alternate')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('alt-move-out-primary')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('an existing alternate break offers only Make primary', (
       tester,
     ) async {
@@ -3027,10 +3096,13 @@ void main() {
         id: 'p1',
         title: 'Night',
         slots: [
-          ProgramSlot(id: 's0', position: 0, danceId: 'd1'),
+          // Enough rows that the position starts out of view.
+          for (var i = 0; i < 40; i++)
+            ProgramSlot(id: 'f$i', position: i, text: 'Note $i'),
+          ProgramSlot(id: 's0', position: 40, danceId: 'd1'),
           ProgramSlot(
             id: 's1',
-            position: 1,
+            position: 41,
             danceId: 'd2',
             isAlt: true,
             performedAt: DateTime.utc(2026, 1, 1, 20),
@@ -3038,7 +3110,12 @@ void main() {
         ],
       ),
     );
-    await _pumpBuilder(tester, repos, programId: 'p1');
+    await _pumpBuilder(
+      tester,
+      repos,
+      programId: 'p1',
+      size: const Size(1200, 900),
+    );
 
     await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
     await tester.pumpAndSettle();
@@ -3049,8 +3126,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('mark-all-review')), findsOneWidget);
+    final row = find.byKey(const ValueKey('slot-s0'));
+    expect(row.hitTestable(), findsNothing);
     await tester.tap(find.byKey(const ValueKey('mark-all-review')));
     await tester.pumpAndSettle();
+    expect(row.hitTestable(), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
   });
 

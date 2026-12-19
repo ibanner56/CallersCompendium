@@ -223,6 +223,9 @@ class ProgramEditorScreen extends StatefulWidget {
 
 class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     with SingleTickerProviderStateMixin {
+  /// The editor column's scroll, which Mark all performed's **Review** steps
+  /// through to reach a slot the lazy list has not built (#3121 P2).
+  final ScrollController _editorScroll = ScrollController();
   late CompendiumRepositories _repos;
 
   /// Soft-deleted dances behind [_slots], from [resolveDeletedSlotDances], so
@@ -1316,6 +1319,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
 
   @override
   void dispose() {
+    _editorScroll.dispose();
     _releaseOfferedDraftKey();
     _openDraftKeys.remove(_newProgramDraftKey);
     _unregisterShutdownFlush?.call();
@@ -3138,7 +3142,11 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     if (positions.isEmpty) return;
     final first = positions.first;
     final l10n = AppLocalizations.of(context);
-    final found = await revealKeyed(context, ValueKey('slot-${first.id}'));
+    final found = await revealKeyed(
+      context,
+      ValueKey('slot-${first.id}'),
+      controller: _editorScroll,
+    );
     if (!found || !mounted) return;
     SemanticsService.sendAnnouncement(
       View.of(context),
@@ -3171,7 +3179,8 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       messenger,
       message: message ?? _markedAllPerformedMessage(l10n),
       extraActions: [
-        if (_bothMarkedPositions().isNotEmpty)
+        // Not beside a save error, which is about something else.
+        if (message == null && _bothMarkedPositions().isNotEmpty)
           TextButton(
             key: const ValueKey('mark-all-review'),
             onPressed: () => unawaited(_reviewBothMarked()),
@@ -4848,6 +4857,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     return Form(
       key: _formKey,
       child: ListView(
+        controller: _editorScroll,
         keyboardDismissBehavior: textEntryKeyboardDismiss(),
         // Nothing floats over the slots, so the bottom inset is an ordinary
         // section gap.
@@ -4869,13 +4879,17 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
             EventRulesStrip(check: ruleCheck, slotTitle: _slotTitleById),
             const SizedBox(height: 12),
           ],
-          Row(
+          // Wraps rather than overflows: a count naming notes ("12 danses ·
+          // 2 notes") no longer fits beside the heading at large text.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
             children: [
               Text(
                 l10n.programsSlotsLabel,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              const Spacer(),
               Text(
                 programCountLabel(l10n, _slots),
                 key: const ValueKey('program-slots-dance-count'),
