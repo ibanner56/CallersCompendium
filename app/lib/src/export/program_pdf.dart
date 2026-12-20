@@ -690,8 +690,9 @@ List<pw.Widget> _paginatedAppendix(
         continue;
       }
       // The card is under way once its first group is placed. Laid out line
-      // by line, that group may itself run over a page (a note longer than
-      // one), so then it is under way once its title and details are.
+      // by line (it does not fit on a page), that group may itself run over
+      // one, its first move's note continuing, so then the card is under way
+      // once its title and details are.
       if (fitter.fits(measuredGroups[0])) {
         widgets
           ..add(pdfKeepTogether(group))

@@ -37,7 +37,8 @@ double pdfMeasuredHeight(pw.Context context, pw.Widget widget, double width) {
 /// [pw.MultiPage] lays the page's content out in order and builds a page's
 /// header when that page begins, that is, just after the widget that did not
 /// fit on the page before. A card that may run over a page places a [mark]
-/// after its first block (naming the card) and another after its last
+/// after its first block, or after its title and details when that block is
+/// laid out line by line (naming the card), and another after its last
 /// (naming none), so when a page begins [current] names the card that is
 /// part-way through. [titleForPage] remembers each page's answer: the header
 /// is built again when the pages are painted, after every page is laid out.
