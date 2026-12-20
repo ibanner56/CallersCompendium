@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "Very long text no longer stops your PDF from being made: in a single dance's PDF, a set list with figures and a program matrix, a figure note, custom figure, title or other text too long for one page continues on the next, with every word printed."
+      "Very long text no longer stops your PDF from being made: in a single dance's PDF and a set list with figures, a figure note, custom figure, title or other text too long for one page continues on the next, with every word printed, and so does a very long program title or venue line in a program matrix."
     ]
   }
 }
