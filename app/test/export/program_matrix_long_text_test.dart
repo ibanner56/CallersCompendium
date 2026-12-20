@@ -169,10 +169,10 @@ void main() {
     _expectWholeInTableOnly(pdf, ['Short', 'Dance', 'Formation', 'swing']);
   });
 
-  test('a column squeezed to no width lists its text', () async {
+  test('long headings over many columns lay out', () async {
     // Each move column is capped at a fifth of the width, but enough long
-    // column headings still squeeze the dance column to no width at all,
-    // where its title could not be measured.
+    // column headings still squeeze the dance column narrower than its
+    // padding, where measuring its title once threw.
     final moves = contraTaxonomy.moves.keys.take(30).toList();
     final dance = Dance(
       id: 'd1',
@@ -189,14 +189,43 @@ void main() {
       programTitle: 'Friday Contra',
       config: MatrixColumnConfig(
         renames: {
-          for (final c in matrix.columns)
-            c.moveId: _words(40, prefix: c.moveId),
+          for (var c = 0; c < matrix.columns.length; c++)
+            matrix.columns[c].moveId: _words(40, prefix: 'h${c}x'),
         },
       ),
       theme: _helvetica,
     );
+    for (var c = 0; c < matrix.columns.length; c++) {
+      _expectEveryWord(pdf, 40, 'h${c}x', 'heading $c');
+    }
     expect(pdfText(pdf), contains(_listHeading));
-    expect(pdfText(pdf).split(' '), contains('Short'));
+  });
+
+  test('an evening of many moves adds no list', () async {
+    // Many move columns share out the width, so every cell is narrow and its
+    // ordinary text (a move's name, a formation, a title) runs to several
+    // lines; none of it is too tall for its row, and none of it is cut.
+    for (final moveCount in [20, 25, 30, 40, 59]) {
+      final moves = contraTaxonomy.moves.keys.take(moveCount).toList();
+      final pdf = await _matrixPdf([
+        for (var d = 0; d < 8; d++)
+          Dance(
+            id: 'd$d',
+            title: 'Dance number $d',
+            figures: [
+              for (var i = d; i < moves.length; i += 3)
+                testFigure(move: moves[i]),
+            ],
+            createdAt: _now,
+            updatedAt: _now,
+          ),
+      ], theme: _helvetica);
+      expect(
+        pdfText(pdf),
+        isNot(contains(_listHeading)),
+        reason: '$moveCount moves',
+      );
+    }
   });
 
   test('titles that fit add no list', () async {
