@@ -75,8 +75,9 @@ void _expectEveryWord(Uint8List pdf, int words, String prefix, String where) {
 }
 
 /// Each of [texts] prints whole in the table and is not in the list under
-/// it. Had a long text's column squeezed the others to no width, their texts
-/// would print a letter a line in the table, and count as cut.
+/// it. Had a long text's column squeezed the others to almost no width, their
+/// texts would print a letter or two a line in the table, or be clipped and
+/// listed.
 void _expectWholeInTableOnly(Uint8List pdf, List<String> texts) {
   final text = pdfText(pdf);
   final list = text.indexOf(_listHeading);
@@ -121,7 +122,7 @@ void main() {
 
   test('a very long dance title leaves the move columns their width', () async {
     // A table shares out its width by its columns' one-line widths, so an
-    // uncapped title column squeezed every move column to a letter a line.
+    // uncapped title column squeezed every move column to almost no width.
     final pdf = await _matrixPdf([
       _dance('d1', 'Short'),
       _dance('d2', _words(1500, prefix: 't')),
