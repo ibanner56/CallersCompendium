@@ -388,46 +388,6 @@ Future<Uint8List> buildProgramPdf(
   return doc.save();
 }
 
-/// The widgets of each figure-appendix card, in reading order, without the
-/// page grouping [buildProgramPdf] adds: the card's title (a bold
-/// sub-header, prefixed with the dance's number in [numbers], or with
-/// [labels.alternate] for an alternate), then its details, figures and
-/// notes.
-///
-/// Each entry's `content` is the field-gated card added by issue #1434 (author
-/// line, formation/level/mixer/status/phrase, calling notes, walkthrough,
-/// tunes), the same core [DanceCardContent] [buildDancePdf] lays out. A `null`
-/// `content` (no `cardLabelsFor`) preserves the pre-#1434 appendix exactly:
-/// title + figures only, regardless of the selected fields.
-@visibleForTesting
-List<pw.Widget> programAppendixWidgets(
-  List<ProgramAppendixCard> cards,
-  FigureRenderer renderer,
-  DialectsByForm dialects,
-  DanceExportLabels danceLabels,
-  ProgramExportLabels labels, {
-  bool canonicalizeDiscouragedTerms = false,
-  Map<String, int> numbers = const {},
-}) => [
-  for (final (index, entry) in cards.indexed)
-    if (_appendixCardParts(
-          entry,
-          index,
-          _appendixFigureRows(
-            entry,
-            renderer,
-            dialects,
-            danceLabels,
-            canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
-          ),
-          danceLabels,
-          labels,
-          number: numbers[entry.dance.id],
-        )
-        case final parts?)
-      ...parts.all,
-];
-
 /// One appendix card's widgets, in the groups a page break must not split.
 class _AppendixCardParts {
   _AppendixCardParts(this.title, this.head, this.figures, this.tail);
@@ -445,12 +405,6 @@ class _AppendixCardParts {
   /// text. The notes and walkthrough end in a spanning [pw.Text], which may be
   /// longer than a page.
   final List<List<pw.Widget>> tail;
-
-  List<pw.Widget> get all => [
-    ...head,
-    for (final block in figures) ...block,
-    for (final block in tail) ...block,
-  ];
 }
 
 /// [entry]'s card title: an alternate keeps its label; a planned dance takes

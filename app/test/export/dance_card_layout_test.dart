@@ -1,9 +1,12 @@
 import 'package:compendium_app/src/export/dance_pdf.dart';
+import 'package:compendium_app/src/export/pdf_layout_probe.dart';
 import 'package:compendium_app/src/export/program_pdf.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+
+import '../support/pdf_probe.dart';
 
 /// The PDF byte tests only see `%PDF`; these assert what is actually laid out,
 /// via the widget lists the builders produce from a `DanceCardContent`.
@@ -122,6 +125,46 @@ void main() {
 
   const sourceLines = ['Give-and-Take — A. Author, 1990 (p. 12)'];
 
+  /// [sourceLines] without the dash, which the Helvetica theme the appendix
+  /// is read back in cannot draw (`pdfText`).
+  const latin1SourceLines = ['Give-and-Take, A. Author, 1990 (p. 12)'];
+
+  /// What `buildProgramPdf` prints in its figure appendix for [d] alone: the
+  /// text, read back from the PDF, and the card titles the layout probe saw.
+  /// The program has no set list, so its text is the appendix's and the
+  /// program title's alone. [cardLabels] builds the card (`null`: the
+  /// figures-only appendix).
+  Future<({String text, List<String> cardTitles})> appendixText(
+    Dance d, {
+    DanceCardLabels? cardLabels,
+    Set<DanceShareField> fields = DanceShareField.allExceptTunes,
+    Dialect? dialect,
+  }) async {
+    final probe = PdfLayoutProbe();
+    final pdf = await buildProgramPdf(
+      Program(id: 'p1', title: 'Night', createdAt: now, updatedAt: now),
+      titleFor: (_) => null,
+      theme: pw.ThemeData.base(),
+      appendDances: [(dance: d, isAlternate: false)],
+      danceLabels: labels,
+      dialects: DialectsByForm.all(dialect ?? Dialect.canonical),
+      renderer: fig,
+      cardLabelsFor: cardLabels == null ? null : (_) => cardLabels,
+      fields: fields,
+      layoutProbe: probe,
+    );
+    return (
+      // `pdfText` keeps a PDF string's escapes.
+      text: pdfText(
+        pdf,
+      ).replaceAllMapped(RegExp(r'\\([()\\])'), (m) => m.group(1)!),
+      cardTitles: [
+        for (final l in probe.lines)
+          if (l.kind == PdfProbeKind.cardTitle) l.text,
+      ],
+    );
+  }
+
   group('hook and sources (OUT-6)', () {
     test('appear on the dance PDF only when selected', () {
       final d = dance(hook: 'Open with a long swing');
@@ -181,21 +224,23 @@ void main() {
       'Barnes: BI p. 63',
     ];
 
-    test('the dance PDF and the program appendix both print them', () {
+    test('the dance PDF and the program appendix both print them', () async {
       final c = englishContent(DanceShareField.allExceptTunes);
       final card = textsOf(danceCard(english, c, Dialect.canonical));
-      final appended = textsOf(
-        programAppendixWidgets(
-          [(dance: english, isAlternate: false, content: c)],
-          fig,
-          DialectsByForm.all(Dialect.canonical),
-          labels,
-          const ProgramExportLabels(),
+      final appended = await appendixText(
+        english,
+        cardLabels: (
+          authorNames: const ['Pat Shaw'],
+          interpreterNames: const ['Cecil Sharp'],
+          formationLabel: 'Duple minor',
+          levelLabel: null,
+          statusLabel: 'Active',
+          sourceLines: const [],
         ),
       );
       for (final line in expected) {
         expect(card, contains(line));
-        expect(appended, contains(line));
+        expect(appended.text, contains(line));
       }
     });
 
@@ -210,35 +255,33 @@ void main() {
     });
   });
 
-  group('programAppendixWidgets', () {
-    List<pw.Widget> appendix(
+  group('the set list PDF\'s figure appendix', () {
+    /// The appendix's text with [d]'s card built as [content] builds it
+    /// (`withContent`), or the figures-only appendix.
+    Future<({String text, List<String> cardTitles})> appendix(
       Dance d, {
       required bool withContent,
       Set<DanceShareField> fields = DanceShareField.allExceptTunes,
       Dialect? dialect,
       List<String> sources = const [],
-    }) => programAppendixWidgets(
-      [
-        (
-          dance: d,
-          isAlternate: false,
-          content: withContent
-              ? content(
-                  d,
-                  fields: fields,
-                  dialect: dialect,
-                  sourceLines: sources,
-                )
-              : null,
-        ),
-      ],
-      fig,
-      DialectsByForm.all(dialect ?? Dialect.canonical),
-      labels,
-      const ProgramExportLabels(),
+    }) => appendixText(
+      d,
+      cardLabels: withContent
+          ? (
+              authorNames: const ['Carol Ormand'],
+              interpreterNames: const <String>[],
+              formationLabel: 'Duple improper',
+              levelLabel: null,
+              statusLabel: 'Active',
+              sourceLines: sources,
+            )
+          : null,
+      fields: fields,
+      dialect: dialect,
     );
 
-    test('program appendix card and dance PDF carry the same notes text', () {
+    test('program appendix card and dance PDF carry the same notes '
+        'text', () async {
       for (final fields in [
         DanceShareField.allExceptTunes,
         DanceShareField.all,
@@ -248,14 +291,12 @@ void main() {
         final d = dance();
         final c = content(d, fields: fields, dialect: Dialect.larksRobins);
         final card = textsOf(danceCard(d, c, Dialect.larksRobins));
-        final appended = textsOf(
-          appendix(
-            d,
-            withContent: true,
-            fields: fields,
-            dialect: Dialect.larksRobins,
-          ),
-        );
+        final appended = (await appendix(
+          d,
+          withContent: true,
+          fields: fields,
+          dialect: Dialect.larksRobins,
+        )).text;
         final reason = fields.map((f) => f.name).toList().toString();
         for (final block in [
           labels.callingNotes,
@@ -268,21 +309,36 @@ void main() {
           expect(
             appended.contains(block),
             card.contains(block),
-            reason: reason,
+            reason: '$reason: $block',
           );
         }
       }
     });
 
-    test('without card labels the appendix is title and figures only', () {
-      final texts = textsOf(
-        appendix(dance(), withContent: false, fields: DanceShareField.all),
-      );
-      expect(texts, contains("Rory O'More"));
-      expect(texts, isNot(contains(labels.callingNotes)));
-      expect(texts, isNot(contains(labels.walkthrough)));
-      expect(texts, isNot(contains('Carol Ormand')));
-    });
+    test(
+      'without card labels the appendix is title and figures only',
+      () async {
+        final printed = await appendix(
+          dance(),
+          withContent: false,
+          fields: DanceShareField.all,
+        );
+        expect(printed.cardTitles, ["Rory O'More"]);
+        // Positive control: the figures are printed.
+        expect(
+          printed.text,
+          contains(
+            fig.renderSummary(
+              Figure(move: 'swing', params: {'who': 'partners', 'beats': 16}),
+              Dialect.canonical,
+            ),
+          ),
+        );
+        expect(printed.text, isNot(contains(labels.callingNotes)));
+        expect(printed.text, isNot(contains(labels.walkthrough)));
+        expect(printed.text, isNot(contains('Carol Ormand')));
+      },
+    );
 
     group('a dance with no structured figures (OUT-10)', () {
       Dance figureless() => Dance(
@@ -295,21 +351,19 @@ void main() {
         updatedAt: now,
       );
 
-      test('still gets its card when notes or a walkthrough are selected', () {
-        final d = figureless();
-        final texts = textsOf(
-          appendix(
-            d,
-            withContent: true,
-            fields: DanceShareField.allExceptTunes,
-          ),
+      test('still gets its card when notes or a walkthrough are '
+          'selected', () async {
+        final printed = await appendix(
+          figureless(),
+          withContent: true,
+          fields: DanceShareField.allExceptTunes,
         );
-        expect(texts, contains('Notes Only Reel'));
-        expect(texts, contains('Watch the slide.'));
-        expect(texts, contains('Circle left.'));
+        expect(printed.cardTitles, ['Notes Only Reel']);
+        expect(printed.text, contains('Watch the slide.'));
+        expect(printed.text, contains('Circle left.'));
       });
 
-      test('gets a card for a selected hook or source alone (OUT-6)', () {
+      test('gets a card for a selected hook or source alone (OUT-6)', () async {
         final d = Dance(
           id: 'd3',
           title: 'Cited Reel',
@@ -318,60 +372,58 @@ void main() {
           createdAt: now,
           updatedAt: now,
         );
-        final texts = textsOf(
-          appendix(
-            d,
-            withContent: true,
-            fields: {DanceShareField.hook, DanceShareField.sources},
-            sources: sourceLines,
-          ),
+        final printed = await appendix(
+          d,
+          withContent: true,
+          fields: {DanceShareField.hook, DanceShareField.sources},
+          sources: latin1SourceLines,
         );
-        expect(texts, contains('Cited Reel'));
-        expect(texts, contains('${labels.hook}: Starts with a pass-through'));
-        expect(texts, contains(labels.sources));
-        expect(texts, contains(sourceLines.single));
-        // Deselected: nothing to put beneath the title, so no card.
+        expect(printed.cardTitles, ['Cited Reel']);
         expect(
-          textsOf(
-            appendix(
-              d,
-              withContent: true,
-              fields: {DanceShareField.formation},
-              sources: sourceLines,
-            ),
-          ),
-          isEmpty,
+          printed.text,
+          contains('${labels.hook}: Starts with a pass-through'),
         );
+        expect(printed.text, contains(labels.sources));
+        expect(printed.text, contains(latin1SourceLines.single));
+        // Deselected: nothing to put beneath the title, so no card.
+        final deselected = await appendix(
+          d,
+          withContent: true,
+          fields: {DanceShareField.formation},
+          sources: latin1SourceLines,
+        );
+        expect(deselected.cardTitles, isEmpty);
+        expect(deselected.text, isNot(contains('Cited Reel')));
       });
 
-      test('gets no card when neither field is selected', () {
-        final texts = textsOf(
-          appendix(
-            figureless(),
-            withContent: true,
-            fields: {DanceShareField.formation},
-          ),
+      test('gets no card when neither field is selected', () async {
+        final printed = await appendix(
+          figureless(),
+          withContent: true,
+          fields: {DanceShareField.formation},
         );
-        expect(texts, isEmpty);
+        expect(printed.cardTitles, isEmpty);
+        expect(printed.text, isNot(contains('Notes Only Reel')));
       });
 
-      test('gets no card in the figures-only appendix (no card content)', () {
-        final texts = textsOf(
-          appendix(
-            figureless(),
-            withContent: false,
-            fields: DanceShareField.all,
-          ),
+      test('gets no card in the figures-only appendix (no card '
+          'content)', () async {
+        final printed = await appendix(
+          figureless(),
+          withContent: false,
+          fields: DanceShareField.all,
         );
-        expect(texts, isEmpty);
+        expect(printed.cardTitles, isEmpty);
+        expect(printed.text, isNot(contains('Notes Only Reel')));
       });
     });
 
-    test('a deselected field is absent and a selected one present', () {
-      final d = dance();
-      final only = textsOf(
-        appendix(d, withContent: true, fields: {DanceShareField.callingNotes}),
-      );
+    test('a deselected field is absent and a selected one present', () async {
+      final only = (await appendix(
+        dance(),
+        withContent: true,
+        fields: {DanceShareField.callingNotes},
+      )).text;
       expect(only, contains('The role1s lead out.'));
       expect(only, isNot(contains('Everyone forms a big circle.')));
     });
