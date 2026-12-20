@@ -11758,7 +11758,7 @@ abstract class AppLocalizations {
   /// **'Page {page} of {pages}'**
   String exportPageOfPages(int page, int pages);
 
-  /// Top of a page in the set-list PDF's figures section when a dance's figures run on from the page before: the dance's number and title (as printed on its card, e.g. '3. Petronella', or 'Alternate: Petronella' for an alternate) followed by a word saying it is continued.
+  /// Top of a page in the set-list PDF's figures section when a dance's figures run on from the page before: the dance's number and title (as printed on its card, e.g. '3. Petronella', or 'Alternate: Petronella' for an alternate; a very long one is shortened and ends with '…') followed by a word saying it is continued.
   ///
   /// In en, this message translates to:
   /// **'{title} (continued)'**
@@ -11877,6 +11877,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 free-text slot (breaks, notes) omitted — the matrix shows dances only.} other{{count} free-text slots (breaks, notes) omitted — the matrix shows dances only.}}'**
   String exportMatrixOmittedCaption(int count);
+
+  /// Heading of a list under the table on the programming-matrix PDF. A table cell shows only part of a very long text (a dance title, program label, formation or column heading), or of one in a column too narrow for its letters; the list prints each such text in full.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortened in the table'**
+  String get exportMatrixShortenedInTable;
 
   /// Title of the pre-export consent dialog that asks whether to include a venue's personal contact fields when sharing a program bundle or exporting a program PDF.
   ///

@@ -7810,6 +7810,10 @@
   "@exportMatrixOmittedCaption": {
     "x-sourceSha256": "e0d9473b7bc6d55ffa119bf9cca749256aaebb7ed7acc683270c9a3ca095b09d"
   },
+  "exportMatrixShortenedInTable": "表で省略したもの",
+  "@exportMatrixShortenedInTable": {
+    "x-sourceSha256": "63c5a4cf6962138a59a144cdc24923112c0a9457c9f76089afda57c0b5d5dfdd"
+  },
   "exportVenueContactTitle": "このエクスポートに会場の連絡先情報を含めますか？",
   "@exportVenueContactTitle": {
     "x-sourceSha256": "5cbc948b44d3c600fcf7ced1e286d801edb7918a3cd61dd27d16a254ff99edb2"

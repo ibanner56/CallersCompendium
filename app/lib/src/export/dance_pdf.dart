@@ -145,18 +145,32 @@ List<pw.Widget> danceCardWidgets(
       child: pw.Text(
         content.title,
         style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
+        overflow: pw.TextOverflow.span,
       ),
     ),
     for (final line in content.creditLines)
-      pw.Text(line, style: const pw.TextStyle(fontSize: 13)),
+      pw.Text(
+        line,
+        style: const pw.TextStyle(fontSize: 13),
+        overflow: pw.TextOverflow.span,
+      ),
     for (final line in content.metaLines)
-      pw.Text(line, style: const pw.TextStyle(fontSize: 12)),
+      pw.Text(
+        line,
+        style: const pw.TextStyle(fontSize: 12),
+        overflow: pw.TextOverflow.span,
+      ),
     for (final line in content.musicLines)
-      pw.Text(line, style: const pw.TextStyle(fontSize: 12)),
+      pw.Text(
+        line,
+        style: const pw.TextStyle(fontSize: 12),
+        overflow: pw.TextOverflow.span,
+      ),
     if (content.hook case final hook?)
       pw.Text(
         '${labels.labelled(labels.hook)}$hook',
         style: const pw.TextStyle(fontSize: 12),
+        overflow: pw.TextOverflow.span,
       ),
     if (content.figures.isNotEmpty) ...[
       pw.SizedBox(height: 12),
@@ -201,6 +215,7 @@ List<pw.Widget> danceCardWidgets(
       pw.Text(
         content.tuneNames.join(', '),
         style: const pw.TextStyle(fontSize: 12),
+        overflow: pw.TextOverflow.span,
       ),
     ],
     if (content.sourceLines.isNotEmpty) ...[
@@ -208,7 +223,11 @@ List<pw.Widget> danceCardWidgets(
       heading(labels.sources),
       pw.SizedBox(height: 4),
       for (final line in content.sourceLines)
-        pw.Text(line, style: const pw.TextStyle(fontSize: 12)),
+        pw.Text(
+          line,
+          style: const pw.TextStyle(fontSize: 12),
+          overflow: pw.TextOverflow.span,
+        ),
     ],
   ];
 }

@@ -335,7 +335,8 @@ class ProgramExportLabels {
 
   /// A figure-appendix card's title repeated at the top of a page it runs
   /// onto in the set-list PDF, e.g. `"3. Petronella (continued)"` (#3132):
-  /// [title] is the card's title as printed, with its set-list number.
+  /// [title] is the card's title, with its set-list number, shortened and
+  /// ended with "…" when it is very long (a page header cannot run on).
   final String Function(String title) continued;
 }
 
@@ -362,6 +363,7 @@ class ProgramMatrixExportLabels {
     this.legendCollisionBeats = 'Shares beats with an adjacent dance',
     this.legendCollisionPhrase = 'Same phrase as adjacent dance',
     this.omittedCaption = _englishOmittedCaption,
+    this.shortenedInTable = 'Shortened in the table',
     this.pageOf = _englishPageOf,
   });
 
@@ -381,6 +383,12 @@ class ProgramMatrixExportLabels {
   /// behaviour, now opt-in).
   final String legendCollisionPhrase;
   final String Function(int count) omittedCaption;
+
+  /// Heading of the list under the table that prints in full each text (a
+  /// dance title, program label, formation or column heading) too long for its
+  /// table cell, or in a column too narrow for its letters: the cell shows
+  /// only part of it.
+  final String shortenedInTable;
 
   /// Page footer of the matrix PDF, e.g. `"Page 2 of 3"`.
   final String Function(int page, int pages) pageOf;

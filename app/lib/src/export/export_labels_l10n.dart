@@ -90,5 +90,6 @@ ProgramMatrixExportLabels programMatrixExportLabels(AppLocalizations l10n) =>
       legendCollisionBeats: l10n.exportMatrixLegendCollisionBeats,
       legendCollisionPhrase: l10n.exportMatrixLegendCollision,
       omittedCaption: l10n.exportMatrixOmittedCaption,
+      shortenedInTable: l10n.exportMatrixShortenedInTable,
       pageOf: l10n.exportPageOfPages,
     );

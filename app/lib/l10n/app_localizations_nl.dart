@@ -8026,6 +8026,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get exportMatrixShortenedInTable => 'Ingekort in de tabel';
+
+  @override
   String get exportVenueContactTitle =>
       'Locatiecontactgegevens opnemen in deze export?';
 

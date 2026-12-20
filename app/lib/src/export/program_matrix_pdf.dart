@@ -1,9 +1,11 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_keep_together.dart' show pdfMeasuredHeight;
 import 'pdf_page_furniture.dart';
 import 'program_pdf.dart' show loadProgramMatrixMarkerFont, loadProgramPdfTheme;
 
@@ -27,6 +29,45 @@ const String _collisionMark = '‼';
 const String _debutMark = '★';
 const String _firstMark = '▸';
 const String _presentMark = '✓';
+
+/// How tall any text in a table cell may be, as a share of the page's content
+/// height (agent's call): a dance title, a program label, a formation or a
+/// column heading; on small paper [_cellMaxHeight] allows less. A table row
+/// cannot run on to the next page, so a taller text is cut at as many lines
+/// as fit, and printed in full under
+/// the table ([ProgramMatrixExportLabels.shortenedInTable]; maintainer ruling,
+/// 2026-12-20, for titles and labels). A height, not a count of lines: with
+/// many move columns every column is narrow, and ordinary text (a move's name,
+/// a formation) runs to several lines without being anywhere near too tall.
+/// The content height is the page's less its running header and footer. Two
+/// fifths of it, or on small paper less, leaves room on every page for the
+/// repeated heading row and at least one row of dances, each at most this
+/// tall plus its padding (see [_cellMaxHeight]); a larger share would cut less
+/// often but leave less of that room, a smaller one cut ordinary text in
+/// narrow columns.
+const double _cellMaxHeightShare = 0.4;
+
+/// The tallest a cell's text may be on a page whose content (between its
+/// running header and footer) is [contentHeight] tall: two rows, the repeated
+/// heading row and one of dances, each this tall plus its padding (and a
+/// point to spare), fit in it.
+double _cellMaxHeight(double contentHeight) => math.min(
+  contentHeight * _cellMaxHeightShare,
+  contentHeight / 2 - 2 * _cellPadding - 1,
+);
+
+/// The most each column's one-line width counts for, as a share of the
+/// table's width (agent's call). A table shares out its width in proportion to
+/// its columns' one-line widths (and so may still widen a column past its cap
+/// when the others are narrow), so a column holding a very long text (a
+/// title, a formation, a renamed column) would otherwise squeeze every other
+/// column to nothing.
+const double _danceColumnMaxShare = 0.4;
+const double _formationColumnMaxShare = 0.25;
+const double _moveColumnMaxShare = 0.2;
+
+/// Padding on each side of a table cell's content.
+const double _cellPadding = 4;
 
 /// Builds a printable/saveable PDF of the Programming Matrix (ROADMAP §4.4).
 ///
@@ -127,17 +168,39 @@ Future<Uint8List> buildProgramMatrixPdf(
           child: pw.Text(
             title,
             style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
+            overflow: pw.TextOverflow.span,
           ),
         ),
         if (dateVenue.isNotEmpty)
-          pw.Text(dateVenue, style: const pw.TextStyle(fontSize: 12)),
+          pw.Text(
+            dateVenue,
+            style: const pw.TextStyle(fontSize: 12),
+            overflow: pw.TextOverflow.span,
+          ),
         pw.SizedBox(height: 12),
         if (matrix.isEmpty)
           pw.Text(labels.emptyState, style: const pw.TextStyle(fontSize: 12))
         else ...[
           _legend(labels, resolvedMarkerFont!, matrix.collisionMode),
           pw.SizedBox(height: 8),
-          _matrixTable(
+          ..._matrixTable(
+            context,
+            pageFormat.landscape.availableWidth,
+            // The content height of a page after the first, between its
+            // running header and footer. The first has no running header but
+            // the title and legend; a table that does not fit under them moves
+            // on to the next page.
+            pageFormat.landscape.availableHeight -
+                pdfMeasuredHeight(
+                  context,
+                  pdfRunningHeaderContent(title),
+                  pageFormat.landscape.availableWidth,
+                ) -
+                pdfMeasuredHeight(
+                  context,
+                  pdfPageFooterContent(labels.pageOf(1, 1)),
+                  pageFormat.landscape.availableWidth,
+                ),
             matrix,
             taxonomy,
             dialect,
@@ -164,7 +227,16 @@ Future<Uint8List> buildProgramMatrixPdf(
   return doc.save();
 }
 
-pw.Widget _matrixTable(
+/// The matrix as a [pw.Table] at [width], then, when any text in a cell is
+/// taller than `_cellMaxHeight(height)`, where [height] is the page's content
+/// height between its running header and footer, a list that prints each such
+/// text whole, so the cut cell loses nothing.
+/// [context] (the [pw.MultiPage] build context) measures the cells, on a twin
+/// of the table laid out at [width].
+List<pw.Widget> _matrixTable(
+  pw.Context context,
+  double width,
+  double height,
   ProgramMatrix matrix,
   Taxonomy taxonomy,
   Dialect dialect,
@@ -194,66 +266,48 @@ pw.Widget _matrixTable(
   const formationStyle = pw.TextStyle(fontSize: 10);
   final markerStyle = pw.TextStyle(fontSize: 12, fontFallback: [markerFont]);
 
-  pw.Widget headerCell(String text, {pw.Alignment? align}) => pw.Padding(
-    padding: const pw.EdgeInsets.all(4),
-    child: pw.Align(
-      alignment: align ?? pw.Alignment.center,
-      child: pw.Text(text, style: headerStyle),
+  // The table as data, built once: the measuring twin and the printed table
+  // are both made from it, so each formation is formatted once per row.
+  // A null cell is an empty one.
+  final rows = <_MatrixRow>[
+    _MatrixRow(
+      repeat: true,
+      color: PdfColors.grey300,
+      cells: [
+        _MatrixCell(labels.danceColumn, headerStyle, pw.Alignment.centerLeft),
+        // Formation (#663) is pinned right after the dance column, matching
+        // the on-screen matrix's pinned-column ordering (`_Corner`,
+        // `_FormationColumnHeader`, then the scrolling move columns).
+        _MatrixCell(
+          labels.formationColumn,
+          headerStyle,
+          pw.Alignment.centerLeft,
+        ),
+        for (final label in columnLabels)
+          _MatrixCell(label, headerStyle, pw.Alignment.center),
+      ],
     ),
-  );
-
-  pw.Widget markCell(String mark) => pw.Padding(
-    padding: const pw.EdgeInsets.all(4),
-    child: pw.Center(child: pw.Text(mark, style: markerStyle)),
-  );
-
-  final headerRow = pw.TableRow(
-    repeat: true,
-    decoration: const pw.BoxDecoration(color: PdfColors.grey300),
-    children: [
-      headerCell(labels.danceColumn, align: pw.Alignment.centerLeft),
-      // Formation (#663) is pinned right after the dance column, matching
-      // the on-screen matrix's pinned-column ordering (`_Corner`,
-      // `_FormationColumnHeader`, then the scrolling move columns).
-      headerCell(labels.formationColumn, align: pw.Alignment.centerLeft),
-      for (final label in columnLabels) headerCell(label),
-    ],
-  );
-
-  final bodyRows = <pw.TableRow>[];
-  for (var r = 0; r < matrix.rows.length; r++) {
-    if (rowBlocks != null && (r == 0 || rowBlocks[r] != rowBlocks[r - 1])) {
-      final block = rowBlocks[r];
-      bodyRows.add(
-        pw.TableRow(
-          decoration: const pw.BoxDecoration(color: PdfColors.grey200),
-          children: [
-            pw.Padding(
-              padding: const pw.EdgeInsets.all(4),
-              child: pw.Text(
-                block < blockLabels.length ? blockLabels[block] : '',
-                style: headerStyle,
-              ),
+    for (var r = 0; r < matrix.rows.length; r++) ...[
+      if (rowBlocks != null && (r == 0 || rowBlocks[r] != rowBlocks[r - 1]))
+        _MatrixRow(
+          color: PdfColors.grey200,
+          cells: [
+            _MatrixCell(
+              rowBlocks[r] < blockLabels.length
+                  ? blockLabels[rowBlocks[r]]
+                  : '',
+              headerStyle,
             ),
-            pw.SizedBox(),
-            for (var c = 0; c < matrix.columns.length; c++) pw.SizedBox(),
+            null,
+            for (var c = 0; c < matrix.columns.length; c++) null,
           ],
         ),
-      );
-    }
-    bodyRows.add(
-      pw.TableRow(
-        children: [
-          pw.Padding(
-            padding: const pw.EdgeInsets.all(4),
-            child: pw.Text(matrix.rows[r].title, style: titleStyle),
-          ),
-          pw.Padding(
-            padding: const pw.EdgeInsets.all(4),
-            child: pw.Text(fmtFormation(matrix.rows[r]), style: formationStyle),
-          ),
+      _MatrixRow(
+        cells: [
+          _MatrixCell(matrix.rows[r].title, titleStyle),
+          _MatrixCell(fmtFormation(matrix.rows[r]), formationStyle),
           for (var c = 0; c < matrix.columns.length; c++)
-            markCell(
+            _MatrixCell(
               matrix.isCollision(r, c)
                   ? _collisionMark
                   : matrix.isProgramDebut(r, c)
@@ -263,17 +317,192 @@ pw.Widget _matrixTable(
                   : matrix.isPresent(r, c)
                   ? _presentMark
                   : '',
+              markerStyle,
+              pw.Alignment.center,
+              true,
             ),
         ],
       ),
+    ],
+  ];
+
+  // [maxLines] cuts a text too tall for its cell (null: printed whole).
+  pw.Widget cellWidget(_MatrixCell? cell, int? maxLines) {
+    if (cell == null) return pw.SizedBox();
+    final text = pw.Text(
+      cell.text,
+      style: cell.style,
+      maxLines: maxLines,
+      overflow: maxLines == null ? null : pw.TextOverflow.clip,
+    );
+    return pw.Padding(
+      padding: const pw.EdgeInsets.all(_cellPadding),
+      child: cell.align == null
+          ? text
+          : pw.Align(alignment: cell.align!, child: text),
     );
   }
 
-  return pw.Table(
-    border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
-    defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
-    children: [headerRow, ...bodyRows],
-  );
+  // [widths] fixes each column's width, so the printed table has the twin's
+  // columns whatever its cut texts' widths.
+  pw.Table table(Map<(int, int), int> maxLines, [List<double>? widths]) =>
+      pw.Table(
+        border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+        defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
+        columnWidths: widths == null
+            ? {
+                0: _CappedIntrinsicColumnWidth(width * _danceColumnMaxShare),
+                1: _CappedIntrinsicColumnWidth(
+                  width * _formationColumnMaxShare,
+                ),
+              }
+            : {
+                for (var j = 0; j < widths.length; j++)
+                  j: pw.FixedColumnWidth(widths[j]),
+              },
+        defaultColumnWidth: _CappedIntrinsicColumnWidth(
+          width * _moveColumnMaxShare,
+        ),
+        children: [
+          for (var i = 0; i < rows.length; i++)
+            pw.TableRow(
+              repeat: rows[i].repeat,
+              decoration: rows[i].color == null
+                  ? null
+                  : pw.BoxDecoration(color: rows[i].color),
+              children: [
+                for (var j = 0; j < rows[i].cells.length; j++)
+                  cellWidget(rows[i].cells[j], maxLines[(i, j)]),
+              ],
+            ),
+        ],
+      );
+
+  // Which texts the table cuts, from a twin with every text whole, laid out
+  // at [width]; the printed table takes the twin's column widths.
+  // - A text taller at its column's width than `_cellMaxHeight(height)` is
+  //   cut at as many lines as fit under it, measured on the cut text
+  //   itself: a line's height is its own fonts', so a line in a fallback font
+  //   (Japanese after Latin) is taller than the first.
+  // - A text with a letter wider than its column (a great many columns) is
+  //   clipped in the cell. This compares a letter's advance, which can be a
+  //   little wider than its ink, and a line breaks where the ink fits, so a
+  //   text close to the line may print whole and still be listed: listed
+  //   twice, never lost.
+  // Both are printed whole in the list under the table. A column narrower
+  // than its padding lays its text out at no width, as the printed cell
+  // does: measuring at a width below 0 throws.
+  final cellMaxHeight = _cellMaxHeight(height);
+  final twin = table(const {});
+  twin.layout(context, pw.BoxConstraints(maxWidth: width));
+  final widths = [
+    for (final cell in twin.children.first.children) cell.box!.width,
+  ];
+  final letterWidths = <pw.TextStyle, Map<int, double>>{};
+  double widestLetter(_MatrixCell cell) {
+    final known = letterWidths.putIfAbsent(cell.style, () => {});
+    var widest = 0.0;
+    for (final rune in cell.text.runes.toSet()) {
+      final letter = String.fromCharCode(rune);
+      if (letter.trim().isEmpty) continue;
+      widest = math.max(
+        widest,
+        known.putIfAbsent(rune, () {
+          final text = pw.Text(letter, style: cell.style);
+          text.layout(context, const pw.BoxConstraints());
+          return text.box!.width;
+        }),
+      );
+    }
+    return widest;
+  }
+
+  double heightAt(_MatrixCell cell, double textWidth, [int? maxLines]) =>
+      pdfMeasuredHeight(
+        context,
+        pw.Text(cell.text, style: cell.style, maxLines: maxLines),
+        textWidth,
+      );
+
+  final maxLines = <(int, int), int>{};
+  final cut = <String>{};
+  for (var i = 0; i < rows.length; i++) {
+    for (var j = 0; j < rows[i].cells.length; j++) {
+      final cell = rows[i].cells[j];
+      if (cell == null || cell.mark || cell.text.isEmpty) continue;
+      final textWidth = math.max(0.0, widths[j] - 2 * _cellPadding);
+      if (heightAt(cell, textWidth) > cellMaxHeight) {
+        var lines = math.max(1, cellMaxHeight ~/ heightAt(cell, textWidth, 1));
+        while (lines > 1 && heightAt(cell, textWidth, lines) > cellMaxHeight) {
+          lines--;
+        }
+        maxLines[(i, j)] = lines;
+        cut.add(cell.text);
+      } else if (widestLetter(cell) > textWidth) {
+        cut.add(cell.text);
+      }
+    }
+  }
+  return [
+    table(maxLines, widths),
+    if (cut.isNotEmpty) ...[
+      pw.SizedBox(height: 12),
+      pw.Text(
+        labels.shortenedInTable,
+        style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
+      ),
+      for (final text in cut) ...[
+        pw.SizedBox(height: 4),
+        pw.Text(
+          text,
+          style: const pw.TextStyle(fontSize: 10),
+          overflow: pw.TextOverflow.span,
+        ),
+      ],
+    ],
+  ];
+}
+
+/// One row of the matrix table, as data.
+class _MatrixRow {
+  const _MatrixRow({required this.cells, this.color, this.repeat = false});
+
+  final List<_MatrixCell?> cells;
+  final PdfColor? color;
+  final bool repeat;
+}
+
+/// One cell of the matrix table, as data: a marker ([mark]), or text, which
+/// may have been typed by the user.
+class _MatrixCell {
+  const _MatrixCell(this.text, this.style, [this.align, this.mark = false]);
+
+  final String text;
+  final pw.TextStyle style;
+  final pw.Alignment? align;
+  final bool mark;
+}
+
+/// A column as wide as its widest cell's one-line width
+/// ([pw.IntrinsicColumnWidth]), but no wider than [max].
+class _CappedIntrinsicColumnWidth extends pw.TableColumnWidth {
+  const _CappedIntrinsicColumnWidth(this.max);
+
+  final double max;
+
+  @override
+  pw.ColumnLayout layout(
+    pw.Widget child,
+    pw.Context context,
+    pw.BoxConstraints constraints,
+  ) {
+    final natural = const pw.IntrinsicColumnWidth().layout(
+      child,
+      context,
+      constraints,
+    );
+    return pw.ColumnLayout(math.min(natural.width, max), natural.flex);
+  }
 }
 
 /// The legend caption for the alert marker must always match

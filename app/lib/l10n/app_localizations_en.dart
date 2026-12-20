@@ -7942,6 +7942,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get exportMatrixShortenedInTable => 'Shortened in the table';
+
+  @override
   String get exportVenueContactTitle =>
       'Include venue contact details in this export?';
 

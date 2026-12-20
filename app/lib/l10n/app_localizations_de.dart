@@ -8050,6 +8050,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get exportMatrixShortenedInTable => 'In der Tabelle gekürzt';
+
+  @override
   String get exportVenueContactTitle =>
       'Veranstaltungsort-Kontaktdaten in diesen Export einschließen?';
 

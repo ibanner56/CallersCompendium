@@ -1,5 +1,32 @@
+import 'package:compendium_core/compendium_core.dart'
+    show truncateOnRuneBoundary;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+
+/// The longest title, in UTF-16 code units, that a page header's
+/// "(continued)" line repeats in full (agent's call): short enough that the
+/// line stays a few lines tall, long enough to tell most titles apart.
+const int pdfHeaderTitleMaxLength = 60;
+
+/// [title] as a page header repeats it: its runs of whitespace (line breaks
+/// included) folded to one space, and then, when longer than
+/// [pdfHeaderTitleMaxLength], cut at the last space within that length (or
+/// at the length, when there is none in its second half) and ended with
+/// "…". A header cannot run on to the next page, and the "(continued)"
+/// marker the label adds after the title must stay in it; the page the card
+/// starts on prints the title in full.
+String pdfHeaderTitle(String title) {
+  final folded = title.trim().replaceAll(RegExp(r'\s+'), ' ');
+  if (folded.length <= pdfHeaderTitleMaxLength) return folded;
+  // One unit past the limit, so a space just after it keeps the whole last
+  // word.
+  final cut = truncateOnRuneBoundary(folded, pdfHeaderTitleMaxLength + 1);
+  final space = cut.lastIndexOf(' ');
+  final kept = space > pdfHeaderTitleMaxLength ~/ 2
+      ? cut.substring(0, space)
+      : truncateOnRuneBoundary(folded, pdfHeaderTitleMaxLength);
+  return '${kept.trimRight()}…';
+}
 
 /// The running title shown at the top of every page after the first.
 ///
@@ -36,7 +63,11 @@ pw.Widget pdfRunningHeaderContent(String title, {String? continued}) {
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
       running,
-      // Styled as the appendix card's own title, which it repeats.
+      // Styled as the appendix card's own title, which it repeats. A header
+      // cannot run on to the next page, so callers shorten the title
+      // ([pdfHeaderTitle]), which keeps the line a few lines tall at most;
+      // it is not cut to a number of lines, which could cut off the
+      // "(continued)" marker after it.
       pw.Padding(
         padding: const pw.EdgeInsets.only(bottom: 2),
         child: pw.Text(

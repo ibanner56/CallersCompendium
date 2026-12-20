@@ -273,7 +273,9 @@ Future<Uint8List> buildProgramPdf(
         return pdfRunningHeader(
           context,
           runningTitle,
-          continued: continued == null ? null : labels.continued(continued),
+          continued: continued == null
+              ? null
+              : labels.continued(pdfHeaderTitle(continued)),
         );
       },
       footer: (context) => pdfPageFooter(context, labels.pageOf),
@@ -283,10 +285,15 @@ Future<Uint8List> buildProgramPdf(
           child: pw.Text(
             program.title.trim(),
             style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
+            overflow: pw.TextOverflow.span,
           ),
         ),
         for (final line in metaLines)
-          pw.Text(line, style: const pw.TextStyle(fontSize: 12)),
+          pw.Text(
+            line,
+            style: const pw.TextStyle(fontSize: 12),
+            overflow: pw.TextOverflow.span,
+          ),
         ..._venueBlock(venueText.blockLines, labels),
         if (program.outputGrouped.isNotEmpty) pw.SizedBox(height: 12),
         ..._slotWidgets(
@@ -343,7 +350,9 @@ Future<Uint8List> buildProgramPdf(
                   context,
                   pdfRunningHeaderContent(
                     runningTitle,
-                    continued: title == null ? null : labels.continued(title),
+                    continued: title == null
+                        ? null
+                        : labels.continued(pdfHeaderTitle(title)),
                   ),
                   pageFormat.availableWidth,
                 ) -
@@ -431,11 +440,29 @@ class _AppendixCardParts {
   ];
 }
 
+/// [entry]'s card title: an alternate keeps its label; a planned dance takes
+/// its set-list [number], written as the set list writes it
+/// (`setListPrimaryLine`), so the card can be matched to its line
+/// (maintainer ruling on #3132, 2026-12-19).
+String _appendixCardTitle(
+  ProgramAppendixCard entry,
+  ProgramExportLabels labels, {
+  int? number,
+}) {
+  final titlePrefix = entry.isAlternate
+      ? labels.labelled(labels.alternate)
+      : number == null
+      ? ''
+      : '$number. ';
+  return '$titlePrefix${entry.dance.title.trim()}';
+}
+
 /// [entry]'s card as [_AppendixCardParts], or `null` when it has nothing
 /// beneath its title. [probe] (tests only) records where each line lands.
 ///
 /// [rows] is the card's figure table from [_appendixFigureRows], rendered
-/// once however many times the card's widgets are built.
+/// once however many times the card's widgets are built. [rowFits] is
+/// [figureBlocks]'s.
 _AppendixCardParts? _appendixCardParts(
   ProgramAppendixCard entry,
   int index,
@@ -444,6 +471,7 @@ _AppendixCardParts? _appendixCardParts(
   ProgramExportLabels labels, {
   int? number,
   PdfLayoutProbe? probe,
+  bool Function(pw.Widget row)? rowFits,
 }) {
   final dance = entry.dance;
   final content = entry.content;
@@ -461,43 +489,60 @@ _AppendixCardParts? _appendixCardParts(
               content.hook != null ||
               content.sourceLines.isNotEmpty));
   if (!hasBody) return null;
-  // An alternate keeps its label; a planned dance takes its set-list number,
-  // written as the set list writes it (`setListPrimaryLine`), so the card can
-  // be matched to its line (maintainer ruling on #3132, 2026-12-19).
-  final titlePrefix = entry.isAlternate
-      ? labels.labelled(labels.alternate)
-      : number == null
-      ? ''
-      : '$number. ';
-  final title = '$titlePrefix${dance.title.trim()}';
+  final title = _appendixCardTitle(entry, labels, number: number);
   final head = <pw.Widget>[
     pw.SizedBox(height: 10),
     pw.Text(
       title,
       style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold),
+      overflow: pw.TextOverflow.span,
     ),
     ?probe?.mark(PdfProbeKind.cardTitle, title, card: index),
   ];
   if (content != null) {
     for (final line in content.creditLines) {
-      head.add(pw.Text(line, style: const pw.TextStyle(fontSize: 12)));
+      head.add(
+        pw.Text(
+          line,
+          style: const pw.TextStyle(fontSize: 12),
+          overflow: pw.TextOverflow.span,
+        ),
+      );
     }
     for (final line in content.metaLines) {
-      head.add(pw.Text(line, style: const pw.TextStyle(fontSize: 11)));
+      head.add(
+        pw.Text(
+          line,
+          style: const pw.TextStyle(fontSize: 11),
+          overflow: pw.TextOverflow.span,
+        ),
+      );
     }
     for (final line in content.musicLines) {
-      head.add(pw.Text(line, style: const pw.TextStyle(fontSize: 11)));
+      head.add(
+        pw.Text(
+          line,
+          style: const pw.TextStyle(fontSize: 11),
+          overflow: pw.TextOverflow.span,
+        ),
+      );
     }
     if (content.hook case final hook?) {
       head.add(
         pw.Text(
           '${danceLabels.labelled(danceLabels.hook)}$hook',
           style: const pw.TextStyle(fontSize: 11),
+          overflow: pw.TextOverflow.span,
         ),
       );
     }
   }
-  final figures = figureBlocks(rows, probe: probe, card: index);
+  final figures = figureBlocks(
+    rows,
+    probe: probe,
+    card: index,
+    rowFits: rowFits,
+  );
   final tail = <List<pw.Widget>>[];
   if (content != null) {
     if (content.callingNotes case final notes?) {
@@ -529,6 +574,7 @@ _AppendixCardParts? _appendixCardParts(
         pw.Text(
           content.tuneNames.join(', '),
           style: const pw.TextStyle(fontSize: 11),
+          overflow: pw.TextOverflow.span,
         ),
       ]);
     }
@@ -537,7 +583,11 @@ _AppendixCardParts? _appendixCardParts(
         pw.SizedBox(height: 4),
         _appendixHeading(danceLabels.sources),
         for (final line in content.sourceLines)
-          pw.Text(line, style: const pw.TextStyle(fontSize: 11)),
+          pw.Text(
+            line,
+            style: const pw.TextStyle(fontSize: 11),
+            overflow: pw.TextOverflow.span,
+          ),
       ]);
     }
   }
@@ -636,14 +686,23 @@ List<pw.Widget> _paginatedAppendix(
       danceLabels,
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
     );
+    final number = numbers[entry.dance.id];
+    final fitter = PdfBlockFitter(
+      context,
+      width: width,
+      available: availableHeightFor(
+        _appendixCardTitle(entry, labels, number: number),
+      ),
+    );
     _AppendixCardParts? build({PdfLayoutProbe? probe}) => _appendixCardParts(
       entry,
       index,
       rows,
       danceLabels,
       labels,
-      number: numbers[entry.dance.id],
+      number: number,
       probe: probe,
+      rowFits: fitter.fitsAlone,
     );
     // Every group is measured on a twin built for measuring: a spanning text
     // keeps where its last layout stopped, so the placed widgets are built
@@ -653,11 +712,6 @@ List<pw.Widget> _paginatedAppendix(
     final parts = build(probe: probe)!;
     final withLead = leadPending;
     leadPending = false;
-    final fitter = PdfBlockFitter(
-      context,
-      width: width,
-      available: availableHeightFor(parts.title),
-    );
     // The last two moves stay together only when the two fit on a page.
     final mergeLastTwo =
         measured.figures.length >= 3 &&
@@ -685,9 +739,27 @@ List<pw.Widget> _paginatedAppendix(
       continue;
     }
     for (final (i, group) in groups.indexed) {
-      widgets.addAll(fitter.place(measuredGroups[i], group));
-      // The card is under way once its first group is placed.
-      if (i == 0) widgets.add(continuation.mark(parts.title));
+      if (i > 0) {
+        widgets.addAll(fitter.place(measuredGroups[i], group));
+        continue;
+      }
+      // The card is under way once its first group is placed. Laid out line
+      // by line (it does not fit on a page), that group may itself run over
+      // one, its first move's note continuing, so then the card is under way
+      // once its title and details are.
+      if (fitter.fits(measuredGroups[0])) {
+        widgets
+          ..add(pdfKeepTogether(group))
+          ..add(continuation.mark(parts.title));
+      } else {
+        final headEnd =
+            group.length -
+            (parts.figures.isEmpty ? 0 : parts.figures.first.length);
+        widgets
+          ..addAll(group.take(headEnd))
+          ..add(continuation.mark(parts.title))
+          ..addAll(group.skip(headEnd));
+      }
     }
     widgets.add(continuation.mark(null));
   }
@@ -748,8 +820,9 @@ List<pw.Widget> _slotWidgets(
       tuneDetailsFor: tuneDetailsFor,
     );
     // Slot lines are direct `pw.Text(overflow: span)` children, spaced with
-    // `SizedBox`es: `pw.Padding` is not a `SpanningWidget`, so a note longer
-    // than a page inside one would make `MultiPage` throw.
+    // `SizedBox`es, so a note longer than a page runs on to the next page:
+    // inside a widget that cannot span (a `pw.Row`, a kept-together block)
+    // it would make `MultiPage` start page after page or throw.
     widgets.add(pw.SizedBox(height: 2));
     widgets.add(
       pw.Text(
@@ -872,7 +945,11 @@ List<pw.Widget> _venueBlock(List<String> lines, ProgramExportLabels labels) {
     ),
     pw.SizedBox(height: 2),
     for (final line in lines)
-      pw.Text(line, style: const pw.TextStyle(fontSize: 11)),
+      pw.Text(
+        line,
+        style: const pw.TextStyle(fontSize: 11),
+        overflow: pw.TextOverflow.span,
+      ),
   ];
 }
 
