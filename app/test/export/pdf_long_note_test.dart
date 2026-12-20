@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:compendium_app/src/export/dance_pdf.dart';
@@ -29,8 +30,9 @@ final _now = DateTime.utc(2026, 7, 13);
 /// [n] distinct words, so a dropped one can be named.
 String _note(int n) => [for (var i = 0; i < n; i++) 'w$i'].join(' ');
 
-/// A dance whose second of three moves carries a note of [noteWords] words.
-Dance _dance(int noteWords) => Dance(
+/// A dance whose move [noted] (the second, by default) of three carries a
+/// note of [noteWords] words.
+Dance _dance(int noteWords, {int noted = 1}) => Dance(
   id: 'd1',
   title: 'Wordy Dance',
   figures: [
@@ -38,7 +40,7 @@ Dance _dance(int noteWords) => Dance(
       testFigure(
         move: 'swing',
         params: {'who': 'partners', 'beats': 8},
-        note: i == 1 ? _note(noteWords) : null,
+        note: i == noted ? _note(noteWords) : null,
       ),
   ],
   createdAt: _now,
@@ -80,8 +82,8 @@ Future<Uint8List> _dancePdf(
   layoutProbe: probe,
 );
 
-/// Every line of the card was laid out, the note's on more than one page
-/// when [spans], and the move after the note after it.
+/// Every line of the card was laid out, in order, and the note ends on a
+/// later page than its move exactly when [spans] (unchecked when `null`).
 void _expectLaidOut(PdfLayoutProbe probe, String where, {bool? spans}) {
   for (final line in probe.lines) {
     expect(line.page, isNotNull, reason: '$where: $line was never laid out');
@@ -91,12 +93,14 @@ void _expectLaidOut(PdfLayoutProbe probe, String where, {bool? spans}) {
       if (l.kind == PdfProbeKind.move) l,
   ];
   expect(moves, hasLength(3), reason: where);
-  final note = probe.lines.singleWhere((l) => l.kind == PdfProbeKind.note);
-  expect(
-    moves.last.page,
-    greaterThanOrEqualTo(note.page!),
-    reason: '$where: the last move is placed after the note',
-  );
+  // The lines are recorded in document order, so their pages never go back.
+  for (var i = 1; i < probe.lines.length; i++) {
+    expect(
+      probe.lines[i].page,
+      greaterThanOrEqualTo(probe.lines[i - 1].page!),
+      reason: '$where: ${probe.lines[i]} comes before ${probe.lines[i - 1]}',
+    );
+  }
   if (spans != null) {
     expect(
       _noteSpans(probe),
@@ -157,4 +161,30 @@ void main() {
       });
     });
   }
+
+  group('a card a long note runs over repeats its title, continued, on every '
+      'page after its first (#3132)', () {
+    for (final noted in [0, 1, 2]) {
+      test('with the note on move ${noted + 1}', () async {
+        final probe = PdfLayoutProbe();
+        await _programPdf(_dance(2500, noted: noted), probe: probe);
+        _expectLaidOut(probe, 'move ${noted + 1}', spans: true);
+        final pages = {for (final l in probe.lines) l.page!};
+        final first = probe.lines.first.page!;
+        final runOnto = {
+          for (var p = first + 1; p <= pages.reduce(math.max); p++) p,
+        };
+        // Positive control: the note runs over at least two more pages.
+        expect(runOnto.length, greaterThanOrEqualTo(2));
+        for (final page in runOnto) {
+          expect(
+            probe.continuedTitles[page],
+            '1. Wordy Dance',
+            reason: 'page $page',
+          );
+        }
+        expect(probe.continuedTitles.keys.toSet(), runOnto);
+      });
+    }
+  });
 }
