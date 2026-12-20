@@ -36,18 +36,28 @@ String pdfHeaderTitle(String title) {
 /// [continued], when given, is printed under the running title as a dance
 /// card's heading: the set list's figure appendix passes it on a page that a
 /// dance card runs onto, such as "3. Petronella (continued)" (#3132).
+///
+/// [phrase], when given, is printed under those, styled as the figure table's
+/// phrase headings: both PDFs pass it on a page that begins part-way through a
+/// phrase, such as "A2 (continued)", so the page's first move can be placed in
+/// the dance (F2 on #3147).
 pw.Widget pdfRunningHeader(
   pw.Context context,
   String title, {
   String? continued,
+  String? phrase,
 }) {
   if (context.pageNumber == 1) return pw.SizedBox();
-  return pdfRunningHeaderContent(title, continued: continued);
+  return pdfRunningHeaderContent(title, continued: continued, phrase: phrase);
 }
 
 /// [pdfRunningHeader] on a page after the first; exposed so a builder can
 /// measure the header a page will have.
-pw.Widget pdfRunningHeaderContent(String title, {String? continued}) {
+pw.Widget pdfRunningHeaderContent(
+  String title, {
+  String? continued,
+  String? phrase,
+}) {
   final running = pw.Container(
     alignment: pw.Alignment.centerLeft,
     margin: const pw.EdgeInsets.only(bottom: 8),
@@ -58,7 +68,7 @@ pw.Widget pdfRunningHeaderContent(String title, {String? continued}) {
       style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
     ),
   );
-  if (continued == null) return running;
+  if (continued == null && phrase == null) return running;
   return pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
@@ -68,13 +78,28 @@ pw.Widget pdfRunningHeaderContent(String title, {String? continued}) {
       // ([pdfHeaderTitle]), which keeps the line a few lines tall at most;
       // it is not cut to a number of lines, which could cut off the
       // "(continued)" marker after it.
-      pw.Padding(
-        padding: const pw.EdgeInsets.only(bottom: 2),
-        child: pw.Text(
-          continued,
-          style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold),
+      if (continued != null)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 2),
+          child: pw.Text(
+            continued,
+            style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold),
+          ),
         ),
-      ),
+      // Styled as the phrase heading it repeats (`figureBlocks`), and
+      // shortened by callers the same way.
+      if (phrase != null)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 2),
+          child: pw.Text(
+            phrase,
+            style: pw.TextStyle(
+              fontSize: 12,
+              fontWeight: pw.FontWeight.bold,
+              color: PdfColors.blueGrey700,
+            ),
+          ),
+        ),
     ],
   );
 }

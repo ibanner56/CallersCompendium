@@ -7916,6 +7916,11 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String exportContinuedPhrase(String phrase) {
+    return '$phrase (fortsat)';
+  }
+
+  @override
   String get exportLabelLesson => 'Undervisning';
 
   @override

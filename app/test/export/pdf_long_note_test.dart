@@ -193,6 +193,11 @@ void main() {
           );
         }
         expect(probe.continuedTitles.keys.toSet(), runOnto);
+        // The note is laid out line by line and runs over each of those
+        // pages, so each begins part-way through its move's phrase, and
+        // repeats it (F2 on #3147): moves 1 and 2 are A1, move 3 is A2.
+        final phrase = noted < 2 ? 'A1' : 'A2';
+        expect(probe.continuedPhrases, {for (final p in runOnto) p: phrase});
       });
     }
 

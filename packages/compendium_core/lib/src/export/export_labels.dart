@@ -25,6 +25,8 @@ import '../model/enums.dart' show DanceForm;
 
 String _englishContinued(String title) => '$title (continued)';
 
+String _englishContinuedPhrase(String phrase) => '$phrase (continued)';
+
 String _englishBeats(int beats) => '$beats ${beats == 1 ? 'beat' : 'beats'}';
 
 String _englishNamedPhrases(String order, String bars) => '$order ($bars)';
@@ -108,6 +110,7 @@ class DanceExportLabels {
     this.barsOfBeats = _englishBarsOfBeats,
     this.labelSeparator = ': ',
     this.pageOf = _englishPageOf,
+    this.continuedPhrase = _englishContinuedPhrase,
     this.authorsWithYear = _englishAuthorsWithYear,
     this.composedYear = _englishComposedYear,
     this.interpretedBy = _englishInterpretedBy,
@@ -200,6 +203,10 @@ class DanceExportLabels {
 
   /// Page footer of the dance PDF, e.g. `"Page 2 of 3"`.
   final String Function(int page, int pages) pageOf;
+
+  /// The top of a PDF page that begins part-way through a phrase of a dance's
+  /// figures: the phrase's label, e.g. `"A2 (continued)"` (F2 on #3147).
+  final String Function(String phrase) continuedPhrase;
 
   /// The authors' names with the year the dance was composed, such as
   /// `"Pat Shaw (1951)"`; the detail screen's line, `danceAuthorsWithYear`.

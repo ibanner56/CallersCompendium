@@ -231,10 +231,15 @@ void main() {
         );
         // Positive control: the card did run on, under its title.
         expect(probe.continuedTitles, isNotEmpty);
+        // Each page the custom move's text runs onto begins part-way through
+        // its phrase, so it repeats that too (F2 on #3147).
+        expect(probe.continuedPhrases, {
+          for (final page in probe.continuedTitles.keys) page: 'A1',
+        });
         expect(
           'continued'.allMatches(pdfText(pdf)).length,
-          probe.continuedTitles.length,
-          reason: 'every continued page says so',
+          probe.continuedTitles.length + probe.continuedPhrases.length,
+          reason: 'every continued page says so, for the card and the phrase',
         );
         _expectEveryWord(pdf, _longWords, 'custom move');
         if (title.startsWith('t')) {

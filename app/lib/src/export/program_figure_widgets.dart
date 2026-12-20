@@ -24,6 +24,11 @@ import 'pdf_layout_probe.dart';
 /// [fitter], under the figure's text when its row does not fit on a page:
 /// [figureBlocks]), and optional italic per-figure notes further indented
 /// beneath.
+///
+/// With a [fitter] and a [continuation], each move is placed with
+/// [placeFigureBlock], so a page that begins part-way through a phrase can
+/// repeat it in its header (F2 on #3147); the table ends with no phrase in
+/// progress.
 List<pw.Widget> buildFigureWidgets(
   Dance dance,
   FigureRenderer renderer,
@@ -31,6 +36,7 @@ List<pw.Widget> buildFigureWidgets(
   DanceExportLabels labels, {
   bool canonicalizeDiscouragedTerms = false,
   PdfBlockFitter? fitter,
+  PdfContinuation? continuation,
   PdfLayoutProbe? probe,
   int card = 0,
 }) {
@@ -52,16 +58,76 @@ List<pw.Widget> buildFigureWidgets(
   final measured = figureBlocks(rows, rowFits: fitter.fitsAlone);
   return [
     for (final (i, block) in output.indexed)
-      ...fitter.place(measured[i], block),
+      ...placeFigureBlock(
+        fitter,
+        measured[i],
+        block,
+        rows[i],
+        continuation: continuation,
+      ),
+    ?continuation?.markPhrase(null),
   ];
 }
 
+/// [output], one of [figureBlocks]'s groups for [row], placed as
+/// [PdfBlockFitter.place] places it (its twin [measured] decides), with the
+/// [continuation] marks that let a page header repeat the phrase a page
+/// begins part-way through (F2 on #3147): one before the group, naming
+/// [row]'s phrase unless the group starts it with its heading, and, when the
+/// group is laid out line by line (so a page can end inside it), one after
+/// that heading. A kept-together group starts on a page of its own once
+/// moved, so it gets no mark inside it (see [PdfContinuation]).
+List<pw.Widget> placeFigureBlock(
+  PdfBlockFitter fitter,
+  List<pw.Widget> measured,
+  List<pw.Widget> output,
+  FigureRow row, {
+  PdfContinuation? continuation,
+}) {
+  if (continuation == null) return fitter.place(measured, output);
+  return [
+    continuation.markPhrase(row.heading == null ? row.phrase : null),
+    if (fitter.fits(measured))
+      pdfKeepTogether(output)
+    else
+      ...phraseMarkedLines(output, row, continuation),
+  ];
+}
+
+/// [lines], a [figureBlocks] group for [row] laid out line by line, with a
+/// [PdfContinuation.markPhrase] after its phrase heading, when it has one:
+/// past it, a page break falls inside the phrase.
+List<pw.Widget> phraseMarkedLines(
+  List<pw.Widget> lines,
+  FigureRow row,
+  PdfContinuation continuation,
+) => row.heading == null || lines.isEmpty
+    ? lines
+    // The heading is the group's first widget ([figureBlocks]).
+    : [lines.first, continuation.markPhrase(row.phrase), ...lines.skip(1)];
+
+/// The labels of [dance]'s phrases (A1, B2 …) as its figure table heads them,
+/// without rendering a figure: what a page header may repeat as continued.
+Set<String> figurePhraseLabels(Dance dance) => {
+  for (final sf in deriveSections(
+    switch (dance.figuresSource) {
+      DecodedFigures(:final figures) => figures,
+      UnreadableFigures() => const <Figure>[],
+    },
+    dance.phraseStructure,
+    freeForm: dance.isFreeForm,
+  ))
+    if (sf.label.isNotEmpty) sf.label,
+};
+
 /// One line of a figure table, its text already rendered in the dance's
 /// dialect: the phrase [heading] it starts (A1, B2 …; `null` when it starts
-/// none), the move's [text] with any progression mark, its [count], and its
-/// [note].
+/// none), the [phrase] it belongs to (`null` in a free-form dance, whose
+/// moves have none), the move's [text] with any progression mark, its
+/// [count], and its [note].
 typedef FigureRow = ({
   String? heading,
+  String? phrase,
   String text,
   String count,
   String? note,
@@ -102,6 +168,7 @@ List<FigureRow> figureRows(
     final note = sf.figure.note?.trim();
     rows.add((
       heading: startsPhrase ? sf.label : null,
+      phrase: sf.label.isEmpty ? null : sf.label,
       text: '$text${sf.figure.progression ? ' ¶' : ''}',
       count: labels.count(sf.figure.beats, timing, sf.startBeat),
       note: note == null || note.isEmpty

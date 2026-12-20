@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:compendium_core/compendium_core.dart';
@@ -270,12 +271,19 @@ Future<Uint8List> buildProgramPdf(
         if (continued != null) {
           layoutProbe?.continuedTitles[context.pageNumber] = continued;
         }
+        final phrase = continuation.phraseForPage(context);
+        if (phrase != null) {
+          layoutProbe?.continuedPhrases[context.pageNumber] = phrase;
+        }
         return pdfRunningHeader(
           context,
           runningTitle,
           continued: continued == null
               ? null
               : labels.continued(pdfHeaderTitle(continued)),
+          phrase: phrase == null
+              ? null
+              : resolvedDanceLabels.continuedPhrase(pdfHeaderTitle(phrase)),
         );
       },
       footer: (context) => pdfPageFooter(context, labels.pageOf),
@@ -344,7 +352,7 @@ Future<Uint8List> buildProgramPdf(
             resolvedDanceLabels,
             labels,
             width: pageFormat.availableWidth,
-            availableHeightFor: (String? title) =>
+            availableHeightFor: (String? title, {String? phrase}) =>
                 pageFormat.availableHeight -
                 pdfMeasuredHeight(
                   context,
@@ -353,6 +361,11 @@ Future<Uint8List> buildProgramPdf(
                     continued: title == null
                         ? null
                         : labels.continued(pdfHeaderTitle(title)),
+                    phrase: phrase == null
+                        ? null
+                        : resolvedDanceLabels.continuedPhrase(
+                            pdfHeaderTitle(phrase),
+                          ),
                   ),
                   pageFormat.availableWidth,
                 ) -
@@ -651,15 +664,18 @@ List<FigureRow> _appendixFigureRows(
 ///   figures never leaves one move alone on the next page (agent's call: the
 ///   smallest carry-over that is more than a single line). [continuation]
 ///   marks the card as in progress, so the next page's header repeats its
-///   title, "continued".
+///   title, "continued", and marks each move's phrase ([placeFigureBlock]),
+///   so a page that begins part-way through a phrase repeats it too (F2 on
+///   #3147).
 /// - Every group is measured first ([PdfBlockFitter]): one that would not fit
 ///   on a page is laid out line by line instead, as before #3132.
 ///
 /// [context] is the [pw.MultiPage] build context, used to measure each card at
 /// [width] against [availableHeightFor]: the page's height for content, less
-/// the footer and the header, one that repeats the card's title for its
-/// groups, and a plain one (`null`) for the whole card. A whole card is never
-/// placed under a "continued" title: the card before it has ended by then.
+/// the footer and the header, one that repeats the card's title and the
+/// phrase with the tallest label for its groups, and a plain one (`null`) for
+/// the whole card. A whole card is never placed under a "continued" title:
+/// the card before it has ended by then.
 List<pw.Widget> _paginatedAppendix(
   pw.Context context,
   List<pw.Widget> Function() lead,
@@ -669,7 +685,8 @@ List<pw.Widget> _paginatedAppendix(
   DanceExportLabels danceLabels,
   ProgramExportLabels labels, {
   required double width,
-  required double Function(String? title) availableHeightFor,
+  required double Function(String? title, {String? phrase})
+  availableHeightFor,
   required PdfContinuation continuation,
   Map<String, int> numbers = const {},
   bool canonicalizeDiscouragedTerms = false,
@@ -687,12 +704,16 @@ List<pw.Widget> _paginatedAppendix(
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
     );
     final number = numbers[entry.dance.id];
+    final cardTitle = _appendixCardTitle(entry, labels, number: number);
     final fitter = PdfBlockFitter(
       context,
       width: width,
-      available: availableHeightFor(
-        _appendixCardTitle(entry, labels, number: number),
-      ),
+      // The tallest header a page of this card can have.
+      available: [
+        availableHeightFor(cardTitle),
+        for (final phrase in {for (final row in rows) ?row.phrase})
+          availableHeightFor(cardTitle, phrase: phrase),
+      ].reduce(math.min),
     );
     _AppendixCardParts? build({PdfLayoutProbe? probe}) => _appendixCardParts(
       entry,
@@ -738,8 +759,26 @@ List<pw.Widget> _paginatedAppendix(
       widgets.add(pdfKeepTogether([for (final g in groups) ...g]));
       continue;
     }
+    // Groups 1 to [firstTail] - 1 are the figure groups after the first, one
+    // per row (the merged last two are their first row's); the tail follows.
+    final firstTail = parts.figures.isEmpty
+        ? 1
+        : parts.figures.length - (mergeLastTwo ? 1 : 0);
     for (final (i, group) in groups.indexed) {
+      if (i > 0 && i < firstTail) {
+        widgets.addAll(
+          placeFigureBlock(
+            fitter,
+            measuredGroups[i],
+            group,
+            rows[i],
+            continuation: continuation,
+          ),
+        );
+        continue;
+      }
       if (i > 0) {
+        if (i == firstTail) widgets.add(continuation.markPhrase(null));
         widgets.addAll(fitter.place(measuredGroups[i], group));
         continue;
       }
@@ -758,7 +797,15 @@ List<pw.Widget> _paginatedAppendix(
         widgets
           ..addAll(group.take(headEnd))
           ..add(continuation.mark(parts.title))
-          ..addAll(group.skip(headEnd));
+          ..addAll(
+            rows.isEmpty
+                ? group.skip(headEnd)
+                : phraseMarkedLines(
+                    group.skip(headEnd).toList(),
+                    rows.first,
+                    continuation,
+                  ),
+          );
       }
     }
     widgets.add(continuation.mark(null));

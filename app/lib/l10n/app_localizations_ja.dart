@@ -7587,6 +7587,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String exportContinuedPhrase(String phrase) {
+    return '$phrase（続き）';
+  }
+
+  @override
   String get exportLabelLesson => 'レッスン';
 
   @override
