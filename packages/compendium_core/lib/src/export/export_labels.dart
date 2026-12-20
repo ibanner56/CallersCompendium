@@ -386,7 +386,8 @@ class ProgramMatrixExportLabels {
 
   /// Heading of the list under the table that prints in full each text (a
   /// dance title, program label, formation or column heading) too long for its
-  /// table cell, which shows only its first few lines.
+  /// table cell, or in a column too narrow for its letters: the cell shows
+  /// only part of it.
   final String shortenedInTable;
 
   /// Page footer of the matrix PDF, e.g. `"Page 2 of 3"`.

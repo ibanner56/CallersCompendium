@@ -11878,7 +11878,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 free-text slot (breaks, notes) omitted — the matrix shows dances only.} other{{count} free-text slots (breaks, notes) omitted — the matrix shows dances only.}}'**
   String exportMatrixOmittedCaption(int count);
 
-  /// Heading of a list under the table on the programming-matrix PDF. A table cell shows only the first few lines of a very long text (a dance title, program label, formation or column heading); the list prints each such text in full.
+  /// Heading of a list under the table on the programming-matrix PDF. A table cell shows only part of a very long text (a dance title, program label, formation or column heading), or of one in a column too narrow for its letters; the list prints each such text in full.
   ///
   /// In en, this message translates to:
   /// **'Shortened in the table'**

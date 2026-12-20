@@ -3,12 +3,12 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "Very long text no longer stops your PDF from being made: in a single dance's PDF and a set list with figures, a figure note, custom figure, title or other text too long for one page continues on the next, with every word printed. In a program matrix, a very long program title or venue line continues on the next page, and a dance title, program heading, formation or column name too long for its cell prints as much as fits in the grid and in full in a “Shortened in the table” list under it."
+      "Very long text no longer stops your PDF from being made: in a single dance's PDF and a set list with figures, a figure note, custom figure, title or other text too long for one page continues on the next, with every word printed. In a program matrix, a very long program title or venue line continues on the next page, and a dance title, program heading, formation or column name too long for its cell prints as much as fits in the grid and in full in a “Shortened in the table” list under it, as does one in a column too narrow for its letters when a matrix has a great many moves."
     ]
   },
   "core": {
     "added": [
-      "`ProgramMatrixExportLabels.shortenedInTable`, the heading of the matrix PDF's list of texts (dance titles, program labels, formations, column headings) too long for their table cell."
+      "`ProgramMatrixExportLabels.shortenedInTable`, the heading of the matrix PDF's list of texts (dance titles, program labels, formations, column headings) too long for their table cell or in a column too narrow for their letters."
     ]
   }
 }

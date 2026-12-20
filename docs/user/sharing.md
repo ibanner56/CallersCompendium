@@ -816,7 +816,9 @@ convenience and does not narrow the export — every move column prints.
 
 A dance title, program heading, formation or column name too long for its cell
 (taller than about two fifths of a page) prints as much as fits in the grid, and
-in full in a **Shortened in the table** list under it, so no word is left out. A very long program title or venue line above the grid continues on
+in full in a **Shortened in the table** list under it, so no word is left out.
+So does one in a column too narrow for its letters, which happens when a matrix
+has a great many moves. A very long program title or venue line above the grid continues on
 the next page.
 
 The [combined view of a weekend or series](./programs.md#check-a-weekend-or-series)
