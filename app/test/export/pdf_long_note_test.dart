@@ -49,10 +49,17 @@ Dance _dance(int noteWords, {int noted = 1}) => Dance(
   formation: const Formation(FormationShape.dupleImproper),
 );
 
-Program _program(Dance dance) => Program(
+/// A program whose set list holds [fillers] free-text lines before [dance],
+/// so its card starts further down the page; the dance is number
+/// `fillers + 1`.
+Program _program(Dance dance, {int fillers = 0}) => Program(
   id: 'p1',
   title: 'Friday Contra',
-  slots: [ProgramSlot(id: 's0', position: 0, danceId: dance.id)],
+  slots: [
+    for (var i = 0; i < fillers; i++)
+      ProgramSlot(id: 'f$i', position: i, text: 'Filler line $i'),
+    ProgramSlot(id: 's0', position: fillers, danceId: dance.id),
+  ],
   createdAt: _now,
   updatedAt: _now,
 );
@@ -61,8 +68,9 @@ Future<Uint8List> _programPdf(
   Dance dance, {
   pw.ThemeData? theme,
   PdfLayoutProbe? probe,
+  int fillers = 0,
 }) => buildProgramPdf(
-  _program(dance),
+  _program(dance, fillers: fillers),
   titleFor: (_) => dance.title,
   appendDances: [(dance: dance, isAlternate: false)],
   theme: theme,
@@ -187,5 +195,35 @@ void main() {
         expect(probe.continuedTitles.keys.toSet(), runOnto);
       });
     }
+
+    test('wherever the card starts, only the pages after its title say '
+        'continued', () async {
+      // The set-list lines before the card move its title, and the Figures
+      // heading above the first card, past the page boundary one line at a
+      // time, so a mark placed before the title would name the card on the
+      // page it starts on.
+      final titlePages = <int>{};
+      for (var fillers = 0; fillers <= 80; fillers++) {
+        final probe = PdfLayoutProbe();
+        await _programPdf(
+          _dance(2500, noted: 0),
+          probe: probe,
+          fillers: fillers,
+        );
+        final title = probe.lines.firstWhere(
+          (l) => l.kind == PdfProbeKind.cardTitle,
+        );
+        final last = probe.lines.last.page!;
+        titlePages.add(title.page!);
+        expect(probe.continuedTitles.keys.toSet(), {
+          for (var p = title.page! + 1; p <= last; p++) p,
+        }, reason: 'fillers $fillers: title on page ${title.page}');
+        expect(probe.continuedTitles.values.toSet(), {
+          '${fillers + 1}. Wordy Dance',
+        }, reason: 'fillers $fillers');
+      }
+      // Positive control: the sweep moved the title onto a later page.
+      expect(titlePages, containsAll([1, 2]));
+    });
   });
 }
