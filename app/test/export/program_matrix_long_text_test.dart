@@ -73,6 +73,21 @@ void _expectEveryWord(Uint8List pdf, int words, String prefix, String where) {
   expect(missing, isEmpty, reason: where);
 }
 
+/// Each of [texts] prints whole in the table and is not in the list under
+/// it. Had a long text's column squeezed the others to no width, their texts
+/// would print a letter a line in the table, and count as cut.
+void _expectWholeInTableOnly(Uint8List pdf, List<String> texts) {
+  final text = pdfText(pdf);
+  final list = text.indexOf(_listHeading);
+  expect(list, isNonNegative);
+  final table = text.substring(0, list).split(' ').toSet();
+  final below = text.substring(list).split(' ').toSet();
+  for (final t in texts) {
+    expect(table, contains(t), reason: '$t in the table');
+    expect(below, isNot(contains(t)), reason: '$t not in the list');
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -110,8 +125,7 @@ void main() {
       _dance('d1', 'Short'),
       _dance('d2', _words(1500, prefix: 't')),
     ], theme: _helvetica);
-    final printed = pdfText(pdf).split(' ').toSet();
-    expect(printed, containsAll(['balance', 'swing', 'Formation']));
+    _expectWholeInTableOnly(pdf, ['Dance', 'Formation', 'balance', 'swing']);
   });
 
   test('a long formation lays out', () async {
@@ -131,12 +145,7 @@ void main() {
     ], theme: _helvetica);
     _expectEveryWord(pdf, 1500, 'f', 'formation');
     expect(pdfText(pdf), contains(_listHeading));
-    // Capped, the formation column leaves the others their width: their
-    // headings print as whole words.
-    expect(
-      pdfText(pdf).split(' ').toSet(),
-      containsAll(['Dance', 'balance', 'swing']),
-    );
+    _expectWholeInTableOnly(pdf, ['Short', 'Dance', 'Formation', 'balance']);
   });
 
   test('a long column heading lays out', () async {
@@ -157,10 +166,37 @@ void main() {
     );
     _expectEveryWord(pdf, 1500, 'c', 'column heading');
     expect(pdfText(pdf), contains(_listHeading));
-    expect(
-      pdfText(pdf).split(' ').toSet(),
-      containsAll(['Dance', 'Formation']),
+    _expectWholeInTableOnly(pdf, ['Short', 'Dance', 'Formation', 'swing']);
+  });
+
+  test('a column squeezed to no width lists its text', () async {
+    // Each move column is capped at a fifth of the width, but enough long
+    // column headings still squeeze the dance column to no width at all,
+    // where its title could not be measured.
+    final moves = contraTaxonomy.moves.keys.take(30).toList();
+    final dance = Dance(
+      id: 'd1',
+      title: 'Short',
+      figures: [for (final m in moves) testFigure(move: m)],
+      createdAt: _now,
+      updatedAt: _now,
     );
+    final matrix = buildProgramMatrix([dance]);
+    final pdf = await buildProgramMatrixPdf(
+      matrix,
+      taxonomy: contraTaxonomy,
+      dialect: Dialect.canonical,
+      programTitle: 'Friday Contra',
+      config: MatrixColumnConfig(
+        renames: {
+          for (final c in matrix.columns)
+            c.moveId: _words(40, prefix: c.moveId),
+        },
+      ),
+      theme: _helvetica,
+    );
+    expect(pdfText(pdf), contains(_listHeading));
+    expect(pdfText(pdf).split(' '), contains('Short'));
   });
 
   test('titles that fit add no list', () async {
