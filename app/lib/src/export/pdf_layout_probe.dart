@@ -37,6 +37,11 @@ class PdfLayoutProbe {
   /// repeated; a page whose header repeated none has no entry.
   final Map<int, String> continuedTitles = {};
 
+  /// The phrase (A1, B2 …) the header of each page repeated, as continued,
+  /// because the page begins part-way through it; a page whose header
+  /// repeated none has no entry.
+  final Map<int, String> continuedPhrases = {};
+
   /// A zero-size widget that records the page it is laid out on as a new
   /// line of [kind] with [text], on card [card].
   pw.Widget mark(PdfProbeKind kind, String text, {required int card}) {
