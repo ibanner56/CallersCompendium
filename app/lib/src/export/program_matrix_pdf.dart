@@ -127,10 +127,15 @@ Future<Uint8List> buildProgramMatrixPdf(
           child: pw.Text(
             title,
             style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
+            overflow: pw.TextOverflow.span,
           ),
         ),
         if (dateVenue.isNotEmpty)
-          pw.Text(dateVenue, style: const pw.TextStyle(fontSize: 12)),
+          pw.Text(
+            dateVenue,
+            style: const pw.TextStyle(fontSize: 12),
+            overflow: pw.TextOverflow.span,
+          ),
         pw.SizedBox(height: 12),
         if (matrix.isEmpty)
           pw.Text(labels.emptyState, style: const pw.TextStyle(fontSize: 12))

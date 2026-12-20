@@ -39,10 +39,15 @@ List<pw.Widget> buildFigureWidgets(
     labels,
     canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
   );
-  final output = figureBlocks(rows, probe: probe, card: card);
+  final output = figureBlocks(
+    rows,
+    probe: probe,
+    card: card,
+    rowFits: fitter?.fitsAlone,
+  );
   if (fitter == null) return [for (final block in output) ...block];
   // Measured on twins: a widget keeps what its last layout found.
-  final measured = figureBlocks(rows);
+  final measured = figureBlocks(rows, rowFits: fitter.fitsAlone);
   return [
     for (final (i, block) in output.indexed)
       ...fitter.place(measured[i], block),
@@ -112,11 +117,18 @@ List<FigureRow> figureRows(
 /// it, so a heading is never the last line on a page. A caller keeps each
 /// group together with [PdfBlockFitter.place].
 ///
+/// A move is a row (its text, then its count to the right), which cannot run
+/// on to the next page. With [rowFits], a move whose row does not fit on a
+/// page (a custom move's free text, about 700 words) is laid out instead as
+/// its text, which can, with its count on the line under it; without
+/// [rowFits] every move is a row.
+///
 /// [probe] (tests only) records the page each line lands on, as card [card].
 List<List<pw.Widget>> figureBlocks(
   List<FigureRow> rows, {
   PdfLayoutProbe? probe,
   int card = 0,
+  bool Function(pw.Widget row)? rowFits,
 }) => [
   for (final row in rows)
     [
@@ -130,26 +142,34 @@ List<List<pw.Widget>> figureBlocks(
               fontWeight: pw.FontWeight.bold,
               color: PdfColors.blueGrey700,
             ),
+            overflow: pw.TextOverflow.span,
           ),
         ),
         ?probe?.mark(PdfProbeKind.phraseHeading, heading, card: card),
       ],
-      pw.Padding(
-        padding: const pw.EdgeInsets.only(left: 12, top: 1, bottom: 1),
-        child: pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Expanded(
-              child: pw.Text(row.text, style: const pw.TextStyle(fontSize: 12)),
-            ),
-            pw.SizedBox(width: 8),
-            pw.Text(
+      // Measured on a twin: [rowFits] lays out what it is given.
+      if (rowFits == null || rowFits(_moveRow(row)))
+        _moveRow(row)
+      else ...[
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(left: 12, top: 1),
+          child: pw.Text(
+            row.text,
+            style: const pw.TextStyle(fontSize: 12),
+            overflow: pw.TextOverflow.span,
+          ),
+        ),
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 1),
+          child: pw.Align(
+            alignment: pw.Alignment.centerRight,
+            child: pw.Text(
               row.count,
               style: pw.TextStyle(fontSize: 11, color: PdfColors.grey700),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
       ?probe?.mark(PdfProbeKind.move, row.text, card: card),
       if (row.note case final note?) ...[
         // A spanning text, so a note too tall to share a page with its move
@@ -174,3 +194,22 @@ List<List<pw.Widget>> figureBlocks(
       ],
     ],
 ];
+
+/// [row]'s move as one line of the figure table: its text, and its count in a
+/// right-aligned grey column.
+pw.Widget _moveRow(FigureRow row) => pw.Padding(
+  padding: const pw.EdgeInsets.only(left: 12, top: 1, bottom: 1),
+  child: pw.Row(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.Expanded(
+        child: pw.Text(row.text, style: const pw.TextStyle(fontSize: 12)),
+      ),
+      pw.SizedBox(width: 8),
+      pw.Text(
+        row.count,
+        style: pw.TextStyle(fontSize: 11, color: PdfColors.grey700),
+      ),
+    ],
+  ),
+);

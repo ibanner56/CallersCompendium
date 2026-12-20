@@ -92,6 +92,9 @@ class PdfBlockFitter {
   bool fits(List<pw.Widget> measured) =>
       pdfMeasuredHeight(context, pdfKeepTogether(measured), width) <= available;
 
+  /// Whether [measured] alone fits on one page.
+  bool fitsAlone(pw.Widget measured) => fits([measured]);
+
   /// [output] kept together when its twin [measured] [fits], otherwise its
   /// widgets one by one, as they were laid out before #3132.
   List<pw.Widget> place(List<pw.Widget> measured, List<pw.Widget> output) =>
