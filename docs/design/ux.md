@@ -91,7 +91,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   at 280 px (very large text) Settings keeps its one-pane layout rather than
   break the word. A window under 480 px tall (a phone in landscape) is short:
   there each screen's labelled floating button ("New dance", "Edit") folds to
-  its icon, with the label as its tooltip. With Settings ▸ Appearance ▸
+  its icon, with the label as its tooltip and screen-reader name. It folds the
+  same way wherever the extended button, measured at the current text size and
+  language, would be wider than the space it floats in less its 16 px margin
+  on each side (large text, a long translation, a narrow pane; #3153). With Settings ▸ Appearance ▸
   "Dance details beside the figures" on (off by default), a dance's page and
   its editor split once the dance's own pane, not the window, is 1,000 px
   wide (#2231; `AppBreakpoints.sidePanel`). It syncs, so every device has
@@ -346,6 +349,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 - Autosave drafts; explicit save commits; undo history.
 
 ### 4. Programs list & builder
+- List: the "this week" strip, the type chips, the count line and the rule
+  under them are the list's first items and scroll away with it; nothing above
+  the rows is pinned, so at large text they never take the list's room
+  (#3153).
 - List: sort by title/recently-updated/event date; opens in the saved default
   sort and direction (Settings ▸ Defaults, added by issue #895 — Programs
   previously had none; the direction control by issue #1841, natural unless
