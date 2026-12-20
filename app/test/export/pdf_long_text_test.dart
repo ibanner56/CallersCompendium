@@ -204,6 +204,20 @@ void main() {
     }
   });
 
+  test('a card with a long title that runs over pages repeats a cut title, '
+      'continued', () async {
+    // A header cannot run on to the next page, so the repeated title is cut;
+    // the card prints it in full where it starts.
+    final probe = PdfLayoutProbe();
+    final pdf = await _programPdf(
+      _dance(title: _long, custom: _long),
+      probe: probe,
+    );
+    // Positive control: the card did run on, under its title.
+    expect(probe.continuedTitles, isNotEmpty);
+    _expectEveryWord(pdf, _longWords, 'title and custom move');
+  });
+
   group('a custom move close to a page tall lays out', () {
     // With the app's fonts the move's row once looped from about 700 words
     // (single-dance PDF, A4) and threw from about 740; the sweep steps
