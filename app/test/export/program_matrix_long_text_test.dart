@@ -84,6 +84,17 @@ void main() {
     expect(pdfText(pdf), contains('Full titles'));
   });
 
+  test('a very long dance title leaves the move columns their width', () async {
+    // A table shares out its width by its columns' one-line widths, so an
+    // uncapped title column squeezed every move column to a letter a line.
+    final pdf = await _matrixPdf([
+      _dance('d1', 'Short'),
+      _dance('d2', _words(1500, prefix: 't')),
+    ], theme: _helvetica);
+    final printed = pdfText(pdf).split(' ').toSet();
+    expect(printed, containsAll(['balance', 'swing', 'Formation']));
+  });
+
   test('titles that fit add no list', () async {
     final pdf = await _matrixPdf([
       _dance('d1', 'Short'),
