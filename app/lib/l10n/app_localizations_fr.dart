@@ -8087,6 +8087,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get exportMatrixFullTitles => 'Titres complets';
+
+  @override
   String get exportVenueContactTitle =>
       'Inclure les coordonnées du lieu dans cet export ?';
 

@@ -1,9 +1,11 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_keep_together.dart' show pdfMeasuredHeight;
 import 'pdf_page_furniture.dart';
 import 'program_pdf.dart' show loadProgramMatrixMarkerFont, loadProgramPdfTheme;
 
@@ -27,6 +29,18 @@ const String _collisionMark = '‼';
 const String _debutMark = '★';
 const String _firstMark = '▸';
 const String _presentMark = '✓';
+
+/// The most lines a dance title or program label prints in its table cell
+/// (agent's call). A table row cannot run on to the next page, so a longer one
+/// is cut, and printed in full under the table ([ProgramMatrixExportLabels.fullTitles];
+/// maintainer ruling, 2026-12-20).
+const int _cellMaxLines = 3;
+
+/// The widest the dance column may be, as a share of the table's width (agent's
+/// call): a title as wide as the page would otherwise squeeze every move
+/// column to nothing, since a table shares out its width in proportion to its
+/// columns' one-line widths.
+const double _titleColumnMaxShare = 0.4;
 
 /// Builds a printable/saveable PDF of the Programming Matrix (ROADMAP §4.4).
 ///
@@ -142,7 +156,9 @@ Future<Uint8List> buildProgramMatrixPdf(
         else ...[
           _legend(labels, resolvedMarkerFont!, matrix.collisionMode),
           pw.SizedBox(height: 8),
-          _matrixTable(
+          ..._matrixTable(
+            context,
+            pageFormat.landscape.availableWidth,
             matrix,
             taxonomy,
             dialect,
@@ -169,7 +185,14 @@ Future<Uint8List> buildProgramMatrixPdf(
   return doc.save();
 }
 
-pw.Widget _matrixTable(
+/// The matrix as a [pw.Table] at [width], then, when any dance title or
+/// program label is too long for [_cellMaxLines] lines of its cell, a "Full
+/// titles" list that prints each one whole, so the cut cell loses nothing.
+/// [context] (the [pw.MultiPage] build context) measures the cells, on a twin
+/// of the table laid out at [width].
+List<pw.Widget> _matrixTable(
+  pw.Context context,
+  double width,
   ProgramMatrix matrix,
   Taxonomy taxonomy,
   Dialect dialect,
@@ -207,12 +230,24 @@ pw.Widget _matrixTable(
     ),
   );
 
+  // A cell's text: [_cellMaxLines] lines at most, as a table row cannot run on
+  // to the next page.
+  pw.Widget textCell(String text, pw.TextStyle style) => pw.Padding(
+    padding: const pw.EdgeInsets.all(4),
+    child: pw.Text(
+      text,
+      style: style,
+      maxLines: _cellMaxLines,
+      overflow: pw.TextOverflow.clip,
+    ),
+  );
+
   pw.Widget markCell(String mark) => pw.Padding(
     padding: const pw.EdgeInsets.all(4),
     child: pw.Center(child: pw.Text(mark, style: markerStyle)),
   );
 
-  final headerRow = pw.TableRow(
+  pw.TableRow headerRow() => pw.TableRow(
     repeat: true,
     decoration: const pw.BoxDecoration(color: PdfColors.grey300),
     children: [
@@ -225,60 +260,128 @@ pw.Widget _matrixTable(
     ],
   );
 
-  final bodyRows = <pw.TableRow>[];
-  for (var r = 0; r < matrix.rows.length; r++) {
-    if (rowBlocks != null && (r == 0 || rowBlocks[r] != rowBlocks[r - 1])) {
-      final block = rowBlocks[r];
+  List<pw.TableRow> bodyRows() {
+    final bodyRows = <pw.TableRow>[];
+    for (var r = 0; r < matrix.rows.length; r++) {
+      if (rowBlocks != null && (r == 0 || rowBlocks[r] != rowBlocks[r - 1])) {
+        final block = rowBlocks[r];
+        bodyRows.add(
+          pw.TableRow(
+            decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+            children: [
+              textCell(
+                block < blockLabels.length ? blockLabels[block] : '',
+                headerStyle,
+              ),
+              pw.SizedBox(),
+              for (var c = 0; c < matrix.columns.length; c++) pw.SizedBox(),
+            ],
+          ),
+        );
+      }
       bodyRows.add(
         pw.TableRow(
-          decoration: const pw.BoxDecoration(color: PdfColors.grey200),
           children: [
+            textCell(matrix.rows[r].title, titleStyle),
             pw.Padding(
               padding: const pw.EdgeInsets.all(4),
               child: pw.Text(
-                block < blockLabels.length ? blockLabels[block] : '',
-                style: headerStyle,
+                fmtFormation(matrix.rows[r]),
+                style: formationStyle,
               ),
             ),
-            pw.SizedBox(),
-            for (var c = 0; c < matrix.columns.length; c++) pw.SizedBox(),
+            for (var c = 0; c < matrix.columns.length; c++)
+              markCell(
+                matrix.isCollision(r, c)
+                    ? _collisionMark
+                    : matrix.isProgramDebut(r, c)
+                    ? _debutMark
+                    : matrix.isFirst(r, c)
+                    ? _firstMark
+                    : matrix.isPresent(r, c)
+                    ? _presentMark
+                    : '',
+              ),
           ],
         ),
       );
     }
-    bodyRows.add(
-      pw.TableRow(
-        children: [
-          pw.Padding(
-            padding: const pw.EdgeInsets.all(4),
-            child: pw.Text(matrix.rows[r].title, style: titleStyle),
-          ),
-          pw.Padding(
-            padding: const pw.EdgeInsets.all(4),
-            child: pw.Text(fmtFormation(matrix.rows[r]), style: formationStyle),
-          ),
-          for (var c = 0; c < matrix.columns.length; c++)
-            markCell(
-              matrix.isCollision(r, c)
-                  ? _collisionMark
-                  : matrix.isProgramDebut(r, c)
-                  ? _debutMark
-                  : matrix.isFirst(r, c)
-                  ? _firstMark
-                  : matrix.isPresent(r, c)
-                  ? _presentMark
-                  : '',
-            ),
-        ],
-      ),
-    );
+    return bodyRows;
   }
 
-  return pw.Table(
+  pw.Table table() => pw.Table(
     border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
     defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
-    children: [headerRow, ...bodyRows],
+    columnWidths: {
+      0: _CappedIntrinsicColumnWidth(width * _titleColumnMaxShare),
+    },
+    children: [headerRow(), ...bodyRows()],
   );
+
+  // The dance column's width, from a twin of the table: every cell is built
+  // afresh for it, and a cell's text is as wide on one line however many
+  // lines it may print, so the twin's columns are the printed table's.
+  final twin = table();
+  twin.layout(context, pw.BoxConstraints(maxWidth: width));
+  final textWidth = twin.children.first.children.first.box!.width - 8;
+  bool isCut(String text, pw.TextStyle style) =>
+      text.isNotEmpty &&
+      pdfMeasuredHeight(context, pw.Text(text, style: style), textWidth) >
+          pdfMeasuredHeight(
+            context,
+            pw.Text(text, style: style, maxLines: _cellMaxLines),
+            textWidth,
+          );
+  final cut = <String>[
+    for (var r = 0; r < matrix.rows.length; r++) ...[
+      if (rowBlocks != null &&
+          (r == 0 || rowBlocks[r] != rowBlocks[r - 1]) &&
+          rowBlocks[r] < blockLabels.length &&
+          isCut(blockLabels[rowBlocks[r]], headerStyle))
+        blockLabels[rowBlocks[r]],
+      if (isCut(matrix.rows[r].title, titleStyle)) matrix.rows[r].title,
+    ],
+  ];
+  return [
+    table(),
+    if (cut.isNotEmpty) ...[
+      pw.SizedBox(height: 12),
+      pw.Text(
+        labels.fullTitles,
+        style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
+      ),
+      for (final text in cut) ...[
+        pw.SizedBox(height: 4),
+        pw.Text(
+          text,
+          style: const pw.TextStyle(fontSize: 10),
+          overflow: pw.TextOverflow.span,
+        ),
+      ],
+    ],
+  ];
+}
+
+/// A column as wide as its widest cell's one-line width
+/// ([pw.IntrinsicColumnWidth]), but no wider than [max].
+class _CappedIntrinsicColumnWidth extends pw.TableColumnWidth {
+  const _CappedIntrinsicColumnWidth(this.max);
+
+  final double max;
+
+  @override
+  pw.ColumnLayout layout(
+    pw.Widget child,
+    pw.Context context,
+    pw.BoxConstraints constraints,
+  ) {
+    final natural = const pw.IntrinsicColumnWidth().layout(
+      child,
+      context,
+      constraints,
+    );
+    return pw.ColumnLayout(math.min(natural.width, max), natural.flex);
+  }
 }
 
 /// The legend caption for the alert marker must always match

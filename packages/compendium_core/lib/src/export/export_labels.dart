@@ -363,6 +363,7 @@ class ProgramMatrixExportLabels {
     this.legendCollisionBeats = 'Shares beats with an adjacent dance',
     this.legendCollisionPhrase = 'Same phrase as adjacent dance',
     this.omittedCaption = _englishOmittedCaption,
+    this.fullTitles = 'Full titles',
     this.pageOf = _englishPageOf,
   });
 
@@ -382,6 +383,11 @@ class ProgramMatrixExportLabels {
   /// behaviour, now opt-in).
   final String legendCollisionPhrase;
   final String Function(int count) omittedCaption;
+
+  /// Heading of the list under the table that prints in full each dance title
+  /// or program label too long for its table cell, which shows only its first
+  /// few lines.
+  final String fullTitles;
 
   /// Page footer of the matrix PDF, e.g. `"Page 2 of 3"`.
   final String Function(int page, int pages) pageOf;

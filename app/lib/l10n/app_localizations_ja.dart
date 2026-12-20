@@ -7658,6 +7658,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get exportMatrixFullTitles => 'タイトル全文';
+
+  @override
   String get exportVenueContactTitle => 'このエクスポートに会場の連絡先情報を含めますか？';
 
   @override

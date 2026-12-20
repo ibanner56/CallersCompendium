@@ -10686,6 +10686,10 @@
       }
     }
   },
+  "exportMatrixFullTitles": "Full titles",
+  "@exportMatrixFullTitles": {
+    "description": "Heading of a list under the table on the programming-matrix PDF. A table cell shows only the first few lines of a very long dance title or program label; the list prints each such title in full."
+  },
   "exportVenueContactTitle": "Include venue contact details in this export?",
   "@exportVenueContactTitle": {
     "description": "Title of the pre-export consent dialog that asks whether to include a venue's personal contact fields when sharing a program bundle or exporting a program PDF."

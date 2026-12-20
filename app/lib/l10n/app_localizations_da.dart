@@ -7988,6 +7988,9 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get exportMatrixFullTitles => 'Fulde titler';
+
+  @override
   String get exportVenueContactTitle =>
       'Inkluder spillestedets kontaktoplysninger i denne eksport?';
 

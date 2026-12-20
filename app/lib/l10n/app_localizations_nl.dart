@@ -8026,6 +8026,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get exportMatrixFullTitles => 'Volledige titels';
+
+  @override
   String get exportVenueContactTitle =>
       'Locatiecontactgegevens opnemen in deze export?';
 
