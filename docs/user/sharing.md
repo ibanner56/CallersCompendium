@@ -239,8 +239,9 @@ you're reading. It breaks
 between two figures, carrying at least two of them over, or after its figures.
 A phrase label (such as *B1*) stays on the same page as the figure under it, in
 a single dance's PDF too. Only very long text can break elsewhere: figure notes
-long enough that two figures no longer fit on one page, and calling notes or a
-walkthrough longer than a page.
+long enough that two figures no longer fit on one page (a note longer than a
+page continues on the next), and calling notes or a walkthrough longer than a
+page.
 
 A program's [times](./programs.md#times) appear in the set list too: the
 dance's start and end beside the date, such as "7:30 PM–10:30 PM", with

@@ -1,0 +1,9 @@
+{
+  "id": "3147-long-figure-note-pdf",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A very long figure note no longer stops your PDF from being made: in a single dance's PDF and in a set list with figures, a note longer than a page continues on the next one, with every word printed."
+    ]
+  }
+}

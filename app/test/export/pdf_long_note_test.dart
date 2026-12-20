@@ -11,7 +11,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../support/pdf_probe.dart';
 
 /// A figure note longer than the room a page leaves for content still makes
-/// a PDF, split across pages, with every word in it (PDF-1, after #3147).
+/// a PDF, split across pages, with every word in it (a follow-up to #3147).
 ///
 /// Before the fix such a note was a block [pw.MultiPage] could not split: one
 /// a little shorter than a whole page made it start page after page without
@@ -20,8 +20,9 @@ import '../support/pdf_probe.dart';
 /// fast rather than hang), and one longer than a page made it throw.
 ///
 /// The sweeps step the note's length through the band where that happened
-/// with the app's fonts (995 to 1060 of these words; AUD-L saw 930 to 990 of real ones), and past a page, rather
-/// than at one length tuned to today's font metrics.
+/// with the app's fonts (995 to 1060 of these words; #3147 saw 930 to 990 of
+/// real ones), and past a page, rather than at one length tuned to today's
+/// font metrics.
 
 final _now = DateTime.utc(2026, 7, 13);
 

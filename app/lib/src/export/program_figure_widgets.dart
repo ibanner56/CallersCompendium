@@ -152,6 +152,10 @@ List<List<pw.Widget>> figureBlocks(
       ),
       ?probe?.mark(PdfProbeKind.move, row.text, card: card),
       if (row.note case final note?) ...[
+        // A spanning text, so a note taller than a page's content area runs
+        // on to the next page when its group is laid out line by line
+        // ([PdfBlockFitter.place]); a block that cannot split never gets
+        // placed. `pw.Padding` passes the span through to its child.
         pw.Padding(
           padding: const pw.EdgeInsets.only(left: 24, bottom: 1),
           child: pw.Text(
@@ -161,6 +165,7 @@ List<List<pw.Widget>> figureBlocks(
               fontStyle: pw.FontStyle.italic,
               color: PdfColors.grey700,
             ),
+            overflow: pw.TextOverflow.span,
           ),
         ),
         ?probe?.mark(PdfProbeKind.note, note, card: card),
