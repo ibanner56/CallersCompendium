@@ -8,19 +8,23 @@ import 'package:pdf/widgets.dart' as pw;
 /// line stays a few lines tall, long enough to tell most titles apart.
 const int pdfHeaderTitleMaxLength = 60;
 
-/// [title] as a page header repeats it: in full when it is at most
-/// [pdfHeaderTitleMaxLength] long, otherwise cut at the last space before
-/// that length (or at the length, when there is none in its second half)
-/// and ended with "…". A header cannot run on to the next page, and the
-/// "(continued)" marker the label adds after the title must stay in it; the
-/// page the card starts on prints the title in full.
+/// [title] as a page header repeats it: its runs of whitespace (line breaks
+/// included) folded to one space, and then, when longer than
+/// [pdfHeaderTitleMaxLength], cut at the last space within that length (or
+/// at the length, when there is none in its second half) and ended with
+/// "…". A header cannot run on to the next page, and the "(continued)"
+/// marker the label adds after the title must stay in it; the page the card
+/// starts on prints the title in full.
 String pdfHeaderTitle(String title) {
-  if (title.length <= pdfHeaderTitleMaxLength) return title;
-  final cut = truncateOnRuneBoundary(title, pdfHeaderTitleMaxLength);
+  final folded = title.trim().replaceAll(RegExp(r'\s+'), ' ');
+  if (folded.length <= pdfHeaderTitleMaxLength) return folded;
+  // One unit past the limit, so a space just after it keeps the whole last
+  // word.
+  final cut = truncateOnRuneBoundary(folded, pdfHeaderTitleMaxLength + 1);
   final space = cut.lastIndexOf(' ');
   final kept = space > pdfHeaderTitleMaxLength ~/ 2
       ? cut.substring(0, space)
-      : cut;
+      : truncateOnRuneBoundary(folded, pdfHeaderTitleMaxLength);
   return '${kept.trimRight()}…';
 }
 
@@ -62,9 +66,8 @@ pw.Widget pdfRunningHeaderContent(String title, {String? continued}) {
       // Styled as the appendix card's own title, which it repeats. A header
       // cannot run on to the next page, so callers shorten the title
       // ([pdfHeaderTitle]), which keeps the line a few lines tall at most;
-      // it is not cut to a number of lines, which could cut off its
-      // "(continued)" marker (a title of one long word, or in a script
-      // without spaces, starts a line of its own after its number).
+      // it is not cut to a number of lines, which could cut off the
+      // "(continued)" marker after it.
       pw.Padding(
         padding: const pw.EdgeInsets.only(bottom: 2),
         child: pw.Text(
