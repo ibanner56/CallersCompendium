@@ -4,6 +4,7 @@ import 'package:compendium_app/src/export/program_matrix_pdf.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../support/pdf_probe.dart';
@@ -201,11 +202,86 @@ void main() {
     expect(pdfText(pdf), contains(_listHeading));
   });
 
+  test('a Latin line then Japanese lines stay under the cap', () async {
+    // A line is as tall as its own fonts: one in the Japanese fallback font
+    // is taller than the Latin first line, so a cut counted from the first
+    // line's height once left a row too tall to share a page with the
+    // repeated heading row. The app's own fonts, for the fallback.
+    String mixed(int latin) => [
+      ...List.filled(latin, 'W'),
+      ...List.filled(400, 'ああああああああああ'),
+    ].join(' ');
+    for (final format in [PdfPageFormat.a4, PdfPageFormat.letter]) {
+      for (final latin in [20, 30, 40]) {
+        final matrix = buildProgramMatrix([
+          _dance('d1', 'Short'),
+          _dance('d2', mixed(latin)),
+        ]);
+        await buildProgramMatrixPdf(
+          matrix,
+          taxonomy: contraTaxonomy,
+          dialect: Dialect.canonical,
+          programTitle: 'Friday Contra',
+          pageFormat: format,
+          config: MatrixColumnConfig(
+            renames: {matrix.columns.first.moveId: mixed(latin ~/ 2 + 5)},
+          ),
+        );
+      }
+    }
+  });
+
+  test('a text clipped in a narrow column is in the list', () async {
+    // So many columns that one is narrower than a letter: a line breaks only
+    // where a letter fits, so the cell clips its text.
+    final taxonomy = shippedTaxonomies.anyForm;
+    final moves = taxonomy.moves.keys.take(100).toList();
+    final pdf = await buildProgramMatrixPdf(
+      buildProgramMatrix([
+        for (var d = 0; d < 8; d++)
+          Dance(
+            id: 'd$d',
+            title: 'Dance number $d',
+            figures: [
+              for (var i = d; i < moves.length; i += 3)
+                testFigure(move: moves[i]),
+            ],
+            createdAt: _now,
+            updatedAt: _now,
+          ),
+      ]),
+      taxonomy: taxonomy,
+      dialect: Dialect.canonical,
+      programTitle: 'Friday Contra',
+      theme: _helvetica,
+    );
+    final text = pdfText(pdf);
+    final list = text.indexOf(_listHeading);
+    expect(list, isNonNegative);
+    for (var d = 0; d < 8; d++) {
+      expect(text.substring(list), contains('Dance number $d'));
+    }
+  });
+
+  test('a cut text leaves its column as wide as measured', () async {
+    // A column is as wide as its texts' one-line widths, and a cut text's
+    // first lines can be far narrower than the whole (short lines, then a
+    // long one). Had the printed column narrowed to them, the other title in
+    // it would wrap to many more lines than measured, past a page.
+    final lines = [...List.filled(200, 'a'), _words(300, prefix: 'z')];
+    await _matrixPdf([
+      _dance('d1', lines.join('\n')),
+      _dance('d2', _words(60)),
+    ], theme: _helvetica);
+  });
+
   test('an evening of many moves adds no list', () async {
-    // Many move columns share out the width, so every cell is narrow and its
-    // ordinary text (a move's name, a formation, a title) runs to several
-    // lines; none of it is too tall for its row, and none of it is cut.
-    for (final moveCount in [20, 25, 30, 40, 59]) {
+    // Twenty move columns share out the width, so every cell is narrow and
+    // its ordinary text (a move's name, a formation, a title) runs to several
+    // lines; none of it is too tall for its row, so none of it is cut. (A few
+    // more, and a short move's column is narrower than a letter: see "a text
+    // clipped in a narrow column is in the list".)
+    for (final moveCount in [20]) {
       final moves = contraTaxonomy.moves.keys.take(moveCount).toList();
       final pdf = await _matrixPdf([
         for (var d = 0; d < 8; d++)

@@ -39,14 +39,17 @@ const String _presentMark = '✓';
 /// many move columns every column is narrow, and ordinary text (a move's name,
 /// a formation) runs to several lines without being anywhere near too tall.
 /// Two fifths leaves room on every page for the repeated heading row and at
-/// least one row of dances, both at most this tall, and lets every contra
-/// move's column fit across the page with each text whole, a letter a line.
+/// least one row of dances, both at most this tall; a larger share would cut
+/// less often but leave less of that room, a smaller one cut ordinary text in
+/// narrow columns.
 const double _cellMaxHeightShare = 0.4;
 
-/// The widest each column may be, as a share of the table's width (agent's
-/// call): a table shares out its width in proportion to its columns' one-line
-/// widths, so a column holding a very long text (a title, a formation, a
-/// renamed column) would otherwise squeeze every other column to nothing.
+/// The most each column's one-line width counts for, as a share of the
+/// table's width (agent's call). A table shares out its width in proportion to
+/// its columns' one-line widths (and so may still widen a column past its cap
+/// when the others are narrow), so a column holding a very long text (a
+/// title, a formation, a renamed column) would otherwise squeeze every other
+/// column to nothing.
 const double _danceColumnMaxShare = 0.4;
 const double _formationColumnMaxShare = 0.25;
 const double _moveColumnMaxShare = 0.2;
@@ -313,72 +316,105 @@ List<pw.Widget> _matrixTable(
     );
   }
 
-  pw.Table table(Map<(int, int), int> maxLines) => pw.Table(
-    border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
-    defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
-    columnWidths: {
-      0: _CappedIntrinsicColumnWidth(width * _danceColumnMaxShare),
-      1: _CappedIntrinsicColumnWidth(width * _formationColumnMaxShare),
-    },
-    defaultColumnWidth: _CappedIntrinsicColumnWidth(
-      width * _moveColumnMaxShare,
-    ),
-    children: [
-      for (var i = 0; i < rows.length; i++)
-        pw.TableRow(
-          repeat: rows[i].repeat,
-          decoration: rows[i].color == null
-              ? null
-              : pw.BoxDecoration(color: rows[i].color),
-          children: [
-            for (var j = 0; j < rows[i].cells.length; j++)
-              cellWidget(rows[i].cells[j], maxLines[(i, j)]),
-          ],
+  // [widths] fixes each column's width, so the printed table has the twin's
+  // columns whatever its cut texts' widths.
+  pw.Table table(Map<(int, int), int> maxLines, [List<double>? widths]) =>
+      pw.Table(
+        border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+        defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
+        columnWidths: widths == null
+            ? {
+                0: _CappedIntrinsicColumnWidth(width * _danceColumnMaxShare),
+                1: _CappedIntrinsicColumnWidth(
+                  width * _formationColumnMaxShare,
+                ),
+              }
+            : {
+                for (var j = 0; j < widths.length; j++)
+                  j: pw.FixedColumnWidth(widths[j]),
+              },
+        defaultColumnWidth: _CappedIntrinsicColumnWidth(
+          width * _moveColumnMaxShare,
         ),
-    ],
-  );
+        children: [
+          for (var i = 0; i < rows.length; i++)
+            pw.TableRow(
+              repeat: rows[i].repeat,
+              decoration: rows[i].color == null
+                  ? null
+                  : pw.BoxDecoration(color: rows[i].color),
+              children: [
+                for (var j = 0; j < rows[i].cells.length; j++)
+                  cellWidget(rows[i].cells[j], maxLines[(i, j)]),
+              ],
+            ),
+        ],
+      );
 
   // Which texts the table cuts, from a twin with every text whole, laid out
-  // at [width] (a text's one-line width, which sizes its column, is the same
-  // cut or whole): a text taller at its column's width than the cell's
-  // height is cut at as many lines as fit in it. A column narrower than its
-  // padding (a great many columns) lays its text out at no width, a letter a
-  // line, as the printed cell does: measuring at a width below 0 throws.
+  // at [width]; the printed table takes the twin's column widths.
+  // - A text taller at its column's width than [_cellMaxHeightShare] of the
+  //   page is cut at as many lines as fit under it, measured on the cut text
+  //   itself: a line's height is its own fonts', so a line in a fallback font
+  //   (Japanese after Latin) is taller than the first.
+  // - A text with a letter wider than its column (a great many columns) is
+  //   clipped in the cell, as a line breaks only where a letter fits.
+  // Both are printed whole in the list under the table. A column narrower
+  // than its padding lays its text out at no width, as the printed cell
+  // does: measuring at a width below 0 throws.
   final cellMaxHeight = height * _cellMaxHeightShare;
   final twin = table(const {});
   twin.layout(context, pw.BoxConstraints(maxWidth: width));
+  final widths = [
+    for (final cell in twin.children.first.children) cell.box!.width,
+  ];
+  final letterWidths = <pw.TextStyle, Map<int, double>>{};
+  double widestLetter(_MatrixCell cell) {
+    final known = letterWidths.putIfAbsent(cell.style, () => {});
+    var widest = 0.0;
+    for (final rune in cell.text.runes.toSet()) {
+      final letter = String.fromCharCode(rune);
+      if (letter.trim().isEmpty) continue;
+      widest = math.max(
+        widest,
+        known.putIfAbsent(rune, () {
+          final text = pw.Text(letter, style: cell.style);
+          text.layout(context, const pw.BoxConstraints());
+          return text.box!.width;
+        }),
+      );
+    }
+    return widest;
+  }
+
+  double heightAt(_MatrixCell cell, double textWidth, [int? maxLines]) =>
+      pdfMeasuredHeight(
+        context,
+        pw.Text(cell.text, style: cell.style, maxLines: maxLines),
+        textWidth,
+      );
+
   final maxLines = <(int, int), int>{};
   final cut = <String>{};
   for (var i = 0; i < rows.length; i++) {
     for (var j = 0; j < rows[i].cells.length; j++) {
       final cell = rows[i].cells[j];
       if (cell == null || cell.mark || cell.text.isEmpty) continue;
-      final textWidth = math.max(
-        0.0,
-        twin.children[i].children[j].box!.width - 2 * _cellPadding,
-      );
-      int? lines;
-      if (pdfMeasuredHeight(
-            context,
-            pw.Text(cell.text, style: cell.style),
-            textWidth,
-          ) >
-          cellMaxHeight) {
-        final lineHeight = pdfMeasuredHeight(
-          context,
-          pw.Text(cell.text, style: cell.style, maxLines: 1),
-          textWidth,
-        );
-        lines = math.max(1, cellMaxHeight ~/ lineHeight);
-      }
-      if (lines != null) {
+      final textWidth = math.max(0.0, widths[j] - 2 * _cellPadding);
+      if (heightAt(cell, textWidth) > cellMaxHeight) {
+        var lines = math.max(1, cellMaxHeight ~/ heightAt(cell, textWidth, 1));
+        while (lines > 1 && heightAt(cell, textWidth, lines) > cellMaxHeight) {
+          lines--;
+        }
         maxLines[(i, j)] = lines;
+        cut.add(cell.text);
+      } else if (widestLetter(cell) > textWidth) {
         cut.add(cell.text);
       }
     }
   }
   return [
-    table(maxLines),
+    table(maxLines, widths),
     if (cut.isNotEmpty) ...[
       pw.SizedBox(height: 12),
       pw.Text(
