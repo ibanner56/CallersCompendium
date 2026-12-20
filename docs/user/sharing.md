@@ -814,6 +814,11 @@ The matrix covers dances only, so if your program includes notes or breaks the
 PDF says how many were left out. Hiding a column on screen is a viewing
 convenience and does not narrow the export — every move column prints.
 
+A dance title or program heading too long for its row prints its first three
+lines in the grid, and in full in a **Full titles** list under it, so no word is
+left out. A very long program title or venue line above the grid continues on
+the next page.
+
 The [combined view of a weekend or series](./programs.md#check-a-weekend-or-series)
 (*Experimental*) prints the same way from its **Matrix** tab. Its PDF is headed
 **Combined matrix**, and a row naming each program's title and date goes above
