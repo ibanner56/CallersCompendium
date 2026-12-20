@@ -12,19 +12,28 @@ import '../support/pdf_probe.dart';
 /// cannot run on to the next page. A cell too tall for a page once made
 /// [pw.MultiPage] start page after page (an endless loop in a release build;
 /// in a test its page cap, an assert, throws after 20 pages) or throw. Such a
-/// cell is now cut, and the text printed in full in a "Full titles" list
-/// under the table (maintainer ruling, 2026-12-20).
+/// cell is now cut, and the text printed in full in a list under the table
+/// (maintainer ruling, 2026-12-20, for titles and labels; the formation and
+/// column headings follow the same rule).
 
 final _now = DateTime.utc(2026, 7, 13);
+
+const _listHeading = 'Shortened in the table';
 
 /// [n] distinct words, so a dropped one can be named.
 String _words(int n, {String prefix = 'w'}) =>
     [for (var i = 0; i < n; i++) '$prefix$i'].join(' ');
 
-Dance _dance(String id, String title) => Dance(
+Dance _dance(String id, String title, {String? formationDetail}) => Dance(
   id: id,
   title: title,
-  figures: [testFigure(move: 'balance'), testFigure(move: 'swing')],
+  formation: formationDetail == null
+      ? const Formation(FormationShape.dupleImproper)
+      : Formation(FormationShape.other, detail: formationDetail),
+  figures: [
+    testFigure(move: 'balance'),
+    testFigure(move: 'swing'),
+  ],
   createdAt: _now,
   updatedAt: _now,
 );
@@ -33,15 +42,25 @@ Future<Uint8List> _matrixPdf(
   List<Dance> dances, {
   List<String>? blockLabels,
   pw.ThemeData? theme,
-}) => buildProgramMatrixPdf(
-  buildProgramMatrix(dances),
-  taxonomy: contraTaxonomy,
-  dialect: Dialect.canonical,
-  programTitle: 'Friday Contra',
-  rowBlocks: blockLabels == null ? null : [for (final _ in dances) 0],
-  blockLabels: blockLabels ?? const [],
-  theme: theme,
-);
+  String? firstColumnName,
+}) {
+  final matrix = buildProgramMatrix(dances);
+  return buildProgramMatrixPdf(
+    matrix,
+    taxonomy: contraTaxonomy,
+    dialect: Dialect.canonical,
+    programTitle: 'Friday Contra',
+    rowBlocks: blockLabels == null ? null : [for (final _ in dances) 0],
+    blockLabels: blockLabels ?? const [],
+    config: MatrixColumnConfig(
+      renames: {
+        if (firstColumnName != null)
+          matrix.columns.first.moveId: firstColumnName,
+      },
+    ),
+    theme: theme,
+  );
+}
 
 final _helvetica = pw.ThemeData.base();
 
@@ -71,7 +90,7 @@ void main() {
       _dance('d2', _words(1500, prefix: 't')),
     ], theme: _helvetica);
     _expectEveryWord(pdf, 1500, 't', 'title');
-    expect(pdfText(pdf), contains('Full titles'));
+    expect(pdfText(pdf), contains(_listHeading));
   });
 
   test('a very long program label prints in full under the table', () async {
@@ -81,7 +100,7 @@ void main() {
       theme: _helvetica,
     );
     _expectEveryWord(pdf, 1500, 'p', 'program label');
-    expect(pdfText(pdf), contains('Full titles'));
+    expect(pdfText(pdf), contains(_listHeading));
   });
 
   test('a very long dance title leaves the move columns their width', () async {
@@ -95,11 +114,60 @@ void main() {
     expect(printed, containsAll(['balance', 'swing', 'Formation']));
   });
 
+  test('a long formation lays out', () async {
+    // A formation column wider than the table once squeezed the dance column
+    // to nothing, and measuring its cell threw.
+    for (var words = 50; words <= 1200; words += 50) {
+      await _matrixPdf([
+        _dance('d1', 'Short', formationDetail: _words(words)),
+        _dance('d2', 'Petronella'),
+      ], theme: _helvetica);
+    }
+  });
+
+  test('a very long formation prints in full under the table', () async {
+    final pdf = await _matrixPdf([
+      _dance('d1', 'Short', formationDetail: _words(1500, prefix: 'f')),
+    ], theme: _helvetica);
+    _expectEveryWord(pdf, 1500, 'f', 'formation');
+    expect(pdfText(pdf), contains(_listHeading));
+    // Capped, the formation column leaves the others their width: their
+    // headings print as whole words.
+    expect(
+      pdfText(pdf).split(' ').toSet(),
+      containsAll(['Dance', 'balance', 'swing']),
+    );
+  });
+
+  test('a long column heading lays out', () async {
+    for (var words = 50; words <= 1200; words += 50) {
+      await _matrixPdf(
+        [_dance('d1', 'Short')],
+        firstColumnName: _words(words),
+        theme: _helvetica,
+      );
+    }
+  });
+
+  test('a very long column heading prints in full under the table', () async {
+    final pdf = await _matrixPdf(
+      [_dance('d1', 'Short')],
+      firstColumnName: _words(1500, prefix: 'c'),
+      theme: _helvetica,
+    );
+    _expectEveryWord(pdf, 1500, 'c', 'column heading');
+    expect(pdfText(pdf), contains(_listHeading));
+    expect(
+      pdfText(pdf).split(' ').toSet(),
+      containsAll(['Dance', 'Formation']),
+    );
+  });
+
   test('titles that fit add no list', () async {
     final pdf = await _matrixPdf([
       _dance('d1', 'Short'),
       _dance('d2', 'A Dance With a Longer but Ordinary Title'),
     ], theme: _helvetica);
-    expect(pdfText(pdf), isNot(contains('Full titles')));
+    expect(pdfText(pdf), isNot(contains(_listHeading)));
   });
 }

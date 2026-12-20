@@ -7942,7 +7942,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get exportMatrixFullTitles => 'Full titles';
+  String get exportMatrixShortenedInTable => 'Shortened in the table';
 
   @override
   String get exportVenueContactTitle =>

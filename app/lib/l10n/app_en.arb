@@ -10686,9 +10686,9 @@
       }
     }
   },
-  "exportMatrixFullTitles": "Full titles",
-  "@exportMatrixFullTitles": {
-    "description": "Heading of a list under the table on the programming-matrix PDF. A table cell shows only the first few lines of a very long dance title or program label; the list prints each such title in full."
+  "exportMatrixShortenedInTable": "Shortened in the table",
+  "@exportMatrixShortenedInTable": {
+    "description": "Heading of a list under the table on the programming-matrix PDF. A table cell shows only the first few lines of a very long text (a dance title, program label, formation or column heading); the list prints each such text in full."
   },
   "exportVenueContactTitle": "Include venue contact details in this export?",
   "@exportVenueContactTitle": {

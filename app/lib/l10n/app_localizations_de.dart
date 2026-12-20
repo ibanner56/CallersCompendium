@@ -8050,7 +8050,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get exportMatrixFullTitles => 'Vollständige Titel';
+  String get exportMatrixShortenedInTable => 'In der Tabelle gekürzt';
 
   @override
   String get exportVenueContactTitle =>

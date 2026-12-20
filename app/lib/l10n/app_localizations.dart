@@ -11878,11 +11878,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 free-text slot (breaks, notes) omitted — the matrix shows dances only.} other{{count} free-text slots (breaks, notes) omitted — the matrix shows dances only.}}'**
   String exportMatrixOmittedCaption(int count);
 
-  /// Heading of a list under the table on the programming-matrix PDF. A table cell shows only the first few lines of a very long dance title or program label; the list prints each such title in full.
+  /// Heading of a list under the table on the programming-matrix PDF. A table cell shows only the first few lines of a very long text (a dance title, program label, formation or column heading); the list prints each such text in full.
   ///
   /// In en, this message translates to:
-  /// **'Full titles'**
-  String get exportMatrixFullTitles;
+  /// **'Shortened in the table'**
+  String get exportMatrixShortenedInTable;
 
   /// Title of the pre-export consent dialog that asks whether to include a venue's personal contact fields when sharing a program bundle or exporting a program PDF.
   ///

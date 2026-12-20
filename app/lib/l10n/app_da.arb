@@ -7810,9 +7810,9 @@
   "@exportMatrixOmittedCaption": {
     "x-sourceSha256": "e0d9473b7bc6d55ffa119bf9cca749256aaebb7ed7acc683270c9a3ca095b09d"
   },
-  "exportMatrixFullTitles": "Fulde titler",
-  "@exportMatrixFullTitles": {
-    "x-sourceSha256": "df4a1e5dc0bd254e6a106a615f767d4257b0b58945c0525aced463ce6cea0de8"
+  "exportMatrixShortenedInTable": "Forkortet i tabellen",
+  "@exportMatrixShortenedInTable": {
+    "x-sourceSha256": "63c5a4cf6962138a59a144cdc24923112c0a9457c9f76089afda57c0b5d5dfdd"
   },
   "exportVenueContactTitle": "Inkluder spillestedets kontaktoplysninger i denne eksport?",
   "@exportVenueContactTitle": {

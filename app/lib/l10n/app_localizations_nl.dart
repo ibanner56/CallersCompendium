@@ -8026,7 +8026,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get exportMatrixFullTitles => 'Volledige titels';
+  String get exportMatrixShortenedInTable => 'Ingekort in de tabel';
 
   @override
   String get exportVenueContactTitle =>
