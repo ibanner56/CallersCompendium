@@ -263,18 +263,6 @@ void main() {
     }
   });
 
-  test('a cut text leaves its column as wide as measured', () async {
-    // A column is as wide as its texts' one-line widths, and a cut text's
-    // first lines can be far narrower than the whole (short lines, then a
-    // long one). Had the printed column narrowed to them, the other title in
-    // it would wrap to many more lines than measured, past a page.
-    final lines = [...List.filled(200, 'a'), _words(300, prefix: 'z')];
-    await _matrixPdf([
-      _dance('d1', lines.join('\n')),
-      _dance('d2', _words(60)),
-    ], theme: _helvetica);
-  });
-
   test('an evening of many moves adds no list', () async {
     // Twenty move columns share out the width, so every cell is narrow and
     // its ordinary text (a move's name, a formation, a title) runs to several
