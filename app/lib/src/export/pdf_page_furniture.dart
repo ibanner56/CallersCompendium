@@ -1,5 +1,28 @@
+import 'package:compendium_core/compendium_core.dart'
+    show truncateOnRuneBoundary;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+
+/// The longest title, in UTF-16 code units, that a page header's
+/// "(continued)" line repeats in full (agent's call): short enough that the
+/// line stays a few lines tall, long enough to tell most titles apart.
+const int pdfHeaderTitleMaxLength = 60;
+
+/// [title] as a page header repeats it: in full when it is at most
+/// [pdfHeaderTitleMaxLength] long, otherwise cut at the last space before
+/// that length (or at the length, when there is none in its second half)
+/// and ended with "…". A header cannot run on to the next page, and the
+/// "(continued)" marker the label adds after the title must stay in it; the
+/// page the card starts on prints the title in full.
+String pdfHeaderTitle(String title) {
+  if (title.length <= pdfHeaderTitleMaxLength) return title;
+  final cut = truncateOnRuneBoundary(title, pdfHeaderTitleMaxLength);
+  final space = cut.lastIndexOf(' ');
+  final kept = space > pdfHeaderTitleMaxLength ~/ 2
+      ? cut.substring(0, space)
+      : cut;
+  return '${kept.trimRight()}…';
+}
 
 /// The running title shown at the top of every page after the first.
 ///
@@ -37,15 +60,15 @@ pw.Widget pdfRunningHeaderContent(String title, {String? continued}) {
     children: [
       running,
       // Styled as the appendix card's own title, which it repeats. A header
-      // cannot run on to the next page, so a title too long for two lines is
-      // cut here, as the running title is cut to one: the card prints it in
-      // full where it starts.
+      // cannot run on to the next page, so callers shorten the title
+      // ([pdfHeaderTitle]), which keeps the line a few lines tall at most;
+      // it is not cut to a number of lines, which could cut off its
+      // "(continued)" marker (a title of one long word, or in a script
+      // without spaces, starts a line of its own after its number).
       pw.Padding(
         padding: const pw.EdgeInsets.only(bottom: 2),
         child: pw.Text(
           continued,
-          maxLines: 2,
-          overflow: pw.TextOverflow.clip,
           style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold),
         ),
       ),

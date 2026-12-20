@@ -20,8 +20,10 @@ import 'pdf_layout_probe.dart';
 ///
 /// Layout: bold section-heading rows (A1 / A2 / B1 / B2 …) in blueGrey,
 /// indented figure rows with their count (in bars for an English dance, as
-/// [DanceExportLabels.count] gives it) in a right-aligned grey column, and
-/// optional italic per-figure notes further indented beneath.
+/// [DanceExportLabels.count] gives it) in a right-aligned grey column (with a
+/// [fitter], under the figure's text when its row does not fit on a page:
+/// [figureBlocks]), and optional italic per-figure notes further indented
+/// beneath.
 List<pw.Widget> buildFigureWidgets(
   Dance dance,
   FigureRenderer renderer,

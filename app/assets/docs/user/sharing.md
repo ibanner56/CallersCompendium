@@ -243,8 +243,8 @@ long enough that two figures no longer fit on one page (a note too long to
 fit on a page with its figure, or with the first figure and the dance's title,
 continues on the next), and calling notes, a walkthrough or any other text
 longer than a page. A custom figure too long for one page puts its count on
-the line under it, and the "(continued)" title at the top of a page shows at
-most two lines of a very long title.
+the line under it, and the "(continued)" title at the top of a page shortens
+a very long title, ending it with "…".
 
 A program's [times](./programs.md#times) appear in the set list too: the
 dance's start and end beside the date, such as "7:30 PM–10:30 PM", with

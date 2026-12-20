@@ -25,10 +25,12 @@ import '../support/pdf_probe.dart';
 
 final _now = DateTime.utc(2026, 7, 13);
 
-/// [n] distinct words, so a dropped one can be named.
-String _words(int n) => [for (var i = 0; i < n; i++) 'w$i'].join(' ');
+/// [n] distinct words, so a dropped one can be named; [prefix] tells two
+/// fields' words apart.
+String _words(int n, {String prefix = 'w'}) =>
+    [for (var i = 0; i < n; i++) '$prefix$i'].join(' ');
 
-/// More than a page of text in any of these PDFs (at 10 points, the smallest
+/// More than a page of text in any of these PDFs (at 11 points, the smallest
 /// size of these fields, about a page and a half), and fewer than the 20 pages
 /// a debug build lets one widget run over (the 24-point program title runs
 /// over 10 or 11).
@@ -107,7 +109,9 @@ Future<Uint8List> _programPdf(
     createdAt: _now,
     updatedAt: _now,
   ),
-  titleFor: (_) => dance.title,
+  // Not the dance's title: the set list's line would print every word of a
+  // long one, so a card that dropped its title would go unnoticed.
+  titleFor: (_) => 'Slot line',
   venuesById: venue == null ? const {} : {venue.id: venue},
   includeVenueContact: VenueContactField.values.toSet(),
   appendDances: [(dance: dance, isAlternate: false)],
@@ -141,11 +145,16 @@ Future<Uint8List> _matrixPdf({String title = 'Friday Contra', String? venue}) =>
       theme: _theme,
     );
 
-void _expectEveryWord(Uint8List pdf, int words, String where) {
+void _expectEveryWord(
+  Uint8List pdf,
+  int words,
+  String where, {
+  String prefix = 'w',
+}) {
   final printed = pdfText(pdf).split(' ').toSet();
   final missing = [
     for (var i = 0; i < words; i++)
-      if (!printed.contains('w$i')) 'w$i',
+      if (!printed.contains('$prefix$i')) '$prefix$i',
   ];
   expect(missing, isEmpty, reason: where);
 }
@@ -204,18 +213,35 @@ void main() {
     }
   });
 
-  test('a card with a long title that runs over pages repeats a cut title, '
-      'continued', () async {
-    // A header cannot run on to the next page, so the repeated title is cut;
-    // the card prints it in full where it starts.
-    final probe = PdfLayoutProbe();
-    final pdf = await _programPdf(
-      _dance(title: _long, custom: _long),
-      probe: probe,
-    );
-    // Positive control: the card did run on, under its title.
-    expect(probe.continuedTitles, isNotEmpty);
-    _expectEveryWord(pdf, _longWords, 'title and custom move');
+  group('a card that runs over pages under a long title still says '
+      'continued', () {
+    // A header cannot run on to the next page, so it repeats a shortened
+    // title, and the "(continued)" marker after it stays; the card prints the
+    // title in full where it starts.
+    for (final (name, title) in [
+      ('40 words', _words(40, prefix: 't')),
+      ('60 wide letters', 'W' * 60),
+      ('$_longWords words', _words(_longWords, prefix: 't')),
+    ]) {
+      test(name, () async {
+        final probe = PdfLayoutProbe();
+        final pdf = await _programPdf(
+          _dance(title: title, custom: _long),
+          probe: probe,
+        );
+        // Positive control: the card did run on, under its title.
+        expect(probe.continuedTitles, isNotEmpty);
+        expect(
+          'continued'.allMatches(pdfText(pdf)).length,
+          probe.continuedTitles.length,
+          reason: 'every continued page says so',
+        );
+        _expectEveryWord(pdf, _longWords, 'custom move');
+        if (title.startsWith('t')) {
+          _expectEveryWord(pdf, title.split(' ').length, 'title', prefix: 't');
+        }
+      });
+    }
   });
 
   group('a custom move close to a page tall lays out', () {

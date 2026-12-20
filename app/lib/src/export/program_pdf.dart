@@ -273,7 +273,9 @@ Future<Uint8List> buildProgramPdf(
         return pdfRunningHeader(
           context,
           runningTitle,
-          continued: continued == null ? null : labels.continued(continued),
+          continued: continued == null
+              ? null
+              : labels.continued(pdfHeaderTitle(continued)),
         );
       },
       footer: (context) => pdfPageFooter(context, labels.pageOf),
@@ -348,7 +350,9 @@ Future<Uint8List> buildProgramPdf(
                   context,
                   pdfRunningHeaderContent(
                     runningTitle,
-                    continued: title == null ? null : labels.continued(title),
+                    continued: title == null
+                        ? null
+                        : labels.continued(pdfHeaderTitle(title)),
                   ),
                   pageFormat.availableWidth,
                 ) -
