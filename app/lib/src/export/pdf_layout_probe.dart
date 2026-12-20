@@ -23,8 +23,8 @@ class PdfProbeLine {
 }
 
 /// Test seam: records the page each line of a dance card lands on, and the
-/// continuation title each page's header repeats, so tests can assert on
-/// pagination without decoding PDF bytes.
+/// continuation title and phrase each page's header repeats, so tests can
+/// assert on pagination without decoding PDF bytes.
 ///
 /// A [mark] is a zero-size widget placed right after the line it names (in
 /// the same container), so it is laid out on whichever page that line ends up

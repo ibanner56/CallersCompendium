@@ -235,7 +235,8 @@ A card that fits on one page is never split: when it would run past the
 bottom of a page, the whole card starts on the next one. A card longer than a
 page continues on the next page under its number and title with "(continued)",
 such as "3. Petronella (continued)", so you can always tell whose figures
-you're reading. It breaks
+you're reading. When the page begins in the middle of a phrase, the phrase's
+label follows, such as "A2 (continued)", in a single dance's PDF too. It breaks
 between two figures, carrying at least two of them over, or after its figures.
 A phrase label (such as *B1*) stays on the same page as the figure under it, in
 a single dance's PDF too. Only very long text can break elsewhere: figure notes

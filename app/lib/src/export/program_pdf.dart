@@ -156,7 +156,9 @@ Future<pw.Font> loadProgramMatrixMarkerFont() async {
 ///   ([appendixSetListNumbers]). A card that fits on a page is kept whole,
 ///   and a longer one repeats its number and title,
 ///   [ProgramExportLabels.continued], at the top of the page it runs onto
-///   (#3132; see [_paginatedAppendix]). Alternates are labelled with
+///   (#3132; see [_paginatedAppendix]), followed by
+///   [DanceExportLabels.continuedPhrase] when that page begins part-way
+///   through a phrase (F2 on #3147). Alternates are labelled with
 ///   [labels.alternate] instead of a number.
 ///   Each card reads in its own dance's form's dialect from [dialects]; the
 ///   program's own text reads in contra's. Both [dialects] and [renderer]
