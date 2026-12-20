@@ -277,7 +277,10 @@ void main() {
         6 * PdfPageFormat.inch,
         marginAll: 0.25 * PdfPageFormat.inch,
       ),
-      for (var height = 200.0; height <= 420; height += 20)
+      // Down to a page whose content is a little more than two one-line rows
+      // (with 1 cm margins, its header and footer), at every 4 points: each
+      // part of the cap binds only near some heights.
+      for (var height = 152.0; height <= 420; height += 4)
         PdfPageFormat(height, 2 * height, marginAll: PdfPageFormat.cm),
     ];
     for (final format in formats) {
