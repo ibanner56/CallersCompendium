@@ -9,7 +9,11 @@ import '../theme/app_spacing.dart';
 /// A screen's labelled floating button ("New dance", "Edit"), which folds to
 /// its icon alone in a short window ([AppBreakpoints.isShort]): a phone in
 /// landscape, where the extended button would cover the rows' trailing
-/// buttons with only a few rows on screen.
+/// buttons with only a few rows on screen. It also folds wherever the
+/// extended button would be wider than the space it floats in less a
+/// [kFloatingActionButtonMargin] on each side and the horizontal safe-area
+/// insets (#3153): at large text, or with a long translation, in a narrow
+/// window or pane, which it would otherwise run off.
 ///
 /// Folded, the label moves into the tooltip, so the button keeps its name for
 /// a screen reader and on long press; extended, the visible label is the name
@@ -35,16 +39,59 @@ Widget adaptiveExtendedFab(
   // stays on the button for the finders that read it.
   return FabFocusClearance(
     key: ValueKey<(Type, Key)>((FabFocusClearance, key)),
-    child: FloatingActionButton.extended(
-      key: key,
-      heroTag: heroTag,
-      onPressed: onPressed,
-      isExtended: !short,
-      tooltip: short ? (semanticLabel ?? label) : null,
-      icon: icon,
-      label: Text(label, semanticsLabel: semanticLabel),
+    // Scaffold lays its floating button out loosely within its own size, so
+    // the builder sees the width the button floats in: a pane's, in a split.
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final folded =
+            short || !_extendedFits(context, label, constraints.maxWidth);
+        return FloatingActionButton.extended(
+          key: key,
+          heroTag: heroTag,
+          onPressed: onPressed,
+          isExtended: !folded,
+          tooltip: folded ? (semanticLabel ?? label) : null,
+          icon: icon,
+          label: Text(label, semanticsLabel: semanticLabel),
+        );
+      },
     ),
   );
+}
+
+/// Whether the extended button, an icon and [label] in the current text
+/// scale and locale, fits [available] less a [kFloatingActionButtonMargin]
+/// on each side and the horizontal safe-area insets.
+///
+/// Measured as [FloatingActionButton.extended] lays itself out: its padding,
+/// icon, the gap and the label on one line, from the theme's values and
+/// Material 3's defaults where the theme sets none.
+bool _extendedFits(BuildContext context, String label, double available) {
+  if (!available.isFinite) return true;
+  final theme = Theme.of(context);
+  final fabTheme = theme.floatingActionButtonTheme;
+  final direction = Directionality.of(context);
+  final padding =
+      (fabTheme.extendedPadding ??
+              const EdgeInsetsDirectional.only(start: 16, end: 20))
+          .resolve(direction)
+          .horizontal;
+  final iconSize = fabTheme.iconSize ?? 24;
+  final spacing = fabTheme.extendedIconLabelSpacing ?? 8;
+  final style = fabTheme.extendedTextStyle ?? theme.textTheme.labelLarge;
+  final painter = TextPainter(
+    text: TextSpan(text: label, style: style),
+    textDirection: direction,
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = padding + iconSize + spacing + painter.width;
+  painter.dispose();
+  final insets = MediaQuery.paddingOf(context);
+  final room =
+      available - 2 * kFloatingActionButtonMargin - insets.left - insets.right;
+  return width <= room;
 }
 
 /// Keeps what has keyboard focus out from under the floating button [child]

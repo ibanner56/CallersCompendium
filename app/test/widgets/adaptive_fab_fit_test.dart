@@ -134,6 +134,7 @@ void main() {
     for (final scale in _scales) {
       testWidgets('${locale.languageCode} at ${scale}x: every label\'s '
           'button is wholly on screen, 320 to 440 dp', (tester) async {
+        final semantics = tester.ensureSemantics();
         await loadBundledFonts(tester);
         final l10n = await AppLocalizations.delegate.load(locale);
         for (final width in _widths) {
@@ -171,14 +172,17 @@ void main() {
               expect(shown.right, lessThanOrEqualTo(width), reason: where);
             } else {
               expect(fab.tooltip, speech ?? text, reason: where);
+              // The tooltip is the button's name for a screen reader.
               expect(
-                find.bySemanticsLabel(speech ?? text),
-                findsOneWidget,
+                tester.getSemantics(find.byKey(const ValueKey('fab'))),
+                isSemantics(tooltip: speech ?? text, isButton: true),
                 reason: '$where keeps its screen-reader name folded',
               );
+              expect(find.text(text), findsNothing, reason: where);
             }
           }
         }
+        semantics.dispose();
       });
     }
   }
