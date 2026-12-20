@@ -21,7 +21,8 @@ import '../support/pdf_probe.dart';
 /// fast rather than hang), and one longer than a page made it throw.
 ///
 /// The sweeps step the note's length through the band where that happened
-/// with the app's fonts (995 to 1060 of these words; #3147 saw 930 to 990 of
+/// with the app's fonts on A4 (995 to 1060 of these words in the set list and
+/// figures PDF, 1010 to 1060 in the single-dance PDF; #3147 saw 930 to 990 of
 /// real ones), and past a page, rather than at one length tuned to today's
 /// font metrics.
 

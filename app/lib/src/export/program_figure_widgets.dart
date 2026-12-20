@@ -152,10 +152,12 @@ List<List<pw.Widget>> figureBlocks(
       ),
       ?probe?.mark(PdfProbeKind.move, row.text, card: card),
       if (row.note case final note?) ...[
-        // A spanning text, so a note taller than a page's content area runs
-        // on to the next page when its group is laid out line by line
-        // ([PdfBlockFitter.place]); a block that cannot split never gets
-        // placed. `pw.Padding` passes the span through to its child.
+        // A spanning text, so a note too tall to share a page with its move
+        // runs on to the next page when its group is laid out line by line
+        // ([PdfBlockFitter.place]). A block that cannot split is never
+        // placed when it is taller than a page's content area (`MultiPage`
+        // starts page after page), and throws when taller than the page.
+        // `pw.Padding` passes the span through to its child.
         pw.Padding(
           padding: const pw.EdgeInsets.only(left: 24, bottom: 1),
           child: pw.Text(

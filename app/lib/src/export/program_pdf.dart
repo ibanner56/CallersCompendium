@@ -685,9 +685,26 @@ List<pw.Widget> _paginatedAppendix(
       continue;
     }
     for (final (i, group) in groups.indexed) {
-      widgets.addAll(fitter.place(measuredGroups[i], group));
-      // The card is under way once its first group is placed.
-      if (i == 0) widgets.add(continuation.mark(parts.title));
+      if (i > 0) {
+        widgets.addAll(fitter.place(measuredGroups[i], group));
+        continue;
+      }
+      // The card is under way once its first group is placed. Laid out line
+      // by line, that group may itself run over a page (a note longer than
+      // one), so then it is under way once its title and details are.
+      if (fitter.fits(measuredGroups[0])) {
+        widgets
+          ..add(pdfKeepTogether(group))
+          ..add(continuation.mark(parts.title));
+      } else {
+        final headEnd =
+            group.length -
+            (parts.figures.isEmpty ? 0 : parts.figures.first.length);
+        widgets
+          ..addAll(group.take(headEnd))
+          ..add(continuation.mark(parts.title))
+          ..addAll(group.skip(headEnd));
+      }
     }
     widgets.add(continuation.mark(null));
   }
@@ -750,7 +767,7 @@ List<pw.Widget> _slotWidgets(
     // Slot lines are direct `pw.Text(overflow: span)` children, spaced with
     // `SizedBox`es, so a note longer than a page runs on to the next page:
     // inside a widget that cannot span (a `pw.Row`, a kept-together block)
-    // it would make `MultiPage` throw.
+    // it would make `MultiPage` start page after page or throw.
     widgets.add(pw.SizedBox(height: 2));
     widgets.add(
       pw.Text(
