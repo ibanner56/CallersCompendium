@@ -54,10 +54,7 @@ Future<Uint8List> _matrixPdf(
     rowBlocks: blockLabels == null ? null : [for (final _ in dances) 0],
     blockLabels: blockLabels ?? const [],
     config: MatrixColumnConfig(
-      renames: {
-        if (firstColumnName != null)
-          matrix.columns.first.moveId: firstColumnName,
-      },
+      renames: {matrix.columns.first.moveId: ?firstColumnName},
     ),
     theme: theme,
   );
