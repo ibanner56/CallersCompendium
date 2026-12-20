@@ -23,8 +23,8 @@ class PdfProbeLine {
 }
 
 /// Test seam: records the page each line of a dance card lands on, and the
-/// continuation title each page's header repeats, so tests can assert on
-/// pagination without decoding PDF bytes.
+/// continuation title and phrase each page's header repeats, so tests can
+/// assert on pagination without decoding PDF bytes.
 ///
 /// A [mark] is a zero-size widget placed right after the line it names (in
 /// the same container), so it is laid out on whichever page that line ends up
@@ -36,6 +36,11 @@ class PdfLayoutProbe {
   /// The continuation title the header of each page (by 1-based page number)
   /// repeated; a page whose header repeated none has no entry.
   final Map<int, String> continuedTitles = {};
+
+  /// The phrase (A1, B2 …) the header of each page repeated, as continued,
+  /// because the page begins part-way through it; a page whose header
+  /// repeated none has no entry.
+  final Map<int, String> continuedPhrases = {};
 
   /// A zero-size widget that records the page it is laid out on as a new
   /// line of [kind] with [text], on card [card].

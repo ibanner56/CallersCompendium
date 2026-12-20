@@ -11764,6 +11764,12 @@ abstract class AppLocalizations {
   /// **'{title} (continued)'**
   String exportContinuedTitle(String title);
 
+  /// Top of a page in a dance's PDF (the dance card, or a dance in the set-list PDF's figures section) when the page begins part-way through a phrase of the dance's figures: the phrase's label (e.g. 'A2', 'B1'; a very long one is shortened and ends with '…') followed by a word saying it is continued. Printed under the dance's title, so the first move on the page can be placed in the dance.
+  ///
+  /// In en, this message translates to:
+  /// **'{phrase} (continued)'**
+  String exportContinuedPhrase(String phrase);
+
   /// Label for the beginner lesson's time on an exported set list (text and PDF), followed by the label separator and the time, e.g. 'Lesson: 7:00 PM'.
   ///
   /// In en, this message translates to:

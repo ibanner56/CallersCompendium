@@ -8014,6 +8014,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String exportContinuedPhrase(String phrase) {
+    return '$phrase (suite)';
+  }
+
+  @override
   String get exportLabelLesson => 'Cours';
 
   @override

@@ -7952,6 +7952,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String exportContinuedPhrase(String phrase) {
+    return '$phrase (vervolg)';
+  }
+
+  @override
   String get exportLabelLesson => 'Les';
 
   @override

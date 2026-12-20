@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:compendium_core/compendium_core.dart';
@@ -25,7 +26,9 @@ import 'program_pdf.dart';
 /// ([loadProgramPdfTheme]) so accents, curly quotes and the `¶` progression
 /// marker render correctly, and paginates automatically via [pw.MultiPage] for
 /// a long card, keeping each phrase heading on the same page as its first move
-/// ([buildFigureWidgets], #3132).
+/// ([buildFigureWidgets], #3132). A page that begins part-way through a phrase
+/// repeats the phrase's label, [DanceExportLabels.continuedPhrase], under the
+/// running title (F2 on #3147).
 ///
 /// The caller resolves and passes in the display strings the app owns
 /// ([authorNames], [interpreterNames], [formationLabel], [levelLabel],
@@ -82,38 +85,65 @@ Future<Uint8List> buildDancePdf(
     sourceLines: sourceLines,
   );
 
+  // The phrase a page begins part-way through, repeated in its header (F2 on
+  // #3147).
+  final continuation = PdfContinuation();
+  String? continuedPhrase(String? phrase) =>
+      phrase == null ? null : labels.continuedPhrase(pdfHeaderTitle(phrase));
   doc.addPage(
     pw.MultiPage(
       pageFormat: pageFormat,
-      header: (context) => pdfRunningHeader(context, content.title),
-      footer: (context) => pdfPageFooter(context, labels.pageOf),
-      build: (context) => danceCardWidgets(
-        dance,
-        content,
-        fig,
-        dialect,
-        labels,
-        canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
-        fitter: PdfBlockFitter(
+      header: (context) {
+        final phrase = continuation.phraseForPage(context);
+        if (phrase != null) {
+          layoutProbe?.continuedPhrases[context.pageNumber] = phrase;
+        }
+        return pdfRunningHeader(
           context,
-          width: pageFormat.availableWidth,
-          available:
-              pageFormat.availableHeight -
-              pdfMeasuredHeight(
-                context,
-                pdfRunningHeaderContent(content.title),
-                pageFormat.availableWidth,
-              ) -
-              pdfMeasuredHeight(
-                context,
-                pdfPageFooterContent(labels.pageOf(999, 999)),
-                pageFormat.availableWidth,
-              ) -
-              // Rounding slack: a block measured as fitting must fit.
-              1,
-        ),
-        probe: layoutProbe,
-      ),
+          content.title,
+          phrase: continuedPhrase(phrase),
+        );
+      },
+      footer: (context) => pdfPageFooter(context, labels.pageOf),
+      build: (context) {
+        double headerHeight(String? phrase) => pdfMeasuredHeight(
+          context,
+          pdfRunningHeaderContent(
+            content.title,
+            phrase: continuedPhrase(phrase),
+          ),
+          pageFormat.availableWidth,
+        );
+        return danceCardWidgets(
+          dance,
+          content,
+          fig,
+          dialect,
+          labels,
+          canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+          fitter: PdfBlockFitter(
+            context,
+            width: pageFormat.availableWidth,
+            available:
+                pageFormat.availableHeight -
+                // The tallest header a page can have.
+                [
+                  headerHeight(null),
+                  for (final phrase in figurePhraseLabels(dance))
+                    headerHeight(phrase),
+                ].reduce(math.max) -
+                pdfMeasuredHeight(
+                  context,
+                  pdfPageFooterContent(labels.pageOf(999, 999)),
+                  pageFormat.availableWidth,
+                ) -
+                // Rounding slack: a block measured as fitting must fit.
+                1,
+          ),
+          continuation: continuation,
+          probe: layoutProbe,
+        );
+      },
     ),
   );
 
@@ -123,7 +153,9 @@ Future<Uint8List> buildDancePdf(
 /// Lays out a [DanceCardContent] as the single-dance PDF's widgets. Layout
 /// only: every gating and dialect decision was made when [content] was built.
 /// Exposed so tests can assert on what is laid out rather than on PDF bytes.
-/// [fitter] keeps each phrase heading with its first move ([buildFigureWidgets]).
+/// [fitter] keeps each phrase heading with its first move, and
+/// [continuation] marks the phrase each move belongs to
+/// ([buildFigureWidgets]).
 @visibleForTesting
 List<pw.Widget> danceCardWidgets(
   Dance dance,
@@ -133,6 +165,7 @@ List<pw.Widget> danceCardWidgets(
   DanceExportLabels labels, {
   bool canonicalizeDiscouragedTerms = false,
   PdfBlockFitter? fitter,
+  PdfContinuation? continuation,
   PdfLayoutProbe? probe,
 }) {
   pw.Widget heading(String text) => pw.Text(
@@ -185,6 +218,7 @@ List<pw.Widget> danceCardWidgets(
         labels,
         canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
         fitter: fitter,
+        continuation: continuation,
         probe: probe,
       ),
     ],

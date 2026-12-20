@@ -7,7 +7,13 @@ import 'package:pdf/widgets.dart' as pw;
 /// next page, with its count under it (`pdf_long_text_test.dart`).
 void main() {
   test('only a move whose row does not fit loses its count column', () {
-    const row = (heading: null, text: 'circle left', count: '8', note: null);
+    const row = (
+      heading: null,
+      phrase: null,
+      text: 'circle left',
+      count: '8',
+      note: null,
+    );
     bool hasRow(List<pw.Widget> block) =>
         block.any((w) => w is pw.Padding && w.child is pw.Row);
     expect(hasRow(figureBlocks([row]).single), isTrue, reason: 'no fitter');

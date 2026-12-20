@@ -8,6 +8,8 @@ import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart';
 
+import '../support/pdf_probe.dart';
+
 /// #3132: a dance card in a PDF stays identifiable across a page break. A
 /// short dance moves whole to the next page, a long one repeats its title
 /// with "continued" at the top of each page it runs onto, and a phrase
@@ -24,21 +26,22 @@ String _words(int n, String word) => List.filled(n, word).join(' ');
 
 const _who = ['neighbors', 'partners'];
 
-/// Eight eight-beat moves (A1 to B2 of a 64-beat dance), each with a note of
-/// [noteWords] words (0 gives no notes), the first one's [firstNoteWords]
-/// longer.
+/// Eight eight-beat moves (A1 to B2 of a 64-beat dance; [moves] to have
+/// fewer), each with a note of [noteWords] words (0 gives no notes), the first
+/// one's [firstNoteWords] longer.
 Dance _dance(
   String id,
   String title, {
   int noteWords = 0,
   int firstNoteWords = 0,
   String callingNotes = '',
+  int moves = 8,
 }) => Dance(
   id: id,
   title: title,
   callingNotes: callingNotes,
   figures: [
-    for (var i = 0; i < 8; i++)
+    for (var i = 0; i < moves; i++)
       testFigure(
         move: 'swing',
         params: {'who': _who[i % 2], 'beats': 8},
@@ -158,6 +161,31 @@ void _expectHeadingsKeptWithMoves(PdfLayoutProbe probe, String where) {
   }
 }
 
+/// Every page a card runs onto repeats, in its header, the phrase its first
+/// line belongs to when that line is not the phrase's own heading (F2 on
+/// #3147), and no other page repeats one. Returns how many pages began
+/// part-way through a phrase, for a positive control.
+int _expectPhrasesContinued(PdfLayoutProbe probe, String where) {
+  final expected = <int, String>{};
+  final cards = {for (final l in probe.lines) l.card};
+  for (final card in cards) {
+    final lines = _card(probe, card);
+    final firstPage = lines.first.page;
+    final seen = <int>{?firstPage};
+    String? phrase;
+    for (final line in lines) {
+      final page = line.page!;
+      // The first of the card's lines on a page it runs onto.
+      if (seen.add(page) && line.kind != PdfProbeKind.phraseHeading) {
+        if (phrase != null) expected[page] = phrase;
+      }
+      if (line.kind == PdfProbeKind.phraseHeading) phrase = line.text;
+    }
+  }
+  expect(probe.continuedPhrases, expected, reason: where);
+  return expected.length;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -234,6 +262,18 @@ void main() {
     expect(continued, greaterThan(0));
   });
 
+  test('a page a dance runs onto part-way through a phrase repeats the '
+      'phrase, continued', () async {
+    final long = _dance('d1', 'Long Dance', noteWords: 140);
+    var midPhrase = 0;
+    for (var fillers = 0; fillers <= sweep; fillers++) {
+      final probe = await _layOutProgram(fillers, [long]);
+      midPhrase += _expectPhrasesContinued(probe, 'fillers $fillers');
+    }
+    // Positive control: some position broke the card inside a phrase.
+    expect(midPhrase, greaterThan(0));
+  });
+
   test('a phrase heading in the appendix is never the last line on a '
       'page', () async {
     final long = _dance('d1', 'Long Dance', noteWords: 140);
@@ -284,6 +324,25 @@ void main() {
     expect(pagesSeen, containsAll([1, 2]));
   });
 
+  test('the dance PDF repeats the phrase a page begins part-way '
+      'through', () async {
+    var midPhrase = 0;
+    for (var extra = 0; extra <= 480; extra += 4) {
+      final probe = PdfLayoutProbe();
+      await buildDancePdf(
+        _dance('d1', 'Long Dance', noteWords: 40, firstNoteWords: extra),
+        dialect: Dialect.canonical,
+        authorNames: const ['Jane Caller'],
+        formationLabel: 'Duple improper',
+        statusLabel: 'Active',
+        layoutProbe: probe,
+      );
+      midPhrase += _expectPhrasesContinued(probe, 'first note +$extra');
+    }
+    // Positive control: some length broke the table inside a phrase.
+    expect(midPhrase, greaterThan(0));
+  });
+
   group('cards close to a page tall still lay out', () {
     // Each of these once made `MultiPage` start page after page without
     // placing the block: a hang in a release build, where its page cap is an
@@ -323,6 +382,46 @@ void main() {
     );
     expect(probe.continuedTitles, isNotEmpty);
     expect(probe.continuedTitles.values.toSet(), {'Alternate: Long Dance'});
+    // The figures ended on the first page: the calling notes belong to no
+    // phrase.
+    expect(probe.continuedPhrases, isEmpty);
+  });
+
+  group('calling notes that run over a page after a move part-way through a '
+      'phrase repeat no phrase', () {
+    // The last figure group is mid-phrase: in the set list, the last two of
+    // seven moves (B1's second and B2's first) kept together; on the dance
+    // card, B2's second move.
+    test('set list PDF', () async {
+      final probe = await _layOutProgram(0, [
+        _dance(
+          'd1',
+          'Long Dance',
+          moves: 7,
+          callingNotes: _words(3000, 'swing'),
+        ),
+      ], withCards: true);
+      // Positive control: the calling notes ran on, under the card's title.
+      expect(probe.continuedTitles, isNotEmpty);
+      expect(probe.continuedPhrases, isEmpty);
+    });
+
+    test('dance PDF', () async {
+      final probe = PdfLayoutProbe();
+      final pdf = await buildDancePdf(
+        _dance('d1', 'Long Dance', callingNotes: _words(3000, 'swing')),
+        dialect: Dialect.canonical,
+        authorNames: const ['Jane Caller'],
+        formationLabel: 'Duple improper',
+        statusLabel: 'Active',
+        layoutProbe: probe,
+      );
+      // Positive control: the figures ended on page 1, and the calling notes
+      // ran on past it.
+      expect({for (final l in probe.lines) l.page}, {1});
+      expect(pdfPageCount(pdf), greaterThan(1));
+      expect(probe.continuedPhrases, isEmpty);
+    });
   });
 
   test('a short dance moves whole on Letter paper too', () async {

@@ -1,0 +1,14 @@
+{
+  "id": "3147-continued-phrase-pdf",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "When a dance's figures run onto a new page in the middle of a phrase, the top of that page now shows which phrase you're in, such as \"A2 (continued)\", in a single dance's PDF and in a set list with figures."
+    ]
+  },
+  "core": {
+    "added": [
+      "`DanceExportLabels.continuedPhrase` formats the label of a phrase a PDF page begins part-way through, such as \"A2 (continued)\"."
+    ]
+  }
+}

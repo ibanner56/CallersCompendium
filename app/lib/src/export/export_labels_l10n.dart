@@ -36,6 +36,7 @@ DanceExportLabels danceExportLabels(AppLocalizations l10n) => DanceExportLabels(
   barsOfBeats: l10n.exportBarsOfBeats,
   labelSeparator: l10n.exportLabelSeparator,
   pageOf: l10n.exportPageOfPages,
+  continuedPhrase: l10n.exportContinuedPhrase,
   // The dance detail screen's own credit and tune-detail lines, so a card
   // reads as the screen does.
   authorsWithYear: l10n.danceAuthorsWithYear,
