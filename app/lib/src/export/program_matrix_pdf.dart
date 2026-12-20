@@ -30,10 +30,11 @@ const String _debutMark = '★';
 const String _firstMark = '▸';
 const String _presentMark = '✓';
 
-/// The tallest any text in a table cell may be, as a share of the page's
-/// content height (agent's call): a dance title, a program label, a formation
-/// or a column heading. A table row cannot run on to the next page, so a text
-/// taller than this is cut at as many lines as fit, and printed in full under
+/// How tall any text in a table cell may be, as a share of the page's content
+/// height (agent's call): a dance title, a program label, a formation or a
+/// column heading; on small paper [_cellMaxHeight] allows less. A table row
+/// cannot run on to the next page, so a taller text is cut at as many lines
+/// as fit, and printed in full under
 /// the table ([ProgramMatrixExportLabels.shortenedInTable]; maintainer ruling,
 /// 2026-12-20, for titles and labels). A height, not a count of lines: with
 /// many move columns every column is narrow, and ordinary text (a move's name,
@@ -185,9 +186,10 @@ Future<Uint8List> buildProgramMatrixPdf(
           ..._matrixTable(
             context,
             pageFormat.landscape.availableWidth,
-            // The content height of a page after the first, which has a
-            // running header; the first has the title and legend as well,
-            // and the table moves on from it.
+            // The content height of a page after the first, between its
+            // running header and footer. The first has no running header but
+            // the title and legend; a table that does not fit under them moves
+            // on to the next page.
             pageFormat.landscape.availableHeight -
                 pdfMeasuredHeight(
                   context,
@@ -226,9 +228,9 @@ Future<Uint8List> buildProgramMatrixPdf(
 }
 
 /// The matrix as a [pw.Table] at [width], then, when any text in a cell is
-/// taller than [_cellMaxHeight] of the page's content [height] (between its
-/// running header and footer), a list that prints each such text whole, so
-/// the cut cell loses nothing.
+/// taller than `_cellMaxHeight(height)`, where [height] is the page's content
+/// height between its running header and footer, a list that prints each such
+/// text whole, so the cut cell loses nothing.
 /// [context] (the [pw.MultiPage] build context) measures the cells, on a twin
 /// of the table laid out at [width].
 List<pw.Widget> _matrixTable(
@@ -378,8 +380,8 @@ List<pw.Widget> _matrixTable(
 
   // Which texts the table cuts, from a twin with every text whole, laid out
   // at [width]; the printed table takes the twin's column widths.
-  // - A text taller at its column's width than [_cellMaxHeightShare] of the
-  //   page is cut at as many lines as fit under it, measured on the cut text
+  // - A text taller at its column's width than `_cellMaxHeight(height)` is
+  //   cut at as many lines as fit under it, measured on the cut text
   //   itself: a line's height is its own fonts', so a line in a fallback font
   //   (Japanese after Latin) is taller than the first.
   // - A text with a letter wider than its column (a great many columns) is

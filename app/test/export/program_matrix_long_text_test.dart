@@ -266,9 +266,11 @@ void main() {
 
   test('long texts lay out on small paper', () async {
     // A cut cell is at most a share of the page's height between its running
-    // header and footer, so the repeated heading row and a row of dances fit
-    // together however small the paper: a share of the whole page left too
-    // little room on A6.
+    // header and footer, and at most half of it less both rows' padding, so
+    // the repeated heading row and a row of dances fit together on any of
+    // these papers: a share of the whole page left too little room on A6.
+    // (Paper whose content is shorter than the first page's title cannot lay
+    // out any matrix.)
     final formats = [
       PdfPageFormat.a6,
       PdfPageFormat.a5,
@@ -277,9 +279,8 @@ void main() {
         6 * PdfPageFormat.inch,
         marginAll: 0.25 * PdfPageFormat.inch,
       ),
-      // Down to a page whose content is a little more than two one-line rows
-      // (with 1 cm margins, its header and footer), at every 4 points: each
-      // part of the cap binds only near some heights.
+      // Down to a page about 5 cm tall, with 1 cm margins, at every 4 points:
+      // each part of the cap binds only near some heights.
       for (var height = 152.0; height <= 420; height += 4)
         PdfPageFormat(height, 2 * height, marginAll: PdfPageFormat.cm),
     ];
@@ -299,6 +300,20 @@ void main() {
         ),
         theme: _helvetica,
       );
+    }
+  });
+
+  test('a title taller than two fifths of a page is cut', () async {
+    // On A4 the dance column is wide, and a title of 190 words is taller than
+    // two fifths of the page's content but shorter than half of it: cut by
+    // the share, where the half-page bound alone would not cut it. One of 150
+    // words is shorter than the share, and is not.
+    for (final (words, cut) in [(150, false), (190, true)]) {
+      final pdf = await _matrixPdf([
+        _dance('d1', 'Short'),
+        _dance('d2', _words(words)),
+      ], theme: _helvetica);
+      expect(pdfText(pdf).contains(_listHeading), cut, reason: '$words words');
     }
   });
 

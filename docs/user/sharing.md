@@ -815,7 +815,7 @@ PDF says how many were left out. Hiding a column on screen is a viewing
 convenience and does not narrow the export — every move column prints.
 
 A dance title, program heading, formation or column name too long for its cell
-(taller than about two fifths of a page) prints as much as fits in the grid, and
+(more than about a third of a page tall) prints as much as fits in the grid, and
 in full in a **Shortened in the table** list under it, so no word is left out.
 So does one in a column too narrow for its letters, which happens when a matrix
 has a great many moves. A very long program title or venue line above the grid continues on
