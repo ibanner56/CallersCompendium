@@ -4,6 +4,7 @@ import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/widgets/program_list_tile.dart';
 import 'package:compendium_app/src/widgets/weekday_header_strip.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -279,4 +280,48 @@ void main() {
       reason: 'the strip moves with the list',
     );
   });
+
+  testWidgets('Tab reaches the chips before the program rows', (tester) async {
+    await _pump(
+      tester,
+      await _seed(chips: true),
+      size: const Size(375, 667),
+      scale: 1,
+    );
+    final filter = find.byKey(const ValueKey('programs-form-filter'));
+    // Where each Tab lands: in the chips, in a program row, or elsewhere
+    // (the app bar's actions).
+    final order = <String>[];
+    for (var i = 0; i < 30 && !order.contains('row'); i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final focused = FocusManager.instance.primaryFocus?.context as Element?;
+      if (focused == null) continue;
+      bool inside(Finder f) =>
+          f.evaluate().any((e) => e == focused || _isAncestor(e, focused));
+      order.add(
+        inside(filter)
+            ? 'chip'
+            : inside(find.byType(ProgramListTile))
+            ? 'row'
+            : 'other',
+      );
+    }
+    expect(order, contains('chip'));
+    expect(order, contains('row'));
+    expect(
+      order.lastIndexOf('chip'),
+      lessThan(order.indexOf('row')),
+      reason: 'focus order: $order',
+    );
+  });
+}
+
+bool _isAncestor(Element ancestor, Element of) {
+  var found = false;
+  of.visitAncestorElements((e) {
+    found = e == ancestor;
+    return !found;
+  });
+  return found;
 }
