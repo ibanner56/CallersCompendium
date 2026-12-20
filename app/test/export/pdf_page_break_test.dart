@@ -8,6 +8,8 @@ import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart';
 
+import '../support/pdf_probe.dart';
+
 /// #3132: a dance card in a PDF stays identifiable across a page break. A
 /// short dance moves whole to the next page, a long one repeats its title
 /// with "continued" at the top of each page it runs onto, and a phrase
@@ -24,21 +26,22 @@ String _words(int n, String word) => List.filled(n, word).join(' ');
 
 const _who = ['neighbors', 'partners'];
 
-/// Eight eight-beat moves (A1 to B2 of a 64-beat dance), each with a note of
-/// [noteWords] words (0 gives no notes), the first one's [firstNoteWords]
-/// longer.
+/// Eight eight-beat moves (A1 to B2 of a 64-beat dance; [moves] to have
+/// fewer), each with a note of [noteWords] words (0 gives no notes), the first
+/// one's [firstNoteWords] longer.
 Dance _dance(
   String id,
   String title, {
   int noteWords = 0,
   int firstNoteWords = 0,
   String callingNotes = '',
+  int moves = 8,
 }) => Dance(
   id: id,
   title: title,
   callingNotes: callingNotes,
   figures: [
-    for (var i = 0; i < 8; i++)
+    for (var i = 0; i < moves; i++)
       testFigure(
         move: 'swing',
         params: {'who': _who[i % 2], 'beats': 8},
@@ -382,6 +385,43 @@ void main() {
     // The figures ended on the first page: the calling notes belong to no
     // phrase.
     expect(probe.continuedPhrases, isEmpty);
+  });
+
+  group('calling notes that run over a page after a move part-way through a '
+      'phrase repeat no phrase', () {
+    // The last figure group is mid-phrase: in the set list, the last two of
+    // seven moves (B1's second and B2's first) kept together; on the dance
+    // card, B2's second move.
+    test('set list PDF', () async {
+      final probe = await _layOutProgram(0, [
+        _dance(
+          'd1',
+          'Long Dance',
+          moves: 7,
+          callingNotes: _words(3000, 'swing'),
+        ),
+      ], withCards: true);
+      // Positive control: the calling notes ran on, under the card's title.
+      expect(probe.continuedTitles, isNotEmpty);
+      expect(probe.continuedPhrases, isEmpty);
+    });
+
+    test('dance PDF', () async {
+      final probe = PdfLayoutProbe();
+      final pdf = await buildDancePdf(
+        _dance('d1', 'Long Dance', callingNotes: _words(3000, 'swing')),
+        dialect: Dialect.canonical,
+        authorNames: const ['Jane Caller'],
+        formationLabel: 'Duple improper',
+        statusLabel: 'Active',
+        layoutProbe: probe,
+      );
+      // Positive control: the figures ended on page 1, and the calling notes
+      // ran on past it.
+      expect({for (final l in probe.lines) l.page}, {1});
+      expect(pdfPageCount(pdf), greaterThan(1));
+      expect(probe.continuedPhrases, isEmpty);
+    });
   });
 
   test('a short dance moves whole on Letter paper too', () async {
