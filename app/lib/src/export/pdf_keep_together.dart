@@ -44,10 +44,11 @@ double pdfMeasuredHeight(pw.Context context, pw.Widget widget, double width) {
 /// is built again when the pages are painted, after every page is laid out.
 ///
 /// The phrase in progress (A1, B2 …) is tracked the same way, with
-/// [markPhrase] (F2 on #3147). A figure table places one before each move
-/// (`placeFigureBlock`): naming the move's phrase when the move does not
-/// start it, and none when it does, so a page that begins with a phrase
-/// heading repeats no phrase. A move laid out line by line, which can run
+/// [markPhrase] (F2 on #3147). A figure table places one before each group
+/// of moves it may break before (`placeFigureBlock`): naming the group's
+/// phrase when its first move does not start it, and none when it does, so
+/// a page that begins with a phrase heading repeats no phrase. (The set
+/// list's first group needs none: [mark] after it clears the phrase.) A move laid out line by line, which can run
 /// over a page, places another after its phrase heading. A mark inside a
 /// block kept on one page ([pdfKeepTogether]) would be laid out before
 /// [pw.MultiPage] moves the block on, so none is placed there.
@@ -56,8 +57,11 @@ class PdfContinuation {
   String? _phrase;
   final Map<int, ({String? title, String? phrase})> _byPage = {};
 
-  ({String? title, String? phrase}) _forPage(pw.Context context) => _byPage
-      .putIfAbsent(context.pageNumber, () => (title: _current, phrase: _phrase));
+  ({String? title, String? phrase}) _forPage(pw.Context context) =>
+      _byPage.putIfAbsent(
+        context.pageNumber,
+        () => (title: _current, phrase: _phrase),
+      );
 
   /// The title of the card that runs onto the page [context] lays out, or
   /// `null` when the page begins with something new.

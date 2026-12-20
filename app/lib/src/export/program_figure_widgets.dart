@@ -75,8 +75,8 @@ List<pw.Widget> buildFigureWidgets(
 /// begins part-way through (F2 on #3147): one before the group, naming
 /// [row]'s phrase unless the group starts it with its heading, and, when the
 /// group is laid out line by line (so a page can end inside it), one after
-/// that heading. A kept-together group starts on a page of its own once
-/// moved, so it gets no mark inside it (see [PdfContinuation]).
+/// that heading. A kept-together group, once moved, starts the next page,
+/// so it gets no mark inside it (see [PdfContinuation]).
 List<pw.Widget> placeFigureBlock(
   PdfBlockFitter fitter,
   List<pw.Widget> measured,

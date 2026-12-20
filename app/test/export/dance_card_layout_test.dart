@@ -8,8 +8,11 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../support/pdf_probe.dart';
 
-/// The PDF byte tests only see `%PDF`; these assert what is actually laid out,
-/// via the widget lists the builders produce from a `DanceCardContent`.
+/// The PDF byte tests only see `%PDF`; these assert what is actually laid out:
+/// for the dance PDF, via the widget lists [danceCardWidgets] produces from a
+/// `DanceCardContent`; for the set list PDF's figure appendix, via the text
+/// read back from a [buildProgramPdf] built with the Helvetica theme, and the
+/// card titles its layout probe saw.
 void main() {
   final now = DateTime.utc(2026, 1, 1);
   const labels = DanceExportLabels();
@@ -131,8 +134,8 @@ void main() {
 
   /// What `buildProgramPdf` prints in its figure appendix for [d] alone: the
   /// text, read back from the PDF, and the card titles the layout probe saw.
-  /// The program has no set list, so its text is the appendix's and the
-  /// program title's alone. [cardLabels] builds the card (`null`: the
+  /// The program has no set list, so its text is the appendix's, the
+  /// program title's and the page footer's. [cardLabels] builds the card (`null`: the
   /// figures-only appendix).
   Future<({String text, List<String> cardTitles})> appendixText(
     Dance d, {

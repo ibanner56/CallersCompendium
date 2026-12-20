@@ -641,8 +641,7 @@ List<pw.Widget> _paginatedAppendix(
   DanceExportLabels danceLabels,
   ProgramExportLabels labels, {
   required double width,
-  required double Function(String? title, {String? phrase})
-  availableHeightFor,
+  required double Function(String? title, {String? phrase}) availableHeightFor,
   required PdfContinuation continuation,
   Map<String, int> numbers = const {},
   bool canonicalizeDiscouragedTerms = false,
