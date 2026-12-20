@@ -222,6 +222,7 @@ class PerformCard extends StatelessWidget {
     this.onScaleChanged,
     this.onShowWalkthrough,
     this.walkthroughOpen = false,
+    this.edgeInset = 0,
   });
 
   final Dance dance;
@@ -241,6 +242,12 @@ class PerformCard extends StatelessWidget {
   /// layout, disabled, so the card's height, and so its auto-fit, does not
   /// depend on the overlay.
   final bool walkthroughOpen;
+
+  /// Width, in dp, of the edge hit zones the host lays over the card's left and
+  /// right sides (program Perform: [kPerformEdgeZoneWidth]); 0 where there are
+  /// none (single-dance Perform). The pointer's button is indented so neither
+  /// end sits inside a zone, where a tap would change dance instead.
+  final double edgeInset;
 
   /// Whether the card names the dance's form beside its formation, as a
   /// program that mixes forms names it on every row (ADR-006 S5).
@@ -309,8 +316,9 @@ class PerformCard extends StatelessWidget {
                 dialect,
               )
             : renderer.renderFreeText(dance.callingNotes, dialect),
-        style: Theme.of(context).textTheme.headlineSmall
-            ?.merge(AppTypography.performBody),
+        style: Theme.of(
+          context,
+        ).textTheme.headlineSmall?.merge(AppTypography.performBody),
       ),
     ];
     return _OsTextScale(
@@ -348,6 +356,8 @@ class PerformCard extends StatelessWidget {
                   hasWalkthrough: hasWalkthrough,
                   onShowWalkthrough: onShowWalkthrough,
                   walkthroughOpen: walkthroughOpen,
+                  // The card's own padding already clears part of the zone.
+                  edgeIndent: math.max(0.0, edgeInset - AppSpacing.lg * chrome),
                 ),
               ] else ...[
                 BarTimingScope.forDance(
@@ -1338,8 +1348,9 @@ class _Header extends StatelessWidget {
           ].join(' · '),
           // Per-formation label colour (issue #367): highlight only when the
           // user overrode this shape (override-only).
-          highlightColor: FormationColorsScope.of(context)
-              ?.overrideFor(dance.formation.shape),
+          highlightColor: FormationColorsScope.of(
+            context,
+          )?.overrideFor(dance.formation.shape),
         ),
         if (level != null) ...[
           SizedBox(height: AppSpacing.xs * chromeScale),
@@ -1453,11 +1464,15 @@ class _NoFiguresNote extends StatelessWidget {
     required this.hasWalkthrough,
     required this.onShowWalkthrough,
     required this.walkthroughOpen,
+    required this.edgeIndent,
   });
 
   final bool hasWalkthrough;
   final VoidCallback? onShowWalkthrough;
   final bool walkthroughOpen;
+
+  /// Extra space, each side, that keeps the button out of the host's edge zones.
+  final double edgeIndent;
 
   @override
   Widget build(BuildContext context) {
@@ -1486,17 +1501,20 @@ class _NoFiguresNote extends StatelessWidget {
         line,
         const SizedBox(height: AppSpacing.xs),
         // The control band's own handler, so this opens the one overlay.
-        TextButton.icon(
-          key: const ValueKey('perform-card-show-walkthrough'),
-          onPressed: walkthroughOpen ? null : onShow,
-          icon: const Icon(Icons.menu_book_outlined),
-          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-          label: _atLeastOsBodySize(
-            context,
-            fontSize: 18,
-            child: Text(
-              l10n.performShowWalkthrough,
-              style: const TextStyle(fontSize: 18),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: edgeIndent),
+          child: TextButton.icon(
+            key: const ValueKey('perform-card-show-walkthrough'),
+            onPressed: walkthroughOpen ? null : onShow,
+            icon: const Icon(Icons.menu_book_outlined),
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            label: _atLeastOsBodySize(
+              context,
+              fontSize: 18,
+              child: Text(
+                l10n.performShowWalkthrough,
+                style: const TextStyle(fontSize: 18),
+              ),
             ),
           ),
         ),
@@ -1783,9 +1801,9 @@ class _FigureRow extends StatelessWidget {
                       message: l10n.performProgression,
                       child: Icon(
                         progressionIcon,
-                        size: MediaQuery.textScalerOf(context)
-                            .scale(textStyle?.fontSize ?? 24)
-                            .clamp(20.0, 32.0),
+                        size: MediaQuery.textScalerOf(
+                          context,
+                        ).scale(textStyle?.fontSize ?? 24).clamp(20.0, 32.0),
                         color: theme.colorScheme.primary,
                       ),
                     )

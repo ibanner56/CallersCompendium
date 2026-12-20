@@ -2671,6 +2671,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
           // closes it at a time without the card's height changing. Focus
           // returns to the body, as the single-dance screen does.
           walkthroughOpen: _showWalkthrough,
+          edgeInset: kPerformEdgeZoneWidth,
           onShowWalkthrough: () {
             _toggleWalkthrough();
             _focusNode.requestFocus();
