@@ -94,6 +94,11 @@ Object _fitEnvironment(BuildContext context) => (
   ]),
 );
 
+/// Width, in dp, of each edge hit zone in program Perform (previous and next
+/// dance). The program screen sizes its zones with it and the card keeps its
+/// Show walkthrough button clear of it, so the two cannot drift (#3154).
+const double kPerformEdgeZoneWidth = 56;
+
 /// Factor applied to the card's fixed vertical chrome (inter-element spacing and
 /// padding) so it shrinks together with the text when the *auto-size* fit search
 /// scales below 1.0 (issue #527). Without this, the fixed `AppSpacing` chrome
@@ -304,9 +309,8 @@ class PerformCard extends StatelessWidget {
                 dialect,
               )
             : renderer.renderFreeText(dance.callingNotes, dialect),
-        style: Theme.of(
-          context,
-        ).textTheme.headlineSmall?.merge(AppTypography.performBody),
+        style: Theme.of(context).textTheme.headlineSmall
+            ?.merge(AppTypography.performBody),
       ),
     ];
     return _OsTextScale(
@@ -1334,9 +1338,8 @@ class _Header extends StatelessWidget {
           ].join(' · '),
           // Per-formation label colour (issue #367): highlight only when the
           // user overrode this shape (override-only).
-          highlightColor: FormationColorsScope.of(
-            context,
-          )?.overrideFor(dance.formation.shape),
+          highlightColor: FormationColorsScope.of(context)
+              ?.overrideFor(dance.formation.shape),
         ),
         if (level != null) ...[
           SizedBox(height: AppSpacing.xs * chromeScale),
@@ -1780,9 +1783,9 @@ class _FigureRow extends StatelessWidget {
                       message: l10n.performProgression,
                       child: Icon(
                         progressionIcon,
-                        size: MediaQuery.textScalerOf(
-                          context,
-                        ).scale(textStyle?.fontSize ?? 24).clamp(20.0, 32.0),
+                        size: MediaQuery.textScalerOf(context)
+                            .scale(textStyle?.fontSize ?? 24)
+                            .clamp(20.0, 32.0),
                         color: theme.colorScheme.primary,
                       ),
                     )

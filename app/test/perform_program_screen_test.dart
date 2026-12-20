@@ -1286,9 +1286,10 @@ void main() {
       expect(label, findsOneWidget);
       expect(MediaQuery.textScalerOf(tester.element(label)).scale(1), 3);
       final iconSize = tester.widget<Icon>(icon).size!;
-      final bodySize = Theme.of(
-        tester.element(label),
-      ).textTheme.bodyLarge!.fontSize!;
+      final bodySize = Theme.of(tester.element(label))
+          .textTheme
+          .bodyLarge!
+          .fontSize!;
       expect(tester.widget<Text>(label).style?.fontSize, bodySize);
       expect(iconSize, closeTo(bodySize * 2 * 3, 0.01));
       expect(tester.getCenter(icon).dx, closeTo(tester.getCenter(card).dx, 1));
@@ -1762,9 +1763,8 @@ void main() {
       program: _program([_slot(id: 's1', position: 0, danceId: 'd1')]),
     );
 
-    final scheme = Theme.of(
-      tester.element(find.byType(PerformCard)),
-    ).colorScheme;
+    final scheme = Theme.of(tester.element(find.byType(PerformCard)))
+        .colorScheme;
     expect(scheme, AppColorSchemes.highContrast);
     expect(scheme.brightness, Brightness.dark);
     expect(scheme.surface, AppColorSchemes.highContrast.surface);
@@ -2284,9 +2284,10 @@ void main() {
         expect(MediaQuery.textScalerOf(tester.element(title)).scale(1), scale);
         await tester.pump(const Duration(milliseconds: 16));
       }
-      final lastColour = Theme.of(
-        tester.element(title),
-      ).textTheme.headlineSmall!.color;
+      final lastColour = Theme.of(tester.element(title))
+          .textTheme
+          .headlineSmall!
+          .color;
       expect(lastColour, isNot(firstColour));
       await tester.tap(find.byKey(const ValueKey('perform-next')));
       await tester.pump();
@@ -2355,9 +2356,9 @@ void main() {
         _slot(id: 's4', position: 4, danceId: 'd1'),
       ]);
       await _pumpProgram(tester, program: program, data: data, autoSize: true);
-      double scale(String key) => MediaQuery.textScalerOf(
-        tester.element(find.byKey(ValueKey(key))),
-      ).scale(1);
+      double scale(String key) =>
+          MediaQuery.textScalerOf(tester.element(find.byKey(ValueKey(key))))
+              .scale(1);
       Future<void> tap(String key) async {
         await tester.tap(find.byKey(ValueKey(key)));
         await tester.pumpAndSettle();
@@ -2431,9 +2432,8 @@ void main() {
             matching: find.byType(Opacity),
           );
           expect(tester.widget<Opacity>(opacity.first).opacity, 1);
-          final initial = MediaQuery.textScalerOf(
-            tester.element(content),
-          ).scale(1);
+          final initial = MediaQuery.textScalerOf(tester.element(content))
+              .scale(1);
           for (var frame = 0; frame < 20; frame++) {
             await tester.pump();
             expect(
@@ -3497,9 +3497,8 @@ void main() {
           localizationsDelegates: testLocalizationsDelegates,
           supportedLocales: testSupportedLocales,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
             child: RepositoriesScope(
               repositories: repos,
               child: ActiveDialectScope(notifier: notifier, child: child!),
@@ -4220,9 +4219,8 @@ void main() {
       await _pumpProgram(
         tester,
         data: data,
-        program: _program([
-          _slot(id: 's1', position: 0, danceId: 'd1'),
-        ]).copyWith(dialectName: programDialect),
+        program: _program([_slot(id: 's1', position: 0, danceId: 'd1')])
+            .copyWith(dialectName: programDialect),
         // The app dialect is Larks/Robins; the program asks for another.
         activeDialect: Dialect.larksRobins,
         dialectLibrary: controller,
@@ -4731,5 +4729,116 @@ void main() {
       );
       expect(find.textContaining('Contra ·'), findsNothing);
     });
+  });
+
+  // #3154: in program Perform the left and right 56 dp are edge hit zones that
+  // change dance; the no-figures Show walkthrough button must sit clear of both.
+  group('Show walkthrough button clears the edge zones', () {
+    const sizes = <Size>[
+      Size(360, 780),
+      Size(390, 844),
+      Size(1024, 768),
+      Size(1400, 2400),
+    ];
+    for (final size in sizes) {
+      for (final autoSize in [true, false]) {
+        for (final scale in [1.0, 2.0, 3.12]) {
+          testWidgets(
+            'middle slot ${size.width.toInt()}x${size.height.toInt()} '
+            'autoSize=$autoSize text ${scale}x',
+            (tester) async {
+              final data = await _dataWith([
+                _dance(id: 'd1', title: 'First Dance'),
+                _dance(
+                  id: 'd2',
+                  title: 'Middle Dance',
+                ).copyWith(figures: const [], walkthrough: 'Slow circle left'),
+                _dance(id: 'd3', title: 'Last Dance'),
+              ]);
+              await _pumpProgram(
+                tester,
+                surfaceSize: size,
+                autoSize: autoSize,
+                systemTextScale: scale,
+                data: data,
+                program: _program([
+                  _slot(id: 's1', position: 0, danceId: 'd1'),
+                  _slot(id: 's2', position: 1, danceId: 'd2'),
+                  _slot(id: 's3', position: 2, danceId: 'd3'),
+                ]),
+              );
+              await tester.tap(find.byKey(const ValueKey('perform-next')));
+              await tester.pumpAndSettle();
+              await tester.pump(const Duration(seconds: 5));
+              final button = find.byKey(
+                const ValueKey('perform-card-show-walkthrough'),
+              );
+              expect(button, findsOneWidget);
+              final rect = tester.getRect(button);
+              // Neither end of the button is inside an edge zone.
+              expect(rect.left, greaterThanOrEqualTo(kPerformEdgeZoneWidth));
+              expect(
+                rect.right,
+                lessThanOrEqualTo(size.width - kPerformEdgeZoneWidth),
+              );
+              final probes = <String, Offset>{
+                'icon': tester.getCenter(
+                  find.descendant(
+                    of: button,
+                    matching: find.byIcon(Icons.menu_book_outlined),
+                  ),
+                ),
+                'left end': Offset(rect.left + 2, rect.center.dy),
+                'right end': Offset(rect.right - 2, rect.center.dy),
+              };
+              for (final probe in probes.entries) {
+                final before = _seconds(
+                  _textOf(tester, 'perform-slot-elapsed'),
+                );
+                expect(before, greaterThanOrEqualTo(5), reason: probe.key);
+                await tester.tapAt(probe.value);
+                await tester.pump();
+                expect(
+                  find.byType(PerformWalkthroughOverlay),
+                  findsOneWidget,
+                  reason: 'tap on the ${probe.key} opens the walkthrough',
+                );
+                expect(find.text('Middle Dance'), findsWidgets);
+                expect(
+                  _seconds(_textOf(tester, 'perform-slot-elapsed')),
+                  greaterThanOrEqualTo(before),
+                  reason: 'tap on the ${probe.key} leaves the slot timer',
+                );
+                await tester.tap(
+                  find.byKey(const ValueKey('perform-walkthrough-toggle')),
+                );
+                await tester.pumpAndSettle();
+                expect(find.byType(PerformWalkthroughOverlay), findsNothing);
+              }
+              // Control: an empty part of each edge zone still changes dance.
+              final prevZone = tester.getRect(
+                find.byKey(const ValueKey('perform-edge-prev')),
+              );
+              expect(prevZone.width, kPerformEdgeZoneWidth);
+              await tester.tapAt(
+                Offset(prevZone.center.dx, prevZone.bottom - 8),
+              );
+              await tester.pumpAndSettle();
+              expect(find.text('First Dance'), findsWidgets);
+              await tester.tap(find.byKey(const ValueKey('perform-next')));
+              await tester.pumpAndSettle();
+              final nextZone = tester.getRect(
+                find.byKey(const ValueKey('perform-edge-next')),
+              );
+              await tester.tapAt(
+                Offset(nextZone.center.dx, nextZone.bottom - 8),
+              );
+              await tester.pumpAndSettle();
+              expect(find.text('Last Dance'), findsWidgets);
+            },
+          );
+        }
+      }
+    }
   });
 }
