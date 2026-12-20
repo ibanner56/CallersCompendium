@@ -38,11 +38,22 @@ const String _presentMark = '✓';
 /// 2026-12-20, for titles and labels). A height, not a count of lines: with
 /// many move columns every column is narrow, and ordinary text (a move's name,
 /// a formation) runs to several lines without being anywhere near too tall.
-/// Two fifths leaves room on every page for the repeated heading row and at
-/// least one row of dances, both at most this tall; a larger share would cut
-/// less often but leave less of that room, a smaller one cut ordinary text in
+/// The content height is the page's less its running header and footer. Two
+/// fifths of it, or on small paper less, leaves room on every page for the
+/// repeated heading row and at least one row of dances, each at most this
+/// tall plus its padding (see [_cellMaxHeight]); a larger share would cut less
+/// often but leave less of that room, a smaller one cut ordinary text in
 /// narrow columns.
 const double _cellMaxHeightShare = 0.4;
+
+/// The tallest a cell's text may be on a page whose content (between its
+/// running header and footer) is [contentHeight] tall: two rows, the repeated
+/// heading row and one of dances, each this tall plus its padding (and a
+/// point to spare), fit in it.
+double _cellMaxHeight(double contentHeight) => math.min(
+  contentHeight * _cellMaxHeightShare,
+  contentHeight / 2 - 2 * _cellPadding - 1,
+);
 
 /// The most each column's one-line width counts for, as a share of the
 /// table's width (agent's call). A table shares out its width in proportion to
@@ -174,7 +185,20 @@ Future<Uint8List> buildProgramMatrixPdf(
           ..._matrixTable(
             context,
             pageFormat.landscape.availableWidth,
-            pageFormat.landscape.availableHeight,
+            // The content height of a page after the first, which has a
+            // running header; the first has the title and legend as well,
+            // and the table moves on from it.
+            pageFormat.landscape.availableHeight -
+                pdfMeasuredHeight(
+                  context,
+                  pdfRunningHeaderContent(title),
+                  pageFormat.landscape.availableWidth,
+                ) -
+                pdfMeasuredHeight(
+                  context,
+                  pdfPageFooterContent(labels.pageOf(1, 1)),
+                  pageFormat.landscape.availableWidth,
+                ),
             matrix,
             taxonomy,
             dialect,
@@ -202,8 +226,9 @@ Future<Uint8List> buildProgramMatrixPdf(
 }
 
 /// The matrix as a [pw.Table] at [width], then, when any text in a cell is
-/// taller than [_cellMaxHeightShare] of the page's content [height], a list
-/// that prints each such text whole, so the cut cell loses nothing.
+/// taller than [_cellMaxHeight] of the page's content [height] (between its
+/// running header and footer), a list that prints each such text whole, so
+/// the cut cell loses nothing.
 /// [context] (the [pw.MultiPage] build context) measures the cells, on a twin
 /// of the table laid out at [width].
 List<pw.Widget> _matrixTable(
@@ -358,11 +383,14 @@ List<pw.Widget> _matrixTable(
   //   itself: a line's height is its own fonts', so a line in a fallback font
   //   (Japanese after Latin) is taller than the first.
   // - A text with a letter wider than its column (a great many columns) is
-  //   clipped in the cell, as a line breaks only where a letter fits.
+  //   clipped in the cell. This compares a letter's advance, which can be a
+  //   little wider than its ink, and a line breaks where the ink fits, so a
+  //   text close to the line may print whole and still be listed: listed
+  //   twice, never lost.
   // Both are printed whole in the list under the table. A column narrower
   // than its padding lays its text out at no width, as the printed cell
   // does: measuring at a width below 0 throws.
-  final cellMaxHeight = height * _cellMaxHeightShare;
+  final cellMaxHeight = _cellMaxHeight(height);
   final twin = table(const {});
   twin.layout(context, pw.BoxConstraints(maxWidth: width));
   final widths = [

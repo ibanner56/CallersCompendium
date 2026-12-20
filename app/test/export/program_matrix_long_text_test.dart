@@ -264,6 +264,41 @@ void main() {
     }
   });
 
+  test('long texts lay out on small paper', () async {
+    // A cut cell is at most a share of the page's height between its running
+    // header and footer, so the repeated heading row and a row of dances fit
+    // together however small the paper: a share of the whole page left too
+    // little room on A6.
+    final formats = [
+      PdfPageFormat.a6,
+      PdfPageFormat.a5,
+      const PdfPageFormat(
+        4 * PdfPageFormat.inch,
+        6 * PdfPageFormat.inch,
+        marginAll: 0.25 * PdfPageFormat.inch,
+      ),
+      for (var height = 200.0; height <= 420; height += 20)
+        PdfPageFormat(height, 2 * height, marginAll: PdfPageFormat.cm),
+    ];
+    for (final format in formats) {
+      final dances = [_dance('d1', _words(300)), _dance('d2', 'Other')];
+      final matrix = buildProgramMatrix(dances);
+      await buildProgramMatrixPdf(
+        matrix,
+        taxonomy: contraTaxonomy,
+        dialect: Dialect.canonical,
+        programTitle: 'Friday Contra',
+        pageFormat: format,
+        rowBlocks: const [0, 0],
+        blockLabels: [_words(300, prefix: 'p')],
+        config: MatrixColumnConfig(
+          renames: {matrix.columns.first.moveId: _words(300, prefix: 'c')},
+        ),
+        theme: _helvetica,
+      );
+    }
+  });
+
   test('an evening of many moves adds no list', () async {
     // Twenty move columns share out the width, so every cell is narrow and
     // its ordinary text (a move's name, a formation, a title) runs to several
