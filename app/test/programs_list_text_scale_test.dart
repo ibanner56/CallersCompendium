@@ -13,10 +13,10 @@ import 'support/test_repositories.dart';
 
 final _created = DateTime.utc(2026, 1, 1);
 
-/// Twelve programs, `Program 0` to `Program 11`. With [chips], the first is a
-/// contra program, the second an English one and the third both, so the list
-/// offers its dance-type chips; the fourth has an event date, which the week
-/// strip is given to mark.
+/// Twelve programs, `Program 00` to `Program 11`, which sort in that order.
+/// With [chips], the first is a contra program, the second an English one and
+/// the third both, so the list offers its dance-type chips; the fourth has an
+/// event date, which the week strip is given to mark.
 Future<CompendiumRepositories> _seed({bool chips = false}) async {
   final repos = openTestRepositories();
   if (chips) {
@@ -46,7 +46,7 @@ Future<CompendiumRepositories> _seed({bool chips = false}) async {
     await repos.programs.create(
       Program(
         id: 'p$i',
-        title: 'Program $i',
+        title: 'Program ${'$i'.padLeft(2, '0')}',
         status: ProgramStatus.draft,
         eventDate: i == 3 ? DateTime.utc(2026, 3, 14) : null,
         slots: slots[i] ?? const [],
@@ -137,7 +137,7 @@ void main() {
       // (A full row never fits a landscape phone at this size: rows are
       // 253 dp tall there.)
       await tester.scrollUntilVisible(
-        find.widgetWithText(ProgramListTile, 'Program 0'),
+        find.widgetWithText(ProgramListTile, 'Program 00'),
         100,
         scrollable: _list,
       );
@@ -189,7 +189,8 @@ void main() {
       // tapped: its top sits below the app bar and above the window's foot.
       final bar = tester.getRect(find.byType(AppBar)).bottom;
       for (var i = 0; i < 12; i++) {
-        final row = find.widgetWithText(ProgramListTile, 'Program $i');
+        final title = 'Program ${'$i'.padLeft(2, '0')}';
+        final row = find.widgetWithText(ProgramListTile, title);
         await tester.scrollUntilVisible(row, 100, scrollable: _list);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
@@ -198,7 +199,7 @@ void main() {
           rect.top >= bar - 0.5 &&
               rect.top < window.bottom - insets.bottom - 48,
           isTrue,
-          reason: 'Program $i is at $rect, under the bar at $bar',
+          reason: '$title is at $rect, under the bar at $bar',
         );
       }
       // Nothing stays pinned: at the list's end the strip, the chips and
@@ -226,7 +227,7 @@ void main() {
     final strip = find.byKey(const ValueKey('weekday-header-strip'));
     final chips = find.byKey(const ValueKey('programs-form-filter'));
     final count = find.text('12 programs');
-    final first = find.widgetWithText(ProgramListTile, 'Program 0');
+    final first = find.widgetWithText(ProgramListTile, 'Program 00');
     // At rest: the strip, the chips, the count and the first row, in that
     // order, from just under the app bar, as before the header scrolled.
     final bar = tester.getRect(find.byType(AppBar)).bottom;
