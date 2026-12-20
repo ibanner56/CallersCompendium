@@ -1,0 +1,159 @@
+import 'dart:typed_data';
+
+import 'package:compendium_app/src/export/dance_pdf.dart';
+import 'package:compendium_app/src/export/pdf_layout_probe.dart';
+import 'package:compendium_app/src/export/program_pdf.dart';
+import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import '../support/pdf_probe.dart';
+
+/// A figure note longer than the room a page leaves for content still makes
+/// a PDF, split across pages, with every word in it (PDF-1, after #3147).
+///
+/// Before the fix such a note was a block [pw.MultiPage] could not split: one
+/// a little shorter than a whole page made it start page after page without
+/// placing it (an endless loop in a release build, where the page cap is an
+/// assert; in a test that assert throws after 20 pages, so these cases fail
+/// fast rather than hang), and one longer than a page made it throw.
+///
+/// The sweeps step the note's length through the band where that happened
+/// with the app's fonts (995 to 1060 of these words; AUD-L saw 930 to 990 of real ones), and past a page, rather
+/// than at one length tuned to today's font metrics.
+
+final _now = DateTime.utc(2026, 7, 13);
+
+/// [n] distinct words, so a dropped one can be named.
+String _note(int n) => [for (var i = 0; i < n; i++) 'w$i'].join(' ');
+
+/// A dance whose second of three moves carries a note of [noteWords] words.
+Dance _dance(int noteWords) => Dance(
+  id: 'd1',
+  title: 'Wordy Dance',
+  figures: [
+    for (var i = 0; i < 3; i++)
+      testFigure(
+        move: 'swing',
+        params: {'who': 'partners', 'beats': 8},
+        note: i == 1 ? _note(noteWords) : null,
+      ),
+  ],
+  createdAt: _now,
+  updatedAt: _now,
+  formation: const Formation(FormationShape.dupleImproper),
+);
+
+Program _program(Dance dance) => Program(
+  id: 'p1',
+  title: 'Friday Contra',
+  slots: [ProgramSlot(id: 's0', position: 0, danceId: dance.id)],
+  createdAt: _now,
+  updatedAt: _now,
+);
+
+Future<Uint8List> _programPdf(
+  Dance dance, {
+  pw.ThemeData? theme,
+  PdfLayoutProbe? probe,
+}) => buildProgramPdf(
+  _program(dance),
+  titleFor: (_) => dance.title,
+  appendDances: [(dance: dance, isAlternate: false)],
+  theme: theme,
+  layoutProbe: probe,
+);
+
+Future<Uint8List> _dancePdf(
+  Dance dance, {
+  pw.ThemeData? theme,
+  PdfLayoutProbe? probe,
+}) => buildDancePdf(
+  dance,
+  dialect: Dialect.canonical,
+  authorNames: const ['Jane Caller'],
+  formationLabel: 'Duple improper',
+  statusLabel: 'Active',
+  theme: theme,
+  layoutProbe: probe,
+);
+
+/// Every line of the card was laid out, the note's on more than one page
+/// when [spans], and the move after the note after it.
+void _expectLaidOut(PdfLayoutProbe probe, String where, {bool? spans}) {
+  for (final line in probe.lines) {
+    expect(line.page, isNotNull, reason: '$where: $line was never laid out');
+  }
+  final moves = [
+    for (final l in probe.lines)
+      if (l.kind == PdfProbeKind.move) l,
+  ];
+  expect(moves, hasLength(3), reason: where);
+  final note = probe.lines.singleWhere((l) => l.kind == PdfProbeKind.note);
+  expect(
+    moves.last.page,
+    greaterThanOrEqualTo(note.page!),
+    reason: '$where: the last move is placed after the note',
+  );
+  if (spans != null) {
+    expect(
+      _noteSpans(probe),
+      spans,
+      reason: '$where: the note ends on a later page than its move',
+    );
+  }
+}
+
+/// Whether the note ends on a later page than the move it belongs to.
+bool _noteSpans(PdfLayoutProbe probe) {
+  final lines = probe.lines;
+  final i = lines.indexWhere((l) => l.kind == PdfProbeKind.note);
+  return lines[i].page! > lines[i - 1].page!;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  for (final (name, build) in [
+    ('the set list and figures PDF', _programPdf),
+    ('the single-dance PDF', _dancePdf),
+  ]) {
+    group(name, () {
+      test('lays out a note close to a page tall', () async {
+        var spanned = 0;
+        for (var words = 900; words <= 1100; words += 10) {
+          final probe = PdfLayoutProbe();
+          await build(_dance(words), probe: probe);
+          _expectLaidOut(probe, '$words words');
+          if (_noteSpans(probe)) spanned++;
+        }
+        // Positive control: some of these notes are too tall to sit on one
+        // page with the move above them, so the sweep reached the band.
+        expect(spanned, greaterThan(0));
+      });
+
+      test('splits a note longer than a page across pages', () async {
+        final probe = PdfLayoutProbe();
+        await build(_dance(2500), probe: probe);
+        _expectLaidOut(probe, '2500 words', spans: true);
+      });
+
+      test('prints every word of a long note', () async {
+        // The plain Helvetica theme writes one word per text operator, so the
+        // PDF can be read back (`pdfText`). Its metrics differ from the app's
+        // fonts, so the sweep is wider, and runs past a page.
+        final theme = pw.ThemeData.base();
+        for (final words in [for (var w = 900; w <= 1400; w += 25) w, 2500]) {
+          final pdf = await build(_dance(words), theme: theme);
+          final printed = pdfText(pdf).split(' ').toSet();
+          final missing = [
+            for (var i = 0; i < words; i++)
+              if (!printed.contains('w$i')) 'w$i',
+          ];
+          expect(missing, isEmpty, reason: '$words words');
+        }
+      });
+    });
+  }
+}
