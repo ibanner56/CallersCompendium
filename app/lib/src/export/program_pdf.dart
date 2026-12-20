@@ -749,8 +749,8 @@ List<pw.Widget> _slotWidgets(
     );
     // Slot lines are direct `pw.Text(overflow: span)` children, spaced with
     // `SizedBox`es, so a note longer than a page runs on to the next page:
-    // a widget that cannot span (a `pw.Container`, a `pw.Row`) taller than a
-    // page would make `MultiPage` throw.
+    // inside a widget that cannot span (a `pw.Row`, a kept-together block)
+    // it would make `MultiPage` throw.
     widgets.add(pw.SizedBox(height: 2));
     widgets.add(
       pw.Text(
