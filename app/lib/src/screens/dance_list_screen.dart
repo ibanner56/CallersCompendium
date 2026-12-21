@@ -704,8 +704,8 @@ class _DanceListScreenState extends State<DanceListScreen>
       _savedLeftOutId = null;
     }
     if (widget.selectedDanceId != oldWidget.selectedDanceId &&
-        widget.selectedDanceId != _pendingNotice?.id) {
-      _pendingNotice = null;
+        widget.selectedDanceId != _savedFollowUpId) {
+      _dropPendingNotice();
     }
   }
 
@@ -1058,8 +1058,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       // Nor can a search say later whether the save it waited for is left
       // out: a notice then would be about a save long past.
       _cancelReveal();
-      _pendingNotice = null;
-      _revealOnSettle = false;
+      _dropPendingNotice();
     }
   }
 
@@ -1172,8 +1171,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       if (value) {
         // A local save still waiting on a search is not settled by online
         // results, nor later by a local search long after it.
-        _pendingNotice = null;
-        _revealOnSettle = false;
+        _dropPendingNotice();
         // Selection is a local-collection feature: do not leave a local
         // selection behind online results (N4-1).
         _selectionMode = false;
@@ -3353,6 +3351,7 @@ class _DanceListScreenState extends State<DanceListScreen>
     _revealId = leftOut ? null : danceId;
     _revealSearchesLeft = _revealSearchBudget;
     _revealOnSettle = true;
+    _savedFollowUpId = danceId;
     setState(() => _savedLeftOutId = leftOut ? danceId : null);
     _scheduleRevealIfListed();
     unawaited(_awaitSavedForAnnouncement(danceId, ++_announceGen));
@@ -3377,6 +3376,14 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// which the save can move. Cleared by a user scroll, as the reveal is.
   bool _revealOnSettle = false;
 
+  /// Bumped by [_dropPendingNotice], so a read-back in flight when the user
+  /// moved on does not arm the notice again.
+  int _noticeGen = 0;
+
+  /// The dance the last [revealDance] was about: choosing it (as the shell
+  /// does for a new dance) is not moving on from it.
+  String? _savedFollowUpId;
+
   /// Bumped by each [revealDance], so a read-back that a later save overtook
   /// is dropped.
   int _announceGen = 0;
@@ -3389,20 +3396,24 @@ class _DanceListScreenState extends State<DanceListScreen>
   Future<void> _awaitSavedForAnnouncement(String danceId, int gen) async {
     _pendingAnnouncement = null;
     _pendingNotice = null;
+    final noticeGen = _noticeGen;
     final Dance? saved;
     try {
       saved = await _repos.dances.getById(danceId);
     } catch (_) {
       // diagnostics: silent — without the read-back nothing waits for a
       // search that has seen the save: the notice is shown only if the
-      // search current at [revealDance], or the next, leaves the dance out,
-      // and is not announced.
+      // search current at [revealDance], or a later one the pending reveal
+      // waits through ([_revealSearchBudget]), leaves the dance out, and it
+      // is not announced.
       return;
     }
     if (!mounted || gen != _announceGen || saved == null) return;
     _pendingAnnouncement = saved;
-    _pendingNotice = saved;
-    _settleSavedNotice();
+    if (noticeGen == _noticeGen) {
+      _pendingNotice = saved;
+      _settleSavedNotice();
+    }
     _announceSavedLeftOutIfSettled();
   }
 
@@ -3469,8 +3480,16 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// still to be decided applies.
   void _dropSavedFollowUp() {
     _cancelReveal();
+    _dropPendingNotice();
+  }
+
+  /// Drops the notice still to be decided for the dance just saved, and the
+  /// scroll that would follow it, including a read-back still in flight
+  /// ([_noticeGen]), which would otherwise arm them again.
+  void _dropPendingNotice() {
     _pendingNotice = null;
     _revealOnSettle = false;
+    _noticeGen++;
   }
 
   /// Whether the last completed search knew of [danceId] and left it out.
@@ -4865,7 +4884,7 @@ class _DanceListScreenState extends State<DanceListScreen>
               widget.onSelectDance!(entry.dance.id);
             }
           : () {
-              _pendingNotice = null;
+              _dropPendingNotice();
               setState(() => _savedLeftOutId = null);
               _pushDanceDetail(entry.dance.id);
             },
