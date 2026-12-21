@@ -88,7 +88,7 @@ A backup holds **everything** you've built, including:
   including fields marked **Include in sharing** off, along with where each
   dance was imported from.
 - All your programs, with their [slots](./glossary.md#slot),
-  [alternates](./glossary.md#alt), event details, pay, Perform dialect,
+  [alternates](./glossary.md#alt-alternate), event details, pay, Perform dialect,
   which dances you've marked as performed, and which programs you've
   [archived](./programs.md#create-and-manage-programs).
 - The dances and programs in **Recently deleted**, so you can still restore

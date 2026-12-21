@@ -8,7 +8,7 @@ Looking for a dance figure instead? The app's own [Glossary](#glossary)
 describes the figures that come with the app, in your own dialect. See
 [Glossary and Custom Figures](./custom-figures.md).
 
-## Alt
+## Alt (alternate)
 
 Short for *alternate*. An **alt** is a backup dance attached to a [slot](#slot)
 in a [program](#program) — a second choice you can swap in on the night if the
@@ -84,7 +84,7 @@ The list, on each [dance](#dance), of the [programs](#program) that count as
 calling it, most recent first — so you can see when you last called it. The same history
 feeds the ×N call count, the **Last called** sort, and the **Calling
 history** filter. Settings decide what counts — for example, whether every
-program counts or only slots you have marked performed; an [alt](#alt) counts
+program counts or only slots you have marked performed; an [alt](#alt-alternate) counts
 only once you mark it performed.
 See [Programs & matrix](./programs.md#track-what-you-have-called).
 
@@ -283,7 +283,7 @@ changes meter has a different count in each) and played once or twice.
 
 An ordered set list for one event — a Saturday dance, a weekend, or a one-off
 gig. Its individual entries are [slots](#slot), and a backup choice on a slot is
-an [alt](#alt).
+an [alt](#alt-alternate).
 
 ## Program template
 
@@ -341,7 +341,7 @@ call buttons. See
 ## Slot
 
 A single position in a [program](#program) — usually one [dance](#dance), but it
-can also hold free text (a break, an announcement) or carry an [alt](#alt) as a
+can also hold free text (a break, an announcement) or carry an [alt](#alt-alternate) as a
 backup choice.
 
 ## Snippet
