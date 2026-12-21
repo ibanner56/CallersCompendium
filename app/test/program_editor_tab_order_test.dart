@@ -2,6 +2,7 @@
 // completely before the other, and the slot list walks each row's controls
 // left to right before the next row.
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,6 +108,17 @@ Future<List<String>> _cycle(WidgetTester tester, {bool reverse = false}) async {
     if (reverse) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     await tester.pump();
     if (FocusManager.instance.primaryFocus == start) return stops;
+    final box = FocusManager.instance.primaryFocus?.context?.findRenderObject();
+    if (box is RenderBox && box is! RenderView) {
+      final window = tester.view.physicalSize;
+      // A stop covering the window shows no focus ring (the ring layer skips
+      // it), so it is a stop the keyboard user cannot see.
+      expect(
+        box.size.width * box.size.height,
+        lessThan(window.width * window.height * 0.5),
+        reason: 'stop ${stops.length} covers the window: $stops',
+      );
+    }
     stops.add(_where());
   }
   fail('Tab never returned to the title field: $stops');
