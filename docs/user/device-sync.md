@@ -581,11 +581,15 @@ figures in your dances once: some roll aways, a star promenade whose center was
 written in its note, every English set, and an English turn single whose note
 said how it ends facing. It shares the dances it tidied with your other devices,
 so a device still on version 0.11 may ask you to **Choose which version to
-keep** for each of them. Choose **Keep all from the other device**, or, when
-only one dance is waiting, choose **Another device** and then **Keep selected**.
-Keeping the version from the older device undoes the update's tidying on every
-device, and it isn't done again. Updating every device first avoids the
-question.
+keep** for each of them, even where the two versions look the same there. Keep
+the other device's version: choose **Keep all from the other device**, or, when
+only one item is waiting, **Another device**, then **Keep selected**. **Keep all
+from the other device** fills in every item waiting, so check any other item
+before you choose **Keep selected**. If you keep the older device's version
+instead, a star promenade's center and a turn single's end facing go back into
+their notes, and a roll away from The Caller's Box in which one dancer stays put
+reads as a half sashay again; the update doesn't tidy them a second time.
+Updating every device first avoids the question.
 
 A dance in an English country dance or square formation (such as duple minor, a
 three-couple longways set or a square), or one whose phrases are named, reaches a

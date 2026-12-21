@@ -18,6 +18,20 @@ void main() {
       jsonDecode(File('lib/l10n/app_$locale.arb').readAsStringSync())
           as Map<String, dynamic>;
 
+  // "Réglages" before a menu arrow (any space, ▸, › or >) or as "les
+  // Réglages", and "Diagnostics" after one, in French.
+  final frSettingsPath = RegExp(
+    r'Réglages[\s\u00a0\u202f]*[▸›>]|\bles Réglages\b',
+  );
+  final frDiagnosticsPath = RegExp(r'[▸›>][\s\u00a0\u202f]*Diagnostics\b');
+  // French keys that name the system's Settings, which Apple's French calls
+  // Réglages: the macOS menu item and the iPhone's Settings app.
+  const frSystemSettings = {
+    'menuSettings',
+    'importScanCameraOff',
+    'figureTextSheetCameraOff',
+  };
+
   // Locale -> pattern -> the wording that replaces it. Matched,
   // case-sensitively, against every value.
   final retired = <String, Map<RegExp, String>>{
@@ -45,12 +59,12 @@ void main() {
       // One apostrophe: the typographic one most strings already used.
       RegExp(r"[A-Za-zÀ-ÿ]'[A-Za-zÀ-ÿ]"): '’',
       RegExp(r'liste de sets'): 'liste de danses',
-      // A path into Settings names the tab and section as the app shows
-      // them: Paramètres (navSettings, settingsTitle) and Diagnostic
-      // (settingsDiagnosticsTitle). "Réglages…" on its own is the macOS
-      // menu item, and "l’app Réglages" the iPhone's own Settings app.
-      RegExp(r'Réglages ▸|\bles Réglages\b'): 'Paramètres ▸ …',
-      RegExp(r'▸ Diagnostics\b'): 'Paramètres ▸ Diagnostic',
+      // A path into this app's Settings names the tab and section as the
+      // app shows them: Paramètres (navSettings, settingsTitle) and
+      // Diagnostic (settingsDiagnosticsTitle). The keys in
+      // [frSystemSettings] name the system's own Réglages and are skipped.
+      frSettingsPath: 'Paramètres ▸ …',
+      frDiagnosticsPath: 'Paramètres ▸ Diagnostic',
     },
     'ja': {RegExp(r'休憩'): 'ブレイク'},
   };
@@ -165,6 +179,7 @@ void main() {
       'dans Réglages ▸ Collection',
       'Vos figures par défaut dans les Réglages',
       '(Paramètres ▸ Diagnostics)',
+      'Réglages\u00a0▸ Général',
     ],
     'ja': ['休憩を挿入'],
   };
@@ -236,6 +251,12 @@ void main() {
         // Product names keep their straight apostrophe in every language.
         final value = _words(raw).replaceAll("Caller's", 'Caller');
         patterns.forEach((pattern, use) {
+          if (locale == 'fr' &&
+              frSystemSettings.contains(key) &&
+              (identical(pattern, frSettingsPath) ||
+                  identical(pattern, frDiagnosticsPath))) {
+            return;
+          }
           for (final m in pattern.allMatches(value)) {
             if (locale == 'de' &&
                 sentenceInitial.containsKey(key) &&
