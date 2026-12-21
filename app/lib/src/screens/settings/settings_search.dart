@@ -37,6 +37,7 @@ class SettingsSearchEntry {
     this.aliases,
     this.groups = const [],
     this.heading,
+    this.detail,
     this.rowKey,
     this.visible,
     this.revealAlignment = 0.2,
@@ -81,6 +82,12 @@ class SettingsSearchEntry {
   /// heading, or that sits under none. A result names it after its section
   /// where another row of that section reads the same ([resultSubtitle]).
   final String Function(AppLocalizations l10n)? heading;
+
+  /// The row's own subtitle, as an existing ARB string, for a row that shares
+  /// its title with another row of its section under the same heading (the
+  /// two Custom Figures rows in Glossary, which have none to tell them apart;
+  /// maintainer, #3157). A result shows it where it would show [heading].
+  final String Function(AppLocalizations l10n)? detail;
 
   /// The key of the row's widget, for a row whose title is not the only text
   /// in its pane that reads [label] (a share field named like a card field,
@@ -729,6 +736,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'glossary.manageCustomFigures',
     SettingsSection.glossary,
     (l) => l.settingsExperimentalCustomFiguresManageTitle,
+    detail: (l) => l.settingsExperimentalCustomFiguresManageSubtitle,
     rowKey: 'glossary-custom-figures-open',
     keywords: ['edit figures', 'manage figures'],
   ),
@@ -1396,7 +1404,7 @@ List<SettingsSearchEntry> searchSettings(
   TextDirection direction = TextDirection.ltr,
 }) {
   final section = settingsSectionLabelOf(l10n, entry.section);
-  final heading = entry.heading?.call(l10n);
+  final heading = (entry.heading ?? entry.detail)?.call(l10n);
   if (heading == null || !_labelIsShared(l10n, entry)) {
     return (shown: section, spoken: section);
   }
