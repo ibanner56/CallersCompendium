@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart';
@@ -1945,6 +1946,93 @@ void main() {
       },
     );
 
+    // FIX-A (screenshot review, 2026-12-21): the search after the save can
+    // finish after the editor closes. The list it reveals into is then the
+    // one from before the save, which still holds the dance, so the notice
+    // must wait for a search that has seen the save.
+    for (final size in const [Size(1400, 700), Size(400, 800)]) {
+      testWidgets('an edit that takes the open dance out says so when the '
+          'search after the save is slow (${size.width.toInt()} wide)', (
+        tester,
+      ) async {
+        final db = openWidgetTestDatabase();
+        final dances = _HeldSearchDances(db);
+        final repos = CompendiumRepositories(
+          db,
+          shippedTaxonomies.anyForm,
+          taxonomyForForm: shippedTaxonomies.forForm,
+          dances: dances,
+        );
+        await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+        await repos.dances.create(_dance(id: 'd2', title: 'Aa Dance 2'));
+        await _pumpShell(tester, repos, size: size);
+        await tester.pumpAndSettle();
+        await searchFor(tester, 'Dance');
+        await tester.tap(_listRow('d1'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const ValueKey('edit-dance')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey('title-field')),
+          'Zz Renamed',
+        );
+        dances.hold();
+        await tester.tap(find.byKey(const ValueKey('save-dance')));
+        // Not pumpAndSettle: the held search's progress bar never settles.
+        await _pumpWhileEditorOpen(tester);
+        if (size.width < 600) {
+          await tester.pageBack();
+          await _pumpFrames(tester);
+        }
+        expect(dances.held, isNonZero);
+        expect(find.byType(DanceEditorScreen), findsNothing);
+        dances.release();
+        await tester.pumpAndSettle();
+
+        expect(_listRow('d1'), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(notice),
+            matching: find.textContaining('Zz Renamed'),
+          ),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('an edit that keeps the dance listed after a slow search '
+        'gets no notice', (tester) async {
+      final db = openWidgetTestDatabase();
+      final dances = _HeldSearchDances(db);
+      final repos = CompendiumRepositories(
+        db,
+        shippedTaxonomies.anyForm,
+        taxonomyForForm: shippedTaxonomies.forForm,
+        dances: dances,
+      );
+      await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance');
+      await tester.tap(_listRow('d1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('edit-dance')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Aa Dance renamed',
+      );
+      dances.hold();
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await _pumpWhileEditorOpen(tester);
+      expect(dances.held, isNonZero);
+      dances.release();
+      await tester.pumpAndSettle();
+      expect(_listRow('d1'), findsOneWidget);
+      expect(find.byKey(notice), findsNothing);
+    });
+
     testWidgets('a duplicate opened on a phone still says when an edit takes '
         'it out', (tester) async {
       // Duplicate replaces the dance's page with the copy's, which must keep
@@ -2004,3 +2092,81 @@ final Finder _sortMenu = find.descendant(
   of: find.byType(CollectionSortMenuButton),
   matching: find.byType(PopupMenuButton<Object>),
 );
+
+/// Pumps fake-clock frames until the dance editor has closed, or fails.
+Future<void> _pumpWhileEditorOpen(WidgetTester tester) async {
+  for (var i = 0; i < 50; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (find.byType(DanceEditorScreen).evaluate().isEmpty) {
+      return _pumpFrames(tester);
+    }
+  }
+  fail('the dance editor did not close');
+}
+
+/// Lets a route transition finish on the fake clock without settling.
+Future<void> _pumpFrames(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// A [DanceRepository] whose searches, once [hold] is called, wait until
+/// [release], so a test can finish a save before the search after it.
+class _HeldSearchDances extends DanceRepository {
+  _HeldSearchDances(CompendiumDatabase db)
+    : super(
+        db,
+        shippedTaxonomies.anyForm,
+        taxonomyForForm: shippedTaxonomies.forForm,
+      );
+
+  Completer<void>? _gate;
+
+  /// Searches that waited on the gate since the last [hold].
+  int held = 0;
+
+  void hold() {
+    _gate = Completer<void>();
+    held = 0;
+  }
+
+  void release() {
+    final gate = _gate;
+    _gate = null;
+    gate?.complete();
+  }
+
+  @override
+  Future<List<String>> search(
+    DanceFilter filter, {
+    SearchSort sort = SearchSort.title,
+    SortDirection? direction,
+    Dialect? dialect,
+    SearchEnrichment? enrichment,
+    bool ignoreLeadingArticles = false,
+    String? callerFilter,
+    bool performedOnly = false,
+    bool requireEventDate = false,
+    CallingHistoryTracking tracking = CallingHistoryTracking.defaults,
+    String? currentProgramId,
+  }) async {
+    if (_gate case final gate?) {
+      held++;
+      await gate.future;
+    }
+    return super.search(
+      filter,
+      sort: sort,
+      direction: direction,
+      dialect: dialect,
+      enrichment: enrichment,
+      ignoreLeadingArticles: ignoreLeadingArticles,
+      callerFilter: callerFilter,
+      performedOnly: performedOnly,
+      requireEventDate: requireEventDate,
+      tracking: tracking,
+      currentProgramId: currentProgramId,
+    );
+  }
+}
