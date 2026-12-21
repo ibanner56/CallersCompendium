@@ -79,9 +79,11 @@ void main() {
     fetches = _Fetches();
     final stamp = DateTime.utc(2026);
     // The dance's own credit: a re-import keeps it, so the preview shows it.
+    // ignore: unused_result
     await repos.choreographers.upsert(
       Choreographer(id: 'own-author', name: 'Own Author'),
     );
+    // ignore: unused_result
     await repos.choreographers.upsert(
       Choreographer(id: 'own-interpreter', name: 'Own Interpreter'),
     );
@@ -149,10 +151,7 @@ void main() {
           body: Builder(
             builder: (context) => TextButton(
               key: const ValueKey('open-reimport'),
-              onPressed: () => coordinator.open(
-                context,
-                targetDetail,
-              ),
+              onPressed: () => coordinator.open(context, targetDetail),
               child: const Text('open'),
             ),
           ),
@@ -239,54 +238,57 @@ void main() {
     );
   });
 
-  testWidgets('the archive re-import preview shows the dance\'s own authors and '
-      'interpreters, not the file\'s', (tester) async {
-    final payload = encodeArchive(
-      CompendiumArchive(
-        exportedAt: DateTime.utc(2026),
-        choreographers: [
-          Choreographer(id: 'file-author', name: 'File Author'),
-          Choreographer(id: 'file-interpreter', name: 'File Interpreter'),
-        ],
-        dances: [
-          Dance(
-            id: 'file-dance',
-            title: 'A1 Reel',
-            authorIds: const ['file-author'],
-            interpreterIds: const ['file-interpreter'],
-            figures: [
-              testFigure(move: customMove, params: {'text': 'new'}),
-            ],
-            createdAt: DateTime.utc(2026),
-            updatedAt: DateTime.utc(2026),
-          ),
-        ],
-      ),
-    );
-    await pumpHost(tester, picker: () async => payload);
-    await tester.tap(find.byKey(const ValueKey('open-reimport')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('reimport-source-json')));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'the archive re-import preview shows the dance\'s own authors and '
+    'interpreters, not the file\'s',
+    (tester) async {
+      final payload = encodeArchive(
+        CompendiumArchive(
+          exportedAt: DateTime.utc(2026),
+          choreographers: [
+            Choreographer(id: 'file-author', name: 'File Author'),
+            Choreographer(id: 'file-interpreter', name: 'File Interpreter'),
+          ],
+          dances: [
+            Dance(
+              id: 'file-dance',
+              title: 'A1 Reel',
+              authorIds: const ['file-author'],
+              interpreterIds: const ['file-interpreter'],
+              figures: [
+                testFigure(move: customMove, params: {'text': 'new'}),
+              ],
+              createdAt: DateTime.utc(2026),
+              updatedAt: DateTime.utc(2026),
+            ),
+          ],
+        ),
+      );
+      await pumpHost(tester, picker: () async => payload);
+      await tester.tap(find.byKey(const ValueKey('open-reimport')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('reimport-source-json')));
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
-    expect(find.textContaining('File Author'), findsNothing);
-    expect(find.textContaining('File Interpreter'), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('dance-detail-authors')),
-        matching: find.textContaining('Own Author'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('dance-detail-interpreters')),
-        matching: find.textContaining('Own Interpreter'),
-      ),
-      findsOneWidget,
-    );
-  });
+      expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
+      expect(find.textContaining('File Author'), findsNothing);
+      expect(find.textContaining('File Interpreter'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('dance-detail-authors')),
+          matching: find.textContaining('Own Author'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('dance-detail-interpreters')),
+          matching: find.textContaining('Own Interpreter'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('re-importing an English dance from a contra source says it '
       'becomes contra and loses its Barnes reference and Starts improper '

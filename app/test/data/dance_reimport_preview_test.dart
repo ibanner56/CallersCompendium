@@ -1,4 +1,5 @@
 import 'package:compendium_app/src/data/dance_reimport.dart';
+import 'package:compendium_app/src/search/dance_detail_data.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,13 +18,27 @@ void main() {
         updatedAt: now,
       );
 
-      final preview = reimportPreviewData(incoming).dance;
+      final target = DanceDetailData(
+        dance: incoming,
+        authorNames: const ['Own Author'],
+        interpreterNames: const ['Own Interpreter'],
+        tagNames: const [],
+        customFields: const [],
+        relatedDanceTitles: const {},
+        sourcesById: const {},
+        crossRefLinker: DanceTitleLinker.build(const [], excludeId: 'd1'),
+      );
+      final data = reimportPreviewData(incoming, target: target);
+      final preview = data.dance;
 
       expect(preview.composedOn, isNull);
       expect(preview.interpretedOn, isNull);
       // Fields a re-import may take are still previewed.
       expect(preview.title, 'Incoming');
       expect(preview.form, DanceForm.ecd);
+      // The credit names are the target's: a re-import keeps them.
+      expect(data.authorNames, ['Own Author']);
+      expect(data.interpreterNames, ['Own Interpreter']);
     },
   );
 }

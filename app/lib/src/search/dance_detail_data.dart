@@ -43,8 +43,12 @@ class DanceDetailData {
     required this.crossRefLinker,
   });
 
-  /// This data with [authorNames] in place of its own; every other field kept.
-  DanceDetailData withAuthorNames(List<String> authorNames) => DanceDetailData(
+  /// This data with [authorNames] and [interpreterNames] in place of its own;
+  /// every other field kept.
+  DanceDetailData withCredit({
+    required List<String> authorNames,
+    required List<String> interpreterNames,
+  }) => DanceDetailData(
     dance: dance,
     difficultyLevel: difficultyLevel,
     authorNames: authorNames,

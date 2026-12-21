@@ -28,7 +28,7 @@ enum _ReimportSource { callersBox, contraDb, link, json }
 /// message; anything else is an unexpected failure.
 Future<DanceDetailData?> selectReimportDance(
   BuildContext context, {
-  required Dance target,
+  required DanceDetailData target,
   required CompendiumRepositories repos,
   required OnlineSearchService callersBox,
   required OnlineSearchService contraDb,
@@ -63,7 +63,7 @@ Future<DanceDetailData?> selectReimportDance(
     final payload = await picker();
     if (payload == null) return null;
     final plan = await planSingleDanceJson(repos, payload);
-    return reimportPreviewData(plan.draft.dance);
+    return reimportPreviewData(plan.draft.dance, target: target);
   }
 
   OnlineSearchService serviceFor(OnlineSource online) =>
@@ -74,7 +74,7 @@ Future<DanceDetailData?> selectReimportDance(
     final link = await showDialog<_ReimportLink>(
       context: context,
       builder: (context) => _ReimportLinkDialog(
-        initialSource: _onlineSourceOf(target.provenance?.source),
+        initialSource: _onlineSourceOf(target.dance.provenance?.source),
       ),
       animationStyle: AppMotion.styleFor(context),
     );
@@ -94,7 +94,9 @@ Future<DanceDetailData?> selectReimportDance(
         : OnlineSource.contraDb;
     final results = await _attributed(
       online,
-      () => serviceFor(online).search(OnlineSearchQuery(title: target.title)),
+      () => serviceFor(
+        online,
+      ).search(OnlineSearchQuery(title: target.dance.title)),
     );
     if (!context.mounted) return null;
     if (results.isEmpty) {
@@ -156,11 +158,13 @@ Future<DanceDetailData?> selectReimportDance(
     () => serviceFor(selected.source).loadPreview(repos, selected),
   );
   rejectFigurelessReimport(preview.plan);
-  // A re-import keeps the dance's authors (`withReimportedChoreography`), so
-  // the preview names none, as it did before online previews named the
-  // record's author and as [reimportPreviewData] does: the record's would
-  // read as a credit the re-import applies.
-  return preview.detail.withAuthorNames(const []);
+  // A re-import keeps the dance's credit (`withReimportedChoreography`), so
+  // the preview shows the target's authors and interpreters, never the
+  // record's: those would read as a credit the re-import applies.
+  return preview.detail.withCredit(
+    authorNames: target.authorNames,
+    interpreterNames: target.interpreterNames,
+  );
 }
 
 /// Runs [request] against [source], re-labelling a generic fetch failure (a
@@ -378,7 +382,7 @@ class DanceReimportCoordinator {
     try {
       final preview = await selectReimportDance(
         context,
-        target: target.dance,
+        target: target,
         repos: repos,
         callersBox: callersBox,
         contraDb: contraDb,
