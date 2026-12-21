@@ -139,6 +139,7 @@ class DanceListScreen extends StatefulWidget {
     this.onRecentlyDeleted,
     this.onSelectOnlineDance,
     this.selectedOnlineId,
+    this.onOnlineSearchOff,
     this.callersBoxOnline,
     this.contraDbOnline,
     this.csvExportDelivery = const CsvExportDelivery(),
@@ -182,6 +183,11 @@ class DanceListScreen extends StatefulWidget {
   /// Id of the currently previewed online result, for row highlighting in
   /// split-pane mode. Has no effect when [onSelectOnlineDance] is null.
   final String? selectedOnlineId;
+
+  /// Called when the user turns online search off, so an owner showing an
+  /// online result's preview ([onSelectOnlineDance]) can take it away with
+  /// the results it came from.
+  final VoidCallback? onOnlineSearchOff;
 
   /// The Caller's Box online search + direct-import service. Injected in tests
   /// with a seam-backed instance; defaults to a network-backed [CallersBoxOnline].
@@ -1176,6 +1182,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       }
     } else {
       _runSearch();
+      widget.onOnlineSearchOff?.call();
     }
   }
 

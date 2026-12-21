@@ -1683,7 +1683,13 @@ void main() {
 
     expect(row, findsNothing);
     expect(find.byKey(const ValueKey('import-dance')), findsNothing);
-    expect(find.textContaining('Money Musk'), findsNothing);
+    // Only the search field still says Money Musk: the pane does not.
+    expect(
+      find.textContaining('Money Musk').evaluate().where(
+        (e) => e.findAncestorWidgetOfExactType<DanceListScreen>() == null,
+      ),
+      isEmpty,
+    );
   });
 
   group('rotation across the split-pane breakpoint (issue #895)', () {
