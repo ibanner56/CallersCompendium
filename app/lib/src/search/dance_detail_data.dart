@@ -43,6 +43,24 @@ class DanceDetailData {
     required this.crossRefLinker,
   });
 
+  /// This data with [authorNames] in place of its own; every other field kept.
+  DanceDetailData withAuthorNames(List<String> authorNames) => DanceDetailData(
+    dance: dance,
+    difficultyLevel: difficultyLevel,
+    authorNames: authorNames,
+    interpreterNames: interpreterNames,
+    tagNames: tagNames,
+    tags: tags,
+    choreographersById: choreographersById,
+    tagsById: tagsById,
+    customFieldsById: customFieldsById,
+    customFields: customFields,
+    relatedDanceTitles: relatedDanceTitles,
+    tombstonedRelatedDanceIds: tombstonedRelatedDanceIds,
+    sourcesById: sourcesById,
+    crossRefLinker: crossRefLinker,
+  );
+
   final Dance dance;
   final DifficultyLevel? difficultyLevel;
   final List<String> authorNames;

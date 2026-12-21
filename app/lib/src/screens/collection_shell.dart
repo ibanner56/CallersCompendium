@@ -385,8 +385,9 @@ class _CollectionShellState extends State<CollectionShell> {
     });
   }
 
-  /// Online search was turned off: a preview of one of its results goes with
-  /// the results. A re-import preview, opened from a local dance, stays.
+  /// The list left online search ([DanceListScreen.onOnlineSearchOff]): a
+  /// preview of one of its results goes with the results. A re-import
+  /// preview, opened from a local dance, stays.
   void _onOnlineSearchOff() {
     if (_detailMode != _DetailMode.onlinePreview || _reimportPreview != null) {
       return;

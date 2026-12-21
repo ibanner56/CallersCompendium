@@ -184,9 +184,11 @@ class DanceListScreen extends StatefulWidget {
   /// split-pane mode. Has no effect when [onSelectOnlineDance] is null.
   final String? selectedOnlineId;
 
-  /// Called when the user turns online search off, so an owner showing an
-  /// online result's preview ([onSelectOnlineDance]) can take it away with
-  /// the results it came from.
+  /// Called when the list leaves online search: the user turns it off, or a
+  /// local-only search replaces it (a followed tag, a Repertoire number, a
+  /// saved search's panel state). An owner showing an online result's preview
+  /// ([onSelectOnlineDance]) can then take it away with the results it came
+  /// from.
   final VoidCallback? onOnlineSearchOff;
 
   /// The Caller's Box online search + direct-import service. Injected in tests
@@ -724,6 +726,7 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// the local library.
   void _applyExternalTagFilter(String tagId) {
     _debounceTimer?.cancel();
+    final wasOnline = _onlineEnabled;
     setState(() {
       _followedTagId = tagId;
       _ftsScope = _localFtsScope;
@@ -738,6 +741,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       _facets.setTag(tagId, selected: true);
     });
     _runSearch();
+    if (wasOnline) widget.onOnlineSearchOff?.call();
   }
 
   @override
@@ -1621,6 +1625,7 @@ class _DanceListScreenState extends State<DanceListScreen>
     _debounceTimer?.cancel();
     _searchSeq++;
     _onlineSeq++;
+    final wasOnline = _onlineEnabled;
     setState(() {
       if (_onlineEnabled) {
         _onlineEnabled = false;
@@ -1650,6 +1655,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       _sortUserSet = true;
     });
     _runSearch();
+    if (wasOnline) widget.onOnlineSearchOff?.call();
   }
 
   /// The search on screen, as a panel state for the ⋮ menu to save. The
@@ -3716,6 +3722,7 @@ class _DanceListScreenState extends State<DanceListScreen>
     _debounceTimer?.cancel();
     _searchSeq++;
     _onlineSeq++;
+    final wasOnline = _onlineEnabled;
     setState(() {
       _ftsScope = _localFtsScope;
       _onlineEnabled = false;
@@ -3734,6 +3741,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       drillDown.applyTo(_facets, _advancedRoot);
     });
     _runSearch();
+    if (wasOnline) widget.onOnlineSearchOff?.call();
   }
 
   Future<void> _openRecentlyDeleted() async {

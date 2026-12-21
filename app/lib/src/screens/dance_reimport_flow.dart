@@ -156,7 +156,10 @@ Future<DanceDetailData?> selectReimportDance(
     () => serviceFor(selected.source).loadPreview(repos, selected),
   );
   rejectFigurelessReimport(preview.plan);
-  return preview.detail;
+  // A re-import keeps the dance's own credit (`withReimportedChoreography`),
+  // so the preview names no author, as [reimportPreviewData] does: the
+  // online record's would read as one the re-import applies.
+  return preview.detail.withAuthorNames(const []);
 }
 
 /// Runs [request] against [source], re-labelling a generic fetch failure (a
