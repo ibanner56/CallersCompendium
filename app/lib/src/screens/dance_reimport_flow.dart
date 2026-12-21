@@ -158,13 +158,10 @@ Future<DanceDetailData?> selectReimportDance(
     () => serviceFor(selected.source).loadPreview(repos, selected),
   );
   rejectFigurelessReimport(preview.plan);
-  // A re-import keeps the dance's credit (`withReimportedChoreography`), so
-  // the preview shows the target's authors and interpreters, never the
-  // record's: those would read as a credit the re-import applies.
-  return preview.detail.withCredit(
-    authorNames: target.authorNames,
-    interpreterNames: target.interpreterNames,
-  );
+  // A re-import keeps the dance's credit and its composed and interpreted
+  // dates (`withReimportedChoreography`), so the preview shows the target's,
+  // never the record's: those would read as ones the re-import applies.
+  return preview.detail.withKeptCredit(target: target);
 }
 
 /// Runs [request] against [source], re-labelling a generic fetch failure (a

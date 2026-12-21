@@ -6,6 +6,7 @@ import 'package:compendium_app/src/data/callersbox_online.dart';
 import 'package:compendium_app/src/data/contradb_online.dart';
 import 'package:compendium_app/src/data/dance_reimport.dart';
 import 'package:compendium_app/src/data/import_io.dart';
+import 'package:compendium_app/src/data/online_search.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/dance_reimport_flow.dart';
 import 'package:compendium_app/src/search/dance_detail_data.dart';
@@ -61,6 +62,71 @@ const String _contraDbHtml = '''
 </body></html>
 ''';
 
+/// The real Caller's Box service, but its preview carries the composed and
+/// interpreted years a record could send. Neither real source parses any, so
+/// this is how the online preview is shown a record whose years differ from
+/// the dance's.
+class _DatedOnline implements OnlineSearchService {
+  _DatedOnline(this._inner);
+  final CallersBoxOnline _inner;
+
+  @override
+  OnlineSource get source => _inner.source;
+
+  @override
+  Future<List<OnlineSearchResultRow>> search(OnlineSearchQuery query) =>
+      _inner.search(query);
+
+  @override
+  Future<OnlineImportResult> import(
+    CompendiumRepositories repos,
+    ImportRecordPlan plan, {
+    DateTime? now,
+    DedupeResolution? ambiguousResolution,
+    List<String> defaultTagIds = const [],
+  }) => _inner.import(
+    repos,
+    plan,
+    now: now,
+    ambiguousResolution: ambiguousResolution,
+    defaultTagIds: defaultTagIds,
+  );
+
+  @override
+  Future<OnlinePreview> loadPreview(
+    CompendiumRepositories repos,
+    OnlineSearchResultRow result, {
+    DateTime? now,
+    DedupeIndex? index,
+  }) async {
+    final p = await _inner.loadPreview(repos, result, now: now, index: index);
+    final d = p.detail;
+    return OnlinePreview(
+      result: p.result,
+      plan: p.plan,
+      detail: DanceDetailData(
+        dance: d.dance.copyWith(
+          composedOn: PartialDate(1651),
+          interpretedOn: PartialDate(1916),
+        ),
+        difficultyLevel: d.difficultyLevel,
+        authorNames: d.authorNames,
+        interpreterNames: d.interpreterNames,
+        tagNames: d.tagNames,
+        tags: d.tags,
+        choreographersById: d.choreographersById,
+        tagsById: d.tagsById,
+        customFieldsById: d.customFieldsById,
+        customFields: d.customFields,
+        relatedDanceTitles: d.relatedDanceTitles,
+        tombstonedRelatedDanceIds: d.tombstonedRelatedDanceIds,
+        sourcesById: d.sourcesById,
+        crossRefLinker: d.crossRefLinker,
+      ),
+    );
+  }
+}
+
 final AppLocalizations _l10n = lookupAppLocalizations(const Locale('en'));
 
 class _Fetches {
@@ -109,25 +175,30 @@ void main() {
     Future<String> Function(String url)? tcbJson,
     Future<String> Function(String url)? tcbSearch,
     String contraDbHtml = _contraDbHtml,
+    bool datedOnlineRecord = false,
   }) async {
     if (target != null) await repos.dances.update(target);
     final targetDetail = (await DanceDetailData.load(
       repos,
       (target ?? saved).id,
     ))!;
+    OnlineSearchService wrapOnline(CallersBoxOnline inner) =>
+        datedOnlineRecord ? _DatedOnline(inner) : inner;
     final coordinator = DanceReimportCoordinator(
       repos: repos,
       picker: picker ?? pickImportFile,
-      callersBox: CallersBoxOnline(
-        jsonFetcher: (url) async {
-          fetches.tcb.add(url);
-          return tcbJson == null ? _tcbJson() : tcbJson(url);
-        },
-        searchFetcher: (url) async {
-          fetches.searches.add(url);
-          if (tcbSearch == null) throw StateError('unexpected search');
-          return tcbSearch(url);
-        },
+      callersBox: wrapOnline(
+        CallersBoxOnline(
+          jsonFetcher: (url) async {
+            fetches.tcb.add(url);
+            return tcbJson == null ? _tcbJson() : tcbJson(url);
+          },
+          searchFetcher: (url) async {
+            fetches.searches.add(url);
+            if (tcbSearch == null) throw StateError('unexpected search');
+            return tcbSearch(url);
+          },
+        ),
       ),
       contraDb: ContraDbOnline(
         htmlFetcher: (url) async {
@@ -289,6 +360,103 @@ void main() {
       );
     },
   );
+
+  // FIX-E: a re-import never changes the composed or interpreted dates
+  // (`withReimportedChoreography`), so the preview shows the dance's own
+  // years, as its page does, and never the record's.
+  Dance datedTarget() => saved.copyWith(
+    composedOn: PartialDate(1951, 3, 4),
+    interpretedOn: PartialDate(1987),
+  );
+
+  void expectYears(String authors, String interpreters) {
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dance-detail-authors')),
+        matching: find.textContaining(authors),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dance-detail-interpreters')),
+        matching: find.textContaining(interpreters),
+      ),
+      findsOneWidget,
+    );
+  }
+
+  Future<String> datedArchive() async => encodeArchive(
+    CompendiumArchive(
+      exportedAt: DateTime.utc(2026),
+      dances: [
+        Dance(
+          id: 'file-dance',
+          title: 'A1 Reel',
+          composedOn: PartialDate(1651),
+          interpretedOn: PartialDate(1916),
+          figures: [
+            testFigure(move: customMove, params: {'text': 'new'}),
+          ],
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> openJsonPreview(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('open-reimport')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('reimport-source-json')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
+  }
+
+  testWidgets('the archive re-import preview shows the dance\'s own years, '
+      'not the file\'s', (tester) async {
+    final payload = await datedArchive();
+    await pumpHost(tester, target: datedTarget(), picker: () async => payload);
+    await openJsonPreview(tester);
+
+    expectYears('(1951)', '1987');
+    expect(find.textContaining('1651'), findsNothing);
+    expect(find.textContaining('1916'), findsNothing);
+  });
+
+  testWidgets('the online re-import preview shows the dance\'s own years, '
+      'not the record\'s', (tester) async {
+    await pumpHost(tester, target: datedTarget(), datedOnlineRecord: true);
+    await openLinkDialog(tester);
+    await fetchLink(tester, '1605');
+
+    expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
+    expectYears('(1951)', '1987');
+    expect(find.textContaining('1651'), findsNothing);
+    expect(find.textContaining('1916'), findsNothing);
+  });
+
+  testWidgets('a dance with no years shows none in the archive preview, '
+      'though the file has them', (tester) async {
+    final payload = await datedArchive();
+    await pumpHost(tester, picker: () async => payload);
+    await openJsonPreview(tester);
+
+    expect(find.textContaining('1651'), findsNothing);
+    expect(find.textContaining('1916'), findsNothing);
+    expectYears('Own Author', 'Own Interpreter');
+  });
+
+  testWidgets('a dance with no years shows none in the online preview, '
+      'though the record has them', (tester) async {
+    await pumpHost(tester, datedOnlineRecord: true);
+    await openLinkDialog(tester);
+    await fetchLink(tester, '1605');
+
+    expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
+    expect(find.textContaining('1651'), findsNothing);
+    expect(find.textContaining('1916'), findsNothing);
+  });
 
   testWidgets('re-importing an English dance from a contra source says it '
       'becomes contra and loses its Barnes reference and Starts improper '
