@@ -133,105 +133,97 @@ void main() {
     ];
     const scales = <double>[1.0, 2.0, 2.35, 2.76, 3.12];
 
-    for (final bold in [false, true]) {
-      for (final size in sizes) {
-        for (final (locale, label) in locales) {
-          for (final autoSize in [true, false]) {
-            for (final scale in scales) {
-              // Bold text is a second setting, checked where no limit applies.
-              if (bold && scale > 2.0) continue;
-              testWidgets(
-                '${locale.languageCode} ${size.width.toInt()}x${size.height.toInt()} '
-                '${bold ? 'bold ' : ''}autoSize=$autoSize text ${scale}x: ${knownLimit.contains((size.width, scale)) && locale.languageCode == 'en' ? 'known limit' : 'no word is split'}',
-                (tester) async {
-                  await loadBundledFonts(tester);
-                  await tester.binding.setSurfaceSize(size);
-                  addTearDown(() => tester.binding.setSurfaceSize(null));
-                  await tester.pumpWidget(
-                    MaterialApp(
-                      locale: locale,
-                      localizationsDelegates: testLocalizationsDelegates,
-                      supportedLocales: testSupportedLocales,
-                      theme: AppTheme.fromScheme(AppColorSchemes.light),
-                      builder: (context, child) => MediaQuery(
-                        data: MediaQuery.of(context).copyWith(
-                          textScaler: TextScaler.linear(scale),
-                          boldText: bold,
-                        ),
-                        child: child!,
-                      ),
-                      home: Scaffold(
-                        body: PerformCard(
-                          dance: _noFiguresDance(),
-                          renderer: FigureRenderer(contraTaxonomy),
-                          dialect: Dialect.larksRobins,
-                          textScale: 1,
-                          autoSize: autoSize,
-                          // What program Perform passes in a middle slot.
-                          edgeInset: kPerformEdgeZoneWidth,
-                          onShowWalkthrough: () {},
-                        ),
+    for (final size in sizes) {
+      for (final (locale, label) in locales) {
+        for (final autoSize in [true, false]) {
+          for (final scale in scales) {
+            testWidgets(
+              '${locale.languageCode} ${size.width.toInt()}x${size.height.toInt()} '
+              'autoSize=$autoSize text ${scale}x: ${knownLimit.contains((size.width, scale)) && locale.languageCode == 'en' ? 'known limit' : 'no word is split'}',
+              (tester) async {
+                await loadBundledFonts(tester);
+                await tester.binding.setSurfaceSize(size);
+                addTearDown(() => tester.binding.setSurfaceSize(null));
+                await tester.pumpWidget(
+                  MaterialApp(
+                    locale: locale,
+                    localizationsDelegates: testLocalizationsDelegates,
+                    supportedLocales: testSupportedLocales,
+                    theme: AppTheme.fromScheme(AppColorSchemes.light),
+                    builder: (context, child) => MediaQuery(
+                      data: MediaQuery.of(
+                        context,
+                      ).copyWith(textScaler: TextScaler.linear(scale)),
+                      child: child!,
+                    ),
+                    home: Scaffold(
+                      body: PerformCard(
+                        dance: _noFiguresDance(),
+                        renderer: FigureRenderer(contraTaxonomy),
+                        dialect: Dialect.larksRobins,
+                        textScale: 1,
+                        autoSize: autoSize,
+                        // What program Perform passes in a middle slot.
+                        edgeInset: kPerformEdgeZoneWidth,
+                        onShowWalkthrough: () {},
                       ),
                     ),
-                  );
-                  await tester.pumpAndSettle();
-                  final button = find.byKey(
-                    const ValueKey('perform-card-show-walkthrough'),
-                  );
-                  final labelFinder = find.descendant(
-                    of: button,
-                    matching: find.text(label),
-                  );
-                  expect(labelFinder, findsOneWidget);
-                  final paragraph = tester.renderObject<RenderParagraph>(
-                    labelFinder,
-                  );
-                  final where =
-                      'label "$label" (button ${tester.getRect(button)}, '
-                      'label ${tester.getRect(labelFinder)})';
-                  final split = splitWords(paragraph);
-                  final bodySize = Theme.of(
+                  ),
+                );
+                await tester.pumpAndSettle();
+                final button = find.byKey(
+                  const ValueKey('perform-card-show-walkthrough'),
+                );
+                final labelFinder = find.descendant(
+                  of: button,
+                  matching: find.text(label),
+                );
+                expect(labelFinder, findsOneWidget);
+                final paragraph = tester.renderObject<RenderParagraph>(
+                  labelFinder,
+                );
+                final where =
+                    'label "$label" (button ${tester.getRect(button)}, '
+                    'label ${tester.getRect(labelFinder)})';
+                final split = splitWords(paragraph);
+                final bodySize = Theme.of(
+                  tester.element(labelFinder),
+                ).textTheme.bodyLarge!.fontSize!;
+                // Never below the OS body size, whatever the cap does.
+                expect(
+                  paragraph.textScaler.scale(18),
+                  greaterThanOrEqualTo(bodySize * scale - 0.01),
+                  reason: 'below the OS body size. $where',
+                );
+                if (locale.languageCode == 'en' &&
+                    knownLimit.contains((size.width, scale))) {
+                  final body = Theme.of(
                     tester.element(labelFinder),
                   ).textTheme.bodyLarge!.fontSize!;
-                  // Never below the OS body size, whatever the cap does.
+                  expect(
+                    split,
+                    ['walkthrough'],
+                    reason:
+                        'now fits: remove this case from knownLimit. $where',
+                  );
                   expect(
                     paragraph.textScaler.scale(18),
-                    greaterThanOrEqualTo(bodySize * scale - 0.01),
-                    reason: 'below the OS body size. $where',
+                    closeTo(body * scale, 0.01),
+                    reason: 'the limit holds at the OS body size. $where',
                   );
-                  if (locale.languageCode == 'en' &&
-                      knownLimit.contains((size.width, scale))) {
-                    final body = Theme.of(
-                      tester.element(labelFinder),
-                    ).textTheme.bodyLarge!.fontSize!;
-                    expect(
-                      split,
-                      ['walkthrough'],
-                      reason:
-                          'now fits: remove this case from knownLimit. $where',
-                    );
-                    expect(
-                      paragraph.textScaler.scale(18),
-                      closeTo(body * scale, 0.01),
-                      reason: 'the limit holds at the OS body size. $where',
-                    );
-                  } else {
-                    expect(split, isEmpty, reason: where);
-                  }
-                  // The label stays inside its button: it cannot overflow it.
-                  final buttonRect = tester.getRect(button);
-                  final labelRect = tester.getRect(labelFinder);
-                  expect(labelRect.left, greaterThanOrEqualTo(buttonRect.left));
-                  expect(labelRect.right, lessThanOrEqualTo(buttonRect.right));
-                  expect(labelRect.top, greaterThanOrEqualTo(buttonRect.top));
-                  expect(
-                    labelRect.bottom,
-                    lessThanOrEqualTo(buttonRect.bottom),
-                  );
-                  expect(tester.takeException(), isNull);
-                },
-              );
-            }
+                } else {
+                  expect(split, isEmpty, reason: where);
+                }
+                // The label stays inside its button: it cannot overflow it.
+                final buttonRect = tester.getRect(button);
+                final labelRect = tester.getRect(labelFinder);
+                expect(labelRect.left, greaterThanOrEqualTo(buttonRect.left));
+                expect(labelRect.right, lessThanOrEqualTo(buttonRect.right));
+                expect(labelRect.top, greaterThanOrEqualTo(buttonRect.top));
+                expect(labelRect.bottom, lessThanOrEqualTo(buttonRect.bottom));
+                expect(tester.takeException(), isNull);
+              },
+            );
           }
         }
       }

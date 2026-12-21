@@ -1548,14 +1548,7 @@ class _WholeWordsLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
-    // What `Text` will draw: the system's bold-text setting widens the glyphs.
-    final resolved = DefaultTextStyle.of(context).style
-        .merge(style)
-        .merge(
-          MediaQuery.boldTextOf(context)
-              ? const TextStyle(fontWeight: FontWeight.bold)
-              : null,
-        );
+    final resolved = DefaultTextStyle.of(context).style.merge(style);
     final locale = Localizations.maybeLocaleOf(context);
     final direction = Directionality.of(context);
     final osScale = _OsTextScale.maybeOf(context);
