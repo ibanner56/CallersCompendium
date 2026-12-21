@@ -554,10 +554,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   F-18).
 - Build and Matrix tabs: icon above label while the label's line fits under
   the icon in Material's fixed 72 dp tab (to about 2.3x text); beyond that,
-  label only, each tab as tall as its label. Where a label is wider than its
-  half of the bar, the bar scrolls (`isScrollable`, start-aligned) rather than
-  fading the label. Keys, order and screen-reader names are the same either
-  way (#3152 F-19).
+  label only, each tab grown to its label with 13 dp above and below. Where a
+  label is wider than its half of the bar, the bar scrolls (`isScrollable`,
+  start-aligned) rather than fading the label. Keys, order and screen-reader
+  names are the same either way (#3152 F-19).
 - Header: event date/venue/notes; duplicate program; print/export (PDF, text);
   the event date and its Set date/Change button share a line when they fit,
   and the button drops below the date when they don't (#3152 F-17);

@@ -22,8 +22,10 @@ import '../theme/app_breakpoints.dart';
 ///
 /// Layout: a four-quadrant grid (corner / pinned column headers / pinned row
 /// headers / scrolling body) with the row- and column-header scroll positions
-/// mirrored to the body via linked [ScrollController]s, so both headers stay
-/// pinned while the body scrolls in both directions. The grid is exposed as a
+/// mirrored to the body's (horizontally through a linked [ScrollController],
+/// vertically from the body's scroll notifications), so both headers stay
+/// pinned while the body scrolls in both directions. The legend above the
+/// grid is not pinned: it scrolls away first (#3152). The grid is exposed as a
 /// semantic table: header cells are flagged headers and every data cell
 /// announces `<dance>, <move>: present/not present[, introduced here]`
 /// `[, dance's first figure]`, or `<dance>, <move>: no structured figures`

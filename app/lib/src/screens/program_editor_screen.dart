@@ -4192,11 +4192,13 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
   /// The Build and Matrix tabs (#3152 F-19). Each shows its icon above its
   /// label while the label's line fits under the icon in the fixed 72 dp tab
   /// that Material gives an icon-and-text tab. When it doesn't (from about
-  /// 2.3x text), the icons go and each tab is as tall as its label, so the
-  /// label is not cut by the bar or crossed by the selected-tab underline,
-  /// and the matrix keeps the height the icons took. When a label is wider
-  /// than its half of the bar, the bar scrolls and each tab is as wide as its
-  /// label, rather than fading the label at the tab's edge.
+  /// 2.3x text), the icons go and each tab grows to fit its label, with the
+  /// same 13 dp above and below it as at 1x, so the label is not cut by the
+  /// bar or crossed by the selected-tab underline. Without the icons the bar
+  /// is 26 dp shorter than an icon-and-label tab of that label, room the
+  /// matrix keeps. When a label is wider than its half of the bar, the bar
+  /// scrolls and each tab is as wide as its label, rather than fading the
+  /// label at the tab's edge.
   TabBar _buildTabBar(AppLocalizations l10n) {
     final theme = Theme.of(context);
     final scaler = MediaQuery.textScalerOf(context);
