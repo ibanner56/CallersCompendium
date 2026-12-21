@@ -138,7 +138,7 @@ def test_require_available_fails_unavailable_gate() -> None:
 
 def test_toolchain_steps_use_pinned_fvm_commands() -> None:
     toolchain_steps = [step for step in preflight.STEPS if not step.fast]
-    assert len(toolchain_steps) == 14
+    assert len(toolchain_steps) == 15
     for step in toolchain_steps:
         assert step.needs_binary == "fvm", step.name
         assert all(command[0] == "fvm" for command in step.commands), step.name
@@ -369,7 +369,12 @@ def test_every_test_run_names_its_failing_tests() -> None:
     # (which name failures themselves): they appear here for the part of the
     # suite they run alone. Positive control: the steps that run tests at all.
     assert wrapped == {
-        "licence-notices", "core-tests", "rubric-tests", "app-tests", "server-tests"
+        "licence-notices",
+        "core-tests",
+        "rubric-tests",
+        "app-tests",
+        "app-week-strip-tz",
+        "server-tests",
     }, wrapped
 
 
@@ -439,6 +444,27 @@ def test_app_core_and_server_tests_run_behind_utc() -> None:
             preflight.run_command = real
         assert status == "ok", (name, status)
         assert seen == [{"TZ": preflight.TEST_TZ}], (name, seen)
+
+
+def test_the_week_strip_runs_in_a_zone_with_daylight_saving_in_ci_and_here() -> None:
+    """The main suites run in a zone with no clock change, so the week strip's
+    daylight-saving test (#3155) has its own run, in the same zone and on the
+    same file in `_checks.yml` and in preflight."""
+    (step,) = [step for step in preflight.STEPS if step.name == "app-week-strip-tz"]
+    zone = dict(step.env).get("TZ")
+    assert zone == "America/New_York", step.env
+    assert zone != preflight.TEST_TZ
+    (command,) = step.commands
+    test_file = command[-1]
+    assert test_file == "test/widgets/weekday_header_strip_test.dart", command
+    job = workflow_jobs((WORKFLOWS / "_checks.yml").read_text(encoding="utf-8"))[
+        "app-tests"
+    ]
+    (ci,) = [s for s in re.split(r"\n      - ", job) if test_file in s]
+    assert f"          TZ: {zone}" in ci.splitlines(), ci
+    assert "working-directory: app" in ci.splitlines()[1:3] or "working-directory: app" in ci, ci
+    # It runs after the main suite, not instead of it.
+    assert job.index("run_app_tests_with_coverage.py") < job.index(test_file)
 
 
 def test_ci_runs_the_server_suite_behind_utc() -> None:
