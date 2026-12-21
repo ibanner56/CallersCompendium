@@ -4732,4 +4732,114 @@ void main() {
       expect(find.textContaining('Contra ·'), findsNothing);
     });
   });
+
+  // #3154: in program Perform the left and right 56 dp are edge hit zones that
+  // change dance; the no-figures Show walkthrough button must sit clear of both.
+  group('Show walkthrough button clears the edge zones', () {
+    const sizes = <Size>[
+      Size(360, 780),
+      Size(390, 844),
+      Size(1024, 768),
+      Size(1400, 2400),
+    ];
+    for (final size in sizes) {
+      for (final autoSize in [true, false]) {
+        for (final scale in [1.0, 2.0, 3.12]) {
+          testWidgets('middle slot ${size.width.toInt()}x${size.height.toInt()} '
+              'autoSize=$autoSize text ${scale}x', (tester) async {
+            final data = await _dataWith([
+              _dance(id: 'd1', title: 'First Dance'),
+              _dance(
+                id: 'd2',
+                title: 'Middle Dance',
+              ).copyWith(figures: const [], walkthrough: 'Slow circle left'),
+              _dance(id: 'd3', title: 'Last Dance'),
+            ]);
+            await _pumpProgram(
+              tester,
+              surfaceSize: size,
+              autoSize: autoSize,
+              systemTextScale: scale,
+              data: data,
+              program: _program([
+                _slot(id: 's1', position: 0, danceId: 'd1'),
+                _slot(id: 's2', position: 1, danceId: 'd2'),
+                _slot(id: 's3', position: 2, danceId: 'd3'),
+              ]),
+            );
+            await tester.tap(find.byKey(const ValueKey('perform-next')));
+            await tester.pumpAndSettle();
+            await tester.pump(const Duration(seconds: 5));
+            final button = find.byKey(
+              const ValueKey('perform-card-show-walkthrough'),
+            );
+            expect(button, findsOneWidget);
+            // A long card scrolls, so bring the button on screen to tap it.
+            // At the largest text the wrapped button is taller than the
+            // viewport, so bring its icon, not its middle, on screen.
+            final icon = find.descendant(
+              of: button,
+              matching: find.byIcon(Icons.menu_book_outlined),
+            );
+            await tester.ensureVisible(icon);
+            await tester.pump();
+            final rect = tester.getRect(button);
+            final probeY = tester.getCenter(icon).dy;
+            // Neither end of the button is inside an edge zone.
+            expect(rect.left, greaterThanOrEqualTo(kPerformEdgeZoneWidth));
+            expect(
+              rect.right,
+              lessThanOrEqualTo(size.width - kPerformEdgeZoneWidth),
+            );
+            final probes = <String, Offset>{
+              'icon': tester.getCenter(icon),
+              'left end': Offset(rect.left + 2, probeY),
+              'right end': Offset(rect.right - 2, probeY),
+            };
+            for (final probe in probes.entries) {
+              final before = _seconds(_textOf(tester, 'perform-slot-elapsed'));
+              expect(before, greaterThanOrEqualTo(5), reason: probe.key);
+              await tester.tapAt(probe.value);
+              await tester.pump();
+              expect(
+                find.byType(PerformWalkthroughOverlay),
+                findsOneWidget,
+                reason:
+                    'tap on the ${probe.key} at ${probe.value} (button $rect) opens the walkthrough',
+              );
+              expect(find.text('Middle Dance'), findsWidgets);
+              expect(
+                _seconds(_textOf(tester, 'perform-slot-elapsed')),
+                greaterThanOrEqualTo(before),
+                reason: 'tap on the ${probe.key} leaves the slot timer',
+              );
+              await tester.tap(
+                find.byKey(const ValueKey('perform-walkthrough-close')),
+              );
+              await tester.pumpAndSettle();
+              expect(find.byType(PerformWalkthroughOverlay), findsNothing);
+            }
+            // Control: an empty part of each edge zone still changes dance.
+            final prevZone = tester.getRect(
+              find.byKey(const ValueKey('perform-edge-prev')),
+            );
+            expect(prevZone.width, kPerformEdgeZoneWidth);
+            await tester.tapAt(Offset(prevZone.center.dx, prevZone.bottom - 8));
+            await tester.pumpAndSettle();
+            expect(find.text('First Dance'), findsWidgets);
+            expect(find.text('Middle Dance'), findsNothing);
+            await tester.tap(find.byKey(const ValueKey('perform-next')));
+            await tester.pumpAndSettle();
+            final nextZone = tester.getRect(
+              find.byKey(const ValueKey('perform-edge-next')),
+            );
+            await tester.tapAt(Offset(nextZone.center.dx, nextZone.bottom - 8));
+            await tester.pumpAndSettle();
+            expect(find.text('Last Dance'), findsWidgets);
+            expect(find.text('Middle Dance'), findsNothing);
+          });
+        }
+      }
+    }
+  });
 }
