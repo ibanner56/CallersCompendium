@@ -14,9 +14,10 @@ import '../test_package_root.dart';
 /// [kFigureSnippetSignatureVersion] (#3161).
 ///
 /// A user's snippet library stores step descriptions under these keys, and
-/// `WalkthroughSnippetLibrary.fromJson` migrates stored keys
+/// `WalkthroughSnippetLibrary.fromJson` migrates stored snippet keys
 /// ([migrateFigureSnippetSignature]) only when the stored version differs from
-/// the current one. A key that changes without a version bump therefore
+/// the current one (it migrates conflict keys on every load, which is why a
+/// current key must migrate to itself). A key that changes without a version bump therefore
 /// silently orphans every snippet saved under it: #2881 (a roll away gained
 /// `where`) and #2886 (a balance gained `formation`) did exactly that in
 /// v1.0.0-beta.
@@ -50,9 +51,11 @@ import '../test_package_root.dart';
 /// the taxonomy now seeds. A change to what the editor seeds (an
 /// `entryDefault`) changes no stored figure, so it changes no pinned key:
 /// the new seeded figures are reported as not pinned, and regenerating
-/// re-bases the move on them. A change to a `defaultValue` changes what an
-/// unstated param means, so it changes the key of `bare` (and of any pinned
-/// figure that leaves the param out) and fails.
+/// re-bases the move on them (dropping the figures seeded before, which
+/// narrows what is pinned for that move). A change to the `defaultValue` of a
+/// param that joins the key at its new value changes what an unstated param
+/// means, so it changes the key of `bare` (and of any pinned figure that
+/// leaves the param out) and fails.
 ///
 /// The figures are built from the taxonomy alone, in a fixed order, so they
 /// are deterministic. They state one param at a time, so the rules that need a
@@ -74,6 +77,9 @@ import '../test_package_root.dart';
 ///   UPDATE_SNIPPET_KEYS=1 fvm dart test test/snippet/snippet_key_pin_test.dart)
 /// ```
 ///
+/// It refuses when the baseline is missing or unreadable (restore it from
+/// git; `UPDATE_SNIPPET_KEYS=new` starts one from nothing, checking nothing).
+///
 /// It is allowed only (a) together with a bump of
 /// [kFigureSnippetSignatureVersion] and a key migration in
 /// [migrateFigureSnippetSignature], or (b) to add a template that is new and
@@ -81,7 +87,9 @@ import '../test_package_root.dart';
 /// changed. While the version is unchanged the regenerate run refuses if any
 /// pinned figure's key changed; after a bump it refuses unless
 /// [migrateFigureSnippetSignature] maps every pinned figure's key to its new
-/// one.
+/// one, and refuses a split (one old key whose figures now need several),
+/// which no migration can carry and which needs a skip rule or the
+/// maintainer.
 const _baselinePath = 'test/snippet/fixtures/snippet_keys.json';
 
 /// The switch that re-records [_baselinePath]. Its own name, not the
@@ -100,7 +108,7 @@ const _howToChange =
     '`$_updateVariable=1 dart test test/snippet/snippet_key_pin_test.dart`. '
     'Regenerating without a version bump is allowed only to add a template '
     'that is new and has no stored snippets, or to re-base a move whose '
-    'seeded (entry) params changed; it refuses while any pinned key differs.';
+    'seeded (entry) params changed; it refuses while any pinned key differs. A split (one stored key whose figures now need several keys) cannot be migrated: keep the old key or ask the maintainer.';
 
 /// The values of [candidates] that [spec] accepts, that differ from
 /// [current] and that are not [ParamVocab.unspecified], in order: values a
@@ -233,7 +241,11 @@ String? _keyOf(Taxonomy taxonomy, String moveId, Map<String, Object?> params) =>
 List<String> _labelsOf(Taxonomy taxonomy, String moveId) {
   final entry = taxonomy.entryParams(moveId);
   final effective = taxonomy.effectiveParams(
-    testFigure(move: moveId, params: entry),
+    invalidTestFigure(
+      move: moveId,
+      params: entry,
+      reason: 'the seeded figure, pinned even if the taxonomy rejects it',
+    ),
   );
   final def = taxonomy.resolve(moveId)!;
   final labels = ['bare', 'entry'];
@@ -338,6 +350,25 @@ List<String> _unmigratedKeys(_Pins pinned) => [
               '(want $now)',
 ];
 
+/// Each old key whose pinned figures now need different keys, as
+/// `old → new1 | new2 (form/id/label, …)`: a split that no one-to-one
+/// [migrateFigureSnippetSignature] can carry.
+List<String> _splitKeys(_Pins pinned) {
+  final news = <String, Map<String, List<String>>>{};
+  for (final r in _rebuilt(pinned)) {
+    if (r.old case final old?) {
+      if (r.now case final now?) {
+        ((news[old] ??= {})[now] ??= []).add(r.where);
+      }
+    }
+  }
+  return [
+    for (final MapEntry(key: old, value: byNew) in news.entries)
+      if (byNew.length > 1)
+        '$old → ${byNew.entries.map((e) => '${e.key} (${e.value.join(', ')})').join(' | ')}',
+  ];
+}
+
 /// Each representative the taxonomy builds now that [pinned] does not hold,
 /// as `form/id/label`, marked `(re-based)` where the move is pinned but its
 /// seeded params changed.
@@ -378,99 +409,147 @@ String _encode(int version, _Pins pins) =>
       },
     })}\n';
 
-void main() {
-  test(
-    'every shipped template keeps its pinned walkthrough-snippet key',
-    () async {
-      final file = File(p.join(await packageRootPath(), _baselinePath));
-      final current = _currentPins();
+/// [file] decoded, or a failure that says the baseline is unreadable.
+Map<String, Object?> _readBaseline(File file) {
+  try {
+    final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+    _decodePins(json['keys']);
+    return json;
+  } on Object catch (error) {
+    fail(
+      '$_baselinePath is not a readable snippet-key baseline ($error). '
+      'Restore it from git rather than deleting it: regenerating checks the '
+      'new keys against it.',
+    );
+  }
+}
 
-      if (Platform.environment[_updateVariable] == '1') {
-        final old = file.existsSync()
-            ? jsonDecode(file.readAsStringSync()) as Map<String, Object?>
-            : null;
-        if (old != null && old['version'] != kFigureSnippetSignatureVersion) {
-          final unmigrated = _unmigratedKeys(_decodePins(old['keys']));
-          expect(
-            unmigrated,
-            isEmpty,
-            reason:
-                'Refusing to regenerate $_baselinePath: after the bump to '
-                'snippet-key version $kFigureSnippetSignatureVersion, '
-                'migrateFigureSnippetSignature does not map these stored keys '
-                'to their new ones, so snippets saved under them would be '
-                'orphaned. Add the migration first.\n$_howToChange',
-          );
-        } else if (old != null) {
-          final changed = _changedKeys(_decodePins(old['keys']));
-          expect(
-            changed,
-            isEmpty,
-            reason:
-                'Refusing to regenerate $_baselinePath: these keys changed '
-                'while kFigureSnippetSignatureVersion is still '
-                '$kFigureSnippetSignatureVersion.\n$_howToChange',
-          );
-        }
-        file.writeAsStringSync(
-          _encode(kFigureSnippetSignatureVersion, current),
+void main() {
+  test('every shipped template keeps its pinned walkthrough-snippet key', () async {
+    final file = File(p.join(await packageRootPath(), _baselinePath));
+    final current = _currentPins();
+
+    final update = Platform.environment[_updateVariable];
+    if (update == '1' || update == 'new') {
+      final old = file.existsSync() ? _readBaseline(file) : null;
+      if (old == null && Platform.environment[_updateVariable] != 'new') {
+        fail(
+          '$_baselinePath is missing. Restore it from git: regenerating '
+          'checks the new keys against it, and without it nothing is '
+          'checked. To start a baseline from nothing, which no stored key '
+          'can be checked against, set $_updateVariable=new.',
         );
       }
+      if (old != null && old['version'] != kFigureSnippetSignatureVersion) {
+        final splits = _splitKeys(_decodePins(old['keys']));
+        expect(
+          splits,
+          isEmpty,
+          reason:
+              'Refusing to regenerate $_baselinePath: these stored keys '
+              'now split into several, and a migration maps one key to one '
+              'key, so it cannot carry every figure stored under them. Keep '
+              'the old key (a "joins only while stated" skip rule in '
+              'figureSnippetSignature) or take the split to the maintainer: '
+              'snippets stored under the old key would apply to only one of '
+              'the new ones.',
+        );
+        final unmigrated = _unmigratedKeys(_decodePins(old['keys']));
+        expect(
+          unmigrated,
+          isEmpty,
+          reason:
+              'Refusing to regenerate $_baselinePath: after the bump to '
+              'snippet-key version $kFigureSnippetSignatureVersion, '
+              'migrateFigureSnippetSignature does not map these stored keys '
+              'to their new ones, so snippets saved under them would be '
+              'orphaned. Add the migration first.\n$_howToChange',
+        );
+      } else if (old != null) {
+        final changed = _changedKeys(_decodePins(old['keys']));
+        expect(
+          changed,
+          isEmpty,
+          reason:
+              'Refusing to regenerate $_baselinePath: these keys changed '
+              'while kFigureSnippetSignatureVersion is still '
+              '$kFigureSnippetSignatureVersion.\n$_howToChange',
+        );
+      }
+      file.writeAsStringSync(_encode(kFigureSnippetSignatureVersion, current));
+    }
 
-      final baseline =
-          jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
-      final pinned = _decodePins(baseline['keys']);
+    final baseline = _readBaseline(file);
+    final pinned = _decodePins(baseline['keys']);
 
-      expect(
-        baseline['version'],
-        kFigureSnippetSignatureVersion,
-        reason:
-            'kFigureSnippetSignatureVersion is $kFigureSnippetSignatureVersion '
-            'but $_baselinePath pins version ${baseline['version']}. After a '
-            'version bump, make sure migrateFigureSnippetSignature maps every '
-            'old key to its new one, then regenerate the baseline with '
-            '`$_updateVariable=1 dart test test/snippet/snippet_key_pin_test.dart`.',
-      );
+    expect(
+      baseline['version'],
+      kFigureSnippetSignatureVersion,
+      reason:
+          'kFigureSnippetSignatureVersion is $kFigureSnippetSignatureVersion '
+          'but $_baselinePath pins version ${baseline['version']}. After a '
+          'version bump, make sure migrateFigureSnippetSignature maps every '
+          'old key to its new one, then regenerate the baseline with '
+          '`$_updateVariable=1 dart test test/snippet/snippet_key_pin_test.dart`.',
+    );
 
-      final changed = _changedKeys(pinned);
-      expect(
-        changed,
-        isEmpty,
-        reason:
-            '${changed.length} walkthrough-snippet key(s) changed under '
-            'snippet-key version $kFigureSnippetSignatureVersion:\n'
-            '${changed.join('\n')}\n\n$_howToChange',
-      );
+    final changed = _changedKeys(pinned);
+    expect(
+      changed,
+      isEmpty,
+      reason:
+          '${changed.length} walkthrough-snippet key(s) changed under '
+          'snippet-key version $kFigureSnippetSignatureVersion:\n'
+          '${changed.join('\n')}\n\n$_howToChange',
+    );
 
-      final unpinned = _unpinned(pinned, current);
-      expect(
-        unpinned,
-        isEmpty,
-        reason:
-            '${unpinned.length} representative figure(s) of shipped templates '
-            'have no pinned walkthrough-snippet key in $_baselinePath:\n'
-            '${unpinned.join('\n')}\n\nNo pinned key changed. A template that '
-            'is new has no stored snippets, and a "(re-based)" figure is one '
-            'the editor now seeds in place of a pinned one, which keeps its '
-            'key; pin them by regenerating: `$_updateVariable=1 dart test '
-            'test/snippet/snippet_key_pin_test.dart` (which refuses while any '
-            'pinned key differs).',
-      );
-    },
-  );
+    // Conflict keys are migrated on every load, whatever their version, so
+    // the migration must leave every current key as it is.
+    final remapped = [
+      for (final moves in current.values)
+        for (final pin in moves.values)
+          for (final key in pin.keys.values)
+            if (key != null && migrateFigureSnippetSignature(key) != key)
+              '$key → ${migrateFigureSnippetSignature(key)}',
+    ];
+    expect(
+      remapped,
+      isEmpty,
+      reason:
+          'migrateFigureSnippetSignature changes these current keys. '
+          'WalkthroughSnippetLibrary.fromJson migrates conflict keys on '
+          'every load, so it would re-key conflicts stored at the current '
+          'version.',
+    );
+
+    final unpinned = _unpinned(pinned, current);
+    expect(
+      unpinned,
+      isEmpty,
+      reason:
+          '${unpinned.length} representative figure(s) of shipped templates '
+          'have no pinned walkthrough-snippet key in $_baselinePath:\n'
+          '${unpinned.join('\n')}\n\nNo pinned key changed. A template or a '
+          'value that is new has no stored snippets, and a "(re-based)" figure is one '
+          'the editor now seeds in place of a pinned one, which keeps its '
+          'key; pin them by regenerating: `$_updateVariable=1 dart test '
+          'test/snippet/snippet_key_pin_test.dart` (which refuses while any '
+          'pinned key differs).',
+    );
+  });
 
   test('the pin covers every dance form that ships a taxonomy', () {
     // A guard on the enumeration itself: a form whose own taxonomy the loop
     // skipped would be pinned by nothing and fail nothing.
     final current = _currentPins();
-    expect(current.keys.toSet(), {
-      for (final form in DanceForm.values)
-        if (shippedTaxonomies.ownTaxonomy(form) != null) form.name,
-    });
+    // Named, not derived from the loop's own condition, so a form that
+    // stopped shipping its taxonomy fails here.
+    expect(current.keys.toSet(), {'contra', 'ecd', 'square'});
     for (final MapEntry(key: form, value: moves) in current.entries) {
       expect(moves, isNotEmpty, reason: '$form pins no template');
     }
     expect(current['contra'], contains('balance'));
     expect(current['ecd'], contains('ecd_balance'));
+    expect(current['square'], contains('sq_balance'));
   });
 }
