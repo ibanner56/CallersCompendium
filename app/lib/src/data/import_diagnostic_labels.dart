@@ -59,6 +59,8 @@ const Set<String> mappedImportIssueCodes = {
   'cc_user_field_key_adjusted',
   'cc_user_field_label_missing',
   'contradb_figures_unreadable',
+  'csv_becket_assumed_cw',
+  'csv_value_kept_in_notes',
   'dance_organiser_events_skipped',
   'dance_organiser_events_unreadable',
   'dance_organiser_form_undecided',
@@ -167,6 +169,14 @@ String? _localizedImportIssue(AppLocalizations l10n, ImportIssue issue) {
       return l10n.importIssueUsrTermsSkipped;
     case 'callersbox_direction_unmapped':
       return l10n.importIssueDirectionUnmapped;
+    case 'csv_becket_assumed_cw':
+      return l10n.importIssueBecketAssumedClockwise;
+    case 'csv_value_kept_in_notes':
+      return switch (data['column']) {
+        final int column when column > 0 =>
+          l10n.importIssueCsvValueKeptInNotesColumn(column),
+        _ => l10n.importIssueCsvValueKeptInNotes,
+      };
     case 'callersbox_formation_unclassified':
     case 'contradb_formation_unclassified':
     case 'contradb_html_formation_unclassified':

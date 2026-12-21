@@ -4128,17 +4128,17 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$programs programmes',
       one: '$programs programme',
     );
-    return 'Sauvegarde du $date : $_temp0, $_temp1, $size Mo';
+    return 'Sauvegarde du $date : $_temp0, $_temp1, $size';
   }
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'Ce fichier ne peut pas être restauré : il a échoué au contrôle de sécurité, il est donc peut-être endommagé ou a été modifié après son export ($size Mo). Choisissez un autre fichier.';
+    return 'Ce fichier ne peut pas être restauré : il a échoué au contrôle de sécurité, il est donc peut-être endommagé ou a été modifié après son export ($size). Choisissez un autre fichier.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'Ce fichier ne peut pas être restauré : ce n’est pas une sauvegarde que cette application sait lire ($size Mo). Choisissez un autre fichier.';
+    return 'Ce fichier ne peut pas être restauré : ce n’est pas une sauvegarde que cette application sait lire ($size). Choisissez un autre fichier.';
   }
 
   @override
@@ -7640,7 +7640,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String performPlannedSplit(int planned, int walkthrough, int dance) {
-    return 'prévu $planned min ($walkthrough:$dance)';
+    return 'prévu $planned min ($walkthrough + $dance)';
   }
 
   @override
@@ -9243,6 +9243,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get importIssueDirectionUnmapped =>
       'Une direction Becket n’a pas été reconnue ; sens horaire par défaut.';
+
+  @override
+  String get importIssueBecketAssumedClockwise =>
+      'Une formation Becket n’indiquait pas son sens de rotation ; lue comme sens horaire (CW).';
+
+  @override
+  String get importIssueCsvValueKeptInNotes =>
+      'Une valeur n’entrait pas dans son champ ; elle a été conservée dans les notes d’appel.';
+
+  @override
+  String importIssueCsvValueKeptInNotesColumn(int column) {
+    return 'La valeur de la colonne $column n’entrait pas dans son champ ; elle a été conservée dans les notes d’appel.';
+  }
 
   @override
   String get importIssueFormationUnclassified =>
@@ -15317,7 +15330,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get exportCsvDialogMessage =>
-      'Enregistrez le fichier ou partagez-le avec une autre app. Il s’ouvre dans Excel, Numbers, LibreOffice ou Google Sheets.';
+      'Choisissez comment fournir ce fichier de tableur. Il s’ouvre dans Excel, Numbers, LibreOffice ou Google Sheets.';
 
   @override
   String get exportCsvSavedGeneric => 'Tableur enregistré.';

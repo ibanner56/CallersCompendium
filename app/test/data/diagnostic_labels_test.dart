@@ -389,6 +389,8 @@ void main() {
       'cc_user_field_key_adjusted',
       'cc_user_field_label_missing',
       'contradb_figures_unreadable',
+      'csv_becket_assumed_cw',
+      'csv_value_kept_in_notes',
       'dance_organiser_events_skipped',
       'dance_organiser_events_unreadable',
       'dance_organiser_form_undecided',
@@ -426,6 +428,7 @@ void main() {
         'contradb_param_unmapped' => {'param': 'hand'},
         'cc_new_level' => {'level': 'Easy/Intermediate'},
         'archive_entries_unreadable' => {'count': 2},
+        'csv_value_kept_in_notes' => {'column': 3},
         'archive_custom_field_key_conflict' => {
           'label': 'Tempo',
           'key': 'tempo_2',
@@ -448,6 +451,26 @@ void main() {
         // match and this assertion could not fail.
         expect(msg, isNot(startsWith(l10n.importIssueGeneric)), reason: code);
       }
+    });
+
+    // Fix-B item 3: the CSV "kept in the calling notes" row said only "This
+    // item was imported with a note."
+    test('a CSV value kept in the notes names its column', () {
+      ImportIssue issue(Map<String, Object?> data) => ImportIssue(
+        severity: ImportIssueSeverity.warning,
+        code: 'csv_value_kept_in_notes',
+        message: 'diagnostic english',
+        data: data,
+      );
+      final withColumn = importIssueMessage(l10n, issue({'column': 3}));
+      expect(withColumn, isNot(startsWith(l10n.importIssueGeneric)));
+      expect(withColumn, contains('3'));
+      expect(withColumn.toLowerCase(), contains('calling notes'));
+      // Without a column it is still specific, and says nothing false.
+      final without = importIssueMessage(l10n, issue(const {}));
+      expect(without, isNot(startsWith(l10n.importIssueGeneric)));
+      expect(without, isNot(contains('3')));
+      expect(without.toLowerCase(), contains('calling notes'));
     });
 
     // #3119: only the count reaches the screen, and without one the generic

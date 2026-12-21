@@ -4088,17 +4088,17 @@
   "@backupReplaceAllDataAction": {
     "x-sourceSha256": "b8667a4cafecbe0b101c651e98c27c2c2a8d7bf668b95aa6038f07629029bb39"
   },
-  "backupFileSummary": "Back-up van {date}: {dances, plural, one {{dances} dans} other {{dances} dansen}}, {programs, plural, one {{programs} programma} other {{programs} programma's}}, {size} MB",
+  "backupFileSummary": "Back-up van {date}: {dances, plural, one {{dances} dans} other {{dances} dansen}}, {programs, plural, one {{programs} programma} other {{programs} programma's}}, {size}",
   "@backupFileSummary": {
-    "x-sourceSha256": "d3ca7f78a56484717b1cbd4241cfaccd2f4218c5a2fa31aef25f4a04498a15f6"
+    "x-sourceSha256": "6360742966013d9dacabc20b93dbe12d629cb458a69f89a83aa877814b0af0b0"
   },
-  "backupFileIntegrityFailed": "Dit bestand kan niet worden hersteld: het is niet door de veiligheidscontrole gekomen, dus het is mogelijk beschadigd of na het exporteren gewijzigd ({size} MB). Kies een ander bestand.",
+  "backupFileIntegrityFailed": "Dit bestand kan niet worden hersteld: het is niet door de veiligheidscontrole gekomen, dus het is mogelijk beschadigd of na het exporteren gewijzigd ({size}). Kies een ander bestand.",
   "@backupFileIntegrityFailed": {
-    "x-sourceSha256": "0925ef51c867c1042c35f39077329c89d15207d03abc95555874ec079076ce81"
+    "x-sourceSha256": "7360af3cd84b675c8426af41154fa726f325c7b6980e2a3bd62634cf2deebda0"
   },
-  "backupFileUnreadable": "Dit bestand kan niet worden hersteld: het is geen back-up die deze app kan lezen ({size} MB). Kies een ander bestand.",
+  "backupFileUnreadable": "Dit bestand kan niet worden hersteld: het is geen back-up die deze app kan lezen ({size}). Kies een ander bestand.",
   "@backupFileUnreadable": {
-    "x-sourceSha256": "77b823d126099d3a43b363e7ffb9b97bf81f6b0ece2db31ce000268d829be829"
+    "x-sourceSha256": "654c0a766863878cc79b731ff397d2fdca4b2ecbd4f3a1e6002c2d521994afea"
   },
   "backupFileClearAction": "Wissen",
   "@backupFileClearAction": {
@@ -7338,9 +7338,9 @@
   "@performIndividualTimingSemantic": {
     "x-sourceSha256": "c6ce3b32275707f6ac8ea7b7435ae7b506f755786c7605751fecd1018539e918"
   },
-  "performPlannedSplit": "gepland {planned} min ({walkthrough}:{dance})",
+  "performPlannedSplit": "gepland {planned} min ({walkthrough} + {dance})",
   "@performPlannedSplit": {
-    "x-sourceSha256": "f00ce488a307637ede1d33c0e91658a79b9b0b960eb86ac8aa541367cd79684b"
+    "x-sourceSha256": "190de91bab1de6736f037fdd70e8a3c11378544359cd019343e8b3bff3615621"
   },
   "performDanceStartUnused": "Doorloop klaar — start de dans",
   "@performDanceStartUnused": {
@@ -8809,6 +8809,18 @@
   "importIssueDirectionUnmapped": "Een Becket-richting werd niet herkend; standaard met de klok mee.",
   "@importIssueDirectionUnmapped": {
     "x-sourceSha256": "055717da02ed80a5a6563dcf6ff6cdbbe571b4a6cadea1549b53c6d88c973d32"
+  },
+  "importIssueBecketAssumedClockwise": "Een Becket-formatie gaf geen draairichting aan; gelezen als met de klok mee (CW).",
+  "@importIssueBecketAssumedClockwise": {
+    "x-sourceSha256": "70ddb797b49a1841c46de06daf699759b1aa7ee493bfc0b2b40a9002613bceb3"
+  },
+  "importIssueCsvValueKeptInNotes": "Een waarde paste niet in zijn veld; hij is bewaard in de callnotities.",
+  "@importIssueCsvValueKeptInNotes": {
+    "x-sourceSha256": "9b650ee997060aa050cd0956fa9cb10707d6fd6abc61ddafdd3640e0dc3a9858"
+  },
+  "importIssueCsvValueKeptInNotesColumn": "De waarde in kolom {column} paste niet in zijn veld; hij is bewaard in de callnotities.",
+  "@importIssueCsvValueKeptInNotesColumn": {
+    "x-sourceSha256": "021f1903f9d1ddde4f39472a765a2641d488ac265671e872db5b5e0744e2543c"
   },
   "importIssueFormationUnclassified": "Een formatie kon niet worden herkend; bewaard als detail bij “other”.",
   "@importIssueFormationUnclassified": {
@@ -14334,9 +14346,9 @@
   "@exportCsvDialogTitle": {
     "x-sourceSha256": "a19ee99914fc3af962c373f12347b3a2d21f397831952733044bcd9ea3fd5cf1"
   },
-  "exportCsvDialogMessage": "Sla het bestand op of deel het met een andere app. Het opent in Excel, Numbers, LibreOffice of Google Sheets.",
+  "exportCsvDialogMessage": "Kies hoe je dit spreadsheetbestand wilt leveren. Het opent in Excel, Numbers, LibreOffice of Google Sheets.",
   "@exportCsvDialogMessage": {
-    "x-sourceSha256": "d43a42b985681b87e305a0ef9ff710eae9c12dba40ea1ca888deb98c29b621ae"
+    "x-sourceSha256": "8774de6760f8d51390cc8e99f2b349fe4737e6410f2be6e73158de0cee88cb14"
   },
   "exportCsvSavedGeneric": "Spreadsheet opgeslagen.",
   "@exportCsvSavedGeneric": {

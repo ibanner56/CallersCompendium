@@ -811,13 +811,14 @@ set-list PDF:
 | `★` | Introduced here |
 | `▸` | Dance's first figure |
 | `✓` | Present |
+| `–` | No structured figures: a dance you have only notes for, so its empty cells mean "not transcribed", not "move absent". Shown in every move cell of that dance, and explained in the legend only when the matrix has one |
 
 The matrix covers dances only, so if your program includes notes or breaks the
 PDF says how many were left out. Hiding a column on screen is a viewing
 convenience and does not narrow the export — every move column prints.
 
 A dance title, program heading, formation or column name too long for its cell
-(more than about a third of a page tall) prints as much as fits in the grid, and
+(more than about two fifths of a page tall, or less on small paper) prints as much as fits in the grid, and
 in full in a **Shortened in the table** list under it, so no word is left out.
 So does one in a column too narrow for its letters, which happens when a matrix
 has a great many moves. A very long program title or venue line above the grid continues on

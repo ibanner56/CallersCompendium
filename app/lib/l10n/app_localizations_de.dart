@@ -4099,17 +4099,17 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$programs Programme',
       one: '$programs Programm',
     );
-    return 'Sicherung vom $date: $_temp0, $_temp1, $size MB';
+    return 'Sicherung vom $date: $_temp0, $_temp1, $size';
   }
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'Diese Datei lässt sich nicht wiederherstellen, denn sie hat die Sicherheitsprüfung nicht bestanden. Womöglich ist sie beschädigt oder wurde nach dem Export verändert ($size MB). Wähle eine andere Datei.';
+    return 'Diese Datei lässt sich nicht wiederherstellen, denn sie hat die Sicherheitsprüfung nicht bestanden. Womöglich ist sie beschädigt oder wurde nach dem Export verändert ($size). Wähle eine andere Datei.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'Diese Datei lässt sich nicht wiederherstellen, denn sie ist keine Sicherung, die diese App lesen kann ($size MB). Wähle eine andere Datei.';
+    return 'Diese Datei lässt sich nicht wiederherstellen, denn sie ist keine Sicherung, die diese App lesen kann ($size). Wähle eine andere Datei.';
   }
 
   @override
@@ -7602,7 +7602,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String performPlannedSplit(int planned, int walkthrough, int dance) {
-    return 'geplant $planned Min. ($walkthrough:$dance)';
+    return 'geplant $planned Min. ($walkthrough + $dance)';
   }
 
   @override
@@ -9206,6 +9206,19 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get importIssueDirectionUnmapped =>
       'Eine Becket-Richtung wurde nicht erkannt; Standard ist im Uhrzeigersinn.';
+
+  @override
+  String get importIssueBecketAssumedClockwise =>
+      'Eine Becket-Formation nannte keine Drehrichtung; als Uhrzeigersinn (CW) gelesen.';
+
+  @override
+  String get importIssueCsvValueKeptInNotes =>
+      'Ein Wert passte nicht in sein Feld; er wurde in den Calling-Notizen behalten.';
+
+  @override
+  String importIssueCsvValueKeptInNotesColumn(int column) {
+    return 'Der Wert in Spalte $column passte nicht in sein Feld; er wurde in den Calling-Notizen behalten.';
+  }
 
   @override
   String get importIssueFormationUnclassified =>
@@ -15250,7 +15263,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exportCsvDialogMessage =>
-      'Speichere die Datei oder teile sie mit einer anderen App. Sie lässt sich in Excel, Numbers, LibreOffice oder Google Sheets öffnen.';
+      'Wähle, wie diese Tabellendatei bereitgestellt werden soll. Sie lässt sich in Excel, Numbers, LibreOffice oder Google Sheets öffnen.';
 
   @override
   String get exportCsvSavedGeneric => 'Tabelle gespeichert.';

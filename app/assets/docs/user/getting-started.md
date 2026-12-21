@@ -138,7 +138,7 @@ your first one, it shows a short explanation and a **New program** button.
 
 A program is a list of [slots](./glossary.md#slot). Most slots hold a dance
 from your collection, and a dance slot can carry an
-[alternate](./glossary.md#alt) in case you change your mind on the night. Other
+[alternate](./glossary.md#alt-alternate) in case you change your mind on the night. Other
 slots hold the things between dances, such as a break, a waltz or
 announcements. A program also records the date, the venue and your notes.
 

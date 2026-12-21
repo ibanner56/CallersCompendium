@@ -615,6 +615,16 @@ jobs:
       # See tools/ci/check_app_coverage.py.
       - name: App coverage floor
         run: python3 tools/ci/check_app_coverage.py
+      # The suite above runs in a zone with no daylight saving
+      # (APP_TEST_TZ in tools/ci/run_app_tests_with_coverage.py), so it cannot
+      # see a clock change. This file counts the week strip's days across both
+      # 2026 changes (#3155) and runs once more in a zone that has them.
+      # tools/preflight.py runs the same command as its `app-week-strip-tz`.
+      - name: Test the week strip across a clock change (TZ=America/New_York)
+        working-directory: app
+        env:
+          TZ: America/New_York
+        run: bash ../tools/ci/retry_transient.sh python3 ../tools/ci/failing_tests.py -- flutter test --concurrency=4 test/widgets/weekday_header_strip_test.dart
 
   server-tests:
     name: Test server

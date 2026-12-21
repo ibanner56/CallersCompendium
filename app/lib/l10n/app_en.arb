@@ -5059,9 +5059,9 @@
   "@backupReplaceAllDataAction": {
     "description": "Destructive confirmation button in the restore-from-backup dialog."
   },
-  "backupFileSummary": "Backup from {date}: {dances, plural, one {{dances} dance} other {{dances} dances}}, {programs, plural, one {{programs} program} other {{programs} programs}}, {size} MB",
+  "backupFileSummary": "Backup from {date}: {dances, plural, one {{dances} dance} other {{dances} dances}}, {programs, plural, one {{programs} program} other {{programs} programs}}, {size}",
   "@backupFileSummary": {
-    "description": "Summary of the backup file chosen in the restore-from-backup dialog, shown instead of pasting the file into the text box: when it was made, how many dances and programs it holds, and its size in megabytes. 'MB' is the megabyte unit.",
+    "description": "Summary of the backup file chosen in the restore-from-backup dialog, shown instead of pasting the file into the text box: when it was made, how many dances and programs it holds, and its size, already written with its unit ('3 KB' or '5.3 MB'), as on the import screen.",
     "placeholders": {
       "date": {
         "type": "String",
@@ -5077,27 +5077,27 @@
       },
       "size": {
         "type": "String",
-        "example": "5.3"
+        "example": "5.3 MB"
       }
     }
   },
-  "backupFileIntegrityFailed": "This file can't be restored: it failed its safety check, so it may be damaged or was changed after it was exported ({size} MB). Choose another file.",
+  "backupFileIntegrityFailed": "This file can't be restored: it failed its safety check, so it may be damaged or was changed after it was exported ({size}). Choose another file.",
   "@backupFileIntegrityFailed": {
-    "description": "Summary shown in the restore-from-backup dialog for a chosen file whose integrity checksum did not verify (issue #536). The Replace button is off for it (#3122), so the summary says the file is refused and why. 'MB' is the megabyte unit.",
+    "description": "Summary shown in the restore-from-backup dialog for a chosen file whose integrity checksum did not verify (issue #536). The Replace button is off for it (#3122), so the summary says the file is refused and why. {size} is the file's size, already written with its unit ('3 KB' or '5.3 MB').",
     "placeholders": {
       "size": {
         "type": "String",
-        "example": "5.3"
+        "example": "5.3 MB"
       }
     }
   },
-  "backupFileUnreadable": "This file can't be restored: it isn't a backup this app can read ({size} MB). Choose another file.",
+  "backupFileUnreadable": "This file can't be restored: it isn't a backup this app can read ({size}). Choose another file.",
   "@backupFileUnreadable": {
-    "description": "Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not a backup, damaged, or not valid). The Replace button is off for it (#3122), so the summary says the file is refused and why. A file that failed its integrity check has its own summary (backupFileIntegrityFailed). 'MB' is the megabyte unit.",
+    "description": "Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not a backup, damaged, or not valid). The Replace button is off for it (#3122), so the summary says the file is refused and why. A file that failed its integrity check has its own summary (backupFileIntegrityFailed). {size} is the file's size, already written with its unit ('3 KB' or '5.3 MB').",
     "placeholders": {
       "size": {
         "type": "String",
-        "example": "5.3"
+        "example": "5.3 MB"
       }
     }
   },
@@ -10076,9 +10076,9 @@
       }
     }
   },
-  "performPlannedSplit": "planned {planned} min ({walkthrough}:{dance})",
+  "performPlannedSplit": "planned {planned} min ({walkthrough} + {dance})",
   "@performPlannedSplit": {
-    "description": "Visible short label for a slot's combined planned duration and its walkthrough:dance split in minutes on the perform-mode timing line.",
+    "description": "Visible short label for a slot's combined planned duration and its split into walkthrough minutes plus dance minutes, as '3 + 5', on the perform-mode timing line. Never written 'a:b', which reads as a clock beside the program and slot clocks. Kept short: the line scales down on a phone.",
     "placeholders": {
       "planned": {
         "type": "int",
@@ -12113,6 +12113,24 @@
   "importIssueDirectionUnmapped": "A Becket direction wasn't recognized; defaulted to clockwise.",
   "@importIssueDirectionUnmapped": {
     "description": "Import note: a Becket rotation direction wasn't 'CW' or 'CCW' and was defaulted to clockwise."
+  },
+  "importIssueBecketAssumedClockwise": "A Becket formation didn't say which way it turns; read as clockwise (CW).",
+  "@importIssueBecketAssumedClockwise": {
+    "description": "Import note on a spreadsheet (CSV) row: the formation said just 'Becket', with no clockwise or counterclockwise, so it was read as Becket (CW)."
+  },
+  "importIssueCsvValueKeptInNotes": "A value didn't fit its field; it was kept in the calling notes.",
+  "@importIssueCsvValueKeptInNotes": {
+    "description": "Import note on a spreadsheet (CSV) row: a cell's value could not be read into the field its column was matched to, so it was added to the dance's calling notes instead of being dropped."
+  },
+  "importIssueCsvValueKeptInNotesColumn": "The value in column {column} didn't fit its field; it was kept in the calling notes.",
+  "@importIssueCsvValueKeptInNotesColumn": {
+    "description": "Import note on a spreadsheet (CSV) row: the value in the numbered column could not be read into the field that column was matched to, so it was added to the dance's calling notes instead of being dropped. {column} is the column's position in the file, counting from 1.",
+    "placeholders": {
+      "column": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   },
   "importIssueFormationUnclassified": "A formation couldn't be recognized; kept as a detail on \"other\".",
   "@importIssueFormationUnclassified": {
@@ -20409,7 +20427,7 @@
   "@exportCsvDialogTitle": {
     "description": "Title of the dialog that asks how to deliver an exported CSV spreadsheet file."
   },
-  "exportCsvDialogMessage": "Save the file, or share it with another app. It opens in Excel, Numbers, LibreOffice or Google Sheets.",
+  "exportCsvDialogMessage": "Choose how to deliver this spreadsheet file. It opens in Excel, Numbers, LibreOffice or Google Sheets.",
   "@exportCsvDialogMessage": {
     "description": "Message of the dialog that asks how to deliver an exported CSV spreadsheet file."
   },
