@@ -4232,7 +4232,7 @@
   "@crashFallbackTitle": {
     "x-sourceSha256": "8f57c66fd319b8791131188ba4d99ec2acfbfa4c163fa2619b636df3550dd244"
   },
-  "crashFallbackBody": "Cette partie de l’application a rencontré une erreur inattendue. Les détails ont été enregistrés dans un journal de diagnostic local (Réglages ▸ Diagnostics) que l’application n’envoie jamais nulle part. Revenez en arrière et réessayez.",
+  "crashFallbackBody": "Cette partie de l’application a rencontré une erreur inattendue. Les détails ont été enregistrés dans un journal de diagnostic local (Paramètres ▸ Diagnostic) que l’application n’envoie jamais nulle part. Revenez en arrière et réessayez.",
   "@crashFallbackBody": {
     "x-sourceSha256": "3bed66f33c77d41cd2da4526321ed13f64a936c5f8e7bfc22ef01ecfc92b0d90"
   },
@@ -5196,7 +5196,7 @@
   "@collectionFacetNone": {
     "x-sourceSha256": "20083f4ddf1392f3feff034e97d0c12b9c3ec1f201189b481ada3a638b1c54be"
   },
-  "collectionFacetAllHidden": "Tous les filtres sont masqués. Vous pouvez les afficher à nouveau dans Réglages ▸ Collection.",
+  "collectionFacetAllHidden": "Tous les filtres sont masqués. Vous pouvez les afficher à nouveau dans Paramètres ▸ Collection.",
   "@collectionFacetAllHidden": {
     "x-sourceSha256": "82b8d8082293a8c59ef4fe6ae09b9dbdd37f930424585fa96acb3c6712229d6a"
   },
@@ -8542,7 +8542,7 @@
   "@archiveIntakeRejectedNoContent": {
     "x-sourceSha256": "c432135d1a1811b4f51d8ad2f995526eff018b8005496c8d5fb7a2c57faa411b"
   },
-  "archiveIntakeRejectedBackup": "Ce fichier est une sauvegarde, pas un fichier de partage. Pour l’importer sur cet appareil, allez dans Réglages ▸ Général et choisissez Restaurer une sauvegarde.",
+  "archiveIntakeRejectedBackup": "Ce fichier est une sauvegarde, pas un fichier de partage. Pour l’importer sur cet appareil, allez dans Paramètres ▸ Général et choisissez Restaurer une sauvegarde.",
   "@archiveIntakeRejectedBackup": {
     "x-sourceSha256": "0d7bc0f42d7695adf334fc8ad493453fd1c325ab09e4a77016dcb57552e6dd27"
   },
@@ -11186,7 +11186,7 @@
   "@updateDownloadFailureInstallFailed": {
     "x-sourceSha256": "e763083584c27f401192a60fcdf53cce046f1a833b75d0a06b978d1e99166986"
   },
-  "startupIntegrityCheckIncomplete": "Impossible de terminer la vérification de vos données cette fois, elles n’ont donc pas pu être contrôlées. Si les problèmes persistent, pensez à restaurer une sauvegarde. Les détails techniques ont été enregistrés dans Réglages ▸ Diagnostics.",
+  "startupIntegrityCheckIncomplete": "Impossible de terminer la vérification de vos données cette fois, elles n’ont donc pas pu être contrôlées. Si les problèmes persistent, pensez à restaurer une sauvegarde. Les détails techniques ont été enregistrés dans Paramètres ▸ Diagnostic.",
   "@startupIntegrityCheckIncomplete": {
     "x-sourceSha256": "cd838b973c4f414475b5a98a84ce399e4064b23d2b24cdd934d55e876990bec4"
   },
@@ -13066,7 +13066,7 @@
   "@glossaryCustomDeleteTrash": {
     "x-sourceSha256": "3210f31c3b2304778276b9f20fb3cc15971a2f344363a7a45e03ac2610db3b8e"
   },
-  "glossaryCustomDeleteDefaults": "Vos figures par défaut dans les Réglages l’utilisent et conservent sa formulation actuelle en texte simple.",
+  "glossaryCustomDeleteDefaults": "Vos figures par défaut dans les Paramètres l’utilisent et conservent sa formulation actuelle en texte simple.",
   "@glossaryCustomDeleteDefaults": {
     "x-sourceSha256": "60f9d9b3c005db0b184ac777d688e5bdae100ee989fa1418bf1490b7f9475e7e"
   },
@@ -13522,7 +13522,7 @@
   "@callingCardHelpIntro": {
     "x-sourceSha256": "1fc414b6856b8f60298e2c8fcdbd13b7778331ea234dc45a73e4de36ea3e55c6"
   },
-  "callingCardHelpFields": "Un bloc n’imprime que ce que contient la danse, et seulement les champs activés dans Réglages ▸ Collection ▸ Champs de danse partagés. Une ligne sans rien à imprimer ne prend aucune place. Quand une fiche est trop remplie, tout ce qu’elle contient rétrécit uniformément pour tenir, jusqu’à la moitié de la taille.",
+  "callingCardHelpFields": "Un bloc n’imprime que ce que contient la danse, et seulement les champs activés dans Paramètres ▸ Collection ▸ Champs de danse partagés. Une ligne sans rien à imprimer ne prend aucune place. Quand une fiche est trop remplie, tout ce qu’elle contient rétrécit uniformément pour tenir, jusqu’à la moitié de la taille.",
   "@callingCardHelpFields": {
     "x-sourceSha256": "cf23b4843d3948cda51b3d52f422b56606dac15232bc6772e7cf0f65d03f0398"
   },
