@@ -27,7 +27,12 @@ Dance _dance(String id, String title) => Dance(
   updatedAt: _now,
 );
 
-Future<void> _openPerformAdjustAndLeave(WidgetTester tester, Size size) async {
+Future<void> _openPerformAdjustAndLeave(
+  WidgetTester tester,
+  Size size, {
+  ValueNotifier<bool>? shellShown,
+  bool removeShellBeforeExit = false,
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -46,6 +51,8 @@ Future<void> _openPerformAdjustAndLeave(WidgetTester tester, Size size) async {
       updatedAt: _now,
     ),
   );
+  final shown = shellShown ?? ValueNotifier<bool>(true);
+  addTearDown(shown.dispose);
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: testLocalizationsDelegates,
@@ -59,7 +66,13 @@ Future<void> _openPerformAdjustAndLeave(WidgetTester tester, Size size) async {
       ),
       // The app's own shell Scaffold, which holds the root messenger's prompts
       // once Perform's own Scaffold has gone.
-      home: const Scaffold(body: ProgramsShell()),
+      home: Scaffold(
+        body: ValueListenableBuilder<bool>(
+          valueListenable: shown,
+          builder: (_, show, _) =>
+              show ? const ProgramsShell() : const SizedBox.shrink(),
+        ),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -86,6 +99,11 @@ Future<void> _openPerformAdjustAndLeave(WidgetTester tester, Size size) async {
   await tester.tap(find.byKey(const ValueKey('adjust-done')));
   await tester.pumpAndSettle();
   expect(find.byKey(const ValueKey('perform-adjusted-undo')), findsOneWidget);
+  if (removeShellBeforeExit) {
+    // The user is taken somewhere else while Perform is open.
+    shown.value = false;
+    await tester.pump();
+  }
   // Leave Perform: the exit is guarded, so confirm it.
   await tester.tap(find.byKey(const ValueKey('perform-program-exit')));
   await tester.pumpAndSettle();
@@ -107,9 +125,6 @@ void main() {
         'program', (tester) async {
       await _openPerformAdjustAndLeave(tester, size);
 
-      debugPrint(
-        'OFFSTAGE ${find.byKey(prompt, skipOffstage: false).evaluate().length}',
-      );
       expect(find.byKey(prompt), findsOneWidget, reason: 'Undo is offered');
       final promptRect = tester.getRect(find.byKey(prompt));
       final editRect = tester.getRect(find.byKey(edit));
@@ -138,4 +153,19 @@ void main() {
       }
     });
   }
+
+  testWidgets('leaving Perform for somewhere other than the summary still '
+      'offers Undo', (tester) async {
+    // The summary pane (and its messenger) is gone by the time Perform
+    // closes: the prompt stays on the root messenger, as it always has.
+    final shell = ValueNotifier<bool>(true);
+    await _openPerformAdjustAndLeave(
+      tester,
+      const Size(1280, 800),
+      shellShown: shell,
+      removeShellBeforeExit: true,
+    );
+    expect(find.byKey(prompt), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
