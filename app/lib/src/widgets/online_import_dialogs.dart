@@ -7,6 +7,7 @@ import '../data/default_import_tags.dart';
 import '../data/import_target_facts.dart';
 import '../data/online_search.dart';
 import '../theme/app_motion.dart';
+import '../theme/app_spacing.dart';
 
 /// Shows the resolution dialog for a confident title+author match with
 /// differing figures (issue #797). Returns the chosen [DedupeResolution], or
@@ -253,7 +254,7 @@ Widget? _chosenDanceDetails(
   if (details == null) return null;
   final theme = Theme.of(context);
   return Padding(
-    padding: const EdgeInsets.only(top: 8),
+    padding: const EdgeInsets.only(top: AppSpacing.xs),
     child: Text(
       l10n.onlineImportChosenDanceDetails(details),
       key: const ValueKey('online-import-chosen-dance-details'),
