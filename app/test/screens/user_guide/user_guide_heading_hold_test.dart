@@ -1,4 +1,4 @@
-import 'dart:async' show Completer;
+import 'dart:async' show Completer, unawaited;
 import 'dart:convert' show utf8;
 import 'dart:io' show File;
 
@@ -9,6 +9,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:compendium_app/src/data/reduce_motion_scope.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_doc_view.dart';
 import 'package:compendium_app/src/screens/user_guide/user_guide_screen.dart';
 
@@ -144,6 +145,7 @@ Future<_GatedBundle> _pumpGuide(
   WidgetTester tester, {
   required Size size,
   double textScale = 1,
+  bool? reduceMotion,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -158,10 +160,13 @@ Future<_GatedBundle> _pumpGuide(
           size: size,
           textScaler: TextScaler.linear(textScale),
         ),
-        child: DefaultAssetBundle(
-          bundle: bundle,
-          child: Scaffold(
-            body: UserGuideScreen(bundle: bundle, initialDoc: 'start.md'),
+        child: ReduceMotionScope(
+          notifier: ValueNotifier<bool?>(reduceMotion),
+          child: DefaultAssetBundle(
+            bundle: bundle,
+            child: Scaffold(
+              body: UserGuideScreen(bundle: bundle, initialDoc: 'start.md'),
+            ),
           ),
         ),
       ),
@@ -174,12 +179,48 @@ Future<_GatedBundle> _pumpGuide(
 
 /// Opens the dance heading by the start guide's link.
 Future<void> _openByLink(WidgetTester tester) async {
+  _followLink(tester);
+  await _openedCollection(tester);
+}
+
+void _followLink(WidgetTester tester) {
   tester.widget<Markdown>(find.byType(Markdown)).onTapLink!(
     'link',
     'collection.md#add-a-dance',
     '',
   );
-  await _openedCollection(tester);
+}
+
+/// Follows the link and stops while the scroll to the heading is animating,
+/// frame by frame on the test clock.
+Future<void> _openByLinkMidAnimation(WidgetTester tester) async {
+  _followLink(tester);
+  await pumpUntil(
+    tester,
+    () => _title(tester) == 'Collection',
+    description: 'the collection guide',
+  );
+  await pumpUntil(
+    tester,
+    () => find.text('The dance section.').evaluate().isNotEmpty,
+    description: 'the collection guide laid out',
+  );
+  for (var frame = 0; frame < 30; frame++) {
+    if (find
+                .descendant(
+                  of: _view,
+                  matching: find.byType(SingleChildScrollView),
+                )
+                .evaluate()
+                .length ==
+            1 &&
+        _scroll(tester).position.isScrollingNotifier.value &&
+        _scroll(tester).offset > 0) {
+      return;
+    }
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  fail('The scroll to the heading never started animating.');
 }
 
 /// Opens the dance heading from Find ▸ All guides.
@@ -337,5 +378,79 @@ void main() {
         expect(_headingTop(tester), greaterThan(_anchoredTop + 100));
       });
     }
+  });
+
+  group('While the scroll to the heading animates', () {
+    testWidgets('screenshots that load meanwhile are made up for when it '
+        'ends', (tester) async {
+      imageCache
+        ..clear()
+        ..clearLiveImages();
+      final bundle = await _pumpGuide(tester, size: _desktop);
+      await _openByLinkMidAnimation(tester);
+      await _loadImages(tester, bundle);
+      expect(_headingTop(tester), closeTo(_anchoredTop, 1));
+    });
+
+    testWidgets('a drag lets go of the heading', (tester) async {
+      imageCache
+        ..clear()
+        ..clearLiveImages();
+      final bundle = await _pumpGuide(tester, size: _desktop);
+      await _openByLinkMidAnimation(tester);
+      await tester.drag(_view, const Offset(0, 150));
+      await tester.pumpAndSettle();
+      final left = _scroll(tester).offset;
+
+      await _loadImages(tester, bundle);
+      expect(_scroll(tester).offset, closeTo(left, 0.5));
+      expect(_headingTop(tester), greaterThan(_anchoredTop + 100));
+    });
+
+    testWidgets('a scroll that takes it over, as a key does, lets go of the '
+        'heading', (tester) async {
+      imageCache
+        ..clear()
+        ..clearLiveImages();
+      final bundle = await _pumpGuide(tester, size: _desktop);
+      await _openByLinkMidAnimation(tester);
+      // The keyboard's scroll actions move the view with an animation of
+      // their own, which replaces the heading's without starting a new
+      // scroll.
+      final controller = _scroll(tester);
+      final to = controller.offset + 400;
+      unawaited(
+        controller.position.moveTo(
+          to,
+          duration: const Duration(milliseconds: 100),
+          curve: Curves.easeInOut,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(controller.offset, closeTo(to, 0.5));
+
+      await _loadImages(tester, bundle);
+      expect(controller.offset, closeTo(to, 0.5));
+      expect(_headingTop(tester), isNot(closeTo(_anchoredTop, 1)));
+    });
+  });
+
+  testWidgets('with Reduce motion on, the heading is held too', (tester) async {
+    imageCache
+      ..clear()
+      ..clearLiveImages();
+    final bundle = await _pumpGuide(tester, size: _desktop, reduceMotion: true);
+    _followLink(tester);
+    await pumpUntil(
+      tester,
+      () => _title(tester) == 'Collection',
+      description: 'the collection guide',
+    );
+    await tester.pump();
+    // No animation: the view is already on the heading.
+    expect(_scroll(tester).position.isScrollingNotifier.value, isFalse);
+    expect(_headingTop(tester), closeTo(_anchoredTop, 1));
+    await _loadImages(tester, bundle);
+    expect(_headingTop(tester), closeTo(_anchoredTop, 1));
   });
 }
