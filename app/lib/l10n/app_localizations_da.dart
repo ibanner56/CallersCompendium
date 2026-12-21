@@ -15125,7 +15125,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get exportCsvDialogMessage =>
-      'Gem filen, eller del den med en anden app. Den kan åbnes i Excel, Numbers, LibreOffice eller Google Sheets.';
+      'Vælg, hvordan denne regnearksfil skal leveres. Den kan åbnes i Excel, Numbers, LibreOffice eller Google Sheets.';
 
   @override
   String get exportCsvSavedGeneric => 'Regneark gemt.';

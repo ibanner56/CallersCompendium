@@ -21738,7 +21738,7 @@ abstract class AppLocalizations {
   /// Message of the dialog that asks how to deliver an exported CSV spreadsheet file.
   ///
   /// In en, this message translates to:
-  /// **'Save the file, or share it with another app. It opens in Excel, Numbers, LibreOffice or Google Sheets.'**
+  /// **'Choose how to deliver this spreadsheet file. It opens in Excel, Numbers, LibreOffice or Google Sheets.'**
   String get exportCsvDialogMessage;
 
   /// Snackbar confirming a CSV spreadsheet was saved when the platform does not report a file name.

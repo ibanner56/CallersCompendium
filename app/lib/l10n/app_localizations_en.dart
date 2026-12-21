@@ -15065,7 +15065,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportCsvDialogMessage =>
-      'Save the file, or share it with another app. It opens in Excel, Numbers, LibreOffice or Google Sheets.';
+      'Choose how to deliver this spreadsheet file. It opens in Excel, Numbers, LibreOffice or Google Sheets.';
 
   @override
   String get exportCsvSavedGeneric => 'Spreadsheet saved.';

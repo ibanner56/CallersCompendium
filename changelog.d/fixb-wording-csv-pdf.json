@@ -1,0 +1,9 @@
+{
+  "id": "fixb-wording-csv-pdf",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "The spreadsheet (CSV) export dialogs no longer offer to \"share it with another app\" on Linux, where only Save is available."
+    ]
+  }
+}

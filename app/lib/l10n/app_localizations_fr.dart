@@ -15312,7 +15312,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get exportCsvDialogMessage =>
-      'Enregistrez le fichier ou partagez-le avec une autre app. Il s’ouvre dans Excel, Numbers, LibreOffice ou Google Sheets.';
+      'Choisissez comment fournir ce fichier de tableur. Il s’ouvre dans Excel, Numbers, LibreOffice ou Google Sheets.';
 
   @override
   String get exportCsvSavedGeneric => 'Tableur enregistré.';

@@ -15245,7 +15245,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exportCsvDialogMessage =>
-      'Speichere die Datei oder teile sie mit einer anderen App. Sie lässt sich in Excel, Numbers, LibreOffice oder Google Sheets öffnen.';
+      'Wähle, wie diese Tabellendatei bereitgestellt werden soll. Sie lässt sich in Excel, Numbers, LibreOffice oder Google Sheets öffnen.';
 
   @override
   String get exportCsvSavedGeneric => 'Tabelle gespeichert.';

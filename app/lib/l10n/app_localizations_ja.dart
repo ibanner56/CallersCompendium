@@ -14506,7 +14506,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get exportCsvDialogMessage =>
-      'ファイルを保存するか、ほかのアプリと共有します。Excel、Numbers、LibreOffice、Googleスプレッドシートで開けます。';
+      'このスプレッドシートファイルの送信方法を選択してください。Excel、Numbers、LibreOffice、Googleスプレッドシートで開けます。';
 
   @override
   String get exportCsvSavedGeneric => '表計算ファイルを保存しました。';

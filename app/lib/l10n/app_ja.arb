@@ -14330,9 +14330,9 @@
   "@exportCsvDialogTitle": {
     "x-sourceSha256": "a19ee99914fc3af962c373f12347b3a2d21f397831952733044bcd9ea3fd5cf1"
   },
-  "exportCsvDialogMessage": "ファイルを保存するか、ほかのアプリと共有します。Excel、Numbers、LibreOffice、Googleスプレッドシートで開けます。",
+  "exportCsvDialogMessage": "このスプレッドシートファイルの送信方法を選択してください。Excel、Numbers、LibreOffice、Googleスプレッドシートで開けます。",
   "@exportCsvDialogMessage": {
-    "x-sourceSha256": "d43a42b985681b87e305a0ef9ff710eae9c12dba40ea1ca888deb98c29b621ae"
+    "x-sourceSha256": "8774de6760f8d51390cc8e99f2b349fe4737e6410f2be6e73158de0cee88cb14"
   },
   "exportCsvSavedGeneric": "表計算ファイルを保存しました。",
   "@exportCsvSavedGeneric": {
