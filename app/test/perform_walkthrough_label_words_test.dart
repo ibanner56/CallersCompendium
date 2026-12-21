@@ -10,7 +10,6 @@
 // cases load the app's bundled font files, so their widths are real ones
 // (Ahem doubles some overflows) and come from files in the repo, not the host.
 // Both directions of the detector are checked in the first group.
-import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/screens/perform_card.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/theme/color_schemes.dart';

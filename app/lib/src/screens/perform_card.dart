@@ -1537,7 +1537,7 @@ final RegExp _wrapsBetweenLetters = RegExp(
 /// a word that still does not fit at that floor wraps as it would have.
 ///
 /// It reads the width it is given through a [LayoutBuilder], so a parent that
-/// asks the button for its intrinsic size (`IntrinsicWidth`, a dry layout)
+/// asks the button for its intrinsic size (an IntrinsicWidth ancestor, a dry layout)
 /// would throw; none of the card's ancestors does.
 class _WholeWordsLabel extends StatelessWidget {
   const _WholeWordsLabel(this.text, {required this.style});
