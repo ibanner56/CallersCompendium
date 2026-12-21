@@ -629,7 +629,9 @@ How the values come in:
   formation with the detail "first corners cross". A dance whose formation the
   app can't read, or that has none, starts on the first formation its type
   offers, as a new dance does: **Improper** for a contra, **Duple minor** for
-  an English dance, **Square** for a square.
+  an English dance, **Square** for a square. A formation that says just
+  **Becket**, with no direction, comes in as **Becket (CW)**, as it does from
+  every other import, and the review row says it was read as clockwise.
 - **Authors** are matched to the authors you already have, or added.
   Several in one cell can be separated by commas or "and". To keep a comma
   inside one author's name, write `\,` (the app's own export does) and a
@@ -681,7 +683,8 @@ How the values come in:
   custom field yourself.
 - A value that doesn't fit its field — a formation or level the app doesn't
   know, or text in a number field — goes into the dance's **calling notes**,
-  with a note on the review row, so nothing is lost.
+  with a note on the review row that names the column it was in, so nothing is
+  lost.
 - When two columns are set to the same field, the first value that fits fills
   it and the other goes into the calling notes. A field that holds several
   values (Authors, Interpreted by, Tags, Tunes, Calling notes) takes them from

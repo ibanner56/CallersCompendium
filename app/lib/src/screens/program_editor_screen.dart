@@ -4452,6 +4452,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       // the outer one is queued first.
       child: Focus(
         autofocus: !(widget.isNew && !hasPersistedProgram),
+        // Only a holder for shortcut keys: as a Tab stop it would cover the
+        // whole window and show no focus ring.
+        skipTraversal: true,
         child: editor,
       ),
     );
@@ -4548,13 +4551,18 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
         // The builder is always a full-screen route, so its own width is the
         // window's.
         final twoPane = constraints.maxWidth >= AppBreakpoints.split;
-        final editor = ExcludeFocus(
+        Widget editor = ExcludeFocus(
           excluding: _pickerImporting,
           child: IgnorePointer(
             ignoring: _pickerImporting,
             child: _buildEditorColumn(twoPane: twoPane),
           ),
         );
+        // Two panes side by side are two traversal groups: Tab finishes the
+        // editor (left) before the picker (right), and Shift+Tab reverses,
+        // instead of reading-order sorting both panes' controls into shared
+        // rows by height. Single-pane layouts keep their one flow.
+        if (twoPane) editor = FocusTraversalGroup(child: editor);
         if (!twoPane) {
           if (_previewPane != null) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -4573,7 +4581,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
         final left = _previewPane == _PreviewPane.editor
             ? Stack(
                 children: [
-                  Offstage(child: editor),
+                  // Offstage children can still take focus; keep Tab out of
+                  // the editor while the preview covers it.
+                  ExcludeFocus(child: Offstage(child: editor)),
                   Positioned.fill(child: _buildPreviewPane()),
                 ],
               )
@@ -4586,75 +4596,79 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
             const VerticalDivider(width: 1, thickness: 1),
             if (data != null)
               Expanded(
-                child: ExcludeFocus(
-                  excluding: _saving || _pickerImporting,
-                  child: IgnorePointer(
-                    ignoring: _saving || _pickerImporting,
-                    child: Stack(
-                      children: [
-                        Offstage(
-                          offstage: _previewPane == _PreviewPane.picker,
-                          child: Column(
-                            children: [
-                              _buildInsertionBanner(l10n),
-                              Expanded(
-                                child: CollectionPicker(
-                                  key: const ValueKey('inline-picker'),
-                                  data: data,
-                                  dialect: _dialect,
-                                  suggestionDialectForColumn:
-                                      _dialectForSuggestedColumn,
-                                  enrichment: _enrichment,
-                                  addedDanceCounts: _pickerCounts.value,
-                                  programContext: _pickerProgramContext(
-                                    _addPosition(),
+                child: FocusTraversalGroup(
+                  child: ExcludeFocus(
+                    excluding: _saving || _pickerImporting,
+                    child: IgnorePointer(
+                      ignoring: _saving || _pickerImporting,
+                      child: Stack(
+                        children: [
+                          Offstage(
+                            offstage: _previewPane == _PreviewPane.picker,
+                            child: Column(
+                              children: [
+                                _buildInsertionBanner(l10n),
+                                Expanded(
+                                  child: CollectionPicker(
+                                    key: const ValueKey('inline-picker'),
+                                    data: data,
+                                    dialect: _dialect,
+                                    suggestionDialectForColumn:
+                                        _dialectForSuggestedColumn,
+                                    enrichment: _enrichment,
+                                    addedDanceCounts: _pickerCounts.value,
+                                    programContext: _pickerProgramContext(
+                                      _addPosition(),
+                                    ),
+                                    eventRules: _pickerEventRules(),
+                                    onAddDance: _addDanceSlot,
+                                    onDanceImported: _rememberImportedDance,
+                                    onImportingChanged:
+                                        _setPickerImportActivity,
+                                    callersBoxOnline: widget.callersBoxOnline,
+                                    contraDbOnline: widget.contraDbOnline,
+                                    danceOverrides: _createdDances,
+                                    choreographerNamesOverride: {
+                                      for (final entry
+                                          in _createdChoreographers.entries)
+                                        entry.key: entry.value.name,
+                                    },
+                                    enableOnlineSearch: true,
+                                    onPreviewDanceStarted: (id) =>
+                                        _showSavedPreview(
+                                          id,
+                                          _PreviewPane.editor,
+                                          persistent: false,
+                                        ),
+                                    onPreviewDanceEnded: _endSavedPreview,
+                                    onViewDanceDetails: (id) =>
+                                        _showSavedPreview(
+                                          id,
+                                          _PreviewPane.editor,
+                                          persistent: true,
+                                        ),
+                                    onPreviewOnlineStarted: (result) =>
+                                        _showOnlinePreview(
+                                          result,
+                                          _PreviewPane.editor,
+                                          persistent: false,
+                                        ),
+                                    onPreviewOnlineEnded: _endOnlinePreview,
+                                    onViewOnlineDetails: (result) =>
+                                        _showOnlinePreview(
+                                          result,
+                                          _PreviewPane.editor,
+                                          persistent: true,
+                                        ),
                                   ),
-                                  eventRules: _pickerEventRules(),
-                                  onAddDance: _addDanceSlot,
-                                  onDanceImported: _rememberImportedDance,
-                                  onImportingChanged: _setPickerImportActivity,
-                                  callersBoxOnline: widget.callersBoxOnline,
-                                  contraDbOnline: widget.contraDbOnline,
-                                  danceOverrides: _createdDances,
-                                  choreographerNamesOverride: {
-                                    for (final entry
-                                        in _createdChoreographers.entries)
-                                      entry.key: entry.value.name,
-                                  },
-                                  enableOnlineSearch: true,
-                                  onPreviewDanceStarted: (id) =>
-                                      _showSavedPreview(
-                                        id,
-                                        _PreviewPane.editor,
-                                        persistent: false,
-                                      ),
-                                  onPreviewDanceEnded: _endSavedPreview,
-                                  onViewDanceDetails: (id) => _showSavedPreview(
-                                    id,
-                                    _PreviewPane.editor,
-                                    persistent: true,
-                                  ),
-                                  onPreviewOnlineStarted: (result) =>
-                                      _showOnlinePreview(
-                                        result,
-                                        _PreviewPane.editor,
-                                        persistent: false,
-                                      ),
-                                  onPreviewOnlineEnded: _endOnlinePreview,
-                                  onViewOnlineDetails: (result) =>
-                                      _showOnlinePreview(
-                                        result,
-                                        _PreviewPane.editor,
-                                        persistent: true,
-                                      ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        if (_previewPane == _PreviewPane.picker)
-                          Positioned.fill(child: _buildPreviewPane()),
-                      ],
+                          if (_previewPane == _PreviewPane.picker)
+                            Positioned.fill(child: _buildPreviewPane()),
+                        ],
+                      ),
                     ),
                   ),
                 ),

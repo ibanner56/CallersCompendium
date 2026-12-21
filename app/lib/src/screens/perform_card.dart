@@ -1511,7 +1511,7 @@ class _NoFiguresNote extends StatelessWidget {
             label: _atLeastOsBodySize(
               context,
               fontSize: 18,
-              child: Text(
+              child: _WholeWordsLabel(
                 l10n.performShowWalkthrough,
                 style: const TextStyle(fontSize: 18),
               ),
@@ -1519,6 +1519,81 @@ class _NoFiguresNote extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+final RegExp _wrapsBetweenLetters = RegExp(
+  r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]',
+);
+
+/// A button label that wraps only between words (#3165).
+///
+/// The label's width is fixed by the button's indent from the edge zones, but
+/// its text scale is the system scale composed with the card's fit scale, so a
+/// single word can outgrow the width and the painter then breaks it mid-word.
+/// This lowers the text scale just far enough for the longest word to fit, and
+/// never below the OS body size ([_OsTextScale] times the theme's body size):
+/// a word that still does not fit at that floor wraps as it would have.
+///
+/// It reads the width it is given through a [LayoutBuilder], so a parent that
+/// asks the button for its intrinsic size (an IntrinsicWidth ancestor, a dry layout)
+/// would throw; none of the card's ancestors does.
+class _WholeWordsLabel extends StatelessWidget {
+  const _WholeWordsLabel(this.text, {required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final resolved = DefaultTextStyle.of(context).style.merge(style);
+    final locale = Localizations.maybeLocaleOf(context);
+    final direction = Directionality.of(context);
+    final osScale = _OsTextScale.maybeOf(context);
+    final body = Theme.of(context).textTheme.bodyLarge?.fontSize ?? 16;
+    final fontSize = style.fontSize;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        var textScaler = scaler;
+        if (fontSize != null &&
+            fontSize > 0 &&
+            osScale != null &&
+            constraints.maxWidth.isFinite) {
+          double longestWord(TextScaler s) {
+            var widest = 0.0;
+            for (final word in text.split(RegExp(r'\s+'))) {
+              // A script that may wrap between letters has no whole word to
+              // protect.
+              if (word.isEmpty || _wrapsBetweenLetters.hasMatch(word)) continue;
+              final painter = TextPainter(
+                text: TextSpan(text: word, style: resolved),
+                textDirection: direction,
+                locale: locale,
+                textScaler: s,
+              )..layout();
+              widest = math.max(widest, painter.width);
+              painter.dispose();
+            }
+            return widest;
+          }
+
+          final wanted = scaler.scale(fontSize);
+          final floor = math.min(osScale * body, wanted);
+          final widest = longestWord(scaler);
+          if (widest > constraints.maxWidth && wanted > floor) {
+            // Width grows with size, so scale down in proportion, with a
+            // little room for the rounding of glyph advances.
+            final target = math.max(
+              floor,
+              wanted * constraints.maxWidth / widest * 0.99,
+            );
+            textScaler = TextScaler.linear(target / fontSize);
+          }
+        }
+        return Text(text, style: style, textScaler: textScaler);
+      },
     );
   }
 }

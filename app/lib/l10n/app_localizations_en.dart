@@ -4029,17 +4029,17 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$programs programs',
       one: '$programs program',
     );
-    return 'Backup from $date: $_temp0, $_temp1, $size MB';
+    return 'Backup from $date: $_temp0, $_temp1, $size';
   }
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ($size MB). Choose another file.';
+    return 'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ($size). Choose another file.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'This file can\'t be restored: it isn\'t a backup this app can read ($size MB). Choose another file.';
+    return 'This file can\'t be restored: it isn\'t a backup this app can read ($size). Choose another file.';
   }
 
   @override
@@ -7499,7 +7499,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String performPlannedSplit(int planned, int walkthrough, int dance) {
-    return 'planned $planned min ($walkthrough:$dance)';
+    return 'planned $planned min ($walkthrough + $dance)';
   }
 
   @override
@@ -9084,6 +9084,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importIssueDirectionUnmapped =>
       'A Becket direction wasn\'t recognized; defaulted to clockwise.';
+
+  @override
+  String get importIssueBecketAssumedClockwise =>
+      'A Becket formation didn\'t say which way it turns; read as clockwise (CW).';
+
+  @override
+  String get importIssueCsvValueKeptInNotes =>
+      'A value didn\'t fit its field; it was kept in the calling notes.';
+
+  @override
+  String importIssueCsvValueKeptInNotesColumn(int column) {
+    return 'The value in column $column didn\'t fit its field; it was kept in the calling notes.';
+  }
 
   @override
   String get importIssueFormationUnclassified =>
@@ -15065,7 +15078,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportCsvDialogMessage =>
-      'Save the file, or share it with another app. It opens in Excel, Numbers, LibreOffice or Google Sheets.';
+      'Choose how to deliver this spreadsheet file. It opens in Excel, Numbers, LibreOffice or Google Sheets.';
 
   @override
   String get exportCsvSavedGeneric => 'Spreadsheet saved.';

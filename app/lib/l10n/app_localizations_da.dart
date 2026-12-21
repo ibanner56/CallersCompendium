@@ -4064,17 +4064,17 @@ class AppLocalizationsDa extends AppLocalizations {
       other: '$programs programmer',
       one: '$programs program',
     );
-    return 'Sikkerhedskopi fra $date: $_temp0, $_temp1, $size MB';
+    return 'Sikkerhedskopi fra $date: $_temp0, $_temp1, $size';
   }
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'Denne fil kan ikke gendannes: den bestod ikke sikkerhedstjekket, så den kan være beskadiget eller ændret efter eksporten ($size MB). Vælg en anden fil.';
+    return 'Denne fil kan ikke gendannes: den bestod ikke sikkerhedstjekket, så den kan være beskadiget eller ændret efter eksporten ($size). Vælg en anden fil.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'Denne fil kan ikke gendannes: det er ikke en sikkerhedskopi, som denne app kan læse ($size MB). Vælg en anden fil.';
+    return 'Denne fil kan ikke gendannes: det er ikke en sikkerhedskopi, som denne app kan læse ($size). Vælg en anden fil.';
   }
 
   @override
@@ -7545,7 +7545,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String performPlannedSplit(int planned, int walkthrough, int dance) {
-    return 'planlagt $planned min. ($walkthrough:$dance)';
+    return 'planlagt $planned min. ($walkthrough + $dance)';
   }
 
   @override
@@ -9129,6 +9129,19 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get importIssueDirectionUnmapped =>
       'En Becket-retning blev ikke genkendt; standard er med uret.';
+
+  @override
+  String get importIssueBecketAssumedClockwise =>
+      'En Becket-formation nævnte ikke drejeretningen; læst som med uret (CW).';
+
+  @override
+  String get importIssueCsvValueKeptInNotes =>
+      'En værdi passede ikke i sit felt; den blev beholdt i Kaldsnoter.';
+
+  @override
+  String importIssueCsvValueKeptInNotesColumn(int column) {
+    return 'Værdien i kolonne $column passede ikke i sit felt; den blev beholdt i Kaldsnoter.';
+  }
 
   @override
   String get importIssueFormationUnclassified =>
@@ -15125,7 +15138,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get exportCsvDialogMessage =>
-      'Gem filen, eller del den med en anden app. Den kan åbnes i Excel, Numbers, LibreOffice eller Google Sheets.';
+      'Vælg, hvordan denne regnearksfil skal leveres. Den kan åbnes i Excel, Numbers, LibreOffice eller Google Sheets.';
 
   @override
   String get exportCsvSavedGeneric => 'Regneark gemt.';

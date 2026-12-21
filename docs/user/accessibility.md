@@ -362,7 +362,7 @@ A few smaller settings and behaviors round out the experience:
   another message, or going first would make an **Undo** that would
   otherwise go by itself wait for you to close one.
 - **Meaning is never carried by color alone.** Statuses and special slots — like
-  an [alt](./glossary.md#alt) — always include an icon and a text label as well as
+  an [alt](./glossary.md#alt-alternate) — always include an icon and a text label as well as
   color, so nothing depends on being able to distinguish hues. That holds for the
   programming matrix with **Show phrase labels** on too: an alert, star or flag
   stays beside the ordered phrases to mark a collision, debut or opening move.

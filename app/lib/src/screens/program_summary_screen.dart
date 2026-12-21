@@ -875,6 +875,9 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
     // gone, when its context can no longer be read.
     final renderer = UserFiguresScope.rendererOf(context);
     final repos = _repos;
+    // This screen's own messenger, which shows Perform's Undo prompt after
+    // Perform closes ([PerformProgramScreen.afterExitMessenger]).
+    final messenger = ScaffoldMessenger.maybeOf(context);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         // Ctrl-K is suppressed while this route is on top ([performRouteName]).
@@ -901,6 +904,7 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
           initialSlotContent: resume?.slotContent,
           initialPrimarySlotId: resume?.primarySlotId,
           onExit: (state) => resumeStore[program.id] = state,
+          afterExitMessenger: messenger,
           // This is the real in-event path: the program is saved, so in-event
           // adjustments (`docs/design/ux.md` §5) persist immediately via the
           // repository (bumping `updatedAt`, and possibly the slot count). The
