@@ -367,10 +367,14 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   ScaffoldMessengerState? _undoMessenger;
   void Function(ScaffoldMessengerState messenger)? _showUndoPromptOn;
 
-  /// Where the messages and the Undo that follow Perform's exit are shown:
-  /// [PerformProgramScreen.afterExitMessenger] once the prompt has moved
-  /// there, until then the messenger the prompt was shown on.
-  ScaffoldMessengerState? _movedTo;
+  /// Where a message after Perform's exit is shown: the messenger of the
+  /// screen Perform was opened from when it is still there ([fallback], the
+  /// one captured while mounted, otherwise), so it comes in above that
+  /// screen's buttons rather than over them.
+  ScaffoldMessengerState _messengerAfterExit(ScaffoldMessengerState fallback) {
+    final opener = widget.afterExitMessenger;
+    return opener != null && opener.mounted ? opener : fallback;
+  }
 
   /// Cached navigable groups. [Program.grouped] walks the whole slot list and
   /// allocates a fresh unmodifiable list on every call, and the build/helpers
@@ -1357,9 +1361,10 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       if (messenger == null || !messenger.mounted) return;
       // The root messenger is shared with the screen Perform was opened
       // from: take down only Perform's own prompt, and queue the message
-      // behind whatever else is showing.
+      // behind whatever else is showing, on that screen's own messenger
+      // where it has one, so it is not over that screen's buttons.
       prompt?.close();
-      messenger.showSnackBar(
+      _messengerAfterExit(messenger).showSnackBar(
         SnackBar(
           key: const ValueKey('perform-swap-refused'),
           content: Text(message),
@@ -1447,6 +1452,9 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       undoFailedMessage: l10n.commonUndoFailed,
       accessibleNavigation: accessible,
       onUndo: () {
+        // Pressed: this prompt is going out and is not shown again by an
+        // exit that comes while it does ([_moveUndoPromptAfterExit]).
+        _undoPrompt = null;
         // The snackbar lives on the app-root messenger, so it can outlive this
         // screen (PRF-03). After unmount there is no view to update, and the
         // program may have been edited since, so leave `setState`/`context`
@@ -1455,7 +1463,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
           if (widget.onProgramChanged == null) return;
           unawaited(
             _undoAfterExit(
-              messenger: _movedTo ?? messenger,
+              messenger: _messengerAfterExit(messenger),
               pendingPersist: _pendingPersist,
               previous: previous,
               adjusted: updated,
@@ -1519,7 +1527,6 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     // which the tree being torn down does not allow.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!target.mounted || !identical(_undoPrompt, prompt)) return;
-      _movedTo = target;
       prompt.close();
       show(target);
     });
