@@ -4827,6 +4827,7 @@ void main() {
             await tester.tapAt(Offset(prevZone.center.dx, prevZone.bottom - 8));
             await tester.pumpAndSettle();
             expect(find.text('First Dance'), findsWidgets);
+            expect(find.text('Middle Dance'), findsNothing);
             await tester.tap(find.byKey(const ValueKey('perform-next')));
             await tester.pumpAndSettle();
             final nextZone = tester.getRect(
@@ -4835,6 +4836,7 @@ void main() {
             await tester.tapAt(Offset(nextZone.center.dx, nextZone.bottom - 8));
             await tester.pumpAndSettle();
             expect(find.text('Last Dance'), findsWidgets);
+            expect(find.text('Middle Dance'), findsNothing);
           });
         }
       }
