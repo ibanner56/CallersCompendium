@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:compendium_app/src/data/first_day_of_week_scope.dart';
 import 'package:compendium_app/src/data/regional_formats.dart';
 import 'package:compendium_app/src/widgets/weekday_header_strip.dart';
@@ -414,6 +416,146 @@ void main() {
           expect(dot.center.dx, closeTo(label.center.dx, 0.5));
         },
       );
+    }
+  });
+
+  // The week is counted in calendar days, not 24-hour spans (#3155). CI runs
+  // this file once more under TZ=America/New_York (`_checks.yml`), because the
+  // main suite's zone has no daylight saving; in any other zone the week is
+  // plain arithmetic and these still pass.
+  group('daylight-saving transition weeks (#3155)', () {
+    // 2026: clocks go forward Sunday 8 March and back Sunday 1 November.
+    final transitions = {
+      'spring forward': DateTime(2026, 3, 8),
+      'fall back': DateTime(2026, 11, 1),
+    };
+    final prefs = {
+      'Sunday': FirstDayOfWeekPref.sunday,
+      'Monday': FirstDayOfWeekPref.monday,
+    };
+
+    Future<void> pumpWeek(
+      WidgetTester tester,
+      FirstDayOfWeekPref pref,
+      DateTime now,
+      Set<DateTime> marked,
+    ) async {
+      final notifier = ValueNotifier<FirstDayOfWeekPref>(pref);
+      addTearDown(notifier.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: FirstDayOfWeekScope(
+            notifier: notifier,
+            child: Scaffold(
+              body: WeekdayHeaderStrip(now: now, markedDates: marked),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Each day cell is one Column: weekday letter, date number, dot.
+    Finder cellColumns() => find.descendant(
+      of: find.byKey(const ValueKey('weekday-header-strip')),
+      matching: find.byType(Column),
+    );
+
+    List<int> shownDays(WidgetTester tester) => [
+      for (final column in cellColumns().evaluate())
+        int.parse(
+          tester
+                  .widgetList<Text>(
+                    find.descendant(
+                      of: find.byWidget(column.widget),
+                      matching: find.byType(Text),
+                    ),
+                  )
+                  .last
+                  .data ??
+              '',
+        ),
+    ];
+
+    List<bool> shownDots(WidgetTester tester) => [
+      for (final column in cellColumns().evaluate())
+        find
+            .descendant(
+              of: find.byWidget(column.widget),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is DecoratedBox &&
+                    w.decoration is BoxDecoration &&
+                    (w.decoration as BoxDecoration).shape == BoxShape.circle &&
+                    (w.decoration as BoxDecoration).color != null,
+              ),
+            )
+            .evaluate()
+            .isNotEmpty,
+    ];
+
+    /// The seven dates of the week containing [now], counted by date parts.
+    List<DateTime> weekOf(DateTime now, FirstDayOfWeekPref pref) {
+      final first = pref == FirstDayOfWeekPref.sunday
+          ? DateTime.sunday
+          : DateTime.monday;
+      final back = (now.weekday - first) % 7;
+      return [
+        for (var i = 0; i < 7; i++)
+          DateTime(now.year, now.month, now.day - back + i),
+      ];
+    }
+
+    test('the zone this file runs in is the one the CI step asks for', () {
+      // Without this, the CI step could run in a zone with no clock change
+      // and pass whatever the widget does.
+      if (Platform.environment['TZ'] != 'America/New_York') return;
+      for (final t in transitions.values) {
+        expect(
+          DateTime(t.year, t.month, t.day + 1, 12).timeZoneOffset,
+          isNot(DateTime(t.year, t.month, t.day - 1, 12).timeZoneOffset),
+          reason: 'no clock change around $t under TZ=America/New_York',
+        );
+      }
+    });
+
+    for (final t in transitions.entries) {
+      for (final p in prefs.entries) {
+        testWidgets(
+          '${t.key}, ${p.key} week start: every cell is its own date and '
+          'each marked day has its dot',
+          (tester) async {
+            // Every day from a week before the change to a week after, so the
+            // transition falls in each column position and both sides of it.
+            for (var offset = -7; offset <= 7; offset++) {
+              final now = DateTime(
+                t.value.year,
+                t.value.month,
+                t.value.day + offset,
+              );
+              final week = weekOf(now, p.value);
+              final reason = 'now $now, ${p.key} week start';
+
+              await pumpWeek(tester, p.value, now, {});
+              expect(shownDays(tester), [
+                for (final d in week) d.day,
+              ], reason: reason);
+              expect(shownDots(tester), everyElement(isFalse), reason: reason);
+
+              // A gig on every day of the week: all seven dots.
+              await pumpWeek(tester, p.value, now, week.toSet());
+              expect(shownDots(tester), everyElement(isTrue), reason: reason);
+
+              // A gig on one day: that cell's dot and no other.
+              for (var i = 0; i < 7; i++) {
+                await pumpWeek(tester, p.value, now, {week[i]});
+                expect(shownDots(tester), [
+                  for (var j = 0; j < 7; j++) j == i,
+                ], reason: '$reason, gig on ${week[i]}');
+              }
+            }
+          },
+        );
+      }
     }
   });
 }

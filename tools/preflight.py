@@ -1014,6 +1014,26 @@ STEPS: tuple[Step, ...] = (
         whole="app-tests",
     ),
     Step(
+        "app-week-strip-tz",
+        "the week strip's test file in a zone with daylight saving, as CI's app-tests job runs it",
+        (
+            naming_failures(
+                "../",
+                "flutter",
+                "test",
+                f"--concurrency={TEST_JOBS}",
+                "test/widgets/weekday_header_strip_test.dart",
+            ),
+        ),
+        cwd=ROOT / "app",
+        fast=False,
+        scope=APP,
+        needs_binary="fvm",
+        # Not TEST_TZ: the main suite's zone has no clock change, which is
+        # what this step exists for (#3155).
+        env=(("TZ", "America/New_York"),),
+    ),
+    Step(
         "server-tests",
         "Athenaeum server analyzer and endpoint suite",
         (

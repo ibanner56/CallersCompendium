@@ -44,18 +44,19 @@ class WeekdayHeaderStrip extends StatelessWidget {
     // Walk back from today to this ordered week's first day. DateTime weekday
     // is Mon=1…Sun=7; mod 7 keeps the offset in [0, 6] regardless of which
     // weekday `order.first` is.
-    final firstOfWeek = today.subtract(
-      Duration(days: (today.weekday - order.first) % 7),
-    );
+    final daysBack = (today.weekday - order.first) % 7;
     // Normalize once per build so each cell's membership check below is an
     // O(1) set lookup instead of an O(N) scan of `markedDates` per cell.
     final normalizedMarked = markedDates.map(_dateOnly).toSet();
     // Compute each cell's date exactly once and reuse it for both the
-    // `isToday` and `isMarked` checks below (was previously recomputed twice
-    // per cell via `firstOfWeek.add(...)`).
+    // `isToday` and `isMarked` checks below. Each is built from date parts
+    // (the constructor carries an out-of-range day into the next or previous
+    // month), so a week that spans a clock change still has seven calendar
+    // days: adding 24-hour `Duration`s to a local midnight lands an hour off
+    // across one (#3155), skipping a date or repeating one.
     final cellDates = List<DateTime>.generate(
       7,
-      (i) => firstOfWeek.add(Duration(days: i)),
+      (i) => DateTime(today.year, today.month, today.day - daysBack + i),
     );
 
     final cells = [

@@ -304,7 +304,7 @@ def test_a_signal_stops_the_runner_and_keeps_its_status(tmp: Path) -> None:
 
 
 def test_every_test_step_in_the_workflow_runs_through_the_reporter() -> None:
-    """`_checks.yml` runs `dart test` and `flutter test` in five steps, each
+    """`_checks.yml` runs `dart test` and `flutter test` in six steps, each
     through failing_tests.py (directly or by a coverage driver that uses it)."""
     text = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "_checks.yml").read_text(
         encoding="utf-8"
@@ -314,7 +314,7 @@ def test_every_test_step_in_the_workflow_runs_through_the_reporter() -> None:
         for line in text.splitlines()
         if line.strip().startswith("run:") and re.search(r"\b(?:dart|flutter) test\b", line)
     ]
-    assert len(runs) == 3, runs  # the other two are the coverage drivers, below
+    assert len(runs) == 4, runs  # the other two are the coverage drivers, below
     for line in runs:
         assert "tools/ci/failing_tests.py -- " in line, line
     for driver in ("run_core_tests_with_coverage.py", "run_app_tests_with_coverage.py"):
