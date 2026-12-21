@@ -69,6 +69,12 @@ Widget adaptiveExtendedFab(
   );
 }
 
+/// Material 3's horizontal padding for an extended floating button with an
+/// icon, 16 at the start and 20 at the end
+/// (`FloatingActionButton.extendedPadding`). Material's own layout, which the
+/// fold must measure, not a spacing of the app's, so not an [AppSpacing] token.
+const double _m3ExtendedPaddingWithIcon = 16 + 20;
+
 /// Whether the extended button, an icon and [label] in the current text
 /// scale, locale and weight (Bold Text included), fits [available] (the width
 /// it floats in, less the horizontal safe-area insets) less a
@@ -83,10 +89,8 @@ bool _extendedFits(BuildContext context, String label, double available) {
   final fabTheme = theme.floatingActionButtonTheme;
   final direction = Directionality.of(context);
   final padding =
-      (fabTheme.extendedPadding ??
-              const EdgeInsetsDirectional.only(start: 16, end: 20))
-          .resolve(direction)
-          .horizontal;
+      fabTheme.extendedPadding?.resolve(direction).horizontal ??
+      _m3ExtendedPaddingWithIcon;
   final iconSize = fabTheme.iconSize ?? 24;
   final spacing = fabTheme.extendedIconLabelSpacing ?? 8;
   var style = fabTheme.extendedTextStyle ?? theme.textTheme.labelLarge;
