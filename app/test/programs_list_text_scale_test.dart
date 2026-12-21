@@ -282,33 +282,62 @@ void main() {
     );
   });
 
-  testWidgets('a screen reader counts the programs, not the header, as the '
-      "list's items", (tester) async {
+  testWidgets('a screen reader reads the header and the programs as one '
+      'consistent run of list items', (tester) async {
     final semantics = tester.ensureSemantics();
+    addTearDown(semantics.dispose);
     await _pump(
       tester,
       await _seed(chips: true),
       size: const Size(375, 667),
       scale: 1,
     );
-    // The list's scroll node: the one that reports a child count.
-    final counts = <int?>[];
-    void walk(SemanticsNode node) {
-      final data = node.getSemanticsData();
-      if (data.scrollChildCount != null) {
-        counts.add(data.scrollChildCount);
-        // The first built row is item 0: the header carries no index.
-        counts.add(data.scrollIndex);
-      }
+    SemanticsNode? scroll;
+    void find_(SemanticsNode node) {
+      if (node.getSemanticsData().scrollChildCount != null) scroll ??= node;
       node.visitChildren((SemanticsNode child) {
-        walk(child);
+        find_(child);
         return true;
       });
     }
 
-    walk(tester.getSemantics(find.byType(ProgramsListScreen)));
-    expect(counts, [12, 0], reason: '[count, first index]: $counts');
-    semantics.dispose();
+    // The list's own items, as Android counts them for "items X to Y of N":
+    // the scroll node's children that are not hidden (built off screen).
+    List<int?> items() {
+      scroll = null;
+      find_(tester.getSemantics(find.byType(ProgramsListScreen)));
+      final out = <int?>[];
+      scroll!.visitChildren((SemanticsNode child) {
+        if (!child.getSemanticsData().flagsCollection.isHidden) {
+          out.add(child.indexInParent);
+        }
+        return true;
+      });
+      return out;
+    }
+
+    void expectConsistent(String where) {
+      final shown = items();
+      final data = scroll!.getSemanticsData();
+      final first = data.scrollIndex!;
+      expect(data.scrollChildCount, 13, reason: '$where: header + 12');
+      // Every item carries its index, and they run on from the first shown,
+      // so the announced range ends inside the count.
+      expect(shown, [
+        for (var i = 0; i < shown.length; i++) first + i,
+      ], reason: '$where: $shown from $first');
+      expect(first + shown.length, lessThanOrEqualTo(13), reason: where);
+    }
+
+    expectConsistent('at rest');
+    expect(items().first, 0, reason: 'the header is the first item');
+    await tester.scrollUntilVisible(
+      find.widgetWithText(ProgramListTile, 'Program 11'),
+      200,
+      scrollable: _list,
+    );
+    await tester.pumpAndSettle();
+    expectConsistent('at the end');
   });
 
   testWidgets('Tab reaches the chips before the program rows', (tester) async {

@@ -57,6 +57,7 @@ Future<void> _pump(
   double height = _height,
   EdgeInsets insets = EdgeInsets.zero,
   bool boldText = false,
+  ThemeData? theme,
 }) async {
   final size = Size(width, height);
   addTearDown(() {
@@ -67,7 +68,7 @@ Future<void> _pump(
   tester.view.physicalSize = size * tester.view.devicePixelRatio;
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light,
+      theme: theme ?? AppTheme.light,
       locale: locale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
@@ -277,34 +278,40 @@ void main() {
     tester,
   ) async {
     await loadBundledFonts(tester);
-    // A non-regression check, not a red-first guard: the app's label style
-    // is already bold, so Bold Text changes nothing today. It holds the
-    // measurement to the weight Text draws in, should the style lighten.
-    // "Nouveau programme" at 2.0x is 342.6 dp: just inside 375 dp less two
-    // 16 dp margins.
-    await _pump(
-      tester,
-      locale: const Locale('fr'),
-      width: 375,
-      scale: 2,
-      label: 'Nouveau programme',
-      boldText: true,
+    // The app's label style is already bold, so here the label is set in the
+    // regular weight, which Bold Text then thickens.
+    final base = AppTheme.light;
+    final theme = base.copyWith(
+      floatingActionButtonTheme: base.floatingActionButtonTheme.copyWith(
+        extendedTextStyle: base.textTheme.labelLarge!.copyWith(
+          fontWeight: FontWeight.w400,
+        ),
+      ),
     );
+    const label = 'Neuer Veranstaltungsort';
+    Future<void> pump(double width, {required bool bold}) => _pump(
+      tester,
+      locale: const Locale('de'),
+      width: width,
+      scale: 2,
+      label: label,
+      boldText: bold,
+      theme: theme,
+    );
+    // The regular-weight button's own width, in a window with room to spare.
+    await pump(2000, bold: false);
+    final regular = tester.getSize(find.byKey(const ValueKey('fab'))).width;
+    // A window just wide enough for it and its margins.
+    final width = regular + 32 + 0.5;
+    await pump(width, bold: false);
+    expect(_fab(tester).isExtended, isTrue, reason: 'the control fits');
+    await pump(width, bold: true);
     final rect = tester.getRect(find.byKey(const ValueKey('fab')));
     expect(
-      rect.left,
-      greaterThanOrEqualTo(_fab(tester).isExtended ? 16 - 0.01 : 0),
-      reason: '$rect',
+      _fab(tester).isExtended,
+      isFalse,
+      reason: 'bold, the label no longer fits: $rect in ${width}dp',
     );
-    // Unbolded, the same label keeps the extended button.
-    await _pump(
-      tester,
-      locale: const Locale('fr'),
-      width: 375,
-      scale: 2,
-      label: 'Nouveau programme',
-    );
-    expect(_fab(tester).isExtended, isTrue);
   });
 
   testWidgets('a short window still folds the button at default text', (
