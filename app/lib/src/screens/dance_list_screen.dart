@@ -3374,6 +3374,8 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// a search that has seen the save lists it. The scroll [revealDance]
   /// starts may be spent on the row of the search from before the save,
   /// which the save can move. Cleared by a user scroll, as the reveal is.
+  /// A new search typed meanwhile does not clear it: like the pending reveal
+  /// itself, the dance is scrolled to if that search lists it.
   bool _revealOnSettle = false;
 
   /// Bumped by [_dropPendingNotice], so a read-back in flight when the user
