@@ -1467,83 +1467,105 @@ class _ProgramsListScreenState extends State<ProgramsListScreen> {
       ),
       const Divider(height: 1),
     ];
-    return ListView.builder(
+    final rowIndex = {for (final (i, program) in sorted.indexed) program.id: i};
+    return ListView.custom(
       // Lets the last row scroll clear of the floating New program.
       padding: const EdgeInsets.only(bottom: AppSpacing.fabClearance),
-      itemCount: header.length + sorted.length,
-      itemBuilder: (context, item) {
-        if (item < header.length) return header[item];
-        final index = item - header.length;
-        final program = sorted[index];
-        // Swipe left to reveal a Delete button (issue #352). Tapping the
-        // revealed Delete button is the confirmation — a swipe alone
-        // never deletes. It routes into the same soft-delete + Undo flow
-        // as the ⋮ menu, with no extra dialog on this path. The "Confirm
-        // before delete" setting continues to gate only the ⋮ menu below.
-        if (_selectionMode) {
-          return ProgramListTile(
-            key: ValueKey('program-row-${program.id}'),
-            program: program,
-            venuesById: _venuesById,
-            forms: _formsById[program.id],
-            selectionMode: true,
-            checked: _selection.contains(program.id),
-            selected: _selection.contains(program.id),
-            onTap: () => setState(() => _selection.toggle(program.id)),
-          );
-        }
-        return Slidable(
-          key: ValueKey('slidable-${program.id}'),
-          groupTag: 'programs-list',
-          endActionPane: ActionPane(
-            motion: const DrawerMotion(),
-            extentRatio: 0.25,
-            children: [
-              SlidableAction(
-                key: ValueKey('slide-delete-${program.id}'),
-                onPressed: (_) =>
-                    _softDelete(program, _neighbourIds(sorted, index)),
-                backgroundColor: Theme.of(context).colorScheme.errorContainer,
-                foregroundColor: Theme.of(context).colorScheme.onErrorContainer,
-                icon: Icons.delete_outline,
-                label: l10n.commonDelete,
-              ),
-            ],
-          ),
-          child: ProgramListTile(
-            program: program,
-            venuesById: _venuesById,
-            forms: _formsById[program.id],
-            selected:
-                widget.onSelectProgram != null &&
-                widget.selectedProgramId == program.id,
-            onTap: () => _openProgram(program.id),
-            // Row action menu (⋮): non-swipe access for mouse/keyboard/AT
-            // users. Unlike the Slidable swipe above, which deletes
-            // without a prompt, this path honours "Confirm before
-            // delete" (confirmDeleteProgramIfEnabled) before the shared
-            // soft-delete + undo flow.
-            onDelete: () async {
-              if (!_deletingIds.add(program.id)) return;
-              try {
-                if (await confirmDeleteProgramIfEnabled(
-                  context,
-                  itemLabel: program.title,
-                  programId: program.id,
-                  repositories: _repos,
-                )) {
-                  await _softDelete(program, _neighbourIds(sorted, index));
+      // A screen reader counts the programs as the list's items, not the
+      // header above them.
+      semanticChildCount: sorted.length,
+      childrenDelegate: SliverChildBuilderDelegate(
+        childCount: header.length + sorted.length,
+        semanticIndexCallback: (_, item) =>
+            item < header.length ? null : item - header.length,
+        // A row keeps its element (an open swipe, hover) when the chips row
+        // comes or goes and shifts every index.
+        findChildIndexCallback: (key) {
+          if (key case ValueKey<String>(:final value)) {
+            for (final prefix in const ['slidable-', 'program-row-']) {
+              if (!value.startsWith(prefix)) continue;
+              final i = rowIndex[value.substring(prefix.length)];
+              return i == null ? null : header.length + i;
+            }
+          }
+          return null;
+        },
+        (context, item) {
+          if (item < header.length) return header[item];
+          final index = item - header.length;
+          final program = sorted[index];
+          // Swipe left to reveal a Delete button (issue #352). Tapping the
+          // revealed Delete button is the confirmation — a swipe alone
+          // never deletes. It routes into the same soft-delete + Undo flow
+          // as the ⋮ menu, with no extra dialog on this path. The "Confirm
+          // before delete" setting continues to gate only the ⋮ menu below.
+          if (_selectionMode) {
+            return ProgramListTile(
+              key: ValueKey('program-row-${program.id}'),
+              program: program,
+              venuesById: _venuesById,
+              forms: _formsById[program.id],
+              selectionMode: true,
+              checked: _selection.contains(program.id),
+              selected: _selection.contains(program.id),
+              onTap: () => setState(() => _selection.toggle(program.id)),
+            );
+          }
+          return Slidable(
+            key: ValueKey('slidable-${program.id}'),
+            groupTag: 'programs-list',
+            endActionPane: ActionPane(
+              motion: const DrawerMotion(),
+              extentRatio: 0.25,
+              children: [
+                SlidableAction(
+                  key: ValueKey('slide-delete-${program.id}'),
+                  onPressed: (_) =>
+                      _softDelete(program, _neighbourIds(sorted, index)),
+                  backgroundColor: Theme.of(context).colorScheme.errorContainer,
+                  foregroundColor: Theme.of(
+                    context,
+                  ).colorScheme.onErrorContainer,
+                  icon: Icons.delete_outline,
+                  label: l10n.commonDelete,
+                ),
+              ],
+            ),
+            child: ProgramListTile(
+              program: program,
+              venuesById: _venuesById,
+              forms: _formsById[program.id],
+              selected:
+                  widget.onSelectProgram != null &&
+                  widget.selectedProgramId == program.id,
+              onTap: () => _openProgram(program.id),
+              // Row action menu (⋮): non-swipe access for mouse/keyboard/AT
+              // users. Unlike the Slidable swipe above, which deletes
+              // without a prompt, this path honours "Confirm before
+              // delete" (confirmDeleteProgramIfEnabled) before the shared
+              // soft-delete + undo flow.
+              onDelete: () async {
+                if (!_deletingIds.add(program.id)) return;
+                try {
+                  if (await confirmDeleteProgramIfEnabled(
+                    context,
+                    itemLabel: program.title,
+                    programId: program.id,
+                    repositories: _repos,
+                  )) {
+                    await _softDelete(program, _neighbourIds(sorted, index));
+                  }
+                } finally {
+                  _deletingIds.remove(program.id);
                 }
-              } finally {
-                _deletingIds.remove(program.id);
-              }
-            },
-            onDuplicate: () => _duplicateFromList(program),
-            onArchive: () => _archive(program, _neighbourIds(sorted, index)),
-            onUnarchive: () => _unarchive(program),
-          ),
-        );
-      },
+              },
+              onDuplicate: () => _duplicateFromList(program),
+              onArchive: () => _archive(program, _neighbourIds(sorted, index)),
+              onUnarchive: () => _unarchive(program),
+            ),
+          );
+        },
+      ),
     );
   }
 }

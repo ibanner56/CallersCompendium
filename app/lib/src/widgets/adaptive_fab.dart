@@ -34,6 +34,9 @@ Widget adaptiveExtendedFab(
   String? semanticLabel,
 }) {
   final short = AppBreakpoints.isShort(context);
+  // Read above the Scaffold: it strips the padding from its floating
+  // button's slot, but still places the button clear of the insets.
+  final insets = MediaQuery.paddingOf(context);
   // Scaffold compares its floating button's key to animate one button into
   // another, so the wrapper carries one derived from the button's own, which
   // stays on the button for the finders that read it.
@@ -44,7 +47,12 @@ Widget adaptiveExtendedFab(
     child: LayoutBuilder(
       builder: (context, constraints) {
         final folded =
-            short || !_extendedFits(context, label, constraints.maxWidth);
+            short ||
+            !_extendedFits(
+              context,
+              label,
+              constraints.maxWidth - insets.left - insets.right,
+            );
         return FloatingActionButton.extended(
           key: key,
           heroTag: heroTag,
@@ -60,8 +68,9 @@ Widget adaptiveExtendedFab(
 }
 
 /// Whether the extended button, an icon and [label] in the current text
-/// scale and locale, fits [available] less a [kFloatingActionButtonMargin]
-/// on each side and the horizontal safe-area insets.
+/// scale, locale and weight (Bold Text included), fits [available] (the width
+/// it floats in, less the horizontal safe-area insets) less a
+/// [kFloatingActionButtonMargin] on each side.
 ///
 /// Measured as [FloatingActionButton.extended] lays itself out: its padding,
 /// icon, the gap and the label on one line, from the theme's values and
@@ -78,7 +87,13 @@ bool _extendedFits(BuildContext context, String label, double available) {
           .horizontal;
   final iconSize = fabTheme.iconSize ?? 24;
   final spacing = fabTheme.extendedIconLabelSpacing ?? 8;
-  final style = fabTheme.extendedTextStyle ?? theme.textTheme.labelLarge;
+  var style = fabTheme.extendedTextStyle ?? theme.textTheme.labelLarge;
+  // As Text draws it.
+  if (MediaQuery.boldTextOf(context)) {
+    style = (style ?? const TextStyle()).merge(
+      const TextStyle(fontWeight: FontWeight.bold),
+    );
+  }
   final painter = TextPainter(
     text: TextSpan(text: label, style: style),
     textDirection: direction,
@@ -88,10 +103,7 @@ bool _extendedFits(BuildContext context, String label, double available) {
   )..layout();
   final width = padding + iconSize + spacing + painter.width;
   painter.dispose();
-  final insets = MediaQuery.paddingOf(context);
-  final room =
-      available - 2 * kFloatingActionButtonMargin - insets.left - insets.right;
-  return width <= room;
+  return width <= available - 2 * kFloatingActionButtonMargin;
 }
 
 /// Keeps what has keyboard focus out from under the floating button [child]
