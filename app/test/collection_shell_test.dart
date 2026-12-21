@@ -1688,6 +1688,48 @@ void main() {
     expect(find.byKey(const ValueKey('import-dance')), findsNothing);
   });
 
+  testWidgets('a preview kept across a narrow window does not come back '
+      'after online search is turned off there', (tester) async {
+    final repos = openTestRepositories();
+    await _pumpShell(
+      tester,
+      repos,
+      size: const Size(1400, 900),
+      callersBoxOnline: _moneyMuskOnline(),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('advanced-panel')));
+    await tester.pumpAndSettle();
+    final toggle = find.byKey(const ValueKey('online-search-enable'));
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Money Musk');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final row = find.byKey(const ValueKey('online-result-10600'));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
+
+    tester.view.physicalSize = const Size(500, 900);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-dance')), findsNothing);
+    if (toggle.evaluate().isEmpty) {
+      await tester.tap(find.byKey(const ValueKey('advanced-panel')));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(1400, 900);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-dance')), findsNothing);
+  });
+
   testWidgets('wide: turning online search off clears the online preview', (
     tester,
   ) async {
