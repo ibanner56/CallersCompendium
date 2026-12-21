@@ -564,7 +564,8 @@ class _SettingsSearchBar extends StatelessWidget {
 }
 
 /// The settings whose names match the typed query, each naming the section
-/// that holds it.
+/// that holds it and, where another row of that section reads the same, the
+/// heading it sits under ([resultSubtitle]).
 class _SettingsSearchResults extends StatelessWidget {
   const _SettingsSearchResults({
     required this.entries,
@@ -595,11 +596,16 @@ class _SettingsSearchResults extends StatelessWidget {
       itemCount: entries.length,
       itemBuilder: (context, i) {
         final entry = entries[i];
+        final subtitle = resultSubtitle(
+          l10n,
+          entry,
+          direction: Directionality.of(context),
+        );
         return ListTile(
           key: ValueKey('settings-search-result-${entry.id}'),
           leading: entry.section.iconWidget(),
           title: Text(entry.label(l10n)),
-          subtitle: Text(settingsSectionLabel(context, entry.section)),
+          subtitle: Text(subtitle.shown, semanticsLabel: subtitle.spoken),
           onTap: () => onOpen(entry),
         );
       },

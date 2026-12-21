@@ -36,6 +36,8 @@ class SettingsSearchEntry {
     this.keywords = const [],
     this.aliases,
     this.groups = const [],
+    this.heading,
+    this.detail,
     this.rowKey,
     this.visible,
     this.revealAlignment = 0.2,
@@ -56,7 +58,7 @@ class SettingsSearchEntry {
 
   /// Search-only words in the UI language, as one ARB string of
   /// comma-separated terms ([aliasesFor]). Never shown: a result lists only
-  /// [label] and its section.
+  /// [label], its section and, where labels are shared, [heading] or [detail].
   final String Function(AppLocalizations l10n)? aliases;
 
   /// [aliases] in [l10n]'s language, split at commas, trimmed and lowercase.
@@ -74,6 +76,23 @@ class SettingsSearchEntry {
   /// A row that is itself a group's heading lists that group last, so the
   /// result opens it too. Empty for a row on the pane itself.
   final List<String> groups;
+
+  /// The heading Settings shows above the row in its pane (a `SectionHeader`
+  /// title), as an existing ARB string. A result names it after its section
+  /// where another row of that section reads the same ([resultSubtitle]).
+  ///
+  /// Set only for Collection's rows today, the one section where labels are
+  /// shared and a heading tells them apart; null everywhere else, including
+  /// rows that sit under a heading, and for a row that is itself a heading. A
+  /// new collision in another section needs its rows' headings added here:
+  /// `settings_screen_test.dart` fails until each pair reads apart.
+  final String Function(AppLocalizations l10n)? heading;
+
+  /// The row's own subtitle, as an existing ARB string, for a row that shares
+  /// its title with another row of its section under the same heading (the
+  /// two Custom Figures rows in Glossary, which have none to tell them apart;
+  /// maintainer, #3157). A result shows it where it would show [heading].
+  final String Function(AppLocalizations l10n)? detail;
 
   /// The key of the row's widget, for a row whose title is not the only text
   /// in its pane that reads [label] (a share field named like a card field,
@@ -264,18 +283,21 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.sortIgnoreArticles',
     SettingsSection.collection,
     (l) => l.settingsGeneralSortIgnoreArticlesTitle,
+    heading: (l) => l.settingsGeneralLibraryHeader,
     keywords: ['sorting', 'alphabetical', 'articles'],
   ),
   SettingsSearchEntry(
     'collection.capitalizeFigures',
     SettingsSection.collection,
     (l) => l.settingsGeneralCapitalizeFiguresTitle,
+    heading: (l) => l.settingsGeneralLibraryHeader,
     keywords: ['uppercase', 'capitalization'],
   ),
   SettingsSearchEntry(
     'collection.tags',
     SettingsSection.collection,
     (l) => l.settingsGeneralLibraryTagsTitle,
+    heading: (l) => l.settingsGeneralLibraryHeader,
     rowKey: 'collection-library-tags',
     keywords: ['labels', 'categories'],
   ),
@@ -283,6 +305,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.authors',
     SettingsSection.collection,
     (l) => l.settingsGeneralLibraryAuthorsTitle,
+    heading: (l) => l.settingsGeneralLibraryHeader,
     rowKey: 'collection-library-authors',
     keywords: ['choreographers', 'creators'],
   ),
@@ -290,6 +313,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.sources',
     SettingsSection.collection,
     (l) => l.settingsGeneralLibrarySourcesTitle,
+    heading: (l) => l.settingsGeneralLibraryHeader,
     rowKey: 'collection-library-sources',
     keywords: ['publications', 'citations'],
   ),
@@ -305,18 +329,21 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.figureCountsContra',
     SettingsSection.collection,
     (l) => l.commonDanceFormContra,
+    heading: (l) => l.settingsFigureCountFormatHeader,
     rowKey: 'collection-figure-count-contra',
   ),
   SettingsSearchEntry(
     'collection.figureCountsSquare',
     SettingsSection.collection,
     (l) => l.commonDanceFormSquare,
+    heading: (l) => l.settingsFigureCountFormatHeader,
     rowKey: 'collection-figure-count-square',
   ),
   SettingsSearchEntry(
     'collection.figureCountsEcd',
     SettingsSection.collection,
     (l) => l.commonDanceFormEcd,
+    heading: (l) => l.settingsFigureCountFormatHeader,
     rowKey: 'collection-figure-count-ecd',
   ),
   SettingsSearchEntry(
@@ -346,12 +373,14 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.cardAuthors',
     SettingsSection.collection,
     (l) => l.settingsDefaultsCollectionCardAuthors,
+    heading: (l) => l.settingsDefaultsCollectionCardHeader,
     rowKey: 'collection-tile-field-authors',
   ),
   SettingsSearchEntry(
     'collection.cardCalledCount',
     SettingsSection.collection,
     (l) => l.settingsDefaultsCollectionCardCalledCount,
+    heading: (l) => l.settingsDefaultsCollectionCardHeader,
     rowKey: 'collection-tile-field-calledCount',
     keywords: ['times called', 'plays', 'popularity'],
   ),
@@ -359,24 +388,28 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.cardFormation',
     SettingsSection.collection,
     (l) => l.settingsDefaultsCollectionCardFormation,
+    heading: (l) => l.settingsDefaultsCollectionCardHeader,
     rowKey: 'collection-tile-field-formation',
   ),
   SettingsSearchEntry(
     'collection.cardStatus',
     SettingsSection.collection,
     (l) => l.settingsDefaultsCollectionCardStatus,
+    heading: (l) => l.settingsDefaultsCollectionCardHeader,
     rowKey: 'collection-tile-field-status',
   ),
   SettingsSearchEntry(
     'collection.cardLevel',
     SettingsSection.collection,
     (l) => l.settingsDefaultsCollectionCardLevel,
+    heading: (l) => l.settingsDefaultsCollectionCardHeader,
     rowKey: 'collection-tile-field-level',
   ),
   SettingsSearchEntry(
     'collection.cardRating',
     SettingsSection.collection,
     (l) => l.settingsDefaultsCollectionCardRating,
+    heading: (l) => l.settingsDefaultsCollectionCardHeader,
     rowKey: 'collection-tile-field-rating',
     keywords: ['stars', 'rating'],
   ),
@@ -384,12 +417,14 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.cardTags',
     SettingsSection.collection,
     (l) => l.settingsDefaultsCollectionCardTags,
+    heading: (l) => l.settingsDefaultsCollectionCardHeader,
     rowKey: 'collection-tile-field-tags',
   ),
   SettingsSearchEntry(
     'collection.cardCustomFields',
     SettingsSection.collection,
     (l) => l.settingsDefaultsCollectionCardCustomFields,
+    heading: (l) => l.settingsDefaultsCollectionCardHeader,
     rowKey: 'collection-tile-field-customFields',
     keywords: ['custom', 'extra fields', 'user fields'],
   ),
@@ -404,36 +439,42 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.shareAuthors',
     SettingsSection.collection,
     (l) => l.settingsDefaultsShareFieldsAuthors,
+    heading: (l) => l.settingsDefaultsShareFieldsHeader,
     rowKey: 'collection-share-field-authors',
   ),
   SettingsSearchEntry(
     'collection.shareFormation',
     SettingsSection.collection,
     (l) => l.settingsDefaultsShareFieldsFormation,
+    heading: (l) => l.settingsDefaultsShareFieldsHeader,
     rowKey: 'collection-share-field-formation',
   ),
   SettingsSearchEntry(
     'collection.shareLevel',
     SettingsSection.collection,
     (l) => l.settingsDefaultsShareFieldsLevel,
+    heading: (l) => l.settingsDefaultsShareFieldsHeader,
     rowKey: 'collection-share-field-level',
   ),
   SettingsSearchEntry(
     'collection.shareMixer',
     SettingsSection.collection,
     (l) => l.settingsDefaultsShareFieldsMixer,
+    heading: (l) => l.settingsDefaultsShareFieldsHeader,
     rowKey: 'collection-share-field-mixer',
   ),
   SettingsSearchEntry(
     'collection.shareStatus',
     SettingsSection.collection,
     (l) => l.settingsDefaultsShareFieldsStatus,
+    heading: (l) => l.settingsDefaultsShareFieldsHeader,
     rowKey: 'collection-share-field-status',
   ),
   SettingsSearchEntry(
     'collection.sharePhrase',
     SettingsSection.collection,
     (l) => l.settingsDefaultsShareFieldsPhraseStructure,
+    heading: (l) => l.settingsDefaultsShareFieldsHeader,
     rowKey: 'collection-share-field-phraseStructure',
     keywords: ['phrase structure', 'phrasing'],
   ),
@@ -441,6 +482,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.shareCallingNotes',
     SettingsSection.collection,
     (l) => l.settingsDefaultsShareFieldsCallingNotes,
+    heading: (l) => l.settingsDefaultsShareFieldsHeader,
     rowKey: 'collection-share-field-callingNotes',
     keywords: ['notes', 'calling'],
   ),
@@ -448,6 +490,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.shareWalkthrough',
     SettingsSection.collection,
     (l) => l.settingsDefaultsShareFieldsWalkthrough,
+    heading: (l) => l.settingsDefaultsShareFieldsHeader,
     rowKey: 'collection-share-field-walkthrough',
     keywords: ['teach', 'walk-through'],
   ),
@@ -455,6 +498,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.shareTunes',
     SettingsSection.collection,
     (l) => l.settingsDefaultsShareFieldsTunes,
+    heading: (l) => l.settingsDefaultsShareFieldsHeader,
     rowKey: 'collection-share-field-tunes',
     keywords: ['tune', 'music', 'recording'],
   ),
@@ -462,6 +506,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.shareHook',
     SettingsSection.collection,
     (l) => l.settingsDefaultsShareFieldsHook,
+    heading: (l) => l.settingsDefaultsShareFieldsHeader,
     rowKey: 'collection-share-field-hook',
     keywords: ['tagline'],
   ),
@@ -469,6 +514,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.shareSources',
     SettingsSection.collection,
     (l) => l.settingsDefaultsShareFieldsSources,
+    heading: (l) => l.settingsDefaultsShareFieldsHeader,
     rowKey: 'collection-share-field-sources',
     keywords: ['attribution', 'credit'],
   ),
@@ -476,6 +522,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'collection.shareMusic',
     SettingsSection.collection,
     (l) => l.settingsDefaultsShareFieldsMusic,
+    heading: (l) => l.settingsDefaultsShareFieldsHeader,
     rowKey: 'collection-share-field-music',
     keywords: ['meter', 'key', 'barnes', 'music'],
   ),
@@ -694,6 +741,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'glossary.manageCustomFigures',
     SettingsSection.glossary,
     (l) => l.settingsExperimentalCustomFiguresManageTitle,
+    detail: (l) => l.settingsExperimentalCustomFiguresManageSubtitle,
     rowKey: 'glossary-custom-figures-open',
     keywords: ['edit figures', 'manage figures'],
   ),
@@ -1339,6 +1387,47 @@ List<SettingsSearchEntry> searchSettings(
       ]))
         entry,
   ];
+}
+
+/// How a result reads under its label: the section's name, and, where another
+/// row of the same section reads the same, the heading the row sits under,
+/// as "Collection ▸ Collection card fields" (#3157).
+///
+/// [shown] is the subtitle's text and [spoken] its screen-reader label. They
+/// differ only in the separator: a pointing triangle on screen (mirrored for a
+/// right-to-left [direction]), which a screen reader would read out as a shape,
+/// is a comma when spoken (the ideographic comma in Japanese). No string of
+/// their own, so they add nothing to translate.
+///
+/// Whether a label is "shared" is decided per entry, not per query: against
+/// every other row of the section in [l10n]'s language, shown or not. A row
+/// then reads the same whatever the caller typed, and a row a state hides
+/// (`visible`) still tells its twin apart.
+({String shown, String spoken}) resultSubtitle(
+  AppLocalizations l10n,
+  SettingsSearchEntry entry, {
+  TextDirection direction = TextDirection.ltr,
+}) {
+  final section = settingsSectionLabelOf(l10n, entry.section);
+  final heading = (entry.heading ?? entry.detail)?.call(l10n);
+  if (heading == null || !_labelIsShared(l10n, entry)) {
+    return (shown: section, spoken: section);
+  }
+  final arrow = direction == TextDirection.rtl ? '\u25C2' : '\u25B8';
+  final comma = l10n.localeName == 'ja' ? '\u3001' : ',';
+  return (shown: '$section $arrow $heading', spoken: '$section$comma $heading');
+}
+
+/// Whether another entry of [entry]'s section has the same title, in [l10n]'s
+/// language.
+bool _labelIsShared(AppLocalizations l10n, SettingsSearchEntry entry) {
+  final label = entry.label(l10n).trim().toLowerCase();
+  return settingsSearchIndex.any(
+    (other) =>
+        other.id != entry.id &&
+        other.section == entry.section &&
+        other.label(l10n).trim().toLowerCase() == label,
+  );
 }
 
 /// The shortest word that a longer query word is taken as a form of: "sort"

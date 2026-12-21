@@ -59,6 +59,12 @@ gallery. In English, **row**, **dance row**, **dance rows** or **list details**
 finds **Collection card fields**, where you choose which
 details appear on each dance row. Setting names remain searchable in your app
 language; these English aliases are not translated search terms.
+Where two settings in a section share a name, as **Authors** does for the
+library, the dance row and the shared fields, each result also names the group
+it sits in, as in **Collection ▸ Collection card fields**; a screen reader reads
+the same words with a comma in place of the arrow. Of the two **Custom Figures**
+settings under Glossary & custom figures, the one that opens the figure manager
+also shows a line describing what it does.
 A longer form of a word works too, so **performance** finds the Perform
 settings. The role names you call find the dialect list, where you choose
 them: **larks**, **robins**, **leads**, **follows** or **role names**, in your

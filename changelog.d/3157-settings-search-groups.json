@@ -1,0 +1,9 @@
+{
+  "id": "3157-settings-search-groups",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "In Settings search, results that share a name now say which group they belong to, such as \"Collection ▸ Collection card fields\", so you can tell the Authors setting for dance rows from the one for shared dances before you open it. Screen readers read the group too."
+    ]
+  }
+}
