@@ -255,6 +255,8 @@ The program list below the strip stays right.
 
 *Chat round 1, question 1 settled how the fix is tested: the maintainer answered "A", that question's option (a), a CI step that runs the week strip's test file under New York time.*
 
+*Erratum, 2026-12-21 (an agent's, written in the correcting PR the maintainer approved): option (a) above and chat round 1, question 1 both say "CI runs in UTC". It does not. CI and preflight run the core and app suites under `TZ=Pacific/Honolulu` (`CORE_TEST_TZ` in `tools/ci/run_core_tests_with_coverage.py`, `APP_TEST_TZ` in `tools/ci/run_app_tests_with_coverage.py`, `TEST_TZ` in `tools/preflight.py`). Honolulu has no daylight saving either, so the point the claim made still holds: only a zone with a clock change can show this bug, and the decision stands. Both quotes are left as the maintainer was shown them. The orchestrating session found the error while briefing #3155 and corrected that issue's body then.*
+
 **Work issue:** #3155
 
 ## F-04: Re-check needs two runs to read the English half of a contra “while” line
@@ -535,6 +537,8 @@ Asked 2026-12-20T09:02:40.755Z by the audit lead; answered 2026-12-20T15:14:54.7
 > 4. **The unexamined items above.** Should a later read-only session check the three passing observations and the borrowed-figure question before stable? **I recommend yes for the rail overlap and the builder tabs**, since both sit under the release's text-size check; the other two are lower priority.
 >
 > You can reply in the form "1 a, 2 yes, 3 yes, 4 yes".
+
+*Erratum, 2026-12-21: question 1's "CI runs in UTC" is wrong; CI runs the suites under `TZ=Pacific/Honolulu`, which also has no daylight saving, so the answer stands. See F-03's erratum above.*
 
 **The list question 4 refers to, from the same message's "Deferred or out of scope" section:**
 

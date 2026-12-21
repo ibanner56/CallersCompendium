@@ -451,9 +451,12 @@ const String callersBoxRollAwayStayPutRepairDoneKey =
 /// When the stored fingerprint differs from this build's, absent included,
 /// `CompendiumRepositories.ensureMigrated` upgrades every live contra or
 /// English dance's borrowed figures that a twin maps fully
-/// (`DanceRepository.upgradeBorrowedTwinsInStore`). Unlike the sweeps above,
-/// each upgrade is an ordinary edit stamped one tick past the dance's own
-/// `updatedAt`, so it syncs. The marker is written once the pass has examined
+/// (`DanceRepository.upgradeBorrowedTwinsInStore`). Each upgrade is an
+/// ordinary edit stamped one tick past the dance's own `updatedAt`, so it
+/// outranks the version it replaces. The content repairs above rewrite
+/// `figures_json` in place and keep `updatedAt`, yet sync still uploads the
+/// changed body (`SyncMergeEngine.plan`), so a peer that has not run the
+/// repair sees two bodies at one stamp (pre-stable audit F-02). The marker is written once the pass has examined
 /// every candidate, even if a dance among them could not be written (that
 /// dance is reported, and upgraded at its next save or after a sync pass);
 /// a pass that throws writes none and runs again on the next open. Its value

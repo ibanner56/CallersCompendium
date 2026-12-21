@@ -1217,10 +1217,11 @@ class CompendiumRepositories {
   /// first build with the shared tables, and every build that adds or changes
   /// a twin entry, passes over the collection once.
   ///
-  /// Unlike the sweeps above, the pass is not a silent repair of this
-  /// database's bytes but an ordinary edit
+  /// Unlike the content repairs above, which rewrite a dance in place and
+  /// keep its `updatedAt` (sync still uploads the changed body: pre-stable
+  /// audit F-02), the pass is an ordinary edit
   /// ([DanceRepository.upgradeBorrowedTwinsInStore]): each dance it changes
-  /// is stamped and syncs.
+  /// is stamped one tick past its own `updatedAt`, and syncs.
   ///
   /// Its progress is not reported: the only channel, the derived rebuild's,
   /// is shown at startup as the search index being rebuilt, and a pass after
