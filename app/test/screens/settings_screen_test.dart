@@ -297,9 +297,8 @@ _pumpSettings(
           final child = textScale == 1
               ? payScoped
               : MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: TextScaler.linear(textScale)),
+                  data: MediaQuery.of(context)
+                      .copyWith(textScaler: TextScaler.linear(textScale)),
                   child: payScoped!,
                 );
           return RepositoriesScope(
@@ -1826,9 +1825,9 @@ void main() {
       () {
         // Gallery sections (Light/Dark) list alphabetically by label.
         for (final group in [AppThemeGroup.light, AppThemeGroup.dark]) {
-          final labels = AppThemeSelection.inGroup(
-            group,
-          ).map((s) => s.label).toList();
+          final labels = AppThemeSelection.inGroup(group)
+              .map((s) => s.label)
+              .toList();
           final sorted = [...labels]
             ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
           expect(
@@ -1840,9 +1839,8 @@ void main() {
         // The Default group uses a curated order (Light, Dark, Soft dark, High
         // contrast) rather than alphabetical.
         expect(
-          AppThemeSelection.inGroup(
-            AppThemeGroup.defaultHearth,
-          ).map((s) => s.label),
+          AppThemeSelection.inGroup(AppThemeGroup.defaultHearth)
+              .map((s) => s.label),
           equals(['Light', 'Dark', 'Soft dark', 'High contrast']),
         );
       },
@@ -1939,9 +1937,8 @@ void main() {
         editor.initial.roles,
         CustomTheme.rolesFromScheme(AppThemeSelection.dracula.scheme!),
       );
-      Navigator.of(
-        tester.element(find.byType(ThemeEditorScreen)),
-      ).pop(editor.initial);
+      Navigator.of(tester.element(find.byType(ThemeEditorScreen)))
+          .pop(editor.initial);
       await tester.pumpAndSettle();
 
       expect(ctx.customThemes.themes, hasLength(1));
@@ -1965,9 +1962,8 @@ void main() {
       final editor = tester.widget<ThemeEditorScreen>(
         find.byType(ThemeEditorScreen),
       );
-      Navigator.of(
-        tester.element(find.byType(ThemeEditorScreen)),
-      ).pop(editor.initial);
+      Navigator.of(tester.element(find.byType(ThemeEditorScreen)))
+          .pop(editor.initial);
       await tester.pumpAndSettle();
 
       final id = ctx.customThemes.themes.single.id;
@@ -7879,9 +7875,9 @@ void main() {
               expect(field.hitTestable(), findsOneWidget);
               final box = tester.renderObject<RenderBox>(row);
               final position = Scrollable.of(tester.element(row)).position;
-              final target = RenderAbstractViewport.of(
-                box,
-              ).getOffsetToReveal(box, 0.2).offset;
+              final target = RenderAbstractViewport.of(box)
+                  .getOffsetToReveal(box, 0.2)
+                  .offset;
               expect(
                 target,
                 allOf(
@@ -8345,6 +8341,80 @@ void main() {
         findsNothing,
       );
     });
+  });
+
+  // #3157 F-05 (maintainer, option a): no two results of one query read alike.
+  group('SettingsScreen — search results read apart', () {
+    const searchField = ValueKey('settings-search');
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('no two results of a query read alike, by text or by '
+          'screen-reader label (${locale.languageCode})', (tester) async {
+        await _pumpSettings(
+          tester,
+          surfaceSize: const Size(1000, 12000),
+          locale: locale,
+        );
+        final semantics = tester.ensureSemantics();
+        final l10n = AppLocalizations.of(
+          tester.element(find.byType(SettingsScreen)),
+        );
+        // A section's name matches every setting in it, so one query per
+        // section puts every pair of settings that can share a query on screen
+        // together. The labels are the ones the index holds twice or more in a
+        // section: the queries a caller types to look for such a setting.
+        final labelsInSection = <String, Set<String>>{};
+        for (final entry in settingsSearchIndex) {
+          final key = '${entry.section.name}|${entry.label(l10n)}';
+          labelsInSection.putIfAbsent(key, () => {}).add(entry.id);
+        }
+        final queries = <String>{
+          for (final section in SettingsSection.values)
+            settingsSectionLabelOf(l10n, section),
+          for (final e in labelsInSection.entries)
+            if (e.value.length > 1) e.key.split('|').last,
+        };
+        final collisions = <String>[];
+        for (final query in queries) {
+          await tester.enterText(find.byKey(searchField), query);
+          await tester.pumpAndSettle();
+          final reads = <String, List<String>>{};
+          for (final result
+              in find
+                  .byWidgetPredicate(
+                    (w) =>
+                        w.key is ValueKey<String> &&
+                        (w.key! as ValueKey<String>).value.startsWith(
+                          'settings-search-result-',
+                        ),
+                  )
+                  .evaluate()) {
+            final tile = result.widget as ListTile;
+            final id = (tile.key! as ValueKey<String>).value.substring(
+              'settings-search-result-'.length,
+            );
+            final shown =
+                '${(tile.title! as Text).data} / '
+                '${(tile.subtitle! as Text).data}';
+            final spoken = tester
+                .getSemantics(find.byWidget(tile))
+                .getSemanticsData()
+                .label;
+            reads.putIfAbsent('text: $shown', () => []).add(id);
+            reads.putIfAbsent('spoken: $spoken', () => []).add(id);
+          }
+          for (final e in reads.entries) {
+            if (e.value.length > 1) {
+              collisions.add(
+                '${locale.languageCode} "$query": ${e.key} -> ${e.value}',
+              );
+            }
+          }
+        }
+        expect(collisions, isEmpty);
+        semantics.dispose();
+      });
+    }
   });
 
   // #3122 F22 (maintainer, option A): a result chosen with the keyboard moves
