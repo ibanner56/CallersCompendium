@@ -652,6 +652,9 @@ void main() {
       ],
     });
 
+    List<Figure> figuresOf(Dance dance) =>
+        (dance.figuresSource as DecodedFigures).figures;
+
     // The same dance as The Caller's Box serves it without the choreographer's
     // permission to share figures: replacing a dance with it would erase them.
     final incomingFigurelessJson = jsonEncode({
@@ -673,10 +676,32 @@ void main() {
       WidgetTester tester, {
       bool alike = false,
       bool figureless = false,
+      bool mineIdentical = false,
       Size size = const Size(800, 1200),
       double textScale = 1,
     }) async {
       await setScreenSize(tester, size);
+      final service = CallersBoxOnline(
+        jsonFetcher: (_) async =>
+            figureless ? incomingFigurelessJson : incomingJson,
+      );
+      const row = OnlineSearchResultRow(
+        source: OnlineSource.callersBox,
+        id: '2201',
+        name: '',
+        author: '',
+        formation: '',
+      );
+      // When [mineIdentical], your own edition has the incoming figures, as
+      // parsed into a collection that has neither edition.
+      final incomingFigures = mineIdentical
+          ? figuresOf(
+              (await service.loadPreview(
+                openTestRepositories(),
+                row,
+              )).plan.draft.dance,
+            )
+          : null;
       final repos = openTestRepositories();
       // ignore: unused_result
       await repos.choreographers.upsert(
@@ -689,10 +714,12 @@ void main() {
           id: 'mine',
           title: 'Mad Robin Medley',
           authorIds: const ['weiler'],
-          figures: [
-            customFigure('Circle left once around'),
-            customFigure('Neighbor swing'),
-          ],
+          figures:
+              incomingFigures ??
+              [
+                customFigure('Circle left once around'),
+                customFigure('Neighbor swing'),
+              ],
           createdAt: stamp,
           updatedAt: stamp,
         ),
@@ -720,20 +747,7 @@ void main() {
           updatedAt: stamp,
         ),
       );
-      final service = CallersBoxOnline(
-        jsonFetcher: (_) async =>
-            figureless ? incomingFigurelessJson : incomingJson,
-      );
-      final preview = await service.loadPreview(
-        repos,
-        const OnlineSearchResultRow(
-          source: OnlineSource.callersBox,
-          id: '2201',
-          name: '',
-          author: '',
-          formation: '',
-        ),
-      );
+      final preview = await service.loadPreview(repos, row);
       OnlineImportResult? result;
       var completed = false;
       await tester.pumpWidget(
@@ -786,9 +800,6 @@ void main() {
       );
     }
 
-    List<Figure> figuresOf(Dance dance) =>
-        (dance.figuresSource as DecodedFigures).figures;
-
     Finder option(String id) =>
         find.byKey(ValueKey('online-import-confident-match-$id'));
 
@@ -819,6 +830,63 @@ void main() {
       expect(
         find.byKey(const ValueKey('online-import-variation-dialog')),
         findsNothing,
+      );
+    });
+
+    // FIX-A (screenshot review, 2026-12-21): the question after the choice
+    // named the chosen dance by its title alone, which every offered dance
+    // shares; it now says which one, as the chooser did.
+    const chosen = ValueKey('online-import-chosen-dance-details');
+
+    testWidgets('the question about a chosen dance that differs says which '
+        'one was chosen', (tester) async {
+      await pump(tester);
+      await tester.tap(option('other'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('online-import-variation-dialog')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('online-import-variation-dialog')),
+          matching: find.byKey(chosen),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'The one you chose: By Chris Weiler · 3 figures · From ContraDB',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the question about a chosen dance that is identical says '
+        'which one was chosen', (tester) async {
+      await pump(tester, mineIdentical: true);
+      await tester.tap(option('mine'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(
+          const ValueKey('online-import-cross-source-duplicate-dialog'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(
+            const ValueKey('online-import-cross-source-duplicate-dialog'),
+          ),
+          matching: find.byKey(chosen),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('The one you chose: By Chris Weiler · 1 figure'),
+        findsOneWidget,
       );
     });
 
@@ -950,11 +1018,13 @@ void main() {
       await tester.tap(option('other'));
       await tester.pumpAndSettle();
 
-      // One dance is left, so it is asked about directly.
+      // One dance is left, so it is asked about directly, and not as the
+      // one chosen: the user chose the dance that went.
       expect(
         find.byKey(const ValueKey('online-import-variation-dialog')),
         findsOneWidget,
       );
+      expect(find.byKey(chosen), findsNothing);
       await tester.tap(
         find.byKey(const ValueKey('online-import-variation-same-dance')),
       );
