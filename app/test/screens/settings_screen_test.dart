@@ -297,8 +297,9 @@ _pumpSettings(
           final child = textScale == 1
               ? payScoped
               : MediaQuery(
-                  data: MediaQuery.of(context)
-                      .copyWith(textScaler: TextScaler.linear(textScale)),
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: TextScaler.linear(textScale)),
                   child: payScoped!,
                 );
           return RepositoriesScope(
@@ -1825,9 +1826,9 @@ void main() {
       () {
         // Gallery sections (Light/Dark) list alphabetically by label.
         for (final group in [AppThemeGroup.light, AppThemeGroup.dark]) {
-          final labels = AppThemeSelection.inGroup(group)
-              .map((s) => s.label)
-              .toList();
+          final labels = AppThemeSelection.inGroup(
+            group,
+          ).map((s) => s.label).toList();
           final sorted = [...labels]
             ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
           expect(
@@ -1839,8 +1840,9 @@ void main() {
         // The Default group uses a curated order (Light, Dark, Soft dark, High
         // contrast) rather than alphabetical.
         expect(
-          AppThemeSelection.inGroup(AppThemeGroup.defaultHearth)
-              .map((s) => s.label),
+          AppThemeSelection.inGroup(
+            AppThemeGroup.defaultHearth,
+          ).map((s) => s.label),
           equals(['Light', 'Dark', 'Soft dark', 'High contrast']),
         );
       },
@@ -1937,8 +1939,9 @@ void main() {
         editor.initial.roles,
         CustomTheme.rolesFromScheme(AppThemeSelection.dracula.scheme!),
       );
-      Navigator.of(tester.element(find.byType(ThemeEditorScreen)))
-          .pop(editor.initial);
+      Navigator.of(
+        tester.element(find.byType(ThemeEditorScreen)),
+      ).pop(editor.initial);
       await tester.pumpAndSettle();
 
       expect(ctx.customThemes.themes, hasLength(1));
@@ -1962,8 +1965,9 @@ void main() {
       final editor = tester.widget<ThemeEditorScreen>(
         find.byType(ThemeEditorScreen),
       );
-      Navigator.of(tester.element(find.byType(ThemeEditorScreen)))
-          .pop(editor.initial);
+      Navigator.of(
+        tester.element(find.byType(ThemeEditorScreen)),
+      ).pop(editor.initial);
       await tester.pumpAndSettle();
 
       final id = ctx.customThemes.themes.single.id;
@@ -7875,9 +7879,9 @@ void main() {
               expect(field.hitTestable(), findsOneWidget);
               final box = tester.renderObject<RenderBox>(row);
               final position = Scrollable.of(tester.element(row)).position;
-              final target = RenderAbstractViewport.of(box)
-                  .getOffsetToReveal(box, 0.2)
-                  .offset;
+              final target = RenderAbstractViewport.of(
+                box,
+              ).getOffsetToReveal(box, 0.2).offset;
               expect(
                 target,
                 allOf(
