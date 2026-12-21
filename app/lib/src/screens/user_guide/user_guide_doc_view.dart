@@ -140,6 +140,11 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
   /// are not taken for the reader's scrolling.
   Future<void>? _anchorMove;
 
+  /// The point [_scheduleAnchorScroll] pinned, while it is [_pinned]. Its
+  /// [GuideReadingPoint.pastHeading] is measured again on each apply, as
+  /// what is above the guide's Markdown (the English-only notice) can reflow.
+  GuideReadingPoint? _anchorPin;
+
   @override
   void initState() {
     super.initState();
@@ -194,7 +199,7 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
       if (target == null) return;
       // Hold the heading at the top while the screenshots above it load
       // (#3156): [_onMetricsChanged] puts it back each time they move it.
-      _pinned = _pointAtTop(anchor);
+      _pinned = _anchorPin = _pointAtTop(anchor);
       // Respect "Reduce motion" (ROADMAP G.7, WCAG 2.3.3): jump instantly when
       // it's on. Read here rather than in initState, which runs before this
       // element may depend on an inherited widget.
@@ -220,8 +225,9 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
         if (!mounted || !identical(_anchorMove, move)) return;
         _anchorMove = null;
         final controller = _controller;
-        // Still scrolling: something else, a key for one, took the scroll
-        // over without starting a new one. That is the reader's.
+        // Still scrolling: another scroll (an assistive or programmatic one)
+        // took this one over without starting a new one. That is the
+        // reader's.
         if (controller.hasClients &&
             controller.position.isScrollingNotifier.value) {
           _pinned = null;
@@ -241,9 +247,10 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
   ///
   /// [_headingOffset] measures from the top of the guide's Markdown, which is
   /// a list nested inside the scroll view; the distance from the top of the
-  /// scroll view (its padding, and the English-only notice) is the point's
-  /// [GuideReadingPoint.pastHeading], negative or zero, so [_applyPin] and
-  /// Back's reading points measure the same way.
+  /// scroll view's content down to that list (its padding, and the
+  /// English-only notice) is the point's [GuideReadingPoint.pastHeading],
+  /// zero or more, so [_applyPin] and Back's reading points measure the same
+  /// way.
   GuideReadingPoint? _pointAtTop(String slug) {
     final controller = _controller;
     final heading = _headingKeys[slug]?.currentContext?.findRenderObject();
@@ -258,9 +265,8 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
         base == null) {
       return null;
     }
-    final below =
-        heading.localToGlobal(Offset.zero).dy -
-        scroll.localToGlobal(Offset.zero).dy;
+    // How far the heading's top is below the top of the view.
+    final below = heading.localToGlobal(Offset.zero, ancestor: scroll).dy;
     return GuideReadingPoint(
       slug: slug,
       pastHeading: controller.position.pixels + below - base,
@@ -333,10 +339,15 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
   /// Puts the pinned reading point at the top of the view. Waits while the
   /// scroll to an anchor animates; that scroll applies it when it ends.
   void _applyPin() {
-    final point = _pinned;
+    var point = _pinned;
     final controller = _controller;
     if (point == null || _anchorMove != null || !controller.hasClients) {
       return;
+    }
+    if (identical(point, _anchorPin)) {
+      final slug = point.slug;
+      final now = slug == null ? null : _pointAtTop(slug);
+      if (now != null) point = _pinned = _anchorPin = now;
     }
     final slug = point.slug;
     final base = slug == null ? 0.0 : _headingOffset(slug);
@@ -375,9 +386,12 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
   bool _onMetricsChanged(ScrollMetricsNotification notification) {
     if (notification.depth == 0 && _pinned != null) {
       // Applying a jump during layout is not allowed; do it after this frame.
+      // This notification arrives after the frame that changed the metrics,
+      // so ask for the frame the callback runs in: nothing else may.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _applyPin();
       });
+      WidgetsBinding.instance.scheduleFrame();
     }
     return false;
   }
@@ -390,7 +404,14 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
       onNotification: _onMetricsChanged,
       child: NotificationListener<ScrollNotification>(
         onNotification: _onScrollNotification,
-        child: _buildScroll(context, theme, headings),
+        // A touch that stops the scroll to a heading mid-way holds the view
+        // without scrolling it: that is the reader taking over, too.
+        child: Listener(
+          onPointerDown: (_) {
+            if (_anchorMove != null) _pinned = null;
+          },
+          child: _buildScroll(context, theme, headings),
+        ),
       ),
     );
   }

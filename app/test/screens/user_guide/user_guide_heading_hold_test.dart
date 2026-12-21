@@ -93,7 +93,10 @@ class _GatedBundle extends CachingAssetBundle {
 final ByteData _bytes = ByteData.sublistView(File(_imageKey).readAsBytesSync());
 
 final Finder _view = find.byType(UserGuideDocView);
-final Finder _heading = find.text('Add a dance');
+final Finder _heading = find.descendant(
+  of: _view,
+  matching: find.text('Add a dance'),
+);
 
 String _title(WidgetTester tester) =>
     tester.widget<Text>(find.byKey(const ValueKey('user-guide-title'))).data!;
@@ -146,13 +149,38 @@ Future<_GatedBundle> _pumpGuide(
   required Size size,
   double textScale = 1,
   bool? reduceMotion,
+  Locale? locale,
+}) async {
+  final bundle = _GatedBundle(_bytes);
+  await _pumpApp(
+    tester,
+    bundle,
+    size: size,
+    textScale: textScale,
+    reduceMotion: reduceMotion,
+    locale: locale,
+  );
+  await pumpUntilFound(tester, find.byType(Markdown));
+  await tester.pumpAndSettle();
+  return bundle;
+}
+
+/// Pumps the app around the guide; pumped again with the same [bundle], it
+/// keeps the guide's state, as resizing a window does.
+Future<void> _pumpApp(
+  WidgetTester tester,
+  _GatedBundle bundle, {
+  required Size size,
+  double textScale = 1,
+  bool? reduceMotion,
+  Locale? locale,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final bundle = _GatedBundle(_bytes);
   await tester.pumpWidget(
     MaterialApp(
+      locale: locale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       home: MediaQuery(
@@ -172,9 +200,6 @@ Future<_GatedBundle> _pumpGuide(
       ),
     ),
   );
-  await pumpUntilFound(tester, find.byType(Markdown));
-  await tester.pumpAndSettle();
-  return bundle;
 }
 
 /// Opens the dance heading by the start guide's link.
@@ -443,8 +468,8 @@ void main() {
     _followLink(tester);
     await pumpUntil(
       tester,
-      () => _title(tester) == 'Collection',
-      description: 'the collection guide',
+      () => _heading.evaluate().isNotEmpty,
+      description: 'the collection guide laid out',
     );
     await tester.pump();
     // No animation: the view is already on the heading.
@@ -453,4 +478,52 @@ void main() {
     await _loadImages(tester, bundle);
     expect(_headingTop(tester), closeTo(_anchoredTop, 1));
   });
+
+  testWidgets('a touch that stops the scroll to the heading lets go of it', (
+    tester,
+  ) async {
+    imageCache
+      ..clear()
+      ..clearLiveImages();
+    final bundle = await _pumpGuide(tester, size: _desktop);
+    await _openByLinkMidAnimation(tester);
+    final gesture = await tester.startGesture(tester.getCenter(_view));
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+    final left = _scroll(tester).offset;
+    expect(_headingTop(tester), greaterThan(_anchoredTop + 1));
+
+    await _loadImages(tester, bundle);
+    expect(_scroll(tester).offset, closeTo(left, 0.5));
+  });
+
+  for (final locale in const [Locale('fr'), Locale('de')]) {
+    testWidgets('in ${locale.languageCode}, the heading stays at the top when '
+        'the English-only notice above the guide reflows', (tester) async {
+      imageCache
+        ..clear()
+        ..clearLiveImages();
+      final bundle = await _pumpGuide(tester, size: _desktop, locale: locale);
+      final notice = find.byKey(const ValueKey('user-guide-english-only'));
+      _followLink(tester);
+      await _openedCollection(tester);
+      await _loadImages(tester, bundle);
+      expect(_headingTop(tester), closeTo(_anchoredTop, 1));
+      final wide = tester.getSize(notice).height;
+
+      // The window narrows and the text grows: the notice wraps onto more
+      // lines, moving the guide below it down.
+      await _pumpApp(
+        tester,
+        bundle,
+        size: _phone,
+        textScale: 3.12,
+        locale: locale,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getSize(notice).height, greaterThan(wide + 20));
+      expect(_headingTop(tester), closeTo(_anchoredTop, 1));
+    });
+  }
 }
