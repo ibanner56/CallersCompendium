@@ -255,7 +255,7 @@ The program list below the strip stays right.
 
 *Chat round 1, question 1 settled how the fix is tested: the maintainer answered "A", that question's option (a), a CI step that runs the week strip's test file under New York time.*
 
-*Erratum, 2026-12-21 (an agent's, written in the correcting PR the maintainer approved): option (a) above and chat round 1, question 1 both say "CI runs in UTC". It does not. CI and preflight run the core and app suites under `TZ=Pacific/Honolulu` (`CORE_TEST_TZ` in `tools/ci/run_core_tests_with_coverage.py`, `APP_TEST_TZ` in `tools/ci/run_app_tests_with_coverage.py`, `TEST_TZ` in `tools/preflight.py`). Honolulu has no daylight saving either, so the point the claim made still holds: only a zone with a clock change can show this bug, and the decision stands. Both quotes are left as the maintainer was shown them. The orchestrating session found the error while briefing #3155 and corrected that issue's body then.*
+*Erratum, 2026-12-21 (an agent's; the maintainer chose, on the orchestrating session's decision sheet of 2026-12-21, one small PR to correct this): option (a) above and chat round 1, question 1 both say "CI runs in UTC". The runners do, but CI's test suites do not: CI and preflight run the core, app and server suites under `TZ=Pacific/Honolulu` (`CORE_TEST_TZ` in `tools/ci/run_core_tests_with_coverage.py`, `APP_TEST_TZ` in `tools/ci/run_app_tests_with_coverage.py`, `TEST_TZ` in `tools/preflight.py`; the server suite's `TZ` in `.github/workflows/_checks.yml`). Honolulu has no daylight saving either, so the point the claim made still holds: only a zone with a clock change can show this bug, and the decision stands. The step it chose now runs in CI (`_checks.yml`, "Test the week strip across a clock change (TZ=America/New_York)"). Both quotes are left as the maintainer was shown them. The orchestrating session found the error while briefing #3155 and corrected that issue's body then.*
 
 **Work issue:** #3155
 
@@ -538,7 +538,7 @@ Asked 2026-12-20T09:02:40.755Z by the audit lead; answered 2026-12-20T15:14:54.7
 >
 > You can reply in the form "1 a, 2 yes, 3 yes, 4 yes".
 
-*Erratum, 2026-12-21: question 1's "CI runs in UTC" is wrong; CI runs the suites under `TZ=Pacific/Honolulu`, which also has no daylight saving, so the answer stands. See F-03's erratum above.*
+*Erratum, 2026-12-21: question 1's "CI runs in UTC" is wrong for the tests: CI runs its suites under `TZ=Pacific/Honolulu`, which also has no daylight saving, so the answer stands. See F-03's erratum above.*
 
 **The list question 4 refers to, from the same message's "Deferred or out of scope" section:**
 
