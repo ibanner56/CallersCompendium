@@ -43,27 +43,32 @@ class DanceDetailData {
     required this.crossRefLinker,
   });
 
-  /// This data with [authorNames] and [interpreterNames] in place of its own;
-  /// every other field kept.
-  DanceDetailData withCredit({
-    required List<String> authorNames,
-    required List<String> interpreterNames,
-  }) => DanceDetailData(
-    dance: dance,
-    difficultyLevel: difficultyLevel,
-    authorNames: authorNames,
-    interpreterNames: interpreterNames,
-    tagNames: tagNames,
-    tags: tags,
-    choreographersById: choreographersById,
-    tagsById: tagsById,
-    customFieldsById: customFieldsById,
-    customFields: customFields,
-    relatedDanceTitles: relatedDanceTitles,
-    tombstonedRelatedDanceIds: tombstonedRelatedDanceIds,
-    sourcesById: sourcesById,
-    crossRefLinker: crossRefLinker,
-  );
+  /// This data as a re-import preview of [target]: the target's authors,
+  /// interpreters and composed and interpreted dates in place of its own;
+  /// every other field kept. A re-import keeps all four
+  /// (`withReimportedChoreography`), so they are what the dance reads after it.
+  DanceDetailData withKeptCredit({required DanceDetailData target}) =>
+      DanceDetailData(
+        dance: dance.copyWith(
+          composedOn: target.dance.composedOn,
+          clearComposedOn: target.dance.composedOn == null,
+          interpretedOn: target.dance.interpretedOn,
+          clearInterpretedOn: target.dance.interpretedOn == null,
+        ),
+        difficultyLevel: difficultyLevel,
+        authorNames: target.authorNames,
+        interpreterNames: target.interpreterNames,
+        tagNames: tagNames,
+        tags: tags,
+        choreographersById: choreographersById,
+        tagsById: tagsById,
+        customFieldsById: customFieldsById,
+        customFields: customFields,
+        relatedDanceTitles: relatedDanceTitles,
+        tombstonedRelatedDanceIds: tombstonedRelatedDanceIds,
+        sourcesById: sourcesById,
+        crossRefLinker: crossRefLinker,
+      );
 
   final Dance dance;
   final DifficultyLevel? difficultyLevel;

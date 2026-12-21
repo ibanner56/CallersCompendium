@@ -120,29 +120,28 @@ class DanceReimportFiguresUnavailableException implements Exception {
 
 /// Builds a deliberately sparse preview for a parsed JSON dance. Its local-only
 /// fields are not committed, so showing them would imply they will be replaced.
-/// A re-import never changes the composed or interpreted dates
-/// (`withReimportedChoreography`), so the preview leaves them out too.
 ///
-/// The one thing shown that the incoming dance does not carry is the credit:
-/// the [target]'s own authors and interpreters. A re-import keeps them
-/// (`withReimportedChoreography`), so they are what the dance reads after it,
-/// and showing the preview the way the dance page shows them keeps it a
-/// preview of that page. The incoming record's own credit is never shown, as it
-/// would read as one the re-import applies. The names also decide whether the
-/// preview is shown in larks and robins because a choreographer asked for it,
-/// so that matches the dance afterwards. A dance with no author is decided by
-/// its title instead, and the preview shows the incoming title, so there the
-/// preview can differ from the dance afterwards.
+/// What is shown that the incoming dance does not carry is what a re-import
+/// keeps: the [target]'s own authors and interpreters, and its composed and
+/// interpreted dates (`withReimportedChoreography`). They are what the dance
+/// reads after it, and showing the preview the way the dance page shows them
+/// keeps it a preview of that page. A target with no date shows none, whatever
+/// the incoming record holds. The incoming record's own credit and dates are
+/// never shown, as they would read as ones the re-import applies. The names
+/// also decide whether the preview is shown in larks and robins because a
+/// choreographer asked for it, so that matches the dance afterwards. A dance
+/// with no author is decided by its title instead, and the preview shows the
+/// incoming title, so there the preview can differ from the dance afterwards.
 DanceDetailData reimportPreviewData(
   Dance incoming, {
   required DanceDetailData target,
 }) => DanceDetailData(
-  dance: incoming.copyWith(clearComposedOn: true, clearInterpretedOn: true),
-  authorNames: target.authorNames,
-  interpreterNames: target.interpreterNames,
+  dance: incoming,
+  authorNames: const [],
+  interpreterNames: const [],
   tagNames: const [],
   customFields: const [],
   relatedDanceTitles: const {},
   sourcesById: const {},
   crossRefLinker: DanceTitleLinker.build(const [], excludeId: incoming.id),
-);
+).withKeptCredit(target: target);
