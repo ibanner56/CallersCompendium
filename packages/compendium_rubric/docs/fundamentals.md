@@ -67,8 +67,10 @@ work for *what the dance figure does in the real world*; keep the geometry ours.
 
 - **Triple** formations (6 dancers per group).
 - **Three-facing-three** (6).
-- **Four-facing-four** (8).
 - Any other / unrecognized formation.
+
+**Four-facing-four** (8) is in progress, and it does reuse the duple definitions: each of its groups
+of four is a Duple Improper hands four (§13).
 
 > Rationale: for nearly every operation, non-duple formations produce **different**
 > results than duple, so each will need a complete, separate set of definitions. Until
@@ -2602,3 +2604,84 @@ Still open:
   shown right on 2026-11-22: after a `circle` 3/4 a couple stands across the set, and the column
   sent one partner the wrong way (a unit test, not a corpus verdict). It now reads the line from the dancer's **number** (c4 = 1s
   line, c0 = 2s line, §10.2.2). *(§10.3.1)*
+
+---
+
+## 13. Four facing four
+
+*In progress (2026-12-21). Hudson set the layout and progression rule. Everything marked as the
+agent's call is waiting on his review, and nothing here is on `main` yet.*
+
+### 13.1 Layout
+
+Each hands eight is two rows deep, with two couples side by side in each row and the centre column
+c2 empty *(Hudson, 2026-12-21)*:
+
+```
+[R1-A, L1-A, 0, R1-B, L1-B]
+[L2-C, R2-C, 0, L2-D, R2-D]
+```
+
+The 1s (A, B) face down and the 2s (C, D) face up. Each group of four, the west one in c0–c1 and the
+east one in c3–c4, stands exactly as a Duple Improper hands four with its side columns pushed
+together. Couple `4k` is A, `4k + 1` is B, `4k + 2` is C and `4k + 3` is D, so halving a couple's
+index gives its index in the Duple Improper set of its group of four.
+
+### 13.2 Lanes and groups
+
+The set is danced as two Duple Improper **lanes**: the west groups of four and the east ones. Each
+lane is folded by the ordinary engine, so the end effects, waiting out and change-over at the ends
+all apply unchanged. A figure with no group, or "[Groups of four]", is danced by each lane on its
+own. A figure danced by more than one group of four puts the lanes back together into the hands
+eight, moves the dancers there, and splits them again by where they stand:
+
+| Group | Danced as |
+|---|---|
+| `allEight` ("[All eight]") | a circle turns the ring of eight, clockwise from the top left along the top row and back along the bottom; a balance, or going forward and back, moves no one |
+| `centreFour` ("[Center four]") | the four dancers in c1 and c3, as a Duple Improper set whose couples are the pairs in each row |
+| `endFour` ("[Ends]") | the same, for c0 and c4 |
+| `trailBuddies` (a figure by trail buddies) | both of those, with the trail buddies as the couple |
+| `role1s` / `role2s` (a star by the men or women) | that role's four dancers turn around the cells they stand in, in ring order |
+
+Lines of four, a ring, or long lines going forward and back move no one (`stand_still`). An
+opposite neighbour is each lane's neighbour: the dancer each faces at the start. Plain
+"neighbours", and every other group ("[Heads]", "[Sides]", "[Ones]", the outer and inner groups of
+four, ...), are deferred. So are corners C1–C3, `grand_chain` and every other square figure, and
+every Four Facing Four start but the improper one (Sicilian circle, Tempest, double contra, a
+turned ring). *(Agent's calls, until Hudson rules on the square and on what "neighbor", "along"
+and "across" name in this formation.)*
+
+### 13.3 The quarter turn
+
+Two dancers side by side in a row of a group of four stand as close as two in a column do, but the
+Duple Improper figures only swing, do-si-do, allemande or box the gnat a pair standing in a column.
+When one of those refuses, it is danced with the group of four turned a quarter (dancers and
+facings together), and the group is turned back afterwards. A ladies chain to the opposite neighbour
+and a hey along the set go from one line of four to the other, so they are always danced turned:
+the Duple Improper chain and hey across, turned a quarter.
+
+A progression's change-over is never run turned. The figure is danced turned without its flag, the
+group of four is turned back, and the change-over runs after that. A swing that is the progression
+ends with each couple facing out of its group of four, towards its next opposite neighbours
+*(agent's call: The Caller's Box writes "Partner swing; face N2" for most of them)*.
+
+### 13.4 The progression check
+
+The lanes name a couple by its index halved, so the two couples in a row are the same couple to a
+lane. The end state is split into lanes again under those names, and each lane is checked against
+the Duple Improper expectation. A couple that swapped sides with the other couple in its row
+therefore passes without a rule of its own *(Hudson, 2026-12-21: "couples may swap sides with the
+other couple in their row (their trail buddies) each time through the dance")*. Partners must still
+end together: a lark and robin of the two couples in one row would pass as a couple in a lane, so
+that is checked against the hands eight, and refused.
+
+Mid-dance, a lane can hold both trail buddies of one role (two larks from A and B). There the second
+couple takes a fresh name in that lane so the two are not read as one. At the end check this is
+refused instead.
+
+### 13.5 Import
+
+The Caller's Box writes most four-facing-four progressions as "Single. Swap sides". The importer
+reads `<tier>. Swap sides` as that tier, in Four Facing Four only *(agent's call: in "Duple Minor -
+Other" the same words describe an alternating formation, which is not a plain tier)*.
+"Men swap sides" and "Women swap sides" stay `other`.

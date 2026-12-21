@@ -18,9 +18,60 @@ import 'result.dart';
 /// runs first, and end-normalization runs after it. The one exception is a
 /// **held** progression ([applyHolding]), whose change-over `FigureFold` runs
 /// after a later figure instead.
+/// The dancers of a four-facing-four hands eight a figure is danced by
+/// (`docs/fundamentals.md` §13), from the Caller's Box's bracketed group
+/// ("[All eight]", "[Center four]").
+enum EightGroup {
+  /// All eight, around the ring of eight.
+  allEight('allEight'),
+
+  /// The four dancers either side of the empty centre column.
+  centreFour('centreFour'),
+
+  /// The four dancers at the ends of the lines, c0 and c4.
+  endFour('endFour'),
+
+  /// Each group of four on its own, dancing along the set a figure the
+  /// Duple Improper reading dances across it: a ladies chain to the opposite
+  /// neighbour, from one line of four to the other. It is danced with the
+  /// group of four turned a quarter, and turned back after it.
+  alongTheSet('alongTheSet'),
+
+  /// The four larks of the hands eight, starring in the middle of it.
+  role1s('role1s'),
+
+  /// The four robins of the hands eight, starring in the middle of it.
+  role2s('role2s'),
+
+  /// Each dancer with their trail buddy: the centre pair and the end pair of
+  /// each row, each danced as the couple they stand as.
+  trailBuddies('trailBuddies');
+
+  const EightGroup(this.key);
+
+  /// The key a dance record carries.
+  final String key;
+
+  static EightGroup? fromKey(String key) {
+    for (final value in values) {
+      if (value.key == key) return value;
+    }
+    return null;
+  }
+}
+
 @immutable
 class OperationInvocation {
-  const OperationInvocation(this.operation, {this.progression = false});
+  const OperationInvocation(
+    this.operation, {
+    this.progression = false,
+    this.group,
+  });
+
+  /// Which dancers of a four-facing-four hands eight dance this figure
+  /// (`docs/fundamentals.md` §13), or `null` for each group of four on its
+  /// own. Read only in a four-facing-four dance.
+  final EightGroup? group;
 
   final Operation operation;
 

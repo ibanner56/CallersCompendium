@@ -18,7 +18,16 @@ enum FormationType {
   dupleProper(key: 'duple_proper', label: 'Duple Proper'),
   dupleIndecent(key: 'duple_indecent', label: 'Indecent'),
   becketCw(key: 'becket_cw', label: 'Becket CW'),
-  becketCcw(key: 'becket_ccw', label: 'Becket CCW');
+  becketCcw(key: 'becket_ccw', label: 'Becket CCW'),
+
+  /// Four facing four: two couples side by side facing two couples, each
+  /// hands eight two rows deep with the centre column empty
+  /// (`docs/fundamentals.md` §13). Each group of four is a Duple Improper
+  /// hands four, so the couples number, face and travel as Duple Improper's
+  /// do *(Hudson, 2026-12-21: "Progression works the same way that an
+  /// improper contra does, except that couples may swap sides with the other
+  /// couple in their row")*.
+  fourFacingFour(key: 'four_face_four', label: 'Four Facing Four');
 
   const FormationType({required this.key, required this.label});
 
@@ -132,6 +141,9 @@ enum FormationType {
       'duple_minor_reverse_progression_improper' =>
         FormationType.reverseProgressionImproper,
       'becket' || 'becketcw' || 'becket_clockwise' => FormationType.becketCw,
+      'fourfacefour' ||
+      'four_facing_four' ||
+      'fourfacingfour' => FormationType.fourFacingFour,
       'becketccw' ||
       'becket_counterclockwise' ||
       'becket_ccw' => FormationType.becketCcw,

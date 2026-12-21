@@ -27,8 +27,50 @@ Formation startingFormation(FormationType type, {required int handsFour}) {
     FormationType.dupleIndecent => _dupleIndecent(handsFour),
     FormationType.becketCw ||
     FormationType.becketCcw => _becket(type, handsFour),
+    FormationType.fourFacingFour => _fourFacingFour(handsFour),
   };
 }
+
+/// Four facing four (`docs/fundamentals.md` §13): [handsEight] hands eight,
+/// each two rows deep, with each group of four standing as a Duple Improper
+/// hands four squeezed into one half of the row and the centre column left
+/// empty *(Hudson, 2026-12-21)*:
+///
+/// ```
+/// [R1-A, L1-A, 0, R1-B, L1-B]
+/// [L2-C, R2-C, 0, L2-D, R2-D]
+/// ```
+///
+/// Hands eight `k` holds couples `4k` (A, west) and `4k + 1` (B, east) as 1s
+/// facing down on row `2k`, and couples `4k + 2` (C) and `4k + 3` (D) as 2s
+/// facing up on row `2k + 1`. So a couple's index halved is its index in the
+/// Duple Improper set its group of four belongs to, which is what lets the
+/// two couples in a row be told apart only by the side they stand on.
+Formation _fourFacingFour(int handsEight) {
+  final lanes = _dupleImproper(handsEight);
+  final dancers = <DancerId, DancerState>{};
+  for (final MapEntry(key: id, value: state) in lanes.dancers.entries) {
+    for (final side in fourFacingFourSides) {
+      dancers[DancerId(id.coupleIndex * 2 + side, id.role)] = state.movedTo(
+        Position(state.row, fourFacingFourColumn(side, state.col)),
+      );
+    }
+  }
+  return Formation(
+    type: FormationType.fourFacingFour,
+    rowCount: lanes.rowCount,
+    dancers: dancers,
+  );
+}
+
+/// The two halves of a four-facing-four row: `0` the west group of four
+/// (columns c0 and c1), `1` the east one (c3 and c4).
+const List<int> fourFacingFourSides = [0, 1];
+
+/// The four-facing-four column a Duple Improper side column [laneCol] (c0 or
+/// c4) stands at in the group of four on [side].
+int fourFacingFourColumn(int side, int laneCol) =>
+    (laneCol == Position.westColumn ? 0 : 1) + side * 3;
 
 /// Duple Improper: 1s face down and normalize (Lark c4, Robin c0); 2s face up
 /// and normalize (Lark c0, Robin c4).

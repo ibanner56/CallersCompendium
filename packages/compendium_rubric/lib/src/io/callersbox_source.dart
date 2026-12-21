@@ -1256,46 +1256,60 @@ BridgedDance bridgeCoreDance(
       ),
   ];
 
+  final eight = dance.formation.shape == core.FormationShape.fourFaceFour;
   return BridgedDance(
     record: {
       'title': dance.title,
       'form': dance.form.name,
-      'formation': {'shape': dance.formation.shape.name},
+      'formation': {
+        'shape': dance.formation.shape.name,
+        if (eight) 'detail': ?dance.formation.detail,
+      },
       'progression': dance.progression.name,
       'figures': [
         for (var index = 0; index < figures.length; index++)
-          {
-            'move': _slidesTheWave(figures, index)
-                ? 'rory_o_more'
-                : index == aroundAt
-                ? 'promenade'
-                : figures[index].move,
-            'params': _slidesTheWave(figures, index)
-                ? _roryParams(figures, index)
-                : index == aroundAt
-                ? _aroundTheSetParams(figures[index])
-                : {
-                    ..._recordParams(figures[index].params),
-                    'eighths': ?_circleEighths(figures[index]),
-                    if (figures[index].move == 'star_promenade')
-                      ..._starCentre(figures[index]),
-                    if (figures[index].move == 'zig_zag' &&
-                        _noteSays(figures[index], _twoFacedLine))
-                      'ender': 'allemande',
-                    if (_hallBackwards(figures[index])) 'facing': 'backward',
-                    'endFacing':
-                        ?_swingNoteFacing(figures[index]) ??
-                        _staplerEndFacing(figures, index),
-                    if (_heyStopsAtNextNeighbours(figures[index])) ...{
-                      'length': 'lessThanHalf',
-                      'meetTarget': 'nextNeighbors',
+          if (eight)
+            _inFourFacingFour({
+              'move': figures[index].move,
+              'params': _recordParams(figures[index].params),
+              if (figures[index].progression ||
+                  index == assumedAt ||
+                  laterAt.contains(index))
+                'progression': true,
+            }, figures[index])
+          else
+            {
+              'move': _slidesTheWave(figures, index)
+                  ? 'rory_o_more'
+                  : index == aroundAt
+                  ? 'promenade'
+                  : figures[index].move,
+              'params': _slidesTheWave(figures, index)
+                  ? _roryParams(figures, index)
+                  : index == aroundAt
+                  ? _aroundTheSetParams(figures[index])
+                  : {
+                      ..._recordParams(figures[index].params),
+                      'eighths': ?_circleEighths(figures[index]),
+                      if (figures[index].move == 'star_promenade')
+                        ..._starCentre(figures[index]),
+                      if (figures[index].move == 'zig_zag' &&
+                          _noteSays(figures[index], _twoFacedLine))
+                        'ender': 'allemande',
+                      if (_hallBackwards(figures[index])) 'facing': 'backward',
+                      'endFacing':
+                          ?_swingNoteFacing(figures[index]) ??
+                          _staplerEndFacing(figures, index),
+                      if (_heyStopsAtNextNeighbours(figures[index])) ...{
+                        'length': 'lessThanHalf',
+                        'meetTarget': 'nextNeighbors',
+                      },
                     },
-                  },
-            if (figures[index].progression ||
-                index == assumedAt ||
-                laterAt.contains(index))
-              'progression': true,
-          },
+              if (figures[index].progression ||
+                  index == assumedAt ||
+                  laterAt.contains(index))
+                'progression': true,
+            },
       ],
     },
     warnings: warnings,
@@ -1303,6 +1317,120 @@ BridgedDance bridgeCoreDance(
     laterProgressionsAt: laterAt,
   );
 }
+
+/// The groups a Caller's Box four-facing-four figure names in brackets, as
+/// the import keeps them (the note's first clause), and the group each is
+/// danced as (`docs/fundamentals.md` §13). "Groups of four" is each group of
+/// four on its own, which a figure with no group is too.
+const Map<String, String?> _eightGroups = {
+  'Groups of four': null,
+  'All eight': 'allEight',
+  'Center four': 'centreFour',
+  'Current center four': 'centreFour',
+  'Ends': 'endFour',
+  'End four': 'endFour',
+};
+
+/// [record], a figure of a four-facing-four dance, as the compiler reads it
+/// (`docs/fundamentals.md` §13): with the group its note names, opposite
+/// neighbours as each group of four's neighbours (the dancer each faces at
+/// the start), and a figure by trail buddies danced by them as a couple.
+///
+/// A group this compiler does not dance (heads, sides, the ones, the outer
+/// groups of four, ...) is passed on as written, so the parse defers it
+/// rather than read it as each group of four.
+Map<String, Object?> _inFourFacingFour(
+  Map<String, Object?> record,
+  core.Figure figure,
+) {
+  final label = (figure.note ?? '').split(';').first.trim();
+  var group = _eightGroups.containsKey(label)
+      ? _eightGroups[label]
+      : label.isNotEmpty &&
+            label[0] == label[0].toUpperCase() &&
+            !label.startsWith('to ') &&
+            _bracketed(figure, label)
+      ? label
+      : null;
+  final stated = record['params']! as Map<String, Object?>;
+  // Plain neighbours are not the opposite neighbours each dancer faces, and
+  // which dancers they are in a four-facing-four is not settled, so a figure
+  // naming them is deferred rather than read as either (agent's call).
+  if (_namesPlainNeighbours(stated)) group = 'neighbors';
+  final params = _opposingNeighbours(stated);
+  if (params['who'] == 'trailBuddies' && group == null) {
+    params['who'] = 'partners';
+    group = 'trailBuddies';
+  }
+  // A ladies chain to the opposite neighbour goes from one line of four to
+  // the other, along the set, unless the note says otherwise.
+  final clauses = [
+    for (final clause in (figure.note ?? '').split(';')) clause.trim(),
+  ];
+  if (record['move'] == 'chain' &&
+      group == null &&
+      !clauses.contains('across the set') &&
+      (clauses.contains('along the set') ||
+          clauses.contains('to opposite neighbor'))) {
+    group = 'alongTheSet';
+  }
+  // A hey along the set weaves from one line of four to the other: the
+  // Duple Improper hey across, with the group of four turned a quarter.
+  if (record['move'] == 'hey' && group == null && params['where'] == 'along') {
+    params['where'] = 'across';
+    group = 'alongTheSet';
+  }
+  // "Men star left 1/2": the four larks (or robins) of the hands eight star
+  // in the middle of it.
+  if (record['move'] == 'star' &&
+      group == null &&
+      (params['who'] == 'role1s' || params['who'] == 'role2s')) {
+    group = params.remove('who')! as String;
+  }
+  return {...record, 'params': params, 'group': ?group};
+}
+
+/// Whether [params], or a figure a container in them holds, names plain
+/// neighbours.
+bool _namesPlainNeighbours(Map<String, Object?> params) => params.values.any(
+  (value) => switch (value) {
+    'neighbors' => true,
+    final List<Object?> children => children.any(
+      (child) =>
+          child is Map<String, Object?> &&
+          child['params'] is Map<String, Object?> &&
+          _namesPlainNeighbours(child['params']! as Map<String, Object?>),
+    ),
+    _ => false,
+  },
+);
+
+/// [params] with every opposite neighbour named as a neighbour, in the
+/// figures a container holds too.
+Map<String, Object?> _opposingNeighbours(Map<String, Object?> params) => {
+  for (final MapEntry(:key, :value) in params.entries)
+    key: switch (value) {
+      'oppositeNeighbors' => 'neighbors',
+      final List<Object?> children => [
+        for (final child in children)
+          if (child case final Map<String, Object?> figure)
+            {
+              ...figure,
+              if (figure['params'] case final Map<String, Object?> inner)
+                'params': _opposingNeighbours(inner),
+            }
+          else
+            child,
+      ],
+      _ => value,
+    },
+};
+
+/// Whether [label] is a group the source line for [figure] wrote in
+/// brackets, rather than some other note the import kept first.
+bool _bracketed(core.Figure figure, String label) =>
+    RegExp(r'^[A-Z][A-Za-z +\-]*$').hasMatch(label) &&
+    !const {'Face', 'Along the set', 'Across the set'}.contains(label);
 
 /// Whether [figure] is a half hey Caller's Box writes as "Hey 1/2 (…); face
 /// N2", which the import keeps as a half hey whose note ends with the clause

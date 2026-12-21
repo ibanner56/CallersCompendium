@@ -270,7 +270,11 @@ class CallersBoxAdapter implements SourceAdapter {
     final issues = <ImportIssue>[];
     final formation = _parseFormation(dance, issues);
     final mixer = _parseMixer(dance, formation);
-    final progression = _parseProgression(dance['Progression'], issues);
+    final progression = _parseProgression(
+      dance['Progression'],
+      issues,
+      shape: formation.shape,
+    );
     final phraseParse = _parsePhraseStructure(dance['PhraseStructure'], issues);
     final phraseStructure = phraseParse.structure;
 
@@ -3766,7 +3770,15 @@ class CallersBoxAdapter implements SourceAdapter {
         : FormationShape.becketCw;
   }
 
-  Progression _parseProgression(Object? raw, List<ImportIssue> issues) {
+  static final RegExp _swapSidesProgression = RegExp(
+    r'^(single|double|triple|quadruple)\. swap sides$',
+  );
+
+  Progression _parseProgression(
+    Object? raw,
+    List<ImportIssue> issues, {
+    required FormationShape shape,
+  }) {
     final text = _asString(raw)?.trim();
     if (text == null || text.isEmpty) return Progression.single;
     switch (text.toLowerCase()) {
@@ -3780,6 +3792,18 @@ class CallersBoxAdapter implements SourceAdapter {
         return Progression.triple;
       case 'quadruple':
         return Progression.quadruple;
+    }
+    // A four-facing-four record says its couples trade sides with the couple
+    // beside them as they progress ("Single. Swap sides"); the tier before it
+    // is the count, as in any other dance *(agent's call, 2026-12-21; the
+    // swap is part of how four facing four progresses, not another tier)*.
+    // Only there: a "Duple Minor - Other" record writes the same words for
+    // a set that alternates between formations, which is not a plain tier.
+    final swapping = shape == FormationShape.fourFaceFour
+        ? _swapSidesProgression.firstMatch(text.toLowerCase())
+        : null;
+    if (swapping != null) {
+      return Progression.values.byName(swapping.group(1)!);
     }
     issues.add(
       ImportIssue(

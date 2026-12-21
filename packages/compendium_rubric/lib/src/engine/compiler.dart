@@ -14,6 +14,7 @@ import 'allemande_waves.dart';
 import 'compile_result.dart';
 import 'end_effects.dart';
 import 'figure_fold.dart';
+import 'four_facing_four.dart';
 import 'invocation.dart';
 import 'result.dart';
 import 'shadow_phase.dart';
@@ -158,6 +159,10 @@ class Dance {
 /// Pure: nothing here mutates [dance] or any formation, and no exception is
 /// used for control flow.
 CompileResult compile(Dance dance) {
+  // Danced as two Duple Improper lanes (`docs/fundamentals.md` §13).
+  if (dance.formation == FormationType.fourFacingFour) {
+    return compileFourFacingFour(dance);
+  }
   final warnings = <Warning>[
     ...dance.warnings,
     ..._oneSidedHallWarnings(dance),

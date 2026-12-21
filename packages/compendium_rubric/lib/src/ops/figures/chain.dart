@@ -67,8 +67,10 @@ enum ChainDirection {
 /// they stand, and an end dancer nobody traded with whose cell is taken
 /// crosses to the cell left free (see [_courtesyTurnedInPlace]).
 ///
-/// `along` is deferred — the taxonomy believes it occurs only in
-/// four-facing-four dances, which are out of scope.
+/// `along` is deferred. A four-facing-four dance's chain to the opposite
+/// neighbour along the set is danced as the chain across with its group of
+/// four turned a quarter (`docs/fundamentals.md` §13.3), so it never
+/// reaches here as `along`.
 final class Chain extends Operation {
   const Chain({
     required this.who,
