@@ -2173,6 +2173,55 @@ void main() {
       expect(find.byKey(notice), findsNothing);
     });
 
+    testWidgets('a scroll by the user before a slow search lands is not '
+        'undone by it', (tester) async {
+      final db = openWidgetTestDatabase();
+      final dances = _HeldSearchDances(db);
+      final repos = CompendiumRepositories(
+        db,
+        shippedTaxonomies.anyForm,
+        taxonomyForForm: shippedTaxonomies.forForm,
+        dances: dances,
+      );
+      for (var i = 0; i < 40; i++) {
+        final n = '$i'.padLeft(2, '0');
+        await repos.dances.create(_dance(id: 'd$n', title: 'Aa Dance $n'));
+      }
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance');
+      await tester.tap(_listRow('d00'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('edit-dance')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Zz Dance moved',
+      );
+      dances.hold();
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await _pumpWhileEditorOpen(tester);
+      final list = find.descendant(
+        of: find.byType(DanceListScreen),
+        matching: find.byType(CustomScrollView),
+      );
+      await tester.drag(list.first, const Offset(0, -300));
+      await _pumpFrames(tester);
+      double offset() => tester
+          .state<ScrollableState>(
+            find.descendant(of: list.first, matching: find.byType(Scrollable)),
+          )
+          .position
+          .pixels;
+      final scrolled = offset();
+      expect(scrolled, greaterThan(0));
+      dances.release();
+      await tester.pumpAndSettle();
+
+      expect(offset(), scrolled);
+      expect(_listRow('d00'), findsNothing);
+    });
+
     testWidgets('choosing another dance before a slow search lands takes '
         'away the notice it would have shown', (tester) async {
       final db = openWidgetTestDatabase();
@@ -2201,6 +2250,45 @@ void main() {
       await _pumpWhileEditorOpen(tester);
       // The list still shows the search from before the save.
       await tester.tap(_listRow('d2'));
+      await _pumpFrames(tester);
+      dances.release();
+      await tester.pumpAndSettle();
+
+      expect(_listRow('d1'), findsNothing);
+      expect(find.byKey(notice), findsNothing);
+    });
+
+    testWidgets('choosing another dance while the save is still being read '
+        'back takes away the notice too', (tester) async {
+      final db = openWidgetTestDatabase();
+      final dances = _HeldSearchDances(db);
+      final repos = CompendiumRepositories(
+        db,
+        shippedTaxonomies.anyForm,
+        taxonomyForForm: shippedTaxonomies.forForm,
+        dances: dances,
+      );
+      await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+      await repos.dances.create(_dance(id: 'd2', title: 'Aa Dance 2'));
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance');
+      await tester.tap(_listRow('d1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('edit-dance')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Zz Renamed',
+      );
+      dances.hold();
+      // Reads from now on wait, the list's read-back of the save among them.
+      dances.holdReads();
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await _pumpWhileEditorOpen(tester);
+      await tester.tap(_listRow('d2'));
+      await _pumpFrames(tester);
+      dances.releaseReads();
       await _pumpFrames(tester);
       dances.release();
       await tester.pumpAndSettle();
@@ -2330,9 +2418,33 @@ class _HeldSearchDances extends DanceRepository {
       );
 
   Completer<void>? _gate;
+  Completer<void>? _readGate;
 
   /// Searches that waited on the gate since the last [hold].
   int held = 0;
+
+  /// Holds each [getById] until [releaseReads], like [hold] for searches.
+  void holdReads() => _readGate = Completer<void>();
+
+  void releaseReads() {
+    final gate = _readGate;
+    _readGate = null;
+    gate?.complete();
+  }
+
+  @override
+  Future<Dance?> getById(
+    String id, {
+    bool includeDeleted = false,
+    bool includeDeletedAuthors = false,
+  }) async {
+    if (_readGate case final gate?) await gate.future;
+    return super.getById(
+      id,
+      includeDeleted: includeDeleted,
+      includeDeletedAuthors: includeDeletedAuthors,
+    );
+  }
 
   void hold() {
     _gate = Completer<void>();
