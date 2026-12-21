@@ -6,6 +6,7 @@ import 'package:compendium_app/src/data/contradb_online.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/collection_shell.dart';
+import 'package:compendium_app/src/screens/dance_detail_screen.dart';
 import 'package:compendium_app/src/widgets/online_result_tile.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -184,6 +185,27 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('From ContraDB (online)'), findsOneWidget);
+  });
+
+  // FIX-A (screenshot review, 2026-12-21): the preview's header left out the
+  // choreographer the page names.
+  testWidgets('the ContraDB preview header names the choreographer', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await _pumpShell(tester, repos, _contraDb());
+    await _enableContraDb(tester);
+    await _search(tester, 'rendezvous');
+    await tester.tap(find.byType(OnlineResultTile));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(DanceDetailScreen),
+        matching: find.text('Adina Gordon'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('importing a ContraDB result lands it in the collection', (
