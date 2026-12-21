@@ -546,8 +546,21 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   labelled by its name, which takes phrase labels and flags repeats like a
   built-in move (#1023); otherwise its uses are in the custom column. The control is editor-owned,
   survives Matrix/Build switches and window resizing, resets when the editor
-  closes, and does not affect PDF output or the legend.
+  closes, and does not affect PDF output or the legend. The legend is not
+  pinned: it heads the matrix's scroll in both layouts (a `NestedScrollView`
+  header), so a drag scrolls it away before the matrix moves. Pinned, at
+  3.12x text it was taller than a 375x667 phone's Matrix tab with a
+  notes-only dance in the program, and left the compact view no room (#3152
+  F-18).
+- Build and Matrix tabs: icon above label while the label's line fits under
+  the icon in Material's fixed 72 dp tab (to about 2.3x text); beyond that,
+  label only, each tab as tall as its label. Where a label is wider than its
+  half of the bar, the bar scrolls (`isScrollable`, start-aligned) rather than
+  fading the label. Keys, order and screen-reader names are the same either
+  way (#3152 F-19).
 - Header: event date/venue/notes; duplicate program; print/export (PDF, text);
+  the event date and its Set date/Change button share a line when they fit,
+  and the button drops below the date when they don't (#3152 F-17);
   "mark performed" stamps performedAt on called slots (feeds calling history).
 
 ### 5. Performance mode

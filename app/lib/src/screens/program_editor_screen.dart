@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart' show listEquals;
@@ -4188,6 +4189,68 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     return choice == DiscardChangesChoice.discard;
   }
 
+  /// The Build and Matrix tabs (#3152 F-19). Each shows its icon above its
+  /// label while the label's line fits under the icon in the fixed 72 dp tab
+  /// that Material gives an icon-and-text tab. When it doesn't (from about
+  /// 2.3x text), the icons go and each tab is as tall as its label, so the
+  /// label is not cut by the bar or crossed by the selected-tab underline,
+  /// and the matrix keeps the height the icons took. When a label is wider
+  /// than its half of the bar, the bar scrolls and each tab is as wide as its
+  /// label, rather than fading the label at the tab's edge.
+  TabBar _buildTabBar(AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final style =
+        TabBarTheme.of(context).labelStyle ?? theme.textTheme.titleSmall;
+    final direction = Directionality.of(context);
+    final labels = [l10n.programsBuildTab, l10n.programsMatrixTab];
+    var lineHeight = 0.0;
+    var widest = 0.0;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      lineHeight = math.max(lineHeight, painter.height);
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    // Material's icon-and-text tab is 72 dp: a 24 dp icon, its 2 dp margin
+    // (Material 3) and the label's line.
+    const iconTabHeight = 72.0, iconSize = 24.0, iconMargin = 2.0;
+    final withIcons = lineHeight <= iconTabHeight - iconSize - iconMargin;
+    // A text-only tab is 46 dp at 1x, 13 dp either side of a 20 dp line.
+    const textTabHeight = 46.0, textTabPadding = 26.0;
+    final height = withIcons
+        ? null
+        : math.max(textTabHeight, lineHeight + textTabPadding);
+    // The bar is the window's width (the builder is a full-screen route), and
+    // a fixed bar gives each tab an equal share less [kTabLabelPadding].
+    final share = MediaQuery.sizeOf(context).width / labels.length;
+    final scrolls = widest + kTabLabelPadding.horizontal > share;
+    return TabBar(
+      controller: _tabController,
+      isScrollable: scrolls,
+      tabAlignment: scrolls ? TabAlignment.start : null,
+      tabs: [
+        Tab(
+          key: const ValueKey('program-build-tab'),
+          icon: withIcons ? const Icon(Icons.list_alt_outlined) : null,
+          height: height,
+          text: labels[0],
+        ),
+        Tab(
+          key: const ValueKey('program-matrix-tab'),
+          icon: withIcons ? const Icon(Icons.grid_on_outlined) : null,
+          height: height,
+          text: labels[1],
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -4202,21 +4265,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     // a full-screen route, so the window width is the bar's width.
     final compact = MediaQuery.sizeOf(context).width < AppBreakpoints.compact;
     final foldsActions = hasPersistedProgram && _loadError == null && compact;
-    final tabBar = TabBar(
-      controller: _tabController,
-      tabs: [
-        Tab(
-          key: const ValueKey('program-build-tab'),
-          icon: const Icon(Icons.list_alt_outlined),
-          text: l10n.programsBuildTab,
-        ),
-        Tab(
-          key: const ValueKey('program-matrix-tab'),
-          icon: const Icon(Icons.grid_on_outlined),
-          text: l10n.programsMatrixTab,
-        ),
-      ],
-    );
+    final tabBar = _buildTabBar(l10n);
     final editor = AwaitablePopScope(
       // Back waits while a leaving action runs: that action pops or replaces
       // this route itself, and a second pop would take the route underneath.
@@ -5608,31 +5657,49 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
             labelText: l10n.programsEventDateLabel,
             border: const OutlineInputBorder(),
           ),
-          child: Row(
+          // The date and its buttons share a line when they fit, and the
+          // buttons drop below the date when they don't (#3152 F-17): a Row
+          // with the date Expanded left it a few letters a line beside a
+          // button that cannot shrink, at large text or in a long locale.
+          // With one line, spaceBetween puts the buttons at the end, as the
+          // Row did; alone on their own line, it puts them at the start.
+          child: Wrap(
+            key: const ValueKey('event-date-layout'),
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(child: Text(dateLabel)),
-              TextButton.icon(
-                key: const ValueKey('pick-event-date'),
-                onPressed: _pickEventDate,
-                icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                label: Text(
-                  _eventDate == null
-                      ? l10n.programsSetDate
-                      : l10n.programsChangeDate,
-                ),
+              Text(dateLabel),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Flexible, so a label wider than the field wraps inside
+                  // the button rather than running past the field's edge.
+                  Flexible(
+                    child: TextButton.icon(
+                      key: const ValueKey('pick-event-date'),
+                      onPressed: _pickEventDate,
+                      icon: const Icon(Icons.calendar_today_outlined, size: 18),
+                      label: Text(
+                        _eventDate == null
+                            ? l10n.programsSetDate
+                            : l10n.programsChangeDate,
+                      ),
+                    ),
+                  ),
+                  if (_eventDate != null)
+                    IconButton(
+                      key: const ValueKey('clear-event-date'),
+                      tooltip: l10n.programsClearEventDate,
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        setState(() {
+                          _eventDate = null;
+                        });
+                        _markDirty();
+                      },
+                    ),
+                ],
               ),
-              if (_eventDate != null)
-                IconButton(
-                  key: const ValueKey('clear-event-date'),
-                  tooltip: l10n.programsClearEventDate,
-                  icon: const Icon(Icons.clear),
-                  onPressed: () {
-                    setState(() {
-                      _eventDate = null;
-                    });
-                    _markDirty();
-                  },
-                ),
             ],
           ),
         ),

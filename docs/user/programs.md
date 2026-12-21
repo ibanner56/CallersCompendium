@@ -542,7 +542,9 @@ with **Move up**, **Move down**, **View details** and **Cut**.
 
 A program carries the details of its event:
 
-- **Event date**, **Venue** and **Notes**.
+- **Event date**, **Venue** and **Notes**. Where the date and its **Set date**
+  (or **Change**) button don't fit on one line, as at large text sizes, the
+  button moves below the date.
 - Program-level **Band**, **Caller** and **Dancer level**.
 - Four optional times under **More details**; see [Times](#times).
 - **Pay**, an amount and currency under **More details**. It shows on the
@@ -813,7 +815,12 @@ Here is how to read it:
   mark them.
 - **Large text.** Rows and headers grow with your system text size. A title or
   move name that still doesn't fit ends in an ellipsis; press and hold it to
-  read it in full.
+  read it in full. The legend sits above the matrix and scrolls away with it,
+  so at the largest sizes it never leaves the matrix without room: scroll the
+  matrix and the legend goes first. From a little over twice the default size,
+  the **Build** and **Matrix** tabs show their names without icons, and where a
+  name is too wide for its half of the bar the tabs scroll sideways instead of
+  fading it.
 
 The matrix shows **presence, not counts**: whether a move is in a dance, not how
 many times or in what order. To make the grid meaningful, swings, allemandes and
@@ -871,8 +878,8 @@ unavailable while the matrix is empty. See
 [Print the programming matrix](./sharing.md#print-the-programming-matrix).
 
 On a narrow phone screen, the matrix uses a compact layout that conveys the
-same information. Screen readers read the matrix as a table, row by row and
-column by column.
+same information, with the same legend at its top that scrolls away with it.
+Screen readers read the matrix as a table, row by row and column by column.
 
 ### Parameterized columns
 
