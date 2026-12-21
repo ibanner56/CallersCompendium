@@ -4089,17 +4089,17 @@ class AppLocalizationsNl extends AppLocalizations {
       other: '$programs programma\'s',
       one: '$programs programma',
     );
-    return 'Back-up van $date: $_temp0, $_temp1, $size MB';
+    return 'Back-up van $date: $_temp0, $_temp1, $size';
   }
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'Dit bestand kan niet worden hersteld: het is niet door de veiligheidscontrole gekomen, dus het is mogelijk beschadigd of na het exporteren gewijzigd ($size MB). Kies een ander bestand.';
+    return 'Dit bestand kan niet worden hersteld: het is niet door de veiligheidscontrole gekomen, dus het is mogelijk beschadigd of na het exporteren gewijzigd ($size). Kies een ander bestand.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'Dit bestand kan niet worden hersteld: het is geen back-up die deze app kan lezen ($size MB). Kies een ander bestand.';
+    return 'Dit bestand kan niet worden hersteld: het is geen back-up die deze app kan lezen ($size). Kies een ander bestand.';
   }
 
   @override
@@ -7579,7 +7579,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String performPlannedSplit(int planned, int walkthrough, int dance) {
-    return 'gepland $planned min ($walkthrough:$dance)';
+    return 'gepland $planned min ($walkthrough + $dance)';
   }
 
   @override
@@ -9172,6 +9172,19 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get importIssueDirectionUnmapped =>
       'Een Becket-richting werd niet herkend; standaard met de klok mee.';
+
+  @override
+  String get importIssueBecketAssumedClockwise =>
+      'Een Becket-formatie gaf geen draairichting aan; gelezen als met de klok mee (CW).';
+
+  @override
+  String get importIssueCsvValueKeptInNotes =>
+      'Een waarde paste niet in zijn veld; hij is bewaard in de callnotities.';
+
+  @override
+  String importIssueCsvValueKeptInNotesColumn(int column) {
+    return 'De waarde in kolom $column paste niet in zijn veld; hij is bewaard in de callnotities.';
+  }
 
   @override
   String get importIssueFormationUnclassified =>
@@ -15204,7 +15217,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get exportCsvDialogMessage =>
-      'Sla het bestand op of deel het met een andere app. Het opent in Excel, Numbers, LibreOffice of Google Sheets.';
+      'Kies hoe je dit spreadsheetbestand wilt leveren. Het opent in Excel, Numbers, LibreOffice of Google Sheets.';
 
   @override
   String get exportCsvSavedGeneric => 'Spreadsheet opgeslagen.';

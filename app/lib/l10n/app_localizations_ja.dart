@@ -3862,17 +3862,17 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '$programs件',
     );
-    return '$dateのバックアップ：ダンス$_temp0、プログラム$_temp1、$size MB';
+    return '$dateのバックアップ：ダンス$_temp0、プログラム$_temp1、$size';
   }
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'このファイルは復元できません。安全チェックに失敗したため、破損しているか、エクスポート後に変更された可能性があります（$size MB）。別のファイルを選んでください。';
+    return 'このファイルは復元できません。安全チェックに失敗したため、破損しているか、エクスポート後に変更された可能性があります（$size）。別のファイルを選んでください。';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'このファイルは復元できません。このアプリが読み取れるバックアップではありません（$size MB）。別のファイルを選んでください。';
+    return 'このファイルは復元できません。このアプリが読み取れるバックアップではありません（$size）。別のファイルを選んでください。';
   }
 
   @override
@@ -7228,7 +7228,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String performPlannedSplit(int planned, int walkthrough, int dance) {
-    return '予定 $planned分（$walkthrough:$dance）';
+    return '予定 $planned分（$walkthrough＋$dance）';
   }
 
   @override
@@ -8748,6 +8748,19 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get importIssueDirectionUnmapped =>
       'Becketの方向を認識できませんでした。既定で時計回りにしました。';
+
+  @override
+  String get importIssueBecketAssumedClockwise =>
+      'Becketのフォーメーションに回転方向の指定がなかったため、時計回り（CW）として読み込みました。';
+
+  @override
+  String get importIssueCsvValueKeptInNotes =>
+      '値がフィールドに合わなかったため、コーリングノートに残しました。';
+
+  @override
+  String importIssueCsvValueKeptInNotesColumn(int column) {
+    return '$column列目の値がフィールドに合わなかったため、コーリングノートに残しました。';
+  }
 
   @override
   String get importIssueFormationUnclassified =>
@@ -14506,7 +14519,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get exportCsvDialogMessage =>
-      'ファイルを保存するか、ほかのアプリと共有します。Excel、Numbers、LibreOffice、Googleスプレッドシートで開けます。';
+      'このスプレッドシートファイルの送信方法を選択してください。Excel、Numbers、LibreOffice、Googleスプレッドシートで開けます。';
 
   @override
   String get exportCsvSavedGeneric => '表計算ファイルを保存しました。';

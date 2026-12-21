@@ -456,7 +456,7 @@ labels do not change the count, filters or saved history.
 
 - **Require "mark performed" for calling history** (off) — counts only the
   slots you marked performed, rather than every program the dance is in. An
-  [alternate](./glossary.md#alt) counts only once marked either way.
+  [alternate](./glossary.md#alt-alternate) counts only once marked either way.
 - **Require an event date for calling history** (off) — a program with no event
   date counts nowhere calling history is read until you give it a date.
   Duplicated programs and programs someone sends you arrive without one. It

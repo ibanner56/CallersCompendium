@@ -223,6 +223,7 @@ class PerformProgramScreen extends StatefulWidget {
     this.initialSlotContent,
     this.initialPrimarySlotId,
     this.onExit,
+    this.afterExitMessenger,
     this.onProgramChanged,
     this.restoreIfUnchanged,
   });
@@ -284,6 +285,17 @@ class PerformProgramScreen extends StatefulWidget {
   /// caller left off. Fires from [State.dispose] so *every* exit path is
   /// covered, not just the confirmed close button.
   final void Function(PerformResumeState state)? onExit;
+
+  /// The messenger of the screen Perform was opened from. Perform's Undo
+  /// prompt is shown on the root messenger, which can outlive this screen
+  /// (PRF-03), but a screen with a messenger of its own (the Programs summary
+  /// pane of the wide layout) has a Scaffold the root messenger's prompt does
+  /// not know about, so the prompt covered that pane's buttons. When Perform
+  /// closes with its prompt still showing, the prompt moves here, to the
+  /// Scaffold that lifts its own buttons clear. Where this is null, is the
+  /// messenger the prompt is already on, or has gone by then (the user left
+  /// Perform for somewhere else), the prompt stays where it is.
+  final ScaffoldMessengerState? afterExitMessenger;
 
   /// Persists an in-event adjustment (`docs/design/ux.md` §5). Called with the
   /// program as Perform showed it [before] the adjustment and the new
@@ -348,6 +360,21 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// offer it again.
   ({Program previous, Program updated})? _undoable;
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _undoPrompt;
+
+  /// The messenger [_undoPrompt] is on, and what shows the same prompt on
+  /// another ([PerformProgramScreen.afterExitMessenger]); read after this
+  /// screen has gone, so it keeps what it needs rather than a context.
+  ScaffoldMessengerState? _undoMessenger;
+  void Function(ScaffoldMessengerState messenger)? _showUndoPromptOn;
+
+  /// Where a message after Perform's exit is shown: the messenger of the
+  /// screen Perform was opened from when it is still there ([fallback], the
+  /// one captured while mounted, otherwise), so it comes in above that
+  /// screen's buttons rather than over them.
+  ScaffoldMessengerState _messengerAfterExit(ScaffoldMessengerState fallback) {
+    final opener = widget.afterExitMessenger;
+    return opener != null && opener.mounted ? opener : fallback;
+  }
 
   /// Cached navigable groups. [Program.grouped] walks the whole slot list and
   /// allocates a fresh unmodifiable list on every call, and the build/helpers
@@ -762,6 +789,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
         primarySlotId: _groups.isEmpty ? null : _groups[_groupIndex].primary.id,
       ),
     );
+    _moveUndoPromptAfterExit();
     _timer?.cancel();
     _elapsed.dispose();
     _focusNode.dispose();
@@ -1333,9 +1361,10 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       if (messenger == null || !messenger.mounted) return;
       // The root messenger is shared with the screen Perform was opened
       // from: take down only Perform's own prompt, and queue the message
-      // behind whatever else is showing.
+      // behind whatever else is showing, on that screen's own messenger
+      // where it has one, so it is not over that screen's buttons.
       prompt?.close();
-      messenger.showSnackBar(
+      _messengerAfterExit(messenger).showSnackBar(
         SnackBar(
           key: const ValueKey('perform-swap-refused'),
           content: Text(message),
@@ -1392,6 +1421,28 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     required Program updated,
   }) {
     final l10n = AppLocalizations.of(context);
+    final accessible = MediaQuery.accessibleNavigationOf(context);
+    _presentUndoPrompt(
+      messenger,
+      message: message,
+      previous: previous,
+      updated: updated,
+      l10n: l10n,
+      accessible: accessible,
+    );
+  }
+
+  /// [_showUndoPrompt] with what it read from the context passed in, so the
+  /// prompt can be shown again on another messenger after this screen has
+  /// closed ([_showUndoPromptOn]).
+  void _presentUndoPrompt(
+    ScaffoldMessengerState messenger, {
+    required String message,
+    required Program previous,
+    required Program updated,
+    required AppLocalizations l10n,
+    required bool accessible,
+  }) {
     final unavailableMessage = l10n.performUndoNoLongerAvailable;
     final prompt = _undoPrompt = showUndoSnackBar(
       messenger,
@@ -1399,8 +1450,11 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       message: message,
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,
-      accessibleNavigation: MediaQuery.accessibleNavigationOf(context),
+      accessibleNavigation: accessible,
       onUndo: () {
+        // Pressed: this prompt is going out and is not shown again by an
+        // exit that comes while it does ([_moveUndoPromptAfterExit]).
+        _undoPrompt = null;
         // The snackbar lives on the app-root messenger, so it can outlive this
         // screen (PRF-03). After unmount there is no view to update, and the
         // program may have been edited since, so leave `setState`/`context`
@@ -1409,7 +1463,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
           if (widget.onProgramChanged == null) return;
           unawaited(
             _undoAfterExit(
-              messenger: messenger,
+              messenger: _messengerAfterExit(messenger),
               pendingPersist: _pendingPersist,
               previous: previous,
               adjusted: updated,
@@ -1437,6 +1491,15 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
         );
       },
     );
+    _undoMessenger = messenger;
+    _showUndoPromptOn = (target) => _presentUndoPrompt(
+      target,
+      message: message,
+      previous: previous,
+      updated: updated,
+      l10n: l10n,
+      accessible: accessible,
+    );
     unawaited(
       prompt.closed.then((_) {
         if (!identical(_undoPrompt, prompt)) return;
@@ -1444,6 +1507,29 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
         _undoable = null;
       }),
     );
+  }
+
+  /// Perform has closed with its Undo prompt still showing: move it to the
+  /// messenger of the screen Perform was opened from
+  /// ([PerformProgramScreen.afterExitMessenger]) when that is another
+  /// messenger and still there, so the prompt is shown by the Scaffold that
+  /// holds that screen's buttons and lifts them. A prompt closed since, or
+  /// one whose screen has gone (the user left Perform for somewhere else),
+  /// is left alone: it stays on the root messenger, as before. The prompt
+  /// starts its time again on the new messenger.
+  void _moveUndoPromptAfterExit() {
+    final target = widget.afterExitMessenger;
+    final prompt = _undoPrompt;
+    final show = _showUndoPromptOn;
+    if (target == null || prompt == null || show == null) return;
+    if (identical(target, _undoMessenger)) return;
+    // After this frame: closing and showing snackbars rebuilds scaffolds,
+    // which the tree being torn down does not allow.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!target.mounted || !identical(_undoPrompt, prompt)) return;
+      prompt.close();
+      show(target);
+    });
   }
 
   /// The "Program adjusted" Undo once Perform has closed: asks the owner to
@@ -2515,10 +2601,13 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
         return Semantics(
           label: label,
           child: ExcludeSemantics(
-            // On very narrow phones (~360px) the readout is a few pixels wider
-            // than its slot in the bottom bar; scale it down to fit rather than
-            // RenderFlex-overflow (issue #433). It renders at natural size on
-            // anything wider.
+            // On a phone the readout is much wider than its slot in the bottom
+            // bar: at 390 dp it scales to under half its size (measured in a
+            // widget test with the bundled fonts and a "3 + 5" split), so it
+            // scales down to fit rather than RenderFlex-overflow (issue #433).
+            // It renders at natural size at 900 dp. Keep the split short
+            // ([AppLocalizations.performPlannedSplit]): each added word costs
+            // phone legibility here.
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(

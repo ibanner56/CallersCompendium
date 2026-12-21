@@ -834,6 +834,78 @@ void main() {
       );
     });
 
+    test('a bare "Becket" formation reads as Becket (CW), with an info note, '
+        'as every other importer reads it', () async {
+      final batch = await plan(
+        'Title,Formation\r\nA,Becket\r\nB,Becket — slow start\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.formation),
+          ],
+          vocabulary: const CsvValueVocabulary(
+            formations: {
+              'becket (cw)': FormationShape.becketCw,
+              'becket (ccw)': FormationShape.becketCcw,
+              'improper': FormationShape.dupleImproper,
+            },
+          ),
+          defaultForm: DanceForm.contra,
+        ),
+      );
+      final plain = batch.records[0].draft;
+      expect(plain.dance.formation.shape, FormationShape.becketCw);
+      expect(plain.dance.callingNotes, isNot(contains('Becket')));
+      expect(plain.issues.map((i) => (i.severity, i.code)), [
+        (ImportIssueSeverity.info, kCsvBecketAssumedClockwise),
+      ]);
+      // The detail after the separator is still the detail.
+      final detailed = batch.records[1].draft;
+      expect(detailed.dance.formation.shape, FormationShape.becketCw);
+      expect(detailed.dance.formation.detail, 'slow start');
+      expect(detailed.issues.map((i) => i.code), [kCsvBecketAssumedClockwise]);
+      // An explicit direction is read as written, with no note.
+      final explicit = await plan(
+        'Title,Formation\r\nA,Becket (CCW)\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.formation),
+          ],
+          vocabulary: const CsvValueVocabulary(
+            formations: {'becket (ccw)': FormationShape.becketCcw},
+          ),
+          defaultForm: DanceForm.contra,
+        ),
+      );
+      final ccw = explicit.records.single.draft;
+      expect(ccw.dance.formation.shape, FormationShape.becketCcw);
+      expect(ccw.issues, isEmpty);
+    });
+
+    test('a value kept in the calling notes says which column it was in, '
+        'and never carries the value itself', () async {
+      final batch = await plan(
+        'Title,Formation\r\nA,Zzz unknown shape\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.formation),
+          ],
+          vocabulary: const CsvValueVocabulary(),
+        ),
+      );
+      final issue = batch.records.single.draft.issues.single;
+      expect(issue.code, kCsvValueKeptInNotes);
+      expect(issue.data, {'column': 2});
+    });
+
     test("a row with no type is English on an English formation, else the "
         "caller's choice where it holds the formation, else contra", () async {
       Future<Dance> danceOf(String formation, {DanceForm? defaultForm}) async {

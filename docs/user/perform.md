@@ -236,7 +236,7 @@ if plans change mid-evening. Dances are numbered as in your set list, so a
 break takes no number. Going back to a slot shows the card you last showed
 there. If that was an alternate, its row says so under the planned dance, for
 example **Opens alternate 1 of 2: Petronella**. When the current slot has an
-[alt](./glossary.md#alt), **Show alternate** switches the card to it (and on
+[alt](./glossary.md#alt-alternate), **Show alternate** switches the card to it (and on
 through any others, then back to the primary). This only changes what you are
 looking at; the program itself stays as it is.
 
@@ -260,7 +260,9 @@ For a program, the status area additionally shows:
 - a **per-slot elapsed timer** that resets each time you move to a new slot,
   labeled **Slot**;
 - the slot's planned length, when you have set one, shown as **planned N min
-  (W:D)** — where W is the walkthrough minutes and D is the dance minutes;
+  (W + D)** — where W is the walkthrough minutes and D is the dance minutes
+  (a length you left empty counts as 0). It is written with a plus sign, not a
+  colon, so it is not mistaken for a clock;
 - once the slot's walkthrough minutes have passed, the words **walkthrough
   complete**, with a running-figure icon;
 - once the walkthrough and dance minutes together have passed, the word
@@ -336,7 +338,8 @@ long as you stay in Perform. Everything you
 change between opening the sheet and closing it is one change: it offers
 **Undo**, and for a saved program it is saved right away. The
 Undo is still offered for a moment after you leave Perform (for as long as you
-need with a screen reader), but only while the program is as the change left
+need with a screen reader). On a wide screen it appears in the program's
+summary, above **Edit program**, rather than over it. It is offered only while the program is as the change left
 it. So if the program has been changed since, for example edited in the
 builder, Undo does nothing except tell you it can no longer undo, and the later
 change is kept.
@@ -408,7 +411,7 @@ out the value they keep, to fit; a screen reader hears it, for example
 Every Keep choice but the figures starts on; you can change which ones in
 [Settings ▸ Program ▸ Perform mode ▸ Swap a dance](./settings.md#perform-mode).
 The results change as you turn choices on and off, with no Search button. The
-slot's own [alternates](./glossary.md#alt) are listed first, under **Your
+slot's own [alternates](./glossary.md#alt-alternate) are listed first, under **Your
 alternates**, whatever the Keep choices, and the dance you are swapping is never
 listed. **More filters** opens the full search panels with the same choices
 already set, so you can change them there or add others; the row of chips
@@ -460,7 +463,7 @@ the slot, and a dance-start mark you made stays on, so tap the dance-start
 button twice to mark the new dance's start instead. The dance you swap in is the one being called,
 so it takes the planned slot, which counts as called the way any planned dance
 does, and the one you swapped out stays in the program as an unmarked
-[alternate](./glossary.md#alt), which does not count (see
+[alternate](./glossary.md#alt-alternate), which does not count (see
 [calling history](./programs.md#track-what-you-have-called)):
 
 - Swapping a planned dance, the one you swapped out becomes its first

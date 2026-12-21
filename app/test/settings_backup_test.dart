@@ -7,6 +7,7 @@ import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/sync_writer_lifecycle_scope.dart';
+import 'package:compendium_app/src/data/chosen_import_file.dart';
 import 'package:compendium_app/src/data/backup_io.dart';
 import 'package:compendium_app/src/data/backup_reminder.dart';
 import 'package:compendium_app/src/data/backup_document.dart'
@@ -1000,7 +1001,7 @@ void main() {
           DateFormat('yyyy-MM-dd').format(DateTime.utc(2026, 7, 15).toLocal()),
           50,
           0,
-          backupMegabytes(big.length),
+          chosenImportFileSize(AppLocalizationsEn(), big.length),
         ),
       ),
       findsOneWidget,
@@ -1052,11 +1053,21 @@ void main() {
     expect(
       find.text(
         AppLocalizationsEn().backupFileUnreadable(
-          backupMegabytes('not a backup'.length),
+          chosenImportFileSize(AppLocalizationsEn(), 'not a backup'.length),
         ),
       ),
       findsOneWidget,
     );
+    // Fix-B item 4: a tiny file read "(0.0 MB)"; it now reads in kilobytes,
+    // never as nothing.
+    final summary = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const ValueKey('restore-file-summary')),
+        matching: find.textContaining("isn't a backup"),
+      ),
+    );
+    expect(summary.data, contains('(1 KB)'));
+    expect(summary.data, isNot(contains('0.0')));
     expect(replaceButton(tester).onPressed, isNull);
     // Clear still lets the caller choose again or paste instead.
     await tester.tap(find.byKey(const ValueKey('restore-file-clear')));
@@ -1088,7 +1099,10 @@ void main() {
     expect(
       find.text(
         AppLocalizationsEn().backupFileIntegrityFailed(
-          backupMegabytes(utf8.encode(tampered).length),
+          chosenImportFileSize(
+            AppLocalizationsEn(),
+            utf8.encode(tampered).length,
+          ),
         ),
       ),
       findsOneWidget,

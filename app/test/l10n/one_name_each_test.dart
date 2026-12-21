@@ -121,6 +121,8 @@ void main() {
     'updateBannerDownloadInstall': 'button, short space',
     'migrationBelowFloorBackUpAndReset': 'button, short space',
     'customFiguresEmpty': 'names the + button',
+    'performPlannedSplit':
+        'figures, not running text; the line scales down on a phone',
     'settingsDefaultsFreeTextEntrySubtitle': 'example of typed text',
     'danceEditorFiguresHelpFreeText': 'example of typed text',
     'danceEditorTypeFigureHelper': 'example of typed text',

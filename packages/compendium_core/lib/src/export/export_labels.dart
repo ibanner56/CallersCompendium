@@ -367,6 +367,7 @@ class ProgramMatrixExportLabels {
     this.legendDebut = 'Introduced here',
     this.legendFirst = "Dance's first figure",
     this.legendPresent = 'Present',
+    this.legendNoFigures = 'No structured figures',
     this.legendCollisionBeats = 'Shares beats with an adjacent dance',
     this.legendCollisionPhrase = 'Same phrase as adjacent dance',
     this.omittedCaption = _englishOmittedCaption,
@@ -381,6 +382,11 @@ class ProgramMatrixExportLabels {
   final String legendDebut;
   final String legendFirst;
   final String legendPresent;
+
+  /// Legend caption for the dash printed in every move cell of a dance with no
+  /// structured figures; printed only when the matrix has such a dance. The
+  /// same words as the on-screen matrix's legend.
+  final String legendNoFigures;
 
   /// Legend caption for [MatrixCollisionMode.exactBeats] (issue #962, the
   /// default).

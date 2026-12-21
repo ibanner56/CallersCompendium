@@ -428,11 +428,13 @@ A program is made of three kinds of slots:
 - **Free-text slots**: the things between dances, such as a waltz or an
   announcement. A slot that reads **Break** (what **Insert break** adds) divides
   the evening into sections; see the [matrix](#check-your-evening-with-the-matrix).
-- **[Alts](./glossary.md#alt)**: an alternate dance you might call instead of
+- **[Alts](./glossary.md#alt-alternate)**: an alternate dance you might call instead of
   the one above it. Choose **Mark as alternate** from a slot's **…** menu, and
   **Make primary** to make it a planned dance again. An alt is indented under
   its planned dance and marked with an icon and text, never color alone. A
   break can't be made an alternate.
+
+### Alternates
 
 An alternate's **…** menu has two ways to make it a planned dance:
 
@@ -813,8 +815,9 @@ Here is how to read it:
   a dash, explained in the legend as **No structured figures**, and screen
   readers say so instead of "not present". A dance with some figures is not
   marked, however few. On a narrow screen these dances are listed under their
-  own **No structured figures** heading. The exported matrix PDF does not
-  mark them.
+  own **No structured figures** heading. The exported matrix PDF marks them
+  the same way: a dash in each of the dance's cells, and the same legend
+  entry whenever the matrix has such a dance.
 - **Large text.** Rows and headers grow with your system text size. A title or
   move name that still doesn't fit ends in an ellipsis; press and hold it to
   read it in full. The legend sits above the matrix and scrolls away with it,
@@ -1151,7 +1154,7 @@ There are two ways to count a call, and a setting lets you choose:
   for calling history** in
   [Settings ▸ Program ▸ Calling history: what counts](./settings.md#what-counts).
 
-An [alternate](./glossary.md#alt) counts only once you mark it performed,
+An [alternate](./glossary.md#alt-alternate) counts only once you mark it performed,
 whichever way you choose. Listing a dance as a fallback is not calling it: if
 Hull's Victory is the alternate to Chorus Jig and you call Chorus Jig, only
 Chorus Jig's count goes up. When you [swap a dance](./perform.md#swap-a-dance) in

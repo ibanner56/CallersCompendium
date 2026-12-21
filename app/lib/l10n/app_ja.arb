@@ -4088,17 +4088,17 @@
   "@backupReplaceAllDataAction": {
     "x-sourceSha256": "b8667a4cafecbe0b101c651e98c27c2c2a8d7bf668b95aa6038f07629029bb39"
   },
-  "backupFileSummary": "{date}のバックアップ：ダンス{dances, plural, other {{dances}件}}、プログラム{programs, plural, other {{programs}件}}、{size} MB",
+  "backupFileSummary": "{date}のバックアップ：ダンス{dances, plural, other {{dances}件}}、プログラム{programs, plural, other {{programs}件}}、{size}",
   "@backupFileSummary": {
-    "x-sourceSha256": "d3ca7f78a56484717b1cbd4241cfaccd2f4218c5a2fa31aef25f4a04498a15f6"
+    "x-sourceSha256": "6360742966013d9dacabc20b93dbe12d629cb458a69f89a83aa877814b0af0b0"
   },
-  "backupFileIntegrityFailed": "このファイルは復元できません。安全チェックに失敗したため、破損しているか、エクスポート後に変更された可能性があります（{size} MB）。別のファイルを選んでください。",
+  "backupFileIntegrityFailed": "このファイルは復元できません。安全チェックに失敗したため、破損しているか、エクスポート後に変更された可能性があります（{size}）。別のファイルを選んでください。",
   "@backupFileIntegrityFailed": {
-    "x-sourceSha256": "0925ef51c867c1042c35f39077329c89d15207d03abc95555874ec079076ce81"
+    "x-sourceSha256": "7360af3cd84b675c8426af41154fa726f325c7b6980e2a3bd62634cf2deebda0"
   },
-  "backupFileUnreadable": "このファイルは復元できません。このアプリが読み取れるバックアップではありません（{size} MB）。別のファイルを選んでください。",
+  "backupFileUnreadable": "このファイルは復元できません。このアプリが読み取れるバックアップではありません（{size}）。別のファイルを選んでください。",
   "@backupFileUnreadable": {
-    "x-sourceSha256": "77b823d126099d3a43b363e7ffb9b97bf81f6b0ece2db31ce000268d829be829"
+    "x-sourceSha256": "654c0a766863878cc79b731ff397d2fdca4b2ecbd4f3a1e6002c2d521994afea"
   },
   "backupFileClearAction": "クリア",
   "@backupFileClearAction": {
@@ -7338,9 +7338,9 @@
   "@performIndividualTimingSemantic": {
     "x-sourceSha256": "c6ce3b32275707f6ac8ea7b7435ae7b506f755786c7605751fecd1018539e918"
   },
-  "performPlannedSplit": "予定 {planned}分（{walkthrough}:{dance}）",
+  "performPlannedSplit": "予定 {planned}分（{walkthrough}＋{dance}）",
   "@performPlannedSplit": {
-    "x-sourceSha256": "f00ce488a307637ede1d33c0e91658a79b9b0b960eb86ac8aa541367cd79684b"
+    "x-sourceSha256": "190de91bab1de6736f037fdd70e8a3c11378544359cd019343e8b3bff3615621"
   },
   "performDanceStartUnused": "ウォークスルー終了 — ダンスを開始",
   "@performDanceStartUnused": {
@@ -8805,6 +8805,18 @@
   "importIssueDirectionUnmapped": "Becketの方向を認識できませんでした。既定で時計回りにしました。",
   "@importIssueDirectionUnmapped": {
     "x-sourceSha256": "055717da02ed80a5a6563dcf6ff6cdbbe571b4a6cadea1549b53c6d88c973d32"
+  },
+  "importIssueBecketAssumedClockwise": "Becketのフォーメーションに回転方向の指定がなかったため、時計回り（CW）として読み込みました。",
+  "@importIssueBecketAssumedClockwise": {
+    "x-sourceSha256": "70ddb797b49a1841c46de06daf699759b1aa7ee493bfc0b2b40a9002613bceb3"
+  },
+  "importIssueCsvValueKeptInNotes": "値がフィールドに合わなかったため、コーリングノートに残しました。",
+  "@importIssueCsvValueKeptInNotes": {
+    "x-sourceSha256": "9b650ee997060aa050cd0956fa9cb10707d6fd6abc61ddafdd3640e0dc3a9858"
+  },
+  "importIssueCsvValueKeptInNotesColumn": "{column}列目の値がフィールドに合わなかったため、コーリングノートに残しました。",
+  "@importIssueCsvValueKeptInNotesColumn": {
+    "x-sourceSha256": "021f1903f9d1ddde4f39472a765a2641d488ac265671e872db5b5e0744e2543c"
   },
   "importIssueFormationUnclassified": "フォーメーションを認識できませんでした。「other」の詳細として保持しました。",
   "@importIssueFormationUnclassified": {
@@ -14330,9 +14342,9 @@
   "@exportCsvDialogTitle": {
     "x-sourceSha256": "a19ee99914fc3af962c373f12347b3a2d21f397831952733044bcd9ea3fd5cf1"
   },
-  "exportCsvDialogMessage": "ファイルを保存するか、ほかのアプリと共有します。Excel、Numbers、LibreOffice、Googleスプレッドシートで開けます。",
+  "exportCsvDialogMessage": "このスプレッドシートファイルの送信方法を選択してください。Excel、Numbers、LibreOffice、Googleスプレッドシートで開けます。",
   "@exportCsvDialogMessage": {
-    "x-sourceSha256": "d43a42b985681b87e305a0ef9ff710eae9c12dba40ea1ca888deb98c29b621ae"
+    "x-sourceSha256": "8774de6760f8d51390cc8e99f2b349fe4737e6410f2be6e73158de0cee88cb14"
   },
   "exportCsvSavedGeneric": "表計算ファイルを保存しました。",
   "@exportCsvSavedGeneric": {
