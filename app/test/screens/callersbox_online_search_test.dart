@@ -5,7 +5,9 @@ import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/callersbox_online.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
+import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/screens/collection_shell.dart';
+import 'package:compendium_app/src/screens/dance_detail_screen.dart';
 import 'package:compendium_app/src/widgets/advanced_query_builder.dart';
 import 'package:compendium_app/src/widgets/facet_panel.dart';
 import 'package:compendium_app/src/widgets/online_result_tile.dart';
@@ -17,9 +19,13 @@ import '../support/test_repositories.dart';
 import '../support/l10n_harness.dart';
 import '../support/panel_chip.dart';
 
-String _danceJson({String id = '10600', String name = 'Money Musk'}) =>
+String _danceJson({
+  String id = '10600',
+  String name = 'Money Musk',
+  String author = 'Traditional',
+}) =>
     '{'
-    '"ID":"$id","Name":"$name","Authors":["Traditional"],'
+    '"ID":"$id","Name":"$name","Authors":["$author"],'
     '"InterpretedBy":[],"Permission":"full",'
     '"FormationBase":"Triple Minor - Proper","FormationDetail":"",'
     '"Progression":"Single","PhraseStructure":"",'
@@ -54,10 +60,11 @@ Future<void> _pumpShell(
   CompendiumRepositories repos,
   CallersBoxOnline online, {
   Size size = const Size(1200, 2000),
+  Dialect? activeDialect,
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  final dialect = ValueNotifier<Dialect>(Dialect.larksRobins);
+  final dialect = ValueNotifier<Dialect>(activeDialect ?? Dialect.larksRobins);
   addTearDown(dialect.dispose);
   await tester.pumpWidget(
     MaterialApp(
@@ -270,6 +277,55 @@ void main() {
     expect(find.byKey(const ValueKey('edit-dance')), findsNothing);
     // The preview renders the dance detail body.
     expect(find.text('Money Musk'), findsWidgets);
+  });
+
+  // FIX-A (screenshot review, 2026-12-21): the preview's header left out the
+  // author the record names.
+  testWidgets('the preview header names the author', (tester) async {
+    final repos = openTestRepositories();
+    await _pumpShell(
+      tester,
+      repos,
+      _online(json: (_) async => _danceJson(author: 'Mary Devlin')),
+    );
+    await _enableOnline(tester);
+    await _search(tester, 'Money Musk');
+    await tester.tap(find.byType(OnlineResultTile));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(DanceDetailScreen),
+        matching: find.text('Mary Devlin'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  // With its author known, a dance whose choreographer asked for larks and
+  // robins previews in them, as it reads once imported (author_role_terms).
+  testWidgets('a preview keeps the role terms its choreographer asked for', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await _pumpShell(
+      tester,
+      repos,
+      _online(json: (_) async => _danceJson(author: 'Rae Fifer')),
+      activeDialect: Dialect.leadsFollows,
+    );
+    await _enableOnline(tester);
+    await _search(tester, 'Money Musk');
+    await tester.tap(find.byType(OnlineResultTile));
+    await tester.pumpAndSettle();
+    final note = AppLocalizationsEn().danceRoleTermsOverrideNote;
+    expect(
+      find.descendant(
+        of: find.byType(DanceDetailScreen),
+        matching: find.text(note),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Import lands on the imported dance in the detail pane', (

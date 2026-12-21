@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/callersbox_online.dart';
+import 'package:compendium_app/src/data/collection_filter_scope.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/collection_shell.dart';
@@ -116,6 +118,7 @@ Future<void> _pumpShell(
   PublishedCollectionService? publishedCollectionService,
   CallersBoxOnline? callersBoxOnline,
   CollectionCommands? commands,
+  CollectionFilterController? filter,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -131,7 +134,12 @@ Future<void> _pumpShell(
       supportedLocales: testSupportedLocales,
       builder: (context, child) => RepositoriesScope(
         repositories: repos,
-        child: ActiveDialectScope(notifier: notifier, child: child!),
+        child: ActiveDialectScope(
+          notifier: notifier,
+          child: filter == null
+              ? child!
+              : CollectionFilterScope(controller: filter, child: child!),
+        ),
       ),
       home: CollectionShell(
         importPicker: importPicker,
@@ -1643,6 +1651,134 @@ void main() {
     expect(find.byType(DanceDetailScreen), findsNothing);
   });
 
+  // FIX-A (screenshot review, 2026-12-21): turning online search off took the
+  // online results away but left the preview of one in the detail pane.
+  testWidgets('wide: following a tag out of online search clears the online '
+      'preview', (tester) async {
+    // Tag manager ▸ Show dances leaves online search too (FIX-A review).
+    final repos = openTestRepositories();
+    final filter = CollectionFilterController();
+    addTearDown(filter.dispose);
+    await _pumpShell(
+      tester,
+      repos,
+      size: const Size(1400, 900),
+      callersBoxOnline: _moneyMuskOnline(),
+      filter: filter,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('advanced-panel')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('online-search-enable')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Money Musk');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final row = find.byKey(const ValueKey('online-result-10600'));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
+
+    filter.filterByTag('t1');
+    await tester.pumpAndSettle();
+
+    expect(row, findsNothing);
+    expect(find.byKey(const ValueKey('import-dance')), findsNothing);
+  });
+
+  testWidgets('a preview kept across a narrow window does not come back '
+      'after online search is turned off there', (tester) async {
+    final repos = openTestRepositories();
+    await _pumpShell(
+      tester,
+      repos,
+      size: const Size(1400, 900),
+      callersBoxOnline: _moneyMuskOnline(),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('advanced-panel')));
+    await tester.pumpAndSettle();
+    final toggle = find.byKey(const ValueKey('online-search-enable'));
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Money Musk');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final row = find.byKey(const ValueKey('online-result-10600'));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
+
+    tester.view.physicalSize = const Size(500, 900);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-dance')), findsNothing);
+    if (toggle.evaluate().isEmpty) {
+      await tester.tap(find.byKey(const ValueKey('advanced-panel')));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(1400, 900);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-dance')), findsNothing);
+  });
+
+  testWidgets('wide: turning online search off clears the online preview', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await _pumpShell(
+      tester,
+      repos,
+      size: const Size(1400, 900),
+      callersBoxOnline: _moneyMuskOnline(),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('advanced-panel')));
+    await tester.pumpAndSettle();
+    final toggle = find.byKey(const ValueKey('online-search-enable'));
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Money Musk');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final row = find.byKey(const ValueKey('online-result-10600'));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
+
+    if (toggle.evaluate().isEmpty) {
+      await tester.tap(find.byKey(const ValueKey('advanced-panel')));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(row, findsNothing);
+    expect(find.byKey(const ValueKey('import-dance')), findsNothing);
+    // Only the search field still says Money Musk: the pane does not.
+    expect(
+      find
+          .textContaining('Money Musk')
+          .evaluate()
+          .where(
+            (e) => e.findAncestorWidgetOfExactType<DanceListScreen>() == null,
+          ),
+      isEmpty,
+    );
+  });
+
   group('rotation across the split-pane breakpoint (issue #895)', () {
     /// Same hazard as `programs_shell_test.dart`'s rotation group: the narrow
     /// branch builds a bare `DanceListScreen` (`collection_shell.dart:362`)
@@ -1945,6 +2081,254 @@ void main() {
       },
     );
 
+    // FIX-A (screenshot review, 2026-12-21): the search after the save can
+    // finish after the editor closes. The list it reveals into is then the
+    // one from before the save, which still holds the dance, so the notice
+    // must wait for a search that has seen the save.
+    for (final size in const [Size(1400, 700), Size(400, 800)]) {
+      testWidgets('an edit that takes the open dance out says so when the '
+          'search after the save is slow (${size.width.toInt()} wide)', (
+        tester,
+      ) async {
+        final db = openWidgetTestDatabase();
+        final dances = _HeldSearchDances(db);
+        final repos = CompendiumRepositories(
+          db,
+          shippedTaxonomies.anyForm,
+          taxonomyForForm: shippedTaxonomies.forForm,
+          dances: dances,
+        );
+        await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+        await repos.dances.create(_dance(id: 'd2', title: 'Aa Dance 2'));
+        await _pumpShell(tester, repos, size: size);
+        await tester.pumpAndSettle();
+        await searchFor(tester, 'Dance');
+        await tester.tap(_listRow('d1'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const ValueKey('edit-dance')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey('title-field')),
+          'Zz Renamed',
+        );
+        dances.hold();
+        await tester.tap(find.byKey(const ValueKey('save-dance')));
+        // Not pumpAndSettle: the held search's progress bar never settles.
+        await _pumpWhileEditorOpen(tester);
+        if (size.width < 600) {
+          await tester.pageBack();
+          await _pumpFrames(tester);
+        }
+        expect(dances.held, isNonZero);
+        expect(find.byType(DanceEditorScreen), findsNothing);
+        dances.release();
+        await tester.pumpAndSettle();
+
+        expect(_listRow('d1'), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(notice),
+            matching: find.textContaining('Zz Renamed'),
+          ),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('an edit that moves the dance down the list is scrolled to '
+        'once a slow search lists it', (tester) async {
+      final db = openWidgetTestDatabase();
+      final dances = _HeldSearchDances(db);
+      final repos = CompendiumRepositories(
+        db,
+        shippedTaxonomies.anyForm,
+        taxonomyForForm: shippedTaxonomies.forForm,
+        dances: dances,
+      );
+      for (var i = 0; i < 40; i++) {
+        final n = '$i'.padLeft(2, '0');
+        await repos.dances.create(_dance(id: 'd$n', title: 'Aa Dance $n'));
+      }
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance');
+      await tester.tap(_listRow('d00'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('edit-dance')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Zz Dance moved',
+      );
+      dances.hold();
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await _pumpWhileEditorOpen(tester);
+      expect(dances.held, isNonZero);
+      dances.release();
+      await tester.pumpAndSettle();
+
+      // Still listed, now last: in view, with no notice.
+      expect(_listRow('d00'), findsOneWidget);
+      expect(find.byKey(notice), findsNothing);
+    });
+
+    testWidgets('a scroll by the user before a slow search lands is not '
+        'undone by it', (tester) async {
+      final db = openWidgetTestDatabase();
+      final dances = _HeldSearchDances(db);
+      final repos = CompendiumRepositories(
+        db,
+        shippedTaxonomies.anyForm,
+        taxonomyForForm: shippedTaxonomies.forForm,
+        dances: dances,
+      );
+      for (var i = 0; i < 40; i++) {
+        final n = '$i'.padLeft(2, '0');
+        await repos.dances.create(_dance(id: 'd$n', title: 'Aa Dance $n'));
+      }
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance');
+      await tester.tap(_listRow('d00'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('edit-dance')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Zz Dance moved',
+      );
+      dances.hold();
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await _pumpWhileEditorOpen(tester);
+      final list = find.descendant(
+        of: find.byType(DanceListScreen),
+        matching: find.byType(CustomScrollView),
+      );
+      await tester.drag(list.first, const Offset(0, -300));
+      await _pumpFrames(tester);
+      double offset() => tester
+          .state<ScrollableState>(
+            find.descendant(of: list.first, matching: find.byType(Scrollable)),
+          )
+          .position
+          .pixels;
+      final scrolled = offset();
+      expect(scrolled, greaterThan(0));
+      dances.release();
+      await tester.pumpAndSettle();
+
+      expect(offset(), scrolled);
+      expect(_listRow('d00'), findsNothing);
+    });
+
+    testWidgets('choosing another dance before a slow search lands takes '
+        'away the notice it would have shown', (tester) async {
+      final db = openWidgetTestDatabase();
+      final dances = _HeldSearchDances(db);
+      final repos = CompendiumRepositories(
+        db,
+        shippedTaxonomies.anyForm,
+        taxonomyForForm: shippedTaxonomies.forForm,
+        dances: dances,
+      );
+      await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+      await repos.dances.create(_dance(id: 'd2', title: 'Aa Dance 2'));
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance');
+      await tester.tap(_listRow('d1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('edit-dance')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Zz Renamed',
+      );
+      dances.hold();
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await _pumpWhileEditorOpen(tester);
+      // The list still shows the search from before the save.
+      await tester.tap(_listRow('d2'));
+      await _pumpFrames(tester);
+      dances.release();
+      await tester.pumpAndSettle();
+
+      expect(_listRow('d1'), findsNothing);
+      expect(find.byKey(notice), findsNothing);
+    });
+
+    testWidgets('choosing another dance while the save is still being read '
+        'back takes away the notice too', (tester) async {
+      final db = openWidgetTestDatabase();
+      final dances = _HeldSearchDances(db);
+      final repos = CompendiumRepositories(
+        db,
+        shippedTaxonomies.anyForm,
+        taxonomyForForm: shippedTaxonomies.forForm,
+        dances: dances,
+      );
+      await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+      await repos.dances.create(_dance(id: 'd2', title: 'Aa Dance 2'));
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance');
+      await tester.tap(_listRow('d1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('edit-dance')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Zz Renamed',
+      );
+      dances.hold();
+      // Reads from now on wait, the list's read-back of the save among them.
+      dances.holdReads();
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await _pumpWhileEditorOpen(tester);
+      await tester.tap(_listRow('d2'));
+      await _pumpFrames(tester);
+      dances.releaseReads();
+      await _pumpFrames(tester);
+      dances.release();
+      await tester.pumpAndSettle();
+
+      expect(_listRow('d1'), findsNothing);
+      expect(find.byKey(notice), findsNothing);
+    });
+
+    testWidgets('an edit that keeps the dance listed after a slow search '
+        'gets no notice', (tester) async {
+      final db = openWidgetTestDatabase();
+      final dances = _HeldSearchDances(db);
+      final repos = CompendiumRepositories(
+        db,
+        shippedTaxonomies.anyForm,
+        taxonomyForForm: shippedTaxonomies.forForm,
+        dances: dances,
+      );
+      await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+      await _pumpShell(tester, repos, size: const Size(1400, 700));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'Dance');
+      await tester.tap(_listRow('d1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('edit-dance')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Aa Dance renamed',
+      );
+      dances.hold();
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await _pumpWhileEditorOpen(tester);
+      expect(dances.held, isNonZero);
+      dances.release();
+      await tester.pumpAndSettle();
+      expect(_listRow('d1'), findsOneWidget);
+      expect(find.byKey(notice), findsNothing);
+    });
+
     testWidgets('a duplicate opened on a phone still says when an edit takes '
         'it out', (tester) async {
       // Duplicate replaces the dance's page with the copy's, which must keep
@@ -2003,4 +2387,131 @@ void main() {
 final Finder _sortMenu = find.descendant(
   of: find.byType(CollectionSortMenuButton),
   matching: find.byType(PopupMenuButton<Object>),
+);
+
+/// Pumps fake-clock frames until the dance editor has closed, or fails.
+Future<void> _pumpWhileEditorOpen(WidgetTester tester) async {
+  for (var i = 0; i < 50; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (find.byType(DanceEditorScreen).evaluate().isEmpty) {
+      return _pumpFrames(tester);
+    }
+  }
+  fail('the dance editor did not close');
+}
+
+/// Lets a route transition finish on the fake clock without settling.
+Future<void> _pumpFrames(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// A [DanceRepository] whose searches, once [hold] is called, wait until
+/// [release], so a test can finish a save before the search after it.
+class _HeldSearchDances extends DanceRepository {
+  _HeldSearchDances(CompendiumDatabase db)
+    : super(
+        db,
+        shippedTaxonomies.anyForm,
+        taxonomyForForm: shippedTaxonomies.forForm,
+      );
+
+  Completer<void>? _gate;
+  Completer<void>? _readGate;
+
+  /// Searches that waited on the gate since the last [hold].
+  int held = 0;
+
+  /// Holds each [getById] until [releaseReads], like [hold] for searches.
+  void holdReads() => _readGate = Completer<void>();
+
+  void releaseReads() {
+    final gate = _readGate;
+    _readGate = null;
+    gate?.complete();
+  }
+
+  @override
+  Future<Dance?> getById(
+    String id, {
+    bool includeDeleted = false,
+    bool includeDeletedAuthors = false,
+  }) async {
+    if (_readGate case final gate?) await gate.future;
+    return super.getById(
+      id,
+      includeDeleted: includeDeleted,
+      includeDeletedAuthors: includeDeletedAuthors,
+    );
+  }
+
+  void hold() {
+    _gate = Completer<void>();
+    held = 0;
+  }
+
+  void release() {
+    final gate = _gate;
+    _gate = null;
+    gate?.complete();
+  }
+
+  @override
+  Future<List<String>> search(
+    DanceFilter filter, {
+    SearchSort sort = SearchSort.title,
+    SortDirection? direction,
+    Dialect? dialect,
+    SearchEnrichment? enrichment,
+    bool ignoreLeadingArticles = false,
+    String? callerFilter,
+    bool performedOnly = false,
+    bool requireEventDate = false,
+    CallingHistoryTracking tracking = CallingHistoryTracking.defaults,
+    String? currentProgramId,
+  }) async {
+    if (_gate case final gate?) {
+      held++;
+      await gate.future;
+    }
+    return super.search(
+      filter,
+      sort: sort,
+      direction: direction,
+      dialect: dialect,
+      enrichment: enrichment,
+      ignoreLeadingArticles: ignoreLeadingArticles,
+      callerFilter: callerFilter,
+      performedOnly: performedOnly,
+      requireEventDate: requireEventDate,
+      tracking: tracking,
+      currentProgramId: currentProgramId,
+    );
+  }
+}
+
+/// A Caller's Box service whose search finds Money Musk (id 10600) and whose
+/// record fetch returns it, so no test reaches the network.
+CallersBoxOnline _moneyMuskOnline() => CallersBoxOnline(
+  searchFetcher: (_) async => '''
+    <html><body>
+    <p>Of 1 dances in the database, your query matches 1.</p>
+    <table><tr>
+      <td>&#x24bb;</td><td></td><td></td>
+      <td><a href='dance.php?id=10600' target='_blank'>Money Musk</a></td>
+      <td>Traditional</td><td>Triple Minor - Proper</td>
+    </tr></table>
+    </body></html>
+  ''',
+  jsonFetcher: (_) async => '''
+    {
+      "ID":"10600","Name":"Money Musk","Authors":["Traditional"],
+      "InterpretedBy":[],"Permission":"full",
+      "FormationBase":"Triple Minor - Proper","FormationDetail":"",
+      "Progression":"Single","PhraseStructure":"","CallingNotes":[],
+      "OtherNames":[],"Music":[],"Tunes":[],"Appearances":[],
+      "phrases":[{"name":"A1","figures":["Actives balance and swing"]}]
+    }
+  ''',
 );

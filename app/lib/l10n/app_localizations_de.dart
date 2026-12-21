@@ -8216,6 +8216,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du hast diesen Tanz bereits';
 
   @override
+  String onlineImportChosenDanceDetails(String details) {
+    return 'Dein gewählter Tanz: $details';
+  }
+
+  @override
   String onlineImportCrossSourceDuplicateDialogBody(String existingTitle) {
     return 'Deine Sammlung enthält „$existingTitle“ bereits. Beide Versionen haben dieselbe Abfolge von Bewegungen.';
   }
