@@ -8421,6 +8421,56 @@ void main() {
     }
   });
 
+  group('SettingsScreen — search result subtitles at large text', () {
+    const searchField = ValueKey('settings-search');
+    for (final locale in [
+      const Locale('en'),
+      const Locale('fr'),
+      const Locale('de'),
+    ]) {
+      for (final scale in [1.0, 2.0, 2.35, 2.76, 3.12]) {
+        for (final width in [390.0, 1000.0]) {
+          testWidgets('group named in full, 48 dp tall, no overflow '
+              '(${locale.languageCode}, ${scale}x, $width dp)', (tester) async {
+            await _pumpSettings(
+              tester,
+              surfaceSize: Size(width, 6000),
+              locale: locale,
+              textScale: scale,
+            );
+            final l10n = AppLocalizations.of(
+              tester.element(find.byType(SettingsScreen)),
+            );
+            await tester.enterText(
+              find.byKey(searchField),
+              l10n.settingsGeneralLibraryAuthorsTitle,
+            );
+            await tester.pumpAndSettle();
+            for (final id in [
+              'collection.authors',
+              'collection.cardAuthors',
+              'collection.shareAuthors',
+            ]) {
+              final tile = find.byKey(ValueKey('settings-search-result-$id'));
+              expect(tile, findsOneWidget, reason: id);
+              expect(tester.getSize(tile).height, greaterThanOrEqualTo(48));
+              final subtitle = find.descendant(
+                of: tile,
+                matching: find.textContaining('\u25B8'),
+              );
+              expect(subtitle, findsOneWidget, reason: id);
+              final paragraph = tester.renderObject<RenderParagraph>(
+                find.descendant(of: subtitle, matching: find.byType(RichText)),
+              );
+              expect(paragraph.didExceedMaxLines, isFalse, reason: id);
+            }
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+    }
+  });
+
   // #3122 F22 (maintainer, option A): a result chosen with the keyboard moves
   // the keyboard focus to its setting; one chosen with a tap or click leaves
   // focus where it was.
