@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test(
-    'the re-import preview leaves out the credit years a re-import keeps',
+    'the re-import preview shows the target\'s composed and interpreted '
+    'years, never the incoming record\'s',
     () {
       final now = DateTime.utc(2026, 1, 1);
       final incoming = Dance(
@@ -24,6 +25,8 @@ void main() {
         dance: incoming.copyWith(
           authorIds: const ['own'],
           interpreterIds: const ['own'],
+          composedOn: PartialDate(1951, 3, 4),
+          interpretedOn: PartialDate(1987),
         ),
         authorNames: const ['Own Author'],
         interpreterNames: const ['Own Interpreter'],
@@ -36,8 +39,8 @@ void main() {
       final data = reimportPreviewData(incoming, target: target);
       final preview = data.dance;
 
-      expect(preview.composedOn, isNull);
-      expect(preview.interpretedOn, isNull);
+      expect(preview.composedOn, PartialDate(1951, 3, 4));
+      expect(preview.interpretedOn, PartialDate(1987));
       // Fields a re-import may take are still previewed.
       expect(preview.title, 'Incoming');
       expect(preview.form, DanceForm.ecd);
@@ -46,4 +49,31 @@ void main() {
       expect(data.interpreterNames, ['Own Interpreter']);
     },
   );
+
+  test('a target with no dates shows none, though the incoming record has '
+      'them', () {
+    final now = DateTime.utc(2026, 1, 1);
+    final incoming = Dance(
+      id: 'd1',
+      title: 'Incoming',
+      form: DanceForm.ecd,
+      composedOn: PartialDate(1651),
+      interpretedOn: PartialDate(1916),
+      createdAt: now,
+      updatedAt: now,
+    );
+    final target = DanceDetailData(
+      dance: incoming.copyWith(clearComposedOn: true, clearInterpretedOn: true),
+      authorNames: const [],
+      interpreterNames: const [],
+      tagNames: const [],
+      customFields: const [],
+      relatedDanceTitles: const {},
+      sourcesById: const {},
+      crossRefLinker: DanceTitleLinker.build(const [], excludeId: 'd1'),
+    );
+    final preview = reimportPreviewData(incoming, target: target).dance;
+    expect(preview.composedOn, isNull);
+    expect(preview.interpretedOn, isNull);
+  });
 }
