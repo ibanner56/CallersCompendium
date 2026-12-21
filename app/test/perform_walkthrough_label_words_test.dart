@@ -85,7 +85,7 @@ Dance _noFiguresDance() => Dance(
 void main() {
   group('detector', () {
     testWidgets('flags a long word in a box too narrow for it', (tester) async {
-      // Ahem draws 10 px per character at size 10: 16 characters need 160 px.
+      // Ahem draws 10 px per character at size 10: 20 characters need 200 px.
       final paragraph = await pumpPlainText(
         tester,
         'Walkthrough_unbroken',
