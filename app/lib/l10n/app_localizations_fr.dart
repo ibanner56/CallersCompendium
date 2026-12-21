@@ -8253,6 +8253,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous avez déjà cette danse';
 
   @override
+  String onlineImportChosenDanceDetails(String details) {
+    return 'Celle que vous avez choisie : $details';
+  }
+
+  @override
   String onlineImportCrossSourceDuplicateDialogBody(String existingTitle) {
     return 'Votre collection contient déjà « $existingTitle ». Les deux versions ont la même séquence de mouvements.';
   }

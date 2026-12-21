@@ -119,7 +119,10 @@ you keep it.
    [Collection & search guide](./collection.md#search-across-your-dances)
    explains how each option matches, and what ContraDB can and can't run.
 5. Select a result to open a **preview** of that dance. While it loads you can
-   choose **Cancel** (or go back) to return to your results.
+   choose **Cancel** (or go back) to return to your results. The preview names
+   the dance's author, as the dance will once imported. Leaving **Online
+   search**, by turning it off or by following a tag or a Repertoire number to
+   your own dances, closes the preview along with the results.
 6. If it's the one you want, choose **Import**.
 
 A message confirms the import: **Imported "…"**. It offers **Undo** while it is
@@ -1468,8 +1471,10 @@ watches for matches:
   online import first asks **Which of your dances is this?** and lists each
   one, with its credit, how many figures it has, and where it came from when
   their titles are the same. Pick one, and the usual question is asked about
-  that dance: its figures are compared with the online version's, and **Same
-  dance** replaces exactly that dance, which **Undo** puts back. Or choose
+  that dance, with a line saying which one you chose (**The one you chose:**
+  and the same details as the list): its figures are compared with the
+  online version's, and **Same dance** replaces exactly that dance, which
+  **Undo** puts back. Or choose
   **Import as a new dance**. Dances that look exactly alike are not listed,
   for the same reason as in the review.
 - **A record with no figures.** Some sources send a dance without its figures —

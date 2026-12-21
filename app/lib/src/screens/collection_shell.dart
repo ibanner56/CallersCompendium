@@ -385,6 +385,21 @@ class _CollectionShellState extends State<CollectionShell> {
     });
   }
 
+  /// The list left online search ([DanceListScreen.onOnlineSearchOff]): a
+  /// preview of one of its results goes with the results. A re-import
+  /// preview, opened from a local dance, stays.
+  void _onOnlineSearchOff() {
+    if (_detailMode != _DetailMode.onlinePreview || _reimportPreview != null) {
+      return;
+    }
+    // A preview still loading must not land after this.
+    _onlineSeq++;
+    setState(() {
+      _detailMode = _DetailMode.none;
+      _clearOnlinePreview();
+    });
+  }
+
   void _onDetailModeClose() {
     setState(() => _detailMode = _DetailMode.none);
   }
@@ -719,6 +734,9 @@ class _CollectionShellState extends State<CollectionShell> {
           isActive: widget.isActive,
           onNewDance: _onNewDance,
           onImport: _pushImportRoute,
+          // Narrow shows no preview pane, but one kept from the wide layout
+          // would come back on widening.
+          onOnlineSearchOff: _onOnlineSearchOff,
           callersBoxOnline: _callersBox,
           contraDbOnline: _contraDb,
         );
@@ -747,6 +765,7 @@ class _CollectionShellState extends State<CollectionShell> {
               onRecentlyDeleted: _onRecentlyDeleted,
               onSelectOnlineDance: _onSelectOnlineDance,
               selectedOnlineId: _onlinePreview?.result.id,
+              onOnlineSearchOff: _onOnlineSearchOff,
               callersBoxOnline: _callersBox,
               contraDbOnline: _contraDb,
             ),
