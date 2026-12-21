@@ -1644,6 +1644,48 @@ void main() {
     expect(find.byType(DanceDetailScreen), findsNothing);
   });
 
+  // FIX-A (screenshot review, 2026-12-21): turning online search off took the
+  // online results away but left the preview of one in the detail pane.
+  testWidgets('wide: turning online search off clears the online preview', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await _pumpShell(
+      tester,
+      repos,
+      size: const Size(1400, 900),
+      callersBoxOnline: _moneyMuskOnline(),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('advanced-panel')));
+    await tester.pumpAndSettle();
+    final toggle = find.byKey(const ValueKey('online-search-enable'));
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Money Musk');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final row = find.byKey(const ValueKey('online-result-10600'));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
+
+    if (toggle.evaluate().isEmpty) {
+      await tester.tap(find.byKey(const ValueKey('advanced-panel')));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(row, findsNothing);
+    expect(find.byKey(const ValueKey('import-dance')), findsNothing);
+    expect(find.textContaining('Money Musk'), findsNothing);
+  });
+
   group('rotation across the split-pane breakpoint (issue #895)', () {
     /// Same hazard as `programs_shell_test.dart`'s rotation group: the narrow
     /// branch builds a bare `DanceListScreen` (`collection_shell.dart:362`)
@@ -2170,3 +2212,28 @@ class _HeldSearchDances extends DanceRepository {
     );
   }
 }
+
+/// A Caller's Box service whose search finds Money Musk (id 10600) and whose
+/// record fetch returns it, so no test reaches the network.
+CallersBoxOnline _moneyMuskOnline() => CallersBoxOnline(
+  searchFetcher: (_) async => '''
+    <html><body>
+    <p>Of 1 dances in the database, your query matches 1.</p>
+    <table><tr>
+      <td>&#x24bb;</td><td></td><td></td>
+      <td><a href='dance.php?id=10600' target='_blank'>Money Musk</a></td>
+      <td>Traditional</td><td>Triple Minor - Proper</td>
+    </tr></table>
+    </body></html>
+  ''',
+  jsonFetcher: (_) async => '''
+    {
+      "ID":"10600","Name":"Money Musk","Authors":["Traditional"],
+      "InterpretedBy":[],"Permission":"full",
+      "FormationBase":"Triple Minor - Proper","FormationDetail":"",
+      "Progression":"Single","PhraseStructure":"","CallingNotes":[],
+      "OtherNames":[],"Music":[],"Tunes":[],"Appearances":[],
+      "phrases":[{"name":"A1","figures":["Actives balance and swing"]}]
+    }
+  ''',
+);
