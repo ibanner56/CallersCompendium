@@ -4452,6 +4452,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       // the outer one is queued first.
       child: Focus(
         autofocus: !(widget.isNew && !hasPersistedProgram),
+        // Only a holder for shortcut keys: as a Tab stop it would cover the
+        // whole window and show no focus ring.
+        skipTraversal: true,
         child: editor,
       ),
     );
@@ -4578,7 +4581,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
         final left = _previewPane == _PreviewPane.editor
             ? Stack(
                 children: [
-                  Offstage(child: editor),
+                  // Offstage children can still take focus; keep Tab out of
+                  // the editor while the preview covers it.
+                  ExcludeFocus(child: Offstage(child: editor)),
                   Positioned.fill(child: _buildPreviewPane()),
                 ],
               )
