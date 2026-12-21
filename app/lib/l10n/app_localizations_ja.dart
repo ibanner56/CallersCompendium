@@ -7228,7 +7228,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String performPlannedSplit(int planned, int walkthrough, int dance) {
-    return '予定 $planned分（$walkthrough:$dance）';
+    return '予定 $planned分（$walkthrough＋$dance）';
   }
 
   @override

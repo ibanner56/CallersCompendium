@@ -10076,9 +10076,9 @@
       }
     }
   },
-  "performPlannedSplit": "planned {planned} min ({walkthrough}:{dance})",
+  "performPlannedSplit": "planned {planned} min ({walkthrough} + {dance})",
   "@performPlannedSplit": {
-    "description": "Visible short label for a slot's combined planned duration and its walkthrough:dance split in minutes on the perform-mode timing line.",
+    "description": "Visible short label for a slot's combined planned duration and its split into walkthrough minutes plus dance minutes, as '3 + 5', on the perform-mode timing line. Never written 'a:b', which reads as a clock beside the program and slot clocks. Kept short: the line scales down on a phone.",
     "placeholders": {
       "planned": {
         "type": "int",

@@ -2515,10 +2515,13 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
         return Semantics(
           label: label,
           child: ExcludeSemantics(
-            // On very narrow phones (~360px) the readout is a few pixels wider
-            // than its slot in the bottom bar; scale it down to fit rather than
-            // RenderFlex-overflow (issue #433). It renders at natural size on
-            // anything wider.
+            // On a phone the readout is much wider than its slot in the bottom
+            // bar: at 390 dp it scales to under half its size (measured in a
+            // widget test with the bundled fonts and a "3 + 5" split), so it
+            // scales down to fit rather than RenderFlex-overflow (issue #433).
+            // It renders at natural size at 900 dp. Keep the split short
+            // ([AppLocalizations.performPlannedSplit]): each added word costs
+            // phone legibility here.
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(

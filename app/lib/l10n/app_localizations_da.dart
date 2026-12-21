@@ -7545,7 +7545,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String performPlannedSplit(int planned, int walkthrough, int dance) {
-    return 'planlagt $planned min. ($walkthrough:$dance)';
+    return 'planlagt $planned min. ($walkthrough + $dance)';
   }
 
   @override

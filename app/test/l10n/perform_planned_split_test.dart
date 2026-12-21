@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// `(5:0)` as five minutes past nothing. In no language may it hold a
 /// digit-colon-digit pair, and a readout the footer already scales down on a
 /// phone must not grow without bound.
-const _maxLength = 48;
+const _maxLength = 28;
 
 void main() {
   test(

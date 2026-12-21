@@ -7602,7 +7602,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String performPlannedSplit(int planned, int walkthrough, int dance) {
-    return 'geplant $planned Min. ($walkthrough:$dance)';
+    return 'geplant $planned Min. ($walkthrough + $dance)';
   }
 
   @override

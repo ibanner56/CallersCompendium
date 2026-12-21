@@ -7,7 +7,8 @@
       "A spreadsheet (CSV) row whose formation says just \"Becket\" now comes in as Becket (CW), with a note on the review row, instead of Improper.",
       "When a spreadsheet (CSV) import keeps a value in the calling notes, the review row now says which column it was in.",
       "The Restore dialog now shows a small backup file's size in KB instead of \"0.0 MB\".",
-      "The exported programming matrix PDF now marks a dance with no structured figures with a dash in each of its cells and a legend entry, as the Matrix on screen does."
+      "The exported programming matrix PDF now marks a dance with no structured figures with a dash in each of its cells and a legend entry, as the Matrix on screen does.",
+      "Perform's planned-time readout now reads \"planned 8 min (3 + 5)\" for walkthrough plus dance minutes, so it is no longer mistaken for a clock like \"3:5\" beside the Program and Slot timers."
     ]
   }
 }

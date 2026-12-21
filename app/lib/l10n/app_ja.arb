@@ -7338,9 +7338,9 @@
   "@performIndividualTimingSemantic": {
     "x-sourceSha256": "c6ce3b32275707f6ac8ea7b7435ae7b506f755786c7605751fecd1018539e918"
   },
-  "performPlannedSplit": "予定 {planned}分（{walkthrough}:{dance}）",
+  "performPlannedSplit": "予定 {planned}分（{walkthrough}＋{dance}）",
   "@performPlannedSplit": {
-    "x-sourceSha256": "f00ce488a307637ede1d33c0e91658a79b9b0b960eb86ac8aa541367cd79684b"
+    "x-sourceSha256": "190de91bab1de6736f037fdd70e8a3c11378544359cd019343e8b3bff3615621"
   },
   "performDanceStartUnused": "ウォークスルー終了 — ダンスを開始",
   "@performDanceStartUnused": {

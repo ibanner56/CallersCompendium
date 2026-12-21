@@ -11158,10 +11158,10 @@ abstract class AppLocalizations {
   /// **'Elapsed time {elapsedTime}{paused, select, yes{, paused} other{}}'**
   String performIndividualTimingSemantic(String elapsedTime, String paused);
 
-  /// Visible short label for a slot's combined planned duration and its walkthrough:dance split in minutes on the perform-mode timing line.
+  /// Visible short label for a slot's combined planned duration and its split into walkthrough minutes plus dance minutes, as '3 + 5', on the perform-mode timing line. Never written 'a:b', which reads as a clock beside the program and slot clocks. Kept short: the line scales down on a phone.
   ///
   /// In en, this message translates to:
-  /// **'planned {planned} min ({walkthrough}:{dance})'**
+  /// **'planned {planned} min ({walkthrough} + {dance})'**
   String performPlannedSplit(int planned, int walkthrough, int dance);
 
   /// Tooltip and screen-reader label of the icon-only dance-start toggle in program Perform while the walkthrough has not been marked as ended.

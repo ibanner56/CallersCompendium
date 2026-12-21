@@ -2040,10 +2040,7 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('perform-planned')), findsOneWidget);
-      expect(
-        find.text('planned 8 min (3 walkthrough + 5 dance)'),
-        findsOneWidget,
-      );
+      expect(find.text('planned 8 min (3 + 5)'), findsOneWidget);
       // Fix-B item 7: "(3:5)" read as a clock beside the m:ss clocks. The
       // split must hold no `a:b` pair, which is what the clocks look like.
       final planned = tester.widget<Text>(

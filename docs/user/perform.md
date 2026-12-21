@@ -260,7 +260,9 @@ For a program, the status area additionally shows:
 - a **per-slot elapsed timer** that resets each time you move to a new slot,
   labeled **Slot**;
 - the slot's planned length, when you have set one, shown as **planned N min
-  (W:D)** — where W is the walkthrough minutes and D is the dance minutes;
+  (W + D)** — where W is the walkthrough minutes and D is the dance minutes
+  (a length you left empty counts as 0). It is written with a plus sign, not a
+  colon, so it is not mistaken for a clock;
 - once the slot's walkthrough minutes have passed, the words **walkthrough
   complete**, with a running-figure icon;
 - once the walkthrough and dance minutes together have passed, the word

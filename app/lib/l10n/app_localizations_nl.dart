@@ -7579,7 +7579,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String performPlannedSplit(int planned, int walkthrough, int dance) {
-    return 'gepland $planned min ($walkthrough:$dance)';
+    return 'gepland $planned min ($walkthrough + $dance)';
   }
 
   @override
