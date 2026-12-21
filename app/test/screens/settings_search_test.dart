@@ -123,6 +123,91 @@ void main() {
     });
   });
 
+  group('resultSubtitle', () {
+    SettingsSearchEntry entry(String id) =>
+        settingsSearchIndex.singleWhere((e) => e.id == id);
+
+    test(
+      'names the group where a label is shared, as the maintainer wrote it',
+      () {
+        expect(resultSubtitle(l10n, entry('collection.cardAuthors')), (
+          shown: 'Collection \u25B8 Collection card fields',
+          spoken: 'Collection, Collection card fields',
+        ));
+        expect(
+          resultSubtitle(
+            l10n,
+            entry('collection.cardAuthors'),
+            direction: TextDirection.rtl,
+          ).shown,
+          'Collection \u25C2 Collection card fields',
+        );
+      },
+    );
+
+    test('names only the section where the label is not shared', () {
+      expect(resultSubtitle(l10n, entry('collection.sortIgnoreArticles')), (
+        shown: 'Collection',
+        spoken: 'Collection',
+      ));
+    });
+
+    test('tells the two Custom Figures settings apart by the manager\'s '
+        'subtitle', () {
+      expect(
+        resultSubtitle(l10n, entry('glossary.showCustomFigures')).shown,
+        'Glossary & custom figures',
+      );
+      expect(
+        resultSubtitle(l10n, entry('glossary.manageCustomFigures')).shown,
+        'Glossary & custom figures \u25B8 Add, edit and delete your own '
+        'figures.',
+      );
+    });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      test('no two results of any query read alike, by text or by '
+          'screen-reader label (${locale.languageCode})', () async {
+        final loaded = await AppLocalizations.delegate.load(locale);
+        // Every query a caller can type: a section's name, a row's title, a
+        // keyword. Visibility is ignored, which is the stricter reading.
+        final queries = <String>{
+          for (final section in SettingsSection.values)
+            settingsSectionLabelOf(loaded, section),
+          for (final e in settingsSearchIndex) ...[
+            e.label(loaded),
+            ...e.keywords,
+            ...e.aliasesFor(loaded),
+          ],
+        };
+        final collisions = <String>[];
+        for (final query in queries) {
+          final seen = <String, String>{};
+          for (final e in searchSettings(loaded, query: query)) {
+            final sub = resultSubtitle(loaded, e);
+            for (final read in [
+              'text: ${e.label(loaded)} / ${sub.shown}',
+              'spoken: ${e.label(loaded)}\n${sub.spoken}',
+            ]) {
+              final other = seen[read];
+              if (other != null) {
+                collisions.add('"$query": ${e.id} and $other read "$read"');
+              }
+              seen[read] = e.id;
+            }
+          }
+        }
+        expect(collisions, isEmpty);
+      });
+    }
+
+    test('the spoken label never carries the arrow', () {
+      for (final e in settingsSearchIndex) {
+        expect(resultSubtitle(l10n, e).spoken, isNot(contains('\u25B8')));
+      }
+    });
+  });
+
   group('visibility', () {
     SettingsSearchEntry entry(String id) =>
         settingsSearchIndex.singleWhere((e) => e.id == id);
@@ -580,10 +665,16 @@ void main() {
 /// The ARB key of each index entry's label, read from the index's source: a
 /// label is a closure, so the key cannot be read back at runtime.
 List<String> _indexedKeys() => [
-  // An `aliases:` closure names a search-only list, not a label.
-  for (final match in RegExp(r'(?<!aliases: )\(l\) => l\.(\w+)').allMatches(
-    File('lib/src/screens/settings/settings_search.dart').readAsStringSync(),
-  ))
+  // An `aliases:`, `heading:` or `detail:` closure names a search-only list, a
+  // group's heading or a subtitle, not a label.
+  for (final match
+      in RegExp(
+        r'(?<!aliases: )(?<!heading: )(?<!detail: )\(l\) => l\.(\w+)',
+      ).allMatches(
+        File(
+          'lib/src/screens/settings/settings_search.dart',
+        ).readAsStringSync(),
+      ))
     match.group(1)!,
 ];
 

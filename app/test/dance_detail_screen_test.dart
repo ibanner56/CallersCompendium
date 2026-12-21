@@ -58,6 +58,17 @@ import 'figures_support.dart';
 
 final _now = DateTime.utc(2026, 1, 1);
 
+/// A re-import target with no credit, for previews that need none.
+DanceDetailData _noCredit() => DanceDetailData(
+  dance: _dance(id: 'target'),
+  authorNames: const [],
+  tagNames: const [],
+  customFields: const [],
+  relatedDanceTitles: const {},
+  sourcesById: const {},
+  crossRefLinker: DanceTitleLinker.build(const [], excludeId: 'target'),
+);
+
 Dance _dance({
   required String id,
   String title = 'Test Dance',
@@ -676,7 +687,7 @@ void main() {
           child: ActiveDialectScope(notifier: notifier, child: child!),
         ),
         home: DanceDetailScreen.readOnlyPreview(
-          data: reimportPreviewData(_dance(id: 'online')),
+          data: reimportPreviewData(_dance(id: 'online'), target: _noCredit()),
         ),
       ),
     );

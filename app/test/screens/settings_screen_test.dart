@@ -8347,6 +8347,136 @@ void main() {
     });
   });
 
+  // #3157 F-05 (maintainer, option a): no two results of one query read alike.
+  group('SettingsScreen — search results read apart', () {
+    const searchField = ValueKey('settings-search');
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('no two results of a query read alike, by text or by '
+          'screen-reader label (${locale.languageCode})', (tester) async {
+        await _pumpSettings(
+          tester,
+          surfaceSize: const Size(1000, 12000),
+          locale: locale,
+        );
+        final semantics = tester.ensureSemantics();
+        final l10n = AppLocalizations.of(
+          tester.element(find.byType(SettingsScreen)),
+        );
+        // A section's name matches every setting in it, so one query per
+        // section puts every pair of settings that can share a query on screen
+        // together. The labels are the ones the index holds twice or more in a
+        // section: the queries a caller types to look for such a setting.
+        final labelsInSection = <String, Set<String>>{};
+        for (final entry in settingsSearchIndex) {
+          final key = '${entry.section.name}|${entry.label(l10n)}';
+          labelsInSection.putIfAbsent(key, () => {}).add(entry.id);
+        }
+        final queries = <String>{
+          for (final section in SettingsSection.values)
+            settingsSectionLabelOf(l10n, section),
+          for (final e in labelsInSection.entries)
+            if (e.value.length > 1) e.key.split('|').last,
+        };
+        final collisions = <String>[];
+        for (final query in queries) {
+          await tester.enterText(find.byKey(searchField), query);
+          await tester.pumpAndSettle();
+          final reads = <String, List<String>>{};
+          for (final result
+              in find
+                  .byWidgetPredicate(
+                    (w) =>
+                        w.key is ValueKey<String> &&
+                        (w.key! as ValueKey<String>).value.startsWith(
+                          'settings-search-result-',
+                        ),
+                  )
+                  .evaluate()) {
+            final tile = result.widget as ListTile;
+            final id = (tile.key! as ValueKey<String>).value.substring(
+              'settings-search-result-'.length,
+            );
+            final shown =
+                '${(tile.title! as Text).data} / '
+                '${(tile.subtitle! as Text).data}';
+            final spoken = tester
+                .getSemantics(find.byWidget(tile))
+                .getSemanticsData()
+                .label;
+            reads.putIfAbsent('text: $shown', () => []).add(id);
+            reads.putIfAbsent('spoken: $spoken', () => []).add(id);
+          }
+          for (final e in reads.entries) {
+            if (e.value.length > 1) {
+              collisions.add(
+                '${locale.languageCode} "$query": ${e.key} -> ${e.value}',
+              );
+            }
+          }
+        }
+        expect(collisions, isEmpty);
+        semantics.dispose();
+      });
+    }
+  });
+
+  group('SettingsScreen — search result subtitles at large text', () {
+    const searchField = ValueKey('settings-search');
+    for (final locale in [
+      const Locale('en'),
+      const Locale('fr'),
+      const Locale('de'),
+    ]) {
+      for (final scale in [1.0, 2.0, 2.35, 2.76, 3.12]) {
+        for (final width in [390.0, 1000.0]) {
+          testWidgets(
+            'group named in full and spoken without the arrow, 48 dp tall, no overflow '
+            '(${locale.languageCode}, ${scale}x, $width dp)',
+            (tester) async {
+              await _pumpSettings(
+                tester,
+                surfaceSize: Size(width, 6000),
+                locale: locale,
+                textScale: scale,
+              );
+              final l10n = AppLocalizations.of(
+                tester.element(find.byType(SettingsScreen)),
+              );
+              final semantics = tester.ensureSemantics();
+              await tester.enterText(
+                find.byKey(searchField),
+                l10n.settingsGeneralLibraryAuthorsTitle,
+              );
+              await tester.pumpAndSettle();
+              for (final id in [
+                'collection.authors',
+                'collection.cardAuthors',
+                'collection.shareAuthors',
+              ]) {
+                final tile = find.byKey(ValueKey('settings-search-result-$id'));
+                expect(tile, findsOneWidget, reason: id);
+                expect(tester.getSize(tile).height, greaterThanOrEqualTo(48));
+                final subtitle = find.descendant(
+                  of: tile,
+                  matching: find.textContaining('\u25B8'),
+                );
+                expect(subtitle, findsOneWidget, reason: id);
+                // The subtitle has no line cap, so it wraps rather than clips: its
+                // text is whole, and what a screen reader gets has no arrow.
+                final spoken = tester.getSemantics(tile).label;
+                expect(spoken, isNot(contains('\u25B8')), reason: id);
+                expect(spoken, contains(', '), reason: id);
+              }
+              expect(tester.takeException(), isNull);
+              semantics.dispose();
+            },
+          );
+        }
+      }
+    }
+  });
+
   // #3122 F22 (maintainer, option A): a result chosen with the keyboard moves
   // the keyboard focus to its setting; one chosen with a tap or click leaves
   // focus where it was.

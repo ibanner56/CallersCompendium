@@ -4264,7 +4264,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get crashFallbackBody =>
-      'Cette partie de l’application a rencontré une erreur inattendue. Les détails ont été enregistrés dans un journal de diagnostic local (Réglages ▸ Diagnostics) que l’application n’envoie jamais nulle part. Revenez en arrière et réessayez.';
+      'Cette partie de l’application a rencontré une erreur inattendue. Les détails ont été enregistrés dans un journal de diagnostic local (Paramètres ▸ Diagnostic) que l’application n’envoie jamais nulle part. Revenez en arrière et réessayez.';
 
   @override
   String get crashFallbackCopied => 'Copié';
@@ -5304,7 +5304,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get collectionFacetAllHidden =>
-      'Tous les filtres sont masqués. Vous pouvez les afficher à nouveau dans Réglages ▸ Collection.';
+      'Tous les filtres sont masqués. Vous pouvez les afficher à nouveau dans Paramètres ▸ Collection.';
 
   @override
   String get collectionFacetMissingValue => 'Absent de votre bibliothèque';
@@ -8968,7 +8968,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get archiveIntakeRejectedBackup =>
-      'Ce fichier est une sauvegarde, pas un fichier de partage. Pour l’importer sur cet appareil, allez dans Réglages ▸ Général et choisissez Restaurer une sauvegarde.';
+      'Ce fichier est une sauvegarde, pas un fichier de partage. Pour l’importer sur cet appareil, allez dans Paramètres ▸ Général et choisissez Restaurer une sauvegarde.';
 
   @override
   String get importErrorInsecureScheme =>
@@ -11993,7 +11993,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get startupIntegrityCheckIncomplete =>
-      'Impossible de terminer la vérification de vos données cette fois, elles n’ont donc pas pu être contrôlées. Si les problèmes persistent, pensez à restaurer une sauvegarde. Les détails techniques ont été enregistrés dans Réglages ▸ Diagnostics.';
+      'Impossible de terminer la vérification de vos données cette fois, elles n’ont donc pas pu être contrôlées. Si les problèmes persistent, pensez à restaurer une sauvegarde. Les détails techniques ont été enregistrés dans Paramètres ▸ Diagnostic.';
 
   @override
   String get startupIntegrityCheckFailed =>
@@ -13944,7 +13944,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get glossaryCustomDeleteDefaults =>
-      'Vos figures par défaut dans les Réglages l’utilisent et conservent sa formulation actuelle en texte simple.';
+      'Vos figures par défaut dans les Paramètres l’utilisent et conservent sa formulation actuelle en texte simple.';
 
   @override
   String glossaryCustomDeleteShorthands(int count) {
@@ -14488,7 +14488,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get callingCardHelpFields =>
-      'Un bloc n’imprime que ce que contient la danse, et seulement les champs activés dans Réglages ▸ Collection ▸ Champs de danse partagés. Une ligne sans rien à imprimer ne prend aucune place. Quand une fiche est trop remplie, tout ce qu’elle contient rétrécit uniformément pour tenir, jusqu’à la moitié de la taille.';
+      'Un bloc n’imprime que ce que contient la danse, et seulement les champs activés dans Paramètres ▸ Collection ▸ Champs de danse partagés. Une ligne sans rien à imprimer ne prend aucune place. Quand une fiche est trop remplie, tout ce qu’elle contient rétrécit uniformément pour tenir, jusqu’à la moitié de la taille.';
 
   @override
   String get callingCardHelpTapToInsert =>

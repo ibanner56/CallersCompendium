@@ -1,0 +1,9 @@
+{
+  "id": "fix-d-reimport-preview-credits",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "When you re-import a dance's choreography, the preview now shows the dance's own authors and interpreters, the ones it keeps, instead of leaving them out or showing the source's."
+    ]
+  }
+}

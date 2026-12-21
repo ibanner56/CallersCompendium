@@ -1,0 +1,9 @@
+{
+  "id": "3160-mixed-version-sync-note",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Until every device you sync is updated, a device still on version 0.11 may ask you to choose which version to keep of dances the update to version 1.0 tidied once (some roll aways, a star promenade whose center was in its note, English sets, and an English turn single whose note said how it ends facing), even where the two versions look the same there. Keep the other device's version: choose Keep all from the other device, or, when only one item is waiting, Another device, then Keep selected. Keeping the older device's version puts a star promenade's center and a turn single's end facing back into their notes, and the update doesn't tidy them a second time. The Device Sync guide now says so. The 1.0.0 notes were wrong to say the English set and turn single changes stay on the device and are not synced as an edit: they reach your other devices this way."
+    ]
+  }
+}
