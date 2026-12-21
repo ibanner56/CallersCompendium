@@ -351,9 +351,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 
 ### 4. Programs list & builder
 - List: the "this week" strip, the type chips, the count line and the rule
-  under them are the list's first items and scroll away with it; nothing above
+  under them are the list's first item and scroll away with it; nothing above
   the rows is pinned, so at large text they never take the list's room
-  (#3153).
+  (#3153). As one item, a screen reader counts the header once, before the
+  programs.
 - List: sort by title/recently-updated/event date; opens in the saved default
   sort and direction (Settings ▸ Defaults, added by issue #895 — Programs
   previously had none; the direction control by issue #1841, natural unless

@@ -35,8 +35,10 @@ Widget adaptiveExtendedFab(
 }) {
   final short = AppBreakpoints.isShort(context);
   // Read above the Scaffold: it strips the padding from its floating
-  // button's slot, but still places the button clear of the insets.
-  final insets = MediaQuery.paddingOf(context);
+  // button's slot, but still places the button clear of the insets. The
+  // view padding's sides are the padding's, and a keyboard opening (which
+  // changes only the padding's bottom) does not rebuild the screen for it.
+  final insets = MediaQuery.viewPaddingOf(context);
   // Scaffold compares its floating button's key to animate one button into
   // another, so the wrapper carries one derived from the button's own, which
   // stays on the button for the finders that read it.

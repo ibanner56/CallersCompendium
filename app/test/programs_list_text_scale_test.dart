@@ -285,7 +285,6 @@ void main() {
   testWidgets('a screen reader reads the header and the programs as one '
       'consistent run of list items', (tester) async {
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     await _pump(
       tester,
       await _seed(chips: true),
@@ -293,10 +292,10 @@ void main() {
       scale: 1,
     );
     SemanticsNode? scroll;
-    void find_(SemanticsNode node) {
+    void findScroll(SemanticsNode node) {
       if (node.getSemanticsData().scrollChildCount != null) scroll ??= node;
       node.visitChildren((SemanticsNode child) {
-        find_(child);
+        findScroll(child);
         return true;
       });
     }
@@ -305,7 +304,7 @@ void main() {
     // the scroll node's children that are not hidden (built off screen).
     List<int?> items() {
       scroll = null;
-      find_(tester.getSemantics(find.byType(ProgramsListScreen)));
+      findScroll(tester.getSemantics(find.byType(ProgramsListScreen)));
       final out = <int?>[];
       scroll!.visitChildren((SemanticsNode child) {
         if (!child.getSemanticsData().flagsCollection.isHidden) {
@@ -338,6 +337,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expectConsistent('at the end');
+    semantics.dispose();
   });
 
   testWidgets('Tab reaches the chips before the program rows', (tester) async {
