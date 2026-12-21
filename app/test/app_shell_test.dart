@@ -1264,7 +1264,13 @@ void main() {
     final repos = openTestRepositories();
     // Wide enough for the rail, about as tall as a landscape phone — the rail's
     // brand, search, destinations and Guide need more height than this.
-    await _pump(tester, repos, size: const Size(1000, 400));
+    // A desktop: on Android or iOS a short window scrolls Guide (#3159).
+    await _pump(
+      tester,
+      repos,
+      size: const Size(1000, 400),
+      theme: ThemeData(platform: TargetPlatform.windows),
+    );
 
     expect(tester.takeException(), isNull, reason: 'no RenderFlex overflow');
     final guide = find.byKey(const ValueKey('user-guide-button'));
@@ -1913,6 +1919,158 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
+  });
+
+  group('rail Guide on a short phone (#3159)', () {
+    const guideKey = ValueKey('user-guide-button');
+    final railScroll = find.descendant(
+      of: find.byType(NavigationRail),
+      matching: find.byType(SingleChildScrollView),
+    );
+    final guideInScroll = find.descendant(
+      of: railScroll,
+      matching: find.byKey(guideKey),
+    );
+    final railSettings = find.descendant(
+      of: find.byType(NavigationRail),
+      matching: find.text('Settings'),
+    );
+
+    Future<void> pumpRail(
+      WidgetTester tester,
+      Size size,
+      TargetPlatform platform, {
+      double textScale = 1.0,
+    }) async {
+      // The window's real size, so MediaQuery sees the height too.
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pump(
+        tester,
+        openTestRepositories(),
+        size: size,
+        theme: ThemeData(platform: platform),
+        textScaler: TextScaler.linear(textScale),
+      );
+      expect(find.byType(NavigationRail), findsOneWidget);
+    }
+
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      for (final scale in [1.0, 2.0, 2.35, 2.76, 3.12]) {
+        group('${platform.name} at 740 x 360, ${scale}x text', () {
+          const size = Size(740, 360);
+
+          testWidgets('Guide is the last item of the rail\'s scrolling '
+              'content, not pinned below it', (tester) async {
+            await pumpRail(tester, size, platform, textScale: scale);
+            expect(guideInScroll, findsOneWidget);
+            // After Settings in the content, so it scrolls with the rest.
+            expect(
+              tester.getTopLeft(find.byKey(guideKey)).dy,
+              greaterThan(tester.getTopLeft(railSettings).dy),
+            );
+            expect(tester.takeException(), isNull);
+          });
+
+          testWidgets('scrolling the rail reaches Guide, whole and at '
+              'least 48 dp, and it opens the guide', (tester) async {
+            await pumpRail(tester, size, platform, textScale: scale);
+            final before = tester.getTopLeft(find.byKey(guideKey)).dy;
+            await tester.drag(railScroll, const Offset(0, -2000));
+            await tester.pumpAndSettle();
+            final rect = tester.getRect(find.byKey(guideKey));
+            // It moved with the content, and now sits inside the window.
+            expect(rect.top, lessThan(before));
+            expect(rect.top, greaterThanOrEqualTo(0));
+            expect(rect.bottom, lessThanOrEqualTo(size.height));
+            expect(rect.height, greaterThanOrEqualTo(48));
+            expect(rect.width, greaterThanOrEqualTo(48));
+            await tester.tap(find.byKey(guideKey));
+            await tester.pumpAndSettle();
+            expect(find.byIcon(Icons.help), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          });
+
+          testWidgets('Tab reaches Guide and the rail scrolls its '
+              'focused control into view', (tester) async {
+            await pumpRail(tester, size, platform, textScale: scale);
+            // Start at the rail's Search button, the first focus stop.
+            final search = find.descendant(
+              of: find.byType(NavigationRail),
+              matching: find.text('Search'),
+            );
+            final searchFocus = Focus.of(tester.element(search));
+            searchFocus.requestFocus();
+            await tester.pump();
+            final guide = find.byKey(guideKey).evaluate().single;
+            bool inGuide(FocusNode? n) =>
+                n?.context != null &&
+                (identical(n!.context, guide) ||
+                    _isAncestor(guide, n.context! as Element));
+            var reached = false;
+            for (var i = 0; i < 16 && !reached; i++) {
+              await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+              await tester.pumpAndSettle();
+              reached = inGuide(FocusManager.instance.primaryFocus);
+            }
+            expect(reached, isTrue, reason: 'Tab never reached Guide');
+            expect(guideInScroll, findsOneWidget);
+            // The focus ring's control is scrolled fully into the window.
+            final focusRect = FocusManager.instance.primaryFocus!.rect;
+            expect(focusRect.top, greaterThanOrEqualTo(0));
+            expect(focusRect.bottom, lessThanOrEqualTo(size.height));
+            expect(tester.takeException(), isNull);
+          });
+
+          testWidgets('a screen reader gets Guide as a button named '
+              '"Guide", after Settings, and it is on screen once scrolled to', (
+            tester,
+          ) async {
+            final handle = tester.ensureSemantics();
+            await pumpRail(tester, size, platform, textScale: scale);
+            await tester.drag(railScroll, const Offset(0, -2000));
+            await tester.pumpAndSettle();
+            expect(guideInScroll, findsOneWidget);
+            final node = tester.getSemantics(find.byKey(guideKey));
+            expect(node.label, contains('Guide'));
+            expect(node.flagsCollection.isButton, isTrue);
+            expect(node.flagsCollection.isHidden, isFalse);
+            // Reading order follows the layout: Settings above Guide.
+            expect(
+              tester.getTopLeft(railSettings).dy,
+              lessThan(tester.getTopLeft(find.byKey(guideKey)).dy),
+            );
+            handle.dispose();
+          });
+        });
+      }
+    }
+
+    // Everything outside Android/iOS in a short window keeps Guide pinned.
+    for (final (name, platform, size) in [
+      (
+        'windows desktop, 740 x 360',
+        TargetPlatform.windows,
+        const Size(740, 360),
+      ),
+      ('macOS desktop, 740 x 360', TargetPlatform.macOS, const Size(740, 360)),
+      ('linux desktop, 740 x 360', TargetPlatform.linux, const Size(740, 360)),
+      (
+        'android, 740 x 480 (not short)',
+        TargetPlatform.android,
+        const Size(740, 480),
+      ),
+      ('iOS tablet, 820 x 1180', TargetPlatform.iOS, const Size(820, 1180)),
+    ]) {
+      testWidgets('control — $name keeps Guide pinned below the scrolling '
+          'rail', (tester) async {
+        await pumpRail(tester, size, platform);
+        expect(find.byKey(guideKey), findsOneWidget);
+        expect(guideInScroll, findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   group('rail Search and Guide', () {

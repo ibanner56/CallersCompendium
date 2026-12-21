@@ -537,6 +537,17 @@ class AppShellState extends State<AppShell> {
         }
 
         if (wide) {
+          // A phone on its side (Android or iOS, window under
+          // [AppBreakpoints.shortHeight] tall) has no room to pin Guide below
+          // the scrolling rail without hiding destinations, and shows no
+          // scrollbar to say the rail scrolls. There Guide is the last item in
+          // the scrolling content (#3159). Desktops, tablets and taller
+          // windows keep it pinned (#1919).
+          final platform = Theme.of(context).platform;
+          final guideScrolls =
+              AppBreakpoints.isShort(context) &&
+              (platform == TargetPlatform.android ||
+                  platform == TargetPlatform.iOS);
           return Scaffold(
             body: Row(
               children: [
@@ -550,11 +561,12 @@ class AppShellState extends State<AppShell> {
                   // On a short window (a landscape phone, or a desktop window
                   // near its minimum height) the rail's contents are taller
                   // than the screen. Scroll the brand, search and destinations
-                  // together, and keep Guide pinned to the bottom, rather than
-                  // overflowing and clipping it.
+                  // together, and keep Guide pinned to the bottom (except on a
+                  // short phone, see [guideScrolls]), rather than overflowing
+                  // and clipping it.
                   scrollable: true,
                   leadingAtTop: false,
-                  trailingAtBottom: true,
+                  trailingAtBottom: !guideScrolls,
                   leading: Padding(
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacing.xs,
@@ -585,9 +597,10 @@ class AppShellState extends State<AppShell> {
                         label: Text(_destinationLabel(l10n, d)),
                       ),
                   ],
-                  // Bottom-aligned Help affordance: the natural home for the
-                  // "User guide" destination on wide layouts. It reads as
-                  // selected while the guide is showing.
+                  // Help affordance: the natural home for the "User guide"
+                  // destination on wide layouts, pinned to the bottom (the
+                  // last scrolling item on a short phone, [guideScrolls]). It
+                  // reads as selected while the guide is showing.
                   trailing: Padding(
                     padding: const EdgeInsets.only(
                       top: AppSpacing.xs,
@@ -695,7 +708,8 @@ String _searchShortcutHint(TargetPlatform platform) =>
     ? '⌘K'
     : 'Ctrl K';
 
-/// The nav-rail Help affordance: the bottom-of-rail "User guide" entry, which
+/// The nav-rail Help affordance: the "User guide" entry at the bottom of the
+/// rail (the last item of its scrolling content on a short phone), which
 /// selects the offline in-app User Guide destination.
 ///
 /// Drawn as a [_RailActionButton], the same pill as the rail's destinations,

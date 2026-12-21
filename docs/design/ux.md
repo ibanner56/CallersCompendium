@@ -29,8 +29,13 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   Ctrl/Cmd-K still searches both.
 - **Tablets and desktop** (720 px and wider): left nav rail, whose Search and
   Guide buttons take the destinations' pill (filled only while selected; Search
-  never is). Search's ⌘K / Ctrl K hint shows only when a hardware keyboard is
-  likely present: always on macOS, Windows and Linux, and on iOS and Android
+  never is). The rail scrolls when its contents are taller than the window,
+  with Guide pinned below the scrolling part (#1919); on Android and iOS in a
+  short window (under 480 px tall, a phone on its side) Guide is instead the
+  last item in the scrolling content, so it no longer takes room from the
+  destinations (#3159; no scrollbar or fade is added). Desktops, tablets and
+  taller windows are unchanged. Search's ⌘K / Ctrl K hint shows only when a
+  hardware keyboard is likely present: always on macOS, Windows and Linux, and on iOS and Android
   from the first letter, Tab, Control, Command or Alt key until the app is
   next hidden (sent to the background or the screen locked), then again from
   the next such key (keys an on-screen keyboard or Android's volume and Back
