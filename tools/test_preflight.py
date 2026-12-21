@@ -462,7 +462,7 @@ def test_the_week_strip_runs_in_a_zone_with_daylight_saving_in_ci_and_here() -> 
     ]
     (ci,) = [s for s in re.split(r"\n      - ", job) if test_file in s]
     assert f"          TZ: {zone}" in ci.splitlines(), ci
-    assert "working-directory: app" in ci.splitlines()[1:3] or "working-directory: app" in ci, ci
+    assert "        working-directory: app" in ci.splitlines(), ci
     # It runs after the main suite, not instead of it.
     assert job.index("run_app_tests_with_coverage.py") < job.index(test_file)
 
