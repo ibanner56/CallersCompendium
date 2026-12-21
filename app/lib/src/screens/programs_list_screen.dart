@@ -1428,7 +1428,7 @@ class _ProgramsListScreenState extends State<ProgramsListScreen> {
               AppSpacing.xs,
             ),
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: _countLine(l10n, 0),
             ),
           ),
@@ -1464,7 +1464,7 @@ class _ProgramsListScreenState extends State<ProgramsListScreen> {
             AppSpacing.xs,
           ),
           child: Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: _countLine(l10n, sorted.length),
           ),
         ),
