@@ -360,12 +360,18 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
   // while …` line, whose star promenade side the ContraDB front end in the
   // fan-out leaves custom, #2891). Read its sides now, so one run finds what
   // a second would. A side is upgraded only to a figure here, never to a
-  // container, so no deeper nesting is built; a side that would read only as
-  // a container (none is known) is left for a later run, as before.
+  // container, so no deeper nesting is built; a side that reads only as a
+  // container (a borrowed English sequence, `women set and turn single`) is
+  // left custom here and read by a second run, which has room for it.
   final sides = replacement.isContainer
       ? _tryUpgradeContainer(
           replacement,
           taxonomy,
+          // The sides of a `while` line are read as the line was: a half only
+          // a lending form reads ("twos siding") is borrowed here, not left
+          // for a second run (#3158).
+          borrowFor: borrowFor,
+          counterparts: counterparts,
           containerDepth: kMaxContainerDepth,
           meter: meter,
           timing: timing,
