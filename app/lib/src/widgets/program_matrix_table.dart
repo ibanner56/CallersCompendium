@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,8 +24,10 @@ import '../theme/app_breakpoints.dart';
 ///
 /// Layout: a four-quadrant grid (corner / pinned column headers / pinned row
 /// headers / scrolling body) with the row- and column-header scroll positions
-/// mirrored to the body via linked [ScrollController]s, so both headers stay
-/// pinned while the body scrolls in both directions. The grid is exposed as a
+/// mirrored to the body's (horizontally through a linked [ScrollController],
+/// vertically from the body's scroll notifications), so both headers stay
+/// pinned while the body scrolls in both directions. The legend above the
+/// grid is not pinned: it scrolls away first (#3152). The grid is exposed as a
 /// semantic table: header cells are flagged headers and every data cell
 /// announces `<dance>, <move>: present/not present[, introduced here]`
 /// `[, dance's first figure]`, or `<dance>, <move>: no structured figures`
@@ -183,7 +187,6 @@ class ProgramMatrixTable extends StatefulWidget {
 
 class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
   final _bodyH = ScrollController();
-  final _bodyV = ScrollController();
   final _headerH = ScrollController();
   final _headerV = ScrollController();
 
@@ -191,7 +194,6 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
   void initState() {
     super.initState();
     _bodyH.addListener(_syncH);
-    _bodyV.addListener(_syncV);
     // The scroll-edge cues (#662) read `_bodyH`'s metrics to decide whether
     // more columns are off-screen, but `_bodyH` only attaches to its
     // `Scrollable` partway through the very first build — too late for that
@@ -209,16 +211,23 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
     }
   }
 
-  void _syncV() {
-    if (_headerV.hasClients && _headerV.offset != _bodyV.offset) {
-      _headerV.jumpTo(_bodyV.offset);
+  /// Keeps the pinned row headers level with the body's vertical scroll.
+  /// Only the body's own vertical scroll counts: the horizontal one below it
+  /// reports at a greater depth.
+  bool _syncV(ScrollUpdateNotification notification) {
+    if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
+      return false;
     }
+    final offset = notification.metrics.pixels;
+    if (_headerV.hasClients && _headerV.offset != offset) {
+      _headerV.jumpTo(offset);
+    }
+    return false;
   }
 
   @override
   void dispose() {
     _bodyH.dispose();
-    _bodyV.dispose();
     _headerH.dispose();
     _headerV.dispose();
     super.dispose();
@@ -285,19 +294,39 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Legend(
-              collisionMode: matrix.collisionMode,
-              noFigures: visibleRows.any((r) => _hasNoFigures(matrix.rows[r])),
-            ),
-            const Divider(height: 1, thickness: 1),
+            // The legend scrolls away with the matrix rather than staying
+            // pinned above it (#3152 F-18): at the largest text sizes it is
+            // taller than a phone's Matrix tab, and pinned it left the matrix
+            // no room at all. At rest it sits where it always has; scrolling
+            // the matrix (either view) first scrolls the legend away, then
+            // the matrix itself.
             Expanded(
-              child: Semantics(
-                container: true,
-                label: l10n.programsMatrixSemanticLabel(
-                  visibleRows.length,
-                  moveCount,
+              child: NestedScrollView(
+                key: const ValueKey('program-matrix-scroll'),
+                headerSliverBuilder: (context, _) => [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Legend(
+                          collisionMode: matrix.collisionMode,
+                          noFigures: visibleRows.any(
+                            (r) => _hasNoFigures(matrix.rows[r]),
+                          ),
+                        ),
+                        const Divider(height: 1, thickness: 1),
+                      ],
+                    ),
+                  ),
+                ],
+                body: Semantics(
+                  container: true,
+                  label: l10n.programsMatrixSemanticLabel(
+                    visibleRows.length,
+                    moveCount,
+                  ),
+                  child: content,
                 ),
-                child: content,
               ),
             ),
             if (widget.omittedFreeTextCount > 0)
@@ -349,7 +378,7 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
   Widget _wideTable(List<String> labels, List<int> visibleRows) {
     final matrix = widget.matrix;
     final rowHeights = {for (final r in visibleRows) r: _rowHeightFor(r)};
-    return Column(
+    final table = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Top strip: corner + pinned formation column header + horizontally-
@@ -458,71 +487,77 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
               ),
               const VerticalDivider(width: 1, thickness: 1),
               Expanded(
-                child: Scrollbar(
-                  controller: _bodyV,
-                  child: SingleChildScrollView(
-                    controller: _bodyV,
-                    child: Scrollbar(
-                      controller: _bodyH,
-                      child: SingleChildScrollView(
-                        key: const ValueKey('program-matrix-body-h-scroll'),
+                // The vertical body is the inner scroll of the table's
+                // NestedScrollView (the primary controller), so a drag
+                // scrolls the legend away first; the pinned row headers
+                // follow it through [_syncV].
+                child: NotificationListener<ScrollUpdateNotification>(
+                  onNotification: _syncV,
+                  child: Scrollbar(
+                    child: SingleChildScrollView(
+                      primary: true,
+                      child: Scrollbar(
                         controller: _bodyH,
-                        scrollDirection: Axis.horizontal,
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < visibleRows.length; i++)
-                              for (final r in [visibleRows[i]]) ...[
-                                if (_startsBlock(visibleRows, i))
-                                  ExcludeSemantics(
-                                    child: SizedBox(
-                                      height:
-                                          ProgramMatrixTable.blockHeadingHeightFor(
-                                            context,
-                                          ),
-                                      width:
-                                          ProgramMatrixTable.columnWidth *
-                                          _visibleColumnCount(
-                                            matrix,
-                                            widget.hiddenColumns,
-                                          ),
+                        child: SingleChildScrollView(
+                          key: const ValueKey('program-matrix-body-h-scroll'),
+                          controller: _bodyH,
+                          scrollDirection: Axis.horizontal,
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < visibleRows.length; i++)
+                                for (final r in [visibleRows[i]]) ...[
+                                  if (_startsBlock(visibleRows, i))
+                                    ExcludeSemantics(
+                                      child: SizedBox(
+                                        height:
+                                            ProgramMatrixTable.blockHeadingHeightFor(
+                                              context,
+                                            ),
+                                        width:
+                                            ProgramMatrixTable.columnWidth *
+                                            _visibleColumnCount(
+                                              matrix,
+                                              widget.hiddenColumns,
+                                            ),
+                                      ),
                                     ),
+                                  Row(
+                                    children: [
+                                      for (
+                                        var c = 0;
+                                        c < matrix.columns.length;
+                                        c++
+                                      )
+                                        if (!widget.hiddenColumns.contains(
+                                          matrix.columns[c].moveId,
+                                        ))
+                                          _Cell(
+                                            height: rowHeights[r]!,
+                                            danceTitle: matrix.rows[r].title,
+                                            noFigures: _hasNoFigures(
+                                              matrix.rows[r],
+                                            ),
+                                            moveLabel: labels[c],
+                                            present: matrix.isPresent(r, c),
+                                            first: matrix.isFirst(r, c),
+                                            programDebut: matrix.isProgramDebut(
+                                              r,
+                                              c,
+                                            ),
+                                            collision: matrix.isCollision(r, c),
+                                            collisionMode: matrix.collisionMode,
+                                            phraseLabels: _phraseLabelsForCell(
+                                              matrix,
+                                              r,
+                                              c,
+                                            ),
+                                            showPhrases: widget.showPhrases,
+                                          ),
+                                    ],
                                   ),
-                                Row(
-                                  children: [
-                                    for (
-                                      var c = 0;
-                                      c < matrix.columns.length;
-                                      c++
-                                    )
-                                      if (!widget.hiddenColumns.contains(
-                                        matrix.columns[c].moveId,
-                                      ))
-                                        _Cell(
-                                          height: rowHeights[r]!,
-                                          danceTitle: matrix.rows[r].title,
-                                          noFigures: _hasNoFigures(
-                                            matrix.rows[r],
-                                          ),
-                                          moveLabel: labels[c],
-                                          present: matrix.isPresent(r, c),
-                                          first: matrix.isFirst(r, c),
-                                          programDebut: matrix.isProgramDebut(
-                                            r,
-                                            c,
-                                          ),
-                                          collision: matrix.isCollision(r, c),
-                                          collisionMode: matrix.collisionMode,
-                                          phraseLabels: _phraseLabelsForCell(
-                                            matrix,
-                                            r,
-                                            c,
-                                          ),
-                                          showPhrases: widget.showPhrases,
-                                        ),
-                                  ],
-                                ),
-                              ],
-                          ],
+                                ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -533,6 +568,31 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
           ),
         ),
       ],
+    );
+    // The table's NestedScrollView gives it the height the legend leaves,
+    // which grows as the legend scrolls away (#3152 F-18). At the largest
+    // text sizes that can be less than the pinned header strip and a row:
+    // the table then keeps that much, and what doesn't fit yet is cut off
+    // until the legend has scrolled out of the way. One widget shape at
+    // every height, so crossing the minimum mid-scroll keeps the table's
+    // state (its sideways scroll, the drag in progress) rather than
+    // rebuilding it.
+    final minHeight =
+        ProgramMatrixTable.columnHeaderHeightFor(context) +
+        1 +
+        ProgramMatrixTable.rowHeightFor(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final height = math.max(constraints.maxHeight, minHeight);
+        return ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topCenter,
+            minHeight: height,
+            maxHeight: height,
+            child: table,
+          ),
+        );
+      },
     );
   }
 
@@ -1437,7 +1497,12 @@ class _CompactMatrix extends StatelessWidget {
       }
     }
 
+    // The inner scroll of the table's NestedScrollView, so a drag scrolls
+    // the legend away first ([ProgramMatrixTable]'s build). The scroll view
+    // would adopt that primary controller anyway (NestedScrollView offers it
+    // on every platform); `primary` says so.
     return SingleChildScrollView(
+      primary: true,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.sm,
         AppSpacing.xs,

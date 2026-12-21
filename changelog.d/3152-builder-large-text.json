@@ -1,0 +1,9 @@
+{
+  "id": "3152-builder-large-text",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "At large text sizes you can read and use the whole Program builder. The event date keeps its full width, and its Set date or Change button moves below it when the two don't fit on one line, instead of squeezing the date to a few letters a line. The Matrix legend scrolls away as you scroll the matrix instead of staying pinned above it, so on a small phone at the largest text size you can always reach every dance. From a little over twice the default size, the Build and Matrix tabs show their names without icons so the tab bar no longer cuts them, and the tabs scroll sideways when a name is too wide to fit."
+    ]
+  }
+}
