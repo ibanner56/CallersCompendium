@@ -268,7 +268,23 @@ class CallersBoxAdapter implements SourceAdapter {
         : 'Caller\'s Box dance $id';
 
     final issues = <ImportIssue>[];
-    final formation = _parseFormation(dance, issues);
+    final parsedFormation = _parseFormation(dance, issues);
+    // A four-facing-four "Single. Swap sides": the trail buddies swap within
+    // their roles as part of each progression. Until the progression list
+    // has a tier for it, the swap is kept as the formation detail and the
+    // tier as the progression *(Hudson, 2026-12-21)*.
+    final swapsSides =
+        parsedFormation.shape == FormationShape.fourFaceFour &&
+        _swapSidesProgression.hasMatch(
+          (_asString(dance['Progression']) ?? '').trim().toLowerCase(),
+        );
+    final formation = swapsSides
+        ? Formation(
+            parsedFormation.shape,
+            detail: joinFormationDetail(parsedFormation.detail, 'Swap sides'),
+            improper: parsedFormation.improper,
+          )
+        : parsedFormation;
     final mixer = _parseMixer(dance, formation);
     final progression = _parseProgression(
       dance['Progression'],
@@ -3793,12 +3809,11 @@ class CallersBoxAdapter implements SourceAdapter {
       case 'quadruple':
         return Progression.quadruple;
     }
-    // A four-facing-four record says its couples trade sides with the couple
-    // beside them as they progress ("Single. Swap sides"); the tier before it
-    // is the count, as in any other dance *(agent's call, 2026-12-21; the
-    // swap is part of how four facing four progresses, not another tier)*.
+    // A four-facing-four "Single. Swap sides" is that tier, with the swap
+    // kept as the formation detail *(Hudson, 2026-12-21; see [parse])*.
     // Only there: a "Duple Minor - Other" record writes the same words for
-    // a set that alternates between formations, which is not a plain tier.
+    // a set that alternates between formations, which is not a plain tier
+    // *(agent's call)*.
     final swapping = shape == FormationShape.fourFaceFour
         ? _swapSidesProgression.firstMatch(text.toLowerCase())
         : null;

@@ -36,7 +36,15 @@ class Dance {
     required this.figures,
     this.name = '',
     this.warnings = const [],
+    this.swapsSides = false,
   });
+
+  /// Whether, in a four-facing-four dance, the trail buddies swap within
+  /// their roles as part of each progression: each couple trades sides with
+  /// the other couple in its row (`docs/fundamentals.md` §13.4, Hudson
+  /// 2026-12-21). Read from the formation detail "Swap sides". Ignored in
+  /// every other formation.
+  final bool swapsSides;
 
   /// The starting formation type.
   final FormationType formation;

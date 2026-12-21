@@ -1201,6 +1201,9 @@ Dance _parseDance(Map<String, Object?> record) {
   final warnings = <Warning>[];
   final formation = _parseFormation(record['formation'], warnings);
   return Dance(
+    swapsSides:
+        formation == FormationType.fourFacingFour &&
+        _detailClauses(record['formation']).contains('swap sides'),
     name: record['title'] is String ? record['title']! as String : '',
     formation: formation,
     success: _parseSuccess(record['progression']),
@@ -1233,6 +1236,16 @@ const Set<String> _fourFacingFourInPlace = {'forward_and_back', 'long_lines'};
 /// rotational offset nobody asked for. *(User-ruled.)*
 const _fallbackFormation = FormationType.dupleImproper;
 
+/// The clauses of a formation record's free-text `detail`, lower case:
+/// "Improper; Swap sides" is `improper` and `swap sides`.
+List<String> _detailClauses(Object? raw) => switch (raw) {
+  {'detail': final String detail} => [
+    for (final clause in detail.split(';'))
+      if (clause.trim().toLowerCase() case final c when c.isNotEmpty) c,
+  ],
+  _ => const [],
+};
+
 FormationType _parseFormation(Object? raw, List<Warning> warnings) {
   // The record nests the shape under a `formation` object alongside a
   // free-text `detail` that is documentation, not data.
@@ -1250,15 +1263,14 @@ FormationType _parseFormation(Object? raw, List<Warning> warnings) {
     // Only the improper start is modelled (§13). A Sicilian circle, a
     // tempest, a double contra or a start from a turned ring is another
     // shape on the floor, so it is deferred rather than danced as it.
-    final detail = switch (raw) {
-      {'detail': final String detail} => detail.trim(),
-      _ => '',
-    };
-    if (detail.isNotEmpty && detail.toLowerCase() != 'improper') {
+    final other = _detailClauses(
+      raw,
+    ).where((clause) => clause != 'improper' && clause != 'swap sides');
+    if (other.isNotEmpty) {
       throw _ParseFailure(
         DanceParseError(
-          'four facing four "$detail" is deferred; only the improper start '
-          'is modelled',
+          'four facing four "${other.join('; ')}" is deferred; only the '
+          'improper start is modelled',
           path: 'formation.detail',
           deferred: true,
         ),

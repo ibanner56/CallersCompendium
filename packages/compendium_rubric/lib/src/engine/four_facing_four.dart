@@ -34,6 +34,7 @@ import 'compiler.dart';
 import 'figure_fold.dart';
 import 'invocation.dart';
 import 'result.dart';
+import 'success_criterion.dart';
 
 /// One group-of-four lane of a four-facing-four set: its Duple Improper
 /// state, in the lane's own couple names, and who each of them is in the
@@ -181,6 +182,35 @@ CompileResult compileFourFacingFour(
   }
   final canonicalLanes = (judgedLanes as Ok<List<_Lane>, OpError>).value;
   final expected = _expectedEight(laneExpected, canonicalLanes);
+  // A "Swap sides" dance trades each couple to the other side of its row on
+  // every progression, and any other keeps it on its own side *(Hudson,
+  // 2026-12-21: "trail buddies swap within their roles as a part of the
+  // progression")*. A couple waiting out at an end is not held to it, since
+  // it sat out the change-over that swaps (agent's call).
+  final rounds = (dance.success as ProgressionCriterion).count;
+  final swapped = dance.swapsSides && rounds.isOdd;
+  for (var side = 0; side < canonicalLanes.length; side++) {
+    for (final MapEntry(key: local, value: global)
+        in canonicalLanes[side].dancers.entries) {
+      if (canonicalLanes[side].state.stateOf(local).waitingOut) continue;
+      if ((global.coupleIndex % 2 != side) != swapped) {
+        return Mismatch(
+          actual: actual,
+          expected: expected,
+          warnings: [
+            ...warnings,
+            Warning(
+              WarningKind.fourFacingFourSides,
+              detail: swapped
+                  ? '$global did not swap sides with the other couple in '
+                        'its row'
+                  : '$global swapped sides, which the dance does not say',
+            ),
+          ],
+        );
+      }
+    }
+  }
   for (final lane in canonicalLanes) {
     // A lane's couples are named by their index halved, so a lark and robin
     // from the two couples of one row would pass as a couple there. They

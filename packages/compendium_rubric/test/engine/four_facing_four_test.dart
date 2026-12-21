@@ -6,9 +6,15 @@ import 'package:test/test.dart';
 /// Four facing four (`docs/fundamentals.md` §13): two Duple Improper groups
 /// of four side by side in each hands eight, the centre column empty
 /// *(Hudson, 2026-12-21)*.
-Map<String, Object?> _record(List<Map<String, Object?>> figures) => {
+Map<String, Object?> _record(
+  List<Map<String, Object?>> figures, {
+  bool swapsSides = false,
+}) => {
   'title': 'test',
-  'formation': {'shape': 'fourFaceFour'},
+  'formation': {
+    'shape': 'fourFaceFour',
+    if (swapsSides) 'detail': 'Improper; Swap sides',
+  },
   'progression': 'single',
   'figures': figures,
 };
@@ -19,8 +25,11 @@ Map<String, Object?> _figure(
   Map<String, Object?> extra = const {},
 ]) => {'move': move, 'params': params, ...extra};
 
-CompileResult _compile(List<Map<String, Object?>> figures) {
-  final parsed = parseDance(_record(figures));
+CompileResult _compile(
+  List<Map<String, Object?>> figures, {
+  bool swapsSides = false,
+}) {
+  final parsed = parseDance(_record(figures, swapsSides: swapsSides));
   return compile((parsed as Ok<Dance, DanceParseError>).value);
 }
 
@@ -91,6 +100,24 @@ void main() {
       }
     });
 
+    test('reads "Swap sides" in the detail', () {
+      for (final (detail, swaps) in [
+        ('Improper; Swap sides', true),
+        ('Swap sides', true),
+        ('Improper', false),
+      ]) {
+        final parsed = parseDance({
+          ..._record([_figure('stand_still')]),
+          'formation': {'shape': 'fourFaceFour', 'detail': detail},
+        });
+        expect(
+          (parsed as Ok<Dance, DanceParseError>).value.swapsSides,
+          swaps,
+          reason: detail,
+        );
+      }
+    });
+
     test('defers every start but the improper one', () {
       final parsed = parseDance({
         ..._record([_figure('stand_still')]),
@@ -115,7 +142,17 @@ void main() {
       expect(result, isA<Compiled>(), reason: '$result');
     });
 
-    test('accepts couples that swap sides with their trail buddies', () {
+    test('a "Swap sides" dance must swap', () {
+      // Each group of four progresses, and nobody changes sides.
+      final kept = _compile([progress], swapsSides: true);
+      expect(kept, isA<Mismatch>());
+      expect(
+        kept.warnings.map((warning) => warning.kind),
+        contains(WarningKind.fourFacingFourSides),
+      );
+    });
+
+    test('a "Swap sides" dance whose couples swap compiles', () {
       // A half ring of eight turns the hands eight right round, and a right
       // and left through in each group of four takes each couple back to its
       // own line: every couple ends on the other side of its row.
@@ -124,11 +161,14 @@ void main() {
         {'direction': 'left', 'places': 2},
         {'group': 'allEight'},
       );
-      final result = _compile([ring, _figure('right_left_through'), progress]);
+      final figures = [ring, _figure('right_left_through'), progress];
+      final result = _compile(figures, swapsSides: true);
       expect(result, isA<Compiled>(), reason: '$result');
       final end = (result as Compiled).finalFormation;
       // A started west in row 0 and is now east.
       expect(end.stateOf(const DancerId(0, Role.lark)).col, greaterThan(2));
+      // The same figures in a dance that does not say "Swap sides".
+      expect(_compile(figures), isA<Mismatch>());
     });
 
     test('keeps the dance\'s own warnings when it compiles', () {

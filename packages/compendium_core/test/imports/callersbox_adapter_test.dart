@@ -724,6 +724,7 @@ void main() {
           ),
         );
         expect(eight.dance.progression, Progression.single);
+        expect(eight.dance.formation.detail, 'Swap sides');
         expect(
           eight.issues.any((i) => i.code == 'callersbox_progression_unmapped'),
           isFalse,
@@ -738,6 +739,27 @@ void main() {
           ),
         );
         expect(doubled.dance.progression, Progression.double);
+
+        final plain = await _importOne(
+          jsonEncode(
+            _dance(
+              formationBase: 'Four Facing Four',
+              formationDetail: 'Improper',
+              progression: 'Single',
+            ),
+          ),
+        );
+        expect(plain.dance.formation.detail, 'Improper');
+        final detailed = await _importOne(
+          jsonEncode(
+            _dance(
+              formationBase: 'Four Facing Four',
+              formationDetail: 'Improper',
+              progression: 'Single. Swap sides',
+            ),
+          ),
+        );
+        expect(detailed.dance.formation.detail, 'Improper; Swap sides');
 
         // The same words in another formation, and other four-facing-four
         // wordings, stay unmapped.

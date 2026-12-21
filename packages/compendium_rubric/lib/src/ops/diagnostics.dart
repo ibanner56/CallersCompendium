@@ -277,6 +277,14 @@ enum WarningKind {
   /// waiting-out marks, and the comparison does not read those.
   /// But the round's waiting-out change never happened, and a result that
   /// rests on that must say so. Stamped with the flagged figure's index.
+  /// A four-facing-four couple ended on the wrong side of its row: it did
+  /// not swap with the other couple in its row in a "Swap sides" dance, or
+  /// swapped in one that does not say so (`docs/fundamentals.md` §13.4).
+  fourFacingFourSides(
+    'fourFacingFourSides',
+    'a four-facing-four couple ended on the wrong side of its row',
+  ),
+
   heldProgressionUnfinished(
     'heldProgressionUnfinished',
     'a progression was held until a couple reached an end, and its '

@@ -2678,11 +2678,17 @@ ends with each couple facing out of its group of four, towards its next opposite
 
 The lanes name a couple by its index halved, so the two couples in a row are the same couple to a
 lane. The end state is split into lanes again under those names, and each lane is checked against
-the Duple Improper expectation. A couple that swapped sides with the other couple in its row
-therefore passes without a rule of its own *(Hudson, 2026-12-21: "couples may swap sides with the
-other couple in their row (their trail buddies) each time through the dance")*. Partners must still
-end together: a lark and robin of the two couples in one row would pass as a couple in a lane, so
-that is checked against the hands eight, and refused.
+the Duple Improper expectation, which a couple on either side of its row passes. Partners must
+still end together: a lark and robin of the two couples in one row would pass as a couple in a
+lane, so that is checked against the hands eight, and refused.
+
+Which side is then checked on its own *(Hudson, 2026-12-21: "'Single. Swap sides' means that trail
+buddies swap within their roles as a part of the progression")*. A dance whose formation detail
+says "Swap sides" must leave every couple on the other side of its row after an odd number of
+progressions, and on its own side after an even number. Any other dance must leave every couple on
+its own side. A couple waiting out at an end is not held to either *(agent's calls: the parity,
+and the exemption at the ends)*. A couple on the wrong side is reported as
+`fourFacingFourSides`.
 
 Mid-dance, a lane can hold both trail buddies of one role (two larks from A and B). There the second
 couple takes a fresh name in that lane so the two are not read as one. At the end check this is
@@ -2691,6 +2697,18 @@ refused instead.
 ### 13.5 Import
 
 The Caller's Box writes most four-facing-four progressions as "Single. Swap sides". The importer
-reads `<tier>. Swap sides` as that tier, in Four Facing Four only *(agent's call: in "Duple Minor -
-Other" the same words describe an alternating formation, which is not a plain tier)*.
-"Men swap sides" and "Women swap sides" stay `other`.
+reads `<tier>. Swap sides` as that tier, and adds "Swap sides" to the formation detail ("Improper;
+Swap sides") *(Hudson, 2026-12-21: "Swap sides should be pulled in as the formation detail for now
+... longer term we want to add `Single - swap sides` to the progression list for 4-facing-4
+dances")*. This applies in Four Facing Four only *(agent's call: in "Duple Minor - Other" the same
+words describe an alternating formation, which is not a plain tier)*. "Men swap sides" and "Women
+swap sides" stay `other`.
+
+### 13.6 Corners
+
+*(Hudson, 2026-12-21; not built yet.)* In the hands eight:
+
+- **C1** is the dancer next to you who is not your partner. On an edge, that is the dancer in the
+  same column as you. Otherwise it is your opposite-role trail buddy.
+- **C2** is your opposite: the dancer who is neither your C1 nor the partner of your partner's C1.
+- **C3** is the dancer who remains: your partner's C1's partner.
