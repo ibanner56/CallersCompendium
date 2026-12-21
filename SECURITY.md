@@ -37,7 +37,7 @@ If you don't hear back within a couple of weeks, a gentle nudge is welcome.
 
 ## Supported versions
 
-Caller's Compendium is pre-1.0 and under active development. Security fixes
+Caller's Compendium is under active development. Security fixes
 land on **`main`** and ship in the **latest release**; older releases are not
 patched separately. The best way to stay secure is to run the most recent
 version.
