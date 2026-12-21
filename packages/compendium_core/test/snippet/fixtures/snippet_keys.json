@@ -4,219 +4,429 @@
     "contra": {
       "allemande": {
         "bare": "allemande(hand=right,travel=1.5,who=neighbors)",
-        "entry": "allemande(hand=right,travel=1.5,who=neighbors)"
+        "entry": "allemande(hand=right,travel=1.5,who=neighbors)",
+        "stated:center": "allemande(hand=right,travel=1.5,who=neighbors)",
+        "stated:hand": "allemande(hand=left,travel=1.5,who=neighbors)",
+        "stated:travel": "allemande(hand=right,travel=0.75,who=neighbors)",
+        "stated:who": "allemande(hand=right,travel=1.5,who=everyone)"
       },
       "arch_and_dive": {
         "bare": "arch_and_dive(who=twos)",
-        "entry": "arch_and_dive(who=twos)"
+        "entry": "arch_and_dive(who=twos)",
+        "stated:who": "arch_and_dive(who=everyone)"
       },
       "balance": {
         "bare": "balance(formation=unspecified,who=neighbors)",
-        "entry": "balance(formation=unspecified,who=neighbors)"
+        "entry": "balance(formation=unspecified,who=neighbors)",
+        "stated:formation": "balance(formation=ring,who=neighbors)",
+        "stated:formationText": "balance(formation=unspecified,who=neighbors)",
+        "stated:hand": "balance(formation=unspecified,who=neighbors)",
+        "stated:who": "balance(formation=unspecified,who=everyone)"
       },
       "balance_the_ring": {
         "bare": "balance_the_ring",
-        "entry": "balance_the_ring"
+        "entry": "balance_the_ring",
+        "stated:formation": "balance(formation=star,who=everyone)",
+        "stated:formationText": "balance_the_ring",
+        "stated:hand": "balance(formation=ring,who=everyone)",
+        "stated:who": "balance(formation=ring,who=role1s)"
       },
       "box_circulate": {
         "bare": "box_circulate(who=role2s)",
-        "entry": "box_circulate(who=role2s)"
+        "entry": "box_circulate(who=role2s)",
+        "stated:balance": "box_circulate(who=role2s)",
+        "stated:hand": "box_circulate(who=role2s)",
+        "stated:who": "box_circulate(who=everyone)"
       },
       "box_the_gnat": {
         "bare": "box_the_gnat(who=neighbors)",
-        "entry": "box_the_gnat(who=neighbors)"
+        "entry": "box_the_gnat(who=neighbors)",
+        "stated:balance": "box_the_gnat(who=neighbors)",
+        "stated:hand": "box_the_gnat(who=neighbors)",
+        "stated:who": "box_the_gnat(who=everyone)"
       },
       "butterfly_whirl": {
         "bare": "butterfly_whirl(direction=unspecified,who=unspecified)",
-        "entry": "butterfly_whirl(direction=unspecified,who=unspecified)"
+        "entry": "butterfly_whirl(direction=unspecified,who=unspecified)",
+        "stated:direction": "butterfly_whirl(direction=clockwise,who=unspecified)",
+        "stated:who": "butterfly_whirl(direction=unspecified,who=role1s)"
       },
       "california_twirl": {
         "bare": "california_twirl(who=partners)",
-        "entry": "california_twirl(who=partners)"
+        "entry": "california_twirl(who=partners)",
+        "stated:who": "california_twirl(who=everyone)"
       },
       "cast": {
         "bare": "cast(destination=unspecified,direction=unspecified,places=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "cast(destination=unspecified,direction=unspecified,places=unspecified,who=unspecified,whom=unspecified)"
+        "entry": "cast(destination=unspecified,direction=unspecified,places=unspecified,who=unspecified,whom=unspecified)",
+        "stated:destination": "cast(destination=place,direction=unspecified,places=unspecified,who=unspecified,whom=unspecified)",
+        "stated:direction": "cast(destination=unspecified,direction=left,places=unspecified,who=unspecified,whom=unspecified)",
+        "stated:places": "cast(destination=unspecified,direction=unspecified,places=2,who=unspecified,whom=unspecified)",
+        "stated:who": "cast(destination=unspecified,direction=unspecified,places=unspecified,who=everyone,whom=unspecified)",
+        "stated:whom": "cast(destination=unspecified,direction=unspecified,places=unspecified,who=unspecified,whom=everyone)"
       },
       "chain": {
         "bare": "chain(hand=unspecified,where=across,who=role2s)",
-        "entry": "chain(hand=unspecified,where=across,who=role2s)"
+        "entry": "chain(hand=unspecified,where=across,who=role2s)",
+        "stated:hand": "chain(hand=right,where=across,who=role2s)",
+        "stated:where": "chain(hand=unspecified,where=along,who=role2s)",
+        "stated:who": "chain(hand=unspecified,where=across,who=role1s)"
       },
       "circle": {
         "bare": "circle(direction=left,places=3)",
-        "entry": "circle(direction=left,places=3)"
+        "entry": "circle(direction=left,places=3)",
+        "stated:direction": "circle(direction=right,places=3)",
+        "stated:places": "circle(direction=left,places=2)",
+        "stated:singleFile": "circle(direction=left,places=3)",
+        "stated:who": "circle(direction=left,places=3)"
       },
       "circular_hey": {
         "bare": "circular_hey(changes=4,shoulder=right,where=across,who=neighbors)",
-        "entry": "circular_hey(changes=4,shoulder=right,where=across,who=neighbors)"
+        "entry": "circular_hey(changes=4,shoulder=right,where=across,who=neighbors)",
+        "stated:changes": "circular_hey(changes=2,shoulder=right,where=across,who=neighbors)",
+        "stated:shoulder": "circular_hey(changes=4,shoulder=left,where=across,who=neighbors)",
+        "stated:where": "circular_hey(changes=4,shoulder=right,where=along,who=neighbors)",
+        "stated:who": "circular_hey(changes=4,shoulder=right,where=across,who=everyone)",
+        "stated:who2": "circular_hey(changes=4,shoulder=right,where=across,who=neighbors)"
       },
       "contra_corners": {
         "bare": "contra_corners(who=ones)",
-        "entry": "contra_corners(who=ones)"
+        "entry": "contra_corners(who=ones)",
+        "stated:custom": "contra_corners(who=ones)",
+        "stated:fraction": "contra_corners(fraction=half,who=ones)",
+        "stated:who": "contra_corners(who=everyone)"
       },
       "courtesy_turn": {
         "bare": "courtesy_turn(direction=counterclockwise,endFacing=unspecified,who=partners,whom=unspecified)",
-        "entry": "courtesy_turn(direction=counterclockwise,endFacing=unspecified,who=partners,whom=unspecified)"
+        "entry": "courtesy_turn(direction=counterclockwise,endFacing=unspecified,who=partners,whom=unspecified)",
+        "stated:direction": "courtesy_turn(direction=clockwise,endFacing=unspecified,who=partners,whom=unspecified)",
+        "stated:endFacing": "courtesy_turn(direction=counterclockwise,endFacing=everyone,who=partners,whom=unspecified)",
+        "stated:who": "courtesy_turn(direction=counterclockwise,endFacing=unspecified,who=everyone,whom=unspecified)",
+        "stated:whom": "courtesy_turn(direction=counterclockwise,endFacing=unspecified,who=partners,whom=everyone)"
       },
       "cross_trails": {
         "bare": "cross_trails(where=across,who=partners,who2=neighbors)",
-        "entry": "cross_trails(where=across,who=partners,who2=neighbors)"
+        "entry": "cross_trails(where=across,who=partners,who2=neighbors)",
+        "stated:shoulder": "cross_trails(where=across,who=partners,who2=neighbors)",
+        "stated:where": "cross_trails(where=along,who=partners,who2=neighbors)",
+        "stated:who": "cross_trails(where=across,who=everyone,who2=neighbors)",
+        "stated:who2": "cross_trails(where=across,who=partners,who2=everyone)"
       },
       "custom": {
         "bare": null,
-        "entry": null
+        "entry": null,
+        "stated:text": null
       },
       "do_si_do": {
         "bare": "do_si_do(travel=1,who=neighbors)",
-        "entry": "do_si_do(travel=1,who=neighbors)"
+        "entry": "do_si_do(travel=1,who=neighbors)",
+        "stated:center": "do_si_do(travel=1,who=neighbors)",
+        "stated:shoulder": "do_si_do(travel=1,who=neighbors)",
+        "stated:travel": "do_si_do(travel=0.75,who=neighbors)",
+        "stated:who": "do_si_do(travel=1,who=everyone)"
       },
       "dolphin_hey": {
         "bare": "dolphin_hey(shoulder=right,who=ones)",
-        "entry": "dolphin_hey(shoulder=right,who=ones)"
+        "entry": "dolphin_hey(shoulder=right,who=ones)",
+        "stated:shoulder": "dolphin_hey(shoulder=left,who=ones)",
+        "stated:who": "dolphin_hey(shoulder=right,who=everyone)",
+        "stated:whom": "dolphin_hey(shoulder=right,who=ones)"
       },
       "down_the_hall": {
         "bare": "down_the_hall(facing=forward,who=everyone)",
-        "entry": "down_the_hall(facing=forward,who=everyone)"
+        "entry": "down_the_hall(facing=forward,who=everyone)",
+        "stated:ender": "down_the_hall(facing=forward,who=everyone)",
+        "stated:faceWhom": "down_the_hall(facing=forward,who=everyone)",
+        "stated:facing": "down_the_hall(facing=forwardthenbackward,who=everyone)",
+        "stated:moving": "down_the_hall(facing=forward,who=everyone)",
+        "stated:who": "down_the_hall(facing=forward,who=role1s)"
       },
       "facing_star": {
         "bare": "facing_star(direction=clockwise,places=3,who=ones)",
-        "entry": "facing_star(direction=clockwise,places=3,who=ones)"
+        "entry": "facing_star(direction=clockwise,places=3,who=ones)",
+        "stated:direction": "facing_star(direction=counterclockwise,places=3,who=ones)",
+        "stated:places": "facing_star(direction=clockwise,places=2,who=ones)",
+        "stated:who": "facing_star(direction=clockwise,places=3,who=everyone)"
       },
       "figure_8": {
         "bare": "figure_8(fraction=half,who=ones)",
-        "entry": "figure_8(fraction=half,who=ones)"
+        "entry": "figure_8(fraction=half,who=ones)",
+        "stated:amount": "figure_8(fraction=half,who=ones)",
+        "stated:double": "figure_8(fraction=half,who=ones)",
+        "stated:fraction": "figure_8(fraction=quarter,who=ones)",
+        "stated:lead": "figure_8(fraction=half,who=ones)",
+        "stated:where": "figure_8(fraction=half,who=ones)",
+        "stated:who": "figure_8(fraction=half,who=everyone)"
       },
       "form_a_long_wave": {
         "bare": "form_a_long_wave(who=role2s)",
-        "entry": "form_a_long_wave(who=role2s)"
+        "entry": "form_a_long_wave(who=role2s)",
+        "stated:balance": "form_a_long_wave(who=role2s)",
+        "stated:in": "form_a_long_wave(who=role2s)",
+        "stated:out": "form_a_long_wave(who=role2s)",
+        "stated:who": "form_a_long_wave(who=everyone)"
       },
       "form_long_waves": {
         "bare": "form_long_waves(who=role1s)",
-        "entry": "form_long_waves(who=role1s)"
+        "entry": "form_long_waves(who=role1s)",
+        "stated:balance": "form_long_waves(who=role1s)",
+        "stated:who": "form_long_waves(who=role2s)",
+        "stated:whom": "form_long_waves(who=role1s)",
+        "stated:whom2": "form_long_waves(who=role1s)",
+        "stated:whomHand": "form_long_waves(who=role1s)"
       },
       "form_short_waves": {
         "bare": "form_short_waves",
-        "entry": "form_short_waves"
+        "entry": "form_short_waves",
+        "stated:axis": "form_short_waves",
+        "stated:balance": "form_short_waves",
+        "stated:center": "form_short_waves",
+        "stated:centerHand": "form_short_waves",
+        "stated:sides": "form_short_waves"
       },
       "forward_and_back": {
         "bare": "long_lines",
-        "entry": "long_lines"
+        "entry": "long_lines",
+        "stated:formation": "forward_and_back(formation=insquares)",
+        "stated:formationText": "long_lines",
+        "stated:goBack": "long_lines"
       },
       "gate": {
         "bare": "gate(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "gate(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)"
+        "entry": "gate(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
+        "stated:direction": "gate(direction=clockwise,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
+        "stated:endFacing": "gate(direction=unspecified,endFacing=up,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
+        "stated:pair": "gate(direction=unspecified,endFacing=unspecified,pair=role1s,travel=unspecified,who=unspecified,whom=unspecified)",
+        "stated:travel": "gate(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=0.75,who=unspecified,whom=unspecified)",
+        "stated:who": "gate(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:whom": "gate(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=everyone)"
       },
       "give_and_take": {
         "bare": "give_and_take(who=role1s,whom=partners)",
-        "entry": "give_and_take(who=role1s,whom=partners)"
+        "entry": "give_and_take(who=role1s,whom=partners)",
+        "stated:give": "give_and_take(who=role1s,whom=partners)",
+        "stated:who": "give_and_take(who=role2s,whom=partners)",
+        "stated:whom": "give_and_take(who=role1s,whom=everyone)"
       },
       "grand_chain": {
         "bare": "grand_chain(places=2,who=role2s)",
-        "entry": "grand_chain(places=2,who=role2s)"
+        "entry": "grand_chain(places=2,who=role2s)",
+        "stated:places": "grand_chain(places=3,who=role2s)",
+        "stated:who": "grand_chain(places=2,who=role1s)"
       },
       "hand_cast": {
         "bare": "hand_cast(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "hand_cast(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)"
+        "entry": "hand_cast(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
+        "stated:direction": "hand_cast(direction=clockwise,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
+        "stated:endFacing": "hand_cast(direction=unspecified,endFacing=up,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
+        "stated:pair": "hand_cast(direction=unspecified,endFacing=unspecified,pair=role1s,travel=unspecified,who=unspecified,whom=unspecified)",
+        "stated:travel": "hand_cast(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=0.75,who=unspecified,whom=unspecified)",
+        "stated:who": "hand_cast(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:whom": "hand_cast(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=everyone)"
       },
       "hey": {
         "bare": "hey(pass1=role2s,shoulder=right)",
-        "entry": "hey(pass1=role2s,shoulder=right)"
+        "entry": "hey(pass1=role2s,shoulder=right)",
+        "stated:length": "hey(pass1=role2s,shoulder=right)",
+        "stated:meetTarget": "hey(pass1=role2s,shoulder=right)",
+        "stated:pass1": "hey(pass1=everyone,shoulder=right)",
+        "stated:pass2": "hey(pass1=role2s,shoulder=right)",
+        "stated:rico1": "hey(pass1=role2s,shoulder=right)",
+        "stated:rico2": "hey(pass1=role2s,shoulder=right)",
+        "stated:rico3": "hey(pass1=role2s,shoulder=right)",
+        "stated:rico4": "hey(pass1=role2s,shoulder=right)",
+        "stated:shoulder": "hey(pass1=role2s,shoulder=left)",
+        "stated:where": "hey(pass1=role2s,shoulder=right)"
       },
       "hey_for_three": {
         "bare": "hey_for_three(shoulder=right,who=twosrole2)",
-        "entry": "hey_for_three(shoulder=right,who=twosrole2)"
+        "entry": "hey_for_three(shoulder=right,who=twosrole2)",
+        "stated:shoulder": "hey_for_three(shoulder=left,who=twosrole2)",
+        "stated:where": "hey_for_three(shoulder=right,who=twosrole2)",
+        "stated:who": "hey_for_three(shoulder=right,who=onesrole1)",
+        "stated:whom": "hey_for_three(shoulder=right,who=twosrole2)"
       },
       "long_lines": {
         "bare": "long_lines",
-        "entry": "long_lines"
+        "entry": "long_lines",
+        "stated:formation": "forward_and_back(formation=insquares)",
+        "stated:formationText": "long_lines",
+        "stated:goBack": "long_lines"
       },
       "mad_robin": {
         "bare": "mad_robin(direction=unspecified,travel=1,who=role2s,whom=unspecified)",
-        "entry": "mad_robin(direction=unspecified,travel=1,who=role2s,whom=unspecified)"
+        "entry": "mad_robin(direction=unspecified,travel=1,who=role2s,whom=unspecified)",
+        "stated:center": "mad_robin(direction=unspecified,travel=1,who=role2s,whom=unspecified)",
+        "stated:direction": "mad_robin(direction=clockwise,travel=1,who=role2s,whom=unspecified)",
+        "stated:travel": "mad_robin(direction=unspecified,travel=0.75,who=role2s,whom=unspecified)",
+        "stated:who": "mad_robin(direction=unspecified,travel=1,who=everyone,whom=unspecified)",
+        "stated:whom": "mad_robin(direction=unspecified,travel=1,who=role2s,whom=role1s)"
       },
       "meltdown_swing": {
         "bare": "swing(prefix=meltdown,who=partners)",
-        "entry": "swing(prefix=meltdown,who=partners)"
+        "entry": "swing(prefix=meltdown,who=partners)",
+        "stated:endFacing": "swing(prefix=meltdown,who=partners)",
+        "stated:prefix": "swing(prefix=none,who=partners)",
+        "stated:who": "swing(prefix=meltdown,who=everyone)"
       },
       "orbit": {
         "bare": "orbit(direction=clockwise,travel=0.5,who=role1s)",
-        "entry": "orbit(direction=clockwise,travel=0.5,who=role1s)"
+        "entry": "orbit(direction=clockwise,travel=0.5,who=role1s)",
+        "stated:direction": "orbit(direction=counterclockwise,travel=0.5,who=role1s)",
+        "stated:travel": "orbit(direction=clockwise,travel=0.75,who=role1s)",
+        "stated:who": "orbit(direction=clockwise,travel=0.5,who=everyone)"
       },
       "pass_by": {
         "bare": "pass_by(who=neighbors)",
-        "entry": "pass_by(who=unspecified)"
+        "entry": "pass_by(who=unspecified)",
+        "stated:center": "pass_by(who=unspecified)",
+        "stated:passType": "pass_through(where=unspecified)",
+        "stated:shoulder": "pass_by(who=unspecified)",
+        "stated:where": "pass_by(who=unspecified)",
+        "stated:who": "pass_by(who=everyone)"
       },
       "pass_the_ocean": {
         "bare": "pass_the_ocean",
-        "entry": "pass_the_ocean"
+        "entry": "pass_the_ocean",
+        "stated:balance": "pass_the_ocean",
+        "stated:center": "pass_the_ocean",
+        "stated:centerHand": "pass_the_ocean",
+        "stated:sides": "pass_the_ocean",
+        "stated:where": "pass_the_ocean"
       },
       "pass_through": {
         "bare": "pass_through(where=along)",
-        "entry": "pass_through(where=unspecified)"
+        "entry": "pass_through(where=unspecified)",
+        "stated:center": "pass_through(where=unspecified)",
+        "stated:passType": "pass_by(who=unspecified)",
+        "stated:shoulder": "pass_through(where=unspecified)",
+        "stated:where": "pass_through(where=along)",
+        "stated:who": "pass_through(where=unspecified)"
       },
       "petronella": {
         "bare": "petronella",
-        "entry": "petronella"
+        "entry": "petronella",
+        "stated:balance": "petronella",
+        "stated:direction": "petronella",
+        "stated:places": "petronella",
+        "stated:twoPerson": "petronella",
+        "stated:who": "petronella"
       },
       "poussette": {
         "bare": "poussette(direction=clockwise,fraction=half,who=role1s,whom=neighbors)",
-        "entry": "poussette(direction=clockwise,fraction=half,who=role1s,whom=neighbors)"
+        "entry": "poussette(direction=clockwise,fraction=half,who=role1s,whom=neighbors)",
+        "stated:amount": "poussette(direction=clockwise,fraction=half,who=role1s,whom=neighbors)",
+        "stated:direction": "poussette(direction=counterclockwise,fraction=half,who=role1s,whom=neighbors)",
+        "stated:fraction": "poussette(direction=clockwise,fraction=quarter,who=role1s,whom=neighbors)",
+        "stated:who": "poussette(direction=clockwise,fraction=half,who=everyone,whom=neighbors)",
+        "stated:whom": "poussette(direction=clockwise,fraction=half,who=role1s,whom=everyone)"
       },
       "promenade": {
         "bare": "promenade(where=across,who=partners)",
-        "entry": "promenade(where=across,who=partners)"
+        "entry": "promenade(where=across,who=partners)",
+        "stated:destination": "promenade(where=across,who=partners)",
+        "stated:direction": "promenade(where=across,who=partners)",
+        "stated:singleFile": "promenade(where=across,who=partners)",
+        "stated:where": "promenade(where=along,who=partners)",
+        "stated:who": "promenade(where=across,who=everyone)"
       },
       "pull_by": {
         "bare": "pull_by(hand=right,where=unspecified,who=unspecified)",
-        "entry": "pull_by(hand=right,where=unspecified,who=unspecified)"
+        "entry": "pull_by(hand=right,where=unspecified,who=unspecified)",
+        "stated:balance": "pull_by(hand=right,where=unspecified,who=unspecified)",
+        "stated:center": "pull_by(hand=right,where=unspecified,who=unspecified)",
+        "stated:hand": "pull_by(hand=left,where=unspecified,who=unspecified)",
+        "stated:where": "pull_by(hand=right,where=along,who=unspecified)",
+        "stated:who": "pull_by(hand=right,where=unspecified,who=everyone)"
       },
       "pull_by_dancers": {
         "bare": "pull_by(hand=right,where=unspecified,who=neighbors)",
-        "entry": "pull_by(hand=right,where=unspecified,who=neighbors)"
+        "entry": "pull_by(hand=right,where=unspecified,who=neighbors)",
+        "stated:balance": "pull_by(hand=right,where=unspecified,who=neighbors)",
+        "stated:center": "pull_by(hand=right,where=unspecified,who=neighbors)",
+        "stated:hand": "pull_by(hand=left,where=unspecified,who=neighbors)",
+        "stated:where": "pull_by(hand=right,where=along,who=neighbors)",
+        "stated:who": "pull_by(hand=right,where=unspecified,who=everyone)"
       },
       "pull_by_direction": {
         "bare": "pull_by(hand=right,where=along,who=unspecified)",
-        "entry": "pull_by(hand=right,where=along,who=unspecified)"
+        "entry": "pull_by(hand=right,where=along,who=unspecified)",
+        "stated:balance": "pull_by(hand=right,where=along,who=unspecified)",
+        "stated:center": "pull_by(hand=right,where=along,who=unspecified)",
+        "stated:hand": "pull_by(hand=left,where=along,who=unspecified)",
+        "stated:where": "pull_by(hand=right,where=across,who=unspecified)",
+        "stated:who": "pull_by(hand=right,where=along,who=everyone)"
       },
       "revolving_door": {
         "bare": "revolving_door(hand=right,who=role2s,whom=partners)",
-        "entry": "revolving_door(hand=right,who=role2s,whom=partners)"
+        "entry": "revolving_door(hand=right,who=role2s,whom=partners)",
+        "stated:hand": "revolving_door(hand=left,who=role2s,whom=partners)",
+        "stated:who": "revolving_door(hand=right,who=everyone,whom=partners)",
+        "stated:whom": "revolving_door(hand=right,who=role2s,whom=everyone)"
       },
       "right_left_through": {
         "bare": "right_left_through(where=across)",
-        "entry": "right_left_through(where=across)"
+        "entry": "right_left_through(where=across)",
+        "stated:where": "right_left_through(where=along)"
       },
       "roll_away": {
         "bare": "roll_away(where=unspecified,who=role1s,whom=partners)",
-        "entry": "roll_away(where=unspecified,who=role1s,whom=partners)"
+        "entry": "roll_away(where=unspecified,who=role1s,whom=partners)",
+        "stated:halfSashay": "roll_away(where=unspecified,who=role1s,whom=partners)",
+        "stated:where": "roll_away(where=across,who=role1s,whom=partners)",
+        "stated:who": "roll_away(where=unspecified,who=everyone,whom=partners)",
+        "stated:whom": "roll_away(where=unspecified,who=role1s,whom=everyone)"
       },
       "rory_o_more": {
         "bare": "rory_o_more(slide=right,who=everyone)",
-        "entry": "rory_o_more(slide=right,who=everyone)"
+        "entry": "rory_o_more(slide=right,who=everyone)",
+        "stated:balance": "rory_o_more(slide=right,who=everyone)",
+        "stated:slide": "rory_o_more(slide=left,who=everyone)",
+        "stated:twoPlaces": "rory_o_more(slide=right,who=everyone)",
+        "stated:who": "rory_o_more(slide=right,who=role1s)"
       },
       "see_saw": {
         "bare": "do_si_do(travel=1,who=neighbors)",
-        "entry": "do_si_do(travel=1,who=neighbors)"
+        "entry": "do_si_do(travel=1,who=neighbors)",
+        "stated:center": "do_si_do(travel=1,who=neighbors)",
+        "stated:shoulder": "do_si_do(travel=1,who=neighbors)",
+        "stated:travel": "do_si_do(travel=0.75,who=neighbors)",
+        "stated:who": "do_si_do(travel=1,who=everyone)"
       },
       "shift": {
         "bare": "shift(direction=left,who=role1s)",
-        "entry": "shift(direction=left,who=role1s)"
+        "entry": "shift(direction=left,who=role1s)",
+        "stated:direction": "shift(direction=right,who=role1s)",
+        "stated:who": "shift(direction=left,who=role2s)"
       },
       "shoulder_round": {
         "bare": "shoulder_round(travel=1,who=neighbors)",
-        "entry": "shoulder_round(travel=1,who=neighbors)"
+        "entry": "shoulder_round(travel=1,who=neighbors)",
+        "stated:center": "shoulder_round(travel=1,who=neighbors)",
+        "stated:shoulder": "shoulder_round(travel=1,who=neighbors)",
+        "stated:travel": "shoulder_round(travel=0.75,who=neighbors)",
+        "stated:who": "shoulder_round(travel=1,who=everyone)"
       },
       "slice": {
         "bare": "slice(by=couple,return=straight,slice=left)",
-        "entry": "slice(by=couple,return=straight,slice=left)"
+        "entry": "slice(by=couple,return=straight,slice=left)",
+        "stated:by": "slice(by=dancer,return=straight,slice=left)",
+        "stated:return": "slice(by=couple,return=diagonal,slice=left)",
+        "stated:slice": "slice(by=couple,return=straight,slice=right)"
       },
       "slide_along_set": {
         "bare": "slide_along_set(slide=left)",
-        "entry": "slide_along_set(slide=left)"
+        "entry": "slide_along_set(slide=left)",
+        "stated:slide": "slide_along_set(slide=right)"
       },
       "square_through": {
         "bare": "square_through(places=2,who=partners)",
-        "entry": "square_through(places=2,who=partners)"
+        "entry": "square_through(places=2,who=partners)",
+        "stated:balance": "square_through(places=2,who=partners)",
+        "stated:hand": "square_through(places=2,who=partners)",
+        "stated:places": "square_through(places=3,who=partners)",
+        "stated:who": "square_through(places=2,who=everyone)",
+        "stated:who2": "square_through(places=2,who=partners)"
       },
       "stand_still": {
         "bare": "stand_still",
@@ -224,109 +434,258 @@
       },
       "star": {
         "bare": "star(hand=left,places=4)",
-        "entry": "star(hand=left,places=4)"
+        "entry": "star(hand=left,places=4)",
+        "stated:grip": "star(hand=left,places=4)",
+        "stated:hand": "star(hand=right,places=4)",
+        "stated:places": "star(hand=left,places=2)",
+        "stated:who": "star(hand=left,places=4)"
       },
       "star_promenade": {
         "bare": "star_promenade(travel=0.5,who=role1s)",
-        "entry": "star_promenade(travel=0.5,who=role1s)"
+        "entry": "star_promenade(travel=0.5,who=role1s)",
+        "stated:center": "star_promenade(travel=0.5,who=role1s)",
+        "stated:centerHand": "star_promenade(travel=0.5,who=role1s)",
+        "stated:travel": "star_promenade(travel=0.75,who=role1s)",
+        "stated:who": "star_promenade(travel=0.5,who=everyone)"
       },
       "star_through": {
         "bare": "star_through(who=partners)",
-        "entry": "star_through(who=partners)"
+        "entry": "star_through(who=partners)",
+        "stated:who": "star_through(who=everyone)"
       },
       "starburst": {
         "bare": "starburst(direction=counterclockwise,travel=1,who=role1s,whom=partners)",
-        "entry": "starburst(direction=counterclockwise,travel=1,who=role1s,whom=partners)"
+        "entry": "starburst(direction=counterclockwise,travel=1,who=role1s,whom=partners)",
+        "stated:direction": "starburst(direction=clockwise,travel=1,who=role1s,whom=partners)",
+        "stated:travel": "starburst(direction=counterclockwise,travel=2,who=role1s,whom=partners)",
+        "stated:who": "starburst(direction=counterclockwise,travel=1,who=everyone,whom=partners)",
+        "stated:whom": "starburst(direction=counterclockwise,travel=1,who=role1s,whom=everyone)"
       },
       "swat_the_flea": {
         "bare": "box_the_gnat(who=neighbors)",
-        "entry": "box_the_gnat(who=neighbors)"
+        "entry": "box_the_gnat(who=neighbors)",
+        "stated:balance": "box_the_gnat(who=neighbors)",
+        "stated:hand": "box_the_gnat(who=neighbors)",
+        "stated:who": "box_the_gnat(who=everyone)"
       },
       "swing": {
         "bare": "swing(prefix=none,who=partners)",
-        "entry": "swing(prefix=none,who=partners)"
+        "entry": "swing(prefix=none,who=partners)",
+        "stated:endFacing": "swing(prefix=none,who=partners)",
+        "stated:prefix": "swing(prefix=balance,who=partners)",
+        "stated:who": "swing(prefix=none,who=everyone)"
       },
       "trade_the_wave": {
         "bare": "trade_the_wave",
-        "entry": "trade_the_wave"
+        "entry": "trade_the_wave",
+        "stated:axis": "trade_the_wave",
+        "stated:balance": "trade_the_wave",
+        "stated:center": "trade_the_wave",
+        "stated:centerHand": "trade_the_wave",
+        "stated:sides": "trade_the_wave"
       },
       "turn_alone": {
         "bare": "turn_alone(who=everyone)",
-        "entry": "turn_alone(who=everyone)"
+        "entry": "turn_alone(who=everyone)",
+        "stated:custom": "turn_alone(who=everyone)",
+        "stated:who": "turn_alone(who=role1s)"
       },
       "turn_as_couples": {
         "bare": "turn_as_couples(who=partners)",
-        "entry": "turn_as_couples(who=partners)"
+        "entry": "turn_as_couples(who=partners)",
+        "stated:who": "turn_as_couples(who=everyone)"
       },
       "two_hand_turn": {
         "bare": "two_hand_turn(travel=1,who=partners)",
-        "entry": "two_hand_turn(travel=1,who=partners)"
+        "entry": "two_hand_turn(travel=1,who=partners)",
+        "stated:travel": "two_hand_turn(travel=0.75,who=partners)",
+        "stated:who": "two_hand_turn(travel=1,who=everyone)"
       },
       "up_the_hall": {
         "bare": "up_the_hall(facing=forward,who=everyone)",
-        "entry": "up_the_hall(facing=forward,who=everyone)"
+        "entry": "up_the_hall(facing=forward,who=everyone)",
+        "stated:ender": "up_the_hall(facing=forward,who=everyone)",
+        "stated:faceWhom": "up_the_hall(facing=forward,who=everyone)",
+        "stated:facing": "up_the_hall(facing=forwardthenbackward,who=everyone)",
+        "stated:moving": "up_the_hall(facing=forward,who=everyone)",
+        "stated:who": "up_the_hall(facing=forward,who=role1s)"
       },
       "zig_zag": {
         "bare": "zig_zag(slide=left,who=partners)",
-        "entry": "zig_zag(slide=left,who=partners)"
+        "entry": "zig_zag(slide=left,who=partners)",
+        "stated:destination": "zig_zag(slide=left,who=partners)",
+        "stated:ender": "zig_zag(slide=left,who=partners)",
+        "stated:places": "zig_zag(places=0.5,slide=left,who=partners)",
+        "stated:slide": "zig_zag(slide=right,who=partners)",
+        "stated:who": "zig_zag(slide=left,who=everyone)"
       }
     },
     "ecd": {
       "ecd_arch": {
         "bare": "ecd_arch(who=unspecified)",
-        "entry": "ecd_arch(who=everyone)"
+        "entry": "ecd_arch(who=everyone)",
+        "stated:who": "ecd_arch(who=role1s+role2s)"
       },
       "ecd_arm_turn": {
         "bare": "ecd_arm_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=unspecified)",
-        "entry": "ecd_arm_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)"
+        "entry": "ecd_arm_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:destination": "ecd_arm_turn(destination=place,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_arm_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_arm_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_arm_turn(destination=unspecified,endFacing=up,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_arm_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_arm_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:hand": "ecd_arm_turn(destination=unspecified,endFacing=unspecified,hand=right,travel=unspecified,who=everyone)",
+        "stated:travel": "ecd_arm_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=0.75,who=everyone)",
+        "stated:who": "ecd_arm_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=role1s+role2s)"
       },
       "ecd_back_to_back": {
         "bare": "ecd_back_to_back(destination=unspecified,shoulder=unspecified,travel=unspecified,where=unspecified,who=unspecified)",
-        "entry": "ecd_back_to_back(destination=unspecified,shoulder=unspecified,travel=unspecified,where=unspecified,who=everyone)"
+        "entry": "ecd_back_to_back(destination=unspecified,shoulder=unspecified,travel=unspecified,where=unspecified,who=everyone)",
+        "stated:destination": "ecd_back_to_back(destination=place,shoulder=unspecified,travel=unspecified,where=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_back_to_back(destination=unspecified,shoulder=unspecified,travel=unspecified,where=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_back_to_back(destination=unspecified,shoulder=unspecified,travel=unspecified,where=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_back_to_back(destination=unspecified,endFacing=up,shoulder=unspecified,travel=unspecified,where=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_back_to_back(destination=unspecified,shoulder=unspecified,travel=unspecified,where=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_back_to_back(destination=unspecified,shoulder=unspecified,travel=unspecified,where=unspecified,who=everyone)",
+        "stated:shoulder": "ecd_back_to_back(destination=unspecified,shoulder=right,travel=unspecified,where=unspecified,who=everyone)",
+        "stated:travel": "ecd_back_to_back(destination=unspecified,shoulder=unspecified,travel=0.75,where=unspecified,who=everyone)",
+        "stated:where": "ecd_back_to_back(destination=unspecified,shoulder=unspecified,travel=unspecified,where=across,who=everyone)",
+        "stated:who": "ecd_back_to_back(destination=unspecified,shoulder=unspecified,travel=unspecified,where=unspecified,who=role1s+role2s)"
       },
       "ecd_balance": {
         "bare": "ecd_balance(formation=unspecified,hand=unspecified,where=unspecified,who=unspecified)",
-        "entry": "ecd_balance(formation=unspecified,hand=unspecified,where=unspecified,who=everyone)"
+        "entry": "ecd_balance(formation=unspecified,hand=unspecified,where=unspecified,who=everyone)",
+        "stated:formation": "ecd_balance_ring",
+        "stated:formationText": "ecd_balance(formation=unspecified,hand=unspecified,where=unspecified,who=everyone)",
+        "stated:hand": "ecd_balance(formation=unspecified,hand=right,where=unspecified,who=everyone)",
+        "stated:where": "ecd_balance(formation=unspecified,hand=unspecified,where=forward,who=everyone)",
+        "stated:who": "ecd_balance(formation=unspecified,hand=unspecified,where=unspecified,who=role1s+role2s)"
       },
       "ecd_balance_ring": {
         "bare": "ecd_balance_ring",
-        "entry": "ecd_balance_ring"
+        "entry": "ecd_balance_ring",
+        "stated:formation": "ecd_balance(formation=lineoffour,hand=unspecified,where=unspecified,who=everyone)",
+        "stated:formationText": "ecd_balance_ring",
+        "stated:hand": "ecd_balance(formation=ring,hand=right,where=unspecified,who=everyone)",
+        "stated:where": "ecd_balance(formation=ring,hand=unspecified,where=forward,who=everyone)",
+        "stated:who": "ecd_balance(formation=ring,hand=unspecified,where=unspecified,who=role1s+role2s)"
       },
       "ecd_bend_line": {
         "bare": "ecd_bend_line",
-        "entry": "ecd_bend_line"
+        "entry": "ecd_bend_line",
+        "stated:who": "ecd_bend_line"
       },
       "ecd_box_the_gnat": {
         "bare": "ecd_box_the_gnat(balance=false,destination=unspecified,who=unspecified)",
-        "entry": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)"
+        "entry": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)",
+        "stated:balance": "ecd_box_the_gnat(balance=true,destination=unspecified,who=everyone)",
+        "stated:destination": "ecd_box_the_gnat(balance=false,destination=place,who=everyone)",
+        "stated:destinationOf": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_box_the_gnat(balance=false,destination=unspecified,endFacing=up,who=everyone)",
+        "stated:endFacingText": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)",
+        "stated:hand": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)",
+        "stated:who": "ecd_box_the_gnat(balance=false,destination=unspecified,who=role1s+role2s)"
       },
       "ecd_california_twirl": {
         "bare": "ecd_california_twirl(destination=unspecified,who=unspecified)",
-        "entry": "ecd_california_twirl(destination=unspecified,who=everyone)"
+        "entry": "ecd_california_twirl(destination=unspecified,who=everyone)",
+        "stated:destination": "ecd_california_twirl(destination=place,who=everyone)",
+        "stated:destinationOf": "ecd_california_twirl(destination=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_california_twirl(destination=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_california_twirl(destination=unspecified,endFacing=up,who=everyone)",
+        "stated:endFacingText": "ecd_california_twirl(destination=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_california_twirl(destination=unspecified,who=everyone)",
+        "stated:who": "ecd_california_twirl(destination=unspecified,who=role1s+role2s)"
       },
       "ecd_cast": {
         "bare": "ecd_cast(destination=unspecified,direction=unspecified,places=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_cast(destination=unspecified,direction=unspecified,places=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_cast(destination=unspecified,direction=unspecified,places=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_cast(destination=place,direction=unspecified,places=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_cast(destination=unspecified,direction=unspecified,places=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_cast(destination=unspecified,direction=unspecified,places=unspecified,who=everyone,whom=unspecified)",
+        "stated:direction": "ecd_cast(destination=unspecified,direction=left,places=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_cast(destination=unspecified,direction=unspecified,endFacing=up,places=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_cast(destination=unspecified,direction=unspecified,places=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_cast(destination=unspecified,direction=unspecified,places=unspecified,who=everyone,whom=unspecified)",
+        "stated:places": "ecd_cast(destination=unspecified,direction=unspecified,places=2,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_cast(destination=unspecified,direction=unspecified,places=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_cast(destination=unspecified,direction=unspecified,places=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_chain": {
         "bare": "ecd_chain(destination=unspecified,hand=unspecified,open=false,where=unspecified,who=unspecified)",
-        "entry": "ecd_chain(destination=unspecified,hand=unspecified,open=false,where=unspecified,who=everyone)"
+        "entry": "ecd_chain(destination=unspecified,hand=unspecified,open=false,where=unspecified,who=everyone)",
+        "stated:destination": "ecd_chain(destination=place,hand=unspecified,open=false,where=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_chain(destination=unspecified,hand=unspecified,open=false,where=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_chain(destination=unspecified,hand=unspecified,open=false,where=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_chain(destination=unspecified,endFacing=up,hand=unspecified,open=false,where=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_chain(destination=unspecified,hand=unspecified,open=false,where=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_chain(destination=unspecified,hand=unspecified,open=false,where=unspecified,who=everyone)",
+        "stated:hand": "ecd_chain(destination=unspecified,hand=right,open=false,where=unspecified,who=everyone)",
+        "stated:open": "ecd_chain(destination=unspecified,hand=unspecified,open=true,where=unspecified,who=everyone)",
+        "stated:where": "ecd_chain(destination=unspecified,hand=unspecified,open=false,where=along,who=everyone)",
+        "stated:who": "ecd_chain(destination=unspecified,hand=unspecified,open=false,where=unspecified,who=role1s+role2s)"
       },
       "ecd_change_places": {
         "bare": "ecd_change_places(destination=unspecified,hand=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_change_places(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_change_places(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_change_places(destination=place,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_change_places(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_change_places(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_change_places(destination=unspecified,endFacing=up,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_change_places(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_change_places(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:hand": "ecd_change_places(destination=unspecified,hand=right,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_change_places(destination=unspecified,hand=unspecified,where=along,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_change_places(destination=unspecified,hand=unspecified,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_change_places(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_chevron": {
         "bare": "ecd_chevron(castShoulder=unspecified,destination=unspecified,shoulder=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_chevron(castShoulder=unspecified,destination=unspecified,shoulder=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_chevron(castShoulder=unspecified,destination=unspecified,shoulder=unspecified,who=everyone,whom=unspecified)",
+        "stated:castShoulder": "ecd_chevron(castShoulder=right,destination=unspecified,shoulder=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_chevron(castShoulder=unspecified,destination=place,shoulder=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_chevron(castShoulder=unspecified,destination=unspecified,shoulder=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_chevron(castShoulder=unspecified,destination=unspecified,shoulder=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_chevron(castShoulder=unspecified,destination=unspecified,endFacing=up,shoulder=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_chevron(castShoulder=unspecified,destination=unspecified,shoulder=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_chevron(castShoulder=unspecified,destination=unspecified,shoulder=unspecified,who=everyone,whom=unspecified)",
+        "stated:shoulder": "ecd_chevron(castShoulder=unspecified,destination=unspecified,shoulder=right,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_chevron(castShoulder=unspecified,destination=unspecified,shoulder=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_chevron(castShoulder=unspecified,destination=unspecified,shoulder=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_circle": {
         "bare": "ecd_circle(destination=unspecified,direction=unspecified,places=unspecified,singleFile=false,who=unspecified)",
-        "entry": "ecd_circle(destination=unspecified,direction=unspecified,places=unspecified,singleFile=false,who=everyone)"
+        "entry": "ecd_circle(destination=unspecified,direction=unspecified,places=unspecified,singleFile=false,who=everyone)",
+        "stated:destination": "ecd_circle(destination=place,direction=unspecified,places=unspecified,singleFile=false,who=everyone)",
+        "stated:destinationOf": "ecd_circle(destination=unspecified,direction=unspecified,places=unspecified,singleFile=false,who=everyone)",
+        "stated:destinationText": "ecd_circle(destination=unspecified,direction=unspecified,places=unspecified,singleFile=false,who=everyone)",
+        "stated:direction": "ecd_circle(destination=unspecified,direction=left,places=unspecified,singleFile=false,who=everyone)",
+        "stated:endFacing": "ecd_circle(destination=unspecified,direction=unspecified,endFacing=up,places=unspecified,singleFile=false,who=everyone)",
+        "stated:endFacingText": "ecd_circle(destination=unspecified,direction=unspecified,places=unspecified,singleFile=false,who=everyone)",
+        "stated:endFacingWhom": "ecd_circle(destination=unspecified,direction=unspecified,places=unspecified,singleFile=false,who=everyone)",
+        "stated:places": "ecd_circle(destination=unspecified,direction=unspecified,places=2,singleFile=false,who=everyone)",
+        "stated:singleFile": "ecd_circle(destination=unspecified,direction=unspecified,places=unspecified,singleFile=true,who=everyone)",
+        "stated:step": "ecd_circle(destination=unspecified,direction=unspecified,places=unspecified,singleFile=false,who=everyone)",
+        "stated:who": "ecd_circle(destination=unspecified,direction=unspecified,places=unspecified,singleFile=false,who=role1s+role2s)"
       },
       "ecd_circular_hey": {
         "bare": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=unspecified,slow=false,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:changes": "ecd_circular_hey(changes=2,destination=unspecified,shoulder=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_circular_hey(changes=unspecified,destination=place,shoulder=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_circular_hey(changes=unspecified,destination=unspecified,endFacing=up,shoulder=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:shoulder": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=right,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:slow": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=unspecified,slow=true,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=unspecified,slow=false,where=along,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=unspecified,slow=false,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=unspecified,slow=false,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_clap": {
         "bare": "ecd_clap",
@@ -334,135 +693,437 @@
       },
       "ecd_contra_corners": {
         "bare": "ecd_contra_corners(destination=unspecified,who=unspecified)",
-        "entry": "ecd_contra_corners(destination=unspecified,who=everyone)"
+        "entry": "ecd_contra_corners(destination=unspecified,who=everyone)",
+        "stated:destination": "ecd_contra_corners(destination=place,who=everyone)",
+        "stated:destinationOf": "ecd_contra_corners(destination=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_contra_corners(destination=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_contra_corners(destination=unspecified,endFacing=up,who=everyone)",
+        "stated:endFacingText": "ecd_contra_corners(destination=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_contra_corners(destination=unspecified,who=everyone)",
+        "stated:who": "ecd_contra_corners(destination=unspecified,who=role1s+role2s)"
       },
       "ecd_courtesy_turn": {
         "bare": "ecd_courtesy_turn(destination=unspecified,direction=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_courtesy_turn(destination=unspecified,direction=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_courtesy_turn(destination=unspecified,direction=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_courtesy_turn(destination=place,direction=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_courtesy_turn(destination=unspecified,direction=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_courtesy_turn(destination=unspecified,direction=unspecified,who=everyone,whom=unspecified)",
+        "stated:direction": "ecd_courtesy_turn(destination=unspecified,direction=clockwise,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_courtesy_turn(destination=unspecified,direction=unspecified,endFacing=up,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_courtesy_turn(destination=unspecified,direction=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_courtesy_turn(destination=unspecified,direction=unspecified,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_courtesy_turn(destination=unspecified,direction=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_courtesy_turn(destination=unspecified,direction=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_cross": {
         "bare": "ecd_cross(destination=unspecified,endFacing=unspecified,shoulder=unspecified,where=unspecified,who=unspecified)",
-        "entry": "ecd_cross(destination=unspecified,endFacing=unspecified,shoulder=unspecified,where=unspecified,who=everyone)"
+        "entry": "ecd_cross(destination=unspecified,endFacing=unspecified,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:destination": "ecd_cross(destination=place,endFacing=unspecified,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_cross(destination=unspecified,endFacing=unspecified,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_cross(destination=unspecified,endFacing=unspecified,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_cross(destination=unspecified,endFacing=up,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_cross(destination=unspecified,endFacing=unspecified,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_cross(destination=unspecified,endFacing=unspecified,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:shoulder": "ecd_cross(destination=unspecified,endFacing=unspecified,shoulder=right,where=unspecified,who=everyone)",
+        "stated:where": "ecd_cross(destination=unspecified,endFacing=unspecified,shoulder=unspecified,where=diagonally,who=everyone)",
+        "stated:who": "ecd_cross(destination=unspecified,endFacing=unspecified,shoulder=unspecified,where=unspecified,who=role1s+role2s)"
       },
       "ecd_dolphin_hey": {
         "bare": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_dolphin_hey(destination=place,endFacing=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_dolphin_hey(destination=unspecified,endFacing=up,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:fraction": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=quarter,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:shoulder": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=unspecified,shoulder=right,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=unspecified,shoulder=unspecified,where=along,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_face": {
         "bare": "ecd_face(who=unspecified)",
-        "entry": "ecd_face(endFacing=up,who=everyone)"
+        "entry": "ecd_face(endFacing=up,who=everyone)",
+        "stated:endFacing": "ecd_face(endFacing=down,who=everyone)",
+        "stated:endFacingText": "ecd_face(endFacing=up,who=everyone)",
+        "stated:endFacingWhom": "ecd_face(endFacing=up,who=everyone)",
+        "stated:who": "ecd_face(endFacing=up,who=role1s+role2s)"
       },
       "ecd_fall_back": {
         "bare": "ecd_fall_back(destination=unspecified,distance=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_fall_back(destination=unspecified,distance=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_fall_back(destination=unspecified,distance=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_fall_back(destination=place,distance=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_fall_back(destination=unspecified,distance=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_fall_back(destination=unspecified,distance=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:distance": "ecd_fall_back(destination=unspecified,distance=double,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_fall_back(destination=unspecified,distance=unspecified,endFacing=up,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_fall_back(destination=unspecified,distance=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_fall_back(destination=unspecified,distance=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_fall_back(destination=unspecified,distance=unspecified,where=across,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_fall_back(destination=unspecified,distance=unspecified,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_fall_back(destination=unspecified,distance=unspecified,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_figure_eight": {
         "bare": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:casts": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:crosses": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_figure_eight(destination=place,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:double": "ecd_figure_eight(destination=unspecified,double=true,fraction=unspecified,lead=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_figure_eight(destination=unspecified,double=false,endFacing=up,fraction=unspecified,lead=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:fraction": "ecd_figure_eight(destination=unspecified,double=false,fraction=quarter,lead=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:lead": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=everyone,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=up,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_form_long_wave": {
         "bare": "ecd_form_long_wave(balance=false,who=unspecified,whom=unspecified,whomHand=unspecified)",
-        "entry": "ecd_form_long_wave(balance=false,who=everyone,whom=unspecified,whomHand=unspecified)"
+        "entry": "ecd_form_long_wave(balance=false,who=everyone,whom=unspecified,whomHand=unspecified)",
+        "stated:balance": "ecd_form_long_wave(balance=true,who=everyone,whom=unspecified,whomHand=unspecified)",
+        "stated:who": "ecd_form_long_wave(balance=false,who=role1s+role2s,whom=unspecified,whomHand=unspecified)",
+        "stated:whom": "ecd_form_long_wave(balance=false,who=everyone,whom=everyone,whomHand=unspecified)",
+        "stated:whomHand": "ecd_form_long_wave(balance=false,who=everyone,whom=unspecified,whomHand=right)"
       },
       "ecd_form_short_wave": {
         "bare": "ecd_form_short_wave(axis=unspecified,balance=false)",
-        "entry": "ecd_form_short_wave(axis=unspecified,balance=false)"
+        "entry": "ecd_form_short_wave(axis=unspecified,balance=false)",
+        "stated:axis": "ecd_form_short_wave(axis=along,balance=false)",
+        "stated:balance": "ecd_form_short_wave(axis=unspecified,balance=true)",
+        "stated:center": "ecd_form_short_wave(axis=unspecified,balance=false)",
+        "stated:centerHand": "ecd_form_short_wave(axis=unspecified,balance=false)",
+        "stated:sides": "ecd_form_short_wave(axis=unspecified,balance=false)"
       },
       "ecd_forward_and_back": {
         "bare": "ecd_forward_and_back(distance=double,formation=unspecified,goBack=false,where=unspecified,who=unspecified)",
-        "entry": "ecd_forward_and_back(distance=double,formation=unspecified,goBack=false,where=forward,who=everyone)"
+        "entry": "ecd_forward_and_back(distance=double,formation=unspecified,goBack=false,where=forward,who=everyone)",
+        "stated:distance": "ecd_forward_and_back(distance=single,formation=unspecified,goBack=false,where=forward,who=everyone)",
+        "stated:formation": "ecd_forward_and_back(distance=double,formation=linesofthree,goBack=false,where=forward,who=everyone)",
+        "stated:goBack": "ecd_forward_and_back(distance=double,formation=unspecified,goBack=true,where=forward,who=everyone)",
+        "stated:where": "ecd_forward_and_back(distance=double,formation=unspecified,goBack=false,where=up,who=everyone)",
+        "stated:who": "ecd_forward_and_back(distance=double,formation=unspecified,goBack=false,where=forward,who=role1s+role2s)"
       },
       "ecd_galop": {
         "bare": "ecd_galop(destination=unspecified,goBack=false,where=unspecified,who=unspecified)",
-        "entry": "ecd_galop(destination=unspecified,goBack=false,where=unspecified,who=everyone)"
+        "entry": "ecd_galop(destination=unspecified,goBack=false,where=unspecified,who=everyone)",
+        "stated:destination": "ecd_galop(destination=place,goBack=false,where=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_galop(destination=unspecified,goBack=false,where=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_galop(destination=unspecified,goBack=false,where=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_galop(destination=unspecified,endFacing=up,goBack=false,where=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_galop(destination=unspecified,goBack=false,where=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_galop(destination=unspecified,goBack=false,where=unspecified,who=everyone)",
+        "stated:goBack": "ecd_galop(destination=unspecified,goBack=true,where=unspecified,who=everyone)",
+        "stated:where": "ecd_galop(destination=unspecified,goBack=false,where=up,who=everyone)",
+        "stated:who": "ecd_galop(destination=unspecified,goBack=false,where=unspecified,who=role1s+role2s)"
       },
       "ecd_gate": {
         "bare": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_gate(destination=place,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:direction": "ecd_gate(destination=unspecified,direction=clockwise,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=up,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:pair": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=everyone,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:travel": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=0.75,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_grand_chain": {
         "bare": "ecd_grand_chain(changes=unspecified,destination=unspecified,hand=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_grand_chain(changes=unspecified,destination=unspecified,hand=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_grand_chain(changes=unspecified,destination=unspecified,hand=unspecified,who=everyone,whom=unspecified)",
+        "stated:changes": "ecd_grand_chain(changes=2,destination=unspecified,hand=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_grand_chain(changes=unspecified,destination=place,hand=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_grand_chain(changes=unspecified,destination=unspecified,hand=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_grand_chain(changes=unspecified,destination=unspecified,hand=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_grand_chain(changes=unspecified,destination=unspecified,endFacing=up,hand=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_grand_chain(changes=unspecified,destination=unspecified,hand=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_grand_chain(changes=unspecified,destination=unspecified,hand=unspecified,who=everyone,whom=unspecified)",
+        "stated:hand": "ecd_grand_chain(changes=unspecified,destination=unspecified,hand=right,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_grand_chain(changes=unspecified,destination=unspecified,hand=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_grand_chain(changes=unspecified,destination=unspecified,hand=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_hand_cast": {
         "bare": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_hand_cast(destination=place,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:direction": "ecd_hand_cast(destination=unspecified,direction=clockwise,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=up,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:pair": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=everyone,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:travel": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=0.75,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_hand_turn": {
         "bare": "ecd_hand_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=unspecified)",
-        "entry": "ecd_hand_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)"
+        "entry": "ecd_hand_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:destination": "ecd_hand_turn(destination=place,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_hand_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_hand_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_hand_turn(destination=unspecified,endFacing=up,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_hand_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_hand_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)",
+        "stated:hand": "ecd_hand_turn(destination=unspecified,endFacing=unspecified,hand=right,travel=unspecified,who=everyone)",
+        "stated:travel": "ecd_hand_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=0.75,who=everyone)",
+        "stated:who": "ecd_hand_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=role1s+role2s)"
       },
       "ecd_hey_for_five": {
         "bare": "ecd_hey_for_five(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_hey_for_five(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_hey_for_five(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_hey_for_five(destination=place,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_hey_for_five(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_hey_for_five(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_hey_for_five(destination=unspecified,endFacing=up,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_hey_for_five(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_hey_for_five(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:fraction": "ecd_hey_for_five(destination=unspecified,fraction=quarter,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:shoulder": "ecd_hey_for_five(destination=unspecified,fraction=unspecified,shoulder=right,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_hey_for_five(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=along,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_hey_for_five(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_hey_for_five(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_hey_for_four": {
         "bare": "ecd_hey_for_four(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_hey_for_four(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_hey_for_four(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_hey_for_four(destination=place,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_hey_for_four(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_hey_for_four(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_hey_for_four(destination=unspecified,endFacing=up,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_hey_for_four(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_hey_for_four(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:fraction": "ecd_hey_for_four(destination=unspecified,fraction=quarter,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:shoulder": "ecd_hey_for_four(destination=unspecified,fraction=unspecified,shoulder=right,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_hey_for_four(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=along,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_hey_for_four(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_hey_for_four(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_hey_for_six": {
         "bare": "ecd_hey_for_six(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_hey_for_six(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_hey_for_six(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_hey_for_six(destination=place,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_hey_for_six(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_hey_for_six(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_hey_for_six(destination=unspecified,endFacing=up,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_hey_for_six(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_hey_for_six(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:fraction": "ecd_hey_for_six(destination=unspecified,fraction=quarter,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:shoulder": "ecd_hey_for_six(destination=unspecified,fraction=unspecified,shoulder=right,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_hey_for_six(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=along,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_hey_for_six(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_hey_for_six(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_hey_for_three": {
         "bare": "ecd_hey_for_three(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_hey_for_three(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_hey_for_three(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_hey_for_three(destination=place,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_hey_for_three(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_hey_for_three(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_hey_for_three(destination=unspecified,endFacing=up,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_hey_for_three(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_hey_for_three(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:fraction": "ecd_hey_for_three(destination=unspecified,fraction=quarter,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:shoulder": "ecd_hey_for_three(destination=unspecified,fraction=unspecified,shoulder=right,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_hey_for_three(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=along,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_hey_for_three(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_hey_for_three(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_honor": {
         "bare": "ecd_honor(who=unspecified,whom=unspecified)",
-        "entry": "ecd_honor(who=everyone,whom=unspecified)"
+        "entry": "ecd_honor(who=everyone,whom=unspecified)",
+        "stated:who": "ecd_honor(who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_honor(who=everyone,whom=everyone)"
       },
       "ecd_lead": {
         "bare": "ecd_lead(destination=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_lead(destination=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_lead(destination=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_lead(destination=place,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_lead(destination=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_lead(destination=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_lead(destination=unspecified,endFacing=up,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_lead(destination=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_lead(destination=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_lead(destination=unspecified,where=up,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_lead(destination=unspecified,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_lead(destination=unspecified,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_mad_robin": {
         "bare": "ecd_mad_robin(destination=unspecified,direction=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_mad_robin(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_mad_robin(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_mad_robin(destination=place,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_mad_robin(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_mad_robin(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:direction": "ecd_mad_robin(destination=unspecified,direction=clockwise,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:double": "ecd_mad_robin(destination=unspecified,direction=unspecified,double=true,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_mad_robin(destination=unspecified,direction=unspecified,endFacing=up,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_mad_robin(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_mad_robin(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:travel": "ecd_mad_robin(destination=unspecified,direction=unspecified,travel=0.75,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_mad_robin(destination=unspecified,direction=unspecified,travel=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_mad_robin(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_mirror_hey": {
         "bare": "ecd_mirror_hey(destination=unspecified,fraction=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_mirror_hey(destination=unspecified,fraction=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_mirror_hey(destination=unspecified,fraction=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_mirror_hey(destination=place,fraction=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_mirror_hey(destination=unspecified,fraction=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_mirror_hey(destination=unspecified,fraction=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_mirror_hey(destination=unspecified,endFacing=up,fraction=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_mirror_hey(destination=unspecified,fraction=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_mirror_hey(destination=unspecified,fraction=unspecified,who=everyone,whom=unspecified)",
+        "stated:fraction": "ecd_mirror_hey(destination=unspecified,fraction=quarter,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_mirror_hey(destination=unspecified,fraction=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_mirror_hey(destination=unspecified,fraction=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_orbit": {
         "bare": "ecd_orbit(destination=unspecified,direction=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_orbit(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_orbit(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_orbit(destination=place,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_orbit(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_orbit(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:direction": "ecd_orbit(destination=unspecified,direction=clockwise,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_orbit(destination=unspecified,direction=unspecified,endFacing=up,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_orbit(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_orbit(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:travel": "ecd_orbit(destination=unspecified,direction=unspecified,travel=0.75,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_orbit(destination=unspecified,direction=unspecified,travel=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_orbit(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_pass_through": {
         "bare": "ecd_pass_through(destination=unspecified,shoulder=unspecified,where=unspecified,who=unspecified)",
-        "entry": "ecd_pass_through(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone)"
+        "entry": "ecd_pass_through(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:destination": "ecd_pass_through(destination=place,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_pass_through(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_pass_through(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_pass_through(destination=unspecified,endFacing=up,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_pass_through(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_pass_through(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:shoulder": "ecd_pass_through(destination=unspecified,shoulder=right,where=unspecified,who=everyone)",
+        "stated:where": "ecd_pass_through(destination=unspecified,shoulder=unspecified,where=along,who=everyone)",
+        "stated:who": "ecd_pass_through(destination=unspecified,shoulder=unspecified,where=unspecified,who=role1s+role2s)"
       },
       "ecd_petronella": {
         "bare": "ecd_petronella(destination=unspecified,direction=unspecified,places=unspecified,who=unspecified)",
-        "entry": "ecd_petronella(destination=unspecified,direction=unspecified,places=unspecified,who=everyone)"
+        "entry": "ecd_petronella(destination=unspecified,direction=unspecified,places=unspecified,who=everyone)",
+        "stated:destination": "ecd_petronella(destination=place,direction=unspecified,places=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_petronella(destination=unspecified,direction=unspecified,places=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_petronella(destination=unspecified,direction=unspecified,places=unspecified,who=everyone)",
+        "stated:direction": "ecd_petronella(destination=unspecified,direction=left,places=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_petronella(destination=unspecified,direction=unspecified,endFacing=up,places=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_petronella(destination=unspecified,direction=unspecified,places=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_petronella(destination=unspecified,direction=unspecified,places=unspecified,who=everyone)",
+        "stated:places": "ecd_petronella(destination=unspecified,direction=unspecified,places=2,who=everyone)",
+        "stated:who": "ecd_petronella(destination=unspecified,direction=unspecified,places=unspecified,who=role1s+role2s)"
       },
       "ecd_poussette": {
         "bare": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=unspecified,style=unspecified,switchPush=false,who=unspecified,whom=unspecified)",
-        "entry": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=unspecified,style=unspecified,switchPush=false,who=everyone,whom=unspecified)"
+        "entry": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=unspecified,style=unspecified,switchPush=false,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_poussette(destination=place,direction=unspecified,fraction=unspecified,style=unspecified,switchPush=false,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=unspecified,style=unspecified,switchPush=false,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=unspecified,style=unspecified,switchPush=false,who=everyone,whom=unspecified)",
+        "stated:direction": "ecd_poussette(destination=unspecified,direction=clockwise,fraction=unspecified,style=unspecified,switchPush=false,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_poussette(destination=unspecified,direction=unspecified,endFacing=up,fraction=unspecified,style=unspecified,switchPush=false,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=unspecified,style=unspecified,switchPush=false,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=unspecified,style=unspecified,switchPush=false,who=everyone,whom=unspecified)",
+        "stated:fraction": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=quarter,style=unspecified,switchPush=false,who=everyone,whom=unspecified)",
+        "stated:style": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=unspecified,style=push,switchPush=false,who=everyone,whom=unspecified)",
+        "stated:switchPush": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=unspecified,style=unspecified,switchPush=true,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=unspecified,style=unspecified,switchPush=false,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=unspecified,style=unspecified,switchPush=false,who=everyone,whom=everyone)"
       },
       "ecd_promenade": {
         "bare": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=unspecified,places=unspecified,singleFile=false,where=unspecified,who=unspecified)",
-        "entry": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=unspecified,places=unspecified,singleFile=false,where=unspecified,who=everyone)"
+        "entry": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=unspecified,places=unspecified,singleFile=false,where=unspecified,who=everyone)",
+        "stated:destination": "ecd_promenade(destination=place,direction=unspecified,fraction=unspecified,places=unspecified,singleFile=false,where=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=unspecified,places=unspecified,singleFile=false,where=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=unspecified,places=unspecified,singleFile=false,where=unspecified,who=everyone)",
+        "stated:direction": "ecd_promenade(destination=unspecified,direction=clockwise,fraction=unspecified,places=unspecified,singleFile=false,where=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_promenade(destination=unspecified,direction=unspecified,endFacing=up,fraction=unspecified,places=unspecified,singleFile=false,where=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=unspecified,places=unspecified,singleFile=false,where=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=unspecified,places=unspecified,singleFile=false,where=unspecified,who=everyone)",
+        "stated:fraction": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=quarter,places=unspecified,singleFile=false,where=unspecified,who=everyone)",
+        "stated:places": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=unspecified,places=2,singleFile=false,where=unspecified,who=everyone)",
+        "stated:singleFile": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=unspecified,places=unspecified,singleFile=true,where=unspecified,who=everyone)",
+        "stated:where": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=unspecified,places=unspecified,singleFile=false,where=along,who=everyone)",
+        "stated:who": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=unspecified,places=unspecified,singleFile=false,where=unspecified,who=role1s+role2s)"
       },
       "ecd_pull_by": {
         "bare": "ecd_pull_by(destination=unspecified,hand=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_pull_by(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_pull_by(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_pull_by(destination=place,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_pull_by(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_pull_by(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_pull_by(destination=unspecified,endFacing=up,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_pull_by(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_pull_by(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:hand": "ecd_pull_by(destination=unspecified,hand=right,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_pull_by(destination=unspecified,hand=unspecified,where=along,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_pull_by(destination=unspecified,hand=unspecified,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_pull_by(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_right_left_through": {
         "bare": "ecd_right_left_through(destination=unspecified,where=unspecified,who=unspecified,whom=unspecified,withHands=unspecified)",
-        "entry": "ecd_right_left_through(destination=unspecified,where=unspecified,who=everyone,whom=unspecified,withHands=unspecified)"
+        "entry": "ecd_right_left_through(destination=unspecified,where=unspecified,who=everyone,whom=unspecified,withHands=unspecified)",
+        "stated:destination": "ecd_right_left_through(destination=place,where=unspecified,who=everyone,whom=unspecified,withHands=unspecified)",
+        "stated:destinationOf": "ecd_right_left_through(destination=unspecified,where=unspecified,who=everyone,whom=unspecified,withHands=unspecified)",
+        "stated:destinationText": "ecd_right_left_through(destination=unspecified,where=unspecified,who=everyone,whom=unspecified,withHands=unspecified)",
+        "stated:endFacing": "ecd_right_left_through(destination=unspecified,endFacing=up,where=unspecified,who=everyone,whom=unspecified,withHands=unspecified)",
+        "stated:endFacingText": "ecd_right_left_through(destination=unspecified,where=unspecified,who=everyone,whom=unspecified,withHands=unspecified)",
+        "stated:endFacingWhom": "ecd_right_left_through(destination=unspecified,where=unspecified,who=everyone,whom=unspecified,withHands=unspecified)",
+        "stated:where": "ecd_right_left_through(destination=unspecified,where=along,who=everyone,whom=unspecified,withHands=unspecified)",
+        "stated:who": "ecd_right_left_through(destination=unspecified,where=unspecified,who=role1s+role2s,whom=unspecified,withHands=unspecified)",
+        "stated:whom": "ecd_right_left_through(destination=unspecified,where=unspecified,who=everyone,whom=everyone,withHands=unspecified)",
+        "stated:withHands": "ecd_right_left_through(destination=unspecified,where=unspecified,who=everyone,whom=unspecified,withHands=yes)"
       },
       "ecd_rights_and_lefts": {
         "bare": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=unspecified,slow=false,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:changes": "ecd_rights_and_lefts(changes=2,destination=unspecified,hand=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_rights_and_lefts(changes=unspecified,destination=place,hand=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,endFacing=up,hand=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:hand": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=right,slow=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:slow": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=unspecified,slow=true,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=unspecified,slow=false,where=along,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=unspecified,slow=false,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=unspecified,slow=false,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_rollaway": {
         "bare": "ecd_rollaway(destination=unspecified,halfSashay=false,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_rollaway(destination=unspecified,halfSashay=false,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_rollaway(destination=unspecified,halfSashay=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_rollaway(destination=place,halfSashay=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_rollaway(destination=unspecified,halfSashay=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_rollaway(destination=unspecified,halfSashay=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_rollaway(destination=unspecified,endFacing=up,halfSashay=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_rollaway(destination=unspecified,halfSashay=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_rollaway(destination=unspecified,halfSashay=false,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:halfSashay": "ecd_rollaway(destination=unspecified,halfSashay=true,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_rollaway(destination=unspecified,halfSashay=false,where=along,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_rollaway(destination=unspecified,halfSashay=false,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_rollaway(destination=unspecified,halfSashay=false,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_set": {
         "bare": "ecd_set(direction=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_set(direction=right,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_set(direction=right,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:bothSides": "ecd_set(bothSides=false,direction=right,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:direction": "ecd_set(direction=left,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_set(direction=right,where=forward,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_set(direction=right,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_set(direction=right,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_set_and_link": {
         "bare": "ecd_set_and_link",
@@ -470,153 +1131,325 @@
       },
       "ecd_shoulder_round": {
         "bare": "ecd_shoulder_round(destination=unspecified,shoulder=unspecified,travel=unspecified,who=unspecified)",
-        "entry": "ecd_shoulder_round(destination=unspecified,shoulder=unspecified,travel=unspecified,who=everyone)"
+        "entry": "ecd_shoulder_round(destination=unspecified,shoulder=unspecified,travel=unspecified,who=everyone)",
+        "stated:destination": "ecd_shoulder_round(destination=place,shoulder=unspecified,travel=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_shoulder_round(destination=unspecified,shoulder=unspecified,travel=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_shoulder_round(destination=unspecified,shoulder=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_shoulder_round(destination=unspecified,endFacing=up,shoulder=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_shoulder_round(destination=unspecified,shoulder=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_shoulder_round(destination=unspecified,shoulder=unspecified,travel=unspecified,who=everyone)",
+        "stated:shoulder": "ecd_shoulder_round(destination=unspecified,shoulder=right,travel=unspecified,who=everyone)",
+        "stated:travel": "ecd_shoulder_round(destination=unspecified,shoulder=unspecified,travel=0.75,who=everyone)",
+        "stated:who": "ecd_shoulder_round(destination=unspecified,shoulder=unspecified,travel=unspecified,who=role1s+role2s)"
       },
       "ecd_siding": {
         "bare": "ecd_siding(destination=unspecified,shoulder=unspecified,style=unspecified,where=unspecified,who=unspecified)",
-        "entry": "ecd_siding(destination=unspecified,shoulder=unspecified,style=unspecified,where=unspecified,who=everyone)"
+        "entry": "ecd_siding(destination=unspecified,shoulder=unspecified,style=unspecified,where=unspecified,who=everyone)",
+        "stated:destination": "ecd_siding(destination=place,shoulder=unspecified,style=unspecified,where=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_siding(destination=unspecified,shoulder=unspecified,style=unspecified,where=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_siding(destination=unspecified,shoulder=unspecified,style=unspecified,where=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_siding(destination=unspecified,endFacing=up,shoulder=unspecified,style=unspecified,where=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_siding(destination=unspecified,shoulder=unspecified,style=unspecified,where=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_siding(destination=unspecified,shoulder=unspecified,style=unspecified,where=unspecified,who=everyone)",
+        "stated:shoulder": "ecd_siding(destination=unspecified,shoulder=right,style=unspecified,where=unspecified,who=everyone)",
+        "stated:style": "ecd_siding(destination=unspecified,shoulder=unspecified,style=straight,where=unspecified,who=everyone)",
+        "stated:where": "ecd_siding(destination=unspecified,shoulder=unspecified,style=unspecified,where=across,who=everyone)",
+        "stated:who": "ecd_siding(destination=unspecified,shoulder=unspecified,style=unspecified,where=unspecified,who=role1s+role2s)"
       },
       "ecd_spiral": {
         "bare": "ecd_spiral(destination=unspecified,direction=unspecified,inOut=unspecified,travel=unspecified,who=unspecified)",
-        "entry": "ecd_spiral(destination=unspecified,direction=unspecified,inOut=unspecified,travel=unspecified,who=everyone)"
+        "entry": "ecd_spiral(destination=unspecified,direction=unspecified,inOut=unspecified,travel=unspecified,who=everyone)",
+        "stated:destination": "ecd_spiral(destination=place,direction=unspecified,inOut=unspecified,travel=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_spiral(destination=unspecified,direction=unspecified,inOut=unspecified,travel=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_spiral(destination=unspecified,direction=unspecified,inOut=unspecified,travel=unspecified,who=everyone)",
+        "stated:direction": "ecd_spiral(destination=unspecified,direction=clockwise,inOut=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_spiral(destination=unspecified,direction=unspecified,endFacing=up,inOut=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_spiral(destination=unspecified,direction=unspecified,inOut=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_spiral(destination=unspecified,direction=unspecified,inOut=unspecified,travel=unspecified,who=everyone)",
+        "stated:inOut": "ecd_spiral(destination=unspecified,direction=unspecified,inOut=in,travel=unspecified,who=everyone)",
+        "stated:travel": "ecd_spiral(destination=unspecified,direction=unspecified,inOut=unspecified,travel=0.75,who=everyone)",
+        "stated:who": "ecd_spiral(destination=unspecified,direction=unspecified,inOut=unspecified,travel=unspecified,who=role1s+role2s)"
       },
       "ecd_star": {
         "bare": "ecd_star(destination=unspecified,hand=unspecified,places=unspecified,who=unspecified)",
-        "entry": "ecd_star(destination=unspecified,hand=unspecified,places=unspecified,who=everyone)"
+        "entry": "ecd_star(destination=unspecified,hand=unspecified,places=unspecified,who=everyone)",
+        "stated:destination": "ecd_star(destination=place,hand=unspecified,places=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_star(destination=unspecified,hand=unspecified,places=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_star(destination=unspecified,hand=unspecified,places=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_star(destination=unspecified,endFacing=up,hand=unspecified,places=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_star(destination=unspecified,hand=unspecified,places=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_star(destination=unspecified,hand=unspecified,places=unspecified,who=everyone)",
+        "stated:hand": "ecd_star(destination=unspecified,hand=right,places=unspecified,who=everyone)",
+        "stated:places": "ecd_star(destination=unspecified,hand=unspecified,places=2,who=everyone)",
+        "stated:who": "ecd_star(destination=unspecified,hand=unspecified,places=unspecified,who=role1s+role2s)"
       },
       "ecd_swat_the_flea": {
         "bare": "ecd_box_the_gnat(balance=false,destination=unspecified,who=unspecified)",
-        "entry": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)"
+        "entry": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)",
+        "stated:balance": "ecd_box_the_gnat(balance=true,destination=unspecified,who=everyone)",
+        "stated:destination": "ecd_box_the_gnat(balance=false,destination=place,who=everyone)",
+        "stated:destinationOf": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_box_the_gnat(balance=false,destination=unspecified,endFacing=up,who=everyone)",
+        "stated:endFacingText": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)",
+        "stated:hand": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)",
+        "stated:who": "ecd_box_the_gnat(balance=false,destination=unspecified,who=role1s+role2s)"
       },
       "ecd_swing": {
         "bare": "ecd_swing(destination=unspecified,endFacing=unspecified,who=unspecified)",
-        "entry": "ecd_swing(destination=unspecified,endFacing=unspecified,who=everyone)"
+        "entry": "ecd_swing(destination=unspecified,endFacing=unspecified,who=everyone)",
+        "stated:destination": "ecd_swing(destination=place,endFacing=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_swing(destination=unspecified,endFacing=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_swing(destination=unspecified,endFacing=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_swing(destination=unspecified,endFacing=up,who=everyone)",
+        "stated:endFacingText": "ecd_swing(destination=unspecified,endFacing=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_swing(destination=unspecified,endFacing=unspecified,who=everyone)",
+        "stated:who": "ecd_swing(destination=unspecified,endFacing=unspecified,who=role1s+role2s)"
       },
       "ecd_tandem_reel": {
         "bare": "ecd_tandem_reel(destination=unspecified,shoulder=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "ecd_tandem_reel(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "ecd_tandem_reel(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destination": "ecd_tandem_reel(destination=place,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationOf": "ecd_tandem_reel(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:destinationText": "ecd_tandem_reel(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacing": "ecd_tandem_reel(destination=unspecified,endFacing=up,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingText": "ecd_tandem_reel(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:endFacingWhom": "ecd_tandem_reel(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:shoulder": "ecd_tandem_reel(destination=unspecified,shoulder=right,where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "ecd_tandem_reel(destination=unspecified,shoulder=unspecified,where=along,who=everyone,whom=unspecified)",
+        "stated:who": "ecd_tandem_reel(destination=unspecified,shoulder=unspecified,where=unspecified,who=role1s+role2s,whom=unspecified)",
+        "stated:whom": "ecd_tandem_reel(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=everyone)"
       },
       "ecd_turn_alone": {
         "bare": "ecd_turn_alone(custom=,destination=unspecified,who=unspecified)",
-        "entry": "ecd_turn_alone(custom=,destination=unspecified,who=everyone)"
+        "entry": "ecd_turn_alone(custom=,destination=unspecified,who=everyone)",
+        "stated:custom": "ecd_turn_alone(custom=stated words,destination=unspecified,who=everyone)",
+        "stated:destination": "ecd_turn_alone(custom=,destination=place,who=everyone)",
+        "stated:destinationOf": "ecd_turn_alone(custom=,destination=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_turn_alone(custom=,destination=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_turn_alone(custom=,destination=unspecified,endFacing=up,who=everyone)",
+        "stated:endFacingText": "ecd_turn_alone(custom=,destination=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_turn_alone(custom=,destination=unspecified,who=everyone)",
+        "stated:who": "ecd_turn_alone(custom=,destination=unspecified,who=role1s+role2s)"
       },
       "ecd_turn_as_couples": {
         "bare": "ecd_turn_as_couples(destination=unspecified,who=unspecified)",
-        "entry": "ecd_turn_as_couples(destination=unspecified,who=everyone)"
+        "entry": "ecd_turn_as_couples(destination=unspecified,who=everyone)",
+        "stated:destination": "ecd_turn_as_couples(destination=place,who=everyone)",
+        "stated:destinationOf": "ecd_turn_as_couples(destination=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_turn_as_couples(destination=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_turn_as_couples(destination=unspecified,endFacing=up,who=everyone)",
+        "stated:endFacingText": "ecd_turn_as_couples(destination=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_turn_as_couples(destination=unspecified,who=everyone)",
+        "stated:who": "ecd_turn_as_couples(destination=unspecified,who=role1s+role2s)"
       },
       "ecd_turn_single": {
         "bare": "ecd_turn_single(destination=unspecified,shoulder=unspecified,who=unspecified)",
-        "entry": "ecd_turn_single(destination=unspecified,shoulder=right,who=everyone)"
+        "entry": "ecd_turn_single(destination=unspecified,shoulder=right,who=everyone)",
+        "stated:destination": "ecd_turn_single(destination=place,shoulder=right,who=everyone)",
+        "stated:destinationOf": "ecd_turn_single(destination=unspecified,shoulder=right,who=everyone)",
+        "stated:destinationText": "ecd_turn_single(destination=unspecified,shoulder=right,who=everyone)",
+        "stated:endFacing": "ecd_turn_single(destination=unspecified,endFacing=up,shoulder=right,who=everyone)",
+        "stated:endFacingText": "ecd_turn_single(destination=unspecified,shoulder=right,who=everyone)",
+        "stated:endFacingWhom": "ecd_turn_single(destination=unspecified,shoulder=right,who=everyone)",
+        "stated:shoulder": "ecd_turn_single(destination=unspecified,shoulder=left,who=everyone)",
+        "stated:who": "ecd_turn_single(destination=unspecified,shoulder=right,who=role1s+role2s)"
       },
       "ecd_two_hand_turn": {
         "bare": "ecd_two_hand_turn(destination=unspecified,direction=unspecified,endFacing=unspecified,travel=unspecified,who=unspecified)",
-        "entry": "ecd_two_hand_turn(destination=unspecified,direction=unspecified,endFacing=unspecified,travel=unspecified,who=everyone)"
+        "entry": "ecd_two_hand_turn(destination=unspecified,direction=unspecified,endFacing=unspecified,travel=unspecified,who=everyone)",
+        "stated:destination": "ecd_two_hand_turn(destination=place,direction=unspecified,endFacing=unspecified,travel=unspecified,who=everyone)",
+        "stated:destinationOf": "ecd_two_hand_turn(destination=unspecified,direction=unspecified,endFacing=unspecified,travel=unspecified,who=everyone)",
+        "stated:destinationText": "ecd_two_hand_turn(destination=unspecified,direction=unspecified,endFacing=unspecified,travel=unspecified,who=everyone)",
+        "stated:direction": "ecd_two_hand_turn(destination=unspecified,direction=clockwise,endFacing=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacing": "ecd_two_hand_turn(destination=unspecified,direction=unspecified,endFacing=up,travel=unspecified,who=everyone)",
+        "stated:endFacingText": "ecd_two_hand_turn(destination=unspecified,direction=unspecified,endFacing=unspecified,travel=unspecified,who=everyone)",
+        "stated:endFacingWhom": "ecd_two_hand_turn(destination=unspecified,direction=unspecified,endFacing=unspecified,travel=unspecified,who=everyone)",
+        "stated:travel": "ecd_two_hand_turn(destination=unspecified,direction=unspecified,endFacing=unspecified,travel=0.75,who=everyone)",
+        "stated:who": "ecd_two_hand_turn(destination=unspecified,direction=unspecified,endFacing=unspecified,travel=unspecified,who=role1s+role2s)"
       }
     },
     "square": {
       "sq_allemande_left": {
         "bare": "sq_hand_turn(hand=left,travel=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "sq_hand_turn(hand=left,travel=unspecified,who=everyone,whom=corners)"
+        "entry": "sq_hand_turn(hand=left,travel=unspecified,who=everyone,whom=corners)",
+        "stated:hand": "sq_hand_turn(hand=right,travel=unspecified,who=everyone,whom=corners)",
+        "stated:travel": "sq_hand_turn(hand=left,travel=0.75,who=everyone,whom=corners)",
+        "stated:who": "sq_hand_turn(hand=left,travel=unspecified,who=heads,whom=corners)",
+        "stated:whom": "sq_hand_turn(hand=left,travel=unspecified,who=everyone,whom=everyone)"
       },
       "sq_allemande_right": {
         "bare": "sq_hand_turn(hand=right,travel=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "sq_hand_turn(hand=right,travel=unspecified,who=everyone,whom=corners)"
+        "entry": "sq_hand_turn(hand=right,travel=unspecified,who=everyone,whom=corners)",
+        "stated:hand": "sq_hand_turn(hand=left,travel=unspecified,who=everyone,whom=corners)",
+        "stated:travel": "sq_hand_turn(hand=right,travel=0.75,who=everyone,whom=corners)",
+        "stated:who": "sq_hand_turn(hand=right,travel=unspecified,who=heads,whom=corners)",
+        "stated:whom": "sq_hand_turn(hand=right,travel=unspecified,who=everyone,whom=everyone)"
       },
       "sq_backtrack": {
         "bare": "sq_turn_alone(who=unspecified)",
-        "entry": "sq_turn_alone(who=everyone)"
+        "entry": "sq_turn_alone(who=everyone)",
+        "stated:who": "sq_turn_alone(who=heads)"
       },
       "sq_balance": {
         "bare": "sq_balance(where=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "sq_balance(where=unspecified,who=everyone,whom=unspecified)"
+        "entry": "sq_balance(where=unspecified,who=everyone,whom=unspecified)",
+        "stated:where": "sq_balance(where=inplace,who=everyone,whom=unspecified)",
+        "stated:who": "sq_balance(where=unspecified,who=heads,whom=unspecified)",
+        "stated:whom": "sq_balance(where=unspecified,who=everyone,whom=everyone)"
       },
       "sq_chain": {
         "bare": "sq_chain(courtesy=unspecified,four=false,fraction=unspecified,where=unspecified,who=unspecified)",
-        "entry": "sq_chain(courtesy=unspecified,four=false,fraction=unspecified,where=unspecified,who=role2s)"
+        "entry": "sq_chain(courtesy=unspecified,four=false,fraction=unspecified,where=unspecified,who=role2s)",
+        "stated:courtesy": "sq_chain(courtesy=powerturn,four=false,fraction=unspecified,where=unspecified,who=role2s)",
+        "stated:four": "sq_chain(courtesy=unspecified,four=true,fraction=unspecified,where=unspecified,who=role2s)",
+        "stated:fraction": "sq_chain(courtesy=unspecified,four=false,fraction=half,where=unspecified,who=role2s)",
+        "stated:where": "sq_chain(courtesy=unspecified,four=false,fraction=unspecified,where=across,who=role2s)",
+        "stated:who": "sq_chain(courtesy=unspecified,four=false,fraction=unspecified,where=unspecified,who=everyone)"
       },
       "sq_circle": {
         "bare": "sq_circle(direction=unspecified,fraction=unspecified,size=unspecified,who=unspecified)",
-        "entry": "sq_circle(direction=left,fraction=unspecified,size=unspecified,who=everyone)"
+        "entry": "sq_circle(direction=left,fraction=unspecified,size=unspecified,who=everyone)",
+        "stated:direction": "sq_circle(direction=right,fraction=unspecified,size=unspecified,who=everyone)",
+        "stated:fraction": "sq_circle(direction=left,fraction=quarter,size=unspecified,who=everyone)",
+        "stated:size": "sq_circle(direction=left,fraction=unspecified,size=two,who=everyone)",
+        "stated:who": "sq_circle(direction=left,fraction=unspecified,size=unspecified,who=heads)"
       },
       "sq_do_si_do": {
         "bare": "sq_do_si_do(travel=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "sq_do_si_do(travel=unspecified,who=everyone,whom=unspecified)"
+        "entry": "sq_do_si_do(travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:shoulder": "sq_do_si_do(travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:travel": "sq_do_si_do(travel=0.75,who=everyone,whom=unspecified)",
+        "stated:who": "sq_do_si_do(travel=unspecified,who=heads,whom=unspecified)",
+        "stated:whom": "sq_do_si_do(travel=unspecified,who=everyone,whom=everyone)"
       },
       "sq_face": {
         "bare": "sq_face(direction=unspecified,who=unspecified)",
-        "entry": "sq_face(direction=unspecified,who=everyone)"
+        "entry": "sq_face(direction=unspecified,who=everyone)",
+        "stated:direction": "sq_face(direction=in,who=everyone)",
+        "stated:who": "sq_face(direction=unspecified,who=heads)"
       },
       "sq_forward_and_back": {
         "bare": "sq_forward_and_back(who=unspecified)",
-        "entry": "sq_forward_and_back(who=everyone)"
+        "entry": "sq_forward_and_back(who=everyone)",
+        "stated:goBack": "sq_forward_and_back(who=everyone)",
+        "stated:who": "sq_forward_and_back(who=heads)"
       },
       "sq_grand_square": {
         "bare": "sq_grand_square(fraction=unspecified,reverse=false)",
-        "entry": "sq_grand_square(fraction=unspecified,reverse=false)"
+        "entry": "sq_grand_square(fraction=unspecified,reverse=false)",
+        "stated:fraction": "sq_grand_square(fraction=half,reverse=false)",
+        "stated:reverse": "sq_grand_square(fraction=unspecified,reverse=true)"
       },
       "sq_hand_turn": {
         "bare": "sq_hand_turn(hand=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "sq_hand_turn(hand=unspecified,travel=unspecified,who=everyone,whom=corners)"
+        "entry": "sq_hand_turn(hand=unspecified,travel=unspecified,who=everyone,whom=corners)",
+        "stated:hand": "sq_hand_turn(hand=right,travel=unspecified,who=everyone,whom=corners)",
+        "stated:travel": "sq_hand_turn(hand=unspecified,travel=0.75,who=everyone,whom=corners)",
+        "stated:who": "sq_hand_turn(hand=unspecified,travel=unspecified,who=heads,whom=corners)",
+        "stated:whom": "sq_hand_turn(hand=unspecified,travel=unspecified,who=everyone,whom=everyone)"
       },
       "sq_hey": {
         "bare": "sq_hey(shoulder=unspecified,where=unspecified,who=unspecified)",
-        "entry": "sq_hey(shoulder=unspecified,where=unspecified,who=everyone)"
+        "entry": "sq_hey(shoulder=unspecified,where=unspecified,who=everyone)",
+        "stated:shoulder": "sq_hey(shoulder=right,where=unspecified,who=everyone)",
+        "stated:where": "sq_hey(shoulder=unspecified,where=alongtheline,who=everyone)",
+        "stated:who": "sq_hey(shoulder=unspecified,where=unspecified,who=heads)"
       },
       "sq_lead": {
         "bare": "sq_lead(direction=unspecified,who=unspecified)",
-        "entry": "sq_lead(direction=unspecified,who=everyone)"
+        "entry": "sq_lead(direction=unspecified,who=everyone)",
+        "stated:direction": "sq_lead(direction=left,who=everyone)",
+        "stated:who": "sq_lead(direction=unspecified,who=heads)"
       },
       "sq_pass_by": {
         "bare": "sq_pass_by(shoulder=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "sq_pass_by(shoulder=unspecified,who=everyone,whom=unspecified)"
+        "entry": "sq_pass_by(shoulder=unspecified,who=everyone,whom=unspecified)",
+        "stated:shoulder": "sq_pass_by(shoulder=right,who=everyone,whom=unspecified)",
+        "stated:who": "sq_pass_by(shoulder=unspecified,who=heads,whom=unspecified)",
+        "stated:whom": "sq_pass_by(shoulder=unspecified,who=everyone,whom=everyone)"
       },
       "sq_pass_through": {
         "bare": "sq_pass_through(who=unspecified)",
-        "entry": "sq_pass_through(who=everyone)"
+        "entry": "sq_pass_through(who=everyone)",
+        "stated:who": "sq_pass_through(who=heads)"
       },
       "sq_promenade": {
         "bare": "sq_promenade(destination=unspecified,direction=counterclockwise,fraction=unspecified,variant=unspecified,who=unspecified)",
-        "entry": "sq_promenade(destination=unspecified,direction=counterclockwise,fraction=unspecified,variant=unspecified,who=everyone)"
+        "entry": "sq_promenade(destination=unspecified,direction=counterclockwise,fraction=unspecified,variant=unspecified,who=everyone)",
+        "stated:destination": "sq_promenade(destination=home,direction=counterclockwise,fraction=unspecified,variant=unspecified,who=everyone)",
+        "stated:direction": "sq_promenade(destination=unspecified,direction=clockwise,fraction=unspecified,variant=unspecified,who=everyone)",
+        "stated:fraction": "sq_promenade(destination=unspecified,direction=counterclockwise,fraction=quarter,variant=unspecified,who=everyone)",
+        "stated:variant": "sq_promenade(destination=unspecified,direction=counterclockwise,fraction=unspecified,variant=singlefile,who=everyone)",
+        "stated:who": "sq_promenade(destination=unspecified,direction=counterclockwise,fraction=unspecified,variant=unspecified,who=heads)"
       },
       "sq_pull_by": {
         "bare": "sq_pull_by(hand=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "sq_pull_by(hand=unspecified,who=everyone,whom=unspecified)"
+        "entry": "sq_pull_by(hand=unspecified,who=everyone,whom=unspecified)",
+        "stated:hand": "sq_pull_by(hand=right,who=everyone,whom=unspecified)",
+        "stated:who": "sq_pull_by(hand=unspecified,who=heads,whom=unspecified)",
+        "stated:whom": "sq_pull_by(hand=unspecified,who=everyone,whom=everyone)"
       },
       "sq_right_left_through": {
         "bare": "sq_right_left_through(fullTurn=false,who=unspecified,whom=unspecified)",
-        "entry": "sq_right_left_through(fullTurn=false,who=everyone,whom=unspecified)"
+        "entry": "sq_right_left_through(fullTurn=false,who=everyone,whom=unspecified)",
+        "stated:fullTurn": "sq_right_left_through(fullTurn=true,who=everyone,whom=unspecified)",
+        "stated:who": "sq_right_left_through(fullTurn=false,who=heads,whom=unspecified)",
+        "stated:whom": "sq_right_left_through(fullTurn=false,who=everyone,whom=everyone)"
       },
       "sq_see_saw": {
         "bare": "sq_do_si_do(travel=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "sq_do_si_do(travel=unspecified,who=everyone,whom=unspecified)"
+        "entry": "sq_do_si_do(travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:shoulder": "sq_do_si_do(travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:travel": "sq_do_si_do(travel=0.75,who=everyone,whom=unspecified)",
+        "stated:who": "sq_do_si_do(travel=unspecified,who=heads,whom=unspecified)",
+        "stated:whom": "sq_do_si_do(travel=unspecified,who=everyone,whom=everyone)"
       },
       "sq_separate": {
         "bare": "sq_separate(around=unspecified,into=unspecified,who=unspecified)",
-        "entry": "sq_separate(around=unspecified,into=unspecified,who=everyone)"
+        "entry": "sq_separate(around=unspecified,into=unspecified,who=everyone)",
+        "stated:around": "sq_separate(around=aroundone,into=unspecified,who=everyone)",
+        "stated:into": "sq_separate(around=unspecified,into=intoaline,who=everyone)",
+        "stated:who": "sq_separate(around=unspecified,into=unspecified,who=heads)"
       },
       "sq_shoulder_round": {
         "bare": "sq_shoulder_round(travel=unspecified,who=unspecified,whom=unspecified)",
-        "entry": "sq_shoulder_round(travel=unspecified,who=everyone,whom=unspecified)"
+        "entry": "sq_shoulder_round(travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:shoulder": "sq_shoulder_round(travel=unspecified,who=everyone,whom=unspecified)",
+        "stated:travel": "sq_shoulder_round(travel=0.75,who=everyone,whom=unspecified)",
+        "stated:who": "sq_shoulder_round(travel=unspecified,who=heads,whom=unspecified)",
+        "stated:whom": "sq_shoulder_round(travel=unspecified,who=everyone,whom=everyone)"
       },
       "sq_star": {
         "bare": "sq_star(fraction=unspecified,hand=unspecified,size=unspecified,who=unspecified)",
-        "entry": "sq_star(fraction=unspecified,hand=unspecified,size=unspecified,who=everyone)"
+        "entry": "sq_star(fraction=unspecified,hand=unspecified,size=unspecified,who=everyone)",
+        "stated:fraction": "sq_star(fraction=quarter,hand=unspecified,size=unspecified,who=everyone)",
+        "stated:hand": "sq_star(fraction=unspecified,hand=right,size=unspecified,who=everyone)",
+        "stated:size": "sq_star(fraction=unspecified,hand=unspecified,size=two,who=everyone)",
+        "stated:who": "sq_star(fraction=unspecified,hand=unspecified,size=unspecified,who=heads)"
       },
       "sq_sweep_a_quarter": {
         "bare": "sq_sweep_a_quarter(who=unspecified)",
-        "entry": "sq_sweep_a_quarter(who=everyone)"
+        "entry": "sq_sweep_a_quarter(who=everyone)",
+        "stated:who": "sq_sweep_a_quarter(who=heads)"
       },
       "sq_swing": {
         "bare": "sq_swing(prefix=none,who=unspecified,whom=unspecified)",
-        "entry": "sq_swing(prefix=none,who=everyone,whom=partners)"
+        "entry": "sq_swing(prefix=none,who=everyone,whom=partners)",
+        "stated:prefix": "sq_swing(prefix=balance,who=everyone,whom=partners)",
+        "stated:who": "sq_swing(prefix=none,who=heads,whom=partners)",
+        "stated:whom": "sq_swing(prefix=none,who=everyone,whom=everyone)"
       },
       "sq_turn_alone": {
         "bare": "sq_turn_alone(who=unspecified)",
-        "entry": "sq_turn_alone(who=everyone)"
+        "entry": "sq_turn_alone(who=everyone)",
+        "stated:who": "sq_turn_alone(who=heads)"
       },
       "sq_u_turn_back": {
         "bare": "sq_turn_alone(who=unspecified)",
-        "entry": "sq_turn_alone(who=everyone)"
+        "entry": "sq_turn_alone(who=everyone)",
+        "stated:who": "sq_turn_alone(who=heads)"
       }
     }
   }
