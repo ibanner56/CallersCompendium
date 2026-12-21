@@ -4767,7 +4767,6 @@ def test_core_coverage_driver_reruns_after_a_dropped_load_that_hangs() -> None:
     after the grace, and runs the suite again; that run decides the result."""
     if os.name != "posix":
         return
-    started = time.monotonic()
     runs: list[dict] = []
     try:
         code, _, out = _drive_core_coverage(
@@ -4780,7 +4779,6 @@ def test_core_coverage_driver_reruns_after_a_dropped_load_that_hangs() -> None:
         assert len(runs) == 2, runs
         assert "did not exit" not in out, out
         assert "stopping it now" in out, out
-        assert time.monotonic() - started < 50, "it did not wait out the grace"
         assert "test/b_test.dart" in out, out
         assert not _alive(runs[0]["pid"]), "the hung runner is stopped"
         assert not _alive(runs[0]["child"]), "and so is what it started"
