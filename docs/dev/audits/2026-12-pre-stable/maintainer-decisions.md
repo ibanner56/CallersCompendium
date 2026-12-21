@@ -2,11 +2,11 @@
 
 The pre-stable audit read every change from `v0.11.2-beta` (`f30fe224a`) to `main` at `68eb1bd32`, 210 commits and PRs #2879 to #3149, before the first stable release. Its decision sheet, a private page in the audit lead's session, put twenty items to the maintainer, F-01 to F-20; its findings and their evidence are in [findings.md](findings.md). The maintainer (ibanner56) answered every item on the sheet between 2026-12-20 04:58 UTC and 2026-12-20 23:05 UTC, and five rounds of follow-up questions in the audit lead's chat between 2026-12-20 15:14 UTC and 2026-12-21 00:08 UTC.
 
-The item IDs are this sheet's own. They are not the November 2026 pre-release audit's finding IDs of the same shape: F-01, F-07 and F-08 name other findings in [the November findings record](../2026-11-pre-release/findings.md). To cite an item here without ambiguity, write "pre-stable audit item F-10"; each has a heading below. Cite a chat question by its round, as "chat round 3, question 1".
+The item IDs are this sheet's own. They are not the November 2026 pre-release audit's finding IDs of the same shape: F-01 to F-12 name other findings in [the November findings record](../2026-11-pre-release/findings.md). To cite an item here without ambiguity, write "pre-stable audit item F-10"; each has a heading below. Cite a chat question by its round, as "chat round 3, question 1".
 
 Each item entry gives the item as the sheet put it, word for word: its title, what happens and what was intended, the options it offered and the recommendation. Then come the maintainer's answer, with the time the sheet's storage saved it (UTC) and *(differs from the recommendation)* where it does; the maintainer's note, verbatim, where they left one; and the issue that carries the work. Where a chat answer later changed or added to an item's answer, a paragraph says so and names the round. After the items, each chat round quotes the audit lead's numbered questions and the maintainer's whole reply, word for word.
 
-Every finding, severity, recommendation, option and question was written by agents: the audit lead, area auditors, helpers and fresh reviewers. The maintainer's words are only their answer on each card, their notes and their chat replies. A paragraph in italics is the agent's that wrote this record, not the maintainer's. In the sheet's text, "I" is the audit lead and "you" the maintainer; "question N" (and "QN") means a question in [the November decisions record](../2026-11-pre-release/maintainer-decisions.md); and "your answer 4" means chat round 1, question 4. File and line citations in the sheet's text are as the sheet gave them, at `68eb1bd32`, and are not kept current.
+Every finding, severity, recommendation, option and question was written by agents: the audit lead, area auditors, a parallel audit, helpers and fresh reviewers. The maintainer's words are only their answer on each card, their notes and their chat replies. A paragraph in italics is the agent's that wrote this record, not the maintainer's. In the sheet's text, "I" is the audit lead and "you" the maintainer; "question N" (and "QN") means a question in [the November decisions record](../2026-11-pre-release/maintainer-decisions.md); and "your answer 4" means chat round 1, question 4. File and line citations in the sheet's text are as the sheet gave them, at `68eb1bd32`, and are not kept current.
 
 ## F-10: In program Perform, a tap on the Show walkthrough button's icon goes to the previous dance
 
@@ -16,6 +16,7 @@ Every finding, severity, recommendation, option and question was written by agen
 - The button starts 24 dp from the left edge. A tap on its book icon, or anywhere in its first 32 dp, goes back one dance and restarts that dance's slot timer at 0:00. The walkthrough doesn't open.
 - On a phone the button also reaches into the right-hand zone, so a tap on its right end moves to the next dance when there is one.
 - A tap on the middle of the label works.
+
 Single-dance Perform has no edge zones and isn't affected.
 
 **What was intended:** #3079 adds a button “opening the existing overlay”. `docs/user/perform.md:195` presents the edge zones as places to tap, and says nothing about a card control sharing them. The nearest ruling is your decision of 18 December on the open walkthrough (#3117): a tap shouldn't act on the layer below what's in front. It doesn't cover this button.
@@ -42,6 +43,7 @@ Single-dance Perform has no edge zones and isn't affected.
 - On an iPhone SE, 13 mini or 15 at the largest size, when your programs mix dance types (so the chips show), the list gets no height. No program can be reached from it.
 - Without the chips, every iPhone keeps a list but loses 160 dp of it. An iPhone SE is left with 188 dp, and one program row is 390 dp tall at that size.
 - A Plus or Pro Max on its side keeps 51–83 dp.
+
 Android's largest setting (2.0×) doesn't wrap the strip on ordinary phones. The workaround is a smaller text size.
 
 **What was intended:** The release checklist's text-size gate (`docs/dev/release-checklist.md:251-261`) tests iOS at its largest accessibility size and requires that “layouts reflow instead of overflowing off-screen”. It doesn't name the Programs list, but on a phone that list is the way into the Program builder, which it does name. You approved the 4 + 3 wrap itself (#3093's body), not a list with no height. #3093's known limits measured a phone on its side and an iPad pane only.
@@ -85,7 +87,7 @@ Android's largest setting (2.0×) doesn't wrap the strip on ordinary phones. The
 
 **Maintainer's note, verbatim:** "In the future we would care about this but snags from when the app was still in beta are acceptable."
 
-*Chat added to this answer without changing it. Chat round 1, question 3 asked whether the fix work should add a test that fails whenever a figure's snippet key changes without a version bump; the maintainer answered "I haven't decided". Asked again as chat round 2, question 2 (not answered by that round's reply) and chat round 3, question 3, they answered "Test-only change is okay". So F-01 stays struck, and the guard test is the work issue below.*
+*Chat added to this answer without changing it. Chat round 1, question 3 asked whether the fix work should add a test that fails whenever a figure's snippet key changes without a version bump; the maintainer answered "I haven't decided". Asked again as chat round 2, question 2 (not answered by that round's reply) and chat round 3, question 3, they answered "Test-only change is okay". The question asked only about adding that test, so the sheet's answer, a strike, was not changed; the guard test is the work issue below.*
 
 **Work issue:** #3161
 
@@ -96,6 +98,7 @@ Android's largest setting (2.0×) doesn't wrap the strip on ordinary phones. The
 **What happens:** Screenshots in the user guide take no space until they've loaded. You open a heading in another guide, through **Find** ▸ **All guides** or a link. The guide scrolls to where the heading was before the screenshots above it loaded, and then they push it down.
 - In an 800 × 600 or 1280 × 800 window, Collection's “Add a dance” ends up about 900 px lower, off screen.
 - On a phone it stays on screen, lower down.
+
 It happens the first time a guide's screenshots load in a session. Back already handles this.
 
 **What was intended:** #3091's Find takes you to the heading you choose. Its own fix for Back shows the intended behaviour.
@@ -121,6 +124,7 @@ It happens the first time a guide's screenshots load in a session. Back already 
 - **German, Android's largest text size (2.0×), 360 dp phone:** “Kein Datum festgelegt” gets 45 dp of width and breaks mid-word (“um / fes / tge / leg / t”). The field is 320 dp tall; on a 320 dp phone it is 760 dp.
 - **French or German, iOS's largest size, iPhones upright:** in French at 375 and 393 dp, about one letter to a line and a field about 1,050 dp tall. The button's label also runs past the field's edge: 18 dp in French at 375 dp, and 63 dp in German at 375 dp, still 7.6 dp at 430 dp.
 - **English:** at 320 dp and the largest size, the field is 372 dp tall. The reviewer reported no other English case.
+
 Every program without a date shows it. The button still opens the date picker.
 
 **What was intended:** The release checklist's text-size gate (`docs/dev/release-checklist.md:251-261`): Android at 2.0× and iOS at its largest size, with no text clipped or overlapping and layouts that reflow. The automated sweep (`a11y_guidelines_test.dart`) checks 2.0× in English only, and the German 2.0× case raises no layout error, so no test would catch it.
@@ -136,7 +140,7 @@ Every program without a date shows it. The button still opens the date picker.
 
 **Maintainer's answer on the sheet:** (a) Take it: let the button drop below the text when they don't fit side by side. Saved 2026-12-20T21:48:11.481Z (sheet storage timestamp, UTC).
 
-*The maintainer's chat reply "Replied in the sheet" (chat round 2) refers to this answer.*
+*Chat round 2, question 1 asked for answers to F-15 to F-20 on the sheet; the maintainer's chat reply, "Replied in the sheet", came at 2026-12-20T23:05:54.423Z.*
 
 **Work issue:** #3152
 
@@ -149,6 +153,7 @@ Every program without a date shows it. The button still opens the date picker.
 - **The next size down (AX4):** French Edit program and New program are cut on common iPhones.
 - **English:** the label leaves the screen only at 320 dp (a first-generation iPhone SE, or an iPad in Slide Over), where the “+” is half off. At 360–375 dp the icon of Custom theme, Add your figure and New shorthand goes partly off.
 - **Android's largest size (2.0×):** labels stay on screen. On a 360 dp phone, the icon is partly off for New venue in German and Edit program in French.
+
 The buttons still work, and screen readers read the full name.
 
 **What was intended:** The release checklist's text-size gate (`docs/dev/release-checklist.md:251-261`). `docs/design/ux.md:92-94` folds the button only in a short window. `programs_list_text_scale_test.dart` tests the Programs list at 3.12× in a 320 dp pane (#3093), but it passes with the button off-screen, because nothing checks where the button is.
@@ -164,7 +169,7 @@ The buttons still work, and screen readers read the full name.
 
 **Maintainer's answer on the sheet:** (a) Take it: fold a floating button to its icon when its label won't fit. Saved 2026-12-20T21:48:37.862Z (sheet storage timestamp, UTC).
 
-*The maintainer's chat reply "Replied in the sheet" (chat round 2) refers to this answer.*
+*Chat round 2, question 1 asked for answers to F-15 to F-20 on the sheet; the maintainer's chat reply, "Replied in the sheet", came at 2026-12-20T23:05:54.423Z.*
 
 **Work issue:** #3153
 
@@ -175,6 +180,7 @@ The buttons still work, and screen readers read the full name.
 **What happens:** The Program builder's Matrix tab puts its legend above the matrix, and the two don't scroll together. At iOS's largest size:
 - **iPhone SE (1st generation), or an iPad in a 320 dp Slide Over:** the matrix gets no height, whatever the program holds. Already so at v1.0.0-beta.
 - **iPhone SE (2nd and 3rd generation), 375 × 667:** the matrix keeps 102 dp, until the program holds a dance with no figures (“a dance you have only notes for”). #3139 then adds a “No structured figures” line to the legend, which takes the rest, and the matrix is hidden.
+
 At the third-largest iOS size the matrix keeps at least 83 dp at 320 dp. At Android's largest size it keeps at least 157 dp. The workarounds are the matrix PDF or a smaller text size.
 
 **What was intended:** The release checklist's text-size gate (`docs/dev/release-checklist.md:251-261`). `docs/user/programs.md:814-816` covers large text, and `:873-874` says the compact layout “conveys the same information”. The legend line itself was your decision (#3121, F9 option A, “with a legend entry”). Its effect on the layout wasn't discussed.
@@ -190,7 +196,7 @@ At the third-largest iOS size the matrix keeps at least 83 dp at 320 dp. At Andr
 
 **Maintainer's answer on the sheet:** (a) Take it: let the legend scroll with the matrix. Saved 2026-12-20T21:48:52.460Z (sheet storage timestamp, UTC).
 
-*The maintainer's chat reply "Replied in the sheet" (chat round 2) refers to this answer.*
+*Chat round 2, question 1 asked for answers to F-15 to F-20 on the sheet; the maintainer's chat reply, "Replied in the sheet", came at 2026-12-20T23:05:54.423Z.*
 
 **Work issue:** #3152
 
@@ -231,6 +237,7 @@ At the third-largest iOS size the matrix keeps at least 83 dp at 320 dp. At Andr
 **What happens:** This hits callers whose week starts on Sunday (the US default) and whose clocks change on a Sunday:
 - **Spring forward.** On Wednesday 11 March 2026 the strip reads 7, 9, 10, …, 14: Sunday's column says 7 and the 8th is missing. On Sunday 8 March no gig that week gets its dot.
 - **Fall back.** On Sunday 1 November the strip reads 1, 1, 2, …, 6: the 1st appears twice and the 7th is missing.
+
 The program list below the strip stays right.
 
 **What was intended:** `docs/user/programs.md:63-64`: “a strip shows the current week, with a dot on each day that has a program's event date”. The widget's own doc: “time-of-day is ignored”.
@@ -287,6 +294,7 @@ The program list below the strip stays right.
 
 - Typing “Authors” in Settings search lists three results, each “Authors” over “Collection”. They are the Collection filter, the Collection card field and the shared-dance field, and a screen reader reads the same words for all three.
 - Tags, Sources, Formation, Status and Level give two each.
+
 Each result opens the right row, but a caller can't choose between them beforehand, and could switch off Authors on shared or printed dances when they meant the Collection row.
 
 **What was intended:** `docs/user/settings.md:48-51`: “choose a result to go straight to it”.
@@ -323,7 +331,7 @@ Each result opens the right row, but a caller can't choose between them beforeha
 
 **Maintainer's answer on the sheet:** (a) Take it: drop the tab icons at large text, or let the bar grow. Saved 2026-12-20T21:49:20.413Z (sheet storage timestamp, UTC).
 
-*The maintainer's chat reply "Replied in the sheet" (chat round 2) refers to this answer.*
+*Chat round 2, question 1 asked for answers to F-15 to F-20 on the sheet; the maintainer's chat reply, "Replied in the sheet", came at 2026-12-20T23:05:54.423Z.*
 
 **Work issue:** #3152
 
@@ -358,6 +366,7 @@ Each result opens the right row, but a caller can't choose between them beforeha
 - **At stable:** on the first launch after updating from 0.10 or 0.11. It needs a choice that was waiting on 0.11, on an English dance that still holds a contra figure the upgrade maps, such as circle, or the reverse. That is rare, because it needs a same-second edit on two devices.
 - After an archive restore whose backup holds the tied version.
 - **Every future build that changes the twin tables** reruns the upgrade over the whole collection, so any choice still waiting on an affected dance is settled.
+
 Updating from v1.0.0-beta to stable doesn't rerun it, because the twin tables are unchanged.
 
 **What was intended:**
@@ -380,9 +389,9 @@ Updating from v1.0.0-beta to stable doesn't rerun it, because the twin tables ar
 
 **Maintainer's note, verbatim:** "Upgrade hiccups from legacy beta builds are not a concern at this time"
 
-*The maintainer's chat reply "Replied in the sheet" (chat round 2) refers to this answer.*
+*Chat round 2, question 1 asked for answers to F-15 to F-20 on the sheet; the maintainer's chat reply, "Replied in the sheet", came at 2026-12-20T23:05:54.423Z.*
 
-*Chat changed this answer. Chat round 3, question 1 asked again what should happen and offered three options of its own; the maintainer answered "C", that question's option (c), not the card's: "Fix it before the first release after stable that changes those tables." That replaces the card's strike: nothing changes for stable, and the fix comes before the first release after stable that changes the twin tables (the chat's "figure-matching tables"). Chat round 4, question 1 left the tracking issue to the session that writes this record ("leave the F-15 issue for the record session"); it is the work issue below. The question's option (b), correcting the three claims now, was not chosen, so until the fix lands ADR-010, `archive_service.dart` and `dance_repository.dart` still say the upgrade outranks only the body it rewrote.*
+*Chat changed this answer. Chat round 3, question 1 asked again what should happen and offered three options of its own; the maintainer answered "C", that question's option (c), not the card's: "Fix it before the first release after stable that changes those tables." The audit lead recorded this, in chat round 4 and in a summary on the sheet, as replacing the card's strike: nothing changes for stable, and the fix comes before the first release after stable that changes the twin tables (the chat's "figure-matching tables"). The maintainer did not say otherwise. Chat round 4, question 1 left the tracking issue to the session that writes this record ("leave the F-15 issue for the record session"); it is the work issue below. The question's option (b), correcting the three claims now, was not chosen, so until the fix lands ADR-010, `archive_service.dart` and `dance_repository.dart` still say the upgrade outranks only the body it rewrote.*
 
 **Work issue:** ISSUE-PENDING *(the tracking issue, filed with this record as chat round 4's answer asked)*
 
@@ -504,7 +513,7 @@ Updating from v1.0.0-beta to stable doesn't rerun it, because the twin tables ar
 
 **Maintainer's note, verbatim:** "Don’t pin the guide icon on mobile devices in landscape mode"
 
-*The maintainer's chat reply "Replied in the sheet" (chat round 2) refers to this answer.*
+*Chat round 2, question 1 asked for answers to F-15 to F-20 on the sheet; the maintainer's chat reply, "Replied in the sheet", came at 2026-12-20T23:05:54.423Z.*
 
 *Chat round 3, question 2 settled the scope of the maintainer's note. The audit lead read "mobile devices in landscape" as the app's existing short-window rule in `docs/design/ux.md` (a window under 480 px tall), applied on Android and iOS only, where the Guide button would scroll as the rail's last item, with desktop and tablets keeping it pinned as #1919 chose. The maintainer answered "Yes".*
 
@@ -543,7 +552,7 @@ Asked 2026-12-20T09:02:40.755Z by the audit lead; answered 2026-12-20T15:14:54.7
 - *Question 1: F-03's test is option (a), a CI step that runs the week strip's test file under New York time.*
 - *Question 2: F-11's note "Let them" means nothing stays pinned.*
 - *Question 3: not decided in this round; settled in chat round 3, question 3 (F-01).*
-- *Question 4: the unexamined items were checked before stable; they became sheet items F-15 to F-20, whose cards cite this as "your answer 4".*
+- *Question 4: the unexamined items were checked before stable. The borrowed-figure question became F-15, the New program button F-16, the builder tabs F-19 and the side-rail overlap F-20; F-17 and F-18 turned up during those checks. Their cards cite this answer as "your answer 4".*
 
 ## Chat round 2
 
@@ -641,9 +650,9 @@ Asked 2026-12-20T23:44:25.697Z by the audit lead; answered 2026-12-21T00:08:25.6
 
 *What it settles:*
 
-- *Question 1: the release-compatibility rule governs the fix work for every item (no item's answer changes).*
+- *Question 1: the maintainer confirmed that the release-compatibility rule applies to the ten fix issues the audit lead had filed (#3152 to #3161) and to their sessions' briefs (no item's answer changes).*
 - *Question 2: how many fix sessions run at once (no item's answer changes).*
 - *Question 3: this record and F-15's tracking issue.*
 - *The reply's last paragraph sets when fix sessions resync with `main` (no item's answer changes).*
 
-*Question 3 names the record's path as `docs/dev/audits/2026-11-pre-release/maintainer-decisions.md`, the November audit's existing record; rounds 3 and 4 name it the same way in parts not quoted here. That was the audit lead's error. The maintainer's original brief asked for "a durable record like docs/dev/audits/2026-11-pre-release/maintainer-decisions.md", and this file is that record.*
+*Question 3 names the record's path as `docs/dev/audits/2026-11-pre-release/maintainer-decisions.md`, the November audit's existing record; rounds 3 and 4 name it the same way in parts not quoted here. That was the audit lead's error. The maintainer's words, as the audit lead's session quoted them from an earlier message that is not reproduced here, asked for "a durable record like docs/dev/audits/2026-11-pre-release/maintainer-decisions.md"; this file is that record.*

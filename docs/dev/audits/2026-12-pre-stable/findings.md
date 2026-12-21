@@ -1,10 +1,10 @@
 # Findings, pre-stable audit (2026-12-19 to 2026-12-20)
 
-The pre-stable audit read every change from `v0.11.2-beta` (`f30fe224a`) to `main` at `68eb1bd32`, 210 commits and PRs #2879 to #3149, and put twenty items to the maintainer on a decision sheet, a private page in the audit lead's session. This file records, for each item, what the sheet said about where it came from and how it was checked: its origin, where it is, the evidence, the fresh reviewer's verdict, the strongest objection and what was not checked. It also records the sheet's header, the introductions to its sections, its Coverage section and its footer. The question each item put, the options, and the maintainer's answer are in [maintainer-decisions.md](maintainer-decisions.md), under the same heading.
+The pre-stable audit read every change from `v0.11.2-beta` (`f30fe224a`) to `main` at `68eb1bd32`, 210 commits and PRs #2879 to #3149, and put twenty items to the maintainer on a decision sheet, a private page in the audit lead's session. This file records, for each item, what the sheet said about where it came from and how it was checked: its origin, where it is, the evidence, the fresh reviewer's verdict, the strongest objection and what was not checked. It also records the sheet's header, the audit lead's summary of the chat answers that the sheet carried, the introductions to its sections, its Coverage section and its footer. The question each item put, the options, and the maintainer's answer are in [maintainer-decisions.md](maintainer-decisions.md), under the same heading.
 
-The item IDs are this sheet's own, F-01 to F-20, and are not the November 2026 pre-release audit's finding IDs of the same shape ([that record](../2026-11-pre-release/findings.md) has its own F-01, F-07 and F-08). Cite an item as "pre-stable audit item F-10".
+The item IDs are this sheet's own, F-01 to F-20, and are not the November 2026 pre-release audit's finding IDs of the same shape ([that record](../2026-11-pre-release/findings.md) has its own F-01 to F-12). Cite an item as "pre-stable audit item F-10".
 
-Everything below was written by agents: the audit lead, four area auditors, a parallel audit (F-10 to F-14 began as its RC1 to RC5), helpers and three fresh reviewers. No maintainer reviewed it. A paragraph in italics is the agent's that wrote this record. The sheet marks how each finding was established: **Shown** means a test or probe reproduced it on `68eb1bd32`, and **Read** means it was traced in the code only; the reproductions were scratch tests and were not kept. In the sheet's text, "I" is the audit lead and "you" the maintainer; "question N" (and "QN") means a question in [the November decisions record](../2026-11-pre-release/maintainer-decisions.md); and "your answer 4" means chat round 1, question 4 in [maintainer-decisions.md](maintainer-decisions.md). File and line citations are as the sheet gave them, at `68eb1bd32`, and are not kept current.
+Everything below was written by agents: the audit lead, four area auditors, a parallel audit (F-10 to F-14 began as its RC1 to RC5, not in that order; each card names its own), helpers and three fresh reviewers. No maintainer reviewed it. A paragraph in italics is the agent's that wrote this record. The sheet marks how each finding was established: **Shown** means a test or probe reproduced it on `68eb1bd32`, and **Read** means it was traced in the code only; the reproductions were scratch tests and were not kept. In the sheet's text, "I" is the audit lead and "you" the maintainer; "question N" (and "QN") means a question in [the November decisions record](../2026-11-pre-release/maintainer-decisions.md); and "your answer 4" means chat round 1, question 4 in [maintainer-decisions.md](maintainer-decisions.md). File and line citations are as the sheet gave them, at `68eb1bd32`, and are not kept current.
 
 ## The sheet's header
 
@@ -24,6 +24,18 @@ Four agents audited separate areas: data and upgrades; figure reading; editors, 
 
 **Every severity and every recommendation on this sheet is Claude's call, not a maintainer decision.** Choose one option on each card; your answers and notes save as you go. **Copy answers as text** marks any answer that differs from the recommendation.
 
+## The sheet's summary of the chat answers
+
+*The sheet carried this block above its cards, added by the audit lead to record the maintainer's chat answers. It is the audit lead's summary, not the maintainer's words; the questions and the maintainer's replies themselves are quoted in [maintainer-decisions.md](maintainer-decisions.md), under "The chat rounds".*
+
+**Decided in chat after the cards, 20 December (your answers)**
+- **F-03, how to test it:** option (a). Add a CI step that runs the week strip's test file under New York time, so the test can fail on a daylight-saving bug. The PR changes a CI workflow, so under your merge rules it comes to you rather than being merged by an agent.
+- **F-11, what stays pinned:** nothing. The week strip, the dance-type chips and the count line all scroll with the program list.
+- **F-01, looking ahead:** yes, as a test-only change (answered later on 20 December). Add a test that fails whenever a figure's snippet key changes without a version bump. F-01 itself stays struck, so walkthrough snippets saved before 1.0 are not migrated.
+- **Unexamined items:** yes, check them read-only before stable. That covers the three possible problems seen in passing (under Coverage) and whether the borrowed-figure upgrade can settle a pending “choose a version” item without asking. **Done:** F-15 to F-20.
+- **F-15, after the cards:** option (c) of the follow-up question, which replaces the card's strike. No change for stable; fix it before the first release after stable that changes the twin tables. That needs a tracking issue, which the session that writes the durable record will file (your answer, 20 December). Until the fix, ADR-010, `archive_service.dart` and `dance_repository.dart` still say the upgrade outranks only the body it rewrote; the fix makes that true.
+- **F-20, scope of your remedy:** confirmed. On Android and iOS in a short window (under 480 px tall, the rule in `docs/design/ux.md`), the Guide button scrolls as the rail's last item instead of being pinned. Desktop and tablets keep it pinned, as #1919 chose.
+
 ## The sheet's sections
 
 *The sheet grouped its items under four headings, each with its own introduction, quoted here word for word. Each item below names its section.*
@@ -31,12 +43,15 @@ Four agents audited separate areas: data and upgrades; figure reading; editors, 
 ### Blockers: must fix before stable
 
 None. No finding reached the blocker bar: data loss or corruption, wrong data persisted or synced, a crash, a broken upgrade, or a caller at a gig shown wrong information with no way to tell. F-15 can lose one device's edit, but only after a same-second edit on two devices, so the reviewer and I rated it minor; read it and move it up if you disagree. The coverage section says what we looked at and what we would have expected to see if something were that wrong.
+
 ### Should-fix
 
 User-visible wrong behaviour with a workaround.
+
 ### Minor
 
 Ordered by how many callers it reaches and how much it costs them. Every one has a workaround or is invisible to callers.
+
 ### Rejected by the reviewer
 
 The reviewer rejected none of my nine findings. It lowered one severity (F-02, should-fix to minor) and corrected the wording of three (F-06, F-07, F-09); those cards carry the corrections. It rejected one of the parallel audit's five (F-14). Of the item-4 checks, the side-rail observation (F-20) was refuted by the helper, and both I and the third reviewer confirmed the refutation.
@@ -77,6 +92,7 @@ The reviewer rejected none of my nine findings. It lowered one severity (F-02, s
 - iPhone SE (375 × 667) at 3.12× with chips: the screen overflows by 112 px and the list has 0 dp.
 - Controls: 188 dp without chips; 160 dp with chips at 2.35×, where the strip fits on one row; no overflow at 1.0×.
 - The reviewer re-ran an iPhone 15 (393 × 852, with its screen insets) at 3.12×: 300 dp without chips, 0 dp with them.
+
 A helper (not re-run by me) put back the strip from before #3093. The same iPhone SE then kept 48 dp with chips, but with the dates clipped, which is what #3093 fixed.
 
 **Reviewer's verdict:** Upheld. Should-fix (accessibility).
@@ -95,6 +111,7 @@ A helper (not re-run by me) put back the strip from before #3093. The same iPhon
 - `balance(who=neighbors)` became `balance(formation=unspecified,who=neighbors)`.
 - `roll_away(who=role1s,whom=partners)` gained `where=unspecified`.
 - `ecd_balance(…)` gained `formation=unspecified`.
+
 The key version is 2 on both builds. A library saved with the old keys finds nothing for those three figures on main, while a swing control still resolves. The reviewer recomputed the key of all 129 moves: exactly these three changed.
 
 **Reviewer's verdict:** Upheld. Should-fix.
@@ -179,6 +196,7 @@ The key version is 2 on both builds. A library saved with the old keys finds not
 **Evidence:** **Shown** at the sync-engine level, on both builds:
 - On main, a tidied roll away uploads at its unchanged timestamp, and only its figures differ.
 - On the v0.11.2-beta engine, the same pair goes to review, for a roll away and for an English set. Identical copies get no action (control).
+
 The reviewer checked that real sync builds and admits bodies the same way. Nobody ran it end to end through two databases and a server.
 
 **Reviewer's verdict:** Upheld at a lower severity: minor (proposed should-fix). The reviewer added the permanent-undo harm described above.
@@ -292,6 +310,7 @@ Illustration, not a render of the app.
 - Controls: the same tie without the upgrade, and a dance the upgrade doesn't change. Both keep the choice.
 - The reviewer ran it through the real startup pass with every one-time repair owed, as for a 0.11 database, with and without a sync baseline. Same result.
 - The reviewer also ran the other device's side: it downloads this device's copy and asks nothing.
+
 No real 0.11 database file and no two real devices were used.
 
 **Reviewer's verdict:** Upheld at minor, the reviewer's call, which I share. It is rare now, but when it happens an edit is lost without a word, and it can recur with every twin-table change.
