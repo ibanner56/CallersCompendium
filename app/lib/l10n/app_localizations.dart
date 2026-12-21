@@ -66,7 +66,8 @@ import 'app_localizations_nl.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -74,7 +75,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -85,10 +87,11 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -97,7 +100,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('fr'),
     Locale('ja'),
-    Locale('nl')
+    Locale('nl'),
   ];
 
   /// The application's name. Shown as the window/task-switcher title via MaterialApp.onGenerateTitle.
@@ -374,7 +377,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{location}: {kilobytes} KB, last changed {date}'**
-  String migrationRelocationCopyDetails(String location, int kilobytes, String date);
+  String migrationRelocationCopyDetails(
+    String location,
+    int kilobytes,
+    String date,
+  );
 
   /// Terminal startup-screen message shown when the automatic backup taken before a schema upgrade or a one-time data repair could not be created and the user declined to proceed without one. {cause} is an optional trailing sentence (already ends with a space) naming the likely cause, or empty when unknown.
   ///
@@ -2870,7 +2877,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{appName} · \"{codename}\" · {license}'**
-  String settingsAboutVersionLine(String appName, String codename, String license);
+  String settingsAboutVersionLine(
+    String appName,
+    String codename,
+    String license,
+  );
 
   /// Updates settings section header.
   ///
@@ -4916,7 +4927,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'\"{existing}\" already exists. Merge \"{from}\" into it and call it \"{name}\"?'**
-  String libraryManagerMergeOfferOneRenamed(String existing, String from, String name);
+  String libraryManagerMergeOfferOneRenamed(
+    String existing,
+    String from,
+    String name,
+  );
 
   /// Body of the dialog shown when a rename picks a name that several entries already have (they differ only in capitals). A list of them follows.
   ///
@@ -7178,7 +7193,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{label}, {count, plural, =1{1 dance} other{{count} dances}}, {selected} selected'**
-  String collectionGroupSectionSelectedSemantics(String label, int count, int selected);
+  String collectionGroupSectionSelectedSemantics(
+    String label,
+    int count,
+    int selected,
+  );
 
   /// Tooltip for the button that leaves multi-select (batch) mode.
   ///
@@ -8954,7 +8973,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{inclusion} {eventGate} {callerScope}'**
-  String callingHistoryPolicy(String inclusion, String eventGate, String callerScope);
+  String callingHistoryPolicy(
+    String inclusion,
+    String eventGate,
+    String callerScope,
+  );
 
   /// Tooltip and accessible count explanation. The badge itself remains informational.
   ///
@@ -9146,7 +9169,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Add \"{danceTitle}\" to {programTitle}, {details}'**
-  String programsAddDanceToProgramSemantic(String danceTitle, String programTitle, String details);
+  String programsAddDanceToProgramSemantic(
+    String danceTitle,
+    String programTitle,
+    String details,
+  );
 
   /// Marker in an add-to-program sheet row's subtitle: the program already holds this dance once, as a main slot or an alternate.
   ///
@@ -9170,7 +9197,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{\"{danceTitle}\" is already in \"{programTitle}\". Add it again?} other{\"{danceTitle}\" is already in \"{programTitle}\" {count} times. Add it again?}}'**
-  String programsAddAgainBody(String danceTitle, String programTitle, int count);
+  String programsAddAgainBody(
+    String danceTitle,
+    String programTitle,
+    int count,
+  );
 
   /// Primary button of the add-to-program sheet's already-in-this-program dialog: adds the dance a second time.
   ///
@@ -10604,13 +10635,21 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{alt, select, yes{{section, select, none{Alternate dance: {title}} other{Alternate dance: {title}, section {section}}}} other{{section, select, none{Dance: {title}} other{Dance: {title}, section {section}}}}}'**
-  String programsMatrixSectionRowHeaderSemantic(String title, String alt, String section);
+  String programsMatrixSectionRowHeaderSemantic(
+    String title,
+    String alt,
+    String section,
+  );
 
   /// Compact matrix dance-chip label with alternate-dance and numbered-section qualifiers.
   ///
   /// In en, this message translates to:
   /// **'{alt, select, yes{{section, select, none{{title} (alternate dance)} other{{title} (alternate dance, section {section})}}} other{{section, select, none{{title}} other{{title} (section {section})}}}}'**
-  String programsMatrixSectionChipQualifiedTitle(String title, String alt, String section);
+  String programsMatrixSectionChipQualifiedTitle(
+    String title,
+    String alt,
+    String section,
+  );
 
   /// Header label for the matrix's pinned formation column (#663), naming what the column shows.
   ///
@@ -10628,7 +10667,15 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{dance}, {move}: {present, select, no{not present} other{present{collision, select, phrase{, repeats in the same phrase as an adjacent dance} beats{, shares beats with an adjacent dance} other{}}{debut, select, yes{, introduced here} other{}}{first, select, yes{, dance\'s first figure} other{}}}}{phrases, select, none{} other{, phrase(s): {phrases}}}'**
-  String programsMatrixCellSemantic(String dance, String move, String present, String phrases, String collision, String debut, String first);
+  String programsMatrixCellSemantic(
+    String dance,
+    String move,
+    String present,
+    String phrases,
+    String collision,
+    String debut,
+    String first,
+  );
 
   /// Screen-reader label for a compact-matrix move header, stating how many of the program's dances use the move.
   ///
@@ -10970,7 +11017,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Slot {current} of {total} · alternate {alternate} of {alternates}'**
-  String performSlotPositionAlternate(int current, int total, int alternate, int alternates);
+  String performSlotPositionAlternate(
+    int current,
+    int total,
+    int alternate,
+    int alternates,
+  );
 
   /// Notice shown on the Perform card, and announced once to screen readers, when the caller returns to Perform and the slot they were showing now holds a different dance (the program was edited while they were away). Only that slot's timer restarted; the program clock, which times the whole evening, carried on. 'Its timer' is the slot's own clock (performSlotClockLabel) and 'program clock' the footer's clock for the whole program (use the same word as performProgramClockLabel). The maintainer chose this wording on 2026-12-17.
   ///
@@ -11084,7 +11136,21 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Program time {programTime}, slot time {slotTime}{hasPlanned, select, yes{, planned {planned, plural, =1{1 minute} other{{planned} minutes}}: {walkthrough} walkthrough and {dance} dance} other{}}{manual, select, yes{, walkthrough ended at {actual}{direction, select, over{, {delta} over plan} under{, {delta} under plan} other{, on plan}}} other{}}{walkthroughComplete, select, yes{, walkthrough complete} other{}}{over, select, yes{, over planned} other{}}{paused, select, yes{, paused} other{}}'**
-  String performTimingSemantic(String programTime, String slotTime, String hasPlanned, int planned, int walkthrough, int dance, String walkthroughComplete, String over, String paused, String manual, String actual, String direction, String delta);
+  String performTimingSemantic(
+    String programTime,
+    String slotTime,
+    String hasPlanned,
+    int planned,
+    int walkthrough,
+    int dance,
+    String walkthroughComplete,
+    String over,
+    String paused,
+    String manual,
+    String actual,
+    String direction,
+    String delta,
+  );
 
   /// Screen-reader label for the individual Perform elapsed-timer line.
   ///
@@ -11120,7 +11186,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'walkthrough {actual}{direction, select, over{ (+{delta})} under{ (−{delta})} other{ (on plan)}}'**
-  String performWalkthroughActual(String actual, String direction, String delta);
+  String performWalkthroughActual(
+    String actual,
+    String direction,
+    String delta,
+  );
 
   /// Visible suffix, with a leading space, shown after the split planned-duration label once a positive walkthrough duration has elapsed.
   ///
@@ -11246,7 +11316,15 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}, {timing}{hasNote, select, yes{, note: {note}} other{}}'**
-  String performFigureSemantic(String main, String importGap, String importGapText, String progression, String timing, String hasNote, String note);
+  String performFigureSemantic(
+    String main,
+    String importGap,
+    String importGapText,
+    String progression,
+    String timing,
+    String hasNote,
+    String note,
+  );
 
   /// Neutral heading in the split-view program summary pane when nothing is selected. The list may be empty, loading, filtered, or showing an error.
   ///
@@ -15368,19 +15446,31 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'A sequence in figure {position} is {actual}, longer than its phrase ({limit}).'**
-  String validationSequenceExceedsPhraseCount(int position, String actual, String limit);
+  String validationSequenceExceedsPhraseCount(
+    int position,
+    String actual,
+    String limit,
+  );
 
   /// Editor warning for an English country dance, timed in bars, whose sequence's timed steps fill its count, leaving none for its untimed steps. {position} is the figure holding it; {actual} and {expected} are counts with their unit, such as '4 bars'.
   ///
   /// In en, this message translates to:
   /// **'The timed steps of the sequence in figure {position} take {actual}, leaving none of its {expected} for the rest.'**
-  String validationSequenceSpanNoRoomCount(int position, String actual, String expected);
+  String validationSequenceSpanNoRoomCount(
+    int position,
+    String actual,
+    String expected,
+  );
 
   /// Editor warning for an English country dance, timed in bars, whose sequence's steps each have a count that doesn't add up to the sequence's own. {position} is the figure holding it; {actual} and {expected} are counts with their unit, such as '4 bars'.
   ///
   /// In en, this message translates to:
   /// **'The steps of the sequence in figure {position} take {actual}; the sequence takes {expected}.'**
-  String validationSequenceSpanMismatchCount(int position, String actual, String expected);
+  String validationSequenceSpanMismatchCount(
+    int position,
+    String actual,
+    String expected,
+  );
 
   /// Editor warning for a sequence, in an English country dance or a square dance, whose timed steps fill its count, leaving none for its untimed steps. {position} is the figure holding it.
   ///
@@ -15392,7 +15482,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'This dance is {danceForm}, but {count, plural, =1{1 figure is} other{{count} figures are}} from {figureForm}, and {danceForm} has a figure of its own for each. They are kept as they are.'**
-  String validationOtherFormFiguresShadowed(int count, String danceForm, String figureForm);
+  String validationOtherFormFiguresShadowed(
+    int count,
+    String danceForm,
+    String figureForm,
+  );
 
   /// Editor warning on a square dance for a figure whose beats run past the end of a phrase, so that phrase's calls do not fill it exactly (traditional squares are phrased call by call). {position} is the figure's number in the dance. {label} is the phrase's name from the dance's phrase structure, such as 'A1'.
   ///
@@ -15440,7 +15534,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'\"{source}\" and \"{existing}\" both map to \"{substitution}\" — reversal would be ambiguous.'**
-  String validationDialectCollision(String source, String existing, String substitution);
+  String validationDialectCollision(
+    String source,
+    String existing,
+    String substitution,
+  );
 
   /// Generic fallback shown when a validation finding has no specific localized message. Deliberately non-leaking; specific detail (if any) appears only in debug builds.
   ///
@@ -16202,7 +16300,18 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{main}{importGap, select, yes{, {importGapText}} other{}}{progression, select, yes{, progression} other{}}{hasMove, select, yes{, {timing}} other{}}{hasNote, select, yes{, note: {note}} other{}}. Figure {position} of {total}.'**
-  String danceEditorFigureSummarySemantic(String main, String importGap, String importGapText, String progression, String hasMove, String timing, String hasNote, String note, int position, int total);
+  String danceEditorFigureSummarySemantic(
+    String main,
+    String importGap,
+    String importGapText,
+    String progression,
+    String hasMove,
+    String timing,
+    String hasNote,
+    String note,
+    int position,
+    int total,
+  );
 
   /// Semantics hint for opening a figure row editor.
   ///
@@ -16574,7 +16683,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Total: {total} / {expected} {expectedHalfBars, plural, =1{bar} =2{bar} other{bars}}'**
-  String danceEditorBarTotal(String total, String expected, int expectedHalfBars, int expectedWholeBars);
+  String danceEditorBarTotal(
+    String total,
+    String expected,
+    int expectedHalfBars,
+    int expectedWholeBars,
+  );
 
   /// Under the total: an English dance's figures are longer than its phrase structure by {count}, a count of bars with its unit, such as "4 bars" or "½ bar".
   ///
@@ -19448,7 +19562,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 figure is} other{{count} figures are}} from {figureForm}, not {entryForm}. Change the dance type back, or remove {count, plural, =1{it} other{them}}.'**
-  String compoundEditorOtherFormFigures(int count, String figureForm, String entryForm);
+  String compoundEditorOtherFormFigures(
+    int count,
+    String figureForm,
+    String entryForm,
+  );
 
   /// Error shown when a custom figure's text is over its length limit.
   ///
@@ -19850,13 +19968,22 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'The \"{brace}\" in \"{context}\" isn\'t closed. Add \"{closeBrace}\" after the name, like {example}.'**
-  String wordingIssueUnclosedSlot(String brace, String closeBrace, String context, String example);
+  String wordingIssueUnclosedSlot(
+    String brace,
+    String closeBrace,
+    String context,
+    String example,
+  );
 
   /// A wording template closes a brace it never opened. brace and closeBrace are the brace characters.
   ///
   /// In en, this message translates to:
   /// **'There\'s a \"{closeBrace}\" with no \"{brace}\" before it, near \"{context}\". Remove it, or add \"{brace}\" before the name.'**
-  String wordingIssueStrayCloseBrace(String brace, String closeBrace, String context);
+  String wordingIssueStrayCloseBrace(
+    String brace,
+    String closeBrace,
+    String context,
+  );
 
   /// A wording template's braces hold something other than one name.
   ///
@@ -19904,7 +20031,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'\"{found}\" isn\'t something this wording can test. Did you mean \"{suggestion}\"? You can test: {names}.'**
-  String wordingIssueUnknownNameSuggest(String found, String suggestion, String names);
+  String wordingIssueUnknownNameSuggest(
+    String found,
+    String suggestion,
+    String names,
+  );
 
   /// The word after if, at the start of square brackets, is not a name the figure has. The words if, then, else, is, is not, is in, and, or, not, empty, more than, less than, at least and at most are the wording language's own: keep them in English, exactly as written.
   ///
@@ -19916,7 +20047,11 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Square brackets that start with \"if\" hold a condition, and \"{found}\" isn\'t something this wording can test. Did you mean \"{suggestion}\"? You can test: {names}.'**
-  String wordingIssueUnknownNameAfterIfSuggest(String found, String suggestion, String names);
+  String wordingIssueUnknownNameAfterIfSuggest(
+    String found,
+    String suggestion,
+    String names,
+  );
 
   /// A condition names what it tests in braces.
   ///
@@ -19952,13 +20087,23 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'\"{found}\" isn\'t one of the values {name} can have. Did you mean \"{suggestion}\"? {name} can be: {values}.'**
-  String wordingIssueUnknownValueSuggest(String found, String name, String suggestion, String values);
+  String wordingIssueUnknownValueSuggest(
+    String found,
+    String name,
+    String suggestion,
+    String values,
+  );
 
   /// A condition is missing the value it compares with.
   ///
   /// In en, this message translates to:
   /// **'After \"{before}\", write a value {name} can have, like \"{example}\". {name} can be: {values}.'**
-  String wordingIssueExpectedValue(String before, String name, String example, String values);
+  String wordingIssueExpectedValue(
+    String before,
+    String name,
+    String example,
+    String values,
+  );
 
   /// A condition lists values after is in without parentheses. The words if, then, else, is, is not, is in, and, or, not, empty, more than, less than, at least and at most are the wording language's own: keep them in English, exactly as written.
   ///
@@ -20054,7 +20199,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name} goes from {min} to {max}, so {found} is out of range.'**
-  String wordingIssueNumberOutOfRange(String name, String min, String max, String found);
+  String wordingIssueNumberOutOfRange(
+    String name,
+    String min,
+    String max,
+    String found,
+  );
 
   /// A condition compares a whole-number name with a fraction.
   ///
@@ -20108,7 +20258,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'\"{found}\" after \"{word}\" is a value, not something to test. Say what you\'re testing again, \"{fixA}\", or list the values: \"{fixB}\".'**
-  String wordingIssueValueAfterConnective(String found, String word, String fixA, String fixB);
+  String wordingIssueValueAfterConnective(
+    String found,
+    String word,
+    String fixA,
+    String fixB,
+  );
 
   /// A condition is written in a wording whose figure is not on this device.
   ///
@@ -21188,13 +21343,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{formation}, like {dance}, after it'**
-  String suggestionReasonSameFormationAfterDance(String formation, String dance);
+  String suggestionReasonSameFormationAfterDance(
+    String formation,
+    String dance,
+  );
 
   /// Suggestion reason: the dance is in the same formation as the named dance, which this one would come before. {formation} is the formation's name. "after it" means this dance would come after {dance} (the dance just before the place being filled); "before it" means it would come before {dance} (the dance just after that place). {dance} is that dance's title.
   ///
   /// In en, this message translates to:
   /// **'{formation}, like {dance}, before it'**
-  String suggestionReasonSameFormationBeforeDance(String formation, String dance);
+  String suggestionReasonSameFormationBeforeDance(
+    String formation,
+    String dance,
+  );
 
   /// Suggestion reason: the dance is already in the program being built, so the Suggested order puts it last (it is not removed).
   ///
@@ -22244,7 +22405,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{move}: in {dances} of {total} dances, {percent} percent; {calls, plural, =1{1 call} other{{calls} calls}} in this period'**
-  String repertoireFigureSemantics(String move, int dances, int total, int percent, int calls);
+  String repertoireFigureSemantics(
+    String move,
+    int dances,
+    int total,
+    int percent,
+    int calls,
+  );
 
   /// Button that expands a Repertoire list to every row.
   ///
@@ -24197,7 +24364,8 @@ abstract class AppLocalizations {
   String get danceCheckNoProgressionHint;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -24206,29 +24374,40 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['da', 'de', 'en', 'fr', 'ja', 'nl'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'da',
+    'de',
+    'en',
+    'fr',
+    'ja',
+    'nl',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'da': return AppLocalizationsDa();
-    case 'de': return AppLocalizationsDe();
-    case 'en': return AppLocalizationsEn();
-    case 'fr': return AppLocalizationsFr();
-    case 'ja': return AppLocalizationsJa();
-    case 'nl': return AppLocalizationsNl();
+    case 'da':
+      return AppLocalizationsDa();
+    case 'de':
+      return AppLocalizationsDe();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'nl':
+      return AppLocalizationsNl();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }
