@@ -280,7 +280,7 @@ void main() {
           for (var c = 0; c < matrix.columns.length; c++)
             matrixPdfMark(matrix, 0, c),
         ];
-        expect(marks, contains('✓'));
+        expect(marks, contains('★')); // the program's first dance debuts them
         expect(marks, contains(''));
         expect(marks, isNot(contains('–')));
       });

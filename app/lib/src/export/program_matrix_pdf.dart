@@ -31,6 +31,11 @@ const String _debutMark = '★';
 const String _firstMark = '▸';
 const String _presentMark = '✓';
 
+/// The mark in every move cell of a dance with no structured figures, as the
+/// on-screen matrix draws a dash there: an empty cell would say a move is
+/// absent from a dance nobody has transcribed (#3121 F9).
+const String _noFiguresMark = '–';
+
 /// How tall any text in a table cell may be, as a share of the page's content
 /// height (agent's call): a dance title, a program label, a formation or a
 /// column heading; on small paper [_cellMaxHeight] allows less. A table row
@@ -77,7 +82,7 @@ const double _cellPadding = 4;
 /// print dialog chose otherwise) turned landscape, as a [pw.Table] whose header
 /// row repeats on every page. The header row is the dialect-aware column labels (via
 /// [matrixColumnLabel]); the first column is the dance title; body cells carry
-/// [_debutMark]/[_firstMark]/[_presentMark]/blank markers with the same
+/// [_debutMark]/[_firstMark]/[_presentMark]/[_noFiguresMark]/blank markers with the same
 /// semantics as the on-screen [ProgramMatrix]
 /// (`isProgramDebut`/`isFirst`/`isPresent`). A short legend explains the marks.
 /// The header block (program title + event date, times and venue) mirrors the
@@ -182,7 +187,13 @@ Future<Uint8List> buildProgramMatrixPdf(
         if (matrix.isEmpty)
           pw.Text(labels.emptyState, style: const pw.TextStyle(fontSize: 12))
         else ...[
-          _legend(labels, resolvedMarkerFont!, matrix.collisionMode),
+          _legend(
+            labels,
+            resolvedMarkerFont!,
+            matrix.collisionMode,
+            // Only a matrix with such a dance explains the dash, as on screen.
+            noFigures: matrix.rows.any((row) => row.presentMoveIds.isEmpty),
+          ),
           pw.SizedBox(height: 8),
           ..._matrixTable(
             context,
@@ -499,8 +510,9 @@ class _CappedIntrinsicColumnWidth extends pw.TableColumnWidth {
 }
 
 /// The mark printed in the cell of row [r] and move column [c] of [matrix]:
-/// the same precedence the on-screen cell has, and `''` for a move a dance
-/// does not use.
+/// the same precedence the on-screen cell has, [_noFiguresMark] in every cell
+/// of a dance with no structured figures, and `''` for a move a dance with
+/// figures does not use.
 @visibleForTesting
 String matrixPdfMark(ProgramMatrix matrix, int r, int c) =>
     matrix.isCollision(r, c)
@@ -511,6 +523,8 @@ String matrixPdfMark(ProgramMatrix matrix, int r, int c) =>
     ? _firstMark
     : matrix.isPresent(r, c)
     ? _presentMark
+    : matrix.rows[r].presentMoveIds.isEmpty
+    ? _noFiguresMark
     : '';
 
 /// The legend caption for the alert marker must always match
@@ -520,13 +534,15 @@ String matrixPdfMark(ProgramMatrix matrix, int r, int c) =>
 pw.Widget _legend(
   ProgramMatrixExportLabels labels,
   pw.Font markerFont,
-  MatrixCollisionMode collisionMode,
-) => pw.Text(
+  MatrixCollisionMode collisionMode, {
+  required bool noFigures,
+}) => pw.Text(
   '$_collisionMark  '
   '${collisionMode == MatrixCollisionMode.exactBeats ? labels.legendCollisionBeats : labels.legendCollisionPhrase}      '
   '$_debutMark  ${labels.legendDebut}      '
   '$_firstMark  ${labels.legendFirst}      '
-  '$_presentMark  ${labels.legendPresent}',
+  '$_presentMark  ${labels.legendPresent}'
+  '${noFigures ? '      $_noFiguresMark  ${labels.legendNoFigures}' : ''}',
   style: pw.TextStyle(
     fontSize: 10,
     color: PdfColors.grey700,
