@@ -33,15 +33,27 @@ import '../test_package_root.dart';
 /// - `entry`: the params the figure editor seeds when the move is picked
 ///   (`Taxonomy.entryParams`), i.e. what a newly entered figure stores.
 /// - `stated:<param>=<value>`: the entry figure with that one param stated at
-///   another value from its kind's vocabulary (every other value of a closed
-///   vocabulary, one other dancer set, two dancers for a list, a fractional
-///   turn, a flipped flag, words for text), when the taxonomy accepts it. These pin the keys the "joins only while stated"
-///   rules of [figureSnippetSignature] produce, and how values are written.
+///   another value from its kind's vocabulary (every other hand, shoulder,
+///   spin or fraction; the first [_choiceCap] other values of a direction or
+///   move-specific choice; one other dancer set; two dancers for a list; up
+///   to two other turns or places, fractional first; a flipped flag; words
+///   for text), when the taxonomy accepts it. These pin how values are
+///   written and the "joins only while stated" rules a single stated param
+///   reaches: a half place, a mirror's side, contra corners' half, an ECD
+///   Mad Robin's `double`, an ECD set to one side, an ECD end facing left
+///   unstated.
 ///
 /// All are built from the taxonomy alone, in a fixed order, so they are
-/// deterministic. They do not state two params at once, so a rule that reads
-/// a combination (a `custom` formation's words) is pinned only as far as one
-/// stated param reaches it.
+/// deterministic. They state one param at a time, so the rules that need a
+/// second param stated are **not** pinned: an `other` fraction's amount, a
+/// `custom` formation's words, an ECD destination's place or words, an ECD
+/// end facing's dancer or words, a mirror's stated center, and an ECD double
+/// figure eight's crosses and casts. A key change there goes unseen here.
+///
+/// A `stated:` probe that stops being built (its value left the vocabulary,
+/// or the taxonomy now rejects it) is not a key change, and regenerating
+/// drops it; the keys of `bare` and `entry`, and of every probe still built,
+/// are what is pinned.
 ///
 /// **Regenerating the baseline** ([_baselinePath]) is a deliberate step:
 ///
@@ -95,10 +107,16 @@ List<Object?> _others(
   return others;
 }
 
+/// How many values of a move-specific vocabulary ([ParamKind.choice], and
+/// [ParamKind.direction]) are stated: an ECD destination has dozens, and
+/// stating each would make the baseline too large to review.
+const _choiceCap = 6;
+
 /// The values to state for [spec], from its kind's own vocabulary in a fixed
-/// order: every other value of a closed vocabulary (so a value with a rule of
-/// its own, such as a mirror's `hand: mirror`, is reached), and one or two
-/// of an open or large one. Empty for `beats`.
+/// order: every other value of a small closed vocabulary (so a value with a
+/// rule of its own, such as a mirror's `hand: mirror`, is reached), the first
+/// [_choiceCap] of a move-specific one, and one or two of an open or large
+/// one. Empty for `beats`.
 List<Object?> _statedValues(ParamSpec spec, Object? current) {
   final choices = spec.choices;
   final dancers = choices ?? ParamVocab.dancerSets;
@@ -139,8 +157,14 @@ List<Object?> _statedValues(ParamSpec spec, Object? current) {
       spec,
       current,
       choices ?? ParamVocab.directions,
+      limit: _choiceCap,
     ),
-    ParamKind.choice => _others(spec, current, choices ?? const []),
+    ParamKind.choice => _others(
+      spec,
+      current,
+      choices ?? const [],
+      limit: _choiceCap,
+    ),
   };
 }
 
@@ -163,16 +187,14 @@ Map<String, String?> _keysOf(Taxonomy taxonomy, String moveId) {
   );
   for (final name in def.params.keys.toList()..sort()) {
     for (final value in _statedValues(def.params[name]!, effective[name])) {
-      // Built from variables, so it cannot be checked where it is written;
-      // the check is the next statement, and a probe the taxonomy rejects (a
-      // value the move's other params rule out) is not a figure anyone can
-      // store.
-      final probe = invalidTestFigure(
-        move: moveId,
-        params: {...entry, name: value},
-        reason: 'a stated-value probe, validated below and skipped if invalid',
-      );
-      if (shippedTaxonomies.anyForm.validateFigure(probe).isNotEmpty) continue;
+      // A probe the taxonomy rejects (a value the move's other params rule
+      // out) is not a figure anyone can store, so it pins nothing.
+      final Figure probe;
+      try {
+        probe = testFigure(move: moveId, params: {...entry, name: value});
+      } on StateError {
+        continue;
+      }
       keys['stated:$name=${jsonEncode(value)}'] = figureSnippetSignature(
         probe,
         taxonomy,
@@ -220,7 +242,12 @@ List<String> _changedKeys(
         if (now == null) {
           changed.add('$form/$id/$kind: $old → <template not shipped>');
         } else if (!now.containsKey(kind)) {
-          changed.add('$form/$id/$kind: $old → <not produced>');
+          // A `stated:` probe that is no longer built (its value left the
+          // vocabulary or moved past the cap, or the taxonomy now rejects
+          // it) is not a key change: the probe is gone, not its key.
+          if (!kind.startsWith('stated:')) {
+            changed.add('$form/$id/$kind: $old → <not produced>');
+          }
         } else if (now[kind] != old) {
           changed.add('$form/$id/$kind: $old → ${now[kind]}');
         }
@@ -230,9 +257,10 @@ List<String> _changedKeys(
   return changed;
 }
 
-/// Each pinned key that changed in [current] and that
-/// [migrateFigureSnippetSignature] does not carry to its new value, as
-/// `form/id/kind: old → migrated (want new)`.
+/// Each pinned key that [migrateFigureSnippetSignature] does not carry to
+/// its key in [current], as `form/id/kind: old → migrated (want new)`. Every
+/// key, not only a changed one: a stored library is migrated whole once its
+/// version differs, so a key that should stay must migrate to itself.
 List<String> _unmigratedKeys(
   Map<String, Map<String, Map<String, String?>>> pinned,
   Map<String, Map<String, Map<String, String?>>> current,
@@ -242,7 +270,7 @@ List<String> _unmigratedKeys(
     for (final MapEntry(key: id, value: keys) in moves.entries) {
       for (final MapEntry(key: kind, value: old) in keys.entries) {
         final now = current[form]?[id]?[kind];
-        if (old == null || now == null || old == now) continue;
+        if (old == null || now == null) continue;
         final migrated = migrateFigureSnippetSignature(old);
         if (migrated != now) {
           unmigrated.add('$form/$id/$kind: $old → $migrated (want $now)');
@@ -288,7 +316,7 @@ void main() {
                 'snippet-key version $kFigureSnippetSignatureVersion, '
                 'migrateFigureSnippetSignature does not map these stored keys '
                 'to their new ones, so snippets saved under them would be '
-                'orphaned. Add the migration first.',
+                'orphaned. Add the migration first.\n$_howToChange',
           );
         } else if (old != null) {
           final changed = _changedKeys(_decodeKeys(old['keys']), current);
