@@ -112,6 +112,19 @@ void main() {
   });
 
   group('Show walkthrough label', () {
+    // The maintainer's known limit (#3165, Decision section, 2026-12-21:
+    // "accept the walkthrough break as a known limit"): at these English
+    // sizes "walkthrough" at the OS body size is wider than the label, so it
+    // wraps mid-word and the label stays at the OS body size. The list is
+    // exact: a case that starts to fit (a font change, say) fails below and
+    // must be removed from it. Nothing else is excused.
+    final knownLimit = <(double width, double scale)>{
+      (360, 2.35),
+      (360, 2.76),
+      (360, 3.12),
+      (390, 2.76),
+      (390, 3.12),
+    };
     const sizes = <Size>[Size(360, 780), Size(390, 844)];
     const locales = <(Locale, String)>[
       (Locale('en'), 'Show walkthrough'),
@@ -126,7 +139,7 @@ void main() {
           for (final scale in scales) {
             testWidgets(
               '${locale.languageCode} ${size.width.toInt()}x${size.height.toInt()} '
-              'autoSize=$autoSize text ${scale}x: no word is split',
+              'autoSize=$autoSize text ${scale}x: ${knownLimit.contains((size.width, scale)) && locale.languageCode == 'en' ? 'known limit' : 'no word is split'}',
               (tester) async {
                 await loadBundledFonts(tester);
                 await tester.binding.setSurfaceSize(size);
@@ -169,13 +182,36 @@ void main() {
                 final paragraph = tester.renderObject<RenderParagraph>(
                   labelFinder,
                 );
-                expect(
-                  splitWords(paragraph),
-                  isEmpty,
-                  reason:
-                      'label "$label" (button ${tester.getRect(button)}, '
-                      'label ${tester.getRect(labelFinder)})',
-                );
+                final where =
+                    'label "$label" (button ${tester.getRect(button)}, '
+                    'label ${tester.getRect(labelFinder)})';
+                final split = splitWords(paragraph);
+                if (locale.languageCode == 'en' &&
+                    knownLimit.contains((size.width, scale))) {
+                  final body = Theme.of(
+                    tester.element(labelFinder),
+                  ).textTheme.bodyLarge!.fontSize!;
+                  expect(
+                    split,
+                    ['walkthrough'],
+                    reason:
+                        'now fits: remove this case from knownLimit. $where',
+                  );
+                  expect(
+                    paragraph.textScaler.scale(18),
+                    closeTo(body * scale, 0.01),
+                    reason: 'the limit holds at the OS body size. $where',
+                  );
+                } else {
+                  expect(split, isEmpty, reason: where);
+                }
+                // The label stays inside its button: it cannot overflow it.
+                final buttonRect = tester.getRect(button);
+                final labelRect = tester.getRect(labelFinder);
+                expect(labelRect.left, greaterThanOrEqualTo(buttonRect.left));
+                expect(labelRect.right, lessThanOrEqualTo(buttonRect.right));
+                expect(labelRect.top, greaterThanOrEqualTo(buttonRect.top));
+                expect(labelRect.bottom, lessThanOrEqualTo(buttonRect.bottom));
                 expect(tester.takeException(), isNull);
               },
             );
