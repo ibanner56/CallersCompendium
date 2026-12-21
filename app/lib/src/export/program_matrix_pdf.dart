@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -308,15 +309,7 @@ List<pw.Widget> _matrixTable(
           _MatrixCell(fmtFormation(matrix.rows[r]), formationStyle),
           for (var c = 0; c < matrix.columns.length; c++)
             _MatrixCell(
-              matrix.isCollision(r, c)
-                  ? _collisionMark
-                  : matrix.isProgramDebut(r, c)
-                  ? _debutMark
-                  : matrix.isFirst(r, c)
-                  ? _firstMark
-                  : matrix.isPresent(r, c)
-                  ? _presentMark
-                  : '',
+              matrixPdfMark(matrix, r, c),
               markerStyle,
               pw.Alignment.center,
               true,
@@ -504,6 +497,21 @@ class _CappedIntrinsicColumnWidth extends pw.TableColumnWidth {
     return pw.ColumnLayout(math.min(natural.width, max), natural.flex);
   }
 }
+
+/// The mark printed in the cell of row [r] and move column [c] of [matrix]:
+/// the same precedence the on-screen cell has, and `''` for a move a dance
+/// does not use.
+@visibleForTesting
+String matrixPdfMark(ProgramMatrix matrix, int r, int c) =>
+    matrix.isCollision(r, c)
+    ? _collisionMark
+    : matrix.isProgramDebut(r, c)
+    ? _debutMark
+    : matrix.isFirst(r, c)
+    ? _firstMark
+    : matrix.isPresent(r, c)
+    ? _presentMark
+    : '';
 
 /// The legend caption for the alert marker must always match
 /// [collisionMode] — the same [ProgramMatrix] object drives both the

@@ -248,6 +248,62 @@ void main() {
       ),
     );
 
+    group('a dance with no structured figures', () {
+      // The screen draws a dash in each of its cells and a legend entry, so
+      // an empty cell does not say "this move is absent" of a dance nobody
+      // transcribed (#3121 F9). The PDF printed those cells blank.
+      const legend = 'No structured figures';
+
+      Future<String> printed(List<Dance> dances) async => pdfText(
+        await buildProgramMatrixPdf(
+          buildProgramMatrix(dances),
+          taxonomy: contraTaxonomy,
+          dialect: Dialect.canonical,
+          programTitle: 'P',
+          theme: pw.ThemeData.base(),
+        ),
+      );
+
+      test('marks every move cell of the row, and no other row', () {
+        final matrix = buildProgramMatrix([
+          dance('d1', 'Has Figures', [move('balance'), swing()]),
+          dance('d2', 'Bare', const []),
+        ]);
+        expect(matrix.columns.length, greaterThan(1));
+        expect(matrix.rows[1].presentMoveIds, isEmpty);
+        for (var c = 0; c < matrix.columns.length; c++) {
+          expect(matrixPdfMark(matrix, 1, c), '–', reason: 'column $c');
+        }
+        // A dance with figures keeps its own marks, and a move it does not
+        // use stays blank: only a row with no figures at all is dashed.
+        final marks = [
+          for (var c = 0; c < matrix.columns.length; c++)
+            matrixPdfMark(matrix, 0, c),
+        ];
+        expect(marks, contains('✓'));
+        expect(marks, contains(''));
+        expect(marks, isNot(contains('–')));
+      });
+
+      test(
+        'the legend explains the dash only when such a row is printed',
+        () async {
+          final with_ = await printed([
+            dance('d1', 'Has Figures', [move('balance')]),
+            dance('d2', 'Bare', const []),
+          ]);
+          expect(with_, contains(legend));
+          // Its title is still printed: no text is lost.
+          expect(with_, contains('Bare'));
+
+          final without = await printed([
+            dance('d1', 'Has Figures', [move('balance')]),
+          ]);
+          expect(without, isNot(contains(legend)));
+        },
+      );
+    });
+
     test('prints a heading above each program\'s first dance', () async {
       final text = await printed(rowBlocks: const [0, 0, 1]);
       expect('SATBLOCK'.allMatches(text), hasLength(1));
