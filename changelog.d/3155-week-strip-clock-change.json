@@ -1,0 +1,9 @@
+{
+  "id": "3155-week-strip-clock-change",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "The week strip at the top of the Programs list shows the right dates in the week the clocks change: on a Sunday-start week it no longer repeats or skips a day, and every gig that week gets its dot."
+    ]
+  }
+}
