@@ -460,11 +460,18 @@ def test_the_week_strip_runs_in_a_zone_with_daylight_saving_in_ci_and_here() -> 
     job = workflow_jobs((WORKFLOWS / "_checks.yml").read_text(encoding="utf-8"))[
         "app-tests"
     ]
-    (ci,) = [s for s in re.split(r"\n      - ", job) if test_file in s]
+    chunks = re.split(r"\n      - ", job)
+    (ci,) = [s for s in chunks if test_file in s]
     assert f"          TZ: {zone}" in ci.splitlines(), ci
     assert "        working-directory: app" in ci.splitlines(), ci
     # It runs after the main suite, not instead of it.
-    assert job.index("run_app_tests_with_coverage.py") < job.index(test_file)
+    # Compare the steps' own `run:` lines: a comment names the script too.
+    (main,) = [
+        s
+        for s in chunks
+        if re.search(r"\n        run: .*run_app_tests_with_coverage\.py", "\n" + s)
+    ]
+    assert chunks.index(main) < chunks.index(ci), "the week strip runs before the main suite"
 
 
 def test_ci_runs_the_server_suite_behind_utc() -> None:
