@@ -660,7 +660,7 @@ StructuredDraft csvRowToDraft(
           form = f;
         }
       case CsvColumnTarget.formation:
-        final f = _formationOf(value, vocab);
+        final f = _formationOf(value, vocab, issues);
         if (f == null) {
           keep(i, value);
         } else {
@@ -1013,12 +1013,16 @@ const String _formationDetailSeparator = ' — ';
 /// The formation a cell names: a shape (or an English dance's shape marked
 /// improper), optionally followed by [_formationDetailSeparator] and a
 /// detail. `null` when the shape is not one the vocabulary knows.
-Formation? _formationOf(String value, CsvValueVocabulary vocab) {
-  final whole = _shapeOf(value, vocab);
+Formation? _formationOf(
+  String value,
+  CsvValueVocabulary vocab,
+  List<ImportIssue> issues,
+) {
+  final whole = _shapeOf(value, vocab, issues);
   if (whole != null) return whole;
   final at = value.indexOf(_formationDetailSeparator);
   if (at <= 0) return null;
-  final shape = _shapeOf(value.substring(0, at), vocab);
+  final shape = _shapeOf(value.substring(0, at), vocab, issues);
   if (shape == null) return null;
   final detail = value.substring(at + _formationDetailSeparator.length).trim();
   return detail.isEmpty
@@ -1026,13 +1030,33 @@ Formation? _formationOf(String value, CsvValueVocabulary vocab) {
       : Formation(shape.shape, improper: shape.improper, detail: detail);
 }
 
-Formation? _shapeOf(String value, CsvValueVocabulary vocab) {
+Formation? _shapeOf(
+  String value,
+  CsvValueVocabulary vocab,
+  List<ImportIssue> issues,
+) {
   final folded = csvFold(value);
   final improper = vocab.improperFormations[folded];
   if (improper != null) return Formation(improper, improper: true);
   final shape =
       vocab.formations[folded] ?? _byName(FormationShape.values, value);
-  return shape == null ? null : Formation(shape);
+  if (shape != null) return Formation(shape);
+  // A bare "Becket" is Becket (CW), as every other importer reads it
+  // (`callers_companion_mapping`, `callersbox_adapter`,
+  // `dance_organiser_adapter`); the sheet did not say which way, so say so.
+  if (folded == 'becket') {
+    issues.add(
+      const ImportIssue(
+        severity: ImportIssueSeverity.info,
+        code: kCsvBecketAssumedClockwise,
+        message:
+            'Formation "Becket" does not say clockwise or '
+            'counterclockwise; read as Becket (CW).',
+      ),
+    );
+    return const Formation(FormationShape.becketCw);
+  }
+  return null;
 }
 
 /// The form a Type cell names, or null when it names none: the caller's

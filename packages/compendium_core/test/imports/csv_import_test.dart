@@ -858,10 +858,9 @@ void main() {
       final plain = batch.records[0].draft;
       expect(plain.dance.formation.shape, FormationShape.becketCw);
       expect(plain.dance.callingNotes, isNot(contains('Becket')));
-      expect(
-        plain.issues.map((i) => (i.severity, i.code)),
-        [(ImportIssueSeverity.info, kCsvBecketAssumedClockwise)],
-      );
+      expect(plain.issues.map((i) => (i.severity, i.code)), [
+        (ImportIssueSeverity.info, kCsvBecketAssumedClockwise),
+      ]);
       // The detail after the separator is still the detail.
       final detailed = batch.records[1].draft;
       expect(detailed.dance.formation.shape, FormationShape.becketCw);
@@ -886,6 +885,25 @@ void main() {
       final ccw = explicit.records.single.draft;
       expect(ccw.dance.formation.shape, FormationShape.becketCcw);
       expect(ccw.issues, isEmpty);
+    });
+
+    test('a value kept in the calling notes says which column it was in, '
+        'and never carries the value itself', () async {
+      final batch = await plan(
+        'Title,Formation\r\nA,Zzz unknown shape\r\n',
+        CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: const [
+            CsvColumnMapping(CsvColumnTarget.title),
+            CsvColumnMapping(CsvColumnTarget.formation),
+          ],
+          vocabulary: const CsvValueVocabulary(),
+        ),
+      );
+      final issue = batch.records.single.draft.issues.single;
+      expect(issue.code, kCsvValueKeptInNotes);
+      expect(issue.data, {'column': 2});
     });
 
     test("a row with no type is English on an English formation, else the "
