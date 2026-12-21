@@ -16,6 +16,8 @@ rendering.
 | Where is a 2026-10 audit finding or maintainer decision recorded? | [`audits/2026-10-behavior/`](audits/2026-10-behavior/README.md) — the October 2026 behaviour audit, kept as a historical record (see [Citing a record](#citing-a-record)) |
 | What did the maintainer decide on the November 2026 pre-release audit's decision sheet? | [`audits/2026-11-pre-release/maintainer-decisions.md`](audits/2026-11-pre-release/maintainer-decisions.md) — one heading per question, so "decision sheet question N" resolves there |
 | What did the November 2026 pre-release audit find, and what became of each finding? | [`audits/2026-11-pre-release/findings.md`](audits/2026-11-pre-release/findings.md) — one heading per finding, so "pre-release audit finding X" resolves there |
+| What did the maintainer decide on the December 2026 pre-stable audit's items, on its sheet and in the chat after it? | [`audits/2026-12-pre-stable/maintainer-decisions.md`](audits/2026-12-pre-stable/maintainer-decisions.md) — one heading per item, F-01 to F-20, so "pre-stable audit item F-10" resolves there, and one per chat round; these IDs are not the November audit's |
+| What did the December 2026 pre-stable audit find, and how was each finding checked? | [`audits/2026-12-pre-stable/findings.md`](audits/2026-12-pre-stable/findings.md) — one heading per item, under the same IDs, and the audit's coverage |
 | How do I contribute / set up the toolchain? | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) |
 | How do I show I am working on an issue, or that I stopped? | [`CONTRIBUTING.md` § Issue status](../../CONTRIBUTING.md#issue-status) |
 | What is planned, and what is done? | [`docs/ROADMAP.md`](../ROADMAP.md) (open work), [`docs/ROADMAP-archive.md`](../ROADMAP-archive.md) (completed phases) |
@@ -100,6 +102,16 @@ whose only record is on a branch loses its provenance with it. So:
   [`audits/2026-11-pre-release/findings.md`](audits/2026-11-pre-release/findings.md),
   one heading per finding. No gate checks finding citations against it: the
   maintainer chose the record without a check (decision sheet question 76).
+- The December 2026 pre-stable audit's decision sheet was another such page.
+  Its answers, and the chat rounds that followed it, are recorded in
+  [`audits/2026-12-pre-stable/maintainer-decisions.md`](audits/2026-12-pre-stable/maintainer-decisions.md),
+  and its findings in
+  [`audits/2026-12-pre-stable/findings.md`](audits/2026-12-pre-stable/findings.md),
+  one heading per item in each. Cite an item as "pre-stable audit item F-10"
+  and a chat question as "chat round 3, question 1": the item IDs F-01 to F-20
+  are not the November audit's finding IDs of the same shape. No gate checks
+  these citations; the decision-sheet check below reads only the November
+  record.
 
 `python3 tools/ci/check_branch_citations.py` enforces the common shapes of this
 in every Markdown file, the text files under `docs/`, and the comments of
