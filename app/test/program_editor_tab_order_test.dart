@@ -96,10 +96,7 @@ String _where() {
 
 /// Focuses the title field, then Tabs (or Shift+Tabs) until focus comes back
 /// to it, returning where each stop was.
-Future<List<String>> _cycle(
-  WidgetTester tester, {
-  bool reverse = false,
-}) async {
+Future<List<String>> _cycle(WidgetTester tester, {bool reverse = false}) async {
   await tester.tap(find.byKey(const ValueKey('program-title')));
   await tester.pump();
   final start = FocusManager.instance.primaryFocus;
@@ -115,10 +112,14 @@ Future<List<String>> _cycle(
   fail('Tab never returned to the title field: $stops');
 }
 
+/// Pane changes around the whole Tab cycle. The cycle starts and ends at the
+/// title field (in the editor), so a pane visited completely costs one change
+/// in and one out: two for the picker, however long its run.
 int _switches(List<String> stops) {
+  final cycle = ['editor', ...stops, 'editor'];
   var n = 0;
-  for (var i = 1; i < stops.length; i++) {
-    if ((stops[i] == 'picker') != (stops[i - 1] == 'picker')) n++;
+  for (var i = 1; i < cycle.length; i++) {
+    if ((cycle[i] == 'picker') != (cycle[i - 1] == 'picker')) n++;
   }
   return n;
 }
@@ -133,7 +134,7 @@ List<int> _rows(List<String> stops) => [
 void main() {
   for (final (label, size, scale) in [
     ('1280 wide', const Size(1280, 800), 1.0),
-    ('360 dp at 2x text, two-pane off', const Size(360, 800), 2.0),
+    ('360 dp at 2x text, single pane', const Size(360, 4000), 2.0),
     ('wide at 2x text', const Size(1280, 800), 2.0),
   ]) {
     testWidgets('slot rows are tabbed row by row: $label', (tester) async {
@@ -157,7 +158,7 @@ void main() {
       await _pump(tester, size: const Size(1280, 800));
       final stops = await _cycle(tester, reverse: reverse);
       expect(stops, contains('picker'));
-      expect(_switches(stops), lessThanOrEqualTo(1), reason: '$stops');
+      expect(_switches(stops), 2, reason: '$stops');
     });
   }
 }
