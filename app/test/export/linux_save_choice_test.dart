@@ -94,4 +94,29 @@ void main() {
       expect(actions, isNot(contains('Save…')));
     });
   }
+
+  // Fix-B item 1: the CSV dialogs' body said "or share it with another app"
+  // on Linux, where Share is not offered.
+  for (final name in ['dances CSV', 'programs CSV']) {
+    testWidgets('$name: the message does not promise sharing where Share is '
+        'not offered', (tester) async {
+      final saved = isBundleShareUnsupported;
+      isBundleShareUnsupported = () => true;
+      addTearDown(() => isBundleShareUnsupported = saved);
+      await _open(tester, _dialogs[name]!.$1, (_) {});
+
+      final texts = [
+        for (final t in tester.widgetList<Text>(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(Text),
+          ),
+        ))
+          if (t.data != null) t.data!,
+      ];
+      expect(texts.where((t) => t.toLowerCase().contains('share')), isEmpty);
+      // Positive control: the message under test is on screen.
+      expect(texts.where((t) => t.contains('Excel')), hasLength(1));
+    });
+  }
 }
