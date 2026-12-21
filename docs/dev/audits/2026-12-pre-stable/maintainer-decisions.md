@@ -393,7 +393,7 @@ Updating from v1.0.0-beta to stable doesn't rerun it, because the twin tables ar
 
 *Chat changed this answer. Chat round 3, question 1 asked again what should happen and offered three options of its own; the maintainer answered "C", that question's option (c), not the card's: "Fix it before the first release after stable that changes those tables." The audit lead recorded this, in chat round 4 and in a summary on the sheet, as replacing the card's strike: nothing changes for stable, and the fix comes before the first release after stable that changes the twin tables (the chat's "figure-matching tables"). The maintainer did not say otherwise. Chat round 4, question 1 left the tracking issue to the session that writes this record ("leave the F-15 issue for the record session"); it is the work issue below. The question's option (b), correcting the three claims now, was not chosen, so until the fix lands ADR-010, `archive_service.dart` and `dance_repository.dart` still say the upgrade outranks only the body it rewrote.*
 
-**Work issue:** ISSUE-PENDING *(the tracking issue, filed with this record as chat round 4's answer asked)*
+**Work issue:** #3163 *(the tracking issue, filed with this record as chat round 4's answer asked)*
 
 ## F-07: French hints send you to “Réglages ▸ …”, but the French screen is called “Paramètres”
 
