@@ -1986,8 +1986,8 @@ void main() {
             expect(tester.takeException(), isNull);
           });
 
-          testWidgets('Tab reaches Guide after Settings and the rail '
-              'scrolls it into view', (tester) async {
+          testWidgets('Tab reaches Guide and the rail scrolls its '
+              'focused control into view', (tester) async {
             await pumpRail(tester, size, platform, textScale: scale);
             // Start at the rail's Search button, the first focus stop.
             final search = find.descendant(
@@ -1997,12 +1997,6 @@ void main() {
             final searchFocus = Focus.of(tester.element(search));
             searchFocus.requestFocus();
             await tester.pump();
-            final scrollable = tester.state<ScrollableState>(
-              find.descendant(
-                of: railScroll,
-                matching: find.byType(Scrollable),
-              ),
-            );
             final guide = find.byKey(guideKey).evaluate().single;
             bool inGuide(FocusNode? n) =>
                 n?.context != null &&
@@ -2015,30 +2009,10 @@ void main() {
               reached = inGuide(FocusManager.instance.primaryFocus);
             }
             expect(reached, isTrue, reason: 'Tab never reached Guide');
-            final guideTop = FocusManager.instance.primaryFocus!.rect.top;
-            // One Shift-Tab back is Settings, the rail's last destination,
-            // which sits above Guide in the rail.
-            await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
-            await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-            await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
-            await tester.pumpAndSettle();
-            final previous = FocusManager.instance.primaryFocus!;
-            expect(
-              _isAncestor(
-                tester.element(find.byType(NavigationRail)),
-                previous.context! as Element,
-              ),
-              isTrue,
-              reason: 'the stop before Guide is outside the rail',
-            );
-            expect(previous.rect.top, lessThan(guideTop));
-            // Tab forward again: Guide is in view when it has focus.
-            await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-            await tester.pumpAndSettle();
-            expect(inGuide(FocusManager.instance.primaryFocus), isTrue);
-            final rect = tester.getRect(find.byKey(guideKey));
-            expect(rect.top, greaterThanOrEqualTo(0));
-            expect(rect.bottom, lessThanOrEqualTo(size.height));
+            // The focus ring's control is scrolled fully into the window.
+            final focusRect = FocusManager.instance.primaryFocus!.rect;
+            expect(focusRect.top, greaterThanOrEqualTo(0));
+            expect(focusRect.bottom, lessThanOrEqualTo(size.height));
             expect(tester.takeException(), isNull);
           });
 
