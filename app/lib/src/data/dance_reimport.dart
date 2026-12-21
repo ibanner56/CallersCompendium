@@ -122,12 +122,27 @@ class DanceReimportFiguresUnavailableException implements Exception {
 /// fields are not committed, so showing them would imply they will be replaced.
 /// A re-import never changes the composed or interpreted dates
 /// (`withReimportedChoreography`), so the preview leaves them out too.
-DanceDetailData reimportPreviewData(Dance dance) => DanceDetailData(
-  dance: dance.copyWith(clearComposedOn: true, clearInterpretedOn: true),
-  authorNames: const [],
+///
+/// The one thing shown that the incoming dance does not carry is the credit:
+/// the [target]'s own authors and interpreters. A re-import keeps them
+/// (`withReimportedChoreography`), so they are what the dance reads after it,
+/// and showing the preview the way the dance page shows them keeps it a
+/// preview of that page. The incoming record's own credit is never shown, as it
+/// would read as one the re-import applies. The names also decide whether the
+/// preview is shown in larks and robins because a choreographer asked for it,
+/// so that matches the dance afterwards. A dance with no author is decided by
+/// its title instead, and the preview shows the incoming title, so there the
+/// preview can differ from the dance afterwards.
+DanceDetailData reimportPreviewData(
+  Dance incoming, {
+  required DanceDetailData target,
+}) => DanceDetailData(
+  dance: incoming.copyWith(clearComposedOn: true, clearInterpretedOn: true),
+  authorNames: target.authorNames,
+  interpreterNames: target.interpreterNames,
   tagNames: const [],
   customFields: const [],
   relatedDanceTitles: const {},
   sourcesById: const {},
-  crossRefLinker: DanceTitleLinker.build(const [], excludeId: dance.id),
+  crossRefLinker: DanceTitleLinker.build(const [], excludeId: incoming.id),
 );

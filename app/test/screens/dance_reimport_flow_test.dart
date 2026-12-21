@@ -8,6 +8,7 @@ import 'package:compendium_app/src/data/dance_reimport.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/dance_reimport_flow.dart';
+import 'package:compendium_app/src/search/dance_detail_data.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,10 +78,21 @@ void main() {
     repos = openTestRepositories();
     fetches = _Fetches();
     final stamp = DateTime.utc(2026);
+    // The dance's own credit: a re-import keeps it, so the preview shows it.
+    // ignore: unused_result
+    await repos.choreographers.upsert(
+      Choreographer(id: 'own-author', name: 'Own Author'),
+    );
+    // ignore: unused_result
+    await repos.choreographers.upsert(
+      Choreographer(id: 'own-interpreter', name: 'Own Interpreter'),
+    );
     saved = Dance(
       id: 'saved',
       title: 'A1 Reel',
       callingNotes: 'My notes',
+      authorIds: const ['own-author'],
+      interpreterIds: const ['own-interpreter'],
       figures: [
         testFigure(move: customMove, params: {'text': 'old'}),
       ],
@@ -93,12 +105,19 @@ void main() {
   Future<void> pumpHost(
     WidgetTester tester, {
     Dance? target,
+    ImportPicker? picker,
     Future<String> Function(String url)? tcbJson,
     Future<String> Function(String url)? tcbSearch,
     String contraDbHtml = _contraDbHtml,
   }) async {
+    if (target != null) await repos.dances.update(target);
+    final targetDetail = (await DanceDetailData.load(
+      repos,
+      (target ?? saved).id,
+    ))!;
     final coordinator = DanceReimportCoordinator(
       repos: repos,
+      picker: picker ?? pickImportFile,
       callersBox: CallersBoxOnline(
         jsonFetcher: (url) async {
           fetches.tcb.add(url);
@@ -132,10 +151,7 @@ void main() {
           body: Builder(
             builder: (context) => TextButton(
               key: const ValueKey('open-reimport'),
-              onPressed: () => coordinator.open(
-                context,
-                reimportPreviewData(target ?? saved),
-              ),
+              onPressed: () => coordinator.open(context, targetDetail),
               child: const Text('open'),
             ),
           ),
@@ -195,18 +211,84 @@ void main() {
     expect(figures.first.move, isNot(customMove));
   });
 
-  // FIX-A review: a re-import keeps the dance's own credit
-  // (`withReimportedChoreography`), so its preview must not credit the
-  // online record's author, which the online-search preview now shows.
-  testWidgets('the re-import preview does not credit the online record\'s '
-      'author, which the re-import does not apply', (tester) async {
+  // FIX-D: a re-import keeps the dance's own credit
+  // (`withReimportedChoreography`), so the preview shows that credit and never
+  // the incoming record's, which the re-import does not apply.
+  testWidgets('the online re-import preview shows the dance\'s own authors and '
+      'interpreters, not the online record\'s', (tester) async {
     await pumpHost(tester);
     await openLinkDialog(tester);
     await fetchLink(tester, '1605');
 
     expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
     expect(find.text('Chris Weiler'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dance-detail-authors')),
+        matching: find.textContaining('Own Author'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dance-detail-interpreters')),
+        matching: find.textContaining('Own Interpreter'),
+      ),
+      findsOneWidget,
+    );
   });
+
+  testWidgets(
+    'the archive re-import preview shows the dance\'s own authors and '
+    'interpreters, not the file\'s',
+    (tester) async {
+      final payload = encodeArchive(
+        CompendiumArchive(
+          exportedAt: DateTime.utc(2026),
+          choreographers: [
+            Choreographer(id: 'file-author', name: 'File Author'),
+            Choreographer(id: 'file-interpreter', name: 'File Interpreter'),
+          ],
+          dances: [
+            Dance(
+              id: 'file-dance',
+              title: 'A1 Reel',
+              authorIds: const ['file-author'],
+              interpreterIds: const ['file-interpreter'],
+              figures: [
+                testFigure(move: customMove, params: {'text': 'new'}),
+              ],
+              createdAt: DateTime.utc(2026),
+              updatedAt: DateTime.utc(2026),
+            ),
+          ],
+        ),
+      );
+      await pumpHost(tester, picker: () async => payload);
+      await tester.tap(find.byKey(const ValueKey('open-reimport')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('reimport-source-json')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
+      expect(find.textContaining('File Author'), findsNothing);
+      expect(find.textContaining('File Interpreter'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('dance-detail-authors')),
+          matching: find.textContaining('Own Author'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('dance-detail-interpreters')),
+          matching: find.textContaining('Own Interpreter'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('re-importing an English dance from a contra source says it '
       'becomes contra and loses its Barnes reference and Starts improper '

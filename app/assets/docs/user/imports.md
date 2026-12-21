@@ -1588,7 +1588,9 @@ import screen.
    - **Caller's Compendium JSON** asks for a file holding exactly one dance and
      no program.
 4. Review the preview, then choose **Import**. The message **Choreography
-   updated.** confirms it.
+   updated.** confirms it. The preview shows the dance's own authors and
+   interpreters, because a re-import keeps them; the source's credit is not
+   shown and is not applied.
 
 If the source spells the title differently from your copy — `A-1 Reel` on The
 Caller's Box against your `A1 Reel` — the title search finds nothing. Choose

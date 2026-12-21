@@ -421,7 +421,7 @@ class _CollectionShellState extends State<CollectionShell> {
     try {
       final preview = await selectReimportDance(
         context,
-        target: detail.dance,
+        target: detail,
         repos: RepositoriesScope.of(context),
         callersBox: _callersBox,
         contraDb: _contraDb,
