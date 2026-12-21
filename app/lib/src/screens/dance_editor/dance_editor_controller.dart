@@ -3482,8 +3482,12 @@ class DanceEditorController extends ChangeNotifier {
   /// for the bar timing ([barTimingFor]): the Counted in field's, or null.
   int? get beatsPerBar => _typedBeatsPerBar;
 
-  /// Sets the phrase structure text, as the named phrases (English dances) or
-  /// the phrase rows (other forms) write it. A
+  /// Sets the phrase structure text, as the phrase rows or the named phrases
+  /// write it (`dance_editor_form.dart`). The rows write it for every dance
+  /// that is not free form and whose phrases are not named, English dances
+  /// included (#3138); the named phrases, offered on English dances only
+  /// ([offersNamedPhrases]), write it once they are named, as Name the
+  /// phrases does. A
   /// [typed] change (a bar count, or the meter) is debounced into one undo
   /// step with the typing around it; any other (a phrase added or removed,
   /// Once or Twice, Name the phrases) is its own undo step.
