@@ -55,6 +55,11 @@ announce whether they're on.
 For the full walkthrough of calling from the app — including these controls in
 context — see the [Perform mode guide](./perform.md#set-the-stage).
 
+**Floating buttons at large text sizes.** When a screen's floating button,
+such as **New program**, would be too wide for the screen with its label, it
+shows only its icon. Press and hold it, or point at it, to see its name;
+screen readers still say it.
+
 **Settings at large text sizes.** With text more than twice the default size, a
 Settings row's drop-down moves onto its own line under the row's label (on a
 narrow screen it does so sooner, so the label keeps room to read). With

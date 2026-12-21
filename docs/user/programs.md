@@ -62,7 +62,9 @@ heading, and on the **Add to program** sheet.
 
 Across the top, a strip shows the current week, with a dot on each day that has
 a program's event date. To choose which day the week starts on, see
-[Settings ▸ General ▸ Formats](./settings.md#formats).
+[Settings ▸ General ▸ Formats](./settings.md#formats). The strip, the type
+chips and the program count scroll up with the list, so at large text sizes
+they don't take the room your programs need.
 
 To find a program:
 

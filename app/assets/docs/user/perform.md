@@ -67,6 +67,9 @@ whether or not it has notes, the line reads **No figures yet. This dance has a
 walkthrough.** with a **Show walkthrough** button below it. The button opens the
 same walkthrough as the one in the control band, and is unavailable (dimmed)
 while the walkthrough is open.
+In a program the button sits inward from the card's sides, clear of the [edge
+zones](#move-through-a-program), so tapping anywhere on it opens the
+walkthrough instead of changing slot.
 
 If the app cannot read a dance's stored figures, the card says **These figures
 can't be read.** instead of **No figures yet.** Your calling notes (below the warning) and

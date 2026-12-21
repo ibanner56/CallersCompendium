@@ -1,0 +1,14 @@
+{
+  "id": "3158-recheck-while-borrowing",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Re-check unrecognised figures now reads both halves of a contra line such as “ones swing while twos siding” in one run. Before, the half that borrows an English figure stayed plain text until you ran Re-check a second time."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "Re-check reads the sides of a line it has just turned into a meanwhile or modifier with the dance's borrowing form and counterparts, as it reads every other figure, so one run reads a `while` line whose halves come from different forms, as far as each half reads as a single figure; a half that reads as a sequence still waits for a second run."
+    ]
+  }
+}

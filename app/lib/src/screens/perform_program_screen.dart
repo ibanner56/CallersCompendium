@@ -2063,7 +2063,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       left: 0,
       top: 0,
       bottom: 0,
-      width: 56,
+      width: kPerformEdgeZoneWidth,
       child: ExcludeSemantics(
         child: GestureDetector(
           key: const ValueKey('perform-edge-prev'),
@@ -2076,7 +2076,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       right: 0,
       top: 0,
       bottom: 0,
-      width: 56,
+      width: kPerformEdgeZoneWidth,
       child: ExcludeSemantics(
         child: GestureDetector(
           key: const ValueKey('perform-edge-next'),
@@ -2671,6 +2671,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
           // closes it at a time without the card's height changing. Focus
           // returns to the body, as the single-dance screen does.
           walkthroughOpen: _showWalkthrough,
+          edgeInset: kPerformEdgeZoneWidth,
           onShowWalkthrough: () {
             _toggleWalkthrough();
             _focusNode.requestFocus();
