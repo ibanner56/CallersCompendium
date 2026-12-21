@@ -35,10 +35,11 @@ Future<Map<String, String>> _savedSearchNames(
 /// and from Settings ▸ Program while the feature is on.
 ///
 /// It follows the other managers (the venue manager's shape): New rule floats
-/// through [adaptiveExtendedFab], so it folds to its icon in a short window;
-/// an empty list is an [EmptyState] with its own New rule button, and the
-/// floating one waits until there is a rule; a failed read of the rules is a
-/// [LoadErrorView] with Try again; and a failed delete or move says so.
+/// through [adaptiveExtendedFab], so it folds to its icon in a short window
+/// or where its label would not fit; an empty list is an [EmptyState] with its
+/// own New rule button, and the floating one waits until there is a rule; a
+/// failed read of the rules is a [LoadErrorView] with Try again; and a failed
+/// delete or move says so.
 class EventRulesScreen extends StatefulWidget {
   const EventRulesScreen({super.key});
 

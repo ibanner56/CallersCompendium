@@ -62,7 +62,9 @@ heading, and on the **Add to program** sheet.
 
 Across the top, a strip shows the current week, with a dot on each day that has
 a program's event date. To choose which day the week starts on, see
-[Settings ▸ General ▸ Formats](./settings.md#formats).
+[Settings ▸ General ▸ Formats](./settings.md#formats). The strip, the type
+chips and the program count scroll up with the list, so at large text sizes
+they don't take the room your programs need.
 
 To find a program:
 
@@ -426,11 +428,13 @@ A program is made of three kinds of slots:
 - **Free-text slots**: the things between dances, such as a waltz or an
   announcement. A slot that reads **Break** (what **Insert break** adds) divides
   the evening into sections; see the [matrix](#check-your-evening-with-the-matrix).
-- **[Alts](./glossary.md#alt)**: an alternate dance you might call instead of
+- **[Alts](./glossary.md#alt-alternate)**: an alternate dance you might call instead of
   the one above it. Choose **Mark as alternate** from a slot's **…** menu, and
   **Make primary** to make it a planned dance again. An alt is indented under
   its planned dance and marked with an icon and text, never color alone. A
   break can't be made an alternate.
+
+### Alternates
 
 An alternate's **…** menu has two ways to make it a planned dance:
 
@@ -542,7 +546,9 @@ with **Move up**, **Move down**, **View details** and **Cut**.
 
 A program carries the details of its event:
 
-- **Event date**, **Venue** and **Notes**.
+- **Event date**, **Venue** and **Notes**. Where the date and its **Set date**
+  (or **Change**) button don't fit on one line, as at large text sizes, the
+  button moves below the date.
 - Program-level **Band**, **Caller** and **Dancer level**.
 - Four optional times under **More details**; see [Times](#times).
 - **Pay**, an amount and currency under **More details**. It shows on the
@@ -809,11 +815,17 @@ Here is how to read it:
   a dash, explained in the legend as **No structured figures**, and screen
   readers say so instead of "not present". A dance with some figures is not
   marked, however few. On a narrow screen these dances are listed under their
-  own **No structured figures** heading. The exported matrix PDF does not
-  mark them.
+  own **No structured figures** heading. The exported matrix PDF marks them
+  the same way: a dash in each of the dance's cells, and the same legend
+  entry whenever the matrix has such a dance.
 - **Large text.** Rows and headers grow with your system text size. A title or
   move name that still doesn't fit ends in an ellipsis; press and hold it to
-  read it in full.
+  read it in full. The legend sits above the matrix and scrolls away with it,
+  so at the largest sizes it never leaves the matrix without room: scroll the
+  matrix and the legend goes first. From a little over twice the default size,
+  the **Build** and **Matrix** tabs show their names without icons, and where a
+  name is too wide for its half of the bar the tabs scroll sideways instead of
+  fading it.
 
 The matrix shows **presence, not counts**: whether a move is in a dance, not how
 many times or in what order. To make the grid meaningful, swings, allemandes and
@@ -871,8 +883,8 @@ unavailable while the matrix is empty. See
 [Print the programming matrix](./sharing.md#print-the-programming-matrix).
 
 On a narrow phone screen, the matrix uses a compact layout that conveys the
-same information. Screen readers read the matrix as a table, row by row and
-column by column.
+same information, with the same legend at its top that scrolls away with it.
+Screen readers read the matrix as a table, row by row and column by column.
 
 ### Parameterized columns
 
@@ -1142,7 +1154,7 @@ There are two ways to count a call, and a setting lets you choose:
   for calling history** in
   [Settings ▸ Program ▸ Calling history: what counts](./settings.md#what-counts).
 
-An [alternate](./glossary.md#alt) counts only once you mark it performed,
+An [alternate](./glossary.md#alt-alternate) counts only once you mark it performed,
 whichever way you choose. Listing a dance as a fallback is not calling it: if
 Hull's Victory is the alternate to Chorus Jig and you call Chorus Jig, only
 Chorus Jig's count goes up. When you [swap a dance](./perform.md#swap-a-dance) in

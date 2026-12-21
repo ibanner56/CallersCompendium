@@ -39,7 +39,10 @@ import '../../theme/app_shapes.dart';
 ///   a heading rather than a raw offset keeps the passage on screen when a
 ///   screenshot above it lays out late. If the view's width or text size has
 ///   changed since, the passage has reflowed and the distance means nothing,
-///   so the reader lands on the heading instead.
+///   so the reader lands on the heading instead. A heading opened by
+///   [anchor] (from Find or a link) is held the same way (#3156): the
+///   screenshots above it take no space until they have loaded, so without
+///   the hold they would push it down, off screen in a desktop window.
 ///
 /// The Markdown lays out inside a [SingleChildScrollView] rather than letting
 /// the renderer own a lazy [ListView], so every heading is built and therefore
@@ -66,7 +69,8 @@ class UserGuideDocView extends StatefulWidget {
   /// Called with the raw `href` of any tapped link.
   final ValueChanged<String> onTapLink;
 
-  /// The heading slug to scroll to once laid out, if any.
+  /// The heading slug to scroll to once laid out, if any. The heading is then
+  /// held at the top while late layout moves it, until the reader scrolls.
   final String? anchor;
 
   /// Bumped by the panel each time a link asks for an anchor, so following the
@@ -125,9 +129,21 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
       widget.controller ?? (_ownedController ??= ScrollController());
 
   /// The reading point being held on screen while late layout (a screenshot
-  /// decoding, a window settling) moves the passage. Released when the reader
-  /// scrolls or another navigation asks for a place.
+  /// decoding, a window settling) moves the passage: the one Back restored,
+  /// or the heading an anchor opened. Released when the reader scrolls or
+  /// another navigation asks for a place; otherwise held while this view
+  /// shows the entry, so a screenshot that loads at any point cannot move
+  /// the passage.
   GuideReadingPoint? _pinned;
+
+  /// The scroll to [UserGuideDocView.anchor] while it animates, so its frames
+  /// are not taken for the reader's scrolling.
+  Future<void>? _anchorMove;
+
+  /// The point [_scheduleAnchorScroll] pinned, while it is [_pinned]. Its
+  /// [GuideReadingPoint.pastHeading] is measured again on each apply, as
+  /// what is above the guide's Markdown (the English-only notice) can reflow.
+  GuideReadingPoint? _anchorPin;
 
   @override
   void initState() {
@@ -162,7 +178,8 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
   }
 
   /// Scrolls to [UserGuideDocView.anchor] after the frame that lays the guide
-  /// out, which is when the target heading's element first has a context.
+  /// out, which is when the target heading's element first has a context, and
+  /// pins it there as [_pinned].
   void _scheduleAnchorScroll() {
     final anchor = widget.anchor;
     if (anchor == null || anchor.isEmpty) return;
@@ -180,17 +197,82 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
       // An anchor naming no heading in this guide leaves the reader at the top
       // of the guide rather than failing — the guide still opened.
       if (target == null) return;
+      // Hold the heading at the top while the screenshots above it load
+      // (#3156): [_onMetricsChanged] puts it back each time they move it.
+      _pinned = _anchorPin = _pointAtTop(anchor);
       // Respect "Reduce motion" (ROADMAP G.7, WCAG 2.3.3): jump instantly when
       // it's on. Read here rather than in initState, which runs before this
       // element may depend on an inherited widget.
       final reduceMotion = ReduceMotionScope.of(context);
-      Scrollable.ensureVisible(
-        target,
-        alignment: 0,
-        duration: reduceMotion ? Duration.zero : AppMotion.medium,
-        curve: Curves.easeOut,
-      );
+      // The scroll starts synchronously; its start is the view's own.
+      _jumping = true;
+      final Future<void> move;
+      try {
+        move = Scrollable.ensureVisible(
+          target,
+          alignment: 0,
+          duration: reduceMotion ? Duration.zero : AppMotion.medium,
+          curve: Curves.easeOut,
+        );
+      } finally {
+        _jumping = false;
+      }
+      _anchorMove = move;
+      // Completes when the animation ends or anything interrupts it. Until
+      // then the pin waits, so the animation is not cut short; the
+      // screenshots that loaded meanwhile are made up for at its end.
+      move.whenComplete(() {
+        if (!mounted || !identical(_anchorMove, move)) return;
+        _anchorMove = null;
+        final controller = _controller;
+        // Still scrolling: another scroll (an assistive or programmatic one)
+        // took this one over without starting a new one. That is the
+        // reader's.
+        if (controller.hasClients &&
+            controller.position.isScrollingNotifier.value) {
+          _pinned = null;
+          return;
+        }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _applyPin();
+        });
+        WidgetsBinding.instance.scheduleFrame();
+      });
     });
+  }
+
+  /// The reading point that puts the heading tagged [slug] at the top of the
+  /// view, as [Scrollable.ensureVisible] with alignment 0 does, or `null` if
+  /// it is not laid out.
+  ///
+  /// [_headingOffset] measures from the top of the guide's Markdown, which is
+  /// a list nested inside the scroll view; the distance from the top of the
+  /// scroll view's content down to that list (its padding, and the
+  /// English-only notice) is the point's [GuideReadingPoint.pastHeading],
+  /// zero or more, so [_applyPin] and Back's reading points measure the same
+  /// way.
+  GuideReadingPoint? _pointAtTop(String slug) {
+    final controller = _controller;
+    final heading = _headingKeys[slug]?.currentContext?.findRenderObject();
+    final scroll = controller.hasClients
+        ? controller.position.context.notificationContext?.findRenderObject()
+        : null;
+    final base = _headingOffset(slug);
+    if (heading is! RenderBox ||
+        scroll is! RenderBox ||
+        !heading.attached ||
+        !scroll.attached ||
+        base == null) {
+      return null;
+    }
+    // How far the heading's top is below the top of the view.
+    final below = heading.localToGlobal(Offset.zero, ancestor: scroll).dy;
+    return GuideReadingPoint(
+      slug: slug,
+      pastHeading: controller.position.pixels + below - base,
+      width: context.size?.width ?? 0,
+      textScale: _textScale,
+    );
   }
 
   /// The scroll offset at which the heading tagged [slug] sits at the top of
@@ -254,11 +336,19 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
     });
   }
 
-  /// Puts the pinned reading point at the top of the view.
+  /// Puts the pinned reading point at the top of the view. Waits while the
+  /// scroll to an anchor animates; that scroll applies it when it ends.
   void _applyPin() {
-    final point = _pinned;
+    var point = _pinned;
     final controller = _controller;
-    if (point == null || !controller.hasClients) return;
+    if (point == null || _anchorMove != null || !controller.hasClients) {
+      return;
+    }
+    if (identical(point, _anchorPin)) {
+      final slug = point.slug;
+      final now = slug == null ? null : _pointAtTop(slug);
+      if (now != null) point = _pinned = _anchorPin = now;
+    }
     final slug = point.slug;
     final base = slug == null ? 0.0 : _headingOffset(slug);
     // The heading is gone (the guide changed under the entry): stay put.
@@ -296,9 +386,12 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
   bool _onMetricsChanged(ScrollMetricsNotification notification) {
     if (notification.depth == 0 && _pinned != null) {
       // Applying a jump during layout is not allowed; do it after this frame.
+      // This notification arrives after the frame that changed the metrics,
+      // so ask for the frame the callback runs in: nothing else may.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _applyPin();
       });
+      WidgetsBinding.instance.scheduleFrame();
     }
     return false;
   }

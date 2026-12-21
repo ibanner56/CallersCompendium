@@ -4088,17 +4088,17 @@
   "@backupReplaceAllDataAction": {
     "x-sourceSha256": "b8667a4cafecbe0b101c651e98c27c2c2a8d7bf668b95aa6038f07629029bb39"
   },
-  "backupFileSummary": "Sikkerhedskopi fra {date}: {dances, plural, one {{dances} dans} other {{dances} danse}}, {programs, plural, one {{programs} program} other {{programs} programmer}}, {size} MB",
+  "backupFileSummary": "Sikkerhedskopi fra {date}: {dances, plural, one {{dances} dans} other {{dances} danse}}, {programs, plural, one {{programs} program} other {{programs} programmer}}, {size}",
   "@backupFileSummary": {
-    "x-sourceSha256": "d3ca7f78a56484717b1cbd4241cfaccd2f4218c5a2fa31aef25f4a04498a15f6"
+    "x-sourceSha256": "6360742966013d9dacabc20b93dbe12d629cb458a69f89a83aa877814b0af0b0"
   },
-  "backupFileIntegrityFailed": "Denne fil kan ikke gendannes: den bestod ikke sikkerhedstjekket, så den kan være beskadiget eller ændret efter eksporten ({size} MB). Vælg en anden fil.",
+  "backupFileIntegrityFailed": "Denne fil kan ikke gendannes: den bestod ikke sikkerhedstjekket, så den kan være beskadiget eller ændret efter eksporten ({size}). Vælg en anden fil.",
   "@backupFileIntegrityFailed": {
-    "x-sourceSha256": "0925ef51c867c1042c35f39077329c89d15207d03abc95555874ec079076ce81"
+    "x-sourceSha256": "7360af3cd84b675c8426af41154fa726f325c7b6980e2a3bd62634cf2deebda0"
   },
-  "backupFileUnreadable": "Denne fil kan ikke gendannes: det er ikke en sikkerhedskopi, som denne app kan læse ({size} MB). Vælg en anden fil.",
+  "backupFileUnreadable": "Denne fil kan ikke gendannes: det er ikke en sikkerhedskopi, som denne app kan læse ({size}). Vælg en anden fil.",
   "@backupFileUnreadable": {
-    "x-sourceSha256": "77b823d126099d3a43b363e7ffb9b97bf81f6b0ece2db31ce000268d829be829"
+    "x-sourceSha256": "654c0a766863878cc79b731ff397d2fdca4b2ecbd4f3a1e6002c2d521994afea"
   },
   "backupFileClearAction": "Ryd",
   "@backupFileClearAction": {
@@ -7338,9 +7338,9 @@
   "@performIndividualTimingSemantic": {
     "x-sourceSha256": "c6ce3b32275707f6ac8ea7b7435ae7b506f755786c7605751fecd1018539e918"
   },
-  "performPlannedSplit": "planlagt {planned} min. ({walkthrough}:{dance})",
+  "performPlannedSplit": "planlagt {planned} min. ({walkthrough} + {dance})",
   "@performPlannedSplit": {
-    "x-sourceSha256": "f00ce488a307637ede1d33c0e91658a79b9b0b960eb86ac8aa541367cd79684b"
+    "x-sourceSha256": "190de91bab1de6736f037fdd70e8a3c11378544359cd019343e8b3bff3615621"
   },
   "performDanceStartUnused": "Gennemgang færdig — start dansen",
   "@performDanceStartUnused": {
@@ -8805,6 +8805,18 @@
   "importIssueDirectionUnmapped": "En Becket-retning blev ikke genkendt; standard er med uret.",
   "@importIssueDirectionUnmapped": {
     "x-sourceSha256": "055717da02ed80a5a6563dcf6ff6cdbbe571b4a6cadea1549b53c6d88c973d32"
+  },
+  "importIssueBecketAssumedClockwise": "En Becket-formation nævnte ikke drejeretningen; læst som med uret (CW).",
+  "@importIssueBecketAssumedClockwise": {
+    "x-sourceSha256": "70ddb797b49a1841c46de06daf699759b1aa7ee493bfc0b2b40a9002613bceb3"
+  },
+  "importIssueCsvValueKeptInNotes": "En værdi passede ikke i sit felt; den blev beholdt i Kaldsnoter.",
+  "@importIssueCsvValueKeptInNotes": {
+    "x-sourceSha256": "9b650ee997060aa050cd0956fa9cb10707d6fd6abc61ddafdd3640e0dc3a9858"
+  },
+  "importIssueCsvValueKeptInNotesColumn": "Værdien i kolonne {column} passede ikke i sit felt; den blev beholdt i Kaldsnoter.",
+  "@importIssueCsvValueKeptInNotesColumn": {
+    "x-sourceSha256": "021f1903f9d1ddde4f39472a765a2641d488ac265671e872db5b5e0744e2543c"
   },
   "importIssueFormationUnclassified": "En formation kunne ikke genkendes; bevaret som detalje på “other”.",
   "@importIssueFormationUnclassified": {
@@ -14330,9 +14342,9 @@
   "@exportCsvDialogTitle": {
     "x-sourceSha256": "a19ee99914fc3af962c373f12347b3a2d21f397831952733044bcd9ea3fd5cf1"
   },
-  "exportCsvDialogMessage": "Gem filen, eller del den med en anden app. Den kan åbnes i Excel, Numbers, LibreOffice eller Google Sheets.",
+  "exportCsvDialogMessage": "Vælg, hvordan denne regnearksfil skal leveres. Den kan åbnes i Excel, Numbers, LibreOffice eller Google Sheets.",
   "@exportCsvDialogMessage": {
-    "x-sourceSha256": "d43a42b985681b87e305a0ef9ff710eae9c12dba40ea1ca888deb98c29b621ae"
+    "x-sourceSha256": "8774de6760f8d51390cc8e99f2b349fe4737e6410f2be6e73158de0cee88cb14"
   },
   "exportCsvSavedGeneric": "Regneark gemt.",
   "@exportCsvSavedGeneric": {

@@ -1,0 +1,9 @@
+{
+  "id": "3159-rail-guide-short-phone",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "On a phone held on its side, the Guide button in the side rail now scrolls with the other destinations instead of staying pinned at the bottom, leaving more room for them."
+    ]
+  }
+}

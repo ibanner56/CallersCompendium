@@ -29,8 +29,13 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   Ctrl/Cmd-K still searches both.
 - **Tablets and desktop** (720 px and wider): left nav rail, whose Search and
   Guide buttons take the destinations' pill (filled only while selected; Search
-  never is). Search's ⌘K / Ctrl K hint shows only when a hardware keyboard is
-  likely present: always on macOS, Windows and Linux, and on iOS and Android
+  never is). The rail scrolls when its contents are taller than the window,
+  with Guide pinned below the scrolling part (#1919); on Android and iOS in a
+  short window (under 480 px tall, a phone on its side) Guide is instead the
+  last item in the scrolling content, so it no longer takes room from the
+  destinations (#3159; no scrollbar or fade is added). Desktops, tablets and
+  taller windows are unchanged. Search's ⌘K / Ctrl K hint shows only when a
+  hardware keyboard is likely present: always on macOS, Windows and Linux, and on iOS and Android
   from the first letter, Tab, Control, Command or Alt key until the app is
   next hidden (sent to the background or the screen locked), then again from
   the next such key (keys an on-screen keyboard or Android's volume and Back
@@ -91,8 +96,12 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   at 280 px (very large text) Settings keeps its one-pane layout rather than
   break the word. A window under 480 px tall (a phone in landscape) is short:
   there each screen's labelled floating button ("New dance", "Edit") folds to
-  its icon, with the label as its tooltip. With Settings ▸ Appearance ▸
-  "Dance details beside the figures" on (off by default), a dance's page and
+  its icon, with the label as its tooltip and screen-reader name. It folds the
+  same way wherever the extended button, measured at the current text size and
+  language, would be wider than the space it floats in less the side insets
+  and its 16 px margin on each side (large text, a long translation, a narrow
+  pane; #3153). With Settings ▸ Appearance ▸ "Dance details beside the
+  figures" on (off by default), a dance's page and
   its editor split once the dance's own pane, not the window, is 1,000 px
   wide (#2231; `AppBreakpoints.sidePanel`). It syncs, so every device has
   the same choice; a pane under 1,000 px stays one column.
@@ -346,6 +355,11 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 - Autosave drafts; explicit save commits; undo history.
 
 ### 4. Programs list & builder
+- List: the "this week" strip, the type chips, the count line and the rule
+  under them are the list's first item and scroll away with it; nothing above
+  the rows is pinned, so at large text they never take the list's room
+  (#3153). As one item, a screen reader counts the header once, before the
+  programs.
 - List: sort by title/recently-updated/event date; opens in the saved default
   sort and direction (Settings ▸ Defaults, added by issue #895 — Programs
   previously had none; the direction control by issue #1841, natural unless
@@ -479,8 +493,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   The manager (Settings ▸ Experimental ▸ Event rules ▸ Manage rules, also
   linked from Settings ▸ Program while on) is a full-screen list of rules
   (nickname over sentence, or sentence) with a **New rule…** FAB (folding
-  in a short window; while there is no rule the empty state carries the
-  button instead, and a failed read shows Try again, as in the other
+  in a short window or where its label won't fit; while there is no rule the
+  empty state carries the button instead, and a failed read shows Try again, as in the other
   managers), delete with Undo, and reordering by a drag handle and Move up / Move down (#2341); the
   editor picks a saved search (dropdown), At most / At least / None
   (segmented), a count, the scope (radios), and an optional nickname, with
@@ -546,8 +560,21 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   labelled by its name, which takes phrase labels and flags repeats like a
   built-in move (#1023); otherwise its uses are in the custom column. The control is editor-owned,
   survives Matrix/Build switches and window resizing, resets when the editor
-  closes, and does not affect PDF output or the legend.
+  closes, and does not affect PDF output or the legend. The legend is not
+  pinned: it heads the matrix's scroll in both layouts (a `NestedScrollView`
+  header), so a drag scrolls it away before the matrix moves. Pinned, at
+  3.12x text it was taller than a 375x667 phone's Matrix tab with a
+  notes-only dance in the program, and left the compact view no room (#3152
+  F-18).
+- Build and Matrix tabs: icon above label while the label's line fits under
+  the icon in Material's fixed 72 dp tab (to about 2.3x text); beyond that,
+  label only, each tab grown to its label with 13 dp above and below. Where a
+  label is wider than its half of the bar, the bar scrolls (`isScrollable`,
+  start-aligned) rather than fading the label. Keys, order and screen-reader
+  names are the same either way (#3152 F-19).
 - Header: event date/venue/notes; duplicate program; print/export (PDF, text);
+  the event date and its Set date/Change button share a line when they fit,
+  and the button drops below the date when they don't (#3152 F-17);
   "mark performed" stamps performedAt on called slots (feeds calling history).
 
 ### 5. Performance mode

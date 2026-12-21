@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart' show listEquals;
@@ -4188,6 +4189,70 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     return choice == DiscardChangesChoice.discard;
   }
 
+  /// The Build and Matrix tabs (#3152 F-19). Each shows its icon above its
+  /// label while the label's line fits under the icon in the fixed 72 dp tab
+  /// that Material gives an icon-and-text tab. When it doesn't (from about
+  /// 2.3x text), the icons go and each tab grows to fit its label, with the
+  /// same 13 dp above and below it as at 1x, so the label is not cut by the
+  /// bar or crossed by the selected-tab underline. Without the icons the bar
+  /// is 26 dp shorter than an icon-and-label tab of that label, room the
+  /// matrix keeps. When a label is wider than its half of the bar, the bar
+  /// scrolls and each tab is as wide as its label, rather than fading the
+  /// label at the tab's edge.
+  TabBar _buildTabBar(AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final style =
+        TabBarTheme.of(context).labelStyle ?? theme.textTheme.titleSmall;
+    final direction = Directionality.of(context);
+    final labels = [l10n.programsBuildTab, l10n.programsMatrixTab];
+    var lineHeight = 0.0;
+    var widest = 0.0;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      lineHeight = math.max(lineHeight, painter.height);
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    // Material's icon-and-text tab is 72 dp: a 24 dp icon, its 2 dp margin
+    // (Material 3) and the label's line.
+    const iconTabHeight = 72.0, iconSize = 24.0, iconMargin = 2.0;
+    final withIcons = lineHeight <= iconTabHeight - iconSize - iconMargin;
+    // A text-only tab is 46 dp at 1x, 13 dp either side of a 20 dp line.
+    const textTabHeight = 46.0, textTabPadding = 26.0;
+    final height = withIcons
+        ? null
+        : math.max(textTabHeight, lineHeight + textTabPadding);
+    // The bar is the window's width (the builder is a full-screen route), and
+    // a fixed bar gives each tab an equal share less [kTabLabelPadding].
+    final share = MediaQuery.sizeOf(context).width / labels.length;
+    final scrolls = widest + kTabLabelPadding.horizontal > share;
+    return TabBar(
+      controller: _tabController,
+      isScrollable: scrolls,
+      tabAlignment: scrolls ? TabAlignment.start : null,
+      tabs: [
+        Tab(
+          key: const ValueKey('program-build-tab'),
+          icon: withIcons ? const Icon(Icons.list_alt_outlined) : null,
+          height: height,
+          text: labels[0],
+        ),
+        Tab(
+          key: const ValueKey('program-matrix-tab'),
+          icon: withIcons ? const Icon(Icons.grid_on_outlined) : null,
+          height: height,
+          text: labels[1],
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -4202,21 +4267,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     // a full-screen route, so the window width is the bar's width.
     final compact = MediaQuery.sizeOf(context).width < AppBreakpoints.compact;
     final foldsActions = hasPersistedProgram && _loadError == null && compact;
-    final tabBar = TabBar(
-      controller: _tabController,
-      tabs: [
-        Tab(
-          key: const ValueKey('program-build-tab'),
-          icon: const Icon(Icons.list_alt_outlined),
-          text: l10n.programsBuildTab,
-        ),
-        Tab(
-          key: const ValueKey('program-matrix-tab'),
-          icon: const Icon(Icons.grid_on_outlined),
-          text: l10n.programsMatrixTab,
-        ),
-      ],
-    );
+    final tabBar = _buildTabBar(l10n);
     final editor = AwaitablePopScope(
       // Back waits while a leaving action runs: that action pops or replaces
       // this route itself, and a second pop would take the route underneath.
@@ -4401,6 +4452,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       // the outer one is queued first.
       child: Focus(
         autofocus: !(widget.isNew && !hasPersistedProgram),
+        // Only a holder for shortcut keys: as a Tab stop it would cover the
+        // whole window and show no focus ring.
+        skipTraversal: true,
         child: editor,
       ),
     );
@@ -4497,13 +4551,18 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
         // The builder is always a full-screen route, so its own width is the
         // window's.
         final twoPane = constraints.maxWidth >= AppBreakpoints.split;
-        final editor = ExcludeFocus(
+        Widget editor = ExcludeFocus(
           excluding: _pickerImporting,
           child: IgnorePointer(
             ignoring: _pickerImporting,
             child: _buildEditorColumn(twoPane: twoPane),
           ),
         );
+        // Two panes side by side are two traversal groups: Tab finishes the
+        // editor (left) before the picker (right), and Shift+Tab reverses,
+        // instead of reading-order sorting both panes' controls into shared
+        // rows by height. Single-pane layouts keep their one flow.
+        if (twoPane) editor = FocusTraversalGroup(child: editor);
         if (!twoPane) {
           if (_previewPane != null) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -4522,7 +4581,9 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
         final left = _previewPane == _PreviewPane.editor
             ? Stack(
                 children: [
-                  Offstage(child: editor),
+                  // Offstage children can still take focus; keep Tab out of
+                  // the editor while the preview covers it.
+                  ExcludeFocus(child: Offstage(child: editor)),
                   Positioned.fill(child: _buildPreviewPane()),
                 ],
               )
@@ -4535,75 +4596,79 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
             const VerticalDivider(width: 1, thickness: 1),
             if (data != null)
               Expanded(
-                child: ExcludeFocus(
-                  excluding: _saving || _pickerImporting,
-                  child: IgnorePointer(
-                    ignoring: _saving || _pickerImporting,
-                    child: Stack(
-                      children: [
-                        Offstage(
-                          offstage: _previewPane == _PreviewPane.picker,
-                          child: Column(
-                            children: [
-                              _buildInsertionBanner(l10n),
-                              Expanded(
-                                child: CollectionPicker(
-                                  key: const ValueKey('inline-picker'),
-                                  data: data,
-                                  dialect: _dialect,
-                                  suggestionDialectForColumn:
-                                      _dialectForSuggestedColumn,
-                                  enrichment: _enrichment,
-                                  addedDanceCounts: _pickerCounts.value,
-                                  programContext: _pickerProgramContext(
-                                    _addPosition(),
+                child: FocusTraversalGroup(
+                  child: ExcludeFocus(
+                    excluding: _saving || _pickerImporting,
+                    child: IgnorePointer(
+                      ignoring: _saving || _pickerImporting,
+                      child: Stack(
+                        children: [
+                          Offstage(
+                            offstage: _previewPane == _PreviewPane.picker,
+                            child: Column(
+                              children: [
+                                _buildInsertionBanner(l10n),
+                                Expanded(
+                                  child: CollectionPicker(
+                                    key: const ValueKey('inline-picker'),
+                                    data: data,
+                                    dialect: _dialect,
+                                    suggestionDialectForColumn:
+                                        _dialectForSuggestedColumn,
+                                    enrichment: _enrichment,
+                                    addedDanceCounts: _pickerCounts.value,
+                                    programContext: _pickerProgramContext(
+                                      _addPosition(),
+                                    ),
+                                    eventRules: _pickerEventRules(),
+                                    onAddDance: _addDanceSlot,
+                                    onDanceImported: _rememberImportedDance,
+                                    onImportingChanged:
+                                        _setPickerImportActivity,
+                                    callersBoxOnline: widget.callersBoxOnline,
+                                    contraDbOnline: widget.contraDbOnline,
+                                    danceOverrides: _createdDances,
+                                    choreographerNamesOverride: {
+                                      for (final entry
+                                          in _createdChoreographers.entries)
+                                        entry.key: entry.value.name,
+                                    },
+                                    enableOnlineSearch: true,
+                                    onPreviewDanceStarted: (id) =>
+                                        _showSavedPreview(
+                                          id,
+                                          _PreviewPane.editor,
+                                          persistent: false,
+                                        ),
+                                    onPreviewDanceEnded: _endSavedPreview,
+                                    onViewDanceDetails: (id) =>
+                                        _showSavedPreview(
+                                          id,
+                                          _PreviewPane.editor,
+                                          persistent: true,
+                                        ),
+                                    onPreviewOnlineStarted: (result) =>
+                                        _showOnlinePreview(
+                                          result,
+                                          _PreviewPane.editor,
+                                          persistent: false,
+                                        ),
+                                    onPreviewOnlineEnded: _endOnlinePreview,
+                                    onViewOnlineDetails: (result) =>
+                                        _showOnlinePreview(
+                                          result,
+                                          _PreviewPane.editor,
+                                          persistent: true,
+                                        ),
                                   ),
-                                  eventRules: _pickerEventRules(),
-                                  onAddDance: _addDanceSlot,
-                                  onDanceImported: _rememberImportedDance,
-                                  onImportingChanged: _setPickerImportActivity,
-                                  callersBoxOnline: widget.callersBoxOnline,
-                                  contraDbOnline: widget.contraDbOnline,
-                                  danceOverrides: _createdDances,
-                                  choreographerNamesOverride: {
-                                    for (final entry
-                                        in _createdChoreographers.entries)
-                                      entry.key: entry.value.name,
-                                  },
-                                  enableOnlineSearch: true,
-                                  onPreviewDanceStarted: (id) =>
-                                      _showSavedPreview(
-                                        id,
-                                        _PreviewPane.editor,
-                                        persistent: false,
-                                      ),
-                                  onPreviewDanceEnded: _endSavedPreview,
-                                  onViewDanceDetails: (id) => _showSavedPreview(
-                                    id,
-                                    _PreviewPane.editor,
-                                    persistent: true,
-                                  ),
-                                  onPreviewOnlineStarted: (result) =>
-                                      _showOnlinePreview(
-                                        result,
-                                        _PreviewPane.editor,
-                                        persistent: false,
-                                      ),
-                                  onPreviewOnlineEnded: _endOnlinePreview,
-                                  onViewOnlineDetails: (result) =>
-                                      _showOnlinePreview(
-                                        result,
-                                        _PreviewPane.editor,
-                                        persistent: true,
-                                      ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        if (_previewPane == _PreviewPane.picker)
-                          Positioned.fill(child: _buildPreviewPane()),
-                      ],
+                          if (_previewPane == _PreviewPane.picker)
+                            Positioned.fill(child: _buildPreviewPane()),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -5608,31 +5673,49 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
             labelText: l10n.programsEventDateLabel,
             border: const OutlineInputBorder(),
           ),
-          child: Row(
+          // The date and its buttons share a line when they fit, and the
+          // buttons drop below the date when they don't (#3152 F-17): a Row
+          // with the date Expanded left it a few letters a line beside a
+          // button that cannot shrink, at large text or in a long locale.
+          // With one line, spaceBetween puts the buttons at the end, as the
+          // Row did; alone on their own line, it puts them at the start.
+          child: Wrap(
+            key: const ValueKey('event-date-layout'),
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(child: Text(dateLabel)),
-              TextButton.icon(
-                key: const ValueKey('pick-event-date'),
-                onPressed: _pickEventDate,
-                icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                label: Text(
-                  _eventDate == null
-                      ? l10n.programsSetDate
-                      : l10n.programsChangeDate,
-                ),
+              Text(dateLabel),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Flexible, so a label wider than the field wraps inside
+                  // the button rather than running past the field's edge.
+                  Flexible(
+                    child: TextButton.icon(
+                      key: const ValueKey('pick-event-date'),
+                      onPressed: _pickEventDate,
+                      icon: const Icon(Icons.calendar_today_outlined, size: 18),
+                      label: Text(
+                        _eventDate == null
+                            ? l10n.programsSetDate
+                            : l10n.programsChangeDate,
+                      ),
+                    ),
+                  ),
+                  if (_eventDate != null)
+                    IconButton(
+                      key: const ValueKey('clear-event-date'),
+                      tooltip: l10n.programsClearEventDate,
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        setState(() {
+                          _eventDate = null;
+                        });
+                        _markDirty();
+                      },
+                    ),
+                ],
               ),
-              if (_eventDate != null)
-                IconButton(
-                  key: const ValueKey('clear-event-date'),
-                  tooltip: l10n.programsClearEventDate,
-                  icon: const Icon(Icons.clear),
-                  onPressed: () {
-                    setState(() {
-                      _eventDate = null;
-                    });
-                    _markDirty();
-                  },
-                ),
             ],
           ),
         ),
