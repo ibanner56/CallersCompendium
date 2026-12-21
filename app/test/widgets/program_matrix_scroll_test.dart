@@ -94,20 +94,79 @@ void main() {
     expect(header.bottom, cell.bottom);
   });
 
-  testWidgets('and stays level when the window grows while at the end', (
-    tester,
-  ) async {
-    await pump(tester, const Size(1000, 500));
-    for (var i = 0; i < 20; i++) {
-      await tester.drag(body, const Offset(0, -200));
-      await tester.pumpAndSettle();
-    }
-    // Taller, but still too short for every row: the scroll position at
-    // the end moves back with the end.
-    await tester.binding.setSurfaceSize(const Size(1000, 560));
+  testWidgets('a wide table cut short by the legend keeps its sideways '
+      'scroll as the legend comes and goes', (tester) async {
+    // Seven move columns: more than fit beside the pinned columns at 620 dp.
+    final wide = buildProgramMatrix([
+      for (var i = 0; i < 6; i++)
+        Dance(
+          id: 'd$i',
+          title: 'Dance $i',
+          figures: [
+            for (final m in [
+              'swing',
+              'balance',
+              'allemande',
+              'chain',
+              'circle',
+              'petronella',
+            ])
+              testFigure(move: m, params: {'beats': 16}),
+          ],
+          createdAt: now,
+          updatedAt: now,
+        ),
+    ]);
+    // 200 dp tall: at rest the legend leaves the table less than its header
+    // strip and a row, and once it has gone the table has them.
+    await tester.binding.setSurfaceSize(const Size(620, 200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: Scaffold(
+          body: ProgramMatrixTable(
+            matrix: wide,
+            taxonomy: contraTaxonomy,
+            dialect: Dialect.canonical,
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    final (header, cell) = rowOf(tester, 'Dance 11');
-    expect(header.top, cell.top);
-    expect(header.bottom, cell.bottom);
+    final minHeight =
+        ProgramMatrixTable.columnHeaderHeightFor(tester.element(body)) +
+        1 +
+        ProgramMatrixTable.rowHeightFor(tester.element(body));
+    double sideways() => tester
+        .state<ScrollableState>(
+          find.descendant(of: body, matching: find.byType(Scrollable)).first,
+        )
+        .position
+        .pixels;
+    expect(
+      200 - tester.getRect(legend).bottom,
+      lessThan(minHeight),
+      reason: 'the legend cuts the table short at rest',
+    );
+
+    // Scroll the legend away, then the columns sideways.
+    await tester.dragFrom(const Offset(500, 100), const Offset(0, -120));
+    await tester.pumpAndSettle();
+    expect(legend.hitTestable(), findsNothing, reason: 'scrolled away');
+    final cells = tester.getRect(body).top + 8;
+    expect(cells, lessThan(200), reason: 'some cells are in view');
+    await tester.dragFrom(Offset(500, cells), const Offset(-100, 0));
+    await tester.pumpAndSettle();
+    final scrolled = sideways();
+    expect(scrolled, greaterThan(0));
+
+    // Bring the legend back: the table is cut short again, and its columns
+    // stay where they were.
+    await tester.dragFrom(Offset(500, cells), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(legend.hitTestable(), findsOneWidget);
+    expect(sideways(), scrolled, reason: 'the columns stay where they were');
   });
 }
