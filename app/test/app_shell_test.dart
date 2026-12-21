@@ -1264,7 +1264,13 @@ void main() {
     final repos = openTestRepositories();
     // Wide enough for the rail, about as tall as a landscape phone — the rail's
     // brand, search, destinations and Guide need more height than this.
-    await _pump(tester, repos, size: const Size(1000, 400));
+    // A desktop: on Android or iOS a short window scrolls Guide (#3159).
+    await _pump(
+      tester,
+      repos,
+      size: const Size(1000, 400),
+      theme: ThemeData(platform: TargetPlatform.windows),
+    );
 
     expect(tester.takeException(), isNull, reason: 'no RenderFlex overflow');
     final guide = find.byKey(const ValueKey('user-guide-button'));
@@ -1951,7 +1957,7 @@ void main() {
     }
 
     for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-      for (final scale in [1.0, 2.0]) {
+      for (final scale in [1.0, 2.0, 2.35, 2.76, 3.12]) {
         group('${platform.name} at 740 x 360, ${scale}x text', () {
           const size = Size(740, 360);
 
@@ -2009,6 +2015,7 @@ void main() {
               reached = inGuide(FocusManager.instance.primaryFocus);
             }
             expect(reached, isTrue, reason: 'Tab never reached Guide');
+            expect(guideInScroll, findsOneWidget);
             // The focus ring's control is scrolled fully into the window.
             final focusRect = FocusManager.instance.primaryFocus!.rect;
             expect(focusRect.top, greaterThanOrEqualTo(0));
@@ -2024,6 +2031,7 @@ void main() {
             await pumpRail(tester, size, platform, textScale: scale);
             await tester.drag(railScroll, const Offset(0, -2000));
             await tester.pumpAndSettle();
+            expect(guideInScroll, findsOneWidget);
             final node = tester.getSemantics(find.byKey(guideKey));
             expect(node.label, contains('Guide'));
             expect(node.flagsCollection.isButton, isTrue);
@@ -2047,6 +2055,7 @@ void main() {
         const Size(740, 360),
       ),
       ('macOS desktop, 740 x 360', TargetPlatform.macOS, const Size(740, 360)),
+      ('linux desktop, 740 x 360', TargetPlatform.linux, const Size(740, 360)),
       (
         'android, 740 x 480 (not short)',
         TargetPlatform.android,

@@ -597,9 +597,10 @@ class AppShellState extends State<AppShell> {
                         label: Text(_destinationLabel(l10n, d)),
                       ),
                   ],
-                  // Bottom-aligned Help affordance: the natural home for the
-                  // "User guide" destination on wide layouts. It reads as
-                  // selected while the guide is showing.
+                  // Help affordance: the natural home for the "User guide"
+                  // destination on wide layouts, pinned to the bottom (the
+                  // last scrolling item on a short phone, [guideScrolls]). It
+                  // reads as selected while the guide is showing.
                   trailing: Padding(
                     padding: const EdgeInsets.only(
                       top: AppSpacing.xs,
