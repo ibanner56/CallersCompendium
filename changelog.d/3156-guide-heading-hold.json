@@ -1,0 +1,9 @@
+{
+  "id": "3156-guide-heading-hold",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "In the User Guide, a heading you open from Find or a link now stays at the top of the guide while the screenshots above it load, instead of being pushed down out of sight. Scrolling yourself lets go of it straight away."
+    ]
+  }
+}
