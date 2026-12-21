@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -571,22 +573,26 @@ class _ProgramMatrixTableState extends State<ProgramMatrixTable> {
     // which grows as the legend scrolls away (#3152 F-18). At the largest
     // text sizes that can be less than the pinned header strip and a row:
     // the table then keeps that much, and what doesn't fit yet is cut off
-    // until the legend has scrolled out of the way.
+    // until the legend has scrolled out of the way. One widget shape at
+    // every height, so crossing the minimum mid-scroll keeps the table's
+    // state (its sideways scroll, the drag in progress) rather than
+    // rebuilding it.
     final minHeight =
         ProgramMatrixTable.columnHeaderHeightFor(context) +
         1 +
         ProgramMatrixTable.rowHeightFor(context);
     return LayoutBuilder(
-      builder: (context, constraints) => constraints.maxHeight >= minHeight
-          ? table
-          : ClipRect(
-              child: OverflowBox(
-                alignment: Alignment.topCenter,
-                minHeight: minHeight,
-                maxHeight: minHeight,
-                child: table,
-              ),
-            ),
+      builder: (context, constraints) {
+        final height = math.max(constraints.maxHeight, minHeight);
+        return ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topCenter,
+            minHeight: height,
+            maxHeight: height,
+            child: table,
+          ),
+        );
+      },
     );
   }
 
@@ -1492,9 +1498,9 @@ class _CompactMatrix extends StatelessWidget {
     }
 
     // The inner scroll of the table's NestedScrollView, so a drag scrolls
-    // the legend away first ([ProgramMatrixTable]'s build). `primary` is set
-    // because a vertical scroll view adopts the primary controller by
-    // itself only on mobile platforms.
+    // the legend away first ([ProgramMatrixTable]'s build). The scroll view
+    // would adopt that primary controller anyway (NestedScrollView offers it
+    // on every platform); `primary` says so.
     return SingleChildScrollView(
       primary: true,
       padding: const EdgeInsets.fromLTRB(

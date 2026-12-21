@@ -155,16 +155,21 @@ void main() {
     await tester.dragFrom(const Offset(500, 100), const Offset(0, -120));
     await tester.pumpAndSettle();
     expect(legend.hitTestable(), findsNothing, reason: 'scrolled away');
-    final cells = tester.getRect(body).top + 8;
-    expect(cells, lessThan(200), reason: 'some cells are in view');
-    await tester.dragFrom(Offset(500, cells), const Offset(-100, 0));
+    // Near the window's bottom: below the pinned header strip, on cells.
+    const cells = 190.0;
+    expect(
+      tester.getRect(find.text('partner swing')).bottom,
+      lessThan(cells),
+      reason: 'the header strip ends above it',
+    );
+    await tester.dragFrom(const Offset(500, cells), const Offset(-100, 0));
     await tester.pumpAndSettle();
     final scrolled = sideways();
     expect(scrolled, greaterThan(0));
 
     // Bring the legend back: the table is cut short again, and its columns
     // stay where they were.
-    await tester.dragFrom(Offset(500, cells), const Offset(0, 300));
+    await tester.dragFrom(const Offset(500, cells), const Offset(0, 300));
     await tester.pumpAndSettle();
     expect(legend.hitTestable(), findsOneWidget);
     expect(sideways(), scrolled, reason: 'the columns stay where they were');

@@ -373,7 +373,8 @@ void main() {
             ),
           );
         }
-        // Build comes before Matrix, on screen and in reading order.
+        // Build comes before Matrix on screen. (Reading and focus order are
+        // the TabBar's child order, which the change leaves as it was.)
         expect(
           tester.getRect(find.byKey(_buildTab)).left,
           lessThan(tester.getRect(find.byKey(_matrixTab)).left),

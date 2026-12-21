@@ -73,7 +73,7 @@
   </g>
   <!-- scroll region continues -->
   <rect x="20" y="338" width="1054" height="308" fill="none" stroke="#c0c0c0" stroke-width="1.5" stroke-dasharray="5 5"/>
-  <text class="s" x="470" y="500">scrolls both axes — headers stay pinned (linked ScrollControllers)</text>
+  <text class="s" x="470" y="500">scrolls both axes — headers stay pinned (mirrored scroll positions)</text>
   <text class="s" x="1040" y="360">→</text>
 
   <!-- legend -->
