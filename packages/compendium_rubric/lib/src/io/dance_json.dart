@@ -1335,10 +1335,12 @@ List<OperationInvocation> _pairHallRoundTrips(
     paired[index] = OperationInvocation(
       out.pairedWith(back),
       progression: paired[index].progression,
+      group: paired[index].group,
     );
     paired[index + 1] = OperationInvocation(
       back.asReturnLeg,
       progression: paired[index + 1].progression,
+      group: paired[index + 1].group,
     );
     index++;
   }
@@ -1379,9 +1381,12 @@ OperationInvocation _parseFigureAt(Object? raw, String path) {
     ),
   };
   if (_inFourFacingFour && _fourFacingFourInPlace.contains(move)) {
-    final beats = (raw['params'] as Map?)?['beats'];
+    final beats = switch (raw['params']) {
+      {'beats': final int beats} => beats,
+      _ => null,
+    };
     return OperationInvocation(
-      StandStill(beats: beats is int ? beats : 8),
+      StandStill(beats: beats ?? 8),
       progression: raw['progression'] == true,
       group: group,
     );

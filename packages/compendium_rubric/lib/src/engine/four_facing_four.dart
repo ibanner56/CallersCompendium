@@ -140,6 +140,12 @@ CompileResult compileFourFacingFour(
     }
   }
 
+  // Both lanes fold the same figures, so the first lane's unfinished holds
+  // stand for both.
+  warnings.addAll([
+    for (final index in folds.first.unfinished)
+      Warning(WarningKind.heldProgressionUnfinished, opIndex: index),
+  ]);
   final finished = [
     for (var side = 0; side < lanes.length; side++)
       (
@@ -182,13 +188,15 @@ CompileResult compileFourFacingFour(
     if (!_partnersTogether(lane)) {
       return Mismatch(actual: actual, expected: expected, warnings: warnings);
     }
-    final judged = judgeEnd(lane.state, laneExpected, warnings: warnings);
+    // Each lane's judgement adds what it noticed (a column offset, a couple
+    // changed over at an end) to the warnings already gathered.
+    final judged = judgeEnd(lane.state, laneExpected, warnings: [...warnings]);
     if (judged is! Compiled) {
       return Mismatch(actual: actual, expected: expected, warnings: warnings);
     }
-    warnings
-      ..clear()
-      ..addAll(judged.warnings);
+    for (final warning in judged.warnings.skip(warnings.length)) {
+      warnings.add(warning);
+    }
   }
   return Compiled(actual, warnings: warnings);
 }
@@ -555,17 +563,16 @@ Formation _couplesFacingOut(Formation lane) {
         continue;
       }
       final outward = row == band.topRow ? Facing.up : Facing.down;
+      // Only a couple facing in together turns out together; one already
+      // facing out, or one partner of it, is left as it stands.
+      if (pair.any((id) => lane.stateOf(id).facing == outward)) continue;
       for (final (id, other) in [(pair[0], pair[1]), (pair[1], pair[0])]) {
-        final state = lane.stateOf(id);
-        if (state.facing == outward) continue;
-        changes[id] = state.copyWith(
-          position: lane.stateOf(other).position,
-          facing: outward,
-        );
+        changes[id] = lane
+            .stateOf(id)
+            .copyWith(position: lane.stateOf(other).position, facing: outward);
       }
     }
   }
-  if (changes.length.isOdd) return lane;
   return lane.withUpdates(changes);
 }
 

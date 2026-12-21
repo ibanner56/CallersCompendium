@@ -1271,7 +1271,11 @@ BridgedDance bridgeCoreDance(
           if (eight)
             _inFourFacingFour({
               'move': figures[index].move,
-              'params': _recordParams(figures[index].params),
+              'params': {
+                ..._recordParams(figures[index].params),
+                'eighths': ?_circleEighths(figures[index]),
+                'endFacing': ?_swingNoteFacing(figures[index]),
+              },
               if (figures[index].progression ||
                   index == assumedAt ||
                   laterAt.contains(index))
@@ -1343,15 +1347,15 @@ Map<String, Object?> _inFourFacingFour(
   Map<String, Object?> record,
   core.Figure figure,
 ) {
-  final label = (figure.note ?? '').split(';').first.trim();
-  var group = _eightGroups.containsKey(label)
-      ? _eightGroups[label]
-      : label.isNotEmpty &&
-            label[0] == label[0].toUpperCase() &&
-            !label.startsWith('to ') &&
-            _bracketed(figure, label)
-      ? label
-      : null;
+  final label = _groupLabel(figure);
+  var group = _eightGroups.containsKey(label) ? _eightGroups[label] : label;
+  // A figure a container holds that names its own group ("[Ends] ... ||
+  // [Center four] ...") is not danced by each group of four: the container
+  // is deferred until such parts are danced each by its own dancers.
+  if (group == null &&
+      figure.subFigures.any((child) => _groupLabel(child) != null)) {
+    group = 'parts danced by different groups';
+  }
   final stated = record['params']! as Map<String, Object?>;
   // Plain neighbours are not the opposite neighbours each dancer faces, and
   // which dancers they are in a four-facing-four is not settled, so a figure
@@ -1426,11 +1430,22 @@ Map<String, Object?> _opposingNeighbours(Map<String, Object?> params) => {
     },
 };
 
-/// Whether [label] is a group the source line for [figure] wrote in
-/// brackets, rather than some other note the import kept first.
-bool _bracketed(core.Figure figure, String label) =>
-    RegExp(r'^[A-Z][A-Za-z +\-]*$').hasMatch(label) &&
-    !const {'Face', 'Along the set', 'Across the set'}.contains(label);
+/// The group [figure]'s note opens with, or `null` when it names none.
+///
+/// The import keeps a line's bracketed group as the first clause of the
+/// note, but it keeps other notes there too, so this reads a first clause
+/// as a group only when it is capitalised, as the groups are, and is not
+/// one of the other clauses written that way. It can still take another
+/// capitalised note for a group ("Opp R"); such a figure is deferred, not
+/// danced by the wrong dancers.
+String? _groupLabel(core.Figure figure) {
+  final label = (figure.note ?? '').split(';').first.trim();
+  if (!RegExp(r'^[A-Z][A-Za-z +\-]*$').hasMatch(label)) return null;
+  if (const {'Face', 'Along the set', 'Across the set'}.contains(label)) {
+    return null;
+  }
+  return label;
+}
 
 /// Whether [figure] is a half hey Caller's Box writes as "Hey 1/2 (…); face
 /// N2", which the import keeps as a half hey whose note ends with the clause

@@ -131,14 +131,32 @@ void main() {
       expect(end.stateOf(const DancerId(0, Role.lark)).col, greaterThan(2));
     });
 
+    test('keeps the dance\'s own warnings when it compiles', () {
+      final parsed = parseDance(_record([progress]));
+      final dance = (parsed as Ok<Dance, DanceParseError>).value;
+      final warned = Dance(
+        formation: dance.formation,
+        success: dance.success,
+        figures: dance.figures,
+        warnings: const [Warning(WarningKind.unrecognizedFormation)],
+      );
+      final result = compile(warned);
+      expect(result, isA<Compiled>(), reason: '$result');
+      expect(
+        result.warnings.map((warning) => warning.kind),
+        contains(WarningKind.unrecognizedFormation),
+      );
+    });
+
     test('refuses a set that did not progress', () {
       final result = _compile([_figure('stand_still')]);
       expect(result, isA<Mismatch>());
     });
 
     test('refuses partners left with each other\'s trail buddies', () {
-      // A quarter ring of eight leaves each lark beside the other couple's
-      // robin, which no group of four can read as a couple.
+      // A quarter ring of eight carries each 1s couple one place round,
+      // so both 1s couples of a hands eight end in one group of four, which
+      // no lane can read.
       final result = _compile([
         _figure(
           'circle',
@@ -152,6 +170,30 @@ void main() {
   });
 
   group('Caller\'s Box dances in four facing four', () {
+    test('defers a container whose parts name their own groups', () async {
+      final runs = await runCallersBoxPayload(
+        jsonEncode({
+          ..._constellation,
+          'phrases': [
+            {
+              'name': 'A1',
+              'figures': [
+                '(8) [Outer groups of four] Ladies chain to partner || '
+                    '[Inner groups of four] Right and left through with '
+                    'partner',
+                '(8) Partner swing',
+              ],
+            },
+          ],
+        }),
+      );
+      expect(
+        runs.single.outcome,
+        DanceOutcome.unsupported,
+        reason: '${runs.single.detail}',
+      );
+    });
+
     test('Constellation compiles, its couples swapping sides', () async {
       final runs = await runCallersBoxPayload(jsonEncode(_constellation));
       expect(

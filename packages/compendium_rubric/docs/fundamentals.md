@@ -2651,6 +2651,15 @@ every Four Facing Four start but the improper one (Sicilian circle, Tempest, dou
 turned ring). *(Agent's calls, until Hudson rules on the square and on what "neighbor", "along"
 and "across" name in this formation.)*
 
+A container whose parts name their own groups ("[Ends] … || [Center four] …") is deferred whole.
+
+**Known gaps** (not built yet): a group's "[with N2]" is not read, so such a figure is danced with
+the dancers' own hands eight; a figure by trail buddies or the centre four has no quarter turn, so
+a trail buddy swing from the start is refused, and its refusal names dancers by the centre view's
+own names (couple = row) rather than their own; a "Ladies chain to partner" after a chain along the
+set is still danced across; and the failure report gives a four-facing-four dance no step trace or
+mismatch class.
+
 ### 13.3 The quarter turn
 
 Two dancers side by side in a row of a group of four stand as close as two in a column do, but the
