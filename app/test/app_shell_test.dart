@@ -153,6 +153,37 @@ void main() {
     expect(find.text('Collection'), findsWidgets);
   });
 
+  // The shell's page-level Focus(autofocus: true) exists to receive shortcut
+  // keys. If Tab can land on it, that stop covers the whole window, and the
+  // focus ring layer (rightly) draws nothing for a node that size.
+  for (final size in const [Size(1280, 800), Size(390, 844)]) {
+    testWidgets('Tab never stops on a whole-window node: ${size.width.toInt()} '
+        'wide', (tester) async {
+      final repos = openTestRepositories();
+      await _pump(tester, repos, size: size);
+      final window = size.width * size.height;
+      final seen = <String>[];
+      for (var i = 0; i < 40; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        final node = FocusManager.instance.primaryFocus;
+        final box = node?.context?.findRenderObject();
+        if (node == null || node is FocusScopeNode || box is! RenderBox) {
+          continue;
+        }
+        seen.add('${node.context!.widget.runtimeType}');
+        expect(
+          box.size.width * box.size.height,
+          lessThan(window * 0.5),
+          reason:
+              'Tab stop $i is a ${node.context!.widget.runtimeType} '
+              'covering ${box.size}',
+        );
+      }
+      expect(seen, isNotEmpty);
+    });
+  }
+
   testWidgets('wide layout uses a NavigationRail', (tester) async {
     final repos = openTestRepositories();
     await _pump(tester, repos, size: const Size(1200, 900));

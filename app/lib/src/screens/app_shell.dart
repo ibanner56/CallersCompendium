@@ -457,7 +457,13 @@ class AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Focus(autofocus: true, child: _buildScaffold(context));
+    // skipTraversal: this Focus only receives shortcut keys; as a Tab stop it
+    // covers the whole window and shows no focus ring.
+    return Focus(
+      autofocus: true,
+      skipTraversal: true,
+      child: _buildScaffold(context),
+    );
   }
 
   Widget _buildScaffold(BuildContext context) {
