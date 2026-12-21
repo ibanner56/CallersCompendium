@@ -78,9 +78,14 @@ class SettingsSearchEntry {
   final List<String> groups;
 
   /// The heading Settings shows above the row in its pane (a `SectionHeader`
-  /// title), as an existing ARB string: null for a row that is itself a
-  /// heading, or that sits under none. A result names it after its section
+  /// title), as an existing ARB string. A result names it after its section
   /// where another row of that section reads the same ([resultSubtitle]).
+  ///
+  /// Set only for Collection's rows today, the one section where labels are
+  /// shared and a heading tells them apart; null everywhere else, including
+  /// rows that sit under a heading, and for a row that is itself a heading. A
+  /// new collision in another section needs its rows' headings added here:
+  /// `settings_screen_test.dart` fails until each pair reads apart.
   final String Function(AppLocalizations l10n)? heading;
 
   /// The row's own subtitle, as an existing ARB string, for a row that shares
