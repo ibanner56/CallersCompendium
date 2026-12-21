@@ -1,0 +1,623 @@
+{
+  "version": 2,
+  "keys": {
+    "contra": {
+      "allemande": {
+        "bare": "allemande(hand=right,travel=1.5,who=neighbors)",
+        "entry": "allemande(hand=right,travel=1.5,who=neighbors)"
+      },
+      "arch_and_dive": {
+        "bare": "arch_and_dive(who=twos)",
+        "entry": "arch_and_dive(who=twos)"
+      },
+      "balance": {
+        "bare": "balance(formation=unspecified,who=neighbors)",
+        "entry": "balance(formation=unspecified,who=neighbors)"
+      },
+      "balance_the_ring": {
+        "bare": "balance_the_ring",
+        "entry": "balance_the_ring"
+      },
+      "box_circulate": {
+        "bare": "box_circulate(who=role2s)",
+        "entry": "box_circulate(who=role2s)"
+      },
+      "box_the_gnat": {
+        "bare": "box_the_gnat(who=neighbors)",
+        "entry": "box_the_gnat(who=neighbors)"
+      },
+      "butterfly_whirl": {
+        "bare": "butterfly_whirl(direction=unspecified,who=unspecified)",
+        "entry": "butterfly_whirl(direction=unspecified,who=unspecified)"
+      },
+      "california_twirl": {
+        "bare": "california_twirl(who=partners)",
+        "entry": "california_twirl(who=partners)"
+      },
+      "cast": {
+        "bare": "cast(destination=unspecified,direction=unspecified,places=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "cast(destination=unspecified,direction=unspecified,places=unspecified,who=unspecified,whom=unspecified)"
+      },
+      "chain": {
+        "bare": "chain(hand=unspecified,where=across,who=role2s)",
+        "entry": "chain(hand=unspecified,where=across,who=role2s)"
+      },
+      "circle": {
+        "bare": "circle(direction=left,places=3)",
+        "entry": "circle(direction=left,places=3)"
+      },
+      "circular_hey": {
+        "bare": "circular_hey(changes=4,shoulder=right,where=across,who=neighbors)",
+        "entry": "circular_hey(changes=4,shoulder=right,where=across,who=neighbors)"
+      },
+      "contra_corners": {
+        "bare": "contra_corners(who=ones)",
+        "entry": "contra_corners(who=ones)"
+      },
+      "courtesy_turn": {
+        "bare": "courtesy_turn(direction=counterclockwise,endFacing=unspecified,who=partners,whom=unspecified)",
+        "entry": "courtesy_turn(direction=counterclockwise,endFacing=unspecified,who=partners,whom=unspecified)"
+      },
+      "cross_trails": {
+        "bare": "cross_trails(where=across,who=partners,who2=neighbors)",
+        "entry": "cross_trails(where=across,who=partners,who2=neighbors)"
+      },
+      "custom": {
+        "bare": null,
+        "entry": null
+      },
+      "do_si_do": {
+        "bare": "do_si_do(travel=1,who=neighbors)",
+        "entry": "do_si_do(travel=1,who=neighbors)"
+      },
+      "dolphin_hey": {
+        "bare": "dolphin_hey(shoulder=right,who=ones)",
+        "entry": "dolphin_hey(shoulder=right,who=ones)"
+      },
+      "down_the_hall": {
+        "bare": "down_the_hall(facing=forward,who=everyone)",
+        "entry": "down_the_hall(facing=forward,who=everyone)"
+      },
+      "facing_star": {
+        "bare": "facing_star(direction=clockwise,places=3,who=ones)",
+        "entry": "facing_star(direction=clockwise,places=3,who=ones)"
+      },
+      "figure_8": {
+        "bare": "figure_8(fraction=half,who=ones)",
+        "entry": "figure_8(fraction=half,who=ones)"
+      },
+      "form_a_long_wave": {
+        "bare": "form_a_long_wave(who=role2s)",
+        "entry": "form_a_long_wave(who=role2s)"
+      },
+      "form_long_waves": {
+        "bare": "form_long_waves(who=role1s)",
+        "entry": "form_long_waves(who=role1s)"
+      },
+      "form_short_waves": {
+        "bare": "form_short_waves",
+        "entry": "form_short_waves"
+      },
+      "forward_and_back": {
+        "bare": "long_lines",
+        "entry": "long_lines"
+      },
+      "gate": {
+        "bare": "gate(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "gate(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)"
+      },
+      "give_and_take": {
+        "bare": "give_and_take(who=role1s,whom=partners)",
+        "entry": "give_and_take(who=role1s,whom=partners)"
+      },
+      "grand_chain": {
+        "bare": "grand_chain(places=2,who=role2s)",
+        "entry": "grand_chain(places=2,who=role2s)"
+      },
+      "hand_cast": {
+        "bare": "hand_cast(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "hand_cast(direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)"
+      },
+      "hey": {
+        "bare": "hey(pass1=role2s,shoulder=right)",
+        "entry": "hey(pass1=role2s,shoulder=right)"
+      },
+      "hey_for_three": {
+        "bare": "hey_for_three(shoulder=right,who=twosrole2)",
+        "entry": "hey_for_three(shoulder=right,who=twosrole2)"
+      },
+      "long_lines": {
+        "bare": "long_lines",
+        "entry": "long_lines"
+      },
+      "mad_robin": {
+        "bare": "mad_robin(direction=unspecified,travel=1,who=role2s,whom=unspecified)",
+        "entry": "mad_robin(direction=unspecified,travel=1,who=role2s,whom=unspecified)"
+      },
+      "meltdown_swing": {
+        "bare": "swing(prefix=meltdown,who=partners)",
+        "entry": "swing(prefix=meltdown,who=partners)"
+      },
+      "orbit": {
+        "bare": "orbit(direction=clockwise,travel=0.5,who=role1s)",
+        "entry": "orbit(direction=clockwise,travel=0.5,who=role1s)"
+      },
+      "pass_by": {
+        "bare": "pass_by(who=neighbors)",
+        "entry": "pass_by(who=unspecified)"
+      },
+      "pass_the_ocean": {
+        "bare": "pass_the_ocean",
+        "entry": "pass_the_ocean"
+      },
+      "pass_through": {
+        "bare": "pass_through(where=along)",
+        "entry": "pass_through(where=unspecified)"
+      },
+      "petronella": {
+        "bare": "petronella",
+        "entry": "petronella"
+      },
+      "poussette": {
+        "bare": "poussette(direction=clockwise,fraction=half,who=role1s,whom=neighbors)",
+        "entry": "poussette(direction=clockwise,fraction=half,who=role1s,whom=neighbors)"
+      },
+      "promenade": {
+        "bare": "promenade(where=across,who=partners)",
+        "entry": "promenade(where=across,who=partners)"
+      },
+      "pull_by": {
+        "bare": "pull_by(hand=right,where=unspecified,who=unspecified)",
+        "entry": "pull_by(hand=right,where=unspecified,who=unspecified)"
+      },
+      "pull_by_dancers": {
+        "bare": "pull_by(hand=right,where=unspecified,who=neighbors)",
+        "entry": "pull_by(hand=right,where=unspecified,who=neighbors)"
+      },
+      "pull_by_direction": {
+        "bare": "pull_by(hand=right,where=along,who=unspecified)",
+        "entry": "pull_by(hand=right,where=along,who=unspecified)"
+      },
+      "revolving_door": {
+        "bare": "revolving_door(hand=right,who=role2s,whom=partners)",
+        "entry": "revolving_door(hand=right,who=role2s,whom=partners)"
+      },
+      "right_left_through": {
+        "bare": "right_left_through(where=across)",
+        "entry": "right_left_through(where=across)"
+      },
+      "roll_away": {
+        "bare": "roll_away(where=unspecified,who=role1s,whom=partners)",
+        "entry": "roll_away(where=unspecified,who=role1s,whom=partners)"
+      },
+      "rory_o_more": {
+        "bare": "rory_o_more(slide=right,who=everyone)",
+        "entry": "rory_o_more(slide=right,who=everyone)"
+      },
+      "see_saw": {
+        "bare": "do_si_do(travel=1,who=neighbors)",
+        "entry": "do_si_do(travel=1,who=neighbors)"
+      },
+      "shift": {
+        "bare": "shift(direction=left,who=role1s)",
+        "entry": "shift(direction=left,who=role1s)"
+      },
+      "shoulder_round": {
+        "bare": "shoulder_round(travel=1,who=neighbors)",
+        "entry": "shoulder_round(travel=1,who=neighbors)"
+      },
+      "slice": {
+        "bare": "slice(by=couple,return=straight,slice=left)",
+        "entry": "slice(by=couple,return=straight,slice=left)"
+      },
+      "slide_along_set": {
+        "bare": "slide_along_set(slide=left)",
+        "entry": "slide_along_set(slide=left)"
+      },
+      "square_through": {
+        "bare": "square_through(places=2,who=partners)",
+        "entry": "square_through(places=2,who=partners)"
+      },
+      "stand_still": {
+        "bare": "stand_still",
+        "entry": "stand_still"
+      },
+      "star": {
+        "bare": "star(hand=left,places=4)",
+        "entry": "star(hand=left,places=4)"
+      },
+      "star_promenade": {
+        "bare": "star_promenade(travel=0.5,who=role1s)",
+        "entry": "star_promenade(travel=0.5,who=role1s)"
+      },
+      "star_through": {
+        "bare": "star_through(who=partners)",
+        "entry": "star_through(who=partners)"
+      },
+      "starburst": {
+        "bare": "starburst(direction=counterclockwise,travel=1,who=role1s,whom=partners)",
+        "entry": "starburst(direction=counterclockwise,travel=1,who=role1s,whom=partners)"
+      },
+      "swat_the_flea": {
+        "bare": "box_the_gnat(who=neighbors)",
+        "entry": "box_the_gnat(who=neighbors)"
+      },
+      "swing": {
+        "bare": "swing(prefix=none,who=partners)",
+        "entry": "swing(prefix=none,who=partners)"
+      },
+      "trade_the_wave": {
+        "bare": "trade_the_wave",
+        "entry": "trade_the_wave"
+      },
+      "turn_alone": {
+        "bare": "turn_alone(who=everyone)",
+        "entry": "turn_alone(who=everyone)"
+      },
+      "turn_as_couples": {
+        "bare": "turn_as_couples(who=partners)",
+        "entry": "turn_as_couples(who=partners)"
+      },
+      "two_hand_turn": {
+        "bare": "two_hand_turn(travel=1,who=partners)",
+        "entry": "two_hand_turn(travel=1,who=partners)"
+      },
+      "up_the_hall": {
+        "bare": "up_the_hall(facing=forward,who=everyone)",
+        "entry": "up_the_hall(facing=forward,who=everyone)"
+      },
+      "zig_zag": {
+        "bare": "zig_zag(slide=left,who=partners)",
+        "entry": "zig_zag(slide=left,who=partners)"
+      }
+    },
+    "ecd": {
+      "ecd_arch": {
+        "bare": "ecd_arch(who=unspecified)",
+        "entry": "ecd_arch(who=everyone)"
+      },
+      "ecd_arm_turn": {
+        "bare": "ecd_arm_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=unspecified)",
+        "entry": "ecd_arm_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)"
+      },
+      "ecd_back_to_back": {
+        "bare": "ecd_back_to_back(destination=unspecified,shoulder=unspecified,travel=unspecified,where=unspecified,who=unspecified)",
+        "entry": "ecd_back_to_back(destination=unspecified,shoulder=unspecified,travel=unspecified,where=unspecified,who=everyone)"
+      },
+      "ecd_balance": {
+        "bare": "ecd_balance(formation=unspecified,hand=unspecified,where=unspecified,who=unspecified)",
+        "entry": "ecd_balance(formation=unspecified,hand=unspecified,where=unspecified,who=everyone)"
+      },
+      "ecd_balance_ring": {
+        "bare": "ecd_balance_ring",
+        "entry": "ecd_balance_ring"
+      },
+      "ecd_bend_line": {
+        "bare": "ecd_bend_line",
+        "entry": "ecd_bend_line"
+      },
+      "ecd_box_the_gnat": {
+        "bare": "ecd_box_the_gnat(balance=false,destination=unspecified,who=unspecified)",
+        "entry": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)"
+      },
+      "ecd_california_twirl": {
+        "bare": "ecd_california_twirl(destination=unspecified,who=unspecified)",
+        "entry": "ecd_california_twirl(destination=unspecified,who=everyone)"
+      },
+      "ecd_cast": {
+        "bare": "ecd_cast(destination=unspecified,direction=unspecified,places=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_cast(destination=unspecified,direction=unspecified,places=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_chain": {
+        "bare": "ecd_chain(destination=unspecified,hand=unspecified,open=false,where=unspecified,who=unspecified)",
+        "entry": "ecd_chain(destination=unspecified,hand=unspecified,open=false,where=unspecified,who=everyone)"
+      },
+      "ecd_change_places": {
+        "bare": "ecd_change_places(destination=unspecified,hand=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_change_places(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_chevron": {
+        "bare": "ecd_chevron(castShoulder=unspecified,destination=unspecified,shoulder=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_chevron(castShoulder=unspecified,destination=unspecified,shoulder=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_circle": {
+        "bare": "ecd_circle(destination=unspecified,direction=unspecified,places=unspecified,singleFile=false,who=unspecified)",
+        "entry": "ecd_circle(destination=unspecified,direction=unspecified,places=unspecified,singleFile=false,who=everyone)"
+      },
+      "ecd_circular_hey": {
+        "bare": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=unspecified,slow=false,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_circular_hey(changes=unspecified,destination=unspecified,shoulder=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_clap": {
+        "bare": "ecd_clap",
+        "entry": "ecd_clap"
+      },
+      "ecd_contra_corners": {
+        "bare": "ecd_contra_corners(destination=unspecified,who=unspecified)",
+        "entry": "ecd_contra_corners(destination=unspecified,who=everyone)"
+      },
+      "ecd_courtesy_turn": {
+        "bare": "ecd_courtesy_turn(destination=unspecified,direction=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_courtesy_turn(destination=unspecified,direction=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_cross": {
+        "bare": "ecd_cross(destination=unspecified,endFacing=unspecified,shoulder=unspecified,where=unspecified,who=unspecified)",
+        "entry": "ecd_cross(destination=unspecified,endFacing=unspecified,shoulder=unspecified,where=unspecified,who=everyone)"
+      },
+      "ecd_dolphin_hey": {
+        "bare": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_dolphin_hey(destination=unspecified,endFacing=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_face": {
+        "bare": "ecd_face(who=unspecified)",
+        "entry": "ecd_face(endFacing=up,who=everyone)"
+      },
+      "ecd_fall_back": {
+        "bare": "ecd_fall_back(destination=unspecified,distance=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_fall_back(destination=unspecified,distance=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_figure_eight": {
+        "bare": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_figure_eight(destination=unspecified,double=false,fraction=unspecified,lead=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_form_long_wave": {
+        "bare": "ecd_form_long_wave(balance=false,who=unspecified,whom=unspecified,whomHand=unspecified)",
+        "entry": "ecd_form_long_wave(balance=false,who=everyone,whom=unspecified,whomHand=unspecified)"
+      },
+      "ecd_form_short_wave": {
+        "bare": "ecd_form_short_wave(axis=unspecified,balance=false)",
+        "entry": "ecd_form_short_wave(axis=unspecified,balance=false)"
+      },
+      "ecd_forward_and_back": {
+        "bare": "ecd_forward_and_back(distance=double,formation=unspecified,goBack=false,where=unspecified,who=unspecified)",
+        "entry": "ecd_forward_and_back(distance=double,formation=unspecified,goBack=false,where=forward,who=everyone)"
+      },
+      "ecd_galop": {
+        "bare": "ecd_galop(destination=unspecified,goBack=false,where=unspecified,who=unspecified)",
+        "entry": "ecd_galop(destination=unspecified,goBack=false,where=unspecified,who=everyone)"
+      },
+      "ecd_gate": {
+        "bare": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_gate(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_grand_chain": {
+        "bare": "ecd_grand_chain(changes=unspecified,destination=unspecified,hand=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_grand_chain(changes=unspecified,destination=unspecified,hand=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_hand_cast": {
+        "bare": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_hand_cast(destination=unspecified,direction=unspecified,endFacing=unspecified,pair=unspecified,travel=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_hand_turn": {
+        "bare": "ecd_hand_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=unspecified)",
+        "entry": "ecd_hand_turn(destination=unspecified,endFacing=unspecified,hand=unspecified,travel=unspecified,who=everyone)"
+      },
+      "ecd_hey_for_five": {
+        "bare": "ecd_hey_for_five(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_hey_for_five(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_hey_for_four": {
+        "bare": "ecd_hey_for_four(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_hey_for_four(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_hey_for_six": {
+        "bare": "ecd_hey_for_six(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_hey_for_six(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_hey_for_three": {
+        "bare": "ecd_hey_for_three(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_hey_for_three(destination=unspecified,fraction=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_honor": {
+        "bare": "ecd_honor(who=unspecified,whom=unspecified)",
+        "entry": "ecd_honor(who=everyone,whom=unspecified)"
+      },
+      "ecd_lead": {
+        "bare": "ecd_lead(destination=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_lead(destination=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_mad_robin": {
+        "bare": "ecd_mad_robin(destination=unspecified,direction=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_mad_robin(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_mirror_hey": {
+        "bare": "ecd_mirror_hey(destination=unspecified,fraction=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_mirror_hey(destination=unspecified,fraction=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_orbit": {
+        "bare": "ecd_orbit(destination=unspecified,direction=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_orbit(destination=unspecified,direction=unspecified,travel=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_pass_through": {
+        "bare": "ecd_pass_through(destination=unspecified,shoulder=unspecified,where=unspecified,who=unspecified)",
+        "entry": "ecd_pass_through(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone)"
+      },
+      "ecd_petronella": {
+        "bare": "ecd_petronella(destination=unspecified,direction=unspecified,places=unspecified,who=unspecified)",
+        "entry": "ecd_petronella(destination=unspecified,direction=unspecified,places=unspecified,who=everyone)"
+      },
+      "ecd_poussette": {
+        "bare": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=unspecified,style=unspecified,switchPush=false,who=unspecified,whom=unspecified)",
+        "entry": "ecd_poussette(destination=unspecified,direction=unspecified,fraction=unspecified,style=unspecified,switchPush=false,who=everyone,whom=unspecified)"
+      },
+      "ecd_promenade": {
+        "bare": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=unspecified,places=unspecified,singleFile=false,where=unspecified,who=unspecified)",
+        "entry": "ecd_promenade(destination=unspecified,direction=unspecified,fraction=unspecified,places=unspecified,singleFile=false,where=unspecified,who=everyone)"
+      },
+      "ecd_pull_by": {
+        "bare": "ecd_pull_by(destination=unspecified,hand=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_pull_by(destination=unspecified,hand=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_right_left_through": {
+        "bare": "ecd_right_left_through(destination=unspecified,where=unspecified,who=unspecified,whom=unspecified,withHands=unspecified)",
+        "entry": "ecd_right_left_through(destination=unspecified,where=unspecified,who=everyone,whom=unspecified,withHands=unspecified)"
+      },
+      "ecd_rights_and_lefts": {
+        "bare": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=unspecified,slow=false,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_rights_and_lefts(changes=unspecified,destination=unspecified,hand=unspecified,slow=false,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_rollaway": {
+        "bare": "ecd_rollaway(destination=unspecified,halfSashay=false,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_rollaway(destination=unspecified,halfSashay=false,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_set": {
+        "bare": "ecd_set(direction=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_set(direction=right,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_set_and_link": {
+        "bare": "ecd_set_and_link",
+        "entry": "ecd_set_and_link"
+      },
+      "ecd_shoulder_round": {
+        "bare": "ecd_shoulder_round(destination=unspecified,shoulder=unspecified,travel=unspecified,who=unspecified)",
+        "entry": "ecd_shoulder_round(destination=unspecified,shoulder=unspecified,travel=unspecified,who=everyone)"
+      },
+      "ecd_siding": {
+        "bare": "ecd_siding(destination=unspecified,shoulder=unspecified,style=unspecified,where=unspecified,who=unspecified)",
+        "entry": "ecd_siding(destination=unspecified,shoulder=unspecified,style=unspecified,where=unspecified,who=everyone)"
+      },
+      "ecd_spiral": {
+        "bare": "ecd_spiral(destination=unspecified,direction=unspecified,inOut=unspecified,travel=unspecified,who=unspecified)",
+        "entry": "ecd_spiral(destination=unspecified,direction=unspecified,inOut=unspecified,travel=unspecified,who=everyone)"
+      },
+      "ecd_star": {
+        "bare": "ecd_star(destination=unspecified,hand=unspecified,places=unspecified,who=unspecified)",
+        "entry": "ecd_star(destination=unspecified,hand=unspecified,places=unspecified,who=everyone)"
+      },
+      "ecd_swat_the_flea": {
+        "bare": "ecd_box_the_gnat(balance=false,destination=unspecified,who=unspecified)",
+        "entry": "ecd_box_the_gnat(balance=false,destination=unspecified,who=everyone)"
+      },
+      "ecd_swing": {
+        "bare": "ecd_swing(destination=unspecified,endFacing=unspecified,who=unspecified)",
+        "entry": "ecd_swing(destination=unspecified,endFacing=unspecified,who=everyone)"
+      },
+      "ecd_tandem_reel": {
+        "bare": "ecd_tandem_reel(destination=unspecified,shoulder=unspecified,where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "ecd_tandem_reel(destination=unspecified,shoulder=unspecified,where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "ecd_turn_alone": {
+        "bare": "ecd_turn_alone(custom=,destination=unspecified,who=unspecified)",
+        "entry": "ecd_turn_alone(custom=,destination=unspecified,who=everyone)"
+      },
+      "ecd_turn_as_couples": {
+        "bare": "ecd_turn_as_couples(destination=unspecified,who=unspecified)",
+        "entry": "ecd_turn_as_couples(destination=unspecified,who=everyone)"
+      },
+      "ecd_turn_single": {
+        "bare": "ecd_turn_single(destination=unspecified,shoulder=unspecified,who=unspecified)",
+        "entry": "ecd_turn_single(destination=unspecified,shoulder=right,who=everyone)"
+      },
+      "ecd_two_hand_turn": {
+        "bare": "ecd_two_hand_turn(destination=unspecified,direction=unspecified,endFacing=unspecified,travel=unspecified,who=unspecified)",
+        "entry": "ecd_two_hand_turn(destination=unspecified,direction=unspecified,endFacing=unspecified,travel=unspecified,who=everyone)"
+      }
+    },
+    "square": {
+      "sq_allemande_left": {
+        "bare": "sq_hand_turn(hand=left,travel=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "sq_hand_turn(hand=left,travel=unspecified,who=everyone,whom=corners)"
+      },
+      "sq_allemande_right": {
+        "bare": "sq_hand_turn(hand=right,travel=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "sq_hand_turn(hand=right,travel=unspecified,who=everyone,whom=corners)"
+      },
+      "sq_backtrack": {
+        "bare": "sq_turn_alone(who=unspecified)",
+        "entry": "sq_turn_alone(who=everyone)"
+      },
+      "sq_balance": {
+        "bare": "sq_balance(where=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "sq_balance(where=unspecified,who=everyone,whom=unspecified)"
+      },
+      "sq_chain": {
+        "bare": "sq_chain(courtesy=unspecified,four=false,fraction=unspecified,where=unspecified,who=unspecified)",
+        "entry": "sq_chain(courtesy=unspecified,four=false,fraction=unspecified,where=unspecified,who=role2s)"
+      },
+      "sq_circle": {
+        "bare": "sq_circle(direction=unspecified,fraction=unspecified,size=unspecified,who=unspecified)",
+        "entry": "sq_circle(direction=left,fraction=unspecified,size=unspecified,who=everyone)"
+      },
+      "sq_do_si_do": {
+        "bare": "sq_do_si_do(travel=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "sq_do_si_do(travel=unspecified,who=everyone,whom=unspecified)"
+      },
+      "sq_face": {
+        "bare": "sq_face(direction=unspecified,who=unspecified)",
+        "entry": "sq_face(direction=unspecified,who=everyone)"
+      },
+      "sq_forward_and_back": {
+        "bare": "sq_forward_and_back(who=unspecified)",
+        "entry": "sq_forward_and_back(who=everyone)"
+      },
+      "sq_grand_square": {
+        "bare": "sq_grand_square(fraction=unspecified,reverse=false)",
+        "entry": "sq_grand_square(fraction=unspecified,reverse=false)"
+      },
+      "sq_hand_turn": {
+        "bare": "sq_hand_turn(hand=unspecified,travel=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "sq_hand_turn(hand=unspecified,travel=unspecified,who=everyone,whom=corners)"
+      },
+      "sq_hey": {
+        "bare": "sq_hey(shoulder=unspecified,where=unspecified,who=unspecified)",
+        "entry": "sq_hey(shoulder=unspecified,where=unspecified,who=everyone)"
+      },
+      "sq_lead": {
+        "bare": "sq_lead(direction=unspecified,who=unspecified)",
+        "entry": "sq_lead(direction=unspecified,who=everyone)"
+      },
+      "sq_pass_by": {
+        "bare": "sq_pass_by(shoulder=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "sq_pass_by(shoulder=unspecified,who=everyone,whom=unspecified)"
+      },
+      "sq_pass_through": {
+        "bare": "sq_pass_through(who=unspecified)",
+        "entry": "sq_pass_through(who=everyone)"
+      },
+      "sq_promenade": {
+        "bare": "sq_promenade(destination=unspecified,direction=counterclockwise,fraction=unspecified,variant=unspecified,who=unspecified)",
+        "entry": "sq_promenade(destination=unspecified,direction=counterclockwise,fraction=unspecified,variant=unspecified,who=everyone)"
+      },
+      "sq_pull_by": {
+        "bare": "sq_pull_by(hand=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "sq_pull_by(hand=unspecified,who=everyone,whom=unspecified)"
+      },
+      "sq_right_left_through": {
+        "bare": "sq_right_left_through(fullTurn=false,who=unspecified,whom=unspecified)",
+        "entry": "sq_right_left_through(fullTurn=false,who=everyone,whom=unspecified)"
+      },
+      "sq_see_saw": {
+        "bare": "sq_do_si_do(travel=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "sq_do_si_do(travel=unspecified,who=everyone,whom=unspecified)"
+      },
+      "sq_separate": {
+        "bare": "sq_separate(around=unspecified,into=unspecified,who=unspecified)",
+        "entry": "sq_separate(around=unspecified,into=unspecified,who=everyone)"
+      },
+      "sq_shoulder_round": {
+        "bare": "sq_shoulder_round(travel=unspecified,who=unspecified,whom=unspecified)",
+        "entry": "sq_shoulder_round(travel=unspecified,who=everyone,whom=unspecified)"
+      },
+      "sq_star": {
+        "bare": "sq_star(fraction=unspecified,hand=unspecified,size=unspecified,who=unspecified)",
+        "entry": "sq_star(fraction=unspecified,hand=unspecified,size=unspecified,who=everyone)"
+      },
+      "sq_sweep_a_quarter": {
+        "bare": "sq_sweep_a_quarter(who=unspecified)",
+        "entry": "sq_sweep_a_quarter(who=everyone)"
+      },
+      "sq_swing": {
+        "bare": "sq_swing(prefix=none,who=unspecified,whom=unspecified)",
+        "entry": "sq_swing(prefix=none,who=everyone,whom=partners)"
+      },
+      "sq_turn_alone": {
+        "bare": "sq_turn_alone(who=unspecified)",
+        "entry": "sq_turn_alone(who=everyone)"
+      },
+      "sq_u_turn_back": {
+        "bare": "sq_turn_alone(who=unspecified)",
+        "entry": "sq_turn_alone(who=everyone)"
+      }
+    }
+  }
+}
