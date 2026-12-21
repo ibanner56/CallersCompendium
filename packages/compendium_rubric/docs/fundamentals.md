@@ -2643,13 +2643,15 @@ eight, moves the dancers there, and splits them again by where they stand:
 | `trailBuddies` (a figure by trail buddies) | both of those, with the trail buddies as the couple |
 | `role1s` / `role2s` (a star by the men or women) | that role's four dancers turn around the cells they stand in, in ring order |
 
-Lines of four, a ring, or long lines going forward and back move no one (`stand_still`). An
-opposite neighbour is each lane's neighbour: the dancer each faces at the start. Plain
-"neighbours", and every other group ("[Heads]", "[Sides]", "[Ones]", the outer and inner groups of
-four, ...), are deferred. So are corners C1–C3, `grand_chain` and every other square figure, and
-every Four Facing Four start but the improper one (Sicilian circle, Tempest, double contra, a
-turned ring). *(Agent's calls, until Hudson rules on the square and on what "neighbor", "along"
-and "across" name in this formation.)*
+Lines of four, a ring, or long lines going forward and back move no one (`stand_still`). A
+neighbour, plain or opposite, is each lane's neighbour: the dancer sharing your column, whom you
+face at the start *(Hudson, 2026-12-21: "neighbor probably means the neighbor sharing a column with
+a given dancer, but it could also mean that dancer's same-role trail buddy")*. **Along** the set is
+up and down, between the rows, and **across** is left and right within a row *(Hudson,
+2026-12-21)*, which is what along and across already mean in a lane. Every other group
+("[Heads]", "[Sides]", "[Ones]", the outer and inner groups of four, ...) is deferred. So are
+corners C1–C3, `grand_chain` and every other square figure, and every Four Facing Four start but
+the improper one (Sicilian circle, Tempest, double contra, a turned ring) *(agent's calls)*.
 
 A container whose parts name their own groups ("[Ends] … || [Center four] …") is deferred whole.
 

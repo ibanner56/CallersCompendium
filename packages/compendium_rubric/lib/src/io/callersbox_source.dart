@@ -1336,9 +1336,9 @@ const Map<String, String?> _eightGroups = {
 };
 
 /// [record], a figure of a four-facing-four dance, as the compiler reads it
-/// (`docs/fundamentals.md` §13): with the group its note names, opposite
-/// neighbours as each group of four's neighbours (the dancer each faces at
-/// the start), and a figure by trail buddies danced by them as a couple.
+/// (`docs/fundamentals.md` §13): with the group its note names, neighbours
+/// and opposite neighbours both as each group of four's neighbours (the
+/// dancer sharing a column, whom each faces at the start), and a figure by trail buddies danced by them as a couple.
 ///
 /// A group this compiler does not dance (heads, sides, the ones, the outer
 /// groups of four, ...) is passed on as written, so the parse defers it
@@ -1356,12 +1356,10 @@ Map<String, Object?> _inFourFacingFour(
       figure.subFigures.any((child) => _groupLabel(child) != null)) {
     group = 'parts danced by different groups';
   }
-  final stated = record['params']! as Map<String, Object?>;
-  // Plain neighbours are not the opposite neighbours each dancer faces, and
-  // which dancers they are in a four-facing-four is not settled, so a figure
-  // naming them is deferred rather than read as either (agent's call).
-  if (_namesPlainNeighbours(stated)) group = 'neighbors';
-  final params = _opposingNeighbours(stated);
+  // Plain neighbours are the dancers sharing a column, the same dancers as
+  // the opposite neighbours each faces (Hudson, 2026-12-21: "neighbor
+  // probably means the neighbor sharing a column with a given dancer").
+  final params = _opposingNeighbours(record['params']! as Map<String, Object?>);
   if (params['who'] == 'trailBuddies' && group == null) {
     params['who'] = 'partners';
     group = 'trailBuddies';
@@ -1393,21 +1391,6 @@ Map<String, Object?> _inFourFacingFour(
   }
   return {...record, 'params': params, 'group': ?group};
 }
-
-/// Whether [params], or a figure a container in them holds, names plain
-/// neighbours.
-bool _namesPlainNeighbours(Map<String, Object?> params) => params.values.any(
-  (value) => switch (value) {
-    'neighbors' => true,
-    final List<Object?> children => children.any(
-      (child) =>
-          child is Map<String, Object?> &&
-          child['params'] is Map<String, Object?> &&
-          _namesPlainNeighbours(child['params']! as Map<String, Object?>),
-    ),
-    _ => false,
-  },
-);
 
 /// [params] with every opposite neighbour named as a neighbour, in the
 /// figures a container holds too.

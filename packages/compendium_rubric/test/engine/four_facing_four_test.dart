@@ -242,5 +242,35 @@ void main() {
         reason: '${runs.single.detail}',
       );
     });
+
+    test('reads plain neighbours as the dancer sharing a column', () async {
+      // Hudson, 2026-12-21: "neighbor probably means the neighbor sharing a
+      // column with a given dancer".
+      final runs = await runCallersBoxPayload(
+        jsonEncode({
+          ..._constellation,
+          'phrases': [
+            for (final phrase in _constellation['phrases']! as List<Object?>)
+              {
+                ...phrase! as Map<String, Object?>,
+                'figures': [
+                  for (final figure
+                      in (phrase as Map<String, Object?>)['figures']!
+                          as List<Object?>)
+                    (figure! as String).replaceAll(
+                      'Opposite neighbor',
+                      'Neighbor',
+                    ),
+                ],
+              },
+          ],
+        }),
+      );
+      expect(
+        runs.single.outcome,
+        DanceOutcome.compiled,
+        reason: '${runs.single.detail}',
+      );
+    });
   });
 }

@@ -13,7 +13,7 @@
   },
   "rubric": {
     "added": [
-      "`FormationType.fourFacingFour` (key `four_face_four`): each hands eight is danced as two Duple Improper groups of four side by side, with the centre column empty (`docs/fundamentals.md` §13). Figures for all eight, the centre four, the end four, trail buddies and the larks' or robins' star are danced across the hands eight; everything else is danced by each group of four. `OperationInvocation.group` (`EightGroup`) carries which, read from a figure's `group` key. A dance whose formation detail says \"Swap sides\" (`Dance.swapsSides`) must leave each couple on the other side of its row after an odd number of progressions; any other must leave it on its own side (`WarningKind.fourFacingFourSides`). Square figures, corners, plain neighbours and the Four Facing Four starts other than improper are deferred."
+      "`FormationType.fourFacingFour` (key `four_face_four`): each hands eight is danced as two Duple Improper groups of four side by side, with the centre column empty (`docs/fundamentals.md` §13). Figures for all eight, the centre four, the end four, trail buddies and the larks' or robins' star are danced across the hands eight; everything else is danced by each group of four. `OperationInvocation.group` (`EightGroup`) carries which, read from a figure's `group` key. A dance whose formation detail says \"Swap sides\" (`Dance.swapsSides`) must leave each couple on the other side of its row after an odd number of progressions; any other must leave it on its own side (`WarningKind.fourFacingFourSides`). A neighbour, plain or opposite, is the dancer sharing a column. Square figures, corners and the Four Facing Four starts other than improper are deferred."
     ]
   }
 }
