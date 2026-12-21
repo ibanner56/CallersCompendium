@@ -366,6 +366,11 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
       ? _tryUpgradeContainer(
           replacement,
           taxonomy,
+          // The sides of a `while` line are read as the line was: a half only
+          // a lending form reads ("twos siding") is borrowed here, not left
+          // for a second run (#3158).
+          borrowFor: borrowFor,
+          counterparts: counterparts,
           containerDepth: kMaxContainerDepth,
           meter: meter,
           timing: timing,
