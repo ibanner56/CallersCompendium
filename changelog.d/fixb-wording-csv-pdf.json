@@ -11,5 +11,13 @@
       "Perform's planned-time readout now reads \"planned 8 min (3 + 5)\" for walkthrough plus dance minutes, so it is no longer mistaken for a clock like \"3:5\" beside the Program and Slot timers.",
       "Searching All guides for \"alternate\" or \"alternates\" now finds the Alt entry in App terms and a new Alternates section in the Programs guide."
     ]
+  },
+  "core": {
+    "fixed": [
+      "CSV import reads a bare Becket formation as Becket (CW) with an info note, and a value kept in the calling notes records the column it came from."
+    ],
+    "added": [
+      "`ProgramMatrixExportLabels.legendNoFigures`, the matrix PDF's legend caption for the dash printed in a dance with no structured figures."
+    ]
   }
 }
