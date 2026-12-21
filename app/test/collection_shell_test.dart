@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:compendium_app/l10n/app_localizations_en.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/callersbox_online.dart';
+import 'package:compendium_app/src/data/collection_filter_scope.dart';
 import 'package:compendium_app/src/data/import_io.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/collection_shell.dart';
@@ -117,6 +118,7 @@ Future<void> _pumpShell(
   PublishedCollectionService? publishedCollectionService,
   CallersBoxOnline? callersBoxOnline,
   CollectionCommands? commands,
+  CollectionFilterController? filter,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -132,7 +134,12 @@ Future<void> _pumpShell(
       supportedLocales: testSupportedLocales,
       builder: (context, child) => RepositoriesScope(
         repositories: repos,
-        child: ActiveDialectScope(notifier: notifier, child: child!),
+        child: ActiveDialectScope(
+          notifier: notifier,
+          child: filter == null
+              ? child!
+              : CollectionFilterScope(controller: filter, child: child!),
+        ),
       ),
       home: CollectionShell(
         importPicker: importPicker,
@@ -1646,6 +1653,41 @@ void main() {
 
   // FIX-A (screenshot review, 2026-12-21): turning online search off took the
   // online results away but left the preview of one in the detail pane.
+  testWidgets('wide: following a tag out of online search clears the online '
+      'preview', (tester) async {
+    // Tag manager ▸ Show dances leaves online search too (FIX-A review).
+    final repos = openTestRepositories();
+    final filter = CollectionFilterController();
+    addTearDown(filter.dispose);
+    await _pumpShell(
+      tester,
+      repos,
+      size: const Size(1400, 900),
+      callersBoxOnline: _moneyMuskOnline(),
+      filter: filter,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('advanced-panel')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('online-search-enable')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Money Musk');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final row = find.byKey(const ValueKey('online-result-10600'));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
+
+    filter.filterByTag('t1');
+    await tester.pumpAndSettle();
+
+    expect(row, findsNothing);
+    expect(find.byKey(const ValueKey('import-dance')), findsNothing);
+  });
+
   testWidgets('wide: turning online search off clears the online preview', (
     tester,
   ) async {
