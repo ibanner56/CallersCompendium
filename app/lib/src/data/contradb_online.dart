@@ -351,7 +351,8 @@ class ContraDbOnline implements OnlineSearchService {
   /// [draft], attaching a synthetic ContraDB [Provenance] so the detail's
   /// provenance line shows the "via ContraDB" attribution (the pipeline only
   /// attaches provenance at commit, so the parsed dance carries none yet).
-  /// Mirrors [CallersBoxOnline]'s detail builder.
+  /// The draft's author names are shown as given, as they resolve to people
+  /// only at commit. Mirrors [CallersBoxOnline]'s detail builder.
   DanceDetailData _detailFor(StructuredDraft draft, {required DateTime now}) {
     final raw = draft.raw;
     final dance = draft.dance.copyWith(
@@ -365,7 +366,7 @@ class ContraDbOnline implements OnlineSearchService {
     );
     return DanceDetailData(
       dance: dance,
-      authorNames: const [],
+      authorNames: draft.authorNames,
       tagNames: const [],
       customFields: const [],
       relatedDanceTitles: const {},
