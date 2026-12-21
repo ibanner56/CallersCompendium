@@ -14,11 +14,11 @@ code to take part.
 
 ## What the beta is
 
-Caller's Compendium is complete for its first release and in **open beta**:
-anyone can download it, and callers are using it for real gigs today. The beta
-program is how we make sure it holds up everywhere callers work — at a noisy
-hall, on a tablet propped on a music stand, the night before a gig — before the
-first stable release and wider store availability.
+Anyone can download Caller's Compendium, and callers are using it for real gigs
+today. The beta program is how we make sure new versions hold up everywhere
+callers work — at a noisy hall, on a tablet propped on a music stand, the night
+before a gig — before they become stable releases. It also helps prepare the app
+for wider store availability.
 
 Taking part doesn't mean extra work. You call dances the way you already do,
 with the app in the mix, and tell us how it went.
@@ -114,9 +114,10 @@ both open like any other app.
   **open beta** — join straight from the public link, no invitation needed:
   <https://testflight.apple.com/join/REgW311w>. See
   [How to join](#how-to-join).
-- **Staying up to date:** every release during the beta is a beta release, so
-  turn on **Beta channel** in **Settings › Updates** if you want the app to tell
-  you when a new version is out. See
+- **Staying up to date:** **Beta channel** in **Settings › Updates** is off by
+  default, so the app tells you about stable releases only. Turn it on to hear
+  about betas too; if you turned it on earlier, it stays on until you turn it
+  off. See
   [Keeping the app up to date](../user/installation.md#keeping-the-app-up-to-date).
 
 Prefer to run from source, or want to help with the code? The
