@@ -93,9 +93,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   there each screen's labelled floating button ("New dance", "Edit") folds to
   its icon, with the label as its tooltip and screen-reader name. It folds the
   same way wherever the extended button, measured at the current text size and
-  language, would be wider than the space it floats in less its 16 px margin
-  on each side (large text, a long translation, a narrow pane; #3153). With Settings ▸ Appearance ▸
-  "Dance details beside the figures" on (off by default), a dance's page and
+  language, would be wider than the space it floats in less the side insets
+  and its 16 px margin on each side (large text, a long translation, a narrow
+  pane; #3153). With Settings ▸ Appearance ▸ "Dance details beside the
+  figures" on (off by default), a dance's page and
   its editor split once the dance's own pane, not the window, is 1,000 px
   wide (#2231; `AppBreakpoints.sidePanel`). It syncs, so every device has
   the same choice; a pane under 1,000 px stays one column.
@@ -486,8 +487,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   The manager (Settings ▸ Experimental ▸ Event rules ▸ Manage rules, also
   linked from Settings ▸ Program while on) is a full-screen list of rules
   (nickname over sentence, or sentence) with a **New rule…** FAB (folding
-  in a short window; while there is no rule the empty state carries the
-  button instead, and a failed read shows Try again, as in the other
+  in a short window or where its label won't fit; while there is no rule the
+  empty state carries the button instead, and a failed read shows Try again, as in the other
   managers), delete with Undo, and reordering by a drag handle and Move up / Move down (#2341); the
   editor picks a saved search (dropdown), At most / At least / None
   (segmented), a count, the scope (radios), and an optional nickname, with
