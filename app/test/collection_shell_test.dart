@@ -1685,9 +1685,12 @@ void main() {
     expect(find.byKey(const ValueKey('import-dance')), findsNothing);
     // Only the search field still says Money Musk: the pane does not.
     expect(
-      find.textContaining('Money Musk').evaluate().where(
-        (e) => e.findAncestorWidgetOfExactType<DanceListScreen>() == null,
-      ),
+      find
+          .textContaining('Money Musk')
+          .evaluate()
+          .where(
+            (e) => e.findAncestorWidgetOfExactType<DanceListScreen>() == null,
+          ),
       isEmpty,
     );
   });
