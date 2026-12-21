@@ -1523,6 +1523,10 @@ class _NoFiguresNote extends StatelessWidget {
   }
 }
 
+final RegExp _wrapsBetweenLetters = RegExp(
+  r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]',
+);
+
 /// A button label that wraps only between words (#3165).
 ///
 /// The label's width is fixed by the button's indent from the edge zones, but
@@ -1531,6 +1535,10 @@ class _NoFiguresNote extends StatelessWidget {
 /// This lowers the text scale just far enough for the longest word to fit, and
 /// never below the OS body size ([_OsTextScale] times the theme's body size):
 /// a word that still does not fit at that floor wraps as it would have.
+///
+/// It reads the width it is given through a [LayoutBuilder], so a parent that
+/// asks the button for its intrinsic size (`IntrinsicWidth`, a dry layout)
+/// would throw; none of the card's ancestors does.
 class _WholeWordsLabel extends StatelessWidget {
   const _WholeWordsLabel(this.text, {required this.style});
 
@@ -1540,7 +1548,15 @@ class _WholeWordsLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
-    final resolved = DefaultTextStyle.of(context).style.merge(style);
+    // What `Text` will draw: the system's bold-text setting widens the glyphs.
+    final resolved = DefaultTextStyle.of(context).style
+        .merge(style)
+        .merge(
+          MediaQuery.boldTextOf(context)
+              ? const TextStyle(fontWeight: FontWeight.bold)
+              : null,
+        );
+    final locale = Localizations.maybeLocaleOf(context);
     final direction = Directionality.of(context);
     final osScale = _OsTextScale.maybeOf(context);
     final body = Theme.of(context).textTheme.bodyLarge?.fontSize ?? 16;
@@ -1555,10 +1571,13 @@ class _WholeWordsLabel extends StatelessWidget {
           double longestWord(TextScaler s) {
             var widest = 0.0;
             for (final word in text.split(RegExp(r'\s+'))) {
-              if (word.isEmpty) continue;
+              // A script that may wrap between letters has no whole word to
+              // protect.
+              if (word.isEmpty || _wrapsBetweenLetters.hasMatch(word)) continue;
               final painter = TextPainter(
                 text: TextSpan(text: word, style: resolved),
                 textDirection: direction,
+                locale: locale,
                 textScaler: s,
               )..layout();
               widest = math.max(widest, painter.width);
