@@ -102,8 +102,9 @@ void main() {
       await tester.drag(body, const Offset(0, -200));
       await tester.pumpAndSettle();
     }
-    // Taller: the body's end comes up, and the scroll position with it.
-    await tester.binding.setSurfaceSize(const Size(1000, 700));
+    // Taller, but still too short for every row: the scroll position at
+    // the end moves back with the end.
+    await tester.binding.setSurfaceSize(const Size(1000, 560));
     await tester.pumpAndSettle();
     final (header, cell) = rowOf(tester, 'Dance 11');
     expect(header.top, cell.top);
