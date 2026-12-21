@@ -458,7 +458,6 @@ void main() {
     expect(find.textContaining('1916'), findsNothing);
   });
 
-
   testWidgets('re-importing an English dance from a contra source says it '
       'becomes contra and loses its Barnes reference and Starts improper '
       'mark', (tester) async {
