@@ -695,6 +695,10 @@ class _DanceListScreenState extends State<DanceListScreen>
         widget.selectedDanceId != _savedLeftOutId) {
       _savedLeftOutId = null;
     }
+    if (widget.selectedDanceId != oldWidget.selectedDanceId &&
+        widget.selectedDanceId != _pendingNotice?.id) {
+      _pendingNotice = null;
+    }
   }
 
   /// Reacts to an app-level tag request (issue #414) by adding the tag to the current search ([_applyExternalTagFilter]).
@@ -3338,6 +3342,13 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// stamps are whole seconds, so two quick saves can share one.
   Dance? _pendingAnnouncement;
 
+  /// The dance just saved, as read back after the save, whose visible notice
+  /// is still to be decided: [_settleSavedNotice] waits, as the announcement
+  /// does, for a search whose copy of the dance equals it. The search that
+  /// was current when the editor closed may predate the save and still list
+  /// the dance (FIX-A, 2026-12-21).
+  Dance? _pendingNotice;
+
   /// Bumped by each [revealDance], so a read-back that a later save overtook
   /// is dropped.
   int _announceGen = 0;
@@ -3348,6 +3359,7 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// dance left out that the save brought back.
   Future<void> _awaitSavedForAnnouncement(String danceId, int gen) async {
     _pendingAnnouncement = null;
+    _pendingNotice = null;
     final Dance? saved;
     try {
       saved = await _repos.dances.getById(danceId);
@@ -3358,7 +3370,26 @@ class _DanceListScreenState extends State<DanceListScreen>
     }
     if (!mounted || gen != _announceGen || saved == null) return;
     _pendingAnnouncement = saved;
+    _pendingNotice = saved;
+    _settleSavedNotice();
     _announceSavedLeftOutIfSettled();
+  }
+
+  /// Shows the notice for the dance just saved once the last finished search
+  /// has seen the save ([_pendingNotice]) and leaves the dance out, and drops
+  /// any reveal toward it. A search that lists it needs nothing more here:
+  /// [_settleRevealAfterSearch] has cleared the notice and scrolled to it.
+  void _settleSavedNotice() {
+    final pending = _pendingNotice;
+    if (pending == null || !mounted) return;
+    final known = _searchedData?.dancesById[pending.id];
+    if (known == null || known != pending) return;
+    _pendingNotice = null;
+    if (!_leftOutBySearch(pending.id)) return;
+    if (_revealId == pending.id) _cancelReveal();
+    if (_savedLeftOutId != pending.id) {
+      setState(() => _savedLeftOutId = pending.id);
+    }
   }
 
   /// Tells a screen reader that the dance just saved is not in these results
@@ -3391,6 +3422,13 @@ class _DanceListScreenState extends State<DanceListScreen>
     _revealGen++;
   }
 
+  /// The user moved on (picked a row): neither a pending reveal nor a notice
+  /// still to be decided applies.
+  void _dropSavedFollowUp() {
+    _cancelReveal();
+    _pendingNotice = null;
+  }
+
   /// Whether the last completed search knew of [danceId] and left it out.
   bool _leftOutBySearch(String danceId) =>
       (_searchedData?.dancesById.containsKey(danceId) ?? false) &&
@@ -3401,6 +3439,7 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// and starts the scroll if the dance is listed.
   void _onSearchCompletedForReveal() {
     _settleRevealAfterSearch();
+    _settleSavedNotice();
     _announceSavedLeftOutIfSettled();
   }
 
@@ -4772,11 +4811,12 @@ class _DanceListScreenState extends State<DanceListScreen>
           ? () {
               // The user picked a row: a pending reveal no longer applies,
               // nor does a notice about another dance.
-              _cancelReveal();
+              _dropSavedFollowUp();
               setState(() => _savedLeftOutId = null);
               widget.onSelectDance!(entry.dance.id);
             }
           : () {
+              _pendingNotice = null;
               setState(() => _savedLeftOutId = null);
               _pushDanceDetail(entry.dance.id);
             },
