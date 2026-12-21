@@ -13372,6 +13372,24 @@ abstract class AppLocalizations {
   /// **'A Becket direction wasn\'t recognized; defaulted to clockwise.'**
   String get importIssueDirectionUnmapped;
 
+  /// Import note on a spreadsheet (CSV) row: the formation said just 'Becket', with no clockwise or counterclockwise, so it was read as Becket (CW).
+  ///
+  /// In en, this message translates to:
+  /// **'A Becket formation didn\'t say which way it turns; read as clockwise (CW).'**
+  String get importIssueBecketAssumedClockwise;
+
+  /// Import note on a spreadsheet (CSV) row: a cell's value could not be read into the field its column was matched to, so it was added to the dance's calling notes instead of being dropped.
+  ///
+  /// In en, this message translates to:
+  /// **'A value didn\'t fit its field; it was kept in the calling notes.'**
+  String get importIssueCsvValueKeptInNotes;
+
+  /// Import note on a spreadsheet (CSV) row: the value in the numbered column could not be read into the field that column was matched to, so it was added to the dance's calling notes instead of being dropped. {column} is the column's position in the file, counting from 1.
+  ///
+  /// In en, this message translates to:
+  /// **'The value in column {column} didn\'t fit its field; it was kept in the calling notes.'**
+  String importIssueCsvValueKeptInNotesColumn(int column);
+
   /// Import note: a formation/start-type string couldn't be classified to a known formation and was kept as detail on the 'other' formation.
   ///
   /// In en, this message translates to:

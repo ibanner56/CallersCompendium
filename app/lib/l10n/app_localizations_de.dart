@@ -9203,6 +9203,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eine Becket-Richtung wurde nicht erkannt; Standard ist im Uhrzeigersinn.';
 
   @override
+  String get importIssueBecketAssumedClockwise =>
+      'Eine Becket-Formation nannte keine Drehrichtung; als Uhrzeigersinn (CW) gelesen.';
+
+  @override
+  String get importIssueCsvValueKeptInNotes =>
+      'Ein Wert passte nicht in sein Feld; er wurde in den Calling-Notizen behalten.';
+
+  @override
+  String importIssueCsvValueKeptInNotesColumn(int column) {
+    return 'Der Wert in Spalte $column passte nicht in sein Feld; er wurde in den Calling-Notizen behalten.';
+  }
+
+  @override
   String get importIssueFormationUnclassified =>
       'Eine Formation konnte nicht erkannt werden; als Detail bei „other“ beibehalten.';
 

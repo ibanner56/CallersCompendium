@@ -9240,6 +9240,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une direction Becket n’a pas été reconnue ; sens horaire par défaut.';
 
   @override
+  String get importIssueBecketAssumedClockwise =>
+      'Une formation Becket n’indiquait pas son sens de rotation ; lue comme sens horaire (CW).';
+
+  @override
+  String get importIssueCsvValueKeptInNotes =>
+      'Une valeur n’entrait pas dans son champ ; elle a été conservée dans les notes d’appel.';
+
+  @override
+  String importIssueCsvValueKeptInNotesColumn(int column) {
+    return 'La valeur de la colonne $column n’entrait pas dans son champ ; elle a été conservée dans les notes d’appel.';
+  }
+
+  @override
   String get importIssueFormationUnclassified =>
       'Une formation n’a pas pu être reconnue ; conservée comme détail sur « other ».';
 

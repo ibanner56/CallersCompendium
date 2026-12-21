@@ -3,7 +3,9 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "The spreadsheet (CSV) export dialogs no longer offer to \"share it with another app\" on Linux, where only Save is available."
+      "The spreadsheet (CSV) export dialogs no longer offer to \"share it with another app\" on Linux, where only Save is available.",
+      "A spreadsheet (CSV) row whose formation says just \"Becket\" now comes in as Becket (CW), with a note on the review row, instead of Improper.",
+      "When a spreadsheet (CSV) import keeps a value in the calling notes, the review row now says which column it was in."
     ]
   }
 }

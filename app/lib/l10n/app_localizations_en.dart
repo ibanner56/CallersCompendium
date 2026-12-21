@@ -9086,6 +9086,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'A Becket direction wasn\'t recognized; defaulted to clockwise.';
 
   @override
+  String get importIssueBecketAssumedClockwise =>
+      'A Becket formation didn\'t say which way it turns; read as clockwise (CW).';
+
+  @override
+  String get importIssueCsvValueKeptInNotes =>
+      'A value didn\'t fit its field; it was kept in the calling notes.';
+
+  @override
+  String importIssueCsvValueKeptInNotesColumn(int column) {
+    return 'The value in column $column didn\'t fit its field; it was kept in the calling notes.';
+  }
+
+  @override
   String get importIssueFormationUnclassified =>
       'A formation couldn\'t be recognized; kept as a detail on \"other\".';
 

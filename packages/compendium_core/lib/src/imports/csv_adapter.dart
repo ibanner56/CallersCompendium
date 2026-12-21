@@ -519,6 +519,9 @@ StructuredDraft csvRowToDraft(
         severity: ImportIssueSeverity.warning,
         code: kCsvValueKeptInNotes,
         message: 'column ${i + 1} value did not fit; kept in calling notes',
+        // The column number only: the value and the header are the sheet's
+        // own text, which an issue's data never carries.
+        data: {'column': i + 1},
       ),
     );
   }

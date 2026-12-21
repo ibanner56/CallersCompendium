@@ -9174,6 +9174,19 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een Becket-richting werd niet herkend; standaard met de klok mee.';
 
   @override
+  String get importIssueBecketAssumedClockwise =>
+      'Een Becket-formatie gaf geen draairichting aan; gelezen als met de klok mee (CW).';
+
+  @override
+  String get importIssueCsvValueKeptInNotes =>
+      'Een waarde paste niet in zijn veld; hij is bewaard in de callnotities.';
+
+  @override
+  String importIssueCsvValueKeptInNotesColumn(int column) {
+    return 'De waarde in kolom $column paste niet in zijn veld; hij is bewaard in de callnotities.';
+  }
+
+  @override
   String get importIssueFormationUnclassified =>
       'Een formatie kon niet worden herkend; bewaard als detail bij “other”.';
 

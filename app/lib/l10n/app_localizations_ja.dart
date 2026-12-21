@@ -8750,6 +8750,19 @@ class AppLocalizationsJa extends AppLocalizations {
       'Becketの方向を認識できませんでした。既定で時計回りにしました。';
 
   @override
+  String get importIssueBecketAssumedClockwise =>
+      'Becketのフォーメーションに回転方向の指定がなかったため、時計回り（CW）として読み込みました。';
+
+  @override
+  String get importIssueCsvValueKeptInNotes =>
+      '値がフィールドに合わなかったため、コーリングノートに残しました。';
+
+  @override
+  String importIssueCsvValueKeptInNotesColumn(int column) {
+    return '$column列目の値がフィールドに合わなかったため、コーリングノートに残しました。';
+  }
+
+  @override
   String get importIssueFormationUnclassified =>
       'フォーメーションを認識できませんでした。「other」の詳細として保持しました。';
 

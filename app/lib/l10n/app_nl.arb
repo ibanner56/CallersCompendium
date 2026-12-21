@@ -8806,6 +8806,18 @@
   "@importIssueDirectionUnmapped": {
     "x-sourceSha256": "055717da02ed80a5a6563dcf6ff6cdbbe571b4a6cadea1549b53c6d88c973d32"
   },
+  "importIssueBecketAssumedClockwise": "Een Becket-formatie gaf geen draairichting aan; gelezen als met de klok mee (CW).",
+  "@importIssueBecketAssumedClockwise": {
+    "x-sourceSha256": "70ddb797b49a1841c46de06daf699759b1aa7ee493bfc0b2b40a9002613bceb3"
+  },
+  "importIssueCsvValueKeptInNotes": "Een waarde paste niet in zijn veld; hij is bewaard in de callnotities.",
+  "@importIssueCsvValueKeptInNotes": {
+    "x-sourceSha256": "9b650ee997060aa050cd0956fa9cb10707d6fd6abc61ddafdd3640e0dc3a9858"
+  },
+  "importIssueCsvValueKeptInNotesColumn": "De waarde in kolom {column} paste niet in zijn veld; hij is bewaard in de callnotities.",
+  "@importIssueCsvValueKeptInNotesColumn": {
+    "x-sourceSha256": "021f1903f9d1ddde4f39472a765a2641d488ac265671e872db5b5e0744e2543c"
+  },
   "importIssueFormationUnclassified": "Een formatie kon niet worden herkend; bewaard als detail bij “other”.",
   "@importIssueFormationUnclassified": {
     "x-sourceSha256": "9993768e300f3db9c3c34ee3c47966b2d2dd58918ccf589aeaed899c7ec3b5e3"

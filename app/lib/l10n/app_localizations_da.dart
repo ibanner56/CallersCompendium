@@ -9131,6 +9131,19 @@ class AppLocalizationsDa extends AppLocalizations {
       'En Becket-retning blev ikke genkendt; standard er med uret.';
 
   @override
+  String get importIssueBecketAssumedClockwise =>
+      'En Becket-formation nævnte ikke drejeretningen; læst som med uret (CW).';
+
+  @override
+  String get importIssueCsvValueKeptInNotes =>
+      'En værdi passede ikke i sit felt; den blev beholdt i Kaldsnoter.';
+
+  @override
+  String importIssueCsvValueKeptInNotesColumn(int column) {
+    return 'Værdien i kolonne $column passede ikke i sit felt; den blev beholdt i Kaldsnoter.';
+  }
+
+  @override
   String get importIssueFormationUnclassified =>
       'En formation kunne ikke genkendes; bevaret som detalje på “other”.';
 

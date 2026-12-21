@@ -8806,6 +8806,18 @@
   "@importIssueDirectionUnmapped": {
     "x-sourceSha256": "055717da02ed80a5a6563dcf6ff6cdbbe571b4a6cadea1549b53c6d88c973d32"
   },
+  "importIssueBecketAssumedClockwise": "Une formation Becket n’indiquait pas son sens de rotation ; lue comme sens horaire (CW).",
+  "@importIssueBecketAssumedClockwise": {
+    "x-sourceSha256": "70ddb797b49a1841c46de06daf699759b1aa7ee493bfc0b2b40a9002613bceb3"
+  },
+  "importIssueCsvValueKeptInNotes": "Une valeur n’entrait pas dans son champ ; elle a été conservée dans les notes d’appel.",
+  "@importIssueCsvValueKeptInNotes": {
+    "x-sourceSha256": "9b650ee997060aa050cd0956fa9cb10707d6fd6abc61ddafdd3640e0dc3a9858"
+  },
+  "importIssueCsvValueKeptInNotesColumn": "La valeur de la colonne {column} n’entrait pas dans son champ ; elle a été conservée dans les notes d’appel.",
+  "@importIssueCsvValueKeptInNotesColumn": {
+    "x-sourceSha256": "021f1903f9d1ddde4f39472a765a2641d488ac265671e872db5b5e0744e2543c"
+  },
   "importIssueFormationUnclassified": "Une formation n’a pas pu être reconnue ; conservée comme détail sur « other ».",
   "@importIssueFormationUnclassified": {
     "x-sourceSha256": "9993768e300f3db9c3c34ee3c47966b2d2dd58918ccf589aeaed899c7ec3b5e3"
