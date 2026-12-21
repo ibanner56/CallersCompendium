@@ -4,6 +4,7 @@ import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/widgets/program_list_tile.dart';
 import 'package:compendium_app/src/widgets/weekday_header_strip.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -279,6 +280,35 @@ void main() {
       lessThan(stripTop),
       reason: 'the strip moves with the list',
     );
+  });
+
+  testWidgets('a screen reader counts the programs, not the header, as the '
+      "list's items", (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      await _seed(chips: true),
+      size: const Size(375, 667),
+      scale: 1,
+    );
+    // The list's scroll node: the one that reports a child count.
+    final counts = <int?>[];
+    void walk(SemanticsNode node) {
+      final data = node.getSemanticsData();
+      if (data.scrollChildCount != null) {
+        counts.add(data.scrollChildCount);
+        // The first built row is item 0: the header carries no index.
+        counts.add(data.scrollIndex);
+      }
+      node.visitChildren((SemanticsNode child) {
+        walk(child);
+        return true;
+      });
+    }
+
+    walk(tester.getSemantics(find.byType(ProgramsListScreen)));
+    expect(counts, [12, 0], reason: '[count, first index]: $counts');
+    semantics.dispose();
   });
 
   testWidgets('Tab reaches the chips before the program rows', (tester) async {

@@ -55,6 +55,8 @@ Future<void> _pump(
   required String label,
   String? semanticLabel,
   double height = _height,
+  EdgeInsets insets = EdgeInsets.zero,
+  bool boldText = false,
 }) async {
   final size = Size(width, height);
   addTearDown(() {
@@ -70,9 +72,12 @@ Future<void> _pump(
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(scale)),
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(scale),
+          padding: insets,
+          viewPadding: insets,
+          boldText: boldText,
+        ),
         child: child!,
       ),
       home: Builder(
@@ -167,6 +172,12 @@ void main() {
               // The visible label is the name; no tooltip repeats it, and
               // the whole label is on screen.
               expect(fab.tooltip, isNull, reason: where);
+              // Extended only where it fits with its margin on both sides.
+              expect(
+                rect.left,
+                greaterThanOrEqualTo(16 - 0.01),
+                reason: '$where keeps no margin at ${rect.left}',
+              );
               final shown = tester.getRect(find.text(text));
               expect(shown.left, greaterThanOrEqualTo(0), reason: where);
               expect(shown.right, lessThanOrEqualTo(width), reason: where);
@@ -212,6 +223,88 @@ void main() {
         }
       }
     }
+  });
+
+  testWidgets('at large text a label that fits keeps the extended button', (
+    tester,
+  ) async {
+    await loadBundledFonts(tester);
+    // "New program" is 244 dp wide at 2.0x and 285 dp at 2.35x.
+    for (final (width, scale) in [
+      (360.0, 2.0),
+      (393.0, 2.0),
+      (440.0, 2.0),
+      (440.0, 2.35),
+    ]) {
+      await _pump(
+        tester,
+        locale: const Locale('en'),
+        width: width,
+        scale: scale,
+        label: 'New program',
+      );
+      expect(
+        _fab(tester).isExtended,
+        isTrue,
+        reason: 'New program at ${width}dp, ${scale}x',
+      );
+    }
+  });
+
+  testWidgets('side insets narrow the room the button has', (tester) async {
+    await loadBundledFonts(tester);
+    // A tall window, so no short-window fold, with a 48 dp inset on each
+    // side (a landscape tablet's cutout or navigation). "Neuer
+    // Veranstaltungsort" at 2.0x is 393 dp: it fits 440 dp less the margins,
+    // but not less the insets too.
+    const insets = EdgeInsets.symmetric(horizontal: 48);
+    final l10n = await AppLocalizations.delegate.load(const Locale('de'));
+    await _pump(
+      tester,
+      locale: const Locale('de'),
+      width: 440,
+      scale: 2,
+      label: l10n.venueNew,
+      insets: insets,
+    );
+    final rect = tester.getRect(find.byKey(const ValueKey('fab')));
+    expect(rect.left, greaterThanOrEqualTo(insets.left), reason: '$rect');
+    expect(_fab(tester).isExtended, isFalse);
+    expect(_fab(tester).tooltip, l10n.venueNew);
+  });
+
+  testWidgets('Bold Text: the label is measured in the weight it is drawn in', (
+    tester,
+  ) async {
+    await loadBundledFonts(tester);
+    // A non-regression check, not a red-first guard: the app's label style
+    // is already bold, so Bold Text changes nothing today. It holds the
+    // measurement to the weight Text draws in, should the style lighten.
+    // "Nouveau programme" at 2.0x is 342.6 dp: just inside 375 dp less two
+    // 16 dp margins.
+    await _pump(
+      tester,
+      locale: const Locale('fr'),
+      width: 375,
+      scale: 2,
+      label: 'Nouveau programme',
+      boldText: true,
+    );
+    final rect = tester.getRect(find.byKey(const ValueKey('fab')));
+    expect(
+      rect.left,
+      greaterThanOrEqualTo(_fab(tester).isExtended ? 16 - 0.01 : 0),
+      reason: '$rect',
+    );
+    // Unbolded, the same label keeps the extended button.
+    await _pump(
+      tester,
+      locale: const Locale('fr'),
+      width: 375,
+      scale: 2,
+      label: 'Nouveau programme',
+    );
+    expect(_fab(tester).isExtended, isTrue);
   });
 
   testWidgets('a short window still folds the button at default text', (
