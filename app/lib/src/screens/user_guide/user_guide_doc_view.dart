@@ -69,7 +69,8 @@ class UserGuideDocView extends StatefulWidget {
   /// Called with the raw `href` of any tapped link.
   final ValueChanged<String> onTapLink;
 
-  /// The heading slug to scroll to once laid out, if any.
+  /// The heading slug to scroll to once laid out, if any. The heading is then
+  /// held at the top while late layout moves it, until the reader scrolls.
   final String? anchor;
 
   /// Bumped by the panel each time a link asks for an anchor, so following the
@@ -172,7 +173,8 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
   }
 
   /// Scrolls to [UserGuideDocView.anchor] after the frame that lays the guide
-  /// out, which is when the target heading's element first has a context.
+  /// out, which is when the target heading's element first has a context, and
+  /// pins it there as [_pinned].
   void _scheduleAnchorScroll() {
     final anchor = widget.anchor;
     if (anchor == null || anchor.isEmpty) return;
