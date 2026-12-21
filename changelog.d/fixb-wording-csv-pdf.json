@@ -6,7 +6,8 @@
       "The spreadsheet (CSV) export dialogs no longer offer to \"share it with another app\" on Linux, where only Save is available.",
       "A spreadsheet (CSV) row whose formation says just \"Becket\" now comes in as Becket (CW), with a note on the review row, instead of Improper.",
       "When a spreadsheet (CSV) import keeps a value in the calling notes, the review row now says which column it was in.",
-      "The Restore dialog now shows a small backup file's size in KB instead of \"0.0 MB\"."
+      "The Restore dialog now shows a small backup file's size in KB instead of \"0.0 MB\".",
+      "The exported programming matrix PDF now marks a dance with no structured figures with a dash in each of its cells and a legend entry, as the Matrix on screen does."
     ]
   }
 }

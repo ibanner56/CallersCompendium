@@ -813,8 +813,9 @@ Here is how to read it:
   a dash, explained in the legend as **No structured figures**, and screen
   readers say so instead of "not present". A dance with some figures is not
   marked, however few. On a narrow screen these dances are listed under their
-  own **No structured figures** heading. The exported matrix PDF does not
-  mark them.
+  own **No structured figures** heading. The exported matrix PDF marks them
+  the same way: a dash in each of the dance's cells, and the same legend
+  entry whenever the matrix has such a dance.
 - **Large text.** Rows and headers grow with your system text size. A title or
   move name that still doesn't fit ends in an ellipsis; press and hold it to
   read it in full. The legend sits above the matrix and scrolls away with it,
