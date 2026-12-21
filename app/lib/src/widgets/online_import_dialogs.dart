@@ -16,6 +16,10 @@ import '../theme/app_motion.dart';
 /// would replace the existing dance's figures with nothing, so it is not
 /// offered and a note says why.
 ///
+/// [existingDetails] is what told the existing dance apart where the user
+/// chose it among same-title dances ([showOnlineImportConfidentMatchDialog]),
+/// shown under the body so the question names that one ([_chosenDanceDetails]).
+///
 /// Shared by every interactive online-import surface ([DanceListScreen],
 /// [CollectionShell], [CollectionPicker] and the incoming-dance flow in
 /// `main.dart`) via [resolveAndImportOnline], so all use identical wording.
@@ -26,6 +30,7 @@ Future<DedupeResolution?> showOnlineImportVariationDialog(
   required String existingTitle,
   required String existingId,
   bool allowLink = true,
+  String? existingDetails,
 }) => showDialog<DedupeResolution>(
   context: context,
   builder: (ctx) => AlertDialog(
@@ -40,6 +45,7 @@ Future<DedupeResolution?> showOnlineImportVariationDialog(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.onlineImportVariationDialogBody(existingTitle)),
+          ?_chosenDanceDetails(ctx, l10n, existingDetails),
           const SizedBox(height: 8),
           Text(
             allowLink
@@ -109,7 +115,7 @@ Future<DedupeResolution?> showOnlineImportVariationDialog(
 ///
 /// [allowLink] is `false` for a record that brought no figures (both sides then
 /// compare as having none): "Same dance" is not offered, as in
-/// [showOnlineImportVariationDialog].
+/// [showOnlineImportVariationDialog]. [existingDetails] is shown as there.
 ///
 /// Returns the chosen [DedupeResolution], or `null` if the user cancelled.
 Future<DedupeResolution?> showOnlineImportCrossSourceDuplicateDialog(
@@ -118,6 +124,7 @@ Future<DedupeResolution?> showOnlineImportCrossSourceDuplicateDialog(
   required String existingTitle,
   required String existingId,
   bool allowLink = true,
+  String? existingDetails,
 }) => showDialog<DedupeResolution>(
   context: context,
   builder: (ctx) => AlertDialog(
@@ -132,6 +139,7 @@ Future<DedupeResolution?> showOnlineImportCrossSourceDuplicateDialog(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.onlineImportCrossSourceDuplicateDialogBody(existingTitle)),
+          ?_chosenDanceDetails(ctx, l10n, existingDetails),
           const SizedBox(height: 8),
           Text(
             allowLink
@@ -232,6 +240,29 @@ Future<DedupeResolution?> showOnlineImportPossibleMatchDialog(
   ),
   animationStyle: AppMotion.styleFor(context),
 );
+
+/// The line under a follow-up question's body that says which of several
+/// same-title dances the user chose: "The one you chose: By … · N figures ·
+/// From …", in the chooser's subtitle style. Null when there is nothing to
+/// say.
+Widget? _chosenDanceDetails(
+  BuildContext context,
+  AppLocalizations l10n,
+  String? details,
+) {
+  if (details == null) return null;
+  final theme = Theme.of(context);
+  return Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Text(
+      l10n.onlineImportChosenDanceDetails(details),
+      key: const ValueKey('online-import-chosen-dance-details'),
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    ),
+  );
+}
 
 /// The caller's answer to [showOnlineImportConfidentMatchDialog]: the dance
 /// chosen to compare the incoming one with, or, when [danceId] is null, a new
@@ -402,6 +433,7 @@ Future<OnlineImportResult?> resolveAndImportOnline(
   Future<OnlineImportResult?> askAbout(
     String existingId, {
     required bool identical,
+    String? details,
   }) async {
     final existingTitle =
         (await repos.dances.getById(existingId))?.title ?? first.title;
@@ -413,6 +445,7 @@ Future<OnlineImportResult?> resolveAndImportOnline(
             existingTitle: existingTitle,
             existingId: existingId,
             allowLink: allowLink,
+            existingDetails: details,
           )
         : await showOnlineImportVariationDialog(
             context,
@@ -420,6 +453,7 @@ Future<OnlineImportResult?> resolveAndImportOnline(
             existingTitle: existingTitle,
             existingId: existingId,
             allowLink: allowLink,
+            existingDetails: details,
           );
     if (resolution == null || !context.mounted) return null;
     return commit(resolution);
@@ -433,6 +467,9 @@ Future<OnlineImportResult?> resolveAndImportOnline(
     // Every candidate was deleted since the preview was planned: a new dance.
     if (titles.isEmpty) return commit(DedupeResolution.duplicate());
     final String targetId;
+    // What told the chosen dance apart in the chooser, for the question that
+    // follows to say which one was chosen. None without a chooser.
+    String? targetDetails;
     if (titles.length == 1) {
       // Deletions left one: ask about it as the single-match flow would.
       targetId = titles.keys.single;
@@ -473,6 +510,7 @@ Future<OnlineImportResult?> resolveAndImportOnline(
       final chosen = choice.danceId;
       if (chosen == null) return commit(DedupeResolution.duplicate());
       targetId = chosen;
+      targetDetails = importTargetDetails(l10n, facts[chosen]);
     }
     final comparison = await compareWithOnlineTarget(
       repos,
@@ -493,8 +531,16 @@ Future<OnlineImportResult?> resolveAndImportOnline(
       );
     }
     return switch (comparison) {
-      OnlineTargetComparison.differs => askAbout(targetId, identical: false),
-      OnlineTargetComparison.identical => askAbout(targetId, identical: true),
+      OnlineTargetComparison.differs => askAbout(
+        targetId,
+        identical: false,
+        details: targetDetails,
+      ),
+      OnlineTargetComparison.identical => askAbout(
+        targetId,
+        identical: true,
+        details: targetDetails,
+      ),
       // The only match left is a same-source re-import whose id drifted:
       // imported without asking, as with a single match.
       OnlineTargetComparison.identicalSameSource when titles.length == 1 =>
@@ -504,6 +550,7 @@ Future<OnlineImportResult?> resolveAndImportOnline(
       OnlineTargetComparison.identicalSameSource => askAbout(
         targetId,
         identical: true,
+        details: targetDetails,
       ),
     };
   }

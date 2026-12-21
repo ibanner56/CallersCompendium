@@ -8153,6 +8153,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'Du har allerede denne dans';
 
   @override
+  String onlineImportChosenDanceDetails(String details) {
+    return 'Den dans, du valgte: $details';
+  }
+
+  @override
   String onlineImportCrossSourceDuplicateDialogBody(String existingTitle) {
     return 'Din samling har allerede „$existingTitle“. Begge versioner har den samme rækkefølge af bevægelser.';
   }

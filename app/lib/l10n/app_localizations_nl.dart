@@ -8192,6 +8192,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je hebt deze dans al';
 
   @override
+  String onlineImportChosenDanceDetails(String details) {
+    return 'De dans die je koos: $details';
+  }
+
+  @override
   String onlineImportCrossSourceDuplicateDialogBody(String existingTitle) {
     return 'Je collectie bevat “$existingTitle” al. Beide versies hebben dezelfde volgorde van moves.';
   }

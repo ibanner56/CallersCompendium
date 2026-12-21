@@ -14,6 +14,7 @@ import 'package:compendium_app/src/widgets/online_import_dialogs.dart';
 import 'package:compendium_app/src/widgets/online_import_snack_bar.dart';
 
 import '../support/l10n_harness.dart';
+import '../support/real_fonts.dart';
 import '../support/screen_size.dart';
 import '../support/test_repositories.dart';
 import '../support/text_scale.dart';
@@ -855,6 +856,31 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(
+        find.text(
+          'The one you chose: By Chris Weiler · 3 figures · From ContraDB',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('at 2x text on a 360 dp phone the question naming the chosen '
+        'dance wraps without overflow', (tester) async {
+      // Real glyph widths: the test font's full-em boxes stack the chooser's
+      // buttons over its rows at this size.
+      await loadBundledFonts(tester);
+      await pump(tester, size: const Size(360, 740), textScale: 2);
+      await tester.ensureVisible(option('other'));
+      await tester.pumpAndSettle();
+      await tester.tap(option('other'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byKey(const ValueKey('online-import-variation-dialog')),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(find.byKey(chosen));
       expect(
         find.text(
           'The one you chose: By Chris Weiler · 3 figures · From ContraDB',

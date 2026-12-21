@@ -12100,6 +12100,12 @@ abstract class AppLocalizations {
   /// **'You already have this dance'**
   String get onlineImportCrossSourceDuplicateDialogTitle;
 
+  /// Line in the online-import question asked after the user chose one of several same-title dances in "Which of your dances is this?", saying which one they chose. details is the line that told it apart in that list: author, figure count and source joined by " · ", e.g. "By Chris Weiler · 3 figures · From ContraDB". It is built from other localized strings.
+  ///
+  /// In en, this message translates to:
+  /// **'The one you chose: {details}'**
+  String onlineImportChosenDanceDetails(String details);
+
   /// Body text in the resolution dialog for a duplicate with canonically identical figures (same moves and order; beats and notes may differ), shown when the existing dance came from a different source (issue #811) or was entered by hand (INTAKE-5), so it names no source. existingTitle is an untrusted local value rendered as plain text.
   ///
   /// In en, this message translates to:

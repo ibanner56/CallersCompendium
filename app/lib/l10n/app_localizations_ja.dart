@@ -7817,6 +7817,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onlineImportCrossSourceDuplicateDialogTitle => 'このダンスはすでにあります';
 
   @override
+  String onlineImportChosenDanceDetails(String details) {
+    return '選んだダンス: $details';
+  }
+
+  @override
   String onlineImportCrossSourceDuplicateDialogBody(String existingTitle) {
     return 'コレクションにはすでに「$existingTitle」があります。どちらのバージョンもムーブの並びは同じです。';
   }
