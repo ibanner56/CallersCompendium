@@ -43,17 +43,29 @@ import '../test_package_root.dart';
 ///   Mad Robin's `double`, an ECD set to one side, an ECD end facing left
 ///   unstated.
 ///
-/// All are built from the taxonomy alone, in a fixed order, so they are
-/// deterministic. They state one param at a time, so the rules that need a
+/// **Pinned by figure, not by recipe.** The baseline records each move's
+/// entry params once, and each representative's label says what it states
+/// on top of them, so every pinned representative is a fixed figure. The
+/// test rebuilds that figure from the baseline and checks its key, whatever
+/// the taxonomy now seeds. A change to what the editor seeds (an
+/// `entryDefault`) changes no stored figure, so it changes no pinned key:
+/// the new seeded figures are reported as not pinned, and regenerating
+/// re-bases the move on them. A change to a `defaultValue` changes what an
+/// unstated param means, so it changes the key of `bare` (and of any pinned
+/// figure that leaves the param out) and fails.
+///
+/// The figures are built from the taxonomy alone, in a fixed order, so they
+/// are deterministic. They state one param at a time, so the rules that need a
 /// second param stated are **not** pinned: an `other` fraction's amount, a
 /// `custom` formation's words, an ECD destination's place or words, an ECD
 /// end facing's dancer or words, a mirror's stated center, and an ECD double
 /// figure eight's crosses and casts. A key change there goes unseen here.
 ///
-/// A `stated:` probe that stops being built (its value left the vocabulary,
-/// or the taxonomy now rejects it) is not a key change, and regenerating
-/// drops it; the keys of `bare` and `entry`, and of every probe still built,
-/// are what is pinned.
+/// A pinned figure is checked even when the taxonomy no longer builds or
+/// accepts it (its value left the vocabulary, or the move no longer seeds
+/// it): a figure stored before still has that key. Regenerating, which
+/// first checks every pinned figure, then records what the taxonomy builds
+/// now, so it drops such a figure.
 ///
 /// **Regenerating the baseline** ([_baselinePath]) is a deliberate step:
 ///
@@ -65,10 +77,11 @@ import '../test_package_root.dart';
 /// It is allowed only (a) together with a bump of
 /// [kFigureSnippetSignatureVersion] and a key migration in
 /// [migrateFigureSnippetSignature], or (b) to add a template that is new and
-/// so has no stored snippets. While the version is unchanged the regenerate
-/// run refuses to change or drop an existing key and writes only additions;
-/// after a bump it refuses unless [migrateFigureSnippetSignature] maps each
-/// changed key to its new one.
+/// so has no stored snippets, or to re-base a move whose seeded params
+/// changed. While the version is unchanged the regenerate run refuses if any
+/// pinned figure's key changed; after a bump it refuses unless
+/// [migrateFigureSnippetSignature] maps every pinned figure's key to its new
+/// one.
 const _baselinePath = 'test/snippet/fixtures/snippet_keys.json';
 
 /// The switch that re-records [_baselinePath]. Its own name, not the
@@ -86,7 +99,8 @@ const _howToChange =
     'then regenerate $_baselinePath with '
     '`$_updateVariable=1 dart test test/snippet/snippet_key_pin_test.dart`. '
     'Regenerating without a version bump is allowed only to add a template '
-    'that is new and has no stored snippets.';
+    'that is new and has no stored snippets, or to re-base a move whose '
+    'seeded (entry) params changed; it refuses while any pinned key differs.';
 
 /// The values of [candidates] that [spec] accepts, that differ from
 /// [current] and that are not [ParamVocab.unspecified], in order: values a
@@ -168,146 +182,215 @@ List<Object?> _statedValues(ParamSpec spec, Object? current) {
   };
 }
 
-/// The representative figures of [moveId] and the key each produces under
-/// [taxonomy], in a fixed order: `bare`, `entry`, then `stated:<param>=<value>`
-/// for each param in name order and each of its stated values that keeps the
-/// figure valid.
-Map<String, String?> _keysOf(Taxonomy taxonomy, String moveId) {
-  final entry = taxonomy.entryParams(moveId);
-  final keys = <String, String?>{
-    'bare': figureSnippetSignature(testFigure(move: moveId), taxonomy),
-    'entry': figureSnippetSignature(
-      testFigure(move: moveId, params: entry),
-      taxonomy,
+/// One move's pin: the params the editor seeded for it when it was
+/// recorded, and each representative's key by label.
+typedef _Pin = ({Map<String, Object?> entryParams, Map<String, String?> keys});
+
+/// Form name → move or alias ID → pin.
+typedef _Pins = Map<String, Map<String, _Pin>>;
+
+/// The taxonomy the dance editor keys a figure of [formName] with.
+Taxonomy _taxonomyOf(String formName) =>
+    shippedCounterparts.figureTaxonomy(DanceForm.values.byName(formName));
+
+/// A JSON value as a figure stores it: a list of dancers as `List<String>`.
+Object? _fromJson(Object? value) =>
+    value is List ? [for (final token in value) token! as String] : value;
+
+/// The params of the representative [label] of a move whose seeded params
+/// are [entry]: none for `bare`, [entry] for `entry`, and [entry] with one
+/// param stated for `stated:<param>=<json value>`.
+Map<String, Object?> _paramsOf(String label, Map<String, Object?> entry) {
+  if (label == 'bare') return const {};
+  if (label == 'entry') return entry;
+  final body = label.substring('stated:'.length);
+  final separator = body.indexOf('=');
+  return {
+    ...entry,
+    body.substring(0, separator): _fromJson(
+      jsonDecode(body.substring(separator + 1)),
     ),
   };
-  final def = taxonomy.resolve(moveId)!;
+}
+
+/// The key of [moveId] with [params] under [taxonomy], whether or not the
+/// taxonomy still accepts the figure: one stored before has that key all
+/// the same.
+String? _keyOf(Taxonomy taxonomy, String moveId, Map<String, Object?> params) =>
+    figureSnippetSignature(
+      invalidTestFigure(
+        move: moveId,
+        params: params,
+        reason: 'a pinned figure, keyed even if the taxonomy now rejects it',
+      ),
+      taxonomy,
+    );
+
+/// The labels of the representatives the taxonomy builds for [moveId] now,
+/// in a fixed order: `bare`, `entry`, then `stated:<param>=<value>` for each
+/// param in name order and each of its stated values that keeps the figure
+/// valid.
+List<String> _labelsOf(Taxonomy taxonomy, String moveId) {
+  final entry = taxonomy.entryParams(moveId);
   final effective = taxonomy.effectiveParams(
     testFigure(move: moveId, params: entry),
   );
+  final def = taxonomy.resolve(moveId)!;
+  final labels = ['bare', 'entry'];
   for (final name in def.params.keys.toList()..sort()) {
     for (final value in _statedValues(def.params[name]!, effective[name])) {
       // A probe the taxonomy rejects (a value the move's other params rule
-      // out) is not a figure anyone can store, so it pins nothing.
-      final Figure probe;
+      // out) is not a figure anyone can store, so it is not pinned.
       try {
-        probe = testFigure(move: moveId, params: {...entry, name: value});
+        testFigure(move: moveId, params: {...entry, name: value});
       } on StateError {
         continue;
       }
-      keys['stated:$name=${jsonEncode(value)}'] = figureSnippetSignature(
-        probe,
-        taxonomy,
-      );
+      labels.add('stated:$name=${jsonEncode(value)}');
     }
   }
-  return keys;
+  return labels;
 }
 
-/// Today's keys for every shipped template: form name → move or alias ID →
-/// representative → key (null for a figure with no shared-library key).
-Map<String, Map<String, Map<String, String?>>> _currentKeys() {
-  final result = <String, Map<String, Map<String, String?>>>{};
+/// What the taxonomy builds now for every shipped template, with its keys.
+_Pins _currentPins() {
+  final result = <String, Map<String, _Pin>>{};
   for (final form in DanceForm.values) {
     final own = shippedTaxonomies.ownTaxonomy(form);
     if (own == null) continue;
-    final taxonomy = shippedCounterparts.figureTaxonomy(form);
+    final taxonomy = _taxonomyOf(form.name);
     final ids = [...own.moves.keys, ...own.aliases.keys]..sort();
-    result[form.name] = {for (final id in ids) id: _keysOf(taxonomy, id)};
+    result[form.name] = {
+      for (final id in ids)
+        id: () {
+          final entry = taxonomy.entryParams(id);
+          return (
+            entryParams: entry,
+            keys: {
+              for (final label in _labelsOf(taxonomy, id))
+                label: _keyOf(taxonomy, id, _paramsOf(label, entry)),
+            },
+          );
+        }(),
+    };
   }
   return result;
 }
 
-Map<String, Map<String, Map<String, String?>>> _decodeKeys(Object? json) => {
+_Pins _decodePins(Object? json) => {
   for (final MapEntry(key: form, value: moves)
       in (json! as Map<String, Object?>).entries)
     form: {
-      for (final MapEntry(key: id, value: keys)
+      for (final MapEntry(key: id, value: pin)
           in (moves! as Map<String, Object?>).entries)
-        id: (keys! as Map<String, Object?>).cast<String, String?>(),
+        id: (
+          entryParams: {
+            for (final MapEntry(:key, :value)
+                in ((pin! as Map<String, Object?>)['entryParams']!
+                        as Map<String, Object?>)
+                    .entries)
+              key: _fromJson(value),
+          },
+          keys: ((pin as Map<String, Object?>)['keys']! as Map<String, Object?>)
+              .cast<String, String?>(),
+        ),
     },
 };
 
-/// Each pinned key [current] no longer produces, as `form/id/kind: old → new`
-/// (or `→ <not shipped>` when the template or representative is gone).
-List<String> _changedKeys(
-  Map<String, Map<String, Map<String, String?>>> pinned,
-  Map<String, Map<String, Map<String, String?>>> current,
-) {
-  final changed = <String>[];
+/// Every pinned figure, rebuilt from [pinned], with its recorded key and the
+/// key it has now (null for a form or move no longer shipped).
+Iterable<({String where, String? old, String? now})> _rebuilt(
+  _Pins pinned,
+) sync* {
   for (final MapEntry(key: form, value: moves) in pinned.entries) {
-    for (final MapEntry(key: id, value: keys) in moves.entries) {
-      for (final MapEntry(key: kind, value: old) in keys.entries) {
-        final now = current[form]?[id];
-        if (now == null) {
-          changed.add('$form/$id/$kind: $old → <template not shipped>');
-        } else if (!now.containsKey(kind)) {
-          // A `stated:` probe that is no longer built (its value left the
-          // vocabulary or moved past the cap, or the taxonomy now rejects
-          // it) is not a key change: the probe is gone, not its key.
-          if (!kind.startsWith('stated:')) {
-            changed.add('$form/$id/$kind: $old → <not produced>');
-          }
-        } else if (now[kind] != old) {
-          changed.add('$form/$id/$kind: $old → ${now[kind]}');
-        }
+    final shipped = DanceForm.values.any((f) => f.name == form);
+    final taxonomy = shipped ? _taxonomyOf(form) : null;
+    for (final MapEntry(key: id, value: pin) in moves.entries) {
+      for (final MapEntry(key: label, value: old) in pin.keys.entries) {
+        yield (
+          where: '$form/$id/$label',
+          old: old,
+          now: taxonomy == null
+              ? null
+              : _keyOf(taxonomy, id, _paramsOf(label, pin.entryParams)),
+        );
       }
     }
   }
-  return changed;
 }
 
-/// Each pinned key that [migrateFigureSnippetSignature] does not carry to
-/// its key in [current], as `form/id/kind: old → migrated (want new)`. Every
-/// key, not only a changed one: a stored library is migrated whole once its
-/// version differs, so a key that should stay must migrate to itself.
-List<String> _unmigratedKeys(
-  Map<String, Map<String, Map<String, String?>>> pinned,
-  Map<String, Map<String, Map<String, String?>>> current,
-) {
-  final unmigrated = <String>[];
-  for (final MapEntry(key: form, value: moves) in pinned.entries) {
-    for (final MapEntry(key: id, value: keys) in moves.entries) {
-      for (final MapEntry(key: kind, value: old) in keys.entries) {
-        final now = current[form]?[id]?[kind];
-        if (old == null || now == null) continue;
-        final migrated = migrateFigureSnippetSignature(old);
-        if (migrated != now) {
-          unmigrated.add('$form/$id/$kind: $old → $migrated (want $now)');
-        }
-      }
-    }
-  }
-  return unmigrated;
-}
-
-/// Each shipped template [pinned] has no entry for, as `form/id`.
-List<String> _unpinned(
-  Map<String, Map<String, Map<String, String?>>> pinned,
-  Map<String, Map<String, Map<String, String?>>> current,
-) => [
-  for (final MapEntry(key: form, value: moves) in current.entries)
-    for (final MapEntry(key: id, value: keys) in moves.entries)
-      for (final kind in keys.keys)
-        if (pinned[form]?[id]?.containsKey(kind) != true) '$form/$id/$kind',
+/// Each pinned figure whose key changed, as `form/id/label: old → new`.
+List<String> _changedKeys(_Pins pinned) => [
+  for (final r in _rebuilt(pinned))
+    if (r.now != r.old) '${r.where}: ${r.old} → ${r.now ?? '<no key>'}',
 ];
 
-String _encode(int version, Map<String, Object?> keys) =>
-    '${const JsonEncoder.withIndent('  ').convert({'version': version, 'keys': keys})}\n';
+/// Each pinned figure whose key [migrateFigureSnippetSignature] does not
+/// carry to its key now, as `form/id/label: old → migrated (want new)`.
+/// Every key, not only a changed one: a stored library is migrated whole once
+/// its version differs, so a key that should stay must migrate to itself.
+List<String> _unmigratedKeys(_Pins pinned) => [
+  for (final r in _rebuilt(pinned))
+    if (r.old case final old?)
+      if (r.now case final now?)
+        if (migrateFigureSnippetSignature(old) != now)
+          '${r.where}: $old → ${migrateFigureSnippetSignature(old)} '
+              '(want $now)',
+];
+
+/// Each representative the taxonomy builds now that [pinned] does not hold,
+/// as `form/id/label`, marked `(re-based)` where the move is pinned but its
+/// seeded params changed.
+List<String> _unpinned(_Pins pinned, _Pins current) {
+  final unpinned = <String>[];
+  for (final MapEntry(key: form, value: moves) in current.entries) {
+    for (final MapEntry(key: id, value: pin) in moves.entries) {
+      final old = pinned[form]?[id];
+      final sameEntry =
+          old != null &&
+          const DeepCollectionEquality().equals(
+            old.entryParams,
+            pin.entryParams,
+          );
+      for (final label in pin.keys.keys) {
+        final held =
+            old != null &&
+            old.keys.containsKey(label) &&
+            (label == 'bare' || sameEntry);
+        if (!held) {
+          unpinned.add(
+            '$form/$id/$label${old != null && !sameEntry && label != 'bare' ? ' (re-based)' : ''}',
+          );
+        }
+      }
+    }
+  }
+  return unpinned;
+}
+
+String _encode(int version, _Pins pins) =>
+    '${const JsonEncoder.withIndent('  ').convert({
+      'version': version,
+      'keys': {
+        for (final MapEntry(key: form, value: moves) in pins.entries) form: {
+            for (final MapEntry(key: id, value: pin) in moves.entries) id: {'entryParams': pin.entryParams, 'keys': pin.keys},
+          },
+      },
+    })}\n';
 
 void main() {
   test(
     'every shipped template keeps its pinned walkthrough-snippet key',
     () async {
       final file = File(p.join(await packageRootPath(), _baselinePath));
-      final current = _currentKeys();
+      final current = _currentPins();
 
       if (Platform.environment[_updateVariable] == '1') {
         final old = file.existsSync()
             ? jsonDecode(file.readAsStringSync()) as Map<String, Object?>
             : null;
         if (old != null && old['version'] != kFigureSnippetSignatureVersion) {
-          final unmigrated = _unmigratedKeys(_decodeKeys(old['keys']), current);
+          final unmigrated = _unmigratedKeys(_decodePins(old['keys']));
           expect(
             unmigrated,
             isEmpty,
@@ -319,7 +402,7 @@ void main() {
                 'orphaned. Add the migration first.\n$_howToChange',
           );
         } else if (old != null) {
-          final changed = _changedKeys(_decodeKeys(old['keys']), current);
+          final changed = _changedKeys(_decodePins(old['keys']));
           expect(
             changed,
             isEmpty,
@@ -336,7 +419,7 @@ void main() {
 
       final baseline =
           jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
-      final pinned = _decodeKeys(baseline['keys']);
+      final pinned = _decodePins(baseline['keys']);
 
       expect(
         baseline['version'],
@@ -349,7 +432,7 @@ void main() {
             '`$_updateVariable=1 dart test test/snippet/snippet_key_pin_test.dart`.',
       );
 
-      final changed = _changedKeys(pinned, current);
+      final changed = _changedKeys(pinned);
       expect(
         changed,
         isEmpty,
@@ -364,12 +447,14 @@ void main() {
         unpinned,
         isEmpty,
         reason:
-            '${unpinned.length} shipped template(s) have no pinned '
-            'walkthrough-snippet key in $_baselinePath:\n${unpinned.join('\n')}'
-            '\n\nA template that is new has no stored snippets, so pin it by '
-            'regenerating: `$_updateVariable=1 dart test '
-            'test/snippet/snippet_key_pin_test.dart` (which refuses to change '
-            'any existing key).',
+            '${unpinned.length} representative figure(s) of shipped templates '
+            'have no pinned walkthrough-snippet key in $_baselinePath:\n'
+            '${unpinned.join('\n')}\n\nNo pinned key changed. A template that '
+            'is new has no stored snippets, and a "(re-based)" figure is one '
+            'the editor now seeds in place of a pinned one, which keeps its '
+            'key; pin them by regenerating: `$_updateVariable=1 dart test '
+            'test/snippet/snippet_key_pin_test.dart` (which refuses while any '
+            'pinned key differs).',
       );
     },
   );
@@ -377,7 +462,7 @@ void main() {
   test('the pin covers every dance form that ships a taxonomy', () {
     // A guard on the enumeration itself: a form whose own taxonomy the loop
     // skipped would be pinned by nothing and fail nothing.
-    final current = _currentKeys();
+    final current = _currentPins();
     expect(current.keys.toSet(), {
       for (final form in DanceForm.values)
         if (shippedTaxonomies.ownTaxonomy(form) != null) form.name,
@@ -387,5 +472,18 @@ void main() {
     }
     expect(current['contra'], contains('balance'));
     expect(current['ecd'], contains('ecd_balance'));
+  });
+
+  test('a pinned figure rebuilds to the figure that was keyed', () {
+    // The check compares keys of figures rebuilt from the baseline, so the
+    // rebuild must give back the very params each representative was built
+    // with, list values included.
+    final current = _currentPins();
+    final roundTrip = _decodePins(
+      (jsonDecode(_encode(kFigureSnippetSignatureVersion, current))
+          as Map<String, Object?>)['keys'],
+    );
+    expect(_changedKeys(roundTrip), isEmpty);
+    expect(_unpinned(roundTrip, current), isEmpty);
   });
 }
