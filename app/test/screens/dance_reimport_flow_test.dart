@@ -195,6 +195,19 @@ void main() {
     expect(figures.first.move, isNot(customMove));
   });
 
+  // FIX-A review: a re-import keeps the dance's own credit
+  // (`withReimportedChoreography`), so its preview must not credit the
+  // online record's author, which the online-search preview now shows.
+  testWidgets('the re-import preview does not credit the online record\'s '
+      'author, which the re-import does not apply', (tester) async {
+    await pumpHost(tester);
+    await openLinkDialog(tester);
+    await fetchLink(tester, '1605');
+
+    expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
+    expect(find.text('Chris Weiler'), findsNothing);
+  });
+
   testWidgets('re-importing an English dance from a contra source says it '
       'becomes contra and loses its Barnes reference and Starts improper '
       'mark', (tester) async {

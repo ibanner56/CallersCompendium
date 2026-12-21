@@ -1,0 +1,12 @@
+{
+  "id": "fix-a-collection-online",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "When you edit a dance so that your search or filters leave it out, the Collection says \"Not in these results\" even when the search takes a moment to catch up, as it already did for a new dance.",
+      "Leaving Online search, by turning it off or by following a tag or a Repertoire number to your own dances, now closes the online preview in the detail pane along with the results.",
+      "The preview of a dance from The Caller's Box or ContraDB names its author, and a dance whose choreographer asked for larks and robins previews in them, as it reads once imported.",
+      "After you choose one of several same-title dances in \"Which of your dances is this?\", the question that follows says which one you chose, with its author, figure count and source."
+    ]
+  }
+}

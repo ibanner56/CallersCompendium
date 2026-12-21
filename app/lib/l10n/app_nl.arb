@@ -7958,6 +7958,10 @@
   "@onlineImportCrossSourceDuplicateDialogTitle": {
     "x-sourceSha256": "5c16452183521ffb00bc920b0e8ed470e4e94ff9b52c0fc34d0a7fdf3ebde745"
   },
+  "onlineImportChosenDanceDetails": "De dans die je koos: {details}",
+  "@onlineImportChosenDanceDetails": {
+    "x-sourceSha256": "7c6b08f615c68d8b57064049c0e3130749e2f97b98958dfab74650d2a38e7772"
+  },
   "onlineImportCrossSourceDuplicateDialogBody": "Je collectie bevat “{existingTitle}” al. Beide versies hebben dezelfde volgorde van moves.",
   "@onlineImportCrossSourceDuplicateDialogBody": {
     "x-sourceSha256": "c45f669de91f48793a838bd0481355ec1fdda1bfce0d2f1217e7ea24914f7166"
