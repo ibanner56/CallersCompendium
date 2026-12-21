@@ -8430,42 +8430,48 @@ void main() {
     ]) {
       for (final scale in [1.0, 2.0, 2.35, 2.76, 3.12]) {
         for (final width in [390.0, 1000.0]) {
-          testWidgets('group named in full, 48 dp tall, no overflow '
-              '(${locale.languageCode}, ${scale}x, $width dp)', (tester) async {
-            await _pumpSettings(
-              tester,
-              surfaceSize: Size(width, 6000),
-              locale: locale,
-              textScale: scale,
-            );
-            final l10n = AppLocalizations.of(
-              tester.element(find.byType(SettingsScreen)),
-            );
-            await tester.enterText(
-              find.byKey(searchField),
-              l10n.settingsGeneralLibraryAuthorsTitle,
-            );
-            await tester.pumpAndSettle();
-            for (final id in [
-              'collection.authors',
-              'collection.cardAuthors',
-              'collection.shareAuthors',
-            ]) {
-              final tile = find.byKey(ValueKey('settings-search-result-$id'));
-              expect(tile, findsOneWidget, reason: id);
-              expect(tester.getSize(tile).height, greaterThanOrEqualTo(48));
-              final subtitle = find.descendant(
-                of: tile,
-                matching: find.textContaining('\u25B8'),
+          testWidgets(
+            'group named in full and spoken without the arrow, 48 dp tall, no overflow '
+            '(${locale.languageCode}, ${scale}x, $width dp)',
+            (tester) async {
+              await _pumpSettings(
+                tester,
+                surfaceSize: Size(width, 6000),
+                locale: locale,
+                textScale: scale,
               );
-              expect(subtitle, findsOneWidget, reason: id);
-              final paragraph = tester.renderObject<RenderParagraph>(
-                find.descendant(of: subtitle, matching: find.byType(RichText)),
+              final l10n = AppLocalizations.of(
+                tester.element(find.byType(SettingsScreen)),
               );
-              expect(paragraph.didExceedMaxLines, isFalse, reason: id);
-            }
-            expect(tester.takeException(), isNull);
-          });
+              final semantics = tester.ensureSemantics();
+              await tester.enterText(
+                find.byKey(searchField),
+                l10n.settingsGeneralLibraryAuthorsTitle,
+              );
+              await tester.pumpAndSettle();
+              for (final id in [
+                'collection.authors',
+                'collection.cardAuthors',
+                'collection.shareAuthors',
+              ]) {
+                final tile = find.byKey(ValueKey('settings-search-result-$id'));
+                expect(tile, findsOneWidget, reason: id);
+                expect(tester.getSize(tile).height, greaterThanOrEqualTo(48));
+                final subtitle = find.descendant(
+                  of: tile,
+                  matching: find.textContaining('\u25B8'),
+                );
+                expect(subtitle, findsOneWidget, reason: id);
+                // The subtitle has no line cap, so it wraps rather than clips: its
+                // text is whole, and what a screen reader gets has no arrow.
+                final spoken = tester.getSemantics(tile).label;
+                expect(spoken, isNot(contains('\u25B8')), reason: id);
+                expect(spoken, contains(', '), reason: id);
+              }
+              expect(tester.takeException(), isNull);
+              semantics.dispose();
+            },
+          );
         }
       }
     }

@@ -58,7 +58,7 @@ class SettingsSearchEntry {
 
   /// Search-only words in the UI language, as one ARB string of
   /// comma-separated terms ([aliasesFor]). Never shown: a result lists only
-  /// [label], its section and, where labels are shared, [heading].
+  /// [label], its section and, where labels are shared, [heading] or [detail].
   final String Function(AppLocalizations l10n)? aliases;
 
   /// [aliases] in [l10n]'s language, split at commas, trimmed and lowercase.
