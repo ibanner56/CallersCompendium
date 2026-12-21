@@ -12,6 +12,8 @@ void main() {
         id: 'd1',
         title: 'Incoming',
         form: DanceForm.ecd,
+        authorIds: const ['incoming-author'],
+        interpreterIds: const ['incoming-interpreter'],
         composedOn: PartialDate(1651),
         interpretedOn: PartialDate(1916),
         createdAt: now,
@@ -19,7 +21,10 @@ void main() {
       );
 
       final target = DanceDetailData(
-        dance: incoming,
+        dance: incoming.copyWith(
+          authorIds: const ['own'],
+          interpreterIds: const ['own'],
+        ),
         authorNames: const ['Own Author'],
         interpreterNames: const ['Own Interpreter'],
         tagNames: const [],

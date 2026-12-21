@@ -128,9 +128,11 @@ class DanceReimportFiguresUnavailableException implements Exception {
 /// (`withReimportedChoreography`), so they are what the dance reads after it,
 /// and showing the preview the way the dance page shows them keeps it a
 /// preview of that page. The incoming record's own credit is never shown, as it
-/// would read as one the re-import applies. The names also decide the role
-/// words the preview is shown in (a choreographer who asked for larks and
-/// robins), so those match what the dance shows afterwards.
+/// would read as one the re-import applies. The names also decide whether the
+/// preview is shown in larks and robins because a choreographer asked for it,
+/// so that matches the dance afterwards. A dance with no author is decided by
+/// its title instead, and the preview shows the incoming title, so there the
+/// preview can differ from the dance afterwards.
 DanceDetailData reimportPreviewData(
   Dance incoming, {
   required DanceDetailData target,
