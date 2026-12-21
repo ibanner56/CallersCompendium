@@ -91,7 +91,8 @@ Future<void> _openPerformAdjustAndLeave(WidgetTester tester, Size size) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('perform-exit-confirm')));
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 600));
+  await tester.pump();
+  await tester.pumpAndSettle();
 }
 
 void main() {

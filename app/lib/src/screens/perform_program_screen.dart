@@ -223,6 +223,7 @@ class PerformProgramScreen extends StatefulWidget {
     this.initialSlotContent,
     this.initialPrimarySlotId,
     this.onExit,
+    this.afterExitMessenger,
     this.onProgramChanged,
     this.restoreIfUnchanged,
   });
@@ -284,6 +285,17 @@ class PerformProgramScreen extends StatefulWidget {
   /// caller left off. Fires from [State.dispose] so *every* exit path is
   /// covered, not just the confirmed close button.
   final void Function(PerformResumeState state)? onExit;
+
+  /// The messenger of the screen Perform was opened from. Perform's Undo
+  /// prompt is shown on the root messenger, which can outlive this screen
+  /// (PRF-03), but a screen with a messenger of its own (the Programs summary
+  /// pane of the wide layout) has a Scaffold the root messenger's prompt does
+  /// not know about, so the prompt covered that pane's buttons. When Perform
+  /// closes with its prompt still showing, the prompt moves here, to the
+  /// Scaffold that lifts its own buttons clear. Where this is null, is the
+  /// messenger the prompt is already on, or has gone by then (the user left
+  /// Perform for somewhere else), the prompt stays where it is.
+  final ScaffoldMessengerState? afterExitMessenger;
 
   /// Persists an in-event adjustment (`docs/design/ux.md` §5). Called with the
   /// program as Perform showed it [before] the adjustment and the new
@@ -348,6 +360,17 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
   /// offer it again.
   ({Program previous, Program updated})? _undoable;
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _undoPrompt;
+
+  /// The messenger [_undoPrompt] is on, and what shows the same prompt on
+  /// another ([PerformProgramScreen.afterExitMessenger]); read after this
+  /// screen has gone, so it keeps what it needs rather than a context.
+  ScaffoldMessengerState? _undoMessenger;
+  void Function(ScaffoldMessengerState messenger)? _showUndoPromptOn;
+
+  /// Where the messages and the Undo that follow Perform's exit are shown:
+  /// [PerformProgramScreen.afterExitMessenger] once the prompt has moved
+  /// there, until then the messenger the prompt was shown on.
+  ScaffoldMessengerState? _movedTo;
 
   /// Cached navigable groups. [Program.grouped] walks the whole slot list and
   /// allocates a fresh unmodifiable list on every call, and the build/helpers
@@ -762,6 +785,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
         primarySlotId: _groups.isEmpty ? null : _groups[_groupIndex].primary.id,
       ),
     );
+    _moveUndoPromptAfterExit();
     _timer?.cancel();
     _elapsed.dispose();
     _focusNode.dispose();
@@ -1392,6 +1416,28 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
     required Program updated,
   }) {
     final l10n = AppLocalizations.of(context);
+    final accessible = MediaQuery.accessibleNavigationOf(context);
+    _presentUndoPrompt(
+      messenger,
+      message: message,
+      previous: previous,
+      updated: updated,
+      l10n: l10n,
+      accessible: accessible,
+    );
+  }
+
+  /// [_showUndoPrompt] with what it read from the context passed in, so the
+  /// prompt can be shown again on another messenger after this screen has
+  /// closed ([_showUndoPromptOn]).
+  void _presentUndoPrompt(
+    ScaffoldMessengerState messenger, {
+    required String message,
+    required Program previous,
+    required Program updated,
+    required AppLocalizations l10n,
+    required bool accessible,
+  }) {
     final unavailableMessage = l10n.performUndoNoLongerAvailable;
     final prompt = _undoPrompt = showUndoSnackBar(
       messenger,
@@ -1399,7 +1445,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
       message: message,
       undoLabel: l10n.commonUndo,
       undoFailedMessage: l10n.commonUndoFailed,
-      accessibleNavigation: MediaQuery.accessibleNavigationOf(context),
+      accessibleNavigation: accessible,
       onUndo: () {
         // The snackbar lives on the app-root messenger, so it can outlive this
         // screen (PRF-03). After unmount there is no view to update, and the
@@ -1409,7 +1455,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
           if (widget.onProgramChanged == null) return;
           unawaited(
             _undoAfterExit(
-              messenger: messenger,
+              messenger: _movedTo ?? messenger,
               pendingPersist: _pendingPersist,
               previous: previous,
               adjusted: updated,
@@ -1437,6 +1483,15 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
         );
       },
     );
+    _undoMessenger = messenger;
+    _showUndoPromptOn = (target) => _presentUndoPrompt(
+      target,
+      message: message,
+      previous: previous,
+      updated: updated,
+      l10n: l10n,
+      accessible: accessible,
+    );
     unawaited(
       prompt.closed.then((_) {
         if (!identical(_undoPrompt, prompt)) return;
@@ -1444,6 +1499,30 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
         _undoable = null;
       }),
     );
+  }
+
+  /// Perform has closed with its Undo prompt still showing: move it to the
+  /// messenger of the screen Perform was opened from
+  /// ([PerformProgramScreen.afterExitMessenger]) when that is another
+  /// messenger and still there, so the prompt is shown by the Scaffold that
+  /// holds that screen's buttons and lifts them. A prompt closed since, or
+  /// one whose screen has gone (the user left Perform for somewhere else),
+  /// is left alone: it stays on the root messenger, as before. The prompt
+  /// starts its time again on the new messenger.
+  void _moveUndoPromptAfterExit() {
+    final target = widget.afterExitMessenger;
+    final prompt = _undoPrompt;
+    final show = _showUndoPromptOn;
+    if (target == null || prompt == null || show == null) return;
+    if (identical(target, _undoMessenger)) return;
+    // After this frame: closing and showing snackbars rebuilds scaffolds,
+    // which the tree being torn down does not allow.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!target.mounted || !identical(_undoPrompt, prompt)) return;
+      _movedTo = target;
+      prompt.close();
+      show(target);
+    });
   }
 
   /// The "Program adjusted" Undo once Perform has closed: asks the owner to
