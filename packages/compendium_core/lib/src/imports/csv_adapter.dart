@@ -282,6 +282,10 @@ const String kCsvNewFieldPlaceholderPrefix = 'csv-field:';
 /// notes (#2329: "never dropped").
 const String kCsvValueKeptInNotes = 'csv_value_kept_in_notes';
 
+/// Issue code (info): a formation cell said `Becket` with no direction, so it
+/// was read as Becket (CW), as the other importers read it.
+const String kCsvBecketAssumedClockwise = 'csv_becket_assumed_cw';
+
 /// [value] folded for matching a cell against a vocabulary: trimmed, lower
 /// case, inner whitespace collapsed.
 String csvFold(String value) =>
