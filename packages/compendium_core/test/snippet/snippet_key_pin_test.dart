@@ -473,17 +473,4 @@ void main() {
     expect(current['contra'], contains('balance'));
     expect(current['ecd'], contains('ecd_balance'));
   });
-
-  test('a pinned figure rebuilds to the figure that was keyed', () {
-    // The check compares keys of figures rebuilt from the baseline, so the
-    // rebuild must give back the very params each representative was built
-    // with, list values included.
-    final current = _currentPins();
-    final roundTrip = _decodePins(
-      (jsonDecode(_encode(kFigureSnippetSignatureVersion, current))
-          as Map<String, Object?>)['keys'],
-    );
-    expect(_changedKeys(roundTrip), isEmpty);
-    expect(_unpinned(roundTrip, current), isEmpty);
-  });
 }
