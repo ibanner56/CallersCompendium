@@ -338,7 +338,8 @@ long as you stay in Perform. Everything you
 change between opening the sheet and closing it is one change: it offers
 **Undo**, and for a saved program it is saved right away. The
 Undo is still offered for a moment after you leave Perform (for as long as you
-need with a screen reader), but only while the program is as the change left
+need with a screen reader). On a wide screen it appears in the program's
+summary, above **Edit program**, rather than over it. It is offered only while the program is as the change left
 it. So if the program has been changed since, for example edited in the
 builder, Undo does nothing except tell you it can no longer undo, and the later
 change is kept.
