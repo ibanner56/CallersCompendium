@@ -32,10 +32,10 @@ import '../test_package_root.dart';
 ///   template change orphans unless the change adds a skip rule.
 /// - `entry`: the params the figure editor seeds when the move is picked
 ///   (`Taxonomy.entryParams`), i.e. what a newly entered figure stores.
-/// - `stated:<param>`: the entry figure with that one param stated at another
-///   value from its kind's vocabulary (two dancers for a list, a fractional
-///   turn, the first other choice, a flipped flag, words for text), when the
-///   taxonomy accepts it. These pin the keys the "joins only while stated"
+/// - `stated:<param>=<value>`: the entry figure with that one param stated at
+///   another value from its kind's vocabulary (every other value of a closed
+///   vocabulary, one other dancer set, two dancers for a list, a fractional
+///   turn, a flipped flag, words for text), when the taxonomy accepts it. These pin the keys the "joins only while stated"
 ///   rules of [figureSnippetSignature] produce, and how values are written.
 ///
 /// All are built from the taxonomy alone, in a fixed order, so they are
@@ -76,72 +76,78 @@ const _howToChange =
     'Regenerating without a version bump is allowed only to add a template '
     'that is new and has no stored snippets.';
 
-/// The first value of [candidates] that [spec] accepts, that differs from
-/// [current] and that is not [ParamVocab.unspecified]: a value a user could
-/// state in place of the seeded one. Null when there is none.
-Object? _firstOther(
+/// The values of [candidates] that [spec] accepts, that differ from
+/// [current] and that are not [ParamVocab.unspecified], in order: values a
+/// user could state in place of the seeded one. At most [limit] of them.
+List<Object?> _others(
   ParamSpec spec,
   Object? current,
-  Iterable<Object?> candidates,
-) {
+  Iterable<Object?> candidates, {
+  int? limit,
+}) {
+  final others = <Object?>[];
   for (final value in candidates) {
+    if (limit != null && others.length >= limit) break;
     if (value == ParamVocab.unspecified) continue;
     if (const DeepCollectionEquality().equals(value, current)) continue;
-    if (spec.validate(value)) return value;
+    if (spec.validate(value)) others.add(value);
   }
-  return null;
+  return others;
 }
 
-/// A stated value for [spec], chosen from its kind's own vocabulary in a
-/// fixed order, or null for a kind with nothing to state (`beats`).
-Object? _statedValue(ParamSpec spec, Object? current) {
+/// The values to state for [spec], from its kind's own vocabulary in a fixed
+/// order: every other value of a closed vocabulary (so a value with a rule of
+/// its own, such as a mirror's `hand: mirror`, is reached), and one or two
+/// of an open or large one. Empty for `beats`.
+List<Object?> _statedValues(ParamSpec spec, Object? current) {
   final choices = spec.choices;
+  final dancers = choices ?? ParamVocab.dancerSets;
   return switch (spec.kind) {
-    ParamKind.beats => null,
-    ParamKind.flag => current is bool ? !current : null,
-    ParamKind.text => 'stated words',
+    ParamKind.beats => const [],
+    ParamKind.flag => [if (current is bool) !current],
+    ParamKind.text => const ['stated words'],
+    // One other dancer set: the vocabulary is large, and no key rule reads
+    // which dancers a set names.
+    ParamKind.dancerSet ||
+    ParamKind.dancerPair => _others(spec, current, dancers, limit: 1),
     // Two dancers, so the key's list form (`a+b`) is pinned too.
-    ParamKind.dancerList => _firstOther(spec, current, [
-      for (final (i, a) in (choices ?? ParamVocab.dancerSets).indexed)
-        for (final b in (choices ?? ParamVocab.dancerSets).skip(i + 1)) [a, b],
-    ]),
-    // Fractional values first, so the key's number form is pinned too.
-    ParamKind.rotation => _firstOther(spec, current, [0.75, 0.5, 1.25, 1, 2]),
-    ParamKind.places ||
-    ParamKind.number => _firstOther(spec, current, [halfPlaceValue, 2, 3, 1]),
-    ParamKind.dancerSet || ParamKind.dancerPair => _firstOther(
-      spec,
-      current,
-      choices ?? ParamVocab.dancerSets,
-    ),
-    ParamKind.handedness || ParamKind.shoulder => _firstOther(
-      spec,
-      current,
-      choices ?? ParamVocab.sides,
-    ),
-    ParamKind.spinDirection => _firstOther(
+    ParamKind.dancerList => _others(spec, current, [
+      for (final (i, a) in dancers.indexed)
+        for (final b in dancers.skip(i + 1)) [a, b],
+    ], limit: 1),
+    // A fractional value first, so the key's number form is pinned too.
+    ParamKind.rotation => _others(spec, current, const [0.75, 1, 2], limit: 2),
+    ParamKind.places || ParamKind.number => _others(spec, current, const [
+      halfPlaceValue,
+      0,
+      2,
+      1,
+    ], limit: 2),
+    ParamKind.handedness ||
+    ParamKind.shoulder => _others(spec, current, choices ?? ParamVocab.sides),
+    ParamKind.spinDirection => _others(
       spec,
       current,
       choices ?? ParamVocab.spins,
     ),
-    ParamKind.fraction => _firstOther(
+    ParamKind.fraction => _others(
       spec,
       current,
       choices ?? ParamVocab.fractions,
     ),
-    ParamKind.direction => _firstOther(
+    ParamKind.direction => _others(
       spec,
       current,
       choices ?? ParamVocab.directions,
     ),
-    ParamKind.choice => _firstOther(spec, current, choices ?? const []),
+    ParamKind.choice => _others(spec, current, choices ?? const []),
   };
 }
 
 /// The representative figures of [moveId] and the key each produces under
-/// [taxonomy], in a fixed order: `bare`, `entry`, then `stated:<param>` for
-/// each param, in name order, that has a value to state and stays valid with
-/// it.
+/// [taxonomy], in a fixed order: `bare`, `entry`, then `stated:<param>=<value>`
+/// for each param in name order and each of its stated values that keeps the
+/// figure valid.
 Map<String, String?> _keysOf(Taxonomy taxonomy, String moveId) {
   final entry = taxonomy.entryParams(moveId);
   final keys = <String, String?>{
@@ -156,18 +162,22 @@ Map<String, String?> _keysOf(Taxonomy taxonomy, String moveId) {
     testFigure(move: moveId, params: entry),
   );
   for (final name in def.params.keys.toList()..sort()) {
-    final value = _statedValue(def.params[name]!, effective[name]);
-    if (value == null) continue;
-    // Built from variables, so it cannot be checked where it is written; the
-    // check is the next line, and a probe the taxonomy rejects (a value the
-    // move's other params rule out) is not a figure anyone can store.
-    final probe = invalidTestFigure(
-      move: moveId,
-      params: {...entry, name: value},
-      reason: 'a stated-value probe, validated below and skipped if invalid',
-    );
-    if (shippedTaxonomies.anyForm.validateFigure(probe).isNotEmpty) continue;
-    keys['stated:$name'] = figureSnippetSignature(probe, taxonomy);
+    for (final value in _statedValues(def.params[name]!, effective[name])) {
+      // Built from variables, so it cannot be checked where it is written;
+      // the check is the next statement, and a probe the taxonomy rejects (a
+      // value the move's other params rule out) is not a figure anyone can
+      // store.
+      final probe = invalidTestFigure(
+        move: moveId,
+        params: {...entry, name: value},
+        reason: 'a stated-value probe, validated below and skipped if invalid',
+      );
+      if (shippedTaxonomies.anyForm.validateFigure(probe).isNotEmpty) continue;
+      keys['stated:$name=${jsonEncode(value)}'] = figureSnippetSignature(
+        probe,
+        taxonomy,
+      );
+    }
   }
   return keys;
 }
