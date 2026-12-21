@@ -1,0 +1,154 @@
+# Narration for the Caller's Compendium intro videos.
+# Pitch: v4 (the original recorded script, updated for app 1.0, with the
+# maintainer's corrections). Tour: v3 (the plainer, friendlier voice).
+# Original copy written for this project. Each scene: (id, title, on-screen, [(line_id, text)]).
+
+PITCH = [
+    ("p_hook", "Open", "Title card.", [
+        ("p_hook_1", "Your dances live everywhere: index cards, notebooks, old emails, and the back of your head."),
+        ("p_hook_2", "Caller's Compendium brings them together."),
+    ]),
+    ("p_collect", "Your collection", "The collection; a short list of titles pasted into Import and found online; a search by figure, then saved.", [
+        ("p_collect_1", "It's a free, open-source dance organizer for contra callers, with English country and square dances too."),
+        ("p_collect_2", "Paste in a list of titles, and it looks them up online for you."),
+        ("p_collect_3", "Then search your library by title, by author, or by the figures themselves, and save the searches you use most."),
+    ]),
+    ("p_program", "Programs", "A draft program with a break and an alternate, then its Matrix tab.", [
+        ("p_program_1", "Plan the evening with programs: put your dances in order, mark the break, and keep an alternate ready."),
+        ("p_program_2", "The matrix shows the shape of the night at a glance, and flags back-to-back dances that repeat themselves."),
+    ]),
+    ("p_perform", "Perform", "A program in Perform mode; the next slot; then Swap this dance.", [
+        ("p_perform_1", "When it's time to call, Perform mode gives you big, high-contrast cards made to be read at a glance."),
+        ("p_perform_2", "And if you need to make a change at the last minute, swap in a better fit without stepping away from the stage."),
+    ]),
+    ("p_dialect", "Dialect", "Leads/Follows chosen, and a dance's figures reword themselves.", [
+        ("p_dialect_1", "Call in your own words: Larks and Robins, Leads and Follows, or a dialect you build yourself."),
+    ]),
+    ("p_more", "More, and everywhere", "The Share menu, the calendar export, Settings ▸ Device Sync, and the high-contrast theme.", [
+        ("p_more_1", "Share dances and programs with other callers, put your gigs in your calendar, and try experimental features like Device Sync, which keeps your devices in step with no account required."),
+        ("p_more_2", "It runs on Windows, Mac, Linux, iPhone, iPad and Android. It works offline, and it never tracks you."),
+    ]),
+    ("p_cta", "Call to action", "End card with platforms and the download link.", [
+        ("p_cta_1", "Caller's Compendium 1.0 is out now. Download it free, and help shape what comes next."),
+    ]),
+]
+
+LONG = [
+    ("l_intro", "Welcome", "The demo library, a dance, a program, and Perform mode, as a preview.", [
+        ("l_intro_1", "Hi there, and welcome to Caller's Compendium, a free, open-source dance organizer for callers."),
+        ("l_intro_2", "Over the next few minutes, we'll bring in some dances, take a close look at one, write one of our own, plan an evening, and then call it from the stage."),
+        ("l_intro_3", "Along the way we'll pick up some newer tools, like saved searches and program templates, and we'll finish with the experimental features that are still being worked out."),
+        ("l_intro_4", "Everything here works offline, on Windows, Mac, Linux, iPhone, iPad and Android, and your dances stay on your own device."),
+    ]),
+    ("l_tour", "A quick tour", "A fresh install: the navigation rail, Ctrl+K search, the built-in guide, and the sample dance.", [
+        ("l_tour_1", "Down the side are the main parts of the app: Collection, where your dances live; Programs, your set lists; and Settings."),
+        ("l_tour_2", "Search is one keystroke away from anywhere, and the whole user guide is built in, so it's there even in a hall with no signal."),
+        ("l_tour_3", "A new install isn't empty, either. There's one sample dance, The Baby Rose, so you've got something to explore."),
+    ]),
+    ("l_import", "Bring your dances in", "Import dances, the source menu, a pasted list of titles, the review screen (to import, already have, not found), then Import.", [
+        ("l_import_1", "Most callers already have their dances somewhere. Choose Import dances, and pick where they're coming from."),
+        ("l_import_2", "That could be the Caller's Box or ContraDB, a spreadsheet, notes you typed up, a file from another caller, or your whole library from Caller's Companion."),
+        ("l_import_3", "Got a list of favorites, or an old set list? Choose a list of titles and paste it in, one per line."),
+        ("l_import_4", "It checks your collection first, then goes looking online for the rest."),
+        ("l_import_5", "Nothing's added until you've had a look. Each dance shows who wrote it, where it came from, and how much of the choreography the app understood."),
+        ("l_import_6", "Dances you already have, and ones it couldn't find, get their own lists. It won't guess."),
+        ("l_import_7", "Choose Import, and they're in."),
+    ]),
+    ("l_published", "Published collections", "Browse published collections: the catalog of ready-made collections.", [
+        ("l_published_1", "Starting from scratch? Have a look at the published collections: ready-made sets of dances you can bring in whole."),
+    ]),
+    ("l_search_online", "Search the archives", "Online search against ContraDB; one result is previewed and imported.", [
+        ("l_search_online_1", "You can also search the archives yourself, by title, by choreographer, or even by figure."),
+        ("l_search_online_2", "Pick a result to preview it, and if it's the one you're after, import it with one click."),
+    ]),
+    ("l_dance", "Read a dance", "A dance in detail: figures by phrase, details, links and videos, calling history, and the toolbar.", [
+        ("l_dance_1", "Pick a dance to see the whole thing. The figures are laid out phrase by phrase, A1 through B2, with the beats for each one."),
+        ("l_dance_2", "Alongside them you'll find the formation and progression, who wrote it and where it came from, and room for your own calling notes, tags and rating."),
+        ("l_dance_3", "A dance from the Caller's Box links back to its page there, and to any videos the Box knows about."),
+        ("l_dance_4", "Its calling history shows every time you've called it, and where it fell in the evening."),
+        ("l_dance_5", "From here you can edit it, add it to a program, share or print it, or open it straight into Perform mode."),
+    ]),
+    ("l_code", "Share a dance as a code", "Export, Show code: the dance as a full-screen QR code.", [
+        ("l_code_1", "To hand a dance to another caller, choose Show code. They point their phone's camera at it, and the dance opens in their app, ready to look over."),
+    ]),
+    ("l_author", "Write a dance", "Simplicity Swing (Becky Hill): the first figures typed in, the rest pasted with Add figures from text, then saved.", [
+        ("l_author_1", "Not every dance is online. To add one from your own notes, choose New dance and start typing."),
+        ("l_author_2", "Type each figure the way you'd say it and press Enter. The app works out what you meant and turns it into a proper figure."),
+        ("l_author_3", "It keeps a running count of the beats, so you'll notice if a phrase comes up short."),
+        ("l_author_4", "Already have the figures written out? Add figures from text takes the rest in one go, one per line, and shows you what each line becomes before anything's added."),
+        ("l_author_5", "On an iPhone, an iPad, a Mac or Windows, it can even read them off a photo of an index card."),
+        ("l_author_6", "Anything it doesn't recognize is kept word for word and marked for you. Add your notes and save, with undo and redo if you change your mind."),
+    ]),
+    ("l_types", "English and square dances", "The dance editor switched to English country (formations, meter and key) and to square (its calls); nothing is saved.", [
+        ("l_types_1", "It's not just for contras. Set a dance's type to English country or square, and the editor speaks that dance's language."),
+        ("l_types_2", "English dances get their own formations, a meter and key, and are timed in bars. Squares get heads and sides, corners and partners, and calls of their own."),
+    ]),
+    ("l_find", "Find the right dance", "A text search, filters, By-phrase search, then Save this search and the saved search in the search box.", [
+        ("l_find_1", "As your collection grows, the search box looks through titles, authors, figures and notes."),
+        ("l_find_2", "Filters narrow it down by formation, rating, tags, author, or calling history."),
+        ("l_find_3", "And because the figures are structured, you can search the choreography itself. By phrase lets you ask what happens in each part of the dance."),
+        ("l_find_4", "When you've built a search you'll want again, save it. It'll be waiting in the search box next time, and it always runs against your collection as it is that day."),
+    ]),
+    ("l_program", "Plan an evening", "A new program: title, date and times, dances added, a break, an alternate, the Matrix tab, and the Export menu.", [
+        ("l_program_1", "Now let's plan an evening. In Programs, start a new one, and give it a date, a venue, a band, even start and end times."),
+        ("l_program_2", "Add dances from your collection, put them in order, and drop in a break, a waltz, or a note to yourself."),
+        ("l_program_3", "Mark a dance as an alternate, and you've got a backup ready on the night."),
+        ("l_program_4", "The Matrix tab turns the program into a grid worked out from the choreography: dances down the side, moves across the top."),
+        ("l_program_5", "It marks where each move first shows up, and flags neighboring dances that put the same move on the same beats."),
+        ("l_program_6", "When it's ready, print it, email it, share it along with every dance in it, or put it on your calendar."),
+    ]),
+    ("l_templates", "Program templates", "Settings, Program templates: a template with a slot rule; a new program from it and Fill; Import program, From calendar.", [
+        ("l_templates_1", "If you call the same kind of evening over and over, make it a template, under Program defaults in Settings."),
+        ("l_templates_2", "A template can hold dances and breaks, plus slot rules: a placeholder, like an easy opener, tied to one of your saved searches."),
+        ("l_templates_3", "Start a program from the template, choose Fill, and the app offers just the dances that fit."),
+        ("l_templates_4", "And if your bookings live in an online calendar, the app can turn each gig into a draft program for you."),
+    ]),
+    ("l_perform", "Perform mode", "Perform mode: next slots, clocks, tap tempo, the walkthrough-done button, then Swap this dance.", [
+        ("l_perform_1", "When it's time to call, open Perform. Each dance gets a big, high-contrast card that fills the screen and reads easily from a distance."),
+        ("l_perform_2", "Step through the program with the arrows or your keyboard. Clocks keep track of the evening and of each dance, and the screen stays awake."),
+        ("l_perform_3", "Need a tempo? Tap it out on the silent metronome. And when the walkthrough's done, one tap starts the dance clock."),
+        ("l_perform_4", "If the floor isn't ready for the next dance, swap it. The swap opens already searching for dances like the one you planned, and the one you swapped out stays on as an alternate."),
+    ]),
+    ("l_dialect", "Your dialect", "Settings, Dialect: a new Larks and Ravens dialect with its live preview, then Leads/Follows applied to a dance.", [
+        ("l_dialect_1", "Callers don't all use the same words, and Caller's Compendium doesn't make you."),
+        ("l_dialect_2", "Your dialect sets the role names, how each move is worded, and which terms get flagged."),
+        ("l_dialect_3", "Larks and Robins is the default, and Leads and Follows is built in. You can also make your own, with a live preview as you go."),
+        ("l_dialect_4", "Underneath, every dance uses one standard vocabulary, so search keeps working and your library stays portable. Each type of dance has its own dialect, and a program can have its own for a particular hall."),
+    ]),
+    ("l_lab", "Glossary", "Settings, Glossary & custom figures: Show glossary on; the Glossary entry for petronella.", [
+        ("l_lab_1", "In Settings, Glossary and custom figures turns on two more tools."),
+        ("l_lab_2", "The Glossary covers every figure the app knows, for contra, English and square dances: what it means, how it's danced, and what else it's called. You can add your own notes to any of them."),
+    ]),
+    ("l_custom", "Custom Figures", "Custom Figures on; a new combination figure in the editor, saved.", [
+        ("l_custom_1", "Custom Figures let you teach the app moves of your own."),
+        ("l_custom_2", "Combine figures it already knows, or make a brand-new one with its own wording and settings."),
+        ("l_custom_3", "Once it's saved, you can use it in any dance."),
+    ]),
+    ("l_exp", "Experimental: Repertoire", "Settings, Experimental; Repertoire turned on and opened from the Collection.", [
+        ("l_exp_1", "Now for the experimental features. They're under Settings, Experimental, and each one stays off until you turn it on."),
+        ("l_exp_2", "Repertoire shows your most and least called dances, the ones you've never called, and the moves, authors and formations you lean on."),
+    ]),
+    ("l_suggest", "Experimental: Suggestions and Event rules", "Suggestions on; the program builder's dance list sorted by Suggested, with Why?; Event rules in Settings.", [
+        ("l_suggest_1", "Suggestions can rank the next dance for your program, weighing variety, formation balance, the difficulty curve, and what you've called lately at that venue."),
+        ("l_suggest_2", "Each one tells you why it's there."),
+        ("l_suggest_3", "Event rules let you write down your own programming rules, like at most one Becket in any two neighboring dances, and the program builder warns you when a program breaks one."),
+    ]),
+    ("l_weekend", "Experimental: Weekends and series", "Weekends and series on; two programs selected and shown in Combined view.", [
+        ("l_weekend_1", "Weekends and series put several programs into one matrix, so you can see where a dance weekend repeats itself."),
+    ]),
+    ("l_cards", "Experimental: Calling cards", "Calling cards on; the card layout editor with live preview.", [
+        ("l_cards_1", "Calling cards print dances onto index cards, laid out the way you like, for one dance, a whole program, or a handful you pick."),
+    ]),
+    ("l_sync", "Experimental: Device Sync and backups", "Two devices side by side: one creates a sync store, the other joins with the phrase and receives the library; then Backup & restore.", [
+        ("l_sync_1", "And Device Sync keeps your library in step across your own devices, with no account and no sign-in."),
+        ("l_sync_2", "On your first device, turn it on and choose Create a new store. The app comes up with a four-word sync phrase."),
+        ("l_sync_2b", "On your other device, choose Connect to an existing store, and enter that same phrase."),
+        ("l_sync_2c", "A moment later, your whole library shows up."),
+        ("l_sync_3", "Sync isn't a backup, so keep making those. Export your whole library, programs and settings to one file, and restore it on any device."),
+    ]),
+    ("l_outro", "Private, accessible, yours", "High-contrast theme, Language & region, and back to the collection.", [
+        ("l_outro_1", "The whole app is accessible, with keyboard shortcuts, screen reader support, and high-contrast themes, and it speaks six languages."),
+        ("l_outro_2", "There's no analytics, no tracking, no telemetry. It only goes online when you ask it to."),
+        ("l_outro_3", "Caller's Compendium is in open beta. Give it a try, tell us what you think, and happy calling!"),
+    ]),
+]

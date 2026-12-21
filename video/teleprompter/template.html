@@ -1,0 +1,204 @@
+<title>Voice-over Teleprompter</title>
+<meta name="claude:search" content="A teleprompter for recording a video voice-over, one line at a time on a dark stage, with the scene list and recorded checkmarks beside it. Step through lines with the keyboard or buttons, see a target time for each line, and resize the text. Like a prompter or autocue for narration.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for one person reading aloud while recording
+   IDEA Caller's Compendium's own Perform card: a dark stage, one big line, phrase-coloured labels
+   PICTURE the current line itself, set huge on the stage, with the next line waiting beneath
+   COLOUR stage black ground, warm white ink, peach labels, the app's rust for progress, green for done
+   TYPE Fraunces 600 for titles + Atkinson Hyperlegible for everything read aloud
+   LAYOUT laptop: scene list left, stage right; phone: stage first, scene list below */
+:root{color-scheme:light dark;--bg:light-dark(#f6f2ec,#0b0b0c);--stage:light-dark(#fffdf9,#111113);--ink:light-dark(#1b1916,#f4f1ea);--soft:light-dark(#5f5a52,#a9a39a);--line:light-dark(#e2dbd0,#26262a);--peach:light-dark(#b4532a,#f3b394);--rust:light-dark(#9c4a12,#e08a52);--done:light-dark(#2f7a45,#7fd39a);--chip:light-dark(#efe8de,#1c1c20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);height:100%}
+.side{border-right:1px solid var(--line);overflow:auto;padding:18px 14px 24px max(16px,env(safe-area-inset-left,0px))}
+.side h1{font:600 26px/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:4px 6px 4px}
+.sum{color:var(--soft);font-size:14px;margin:0 6px 14px}
+.bar{height:6px;border-radius:3px;background:var(--line);margin:0 6px 18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--done);width:0}
+.grp{font-weight:700;font-size:14px;color:var(--soft);margin:16px 6px 6px}
+.scn{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:8px 8px;min-height:44px}
+.scn:hover{background:var(--chip)}
+.scn[aria-current=true]{background:var(--chip);box-shadow:inset 3px 0 0 var(--rust)}
+.scn .t{display:block;font-size:15px;line-height:1.25}
+.scn .f{display:block;font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+.scn .d{font-size:13px;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tick{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px}
+.scn.ok .tick{background:var(--done);border-color:var(--done);color:var(--bg)}
+.main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;background:var(--stage)}
+.head{padding:16px max(5vw,16px,env(safe-area-inset-right,0px)) 10px max(3vw,16px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;border-bottom:1px solid var(--line)}
+.head h2{font:600 clamp(22px,2.6vw,32px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0}
+.file{font-size:15px;background:var(--chip);border-radius:8px;padding:3px 10px;white-space:nowrap}
+.file b{color:var(--peach)}
+.onscreen{flex-basis:100%;color:var(--soft);font-size:15px;margin:0}
+.stage{overflow:auto;padding:clamp(18px,4vh,48px) max(5vw,16px,env(safe-area-inset-right,0px)) 24px max(3vw,16px);display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3vh,30px)}
+.prev{color:var(--soft);font-size:clamp(15px,1.4vw,18px);margin:0;opacity:.8}
+.lbl{display:flex;gap:12px;align-items:baseline;color:var(--peach);font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.lbl span{color:var(--soft);font-weight:400}
+.cur{font-size:calc(var(--z,1)*clamp(28px,3.6vw,54px));line-height:1.28;font-weight:700;margin:6px 0 0;max-width:30ch;text-wrap:pretty}
+.timer{height:8px;border-radius:4px;background:var(--line);overflow:hidden;max-width:620px}
+.timer i{display:block;height:100%;width:0;background:var(--rust);transition:width .2s linear}
+.timer.over i{background:var(--peach)}
+.next{color:var(--soft);font-size:calc(var(--z,1)*clamp(18px,1.9vw,26px));line-height:1.35;margin:0;max-width:40ch}
+.next b{color:var(--peach);font-weight:700;margin-right:8px}
+.pause{color:var(--peach);font-weight:700;font-size:15px;min-height:1.5em}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px max(5vw,16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(3vw,16px);border-top:1px solid var(--line)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--chip)}
+.btn.main-a{background:var(--rust);border-color:var(--rust);color:#fff;font-weight:700;min-width:120px}
+.btn:focus-visible,.scn:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
+.grow{flex:1}
+.keys{color:var(--soft);font-size:13px}
+kbd{font:inherit;border:1px solid var(--line);border-radius:5px;padding:0 5px}
+details.guide{margin:18px 6px 0;font-size:14px;color:var(--soft)}
+details.guide summary{cursor:pointer;color:var(--ink);font-weight:700;min-height:32px}
+details.guide li{margin:4px 0}
+@media(max-width:820px){.app{grid-template-columns:1fr;height:auto}.main{order:-1;height:auto;min-height:100svh}.side{border-right:0;border-top:1px solid var(--line);padding-right:max(16px,env(safe-area-inset-right,0px))}.cur{max-width:none}}
+@media(prefers-reduced-motion:reduce){.timer i{transition:none}}
+</style>
+
+<div class="app">
+  <aside class="side">
+    <h1>Voice-over script</h1>
+    <p class="sum" id="sum"></p>
+    <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    <nav id="list" aria-label="Scenes"></nav>
+    <details class="guide">
+      <summary>How to record</summary>
+      <ul>
+        <li>One audio file per scene, named as shown (<b>l_import.wav</b>; .m4a or .flac are fine).</li>
+        <li>Read the lines in order, with about two seconds of silence between them.</li>
+        <li>Flubbed a line? Pause, say “pickup”, pause, and read it again. The last take is kept.</li>
+        <li>Times are targets, not limits: the video is cut to your takes.</li>
+        <li>Quiet, soft room; mic about a hand's width away; same distance and level every session.</li>
+        <li>When you're done, attach the files in the chat.</li>
+      </ul>
+    </details>
+  </aside>
+
+  <main class="main">
+    <header class="head">
+      <h2 id="title"></h2>
+      <span class="file">Save as <b id="file"></b></span>
+      <p class="onscreen" id="onscreen"></p>
+    </header>
+    <section class="stage" aria-live="polite">
+      <p class="prev" id="prev"></p>
+      <div>
+        <div class="lbl" id="lbl"></div>
+        <p class="cur" id="cur"></p>
+      </div>
+      <div class="timer" id="timer" aria-hidden="true"><i id="tfill"></i></div>
+      <div class="pause" id="pause"></div>
+      <p class="next" id="next"></p>
+    </section>
+    <footer class="foot">
+      <button class="btn" id="back" aria-label="Previous line">← Back</button>
+      <button class="btn main-a" id="go">Next line →</button>
+      <button class="btn" id="done" aria-pressed="false">Mark scene recorded</button>
+      <span class="grow"></span>
+      <button class="btn" id="zm" aria-label="Smaller text">A−</button>
+      <button class="btn" id="zp" aria-label="Larger text">A+</button>
+      <span class="keys"><kbd>Space</kbd> or <kbd>→</kbd> next · <kbd>←</kbd> back · <kbd>↑</kbd><kbd>↓</kbd> scene</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+{
+const DATA = /*DATA*/null;
+const KEY = 'cc-teleprompter-v4';
+let st = {s: 0, l: 0, done: {}, z: 1};
+try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const scenes = DATA.scenes;
+const $ = id => document.getElementById(id);
+const fmt = s => s >= 60 ? Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0') : Math.round(s) + 's';
+let started = 0, raf = 0;
+
+function renderList() {
+  let html = '', grp = '';
+  scenes.forEach((sc, i) => {
+    if (sc.group !== grp) { grp = sc.group; html += `<div class="grp">${grp}</div>`; }
+    const total = sc.lines.reduce((a, l) => a + l.secs, 0);
+    html += `<button class="scn${st.done[sc.id] ? ' ok' : ''}" data-i="${i}" aria-current="${i === st.s}">
+      <span class="tick" aria-hidden="true">${st.done[sc.id] ? '✓' : ''}</span>
+      <span><span class="t"></span><span class="f"></span></span><span class="d">${fmt(total)}</span></button>`;
+  });
+  $('list').innerHTML = html;
+  $('list').querySelectorAll('.scn').forEach(b => {
+    const sc = scenes[+b.dataset.i];
+    b.querySelector('.t').textContent = sc.title;
+    b.querySelector('.f').textContent = sc.id + ' · ' + sc.lines.length + (sc.lines.length === 1 ? ' line' : ' lines');
+    b.setAttribute('aria-label', sc.title + ', ' + (st.done[sc.id] ? 'recorded' : 'not recorded yet'));
+    b.onclick = () => { st.s = +b.dataset.i; st.l = 0; draw(); };
+  });
+  const n = scenes.filter(s => st.done[s.id]).length;
+  $('sum').textContent = n + ' of ' + scenes.length + ' scenes recorded';
+  $('bar').style.width = (100 * n / scenes.length) + '%';
+}
+
+function draw() {
+  st.s = Math.max(0, Math.min(st.s, scenes.length - 1));
+  const sc = scenes[st.s];
+  st.l = Math.max(0, Math.min(st.l, sc.lines.length - 1));
+  const ln = sc.lines[st.l];
+  $('title').textContent = sc.title;
+  $('file').textContent = sc.id + '.wav';
+  $('onscreen').textContent = 'On screen: ' + sc.onscreen;
+  $('prev').textContent = st.l > 0 ? sc.lines[st.l - 1].text : '';
+  $('lbl').innerHTML = '';
+  const a = document.createElement('span'); a.textContent = 'Line ' + (st.l + 1) + ' of ' + sc.lines.length;
+  const b = document.createElement('span'); b.textContent = 'about ' + fmt(ln.secs);
+  $('lbl').append(a, b);
+  $('cur').textContent = ln.text;
+  const nx = st.l + 1 < sc.lines.length ? sc.lines[st.l + 1].text : (st.s + 1 < scenes.length ? 'End of scene. Stop, save ' + sc.id + '.wav, then start ' + scenes[st.s + 1].title + '.' : 'End of the script. Thank you!');
+  $('next').innerHTML = '<b>Next</b>';
+  $('next').append(document.createTextNode(nx));
+  $('done').textContent = st.done[sc.id] ? 'Recorded ✓' : 'Mark scene recorded';
+  $('done').setAttribute('aria-pressed', String(!!st.done[sc.id]));
+  document.documentElement.style.setProperty('--z', st.z);
+  $('pause').textContent = '';
+  renderList();
+  save();
+  started = performance.now();
+  cancelAnimationFrame(raf); tick();
+}
+
+function tick() {
+  const ln = scenes[st.s].lines[st.l];
+  const t = (performance.now() - started) / 1000;
+  $('tfill').style.width = Math.min(100, 100 * t / ln.secs) + '%';
+  $('timer').classList.toggle('over', t > ln.secs);
+  raf = requestAnimationFrame(tick);
+}
+
+function next() {
+  const sc = scenes[st.s];
+  if (st.l + 1 < sc.lines.length) { st.l++; draw(); $('pause').textContent = 'Pause two seconds, then read'; }
+  else if (st.s + 1 < scenes.length) { st.done[sc.id] = true; st.s++; st.l = 0; draw(); $('pause').textContent = 'New scene: start a new file'; }
+}
+function back() {
+  if (st.l > 0) { st.l--; } else if (st.s > 0) { st.s--; st.l = scenes[st.s].lines.length - 1; }
+  draw();
+}
+$('go').onclick = next;
+$('back').onclick = back;
+$('done').onclick = () => { const id = scenes[st.s].id; st.done[id] = !st.done[id]; draw(); };
+$('zm').onclick = () => { st.z = Math.max(.7, +(st.z - .1).toFixed(2)); draw(); };
+$('zp').onclick = () => { st.z = Math.min(1.6, +(st.z + .1).toFixed(2)); draw(); };
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('summary')) return;
+  if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); back(); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); st.s = Math.min(scenes.length - 1, st.s + 1); st.l = 0; draw(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); st.s = Math.max(0, st.s - 1); st.l = 0; draw(); }
+});
+draw();
+}
+</script>

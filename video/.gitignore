@@ -1,0 +1,10 @@
+# Generated or private media: never committed (the repository is public).
+.venv/
+work/
+takes/
+vo/user/
+out/
+deliver/
+music/*.mp3
+music/*.wav
+teleprompter/teleprompter.html
