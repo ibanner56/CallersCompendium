@@ -479,25 +479,6 @@ void main() {
     expect(_headingTop(tester), closeTo(_anchoredTop, 1));
   });
 
-  testWidgets('a touch that stops the scroll to the heading lets go of it', (
-    tester,
-  ) async {
-    imageCache
-      ..clear()
-      ..clearLiveImages();
-    final bundle = await _pumpGuide(tester, size: _desktop);
-    await _openByLinkMidAnimation(tester);
-    final gesture = await tester.startGesture(tester.getCenter(_view));
-    await tester.pump();
-    await gesture.up();
-    await tester.pumpAndSettle();
-    final left = _scroll(tester).offset;
-    expect(_headingTop(tester), greaterThan(_anchoredTop + 1));
-
-    await _loadImages(tester, bundle);
-    expect(_scroll(tester).offset, closeTo(left, 0.5));
-  });
-
   for (final locale in const [Locale('fr'), Locale('de')]) {
     testWidgets('in ${locale.languageCode}, the heading stays at the top when '
         'the English-only notice above the guide reflows', (tester) async {

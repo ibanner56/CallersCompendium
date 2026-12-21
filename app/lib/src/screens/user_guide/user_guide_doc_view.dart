@@ -404,14 +404,7 @@ class UserGuideDocViewState extends State<UserGuideDocView> {
       onNotification: _onMetricsChanged,
       child: NotificationListener<ScrollNotification>(
         onNotification: _onScrollNotification,
-        // A touch that stops the scroll to a heading mid-way holds the view
-        // without scrolling it: that is the reader taking over, too.
-        child: Listener(
-          onPointerDown: (_) {
-            if (_anchorMove != null) _pinned = null;
-          },
-          child: _buildScroll(context, theme, headings),
-        ),
+        child: _buildScroll(context, theme, headings),
       ),
     );
   }
