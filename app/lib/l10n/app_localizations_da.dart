@@ -4064,17 +4064,17 @@ class AppLocalizationsDa extends AppLocalizations {
       other: '$programs programmer',
       one: '$programs program',
     );
-    return 'Sikkerhedskopi fra $date: $_temp0, $_temp1, $size MB';
+    return 'Sikkerhedskopi fra $date: $_temp0, $_temp1, $size';
   }
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'Denne fil kan ikke gendannes: den bestod ikke sikkerhedstjekket, så den kan være beskadiget eller ændret efter eksporten ($size MB). Vælg en anden fil.';
+    return 'Denne fil kan ikke gendannes: den bestod ikke sikkerhedstjekket, så den kan være beskadiget eller ændret efter eksporten ($size). Vælg en anden fil.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'Denne fil kan ikke gendannes: det er ikke en sikkerhedskopi, som denne app kan læse ($size MB). Vælg en anden fil.';
+    return 'Denne fil kan ikke gendannes: det er ikke en sikkerhedskopi, som denne app kan læse ($size). Vælg en anden fil.';
   }
 
   @override

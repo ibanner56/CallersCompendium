@@ -18,6 +18,7 @@ import '../../data/backup_document.dart'
         defaultBackupCodecRunner;
 import '../../data/backup_export_labels.dart';
 import '../../data/backup_io.dart';
+import '../../data/chosen_import_file.dart';
 import '../../data/backup_reminder.dart';
 import '../../data/backup_service.dart';
 import '../../data/confirm_before_delete_scope.dart';
@@ -1137,7 +1138,10 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
     if (read == null && !_decodeFailed) {
       text = l10n.backupRestorePreparing;
     } else if (read == null || read.fatal) {
-      final size = backupMegabytes(_sizeBytes ?? _pickedJson!.length);
+      final size = chosenImportFileSize(
+        l10n,
+        _sizeBytes ?? _pickedJson!.length,
+      );
       text = read != null && read.integrityFailed
           ? l10n.backupFileIntegrityFailed(size)
           : l10n.backupFileUnreadable(size);
@@ -1152,7 +1156,7 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
         ),
         core.dances.where((d) => d.deletedAt == null).length,
         core.programs.where((p) => p.deletedAt == null).length,
-        backupMegabytes(_sizeBytes!),
+        chosenImportFileSize(l10n, _sizeBytes!),
       );
     }
     return Card(

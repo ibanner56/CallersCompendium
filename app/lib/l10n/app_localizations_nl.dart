@@ -4089,17 +4089,17 @@ class AppLocalizationsNl extends AppLocalizations {
       other: '$programs programma\'s',
       one: '$programs programma',
     );
-    return 'Back-up van $date: $_temp0, $_temp1, $size MB';
+    return 'Back-up van $date: $_temp0, $_temp1, $size';
   }
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'Dit bestand kan niet worden hersteld: het is niet door de veiligheidscontrole gekomen, dus het is mogelijk beschadigd of na het exporteren gewijzigd ($size MB). Kies een ander bestand.';
+    return 'Dit bestand kan niet worden hersteld: het is niet door de veiligheidscontrole gekomen, dus het is mogelijk beschadigd of na het exporteren gewijzigd ($size). Kies een ander bestand.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'Dit bestand kan niet worden hersteld: het is geen back-up die deze app kan lezen ($size MB). Kies een ander bestand.';
+    return 'Dit bestand kan niet worden hersteld: het is geen back-up die deze app kan lezen ($size). Kies een ander bestand.';
   }
 
   @override

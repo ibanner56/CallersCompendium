@@ -4128,17 +4128,17 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$programs programmes',
       one: '$programs programme',
     );
-    return 'Sauvegarde du $date : $_temp0, $_temp1, $size Mo';
+    return 'Sauvegarde du $date : $_temp0, $_temp1, $size';
   }
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'Ce fichier ne peut pas être restauré : il a échoué au contrôle de sécurité, il est donc peut-être endommagé ou a été modifié après son export ($size Mo). Choisissez un autre fichier.';
+    return 'Ce fichier ne peut pas être restauré : il a échoué au contrôle de sécurité, il est donc peut-être endommagé ou a été modifié après son export ($size). Choisissez un autre fichier.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'Ce fichier ne peut pas être restauré : ce n’est pas une sauvegarde que cette application sait lire ($size Mo). Choisissez un autre fichier.';
+    return 'Ce fichier ne peut pas être restauré : ce n’est pas une sauvegarde que cette application sait lire ($size). Choisissez un autre fichier.';
   }
 
   @override

@@ -4088,17 +4088,17 @@
   "@backupReplaceAllDataAction": {
     "x-sourceSha256": "b8667a4cafecbe0b101c651e98c27c2c2a8d7bf668b95aa6038f07629029bb39"
   },
-  "backupFileSummary": "Sicherung vom {date}: {dances, plural, one {{dances} Tanz} other {{dances} Tänze}}, {programs, plural, one {{programs} Programm} other {{programs} Programme}}, {size} MB",
+  "backupFileSummary": "Sicherung vom {date}: {dances, plural, one {{dances} Tanz} other {{dances} Tänze}}, {programs, plural, one {{programs} Programm} other {{programs} Programme}}, {size}",
   "@backupFileSummary": {
-    "x-sourceSha256": "d3ca7f78a56484717b1cbd4241cfaccd2f4218c5a2fa31aef25f4a04498a15f6"
+    "x-sourceSha256": "6360742966013d9dacabc20b93dbe12d629cb458a69f89a83aa877814b0af0b0"
   },
-  "backupFileIntegrityFailed": "Diese Datei lässt sich nicht wiederherstellen, denn sie hat die Sicherheitsprüfung nicht bestanden. Womöglich ist sie beschädigt oder wurde nach dem Export verändert ({size} MB). Wähle eine andere Datei.",
+  "backupFileIntegrityFailed": "Diese Datei lässt sich nicht wiederherstellen, denn sie hat die Sicherheitsprüfung nicht bestanden. Womöglich ist sie beschädigt oder wurde nach dem Export verändert ({size}). Wähle eine andere Datei.",
   "@backupFileIntegrityFailed": {
-    "x-sourceSha256": "0925ef51c867c1042c35f39077329c89d15207d03abc95555874ec079076ce81"
+    "x-sourceSha256": "7360af3cd84b675c8426af41154fa726f325c7b6980e2a3bd62634cf2deebda0"
   },
-  "backupFileUnreadable": "Diese Datei lässt sich nicht wiederherstellen, denn sie ist keine Sicherung, die diese App lesen kann ({size} MB). Wähle eine andere Datei.",
+  "backupFileUnreadable": "Diese Datei lässt sich nicht wiederherstellen, denn sie ist keine Sicherung, die diese App lesen kann ({size}). Wähle eine andere Datei.",
   "@backupFileUnreadable": {
-    "x-sourceSha256": "77b823d126099d3a43b363e7ffb9b97bf81f6b0ece2db31ce000268d829be829"
+    "x-sourceSha256": "654c0a766863878cc79b731ff397d2fdca4b2ecbd4f3a1e6002c2d521994afea"
   },
   "backupFileClearAction": "Entfernen",
   "@backupFileClearAction": {

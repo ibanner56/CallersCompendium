@@ -3862,17 +3862,17 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '$programs件',
     );
-    return '$dateのバックアップ：ダンス$_temp0、プログラム$_temp1、$size MB';
+    return '$dateのバックアップ：ダンス$_temp0、プログラム$_temp1、$size';
   }
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'このファイルは復元できません。安全チェックに失敗したため、破損しているか、エクスポート後に変更された可能性があります（$size MB）。別のファイルを選んでください。';
+    return 'このファイルは復元できません。安全チェックに失敗したため、破損しているか、エクスポート後に変更された可能性があります（$size）。別のファイルを選んでください。';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'このファイルは復元できません。このアプリが読み取れるバックアップではありません（$size MB）。別のファイルを選んでください。';
+    return 'このファイルは復元できません。このアプリが読み取れるバックアップではありません（$size）。別のファイルを選んでください。';
   }
 
   @override

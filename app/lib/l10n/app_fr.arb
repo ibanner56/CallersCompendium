@@ -4088,17 +4088,17 @@
   "@backupReplaceAllDataAction": {
     "x-sourceSha256": "b8667a4cafecbe0b101c651e98c27c2c2a8d7bf668b95aa6038f07629029bb39"
   },
-  "backupFileSummary": "Sauvegarde du {date} : {dances, plural, one {{dances} danse} other {{dances} danses}}, {programs, plural, one {{programs} programme} other {{programs} programmes}}, {size} Mo",
+  "backupFileSummary": "Sauvegarde du {date} : {dances, plural, one {{dances} danse} other {{dances} danses}}, {programs, plural, one {{programs} programme} other {{programs} programmes}}, {size}",
   "@backupFileSummary": {
-    "x-sourceSha256": "d3ca7f78a56484717b1cbd4241cfaccd2f4218c5a2fa31aef25f4a04498a15f6"
+    "x-sourceSha256": "6360742966013d9dacabc20b93dbe12d629cb458a69f89a83aa877814b0af0b0"
   },
-  "backupFileIntegrityFailed": "Ce fichier ne peut pas être restauré : il a échoué au contrôle de sécurité, il est donc peut-être endommagé ou a été modifié après son export ({size} Mo). Choisissez un autre fichier.",
+  "backupFileIntegrityFailed": "Ce fichier ne peut pas être restauré : il a échoué au contrôle de sécurité, il est donc peut-être endommagé ou a été modifié après son export ({size}). Choisissez un autre fichier.",
   "@backupFileIntegrityFailed": {
-    "x-sourceSha256": "0925ef51c867c1042c35f39077329c89d15207d03abc95555874ec079076ce81"
+    "x-sourceSha256": "7360af3cd84b675c8426af41154fa726f325c7b6980e2a3bd62634cf2deebda0"
   },
-  "backupFileUnreadable": "Ce fichier ne peut pas être restauré : ce n’est pas une sauvegarde que cette application sait lire ({size} Mo). Choisissez un autre fichier.",
+  "backupFileUnreadable": "Ce fichier ne peut pas être restauré : ce n’est pas une sauvegarde que cette application sait lire ({size}). Choisissez un autre fichier.",
   "@backupFileUnreadable": {
-    "x-sourceSha256": "77b823d126099d3a43b363e7ffb9b97bf81f6b0ece2db31ce000268d829be829"
+    "x-sourceSha256": "654c0a766863878cc79b731ff397d2fdca4b2ecbd4f3a1e6002c2d521994afea"
   },
   "backupFileClearAction": "Effacer",
   "@backupFileClearAction": {

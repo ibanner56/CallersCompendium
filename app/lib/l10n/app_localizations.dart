@@ -6247,22 +6247,22 @@ abstract class AppLocalizations {
   /// **'Replace all data'**
   String get backupReplaceAllDataAction;
 
-  /// Summary of the backup file chosen in the restore-from-backup dialog, shown instead of pasting the file into the text box: when it was made, how many dances and programs it holds, and its size in megabytes. 'MB' is the megabyte unit.
+  /// Summary of the backup file chosen in the restore-from-backup dialog, shown instead of pasting the file into the text box: when it was made, how many dances and programs it holds, and its size, already written with its unit ('3 KB' or '5.3 MB'), as on the import screen.
   ///
   /// In en, this message translates to:
-  /// **'Backup from {date}: {dances, plural, one {{dances} dance} other {{dances} dances}}, {programs, plural, one {{programs} program} other {{programs} programs}}, {size} MB'**
+  /// **'Backup from {date}: {dances, plural, one {{dances} dance} other {{dances} dances}}, {programs, plural, one {{programs} program} other {{programs} programs}}, {size}'**
   String backupFileSummary(String date, int dances, int programs, String size);
 
-  /// Summary shown in the restore-from-backup dialog for a chosen file whose integrity checksum did not verify (issue #536). The Replace button is off for it (#3122), so the summary says the file is refused and why. 'MB' is the megabyte unit.
+  /// Summary shown in the restore-from-backup dialog for a chosen file whose integrity checksum did not verify (issue #536). The Replace button is off for it (#3122), so the summary says the file is refused and why. {size} is the file's size, already written with its unit ('3 KB' or '5.3 MB').
   ///
   /// In en, this message translates to:
-  /// **'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ({size} MB). Choose another file.'**
+  /// **'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ({size}). Choose another file.'**
   String backupFileIntegrityFailed(String size);
 
-  /// Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not a backup, damaged, or not valid). The Replace button is off for it (#3122), so the summary says the file is refused and why. A file that failed its integrity check has its own summary (backupFileIntegrityFailed). 'MB' is the megabyte unit.
+  /// Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not a backup, damaged, or not valid). The Replace button is off for it (#3122), so the summary says the file is refused and why. A file that failed its integrity check has its own summary (backupFileIntegrityFailed). {size} is the file's size, already written with its unit ('3 KB' or '5.3 MB').
   ///
   /// In en, this message translates to:
-  /// **'This file can\'t be restored: it isn\'t a backup this app can read ({size} MB). Choose another file.'**
+  /// **'This file can\'t be restored: it isn\'t a backup this app can read ({size}). Choose another file.'**
   String backupFileUnreadable(String size);
 
   /// Button in the restore-from-backup dialog that forgets the chosen backup file so another file can be chosen or text pasted.

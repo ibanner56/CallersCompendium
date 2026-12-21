@@ -5059,9 +5059,9 @@
   "@backupReplaceAllDataAction": {
     "description": "Destructive confirmation button in the restore-from-backup dialog."
   },
-  "backupFileSummary": "Backup from {date}: {dances, plural, one {{dances} dance} other {{dances} dances}}, {programs, plural, one {{programs} program} other {{programs} programs}}, {size} MB",
+  "backupFileSummary": "Backup from {date}: {dances, plural, one {{dances} dance} other {{dances} dances}}, {programs, plural, one {{programs} program} other {{programs} programs}}, {size}",
   "@backupFileSummary": {
-    "description": "Summary of the backup file chosen in the restore-from-backup dialog, shown instead of pasting the file into the text box: when it was made, how many dances and programs it holds, and its size in megabytes. 'MB' is the megabyte unit.",
+    "description": "Summary of the backup file chosen in the restore-from-backup dialog, shown instead of pasting the file into the text box: when it was made, how many dances and programs it holds, and its size, already written with its unit ('3 KB' or '5.3 MB'), as on the import screen.",
     "placeholders": {
       "date": {
         "type": "String",
@@ -5077,27 +5077,27 @@
       },
       "size": {
         "type": "String",
-        "example": "5.3"
+        "example": "5.3 MB"
       }
     }
   },
-  "backupFileIntegrityFailed": "This file can't be restored: it failed its safety check, so it may be damaged or was changed after it was exported ({size} MB). Choose another file.",
+  "backupFileIntegrityFailed": "This file can't be restored: it failed its safety check, so it may be damaged or was changed after it was exported ({size}). Choose another file.",
   "@backupFileIntegrityFailed": {
-    "description": "Summary shown in the restore-from-backup dialog for a chosen file whose integrity checksum did not verify (issue #536). The Replace button is off for it (#3122), so the summary says the file is refused and why. 'MB' is the megabyte unit.",
+    "description": "Summary shown in the restore-from-backup dialog for a chosen file whose integrity checksum did not verify (issue #536). The Replace button is off for it (#3122), so the summary says the file is refused and why. {size} is the file's size, already written with its unit ('3 KB' or '5.3 MB').",
     "placeholders": {
       "size": {
         "type": "String",
-        "example": "5.3"
+        "example": "5.3 MB"
       }
     }
   },
-  "backupFileUnreadable": "This file can't be restored: it isn't a backup this app can read ({size} MB). Choose another file.",
+  "backupFileUnreadable": "This file can't be restored: it isn't a backup this app can read ({size}). Choose another file.",
   "@backupFileUnreadable": {
-    "description": "Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not a backup, damaged, or not valid). The Replace button is off for it (#3122), so the summary says the file is refused and why. A file that failed its integrity check has its own summary (backupFileIntegrityFailed). 'MB' is the megabyte unit.",
+    "description": "Summary shown in the restore-from-backup dialog for a chosen file that could not be read as a backup (not a backup, damaged, or not valid). The Replace button is off for it (#3122), so the summary says the file is refused and why. A file that failed its integrity check has its own summary (backupFileIntegrityFailed). {size} is the file's size, already written with its unit ('3 KB' or '5.3 MB').",
     "placeholders": {
       "size": {
         "type": "String",
-        "example": "5.3"
+        "example": "5.3 MB"
       }
     }
   },

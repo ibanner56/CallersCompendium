@@ -4029,17 +4029,17 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$programs programs',
       one: '$programs program',
     );
-    return 'Backup from $date: $_temp0, $_temp1, $size MB';
+    return 'Backup from $date: $_temp0, $_temp1, $size';
   }
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ($size MB). Choose another file.';
+    return 'This file can\'t be restored: it failed its safety check, so it may be damaged or was changed after it was exported ($size). Choose another file.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'This file can\'t be restored: it isn\'t a backup this app can read ($size MB). Choose another file.';
+    return 'This file can\'t be restored: it isn\'t a backup this app can read ($size). Choose another file.';
   }
 
   @override

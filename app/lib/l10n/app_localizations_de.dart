@@ -4099,17 +4099,17 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$programs Programme',
       one: '$programs Programm',
     );
-    return 'Sicherung vom $date: $_temp0, $_temp1, $size MB';
+    return 'Sicherung vom $date: $_temp0, $_temp1, $size';
   }
 
   @override
   String backupFileIntegrityFailed(String size) {
-    return 'Diese Datei lässt sich nicht wiederherstellen, denn sie hat die Sicherheitsprüfung nicht bestanden. Womöglich ist sie beschädigt oder wurde nach dem Export verändert ($size MB). Wähle eine andere Datei.';
+    return 'Diese Datei lässt sich nicht wiederherstellen, denn sie hat die Sicherheitsprüfung nicht bestanden. Womöglich ist sie beschädigt oder wurde nach dem Export verändert ($size). Wähle eine andere Datei.';
   }
 
   @override
   String backupFileUnreadable(String size) {
-    return 'Diese Datei lässt sich nicht wiederherstellen, denn sie ist keine Sicherung, die diese App lesen kann ($size MB). Wähle eine andere Datei.';
+    return 'Diese Datei lässt sich nicht wiederherstellen, denn sie ist keine Sicherung, die diese App lesen kann ($size). Wähle eine andere Datei.';
   }
 
   @override
