@@ -45,7 +45,7 @@ description below front-loads the important terms naturally.
 ## Full description (both stores)
 
 Apple "Description" and Play "Full description" both allow up to 4000 chars. The
-text below is just under 3k chars and works verbatim for both. (Apple doesn't render
+text below is about 3.1k chars and works verbatim for both. (Apple doesn't render
 Markdown; Play renders minimal formatting — the plain bullets below are fine for
 both.)
 
@@ -98,8 +98,10 @@ SHARE
 - Send a dance or a whole program as a file, or print it.
 
 YOUR DATA STAYS YOURS
-- Local-first: your collection lives on your device and the app works fully
-  offline. No account, no telemetry, nothing collected automatically.
+- Local-first: your collection lives on your device, and cataloging, building
+  programs and calling all work offline. Only online searches and imports, the
+  update check and Device Sync use the network. No account, no telemetry,
+  nothing collected automatically.
 - Device Sync is experimental, disabled by default and opt-in only. Once you
   turn it on and connect a store, it syncs automatically; the store is anonymous
   and can be shared across your devices or with other callers using the app.
