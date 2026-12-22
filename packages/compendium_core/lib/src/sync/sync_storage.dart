@@ -47,6 +47,7 @@ import 'sync_report.dart';
 import 'sync_withdrawn_settings.dart';
 import 'sync_retained_fields.dart';
 import 'sync_review.dart';
+import 'wire_mapping.dart';
 
 Iterable<List<T>> _chunked<T>(Iterable<T> values, int size) sync* {
   final list = values.toList(growable: false);
@@ -1526,7 +1527,8 @@ final class CompendiumSyncStorage
         );
         continue;
       }
-      final body = _overlay(
+      final body = overlaySyncBody(
+        blob.kind,
         Map<String, Object?>.from(current ?? const {}),
         syncInboundKnownBody(blob),
       );
@@ -1550,25 +1552,6 @@ final class CompendiumSyncStorage
     // still credits a choreographer released here must stop carrying its
     // name, as a full rebuild would leave it.
     if (released.isNotEmpty) await _reindexDerivedFor(released);
-  }
-
-  Map<String, Object?> _overlay(
-    Map<String, Object?> current,
-    Map<String, Object?> incoming,
-  ) {
-    for (final entry in incoming.entries) {
-      final value = entry.value;
-      final previous = current[entry.key];
-      if (value is Map && previous is Map) {
-        current[entry.key] = _overlay(
-          Map<String, Object?>.from(previous),
-          Map<String, Object?>.from(value),
-        );
-      } else {
-        current[entry.key] = value;
-      }
-    }
-    return current;
   }
 
   Future<bool> _hasCitation(
@@ -2595,7 +2578,8 @@ final class CompendiumSyncStorage
     final report = await writeWithReport(
       SyncApplyRecord(
         address: candidateAddress,
-        body: _overlay(
+        body: overlaySyncBody(
+          candidateForApply.kind,
           currentCandidateBody,
           syncInboundKnownBody(candidateForApply),
         ),
@@ -2843,7 +2827,8 @@ final class CompendiumSyncStorage
     final report = await writeWithReport(
       SyncApplyRecord(
         address: candidateAddress,
-        body: _overlay(
+        body: overlaySyncBody(
+          candidateForApply.kind,
           currentCandidateBody,
           syncInboundKnownBody(candidateForApply),
         ),
@@ -5005,7 +4990,8 @@ final class CompendiumSyncStorage
         final report = await writeWithReport(
           SyncApplyRecord(
             address: address,
-            body: _overlay(
+            body: overlaySyncBody(
+              blob.kind,
               Map<String, Object?>.from(current),
               syncInboundKnownBody(blob),
             ),

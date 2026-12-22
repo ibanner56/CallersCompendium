@@ -639,10 +639,10 @@ void main() {
       // `SettingsRepository.setFromRestore` and `removeFromRestore`, which
       // stamp the backup's creation time. The `set` and `remove` used below
       // stamp now, standing in for a backup made after the peer's copy.
-      SyncRecordBlob dialects({Map<String, Object?> extra = const {}}) =>
+      SyncRecordBlob colors({Map<String, Object?> extra = const {}}) =>
           SyncRecordBlob(
             kind: SyncRecordKind.setting,
-            id: 'custom_dialects',
+            id: 'formation_color_overrides',
             updatedAt: _stamp,
             deletedAt: null,
             existenceAt: _stamp,
@@ -686,11 +686,13 @@ void main() {
 
       test('the value the backup applies afterwards is shared with the part '
           'kept for it', () async {
-        final peer = dialects(extra: const {'addedLater': 'kept'});
+        final peer = colors(extra: const {'addedLater': 'kept'});
         await apply(peer);
 
         await replaceRestore();
-        await repositories.settings.set('custom_dialects', ['Contra']);
+        await repositories.settings.set('formation_color_overrides', [
+          'Contra',
+        ]);
 
         final mine = await published(peer.address);
         expect(mine.blob.updatedAt.isAfter(peer.updatedAt), isTrue);
@@ -699,11 +701,11 @@ void main() {
 
       test('a setting the backup lacks is removed with its kept part still '
           'beside the tombstone, as for a local removal', () async {
-        final peer = dialects(extra: const {'addedLater': 'kept'});
+        final peer = colors(extra: const {'addedLater': 'kept'});
         await apply(peer);
 
         await replaceRestore();
-        await repositories.settings.remove('custom_dialects');
+        await repositories.settings.remove('formation_color_overrides');
 
         final mine = await published(peer.address);
         expect(mine.blob.deletedAt, isNotNull);
@@ -711,7 +713,7 @@ void main() {
           (await repositories.syncLocal.listRetainedSyncFields()).map(
             (row) => row.recordId,
           ),
-          ['custom_dialects'],
+          ['formation_color_overrides'],
         );
       });
     });
@@ -927,6 +929,46 @@ void main() {
       );
     });
 
+    test('are replaced whole by a later version\'s, keeping no key it left '
+        'out', () async {
+      final before = EcdFormationFields(
+        shape: EcdSetShape.longways,
+        setSize: EcdSetSize.of(3),
+        unit: EcdSetUnit.couple,
+        minorSet: EcdMinorSet.none,
+        improperCouples: const [2],
+        permutation: '213',
+      );
+      final after = EcdFormationFields(
+        shape: EcdSetShape.longways,
+        setSize: EcdSetSize.of(3),
+        improperUnstated: true,
+      );
+      await apply(sent(before.toFormation()));
+      expect(
+        (await repositories.dances.getById('d1'))!.formation.ecdFields,
+        before,
+      );
+      // Sent as raw fields, so the test does not lean on `toFormation`.
+      final later = sent(
+        Formation(
+          FormationShape.threeCoupleLongways,
+          improper: true,
+          fieldsJson: after.encode(),
+        ),
+        at: _stamp.add(const Duration(minutes: 1)),
+      );
+      await apply(later);
+      expect(
+        (await repositories.dances.getById('d1'))!.formation.fieldsJson,
+        after.encode(),
+      );
+      expect(
+        canonicalJson((await published(later.address)).blob.body),
+        canonicalJson(later.body),
+      );
+    });
+
     /// [blob] with its formation replaced, as another build would send it.
     SyncRecordBlob altered(SyncRecordBlob blob, Map<String, Object?> body) =>
         SyncRecordBlob(
@@ -985,6 +1027,26 @@ void main() {
         );
       });
     }
+  });
+
+  test('a setting that holds a map is replaced whole by a later version, so an '
+      'entry removed on the other device goes here too', () async {
+    SyncRecordBlob colors(Map<String, Object?> value, DateTime at) =>
+        SyncRecordBlob(
+          kind: SyncRecordKind.setting,
+          id: 'formation_color_overrides',
+          updatedAt: at,
+          deletedAt: null,
+          existenceAt: _stamp,
+          body: {'value': value},
+        );
+    await apply(colors({'square': 1, 'circleMixer': 2}, _stamp));
+    final later = colors({'square': 1}, _stamp.add(const Duration(minutes: 1)));
+    await apply(later);
+    expect(await repositories.settings.get('formation_color_overrides'), {
+      'square': 1,
+    });
+    expect((await published(later.address)).blob.body, later.body);
   });
 
   group('after an upgrade that starts syncing a kept field', () {

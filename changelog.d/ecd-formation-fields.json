@@ -4,6 +4,9 @@
   "app": {
     "data_migrations": [
       "The app adds an empty field to your saved dances the first time it opens, for English formations that say more than their shape, such as which couples start improper. Nothing else changes, and no screen shows it yet."
+    ],
+    "fixed": [
+      "Device Sync: deleting a walkthrough snippet or resetting a formation's color on one device now does the same on your others, once they have this version. Before, the others kept it."
     ]
   },
   "core": {
@@ -12,6 +15,9 @@
       "Schema v44: the nullable `dances.formation_fields_json` column (`_ensureV44Schema`), classified `_choreography` in the privacy registry.",
       "Archive v10 (`archiveSchemaVersionEcdFormationFields`): a dance's `formation.fields`, written only when set; an archive is stamped v10 only when a dance has them.",
       "Device Sync carries `formation.fields`, omitted when null, without a wire bump; a merge takes them only from a copy with the merged formation's shape, detail and improper flag."
+    ],
+    "fixed": [
+      "Applying a synced record overlays key by key only through a container of the wire mapping (`overlaySyncBody`). A field that is one value and holds an object, such as a setting's `value`, replaces the stored one instead of keeping the keys the other device removed."
     ]
   },
   "server": {

@@ -10,6 +10,7 @@ import 'sync_record_kind.dart';
 import 'sync_report.dart';
 import 'sync_retained_fields.dart';
 import 'sync_withdrawn_settings.dart';
+import 'wire_mapping.dart';
 
 /// The transaction-facing value passed to an inbound storage adapter.
 class SyncApplyRecord {
@@ -276,7 +277,8 @@ class SyncApplyEngine {
           } else {
             for (final candidate in guarded) {
               final current = await storage.read(candidate.address) ?? const {};
-              final merged = _overlay(
+              final merged = overlaySyncBody(
+                candidate.blob.kind,
                 Map<String, Object?>.from(current),
                 syncInboundKnownBody(candidate.blob),
               );
@@ -476,7 +478,8 @@ class SyncApplyEngine {
       prepared.add(
         SyncApplyRecord(
           address: accepted.address,
-          body: _overlay(
+          body: overlaySyncBody(
+            accepted.blob.kind,
             Map<String, Object?>.from(current),
             syncInboundKnownBody(accepted.blob),
           ),
@@ -886,25 +889,6 @@ class SyncApplyEngine {
       applied: result.applied,
       reports: [...reports, ...result.reports],
     );
-  }
-
-  static Map<String, Object?> _overlay(
-    Map<String, Object?> current,
-    Map<String, Object?> incoming,
-  ) {
-    for (final entry in incoming.entries) {
-      final value = entry.value;
-      final previous = current[entry.key];
-      if (value is Map && previous is Map) {
-        current[entry.key] = _overlay(
-          Map<String, Object?>.from(previous),
-          Map<String, Object?>.from(value),
-        );
-      } else {
-        current[entry.key] = value;
-      }
-    }
-    return current;
   }
 
   static int _compareCandidates(
