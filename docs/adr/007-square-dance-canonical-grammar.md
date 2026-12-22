@@ -844,6 +844,18 @@ Thru", "Dosado" and "Right and Left Thru" are search keywords on their
 entries, so the picker finds them, but a typed line that is just one of
 those names isn't read as the call (§12.3).*
 
+*Note (22 December 2026): checking the glossary text against CALLERLAB's 2026
+documents raised four questions, which the maintainer answered that day in the
+session that wrote the text. The See Saw alias stays a dosido by the left
+shoulder, and its label is corrected to "Mainstream": CALLERLAB covers that
+action under Mainstream's Dosado, and its Plus See Saw is a walk around another
+dancer by the left shoulder. The "Plus" label above, and See Saw's place among
+the Plus calls in §5.2 and §7.3, are superseded for the alias. Backtrack stays
+an alias of `turn_alone`, though CALLERLAB's curls out of a promenade. Default
+beats that differ from CALLERLAB's timing stay as they are. The glossary text
+does not wait for a review by a caller of traditional squares (§9, §11);
+corrections are taken as they come.*
+
 ### 7.3 Plus, Advanced and Challenge calls in traditional sources
 
 On 20 November 2026 the maintainer expected that some Plus, Advanced and
@@ -862,7 +874,7 @@ call missing below may still be used somewhere.
 | Circle to a Line | Plus | Held squares ("break to a line") | `circle_to_a_line` |
 | Allemande Thar, Shoot the Star | Plus | One held square's break | `thar`, `shoot_the_star` |
 | Do Paso | Plus | Caller's Box glossary, as an early western square break; Caller's Box dances ([callersbox.md](../research/callersbox.md)) | `do_paso` |
-| See Saw | Plus | Coffman contras (e.g. "Aback", a see saw ¾ into a wave in 8) | `do_si_do` alias |
+| See Saw | Plus (the alias is labelled Mainstream: §7.2's note of 22 December 2026) | Coffman contras (e.g. "Aback", a see saw ¾ into a wave in 8) | `do_si_do` alias |
 | Pass the Sea | Plus | Caller's Box glossary index only | `pass_the_sea` ⚠ |
 | Trade the Wave | Plus | Contra taxonomy (v39); The Caller's Box writes it | `trade_the_wave` |
 | Dixie Style to a Wave | Plus | Caller's Box dances | deferred (§7.5) |

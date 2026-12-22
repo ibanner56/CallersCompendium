@@ -127,7 +127,9 @@ const Map<String, CallerlabProgram> squareCallPrograms = {
   '${_p}star': CallerlabProgram.mainstream,
   '${_p}balance': CallerlabProgram.mainstream,
   '${_p}do_si_do': CallerlabProgram.mainstream,
-  '${_p}see_saw': CallerlabProgram.plus,
+  // The alias is a dosido by the left shoulder, which CALLERLAB covers under
+  // Mainstream's Dosado. Plus's See Saw is another action (ADR-007 §7.2).
+  '${_p}see_saw': CallerlabProgram.mainstream,
   '${_p}separate': CallerlabProgram.mainstream,
   '${_p}right_left_through': CallerlabProgram.mainstream,
   '${_p}lead': CallerlabProgram.mainstream,
