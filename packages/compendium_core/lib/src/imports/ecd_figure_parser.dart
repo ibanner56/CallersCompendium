@@ -3485,14 +3485,14 @@ class _Reader {
     if (i == 0) return true;
     if (stops.contains(i)) return false;
     final before = tokens[i - 1];
-    final earlier = i > 1 ? tokens[i - 2] : null;
     final after = at(i + 2);
     if (_beforeDancers.contains(before)) return true;
     // `to end ladies in second place` is the verb, and so may `gate end
     // ladies facing out` be.
-    if (_beforeWhom.contains(before) ||
-        (_beforeWhomAfter[before]?.contains(earlier) ?? false)) {
-      return !_endingWords.contains(after) && !_ordinals.containsKey(after);
+    if (_beforeWhom.contains(before) || _endsMovementPhrase(i - 1)) {
+      return !_endingWords.contains(after) &&
+          !_placeWords.contains(after) &&
+          !_ordinals.containsKey(after);
     }
     if (before != ',' && !_joiningWords.contains(before)) return false;
     var j = i + 2;
@@ -3520,6 +3520,36 @@ class _Reader {
     return false;
   }
 
+  /// Whether the word at [i] takes dancers because of the movement before it
+  /// ([_beforeWhomAfter]), past any direction (`orbit clockwise around end
+  /// men`, `lead up through end men`).
+  bool _endsMovementPhrase(int i) {
+    final after = _beforeWhomAfter[tokens[i]];
+    if (after == null) return false;
+    var j = i - 1;
+    while (j > 0 && _directionWords.contains(tokens[j])) {
+      j--;
+    }
+    return j >= 0 && after.contains(tokens[j]);
+  }
+
+  static const Set<String> _directionWords = {
+    'clockwise',
+    'counterclockwise',
+    'counter',
+    'left',
+    'right',
+    'up',
+    'down', //
+    'back', 'in', 'out', 'across', 'to', 'the', 'middle',
+  };
+
+  /// After the dancers, the start of a place someone ends in (`to end men
+  /// middle place`), or of a facing (`gate end men face out`).
+  static const Set<String> _placeWords = {
+    'middle', 'top', 'bottom', 'original', 'face', //
+  };
+
   static const Set<String> _joiningWords = {'and', 'then', 'while', 'as'};
 
   /// Words that take dancers after them, so `end` is not a verb there.
@@ -3541,7 +3571,7 @@ class _Reader {
   static const Map<String, Set<String>> _beforeWhomAfter = {
     'turn': {'courtesy'},
     'through': {'lead', 'eight'},
-    'around': {'orbit', 'robin', 'cast', 'back'},
+    'around': {'orbit', 'robin', 'cast'},
   };
 
   /// Words that say where or how someone finishes.

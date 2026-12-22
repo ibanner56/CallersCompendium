@@ -2938,13 +2938,18 @@ void main() {
           'Two hand turn halfway round end men',
           'Pass through end men facing out',
           'Partners gate. End men',
+          'Gate end men face out',
           'Partners roll away. End men',
           'Ones lead through. End men',
         ]) {
           staysCustom(line);
         }
         // "To end" is the verb, and the turn is read as it was before.
-        for (final where in ['in second place', 'second place']) {
+        for (final where in [
+          'in second place',
+          'second place',
+          'middle place',
+        ]) {
           final turn = read('Two hand turn to end ladies $where');
           expect(turn.move, 'ecd_two_hand_turn', reason: where);
           expect('${turn.params}', isNot(contains('endRole2s')));
@@ -2975,16 +2980,18 @@ void main() {
           String move,
           String param,
           String token,
-          Figure Function(Figure) setting,
-        ) {
+          Figure Function(Figure) setting, [
+          Map<String, Object?> extra = const {},
+        ]) {
           final list =
               ecdTaxonomy.moves[move]!.params[param]!.kind ==
               ParamKind.dancerList;
           final text = renderer.render(
             setting(
-              Figure(
+              testFigure(
                 move: move,
                 params: {
+                  ...extra,
                   param: list ? [token] : token,
                 },
               ),
@@ -2996,12 +3003,41 @@ void main() {
           return encodeFigures([back]);
         }
 
+        const dancerKinds = {
+          ParamKind.dancerSet,
+          ParamKind.dancerPair,
+          ParamKind.dancerList,
+        };
         final compared = [0, 0, 0];
+        var varied = 0;
         for (final MapEntry(key: move, value: def)
             in ecdTaxonomy.moves.entries) {
           for (final param in def.params.keys) {
             final spec = def.params[param]!;
             if (!(spec.choices?.contains('headRole1s') ?? false)) continue;
+            // And with each choice of every other parameter, such as a way
+            // (`lead up through end larks`).
+            for (final MapEntry(key: other, value: otherSpec)
+                in def.params.entries) {
+              if (other == param || dancerKinds.contains(otherSpec.kind)) {
+                continue;
+              }
+              for (final choice in otherSpec.choices ?? const <String>[]) {
+                final extra = {other: choice};
+                expect(
+                  readBack(move, param, 'endRole1s', settings.first, extra),
+                  readBack(
+                    move,
+                    param,
+                    'headRole1s',
+                    settings.first,
+                    extra,
+                  )?.replaceAll('headRole1s', 'endRole1s'),
+                  reason: '$move.$param $extra',
+                );
+                varied++;
+              }
+            }
             for (final (n, setting) in settings.indexed) {
               final head = readBack(move, param, 'headRole1s', setting);
               for (final place in const ['end', 'middle']) {
@@ -3016,6 +3052,7 @@ void main() {
           }
         }
         expect(compared, everyElement(greaterThan(40)));
+        expect(varied, greaterThan(500));
       });
     });
 

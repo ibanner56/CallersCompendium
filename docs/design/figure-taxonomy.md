@@ -4577,10 +4577,10 @@ bumps](#dance-links-and-taxonomy-bumps)).
       so "end men" names dancers only at the start of a line, after a word
       that takes dancers ("set to end men", "the end men"), or after a comma
       or a joining word when a movement follows ("ones set, end men cross").
-      Anywhere else, and after a full stop inside a line, "end men" is not
-      read as dancers. Rejected: reading it
-      anywhere, which would turn "Two-hand turn, end men" into a turn with
-      the end men.
+      Anywhere else "end men" is not read as dancers. A sentence of its own is
+      read from its start, so in "Two-hand turn. End men cross" they are.
+      Rejected: reading it anywhere, which would turn "Two-hand turn, end men"
+      into a turn with the end men.
     - **The place carried over "and"** is now always that of the dancer just
       before: "Head ladies, side men and ladies" is the side ladies, where it
       was every lady.
