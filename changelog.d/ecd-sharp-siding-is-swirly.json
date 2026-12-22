@@ -1,0 +1,14 @@
+{
+  "id": "ecd-sharp-siding-is-swirly",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "In an English dance, \"Sharp siding\" now reads as swirly siding and \"Playford siding\" as straight siding; they were the other way round. Dances already in your collection keep the style they have, so check any you typed or imported with either name. Re-importing a dance from Caller's Companion onto the one you have reads its siding afresh."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The English line reader reads \"Sharp siding\" as `style: swirly` and \"Playford siding\" as `style: straight`, the reverse of before."
+    ]
+  }
+}

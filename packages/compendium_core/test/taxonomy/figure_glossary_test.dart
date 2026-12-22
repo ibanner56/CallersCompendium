@@ -204,6 +204,24 @@ void main() {
     });
   }
 
+  // The maintainer ruled on 22 December 2026 that these three English figures
+  // use contra's definitions (ADR-006 §9.9).
+  test(
+    'the three couple turns English took from contra say what contra says',
+    () {
+      for (final id in [
+        'turn_as_couples',
+        'california_twirl',
+        'courtesy_turn',
+      ]) {
+        final contra = contraFigureDefinitions[id]!;
+        final english = ecdFigureDefinitions['ecd_$id']!;
+        expect(english.definition, contra.definition, reason: id);
+        expect(english.description, contra.description, reason: id);
+      }
+    },
+  );
+
   // The checker the test above runs over the shipped map, exercised on fixed
   // text so it can be seen to fail before any definition ships.
   group('offendingWords', () {

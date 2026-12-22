@@ -1334,9 +1334,9 @@ const Map<String, String> _facingWords = {
 
 const Map<String, String> _styleWords = {
   'straight': 'straight',
-  'sharp': 'straight',
+  'sharp': 'swirly',
   'swirly': 'swirly',
-  'playford': 'swirly',
+  'playford': 'straight',
   'push': 'push',
   'pushing': 'push',
   'draw': 'draw',
@@ -1602,8 +1602,8 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('back to back', 'back_to_back'),
   _v('siding', 'siding'),
   _v('side', 'siding'),
-  _v('sharp siding', 'siding', {'style': 'straight'}),
-  _v('playford siding', 'siding', {'style': 'swirly'}),
+  _v('sharp siding', 'siding', {'style': 'swirly'}),
+  _v('playford siding', 'siding', {'style': 'straight'}),
   _v('pass through', 'pass_through'),
   // `pass P by L`: dancers passing by a shoulder, as a pass through holds
   // them (the side after `by` is the shoulder, [_rules]' `pass`).

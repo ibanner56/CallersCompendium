@@ -12,7 +12,8 @@
   §9.5 also holds alternatives and per-time variants since 13 December
   2026. Four figures raised on 11 December 2026, and three more and two
   terms raised on 13 December 2026, are open (§9.8). A question about
-  glossary text, raised on 13 December 2026, is open too (§9.9).
+  glossary text, raised on 13 December 2026, was answered on 22 December
+  2026 (§9.9).
   Rulings made on 10 and 11 December 2026, after the taxonomy was checked
   against English dance sources, are recorded in §9.7 with the issues that
   track them. So are the head couples, the named figures, and the
@@ -64,7 +65,8 @@ The registry (§7) has **57 movements**, each with parameters and a draft
 display, and three aliases (`swat_the_flea`, and `balance_ring` and
 `hand_cast`, each listed as a movement of its own). The points left open on acceptance have been answered (§9.1).
 Two questions raised since are open (§9.5, §9.6), and so are seven named
-figures and two terms (§9.8) and a question about glossary text (§9.9). Rulings made
+figures and two terms (§9.8). A question about glossary text has been
+answered (§9.9). Rulings made
 since, and
 the issues that track them, are in §9.7.
 Movements left out on purpose are listed in §10.
@@ -844,7 +846,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 | --- | --- | --- | --- |
 | `circular_hey` | `who`, `whom`, `slow`, `changes`, `where`, `shoulder` | `[{who} dance] {changes} [slow] changes of a circular hey, {whom} pass {shoulder} {where}` | Alias: "square hey". Passes by shoulders rather than hands. Evidence: 5 captions in 4 dances, all stating `changes` and whom to start with. One is captioned "(no hands)", which suggests hands are what separate it from rights and lefts. |
 | `rights_and_lefts` | `who`, `whom`, `slow`, `changes`, `where`, `hand` | `[{who} dance] {changes} [slow] changes of rights and lefts, {whom} pull by {hand} {where} to start` | Not contra's "right and left through". Closer to a contra square through without a balance. Evidence: 9 captions in 6 dances. 8 state `changes`, several name the starting partner or neighbor, and none states a hand. |
-| `chain` | `who`, `hand`, `where`, `open` | `{who} {hand}-hand [open] chain [{where}]` | Always shows the hand. `open` is a yes/no flag. |
+| `chain` | `who`, `hand`, `where`, `open` | `{who} {hand}-hand [open] chain [{where}]` | Always shows the hand. `open` is a yes/no flag. A full chain, over and back, is two chains (§9.7). |
 | `figure_eight` | `who`, `whom`, `where`, `fraction`, `lead`, `double`, `crosses`, `casts` | *as contra `figure_8`*; renders "double figure eight" when `double` is set, then ", {crosses} cross and {casts} cast to start" when either is named | `double` means both couples move. Contra's `figure_8` gained the same flag in v39. `whom` names the couple danced around, which is ambiguous in non-duple dances. Evidence: "1s half figure 8 up through 2s", "Middles half figure 8 through nearest end". In a double figure eight, `crosses` and `casts` (ECD v2, §9.7, [#2863](https://github.com/ibanner56/CallersCompendium/issues/2863)) name the couple that starts by crossing and the couple that starts by casting: each a single selector, stored only while it names dancers, offered only while `double` is set, and set back to unstated when `double` is turned off. `who` still names the dancers as the subject, so the line names them twice ("1s & 2s double figure eight, 1s cross and 2s cast to start"), which the maintainer chose (12 December). |
 | `dolphin_hey` | `who`, `whom`, `shoulder`, `where`, `fraction`, `endFacing` | `{fraction} dolphin hey {where}: {who} pass {whom} {shoulder} shoulder to start, end facing {endFacing}` | |
 | `hey_for_three` | `who`, `whom`, `shoulder`, `where`, `fraction` | `[{fraction}] hey for three [{where}], {who} pass {whom} {shoulder} shoulder to start` | Heys are separate movements by the number of dancers (Q4, the maintainer's answer). `who` starts the hey by passing `whom` first. `where` is the path (`along`, `across`, `diagonally`). Heys danced at the same time by different groups are a `meanwhile`, and parallel or end heys are stored that way, or as source text where that would lose a stated detail. Those storage rules are this ADR's. Contra's `hey_for_three` (v39) is a starting point, but the ECD movement is defined independently. Evidence: "1s left shoulder heys with end couples". |
@@ -864,7 +866,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 | `fall_back` | `who`, `whom`, `where`, `distance` | `[{who}] fall back [with {whom}] [{where}] [a {distance}]` | An unstated `where` is `unspecified`, and is read as across, which is not shown. That wording is this ADR's: it keeps the reading of across from storing a value the source didn't state (§5.3). An unstated `who` is `unspecified` (§5.2). `whom` and `distance` were added on acceptance (Q13d). Evidence: 4 captions in 4 dances, all "fall back with neighbor", one "a double". "Fall back setting" is a `modifier`: `fall_back` as the core, `set` as the modifier (§6.4). |
 | `forward_and_back` | `who`, `where`, `formation`, `distance`, `goBack` | `[{who}] [{formation}] {where} [a {distance}] [and back]` | Aliases: "up a double", "down a double" (`distance = double`), "forward and back", "lines forward and back". `where` is `up`, `down`, `forward`, `rightDiagonal` or `leftDiagonal`. A diagonal is danced "forward on the right diagonal" (ECD taxonomy v2, #2968): the shared direction vocabulary's strings, added to this `choice` param, and worded by the display in this movement's own template (canonical text reads "partners forward on the right diagonal a double and back"). A diagonal that names no side ("on the diagonal", "diagonally") is not read: the line stays source text, so no side is guessed, as The Caller's Box adapter keeps an unsided diagonal. "Advance and retire" is a forward and back in the phrasings a forward and back takes. `distance` is `double` or `single` (Q10a). When the source gives no distance, `double` is stored, and the editor suggests it when someone enters the line by hand. That is the maintainer's decision (§9.1), and the one exception to R2, so `distance` never stores `unspecified`. The stored distance is always shown, so "Lines of three forward and back" reads "lines of three forward and back, a double". That display rule is this ADR's. `goBack` records "and back": the return is the same movement reversed, with nothing of its own to state, so it is a flag rather than a second step (§5.4), and it replaces `destination = place` (§6.4). A bare "Forward" is `goBack = no`. `formation` names the grouping ("lines of three"). "Line" is not a movement: it is this `formation` (Q10c). A bend of the line is a `modifier` with `bend_line` (§7.5). Contra's nearest move, also `forward_and_back` since contra taxonomy v39, has `formation` and `goBack` (Appendix A). Evidence: 6 captions in 4 dances ("Up a double, and back", "Down a double, and back", "All up a double, and back", "Lines of three forward and back", "Line of four up a double and back, bending the line", "Forward"). |
 | `back_to_back` | `who`, `shoulder`, `travel`, `where` | `{who} {shoulder}-shoulder back-to-back [{where}] {travel}` | Like contra dosido, but always named by shoulder, plus `where` (across/along). Evidence: 3 captions, none stating a shoulder. `shoulder` may also be `mirror` (ECD taxonomy v2, §9.7), shown "mirror back-to-back", as contra's do-si-do takes it. |
-| `siding` | `who`, `shoulder`, `where`, `style` | `{who} {shoulder}-shoulder [{style}] siding [{where}]` | The parameters of `back_to_back` except `travel`, plus `style` (`straight` or `swirly`, Q13a). "Sharp siding" is an alias for `style = straight` and "Playford siding" for `style = swirly` (Q13a). That pairing was this ADR's understanding when it was put to the maintainer. An unstated style is `unspecified`. Captioned "Left Siding" (*Alexander's Birth Day*), and "Right/Left shoulder siding" in later passes of the *Double Jubilee* video. `shoulder` may also be `mirror` (ECD taxonomy v2, §9.7), shown "mirror siding". |
+| `siding` | `who`, `shoulder`, `where`, `style` | `{who} {shoulder}-shoulder [{style}] siding [{where}]` | The parameters of `back_to_back` except `travel`, plus `style` (`straight` or `swirly`, Q13a). "Sharp siding" is an alias for `style = swirly` (the maintainer's ruling of 22 December 2026, §9.7) and "Playford siding" for `style = straight` (the implementer's call, §9.7). Until then this ADR paired them the other way round, its own understanding when Q13a was put to the maintainer. An unstated style is `unspecified`. Captioned "Left Siding" (*Alexander's Birth Day*), and "Right/Left shoulder siding" in later passes of the *Double Jubilee* video. `shoulder` may also be `mirror` (ECD taxonomy v2, §9.7), shown "mirror siding". |
 | `pass_through` | `who`, `where`, `shoulder` | `[{who}] pass through {shoulder} shoulders {where}` | |
 | `promenade` | `who`, `where`, `direction`, `fraction`, `places`, `singleFile` | `{who} [single file] promenade {fraction \| N places} {direction} {where}` | `fraction` when in couples, `places` when single file. Evidence: "promenade half round the minor set", "promenade across the set back to original places". The second is `destination = originalPlaces` (§6.4). |
 | `poussette` | `who`, `whom`, `fraction`, `direction`, `style`, `switchPush` | *as contra*, adding "first" after the pushers when `switchPush` is set | An unstated extent or rotation stays `unspecified`. Contra's half, clockwise is not assumed (§5.3, Q8). `who` names the dancers who push, or push first. `switchPush` is a yes/no flag: the pushers change partway through, as in a source's "... push first" (Q8). The flag's name is this ADR's. Storage is role-neutral, and gendered role terms are never offered (§4, §9.1). Evidence: 3 captions in 2 dances, all half, all naming who pushes, none stating a rotation. Heywood's *The Parson's Cap* is the one source we know that states both extent and rotation (half, counter-clockwise). `style` is `push` or `draw` ("[robins] draw partners halfway"), added from a caller's notes (§9.3). A draw on its own ("1s draw 2s") also reads as this movement with `style = draw`, the drawn as `whom`; that filing is tentative and may change (the maintainer, 13 December 2026, [#2967](https://github.com/ibanner56/CallersCompendium/issues/2967)). `who` names the dancers who push or draw, and an unstated style reads as push, which is what Q8 has `who` name. |
@@ -1029,8 +1031,8 @@ other than the recommendation, it says so. The maintainer's notes are quoted
 as written, except where a paraphrase is marked. Outside reviewers can still challenge any answer after testing
 the implementation (§11).
 
-§9.5, §9.6, §9.8 and §9.9 are the exceptions: questions raised after acceptance
-and not yet answered. §9.7 records rulings made after acceptance, each with the
+§9.5, §9.6 and §9.8 are the exceptions: questions raised after acceptance
+and not yet answered. §9.9 was one too, answered on 22 December 2026. §9.7 records rulings made after acceptance, each with the
 issue that tracks it.
 
 **Q1. Who dances, when the source doesn't say?** On acceptance the
@@ -1728,6 +1730,22 @@ are not part of the ruling.
   agent's note: until it is decided, the line reader keeps it as source
   text.
 
+On 22 December 2026 the maintainer answered questions that writing the
+Glossary text raised, in the session that wrote it:
+
+- **Siding:** "Sharp siding is swirly siding". So "Sharp siding" now reads as
+  `style = swirly` (§7.5). "Playford siding" now reads as `style = straight`:
+  that half is the implementer's, since the ruling doesn't name it. Leaving it
+  on `swirly`, the rejected alternative, would have given both names one
+  style. A figure already stored keeps the style it was given.
+- **Chain:** "A full chain is a chain over and a chain back as two separate
+  figures". `chain` gains no extent.
+- **Mad Robin** stays as ruled above: one couple moves unless it is double.
+- **Shoulder round** is not found by "rhapsody", the Village Green manual's
+  name for it.
+- **Pothooks** stays a name `chevron` is found by, until ECDDB's maintainers
+  answer (§9.8).
+
 ### 9.8 Still open: seven named figures and two terms
 
 **Status: open.** On 11 December 2026 the maintainer asked for four named
@@ -1795,14 +1813,21 @@ is recorded here and in §7.4 or §7.5. The dance link dictionary itself does
 not change: it is frozen
 ([figure-taxonomy.md](../design/figure-taxonomy.md#dance-links-and-taxonomy-bumps)).
 
-### 9.9 Still open: glossary text for the couple turns
+### 9.9 Answered: glossary text for the couple turns
 
-**Status: open.** On 13 December 2026, after turn as a couple, the
+**Status: answered on 22 December 2026.** Asked whether to put this question to
+ECDDB's maintainers, or to ask them to correct the project's text instead, the
+maintainer answered "Use Contra's definitions". The Glossary now shows contra's
+text for all three, and a test fails if the two forms' texts differ. The
+implementer reads the answer as also withdrawing the question, so §11 no longer
+asks it. The rest of this section is the question as it stood.
+
+On 13 December 2026, after turn as a couple, the
 California twirl and the courtesy turn were added (§7.2,
 [#2964](https://github.com/ibanner56/CallersCompendium/issues/2964),
 [#2965](https://github.com/ibanner56/CallersCompendium/issues/2965),
 [#2966](https://github.com/ibanner56/CallersCompendium/issues/2966)), the
-maintainer added this question for ECDDB's maintainers. It is to be put to
+maintainer added this question for ECDDB's maintainers. It was to be put to
 them (§11).
 
 **The question:** would ECDDB's maintainers be willing to write glossary
@@ -1810,12 +1835,11 @@ text for these three figures?
 
 When the question was raised, the Glossary listed each ECD figure by name
 but showed no definition for any of them. Since 22 December 2026 every ECD
-figure has one, these three included
-(`packages/compendium_core/lib/src/taxonomy/ecd_figure_definitions.dart`):
-text the project wrote from the public references that file lists. None of
-it has been checked against ECDDB. The question stands as the maintainer
-asked it; whether it becomes a request to correct the shipped text is the
-maintainer's to say, and has not been decided.
+figure has one
+(`packages/compendium_core/lib/src/taxonomy/ecd_figure_definitions.dart`).
+The project first wrote these three's from the public references that file
+lists, and they became contra's with the answer above. None of the text has
+been checked against ECDDB.
 
 Before that text existed, the implementer suggested this: contra's
 definitions of its three twins (ADR-010 §4.6), in
@@ -1833,8 +1857,6 @@ ECDDB's own schema has a figure glossary, but it is empty: a structured list
 of figures is on ECDDB's roadmap but not built
 ([ADR-009 §1.1](009-ecd-formations-aligned-with-ecddb.md#11-ecddb)). Text
 written for the app might be of use to ECDDB too.
-
-Until ECDDB's maintainers answer, these three show the project's own text.
 
 ## 10. Out of scope
 
@@ -1886,8 +1908,6 @@ Partial answers help:
 - Describe Pothooks, the Exwood hey, the Schiehallion reel, the
   cloverleaf hey, the pivot, the Morris hey and the Shetland reel, and say
   what "Presence" and "Hullichan" mean (§9.8).
-- Offer glossary text for turn as a couple, the California twirl and the
-  courtesy turn (§9.9).
 - Where ECDDB's own model decides something differently, please say so.
   The aim is to align with it (§2).
 
@@ -2070,14 +2090,23 @@ value is stored as `unspecified`.
 
 ## Appendix C: Changelog
 
+### What changed when the Glossary's questions were answered (22 December 2026)
+
+"Sharp siding" reads as the swirly style, as the maintainer ruled, and
+"Playford siding" as the straight one, the implementer's call: the reverse of
+before (§7.5). A full chain is two chains. The three couple
+turns show contra's Glossary text, which answers §9.9. Mad Robin, pothooks and
+the names shoulder round is found by don't change (§9.7). The
+taxonomy doesn't change, only how the line reader takes those two names.
+
 ### What changed when the ECD figures got Glossary definitions (22 December 2026)
 
 Every ECD figure and alias now has a shipped definition and description
 (`packages/compendium_core/lib/src/taxonomy/ecd_figure_definitions.dart`),
 written in the project's own words from the public references that file
 lists, and describing each figure as §7 models it. A test fails when an ECD
-figure has none. The question in §9.9 is still open: the text for the three
-couple turns was not written or checked by ECDDB's maintainers. This changes
+figure has none. The question in §9.9 was still open then: the text for the
+three couple turns was not written or checked by ECDDB's maintainers. This changes
 no figure, parameter or alias.
 
 ### What changed when the text was checked against the code (22 December 2026)
@@ -2163,7 +2192,8 @@ None of these changes the taxonomy, and none is implemented by this entry.
 
 The maintainer added a question for ECDDB's maintainers: whether they would
 be willing to write glossary text for the three couple turns ECD taxonomy v2
-added (§9.9). No ECD figure had a Glossary definition then. It is open.
+added (§9.9). No ECD figure had a Glossary definition then. It was open until
+22 December 2026.
 
 ### What changed when a stated beats per bar was added (13 December 2026)
 

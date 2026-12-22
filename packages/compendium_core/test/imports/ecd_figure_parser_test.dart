@@ -1034,6 +1034,29 @@ void main() {
     });
   });
 
+  // Sharp siding as the swirly style is the maintainer's ruling of
+  // 22 December 2026; Playford siding as the straight one is the
+  // implementer's call (ADR-006 §9.7). `sharp siding` is read as a phrase, and
+  // `sharp` apart from it as a style word: the two must agree.
+  test('Sharp siding is swirly and Playford siding is straight', () {
+    for (final (line, style) in [
+      ('partners sharp siding', 'swirly'),
+      ('partners swirly siding', 'swirly'),
+      ('partners playford siding', 'straight'),
+      ('partners straight siding', 'straight'),
+      ('partners mirror sharp siding', 'swirly'),
+      ('partners mirror playford siding', 'straight'),
+      ('partners sharp side', 'swirly'),
+      ('partners playford side', 'straight'),
+      ('partners sharp mirror siding', 'swirly'),
+      ('partners playford mirror siding', 'straight'),
+    ]) {
+      final f = _one(line);
+      expect(f.move, 'ecd_siding', reason: line);
+      expect(f.params['style'], style, reason: line);
+    }
+  });
+
   test('a bracketed aside is kept as a note', () {
     final f = _one('Neighbor (on the side) back-to-back');
     expect(f.move, 'ecd_back_to_back');

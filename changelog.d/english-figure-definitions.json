@@ -8,7 +8,7 @@
   },
   "core": {
     "added": [
-      "Add `ecdFigureDefinitions`, the shipped glossary text for every English figure and alias; `shippedFigureDefinitionsFor` gives it for `DanceForm.ecd`."
+      "Add `ecdFigureDefinitions`, the shipped glossary text for every English figure and alias (turn as couples, the California twirl and the courtesy turn share contra's); `shippedFigureDefinitionsFor` gives it for `DanceForm.ecd`."
     ]
   }
 }

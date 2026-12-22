@@ -165,8 +165,9 @@ implementation notes and deviations against each item — is in
     The same test requires every square call to have one.
   - **Delivered** (22 December 2026): the same for every English figure
     (`ecd_figure_definitions.dart`), checked against the public references
-    that file lists and written in the project's own words. The same test
-    requires every English figure to have one.
+    that file lists and written in the project's own words, except that turn
+    as couples, the California twirl and the courtesy turn use contra's text.
+    The same test requires every English figure to have one.
   - **Maintainer decisions** (2026-10-14, recorded in the PR that delivered
     the view): each built-in figure shows a read-only shipped definition and
     description, with a user-editable notes field; the shipped glossary does
