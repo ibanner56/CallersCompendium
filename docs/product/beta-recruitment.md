@@ -5,14 +5,15 @@ copy-paste announcement templates for the places contra callers actually gather.
 It is a maintainer-facing planning doc, but everything here is meant to be shared
 openly — there is nothing to hide from the community we are inviting.
 
-The beta is **open**: anyone can download a build from the
+v1.0.0, the first stable release, is out, and testing continues for the versions
+after it. Testing is **open**: anyone can download a build from the
 [Releases page](https://github.com/ibanner56/CallersCompendium/releases),
 iPhone/iPad testers join straight away through the public
 [TestFlight link](https://testflight.apple.com/join/REgW311w), and an
 invitation to the Android Google Play closed test is requested through the
 **Join the beta** form. So the goal is no longer to assemble a small
 cohort; it is to reach more working callers who will use the app for their real
-dances and tell us how it went, before the first stable release. The tone
+dances and tell us how it went, so each new version is better. The tone
 throughout is **warm, community-first, and honest about what the app is** —
 local-first, no telemetry, no accounts, free and open-source.
 
@@ -50,13 +51,13 @@ Being upfront about the deal keeps expectations healthy:
   for iPhone/iPad, or the **Join the beta** form (see
   [How to join](../beta/beta-guide.md#how-to-join)) if they want a Google Play
   invitation.
-- Understand this is beta software, so some rough edges are expected.
+- Understand that test builds come before a stable release, so some rough edges
+  are expected.
 
 **Testers get:**
 
 - Early hands-on time with a tool built specifically for callers.
-- Real influence on the first stable release — their feedback shapes it
-  directly.
+- Real influence on upcoming releases — their feedback shapes them directly.
 - A safety net: the app's built-in **backup/restore** means their data is theirs
   and portable from day one.
 - No strings: no cost, no account, no tracking, and they can step away anytime.
@@ -88,8 +89,8 @@ pass the call along, will do more than any single post.
    and thank them.
 4. **Keep in touch** — a light monthly nudge and quick replies to
    [beta feedback](../beta/triage-rubric.md) keep momentum without nagging.
-5. **Close the loop** — when the first stable release ships, thank testers
-   publicly and tell them what their feedback changed.
+5. **Close the loop** — when a stable release ships, thank testers publicly and
+   tell them what their feedback changed.
 
 ## Copy-paste templates
 
@@ -103,8 +104,8 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 >
 > I've been building **Caller's Compendium**, a free and open-source app for
 > organizing dances, building programs, and calling from a large-print
-> stage-ready **Perform mode**. It's in open beta, and I'd love more working
-> callers to put it through its paces before the first stable release.
+> stage-ready **Perform mode**. Version 1.0 is out, and I'd love more working
+> callers to put it, and the new versions that follow, through their paces.
 >
 > A bit about it, since I know we're all rightly wary of Yet Another App:
 >
@@ -145,8 +146,8 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 >
 > I've built **Caller's Compendium**, a free, open-source app for cataloguing
 > dances, building programs, and calling from a big, high-contrast **Perform
-> mode**. It's in open beta, and I'm looking for callers to try it before the
-> first stable release.
+> mode**. Version 1.0 is out, and I'm looking for callers to try new versions
+> early.
 >
 > It's **local-first with no accounts and no tracking** — your dances stay on your
 > device unless you turn on Device Sync, and there's built-in backup so nothing's ever locked in. It even imports
@@ -168,9 +169,10 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 > the dance community: **local-first, no accounts, and no data collection of any
 > kind**, released under the AGPL so it stays free and open for everyone.
 >
-> The app is in open beta ahead of its first stable release, and we're inviting
-> callers to use it for their real dances and share voluntary feedback. Testers keep full control
-> of their data (backup and restore are built in) and can step away anytime.
+> Version 1.0 is out, and we're inviting callers to use the app for their real
+> dances, try new versions early, and share voluntary feedback. Testers keep full
+> control of their data (backup and restore are built in) and can step away
+> anytime.
 >
 > If you call — or know callers who might enjoy shaping a community tool — we'd be
 > grateful for your help. Start here:
@@ -203,8 +205,8 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 ## A note on honesty
 
 Every template says the same true things: the app is free, local-first, and
-collects nothing; testers keep control of their data; and this is beta software
-with rough edges we want reported. We do not oversell. Callers are a
+collects nothing; testers keep control of their data; and test builds can have
+rough edges we want reported. We do not oversell. Callers are a
 tight-knit, generous community — the fastest way to earn their help is to be
 straight with them.
 
