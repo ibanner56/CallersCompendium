@@ -27,6 +27,18 @@ void main() {
     ]);
   });
 
+  test('the first pass wins where both are pairs, in the line too', () {
+    const params = {'pass1': 'ones', 'pass2': 'role1s'};
+    expect(dancers(params).take(2), ['ones', 'twos']);
+    expect(
+      renderer.render(
+        Figure(move: 'hey', params: {...params, 'rico1': true, 'rico2': true}),
+        Dialect.larksRobins,
+      ),
+      endsWith(' - ones ricochet, twos ricochet'),
+    );
+  });
+
   test('names whoever passes first, and the others, with no pair', () {
     // Without the mark the renderer tags a line's subject with.
     expect(dancers({'pass1': 'neighbors', 'pass2': ParamVocab.unspecified}), [
