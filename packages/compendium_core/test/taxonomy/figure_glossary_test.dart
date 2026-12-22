@@ -53,7 +53,7 @@ void main() {
   // Every form whose figures ship definitions: its taxonomy, its map, the
   // source file the map is written in, and the words that file may use
   // because they are a figure's own name, not a dancer's ("mad robin", and
-  // the square call "lead").
+  // CALLERLAB's title for the square call lead).
   final shipped = [
     (
       name: 'contraFigureDefinitions',
@@ -67,7 +67,7 @@ void main() {
       taxonomy: squareTaxonomy,
       definitions: squareFigureDefinitions,
       source: 'square_figure_definitions.dart',
-      ownNames: RegExp(r'\blead\b'),
+      ownNames: RegExp(r'\blead (right|left)\b'),
     ),
   ];
 
@@ -172,13 +172,13 @@ void main() {
       // dialect, so no dialect's role words (not even "lead"/"follow" as
       // verbs, which a Leads/Follows reader would trip on), no discouraged
       // term and no gendered word appear anywhere in it. A figure's own name
-      // ("mad robin", the square call "lead") is allowed.
+      // ("mad robin", CALLERLAB's title for the square call lead) is
+      // allowed.
       test('the source names no role word, even in comments', () async {
         final root = await packageRootPath();
-        final source = File(p.join(root, 'lib', 'src', 'taxonomy', form.source))
-            .readAsStringSync()
-            .toLowerCase()
-            .replaceAll(form.ownNames, ' ');
+        final source = File(
+          p.join(root, 'lib', 'src', 'taxonomy', form.source),
+        ).readAsStringSync().toLowerCase().replaceAll(form.ownNames, ' ');
         expect(source, contains(form.name.toLowerCase()));
         final banned = RegExp(
           r"\b(gents?|gentlemen|gentlespoons?|ladies|lady|ladles?|men|women|"

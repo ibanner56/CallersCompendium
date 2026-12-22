@@ -9,7 +9,7 @@
 //   effective September 1, 2026 ("MS Timing").
 // - Plus Definitions, revised August 25, 2026, and Timing, the CALLERLAB (New)
 //   Plus Program, revised July 5, 2026, for See Saw alone.
-// Also to hand, with nothing in them that these calls needed: Plus
+// Also read, and not relied on for any statement below: Plus
 // Definitions, revised August 20, 2025; Advanced Definitions, August 27,
 // 2026; Basic Challenge (C-1) Definitions, March 14, 2026; Extended Challenge
 // (C-2) Definitions, August 15, 2026; Extended Challenge (C-3A) Definitions,
@@ -51,7 +51,7 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
     definition:
         'Two dancers take a ballroom-style hold and turn clockwise together around a point between them.',
     description:
-        'The dancers stand a little to the left of face to face and turn with a walking step or a buzz step. The call names who swings and whom: partners, corners, opposites, or the one they meet. A plain swing usually takes 8 beats. A balance and swing is one call, the balance first, and fills 16. The pair ends side by side, the role1 on the left and the role2 on the right, usually facing the center of the set.',
+        'The dancers stand a little to the left of face to face and turn with a walking step or a buzz step. The call names who swings and whom: partners, corners, opposites, or the one they face. A plain swing usually takes 8 beats. A balance and swing is one call, the balance first, and fills 16. The pair ends side by side, the role1 on the left and the role2 on the right, usually facing the center of the set.',
   ),
   // MS "Promenade Family" (couples, single file, star and wrong way); MS
   // Timing (a quarter 4, half 8, three quarters 12, full 16; a star promenade
@@ -59,8 +59,10 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
   // Note: CALLERLAB's wrong way promenade is a call of its own; the taxonomy
   // stores it as `direction: clockwise` (ADR-007 §12.4). CALLERLAB has no
   // call for an outside promenade: named couples go round the outside unless
-  // told otherwise. CALLERLAB counts a full star promenade 12; the taxonomy's
-  // count goes by `fraction` alone, so every variant's full is 16.
+  // told otherwise. CALLERLAB counts a full star promenade 12, and four
+  // dancers in single file on the inside 8; the taxonomy's count goes by
+  // `fraction` alone, so every variant's full is 16. CALLERLAB's "home" is
+  // the role1's home; the taxonomy has `home` and `role1Place` as two values.
   'sq_promenade': FigureDefinition(
     definition:
         'Dancers walk around the set, usually as couples side by side and counterclockwise, to a named place or for a named distance.',
@@ -85,13 +87,16 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
   // Note: CALLERLAB counts a circle of four three quarters round as 6; the
   // taxonomy keeps the traditional 8. CALLERLAB reads a circle with no
   // direction as a circle left; the taxonomy stores an unstated direction as
-  // unstated, and the editor starts a new line on left. Rings of three and
-  // six have no CALLERLAB entry.
+  // unstated, and the editor starts a new line on left. CALLERLAB counts a
+  // circle of two 7 once around and 5 for three quarters; the taxonomy's
+  // default for both is 8. The taxonomy's counts go by `size`, so all eight
+  // dancers get 16 only when the size is stated. Rings of three and six have
+  // no CALLERLAB entry.
   'sq_circle': FigureDefinition(
     definition:
         'Dancers join hands in a ring and walk around together, to the left or to the right.',
     description:
-        'Circling left travels clockwise and circling right counterclockwise. The call names who circles, how many dancers are in the ring (two, three, four, six or all eight), the direction, and how far around. All eight take 16 beats to go once around and 8 to go halfway. A ring of four takes 8 beats for once around or for three quarters, and 4 for halfway.',
+        'Circling left travels clockwise and circling right counterclockwise. The call names who circles, how many dancers are in the ring (two, three, four, six or all eight), the direction, and how far around. A ring of eight takes 16 beats to go once around and 8 to go halfway. A ring of four takes 8 beats for once around or for three quarters, and 4 for halfway.',
   ),
   // MS "Forward and Back" (under Descriptive Terminology); MS Timing (lines
   // close together 4, all others 8); ADR-007 §7.1 and §12.4.
@@ -102,7 +107,7 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
     definition:
         'Dancers walk forward toward the center of the set, or toward the dancers facing them, and back to place.',
     description:
-        'Dancers side by side usually join hands, walk forward three steps and pause, then walk back three steps and pause: 8 beats in all. The call names who goes, such as everyone, the heads or the sides. When the call is set to go forward only, the dancers take 4 beats and the next call starts from the middle, as when a dance says to go forward again and swing.',
+        'It takes 8 beats, four going in and four coming out, each way three steps and a pause; dancers standing side by side usually hold hands. The call names who goes, such as everyone, the heads or the sides. When the call is set to go forward only, the dancers take 4 beats and the next call starts from the middle, as when a dance says to go forward again and swing.',
   ),
   // MS "Pass Thru"; MS Timing (facing dancers 2, heads or sides from a
   // static square 4); ADR-007 §7.1 (4).
@@ -117,7 +122,9 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
   // MS "[Role2s] Chain Family" (two, four, three quarters, and down the
   // line); MS Timing (two from facing couples 6, from a static square 8; four
   // 8, three quarters 10; down the line 8); ADR-007 §7.1.
-  // Note: CALLERLAB's chain is the role2s', courtesy turned by the role1s;
+  // Note: CALLERLAB counts two chaining from facing couples as 6; the
+  // taxonomy's default is 8. CALLERLAB's chain is the role2s', courtesy
+  // turned by the role1s;
   // the taxonomy's `who` takes any dancers, and the editor starts a new line
   // on the role2s. CALLERLAB has no single call for over and back (it is the
   // chain called twice); the taxonomy's `fraction: full` is one line of 16.
@@ -128,7 +135,7 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
     definition:
         'Dancers of one role cross the set by the right hand and are each turned into place by the dancer waiting there.',
     description:
-        'Most often the role2s chain. Two of them pull by right hands across the set; when four chain, all four make a right-hand star in the center instead. Each is met by a role1 with a courtesy turn, the pair wheeling around side by side to face back in. The call can say where the chain goes, across or along the line, and how far: half is across to the opposite, three quarters is three places round the star, and full is over and back. A power turn is a courtesy turn with an extra half turn. A chain across takes 8 beats, three quarters 10, and over and back 16.',
+        'Most often the role2s chain. Two of them pull by right hands across the set; when four chain, all four make a right-hand star in the center instead. Each is met by the dancer waiting there, a role1 when the role2s chain, with a courtesy turn, the pair wheeling around side by side to face back in. The call can say where the chain goes, across or along the line, and how far: half is across to the opposite, three quarters is three places round the star, and full is over and back. A power turn is a courtesy turn with an extra half turn. A chain across takes 8 beats, three quarters 10, and over and back 16.',
   ),
   // MS "Star Right / Star Left"; MS Timing (four dancers: full 8, three
   // quarters 6, half 4, a quarter 2; eight dancers: full 16).
@@ -153,13 +160,16 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
   ),
   // MS "Dosado"; MS Timing (across the set from a static square 8, otherwise
   // 6); ADR-007 §7.1 (8, and once and a half).
-  // Note: CALLERLAB's dosado goes once around; going further, into a wave or
-  // once and a half, is the traditional sources'.
+  // Note: CALLERLAB's dosado goes once around, and counts 6 unless it
+  // crosses a static square; the taxonomy's default is 8. Once and a half is
+  // the traditional sources'. CALLERLAB has a dosado that ends in a wave as a
+  // call of its own (MS "Ocean Wave Family", d., 6 beats); the taxonomy
+  // stores it as a dosido with its `travel`.
   'sq_do_si_do': FigureDefinition(
     definition:
         'Two dancers face each other, walk forward passing right shoulders, go back to back, and back up to place.',
     description:
-        'Each dancer keeps facing the same way throughout, and no hands are taken. The call names who goes around whom and how far: once around usually takes 8 beats, and traditional squares also go once and a half, or a little more than once to end in a wave. The shoulder is the right unless the call says left; the left-shoulder version is the seesaw.',
+        'Each dancer keeps facing the same way throughout, and no hands are taken. The call names who goes around whom and how far: once around usually takes 8 beats, and a dosido can also go once and a half, or a little more than once to end in a wave. The shoulder is the right unless the call says left; the left-shoulder version is the seesaw.',
   ),
   // MS "Separate Family" (a. Separate; b. around one or two to a line; c.
   // around one or two and into the middle); MS Timing (2 plus the time to
@@ -179,19 +189,20 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
   // Turn" ends back to back); MS "Courtesy Turn"; MS Timing (facing couples
   // 6, heads or sides from a static square 8); ADR-007 §7.1 (8, and 12 with a
   // full courtesy turn).
-  // Note: CALLERLAB gives no count for the full turn; 12 is a held square's.
+  // Note: CALLERLAB counts 6 from facing couples; the taxonomy's default is
+  // 8. CALLERLAB gives no count for the full turn; 12 is a held square's.
   // The taxonomy's `whom` is the couple the dancers dance it with, where
   // CALLERLAB names only who is active.
   'sq_right_left_through': FigureDefinition(
     definition:
         'Two facing couples cross to each other\'s places, then each couple wheels around side by side to face back in.',
     description:
-        'Each dancer pulls by the one they face with the right hand; some communities pass by the right shoulder without hands. Then each couple makes a courtesy turn: the left-hand dancer backs up while the one on the right walks forward, until they face the other couple again. The call names who dances it and can name the couple they dance it with, such as the sides. It usually takes 8 beats. With a full turn the courtesy turn goes all the way around, the couples end back to back, and it takes 12.',
+        'Each dancer pulls by the one they face with the right hand; some communities pass by the right shoulder without hands. Then each couple makes a courtesy turn: staying side by side, the pair pivots about the point between them, the dancer on the left going backward, until they face the other couple again. The call names who dances it and can name the couple they dance it with, such as the sides. It usually takes 8 beats. With a full turn the courtesy turn goes all the way around, the couples end back to back, and it takes 12.',
   ),
   // MS "Lead Right / Lead Left"; MS Timing (4); ADR-007 §7.1.
   'sq_lead': FigureDefinition(
     definition:
-        'A couple walks forward together on a curve to face the couple on their right or their left.',
+        'A couple travels as a pair, curving a quarter turn to the right or the left, to stand facing the next couple.',
     description:
         'The couple stays side by side with hands joined and turns a quarter as it travels, ending in front of the couple that stood beside it. Most often the heads go to the right from a squared set, ready to circle with the sides. The call names who goes and which way. It takes 4 beats.',
   ),
@@ -232,14 +243,15 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
     description:
         'A call traditional squares share with contra dance; it is not a modern western call. Two dancers pass in the middle while the other two come in from the ends, then each dancer passes the next by the other shoulder, looping around at each end, until everyone is home. The call names who dances it, the shoulder of the first pass, and whether the hey runs along the line or in the center of the set. It usually takes 16 beats.',
   ),
-  // MS "Turn Back Family", a. U-Turn Back; MS Timing (2); ADR-007 §7.1 (4,
-  // after Parkes's glossary).
+  // MS "Turn Back Family", a. U-Turn Back; MS Timing (2); ADR-007 §7.1 (an
+  // about-face on the spot, after Parkes's glossary; 4, a held square's
+  // count).
   // Note: CALLERLAB counts 2; the taxonomy's default is the traditional 4.
   'sq_turn_alone': FigureDefinition(
     definition:
         'Each dancer turns around on the spot to face the opposite way.',
     description:
-        'Dancers let go of any hands and each turns halfway round alone, usually toward their partner. The call names who turns. It takes 4 beats unless the dance says otherwise; modern western timing gives it 2. U-turn back and backtrack are listed as other names for it.',
+        'Dancers let go of any hands and each turns halfway round alone, usually toward their partner. The call names who turns. It takes 4 beats unless the dance says otherwise; modern western timing gives it 2. U-turn back is another name for it, and a backtrack is stored as one.',
   ),
   // Not a CALLERLAB call; ADR-007 §7.1 and Q11 (8, the maintainer's answer of
   // 23 November 2026). The action is the one contra's entry describes.
@@ -258,7 +270,7 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
     definition:
         'Facing couples keep turning a quarter more around the point between them, the way the call before turned them.',
     description:
-        'It only comes after a call that leaves couples wheeling around a shared center, and has no direction of its own: the dancers carry on the same way for another quarter of a circle. Each couple keeps hands joined but does not take hands with the couple it faces. Two couples take 2 beats; all four couples take 4.',
+        'It only comes after a call that leaves couples wheeling around a shared center, and has no direction of its own: the dancers carry on the same way for another quarter of a circle. Each couple keeps its own hands joined, and the two couples stay apart. The call names who sweeps: when it names two couples, such as the heads or the sides, it takes 2 beats, and otherwise 4, the count for all four couples.',
   ),
   // MS "Grand Square" (32 counts, each dancer walking the sides of a small
   // square and then back); MS Timing (32); ADR-007 §12.6.
@@ -276,15 +288,16 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
   ),
   // MS "Arm Turn Family", b. Allemande Left / Allemande Right; MS Timing
   // (half 4 to 6, three quarters 6 to 8, full 8); ADR-007 Q8.
-  // Note: CALLERLAB's allemande left is mostly a half turn with the corner
-  // that ends by stepping past them. The taxonomy's alias is a hand turn with
+  // Note: CALLERLAB's allemande left is mostly kept for the corner, turns at
+  // least halfway, and ends by stepping past them. The taxonomy's alias is a
+  // hand turn with
   // the hand chosen and nothing else: `whom` stays unstated unless the line
   // states it (the editor starts a new line on the corner), and the default
   // is 8 beats.
   'sq_allemande_left': FigureDefinition(
     definition: 'A hand turn by the left, most often with the corner.',
     description:
-        'Two dancers join left hands, or left forearms in modern western dancing, walk forward around each other, then let go and move on to the next dancer. The call names who turns whom and how far. It usually fills 8 beats, and a half turn can take as few as 4.',
+        'Two dancers join left hands, or left forearms in modern western dancing, and walk forward around each other. The call names who turns whom and how far. It usually fills 8 beats, and a half turn can take as few as 4.',
   ),
   // MS "Arm Turn Family", b. Allemande Left / Allemande Right; MS Timing
   // (as allemande left).
@@ -293,7 +306,7 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
   'sq_allemande_right': FigureDefinition(
     definition: 'A hand turn by the right.',
     description:
-        'Two dancers join right hands, or right forearms in modern western dancing, walk forward around each other, then let go and move on to the next dancer. It often comes straight after an allemande left, as a turn with the partner. The call names who turns whom and how far. It usually fills 8 beats, and a half turn can take as few as 4.',
+        'Two dancers join right hands, or right forearms in modern western dancing, and walk forward around each other. It often comes straight after an allemande left, as a turn with the partner. The call names who turns whom and how far. It usually fills 8 beats, and a half turn can take as few as 4.',
   ),
   // Plus Definitions (25 August 2026) "See Saw"; Plus Timing (8); MS
   // "Dosado", comments (a dosado that starts by the left is a "Left
@@ -316,7 +329,7 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
     definition:
         'The modern western name for a turn alone: each dancer turns around on the spot to face the opposite way.',
     description:
-        'Dancers turn toward their partner unless the flow of the dance suggests the other way. The call names who turns. It takes 4 beats unless the dance says otherwise, as a turn alone does; modern western timing gives it 2.',
+        'Each dancer usually turns to the side their partner is on. The call names who turns. It takes 4 beats unless the dance says otherwise, as a turn alone does; modern western timing gives it 2.',
   ),
   // MS "Turn Back Family", b. Backtrack; MS Timing (2).
   // Note: CALLERLAB's backtrack is not a turn on the spot: from a promenade
@@ -328,6 +341,6 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
     definition:
         'A turn alone made while promenading: the named dancers curl out and walk back the other way.',
     description:
-        'From a promenade, a single file promenade or a star promenade, the named dancers turn halfway round in a small arc toward the outside of the set and keep walking in the new direction, while the others carry on. It is stored as a turn alone, with the same parameters. It takes 4 beats unless the dance says otherwise; modern western timing gives it 2.',
+        'From a promenade, a single file promenade or a star promenade, the named dancers peel away from the center, come about, and walk on the opposite way round, while the others carry on. It is stored as a turn alone, with the same parameters. It takes 4 beats unless the dance says otherwise; modern western timing gives it 2.',
   ),
 };

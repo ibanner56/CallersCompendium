@@ -50,8 +50,8 @@ A figure's page shows:
 - **Your notes** on it
 
 Contra figures and square calls have definitions. A square call is described
-as traditional squares dance it, and its description says where modern
-western (club) dancing counts or dances it differently. English figures are
+as traditional squares dance it; some descriptions also say how modern
+western (club) dancing counts or dances it. English figures are
 listed with their examples and parameters, and say **No definition yet.**
 
 Names, definitions and examples follow your active
