@@ -4302,8 +4302,10 @@ copy whose fields disagree with its own formation supplies none. It is not
 part of the choreography fingerprint, and the tempo's **limit** applies.
 1.0.0 keeps the key and sends it back even after its user changes the shape or
 the form, so a receiver stores the value, any JSON object, as received, on a
-dance of any form, and ignores it while it does not apply; dropping them on arrival would leave its copy
-different from the sender's at one `updatedAt`, a conflict for the user.
+dance of any form, and ignores it while it does not apply; dropping them on
+arrival would leave its copy different from the sender's at one `updatedAt`, a
+conflict for the user. **Limit:** a value that is not an object, or nests more
+than 32 objects deep, is dropped on arrival all the same; no build writes one.
 Decided by the implementer.
 
 The square fields are taken from the latest copy too (but see *Which copy

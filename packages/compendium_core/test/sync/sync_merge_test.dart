@@ -1630,6 +1630,17 @@ void main() {
           copy('z', 2, formation: const {...held, 'detail': 'another'}),
         ),
         ('form', copy('z', 2, form: 'contra', formation: held)),
+        // The merged dance is improper; this copy, and its fields, are not.
+        (
+          'improper',
+          copy(
+            'z',
+            2,
+            formation: const {
+              'fields': {'shape': 'longways', 'setSize': 3},
+            },
+          ),
+        ),
       ]) {
         expect(
           merged([copy('a-survivor', 1), newest]),

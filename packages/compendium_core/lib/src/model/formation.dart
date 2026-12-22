@@ -175,13 +175,13 @@ class Formation {
   /// and [detail] (ADR-009): [EcdFormationFields] as canonical JSON, or null
   /// when they say it all. **Read [fields] instead.**
   ///
-  /// This is the JSON object as received ([storedEcdFields]). A build that does not
-  /// know the fields can change the shape, or the dance's form, and send them
+  /// This is the JSON object as received ([storedEcdFields]). A build that does
+  /// not know the fields can change the shape, or the dance's form, and send them
   /// back as they were; a newer build can send a value this one cannot read.
   /// Dropping either on arrival would leave this device holding another body
   /// than the sender's under one `updatedAt`, which Device Sync can only put
   /// to the user as a conflict (sync-spec §6.7). Saving the dance in the
-  /// editor drops what no longer applies ([normalizedEcd]).
+  /// editor drops what no longer applies ([keepingFieldsOf]).
   final String? fieldsJson;
 
   /// [fieldsJson], or null when there is none or this build cannot read it.

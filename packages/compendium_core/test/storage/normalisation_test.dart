@@ -738,28 +738,29 @@ void main() {
   // JsonUnsupportedObjectError. So a value can pass the "is it JSON?" test and
   // still fail to round-trip, which is why catching FormatException and the key
   // collision alone did not make the pass total.
-  test(
-    'backfill skips a JSON column that decodes but cannot re-encode',
-    () async {
+  for (final (column, unencodable) in [
+    ('figures_json', '[{"move":"swing","params":{"beats":1e999}}]'),
+    ('formation_fields_json', '{"setSize":1e999}'),
+  ]) {
+    test('backfill skips $column that decodes but cannot re-encode', () async {
       await repos.dances.create(sampleDance(id: 'd1', title: 'Infinity'));
       await repos.ensureMigrated();
 
-      const unencodable = '[{"move":"swing","params":{"beats":1e999}}]';
-      await db.customStatement(
-        'UPDATE dances SET figures_json = ? WHERE id = ?',
-        [unencodable, 'd1'],
-      );
+      await db.customStatement('UPDATE dances SET $column = ? WHERE id = ?', [
+        unencodable,
+        'd1',
+      ]);
 
       await repos.resetNormalisationStateForRestore();
       await repos.ensureMigrated();
 
       final row = await db
           .customSelect(
-            'SELECT figures_json FROM dances WHERE id = ?',
+            'SELECT $column FROM dances WHERE id = ?',
             variables: [const Variable<String>('d1')],
           )
           .getSingle();
-      expect(row.read<String>('figures_json'), unencodable);
+      expect(row.read<String>(column), unencodable);
       final skip = await db
           .customSelect(
             'SELECT table_name, column_name, record_id FROM normalisation_skips',
@@ -767,11 +768,11 @@ void main() {
           .getSingle();
       expect(skip.data, {
         'table_name': 'dances',
-        'column_name': 'figures_json',
+        'column_name': column,
         'record_id': 'd1',
       });
-    },
-  );
+    });
+  }
 
   test('backfill skips a settings value that cannot be re-encoded', () async {
     await db.customStatement(

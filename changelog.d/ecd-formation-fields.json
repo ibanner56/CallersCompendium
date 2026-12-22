@@ -8,7 +8,7 @@
   },
   "core": {
     "added": [
-      "`EcdFormationFields`, with `EcdSetShape`, `EcdSetSize`, `EcdSetUnit`, `EcdMinorSet` and `EcdBecket`: what an English formation states, field by field (ADR-009). `Formation.fieldsJson` holds them as received, and only where they say more than the shape; read `Formation.fields`, which falls back to what the shape says. `EcdFormationFields.toFormation` builds a formation from them, `Formation.normalizedEcd` drops fields an edit has made wrong, and `Formation.keepingFieldsOf` keeps them through an import that says less.",
+      "`EcdFormationFields`, with `EcdSetShape`, `EcdSetSize`, `EcdSetUnit`, `EcdMinorSet` and `EcdBecket`: what an English formation states, field by field (ADR-009). `Formation.fieldsJson` holds them as received, and only where they say more than the shape; read `Formation.fields`, which falls back to what the shape says. `EcdFormationFields.toFormation` builds a formation from them, `Formation.normalizedEcd` drops fields that add nothing to the shape or disagree with it, and `Formation.keepingFieldsOf` keeps an existing dance's through an edit or an import while they still describe it.",
       "Schema v44: the nullable `dances.formation_fields_json` column (`_ensureV44Schema`), classified `_choreography` in the privacy registry.",
       "Archive v10 (`archiveSchemaVersionEcdFormationFields`): a dance's `formation.fields`, written only when set; an archive is stamped v10 only when a dance has them.",
       "Device Sync carries `formation.fields`, omitted when null, without a wire bump; a merge takes them only from a copy with the merged formation's shape, detail and improper flag."
