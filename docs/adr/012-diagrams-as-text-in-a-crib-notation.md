@@ -128,7 +128,8 @@ Each is quoted from the maintainer's messages of 22 December 2026.
 
 - **M1. Diagrams are stored with the dance, as Take a Dance stores them.**
   "I'm interested in just allowing users to store diagrams alongside their
-  dances in the same way that Take a Dance offers it."
+  dances in the same way that Take a Dance offers it." The maintainer then
+  confirmed it by choosing where they are stored (M3).
 - **M2. The notation is semi-structured free text, modelled on ABC, not
   tag-driven XML.** Of ABC notation: "what I would like is something like
   that: semistructured free-text rather than tag driven XML. That means
@@ -138,9 +139,9 @@ Each is quoted from the maintainer's messages of 22 December 2026.
 - **M3. Both places.** Asked whether the text should live as lines between
   figures or as one diagram text per dance: "support both (since we're
   going to offer to generate this text)".
-- **M4. The app offers to generate the text** from a dance's structured
-  figures. The same reply, and "yes" to the question whether the app should
-  also generate it.
+- **M4. The app offers to generate the text.** The same reply, and "yes"
+  when asked whether the app should also generate this text from
+  structured figures.
 
 Everything below is the author's proposal for carrying those out.
 
@@ -196,8 +197,8 @@ would refuse the diagrams callers already have.
    sideways when it is wider than the screen, at the user's text size.
    Print and PDF export use a monospace face. This stage needs no parser.
 2. **A drawn crib.** The app parses a dance's diagram text (§4) and draws
-   boxes, dividers and symbols. Where a line does not parse, that line
-   falls back to stage 1, comments included.
+   boxes, dividers and symbols. Where a strain does not parse, that
+   strain's lines fall back to stage 1, comments included.
 
 Stage 2 is a later decision and is not committed to here.
 
@@ -283,13 +284,13 @@ B1 | 4 1s lead.down "wheel around" ;
 B2 | 4 RHA ; 4 RL*1/2 |
 ```
 
-The dance in the example is invented, and so are its abbreviations and
-dancer names (`S^`, `TS`, `1s+2s`): the vocabulary is not designed here.
+The dance in the example is invented, and so is every figure, modifier
+and dancer name in it: the vocabulary is not designed here.
 
 - **Version line.** `%crib-0.1` as the first line, optional. It never
-  changes what is shown (§3.3). With it, an editor may also list the lines
-  it could not parse; without it, or with a version newer than the reader
-  knows, it stays silent.
+  changes what is shown (§3.3). With it, an editor may also list the
+  strains it could not parse; without it, or with a version newer than the
+  reader knows, it stays silent.
 - **Comment.** A line whose first character is `%`. A `%` anywhere else is
   an ordinary character.
 - **Header field.** A line of one capital letter, a colon and a value,
@@ -301,7 +302,8 @@ dancer names (`S^`, `TS`, `1s+2s`): the vocabulary is not designed here.
 - **Strain.** A label, then `|`, then boxes, then a closing `|`. It may
   run over several lines. A strain label never takes a colon, so it cannot
   be mistaken for a header field. A reader can check that a strain's
-  counts add up.
+  counts add up. A strain is the unit of parsing: one with no closing `|`
+  before the next label does not parse, and is shown as written.
 - **Box.** A count, optionally who dances, a figure, and optionally a
   quoted annotation. Boxes are separated by `;`. A box may be a count and a
   quotation alone. A count may be a fraction.
@@ -310,7 +312,8 @@ dancer names (`S^`, `TS`, `1s+2s`): the vocabulary is not designed here.
   direction), then `*` and a fraction: `T.B` could be a two-hand turn and
   `RL*1/2` half rights and lefts.
 - **Annotation.** Text in double quotes; a quote inside it is written
-  `\"`.
+  `\"`. Every other character inside the quotes is literal, `|`, `;`, `&`
+  and braces included.
 - **Simultaneous group.** `{ … & … }`, after ABC's overlay. A count before
   the brace applies to every part.
 - **Consecutive group.** `( … ; … )`, for a run that must sit where one
@@ -357,8 +360,9 @@ and the share file.
   is (`dances.calling_notes`): non-personal, no data subject, shareable.
   It is freeform, so a caller can type anything into it; the registry
   classifies such a field by intent.
-- **Duplicates.** Not part of the choreography fingerprint, as notes are
-  not.
+- **Duplicates.** *Author's call:* not part of the choreography
+  fingerprint, as the walkthrough is not. (The hook and the calling notes
+  are.)
 - **Limit.** 20,000 characters, the walkthrough's limit.
 
 ### 5.2 A diagram line
@@ -370,7 +374,9 @@ every edit to the sequence with no bookkeeping. No key is added to a
 figure and no schema version changes.
 
 **What a build without this feature does with it.** The author read these
-paths and did not run an older build:
+paths in the current code and did not run an older build. The handling of
+a move a build does not know dates from issue 358, first released in
+v0.1.0-beta.2:
 
 - Device Sync applies the record. It refuses a dance only for a figure
   key, a `customOrigin` or a figure `schemaVersion` it does not know
@@ -388,10 +394,21 @@ paths and did not run an older build:
 So on an older build the line survives, in place, and reads as the one
 word of its move id with no picture. The author proposes accepting that.
 
+A diagram line belongs to a dance's sequence only. A compound figure or a
+shorthand may not hold one: both validate their figures, and a build
+without the feature would reject a move it does not know there.
+
 **Cost.** Every consumer of a dance's figures on a build that has the
 feature must skip the line or show it as a diagram: analysis, search
-indexes, the choreography fingerprint, the walkthrough, Rubric, exports and
-every screen that lists a dance's figures.
+indexes, the walkthrough, Rubric, exports and every screen that lists a
+dance's figures.
+
+**Duplicates.** The choreography fingerprint covers the whole `figures`
+list, and a build without the feature cannot leave the line out. *Author's
+call:* the line stays in the fingerprint on every build, so all builds
+agree: two copies of a dance that differ only by a diagram line are
+different dances to duplicate detection. Rejected: leaving it out on newer
+builds only, which would make devices disagree about what is a duplicate.
 
 **Limit.** 4,000 characters, the limit of a figure's walkthrough snippet.
 
@@ -404,9 +421,11 @@ Rejected:
   diagram or not. The refusal also exists only in Device Sync; a share
   file is decoded without it.
 - **A custom figure holding the text.** An older build would show the
-  text, but as a figure: in a proportional face, wrapped, counted as a
-  custom figure and with its role words substituted. Telling it from a
-  real custom figure needs a new key, which older builds refuse.
+  text, but as a figure, and would change it: its editor rewrites a custom
+  figure's text through role-word canonicalisation on save
+  (`app/lib/src/editor/figure_draft.dart`), and the renderer trims it and
+  words it for the reader's dialect. A picture would not survive an edit
+  on that device.
 - **A separate list of diagram lines on the dance**, each anchored to a
   figure's index. An older build would keep the list (it is a top-level
   key) but would not move the anchors when it reorders figures, so
