@@ -134,14 +134,18 @@ def main() -> int:
         res = run(root, GOOD, base, "no-such-ref")
         check("e2e: unresolvable head is exit 2", res.returncode == 2, res.stdout + res.stderr)
 
-    # Only a PR into main prepares a release; a sync of main into a topic
-    # branch carries main's bump and must not be judged as one.
+    # Only a PR into main (a minor's first beta) or a release/X.Y line (the rest)
+    # prepares a release; a sync of main into a topic branch carries main's
+    # bump and must not be judged as one.
     workflow = (HERE.parent.parent / ".github" / "workflows" / "release-pr-title.yml").read_text(encoding="utf-8")
     trigger = workflow.split("\njobs:", 1)[0]
     check(
-        "workflow: judges only PRs into main",
-        re.search(r"^  pull_request:\n(?:    .*\n)*?    branches: \[main\]\n", trigger, re.MULTILINE) is not None,
-        "release-pr-title.yml's pull_request trigger must say `branches: [main]`",
+        "workflow: judges only PRs into main or a release line",
+        re.search(
+            r"^  pull_request:\n(?:    .*\n)*?    branches: \[main, 'release/\[0-9\]\*'\]\n", trigger, re.MULTILINE
+        )
+        is not None,
+        "release-pr-title.yml's pull_request trigger must say `branches: [main, 'release/[0-9]*']`",
     )
 
     if FAILURES:

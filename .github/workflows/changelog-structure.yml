@@ -87,6 +87,12 @@ jobs:
       # fragment or app/pubspec.yaml's version differs from the newest merged v*
       # tag's (the states a release-preparation PR leaves, and in the second a
       # pending fragment fails); otherwise it passes. It needs the tags, hence
-      # fetch-depth: 0.
+      # fetch-depth: 0. The PR title says whether the tree prepares X.Y.Z or
+      # X.Y.Z-beta (the pubspec says X.Y.Z for both, and only a re-soak beta may
+      # raise the schema); it goes in through the environment because a title
+      # is attacker-chosen. A push has none, and the script reads the newest
+      # preparation commit's subject instead.
       - name: Guard release notes as the tag will (release-preparation trees only)
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: python3 tools/ci/check_changelog_promoted.py --release-prep

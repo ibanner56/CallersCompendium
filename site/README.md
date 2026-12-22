@@ -105,7 +105,7 @@ that branch, and they are designed to coexist without clobbering each other:
 | Writer | Trigger | Publishes | Preserves |
 | --- | --- | --- | --- |
 | `.github/workflows/pages-site.yml` → `tools/site/render_user_docs.py` → `tools/release/publish_pages_site.sh` | push to `main` touching `site/**`, `docs/user/**`, `tools/site/**`, `tools/ci/sync_user_docs.py`, the publish script or the workflow itself, or manual dispatch | everything in `site/` **plus** the rendered `guide/` | the `*.json` manifests and their `*.json.sig` signatures, `CNAME` + `.nojekyll` |
-| `release.yml` `pages` job → `tools/release/publish_pages_manifest.sh` | tagged release | each channel manifest the tag refreshes, with its signature: `beta.json` for a `-beta` tag, `stable.json` and `beta.json` for a stable one | the landing page, the guides + any channel the tag does not refresh |
+| `release.yml` `pages` job → `tools/release/publish_pages_manifest.sh` | tagged release | each channel manifest the tag refreshes, with its signature: `beta.json` for a `-beta` tag; `stable.json` for a stable one, and `beta.json` too unless a published beta outranks it; never a channel already at a newer version | the landing page, the guides + any channel the tag does not refresh |
 
 Both scripts start from the existing `gh-pages` content and rewrite only their
 own files, so a site deploy never erases a manifest and a release never erases

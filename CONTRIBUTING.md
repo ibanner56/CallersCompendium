@@ -154,35 +154,30 @@ Six version numbers mark formats other installs depend on:
 | `danceLinkVersion` | `app/lib/src/export/dance_code.dart` | [Dance link versions](docs/design/figure-taxonomy.md#dance-link-versions) |
 
 A version is only worth a number once something outside `main` carries it.
-If the latest release tag carries an older value than `main`, that value is
-the unreleased *vNext*. Add your change to vNext rather than bumping again, so
-that every unreleased change ships together under one number (the maintainer's
-direction of 2026-10-13, recorded in the description of
+If no release tag carries `main`'s value yet, that value is the unreleased
+*vNext*. Add your change to vNext rather than bumping again, so that every
+unreleased change ships together under one number (the maintainer's direction
+of 2026-10-13, recorded in the description of
 [#1752](https://github.com/ibanner56/CallersCompendium/pull/1752), which the
-authoring session wrote; there is no tracker comment). Bump only when the tag's
-value matches `main`'s.
-Check all six at once with:
+authoring session wrote; there is no tracker comment). Bump only once a release
+carries `main`'s value. That release need not be on `main`: a re-soak can ship
+vNext from a `release/X.Y` branch first
+([Release lines](docs/dev/releasing.md#release-lines)). The gates learn of that
+only from the line's tag, so an amendment `main` makes after the cherry-pick
+gives the shipped number a second form once the line releases. For the schema,
+`meta` then refuses `main`'s next release until `main`'s dump for that version
+is the line's again, though it cannot see an amendment to the step's data work;
+for the other five, no gate notices.
+Check all six at once, from a branch up to date with `main` (one behind a bump
+on `main` reads as lowering the constant), with:
 
 ```sh
 git fetch --tags origin
-tag=$(git for-each-ref --sort=-creatordate --count=1 \
-  --format='%(refname:short)' 'refs/tags/v*')
-for ref in "$tag" origin/main; do
-  echo "$ref:"
-  git show "$ref":packages/compendium_core/lib/src/storage/database.dart \
-    | grep -o 'kCompendiumSchemaVersion = [0-9]*'
-  git show "$ref":packages/compendium_core/lib/src/taxonomy/contra_taxonomy.dart \
-    | grep -o 'contraTaxonomyVersion = [0-9]*'
-  git show "$ref":packages/compendium_core/lib/src/sync/sync_codec.dart \
-    | grep -o 'syncWireVersion = [0-9]*'
-  git show "$ref":packages/compendium_core/lib/src/taxonomy/ecd_taxonomy.dart \
-    | grep -o 'ecdTaxonomyVersion = [0-9]*'
-  git show "$ref":packages/compendium_core/lib/src/taxonomy/square_taxonomy.dart \
-    | grep -o 'squareTaxonomyVersion = [0-9]*'
-  git show "$ref":app/lib/src/export/dance_code.dart \
-    | grep -o 'danceLinkVersion = [0-9]*'
-done
+python3 tools/ci/check_version_bump_policy.py origin/main
 ```
+
+For each constant it compares your branch's value with `main`'s and names the
+release carrying the highest value.
 
 The wire version needs one more step. The Athenaeum server is deployed ahead
 of app releases and validates manifests with this same codec, so a server
@@ -192,9 +187,10 @@ emits the amended form, as for any manifest change. Ask the maintainer what is
 deployed if you can't tell.
 
 A second bump is gated: `check_version_bump_policy.py` fails a PR that raises
-one of these six constants while `main` already carries a value above the
-latest release tag's, and names the constant. It compares tags only, never
-what is deployed. When you amend vNext rather than bump, none of the CI version
+one of these six constants while `main` already carries a value above every
+release tag's, and names the constant. It compares tags only, never what is
+deployed. A PR into a `release/X.Y` branch is judged against that line's
+releases instead. When you amend vNext rather than bump, none of the CI version
 gates (`check_schema_migration.py`, `check_version_history.py`,
 `check_version_bump_policy.py`) notices, because the constant does not move.
 Amending vNext's ledger entry and tests is on you. Anything run from source at
@@ -227,12 +223,22 @@ When you change the schema:
   so a missing dump is a failing test rather than a silent coverage hole. The
   README there covers regeneration — note that `drift_dev` cannot run from this
   workspace and is driven from a throwaway project.
-- **Never bump `schemaVersion` in a PATCH release.** A schema change is a
-  data-format change and rides at least a MINOR version bump. The release
-  workflow enforces it, and PR CI checks the release-preparation PR the same
-  way (`tools/ci/check_changelog_promoted.py`): a release on
-  the same `X.Y` line as the previous published tag, with `Z` above zero, `-beta`
-  included, fails if the schema rose, and a release never lowers it.
+- **Never bump `schemaVersion` in a stable PATCH release.** A schema change
+  is a data-format change and rides at least a MINOR version bump, or a
+  re-soak beta while its minor has no stable (the maintainer's decision of
+  2026-12-22, recorded in
+  [#3189](https://github.com/ibanner56/CallersCompendium/pull/3189)). The
+  release workflow enforces it, and PR CI checks the release-preparation PR
+  the same way (`tools/ci/check_changelog_promoted.py`): a release on the same
+  `X.Y` line as the previous published tag, with `Z` above zero, fails if the
+  schema rose, unless it is a `-beta` whose previous published tag is a beta of
+  that `X.Y`. So does a stable whose schema differs from the beta it promotes,
+  and a release never lowers it. PR CI tells a re-soak's preparation from a
+  stable's by the PR title, `docs(release): prepare vX.Y.Z-beta`. The rule
+  that a stable keeps its beta's schema, and the tooling that keeps a re-soak's
+  new version the same on `main`, were designed with that change, not decided
+  by the maintainer
+  ([Release lines](docs/dev/releasing.md#release-lines), "Re-soak").
 
 #### Adding to an unreleased version
 
@@ -263,7 +269,7 @@ tagged, these steps edit a version users have: their databases are already
 stamped `N`, `onUpgrade` never re-runs the step, and the first query on the new
 column fails for every upgraded install. A branch started before the tag does
 not know. Re-run the check
-[above](#versioned-formats-bank-changes-in-the-unreleased-vnext); if the latest
+[above](#versioned-formats-bank-changes-in-the-unreleased-vnext); if a release
 tag now carries head's number, bump instead. `check_schema_migration.py`
 refuses a change to a released version's dump (unless its JSON is unchanged in
 meaning, as a regeneration leaves it) or schema class, and exits 2 when no

@@ -765,9 +765,9 @@ const int kMinSupportedSchemaVersion = 40;
 /// is structurally identical to one created fresh at head. The tests under (c)
 /// assert data semantics and deliberately do not cover that.
 ///
-/// Release rule: **never bump [schemaVersion] in a PATCH release** — a schema
-/// change is a data-format change and must ride at least a MINOR bump (see
-/// CONTRIBUTING.md).
+/// Release rule: **never bump [schemaVersion] in a stable PATCH release** — a
+/// schema change is a data-format change and must ride at least a MINOR bump,
+/// or a re-soak beta while its minor has no stable (see CONTRIBUTING.md).
 @DriftDatabase(
   tables: [
     Dances,

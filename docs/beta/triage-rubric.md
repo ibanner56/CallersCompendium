@@ -173,8 +173,10 @@ A maintainer labels it:
 - `status: triage` → after reproducing on a simulator, `status: confirmed`, then
   `status: in-progress`, and `priority: high`.
 
-When the fix merges, it becomes `status: fixed-pending-release` until the next beta
-build ships — and the tester, watching the issue, sees exactly that.
+When the fix merges, it becomes `status: fixed-pending-release` until a build
+carrying it ships: the next minor's beta, or sooner if the maintainer
+cherry-picks the fix onto a release that is already soaking or out — and the
+tester, watching the issue, sees exactly that.
 
 ## Where to go next
 

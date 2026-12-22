@@ -16,13 +16,18 @@ TAXONOMY = Path("packages/compendium_core/lib/src/taxonomy/contra_taxonomy.dart"
 DANCE_LINK = Path("app/lib/src/export/dance_code.dart")
 
 
-def run(*args: str, cwd: Path) -> subprocess.CompletedProcess[str]:
+def run(*args: str, cwd: Path, title: str | None = None) -> subprocess.CompletedProcess[str]:
+    """Run the gate; ``title`` is the PR title it reads from ``PR_TITLE`` (unset when None)."""
+    env = {k: v for k, v in os.environ.items() if k != "PR_TITLE"}
+    if title is not None:
+        env["PR_TITLE"] = title
     return subprocess.run(
         [sys.executable, str(SCRIPT), *args],
         cwd=cwd,
         check=False,
         capture_output=True,
         encoding="utf-8",
+        env=env,
     )
 
 
@@ -78,18 +83,21 @@ def step(previous_ref: str, version: str, before: int, after: int) -> list[str]:
 
 
 def patch_release_rule() -> None:
-    """The pure rule: no schema bump in a PATCH release, beta included."""
+    """The pure rule: no schema bump in a stable PATCH release; a re-soak beta may."""
     print("patch-release schema rule:")
     must_fail = [
         # (previous published tag, release version, schema before, after, why)
-        ("v0.3.0-beta", "0.3.1-beta", 31, 32, "the issue's case: a beta patch bump"),
-        ("v0.3.0-beta", "0.3.1", 31, 32, "a stable patch bump"),
+        ("v0.3.0", "0.3.1-beta", 31, 32, "a beta patch after its minor went stable"),
+        ("v0.3.0-beta", "0.3.1", 31, 32, "a stable patch bump that skipped the re-soak beta"),
         ("v0.3.0", "0.3.1", 31, 32, "stable to stable patch bump"),
         ("v0.3.1-beta", "0.3.1", 31, 32, "stable promotion of a patch beta still bumping"),
-        ("v0.3.0-beta", "0.3.5-beta", 31, 35, "a larger Z"),
-        ("v0.10.0-beta", "0.10.1-beta", 41, 42, "two-digit minor"),
-        ("v0.1.0-beta.7", "0.1.1-beta", 31, 32, "a counter-suffixed previous tag"),
-        ("0.3.0-beta", "0.3.1-beta", 31, 32, "a previous ref without the v prefix"),
+        ("v0.3.0-beta", "0.3.0", 31, 32, "promoting a minor's beta (Z is 0) with a bump picked after it"),
+        ("v1.1.0-beta.2", "1.1.0", 31, 32, "promoting a counter-suffixed beta with a bump"),
+        ("v0.3.0", "0.3.5", 31, 35, "a larger Z"),
+        ("v0.10.0", "0.10.1", 41, 42, "two-digit minor"),
+        ("0.3.0", "0.3.1", 31, 32, "a previous ref without the v prefix"),
+        ("v0.3.0", "0.3.2-beta", 31, 32, "a larger-Z beta after the minor's stable"),
+        ("v0.3.0-beta", "0.3.1-beta", 32, 31, "a re-soak never lowers it"),
         ("v0.3.1-beta", "0.3.2", 33, 32, "a decrease inside a patch line"),
         ("v0.3.0", "0.4.0", 33, 32, "a decrease at a minor step"),
         ("v0.3.0", "1.0.0", 33, 32, "a decrease at a major step"),
@@ -104,9 +112,17 @@ def patch_release_rule() -> None:
     must_pass = [
         ("v0.3.0-beta", "0.4.0-beta", 31, 32, "a minor step with a bump"),
         ("v0.3.0", "1.0.0", 31, 32, "a major step with a bump"),
-        ("v0.3.0-beta", "0.3.0", 31, 32, "promoting a minor's beta (Z is 0)"),
+        ("v0.3.0-beta", "0.3.0", 32, 32, "promoting a minor's beta with its schema"),
+        ("v0.2.1", "0.3.0", 31, 32, "a minor step from the previous minor's stable (placement is release_lines.py's)"),
         ("v0.3.0", "0.3.1", 32, 32, "a patch with no schema change"),
         ("v0.3.0-beta", "0.3.1-beta", 32, 32, "a beta patch with no schema change"),
+        ("v0.3.0-beta", "0.3.1-beta", 31, 32, "a re-soak beta raising it while the minor has no stable"),
+        ("v0.3.0-beta", "0.3.5-beta", 31, 35, "a re-soak with a larger Z"),
+        ("v0.3.1-beta", "0.3.2-beta", 32, 33, "a second re-soak raising it again"),
+        ("v0.10.0-beta", "0.10.1-beta", 41, 42, "a re-soak on a two-digit minor"),
+        ("v0.1.0-beta.7", "0.1.1-beta", 31, 32, "a re-soak after a counter-suffixed beta"),
+        ("0.3.0-beta", "0.3.1-beta", 31, 32, "a re-soak against a previous ref without the v prefix"),
+        ("v0.3.1-beta", "0.3.1", 32, 32, "promoting a re-soak with its schema"),
         ("v0.9.2-beta", "0.10.1-beta", 31, 32, "0.9 -> 0.10 is a minor step (when 0.10.0 was never published)"),
         ("v0.3.0", "0.4.1", 31, 32, "a minor step that also has a Z"),
         ("abc1234", "0.3.1", 32, 32, "an unclassifiable ref with no schema change"),
@@ -116,10 +132,16 @@ def patch_release_rule() -> None:
         check(f"passes: {why} ({previous} -> {version}, {before}->{after})",
               errors == [], str(errors))
 
-    (message,) = step("v0.3.0-beta", "0.3.1-beta", 31, 32)
-    check("the failure names both tags", "v0.3.0-beta" in message and "v0.3.1-beta" in message, message)
+    (message,) = step("v0.3.0", "0.3.1", 31, 32)
+    check("the failure names both tags", "v0.3.0" in message and "v0.3.1" in message, message)
     check("the failure names both schema values", "31" in message and "32" in message, message)
     check("the failure names the constant and the rule", "kCompendiumSchemaVersion" in message and "PATCH" in message, message)
+    (promote,) = step("v0.3.0-beta", "0.3.0", 31, 32)
+    check("a promotion that raises it names the re-soak to tag instead",
+          "re-soak" in promote and "v0.3.1-beta" in promote, promote)
+    (promote_resoak,) = step("v0.3.1-beta", "0.3.1", 32, 33)
+    check("after a re-soak, it names the next one",
+          "v0.3.2-beta" in promote_resoak, promote_resoak)
     (down,) = step("v0.3.0", "0.4.0", 33, 32)
     check("a decrease names both tags and values", all(x in down for x in ("v0.3.0", "v0.4.0", "33", "32")), down)
 
@@ -297,6 +319,8 @@ def main() -> int:
 
     patch_release_end_to_end()
     release_prep_end_to_end()
+    release_prep_resoak()
+    forward_ported_resoak()
     dance_link_end_to_end()
 
     if FAILURES:
@@ -393,18 +417,25 @@ def patch_release_end_to_end() -> None:
         git("commit", "-qm", "v0.3.0-beta")
         git("tag", "v0.3.0-beta")
 
-        # The red case from the issue: 0.3.0-beta -> 0.3.1-beta with schema 31 -> 32,
-        # even though its Data / Migrations note is present and correct.
+        # A re-soak: 0.3.0-beta -> 0.3.1-beta with schema 31 -> 32 and its Data /
+        # Migrations note passes while 0.3 has no stable (the maintainer's
+        # decision of 2026-12-22; before it, this was the red case).
         write(repo, DATABASE, database(32))
         write(repo, Path("app/CHANGELOG.md"), notes("0.3.1", 31, 32))
-        red = run("--version", "0.3.1-beta", "--previous-ref", "v0.3.0-beta", cwd=repo)
-        check("a beta patch release that bumps the schema is rejected", red.returncode == 1, red.stderr)
-        check("the error names both tags and both values",
-              all(x in red.stderr for x in ("v0.3.0-beta", "v0.3.1-beta", "31", "32")), red.stderr)
-        check("the error says why", "PATCH release" in red.stderr, red.stderr)
+        resoak = run("--version", "0.3.1-beta", "--previous-ref", "v0.3.0-beta", cwd=repo)
+        check("a re-soak beta that bumps the schema passes", resoak.returncode == 0, resoak.stderr)
 
         stable = run("--version", "0.3.1", "--previous-ref", "v0.3.0-beta", cwd=repo)
-        check("the same bump in a stable patch release is rejected too", stable.returncode == 1, stable.stderr)
+        check("the same bump in a stable patch release is rejected", stable.returncode == 1, stable.stderr)
+
+        # Once 0.3 is stable, a beta patch is a stable line's patch: refused.
+        git("tag", "v0.3.0", "v0.3.0-beta")
+        red = run("--version", "0.3.1-beta", "--previous-ref", "v0.3.0", cwd=repo)
+        check("a beta patch after the minor's stable that bumps the schema is rejected",
+              red.returncode == 1, red.stderr)
+        check("the error names both tags and both values",
+              all(x in red.stderr for x in ("v0.3.0", "v0.3.1-beta", "31", "32")), red.stderr)
+        check("the error says why", "PATCH release" in red.stderr, red.stderr)
 
         # The same schema change as a minor release passes.
         write(repo, Path("app/CHANGELOG.md"), notes("0.4.0", 31, 32))
@@ -434,7 +465,7 @@ def patch_release_end_to_end() -> None:
 
         # Errors stack: a patch bump with no Data / Migrations note reports both.
         write(repo, Path("app/CHANGELOG.md"), notes("0.3.1"))
-        both = run("--version", "0.3.1-beta", "--previous-ref", "v0.3.0-beta", cwd=repo)
+        both = run("--version", "0.3.1", "--previous-ref", "v0.3.0", cwd=repo)
         check("a patch bump without a migration note reports both problems",
               both.returncode == 1 and "PATCH release" in both.stderr
               and "schema range" in both.stderr, both.stderr)
@@ -572,6 +603,94 @@ def release_prep_end_to_end() -> None:
         check("a tag not merged into HEAD is ignored", unmerged.returncode == 0 and "v0.4.0-beta" in unmerged.stdout,
               f"{unmerged.stdout}{unmerged.stderr}")
 
+        # A fix that landed on main and was cherry-picked onto release/0.4,
+        # which promoted it as v0.4.0 under its own notes: the forward-port
+        # deleted main's fragment, so main's tree is judged, and owes the
+        # marker and the taxonomy range nothing. A marker no line shipped
+        # still needs its note.
+        line_base = subprocess.run(["git", "rev-parse", "v0.4.0-beta^{commit}"], cwd=repo, check=True,
+                                   capture_output=True, encoding="utf-8").stdout.strip()
+        repair = "const int kCompendiumSchemaVersion = 31;\nconst m = '__fix_r_done__';\n"
+        git("checkout", "-q", "-b", "release/0.4", line_base)
+        write(repo, DATABASE, repair)
+        write(repo, TAXONOMY, taxonomy(41))
+        write(repo, Path("app/CHANGELOG.md"),
+              notes("0.4.0", "- Taxonomy 40 → 41, and a pass repairs R.\n"))
+        git("commit", "-qam", "docs(release): prepare v0.4.0")
+        tag("v0.4.0", 4)
+        git("checkout", "-q", "main")
+        write(repo, DATABASE, repair)
+        write(repo, TAXONOMY, taxonomy(41))
+        write(repo, Path("app/CHANGELOG.md"), notes("0.4.0"))
+        forwarded = run("--release-prep", cwd=repo)
+        check("what another line shipped owes main's notes nothing", forwarded.returncode == 0,
+              f"{forwarded.stdout}{forwarded.stderr}")
+        # A higher-ranked release off HEAD's history shipping N does not
+        # excuse it: this release's users never ran that one.
+        git("checkout", "-q", "-b", "newer", line_base)
+        write(repo, DATABASE, repair + "const n = '__fix_n_done__';\n")
+        git("commit", "-qam", "a newer line ships N")
+        tag("v0.5.0-beta", 5)
+        git("checkout", "-q", "main")
+        write(repo, DATABASE, repair + "const n = '__fix_n_done__';\n")
+        own = run("--release-prep", cwd=repo)
+        check("a marker no line shipped still needs its note",
+              own.returncode == 1 and "__fix_n_done__" in own.stderr and "__fix_r_done__" not in own.stderr,
+              own.stderr)
+        write(repo, DATABASE, repair)
+        write(repo, TAXONOMY, taxonomy(42))
+        moved = run("--release-prep", cwd=repo)
+        check("a taxonomy past what the line shipped needs its range",
+              moved.returncode == 1 and "taxonomy changed (40 -> 42)" in moved.stderr, moved.stderr)
+        # A line's patch outranks main's app version until main's next
+        # preparation moves it (v0.4.1 while main is 0.4.0). Once forward-ported,
+        # its section is here and excuses what it shipped; a tree whose
+        # CHANGELOG lacks that section (one the forward-port never reached, such
+        # as a newer line forked before the patch) still owes the note.
+        with tempfile.TemporaryDirectory() as side:
+            line_tree = Path(side) / "line"
+            git("worktree", "add", "-q", str(line_tree), "release/0.4")
+            write(line_tree, DATABASE, repair + "const s = '__fix_s_done__';\n")
+            subprocess.run(["git", "commit", "-qam", "docs(release): prepare v0.4.1"],
+                           cwd=line_tree, check=True, capture_output=True)
+            patch_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=line_tree, check=True,
+                                       capture_output=True, encoding="utf-8").stdout.strip()
+            git("worktree", "remove", "--force", str(line_tree))
+        subprocess.run(["git", "tag", "-a", "v0.4.1", "-m", "v0.4.1", patch_sha], cwd=repo, check=True,
+                       env={**os.environ, "GIT_COMMITTER_DATE": f"{1_700_000_000 + 6 * 86_400} +0000"})
+        write(repo, TAXONOMY, taxonomy(41))
+        write(repo, DATABASE, repair + "const s = '__fix_s_done__';\n")
+        unported = run("--release-prep", cwd=repo)
+        check("a line's patch whose section is not here excuses nothing",
+              unported.returncode == 1 and "__fix_s_done__" in unported.stderr, unported.stderr)
+        write(repo, Path("app/CHANGELOG.md"),
+              "## [Unreleased]\n\n## [0.4.1] - 2026-08-08\n\n### Data / Migrations\n\n"
+              "- A pass repairs S.\n\n## [0.4.0] - 2026-08-07\n\n### Added\n\n- Something.\n")
+        ported = run("--release-prep", cwd=repo)
+        check("a forward-ported patch ranked above main's version excuses what it shipped",
+              ported.returncode == 0, f"{ported.stdout}{ported.stderr}")
+        # Ranking below this version is not enough: an older line's patch whose
+        # notes never reached this CHANGELOG (a newer line that forked first).
+        with tempfile.TemporaryDirectory() as side:
+            older_tree = Path(side) / "older"
+            git("worktree", "add", "-q", "-b", "older", str(older_tree), line_base)
+            write(older_tree, DATABASE, repair + "const t = '__fix_t_done__';\n")
+            subprocess.run(["git", "commit", "-qam", "docs(release): prepare v0.3.9"],
+                           cwd=older_tree, check=True, capture_output=True)
+            older_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=older_tree, check=True,
+                                       capture_output=True, encoding="utf-8").stdout.strip()
+            git("worktree", "remove", "--force", str(older_tree))
+        subprocess.run(["git", "tag", "-a", "v0.3.9", "-m", "v0.3.9", older_sha], cwd=repo, check=True,
+                       env={**os.environ, "GIT_COMMITTER_DATE": f"{1_700_000_000 + 7 * 86_400} +0000"})
+        write(repo, DATABASE, repair + "const s = '__fix_s_done__';\nconst t = '__fix_t_done__';\n")
+        below = run("--release-prep", cwd=repo)
+        check("a lower-ranked patch whose section is not here excuses nothing",
+              below.returncode == 1 and "__fix_t_done__" in below.stderr and "__fix_s_done__" not in below.stderr,
+              below.stderr)
+        write(repo, Path("app/CHANGELOG.md"), notes("0.4.0"))
+        write(repo, TAXONOMY, taxonomy(40))
+        write(repo, DATABASE, database(31))
+
         write(repo, pubspec, "name: app\n")
         unversioned = run("--release-prep", cwd=repo)
         check("an unreadable pubspec version is unanswerable",
@@ -580,6 +699,173 @@ def release_prep_end_to_end() -> None:
         without = run(cwd=repo)
         check("--version is still required without --release-prep", without.returncode == 2, without.stderr)
 
+
+def release_prep_resoak() -> None:
+    """``--release-prep`` judges a re-soak's preparation as the beta it prepares.
+
+    ``app/pubspec.yaml`` says ``0.3.1`` for both ``v0.3.1-beta`` and ``v0.3.1``,
+    and only the beta may raise the schema, so the PR title (or, without one,
+    the preparation commit's subject) says which tag the tree prepares.
+    """
+    print("--release-prep, a re-soak that raises the schema:")
+    with tempfile.TemporaryDirectory() as temp:
+        repo = Path(temp)
+        git = lambda *args: subprocess.run(["git", *args], cwd=repo, check=True)  # noqa: E731
+
+        def tag(name: str, day: int) -> None:
+            # Dated explicitly: tags made in the same second tie on creatordate,
+            # and the newest tag is the previous release here.
+            stamp = f"{1_700_000_000 + day * 86_400} +0000"
+            subprocess.run(["git", "tag", "-a", name, "-m", name], cwd=repo, check=True,
+                           env={**os.environ, "GIT_COMMITTER_DATE": stamp})
+
+        git("init", "-q", "-b", "main")
+        git("config", "user.email", "test@example.invalid")
+        git("config", "user.name", "Test")
+        write(repo, Path("changelog.d/README.md"), "Fragments go here.\n")
+        pubspec = Path("app/pubspec.yaml")
+        write(repo, DATABASE, database(31))
+        write(repo, TAXONOMY, taxonomy(39))
+        write(repo, pubspec, "name: app\nversion: 0.3.0+7\n")
+        write(repo, Path("app/CHANGELOG.md"),
+              "## [Unreleased]\n\n## [0.3.0] - 2026-08-07\n\n### Added\n\n- Something.\n")
+        git("add", ".")
+        git("commit", "-qm", "docs(release): prepare v0.3.0-beta")
+        tag("v0.3.0-beta", 0)
+        write(repo, DATABASE, database(32))
+        write(repo, pubspec, "name: app\nversion: 0.3.1+8\n")
+        write(repo, Path("app/CHANGELOG.md"),
+              "## [Unreleased]\n\n## [0.3.1] - 2026-08-09\n\n### Data / Migrations\n\n"
+              "- Schema advances from version 31 to 32.\n\n"
+              "## [0.3.0] - 2026-08-07\n\n### Added\n\n- Something.\n")
+        git("commit", "-qam", "docs(release): prepare v0.3.1-beta")
+
+        by_commit = run("--release-prep", cwd=repo)
+        check("the preparation commit's subject names the re-soak: it passes",
+              by_commit.returncode == 0 and "as v0.3.1-beta" in by_commit.stdout,
+              by_commit.stdout + by_commit.stderr)
+        by_title = run("--release-prep", cwd=repo, title="docs(release): prepare v0.3.1-beta")
+        check("a PR titled for the re-soak passes", by_title.returncode == 0,
+              by_title.stdout + by_title.stderr)
+        stable = run("--release-prep", cwd=repo, title="docs(release): prepare v0.3.1")
+        check("the same tree titled for the stable patch is refused",
+              stable.returncode == 1 and "PATCH release" in stable.stderr, stable.stderr)
+        other = run("--release-prep", cwd=repo, title="docs(release): prepare v0.3.2-beta")
+        check("a title naming another version's beta does not make this one a beta",
+              other.returncode == 1 and "PATCH release" in other.stderr, other.stderr)
+        unrelated = run("--release-prep", cwd=repo, title="chore: tidy")
+        check("a title that names no preparation reads as the stable",
+              unrelated.returncode == 1, unrelated.stderr)
+        git("commit", "-q", "--amend", "-m", "docs(release): prepare v0.3.1")
+        stable_commit = run("--release-prep", cwd=repo)
+        check("a preparation commit for the stable is refused without a title",
+              stable_commit.returncode == 1 and "PATCH release" in stable_commit.stderr,
+              stable_commit.stderr)
+        git("commit", "-q", "--amend", "-m", "docs(release): prepare v0.3.1-beta (#12)")
+        squashed = run("--release-prep", cwd=repo)
+        check("a squash-merged preparation subject still names the beta",
+              squashed.returncode == 0, squashed.stdout + squashed.stderr)
+        pushed = run("--release-prep", cwd=repo, title="")
+        check("an empty PR_TITLE (a push) reads the commit's subject",
+              pushed.returncode == 0 and "as v0.3.1-beta" in pushed.stdout,
+              pushed.stdout + pushed.stderr)
+        check("a titled run says how to judge a new title",
+              "push to judge it again" in by_title.stdout
+              and "push to judge it again" not in pushed.stdout,
+              by_title.stdout + pushed.stdout)
+
+        # Once v0.3.1-beta is tagged, the only thing left to prepare is its
+        # promotion, whatever the title says, and the stable keeps its schema.
+        tag("v0.3.1-beta", 2)
+        write(repo, DATABASE, database(33))
+        git("commit", "-qam", "fix: a schema change after the re-soak was tagged")
+        promoted = run("--release-prep", cwd=repo, title="docs(release): prepare v0.3.1-beta")
+        check("a title naming an already-tagged beta is judged as its promotion",
+              promoted.returncode == 1 and "as v0.3.1 (" in promoted.stdout
+              and "promotes v0.3.1-beta" in promoted.stderr,
+              promoted.stdout + promoted.stderr)
+
+
+
+def forward_ported_resoak() -> None:
+    """``main`` owes no schema range for a version a line's re-soak shipped.
+
+    A migration lands on ``main`` and is cherry-picked onto ``release/0.3``,
+    which ships it as the re-soak ``v0.3.1-beta``. The forward-port carries
+    ``## [0.3.1]`` to ``main`` and deletes ``main``'s fragment, but leaves its
+    app version at 0.3.0, so ``main``'s fragment-less tree is judged: against
+    ``v0.3.0-beta``, as its promotion. ``main``'s next minor at that schema
+    owes the step no line either: its users took it from ``## [0.3.1]``.
+    """
+    print("--release-prep, main after a re-soak that raised the schema:")
+    with tempfile.TemporaryDirectory() as temp:
+        repo = Path(temp)
+        git = lambda *args: subprocess.run(["git", *args], cwd=repo, check=True)  # noqa: E731
+
+        def tag(name: str, day: int) -> None:
+            stamp = f"{1_700_000_000 + day * 86_400} +0000"
+            subprocess.run(["git", "tag", "-a", name, "-m", name], cwd=repo, check=True,
+                           env={**os.environ, "GIT_COMMITTER_DATE": stamp})
+
+        beta_notes = "## [0.3.0] - 2026-08-07\n\n### Added\n\n- Something.\n"
+        resoak_notes = ("## [0.3.1] - 2026-08-09\n\n### Data / Migrations\n\n"
+                        "- Schema advances from version 31 to 32.\n\n")
+        git("init", "-q", "-b", "main")
+        git("config", "user.email", "test@example.invalid")
+        git("config", "user.name", "Test")
+        write(repo, Path("changelog.d/README.md"), "Fragments go here.\n")
+        write(repo, DATABASE, database(31))
+        write(repo, TAXONOMY, taxonomy(39))
+        write(repo, Path("app/pubspec.yaml"), "name: app\nversion: 0.3.0+7\n")
+        write(repo, Path("app/CHANGELOG.md"), "## [Unreleased]\n\n" + beta_notes)
+        git("add", ".")
+        git("commit", "-qm", "docs(release): prepare v0.3.0-beta")
+        tag("v0.3.0-beta", 0)
+        git("checkout", "-q", "-b", "release/0.3")
+        write(repo, DATABASE, database(32))
+        write(repo, Path("app/pubspec.yaml"), "name: app\nversion: 0.3.1+8\n")
+        write(repo, Path("app/CHANGELOG.md"), "## [Unreleased]\n\n" + resoak_notes + beta_notes)
+        git("commit", "-qam", "docs(release): prepare v0.3.1-beta")
+        tag("v0.3.1-beta", 2)
+        # main: the migration it landed first, its fragment consumed by the
+        # forward-port, which carried ## [0.3.1] and left the app at 0.3.0.
+        git("checkout", "-q", "main")
+        write(repo, DATABASE, database(32))
+        write(repo, Path("app/CHANGELOG.md"), "## [Unreleased]\n\n" + resoak_notes + beta_notes)
+        git("commit", "-qam", "chore(release): forward-port v0.3.1-beta to main")
+
+        forwarded = run("--release-prep", cwd=repo)
+        check("main after forward-porting a re-soak's schema passes",
+              forwarded.returncode == 0, forwarded.stdout + forwarded.stderr)
+        write(repo, Path("app/pubspec.yaml"), "name: app\nversion: 0.4.0+9\n")
+        write(repo, Path("app/CHANGELOG.md"),
+              "## [Unreleased]\n\n## [0.4.0] - 2026-08-20\n\n### Added\n\n- More.\n\n"
+              + resoak_notes + beta_notes)
+        git("commit", "-qam", "docs(release): prepare v0.4.0-beta")
+        minor = run("--release-prep", cwd=repo)
+        check("main's next minor at the schema the re-soak shipped owes it no range",
+              minor.returncode == 0, minor.stdout + minor.stderr)
+        at_tag = run("--version", "0.4.0-beta", "--previous-ref", "v0.3.0-beta", cwd=repo)
+        check("and so does its tag", at_tag.returncode == 0, at_tag.stdout + at_tag.stderr)
+
+        write(repo, DATABASE, database(33))
+        past = run("--version", "0.4.0-beta", "--previous-ref", "v0.3.0-beta", cwd=repo)
+        check("a schema past what the line shipped still needs its range",
+              past.returncode == 1 and "range ending at 33" in past.stderr, past.stderr)
+        write(repo, Path("app/pubspec.yaml"), "name: app\nversion: 0.3.0+7\n")
+        write(repo, Path("app/CHANGELOG.md"), "## [Unreleased]\n\n" + resoak_notes + beta_notes)
+        bumped = run("--release-prep", cwd=repo)
+        check("and main's promotion proxy still refuses a bump no line shipped",
+              bumped.returncode == 1 and "promotes v0.3.0-beta" in bumped.stderr, bumped.stderr)
+        # A previous release above the shipped schema: landing back on what
+        # the line shipped is still a lowered schema.
+        git("checkout", "-q", "-b", "higher")
+        git("commit", "-qam", "a release at 33")
+        tag("v0.3.9", 3)
+        git("checkout", "-q", "-f", "main")
+        lowered = run("--version", "0.4.0-beta", "--previous-ref", "v0.3.9", cwd=repo)
+        check("a release that lowers the schema is not excused by a shipped one",
+              lowered.returncode == 1 and "went down" in lowered.stderr, lowered.stderr)
 
 if __name__ == "__main__":
     raise SystemExit(main())

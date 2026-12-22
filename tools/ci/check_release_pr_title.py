@@ -11,12 +11,14 @@ What it checks, and what it deliberately does not:
 
 - It applies only to a PR whose head changes the app version relative to the
   merge base with the PR base. Every other PR passes untouched. Its workflow
-  (``release-pr-title.yml``) runs it only for PRs into ``main``: a PR merging
-  ``main`` into a topic branch carries ``main``'s bump without preparing a
-  release, and run by hand on one the script would still fail it.
-- It checks the **PR title only**. Commits are squash-merged, so the title
-  becomes ``main``'s subject; intermediate commits legitimately differ, so their
-  subjects are never read.
+  (``release-pr-title.yml``) runs it only for PRs into ``main`` or a
+  ``release/X.Y`` line: a PR merging ``main`` into a topic branch carries
+  ``main``'s bump without preparing a release, and run by hand on one the
+  script would still fail it.
+- It checks the **PR title only**. Commits are squash-merged, and a PR of
+  several commits gets its title as the subject; intermediate commits
+  legitimately differ, so their subjects are never read. A one-commit PR's
+  squash takes that commit's subject instead, which this does not check.
 - The title's ``X.Y.Z`` must equal the head's ``app/pubspec.yaml`` version. The
   pubspec carries the bare core (``0.10.0``) while the title carries the tag form
   (``v0.10.0-beta``); a title naming another version is as wrong as a wrong prefix.

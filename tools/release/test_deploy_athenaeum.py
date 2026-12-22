@@ -68,6 +68,7 @@ def _run(
     inspect: str | None = None,
     existing_container: bool = True,
     running_image: str = "callers-compendium-athenaeum:2026-10-17",
+    server_changed: str | None = None,
 ) -> tuple[subprocess.CompletedProcess, list[str]]:
     stubs = tmp / "stubs"
     stubs.mkdir(exist_ok=True)
@@ -117,8 +118,9 @@ exit 0
     env["PATH"] = f"{stubs}{os.pathsep}{env['PATH']}"
     env["ATHENAEUM_REPO_DIR"] = str(host)
     env["ATHENAEUM_HEARTBEAT_ATTEMPTS"] = "3"
+    args = [sha, version] if server_changed is None else [sha, version, server_changed]
     res = subprocess.run(
-        [find_bash(), "-s", "--", sha, version],
+        [find_bash(), "-s", "--", *args],
         stdin=SCRIPT.open("rb"),
         env=env,
         capture_output=True,
@@ -203,28 +205,50 @@ def main() -> None:
             assert res.returncode != 0 and "is not the fresh" in res.stdout + res.stderr, state
 
         # The server is never downgraded: an older (or beta-of-the-same-core)
-        # release is refused before anything is fetched or built, while the same
-        # version, a newer one, and a legacy date-tagged container proceed.
+        # release that changes the server is refused before anything is fetched
+        # or built, while the same version, a newer one, and a legacy
+        # date-tagged container proceed. Without the third argument a release
+        # counts as changing the server.
         image = "callers-compendium-athenaeum:"
-        for running, new_version, allowed in (
-            ("0.8.0-beta", "0.7.0-beta", False),
-            ("0.7.0", "0.7.0-beta", False),
-            ("0.10.0", "0.9.0", False),
-            ("0.7.0-beta", "0.7.0-beta", True),
-            ("0.7.0-beta", "0.7.0", True),
-            ("0.7.0", "0.10.0", True),
-            ("2026-10-17", "0.7.0-beta", True),
+        for running, new_version, changed, outcome in (
+            ("0.8.0-beta", "0.7.0-beta", None, "refused"),
+            ("0.8.0-beta", "0.7.0-beta", "true", "refused"),
+            ("0.7.0", "0.7.0-beta", "true", "refused"),
+            ("0.10.0", "0.9.0", None, "refused"),
+            ("0.7.0-beta", "0.7.0-beta", None, "deployed"),
+            ("0.7.0-beta", "0.7.0", "true", "deployed"),
+            ("0.7.0", "0.10.0", None, "deployed"),
+            ("2026-10-17", "0.7.0-beta", None, "deployed"),
+            # An older line's patch while a newer beta's server is live: when
+            # it changes no server there is nothing to deploy, and the newer
+            # server stays. A same-or-newer release still deploys.
+            ("1.2.0-beta", "1.1.1", "false", "skipped"),
+            ("1.1.1", "1.1.0", "false", "skipped"),
+            ("1.1.0", "1.1.1", "false", "deployed"),
+            ("1.1.1", "1.1.1", "false", "deployed"),
         ):
             res, calls = _run(
-                tmp, host, tagged, new_version, running_image=image + running
+                tmp,
+                host,
+                tagged,
+                new_version,
+                running_image=image + running,
+                server_changed=changed,
             )
-            if allowed:
-                assert res.returncode == 0, (running, new_version, res.stdout, res.stderr)
+            out = res.stdout + res.stderr
+            verbs = set(_docker_verbs(calls))
+            case = (running, new_version, changed, out)
+            if outcome == "refused":
+                assert res.returncode != 0 and "refusing to downgrade" in out, case
+                assert not {"build", "stop", "rm", "run"} & verbs, calls
+            elif outcome == "skipped":
+                assert res.returncode == 0, case
+                assert "nothing deployed" in out and f"{running} keeps serving" in out, case
+                assert not {"build", "stop", "rm", "run"} & verbs, calls
+                assert _git(host, "rev-parse", "HEAD") == tagged, case
             else:
-                assert res.returncode != 0 and "refusing to downgrade" in (
-                    res.stdout + res.stderr
-                ), (running, new_version)
-                assert not {"build", "stop", "rm", "run"} & set(_docker_verbs(calls)), calls
+                assert res.returncode == 0, case
+                assert {"build", "run"} <= verbs, calls
 
         # A commit origin does not have fails before anything is built or replaced.
         missing = "0" * 40
@@ -245,6 +269,10 @@ def main() -> None:
             res, calls = _run(tmp, host, sha, version)
             assert res.returncode != 0, (sha, version, res.stdout, res.stderr)
             assert not calls, (sha, version, calls)
+        for changed in ("yes", "", "false; touch pwned", "TRUE"):
+            res, calls = _run(tmp, host, tagged, "0.7.0-beta", server_changed=changed)
+            assert res.returncode != 0 and "is not true or false" in res.stderr, (changed, res.stderr)
+            assert not calls, (changed, calls)
         assert not (host / "pwned").exists()
 
     print("deploy_athenaeum.sh guards: OK")

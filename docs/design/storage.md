@@ -293,7 +293,10 @@ needs an app entry in a `changelog.d/` fragment, naming the release whose schema
 version is being adopted. `tools/ci/check_schema_migration.py` fails any
 PR that reintroduces a per-version artefact below the floor, and any that
 changes a released version's dump (other than to semantically equal JSON) or
-schema class.
+schema class, unless the change makes it exactly what a release shipped for
+that version and no release shipped the form it replaces (realigning `main`
+with a line's re-soak:
+[`drift_schemas/README.md`](../../packages/compendium_core/drift_schemas/README.md)).
 
 ### Floor fixtures
 
@@ -389,7 +392,7 @@ rather than on the class because it is a ledger of decisions already shipped:
 it constrains nothing on the declaration, and it grows on every bump, so every
 reader of that file paid for the whole history. What *does* constrain the
 declaration — the four things a bump must ship, and the rule that a bump never
-rides a PATCH release — stays there, next to the constant it governs.
+rides a stable PATCH release — stays there, next to the constant it governs.
 
 **Every bump appends an entry here, in the same PR.**
 `tools/ci/check_version_history.py` fails a PR that moves the constant without
@@ -1375,7 +1378,7 @@ by opening drift — and compares it to the running `kCompendiumSchemaVersion`:
   sweeps in `CompendiumRepositories.ensureMigrated` run after the preflight on
   every open, and several rewrite `figures_json` or shareable text in place
   without moving `user_version` — repairs ship as settings markers rather than
-  schema bumps, because a PATCH release may not bump the schema. So the
+  schema bumps, because a stable PATCH release may not bump the schema. So the
   preflight also reads each sweep's completion marker
   (`CompendiumRepositories.oneTimeRepairMarkers`, raw `package:sqlite3`, before
   drift opens) and snapshots a file at the running version when any is absent,

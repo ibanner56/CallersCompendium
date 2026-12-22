@@ -16,6 +16,7 @@ including renames — only exist in that integration.
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -69,13 +70,19 @@ def database_source(version: int) -> str:
     )
 
 
-def git(repo: Path, *args: str) -> None:
+def git(repo: Path, *args: str, date: int | None = None) -> None:
+    """Run git; ``date`` pins the commit/tag date so creation order is real."""
+    env = None
+    if date is not None:
+        stamp = f"{date} +0000"
+        env = {**os.environ, "GIT_COMMITTER_DATE": stamp, "GIT_AUTHOR_DATE": stamp}
     subprocess.run(
         ["git", *args],
         cwd=repo,
         check=True,
         capture_output=True,
         text=True,
+        env=env,
     )
 
 
@@ -85,9 +92,9 @@ def write(repo: Path, relative: str, contents: str) -> None:
     target.write_text(contents, encoding="utf-8")
 
 
-def run_gate(repo: Path, base: str = "HEAD~1") -> subprocess.CompletedProcess:
+def run_gate(repo: Path, base: str = "HEAD~1", *extra: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, str(SCRIPT), base],
+        [sys.executable, str(SCRIPT), base, *extra],
         cwd=repo,
         capture_output=True,
         text=True,
@@ -457,6 +464,174 @@ def test_released_versions() -> None:
     )
 
 
+def test_release_lines() -> None:
+    """Beta and stable move on separate lines (docs/dev/releasing.md#release-lines).
+
+    A schema counts as released once any release shipped it, so an older
+    line's later patch does not unfreeze a newer beta's schema. A PR into
+    release/X.Y (--branch) is judged against that line's releases, so a
+    migration cherry-picked from main onto the line may add its dump there.
+    """
+    print("release lines:")
+    with tempfile.TemporaryDirectory() as tmp_name:
+        repo = Path(tmp_name)
+        git(repo, "init", "-q", "-b", "main")
+        git(repo, "config", "user.email", "gate@example.invalid")
+        git(repo, "config", "user.name", "gate")
+        write(repo, DB_PATH, database_source(11))
+        write(repo, MIGRATION_TEST, "// migration tests\n")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-q", "-m", "0.1 release", date=1_700_000_000)
+        git(repo, "tag", "-a", "v0.1.0", "-m", "release", date=1_700_000_100)
+        git(repo, "branch", "release/0.1")
+        write(repo, DB_PATH, database_source(RELEASED))
+        for relative, contents in {RELEASED_DUMP: DUMP, RELEASED_SCHEMA: "// v12\n"}.items():
+            write(repo, relative, contents)
+        git(repo, "add", "-A")
+        git(repo, "commit", "-q", "-m", "0.2 work", date=1_700_000_200)
+        git(repo, "tag", "-a", "v0.2.0-beta", "-m", "release", date=1_700_000_300)
+        git(repo, "checkout", "-q", "release/0.1")
+        write(repo, "fix.txt", "a 0.1 fix\n")
+        git(repo, "add", "-A")
+        git(repo, "commit", "-q", "-m", "0.1 fix", date=1_700_000_400)
+        git(repo, "tag", "-a", "v0.1.1", "-m", "release", date=1_700_000_500)
+
+        git(repo, "checkout", "-q", "main")
+        write(repo, RELEASED_DUMP, DUMP.replace('"dances"', '"dances", "x": 1'))
+        git(repo, "add", "-A")
+        git(repo, "commit", "-q", "-m", "edit the beta's dump", date=1_700_000_600)
+        result = run_gate(repo)
+        check(
+            "an older line's later patch does not unfreeze the beta's schema",
+            result.returncode == 1 and "v0.2.0-beta ships schema 12" in result.stdout,
+            f"exit={result.returncode}: {result.stdout + result.stderr}",
+        )
+
+        # The first cherry-pick PR into release/0.1: its base is the branch
+        # point, which main's later beta contains.
+        git(repo, "checkout", "-q", "-b", "pick", "v0.1.0")
+        write(repo, DB_PATH, database_source(RELEASED))
+        for relative, contents in {RELEASED_DUMP: DUMP, RELEASED_SCHEMA: "// v12\n"}.items():
+            write(repo, relative, contents)
+        git(repo, "add", "-A")
+        git(repo, "commit", "-q", "-m", "cherry-pick the v12 migration", date=1_700_000_700)
+        result = run_gate(repo, "HEAD~1", "HEAD", "--branch", "release/0.1")
+        check(
+            "a migration cherry-picked onto a release line may add its dump",
+            result.returncode == 0,
+            f"exit={result.returncode}: {result.stdout + result.stderr}",
+        )
+        result = run_gate(repo, "HEAD~1", "HEAD")
+        check(
+            "the same change judged as main's is refused",
+            result.returncode == 1,
+            f"exit={result.returncode}: {result.stdout + result.stderr}",
+        )
+        result = run_gate(repo, "HEAD~1", "HEAD", "--branch")
+        check(
+            "--branch without a value exits 2",
+            result.returncode == 2,
+            f"exit={result.returncode}: {result.stdout + result.stderr}",
+        )
+
+
+def test_realign_with_line() -> None:
+    """main realigns a version a line's re-soak beta shipped under main's vNext number.
+
+    The line re-soaked with its own v12 while main held other work as v12, so
+    main makes v12 exactly the line's and moves its own work to v13. The edit
+    to a released dump or class is let through only when it lands on the
+    shipped form.
+    """
+    print("realigning with a line's re-soak:")
+    line_dump = '{"version": "1.2.0", "entities": [{"id": 0, "name": "fix"}]}\n'
+    main_dump = '{"version": "1.2.0", "entities": [{"id": 0, "name": "feature"}]}\n'
+
+    def realign(changes: dict[str, str], *, main_shipped: bool = False) -> subprocess.CompletedProcess:
+        with tempfile.TemporaryDirectory() as tmp_name:
+            repo = Path(tmp_name)
+            git(repo, "init", "-q", "-b", "main")
+            git(repo, "config", "user.email", "gate@example.invalid")
+            git(repo, "config", "user.name", "gate")
+            write(repo, DB_PATH, database_source(11))
+            write(repo, MIGRATION_TEST, "// migration tests\n")
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", "0.1 beta", date=1_700_000_000)
+            git(repo, "tag", "-a", "v0.1.0-beta", "-m", "release", date=1_700_000_100)
+            git(repo, "branch", "release/0.1")
+            write(repo, RELEASED_DUMP, main_dump)
+            write(repo, RELEASED_SCHEMA, "// v12 feature\n")
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", "v12's dump ahead of its bump", date=1_700_000_150)
+            # A tag shipping 11 whose tree already carries a v12 dump: that v12
+            # is not a shipped form.
+            git(repo, "tag", "-a", "v0.0.9", "-m", "release", date=1_700_000_160)
+            write(repo, DB_PATH, database_source(RELEASED))
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", "vNext 12 on main", date=1_700_000_200)
+            write(repo, RELEASED_DUMP, main_dump.replace("feature", "feature, amended"))
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", "amend vNext 12", date=1_700_000_260)
+            git(repo, "checkout", "-q", "release/0.1")
+            write(repo, DB_PATH, database_source(RELEASED))
+            write(repo, RELEASED_DUMP, line_dump)
+            write(repo, RELEASED_SCHEMA, "// v12 fix\n")
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", "re-soak with the v12 fix", date=1_700_000_300)
+            git(repo, "tag", "-a", "v0.1.1-beta", "-m", "release", date=1_700_000_400)
+            git(repo, "checkout", "-q", "main")
+            if main_shipped:
+                # main's own v12 went out too (a stray tag left on origin):
+                # users have both forms, so neither is realigned onto the other.
+                git(repo, "tag", "-a", "v0.2.0-beta", "-m", "release", date=1_700_000_450)
+            for relative, contents in changes.items():
+                write(repo, relative, contents)
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", "realign", date=1_700_000_500)
+            return run_gate(repo)
+
+    reordered = '{"entities": [{"name": "fix", "id": 0}], "version": "1.2.0"}\n'
+    moved_on = {
+        DB_PATH: database_source(13),
+        VNEXT_DUMP: main_dump,
+        "packages/compendium_core/test/storage/migration_test.dart": "// v13 group\n",
+    }
+    result = realign({**moved_on, RELEASED_DUMP: reordered, RELEASED_SCHEMA: "// v12 fix\n"})
+    check(
+        "main making v12 exactly the line's re-soak passes",
+        result.returncode == 0,
+        f"exit={result.returncode}: {result.stdout + result.stderr}",
+    )
+    result = realign(
+        {**moved_on, RELEASED_DUMP: reordered, RELEASED_SCHEMA: "// v12 fix\n"}, main_shipped=True
+    )
+    check(
+        "a released v12 that main's own release shipped is not flipped to the line's",
+        result.returncode == 1
+        and "drift_schema_v12.json" in result.stdout
+        and "schema_v12.dart" in result.stdout,
+        f"exit={result.returncode}: {result.stdout + result.stderr}",
+    )
+    result = realign({**moved_on, RELEASED_DUMP: line_dump.replace('"fix"', '"other"')})
+    check(
+        "an edit to the released dump that matches no release fails",
+        result.returncode == 1 and "drift_schema_v12.json" in result.stdout,
+        f"exit={result.returncode}: {result.stdout + result.stderr}",
+    )
+    result = realign({**moved_on, RELEASED_DUMP: line_dump, RELEASED_SCHEMA: "// v12 fix \n"})
+    check(
+        "a realigned schema class must be byte-identical to the shipped one",
+        result.returncode == 1 and "schema_v12.dart" in result.stdout,
+        f"exit={result.returncode}: {result.stdout + result.stderr}",
+    )
+    result = realign({RELEASED_DUMP: main_dump})
+    check(
+        "only a release that ships the version defines its shipped form",
+        result.returncode == 1,
+        f"exit={result.returncode}: {result.stdout + result.stderr}",
+    )
+
+
 def test_release_tag_required() -> None:
     print("release tag:")
     result = scenario({MIGRATION_TEST: "// edited\n"}, tag=False)
@@ -503,6 +678,8 @@ def main() -> int:
     test_floor()
     test_unknown_refs()
     test_released_versions()
+    test_release_lines()
+    test_realign_with_line()
     test_release_tag_required()
     print()
     if FAILURES:
