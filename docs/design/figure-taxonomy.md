@@ -4574,12 +4574,21 @@ bumps](#dance-links-and-taxonomy-bumps)).
       word as it reads `head` and `side`: plural or singular, "leads" and
       "follows" included, and carried over "and" or a comma ("End men and
       ladies cross"). `end` is also a verb ("turn 1¼, end men facing out"),
-      so after an earlier step "end men" names dancers only before a
-      movement; otherwise the line reads as it did before. Rejected: reading
-      it anywhere, which would turn "Two-hand turn, end men" into a turn with
+      so "end men" names dancers only at the start of a line, after a word
+      that takes dancers ("set to end men", "the end men"), or after a comma
+      or a joining word when a movement follows ("ones set, end men cross").
+      Anywhere else the line reads as it did before. Rejected: reading it
+      anywhere, which would turn "Two-hand turn, end men" into a turn with
       the end men.
+    - **The place carried over "and"** is now always that of the dancer just
+      before: "Head ladies, side men and ladies" is the side ladies, where it
+      was every lady.
     - **Migration:** none. No stored figure changes, and v2's renderer gives
-      the new tokens the same canonical text, so no index rebuild is owed.
+      the new tokens the same canonical text with one exception: a bare role
+      after one of them is "and the role2s" here and "and role2s" in v2. A v2
+      device that syncs such a figure keeps the text without "the" in its
+      search index after updating, until the dance is next saved. No rebuild
+      is run for one "the".
       **Older devices (v2)** keep such a figure as it is, and show the token's
       own words ("end role1s cross") rather than the dialect's.
 

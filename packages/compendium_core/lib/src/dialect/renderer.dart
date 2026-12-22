@@ -1295,9 +1295,10 @@ class FigureRenderer {
 
   /// Whether the dancer list [who]'s token at [i] is a bare role after a
   /// head, side, end or middle dancer by role (`[headRole1s, role2s]`). It is
-  /// shown as "the robins", because the ECD line reader carries the head, side,
-  /// end or middle over `and` to a bare role word ("head larks and robins" is the head larks and
-  /// the head robins), and the words must read back as the figure.
+  /// shown as "the robins", because the ECD line reader carries the head,
+  /// side, end or middle over `and` to a bare role word ("head larks and
+  /// robins" is the head larks and the head robins), and the words must read
+  /// back as the figure.
   static bool _afterPlacedRole(List<Object?> who, int i) =>
       i > 0 &&
       (who[i] == 'role1s' || who[i] == 'role2s') &&

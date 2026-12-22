@@ -2903,6 +2903,9 @@ void main() {
         reads('Middle man and end ladies set', 'ecd_set', {
           'who': ['middleRole1s', 'endRole2s'],
         });
+        reads('End ladies, middle men and ladies cross', 'ecd_cross', {
+          'who': ['endRole2s', 'middleRole1s', 'middleRole2s'],
+        });
         reads('Middle men and the ladies set', 'ecd_set', {
           'who': ['middleRole1s', 'role2s'],
         });
@@ -2923,7 +2926,25 @@ void main() {
         // whom it is danced with. "Middle" is no verb.
         staysCustom('Two hand turn, end men');
         staysCustom('Two hand turn 1 1/4 end men');
-        staysCustom('Two hand turn, end men facing out');
+        for (final line in [
+          'Two hand turn, end men facing out',
+          'Two hand turn. End men facing out',
+          'Two hand turn end men',
+          'Right hand turn end ladies facing out',
+          'Two hand turn 1 1/2 end men face partner',
+          'Partners two hand turn, end ladies back to back',
+          'Two hand turn, end men, circle left',
+        ]) {
+          staysCustom(line);
+        }
+        // "To end" is the verb, and the turn is read as it was before.
+        final turn = read('Two hand turn to end ladies in second place');
+        expect(turn.move, 'ecd_two_hand_turn');
+        expect('${turn.params}', isNot(contains('endRole2s')));
+        // After "with" it can only be dancers.
+        reads('Two hand turn with end men', 'ecd_two_hand_turn', {
+          'who': ['endRole1s'],
+        });
         reads('Set to end men', 'ecd_set', {'whom': 'endRole1s'});
       });
 
@@ -2931,16 +2952,30 @@ void main() {
         // The display of every movement that names dancers, with the head
         // dancers and then with the end or middle ones in their place.
         final renderer = FigureRenderer(ecdTaxonomy);
-        String? readBack(String move, String param, String token) {
+        final circle = Figure(move: 'ecd_circle');
+        // Alone, and as the second of two steps, one after another or at once.
+        final settings = <Figure Function(Figure)>[
+          (f) => f,
+          (f) => Figure.sequence(figures: [circle, f], beats: 16),
+          (f) => Figure.meanwhile(figures: [circle, f], beats: 16),
+        ];
+        String? readBack(
+          String move,
+          String param,
+          String token,
+          Figure Function(Figure) setting,
+        ) {
           final list =
               ecdTaxonomy.moves[move]!.params[param]!.kind ==
               ParamKind.dancerList;
           final text = renderer.renderCanonical(
-            Figure(
-              move: move,
-              params: {
-                param: list ? [token] : token,
-              },
+            setting(
+              Figure(
+                move: move,
+                params: {
+                  param: list ? [token] : token,
+                },
+              ),
             ),
           );
           final back = read(text);
@@ -2954,15 +2989,17 @@ void main() {
           for (final param in def.params.keys) {
             final spec = def.params[param]!;
             if (!(spec.choices?.contains('headRole1s') ?? false)) continue;
-            final head = readBack(move, param, 'headRole1s');
-            for (final place in const ['end', 'middle']) {
-              expect(
-                readBack(move, param, '${place}Role1s'),
-                head?.replaceAll('headRole1s', '${place}Role1s'),
-                reason: '$move.$param $place',
-              );
+            for (final (n, setting) in settings.indexed) {
+              final head = readBack(move, param, 'headRole1s', setting);
+              for (final place in const ['end', 'middle']) {
+                expect(
+                  readBack(move, param, '${place}Role1s', setting),
+                  head?.replaceAll('headRole1s', '${place}Role1s'),
+                  reason: '$move.$param $place, setting $n',
+                );
+              }
+              if (head != null && head.contains('headRole1s')) compared++;
             }
-            if (head != null && head.contains('headRole1s')) compared++;
           }
         }
         expect(compared, greaterThan(40));
