@@ -483,10 +483,12 @@ in-flight one replaces the second.)
 
 ## Release cadence
 
-This is policy, not behaviour the release tooling enforces. There is no beta
-cohort beyond the maintainer, so the rules below make
-the maintainer's own soak and the mechanical gates carry the weight a tester
-pool would otherwise share.
+This is policy, not behaviour the release tooling enforces. Betas reach testers
+beyond the maintainer: anyone can join on iPhone and iPad through the public
+TestFlight link, and a Google Play closed test runs on Android
+([google-play.md](store-submission/google-play.md#5b-closed-testing-the-mandatory-gate--gate-new-long-pole)).
+Testers report what they choose to, on no schedule, so the rules below still
+make the maintainer's own soak and the mechanical gates carry the weight.
 
 **Beta**
 
@@ -498,7 +500,6 @@ pool would otherwise share.
 - A beta passes when the library opens, the upgrade migration completes, a
   backup/restore round-trips, and the updater offers the next build.
 - A release with a schema or taxonomy change always gets a full beta soak first.
-- No beta cohort is recruited yet. Revisit if stable users ask for early builds.
 
 **Stable**
 

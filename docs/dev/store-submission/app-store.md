@@ -84,7 +84,8 @@ need all of this for the eventual public release. Fill these in ASC → your app
 - [x] **[Gate]** **Privacy Policy URL** — required. Publish
   [`privacy-policy.md`](privacy-policy.md) first and paste its URL.
 - [x] **[Gate]** **Category** — Primary: **Productivity**; Secondary: **Reference**.
-- [x] **[Gate]** **Promotional text** + **Description** + **Keywords** — from draft.
+- [ ] **[Gate]** **Promotional text** + **Description** + **Keywords** — from draft.
+  The first two changed for v1.0.0, so paste them again.
 - [x] **[Gate]** **Support URL** and **Marketing URL** — from the app-facts table.
 - [x] **[Gate]** **Copyright** — "© 2026 Isaac Banner".
 - [ ] **[Gate]** **Screenshots** at the required device sizes (see below). Missing
@@ -104,13 +105,15 @@ need all of this for the eventual public release. Fill these in ASC → your app
 
 You must upload at least one screenshot set for **each device family you ship**:
 
-- [ ] **iPhone** — a **6.9-inch** display set (e.g. iPhone 16 Pro Max class); one
-  6.9" set now satisfies the iPhone requirement. 1320×2868 or 2868×1320.
+- [ ] **iPhone** — a **medium Dynamic Island display** set (6.3", iPhone 17 Pro
+  class): 1206×2622 or 1179×2556, or either in landscape. App Store Connect
+  requires this one. A **6.9-inch** set (iPhone 17 Pro Max class: 1320×2868 or
+  2868×1320) is optional.
 - [ ] **iPad** — a **13-inch** display set (iPad Pro 12.9"/13" class):
   2064×2752 or 2752×2064 (or the 2048×2732 legacy size).
-- Capture 3–10 shots per set from **Perform mode, Collection (search), Programs
-  (matrix), Dialect, and Imports**. Use the Simulator at the exact device to get
-  pixel-perfect frames.
+- Each set holds the eight shots in the
+  [shot list](listing-copy.md#screenshot-shot-list), in that order. Use the
+  Simulator at the exact device to get pixel-perfect frames.
 
 ## 4. Open beta = TestFlight external testing — [done]
 
@@ -148,8 +151,8 @@ Internal testing (≤100 teammates, instant) is already live. "Open beta" is
 
 - [x] **Broken/placeholder content** — make sure the seeded "Baby Rose" dance and
   all tabs work on a clean install.
-- [ ] **Reviewer can't reach a feature** — spell out that everything works offline and
-  login-free; give steps to trigger an import (paste a ContraDB link) so a
+- [ ] **Reviewer can't reach a feature** — spell out that the app is login-free
+  and that its core features work offline; give steps to trigger an import (paste a ContraDB dance link) so a
   network feature is demonstrable. The others are user-started or off by
   default: published collections, the update check, the calendar import and
   Device Sync.

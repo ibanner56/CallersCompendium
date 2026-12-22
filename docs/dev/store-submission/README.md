@@ -67,7 +67,7 @@ Keep this handy — every form asks some slice of it.
 | Support email | compendium@contra.dance |
 | Support / marketing site | <https://callerscompendium.com/> |
 | Source & issues | <https://github.com/ibanner56/CallersCompendium> |
-| Privacy policy URL | <https://ibanner56.github.io/CallersCompendium/privacy/> (published from `site/privacy/index.html`, which is authoritative; [`privacy-policy.md`](privacy-policy.md) is its hand-kept mirror) |
+| Privacy policy URL | <https://callerscompendium.com/privacy/> (published from `site/privacy/index.html`, which is authoritative; [`privacy-policy.md`](privacy-policy.md) is its hand-kept mirror) |
 | License | AGPL-3.0-only (source-available) |
 | Data collection | Selected Other User Content via optional Device Sync, not linked to you, used for App Functionality when the user opts in. |
 | Network use | User-initiated imports (Caller's Box, ContraDB, JSON) over HTTPS; published-collection browsing/imports from a developer-hosted catalog; opt-in update check (off by default); calendar import from an address the user gives, on request or (opt-in, off by default) once at startup; opt-in Device Sync for selected shareable content |
@@ -80,7 +80,7 @@ These are the things needed **regardless** of store. Knock them out first.
 
 - [x] **A publishable privacy policy at a stable public URL.** Both stores block
   submission without one. **Published** at
-  <https://ibanner56.github.io/CallersCompendium/privacy/> (page lives at
+  <https://callerscompendium.com/privacy/> (page lives at
   `site/privacy/index.html`; [`privacy-policy.md`](privacy-policy.md) mirrors its content).
   Use that URL in both consoles. The `site/` folder publishes to GitHub Pages, so
   the page ships automatically on the next Pages deploy.
@@ -88,12 +88,14 @@ These are the things needed **regardless** of store. Knock them out first.
   [`listing-copy.md`](listing-copy.md). If the app's new base-language set is
   ready, plan to add matching **localized listings** later (both stores let you
   add locales incrementally — you do **not** need them for the first beta).
-- [ ] **Screenshots on real devices, at the sizes each store demands.** Play's
-  phone and tablet sets are done (the Play checklist, section 3); **Apple's
-  iPhone and iPad sets are still to do** ([`app-store.md`](app-store.md#screenshot-sizes-apple-current)).
-  You need them from Perform mode, Collection, Programs, and Dialect. Capture on:
-  - iPhone (a 6.9"/6.7" class device) and iPad (12.9"/13" class) — Apple requires
-    at least one set per device family you support.
+- [ ] **Screenshots on real devices, at the sizes each store demands.** Every
+  set for both stores is retaken from v1.0.0, because the app's look changed
+  after the earlier sets; tick this once the new sets are uploaded. What to
+  capture, in order, is the
+  [shot list](listing-copy.md#screenshot-shot-list). Capture on:
+  - iPhone (a 6.3" class device; 6.9" is optional) and iPad (13" class) — Apple
+    requires at least one set per device family you support
+    ([sizes](app-store.md#screenshot-sizes-apple-current)).
   - A phone and a 7"/10" tablet for Play (Play wants phone shots and encourages
     tablet shots since we support tablets).
   Tip: run the app on the OS **Simulator/Emulator** at the exact device size to
@@ -193,9 +195,9 @@ flowchart TD
 **The single biggest surprise:** on a **new personal Google Play account**, you
 cannot jump straight to open testing (public beta). Google requires a **closed
 test with at least 12 testers who stay opted-in for 14 continuous days** before
-it unlocks open testing / production. Start recruiting those 12 testers *now* —
-this is the long pole for Android. (See the Play checklist for the exact flow and
-the account-type nuance.)
+it unlocks open testing / production. Our 12 testers are recruited and
+their 14 days run from 2026-12-08 to 2026-12-22; the Play checklist has
+[the dates and the exact flow](google-play.md#5b-closed-testing-the-mandatory-gate--gate-new-long-pole).
 
 Apple has no equivalent tester-count gate: once your first external build passes
 **Beta App Review**, you can flip on the public TestFlight link immediately.
