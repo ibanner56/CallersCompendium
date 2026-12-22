@@ -56,7 +56,7 @@ implementation notes and deviations against each item — is in
   - Architecture — [ADR-002](adr/002-distribution-and-update-channels.md); release runbook — [releasing.md](dev/releasing.md). Box stays open: **Android release APKs are now signed** (upload keystore + four CI secrets configured, validated end-to-end on a release run), **macOS release builds are now signed with a Developer ID and notarized**, and **Windows release artifacts are signed via Azure Trusted Signing when configured**, while Linux remains unsigned. GitHub Pages is now enabled, so the per-channel update manifests are hosted and served (and a public landing page ships from `site/`); as of beta.4 the in-app update path also **verifies a signed (Ed25519) update manifest, restricts artifacts to an exact-match host allowlist (GitHub-owned hosts plus the project's own `callerscompendium.com`), and gates launch on that verification**. The **first stable release, v1.0.0, is out** (21 December 2026) — it and every beta before it, from the legacy `v0.1.0-beta.1`–`v0.1.0-beta.9` series on, are published on the [Releases page](https://github.com/ibanner56/CallersCompendium/releases); each build ships signed + notarized macOS and signed Android and Windows artifacts alongside unsigned Linux, with iPhone/iPad delivered through a TestFlight **open beta** — anyone can join via the public link, no invitation needed — (see the CHANGELOG, including the one-time Android reinstall note for the unified application id).
   - **Delivered**
     - Reusable CI (`_checks.yml` via `workflow_call`) with a thin `ci.yml` caller (#228).
-    - Release pipeline `release.yml` (#230): a `v*` tag reuses the checks gate, then a build matrix produces a **draft** GitHub Release of desktop artifacts — Linux x64 (AppImage + tar.gz, unsigned), macOS universal (dmg + zip), and Windows x64 (installer + zip, signed via Azure Trusted Signing when the required repository variables and federated OIDC configuration are present, with an unsigned fallback) — under deterministic `CallersCompendium-<ver>-<platform>-<arch>.<ext>` names, plus a `SHA256SUMS` manifest, keyless SLSA build-provenance + artifact attestation, and the per-channel `stable.json` / `beta.json` update manifests. Least-privilege (global `contents: read`; the build matrix runs behind the `release-signing` approval gate with `id-token: write` for Windows' Azure OIDC signing; only the publish job gets `contents: write`), canonical-repo + tag guards, SHA-pinned actions.
+    - Release pipeline `release.yml` (#230): a `v*` tag reuses the checks gate, then a build matrix produces a **draft** GitHub Release of desktop artifacts — Linux x64 (AppImage + tar.gz, unsigned), macOS universal (dmg + zip), and Windows x64 (installer + zip, signed via Azure Trusted Signing when the required repository variables and federated OIDC configuration are present, with an unsigned fallback) — under deterministic `CallersCompendium-<ver>-<platform>-<arch>.<ext>` names, plus a `SHA256SUMS` manifest, keyless SLSA build-provenance + artifact attestation, and the per-channel `stable.json` / `beta.json` update manifests. Least-privilege (global `contents: read`; the build matrix runs behind the `release-signing` approval gate with `id-token: write` for Windows' Azure OIDC signing; only the `publish_draft` and `pages` jobs get `contents: write`), canonical-repo + tag guards, SHA-pinned actions.
     - CHANGELOG-driven release notes (`tools/release/gen_release_notes.py`): both
       stable and the permitted bare-beta tag fail fast without their shared
       `## [x.y.z]` section.
@@ -154,10 +154,11 @@ implementation notes and deviations against each item — is in
     are derived from the taxonomy at runtime, so they are never stored or
     synced.
   - **Delivered:** a shipped, read-only definition and description for every
-    built-in figure (`contra_figure_definitions.dart`), checked against The
-    Caller's Box glossary and the glossary of Larry Jennings's *Give and Take*
-    and written in the project's own words. A test requires every taxonomy
-    figure to have one.
+    built-in contra figure (`contra_figure_definitions.dart`), checked against
+    The Caller's Box glossary and the glossary of Larry Jennings's *Give and
+    Take* and written in the project's own words. A test requires every contra
+    taxonomy figure to have one. The English and square lists ship without
+    definitions.
   - **Maintainer decisions** (2026-10-14, recorded in the PR that delivered
     the view): each built-in figure shows a read-only shipped definition and
     description, with a user-editable notes field; the shipped glossary does

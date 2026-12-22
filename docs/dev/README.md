@@ -19,6 +19,7 @@ rendering.
 | What did the maintainer decide on the December 2026 pre-stable audit's items, on its sheet and in the chat after it? | [`audits/2026-12-pre-stable/maintainer-decisions.md`](audits/2026-12-pre-stable/maintainer-decisions.md) — one heading per item, F-01 to F-20, so "pre-stable audit item F-10" resolves there, and one per chat round; these IDs are not the November audit's |
 | What did the December 2026 pre-stable audit find, and how was each finding checked? | [`audits/2026-12-pre-stable/findings.md`](audits/2026-12-pre-stable/findings.md) — one heading per item, under the same IDs, and the audit's coverage |
 | How do I contribute / set up the toolchain? | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) |
+| Which Claude Code design plugins does the repo use, and how do they update? | [`CONTRIBUTING.md` § Design skills for Claude Code](../../CONTRIBUTING.md#design-skills-for-claude-code) |
 | How do I show I am working on an issue, or that I stopped? | [`CONTRIBUTING.md` § Issue status](../../CONTRIBUTING.md#issue-status) |
 | What is planned, and what is done? | [`docs/ROADMAP.md`](../ROADMAP.md) (open work), [`docs/ROADMAP-archive.md`](../ROADMAP-archive.md) (completed phases) |
 | Why is the stack what it is? | [`docs/adr/`](../adr/) — 001 stack, 002 distribution/update channels, 003 Linux packaging, 004 Device Sync and the Athenaeum server, 005 difficulty vocabulary, 006 English country dance grammar, 007 square dance grammar, 008 Rubric choreography checking and assistance, 009 English formations aligned with ECDDB, 010 figures borrowed across dance forms |
@@ -29,7 +30,7 @@ rendering.
 | What changed in taxonomy vN / schema vN / wire vN / dance link vN? | the version histories in [`figure-taxonomy.md`](../design/figure-taxonomy.md#taxonomy-version-history) (contra, and ECD and square under it; [dance links](../design/figure-taxonomy.md#dance-link-versions) further on), [`storage.md`](../design/storage.md#schema-version-history) and [`sync-spec.md`](../design/sync-spec.md#wire-version-history) — a bump appends its entry there in the same PR |
 | How does search work? | [`docs/design/search.md`](../design/search.md) |
 | What may a field do — can it be exported? | the registry: `packages/compendium_core/lib/src/privacy/field_registry.dart` |
-| How do I cut a release? | [`releasing.md`](releasing.md) (steps), [agents/releasing.md](agents/releasing.md) (hazards), [`release-checklist.md`](release-checklist.md) |
+| How do I cut a release? | [`releasing.md`](releasing.md) (steps), [agents/releasing.md](agents/releasing.md) (hazards), [`release-checklist.md`](release-checklist.md). An agent session runs it with `/cut-release` ([agents/release-run.md](agents/release-run.md)); the maintainer releases each gate with `/release-gate` ([agents/release-gates.md](agents/release-gates.md)) |
 | Which branch does a beta, stable or patch ship from, and what may be cherry-picked onto it? | [`releasing.md` § Release lines](releasing.md#release-lines) |
 | How do I record a pending release note? | [`changelog.d/README.md`](../../changelog.d/README.md) — add one JSON fragment, not a shared CHANGELOG edit |
 | How does localization work? | [`localization.md`](localization.md) |
@@ -147,6 +148,7 @@ gate fails first (the brand PNGs are not checked).
 | `app/assets/docs/user/*.md` and `app/assets/docs/user/images/*.png` (the in-app User Guide bundle) | `docs/user/*.md` and `docs/user/images/*.png` | `tools/ci/sync_user_docs.py` |
 | the `/guide/` section of the Pages site | `docs/user/*.md` | `tools/site/render_user_docs.py` |
 | `app/lib/l10n/*.dart` | `app/lib/l10n/*.arb` | `flutter gen-l10n` |
+| `app/{linux,windows}/flutter/generated_plugin*` and `app/macos/Flutter/GeneratedPluginRegistrant.swift` | the plugins in `app/pubspec.yaml` | `flutter pub get` |
 | `packages/compendium_core/lib/src/storage/database.g.dart` | `tables.dart` | `build_runner` (drift) |
 | `packages/compendium_core/lib/src/sync/generated_sync_allow_list.dart` | `privacy/field_registry.dart`, `privacy/settings_registry.dart` and `sync/wire_mapping.dart` | `packages/compendium_core/tool/generate_sync_allow_list.dart` (`test/sync/wire_mapping_test.dart` fails when it is stale) |
 | `packages/compendium_core/drift_schemas/generated/*.json` and `packages/compendium_core/test/storage/generated/*.dart` | a database written by `tool/write_head_database.dart` at each schema version | `drift_dev` — see [`drift_schemas/README.md`](../../packages/compendium_core/drift_schemas/README.md) |

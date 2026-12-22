@@ -642,8 +642,8 @@ shape:
 
 > **An anchor is only as good as what you check it against.** `hey`'s `pass2`
 > was checked against the pair standing at the *ends*, on the strength of
-> `compendium_core`'s `hey` MoveDef, which comments it as "the ends pair". That
-> is wrong, and core's own Caller's Box dialect says so: it fills `pass2` from
+> `compendium_core`'s `hey` MoveDef, which commented it as "the ends pair" until
+> #3199. That was wrong, and core's own Caller's Box dialect says so: it fills `pass2` from
 > the *who of the second pass code* (`callersbox_figure_dialect.dart`, the
 > `position == 2` branch). A hey's passes alternate centre and side, so the
 > second pass is danced on the **sides**, pairing a centre dancer with the end

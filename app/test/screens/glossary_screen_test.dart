@@ -151,6 +151,24 @@ void main() {
     );
   });
 
+  testWidgets('a hey\'s ricochet parameters name the dancers of the example '
+      'above them (#3199)', (tester) async {
+    await _pump(tester);
+    await _search(tester, 'hey');
+    await tester.tap(find.byKey(const ValueKey('glossary-entry-hey')));
+    await tester.pumpAndSettle();
+    String text(String key) =>
+        tester.widget<Text>(find.byKey(ValueKey(key))).data!;
+    expect(text('glossary-example').toLowerCase(), startsWith('robins start'));
+    expect(
+      text('glossary-parameters'),
+      allOf(
+        contains('first pass, '),
+        contains('robins ricochet, 1st time, larks ricochet, 1st time'),
+      ),
+    );
+  });
+
   testWidgets('an alias names the figure it is a variant of', (tester) async {
     await _pump(tester);
     await _search(tester, 'seesaw');

@@ -2312,6 +2312,38 @@ void main() {
       expect(find.byKey(const ValueKey('move-defaults-add')), findsOneWidget);
     });
 
+    testWidgets('a hey\'s ricochet switches name the dancers of its default '
+        'passes (#3199)', (tester) async {
+      final repos = openTestRepositories();
+      await _pumpDefaults(tester, repos);
+      await tester.binding.setSurfaceSize(const Size(1200, 6400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('move-defaults-add')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('move-defaults-add-picker-input')),
+        'hey',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('move-defaults-add-picker-option-hey')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('robins ricochet, 1st time'), findsOneWidget);
+      expect(find.text('larks ricochet, 1st time'), findsOneWidget);
+
+      // A saved default for the first pass moves them.
+      // The editor and its dropdown share the key: the inner one is last.
+      await tester.tap(
+        find.byKey(const ValueKey('move-default-hey-pass1')).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ones').last);
+      await tester.pumpAndSettle();
+      expect(find.text('ones ricochet, 1st time'), findsOneWidget);
+      expect(find.text('twos ricochet, 1st time'), findsOneWidget);
+    });
+
     testWidgets('adding a move and setting a param persists an override', (
       tester,
     ) async {

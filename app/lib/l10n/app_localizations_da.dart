@@ -11661,33 +11661,39 @@ class AppLocalizationsDa extends AppLocalizations {
   String get figureParamHeyShoulderToStart => 'skulder at starte med';
 
   @override
-  String get figureParamHeyStartsInCenter => 'starter i midten';
+  String get figureParamHeyFirstPass => 'første passage';
 
   @override
-  String get figureParamHeyStartsOnEnds => 'starter i enderne';
+  String get figureParamHeySecondPass => 'anden passage';
 
   @override
   String get figureParamHeyUntilMeeting => 'indtil man mødes';
 
   @override
-  String get figureParamHeyRicochetStartersFirst =>
-      'startere ricochet, 1. gang';
+  String figureParamHeyRicochetFirstTime(String dancers) {
+    return '$dancers ricochet, 1. gang';
+  }
 
   @override
-  String get figureParamHeyRicochetOthersFirst => 'de andre ricochet, 1. gang';
+  String figureParamHeyRicochetSecondTime(String dancers) {
+    return '$dancers ricochet, 2. gang';
+  }
 
   @override
-  String get figureParamHeyRicochetStartersSecond =>
-      'startere ricochet, 2. gang';
+  String get figureParamHeyRicochetFirstPairFirstTime =>
+      'første par af dansere ricochet, 1. gang';
 
   @override
-  String get figureParamHeyRicochetOthersSecond => 'de andre ricochet, 2. gang';
+  String get figureParamHeyRicochetFirstPairSecondTime =>
+      'første par af dansere ricochet, 2. gang';
 
   @override
-  String get figureParamHeyPassesFirst => 'passerer først';
+  String get figureParamHeyRicochetSecondPairFirstTime =>
+      'andet par af dansere ricochet, 1. gang';
 
   @override
-  String get figureParamHeyPassesSecond => 'passerer som nummer to';
+  String get figureParamHeyRicochetSecondPairSecondTime =>
+      'andet par af dansere ricochet, 2. gang';
 
   @override
   String get figureParamHeyStarts => 'starter';
