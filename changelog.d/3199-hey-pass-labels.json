@@ -6,7 +6,7 @@
       "A hey's two passes are now labelled \"first pass\" and \"second pass\". They used to say who starts in the center and who starts on the ends, which was wrong when partners or neighbors pass first. A circular hey's passes have the same labels.",
       "A hey's ricochet switches name the dancers its line names, in your dialect, such as \"robins ricochet, 1st time\". Where no dancers are chosen yet, as in a search, they say \"first pair\" and \"second pair\".",
       "When you add a matrix column for a figure's options, the dancers are in your dialect's words, such as \"robins\", where they read \"role2s\".",
-      "With large text on a phone, the name of a figure's switch wraps instead of running off the screen, and a screen reader reads the name with the switch."
+      "With large text on a phone, the name of a figure's switch, and of an option in the matrix column editor, wraps instead of being cut off, and a screen reader reads a switch's name with the switch."
     ]
   },
   "core": {

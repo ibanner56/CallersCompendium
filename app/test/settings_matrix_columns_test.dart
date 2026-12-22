@@ -582,10 +582,34 @@ void main() {
           for (final flag in ['rico1', 'rico2', 'rico3', 'rico4']) {
             final chip = find.byKey(ValueKey('$prefix-$flag'));
             expect(tester.getSize(chip).width, lessThan(360));
-            expectWhole(
-              tester,
-              find.descendant(of: chip, matching: find.byType(Text)),
+            final label = find.descendant(
+              of: chip,
+              matching: find.text(
+                tester
+                    .widget<Text>(
+                      find.descendant(of: chip, matching: find.byType(Text)),
+                    )
+                    .data!,
+              ),
             );
+            expectWhole(tester, label);
+            // Its check mark narrows the label.
+            await tester.ensureVisible(chip);
+            await tester.pumpAndSettle();
+            await tester.tap(chip);
+            await tester.pumpAndSettle();
+            expect(
+              tester
+                  .widget<FilterChip>(
+                    find.descendant(
+                      of: chip,
+                      matching: find.byType(FilterChip),
+                    ),
+                  )
+                  .selected,
+              isTrue,
+            );
+            expectWhole(tester, label);
           }
           await tester.tap(find.byType(TextButton).first);
           await tester.pumpAndSettle();

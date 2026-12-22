@@ -1843,11 +1843,13 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
   ) {
     final figure = draft.toFigure();
     final slots = _slotsOf(draft);
-    // As the title's line reads the figure, a param it leaves out included.
+    final bound = _bindings[draft] ?? const <String, _Binding>{};
+    // As the figure's line reads it, a param it leaves out included, but for
+    // the slots each use fills in: those are open until it does.
     final labelParams = figure == null
         ? null
-        : _taxonomy.effectiveParams(figure);
-    final bound = _bindings[draft] ?? const <String, _Binding>{};
+        : (_taxonomy.effectiveParams(figure)
+            ..removeWhere((slot, _) => bound[slot] != null));
     return Card(
       key: ValueKey('compound-bindings-$index'),
       margin: const EdgeInsets.fromLTRB(

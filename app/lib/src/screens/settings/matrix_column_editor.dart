@@ -721,6 +721,57 @@ class _RenameDialogState extends State<_RenameDialog> {
   }
 }
 
+/// A chip that adds or drops one constraint.
+///
+/// A [FilterChip] keeps its label to one line, which at large text on a phone
+/// cuts off the words that tell two apart ("1st time", "2nd time"), so this
+/// one's wraps. The chip measures its label's height before it takes its
+/// padding and check mark off the width, which would cut the last line off a
+/// wrapped one, so both are inside the label here, at the chip's own sizes.
+class _ConstraintChip extends StatelessWidget {
+  const _ConstraintChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final ValueChanged<bool> onSelected;
+
+  @override
+  Widget build(BuildContext context) => FilterChip(
+    padding: EdgeInsets.zero,
+    labelPadding: EdgeInsets.zero,
+    showCheckmark: false,
+    selected: selected,
+    onSelected: onSelected,
+    label: Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(selected ? 8 : 16, 6, 16, 6),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (selected)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              // In the label's color, which the chip sets for its state.
+              child: Builder(
+                builder: (context) => Icon(
+                  Icons.check,
+                  size: 18,
+                  color: DefaultTextStyle.of(context).style.color,
+                ),
+              ),
+            ),
+          // Over the chip's own limit of one line, and more than a label needs.
+          Flexible(child: Text(label, softWrap: true, maxLines: 10)),
+        ],
+      ),
+    ),
+  );
+}
+
 class _ParameterizedColumnDraft {
   const _ParameterizedColumnDraft({
     required this.baseMove,
@@ -891,18 +942,16 @@ class _ParameterizedColumnDialogState
                     runSpacing: AppSpacing.xs,
                     children: [
                       for (final entry in params)
-                        FilterChip(
+                        _ConstraintChip(
                           key: ValueKey(
                             'matrix-parameterized-constraint-${entry.key}',
                           ),
-                          label: Text(
-                            figureParamKeyLabel(
-                              l10n,
-                              entry.key,
-                              moveId: _baseMove,
-                              params: _params,
-                              dialect: widget.dialect,
-                            ),
+                          label: figureParamKeyLabel(
+                            l10n,
+                            entry.key,
+                            moveId: _baseMove,
+                            params: _params,
+                            dialect: widget.dialect,
                           ),
                           selected: _selected.contains(entry.key),
                           onSelected: (selected) =>
@@ -1288,18 +1337,16 @@ class _CompoundColumnDialogState extends State<_CompoundColumnDialog> {
                 runSpacing: AppSpacing.xs,
                 children: [
                   for (final entry in params)
-                    FilterChip(
+                    _ConstraintChip(
                       key: ValueKey(
                         'matrix-compound-step-$index-constraint-${entry.key}',
                       ),
-                      label: Text(
-                        figureParamKeyLabel(
-                          l10n,
-                          entry.key,
-                          moveId: step.move,
-                          params: step.params,
-                          dialect: widget.dialect,
-                        ),
+                      label: figureParamKeyLabel(
+                        l10n,
+                        entry.key,
+                        moveId: step.move,
+                        params: step.params,
+                        dialect: widget.dialect,
                       ),
                       selected: step.selected.contains(entry.key),
                       onSelected: (selected) =>

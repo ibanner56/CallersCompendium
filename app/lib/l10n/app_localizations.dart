@@ -16762,25 +16762,25 @@ abstract class AppLocalizations {
   /// **'{dancers} ricochet, 2nd time'**
   String figureParamHeyRicochetSecondTime(String dancers);
 
-  /// Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the first pair of dancers to ricochet does so the first time they meet. A pair is two dancers of one role or one couple, not a dance's numbered couple. Lower case.
+  /// Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the pair that passes in the center first ricochets the first time its two dancers meet. A pair here is two dancers, such as the two of one role, not a dance's numbered couple (the ones or the twos), so avoid words that would read as 'couple 1'. Lower case.
   ///
   /// In en, this message translates to:
   /// **'first pair ricochets, 1st time'**
   String get figureParamHeyRicochetFirstPairFirstTime;
 
-  /// Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the first pair of dancers to ricochet does so the second time they meet. A pair is two dancers of one role or one couple, not a dance's numbered couple. Lower case.
+  /// Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the pair that passes in the center first ricochets the second time its two dancers meet. A pair here is two dancers, such as the two of one role, not a dance's numbered couple (the ones or the twos), so avoid words that would read as 'couple 1'. Lower case.
   ///
   /// In en, this message translates to:
   /// **'first pair ricochets, 2nd time'**
   String get figureParamHeyRicochetFirstPairSecondTime;
 
-  /// Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the second pair of dancers to ricochet does so the first time they meet. A pair is two dancers of one role or one couple, not a dance's numbered couple. Lower case.
+  /// Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the other pair, which passes in the center after it ricochets the first time its two dancers meet. A pair here is two dancers, such as the two of one role, not a dance's numbered couple (the ones or the twos), so avoid words that would read as 'couple 1'. Lower case.
   ///
   /// In en, this message translates to:
   /// **'second pair ricochets, 1st time'**
   String get figureParamHeyRicochetSecondPairFirstTime;
 
-  /// Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the second pair of dancers to ricochet does so the second time they meet. A pair is two dancers of one role or one couple, not a dance's numbered couple. Lower case.
+  /// Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the other pair, which passes in the center after it ricochets the second time its two dancers meet. A pair here is two dancers, such as the two of one role, not a dance's numbered couple (the ones or the twos), so avoid words that would read as 'couple 1'. Lower case.
   ///
   /// In en, this message translates to:
   /// **'second pair ricochets, 2nd time'**

@@ -2010,9 +2010,10 @@ final Taxonomy contraTaxonomy = Taxonomy(
       id: 'hey',
       displayName: 'hey',
       params: {
-        // Who passes first (ContraDB ladles -> role2s). A same-role or
-        // same-couple pair passes in the center; anyone else (`partners`,
-        // `neighbors` …) passes on the ends.
+        // Who passes first (ContraDB ladles -> role2s). A pair (one role, one
+        // couple, or first or second corners: the renderer's `_pairTokens`)
+        // passes in the center; anyone else (`partners`, `neighbors` …) on the
+        // ends.
         'pass1': ParamSpec(ParamKind.dancerSet, defaultValue: 'role2s'),
         // Full set of ContraDB named hey-length durations. The dynamic
         // dancer%%N meeting *target* is now captured by `meetTarget` (issue

@@ -11205,16 +11205,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get figureParamHeyRicochetFirstPairFirstTime => '1組目のペアのリコシェ（1回目）';
+  String get figureParamHeyRicochetFirstPairFirstTime => '最初のペアのリコシェ（1回目）';
 
   @override
-  String get figureParamHeyRicochetFirstPairSecondTime => '1組目のペアのリコシェ（2回目）';
+  String get figureParamHeyRicochetFirstPairSecondTime => '最初のペアのリコシェ（2回目）';
 
   @override
-  String get figureParamHeyRicochetSecondPairFirstTime => '2組目のペアのリコシェ（1回目）';
+  String get figureParamHeyRicochetSecondPairFirstTime => '2番目のペアのリコシェ（1回目）';
 
   @override
-  String get figureParamHeyRicochetSecondPairSecondTime => '2組目のペアのリコシェ（2回目）';
+  String get figureParamHeyRicochetSecondPairSecondTime => '2番目のペアのリコシェ（2回目）';
 
   @override
   String get figureParamHeyStarts => '始める人';
