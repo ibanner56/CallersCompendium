@@ -52,8 +52,9 @@ void main() {
 
   // Every form whose figures ship definitions: its taxonomy, its map, the
   // source file the map is written in, and the words that file may use
-  // because they are a figure's own name, not a dancer's ("mad robin", and
-  // CALLERLAB's title for the square call lead).
+  // because they are a figure's own name, not a dancer's ("mad robin",
+  // CALLERLAB's title for the square call lead, and the English figure lead,
+  // whose text cannot avoid its verb).
   final shipped = [
     (
       name: 'contraFigureDefinitions',
@@ -69,6 +70,13 @@ void main() {
       source: 'square_figure_definitions.dart',
       ownNames: RegExp(r'\blead (right|left)\b'),
     ),
+    (
+      name: 'ecdFigureDefinitions',
+      taxonomy: ecdTaxonomy,
+      definitions: ecdFigureDefinitions,
+      source: 'ecd_figure_definitions.dart',
+      ownNames: RegExp(r'\b(leads?|leading|led)\b|mad robin'),
+    ),
   ];
 
   test('shippedFigureDefinitionsFor gives each form its own definitions', () {
@@ -79,6 +87,10 @@ void main() {
     expect(
       shippedFigureDefinitionsFor(DanceForm.square),
       same(squareFigureDefinitions),
+    );
+    expect(
+      shippedFigureDefinitionsFor(DanceForm.ecd),
+      same(ecdFigureDefinitions),
     );
     for (final form in DanceForm.values) {
       final own = shippedTaxonomies.ownTaxonomy(form);
@@ -172,8 +184,8 @@ void main() {
       // dialect, so no dialect's role words (not even "lead"/"follow" as
       // verbs, which a Leads/Follows reader would trip on), no discouraged
       // term and no gendered word appear anywhere in it. A figure's own name
-      // ("mad robin", CALLERLAB's title for the square call lead) is
-      // allowed.
+      // ("mad robin", CALLERLAB's title for the square call lead, the English
+      // figure lead) is allowed.
       test('the source names no role word, even in comments', () async {
         final root = await packageRootPath();
         final source = File(

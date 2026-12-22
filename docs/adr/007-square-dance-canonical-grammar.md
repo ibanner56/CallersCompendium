@@ -1090,7 +1090,8 @@ filter below are new (phase 2).
   November 2026: a square dialect's preview shows square calls (a hand turn of
   `role1s` with partners, a swing of corners, a promenade to `role1`'s
   place) and a line of free text, rather than contra's figures.*
-- ECD ships its taxonomy with no glossary definition text yet. Squares plan
+- ECD shipped its taxonomy before its glossary definition text, which
+  followed on 22 December 2026. Squares plan
   own-words definitions, but they can follow the taxonomy as a separate
   step (§9). *Note (22 December 2026): the calls registered so far (square
   taxonomy v2) have them, in `square_figure_definitions.dart`; the program
