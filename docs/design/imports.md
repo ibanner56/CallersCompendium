@@ -16,7 +16,7 @@
   - [Re-import replaces only the choreography (INTAKE-7)](#re-import-replaces-only-the-choreography-intake-7) — 168 lines
   - [Possible matches under another title (issue #1907)](#possible-matches-under-another-title-issue-1907) — 53 lines
   - [Program-import path (issue #685)](#program-import-path-issue-685) — 42 lines
-- [Sources](#sources) — 5119 lines
+- [Sources](#sources) — 5122 lines
   - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 245 lines
   - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 465 lines
   - [3. ContraDB (6.4)](#3-contradb-64) — 77 lines
@@ -37,7 +37,7 @@
   - [7. A text or Markdown file (#2330)](#7-a-text-or-markdown-file-2330) — 85 lines
   - [8. A Dance Organiser database (#2806)](#8-a-dance-organiser-database-2806) — 312 lines
   - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 67 lines
-  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1773 lines
+  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1776 lines
   - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 510 lines
 - [Error handling & testing](#error-handling--testing) — 15 lines
 <!-- /section-index -->
@@ -1180,7 +1180,7 @@ declines the collapse.
   - **Untrusted joins degrade, never throw.** A `Phrase` row with a
     missing/empty `zk_Dance_ID`, or an orphan id matching no `Dance`, is dropped
     with a warning; duplicate keys are grouped. (`Elements` is not ingested:
-    the #563 spike recommended against it, so there is nothing to harden there.)
+    the #563 spike deferred the only use for it, so there is nothing to harden there.)
 - **Program-import parity (#611).** The #444/#561 `sanitizeImportedText`
   defense originally only covered dance imports; program imports (this CC
   `.USR` `Set`/`SetItem` → `Program` builder in `callers_companion_programs.dart`,
@@ -1243,7 +1243,7 @@ declines the collapse.
   stored name, definition and source is taken to be an earlier import of the
   same file and is not offered again.
 - Not planned: approximating dialect from `Elements`/button phrasing. The #563
-  spike recommended against it (`docs/research/callers-companion.md`).
+  spike recommended deferring it and shipping nothing (`docs/research/callers-companion.md`).
 - Fixture: the publicly downloadable demo `.USR` (kept out of the repo until
   redistribution permission is clarified; local test asset otherwise). CI runs
   against hand-built `.fmp12`/`FmpDatabase` fixtures shaped like the real schema.
@@ -1813,8 +1813,8 @@ Who decided each reading:
   long lines`, each before a comma *(agent's call)*. A balance, a balance the
   ring, a star and a circle keep the line custom: no param holds their shape
   with a group. A balance's `formation` (taxonomy v41, #2809) names the whole
-  set's shape, so a balance reads only after a whole-set prefix, through the
-  shared grammar (`In long lines, balance`), and a star's or circle's shape has
+  set's shape, so a balance reads only after a prefix that names one of its
+  `formation` shapes, through the shared grammar (`In long lines, balance`), and a star's or circle's shape has
   no issue *(agent's call)*. `In a line of four, go down the hall` already read
   before batch D, without its prefix, which the maintainer confirmed on
   2026-12-11: "Just drop the 'In a line of four' - it's understood and
@@ -2523,8 +2523,8 @@ and verifies its SHA-256 digest before decoding.
 
 The manifest is app-owned and vendors must not silently expand its semantics.
 Unknown metadata is tolerated, but unsupported schema majors, schema minors
-newer than the app supports, unmet minimum-reader versions, and required
-capabilities are refused. A capability that affects
+newer than the app supports, unmet minimum-reader versions, and
+unsupported required capabilities are refused. A capability that affects
 membership, decoding, rights, provenance, or validation must be declared as a
 reader requirement; an older client must not silently ignore it.
 
@@ -3409,8 +3409,10 @@ comment saying an unmapped people code "declines the whole line to custom" is
 **true** of the hey decoder — whose pass list *is* the figure's structure, so
 without it there is nothing to build — and **false** of
 `_squareThroughPassList` or `_decodeSideRunAnnotation`, whose runs only *add* params.
-`Square through 2 (Ph1R;Ph2L)` still imports as a `square_through`; the
-unmapped pass list is kept as its note instead of filling params.
+`Square through 2 (Ph1R;Ph2L)` still imports as a `square_through`, and
+its pass list becomes the note, because `Ph` has a lowercase letter and
+`_proseAnnotation` keeps it. A list of all-capital codes (`(P9R;WL)`,
+`(1CCR;WL)`) is dropped without a note.
 Prefer naming the outcome ("falls through to the
 shared reading", "becomes an unrecognized figure") over the bare verb.
 
@@ -3427,7 +3429,8 @@ Which is which, derived from the code rather than from memory:
   whose pass list does not decode to `custom` (#1971),
   `_bracketAnnotation` does the same for a leading bracket that names no
   modelled subject, `_tcbCast` (taxonomy v40) does it for a `(past …)`
-  list it cannot count, or a count the line contradicts, `_tcbBareLongWave`
+  list it cannot count, a count the line contradicts, or `(cw)`/`(ccw)` spins
+  that disagree or repeat, `_tcbBareLongWave`
   (#2331) for a `form long wave` whose hold annotation does not decode, or
   that carries a square bracket (`[M1 with N2, W1 with N1]`, which names no
   hand; a decoded `(P2L,P3R, women face in)` reads as the holds), and
@@ -3878,7 +3881,7 @@ has to be judged in its own context.
   slide past their partner, `Ones slide right (past P)`, is theirs the same
   way, and a couple's slide after a wave centred on other dancers is not
   folded)), and directed promenade around the major set
-  (→ structured turn plus a preserved note; a `to <dancer>` tail or
+  (→ structured `direction` plus a preserved note; a `to <dancer>` tail or
   `(to <dancer>)` annotation also fills `destination`, and its words stay in
   the note because the v30 render gate hides the clause at the `across`
   default; a SINGLE-FILE promenade `clockwise`/`counterclockwise` around the
