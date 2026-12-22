@@ -3476,20 +3476,24 @@ class _Reader {
   /// rather than saying how the figure before them finishes (`circle left, end
   /// ladies in the middle`, `two-hand turn. End men facing out`).
   ///
-  /// They do at the start of the line, after a word that takes dancers (`set
-  /// to end men`, `the end men`), and after a comma or a joining word when a
-  /// movement follows (`ones set, end men cross`). Anywhere else the line
-  /// stays text rather than guess.
+  /// They do at the start of the line; after a word that takes dancers (`set
+  /// to end men`, `the end men`); and after a comma or a joining word when a
+  /// movement follows (`ones set, end men cross`). Anywhere else, and after a
+  /// stop the reader is ignoring ([stops]), the line stays text rather than
+  /// guess.
   bool _endNamesDancers(int i) {
     if (i == 0) return true;
+    if (stops.contains(i)) return false;
     final before = tokens[i - 1];
+    final earlier = i > 1 ? tokens[i - 2] : null;
+    final after = at(i + 2);
+    if (_beforeDancers.contains(before)) return true;
     // `to end ladies in second place` is the verb, and so may `gate end
     // ladies facing out` be.
     if (_beforeWhom.contains(before) ||
-        (before == 'turn' && i > 1 && tokens[i - 2] == 'courtesy')) {
-      return !_endingWords.contains(at(i + 2));
+        (_beforeWhomAfter[before]?.contains(earlier) ?? false)) {
+      return !_endingWords.contains(after) && !_ordinals.containsKey(after);
     }
-    if (_beforeDancers.contains(before)) return true;
     if (before != ',' && !_joiningWords.contains(before)) return false;
     var j = i + 2;
     while (at(j) == 'and' || at(j) == ',') {
@@ -3500,35 +3504,49 @@ class _Reader {
     // `circle left while end men, hands across` is how the display writes a
     // circle's or a star's dancers. After a comma it may be a list of steps.
     if (at(j) == ',' && before != ',') j++;
-    while (_beforeMovement.contains(at(j))) {
-      j++;
+    final first = at(j);
+    // `end men up a double` is a movement, `end men up` where they finish;
+    // and `, end ladies back to back` may be how they finish.
+    if (first == 'up' || first == 'down') {
+      if (at(j + 1) != 'a') return false;
+    } else if (first == 'back') {
+      if (before == ',' || at(j + 1) != 'to') return false;
+    } else if (_endingWords.contains(first)) {
+      return false;
     }
-    // `end ladies back to back` may be how they finish.
-    if (_endingWords.contains(at(j))) return false;
-    return verbAt(j) != null || _styleWords.containsKey(at(j));
+    for (; j < tokens.length && !_boundaryWords.contains(tokens[j]); j++) {
+      if (verbAt(j) != null || _styleWords.containsKey(tokens[j])) return true;
+    }
+    return false;
   }
 
   static const Set<String> _joiningWords = {'and', 'then', 'while', 'as'};
 
   /// Words that take dancers after them, so `end` is not a verb there.
   static const Set<String> _beforeDancers = {
-    'the', 'of', 'with', 'by', 'around', 'round', 'past', 'between', //
-    'behind', 'below', 'above', 'for', 'from', 'through', 'face', 'facing',
+    'the', 'of', 'with', 'by', 'past', 'between', 'behind', 'below', //
+    'above', 'for', 'from', 'face', 'facing',
   };
 
   /// The word before the dancers a movement is done to, as the display writes
   /// it (`honor end men`, `roll away end men`, `hey for three, pass end men`).
-  /// `turn` is not one: `two-hand turn end men` may be how it finishes.
+  /// For words that are only sometimes one, see [_beforeWhomAfter].
   static const Set<String> _beforeWhom = {
     'to', 'honor', 'gate', 'pass', 'away', //
   };
 
-  /// Words that may come between the dancers and their movement.
-  static const Set<String> _beforeMovement = {'half', 'single', 'file'};
+  /// Words that are like [_beforeWhom] only after one of these: `orbit around
+  /// end men`, but not `two-hand turn once around, end men`; `lead through end
+  /// men`, but not `pass through`.
+  static const Map<String, Set<String>> _beforeWhomAfter = {
+    'turn': {'courtesy'},
+    'through': {'lead', 'eight'},
+    'around': {'orbit', 'robin', 'cast', 'back'},
+  };
 
   /// Words that say where or how someone finishes.
   static const Set<String> _endingWords = {
-    'in', 'at', 'on', 'facing', 'back', 'up', 'down', 'out', 'home', //
+    'in', 'at', 'on', 'facing', 'back', 'out', 'home', //
   };
 
   /// Whether a movement starts at [i], after any dancers joined on with

@@ -2934,18 +2934,30 @@ void main() {
           'Two hand turn 1 1/2 end men face partner',
           'Partners two hand turn, end ladies back to back',
           'Two hand turn, end men, circle left',
+          'Two hand turn once around end ladies facing in',
+          'Two hand turn halfway round end men',
+          'Pass through end men facing out',
+          'Partners gate. End men',
+          'Partners roll away. End men',
+          'Ones lead through. End men',
         ]) {
           staysCustom(line);
         }
         // "To end" is the verb, and the turn is read as it was before.
-        final turn = read('Two hand turn to end ladies in second place');
-        expect(turn.move, 'ecd_two_hand_turn');
-        expect('${turn.params}', isNot(contains('endRole2s')));
+        for (final where in ['in second place', 'second place']) {
+          final turn = read('Two hand turn to end ladies $where');
+          expect(turn.move, 'ecd_two_hand_turn', reason: where);
+          expect('${turn.params}', isNot(contains('endRole2s')));
+        }
         // After "with" it can only be dancers.
         reads('Two hand turn with end men', 'ecd_two_hand_turn', {
           'who': ['endRole1s'],
         });
         reads('Set to end men', 'ecd_set', {'whom': 'endRole1s'});
+        expect(
+          read('Partners set and end men right hand turn').move,
+          sequenceMove,
+        );
       });
 
       test('they read back wherever the head dancers do', () {
@@ -2968,7 +2980,7 @@ void main() {
           final list =
               ecdTaxonomy.moves[move]!.params[param]!.kind ==
               ParamKind.dancerList;
-          final text = renderer.renderCanonical(
+          final text = renderer.render(
             setting(
               Figure(
                 move: move,
@@ -2977,13 +2989,14 @@ void main() {
                 },
               ),
             ),
+            Dialect.larksRobins,
           );
           final back = read(text);
           if (back.isCustom) return null;
           return encodeFigures([back]);
         }
 
-        var compared = 0;
+        final compared = [0, 0, 0];
         for (final MapEntry(key: move, value: def)
             in ecdTaxonomy.moves.entries) {
           for (final param in def.params.keys) {
@@ -2998,11 +3011,11 @@ void main() {
                   reason: '$move.$param $place, setting $n',
                 );
               }
-              if (head != null && head.contains('headRole1s')) compared++;
+              if (head != null && head.contains('headRole1s')) compared[n]++;
             }
           }
         }
-        expect(compared, greaterThan(40));
+        expect(compared, everyElement(greaterThan(40)));
       });
     });
 

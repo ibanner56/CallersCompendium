@@ -4577,7 +4577,8 @@ bumps](#dance-links-and-taxonomy-bumps)).
       so "end men" names dancers only at the start of a line, after a word
       that takes dancers ("set to end men", "the end men"), or after a comma
       or a joining word when a movement follows ("ones set, end men cross").
-      Anywhere else the line reads as it did before. Rejected: reading it
+      Anywhere else, and after a full stop inside a line, "end men" is not
+      read as dancers. Rejected: reading it
       anywhere, which would turn "Two-hand turn, end men" into a turn with
       the end men.
     - **The place carried over "and"** is now always that of the dancer just
