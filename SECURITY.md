@@ -37,10 +37,13 @@ If you don't hear back within a couple of weeks, a gentle nudge is welcome.
 
 ## Supported versions
 
-Caller's Compendium is pre-1.0 and under active development. Security fixes
-land on **`main`** and ship in the **latest release**; older releases are not
-patched separately. The best way to stay secure is to run the most recent
-version.
+Caller's Compendium is under active development. Security fixes
+land on **`main`** and ship in the next minor release. A fix that meets the bar
+for a release line (security and privacy defects do) is also cherry-picked onto
+the **current stable line** and released there as a patch, and onto any beta
+that is soaking; see
+[Release lines](docs/dev/releasing.md#release-lines). Older lines are not
+patched. The best way to stay secure is to run the most recent version.
 
 ## No bug bounty
 

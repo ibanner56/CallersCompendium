@@ -934,8 +934,8 @@ class CompendiumRepositories {
   /// repair is owed, because several of these passes rewrite `figures_json`
   /// and shareable text in place on a file whose `user_version` does not
   /// change (UPGRADE-1). Markers, not schema bumps, are how repairs ship in a
-  /// PATCH release (`docs/dev/releasing.md`), so a version-only check misses
-  /// them.
+  /// stable PATCH release (`docs/dev/releasing.md`), so a version-only check
+  /// misses them.
   ///
   /// The values mirror each sweep's own gate in [_runMigration]: presence for
   /// most, the exact rule version for [sectionRuleVersionKey], the literal

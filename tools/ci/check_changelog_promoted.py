@@ -2,7 +2,7 @@
 """Reject release tags whose fragments are not compiled into CHANGELOG history.
 
 It also holds a release to the schema rule in ``CONTRIBUTING.md`` ("Never bump
-``schemaVersion`` in a PATCH release"): see :func:`_schema_step_errors`.
+``schemaVersion`` in a stable PATCH release"): see :func:`_schema_step_errors`.
 
 Of the versioned constants, three owe the release notes a range in the
 release's Data / Migrations section: the schema (``kCompendiumSchemaVersion``),
@@ -13,7 +13,10 @@ elsewhere (``check_version_history.py``, ``check_version_bump_policy.py``) but
 owe no line here.
 
 release.yml runs this on the tag. ``--release-prep`` runs the same check
-earlier, in PR CI. It reads the version from ``app/pubspec.yaml`` and the
+earlier, in PR CI. It reads the version from ``app/pubspec.yaml`` (as the
+``-beta`` tag when the PR title, ``PR_TITLE``, or without one the newest
+release-preparation commit says ``docs(release): prepare vX.Y.Z-beta`` and
+that beta is not tagged yet: see :func:`_prepares_beta`) and the
 previous release from the newest ``v*`` tag merged into ``HEAD``, and judges the
 tree as that release when either ``changelog.d`` holds no pending fragment (the
 state a release-preparation PR leaves) or the app version's ``X.Y.Z`` differs
@@ -23,11 +26,22 @@ tag. Otherwise it passes without judging. Right after a release no fragment is
 pending, so any changelog PR is judged; its failure then says that a non-release
 PR needs a fragment. It needs the tags, and exits 2 without one unless
 ``--allow-missing-tags`` (preflight in a shallow clone) makes it skip.
+
+A schema, repair marker, taxonomy or dance link version that another release
+line already shipped owes this release no line when this CHANGELOG describes
+that release (for the schema, neither the range nor the step rules, so a
+re-soak's schema forward-ported to ``main`` does not fail ``main``): a release tag outside ``HEAD``'s history (a patch or promotion on a
+``release/X.Y`` branch) whose ``## [X.Y.Z]`` section is here carried it under
+its own gated notes, which ``tools/release/forward_port_changelog.py`` brings to
+``main`` while deleting the fragment that described it there. A release whose
+section is not here, such as an older line's patch seen from a newer line that
+forked before it, excuses nothing.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -166,11 +180,51 @@ def _migration_reaches(
     return str(target_version) in ends
 
 
+def _show_at(ref: str, path: Path) -> str:
+    """``path`` at ``ref``, or empty when it is not there."""
+    result = subprocess.run(
+        ["git", "show", f"{ref}:{path.as_posix()}"],
+        check=False,
+        capture_output=True,
+        encoding="utf-8",
+    )
+    return result.stdout if result.returncode == 0 else ""
+
+
+def shipped_elsewhere(changelog_text: str) -> list[str]:
+    """Release tags outside HEAD's history whose ``## [X.Y.Z]`` section is in ``changelog_text``.
+
+    These are other lines' releases this tree's CHANGELOG describes: an older
+    line's patch or this minor's promotion on its ``release/X.Y`` branch, once
+    forward-ported. Rank is not the test: a line's re-soak or patch outranks
+    ``main``'s app version until ``main``'s next release preparation moves it.
+    """
+    result = subprocess.run(
+        ["git", "tag", "--list", "v[0-9]*", "--no-merged", "HEAD"],
+        check=False,
+        capture_output=True,
+        encoding="utf-8",
+    )
+    if result.returncode:
+        raise ValueError(f"could not list release tags: {result.stderr.strip()}")
+    return [
+        tag
+        for tag in result.stdout.split()
+        if (other := _release_core(tag)) is not None
+        and _core_heading_count(changelog_text, ".".join(map(str, other))) > 0
+    ]
+
+
 def validate(
     *, version: str, changelog_text: str, schema_source: str, previous_ref: str | None,
     database: Path, taxonomy: Path | None = None, dance_link: Path | None = None,
+    shipped: tuple[str, ...] = (),
 ) -> list[str]:
-    """Return all compilation/freshness failures for a tagged release."""
+    """Return all compilation/freshness failures for a tagged release.
+
+    ``shipped`` names other lines' releases (:func:`shipped_elsewhere`): what
+    one of them already carried owes this release's notes nothing.
+    """
     errors: list[str] = []
     core = _core_version(version)
     if _unreleased_has_items(changelog_text):
@@ -207,6 +261,14 @@ def validate(
         errors.append(
             f"could not read {SCHEMA_CONSTANT} from {database} at {previous_ref!r}."
         )
+    elif previous_schema < current_schema and any(
+        _schema_version(_show_at(tag, database)) == current_schema for tag in shipped
+    ):
+        # Another line's release shipped this schema under its own gated
+        # notes, which are in this CHANGELOG: a re-soak's migration, cherry-
+        # picked from main, then forward-ported back. Its users took the step
+        # from there.
+        pass
     else:
         errors.extend(
             _schema_step_errors(
@@ -231,6 +293,7 @@ def validate(
             core=core,
             taxonomy=taxonomy,
             previous_ref=previous_ref,
+            shipped=shipped,
         )
     )
     errors.extend(
@@ -239,6 +302,7 @@ def validate(
             core=core,
             dance_link=dance_link,
             previous_ref=previous_ref,
+            shipped=shipped,
         )
     )
     errors.extend(
@@ -247,6 +311,7 @@ def validate(
             core=core,
             schema_source=schema_source,
             previous_source=_previous_source(previous_ref, database),
+            shipped_sources=tuple(_show_at(tag, database) for tag in shipped),
         )
     )
     return errors
@@ -255,22 +320,37 @@ def validate(
 def _schema_step_errors(
     *, version: str, previous_ref: str, previous_schema: int, current_schema: int,
 ) -> list[str]:
-    """Hold a release to ``CONTRIBUTING.md``: never bump the schema in a PATCH release.
+    """Hold a release to ``CONTRIBUTING.md``: never bump the schema in a stable PATCH release.
 
     A schema change is a data-format change and rides at least a MINOR version
     bump. A *patch release* is one whose ``X.Y`` is the previous published tag's
-    and whose ``Z`` is above zero, ``-beta`` included: ``0.3.0-beta`` ->
-    ``0.3.1-beta`` and ``0.3.1-beta`` -> ``0.3.1`` both are, ``0.3.0-beta`` ->
-    ``0.4.0-beta`` and a ``0.3.0-beta`` -> ``0.3.0`` promotion are not. The
-    schema must also never go down, at any step. Only the release being cut is
-    judged; earlier tags that broke the rule are not flagged again.
+    and whose ``Z`` is above zero: ``0.3.0`` -> ``0.3.1`` and ``0.3.0-beta`` ->
+    ``0.3.1`` both are, ``0.3.0-beta`` -> ``0.4.0-beta`` and a ``0.3.0-beta`` ->
+    ``0.3.0`` promotion are not. The schema must also never go down, at any
+    step. Only the release being cut is judged; earlier tags that broke the rule
+    are not flagged again.
 
-    Two things this deliberately does not do. A minor's bare beta and its stable
-    promotion (``Z`` is 0) may differ in schema: that is a minor release, which
-    the rule allows. And the step is judged from the previous published tag the
-    release workflow selects (by creation date, among tags merged into ``HEAD``),
+    One patch release may raise it: a *re-soak* beta, a ``-beta`` patch whose
+    previous published tag is a beta of the same ``X.Y`` (``0.3.0-beta`` ->
+    ``0.3.1-beta``), so the minor has no stable yet and the schema change gets
+    the full soak a re-soak exists for. That is the maintainer's decision of
+    2026-12-22 (``docs/dev/releasing.md#release-lines``); until then every
+    ``-beta`` patch was refused. A ``-beta`` patch after the minor's stable is
+    still refused here, and ``release_lines.py`` refuses its tag outright.
+
+    A stable must also have the schema of the beta it promotes, ``Z`` of 0
+    included. A stable is cut from the release line its beta started
+    (``docs/dev/releasing.md#release-lines``), so a schema change between them
+    reached the line by cherry-pick without the re-soak such a change requires.
+    (Before release lines a minor's stable was cut from ``main`` and that step
+    was allowed, #2293.)
+
+    What this deliberately does not do: the step is judged from the previous
+    published tag the release workflow selects (by creation date, among tags merged into ``HEAD``),
     not from the version-order predecessor, so a later-created tag from another
     line can stand in for it; that selection is the workflow's, unchanged here.
+    Nor does it check that a re-soak's new schema version matches ``main``'s:
+    ``release_lines.py check`` compares the schema dumps across lines.
 
     An increase against a previous ref that is not a ``vX.Y.Z`` tag cannot be
     classified, and is refused rather than waved through.
@@ -292,12 +372,27 @@ def _schema_step_errors(
             "release tag, so this cannot be told from a patch release. Pass the "
             "previous published tag as --previous-ref."
         ]
-    if current[:2] == previous[:2] and current[2] > 0:
+    promotes_beta = (
+        current == previous
+        and not version.endswith("-beta")
+        and re.search(r"-beta(?:\.|$)", previous_ref) is not None
+    )
+    if promotes_beta:
+        return [
+            f"{tag} promotes {previous_ref} but bumps {SCHEMA_CONSTANT} from "
+            f"{previous_schema} ({previous_ref}) to {current_schema} ({tag}). A "
+            "stable ships the schema its beta soaked: tag the change as a re-soak "
+            f"beta, v{current[0]}.{current[1]}.{current[2] + 1}-beta, and promote "
+            "that once it has soaked (docs/dev/releasing.md, \"Release lines\")."
+        ]
+    resoak = version.endswith("-beta") and re.search(r"-beta(?:\.|$)", previous_ref) is not None
+    if current[:2] == previous[:2] and current[2] > 0 and not resoak:
         return [
             f"{tag} is a PATCH release (same {current[0]}.{current[1]} line as "
             f"{previous_ref}) but bumps {SCHEMA_CONSTANT} from {previous_schema} "
             f"({previous_ref}) to {current_schema} ({tag}). Never bump the schema "
-            "in a PATCH release: a schema change rides at least a MINOR version "
+            "in a stable PATCH release: a schema change rides at least a MINOR "
+            "version, or a re-soak beta while the minor has no stable "
             "(CONTRIBUTING.md, \"Database schema migrations\"). Move the change "
             "to the next minor release, or cut this release without it."
         ]
@@ -306,17 +401,19 @@ def _schema_step_errors(
 
 def _repair_marker_errors(
     *, changelog_text: str, core: str, schema_source: str, previous_source: str,
+    shipped_sources: tuple[str, ...] = (),
 ) -> list[str]:
     """A new one-time repair needs a Data / Migrations note.
 
-    Repairs ship as settings markers rather than schema bumps (a PATCH release
-    may not bump the schema), so neither version range above notices one. The
+    Repairs ship as settings markers rather than schema bumps (a stable PATCH
+    release may not bump the schema), so neither version range above notices one. The
     gate cannot judge the prose; it requires the section to exist and to be
     non-empty, and the runbook says what it must describe.
     """
     added = sorted(
         set(_DONE_MARKER.findall(schema_source))
         - set(_DONE_MARKER.findall(previous_source))
+        - {marker for source in shipped_sources for marker in _DONE_MARKER.findall(source)}
     )
     if not added:
         return []
@@ -342,7 +439,7 @@ def _pending_fragments(directory: Path) -> list[str]:
 
 def _taxonomy_errors(
     *, changelog_text: str, core: str, taxonomy: Path | None,
-    previous_ref: str,
+    previous_ref: str, shipped: tuple[str, ...] = (),
 ) -> list[str]:
     """Taxonomy moves are user-visible even though the constant migrates nothing.
 
@@ -367,6 +464,8 @@ def _taxonomy_errors(
         ]
     if previous == current:
         return []
+    if any(_constant_version(_show_at(tag, taxonomy), TAXONOMY_CONSTANT) == current for tag in shipped):
+        return []
     if _migration_reaches(_section(changelog_text, core), current, "taxonomy"):
         return []
     return [
@@ -378,7 +477,7 @@ def _taxonomy_errors(
 
 def _dance_link_errors(
     *, changelog_text: str, core: str, dance_link: Path | None,
-    previous_ref: str,
+    previous_ref: str, shipped: tuple[str, ...] = (),
 ) -> list[str]:
     """A dance link format bump changes which builds can open the release's links.
 
@@ -403,6 +502,8 @@ def _dance_link_errors(
             f"at {previous_ref!r}."
         ]
     if previous == current:
+        return []
+    if any(_constant_version(_show_at(tag, dance_link), DANCE_LINK_CONSTANT) == current for tag in shipped):
         return []
     if _migration_reaches(
         _section(changelog_text, core), current, DANCE_LINK_KEYWORD
@@ -429,6 +530,58 @@ def _pubspec_version(pubspec: Path) -> str:
     if match is None:
         raise ValueError(f"could not read a version: line from {pubspec.as_posix()}.")
     return match.group(1)
+
+
+_PREPARE = re.compile(
+    r"^docs\(release\): prepare v(?P<core>(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))"
+    r"(?P<beta>-beta)?(?: \(#\d+\))?$"
+)
+
+
+def _prepares_beta(
+    core: str, title: str | None, previous_ref: str | None
+) -> tuple[bool, str]:
+    """Whether a release-preparation tree for ``core`` prepares its ``-beta`` tag, and why.
+
+    ``app/pubspec.yaml`` carries ``X.Y.Z`` for both tags, and only a re-soak
+    beta may raise the schema, so the tag this tree prepares has to come from
+    elsewhere: the PR's title (``PR_TITLE``, which ``check_release_pr_title.py``
+    holds to ``docs(release): prepare vX.Y.Z[-beta]``), or without one (a push,
+    a local run) the newest commit since ``previous_ref`` whose subject names
+    ``core`` that way. Neither means the stable, the stricter reading; so does
+    an existing ``vX.Y.Z-beta`` tag, which leaves only its promotion to prepare.
+    """
+    beta = f"v{core}-beta"
+    tagged = subprocess.run(
+        ["git", "rev-parse", "--quiet", "--verify", f"refs/tags/{beta}"],
+        check=False,
+        capture_output=True,
+        encoding="utf-8",
+    )
+    if tagged.returncode == 0:
+        return False, f"{beta} is already tagged, so this tree can only promote it"
+    if title is not None and title.strip():
+        match = _PREPARE.fullmatch(title.strip())
+        if match and match["core"] == core and match["beta"]:
+            return True, f"the PR title names {beta}"
+        return False, f"the PR title does not name {beta}"
+    revisions = f"{previous_ref}..HEAD" if previous_ref else "HEAD"
+    result = subprocess.run(
+        ["git", "log", "--format=%h %s", revisions],
+        check=False,
+        capture_output=True,
+        encoding="utf-8",
+    )
+    if result.returncode:
+        raise ValueError(f"could not read the commits in {revisions}: {result.stderr.strip()}")
+    for line in result.stdout.splitlines():
+        sha, _, subject = line.partition(" ")
+        match = _PREPARE.fullmatch(subject.strip())
+        if match and match["core"] == core:
+            if match["beta"]:
+                return True, f"commit {sha}'s subject names {beta}"
+            return False, f"commit {sha}'s subject names v{core}"
+    return False, f"no PR title, and no commit since {previous_ref} names {beta}"
 
 
 def _newest_merged_release_tag() -> str:
@@ -473,7 +626,9 @@ def main(argv: list[str] | None = None) -> int:
         help="PR CI mode: default --version to app/pubspec.yaml's and "
         "--previous-ref to the newest merged v* tag, and judge the tree only "
         "when no fragment is pending or that version differs from the tag's; "
-        "otherwise pass",
+        "otherwise pass. The tree is judged as the -beta tag when PR_TITLE, or "
+        "without it the newest preparation commit, says "
+        "'docs(release): prepare vX.Y.Z-beta'",
     )
     parser.add_argument("--changelog", type=Path, default=Path("app/CHANGELOG.md"))
     parser.add_argument("--fragments", type=Path, default=Path("changelog.d"))
@@ -506,7 +661,8 @@ def main(argv: list[str] | None = None) -> int:
         no_fragment_hint = False
         if args.release_prep:
             pending = fragment_paths(args.fragments)
-            if args.version is None:
+            from_pubspec = args.version is None
+            if from_pubspec:
                 args.version = _pubspec_version(PUBSPEC)
             if args.previous_ref is None:
                 try:
@@ -516,6 +672,18 @@ def main(argv: list[str] | None = None) -> int:
                         raise
                     print(f"OK (skipped): {error}")
                     return 0
+            chosen = ""
+            if from_pubspec:
+                as_beta, why = _prepares_beta(
+                    args.version, os.environ.get("PR_TITLE"), args.previous_ref
+                )
+                if as_beta:
+                    args.version += "-beta"
+                # A workflow re-run keeps the event's title, and an edited title
+                # does not re-run the job: only a push judges a new one.
+                if (os.environ.get("PR_TITLE") or "").strip():
+                    why += "; after changing the title, push to judge it again"
+                chosen = f" ({why})"
             core = _core_version(args.version)
             previous = _release_core(args.previous_ref)
             moved = previous is None or core != ".".join(map(str, previous))
@@ -531,17 +699,19 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             no_fragment_hint = not moved
             print(
-                f"Release-preparation tree: judging ## [{core}] "
-                f"against {args.previous_ref}."
+                f"Release-preparation tree: judging ## [{core}] as v{args.version}"
+                f"{chosen} against {args.previous_ref}."
             )
+        changelog_text = args.changelog.read_text(encoding="utf-8")
         errors = validate(
             version=args.version,
-            changelog_text=args.changelog.read_text(encoding="utf-8"),
+            changelog_text=changelog_text,
             schema_source=args.database.read_text(encoding="utf-8"),
             previous_ref=args.previous_ref,
             database=args.database,
             taxonomy=args.taxonomy,
             dance_link=args.dance_link,
+            shipped=tuple(shipped_elsewhere(changelog_text)) if args.previous_ref else (),
         )
         errors.extend(_pending_fragments(args.fragments))
     except (OSError, ValueError, FragmentError) as error:

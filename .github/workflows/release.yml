@@ -32,11 +32,12 @@ on:
 
 # Don't cancel an in-flight release (a half-uploaded draft is worse than a
 # queued run); serialize per target tag instead. A tag push (ref = the tag) and
-# an existing-tag recovery dispatch (ref = main, tag in `release_tag`) mutate the
-# same draft and assets, so both key on the tag. Workflow-level concurrency
-# cannot read job outputs, so the key comes from the raw input; a malformed tag
-# only gets its own group and is rejected by `meta` before any mutation. The
-# `tag-`/`ref-` prefixes keep a branch named like a tag from sharing its group.
+# an existing-tag recovery dispatch (ref = main or the tag's release/X.Y line,
+# tag in `release_tag`) mutate the same draft and assets, so both key on the
+# tag. Workflow-level concurrency cannot read job outputs, so the key comes from
+# the raw input; a malformed tag only gets its own group and is rejected by
+# `meta` before any mutation. The `tag-`/`ref-` prefixes keep a branch named
+# like a tag from sharing its group.
 concurrency:
   group: release-${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && format('tag-{0}', inputs.release_tag) || github.ref_type == 'tag' && format('tag-{0}', github.ref_name) || format('ref-{0}', github.ref) }}
   cancel-in-progress: false
@@ -71,6 +72,8 @@ jobs:
       pub_date: ${{ steps.resolve.outputs.pub_date }}
       is_release: ${{ steps.resolve.outputs.is_release }}
       recovery: ${{ steps.resolve.outputs.recovery }}
+      server_changed: ${{ steps.resolve.outputs.server_changed }}
+      notes_also: ${{ steps.resolve.outputs.notes_also }}
       release_ref: ${{ steps.resolve.outputs.release_ref }}
       source_sha: ${{ steps.resolve.outputs.source_sha }}
       codename: ${{ steps.resolve.outputs.codename }}
@@ -83,6 +86,8 @@ jobs:
         id: resolve
         env:
           RECOVERY_TAG: ${{ inputs.release_tag }}
+          # Read-only: lists published releases for the channel choice below.
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           # The only accepted release tags are vX.Y.Z and vX.Y.Z-beta. Both
@@ -99,11 +104,10 @@ jobs:
           else
             is_release=true
             if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+              # Dispatched from main or from the tag's own release/X.Y line;
+              # release_lines.py check --dispatch-ref enforces that below,
+              # before anything is built or published.
               recovery=true
-              if [ "$GITHUB_REF" != "refs/heads/main" ]; then
-                echo "::error::existing-tag recovery must be dispatched from main (got $GITHUB_REF)"
-                exit 1
-              fi
               tag="$RECOVERY_TAG"
             else
               tag="$GITHUB_REF_NAME"
@@ -166,9 +170,43 @@ jobs:
             fi
           fi
 
-          # Recovery runs load this fixed workflow from main but build the immutable
-          # tagged source. A normal dispatch and tag push already resolve to their
-          # event commit, so this checkout is harmless for those modes.
+          # Release lines (docs/dev/releasing.md#release-lines): the tag sits on
+          # its own line, a minor that went stable gets no further beta, the
+          # tag carries every fix an older stable line shipped, every schema
+          # version another line shipped (down to either side's schema floor)
+          # has the same dump here, and a recovery
+          # was dispatched from main or the tag's line. A stable release leaves
+          # the beta channel alone while a published beta outranks it, and its
+          # notes also carry each X.Y version that a re-soak superseded
+          # (notes_also). These read git refs only, so they run from this
+          # workflow's commit, before the checkout below: recovering a tag that
+          # predates release_lines.py still gets them.
+          server_changed=true
+          notes_also=""
+          if [ "$is_release" = "true" ]; then
+            git fetch --no-tags --quiet origin \
+              '+refs/heads/main:refs/remotes/origin/main' \
+              '+refs/heads/release/*:refs/remotes/origin/release/*'
+            line_args=(--tag "$tag" --commit "$source_sha")
+            if [ "$recovery" = "true" ]; then
+              line_args+=(--dispatch-ref "$GITHUB_REF")
+            fi
+            python3 tools/release/release_lines.py check "${line_args[@]}"
+            server_changed="$(python3 tools/release/release_lines.py server-changed --tag "$tag")"
+            if [ "$channel" = "stable" ]; then
+              manifest_channels="$(
+                gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+                  --jq '.[] | select(.draft == false) | .tag_name' |
+                  python3 tools/release/release_lines.py channels --tag "$tag"
+              )"
+              notes_also="$(python3 tools/release/release_lines.py superseded --tag "$tag")"
+            fi
+          fi
+
+          # Recovery runs load this fixed workflow from main or the tag's line
+          # but build the immutable tagged source. A normal dispatch and tag
+          # push already resolve to their event commit, so this checkout is
+          # harmless for those modes.
           git checkout --detach "$source_sha"
 
           pubspec_line="$(grep -E '^version:' app/pubspec.yaml | head -n1)"
@@ -208,12 +246,14 @@ jobs:
             echo "pub_date=$pub_date"
             echo "is_release=$is_release"
             echo "recovery=$recovery"
+            echo "server_changed=$server_changed"
+            echo "notes_also=$notes_also"
             echo "release_ref=$release_ref"
             echo "source_sha=$source_sha"
             echo "codename=$codename"
           } >> "$GITHUB_OUTPUT"
 
-          echo "Resolved: version=$version tag=$tag channel=$channel codename=$codename android_version_code=$android_version_code prerelease=$prerelease recovery=$recovery source_sha=$source_sha"
+          echo "Resolved: version=$version tag=$tag channel=$channel codename=$codename android_version_code=$android_version_code prerelease=$prerelease recovery=$recovery source_sha=$source_sha manifest_channels=$manifest_channels server_changed=$server_changed notes_also=$notes_also"
 
       # Fail-fast CHANGELOG checks run for tag pushes and recoveries; a build-only
       # workflow_dispatch dry run remains exempt.
@@ -223,14 +263,18 @@ jobs:
           VERSION: ${{ steps.resolve.outputs.version }}
           TAG: ${{ steps.resolve.outputs.tag }}
           CHANNEL: ${{ steps.resolve.outputs.channel }}
+          NOTES_ALSO: ${{ steps.resolve.outputs.notes_also }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 tools/release/compile_changelog_fragments.py --check
+          also=()
+          for core in $NOTES_ALSO; do also+=(--also-version "$core"); done
           python3 tools/release/gen_release_notes.py --check \
             --version "$VERSION" \
             --tag "$TAG" \
             --channel "$CHANNEL" \
+            "${also[@]}" \
             --changelog app/CHANGELOG.md
           previous_tag=""
           while IFS= read -r candidate; do
@@ -255,8 +299,9 @@ jobs:
     name: Reusable checks
     # Depend on meta so the assurance gate runs against the SAME commit the build
     # and publish jobs ship. Without this the reusable checks did a ref-less
-    # checkout of the dispatch ref: a recovery dispatch (which must be launched
-    # from main) validated main while build/publish packaged the tagged commit.
+    # checkout of the dispatch ref: a recovery dispatch (launched from main or
+    # the tag's line) validated that branch while build/publish packaged the
+    # tagged commit.
     # source_sha is the immutable commit meta resolved from the target tag. The
     # build/publish jobs check out that same source_sha (release_ref is retained
     # only where the tag NAME is required, e.g. the recovery provenance
@@ -1800,9 +1845,10 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      # A recovery run's workflow comes from main while its source comes from the
-      # immutable tag. Preserve every stock GitHub predicate field and its workflow
-      # dependency, then append the tag dependency instead of misattributing source.
+      # A recovery run's workflow comes from main or the tag's line while its
+      # source comes from the immutable tag. Preserve every stock GitHub
+      # predicate field and its workflow dependency, then append the tag
+      # dependency instead of misattributing source.
       - name: Check out recovery provenance helper
         if: needs.meta.outputs.recovery == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1866,7 +1912,9 @@ jobs:
 
       # Release notes come from app/CHANGELOG.md (A12): gen_release_notes.py
       # extracts the required `## [x.y.z]` section, adds a beta banner for a
-      # bare beta tag, and appends the signing/verify footer. The
+      # bare beta tag, and appends the signing/verify footer. A stable that
+      # promotes a re-soak also carries the sections of the versions it
+      # superseded (meta's notes_also): its users never saw X.Y.0's notes. The
       # meta job rejects a missing section before any build begins.
       #
       # The footer's Windows and macOS lines must match what actually happened in
@@ -1882,6 +1930,7 @@ jobs:
           VERSION: ${{ needs.meta.outputs.version }}
           TAG: ${{ needs.meta.outputs.tag }}
           CHANNEL: ${{ needs.meta.outputs.channel }}
+          NOTES_ALSO: ${{ needs.meta.outputs.notes_also }}
           APPLE_DEVELOPER_ID_CERT_P12: ${{ secrets.APPLE_DEVELOPER_ID_CERT_P12 }}
           APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -1912,10 +1961,13 @@ jobs:
             && [ -n "${AZURE_CERT_PROFILE_NAME:-}" ]; then
             windows_signing=configured
           fi
+          also=()
+          for core in $NOTES_ALSO; do also+=(--also-version "$core"); done
           python3 tools/release/gen_release_notes.py \
             --version "$VERSION" \
             --tag "$TAG" \
             --channel "$CHANNEL" \
+            "${also[@]}" \
             --macos-signing "$macos_signing" \
             --windows-signing "$windows_signing" \
             --changelog app/CHANGELOG.md \
@@ -2036,16 +2088,24 @@ jobs:
   #
   # It runs for an existing-tag recovery too (the manifest still waits on it).
   # That is safe while the recovered tag is the newest release: it rebuilds the
-  # same immutable commit under the same image tag. deploy_athenaeum.sh refuses to
-  # replace a newer running release with an older one, so recovering an old tag
-  # fails here rather than rolling the server back.
+  # same immutable commit under the same image tag. deploy_athenaeum.sh never
+  # replaces a newer running release with an older one. When the older release
+  # changes no server (meta's server_changed, from server/pubspec.yaml's version
+  # against the previous release on its line), it leaves the newer server in
+  # place and succeeds: a patch on an older line while a newer beta is live, or
+  # a recovery of an old tag. When the older release does change the server, it
+  # fails, because that change has to ship on the newest line
+  # (docs/dev/releasing.md#release-lines). The script comes from the tag's own
+  # tree, so a tag cut before release lines (v1.0.0 and earlier) runs a copy
+  # that ignores server_changed and fails whenever a newer server is running:
+  # closed, not open.
   #
   # The remote commands live in tools/release/deploy_athenaeum.sh and are piped
   # over SSH from the checkout of `source_sha`, so what runs on the host is what
   # the tag contains. ssh joins Tag and SHA into the remote command string and the
   # remote login shell parses it, so they are only safe because `meta` restricts
-  # them to a commit SHA and vX.Y.Z[-beta] and the step below re-checks both
-  # before ssh runs. Do not pass any other value this way.
+  # them to a commit SHA, vX.Y.Z[-beta] and true/false, and the step below
+  # re-checks all three before ssh runs. Do not pass any other value this way.
   #
   # Unlike the signing legs this job does NOT no-op without its credentials:
   # a release that cannot reach its server must stop, not skip the deploy.
@@ -2078,6 +2138,7 @@ jobs:
         env:
           SOURCE_SHA: ${{ needs.meta.outputs.source_sha }}
           VERSION: ${{ needs.meta.outputs.version }}
+          SERVER_CHANGED: ${{ needs.meta.outputs.server_changed }}
           DEPLOY_HOST: ${{ vars.ATHENAEUM_DEPLOY_HOST }}
           DEPLOY_USER: ${{ vars.ATHENAEUM_DEPLOY_USER }}
           DEPLOY_PORT: ${{ vars.ATHENAEUM_DEPLOY_PORT }}
@@ -2095,8 +2156,9 @@ jobs:
           # ssh hands these to the remote login shell as one command string, so
           # check them here, before ssh, rather than trusting only `meta`.
           if [[ ! "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] \
-            || [[ ! "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-beta)?$ ]]; then
-            echo "::error::refusing to deploy: '${SOURCE_SHA}' / '${VERSION}' is not a commit SHA / X.Y.Z[-beta] release version"
+            || [[ ! "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-beta)?$ ]] \
+            || [[ ! "$SERVER_CHANGED" =~ ^(true|false)$ ]]; then
+            echo "::error::refusing to deploy: '${SOURCE_SHA}' / '${VERSION}' / '${SERVER_CHANGED}' is not a commit SHA / X.Y.Z[-beta] release version / true|false"
             exit 1
           fi
 
@@ -2121,7 +2183,7 @@ jobs:
             -o ServerAliveCountMax=10
           )
           ssh "${ssh_args[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" \
-            bash -s -- "$SOURCE_SHA" "$VERSION" \
+            bash -s -- "$SOURCE_SHA" "$VERSION" "$SERVER_CHANGED" \
             < tools/release/deploy_athenaeum.sh
 
   # Publish mobile artifacts to their respective app stores: the iOS .ipa to
@@ -2279,8 +2341,13 @@ jobs:
   #
   # CROSS-CHANNEL PRESERVATION: publish_pages_manifest.sh starts from the EXISTING
   # gh-pages content and overwrites only the selected file. A stable release
-  # refreshes both manifests for beta opt-ins; a beta refreshes beta only (proven by
-  # tools/release/test_publish_pages_manifest.py). This uses the "Deploy from a
+  # refreshes both manifests for beta opt-ins, unless a published beta outranks
+  # it (an older line's patch while the next minor soaks), when it refreshes
+  # stable only; meta's manifest_channels decides. A beta refreshes beta only.
+  # Either way the publisher never lowers a channel's version, so a recovery or
+  # an older line cannot move opt-ins backwards (proven by
+  # tools/release/test_publish_pages_manifest.py). It runs from this workflow's
+  # commit, so that holds for a tag older than the guard too. This uses the "Deploy from a
   # branch" Pages source — NOT actions/deploy-pages, which replaces the whole
   # site each deploy and would clobber the other channel.
   #
@@ -2342,14 +2409,22 @@ jobs:
       - name: Verify manifest signatures before publishing
         run: python3 tools/release/check_pages_signature_files.py manifest
 
+      # The publisher comes from this workflow's commit, not the tag's tree: a
+      # recovery of a tag older than its never-lower-a-channel guard must still
+      # get the guard. The signatures above are checked against the tag's own
+      # pinned key, which is the tree's to decide.
       - name: Publish signed manifests to gh-pages
         env:
           CHANNELS: ${{ needs.meta.outputs.manifest_channels }}
           TAG: ${{ needs.meta.outputs.tag }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
           set -euo pipefail
+          git fetch --no-tags --quiet --depth=1 origin "$WORKFLOW_SHA"
+          publisher="$RUNNER_TEMP/publish_pages_manifest.sh"
+          git show "FETCH_HEAD:tools/release/publish_pages_manifest.sh" > "$publisher"
           for channel in $CHANNELS; do
-            bash tools/release/publish_pages_manifest.sh               --manifest "manifest/${channel}.json"               --signature "manifest/${channel}.json.sig"               --channel "$channel"               --tag "$TAG"
+            bash "$publisher"               --manifest "manifest/${channel}.json"               --signature "manifest/${channel}.json.sig"               --channel "$channel"               --tag "$TAG"
           done
 
       # Defence in depth (#759, #810): assert the merged published gh-pages state

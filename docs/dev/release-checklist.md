@@ -15,16 +15,30 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
  `if: github.event_name == 'pull_request'` — so it shows on the merged PR, not
  on the main commit itself.)
 - [ ] No open PR is intended for this beta but still unmerged (or consciously cut).
-- [ ] Working tree clean; you are on `main` at the exact commit you intend to tag.
+- [ ] You are tagging the release's own line
+ ([releasing.md → Release lines](releasing.md#release-lines)): `main` for a
+ minor's first beta, `release/X.Y` for its stable, a re-soak beta or a patch.
+ For those, the line's last commits are only cherry-picks of fixes that meet
+ the promotion bar, and the release's prep PR merged into that branch.
+- [ ] Every fix a lower-ranked stable shipped from another line is on this
+ line, or named on a `Not carried:` line of the tag message (or of a release
+ tag ranked between them) with the reason. `meta` refuses the tag otherwise.
+- [ ] `release_lines.py check` passes on the local tag before you push it
+ ([What `meta` enforces](releasing.md#what-meta-enforces)); after the push, a
+ refusal means deleting and re-pushing the tag (a recovery's refusal means
+ abandoning the version instead).
+- [ ] A stable promoting a re-soak (`vX.Y.1` after `vX.Y.1-beta`): the draft's
+ notes carry `X.Y.0`'s section too, under "Also in X.Y.1".
+- [ ] Working tree clean; you are on the line at the exact commit you intend to tag.
 
 ## 1. Version & metadata (Gate)
 - [ ] Inputs are decided and recorded: beta status and valid no-leading-zero
  `X.Y.Z`. The only tags are `vX.Y.Z-beta` and `vX.Y.Z`; the selected tag
- determines channel and prerelease status. If `main` has moved the schema
- or the taxonomy since the last tag, that tag is not a stable
- promotion of the last beta: a release with a schema or taxonomy change gets
- a full beta soak first ([releasing.md](releasing.md#release-cadence)), so it
- is a new `X.Y`'s beta. The tooling does not check this.
+ determines channel and prerelease status. A release with a schema or
+ taxonomy change gets a full beta soak first
+ ([releasing.md](releasing.md#release-cadence)), so it is a new `X.Y`'s beta.
+ The tooling refuses a stable whose schema differs from the beta it promotes,
+ and a stable cut anywhere but its line; it does not check the taxonomy.
 - [ ] `app/pubspec.yaml` and `kAppVersion` are both exactly `X.Y.Z`, with no
  build metadata or prerelease suffix. The workflow rejects any other pubspec
  format or a tag whose core differs. (The repo-root `pubspec.yaml` is the
@@ -47,7 +61,10 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
  manifest, any hardcoded constant).
 - [ ] `kCompendiumSchemaVersion` matches the schema actually shipped; if it moved
  since the last tag, a migration + migration test exists for every step.
- (Never bump schema in a patch release; `check_changelog_promoted.py` refuses it.)
+ (Never bump schema in a stable patch release; `check_changelog_promoted.py`
+ refuses it. A re-soak beta may; its new version must become `main`'s, and
+ `meta` refuses `main`'s next release until it has:
+ [Release lines](releasing.md#release-lines), "Re-soak".)
 - [ ] If `kCompendiumSchemaVersion`, `contraTaxonomyVersion` or
  `danceLinkVersion` moved since the versioned CHANGELOG section was last
  compiled, that section has a **Data / Migrations** entry stating old → new
@@ -166,7 +183,9 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
 - [ ] Athenaeum server deployed **before** any client shipped — the
  `deploy_server` job (`release-server` approval) succeeded on **that tag's**
  run, ahead of `publish_mobile` and `pages`; it builds the tagged commit as
- `callers-compendium-athenaeum:<version>` and waits for `/heartbeat`. It
+ `callers-compendium-athenaeum:<version>` and waits for `/heartbeat`. For a
+ release on an older line while a newer release's server runs, it succeeds
+ without deploying, and only if this release changes no server. It
  deploys the hosted server only: if this release's registry adds a shareable
  settings key, key prefix, record field or record kind, the release notes'
  Data / Migrations tells people who run their own sync server to update it
@@ -189,8 +208,9 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
  private-key PEM) MUST be provisioned; its absence fails publication. Confirm
  `Sign refreshed manifests` ran and each published manifest has its matching
  current `.sig` — no changed manifest may retain a stale signature. A stable
- refreshes signed `stable.json` **and** `beta.json`; a beta refreshes signed
- `beta.json` only. Then verify a real client accepts the signed update
+ refreshes signed `stable.json` **and** `beta.json`, or `stable.json` alone
+ while a published beta outranks it (a patch on an older line); a beta
+ refreshes signed `beta.json` only. Then verify a real client accepts the signed update
  end-to-end. See
  [releasing.md → Signing the update manifest](releasing.md#signing-the-update-manifest-ed25519-issue-431).
 - [ ] **`pages-sig-gate` is green (Gate — issues #759, #810).**
@@ -352,6 +372,18 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
  (catches broken uploads).
 
 ## 10. Post-release
+- [ ] A release tagged on a `release/X.Y` line has its changelog carried to
+  `main` by a `docs(release): forward-port vX.Y.Z changelog` PR
+  ([releasing.md](releasing.md#forward-port-the-changelog-to-main)).
+- [ ] When a minor's first stable ships, the previous `release/X.Y` line is
+  retired: nothing more is cut from it.
+- [ ] A re-soak beta that raised the schema to `N` while `main`'s vNext held
+  other work as `N`: `main` makes its `N` exactly the line's and moves its own
+  work to `N+1` before its next release (`meta` refuses that release until
+  then).
+- [ ] Every live `release/X.Y` line's `.github/workflows/claude-code-review.yml`
+  matches `main`'s, or PRs into that line go unreviewed while the check passes
+  ([releasing.md](releasing.md#pipeline-changes-reach-a-line-only-by-cherry-pick)).
 - [ ] Open PRs that amend an unreleased version (vNext of the schema, a
   taxonomy, the wire format or the dance link format) now amend a shipped
   one, if this tag carries that number. Tell each author to rebase into a

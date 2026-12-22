@@ -345,6 +345,122 @@ def main() -> int:
         res = repo.run("HEAD~1", "HEAD", "--tag", "v2.0.0")
         check("--tag overrides the selection", res.returncode == 1 and "v2.0.0" in res.stdout, f"exit={res.returncode} {res.stdout}")
 
+    # ---- release lines (docs/dev/releasing.md#release-lines) ----------------
+    # main carries the next minor while release/1.0 ships patches, so the newest
+    # tag by date can be an older line's patch. A format value counts as shipped
+    # once any release carried it; a PR into a release branch (--branch) is
+    # judged against that line's own releases.
+
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Repo(Path(tmp))
+        repo.set_versions(5, 39, 1)
+        repo.commit("1.0 release")
+        repo.tag("v1.0.0")
+        repo._git("branch", "release/1.0")
+        repo.set_versions(6, 39, 1)
+        repo.commit("1.1 work")
+        repo.tag("v1.1.0-beta")
+        repo._git("branch", "release/1.1")
+        repo.commit("main base")
+        repo.set_versions(7, 39, 1)
+        repo.commit("main head: the first schema bump after v1.1.0-beta")
+        repo._git("branch", "pr-main")
+
+        # The first PR into release/1.0 has the branch point as its base, which
+        # main's later tags contain; only --branch tells the two lines apart.
+        repo._git("checkout", "-q", "-b", "pr-1.0-migration", "release/1.0")
+        repo.set_versions(6, 39, 1)
+        repo.commit("cherry-pick: main's schema 6 migration onto 1.0")
+        print("release lines: a PR into release/1.0 at its branch point:")
+        res = repo.run("HEAD~1", "HEAD", "--branch", "release/1.0")
+        check(
+            "is judged against the line's own release",
+            res.returncode == 0 and "first bump after release v1.0.0" in res.stdout,
+            f"exit={res.returncode} {res.stdout}",
+        )
+        res = repo.run("HEAD~1", "HEAD")
+        check(
+            "without --branch it is behind main's beta",
+            res.returncode == 2 and "behind the release" in res.stdout,
+            f"exit={res.returncode} {res.stdout}",
+        )
+        res = repo.run("HEAD~1", "HEAD", "--branch", "feature/x")
+        check(
+            "a branch that is not a release line gets main's rules",
+            res.returncode == 2 and "behind the release" in res.stdout,
+            f"exit={res.returncode} {res.stdout}",
+        )
+
+        repo._git("checkout", "-q", "release/1.0")
+        (repo.root / "fix.txt").write_text("1.0 fix\n", encoding="utf-8")
+        repo.commit("1.0 fix")
+        repo.tag("v1.0.1")
+        repo.commit("1.0 base")
+        repo.commit("1.0 head: an unrelated cherry-pick")
+        repo._git("branch", "pr-1.0")
+        print("release lines: an older line's patch is the newest tag:")
+        res = repo.run("pr-main~1", "pr-main")
+        check(
+            "main's first bump after the newer minor's beta passes",
+            res.returncode == 0 and "v1.1.0-beta" in res.stdout,
+            f"exit={res.returncode} {res.stdout}",
+        )
+        res = repo.run("pr-1.0~1", "pr-1.0", "--branch", "release/1.0")
+        check(
+            "a PR into the older line is judged against that line",
+            res.returncode == 0 and "v1.0.1" in res.stdout,
+            f"exit={res.returncode} {res.stdout}",
+        )
+        repo._git("checkout", "-q", "-b", "pr-1.0-vnext", "pr-1.0")
+        repo.set_versions(5, 40, 1)
+        repo.commit("1.0: taxonomy 40 is the line's vNext")
+        repo.set_versions(5, 41, 1)
+        repo.commit("1.0: a second taxonomy bump on the line")
+        res = repo.run("HEAD~1", "HEAD", "--branch", "release/1.0")
+        check(
+            "the line's own vNext is still enforced",
+            res.returncode == 1 and "contraTaxonomyVersion 40 -> 41" in res.stdout,
+            f"exit={res.returncode} {res.stdout}",
+        )
+
+        # A re-soak cherry-pick ships main's vNext on the beta line; main must
+        # then treat it as shipped even though no tag on main carries it.
+        repo._git("checkout", "-q", "-b", "main-vnext", "pr-main~1")
+        repo.set_versions(7, 39, 1)
+        repo.commit("main: schema 7 is vNext")
+        repo._git("checkout", "-q", "release/1.1")
+        repo.set_versions(7, 39, 1)
+        repo.commit("cherry-pick: schema 7 onto the beta line")
+        repo.tag("v1.1.1-beta")
+        repo._git("checkout", "-q", "release/1.0")
+        (repo.root / "fix.txt").write_text("another 1.0 fix\n", encoding="utf-8")
+        repo.commit("another 1.0 fix")
+        repo.tag("v1.0.2")
+        repo._git("checkout", "-q", "main-vnext")
+        repo.set_versions(8, 39, 1)
+        repo.commit("main: schema 8")
+        print("release lines: main's vNext shipped from a release branch:")
+        res = repo.run("HEAD~1", "HEAD")
+        check(
+            "the first bump after the cherry-picked release passes",
+            res.returncode == 0 and "first bump after release v1.1.1-beta" in res.stdout,
+            f"exit={res.returncode} {res.stdout}",
+        )
+        res = repo.run("HEAD~1", "HEAD", "--branch", "main")
+        check("--branch main is main's rules", res.returncode == 0, f"exit={res.returncode} {res.stdout}")
+        check("--branch without a value exits 2", repo.run("HEAD", "--branch").returncode == 2)
+
+        # Last, because it ships a value main lacks: a later patch on the line
+        # that the PR's base does not contain shows the base to be behind.
+        repo._git("tag", "-a", "v1.0.3", "-m", "v1.0.3", "pr-1.0-vnext~1")
+        print("release lines: a base behind its own line:")
+        res = repo.run("pr-1.0", "pr-1.0", "--branch", "release/1.0")
+        check(
+            "exits 2, naming the line's newer patch",
+            res.returncode == 2 and "behind the release" in res.stdout and "v1.0.3" in res.stdout,
+            f"exit={res.returncode} {res.stdout}",
+        )
+
     if FAILURES:
         print(f"\n{len(FAILURES)} FAILED:")
         for failure in FAILURES:

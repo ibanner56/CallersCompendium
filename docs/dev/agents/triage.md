@@ -9,9 +9,11 @@ the report in more words.
   frequently disproves the claim it was offered for, or turns out to be a
   different defect than the one described. Check it first; a fix scoped around a
   wrong example fixes nothing.
-- **Check whether it is already fixed but unreleased.** Compare the fix's merge
-  date against the newest release tag. A user on the last build reports things
-  `main` resolved weeks ago, and that reads as a live defect until someone looks.
+- **Check whether it is already fixed but unreleased.** `git tag --contains
+  <fix-sha>` lists the releases that carry it; a cherry-pick onto a
+  `release/X.Y` line is another commit, whose message names the fix's SHA. A
+  user on the last build reports things `main` resolved weeks ago, and that
+  reads as a live defect until someone looks.
 - **Say whether it is live or latent, and why.** "Reachable today by ordinary
   use" and "unreachable because an unrelated guard happens to hold" are different
   issues with different priorities. When a hazard is closed only incidentally,
