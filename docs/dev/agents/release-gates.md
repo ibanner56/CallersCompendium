@@ -12,8 +12,10 @@ Each one releases exactly one gate and leaves the next standing: publishing
 sits two steps past the tag push, and the standing risk at every gate is a
 session reading "go" as "go to the end".
 
-In the commands, `<TAG>`, `<PR>`, `<SHA>`, `<CODENAME>`, `<RUN_ID>` and
-`<LINE>` stand for the run's own derived values. `<SHA>` is the commit the
+In the commands, `<TAG>`, `<PR>`, `<HEAD_SHA>`, `<SHA>`, `<CODENAME>`,
+`<RUN_ID>` and `<LINE>` stand for the run's own derived values. `<HEAD_SHA>`
+is the release pull request's head commit, read under Gate 1 before its review
+gates run. `<SHA>` is the commit the
 release pull request's squash merge created, which the tag points at. `<LINE>`
 is the release's line: `main` for a minor's first beta, `release/X.Y` for a
 stable promotion, a re-soak beta or a patch
@@ -57,9 +59,9 @@ from the tag.
 /release-gate                 Report where the release stands and offer the next gate.
                               Nothing is released until you reply "yes".
 /release-gate help            Show this help.
-/release-gate merge           Gate 1: squash-merge the release-prep PR into its line,
-                              then create and verify the LOCAL annotated tag. Stops
-                              before pushing it.
+/release-gate merge           Gate 1: squash-merge the release-prep PR into its line
+                              if its review gates pass, then create and verify the
+                              LOCAL annotated tag. Stops before pushing it.
 /release-gate tag             Gate 2: push the tag and find the release run. For a
                               minor's first beta, also create its release/X.Y line at
                               the tagged commit once meta is green. Reports the
@@ -116,7 +118,7 @@ Cherry-picks onto a release/X.Y line are yours too.
 
    | state | next gate |
    |---|---|
-   | release pull request open, every check finished, a Claude review on the head | `merge` |
+   | release pull request open, and `check_pr_review_gates.py all` passes on its head | `merge` |
    | pull request merged, no local tag at its merge commit | `merge` (only its tag step is left) |
    | local tag verified at the merge commit, tag not on the remote | `tag` |
    | a minor's first beta: tag pushed, `meta` green, its line not on the remote | `tag` (only its line step is left) |
@@ -125,8 +127,10 @@ Cherry-picks onto a release/X.Y line are yours too.
    | release published, nothing above left | none; mention `store-notes` |
 
    If the state is anywhere else, there is no gate to offer: say what is being
-   waited on and stop. Examples: checks or the review still pending, the run
-   waiting for an environment approval, a job red, the tag missing or wrong. If
+   waited on and stop. Examples: checks or the review still pending, a review
+   gate failing on the release pull request (say which: the session does not
+   merge it), the run waiting for an environment approval, a job red, the tag
+   missing or wrong. If
    the evidence shows that the remote tag needs replacing, say so and point to
    `/release-gate retag`. Never offer the recovery gate through this mode.
 4. If there is a next gate, ask exactly:
@@ -151,20 +155,31 @@ the tag-push and publish gates still stand.
 Resuming: if the pull request is already merged, by this gate earlier or by me
 by hand, do not merge anything. Carry on from the merge commit below.
 
-Before merging, re-run and paste:
+Before merging, re-run and paste, in this order:
 
 ```
-python3 tools/ci/check_pr_review_gates.py all <PR> --reviewer claude --closes
 gh pr view <PR> --json headRefOid,baseRefName,mergeable,labels,author --jq '{head: .headRefOid, base: .baseRefName, mergeable, labels: [.labels[].name], author: .author.login}'
+python3 tools/ci/check_pr_review_gates.py all <PR> --reviewer claude --closes; echo "exit=$?"
 ```
 
-`base` must be <LINE>. If the gate fails for a reason you have not already
-reported to me, or the head moved since the last Claude review, stop and tell
-me. Otherwise merge with squash (the only method this repo allows):
+`base` must be <LINE>. `<HEAD_SHA>` below is the `head` the first command
+prints: read it before the gates run, so that a push at any moment after it
+fails the merge. Merge only if the second prints `exit=0`, which it does only
+when every gate passed. If it prints anything else (`1`, a gate failed; `2`,
+one could not be answered), do not merge, whatever you reported to me before:
+paste the output, say which gate, and stop. What happens to a pull request the
+gates fail is mine to decide, and if I merge it I do so by hand; releasing
+this gate again then carries on from its merge commit. Otherwise merge with
+squash (the only method this repo allows), naming that head:
 
 ```
-gh pr merge <PR> --squash
+gh pr merge <PR> --squash --match-head-commit <HEAD_SHA>
 ```
+
+If you have to merge by another route, pass the same head to it;
+[merging.md](merging.md#merging-as-an-agent) names the field. If the merge is
+refused, paste the error and stop. Do not read the head again and retry: a
+head that moved has not passed the gates.
 
 Then take the tag target from the merge itself. The squash creates a new
 commit, which is neither the pull request's head nor any SHA you resolved
@@ -463,9 +478,11 @@ Every value the session reports is re-derivable in one command.
   (`gh api repos/ibanner56/CallersCompendium/pulls/<PR>/reviews --jq '.[] | {user: .user.login, commit_id, state}'`).
   For a pull request into a `release/X.Y` line, that line's
   `.github/workflows/claude-code-review.yml` matches `main`'s, or no review ran
-  whatever the check says. [merging.md](merging.md#merging-as-an-agent) has a
-  pull request whose `findings` gate fails merged by you, by hand; releasing
-  this gate with that check red has the session merge it instead.
+  whatever the check says. The session merges only when
+  `check_pr_review_gates.py all` passes on the head. If it fails and you decide
+  to merge anyway, merge by hand, as
+  [merging.md](merging.md#merging-as-an-agent) has it for a failed `findings`
+  gate, then release this gate and the session resumes at the tag.
 - **Before Gate 2:** the local tag's SHA is the release pull request's merge
   commit, which is on `origin/<LINE>` (on a `release/X.Y` line, its tip); the
   annotation has exactly one codename line; `git ls-remote --tags origin <TAG>`

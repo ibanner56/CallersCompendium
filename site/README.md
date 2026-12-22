@@ -76,8 +76,8 @@ the offline in-app reader, and this site.
 
 Why pre-rendered? `gh-pages` carries a `.nojekyll` marker so the update
 manifests serve verbatim — which also means Jekyll won't render Markdown for us.
-The renderer is stdlib-only (no `pip install` in the Pages job, no third-party
-JS or CSS on the site), escapes everything, and allow-lists link targets.
+The renderer is stdlib-only (no third-party JS or CSS on the site), escapes
+everything, and allow-lists link targets.
 
 The build stages a **complete site** — the contents of `site/` plus the rendered
 `guide/` tree — into `build/site`, and that directory is what gets published:
