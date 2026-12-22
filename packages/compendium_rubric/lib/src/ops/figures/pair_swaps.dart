@@ -87,7 +87,10 @@ final class RollAway extends Operation {
           1 => true,
           // At an end the shadow wraps round to the neighbour (user-ruled
           // 2026-11-22, `whoMatches`).
-          0 => atAnEnd(pair.a) && atAnEnd(pair.b),
+          0 =>
+            pair.a.coupleIndex != pair.b.coupleIndex &&
+                atAnEnd(pair.a) &&
+                atAnEnd(pair.b),
           _ => false,
         };
     if (pairs.isEmpty || !pairs.every(firstShadows)) return null;

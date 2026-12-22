@@ -1345,7 +1345,10 @@ BridgedDance bridgeCoreDance(
                       'ender': 'allemande',
                     if (_twoLegWeaveNote(figures[index]) &&
                         (index == diagonalAt ||
-                            (figures[index].progression && rounds >= 2)))
+                            (figures[index].progression &&
+                                rounds >= 2 &&
+                                figures.where((f) => f.progression).length ==
+                                    1)))
                       'places': 2,
                     if (_hallBackwards(figures[index])) 'facing': 'backward',
                     'endFacing':

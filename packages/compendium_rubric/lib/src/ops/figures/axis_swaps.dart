@@ -430,9 +430,11 @@ final class ZigZag extends Operation {
 }
 
 /// One pass of a two-place [ZigZag] danced as the progression: the couples
-/// weave past the couple they face, into the next grouping. Like a slide
-/// along the set, the pass is its own progression ([isItsOwnProgression]):
-/// the first pass sends the end rows out and the second, danced on the
+/// weave past the couple they face, into the next grouping, each with its
+/// own change-over. Outside a Becket set each pass is the one-place weave,
+/// so a two-place weave dances as two flagged one-place weaves do. In a
+/// Becket set the first pass sends the end rows out, the dancers there
+/// trading sides as they turn back in, and the second, danced on the
 /// shifted bands, brings them back in.
 final class _ZigZagPass extends Operation {
   const _ZigZagPass(this.weave, {required this.second});
@@ -449,14 +451,36 @@ final class _ZigZagPass extends Operation {
   @override
   bool get progressionEligible => true;
 
+  /// The pass's own displacement is the progression, so it is never held
+  /// for a later figure: each pass has its change-over.
   @override
   bool get isItsOwnProgression => true;
 
+  /// The one-place weave this pass is.
+  ZigZag get _one => ZigZag(who: weave.who, turn: weave.turn);
+
   @override
   Result<Formation, OpError> perform(Formation formation) {
-    final bands = isShiftedBandPhase(formation) == second
-        ? formation
-        : toggleBandPhase(formation);
+    if (!formation.type.couplesShareColumn) {
+      return _one.perform(formation);
+    }
+    // In a Becket set the first pass is built from the aligned bands, as
+    // Weaving Together dances it; one handed the shifted bands has no worked
+    // example and is refused rather than guessed (agent's call). The second
+    // pass is danced on the bands the first left shifted, which the
+    // change-over between them may have brought back in.
+    if (!second && isShiftedBandPhase(formation)) {
+      return const Err(
+        OpError(
+          ErrorKind.unsupportedParam,
+          'a two-place zig_zag in a Becket set from the shifted bands (a '
+          'couple out at an end) is deferred: no worked example pins it',
+        ),
+      );
+    }
+    final bands = second && !isShiftedBandPhase(formation)
+        ? toggleBandPhase(formation)
+        : formation;
     final passed = toggleBandPhase(reflectBands(bands, rows: true));
     return Ok(second ? passed : _crossAtEnds(passed));
   }

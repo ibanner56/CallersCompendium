@@ -1206,11 +1206,30 @@ Dance _parseDance(Map<String, Object?> record) {
   }
 
   final warnings = <Warning>[];
+  final success = _parseSuccess(record['progression']);
+  final figures = _parseFigures(record['figures']);
+  // A two-place weave is two progressions, so a dance that progresses once
+  // cannot spend one on it: deferred, as it was before the weave was built
+  // (agent's call).
+  if (success case ProgressionCriterion(count: < 2)) {
+    for (final (index, figure) in figures.indexed) {
+      if (figure.operation case ZigZag(places: 2)) {
+        throw _ParseFailure(
+          DanceParseError(
+            'zig_zag of two places is two progressions, and this dance '
+            'progresses once; deferred',
+            path: 'figures[$index].params.places',
+            deferred: true,
+          ),
+        );
+      }
+    }
+  }
   return Dance(
     name: record['title'] is String ? record['title']! as String : '',
     formation: _parseFormation(record['formation'], warnings),
-    success: _parseSuccess(record['progression']),
-    figures: _parseFigures(record['figures']),
+    success: success,
+    figures: figures,
     warnings: warnings,
   );
 }
@@ -1444,8 +1463,8 @@ OperationInvocation _parseFigureAt(Object? raw, String path) {
   if (operation is ZigZag && operation.places == 2 && progression != true) {
     throw _ParseFailure(
       DanceParseError(
-        'zig_zag of two places is built only as the progression; one that is '
-        'not the progression is deferred',
+        'zig_zag of two places is built only as a top-level figure flagged as '
+        'the progression; any other is deferred',
         path: '$path.params.places',
         deferred: true,
       ),
