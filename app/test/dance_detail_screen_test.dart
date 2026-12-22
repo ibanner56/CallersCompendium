@@ -394,6 +394,40 @@ void main() {
       expect(inSheet('A2: do that thing'), findsOneWidget);
     });
 
+    testWidgets('drops the marks of free text inside a sequence too', (
+      tester,
+    ) async {
+      choreographyCheckRunner = (dance) async => verifyDance(dance);
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        contra().copyWith(
+          figures: [
+            Figure.sequence(
+              figures: [
+                Figure(move: 'swing', params: const {'who': 'partners'}),
+                Figure(
+                  move: 'custom',
+                  params: const {'text': 'do *that* thing'},
+                ),
+              ],
+              beats: 16,
+            ),
+          ],
+        ),
+      );
+      await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
+      await tester.tap(strip);
+      await tester.pumpAndSettle();
+      final sheet = find.byKey(const ValueKey('choreography-check-sheet'));
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.text('A1: partner swing and do that thing'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('is a strip across the bottom of the details card, and '
         'nothing under the Figures heading', (tester) async {
       final repos = openTestRepositories();

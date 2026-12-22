@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:compendium_core/compendium_core.dart' show Dance, Dialect;
+import 'package:compendium_core/compendium_core.dart'
+    show Dance, Dialect, ParseQuality;
 import 'package:compendium_rubric/compendium_rubric.dart'
     show
         CannotCheckReason,
@@ -52,8 +53,9 @@ String? describeCheckedFigure(
     dialect,
   );
   final text = capitalizeFirstLetter(
-    // Free text may carry bold and underline marks; the sheet draws none.
-    section.figure.isCustom
+    // Free text, a line's own or a part's, may carry bold and underline
+    // marks; the sheet draws none.
+    ParseQuality.ofFigures([section.figure]).customFigures > 0
         ? emphasisPlainText(substitutedEmphasisSpans(summary, (words) => words))
         : summary,
     capitalize: CapitalizeFiguresScope.of(context),
