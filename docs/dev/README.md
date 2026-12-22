@@ -29,7 +29,7 @@ rendering.
 | What changed in taxonomy vN / schema vN / wire vN / dance link vN? | the version histories in [`figure-taxonomy.md`](../design/figure-taxonomy.md#taxonomy-version-history) (contra, and ECD and square under it; [dance links](../design/figure-taxonomy.md#dance-link-versions) further on), [`storage.md`](../design/storage.md#schema-version-history) and [`sync-spec.md`](../design/sync-spec.md#wire-version-history) — a bump appends its entry there in the same PR |
 | How does search work? | [`docs/design/search.md`](../design/search.md) |
 | What may a field do — can it be exported? | the registry: `packages/compendium_core/lib/src/privacy/field_registry.dart` |
-| How do I cut a release? | [`releasing.md`](releasing.md) (steps), [agents/releasing.md](agents/releasing.md) (hazards), [`release-checklist.md`](release-checklist.md) |
+| How do I cut a release? | [`releasing.md`](releasing.md) (steps), [agents/releasing.md](agents/releasing.md) (hazards), [`release-checklist.md`](release-checklist.md). An agent session runs it with `/cut-release` ([agents/release-run.md](agents/release-run.md)); the maintainer releases each gate with `/release-gate` ([agents/release-gates.md](agents/release-gates.md)) |
 | Which branch does a beta, stable or patch ship from, and what may be cherry-picked onto it? | [`releasing.md` § Release lines](releasing.md#release-lines) |
 | How do I record a pending release note? | [`changelog.d/README.md`](../../changelog.d/README.md) — add one JSON fragment, not a shared CHANGELOG edit |
 | How does localization work? | [`localization.md`](localization.md) |
