@@ -1702,6 +1702,125 @@ Limits:
   someone into that centre cell, or moves the joining dancer, makes the `meanwhile` refuse, as
   two parts moving one dancer always do. The corpus has no such dance.
 
+#### 10.2.5 A Becket couple goes round the end in the lines
+
+*(Hudson, 2026-12-22, on the dances that end with every couple in its place and some couples
+holding the wrong number (§10.17), chose to fix each route by which a number goes wrong where
+it happens. This rule, what it reads, and every limit below are the agent's calls.)*
+
+In Becket a couple's number is the line it stands in (§10.2.2), and a couple changes line by
+going round an end. §10.2 gives it the new number when it stands **across the end row**. But
+a Becket dance that progresses on diagonal chains can take a couple round the end without
+its ever standing there. In Composition 95 (Caller's Box #14639, a Becket CW Double) each
+role chains on the left diagonal in turn, and the dancer at the end of a line with nobody on
+that diagonal stays. When the couples next stand whole in the lines, every couple but the
+one at each end has changed lines, and that one stands in **the line its number does not
+name**; the right and left through that follows takes it across, round the corner. No whole
+couple stood at an end, so the progression was held (§10.2.1) and never finished, and the
+dance ended with every couple in its place and those two holding the wrong number.
+
+**Rule: while a progression is held, a couple that has gone round an end in the lines takes
+the number of the line it has joined.** It is read off the set after each figure, the
+flagged figure's own included (`becketCouplesRoundTheEnds`):
+
+- Only a hands four standing **as two couples in the lines** is read: each side line holds
+  both partners of one couple, and nobody else stands in its two rows.
+- A hands four whose two couples hold different numbers says which number each line holds.
+  When no hands four does, or two of them disagree, nothing is read.
+- From each end inward, a hands four whose two couples hold the **same** number, and that
+  number is the one that runs off this end (§10.2.2's table), holds a couple that has gone
+  round: the one standing in the line that number does not belong to. It takes the end's
+  number. The walk goes on to the next hands four while the same holds there, as it does when
+  a Quadruple dance has taken two couples round, and stops at the first hands four of any
+  other kind. A couple waiting out across the end is passed over: it belongs to no hands four.
+
+Only numbers are written, and only for whole couples, so the couple-number invariant of
+§10.2.1 holds. Nobody moves or turns, nobody is sent out or brought in, and the hands fours
+stay where they are: a couple that has gone round the corner in the lines is already dancing
+in its new hands four. **The held progression is left as it was.** It still finishes on the
+first later unflagged figure that leaves a whole couple at an end, and is still reported with
+`heldProgressionUnfinished` when none does.
+
+**Last resort: the numbers as danced.** A couple's number is read by the figures that follow:
+it says who is whose neighbour in a hands four, and whether the check that a distance-named
+figure's couples started that distance apart (`crossHandsFourRefusal`) is made there (§10.17).
+So a right number can make a figure refuse that the wrong one let through. Whenever this rule
+renumbered a couple and the dance did not compile, `compile` runs the whole dance once more
+with such couples keeping the numbers they had (`withEndNumbersAsDanced`), and keeps that run
+only if the dance then compiles. That run is the compile as it was before this rule, so the
+rule costs no dance that compiled. It comes after every other retry and last resort, raises no
+warning, and is made even where the whole-dance retries are switched off, so that it holds at
+every step of an importer's ladder of readings. When the dance fails both ways it has been
+compiled twice, and the failure reported is the one with the couples renumbered, which is what
+a step-by-step trace shows. Only a result is tried again: an engine error thrown in the first
+run is not caught.
+
+Bubba's Dance #2 (Caller's Box #1565), with its two progressions marked on the second circle
+and the partner swing, compiles only this way. With the couple round each end renumbered, its
+pass through across with the third neighbours is refused. The distance check skips a hands
+four that is not two 1s and two 2s (§10.17), so it was made there only once the numbers were
+right, and it does not count a couple that has gone round the corner of the set as the
+distance on that it is. Chain Bridge (#14932), with two progressions marked on its opening
+chains and the third on either of its last two figures, is refused the same way at its
+fourth-neighbour roll away. Both point at one gap, still open: a distance-named figure in a
+Becket set cannot yet count its neighbours round the corner.
+
+Limits, each the *agent's call*:
+
+- **Becket only** (`FormationType.couplesShareColumn`). Elsewhere a number names a row of the
+  hands four, not a line, and a hands four of two same-numbered couples in the lines says
+  nothing about an end.
+- **Only while a progression is held.** A hold is the engine's own record that a progression
+  was danced with no couple changed over at an end. Where no progression is held, the numbers
+  are the ones the dance started with and the change-overs that ran have written, and this
+  rule does not second guess them. A couple can still end with the wrong number that way;
+  those dances are left as they are (below).
+- **It reads where a couple stands, not where it has been.** Only the number that runs off an
+  end is read there, so a couple taken round an end and brought back again within one hold
+  keeps the number it was given on the way out, where before this rule it kept its own. No
+  corpus dance does this; a hand-built one (long lines flagged, then each role chaining on
+  the left diagonal twice) does.
+- **A hold given up is not a hold.** A progression that a later flagged figure overtook
+  (§10.2.1) no longer arms the rule: that figure ran its own change-over.
+- **No hold is finished by it.** A first version finished every held progression when it
+  renumbered a couple, on the thought that the trip round the end *is* the change-over. It is
+  not always: where an unflagged figure takes a couple round an end before the flagged one is
+  danced, the change-over that the hold is waiting for is still to come, and finishing the
+  hold early loses it. Plaid Shirts in Tennessee (#14503) with its progression marked on the
+  third figure stopped progressing that way.
+
+Measured on the Caller's Box corpus (`status.md` has the figures): no dance is gained and
+none is lost. Of the 27 dances that compiled only because 1/2 numbers are not judged (§10.17),
+nine now end with every number right: Evil Diane (#236) and its flowier B1 (#14006), Dance
+of the Honeybee (#6054), 3-34 (#6984), Sister Swing (#9734), Three of a Kind (#13706),
+Composition 95 (#14639), Playing Both Angles (#15801) and Happy Jew Queer (#18425). One dance
+that fails fails differently: Erin's Encore (#15071) lands elsewhere where its next-neighbour
+swing was refused.
+
+The corpus run sees each dance only with the progressions the import guessed, and the app
+checks a dance with the progressions its user marked. So the app's own check (`verifyDance`)
+was run as well, with the rule and with the numbers as danced, over every placement of as
+many marks as the dance has progressions, on each Becket CW or CCW record whose figures all
+import as structured figures: 27,133 placements of 2,245 records. The rule renumbered a
+couple in 1,476 of them. No placement that verified stopped verifying and none started to
+(the numbers are not judged, §10.17). Six failing placements, in four records, are reported
+differently: each lands elsewhere where a figure was refused. Marks in any other number were
+not part of this run.
+
+Alternatives measured the same way and not built:
+
+- **Finishing the held progressions with the renumbering** (the first version above) lost 19
+  marked placements in six dances and gained 16 in three.
+- **The rule with no last resort** lost 14 marked placements in three dances: Chain Bridge,
+  Bubba's Dance (#1564) and Bubba's Dance #2.
+- **Reading the set after every figure**, held progression or not, with no last resort: lost
+  35 marked placements in four dances, gained two, and changed how 63 failing placements
+  fail. An earlier trial of a wider reading, the set read at every change-over as well, gave
+  three more dances their numbers on the corpus as imported (Weaving Together, #10865; Family
+  Becket, #16184; 42 minutes of Puffin Pablo, #18906) and lost Chain Bridge there. With the
+  last resort neither would lose a dance. They are left out because they rewrite numbers that
+  a change-over wrote, on the evidence of the hands fours alone.
+
 ### 10.3 Governing rule — where the hands four begin
 
 **A dancer standing out at an end of the set carries that fact as state** — `waitingOut`, held
@@ -2552,8 +2671,9 @@ readings below cost a dance that compiled without them.
   anywhere in the set, the dance compiles with no warning. Facing and waiting out are not
   compared, as the exact match does not compare them. Hudson adds that getting the numbers
   right is still better, "since the inaccuracies point to a gap in our compiler", so such a
-  pass is a lead for compiler work, not a settled reading. Happy Jew Queer, Weaving Together
-  (#10865) and Three of a Kind (#13706) compile this way. The Caller's Box bridge tries every reading first
+  pass is a lead for compiler work, not a settled reading. Weaving Together (#10865) compiles
+  this way. Happy Jew Queer and Three of a Kind (#13706) did until §10.2.5 gave their end
+  couples the right numbers. The Caller's Box bridge tries every reading first
   with only an exact end accepted (`withExactEnds`), and again with this pass only when nothing
   passed and some end was refused for its numbers alone, so a reading
   that matches exactly keeps its progression placement *(agent's call: taking the first reading

@@ -1,0 +1,14 @@
+{
+  "id": "becket-couple-round-the-end",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "For a few Becket dances that progress on diagonal chains and do not pass the dance check, the check now gives a different reason: that the dance does not progress, or a different figure that does not fit. Dances that passed still pass."
+    ]
+  },
+  "rubric": {
+    "changed": [
+      "While a progression is held, a Becket couple that has gone round an end in the lines without standing across the end row takes the number of the line it has joined (`becketCouplesRoundTheEnds`); the held progression is left as it was. When a fold did this and the dance does not compile, `compile` runs it once more with those couples keeping their numbers (`withEndNumbersAsDanced`) and keeps that run if it compiles."
+    ]
+  }
+}

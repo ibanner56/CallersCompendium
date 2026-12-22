@@ -1134,6 +1134,42 @@
 > each dance through as first read, of the 586 lines down the hall whose
 > order a record states, 517 now stand as stated, where 505 did.
 >
+> **A Becket couple that goes round the end in the lines takes its new
+> number (2026-12-22)**: a Becket dance that progresses on diagonal chains
+> can take a couple round an end without its ever standing across the end
+> row. Its progression was then held and never finished, and the couple kept
+> the number of the line it had left; the dance still compiled, because 1/2
+> numbers are not judged (`fundamentals.md` §10.17). Hudson chose to fix each
+> route by which a number goes wrong where it happens. While a progression
+> is held, a Becket couple standing at an end in the line its number does
+> not name now takes that line's number; the held progression itself is left
+> as it was. A dance that then does not compile is compiled once more with
+> those numbers as danced, and that run is kept if it compiles, so the rule
+> costs no dance (`fundamentals.md` §10.2.5; the rule, reading it off the
+> hands fours, only while a progression is held, leaving the hold alone and
+> the last resort are the agent's calls). Measured against `main` at
+> `33710375b`: 5,387 compiled of 6,418 in scope before and after, none
+> gained and none lost; one dance block differs, Erin's Encore (15071),
+> which lands elsewhere where it was refused. With only an exact end
+> accepted for the whole run, 5,360 to 5,369, none lost: of the 27 dances
+> that compile only because numbers are not judged, nine now end with every
+> number right (236, 6054, 6984, 9734, 13706, 14006, 14639, 15801, 18425).
+> The corpus run sees each dance only with the progressions the import
+> guessed, so the app's own check (`verifyDance`) was also run, with the
+> rule and with the numbers as danced, over every placement of as many
+> marks as the dance has progressions, on each Becket CW or CCW record
+> whose figures all import as structured figures: 27,133 placements of
+> 2,245 records, a couple renumbered in 1,476 of them. No placement that
+> verified stopped verifying and none started to; six failing placements in
+> four records (1195, 11013, 6874, 15071) now land elsewhere where a figure
+> was refused. Measured the same way and not built: finishing the held
+> progressions with the renumbering lost 19 verifying placements in six
+> dances; the rule without its last resort lost 14 in three (Chain Bridge,
+> 14932; Bubba's Dance, 1564; Bubba's Dance #2, 1565): in the two traced
+> (14932, 1565) a right number lets the distance check refuse a couple that
+> has gone round the corner of the set; reading the set after every figure,
+> with no last resort, lost 35 in four.
+>
 > **A chain's courtesy turn ends on the side of the pull-by hand
 > (2026-12-02)**: from Hudson's Summer Time Reel note (11551) of 2026-11-25.
 > A chain used to swap the chaining dancers and leave the turners where they

@@ -40,6 +40,15 @@ import 'result.dart';
 /// that brings a whole couple to an end. The progression still counts at the
 /// flagged figure, so the distance sets measure from it.
 ///
+/// While a progression is held in a Becket set, a couple that has gone round
+/// an end in the lines without standing across it takes its new line's
+/// number ([becketCouplesRoundTheEnds], `docs/fundamentals.md` §10.2.5).
+/// Only the number is written: the hold stands, and finishes or is reported
+/// as before. *(Hudson, 2026-12-22, chose to fix each route by which a 1/2
+/// number goes wrong where it happens. Reading it off the hands fours, only
+/// while a progression is held, and leaving the hold alone are the agent's
+/// calls.)* Under [withEndNumbersAsDanced] the couple keeps its number.
+///
 /// Holding applies in **every formation** *(user-ruled 2026-11-23)*: the test
 /// is only whether a whole couple stands at an end, which does not depend on
 /// the formation. The cost is that a flag placed early, sometimes several
@@ -498,6 +507,18 @@ class FigureFold {
           reMarked = true;
           next = finished;
           _held.removeAt(0);
+        }
+      }
+      // While a Becket progression is still held, this figure's own
+      // included, a couple that has gone round an end in the lines without
+      // ever standing across it takes the number of the line it has joined
+      // (§10.2.5). Only its number is written: the hold stands, and is
+      // finished as before, by a whole couple at an end *(agent's call)*.
+      if (_held.isNotEmpty && endNumbersFollowTheLines) {
+        final turned = becketCouplesRoundTheEnds(next);
+        if (turned != null) {
+          noteRoundTheEnd();
+          next = turned;
         }
       }
       _progressions += figure.progressionCount;
