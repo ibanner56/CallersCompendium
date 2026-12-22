@@ -52,8 +52,55 @@ final class RollAway extends Operation {
   bool get keepsShadowPhase => whom == WhoSet.shadows;
 
   @override
-  Result<Formation, OpError> perform(Formation formation) =>
-      Ok(swapPairs(formation, whoPairsInSet(formation, whom)));
+  Result<Formation, OpError> perform(Formation formation) => Ok(
+    swapPairs(formation, [
+      if (whom == WhoSet.shadows && firstShadowsActive) ...[
+        ..._columnPairs(formation),
+        ..._firstShadowsAtEnds(formation),
+      ] else
+        ...whoPairsInSet(formation, whom),
+    ]),
+  );
+
+  /// In each hands four, the lark and robin sharing a side column: the
+  /// shadows a roll away with the first shadows (S1) rolls, read under
+  /// [withFirstShadows] *(agent's call, 2026-12-22, from Hudson's grids for
+  /// Happy Jew Queer, Caller's Box #18425: the roll is within the grouping
+  /// the N3 circle left, and an end row's S1 pair rolls across)*.
+  static List<DancerPair> _columnPairs(Formation formation) => [
+    for (final band in handsFourBands(formation))
+      for (final col in [0, kColumnCount - 1])
+        if ([
+              for (final id in formation.dancers.keys)
+                if (formation.stateOf(id).col == col &&
+                    formation.stateOf(id).row >= band.topRow &&
+                    formation.stateOf(id).row <= band.bottomRow)
+                  id,
+            ]
+            case [final x, final y] when x.role != y.role)
+          (a: x.role == Role.lark ? x : y, b: x.role == Role.lark ? y : x),
+  ];
+
+  /// The first shadows standing alone together in a row outside every hands
+  /// four: a lark and a robin whose couples started one grouping apart.
+  static List<DancerPair> _firstShadowsAtEnds(Formation formation) {
+    final banded = {
+      for (final band in handsFourBands(formation))
+        for (var row = band.topRow; row <= band.bottomRow; row++) row,
+    };
+    final pairs = <DancerPair>[];
+    for (var row = 0; row < formation.rowCount; row++) {
+      if (banded.contains(row)) continue;
+      final here = formation.dancersInRow(row).toList();
+      if (here.length != 2) continue;
+      final lark = here.where((id) => id.role == Role.lark).firstOrNull;
+      final robin = here.where((id) => id.role == Role.robin).firstOrNull;
+      if (lark == null || robin == null) continue;
+      if ((homeGrouping(lark) - homeGrouping(robin)).abs() != 1) continue;
+      pairs.add((a: lark, b: robin));
+    }
+    return pairs;
+  }
 
   @override
   bool operator ==(Object other) =>

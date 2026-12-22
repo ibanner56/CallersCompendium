@@ -8,7 +8,20 @@ part of '../operation.dart';
 /// counter-clockwise (circle right).** `places: 4` is a full turn, and so the
 /// identity — which is exactly what The Baby Rose's closing star is.
 final class Star extends Operation {
-  const Star({required this.hand, required this.places, this.grip});
+  const Star({required this.hand, required this.places, this.grip, this.among});
+
+  /// The neighbours this ring is danced with, when the source names them in
+  /// a note on a figure that names no dancers ("[with N3, shadow S1]"): the
+  /// Caller's Box bridge passes them as the Rubric-only param `among`. The
+  /// ring is then danced in the grouping where they stand together, as a
+  /// figure naming them is.
+  final WhoSet? among;
+
+  @override
+  Iterable<WhoSet?> get dancerSets => [if (ringNotesActive) ?among];
+
+  @override
+  bool get keepsReachedPhase => ringNotesActive && among != null;
 
   /// Which hand is in the centre. This sets the rotation direction.
   final Hand hand;
@@ -37,10 +50,11 @@ final class Star extends Operation {
       other is Star &&
       other.hand == hand &&
       other.places == places &&
-      other.grip == grip;
+      other.grip == grip &&
+      other.among == among;
 
   @override
-  int get hashCode => Object.hash(name, hand, places, grip);
+  int get hashCode => Object.hash(name, hand, places, grip, among);
 
   @override
   String toString() => 'star(${hand.key}, $places)';

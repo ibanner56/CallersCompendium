@@ -308,15 +308,27 @@ enum ZigZagEnder {
 
 /// `zig_zag` — dancers weave along the set, passing an oncoming couple.
 ///
-/// Distance is fixed at a single pass for now, which nets the same permutation
-/// as `pass_through dir:along`. A future `count`/`places` parameter would make
-/// even counts net to zero and odd counts to this swap.
+/// One place nets the same permutation as `pass_through dir:along`.
+///
+/// A weave of **two places** (taxonomy v41, #2705) passes one couple and then
+/// the next. It is built only as the progression, where it is **two
+/// progressions**, danced as two one-place weaves each with its own
+/// change-over ([progressionSteps]), as a diagonal `slice` is. From
+/// Hudson's positioning-sheet note on Weaving Together (Caller's Box #10865,
+/// 2026-12-21): "the double progression is carried on the fig 6 zig zag of 2
+/// places". Spending two progressions on it is that note; building it only
+/// as the progression, and refusing an unflagged one, is the agent's call:
+/// no worked example pins where an unflagged one leaves the set.
 final class ZigZag extends Operation {
   const ZigZag({
     this.who = WhoSet.partners,
     this.turn = Hand.left,
     this.ender = ZigZagEnder.none,
+    this.places = 1,
   });
+
+  /// How many places the weave travels: 1, or 2 as the progression.
+  final int places;
 
   /// Who weaves together. Descriptive; no end-position effect.
   final WhoSet who;
@@ -340,6 +352,22 @@ final class ZigZag extends Operation {
 
   @override
   bool get progressionEligible => true;
+
+  /// A two-place weave is two one-place weaves, and flagged it is two
+  /// progressions (see the class comment).
+  @override
+  List<Operation> get progressionSteps => places == 2
+      ? [_ZigZagPass(this, second: false), _ZigZagPass(this, second: true)]
+      : [this];
+
+  @override
+  OpError? checkPreconditions(Formation formation) => places == 1
+      ? null
+      : const OpError(
+          ErrorKind.unsupportedParam,
+          'a zig_zag of two places is built only as the progression, where it '
+          'is two progressions; one that is not the progression is deferred',
+        );
 
   @override
   Result<Formation, OpError> perform(Formation formation) {
@@ -390,13 +418,73 @@ final class ZigZag extends Operation {
       other is ZigZag &&
       other.who == who &&
       other.turn == turn &&
-      other.ender == ender;
+      other.ender == ender &&
+      other.places == places;
 
   @override
-  int get hashCode => Object.hash(name, who, turn, ender);
+  int get hashCode => Object.hash(name, who, turn, ender, places);
 
   @override
-  String toString() => 'zig_zag(${who.key}, ${turn.key}, ${ender.key})';
+  String toString() =>
+      'zig_zag(${who.key}, ${turn.key}, ${ender.key}, $places)';
+}
+
+/// One pass of a two-place [ZigZag] danced as the progression: the couples
+/// weave past the couple they face, into the next grouping. Like a slide
+/// along the set, the pass is its own progression ([isItsOwnProgression]):
+/// the first pass sends the end rows out and the second, danced on the
+/// shifted bands, brings them back in.
+final class _ZigZagPass extends Operation {
+  const _ZigZagPass(this.weave, {required this.second});
+
+  final ZigZag weave;
+  final bool second;
+
+  @override
+  String get name => weave.name;
+
+  @override
+  Iterable<WhoSet?> get dancerSets => second ? const [] : [weave.who];
+
+  @override
+  bool get progressionEligible => true;
+
+  @override
+  bool get isItsOwnProgression => true;
+
+  @override
+  Result<Formation, OpError> perform(Formation formation) {
+    final bands = isShiftedBandPhase(formation) == second
+        ? formation
+        : toggleBandPhase(formation);
+    final passed = toggleBandPhase(reflectBands(bands, rows: true));
+    return Ok(second ? passed : _crossAtEnds(passed));
+  }
+
+  /// [formation] with the two dancers in each end row, the ones the first
+  /// pass sent out, trading sides as they turn to weave back in.
+  static Formation _crossAtEnds(Formation formation) {
+    final updates = <DancerId, DancerState>{};
+    for (final row in {0, formation.lastRow}) {
+      final ids = formation.dancersInRow(row).toList();
+      if (ids.length != 2) continue;
+      final a = formation.stateOf(ids[0]);
+      final b = formation.stateOf(ids[1]);
+      updates[ids[0]] = a.movedTo(Position(row, b.col));
+      updates[ids[1]] = b.movedTo(Position(row, a.col));
+    }
+    return formation.withUpdates(updates);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _ZigZagPass && other.weave == weave && other.second == second;
+
+  @override
+  int get hashCode => Object.hash(name, weave, second);
+
+  @override
+  String toString() => '$weave pass ${second ? 2 : 1}';
 }
 
 /// `poussette` — two couples join hands and push and pull each other around a

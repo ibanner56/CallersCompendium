@@ -37,7 +37,9 @@ bool whoMatches(Formation formation, DancerId a, DancerId b, WhoSet who) {
     WhoSet.fourthNeighbors =>
       a.coupleIndex != b.coupleIndex &&
           a.role != b.role &&
-          stateA.number != stateB.number,
+          (stateA.number != stateB.number ||
+              (numberlessNeighboursActive &&
+                  _inUnbalancedBand(formation, stateA.row, stateB.row))),
     // Opposite role, different couple, and the SAME number: your partner's
     // counterpart one hands four along. Read from the current numbers, which
     // the end of the set flips (§10.3), so a couple waiting out at an end has
@@ -58,6 +60,38 @@ bool whoMatches(Formation formation, DancerId a, DancerId b, WhoSet who) {
       stateA.number == CoupleNumber.two && stateB.number == CoupleNumber.two,
     WhoSet.everyone => true,
   };
+}
+
+final Object _numberlessNeighboursKey = Object();
+
+/// Runs [body] with neighbours told apart without their numbers in a hands
+/// four whose dancers are not two 1s and two 2s: a pair of opposite roles
+/// from different couples there is any distance's neighbours ([whoMatches]),
+/// and a give and take pairs each taker with the dancer across the set in
+/// their row (`GiveAndTake`). `compile` runs a dance this way last, and keeps
+/// it only if the whole dance then compiles. From Hudson's positioning-sheet
+/// note on Weaving Together (Caller's Box #10865, 2026-12-21): after two
+/// diagonal chains "dancers are directly across from their third neighbors,
+/// and this give and take should be accepted". Making it a last resort is
+/// the agent's call: read on every figure it lost three dances that compile
+/// without it.
+T withNumberlessNeighbours<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_numberlessNeighboursKey: true});
+
+/// Whether neighbours are told apart without their numbers in an unbalanced
+/// hands four ([withNumberlessNeighbours]).
+bool get numberlessNeighboursActive =>
+    Zone.current[_numberlessNeighboursKey] == true;
+
+/// Whether rows [rowA] and [rowB] lie in one hands four whose dancers are not
+/// two 1s and two 2s, so the numbers cannot say who is whose neighbour.
+bool _inUnbalancedBand(Formation formation, int rowA, int rowB) {
+  for (final band in handsFourBands(formation)) {
+    if ({band.topRow, band.bottomRow}.containsAll({rowA, rowB})) {
+      return !_numbersBalanced(formation, band.topRow, band.bottomRow);
+    }
+  }
+  return false;
 }
 
 /// Whether rows [rowA] and [rowB] both lie in the hands four at an end of the set
@@ -466,7 +500,11 @@ OpError? crossHandsFourRefusal(
     );
   }
 
-  for (final band in handsFourBands(shifted)) {
+  final bands = handsFourBands(shifted);
+  for (final band in bands) {
+    if (!_numbersBalanced(shifted, band.topRow, band.bottomRow)) {
+      continue;
+    }
     final pairs = resolveWhoPairs(
       shifted,
       WhoSet.neighbors,
@@ -493,6 +531,22 @@ OpError? crossHandsFourRefusal(
     }
   }
   return null;
+}
+
+/// Whether the dancers active in rows [top]..[bottom] are two 1s and two 2s.
+bool _numbersBalanced(Formation formation, int top, int bottom) {
+  var ones = 0;
+  var twos = 0;
+  for (final id in formation.dancers.keys) {
+    final state = formation.stateOf(id);
+    if (state.row < top || state.row > bottom || state.waitingOut) continue;
+    if (state.number == CoupleNumber.one) {
+      ones++;
+    } else {
+      twos++;
+    }
+  }
+  return ones == 2 && twos == 2;
 }
 
 /// The grouping a couple began the repetition in, fixed by its letter.

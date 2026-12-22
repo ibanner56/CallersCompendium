@@ -883,9 +883,11 @@ void main() {
         expect(dance.figures.single.operation, isA<Petronella>());
       });
 
-      // Taxonomy v41 (#2705): ZigZag performs one place.
+      // Taxonomy v41 (#2705): ZigZag performs one place, or two as the
+      // progression (Hudson's note on Weaving Together, 2026-12-21).
       test(
-        'a zig_zag of more than one place is deferred, not danced as one',
+        'a zig_zag of two places that is not the progression is deferred, '
+        'not danced as one',
         () {
           final error = _parseErr(
             _record('{"move": "zig_zag", "params": {"places": 2}}'),
@@ -895,6 +897,36 @@ void main() {
           expect(error.deferred, isTrue);
         },
       );
+
+      test('a zig_zag of two places as the progression is two progressions', () {
+        final dance = _parseOk(
+          _record(
+            '{"move": "zig_zag", "progression": true, '
+            '"params": {"places": 2}}',
+          ),
+        );
+
+        final weave = dance.figures.single.operation as ZigZag;
+        expect(weave.places, 2);
+        expect(weave.progressionsSpent, 2);
+        expect(weave.progressionSteps, hasLength(2));
+      });
+
+      test('a zig_zag of three places, or two with an ender, is deferred', () {
+        for (final params in [
+          '{"places": 3}',
+          '{"places": 2, "ender": "allemande"}',
+        ]) {
+          final error = _parseErr(
+            _record(
+              '{"move": "zig_zag", "progression": true, "params": $params}',
+            ),
+          );
+
+          expect(error.path, 'figures[0].params.places', reason: params);
+          expect(error.deferred, isTrue, reason: params);
+        }
+      });
 
       // #2919: half a place, a veer, is one slide and no zag, which ZigZag
       // does not perform either. Deferred, not rejected as malformed.

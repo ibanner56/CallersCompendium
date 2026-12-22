@@ -349,6 +349,7 @@ Operation _buildCircle(_Params p) {
     places: _statedPlaces(p, 'circle', 3),
     singleFile: p.boolOr(['singleFile'], false),
     eighths: p.optionalInt(['eighths']),
+    among: p.optionalEnum(['among'], WhoSet.fromWhoKey),
   );
 }
 
@@ -364,6 +365,7 @@ Operation _buildStar(_Params p) {
       null || 'none' => null,
       final String grip => grip,
     },
+    among: p.optionalEnum(['among'], WhoSet.fromWhoKey),
   );
 }
 
@@ -394,7 +396,10 @@ Operation _buildPetronella(_Params p) {
       deferred: true,
     );
   }
-  return Petronella(balance: p.boolOr(['balance'], true));
+  return Petronella(
+    balance: p.boolOr(['balance'], true),
+    among: p.optionalEnum(['among'], WhoSet.fromWhoKey),
+  );
 }
 
 Operation _buildSwing(_Params p) => Swing(
@@ -876,8 +881,8 @@ Operation _buildPassThrough(_Params p) {
 
 Operation _buildZigZag(_Params p) {
   // Taxonomy v41 (#2705): a weave may travel more than one place. [ZigZag]
-  // performs one, so a longer one is deferred rather than compiled as a
-  // shorter weave. `destination` only names who the weave meets; it is read
+  // performs one, or two as the progression, so a longer one is deferred
+  // rather than compiled as a shorter weave. `destination` only names who the weave meets; it is read
   // as the progression by `callersbox_source.dart`, not here.
   //
   // Half a place (#2919), a veer, is one slide and no zag, which [ZigZag]
@@ -890,20 +895,27 @@ Operation _buildZigZag(_Params p) {
       deferred: true,
     );
   }
-  if (p.intOr(['places'], 1) != 1) {
+  final places = p.intOr(['places'], 1);
+  if (places > 2 ||
+      (places == 2 &&
+          p.enumOr(['ender'], ZigZagEnder.fromKey, ZigZagEnder.none) !=
+              ZigZagEnder.none)) {
     p._fail(
       'places',
-      'zig_zag of more than one place is deferred',
+      places > 2
+          ? 'zig_zag of more than two places is deferred'
+          : 'zig_zag of two places with an ender is deferred',
       deferred: true,
     );
   }
-  return _zigZag(p);
+  return _zigZag(p, places: places);
 }
 
-Operation _zigZag(_Params p) => ZigZag(
+Operation _zigZag(_Params p, {int places = 1}) => ZigZag(
   who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners),
   turn: p.enumOr(['slide', 'turn'], Hand.fromKey, Hand.left),
   ender: p.enumOr(['ender'], ZigZagEnder.fromKey, ZigZagEnder.none),
+  places: places,
 );
 
 Operation _buildPoussette(_Params p) => Poussette(
@@ -988,7 +1000,8 @@ Operation _buildBalance(_Params p) {
   );
 }
 
-Operation _buildBalanceTheRing(_Params p) => const BalanceTheRing();
+Operation _buildBalanceTheRing(_Params p) =>
+    BalanceTheRing(among: p.optionalEnum(['among'], WhoSet.fromWhoKey));
 
 /// `forward_and_back` (taxonomy v39), of which `long_lines` is now the alias
 /// pinning `formation: longLines`.
@@ -1430,8 +1443,21 @@ OperationInvocation _parseFigureAt(Object? raw, String path) {
     }
   }
 
+  final operation = build(_Params(figureParams, '$path.params'));
+  // A two-place weave is built only as the progression ([ZigZag]); one that
+  // is not flagged is deferred, as a longer one is (agent's call).
+  if (operation is ZigZag && operation.places == 2 && progression != true) {
+    throw _ParseFailure(
+      DanceParseError(
+        'zig_zag of two places is built only as the progression; one that is '
+        'not the progression is deferred',
+        path: '$path.params.places',
+        deferred: true,
+      ),
+    );
+  }
   return OperationInvocation(
-    build(_Params(figureParams, '$path.params')),
+    operation,
     progression: (progression as bool?) ?? false,
   );
 }

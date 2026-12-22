@@ -15,6 +15,7 @@ final class Circle extends Operation {
     required this.places,
     this.singleFile = false,
     this.eighths,
+    this.among,
   });
 
   /// Which way the ring turns. See [CircleDirection] — `left` is clockwise.
@@ -36,6 +37,19 @@ final class Circle extends Operation {
   /// Styling only: the ring positions and the rotation rule are unchanged, so
   /// this never affects the end state.
   final bool singleFile;
+
+  /// The neighbours this ring is danced with, when the source names them in
+  /// a note on a figure that names no dancers ("[with N3, shadow S1]"): the
+  /// Caller's Box bridge passes them as the Rubric-only param `among`. The
+  /// ring is then danced in the grouping where they stand together, as a
+  /// figure naming them is.
+  final WhoSet? among;
+
+  @override
+  Iterable<WhoSet?> get dancerSets => [if (ringNotesActive) ?among];
+
+  @override
+  bool get keepsReachedPhase => ringNotesActive && among != null;
 
   @override
   String get name => 'circle';
@@ -101,10 +115,12 @@ final class Circle extends Operation {
       other.turn == turn &&
       other.places == places &&
       other.singleFile == singleFile &&
-      other.eighths == eighths;
+      other.eighths == eighths &&
+      other.among == among;
 
   @override
-  int get hashCode => Object.hash(name, turn, places, singleFile, eighths);
+  int get hashCode =>
+      Object.hash(name, turn, places, singleFile, eighths, among);
 
   @override
   String toString() => 'circle(${turn.key}, $places)';

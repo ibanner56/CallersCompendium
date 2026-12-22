@@ -64,7 +64,20 @@ final class Balance extends Operation {
 /// from a wave, and a ring needs hands joined all the way round, which a wave
 /// is not. Dancers standing in one come out of it first (§8.5.4).
 final class BalanceTheRing extends Operation {
-  const BalanceTheRing();
+  const BalanceTheRing({this.among});
+
+  /// The neighbours this ring is danced with, when the source names them in
+  /// a note on a figure that names no dancers ("[with N3, shadow S1]"): the
+  /// Caller's Box bridge passes them as the Rubric-only param `among`. The
+  /// ring is then danced in the grouping where they stand together, as a
+  /// figure naming them is.
+  final WhoSet? among;
+
+  @override
+  Iterable<WhoSet?> get dancerSets => [if (ringNotesActive) ?among];
+
+  @override
+  bool get keepsReachedPhase => ringNotesActive && among != null;
 
   @override
   String get name => 'balance_the_ring';
@@ -73,10 +86,11 @@ final class BalanceTheRing extends Operation {
   Result<Formation, OpError> perform(Formation formation) => Ok(formation);
 
   @override
-  bool operator ==(Object other) => other is BalanceTheRing;
+  bool operator ==(Object other) =>
+      other is BalanceTheRing && other.among == among;
 
   @override
-  int get hashCode => name.hashCode;
+  int get hashCode => Object.hash(name, among);
 
   @override
   String toString() => 'balance_the_ring()';

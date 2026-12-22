@@ -89,12 +89,57 @@ final class GiveAndTake extends Operation {
   }
 
   @override
-  OpError? checkPreconditions(Formation formation) =>
-      _assignRoles(formation).fold(
-        (pairs) =>
-            _requireAcross(formation, pairs) ?? _requireRoom(formation, pairs),
-        (error) => error,
-      );
+  OpError? checkPreconditions(Formation formation) => _pairs(formation).fold(
+    (pairs) =>
+        _requireAcross(formation, pairs) ?? _requireRoom(formation, pairs),
+    (error) => error,
+  );
+
+  /// The pairs that dance: [_assignRoles], or, when those do not all stand
+  /// across the set and a hands four holds other than two 1s and two 2s
+  /// (so the numbers cannot say who is whose neighbour), each taker with
+  /// the dancer standing across the set from them in their row
+  /// ([_acrossPairs]).
+  Result<List<_TakePair>, OpError> _pairs(Formation formation) {
+    final assigned = _assignRoles(formation);
+    if (assigned case Ok(
+      :final value,
+    ) when _requireAcross(formation, value) == null) {
+      return assigned;
+    }
+    final across = numberlessNeighboursActive ? _acrossPairs(formation) : null;
+    return across == null ? assigned : Ok(across);
+  }
+
+  /// Each taker paired with the one dancer across the set in their row,
+  /// for every row of every hands four; `null` unless every row holds one
+  /// taker and one other dancer and some hands four's numbers are
+  /// unbalanced.
+  List<_TakePair>? _acrossPairs(Formation formation) {
+    final pairs = <_TakePair>[];
+    var unbalanced = false;
+    for (final band in handsFourBands(formation)) {
+      var ones = 0;
+      for (var row = band.topRow; row <= band.bottomRow; row++) {
+        final here = formation.dancersInRow(row);
+        if (here.length != 2) return null;
+        ones += here
+            .where((id) => formation.stateOf(id).number == CoupleNumber.one)
+            .length;
+        final takers = [
+          for (final id in here)
+            if (whoIncludes(formation, id, who)) id,
+        ];
+        if (takers.length != 1) return null;
+        pairs.add((
+          taker: takers.single,
+          taken: here.firstWhere((id) => id != takers.single),
+        ));
+      }
+      if (ones != 2) unbalanced = true;
+    }
+    return unbalanced ? pairs : null;
+  }
 
   /// Rejects moves that would put two dancers in one cell.
   ///
@@ -142,7 +187,7 @@ final class GiveAndTake extends Operation {
   }
 
   @override
-  Result<Formation, OpError> perform(Formation formation) => _assignRoles(
+  Result<Formation, OpError> perform(Formation formation) => _pairs(
     formation,
   ).map((pairs) => formation.withUpdates(_moves(formation, pairs)));
 
