@@ -1,0 +1,9 @@
+{
+  "id": "japanese-translation-review",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "The Japanese translation has had a full review: one word for each term throughout (for example ノート, インポート, 既定, ムーブ), full-width punctuation, brand names written exactly, clearer sentences where the English word order had been carried over, and several mistranslations fixed."
+    ]
+  }
+}
