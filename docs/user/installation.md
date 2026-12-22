@@ -16,8 +16,8 @@ Caller's Compendium is **local-first**: there's no account to create and nothing
 to sign in to. Installing means downloading the right file for your device and
 opening it, the same as any other app.
 
-The app is in **open beta**. It is complete and in everyday use, and new
-versions come out regularly.
+New versions come out regularly;
+[Keeping the app up to date](#keeping-the-app-up-to-date) covers how you get them.
 
 | Your device | Where to get it | What you download |
 | --- | --- | --- |
@@ -47,8 +47,9 @@ The downloads for Linux, macOS, Windows and Android live on the project's
 <https://github.com/ibanner56/CallersCompendium/releases>
 
 1. Open the [Releases page](https://github.com/ibanner56/CallersCompendium/releases).
-2. Choose the **latest release** at the top. A beta release is marked
-   **Pre-release**.
+2. Choose the release marked **Latest**. A beta is marked **Pre-release** and
+   may be listed above it. If every release is marked that way, choose the one at
+   the top.
 3. Expand its **Assets** list to see the files you can download.
 
 Each file is named `CallersCompendium-<version>-<platform>-<arch>`, so you can
@@ -285,8 +286,9 @@ How you installed the app decides how it updates:
 ### Check for a new version
 
 1. Open **Settings ▸ Updates**.
-2. During the beta, turn on **Beta channel**. It is off by default, and with it
-   off the app only looks for stable releases, so it won't find new betas.
+2. **Beta channel** is off by default, so you hear about stable releases only.
+   Turn it on if you also want to try betas. If you turned it on earlier, it
+   stays on until you turn it off.
 3. Choose **Check for updates**. The line under it shows the version you're on
    and whether a newer one is available. If the app can't check, for example
    because you're offline, it says so in that line.

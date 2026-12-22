@@ -922,9 +922,8 @@ downloaded or installed until you choose.
   says so on the same line, never in an error dialog. If the update service has
   a release in a form this version can't read, the line says a newer version is
   available from the Releases page.
-- **Beta channel** (off) — offers beta versions. Off, you're offered stable
-  releases only. While Caller's Compendium is in beta, every release is a beta,
-  so turn this on to hear about new versions.
+- **Beta channel** (off) — also offers beta versions, which come out before a
+  stable release for testing. Off, you're offered stable releases only.
 - **Check automatically** (off) — checks quietly each time the app starts, and
   stays quiet if it can't.
 
