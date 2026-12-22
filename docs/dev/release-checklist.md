@@ -1,7 +1,8 @@
-# Beta Release Checklist — Caller's Compendium
+# Release Checklist — Caller's Compendium
 
-Use one copy of this per beta tag (e.g. v0.1.0-beta). Check every box or
-explicitly mark N/A with a reason. "Gate" = must pass before tagging.
+Use one copy of this per release tag, beta or stable (`vX.Y.Z-beta` or
+`vX.Y.Z`). Check every box or explicitly mark N/A with a reason. "Gate" = must
+pass before tagging.
 
 > **First time submitting to the App Store or Google Play?** This checklist is per
 > *tag/build*. The one-time **store-submission** work (accounts, TestFlight
@@ -14,7 +15,7 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
  migration gate** is `pull_request`-only — `ci.yml` runs it with
  `if: github.event_name == 'pull_request'` — so it shows on the merged PR, not
  on the main commit itself.)
-- [ ] No open PR is intended for this beta but still unmerged (or consciously cut).
+- [ ] No open PR is intended for this release but still unmerged (or consciously cut).
 - [ ] You are tagging the release's own line
  ([releasing.md → Release lines](releasing.md#release-lines)): `main` for a
  minor's first beta, `release/X.Y` for its stable, a re-soak beta or a patch.
@@ -130,7 +131,8 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
 - [ ] Import/undo round-trips verified for each supported source (a
  `.ccshare`/`.json` file or dance code, Caller's Box, ContraDB, a title list, a
  published collection, a spreadsheet (CSV), a typed-up text or Markdown file,
- CC .USR; the list is the user guide's `imports.md`, "Choose your import"):
+ CC .USR, a Dance Organiser database (`DanceOrg.mdb`); the list is the user
+ guide's `imports.md`, "Choose your import"):
  import → undo restores prior state losslessly.
 - [ ] Fresh-install path works (DB created at current schema, no migration).
 - [ ] If `kMinSupportedSchemaVersion` rose since the last release: either
@@ -248,11 +250,8 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
 - [ ] Search/filter with a non-default dialect; confirm enrichment resolves.
 - [ ] Navigate Collection ⇄ Programs; Settings reachable.
 
-## 7. Accessibility (Gate — prospective, see note)
-> **Prospective gate.** This section is first enforced for the release tagged
-> **after** it merges to `main`; it does not retroactively block whatever
-> build is already in progress when it lands. From that point on, every
-> release must pass the three checks below before tagging. This is a scoped,
+## 7. Accessibility (Gate)
+> Every release must pass the three checks below before tagging. This is a scoped,
 > release-blocking subset of the full baseline in
 > [`accessibility-baseline.md`](../research/accessibility-baseline.md) — see
 > that doc's "Release-blocking subset vs. full baseline" section for the
