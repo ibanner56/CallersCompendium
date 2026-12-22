@@ -3,8 +3,9 @@
 - **Status**: Proposed (22 December 2026). No implementation exists. The
   maintainer set the direction (§2) and, the same day, answered questions 1
   to 5 of §9, which settle the scope of the first change and the storage,
-  and set the direction for the notation outside the app. The syntax in §4 is still the author's strawman, and the
-  notation's name (question 6) is open.
+  and set the direction for the notation outside the app. The syntax in §4
+  is still the author's strawman, and the notation's name (question 6) is
+  open.
 - **Roadmap item**: none yet.
 - **Deciders**: @ibanner56
 - **Relates to**:
