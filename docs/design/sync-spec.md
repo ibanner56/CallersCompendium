@@ -127,7 +127,10 @@ which a row nobody deleted cannot trigger.
 `permanent: true` parameter to `delete()`/`remove()` on six repositories —
 `settings`, `choreographers`, `published_sources`, `custom_field_defs`,
 `tags` and `venues` — which bypasses the tombstone and removes the row
-outright; `UserGlossaryRepository.delete` has since gained one.
+outright; `UserGlossaryRepository.delete` has since gained one, and
+`VenueRepository.delete` lost its own on 2026-12-22: nothing in the app used it,
+and it counted live programs only, so it would have erased a venue a tombstoned
+program still named.
 `TagRepository`, `PublishedSourceRepository` and `CustomFieldDefRepository` also
 have a batch `hardDelete` over the same hatch, while
 `VenueRepository.hardDelete` (above) and `DifficultyLevelRepository.hardDelete`
