@@ -12,8 +12,10 @@ Each one releases exactly one gate and leaves the next standing: publishing
 sits two steps past the tag push, and the standing risk at every gate is a
 session reading "go" as "go to the end".
 
-In the commands, `<TAG>`, `<PR>`, `<SHA>`, `<CODENAME>`, `<RUN_ID>` and
-`<LINE>` stand for the run's own derived values. `<SHA>` is the commit the
+In the commands, `<TAG>`, `<PR>`, `<HEAD_SHA>`, `<SHA>`, `<CODENAME>`,
+`<RUN_ID>` and `<LINE>` stand for the run's own derived values. `<HEAD_SHA>`
+is the release pull request's head commit, read under Gate 1 before its review
+gates run. `<SHA>` is the commit the
 release pull request's squash merge created, which the tag points at. `<LINE>`
 is the release's line: `main` for a minor's first beta, `release/X.Y` for a
 stable promotion, a re-soak beta or a patch
@@ -153,26 +155,31 @@ the tag-push and publish gates still stand.
 Resuming: if the pull request is already merged, by this gate earlier or by me
 by hand, do not merge anything. Carry on from the merge commit below.
 
-Before merging, re-run and paste:
+Before merging, re-run and paste, in this order:
 
 ```
-python3 tools/ci/check_pr_review_gates.py all <PR> --reviewer claude --closes
 gh pr view <PR> --json headRefOid,baseRefName,mergeable,labels,author --jq '{head: .headRefOid, base: .baseRefName, mergeable, labels: [.labels[].name], author: .author.login}'
+python3 tools/ci/check_pr_review_gates.py all <PR> --reviewer claude --closes; echo "exit=$?"
 ```
 
-`base` must be <LINE>, and `<HEAD_SHA>` below is the `head` it prints. Merge
-only if the first command exits `0`, which it does only when every gate passed
-on that head. If it exits anything else (a gate failed, or one could not be
-answered), do not merge, whatever you reported to me before: paste the output,
-say which gate, and stop. What happens to a pull request the gates fail is
-mine to decide, and if I merge it I do so by hand; releasing this gate again
-then carries on from its merge commit. Otherwise merge with squash (the only
-method this repo allows), naming the head the gates checked so that a push in
-between fails the merge ([merging.md](merging.md#merging-as-an-agent)):
+`base` must be <LINE>. `<HEAD_SHA>` below is the `head` the first command
+prints: read it before the gates run, so that a push at any moment after it
+fails the merge. Merge only if the second prints `exit=0`, which it does only
+when every gate passed. If it prints anything else (`1`, a gate failed; `2`,
+one could not be answered), do not merge, whatever you reported to me before:
+paste the output, say which gate, and stop. What happens to a pull request the
+gates fail is mine to decide, and if I merge it I do so by hand; releasing
+this gate again then carries on from its merge commit. Otherwise merge with
+squash (the only method this repo allows), naming that head:
 
 ```
 gh pr merge <PR> --squash --match-head-commit <HEAD_SHA>
 ```
+
+If you have to merge by another route, pass the same head to it;
+[merging.md](merging.md#merging-as-an-agent) names the field. If the merge is
+refused, paste the error and stop. Do not read the head again and retry: a
+head that moved has not passed the gates.
 
 Then take the tag target from the merge itself. The squash creates a new
 commit, which is neither the pull request's head nor any SHA you resolved

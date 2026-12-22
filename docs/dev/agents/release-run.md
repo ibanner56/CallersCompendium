@@ -269,7 +269,7 @@ shape:
 
 | value | why it's needed | command run | verbatim output | conclusion |
 |---|---|---|---|---|
-| merge methods the repo allows | the merge command must use an allowed method or the API rejects it | `gh api repos/ibanner56/CallersCompendium --jq '{squash: .allow_squash_merge, merge: .allow_merge_commit, rebase: .allow_rebase_merge}'` | `{"merge":false,"rebase":false,"squash":true}` | Squash only, so the merge step uses `gh pr merge <PR> --squash`. |
+| merge methods the repo allows | the merge command must use an allowed method or the API rejects it | `gh api repos/ibanner56/CallersCompendium --jq '{squash: .allow_squash_merge, merge: .allow_merge_commit, rebase: .allow_rebase_merge}'` | `{"merge":false,"rebase":false,"squash":true}` | Squash only, so the merge step uses `gh pr merge <PR> --squash`, with `--match-head-commit` naming the head the review gates passed on. |
 
 ### Part 2: steps
 
@@ -426,8 +426,9 @@ whose line has no pending `app` entry has nothing to tell users; stop and ask.
     If the check is green and no review entry exists for the head, read the
     workflow run (`gh run list --workflow claude-code-review.yml`, then
     `gh run view <id> --log`) to see why; you may remove and re-add the label
-    once to retrigger it. If there is still no review, report that at the merge
-    gate. Read the review body and its inline comments. Clear each finding
+    once to retrigger it. If there is still no review, report that and stop:
+    the `review` gate in step 13 fails without one, and you do not merge a pull
+    request it fails. Read the review body and its inline comments. Clear each finding
     and each Suspected item the way
     [code-review.md](code-review.md#what-a-round-posts) says: fix it with a new
     commit (each push is reviewed again), or dispute it with evidence on its
@@ -442,13 +443,15 @@ whose line has no pending `app` entry has nothing to tell users; stop and ask.
     checks again on the new head
     ([../releasing.md](../releasing.md#cutting-a-release) step 3). Never use
     `gh pr merge --auto` or `--admin`.
-13. Run the merge gate and quote its output:
-    `python3 tools/ci/check_pr_review_gates.py all <PR> --reviewer claude --closes`
-    (bare `--closes` asserts the pull request closes no issues). The merge gate
-    merges only a pull request this passes on its current head. If a gate
-    fails, clear it when it is yours to clear (a finding, an unresolved thread,
-    a review that predates the head); otherwise say in your gate request which
-    gate failed and why. After that, if
+13. Run the review gates and quote their output:
+    `python3 tools/ci/check_pr_review_gates.py all <PR> --reviewer claude --closes; echo "exit=$?"`
+    (bare `--closes` asserts the pull request closes no issues). You merge
+    only a pull request this passes, with `exit=0`, on its current head. If a
+    gate fails, clear it when it is yours to clear (a finding, an unresolved
+    thread, a review that predates the head) and run them again. If one still
+    fails, or cannot be answered, there is no merge gate to request: report
+    which gate and why, say that merging it is the maintainer's to do by hand,
+    and stop. Once they pass, if
     no further pushes are planned, remove the label
     (`gh pr edit <PR> --remove-label "review: claude"`): the existing review
     stays valid, and each push while the label is on costs a review run. Then
@@ -632,16 +635,18 @@ the outputs of `check_pr_review_gates.py`, `gh pr checks` and the other checks
 in your gate request so the decision is made with them in view; once
 authorized, do not refuse over something you already reported, with the one
 exception below. Report only what is new since your request, and proceed
-unless something new is wrong. If the maintainer's gate message itself says to
-stop on a red check you already reported, ask once in one line whether to
-proceed anyway.
+unless something new is wrong. If the maintainer's message for the tag-push or
+publish gate itself says to stop on a red check you already reported, ask once
+in one line whether to proceed anyway.
 
 The exception is merging the release pull request. You merge it only when
 `check_pr_review_gates.py all <PR> --reviewer claude --closes` exits `0` on its
 current head, and authorization does not change that: if a gate fails or
-cannot be answered, say which and stop. Whether such a pull request merges is
-the maintainer's decision, and they merge it by hand; the merge gate then
-carries on from its merge commit.
+cannot be answered, say which and stop, without asking whether to proceed.
+Read the head before you run the gates and name it in the merge
+(`--match-head-commit`), so a push after that fails the merge. Whether a pull
+request the gates fail merges is the maintainer's decision, and they merge it
+by hand; the merge gate then carries on from its merge commit.
 
 What each authorization covers, so you neither stop short nor run on:
 
