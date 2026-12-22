@@ -143,13 +143,13 @@ size, and do not commit the test or the image.
 
 ### Design skills for Claude Code
 
-The repository enables two third-party Claude Code plugins for UI design work,
-chosen by the maintainer:
+The repository enables two third-party Claude Code plugins for UI design work:
 
 - `bencium-controlled-ux-designer` — UI/UX guidance for accessible interfaces
-  that asks before making visual decisions.
-- `bencium-innovative-ux-designer` — exploring a visual language through several
-  typography-led design directions.
+  that asks before making design decisions.
+- `bencium-innovative-ux-designer` — developing a new visual language through ten
+  typography-led design directions. Its own description says not to use it for
+  routine UI fixes, small components or applying an existing design system.
 
 They are not copied into this repository. They come from the
 [`bencium/bencium-marketplace`](https://github.com/bencium/bencium-marketplace)
@@ -157,15 +157,18 @@ plugin marketplace, declared with the two plugins in
 [`.claude/settings.json`](.claude/settings.json).
 
 **Setting up.** Claude Code adds a repository's marketplace only after you
-[trust the folder](https://code.claude.com/docs/en/permissions#project-allow-rules-and-workspace-trust),
+[trust the folder](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder),
 and enabling a plugin in the project file
 [doesn't install it](https://code.claude.com/docs/en/plugins/loading#enabled-in-project-settings-but-not-installed).
-Once per clone, after trusting it, run:
+Once per clone, start `claude` in it, accept the trust prompt, exit, and run:
 
 ```sh
 claude plugin install bencium-controlled-ux-designer@bencium-marketplace --scope project
 claude plugin install bencium-innovative-ux-designer@bencium-marketplace --scope project
 ```
+
+If that says the marketplace hasn't been added, run
+`claude plugin marketplace add bencium/bencium-marketplace` first.
 
 To opt out on your machine, set the plugin to `false` in
 `.claude/settings.local.json`.
@@ -182,7 +185,7 @@ skill and documentation files and a manifest, but a later version could add
 more, such as hooks.
 
 **Cloud sessions.** In Anthropic's words,
-["An Anthropic-hosted cloud session doesn't add the marketplaces a repository lists under `extraKnownMarketplaces`, because that requires the workspace trust dialog, which the session doesn't show."](https://code.claude.com/docs/en/plugins/loading)
+["An Anthropic-hosted cloud session doesn't add the marketplaces a repository lists under `extraKnownMarketplaces`, because that requires the workspace trust dialog, which the session doesn't show."](https://code.claude.com/docs/en/plugins/loading#plugins-shared-through-a-repository)
 To use a plugin there,
 [add it to your claude.ai account](https://code.claude.com/docs/en/plugins/install#install-a-plugin)
 at [claude.ai/customize/plugins](https://claude.ai/customize/plugins), then start
