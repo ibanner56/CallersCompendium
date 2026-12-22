@@ -1364,11 +1364,30 @@ Map<String, Object?> _inFourFacingFour(
     params['who'] = 'partners';
     group = 'trailBuddies';
   }
-  // A ladies chain to the opposite neighbour goes from one line of four to
-  // the other, along the set, unless the note says otherwise.
   final clauses = [
     for (final clause in (figure.note ?? '').split(';')) clause.trim(),
   ];
+  // A chain to a numbered corner crosses the hands eight to that corner,
+  // which the import keeps only in the note ("to corner C2"), so it is not
+  // danced as a chain in each group of four. Nor is a figure whose note names
+  // corners of its own ("Centers with C3, ends with C1"), which the group
+  // reading above does not take as a group. Both are deferred, in the figures a
+  // container holds too.
+  if (group == null && _notesNameCorners(figure)) {
+    group = 'corners named in the note';
+  }
+  // A figure with the first or third corners is danced in the hands eight,
+  // each dancer with that corner named as the neighbour they share a column
+  // with, in a view turned a quarter where they stand in a row (§13.6).
+  // Only figures danced with a corner in place are read so; any other keeps
+  // its corners, and is deferred.
+  if (params['who'] case 'firstCorners' || 'thirdCorners'
+      when group == null && _cornerMoves.contains(record['move'])) {
+    group = params['who']! as String;
+    params['who'] = 'neighbors';
+  }
+  // A ladies chain to the opposite neighbour goes from one line of four to
+  // the other, along the set, unless the note says otherwise.
   if (record['move'] == 'chain' &&
       group == null &&
       !clauses.contains('across the set') &&
@@ -1391,6 +1410,36 @@ Map<String, Object?> _inFourFacingFour(
   }
   return {...record, 'params': params, 'group': ?group};
 }
+
+/// A square's numbered corner, C1 to C3, in a note.
+final RegExp _numberedCorner = RegExp(r'\bC[123]\b');
+
+/// Whether the note of [figure], or of a figure it holds, names a corner:
+/// "to corner C2", or a numbered corner anywhere in it.
+bool _notesNameCorners(core.Figure figure) =>
+    (figure.note ?? '')
+        .split(';')
+        .map((clause) => clause.trim())
+        .any(
+          (clause) =>
+              clause.startsWith('to corner') ||
+              _numberedCorner.hasMatch(clause),
+        ) ||
+    figure.subFigures.any(_notesNameCorners);
+
+/// The moves danced with the first or third corners (§13.6): each in place,
+/// as the engine's corner figures are.
+const Set<String> _cornerMoves = {
+  'swing',
+  'do_si_do',
+  'see_saw',
+  'allemande',
+  'box_the_gnat',
+  'balance',
+  'pull_by',
+  'shoulder_round',
+  'two_hand_turn',
+};
 
 /// [params] with every opposite neighbour named as a neighbour, in the
 /// figures a container holds too.

@@ -209,6 +209,91 @@ void main() {
     });
   });
 
+  group('Four facing four corners', () {
+    // The hands eight after [figures], each dancer's (row, column, facing).
+    Map<DancerId, (int, int, Facing)> after(
+      List<Map<String, Object?>> figures,
+    ) {
+      final parsed = parseDance(_record(figures));
+      final dance = (parsed as Ok<Dance, DanceParseError>).value;
+      Formation? last;
+      final result = compileFourFacingFour(
+        dance,
+        onStep: (index, eight) {
+          if (index == figures.length - 1) last = eight;
+        },
+      );
+      expect(last, isNotNull, reason: '$result');
+      return {
+        for (final MapEntry(key: id, value: state) in last!.dancers.entries)
+          id: (state.row, state.col, state.facing),
+      };
+    }
+
+    Map<String, Object?> swing(String corners) =>
+        _figure('swing', {'who': 'neighbors'}, {'group': corners});
+
+    // A is couple 0 (row 0, west), B couple 1 (row 0, east), C couple 2
+    // (row 1, west), D couple 3 (row 1, east).
+    const robinA = DancerId(0, Role.robin);
+    const larkA = DancerId(0, Role.lark);
+    const robinB = DancerId(1, Role.robin);
+    const larkB = DancerId(1, Role.lark);
+    const robinC = DancerId(2, Role.robin);
+    const larkC = DancerId(2, Role.lark);
+
+    test(
+      'C1 is the same column at the ends, the trail buddy in the centre',
+      () {
+        final end = after([swing('firstCorners')]);
+        // At the west end, A's robin swings C's lark in column 0 and they face
+        // across, the lark on the left.
+        expect(end[larkC], (0, 0, Facing.acrossEast));
+        expect(end[robinA], (1, 0, Facing.acrossEast));
+        // In the centre, A's lark swings B's robin across the empty column,
+        // and they face down the hall, the lark on the left.
+        expect(end[robinB], (0, 1, Facing.down));
+        expect(end[larkA], (0, 3, Facing.down));
+      },
+    );
+
+    test(
+      'C3 is the trail buddy at the ends, the same column in the centre',
+      () {
+        final end = after([swing('thirdCorners')]);
+        // At the ends, A's robin swings B's lark across the hands eight and
+        // they face down, the lark on the left: back where they stood.
+        expect(end[robinA], (0, 0, Facing.down));
+        expect(end[larkB], (0, 4, Facing.down));
+        // In the centre, A's lark swings C's robin in column 1 and they face
+        // across, the lark on the left.
+        expect(end[larkA], (0, 1, Facing.acrossEast));
+        expect(end[robinC], (1, 1, Facing.acrossEast));
+      },
+    );
+
+    test('reads corners from where the dancers stand', () {
+      // A quarter or three-quarter ring of eight leaves two 1s (or two 2s)
+      // in an end column: still each other's corners.
+      for (final places in [1, 3]) {
+        final ring = _figure(
+          'circle',
+          {'direction': 'left', 'places': places},
+          {'group': 'allEight'},
+        );
+        expect(after([ring, swing('firstCorners')]), isNotEmpty);
+      }
+    });
+
+    test('defers a corner figure that travels', () {
+      final result = _compile([
+        _figure('pass_through', {'where': 'across'}, {'group': 'firstCorners'}),
+      ]);
+      expect(result, isA<CompileError>());
+      expect((result as CompileError).error.kind, ErrorKind.unsupportedParam);
+    });
+  });
+
   group('Caller\'s Box dances in four facing four', () {
     test('defers a container whose parts name their own groups', () async {
       final runs = await runCallersBoxPayload(
@@ -241,6 +326,31 @@ void main() {
         DanceOutcome.compiled,
         reason: '${runs.single.detail}',
       );
+    });
+
+    test('defers corners it cannot read', () async {
+      for (final line in [
+        '(8) Ladies chain to corner C2 (across the set)',
+        '(4) [Centers with C3, ends with C1] Corner pull by left',
+        '(16) Ladies chain to corner C1 || Men allemande left 1 & 1/2',
+      ]) {
+        final runs = await runCallersBoxPayload(
+          jsonEncode({
+            ..._constellation,
+            'phrases': [
+              {
+                'name': 'A1',
+                'figures': [line, '(8) Partner swing'],
+              },
+            ],
+          }),
+        );
+        expect(
+          runs.single.outcome,
+          DanceOutcome.unsupported,
+          reason: '$line: ${runs.single.detail}',
+        );
+      }
     });
 
     test('reads plain neighbours as the dancer sharing a column', () async {

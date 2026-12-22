@@ -45,7 +45,19 @@ enum EightGroup {
 
   /// Each dancer with their trail buddy: the centre pair and the end pair of
   /// each row, each danced as the couple they stand as.
-  trailBuddies('trailBuddies');
+  trailBuddies('trailBuddies'),
+
+  /// Each dancer with their first corner, C1: the dancer beside them who is
+  /// not their partner. For the ends of the lines that is the dancer in the
+  /// same column; for the centre four, their opposite-role trail buddy
+  /// *(Hudson, 2026-12-21)*. The figure names them as neighbours.
+  firstCorners('firstCorners'),
+
+  /// Each dancer with their third corner, C3: their partner's first
+  /// corner's partner. For the ends of the lines that is their opposite-role
+  /// trail buddy; for the centre four, the dancer in the same column
+  /// *(Hudson, 2026-12-21)*. The figure names them as neighbours.
+  thirdCorners('thirdCorners');
 
   const EightGroup(this.key);
 

@@ -2642,6 +2642,7 @@ eight, moves the dancers there, and splits them again by where they stand:
 | `endFour` ("[Ends]") | the same, for c0 and c4 |
 | `trailBuddies` (a figure by trail buddies) | both of those, with the trail buddies as the couple |
 | `role1s` / `role2s` (a star by the men or women) | that role's four dancers turn around the cells they stand in, in ring order |
+| `firstCorners` / `thirdCorners` (a figure with C1 or C3) | the end four and the centre four as for trail buddies, with each dancer's corner named as their neighbour; where the corners stand side by side in a row, that view is turned a quarter (§13.6) |
 
 Lines of four, a ring, or long lines going forward and back move no one (`stand_still`). A
 neighbour, plain or opposite, is each lane's neighbour: the dancer sharing your column, whom you
@@ -2650,15 +2651,16 @@ a given dancer, but it could also mean that dancer's same-role trail buddy")*. *
 up and down, between the rows, and **across** is left and right within a row *(Hudson,
 2026-12-21)*, which is what along and across already mean in a lane. Every other group
 ("[Heads]", "[Sides]", "[Ones]", the outer and inner groups of four, ...) is deferred. So are
-corners C1–C3, `grand_chain` and every other square figure, and every Four Facing Four start but
+corner C2 (imported as `opposites`), a figure whose note, or a note inside it, names a corner ("to
+corner C2", "Centers with C3, ends with C1"), `grand_chain` and every other square figure, and every Four Facing Four start but
 the improper one (Sicilian circle, Tempest, double contra, a turned ring) *(agent's calls)*.
 
 A container whose parts name their own groups ("[Ends] … || [Center four] …") is deferred whole.
 
 **Known gaps** (not built yet): a group's "[with N2]" is not read, so such a figure is danced with
 the dancers' own hands eight; a figure by trail buddies or the centre four has no quarter turn, so
-a trail buddy swing from the start is refused, and its refusal names dancers by the centre view's
-own names (couple = row) rather than their own; a "Ladies chain to partner" after a chain along the
+a trail buddy swing from the start is refused, and its refusal, like a refused corner figure's,
+names dancers by the view's own names (couple = row) rather than their own; a "Ladies chain to partner" after a chain along the
 set is still danced across; and the failure report gives a four-facing-four dance no step trace or
 mismatch class.
 
@@ -2708,9 +2710,29 @@ swap sides" stay `other`.
 
 ### 13.6 Corners
 
-*(Hudson, 2026-12-21; not built yet.)* In the hands eight:
+*(Hudson, 2026-12-21; C1 and C3 built, C2 not yet.)* In the hands eight:
 
 - **C1** is the dancer next to you who is not your partner. On an edge, that is the dancer in the
   same column as you. Otherwise it is your opposite-role trail buddy.
 - **C2** is your opposite: the dancer who is neither your C1 nor the partner of your partner's C1.
 - **C3** is the dancer who remains: your partner's C1's partner.
+
+C1 and C3 are danced like trail buddies (§13.2): the end four (c0 and c4) and the centre four (c1
+and c3) each as a Duple Improper view, with the figure naming the corner as the neighbour.
+
+| Corner | End four (c0, c4) | Centre four (c1, c3) |
+|---|---|---|
+| C1 | the same column: the view's neighbours | the trail buddy: the view turned a quarter |
+| C3 | the trail buddy: the view turned a quarter | the same column: the view's neighbours |
+
+Each view names and numbers each dancer by the row they stand in (after the turn, in a turned
+view), as a Duple Improper set would, so whoever shares a column of a hands four are neighbours,
+even two 1s after a quarter ring of eight. Their own numbers and the turn are undone after the
+figure. Corners are read from where the dancers stand when the figure starts, not from the start
+of the dance, and a pair standing as corners who are partners is refused, since a corner is never
+your partner. Only figures danced with a corner in place are read with corners: swing, do-si-do,
+allemande, box the gnat, balance, pull by, shoulder round and two-hand turn. A figure that travels
+(a pass through, a promenade, a roll away) would carry the view's own along and across into the
+hands eight, so it is deferred *(agent's calls: the views, the turn, reading corners by position,
+and the figures read)*. A square ("form square", heads and sides) is still not modelled, so a corner
+swing ends as a Duple Improper swing would.

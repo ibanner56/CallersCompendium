@@ -17,6 +17,7 @@
 /// dance")*, without any rule of its own.
 library;
 
+import '../domain/couple_number.dart';
 import '../domain/dancer.dart';
 import '../domain/facing.dart';
 import '../domain/formation.dart';
@@ -446,8 +447,46 @@ Result<Formation, OpError> _danceEight(
         (1, 3),
         (0, 4),
       ], progressions);
+    // The figure names the corners as neighbours: the dancers sharing a
+    // column of a view. Where the corners stand side by side in a row
+    // instead, the view is danced turned a quarter, so they share one.
+    case EightGroup.firstCorners || EightGroup.thirdCorners:
+      if (!_cornerFigures.contains(operation.runtimeType)) {
+        return Err(
+          OpError(
+            ErrorKind.unsupportedParam,
+            '${operation.name} with corners in a four-facing-four hands '
+            'eight is deferred (§13.6)',
+          ),
+        );
+      }
+      return _danceInPairs(
+        operation,
+        eight,
+        const [(0, 4), (1, 3)],
+        progressions,
+        corners: true,
+        turned: group == EightGroup.firstCorners
+            ? const {(1, 3)}
+            : const {(0, 4)},
+      );
   }
 }
+
+/// The figures a dancer dances with a corner, in place: the only ones read
+/// with corners, since a figure that travels (a pass through, a promenade, a
+/// roll away) would carry the view's own along and across into the hands
+/// eight (§13.6).
+const Set<Type> _cornerFigures = {
+  Swing,
+  DoSiDo,
+  Allemande,
+  BoxTheGnat,
+  Balance,
+  PullByDancers,
+  ShoulderRound,
+  TwoHandTurn,
+};
 
 /// [eight] with each complete ring of eight in [bands] turned [steps] places:
 /// positive counter-clockwise, as [rotateHandsFourRings] counts.
@@ -487,12 +526,23 @@ Formation _rotateRings(
 /// Dances [operation] by the dancers in each pair of columns in [pairs], as
 /// a Duple Improper set whose couples are the pairs standing in each row:
 /// the centre four (c1 and c3), or the ends of the lines (c0 and c4).
+///
+/// With [corners], the figure is danced by each dancer with a corner
+/// (§13.6), named as their neighbour: the view names and numbers each dancer
+/// by the row they stand in, as a Duple Improper set would, so whoever shares
+/// a column of a hands four are neighbours, and their own numbers come back
+/// after. A pair of columns in [turned] is first turned a quarter, each of
+/// its groups of four, and turned back after (§13.3), so that the dancers
+/// side by side in a row are the ones sharing a column. A pair that would be
+/// partners is refused: a corner is never your partner.
 Result<Formation, OpError> _danceInPairs(
   Operation operation,
   Formation eight,
   List<(int, int)> pairs,
-  int progressions,
-) {
+  int progressions, {
+  bool corners = false,
+  Set<(int, int)> turned = const {},
+}) {
   var result = eight;
   for (final (west, east) in pairs) {
     final states = <DancerId, DancerState>{};
@@ -517,16 +567,82 @@ Result<Formation, OpError> _danceInPairs(
         ),
       );
     }
-    final view = Formation(
+    var view = Formation(
       type: FormationType.dupleImproper,
       rowCount: eight.rowCount,
       dancers: states,
     );
+    final turn = turned.contains((west, east));
+    Map<DancerId, DancerId>? renamed;
+    if (corners) {
+      final placed = turn ? _quarterTurned(view, clockwise: true) : view;
+      final bands = handsFourBands(placed);
+      final topRows = {for (final band in bands) band.topRow};
+      renamed = {};
+      final placedStates = <DancerId, DancerState>{};
+      for (final MapEntry(key: local, value: state) in placed.dancers.entries) {
+        final name = DancerId(state.row, local.role);
+        if (renamed.containsKey(name)) {
+          return Err(
+            OpError(
+              ErrorKind.whoMismatch,
+              '${dancers[local]} and ${dancers[renamed[name]]} would share a '
+              'place in the view of their corners, so they are not a pair to '
+              'dance ${operation.name} with (§13.6)',
+            ),
+          );
+        }
+        renamed[name] = local;
+        placedStates[name] = state.copyWith(
+          number: topRows.contains(state.row)
+              ? CoupleNumber.one
+              : CoupleNumber.two,
+        );
+      }
+      // A corner is never your partner (Hudson, 2026-12-21: "the person
+      // next to you that isn't your partner").
+      for (final band in bands) {
+        for (final col in [Position.westColumn, Position.eastColumn]) {
+          final top = placed.dancerAt(Position(band.topRow, col));
+          final bottom = placed.dancerAt(Position(band.bottomRow, col));
+          if (top == null || bottom == null) continue;
+          if (dancers[top]!.coupleIndex == dancers[bottom]!.coupleIndex) {
+            return Err(
+              OpError(
+                ErrorKind.whoMismatch,
+                '${dancers[top]} and ${dancers[bottom]} stand as each '
+                "other's corners but are partners, so ${operation.name} with "
+                'corners is refused (§13.6)',
+              ),
+            );
+          }
+        }
+      }
+      view = Formation(
+        type: FormationType.dupleImproper,
+        rowCount: eight.rowCount,
+        dancers: placedStates,
+      );
+    }
     final danced = operation.apply(view, progressions: progressions);
     if (danced case Err(:final error)) return Err(error);
-    final settled = normalizeWaveOffsets(
+    var settled = normalizeWaveOffsets(
       (danced as Ok<Formation, OpError>).value,
     );
+    if (renamed != null) {
+      settled = Formation(
+        type: FormationType.dupleImproper,
+        rowCount: eight.rowCount,
+        dancers: {
+          for (final MapEntry(key: name, value: state)
+              in settled.dancers.entries)
+            renamed[name]!: state.copyWith(
+              number: states[renamed[name]!]!.number,
+            ),
+        },
+      );
+      if (turn) settled = _quarterTurned(settled, clockwise: false);
+    }
     final changes = <DancerId, DancerState>{};
     for (final MapEntry(key: local, value: state) in settled.dancers.entries) {
       if (!state.position.isSideColumn) {
