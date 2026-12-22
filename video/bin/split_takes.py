@@ -6,8 +6,8 @@
 TAKES_DIR holds one file per scene, named after the scene (p_hook.m4a, l_intro.wav,
 ...; an upload prefix such as "a84106f8-p_hook.m4a" is ignored). Each take is
 transcribed with word timings (faster-whisper small.en, offline once downloaded),
-and each script line is matched to the LAST stretch of words that reads like it
-before the next line's match, so a flubbed line re-read after "pickup" keeps the
+and each script line is matched to the latest of its best-scoring stretches of
+words before the next line's match, so a flubbed line re-read after "pickup" keeps the
 re-read. A line missing from a take keeps its earlier recording, so a scene
 can be re-recorded in part. Lines are cut from a denoised copy of the whole take (bin/denoise.py),
 with short fades, into OUT_DIR/<line_id>.wav (default vo/user/), and their
@@ -20,15 +20,17 @@ V = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(V, 'bin'))
 DENOISE = 0.85
 MIN_SCORE = 0.6
+REUSED_MIN = 0.85   # a line kept from earlier takes is replaced only by a clear read of it
 PHRASE_GAP = 0.5    # a pause longer than this ends a spoken line
 LEAD = 0.25         # word timings run late: keep this much before the first word
+PICKUP = {'pickup'}   # the narrator's restart cue (not "pick": the script uses that word)
 
 
 def narration():
     import importlib.util
     spec = importlib.util.spec_from_file_location('narr', os.path.join(V, 'script', 'narration.py'))
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    return {sid: lines for sid, _t, _o, lines in m.PITCH + m.LONG}
+    return {sid: lines for sid, _t, _o, lines in m.PITCH + m.LONG}, getattr(m, 'REUSED', set())
 
 
 def toks(text):
@@ -82,12 +84,12 @@ def main():
     takes = sys.argv[1]
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(V, 'vo', 'user')
     os.makedirs(out, exist_ok=True)
-    script = narration()
+    script, reused = narration()
     from faster_whisper import WhisperModel
     model = WhisperModel('small.en', device='cpu', compute_type='int8')
     dur_path = os.path.join(out, 'durations.json')
     durations = json.load(open(dur_path)) if os.path.exists(dur_path) else {}
-    problems = []
+    problems, kept = [], []
     for path in sorted(glob.glob(os.path.join(takes, '*'))):
         stem = os.path.splitext(os.path.basename(path))[0]
         sid = next((s for s in sorted(script, key=len, reverse=True) if stem == s or stem.endswith('-' + s)), None)
@@ -103,6 +105,7 @@ def main():
                 lid = lines[k][0]
                 if os.path.exists(os.path.join(out, lid + '.wav')):
                     print(f'{lid}: not in this take, keeping the earlier one')   # a partial re-record
+                    kept.append(lid)
                 else:
                     problems.append(f'{lid}: not found')
                 continue
@@ -110,24 +113,30 @@ def main():
         with tempfile.TemporaryDirectory() as tmp:
             clean = os.path.join(tmp, 'clean.wav')
             subprocess.run([sys.executable, '-I', os.path.join(V, 'bin', 'denoise.py'), path, clean, str(DENOISE)], check=True)
+            ends = {}
             for k, sp in enumerate(spans):
                 if not sp:
                     continue
                 score, i, j = sp
                 # A read that ends (or starts) in different words from the script
                 # still belongs to the line: follow the phrase while the words run
-                # on without a pause, but never into the next line's span.
+                # on without a pause, but never past "pickup", into the next
+                # line's span, or back over the previous line's (extended) clip.
                 nxt = spans[k + 1][1] if k + 1 < len(spans) and spans[k + 1] else len(words)
-                prv = spans[k - 1][2] if k > 0 and spans[k - 1] else 0
-                while j < nxt and words[j][1] - words[j - 1][2] < PHRASE_GAP:
+                prv = ends[k - 1] if k > 0 and ends.get(k - 1) is not None else 0
+                while j < nxt and words[j][0] not in PICKUP and words[j][1] - words[j - 1][2] < PHRASE_GAP:
                     j += 1
-                while i > prv and words[i][1] - words[i - 1][2] < PHRASE_GAP:
+                while i > prv and words[i - 1][0] not in PICKUP and words[i][1] - words[i - 1][2] < PHRASE_GAP:
                     i -= 1
+                ends[k] = j
+                lid = lines[k][0]
+                if lid in reused and score < REUSED_MIN and os.path.exists(os.path.join(out, lid + '.wav')):
+                    print(f'{lid}: weak match {score:.2f} for a reused take; keeping the earlier one')
+                    continue
                 a = words[i][1] - LEAD
                 if i > 0: a = max(a, words[i - 1][2] + 0.05)
                 b = words[j - 1][2] + 0.25
                 if j < len(words): b = min(b, words[j][1] - 0.05)
-                lid = lines[k][0]
                 cut(clean, os.path.join(out, lid + '.wav'), max(0.0, a), b)
                 stale = os.path.join(out, lid + '.unmatched.wav')     # left by match_room.py
                 if os.path.exists(stale):
@@ -138,11 +147,17 @@ def main():
                 if score <= 0.85: problems.append(f'{lid}: match {score:.2f}')
     json.dump(durations, open(dur_path, 'w'), indent=1, sort_keys=True)
     if os.path.abspath(out) != os.path.join(V, 'vo', 'user'):
-        print('problems:', problems or 'none'); return          # a trial split: leave the pacing alone
+        report(problems, kept); return          # a trial split: leave the pacing alone
     pace_path = os.path.join(V, 'vo', 'pace.json')
     pace = json.load(open(pace_path)) if os.path.exists(pace_path) else {}
     pace.update(durations)
     json.dump(pace, open(pace_path, 'w'), indent=1, sort_keys=True)
+    report(problems, kept)
+
+
+def report(problems, kept):
+    if kept:
+        print('kept earlier takes (not in these files):', ', '.join(kept))
     print('problems:', problems or 'none')
 
 

@@ -49,11 +49,23 @@ Future<void> repl(Director d) async {
           return;
         case 'click' when c['dx'] != null || c['dy'] != null:
           final r = d.t.getRect(by(c));
-          await d.glideToPoint(r.center + Offset((c['dx'] as num? ?? 0).toDouble(), (c['dy'] as num? ?? 0).toDouble()), secs: 0.3);
+          await d.glideToPoint(
+            r.center +
+                Offset(
+                  (c['dx'] as num? ?? 0).toDouble(),
+                  (c['dy'] as num? ?? 0).toDouble(),
+                ),
+            secs: 0.3,
+          );
           await d.hold(0.2);
           await d.clickHere(after: (c['after'] as num?)?.toDouble() ?? 0.6);
         case 'click':
-          await d.click(by(c), after: (c['after'] as num?)?.toDouble() ?? 0.6, ensure: c['ensure'] == true, secs: 0.3);
+          await d.click(
+            by(c),
+            after: (c['after'] as num?)?.toDouble() ?? 0.6,
+            ensure: c['ensure'] == true,
+            secs: 0.3,
+          );
         case 'move':
           await d.glideTo(by(c), secs: 0.3, ensure: c['ensure'] == true);
         case 'type':
@@ -79,7 +91,9 @@ Future<void> repl(Director d) async {
     }
     await d.hold((c['wait'] as num?)?.toDouble() ?? 0.3);
     d.dumpTexts('repl');
-    res['texts'] = File('${d.outDir}/${d.scene}.repl.texts.txt').readAsStringSync();
+    res['texts'] = File(
+      '${d.outDir}/${d.scene}.repl.texts.txt',
+    ).readAsStringSync();
     if (c['shot'] != false) await d.screenshot('repl');
     out.writeAsStringSync(jsonEncode(res));
   }

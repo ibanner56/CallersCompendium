@@ -13,6 +13,9 @@ if [ "$STATE" = "$SCENE" ] && [ -d "$V/work/state/base" ] && [ "$SCENE" != base 
   rm -rf "$S"; cp -a "$V/work/state/base" "$S"
 fi
 mkdir -p "$S/data" "$S/config" "$S/cache" "$V/work/rec"
+# Never let a failed run leave the previous take looking current.
+rm -f "$V/work/rec/$SCENE.mp4" "$V/work/rec/$SCENE.cues" "$V/work/rec/$SCENE.error"
+# Xvfb is left running on purpose, for the next scene.
 cd "$V/../app"
 XDG_DATA_HOME="$S/data" XDG_CONFIG_HOME="$S/config" XDG_CACHE_HOME="$S/cache" GDK_SCALE=2 \
   flutter drive --profile -d linux --no-pub \

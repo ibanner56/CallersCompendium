@@ -1,8 +1,9 @@
 // Intro-video recording harness: the Director drives the real app the way a
 // person would, so the recording shows a real cursor, real hover and real
-// typing. It moves the X pointer with xdotool (smooth, eased glides), clicks
-// and types through X, records the screen with ffmpeg, and writes a cue log
-// the assembler uses to place each narration line.
+// typing. It moves and clicks the X pointer through a long-lived XTest helper
+// (video/bin/pointer.py) in smooth, eased glides, types and places the window
+// with xdotool, records the screen with ffmpeg, and writes a cue log the
+// assembler uses to place each narration line and jump cut.
 //
 // Lives only on the intro-video branch; see video/README.md. Not for main.
 import 'dart:async';
@@ -14,7 +15,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const String kVideoDir = String.fromEnvironment('VIDEO_DIR');
-const String kDisplay = String.fromEnvironment('VIDEO_DISPLAY', defaultValue: ':99');
+const String kDisplay = String.fromEnvironment(
+  'VIDEO_DISPLAY',
+  defaultValue: ':99',
+);
 const int kScreenW = 2880, kScreenH = 1620;
 
 double get _now => DateTime.now().microsecondsSinceEpoch / 1e6;
@@ -37,8 +41,9 @@ class Director {
     Directory(outDir).createSync(recursive: true);
     final pace = File('$kVideoDir/vo/pace.json');
     if (pace.existsSync()) {
-      (jsonDecode(pace.readAsStringSync()) as Map<String, dynamic>)
-          .forEach((k, v) => _pace[k] = (v as num).toDouble());
+      (jsonDecode(pace.readAsStringSync()) as Map<String, dynamic>).forEach(
+        (k, v) => _pace[k] = (v as num).toDouble(),
+      );
     }
     _cues = File('$outDir/$scene.cues').openWrite();
     dpr = t.view.devicePixelRatio;
@@ -53,7 +58,11 @@ class Director {
     String? id;
     for (var i = 0; i < 100 && (id == null || id.isEmpty); i++) {
       final r = await _x(['search', '--onlyvisible', '--name', 'Compendium']);
-      id = (r.stdout as String).trim().split('\n').where((s) => s.isNotEmpty).lastOrNull;
+      id = (r.stdout as String)
+          .trim()
+          .split('\n')
+          .where((s) => s.isNotEmpty)
+          .lastOrNull;
       if (id == null) await hold(0.1);
     }
     if (id == null) throw StateError('app window not found');
@@ -71,7 +80,8 @@ class Director {
   Future<ProcessResult> _x(List<String> args) =>
       Process.run('xdotool', args, environment: {'DISPLAY': kDisplay});
 
-  void cue(String label) => _cues.writeln('$scene $label ${_now.toStringAsFixed(3)}');
+  void cue(String label) =>
+      _cues.writeln('$scene $label ${_now.toStringAsFixed(3)}');
 
   // ---- time ---------------------------------------------------------------
 
@@ -88,7 +98,7 @@ class Director {
   /// Actions that follow happen while it is spoken; [endLine] waits out the rest.
   double line(String id, {double gap = 0.6}) {
     cue('line $id');
-    final d = _pace[id] ?? 5.0;
+    final d = _pace[id] ?? 4.0; // as in assemble.py
     _gap = gap;
     _lineEnd = _now + d + gap;
     return d;
@@ -135,35 +145,74 @@ class Director {
   Future<void> startRecording() async {
     final out = '$outDir/$scene.mp4';
     _ff = await Process.start('ffmpeg', [
-      '-y', '-loglevel', 'info', '-f', 'x11grab', '-draw_mouse', '1',
-      '-framerate', '30', '-video_size', '${kScreenW}x$kScreenH',
-      '-i', '$kDisplay.0+0,0',
-      '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '16', '-pix_fmt', 'yuv420p', out,
+      '-y',
+      '-loglevel',
+      'info',
+      '-f',
+      'x11grab',
+      '-draw_mouse',
+      '1',
+      '-framerate',
+      '30',
+      '-video_size',
+      '${kScreenW}x$kScreenH',
+      '-i',
+      '$kDisplay.0+0,0',
+      '-c:v',
+      'libx264',
+      '-preset',
+      'ultrafast',
+      '-crf',
+      '16',
+      '-pix_fmt',
+      'yuv420p',
+      out,
     ]);
+    // The cue clock is the first captured frame's wall-clock time, which
+    // x11grab prints as the input's "start:" in ffmpeg's banner. (The first
+    // progress line arrives ~0.6 s later, so using it would place every line
+    // and cut early.)
     final started = Completer<void>();
+    var log = '';
     _ff!.stderr.transform(utf8.decoder).listen((s) {
-      if (!started.isCompleted && s.contains('frame=')) {
-        cue('ffstart');
+      if (started.isCompleted) return;
+      log += s;
+      final m = RegExp(r'start: (\d+\.\d+)').firstMatch(log);
+      if (m != null && log.contains('frame=')) {
+        _cues.writeln('$scene ffstart ${m.group(1)}');
         started.complete();
       }
     });
     _ff!.stdout.drain<void>();
-    await started.future.timeout(const Duration(seconds: 20));
+    try {
+      await started.future.timeout(const Duration(seconds: 20));
+    } catch (_) {
+      _ff!.kill();
+      rethrow;
+    }
   }
 
   Future<void> stopRecording() async {
     cue('stop');
-    _ff?.stdin.write('q');
-    await _ff?.stdin.flush();
-    await _ff?.exitCode.timeout(const Duration(seconds: 30));
+    // Save the cues before anything below can throw.
     await _cues.flush();
     await _cues.close();
     _ptr?.kill();
+    _ff?.stdin.write('q');
+    await _ff?.stdin.flush();
+    await _ff?.exitCode.timeout(
+      const Duration(seconds: 30),
+      onTimeout: () {
+        _ff?.kill();
+        return -1;
+      },
+    );
   }
 
   // ---- pointer and keyboard -------------------------------------------------
 
-  Offset _screen(Offset logical) => Offset(winX + logical.dx * dpr, winY + logical.dy * dpr);
+  Offset _screen(Offset logical) =>
+      Offset(winX + logical.dx * dpr, winY + logical.dy * dpr);
 
   // The pointer runs through one long-lived helper (video/bin/pointer.py):
   // forking xdotool from this large process cost ~0.3 s per call, which made
@@ -173,11 +222,16 @@ class Director {
   Offset _pos = Offset.zero;
 
   Future<void> _startPointer() async {
-    _ptr = await Process.start('$kVideoDir/.venv/bin/python', ['-I', '$kVideoDir/bin/pointer.py'],
-        environment: {'DISPLAY': kDisplay});
-    _ptr!.stdout.transform(utf8.decoder).transform(const LineSplitter()).listen((l) {
-      if (_ptrReplies.isNotEmpty) _ptrReplies.removeAt(0).complete(l);
-    });
+    _ptr = await Process.start(
+      '$kVideoDir/.venv/bin/python',
+      ['-I', '$kVideoDir/bin/pointer.py'],
+      environment: {'DISPLAY': kDisplay},
+    );
+    _ptr!.stdout.transform(utf8.decoder).transform(const LineSplitter()).listen(
+      (l) {
+        if (_ptrReplies.isNotEmpty) _ptrReplies.removeAt(0).complete(l);
+      },
+    );
     _ptr!.stderr.transform(utf8.decoder).listen(stderr.write);
     final w = (await _send('where')).split(' ');
     _pos = Offset(double.parse(w[0]), double.parse(w[1]));
@@ -197,18 +251,28 @@ class Director {
 
   /// Glides the pointer to [f] (its centre, or [at] as a fraction of its size)
   /// over [secs], eased, so a viewer can follow it.
-  Future<void> glideTo(Finder f, {double secs = 0.75, Offset at = const Offset(0.5, 0.5), bool ensure = false}) async {
+  Future<void> glideTo(
+    Finder f, {
+    double secs = 0.75,
+    Offset at = const Offset(0.5, 0.5),
+    bool ensure = false,
+  }) async {
     if (ensure) await t.ensureVisible(f.first);
     await t.pump();
     final r = t.getRect(f.first);
-    await glideToPoint(Offset(r.left + r.width * at.dx, r.top + r.height * at.dy), secs: secs);
+    await glideToPoint(
+      Offset(r.left + r.width * at.dx, r.top + r.height * at.dy),
+      secs: secs,
+    );
   }
 
   Future<void> glideToPoint(Offset logical, {double secs = 0.75}) async {
     final to = _screen(logical);
     final from = _pos;
     final dist = (to - from).distance;
-    final dur = dist < 4 ? 0.0 : math.max(0.25, math.min(secs, 0.25 + dist / 2400));
+    final dur = dist < 4
+        ? 0.0
+        : math.max(0.25, math.min(secs, 0.25 + dist / 2400));
     final start = _now;
     while (true) {
       final k = dur == 0 ? 1.0 : ((_now - start) / dur).clamp(0.0, 1.0);
@@ -222,7 +286,13 @@ class Director {
 
   /// Glide, pause a beat so the viewer sees the target, click, then let the
   /// result settle on screen for [after] seconds.
-  Future<void> click(Finder f, {double after = 0.8, double secs = 0.6, bool ensure = false, Offset at = const Offset(0.5, 0.5)}) async {
+  Future<void> click(
+    Finder f, {
+    double after = 0.8,
+    double secs = 0.6,
+    bool ensure = false,
+    Offset at = const Offset(0.5, 0.5),
+  }) async {
     await glideTo(f, secs: secs, ensure: ensure, at: at);
     await hold(0.2);
     await _send('click');
@@ -256,7 +326,11 @@ class Director {
 
   /// Puts text on the clipboard (for a paste the viewer sees land at once).
   Future<void> setClipboard(String text) async {
-    final p = await Process.start('xclip', ['-selection', 'clipboard'], environment: {'DISPLAY': kDisplay});
+    final p = await Process.start(
+      'xclip',
+      ['-selection', 'clipboard'],
+      environment: {'DISPLAY': kDisplay},
+    );
     p.stdin.write(text);
     await p.stdin.close();
     await p.exitCode;
@@ -283,6 +357,10 @@ class Director {
   }
 
   Future<void> screenshot(String tag) async {
-    await Process.run('import', ['-window', 'root', '$outDir/$scene.$tag.png'], environment: {'DISPLAY': kDisplay});
+    await Process.run(
+      'import',
+      ['-window', 'root', '$outDir/$scene.$tag.png'],
+      environment: {'DISPLAY': kDisplay},
+    );
   }
 }

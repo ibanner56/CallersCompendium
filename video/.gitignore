@@ -8,3 +8,4 @@ music/*.mp3
 music/*.wav
 teleprompter/teleprompter.html
 vo/
+node_modules/

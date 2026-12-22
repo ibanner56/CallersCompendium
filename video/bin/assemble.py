@@ -16,8 +16,10 @@ For each scene in the cut list:
     `line` cue, moved through the cuts.
 
 Footage always plays at its real speed: nothing is sped up. If a line would
-start before the previous one has finished (possible only right after a cut),
-it waits, and if the last line outlasts the footage, the last frame is held.
+start before the previous one has finished, it waits and a warning is printed:
+that means vo/pace.json (which paced the recording) disagreed with the takes,
+so re-record that scene. If the last line outlasts the footage, the last frame
+is held.
 Without recorded lines (a rehearsal), silence of each line's estimated length
 from vo/pace.json stands in.
 
@@ -141,7 +143,10 @@ def rec_scene(scene, tmp, out):
             continue
         lid = m.split()[1]
         p, d = line_audio(lid, tmp)
-        s = max(to_output(t - t0, spans), last_end + GAP if placed else 0.0)
+        at = to_output(t - t0, spans)
+        s = max(at, last_end + GAP if placed else 0.0)
+        if s - at > 0.1:
+            print(f'warning: {lid} starts {s - at:.1f}s after its cue (paced on a different take?)')
         placed.append((p, s)); last_end = s + d
     total = max(kept, last_end + SCENE_TAIL)
     hold = total - kept

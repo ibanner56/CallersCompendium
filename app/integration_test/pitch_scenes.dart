@@ -98,10 +98,10 @@ Future<void> pProgram(Director d) async {
   // Walk the set list: the order, the break, the alternate.
   await d.hold(0.4);
   await d.wheel(4, each: 0.3);
-  await d.hold(0.9);   // the break
+  await d.hold(0.9); // the break
   await d.wheel(6, each: 0.25);
   await d.glideTo(find.text('United We Dance').hitTestable().first, secs: 0.6);
-  await d.hold(0.8);   // the alternate
+  await d.hold(0.8); // the alternate
   await d.endLine();
 
   d.line('p_program_2');
@@ -145,7 +145,10 @@ Future<void> pDialect(Director d) async {
   await d.glideToPoint(const Offset(1100, 700), secs: 0.3);
   await d.roll();
   d.line('p_dialect_1');
-  await d.glideTo(find.textContaining('robins allemande').hitTestable(), secs: 0.7);
+  await d.glideTo(
+    find.textContaining('robins allemande').hitTestable(),
+    secs: 0.7,
+  );
   await d.hold(0.7);
   d.cutIn();
   await d.click(txt('Settings'), after: 0.6);
@@ -158,10 +161,17 @@ Future<void> pDialect(Director d) async {
   await d.hold(0.5);
   d.cutIn();
   await d.click(txt('Collection'), after: 0.8);
-  if (find.textContaining('follows allemande').hitTestable().evaluate().isEmpty) {
+  if (find
+      .textContaining('follows allemande')
+      .hitTestable()
+      .evaluate()
+      .isEmpty) {
     await d.click(txt('Airpants'), after: 0.8);
   }
-  await d.glideTo(find.textContaining('follows allemande').hitTestable(), secs: 0.3);
+  await d.glideTo(
+    find.textContaining('follows allemande').hitTestable(),
+    secs: 0.3,
+  );
   d.cutOut();
   await d.hold(1.4);
   await d.endLine();

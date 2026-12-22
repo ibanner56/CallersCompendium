@@ -4,7 +4,7 @@
   match_room.py --ref REF.wav... --fix LINE.wav...
 
 Measures the long-term spectrum of the active speech in each set, takes the
-difference in 1/3-octave bands (80 Hz - 14 kHz), smooths it, limits it to
+difference in 1/3-octave bands (about 100 Hz to 12.7 kHz; flat outside), smooths it, limits it to
 +/-MAX_DB, and applies it to each --fix file as a linear-phase EQ (so timing
 and transients are untouched). It then matches the active-speech level to the
 reference's. The curve is refined over a few passes (measure, correct,
@@ -67,6 +67,10 @@ def main():
     args = sys.argv[1:]
     ref = args[args.index('--ref') + 1:args.index('--fix')]
     fix = args[args.index('--fix') + 1:]
+    # A glob such as vo/user/p_*.wav also catches the untouched copies; matching
+    # those would overwrite the copy every later run starts from.
+    fix = [p for p in fix if not p.endswith('.unmatched.wav')]
+    ref = [p for p in ref if not p.endswith('.unmatched.wav')]
     src = {p: (p[:-4] + '.unmatched.wav' if os.path.exists(p[:-4] + '.unmatched.wav') else p) for p in fix}
     fr, Pr, lr = spectrum(ref)
     c = thirds()

@@ -10,7 +10,9 @@ and `music/` folders.
 ## Pipeline
 
 ```sh
-./setup.sh                      # once: Python venv (numpy, scipy, noisereduce, faster-whisper)
+./setup.sh                      # once: Python venv (numpy, scipy, noisereduce, faster-whisper, python-xlib)
+# Also needed (preinstalled in the cloud image): flutter, Xvfb, xdotool, ffmpeg, ImageMagick,
+# and node with Playwright's Chromium (for cards/render.js). setup.sh adds xclip.
 music/fetch.sh                  # once: the CC0 background music
 
 # 1. Script and teleprompter
