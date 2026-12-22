@@ -10,14 +10,14 @@ script adds the third: static HTML under ``guide/`` on the public Pages site
 **Why pre-rendered.** ``gh-pages`` carries a ``.nojekyll`` marker so the update
 manifests (``stable.json`` / ``beta.json``) are served verbatim — which also
 means Jekyll will not render Markdown for us. So we render it ourselves, with
-``tools/site/markdown_to_html.py`` (stdlib-only; the Pages job has no
-``pip install`` step and the site is deliberately dependency-free).
+``tools/site/markdown_to_html.py`` (stdlib-only; the site is deliberately
+dependency-free).
 
 **How it is published.** This script stages a COMPLETE site — the contents of
 ``site/`` plus the rendered ``guide/`` tree — into an output directory, which is
 then handed to the existing ``tools/release/publish_pages_site.sh --site <dir>``.
 That publisher already merges non-destructively into ``gh-pages`` (preserving
-``*.json``, ``*.json.sig`` and ``.nojekyll`` by pattern) and already retries on a
+``*.json``, ``*.json.sig``, ``.nojekyll`` and ``CNAME``) and already retries on a
 concurrent manifest push, so hosting the guides needs **no change** to it.
 
 **Consistency with the app and GitHub.** Heading anchors use the same slug rule

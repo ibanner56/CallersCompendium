@@ -3077,6 +3077,67 @@ class FigureRenderer {
     return other == null ? 'others' : _displayDancer(other, dialect);
   }
 
+  /// DISPLAY-ONLY: who a hey's ricochets name, as ContraDB `heyWords` does:
+  /// `starting` for `rico1`/`rico3` is the pair in `pass1`, else the pair in
+  /// `pass2`, and `other` for `rico2`/`rico4` is the pair opposite it.
+  ///
+  /// When neither pass is a pair (`partners`, `neighbors`, a single dancer …)
+  /// ContraDB prefixes an error and leaves the starting pair's ricochets blank
+  /// ("Error (…) - … - ____ ricochet"), but already calls the other pair
+  /// "others", its inversion of an empty pair. The app keeps the starting
+  /// dancers' word, tagged as the line's subject is ([_subjectToken]), and the
+  /// same "others", as [_invertPair] names any pair it cannot invert:
+  /// repeating the starting dancers' word for the other pair would make
+  /// `rico1` and `rico2` read alike, and the line could not be read back
+  /// (#2121).
+  ({String starting, String other}) _heyRicochetSubjects(
+    Map<String, Object?> params,
+    Dialect dialect,
+  ) {
+    for (final pass in [params['pass1'], params['pass2']]) {
+      if (_isPairToken(pass)) {
+        return (
+          starting: _displaySubject(pass, dialect),
+          other: _invertPair(pass, dialect),
+        );
+      }
+    }
+    return (
+      starting: _subjectToken(params['pass1'], dialect, plural: true),
+      other: 'others',
+    );
+  }
+
+  /// DISPLAY-ONLY: the dancers a hey's ricochet [flag] (`rico1` … `rico4`)
+  /// names in its display line, for a label beside the flag: "robins" for the
+  /// `rico1` of a hey the robins start, under larks/robins.
+  ///
+  /// [params] are read as they stand. Pass a figure's
+  /// [Taxonomy.effectiveParams], so a pass it leaves out is the one its line
+  /// reads. A search row or a matrix column states only what it asks for, so a
+  /// pass missing there may be anyone's: null when that leaves the dancers
+  /// open, and for any other [flag].
+  String? heyRicochetDancers(
+    String flag,
+    Map<String, Object?> params,
+    Dialect dialect,
+  ) {
+    final other = switch (flag) {
+      'rico1' || 'rico3' => false,
+      'rico2' || 'rico4' => true,
+      _ => null,
+    };
+    if (other == null || params['pass1'] == null) return null;
+    if (!_isPairToken(params['pass1']) && !params.containsKey('pass2')) {
+      return null;
+    }
+    final subjects = _heyRicochetSubjects(params, dialect);
+    final dancers = _stripSubjectMark(
+      other ? subjects.other : subjects.starting,
+    );
+    return dancers.isEmpty ? null : dancers;
+  }
+
   /// DISPLAY-ONLY: the DEFAULT label for a single-dancer identity [token]
   /// (`onesRole1` …), as `<ordinal> <role singular>` — e.g. `first lark`
   /// under larks/robins, `first role1` under the canonical dialect. Returns
@@ -4681,7 +4742,6 @@ class FigureRenderer {
     'hey': (r, def, params, dialect, verbose, decimals) {
       final move = r._renderMoveName(def.id, def.displayName, params, dialect);
       final pass1 = params['pass1'];
-      final pass2 = params['pass2'];
       final sfirst = r._subjectToken(pass1, dialect, plural: true);
       final length = params['length'];
       final dir = params['where'];
@@ -4747,29 +4807,9 @@ class FigureRenderer {
           : length == 'betweenHalfAndFull'
           ? 'until $untilSubject $untilVerb the second time'
           : '';
-      // Ricochets: pick the pair pass as the ricochet subject; odd-index flags
-      // reference the inverted (other) pair, matching ContraDB `heyWords`.
-      // When neither pass is a pair (`partners`, `neighbors`, a single dancer
-      // …) ContraDB prefixes an error and leaves the starting pair's ricochets
-      // blank ("Error (…) - … - ____ ricochet"), but already calls the other
-      // pair "others", its inversion of an empty pair. The app keeps the
-      // starting dancers' word and the same "others", as [_invertPair] names
-      // any pair it cannot invert: repeating the starting dancers' word for
-      // the other pair would make `rico1` and `rico2` read alike, and the line
-      // could not be read back (#2121).
-      String center;
-      if (_isPairToken(pass1)) {
-        center = r._displaySubject(pass1, dialect);
-      } else if (_isPairToken(pass2)) {
-        center = r._displaySubject(pass2, dialect);
-      } else {
-        center = sfirst;
-      }
-      final inverted = _isPairToken(pass1)
-          ? r._invertPair(pass1, dialect)
-          : _isPairToken(pass2)
-          ? r._invertPair(pass2, dialect)
-          : 'others';
+      // Ricochets: who each flag names is [_heyRicochetSubjects]'s to say, so
+      // a flag's label ([heyRicochetDancers]) names the same dancers.
+      final ricochetSubjects = r._heyRicochetSubjects(params, dialect);
       final ricoFlags = [
         params['rico1'],
         params['rico2'],
@@ -4780,7 +4820,9 @@ class FigureRenderer {
       for (var i = 0; i < ricoFlags.length; i++) {
         final flag = ricoFlags[i];
         if (flag == true || flag == '*') {
-          final who = (i.isOdd) ? inverted : center;
+          final who = i.isOdd
+              ? ricochetSubjects.other
+              : ricochetSubjects.starting;
           final time = length == 'half'
               ? ''
               : (i & 2) != 0

@@ -24,3 +24,6 @@ lcov.info
 **/Pods/
 **/Podfile.lock
 Podfile
+
+# per-machine Claude Code overrides
+.claude/settings.local.json
