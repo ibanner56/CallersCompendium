@@ -212,7 +212,8 @@ class MatrixColumnEditor extends StatelessWidget {
   Future<void> _addParameterized(BuildContext context) async {
     final draft = await showDialog<_ParameterizedColumnDraft>(
       context: context,
-      builder: (context) => _ParameterizedColumnDialog(taxonomy: _taxonomy),
+      builder: (context) =>
+          _ParameterizedColumnDialog(taxonomy: _taxonomy, dialect: dialect),
       animationStyle: AppMotion.styleFor(context),
     );
     if (draft == null) return;
@@ -235,7 +236,8 @@ class MatrixColumnEditor extends StatelessWidget {
   Future<void> _addCompound(BuildContext context) async {
     final draft = await showDialog<_CompoundColumnDraft>(
       context: context,
-      builder: (context) => _CompoundColumnDialog(taxonomy: _taxonomy),
+      builder: (context) =>
+          _CompoundColumnDialog(taxonomy: _taxonomy, dialect: dialect),
       animationStyle: AppMotion.styleFor(context),
     );
     if (draft == null) return;
@@ -260,6 +262,7 @@ class MatrixColumnEditor extends StatelessWidget {
       context: context,
       builder: (context) => _CompoundColumnDialog(
         taxonomy: _taxonomy,
+        dialect: dialect,
         initial: column,
         initialLabel: config.renames[column.id] ?? '',
       ),
@@ -285,6 +288,7 @@ class MatrixColumnEditor extends StatelessWidget {
       context: context,
       builder: (context) => _ParameterizedColumnDialog(
         taxonomy: _taxonomy,
+        dialect: dialect,
         initial: column,
         initialLabel: config.renames[column.id] ?? '',
       ),
@@ -732,11 +736,15 @@ class _ParameterizedColumnDraft {
 class _ParameterizedColumnDialog extends StatefulWidget {
   const _ParameterizedColumnDialog({
     required this.taxonomy,
+    required this.dialect,
     this.initial,
     this.initialLabel = '',
   });
 
   final Taxonomy taxonomy;
+
+  /// The active dialect, for the constraints' labels and dancers.
+  final Dialect dialect;
   final ParameterizedColumn? initial;
   final String initialLabel;
 
@@ -892,6 +900,8 @@ class _ParameterizedColumnDialogState
                               l10n,
                               entry.key,
                               moveId: _baseMove,
+                              params: _params,
+                              dialect: widget.dialect,
                             ),
                           ),
                           selected: _selected.contains(entry.key),
@@ -914,8 +924,9 @@ class _ParameterizedColumnDialogState
                           value: _params[entry.key],
                           onChanged: (value) =>
                               setState(() => _params[entry.key] = value),
-                          dialect: Dialect.canonical,
+                          dialect: widget.dialect,
                           moveId: _baseMove,
+                          params: _params,
                         ),
                       ),
                 ],
@@ -984,11 +995,15 @@ class _CompoundStepDraft {
 class _CompoundColumnDialog extends StatefulWidget {
   const _CompoundColumnDialog({
     required this.taxonomy,
+    required this.dialect,
     this.initial,
     this.initialLabel = '',
   });
 
   final Taxonomy taxonomy;
+
+  /// The active dialect, for the constraints' labels and dancers.
+  final Dialect dialect;
   final CompoundColumn? initial;
   final String initialLabel;
 
@@ -1278,7 +1293,13 @@ class _CompoundColumnDialogState extends State<_CompoundColumnDialog> {
                         'matrix-compound-step-$index-constraint-${entry.key}',
                       ),
                       label: Text(
-                        figureParamKeyLabel(l10n, entry.key, moveId: step.move),
+                        figureParamKeyLabel(
+                          l10n,
+                          entry.key,
+                          moveId: step.move,
+                          params: step.params,
+                          dialect: widget.dialect,
+                        ),
                       ),
                       selected: step.selected.contains(entry.key),
                       onSelected: (selected) =>
@@ -1299,8 +1320,9 @@ class _CompoundColumnDialogState extends State<_CompoundColumnDialog> {
                       spec: entry.value,
                       value: step.params[entry.key],
                       onChanged: (value) => _setParam(index, entry.key, value),
-                      dialect: Dialect.canonical,
+                      dialect: widget.dialect,
                       moveId: step.move,
+                      params: step.params,
                     ),
                   ),
             ],

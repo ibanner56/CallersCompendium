@@ -315,7 +315,12 @@ const Set<String> _balanceMoves = {
 /// [params] are the figure's, for a label that names a sibling's value: an
 /// English set's [ecdSetBothSidesParam] reads "and right" while the set goes
 /// to the left first, "and left" while it goes to the right, and "both sides"
-/// while no side is chosen or [params] are not given (#2850).
+/// while no side is chosen or [params] are not given (#2850). A contra hey's
+/// ricochet flags name the dancers its line names, in [dialect] (#3199): give
+/// both, with a figure's params as [Taxonomy.effectiveParams] reads them, so
+/// a pass it leaves out is the one its line shows. Without them, or where they
+/// leave the dancers open (a search row that states no pass), those labels say
+/// "first pair" and "second pair".
 String figureParamKeyLabel(
   AppLocalizations l10n,
   String paramKey, {
@@ -333,7 +338,10 @@ String figureParamKeyLabel(
   if (moveId == 'facing_star' && paramKey == 'who') {
     return l10n.figureParamFacingStarBackingUp;
   }
-  if (_heyParamLabel(l10n, paramKey, moveId) case final label?) return label;
+  if (_heyParamLabel(l10n, paramKey, moveId, params, dialect)
+      case final label?) {
+    return label;
+  }
   // A forward and back's `custom` formation, in the caller's words (#2808).
   // A balance's custom shape (#2809) shares the key but names no dancers, so
   // it keeps the humanized key ("formation text").
@@ -349,7 +357,13 @@ String figureParamKeyLabel(
 /// caller says. Each label is the meaning the taxonomy's comments and the
 /// renderer's wording give the param for that move; a key with no entry
 /// here keeps the humanized key. Display only: the keys are unchanged.
-String? _heyParamLabel(AppLocalizations l10n, String paramKey, String? moveId) {
+String? _heyParamLabel(
+  AppLocalizations l10n,
+  String paramKey,
+  String? moveId,
+  Map<String, Object?>? params,
+  Dialect? dialect,
+) {
   if (moveId == null) return null;
   // The shoulder of a hey's first pass ("right shoulder to start"), in
   // every hey that states one (the square hey's comment: "The shoulder of
@@ -358,19 +372,19 @@ String? _heyParamLabel(AppLocalizations l10n, String paramKey, String? moveId) {
     return l10n.figureParamHeyShoulderToStart;
   }
   return switch ((moveId, paramKey)) {
-    // The contra hey: `pass1` starts in the center, `pass2` on the ends;
-    // the ricochet flags are (1st, 2nd time) x (starters, others), as the
-    // renderer reads them.
-    ('hey', 'pass1') => l10n.figureParamHeyStartsInCenter,
-    ('hey', 'pass2') => l10n.figureParamHeyStartsOnEnds,
+    // The contra hey's `pass1` and `pass2`, and the circular hey's `who` and
+    // `who2`, are who passes first and who second. Where each pass happens
+    // depends on who makes it, so the label does not say.
+    ('hey', 'pass1') || ('circular_hey', 'who') => l10n.figureParamHeyFirstPass,
+    ('hey', 'pass2') ||
+    ('circular_hey', 'who2') => l10n.figureParamHeySecondPass,
     ('hey', 'meetTarget') => l10n.figureParamHeyUntilMeeting,
-    ('hey', 'rico1') => l10n.figureParamHeyRicochetStartersFirst,
-    ('hey', 'rico2') => l10n.figureParamHeyRicochetOthersFirst,
-    ('hey', 'rico3') => l10n.figureParamHeyRicochetStartersSecond,
-    ('hey', 'rico4') => l10n.figureParamHeyRicochetOthersSecond,
-    // The contra circular hey: `who` passes first, `who2` second.
-    ('circular_hey', 'who') => l10n.figureParamHeyPassesFirst,
-    ('circular_hey', 'who2') => l10n.figureParamHeyPassesSecond,
+    ('hey', 'rico1' || 'rico2' || 'rico3' || 'rico4') => _heyRicochetLabel(
+      l10n,
+      paramKey,
+      params,
+      dialect,
+    ),
     // "start with {who} passing {whom}": the dolphin hey's `whom` is its
     // lead (dolphin) dancer; the hey for three's is the one passed first.
     ('dolphin_hey' || 'hey_for_three', 'who') => l10n.figureParamHeyStarts,
@@ -379,6 +393,33 @@ String? _heyParamLabel(AppLocalizations l10n, String paramKey, String? moveId) {
     _ => null,
   };
 }
+
+/// A contra hey's ricochet switch: the dancers its line names, else the pair
+/// by its order.
+String _heyRicochetLabel(
+  AppLocalizations l10n,
+  String flag,
+  Map<String, Object?>? params,
+  Dialect? dialect,
+) {
+  final dancers = params == null || dialect == null
+      ? null
+      : _heyRenderer.heyRicochetDancers(flag, params, dialect);
+  if (dancers != null) {
+    return switch (flag) {
+      'rico1' || 'rico2' => l10n.figureParamHeyRicochetFirstTime(dancers),
+      _ => l10n.figureParamHeyRicochetSecondTime(dancers),
+    };
+  }
+  return switch (flag) {
+    'rico1' => l10n.figureParamHeyRicochetFirstPairFirstTime,
+    'rico2' => l10n.figureParamHeyRicochetSecondPairFirstTime,
+    'rico3' => l10n.figureParamHeyRicochetFirstPairSecondTime,
+    _ => l10n.figureParamHeyRicochetSecondPairSecondTime,
+  };
+}
+
+final FigureRenderer _heyRenderer = FigureRenderer(contraTaxonomy);
 
 /// Display label for a single figure-param [choice].
 ///

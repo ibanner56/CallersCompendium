@@ -1843,6 +1843,10 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
   ) {
     final figure = draft.toFigure();
     final slots = _slotsOf(draft);
+    // As the title's line reads the figure, a param it leaves out included.
+    final labelParams = figure == null
+        ? null
+        : _taxonomy.effectiveParams(figure);
     final bound = _bindings[draft] ?? const <String, _Binding>{};
     return Card(
       key: ValueKey('compound-bindings-$index'),
@@ -1880,6 +1884,8 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
                       l10n,
                       slot,
                       moveId: draft.move,
+                      params: labelParams,
+                      dialect: dialect,
                     ),
                     border: const OutlineInputBorder(),
                     isDense: denseControls(context),

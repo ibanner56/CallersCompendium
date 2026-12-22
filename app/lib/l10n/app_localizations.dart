@@ -16732,17 +16732,17 @@ abstract class AppLocalizations {
   /// **'shoulder to start'**
   String get figureParamHeyShoulderToStart;
 
-  /// Label of a contra hey's first-pass parameter: which dancers start the hey in the center (#3120). Lower case, as the other parameter labels are.
+  /// Label of the parameter naming the dancers who pass first in a contra hey or a circular hey (#3199): the first time dancers pass each other, wherever on the floor that is. Lower case, as the other parameter labels are.
   ///
   /// In en, this message translates to:
-  /// **'starts in the center'**
-  String get figureParamHeyStartsInCenter;
+  /// **'first pass'**
+  String get figureParamHeyFirstPass;
 
-  /// Label of a contra hey's second-pass parameter: which dancers start the hey on the ends (#3120). Lower case.
+  /// Label of the parameter naming the dancers who pass second in a contra hey or a circular hey (#3199). Lower case.
   ///
   /// In en, this message translates to:
-  /// **'starts on the ends'**
-  String get figureParamHeyStartsOnEnds;
+  /// **'second pass'**
+  String get figureParamHeySecondPass;
 
   /// Label of a contra hey's meeting parameter: the dancers who, on meeting, end a partial hey (#3120). Lower case.
   ///
@@ -16750,41 +16750,41 @@ abstract class AppLocalizations {
   /// **'until meeting'**
   String get figureParamHeyUntilMeeting;
 
-  /// Label of a contra hey switch: the dancers who start in the center ricochet the first time they meet there (#3120). Lower case.
+  /// Label of a contra hey switch: these dancers ricochet (push off and go back) the first time they meet. {dancers} is the group as the figure's line names it, in the caller's own words, such as "robins", "ones" or "others", so word it to fit any plural group (#3199). Lower case.
   ///
   /// In en, this message translates to:
-  /// **'starters ricochet, 1st time'**
-  String get figureParamHeyRicochetStartersFirst;
+  /// **'{dancers} ricochet, 1st time'**
+  String figureParamHeyRicochetFirstTime(String dancers);
 
-  /// Label of a contra hey switch: the other dancers (not those who start in the center) ricochet the first time (#3120). Lower case.
+  /// Label of a contra hey switch: these dancers ricochet the second time they meet. {dancers} is as in figureParamHeyRicochetFirstTime (#3199). Lower case.
   ///
   /// In en, this message translates to:
-  /// **'others ricochet, 1st time'**
-  String get figureParamHeyRicochetOthersFirst;
+  /// **'{dancers} ricochet, 2nd time'**
+  String figureParamHeyRicochetSecondTime(String dancers);
 
-  /// Label of a contra hey switch: the dancers who start in the center ricochet the second time (#3120). Lower case.
+  /// Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the first pair of dancers to ricochet does so the first time they meet. A pair is two dancers of one role or one couple, not a dance's numbered couple. Lower case.
   ///
   /// In en, this message translates to:
-  /// **'starters ricochet, 2nd time'**
-  String get figureParamHeyRicochetStartersSecond;
+  /// **'first pair ricochets, 1st time'**
+  String get figureParamHeyRicochetFirstPairFirstTime;
 
-  /// Label of a contra hey switch: the other dancers ricochet the second time (#3120). Lower case.
+  /// Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the first pair of dancers to ricochet does so the second time they meet. A pair is two dancers of one role or one couple, not a dance's numbered couple. Lower case.
   ///
   /// In en, this message translates to:
-  /// **'others ricochet, 2nd time'**
-  String get figureParamHeyRicochetOthersSecond;
+  /// **'first pair ricochets, 2nd time'**
+  String get figureParamHeyRicochetFirstPairSecondTime;
 
-  /// Label of a circular hey's parameter: the dancers who pass first (#3120). Lower case.
+  /// Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the second pair of dancers to ricochet does so the first time they meet. A pair is two dancers of one role or one couple, not a dance's numbered couple. Lower case.
   ///
   /// In en, this message translates to:
-  /// **'passes first'**
-  String get figureParamHeyPassesFirst;
+  /// **'second pair ricochets, 1st time'**
+  String get figureParamHeyRicochetSecondPairFirstTime;
 
-  /// Label of a circular hey's parameter: the dancers who pass second, by the other shoulder (#3120). Lower case.
+  /// Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the second pair of dancers to ricochet does so the second time they meet. A pair is two dancers of one role or one couple, not a dance's numbered couple. Lower case.
   ///
   /// In en, this message translates to:
-  /// **'passes second'**
-  String get figureParamHeyPassesSecond;
+  /// **'second pair ricochets, 2nd time'**
+  String get figureParamHeyRicochetSecondPairSecondTime;
 
   /// Label of a dolphin hey's or hey for three's parameter: the dancers (or dancer) who start the hey (#3120). Lower case.
   ///
