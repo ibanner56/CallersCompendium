@@ -21,10 +21,13 @@ List<int?> _assumedAt(DanceRun run) => [
     if (w.kind == WarningKind.assumedProgression) w.opIndex,
 ];
 
-/// Whether [run] carries no change-over warning: with only the end couples'
+/// Whether [run] carries no near-miss warning: with only the end couples'
 /// 1/2 numbers off, the dance is a plain pass (Hudson, 2026-12-22).
-bool _noEndWarning(DanceRun run) =>
-    !run.warnings.any((w) => w.kind == WarningKind.endCoupleChangedOver);
+bool _noEndWarning(DanceRun run) => !run.warnings.any(
+  (w) =>
+      w.kind == WarningKind.endCoupleChangedOver ||
+      w.kind == WarningKind.endedColumnOffset,
+);
 
 Future<core.Dance> _danced(String id) async {
   final adapter = core.CallersBoxAdapter();
@@ -184,21 +187,52 @@ void main() {
       expect(judgeEnd(ended, expected), isA<Mismatch>());
     });
 
-    test('with the ends out, the end hands fours reach a row further in', () {
-      // The oracle in its shifted phase: A and F out, bands B-C and D-E.
-      final shifted = toggleBandPhase(expected);
-      final ended = toggleBandPhase(
+    group('with the ends out', () {
+      // Four hands fours, the oracle in its shifted phase: A and H out.
+      final rows = [
+        'L1-A . . . R1-A',
+        'L2-B . . . R2-B',
+        'L1-C . . . R1-C',
+        'L2-D . . . R2-D',
+        'L1-E . . . R1-E',
+        'L2-F . . . R2-F',
+        'L1-G . . . R1-G',
+        'L2-H . . . R2-H',
+      ];
+      final shifted = toggleBandPhase(set(rows));
+      Formation flipped(int row) => toggleBandPhase(
         set([
-          'L1-A . . . R1-A',
-          'L2-B . . . R2-B',
-          'L2-C . . . R2-C',
-          'L2-D . . . R2-D',
-          'L1-E . . . R1-E',
-          'L2-F . . . R2-F',
+          for (final (i, r) in rows.indexed)
+            i == row ? r.replaceAll(r[1], r[1] == '1' ? '2' : '1') : r,
         ]),
       );
-      expect(isShiftedBandPhase(shifted), isTrue);
-      expect(judgeEnd(ended, shifted), isA<Compiled>());
+
+      test('the couple beside an end out still counts', () {
+        expect(isShiftedBandPhase(shifted), isTrue);
+        expect(judgeEnd(flipped(1), shifted), isA<Compiled>());
+      });
+
+      test('the couple a row further in is not out at the end', () {
+        expect(judgeEnd(flipped(2), shifted), isA<Mismatch>());
+      });
+    });
+
+    test('under withExactEnds it is a mismatch, and the run says why', () {
+      final ended = set([
+        'L2-A . . . R2-A',
+        'L2-B . . . R2-B',
+        'L1-C . . . R1-C',
+        'L2-D . . . R2-D',
+        'L1-E . . . R1-E',
+        'L2-F . . . R2-F',
+      ]);
+      final run = withExactEnds(() => judgeEnd(ended, expected));
+      expect(run.result, isA<Mismatch>());
+      expect(run.refusedEndNumbers, isTrue);
+      expect(
+        withExactEnds(() => judgeEnd(expected, expected)).refusedEndNumbers,
+        isFalse,
+      );
     });
   });
 
@@ -266,5 +300,16 @@ void main() {
 
     expect(places(bridgeCoreDance(dance, useDiagonalTradeReading: true)), 2);
     expect(places(bridgeCoreDance(dance)), isNull);
+
+    // Flagged as the progression, it weaves two places; with another figure
+    // flagged too, it stays one place.
+    core.Dance flagged(Set<int> at) => dance.copyWith(
+      figures: [
+        for (final (i, f) in decodedFigures(dance)!.indexed)
+          f.copyWith(progression: at.contains(i)),
+      ],
+    );
+    expect(places(bridgeCoreDance(flagged({5}))), 2);
+    expect(places(bridgeCoreDance(flagged({0, 5}))), isNull);
   });
 }

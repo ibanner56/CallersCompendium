@@ -312,8 +312,9 @@ enum ZigZagEnder {
 ///
 /// A weave of **two places** (taxonomy v41, #2705) passes one couple and then
 /// the next. It is built only as the progression, where it is **two
-/// progressions**, danced as two one-place weaves each with its own
-/// change-over ([progressionSteps]), as a diagonal `slice` is. From
+/// progressions**, danced as two passes each with its own change-over
+/// ([progressionSteps]), as a diagonal `slice` is: outside a Becket set each
+/// pass is the one-place weave. From
 /// Hudson's positioning-sheet note on Weaving Together (Caller's Box #10865,
 /// 2026-12-21): "the double progression is carried on the fig 6 zig zag of 2
 /// places". Spending two progressions on it is that note; building it only
@@ -353,8 +354,8 @@ final class ZigZag extends Operation {
   @override
   bool get progressionEligible => true;
 
-  /// A two-place weave is two one-place weaves, and flagged it is two
-  /// progressions (see the class comment).
+  /// A two-place weave is two passes, and flagged it is two progressions
+  /// (see the class comment).
   @override
   List<Operation> get progressionSteps => places == 2
       ? [_ZigZagPass(this, second: false), _ZigZagPass(this, second: true)]

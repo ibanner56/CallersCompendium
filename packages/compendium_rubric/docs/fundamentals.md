@@ -2519,13 +2519,16 @@ readings below cost a dance that compiled without them.
   accepted it as a near miss)*. When every dancer stands where the oracle puts them and the
   only differences are whole couples, both partners, holding the other 1/2 number in the end
   hands fours, the dance compiles with no warning. The end hands fours are the oracle's two top
-  and two bottom rows, or three when it has couples out at the ends (the bands in its shifted
-  phase, with the couples out beside them). Facing and waiting out are not compared, as the
+  and two bottom rows, in either band phase; with couples out, the couple beside an end hands
+  four is not "out at the end", so David's Dilemma (#114), whose couples third from each end
+  hold the other number, still does not compile. In a set of two hands fours every row is an
+  end row. Facing and waiting out are not compared, as the
   exact match does not compare them. Reading "out at the end" as those rows, whether or not the
-  oracle marks them waiting out (a Becket set's end couples, as in Happy Jew Queer, are not), and
-  the whole-couple limit are the agent's calls. Happy Jew Queer, Weaving Together (#10865) and
+  oracle marks them waiting out (a Becket set's end couples, as in Happy Jew Queer, are not),
+  stopping at two rows, and the whole-couple limit are the agent's calls. Happy Jew Queer, Weaving Together (#10865) and
   Three of a Kind (#13706) compile this way. The Caller's Box bridge tries every reading first
-  with only an exact end accepted (`withExactEnds`), and only then with this pass, so a reading
+  with only an exact end accepted (`withExactEnds`), and again with this pass only when nothing
+  passed and some end was refused for the numbers alone, so a reading
   that matches exactly keeps its progression placement *(agent's call: taking the first reading
   that passes this way moved the progression of about 30 dances that already compiled)*.
 - **A two-place weave carries both progressions** *(Hudson's note on Weaving Together: "the

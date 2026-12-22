@@ -1206,6 +1206,7 @@ Dance _parseDance(Map<String, Object?> record) {
   }
 
   final warnings = <Warning>[];
+  final formation = _parseFormation(record['formation'], warnings);
   final success = _parseSuccess(record['progression']);
   final figures = _parseFigures(record['figures']);
   // A two-place weave is two progressions, so a dance that progresses once
@@ -1227,7 +1228,7 @@ Dance _parseDance(Map<String, Object?> record) {
   }
   return Dance(
     name: record['title'] is String ? record['title']! as String : '',
-    formation: _parseFormation(record['formation'], warnings),
+    formation: formation,
     success: success,
     figures: figures,
     warnings: warnings,

@@ -7,7 +7,6 @@ import '../domain/formation.dart';
 import '../domain/formation_type.dart';
 import '../domain/position.dart';
 import '../domain/starting_formations.dart';
-import '../geometry/geometry.dart' show isShiftedBandPhase;
 import '../ops/diagnostics.dart';
 import '../ops/operation.dart';
 import '../ops/params.dart';
@@ -1133,7 +1132,7 @@ CompileResult judgeEnd(
   // The couples at the ends are the ones the oracle has there, and only
   // their 1/2 numbers differ: that is a pass, not a near miss *(user-ruled
   // 2026-12-22, see [onlyEndNumbersDiffer])*.
-  if (!exactEndsActive && onlyEndNumbersDiffer(settled, expected)) {
+  if (onlyEndNumbersDiffer(settled, expected) && !exactEndsActive) {
     return Compiled(state, warnings: warnings);
   }
   return Mismatch(actual: state, expected: expected, warnings: warnings);
@@ -1141,22 +1140,30 @@ CompileResult judgeEnd(
 
 final Object _exactEndsKey = Object();
 
+/// What one [withExactEnds] run saw.
+final class _ExactEndsRun {
+  bool refused = false;
+}
+
 /// Runs [body] with [judgeEnd] not accepting an end that differs only in the
-/// end couples' 1/2 numbers ([onlyEndNumbersDiffer]). The Caller's Box
-/// bridge reads every placement this way first, so that a reading matching
-/// exactly keeps its progression placement over one that passes only on the
-/// end numbers (agent's call, 2026-12-22: without it about 30 dances that
-/// compiled moved their progression to another figure).
-T withExactEnds<T>(T Function() body) =>
-    runZoned(body, zoneValues: {_exactEndsKey: true});
+/// end couples' 1/2 numbers ([onlyEndNumbersDiffer]), and says whether any
+/// end was refused for that alone, so a caller need run again only then.
+/// The Caller's Box bridge reads every placement this way first, so that a
+/// reading matching exactly keeps its progression placement over one that
+/// passes only on the end numbers (agent's call, 2026-12-22: without it
+/// about 30 dances that compiled moved their progression to another figure).
+({T result, bool refusedEndNumbers}) withExactEnds<T>(T Function() body) {
+  final run = _ExactEndsRun();
+  final result = runZoned(body, zoneValues: {_exactEndsKey: run});
+  return (result: result, refusedEndNumbers: run.refused);
+}
 
 /// Whether [withExactEnds] is in force.
-bool get exactEndsActive => Zone.current[_exactEndsKey] == true;
+bool get exactEndsActive => Zone.current[_exactEndsKey] is _ExactEndsRun;
 
 /// Whether [actual] differs from [expected] only in the 1/2 numbers of whole
 /// couples standing at the ends of the set (its two top and two bottom
-/// rows, or three when [expected] has couples out at the ends, so that the
-/// end hands fours of its shifted phase are covered), every dancer standing where [expected] has them. Facing and waiting
+/// rows, whichever band phase [expected] stands in), every dancer standing where [expected] has them. Facing and waiting
 /// out are not compared, as [Formation]'s equality, the exact match, does
 /// not compare them.
 ///
@@ -1168,19 +1175,18 @@ bool get exactEndsActive => Zone.current[_exactEndsKey] == true;
 /// miss)*. Reading "out at the end" as standing in the end rows, whether or
 /// not the oracle marks them waiting out (a Becket set's end couples, as in
 /// Happy Jew Queer, are not marked), and asking for whole couples, are the
-/// agent's calls.
+/// agent's calls. So is stopping at the second row from each end when
+/// couples are out: the couple beside an end hands four is not out at the
+/// end (David's Dilemma, Caller's Box #114, would pass with three rows).
+/// In a set of two hands fours every row is an end row.
 @visibleForTesting
 bool onlyEndNumbersDiffer(Formation actual, Formation expected) {
   if (actual.rowCount != expected.rowCount ||
       actual.dancers.length != expected.dancers.length) {
     return false;
   }
-  // The end hands fours in the phase [expected] stands in, with any couple
-  // waiting out beside them.
-  final depth = isShiftedBandPhase(expected) ? 3 : 2;
-  final ends = {
-    for (var i = 0; i < depth; i++) ...{i, expected.lastRow - i},
-  };
+  final ends = {0, 1, expected.lastRow - 1, expected.lastRow};
+  final hit = Zone.current[_exactEndsKey];
   final differ = <DancerId>[];
   for (final MapEntry(:key, :value) in actual.dancers.entries) {
     final want = expected.dancers[key];
@@ -1193,7 +1199,9 @@ bool onlyEndNumbersDiffer(Formation actual, Formation expected) {
   // Whole couples only: a dancer whose number differs from their partner's
   // is no couple's.
   final couples = {for (final id in differ) id.coupleIndex};
-  return differ.isNotEmpty && differ.length == 2 * couples.length;
+  final differs = differ.isNotEmpty && differ.length == 2 * couples.length;
+  if (differs && hit is _ExactEndsRun) hit.refused = true;
+  return differs;
 }
 
 /// [actual] with each end row that holds one couple alone, the same couple

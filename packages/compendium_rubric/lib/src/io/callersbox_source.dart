@@ -647,11 +647,13 @@ DanceRun _runDance(
     );
   }
 
-  // Every reading is tried twice: first with only an exact end accepted
+  // The readings are tried first with only an exact end accepted
   // ([withExactEnds]), so a reading that matches exactly keeps its
-  // placement, then, if none compiled, with the end couples' numbers left
-  // unsettled accepted as the pass it is (user-ruled 2026-12-22,
-  // [onlyEndNumbersDiffer]).
+  // placement. If none passed (a near miss is not a pass) and some end was
+  // refused only for the end couples' 1/2 numbers, they are all tried again
+  // with that end accepted as the pass it is (user-ruled 2026-12-22,
+  // [onlyEndNumbersDiffer]); otherwise the second run could not differ.
+  // The second run is the agent's call.
   _Attempt ladder() {
     // One compile with the positional assumption. If the assumption is the only
     // thing in the way, try the alternative the record itself names: the N2
@@ -666,7 +668,8 @@ DanceRun _runDance(
     // reading is tried once, seven placements in all (each compiled twice at
     // most, without and then with the whole-dance retries, below, and the N2
     // and role-allemande ones up to twice more when tried first; the Swingline Stapler can
-    // compile them all as often again, below), each chosen
+    // compile them all as often again, below, and the end-numbers run above
+    // all of that as often again), each chosen
     // by reading the figures rather than the formation, and a failed retry is
     // reported as the positional one's.
     //
@@ -861,9 +864,9 @@ DanceRun _runDance(
       attempt.outcome == DanceOutcome.crashed ||
       (attempt.outcome == DanceOutcome.compiled &&
           !_isNearMiss(attempt.outcome, attempt.warnings));
-  final exact = withExactEnds(ladder);
+  final (result: exact, :refusedEndNumbers) = withExactEnds(ladder);
   final _Attempt attempt;
-  if (passed(exact)) {
+  if (passed(exact) || !refusedEndNumbers) {
     attempt = exact;
   } else {
     final relaxed = ladder();
