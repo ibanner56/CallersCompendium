@@ -55,8 +55,7 @@ enum FormationType {
   /// east line, c4, travels down the set and the west line, c0, up it
   /// (`docs/fundamentals.md` §10.6). False for the counterclockwise Beckets,
   /// which mirror it, and for every formation whose couples share a row.
-  bool get progressesClockwise =>
-      this == becketCw || this == indecentBecketCw;
+  bool get progressesClockwise => this == becketCw || this == indecentBecketCw;
 
   /// Whether every couple of this Becket formation starts **crossed**, the
   /// robin on the lark's left, each couple in the line and facing the way its
@@ -175,8 +174,7 @@ enum FormationType {
       'becketccw' ||
       'becket_counterclockwise' ||
       'becket_ccw' => FormationType.becketCcw,
-      'indecentbecketcw' ||
-      'indecent_becket' => FormationType.indecentBecketCw,
+      'indecentbecketcw' || 'indecent_becket' => FormationType.indecentBecketCw,
       'indecentbecketccw' => FormationType.indecentBecketCcw,
       _ => null,
     };
