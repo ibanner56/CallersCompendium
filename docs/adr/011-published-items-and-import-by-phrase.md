@@ -6,7 +6,8 @@
   exists.
 - **Roadmap item**: none yet. Proposed for
   [issue 1423](https://github.com/ibanner56/CallersCompendium/issues/1423)
-  ("Publish a dance or program to Athenaeum and import one by phrase").
+  ("[Feature]: Publish a dance or program to Athenaeum and import one by
+  phrase (read-only pull)").
 - **Deciders**: @ibanner56
 - **Relates to**: [ADR-004](004-device-sync-and-athenaeum.md) (Device Sync
   and Athenaeum) and [the sync specification](../design/sync-spec.md). If
@@ -36,7 +37,9 @@ without pairing.
 
 ### The maintainer's two requirements
 
-Stated on 22 December 2026 when this proposal was commissioned:
+The maintainer set two requirements in the brief that commissioned this
+proposal, on 22 December 2026. They are not recorded on the issue, so they
+are restated here as the author received them:
 
 1. It must avoid sprawling feature creep: the smallest design that lets one
    caller hand another a dance or a program.
@@ -52,14 +55,14 @@ recorded here.
 
 | Claim | What the code does |
 | --- | --- |
-| "Publish carries only `shareable` fields, enforced by the generated allow-list and the server" (issue 1423) | Partly. The server runs the allow-list only on a blob shaped like a record envelope (a JSON object with `kind`, `id` and `body`). Any other blob is stored unchecked: `_validateBlobAllowList` in `server/lib/src/athenaeum_app.dart` returns early, and `server/test/athenaeum_app_test.dart` pins four arbitrary bytes being accepted. The spec permits this (§7.2, "Record-like envelope detection"). So a store can already hold 250 MB of arbitrary bytes. |
-| "Publish writes the selected records as ordinary … blobs" (issue 1423, suggested shape) | That would publish more than a share file does. The registry flags 13 synced entries as deliberately withheld from share files (`notInShareFiles` in `packages/compendium_core/lib/src/privacy/field_registry.dart`): a program's pay (amount and currency), Perform dialect, archived state, five calendar stamps and applied event rules, a placeholder slot's saved search, a dance's star rating, and the notes on the caller's own figures. A sync record carries them. `sanitizeDanceForShare` and `sanitizeProgramForShare` (`app/lib/src/export/share_sanitization.dart`) are what strip them from a share file, and the sync codec does not call those. |
+| Publish carries only `shareable` fields, enforced by the generated allow-list and the server (issue 1423, design notes) | Partly. The server runs the allow-list only on a blob shaped like a record envelope (a JSON object with `kind`, `id` and `body`). Any other blob is stored unchecked: `_validateBlobAllowList` in `server/lib/src/athenaeum_app.dart` returns early, and `server/test/athenaeum_app_test.dart` pins four arbitrary bytes being accepted. The spec permits this (§7.2, "Record-like envelope detection"). So a store can already hold 250 MB of arbitrary bytes. |
+| Publish writes the selected records as ordinary content-addressed blobs (issue 1423, suggested shape) | That would publish more than a share file does. The registry flags 13 synced entries as deliberately withheld from share files (`notInShareFiles` in `packages/compendium_core/lib/src/privacy/field_registry.dart`): a program's pay (amount and currency), Perform dialect, archived state, five calendar stamps and applied event rules, a placeholder slot's saved search, a dance's star rating, and the notes on the caller's own figures. A sync record carries them. `sanitizeDanceForShare` and `sanitizeProgramForShare` (`app/lib/src/export/share_sanitization.dart`) strip the dance and program fields from a share file, and the share-only figure writer (`archiveUserFigureToJson`) leaves the notes out. The sync codec uses neither. |
 | A store unused for 30 days is removed (ADR-004, constraint 5) | True, and "used" includes reads: `_authenticate` calls `store.touch` for every request that resolves the store, `GET` included. A store that anyone keeps reading never expires. |
 | Anyone holding the sync ID can write (ADR-004; issue 1423, "read-only is client behaviour") | True. Any holder can replace any device's manifest, add manifests, or `DELETE /v1/store`. Manifests are overwritten in place with no version or history. |
 | The operator can act on abuse (ADR-004, "A break-glass path for abuse investigation exists") | The only operator command is the audited break-glass *read* of one manifest or one blob, and it needs the sync ID (`server/bin/athenaeum.dart`). There is no command to remove a store, and no takedown procedure in `docs/dev/athenaeum-operations.md`. |
-| "Pulled records go through the existing import review" (issue 1423) | The review and its importer (`CompendiumArchiveImporter`) take an archive, not sync records. Eight record kinds have archive-shaped bodies; the caller's own figures do not (they sync as `glossaryEntry` records and travel in a share file as `userFigures`). A bridge would be new code. |
+| Pulled records are handed to the existing import review and commit path (issue 1423, suggested shape) | The review and its importer (`CompendiumArchiveImporter`) take an archive, not sync records. Eight record kinds have archive-shaped bodies; the caller's own figures do not (they sync as `glossaryEntry` records and travel in a share file as `userFigures`). A bridge would be new code. |
 | A share file cannot carry private fields | The *sender* strips them. The *importer* copies whatever the file holds: `buildArchivePrograms` copies pay and Perform dialect, and `_venueWithId` copies the address and both contact blocks (`packages/compendium_core/lib/src/imports/compendium_archive_import.dart`). A hand-made file can set them. |
-| Import never overwrites without a choice | True for dances, programs and venues. One exception: a difficulty level in the file whose id the recipient already has is upserted without a choice, so its label and position are replaced (`_commitDifficultyLevels`, same file). Undo restores it. The three shipped levels have fixed ids, so any file can reach them. |
+| Import never overwrites without a choice | True for dances and programs. Two exceptions, both in the same file. Difficulty levels keep the file's ids and are written before the user's row choices are applied (`_commitDifficultyLevels`, called first in `commit`): a level whose id the recipient already has is upserted, replacing its label and position, and a level they lack is added even if every dance is then skipped. The three shipped levels have fixed ids, so any file can reach them. And a venue in the file that exactly matches the import provenance of a venue the recipient deleted restores that venue. Undo reverses both. |
 
 Three constraints from ADR-004 bound every option and are not reopened
 here: no confidentiality encryption (constraint 1), so anything Athenaeum
@@ -90,7 +93,9 @@ no new file format, no new record kind, no change to the sync wire format.
    and who will be able to read it (§7).
 2. On confirmation it generates a phrase and sends one request,
    `POST /v1/published`, carrying the bundle.
-3. It shows the phrase, with **Copy**. The app does not keep it.
+3. It shows the phrase, with **Copy**. The app holds the phrase in memory
+   while that screen is open, so a failed request can be sent again, and
+   stores it nowhere.
 
 **Import.** From **Import…**, **From a phrase…**:
 
@@ -104,30 +109,36 @@ no new file format, no new record kind, no change to the sync wire format.
 **Remove from Athenaeum**, which sends `DELETE /v1/published`. An item
 nobody removes is deleted by the server 30 days after it was published.
 
-**The phrase.** Five words from the same list the sync ID uses, always
-generated, never chosen. Five rather than four so that it cannot be
-mistaken for a sync ID in either direction (the server rejects a
-four-word phrase here and a five-word one on every store route), and
-because the number of live items may grow well past the number of stores
-(§2, "A phrase guessed").
+**The phrase.** Five words from the same list the sync ID uses, drawn by
+the same generator (which skips hyphenated words and redraws a weak
+result). The app always generates it and offers no way to type one when
+publishing. That is the app's behaviour: the server can check only the
+shape, so a modified client could publish under a weak phrase and would
+expose only its own item. Five words rather than four so that it cannot be
+mistaken for a sync ID in either direction (the server rejects a four-word
+phrase here, and already rejects a five-word one on every store route),
+and because the number of live items may grow well past the number of
+stores (§2, "A phrase guessed").
 
 **The endpoints.** Three, on the server Device Sync is configured to use
 (the default Athenaeum unless the user changed it), shown on both screens:
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `POST` | `/v1/published` | Store one item under the phrase. `201`; `409` if the phrase has ever held an item that has not yet reached its expiry time. |
-| `GET` | `/v1/published` | Return the item. `404` if there is none. |
+| `POST` | `/v1/published` | Store one item under the phrase. `201`. If the phrase is in use or reserved: `200` when the body is byte-for-byte what is stored (a repeat of a request whose answer was lost), otherwise `409`. `413` over the size or count limit, `422` for a key outside the allow-list. |
+| `GET` | `/v1/published` | Return the item and when it was published. `404` if there is none. |
 | `DELETE` | `/v1/published` | Remove the item's content now. `204`; `404` if there is none. |
 
 The phrase travels as the sync ID does: in the `Authorization` header, never
-in a URL, and the server keeps only an HMAC of it. The key is derived with a
-different label from a store's, so a published phrase names no store and a
-sync ID names no published item.
+in a URL, and the server keeps only `HMAC-SHA256(pepper, phrase)` of it, as
+it does for a sync ID. Published items live in their own table, and the
+two shapes cannot collide (four words against five), so a published phrase
+names no store and a sync ID names no published item.
 
-**What the app does not do.** It keeps no list of published or imported
+**What the app does not do.** It stores no list of published or imported
 phrases, adds no setting and no database column, runs nothing in the
-background, and never retries a request by itself.
+background, and sends nothing the user did not just ask for: one request
+per tap, and no automatic retry.
 
 ### What is explicitly out
 
@@ -162,26 +173,30 @@ For each: what the design does, what that costs, and what risk is left.
 *Does:* the server accepts only a body that parses as a share archive whose
 keys are all on the published allow-list (§3), no larger than the size
 limit; it is plain text in known fields, reachable only by phrase, never
-listed, and gone in 30 days. The operator can remove an item by its phrase,
+listed, and gone in 30 days. The operator can remove an item given its phrase,
 and can remove all of them (§3).
 *Costs:* server-side parsing of every published body; an operator procedure
 for reports, which does not exist today for stores either.
 *Left:* the free-text fields hold whatever is typed, so an item can carry
 abusive text, a link to a harmful site, or encoded data, for up to 30 days,
-readable by anyone given the phrase. The operator cannot find such an item
-without being told its phrase. This is smaller than what a sync store
-already allows (250 MB, unchecked, for as long as it is read).
+readable by anyone given the phrase. The design gives the operator no
+audited way to find such an item without its phrase, and gives someone who
+objects to an item but was never told its phrase no route at all. (The
+bodies are plaintext on the operator's disk, as store content is; ADR-004
+calls access to that "a matter of policy rather than capability".) This is
+smaller than what a sync store already allows (250 MB, unchecked, for as
+long as it is read).
 
 **Copyrighted choreography or text.**
-*Does:* nothing beyond the above. ADR-004 states the maintainer's position
-that choreography is not copyrightable. This proposal did not check that
-claim and does not rely on it: a walkthrough or calling notes copied from a
-book are prose whatever the figures are.
+*Does:* nothing beyond the above. ADR-004 says, under "Why full sync of
+imported dances", that choreography is not copyrightable. This proposal did
+not check that claim and does not rely on it: a walkthrough or calling
+notes copied from a book are prose whatever the figures are.
 *Costs:* a published contact route and the removal command.
 *Left:* a caller can pass on a dance its author did not want passed on,
 exactly as a share file does. The difference is that the copy sits on a
 server the project runs. How takedown requests are received and answered is
-the maintainer's decision (§8, question 9).
+the maintainer's decision (§8, question 10).
 
 **Third parties' personal data.**
 *Does:* carries what a share file carries and no more. Venue addresses, a
@@ -201,8 +216,8 @@ operator, and anyone who has the phrase, for up to 30 days.
 
 **A phrase guessed or enumerated.**
 *Does:* five generated words, about 2⁶⁴·⁶. By the sync spec's own
-arithmetic (§8, *Enumeration*: 1.58 × 10⁸ guesses a year per address at the
-per-IP rate), 10,000 addresses guessing for a year against 50,000 live
+arithmetic (sync spec §8, *Enumeration*: 1.58 × 10⁸ guesses a year per
+address at the per-IP rate), 10,000 addresses guessing for a year against 50,000 live
 items expect about 0.003 finds. At four words (about 2⁵²) the same attack
 expects about 18. Wrong guesses count against the existing failed-resolution
 limits.
@@ -219,49 +234,63 @@ list, and any one reader can remove it. The publisher still has the
 original and can publish again.
 
 **A published item altered after the recipient was told.**
-*Does:* an item is write-once. `POST` to a phrase that holds an item is
-`409`. After `DELETE`, the phrase stays reserved until the time the item
-would have expired, so nobody can remove an item and store different
-content under the same phrase.
+*Does:* an item is write-once. `POST` of different content to a phrase
+that holds an item is `409`. After `DELETE`, the phrase stays reserved
+until the time the item would have expired, so nobody can remove an item
+and store different content under the same phrase. Import shows when the
+item was published.
 *Costs:* no editing; a reserved key row (an HMAC and two times, no content)
 kept for up to 30 days.
 *Left:* after the 30 days the phrase is free, and someone who knows it
 could publish something else there. A recipient importing a month late
-would see that content in import review. A hostile *server* can serve
-anything (below).
+would see that content, with a recent publish date, in import review.
+Keeping the reservation longer would close this at the cost of keeping a
+derived identifier longer than anything else the server holds (§8,
+question 7). A hostile *server* can serve anything (below).
 
 **Storage exhaustion, by one client or by many.**
 *Does:* an item is at most 256 KiB. One address may publish 5 items, then
 5 an hour. The server accepts at most 20 a minute in total, and holds at
 most 1 GiB of published items; past that, publishing answers `507` and
-alerts the operator. The existing free-space floor still applies. Published
-items have their own budgets, so none of this spends a sync store's.
+alerts the operator. Only a `201` is charged to the publish limits; a
+refused request is not. Publishing is also refused while free space is
+below **twice** the existing free-space floor, so published items stop
+being accepted before they can be what takes the disk to the point where
+sync writes are refused.
 *Costs:* a caller publishing a sixth item within the hour waits; callers
-behind one shared address share the five.
-*Left:* an attacker with many addresses (one IPv6 /48 holds 65,536 of the
-/64 networks the limits are keyed by) can fill the 1 GiB in about three and
-a half hours at the server-wide rate, and then nobody can publish until
-items expire or the operator purges them. Sync is unaffected, and every
-published item is a copy whose loss costs its publisher nothing, so purging
-is always safe.
+behind one shared address share the five. The operator must provision the
+disk for the 1 GiB as well as for stores.
+*Left:* two ways to deny publishing to everyone, both needing many
+addresses (one IPv6 /48 holds 65,536 of the /64 networks the limits are
+keyed by). Filling the 1 GiB takes about three and a half hours at the
+server-wide rate; the operator can purge, which is always safe because
+every item is a copy. Holding the 20-a-minute window with tiny items takes
+about 240 addresses at 5 an hour each, never fills anything, and has no
+remedy in this design, because the server keeps no address to act on.
+Callers fall back to share files while it lasts. Published items are not
+isolated from sync in every respect: they share the disk, the per-address
+request rate, the failed-resolution limits and the large-body slots (§3).
+An attacker holding all 16 large-body slots with slow uploads delays sync
+uploads too, as the same attacker can today with manifest uploads.
 
 **Bandwidth exhaustion.**
 *Does:* reads are bounded by the existing per-IP request rate (5 a second)
 and a new per-item rate (1 a second, burst 60). A read returns at most
 256 KiB, a quarter of what a blob `GET` returns today.
-*Costs:* a phrase read out to a hall of more than 60 callers at once makes
-some wait a few seconds.
+*Costs:* a phrase read out to a hall makes the callers past the sixtieth
+wait: the hundredth is told to try again in about 40 seconds.
 *Left:* a many-address attacker can pull one item at 256 KiB a second,
 indefinitely. That is less than the same attacker can already pull from a
 store they created.
 
 **A buggy client in a retry loop.**
 *Does:* the reference client sends one request per tap and never retries by
-itself. A repeated `POST` to the same phrase is `409`, stores nothing and
-counts as a failed resolution (10 a minute per address, then `429`). A loop
-of new phrases meets the per-address publish limit after five.
-*Costs:* a lost response means the user taps again. The client answers its
-own `409` by reading the item back and comparing it with what it sent.
+itself. A repeated `POST` of the same bytes to the same phrase is answered
+`200` and stores nothing; different bytes are `409`, which counts as a
+failed resolution (10 a minute per address after a burst of 20, then
+`429`). A loop of new phrases meets the per-address publish limit after
+five.
+*Costs:* a lost response means the user taps again.
 *Left:* a third-party client can still spend its own address's budgets, and
 with them those of anyone sharing that address.
 
@@ -286,6 +315,16 @@ verification, same-origin redirects only; sync spec §8).
 *Left:* a server can serve different content from what was published, and
 can read every item. Both are disclosed.
 
+**A recipient whose app points at a different server.**
+*Does:* both screens name the server, and a server other than the default
+carries the warning Device Sync already gives for one.
+*Costs:* none.
+*Left:* typing the phrase sends it to whatever server that app is set to
+use. If that is not where the item is, the import fails with the same
+"nothing under that phrase" a typing mistake gets, and that server's
+operator now has a phrase they can use against the real one to read or
+remove the item.
+
 **A sync ID mistaken for a published phrase, or the reverse.**
 *Does:* different word counts and separate keys. A sync ID typed into
 **From a phrase…** is rejected by shape before any request. A published
@@ -293,7 +332,7 @@ phrase typed into Device Sync's **Connect** is rejected the same way, so
 nobody can attach their library to a published item.
 *Costs:* none.
 *Left:* a user can still tell someone their sync ID by mistake. The
-screens name the two things differently (§8, question 14).
+screens name the two things differently (§8, question 15).
 
 ### 3. Service protection in concrete terms
 
@@ -304,15 +343,15 @@ what `server/` enforces now, for comparison.
 | Limit | Proposed for published items | A sync store today |
 | --- | --- | --- |
 | Size | 256 KiB decoded, one request | 1 MB a blob, 16 MB a manifest, 250 MB and 100,000 blobs a store |
-| Content check | Must parse as a share archive; every key on the published allow-list; at most 1 program, 100 dances and 500 records | Allow-list on record-shaped blobs only; other blobs unchecked |
-| Lifetime | 30 days from publishing, fixed; reads do not extend it | 30 days from the last request, reads included |
+| Content check | Must parse as a share archive; every key on the published allow-list; at most 1 program, 100 dances, 500 records as `compendiumArchiveEntityCount` counts them, and 500 of the caller's own figures (the archive's existing cap) | Allow-list on record-shaped blobs only; other blobs unchecked |
+| Lifetime | 30 days from publishing, fixed; reads do not extend it. A read checks the expiry time itself; the hourly sweep deletes the row | 30 days from the last request, reads included |
 | Change after storing | None (write-once); removal only | Any holder may overwrite or delete |
-| Creation rate, per client address | 5, refilled at 5 an hour | The same, for store creation |
-| Creation rate, server-wide | 20 a minute | 60 a minute |
-| Total held, server-wide | 1 GiB; `507` beyond | No total; the 1 GiB free-space floor only |
+| Creation rate, per client address | 5, refilled at 5 an hour; charged on `201` only | The same, for store creation |
+| Creation rate, server-wide | 20 a minute; charged on `201` only | 60 a minute |
+| Total held, server-wide | 1 GiB; `507` beyond. Also `507` below twice the free-space floor | No total; the 1 GiB free-space floor only |
 | Read rate | Existing per-address row (5 a second, burst 300), plus 1 a second, burst 60, per item | Per-address row, plus 15 a second, burst 600, per store |
-| Wrong phrase | Counts against the existing failed-resolution rows (10 a minute per address; 1,000 a minute server-wide) | The same |
-| Uploads in flight | `POST` counts as a large-body request (4 per address, 16 server-wide, 60-second body deadline) | The same |
+| Wrong phrase | Shares the existing failed-resolution rows (10 a minute per address, burst 20; 1,000 a minute server-wide) | The same |
+| Uploads in flight | `POST` shares the existing large-body slots (4 per address, 16 server-wide, 60-second body deadline) | The same |
 
 All of it is enforced in the server process, where the existing limits
 are, behind the same proxy rule that gives the server the real client
@@ -321,31 +360,41 @@ the spec measured a median dance at 1.7 KB and a program at 4 KB on the
 wire, which puts a twenty-dance program near 40 KB, but share bundles were
 not measured for this proposal and must be before the number is fixed.
 
+The per-address and per-item request rows live in the server's bounded
+table of recent keys, as the existing ones do, so they bound load and are
+not exact counts.
+
 **The published allow-list** is generated from the registry, as the sync
 allow-list is: every `shareable` field that is not `notInShareFiles`, for
 the eight record kinds a share file carries, plus the share-only
 `userFigures` shape. It lives in `compendium_core`, so the server and the
-importing client read one definition.
+importing client (§4, step 5) read one definition.
 
 **What the operator can see.** The number of live published items and
 their total size, and alerts when the total or the server-wide rate
-refuses a publish. Not who published what: the server stores no address,
-and the reference access log records no request target.
+refuses a publish. The server stores no address with an item. That is not
+the same as the operator being unable to link one: the reference access
+log records each request's client address, time, status and size (not its
+target), and an item's expiry time gives away when it was published, so
+someone holding both can match a publisher's address to an item by time.
 
-**What the operator can do.** Three commands, each audited in the
-break-glass log as reads are today (sync spec §7.4):
+**What the operator can do.**
 
-- read one published item, given its phrase (the existing break-glass read,
-  extended);
-- remove one published item, given its phrase;
-- remove every published item.
-
-The last is the blunt remedy for a flood. It is safe because an item is
-always a copy.
+- **Read one item, given its phrase:** the existing break-glass read,
+  extended to published items and audited as it is today (sync spec §7.4).
+  It stays a read.
+- **Remove one item, given its phrase:** the same `DELETE /v1/published`
+  any holder can send. No new command, and nothing but the running server
+  writes to its database. The operator records the removal in the incident
+  ticket, as the runbook already requires for a break-glass read.
+- **Remove every item:** a start-up option on the server itself. It is the
+  blunt remedy for a flood, and it is safe because an item is always a
+  copy.
 
 **Reports.** Someone who wants an item removed sends its phrase to the
-contact address in the privacy policy. Without the phrase the operator
-cannot find an item, and this proposal adds no way to search content.
+contact address in the privacy policy. The app has no report button. This
+proposal adds no way to search content, so a report without a phrase
+cannot be acted on through any audited path.
 
 **What an honest user meets at a limit.** Every refusal names the fallback
 that already exists.
@@ -355,12 +404,18 @@ that already exists.
 | The bundle is over the size or count limit | This is too large to publish. Share it as a file instead. (Offers **Share file**.) |
 | Sixth publish in an hour from one address | Too many items were published from this network recently. Try again in *n* minutes, or share a file. |
 | The server is full, or refusing publishes | Athenaeum can't take published items right now. Share a file instead. |
-| Nothing under the phrase | Nothing is published under that phrase. It may have been mistyped, removed, or have expired; published items last 30 days. |
+| Nothing under the phrase | Nothing is published under that phrase on *server name*. It may have been mistyped, removed, published to a different server, or have expired; published items last 30 days. |
+| Too many requests (`429`): the item is being read by many people at once, or this network has sent too many wrong phrases | Try again in *n* seconds. (The app does not retry by itself.) |
+| The app is newer than the server and the bundle has a field the server does not know (`422`) | This server needs updating before it can take this. Share a file instead. |
 | The server does not offer the feature | This server can't hold published items. |
 
-The last row is how an older self-hosted server answers a `POST`. For a
-`GET` it answers `404`, which the client cannot tell from "nothing under
-that phrase"; that is accepted.
+Two rows are less exact than they read. A wrong phrase can be answered
+`429` in place of `404` once the address's failed-resolution budget is
+spent, which a hall behind one address can reach by mistyping. And an older
+self-hosted server answers every method on this path `404`, so on import
+the client cannot tell "this server has no such feature" from "nothing
+under that phrase". This proposal leaves both as they are (§8, question
+2).
 
 ### 4. What the importing device trusts
 
@@ -375,39 +430,47 @@ Before anything touches the collection:
 3. **Decoding.** `decodeArchive` sanitises every string
    (`sanitizeImportedText`), bounds figure nesting, and skips a malformed
    record instead of failing.
-4. **Counts.** More than 1 program, 100 dances or 500 records is refused.
-   A file has only a warning at 500 (`kSharedBundleSoftCapEntities`); for
-   content pulled from a server this is a refusal.
-5. **Withheld fields are dropped again.** The receiver runs the decoded
-   archive through the sender's own strip (`sanitizeDanceForShare`,
-   `sanitizeProgramForShare`, the venue address and contact strip, the
-   choreographer strip). So pay, a star rating, an address or a contact
-   person placed in a hand-made item never reaches the plan. This is new:
-   the file path does not do it today (Context, and §8 question 13).
-6. **Import review.** The existing screen and importer, unchanged. Nothing
-   is written until the user confirms. A dance that is new defaults to
-   **Add**; one the importer recognises defaults to **Skip**; a program is
-   always a new copy; a venue is matched or added, never overwritten; every
-   record gets a fresh id; nothing is ever deleted; and the result offers
-   **Undo**.
+4. **Counts.** The limits in §3 are applied again here; over any of them
+   the item is refused. A file has only a warning at 500 records
+   (`kSharedBundleSoftCapEntities`); for content pulled from a server this
+   is a refusal.
+5. **Only allow-listed fields survive.** Before decoding, the receiver
+   drops every key that is not on the published allow-list, using the same
+   generated definition the server checks against. So pay, a star rating,
+   an address or a contact person placed in a hand-made item, or passed by
+   a server that checks nothing, never reaches the plan. A key from a newer
+   version is dropped, not refused. This is new: the file path does not do
+   it today (Context, and §8 question 14).
+6. **Import review.** The existing screen and importer. Nothing is written
+   until the user confirms, and the result offers **Undo**. A dance that is
+   new defaults to **Add**; one the importer recognises defaults to
+   **Skip**; a program is always a new copy. Dances, programs, slots,
+   venues, tags, sources and custom fields get fresh ids. Nothing is
+   deleted. The two exceptions in Context apply and are taken up below.
 7. **The item says nothing about who sent it.** A share file carries no
    sender, and the import screen must not imply one.
 
 Existing dedupe applies as it does to a file. Two points follow from that
 and are stated so they are not discovered later:
 
-- The importer recognises a re-import by a key the *file* supplies. A
-  hostile item can therefore make one of its dances appear as a re-import
-  of one the recipient has. The default for that row is **Skip**, and
-  replacing the local dance needs the user to choose **Re-import** or
-  **Link** on it.
-- **The difficulty-level overwrite** (Context) applies to this path as to a
-  file: an item can replace the label and position of a level the recipient
-  already has, with no choice offered. For content from a stranger's phrase
-  that is not acceptable, and issue 1423's own acceptance criteria rule it
-  out ("never delete or silently overwrite an existing local record"). The
-  importer should stop relabelling an existing level on any import path
-  before this ships (§8, question 12).
+- The importer recognises a re-import by a key the *file* supplies. The
+  keys of dances from widely imported sources are public, so a hostile item
+  can make its dances appear as re-imports of dances the recipient has
+  without ever having shared with them. The default for such a row is
+  **Skip**. Replacing the local dance's choreography needs the user to
+  choose **Re-import** or **Link**, but the review also has a bulk
+  **Re-import** action that makes that choice for many rows in one tap.
+- **Difficulty levels** (Context) are written without a choice, on this
+  path as from a file: an item can replace the label and position of a
+  level the recipient already has, and can add levels even when every dance
+  is skipped. For content from a stranger's phrase that is not acceptable,
+  and issue 1423's own acceptance criteria rule it out ("never delete or
+  silently overwrite an existing local record"). The importer should stop
+  doing both, on every import path, before this ships (§8, question 13).
+- **A deleted venue can come back** (Context) if the item names a venue
+  the recipient once imported and then deleted. The publisher would need
+  that venue's original id, which only someone who shared it with them
+  before has. Left as it is.
 
 A harmful link in an imported dance is opened only if the user taps it.
 That is the same exposure as a file and is left as it is.
@@ -422,9 +485,9 @@ importer, not to the merge.
 
 What the issue's acceptance criteria become:
 
-- A recording HTTP client proves that import sends exactly one
-  `GET /v1/published` and nothing else, and that publish sends exactly one
-  `POST /v1/published`.
+- A recording HTTP client proves that one import sends exactly one
+  `GET /v1/published` and nothing else, and that one tap of publish sends
+  exactly one `POST /v1/published` and nothing else.
 - A missing item is reported and no creation request follows.
 - Import and publish write no sync ID, device ID, epoch, baseline or any
   other setting, and behave the same with Device Sync on, off or never
@@ -434,40 +497,53 @@ What the issue's acceptance criteria become:
 
 Effect on the spec's standing invariants:
 
-- **I1 and I2** (§6.5) govern writes. Import writes through
+- **I1 and I2** (sync spec §6.5) govern writes. Import writes through
   `CompendiumArchiveImporter`, which already exists and is already inside
   the ratchets. There is no new write path.
 - **Absence never deletes; tombstones; last-writer-wins; the epoch.** None
   is reachable: no manifest is read and nothing is merged.
 - **`tools/ci/check_sync_invariants.py`** checks source shapes, not
-  behaviour. Two of its rules reach the new code. A new client file in a
-  sync unit must import and call the one shared `normalizeSyncId`, which the
-  published phrase should use anyway (trim, NFC, lowercase), with its own
-  five-word structural check beside it. And the certificate-hatch scan
-  covers it like everything else. Its other rules (soft-delete joins, raw
-  and typed I1/I2, the single `normalizeTitle`, no interactive upsert under
-  `sync/`) are not touched, provided the importer bridge lives outside
-  `packages/compendium_core/lib/src/sync/`.
-- **Enablement** (§6.1: "An unconfigured app MUST make no sync-related
-  network call") needs one sentence added. Publishing and importing are
-  requests the user starts, like the imports the app already makes, and
-  they are not Device Sync.
+  behaviour, and scans `app/lib` and `packages/*/lib` only, so the server
+  code is outside it. The certificate-hatch scan covers the new client code
+  wherever it lives. The rule that every sync client unit imports and calls
+  the one shared `normalizeSyncId` applies only to a file the script
+  classifies as such by its path and name; the new client should be placed
+  so that it does, and should normalise the phrase with that function
+  (trim, NFC, lowercase), with its own five-word structural check beside
+  it. The other rules (soft-delete joins, raw and typed I1/I2, the single
+  `normalizeTitle`, no interactive upsert under `sync/`) are not touched,
+  because this design adds no code that writes to the collection.
+- **Enablement** (sync spec §6.1: "An unconfigured app MUST make no
+  sync-related network call") is a normative sentence this design has to
+  amend. Publishing and importing are requests the user starts each time,
+  to the sync service, by people who may never have turned Device Sync on.
+  They follow sync's transport rules (sync spec §8: TLS, the configured
+  endpoint's origin only), not the guard the app's other imports use
+  (`isBlockedImportHost` in `app/lib/src/data/import_io.dart`), which
+  refuses the private hosts a self-hosted endpoint may have.
 
 ### 6. Server and specification changes
 
 This design changes the server, which issue 1423 hoped to avoid. The
 changes are additions; nothing about stores, blobs or manifests moves.
 
-- Three routes, a `published` table (key, expiry time, size, body) in the
-  existing database, a row in the hourly sweep, and the generated
-  allow-list.
-- Sync spec: the endpoints in §5.2, the limits in §5.4, storage and
-  expiry in §7, the allow-list in §7.2, the operator commands in §7.4, the
-  enumeration arithmetic in §8, and conformance vectors in §9. The record
-  wire version does not change.
+- Three routes, a `published` table (key, published and expiry times,
+  size, body) in the existing database, a row in the hourly sweep, the
+  generated allow-list, the start-up purge option, and the break-glass read
+  extended to the new table.
+- Every new column is classified in the server's own registry
+  (`server/lib/src/privacy/server_field_registry.dart`), which a test
+  ratchets against the schema. The body is third-party, shareable content,
+  as `blob_files.body` is. What class the phrase's derived key takes is
+  open: `storeAddress` is defined as the address of a shared store (§8,
+  question 16).
+- Sync spec: the endpoints in §5.2, the limits in §5.4, the enablement
+  sentence in §6.1, storage and expiry in §7, the allow-list in §7.2, the
+  break-glass read in §7.4, the enumeration arithmetic in §8, and
+  conformance vectors in §9. The record wire version does not change.
 - The server must be deployed before a client that offers the feature, and
   again before any client adds a field to what a share file carries, as it
-  must for sync (§7.2, "Deployment ordering").
+  must for sync (sync spec §7.2, "Deployment ordering").
 
 ### 7. Privacy wording and disclosures that would change
 
@@ -490,11 +566,18 @@ untrue or incomplete, not replacement text.
   operator.
 - §1's paragraph on names of other people covers them by its reasoning but
   speaks only of sync.
-- If a takedown route is offered (§8, question 9), it belongs in §10 of
-  the policy.
+- §2 and §7 describe break-glass access and the diagnostic log for synced
+  stores. Both would also cover published items: the operator could read
+  one, and a refused request would leave its derived key in the diagnostic
+  log, whose retention the spec requires be disclosed (sync spec §7.3).
+- The policy should not say the service cannot tell who published an item
+  (§3, "What the operator can see").
+- If a takedown route is offered (§8, question 10), it belongs in the
+  policy's §10.
 
-**The registry and its documents.** No new persisted field, so no new
-entry. Three texts need widening: the `notInShareFiles` doc comment
+**The registry and its documents.** The app stores nothing new, so the
+app's registry gains no entry. The server's does (§6). Three texts need
+widening: the `notInShareFiles` doc comment
 ("share files a caller sends to another caller") to say a published item
 is one; `_venueContactConsentNote`, to say publishing never offers the
 tick; and `app/test/privacy/share_bundle_egress_test.dart`, to cover the
@@ -521,12 +604,21 @@ removal commands), `docs/dev/athenaeum-operations.md`, `docs/ROADMAP.md`,
 and the store data-safety answers under `docs/dev/store-submission/`,
 which this proposal did not review.
 
+**The name.** "Published" already means two other things here: the
+developer-published collections the app can browse
+(`app/lib/src/published_collections/`, and "Published collections" in the
+privacy policy's §3), which are a catalogue of exactly the kind this
+design refuses, and the `publishedSource` record. This document uses
+"published item" as a working name only (§8, question 15).
+
 ## Rationale
 
 The design follows from one observation: **the thing to hand over already
 exists.** The share file is the project's reviewed answer to "what may one
-caller give another": the maintainer has ruled field by field on what it
-leaves out, a registry-derived test enforces it, and the recipient's side
+caller give another": what it leaves out was settled field by field, by
+the maintainer decisions cited in `share_sanitization.dart` and on
+`notInShareFiles` in `data_classification.dart`; a registry-derived test
+enforces it; and the recipient's side
 has a review screen, dedupe and undo. Publishing that file's bytes inherits
 all of it. Publishing sync records inherits none of it.
 
@@ -550,6 +642,9 @@ facts checked above:
   non-record blobs unchecked.
 - It publishes the 13 withheld entries unless a third projection (sync ∩
   share) is written and kept in step with two others.
+- Its importer bridge would be new code under or beside
+  `packages/compendium_core/lib/src/sync/`, inside the invariant checker's
+  rules for that directory.
 - Import needs a new bridge from sync records to an archive, and a mapping
   for the caller's own figures, which sync and share files model
   differently.
@@ -596,6 +691,12 @@ procedure, and a privacy-policy change; and it is new server code. If the
 maintainer has not seen callers struggle with files, doing nothing is a
 sound choice, and §8 asks it first.
 
+**I. Reserve a phrase for longer than its item lives,** or for good, so a
+phrase can never name different content. Cheap (a key and two times a
+row), but it keeps a derived identifier longer than the 30 days everything
+else linkable is kept (ADR-004, "Even a derived identifier is linkable").
+Offered in §8, question 7.
+
 ## Consequences
 
 **Easier.** One caller can give another a dance or a program by saying
@@ -608,8 +709,8 @@ hands over a sync ID to share one dance.
   is meant to be read by someone other than the person who put it there.
   That is a different kind of hosting from a relay for one person's
   devices, however small.
-- The operator needs a way to receive and act on removal requests, and the
-  commands to do it. Neither exists today.
+- The operator needs a way to receive and act on removal requests, and a
+  procedure for it. Neither exists today.
 - The privacy policy changes, and its promise that shares do not pass
   through us gains an exception.
 - A published program cannot carry venue contact people. A share file
@@ -617,8 +718,11 @@ hands over a sync ID to share one dance.
 - No editing, no renewal, no list of what you published. A caller who
   loses the phrase cannot remove the item; it expires.
 - Anyone given the phrase can remove the item for everyone.
-- Publishing can be denied to everyone by an attacker with many addresses,
-  until the operator purges.
+- Publishing can be denied to everyone by an attacker with many
+  addresses. Purging cures a full quota; nothing in this design cures a
+  held rate limit.
+- Published items share the disk, the request and failure limits and the
+  upload slots with sync, so they are not fully isolated from it.
 - Server-first deployment, for the feature and for every later change to
   what a share file carries. Self-hosters must upgrade to use it.
 - The receiving-side strip and the count refusal make the phrase path
@@ -643,7 +747,8 @@ hands over a sync ID to share one dance.
 
 ## 8. Questions for the maintainer
 
-Each is open. The recommendation is the author's.
+Each is open. The recommendation is the author's, and so is every value
+and rule above that a question does not name.
 
 1. **Build this at all?** The alternative is to keep share files, links
    and codes only. *Recommendation:* build it, in exactly this small form,
@@ -651,52 +756,78 @@ Each is open. The recommendation is the author's.
    1423 as not planned. The cost is a second kind of hosted content and a
    removal procedure.
 2. **A published item on the server, or a sync store per item?** The first
-   changes the server; the second (issue 1423's shape) does not, and loses
-   write-once, fixed expiry and the share file's field rules.
-   *Recommendation:* the published item.
+   adds to the server's interface: three routes on one new path, the
+   phrase carried as a sync ID is, a new table, and the status codes in §1.
+   The second (issue 1423's shape) changes no server, and loses write-once,
+   fixed expiry and the share file's field rules. *Recommendation:* the
+   published item, with the interface as §1 and §3 describe it, including
+   the two inexact answers noted at the end of §3.
 3. **Five words, or four like a sync ID?** *Recommendation:* five.
 4. **How long does an item last?** Options: 30 days from publishing, fixed;
    something shorter (7 or 14 days); or 30 days from the last read, as
    stores work. *Recommendation:* 30 days, fixed.
-5. **How big may an item be?** Proposed: 256 KiB, one program, 100 dances.
-   *Recommendation:* those, after measuring real share bundles.
+5. **How big may an item be?** Proposed: 256 KiB, one program, 100 dances,
+   500 records, 500 of the caller's own figures. *Recommendation:* those,
+   after measuring real share bundles.
 6. **Who may remove an item?** Options: anyone with the phrase; nobody (it
    only expires); or a separate removal code given to the publisher.
    *Recommendation:* anyone with the phrase. It keeps one thing to
    remember, and removal can only deny, never alter.
-7. **Should the app remember what you published,** so you can remove it
+7. **How long is a phrase reserved after its item is removed?** Options:
+   until the item would have expired (so at most 30 days), or longer, up to
+   for good. Longer stops a phrase ever naming different content, and keeps
+   a derived identifier past the 30 days the rest of the service observes.
+   *Recommendation:* until the item would have expired, with the publish
+   date shown at import.
+8. **Should the app remember what you published,** so you can remove it
    later without having kept the phrase? It would be a new stored value to
    classify. *Recommendation:* no. Show the phrase once.
-8. **Should a published item carry exactly what a share file carries**
+9. **Should a published item carry exactly what a share file carries**
    (venue name, website, schedule, price, sponsor and notes; program and
    dance notes; credited names), minus contact people? Or less, for example
    no venue record? *Recommendation:* exactly the share file, so there is
    one rule to explain.
-9. **How are removal and copyright requests handled?** Proposed: by email
-   to the address already in the privacy policy, with the phrase; the
-   operator removes by phrase. Whether to publish terms for what may be
-   published is yours. *Recommendation:* the email route and the three
-   operator commands; no terms page unless you want one.
-10. **A 1 GiB total for published items?** For stores you chose a
-    free-space floor over a total (sync spec §5.4, amended 2026-11-11).
-    *Recommendation:* a total here, because a refused publish loses nothing
-    and a full disk stops sync.
-11. **The rates:** 5 publishes then 5 an hour per address; 20 a minute
-    server-wide; 1 read a second per item, burst 60. *Recommendation:* as
-    stated, tunable by the operator.
-12. **Stop imports relabelling a difficulty level the recipient already
-    has?** Today a share file can do this without asking.
-    *Recommendation:* yes, on every import path, before this ships.
-13. **Should the receiving device drop withheld fields** (pay, rating,
-    address, contact people) from what it pulls? And should opening a
-    *file* do the same, which it does not today? *Recommendation:* yes for
-    the phrase path as part of this; decide the file path separately.
-14. **What is it called?** "Publish" may suggest a public listing, and
-    "phrase" is already Device Sync's word. *Recommendation:* "Share by
-    phrase" and "Get by phrase", and a noun other than "sync phrase" for
-    the five words.
-15. **Which server?** Proposed: the one Device Sync is set to use, which is
-    the default Athenaeum unless changed, even when Device Sync is off, and
-    shown on both screens. *Recommendation:* that.
-16. **The privacy-policy changes in §7.** *Recommendation:* accept the
-    direction; the wording is yours.
+10. **How are removal and copyright requests handled, and what may the
+    operator do?** Proposed: requests by email to the address already in
+    the privacy policy, with the phrase; no report button in the app; the
+    operator can read one item through break-glass, remove one with the
+    same request any holder can send, and purge all at start-up; no way to
+    search content. Whether to publish terms for what may be published is
+    yours. *Recommendation:* as proposed, and no terms page unless you want
+    one.
+11. **A 1 GiB total for published items, and refusing them below twice the
+    free-space floor?** For stores you chose a floor over a total (sync
+    spec §5.4, amended 2026-11-11). *Recommendation:* both here, because a
+    refused publish loses nothing and a full disk stops sync.
+12. **The rates:** 5 publishes then 5 an hour per address; 20 a minute
+    server-wide; 1 read a second per item, burst 60; wrong phrases and
+    uploads sharing the existing failure limits and upload slots.
+    *Recommendation:* as stated, tunable by the operator.
+13. **Stop imports writing difficulty levels without a choice?** Today a
+    share file can relabel a level the recipient has, and add levels even
+    if every dance is skipped. *Recommendation:* yes, on every import path,
+    before this ships: never relabel an existing level, and add a level
+    only with a dance that uses it.
+14. **Should the receiving device keep only allow-listed fields** from what
+    it pulls, dropping pay, rating, address and contact people? And should
+    opening a *file* do the same, which it does not today?
+    *Recommendation:* yes for the phrase path as part of this; decide the
+    file path separately.
+15. **What is it called?** "Publish" may suggest a public listing and
+    already names two other things (§7, "The name"), and "phrase" is
+    Device Sync's word. *Recommendation:* "Share by phrase" and "Get by
+    phrase", a noun other than "sync phrase" for the five words, and a
+    path and table name without "published".
+16. **How is the phrase classified?** It is stored nowhere on a device, and
+    the server keeps a key derived from it. `storeAddress` fits its
+    handling (never logged, never stored in the clear) but is defined as
+    the address of a shared store. *Recommendation:* widen `storeAddress`
+    to cover it, in the app's registry text and the server's.
+17. **Which server?** Proposed: the one Device Sync is set to use, which is
+    the default Athenaeum unless changed, even when Device Sync is off,
+    named on both screens, with Device Sync's existing warning when it is
+    not the default. A phrase typed into an app pointed elsewhere goes to
+    that server (§2). *Recommendation:* as proposed, accepting that.
+18. **The wording changes in §7, the amendment to sync spec §6.1 (§5), and
+    an ADR-004 addendum.** *Recommendation:* accept the direction; the
+    wording is yours.
