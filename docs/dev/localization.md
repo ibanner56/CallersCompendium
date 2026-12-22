@@ -642,7 +642,11 @@ voice when a pre-release audit found three strings using *u*); French uses
 choices: no German string may address the user as *Sie*/*Ihr* (a *Sie* that
 opens a sentence and means "they" is listed there, key by key), no Dutch one as
 *u*, and where the English names a slot, a beat, a level and so on, the
-translation must not use the word the language retired. When a translation
+translation must not use the word the language retired. The French
+rules also reject an ordinary space before `; : ? !` or inside `« »`, which
+lets the mark wrap onto a line of its own, and the narrow U+202F, which no
+bundled font can draw: the space there is U+00A0. (A missing space is not
+caught.) When a translation
 trips it, use the word it names; if the old word is right in that string,
 narrow the rule rather than allow-listing the key silently.
 

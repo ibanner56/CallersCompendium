@@ -154,7 +154,7 @@ void main() {
     ],
     'fr': [
       'Aucune danse n’est sélectionnée au départ.',
-      'Les événements sont sélectionnés s’il y en a ; décochez-les si vous les avez déjà importés.',
+      'Les événements sont sélectionnés s’il y en a\u00a0; décochez-les si vous les avez déjà importés.',
     ],
     'nl': [
       'Er zijn aanvankelijk geen dansen geselecteerd.',

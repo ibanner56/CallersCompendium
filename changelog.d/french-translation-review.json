@@ -1,0 +1,12 @@
+{
+  "id": "french-translation-review",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "French: one word for each thing across the app (set list, calling history, walkthrough, import, settings and more), feminine agreement where a message is about a dance, shorter labels on several buttons, and month names written the French way in dates (lower case, « janv. », « juin »)."
+    ],
+    "fixed": [
+      "French: several mistranslations (for example the sync store shown as a shop, and \"timing\" shown as tempo), English words left in the calling-card help, and punctuation that could wrap onto a line of its own."
+    ]
+  }
+}

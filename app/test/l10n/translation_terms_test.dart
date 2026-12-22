@@ -58,7 +58,17 @@ void main() {
     'fr': {
       // One apostrophe: the typographic one most strings already used.
       RegExp(r"[A-Za-zÀ-ÿ]'[A-Za-zÀ-ÿ]"): '’',
-      RegExp(r'liste de sets'): 'liste de danses',
+      RegExp(r'[Ll]istes? de sets'): 'liste(s) de danses',
+      // A product name keeps the straight apostrophe it is registered with.
+      RegExp(r'Caller’s'): "Caller's",
+      // French spacing is a no-break space (U+00A0) before ; : ? ! and
+      // inside « »: an ordinary space lets the mark wrap onto its own line,
+      // and no bundled font has a glyph for the narrow one (U+202F).
+      RegExp(r'\u202f'): 'U+00A0, which the bundled fonts can draw',
+      RegExp(r' [;:?!»]'): 'U+00A0 before ; : ? ! »',
+      RegExp(r'« '): 'U+00A0 after «',
+      RegExp(r'\b[Tt]ouchez\b'): 'Appuyez (sur)',
+      RegExp(r'\(optionnel'): '(facultatif)',
       // A path into this app's Settings names the tab and section as the
       // app shows them: Paramètres (navSettings, settingsTitle) and
       // Diagnostic (settingsDiagnosticsTitle). The keys in
@@ -180,6 +190,14 @@ void main() {
       'Vos figures par défaut dans les Réglages',
       '(Paramètres ▸ Diagnostics)',
       'Réglages\u00a0▸ Général',
+      'Créez des listes de sets',
+      'Bienvenue dans Caller’s Compendium',
+      'Format\u202f: {format}',
+      'Format : {format}',
+      '« Annuler »',
+      '«\u00a0Annuler »',
+      'Touchez un nom',
+      'Note (optionnelle)',
     ],
     'ja': ['休憩を挿入'],
   };
