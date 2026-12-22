@@ -5,5 +5,15 @@
       "mcp__github__enable_pr_auto_merge",
       "mcp__github__merge_pull_request"
     ]
+  },
+  "extraKnownMarketplaces": {
+    "bencium-marketplace": {
+      "source": { "source": "github", "repo": "bencium/bencium-marketplace", "ref": "main" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "bencium-controlled-ux-designer@bencium-marketplace": true,
+    "bencium-innovative-ux-designer@bencium-marketplace": true
   }
 }

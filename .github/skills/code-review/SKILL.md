@@ -234,6 +234,14 @@ Documentation drift is this repo's most persistent defect class.
   no longer holds, is to be re-taken
   ([#729](../../../docs/dev/agents/incidents.md#729-a-measurement-that-went-stale-before-merge)
   says how that is judged).
+- The release procedure an agent session follows is documentation too. A PR
+  that changes how a release is cut, tagged, published or forward-ported (the
+  jobs or environments in `.github/workflows/release.yml`, a tool under
+  `tools/release/`, the steps or line rules in `docs/dev/releasing.md`) also
+  updates `docs/dev/agents/release-run.md` and
+  `docs/dev/agents/release-gates.md`, or says why neither needs it. The
+  `/cut-release` and `/release-gate` skills run a release from those two
+  files, and no gate checks them against the pipeline.
 
 ### Every persisted field must be classified
 

@@ -32,7 +32,7 @@ This is the operator runbook for cutting a desktop release. It documents the
 
 - [What the pipeline produces](#what-the-pipeline-produces) — 57 lines
 - [Safety model](#safety-model) — 25 lines
-- [Cutting a release](#cutting-a-release) — 372 lines
+- [Cutting a release](#cutting-a-release) — 382 lines
 - [Release lines](#release-lines) — 255 lines
 - [Release cadence](#release-cadence) — 33 lines
 - [Deploying the Athenaeum server](#deploying-the-athenaeum-server) — 67 lines
@@ -141,6 +141,14 @@ no-op and produces no Android artifact.
 > every gate — version/metadata, data-safety migrations, Android signing, update
 > manifest, licensing, and a smoke test on a real build — or mark items N/A with a
 > reason. The steps below are the mechanics; the checklist is the gate.
+
+> **Having an agent session cut the release?** `/cut-release` runs these steps
+> from [agents/release-run.md](agents/release-run.md) and stops at each
+> irreversible one; `/release-gate`
+> ([agents/release-gates.md](agents/release-gates.md)) is how you move it on.
+> Both skills live in `.claude/skills/` and read those two files from `main`.
+> A change to the steps here, or under [Release lines](#release-lines), changes
+> them in the same pull request.
 
 1. Ensure `app/pubspec.yaml` `version:` and the guarded `kAppVersion` are both
    exactly `X.Y.Z`: valid no-leading-zero components, with neither build metadata
@@ -386,13 +394,10 @@ no-op and produces no Android artifact.
    verifies no fragments remain and the expected app section exists, but cannot
    judge whether the prose is true.
 
-   > **`--version` takes the bare version; only `--tag` carries the `v`.** Both
-   > tools resolve the CHANGELOG heading by splitting the version on `-`/`+` —
-   > they do **not** strip a leading `v`. Passing `--version v0.1.0-beta`
-   > therefore looks for a `## [v0.1.0]` section, which cannot exist, and the
-   > error names a heading one character off from the real one. It fails
-   > plausibly rather than obviously, so check the prefix before believing the
-   > message.
+   > **`--version` takes the bare version; only `--tag` carries the `v`.**
+   > `gen_release_notes.py` and `check_changelog_promoted.py` both refuse a
+   > `--version` with a leading `v` (`--version v0.1.0-beta`) and say what form
+   > they accept.
 3. **Land the compiled release preparation on the release's line first, then
    tag that line's tip.** A minor's first beta's line is `main`; a stable, a
    re-soak beta or a patch is prepared and tagged on its `release/X.Y` branch
@@ -430,6 +435,11 @@ no-op and produces no Android artifact.
    git fetch origin "$line"
    git rev-parse "origin/$line"     # the post-merge tip — tag this
    ```
+
+   If anything else has merged into the line since the preparation, its tip is
+   no longer the release: tag the preparation's own merge commit instead
+   (`gh api repos/ibanner56/CallersCompendium/pulls/<PR> --jq .merge_commit_sha`).
+   `meta` asks only that the tagged commit is on the line.
 
    Tagging a pre-merge SHA points the release at a tree with pending fragments,
    so the `meta` gate fails before builds. If the tag is already pushed, delete
@@ -841,9 +851,9 @@ reviewers** (it is the approval gate). Under **Deployment branches and tags**,
 allow exactly the tag rule `v*` (tag pushes), the branch `main` and the
 `release/X.Y` lines ([Release lines](#release-lines) gives the pattern): an
 [existing-tag recovery](#recovering-a-failed-existing-tag-run) is dispatched
-from one of them, so without them the recovery's deploy job is refused, and the
-manifest job that waits on it never runs. No other branch can reach the key.
-Unlike the signing legs, a missing value fails the job rather than skipping it.
+from one of them, so without them a recovery's server deploy is refused, and the
+manifest job, which needs it, is skipped. No other branch can reach the key. Unlike the signing legs, a missing value
+fails the job rather than skipping it.
 
 | Kind | Name | Value |
 |------|------|-------|
