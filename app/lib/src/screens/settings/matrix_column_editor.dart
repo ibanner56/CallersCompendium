@@ -748,13 +748,18 @@ class _ConstraintChip extends StatelessWidget {
     selected: selected,
     onSelected: onSelected,
     label: Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(selected ? 8 : 16, 8, 16, 8),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        selected ? AppSpacing.xs : AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        AppSpacing.xs,
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (selected)
             Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
               // In the label's color, which the chip sets for its state.
               child: Builder(
                 builder: (context) => Icon(
