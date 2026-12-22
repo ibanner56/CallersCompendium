@@ -77,13 +77,18 @@ const List<String> squareSelectors = [
 /// `role1s` itself.
 ///
 /// Not only a square's: contra's `prevRole1s`, `prevRole2s`, `nextRole1s` and
-/// `nextRole2s` (taxonomy v40) are here too, because the renderer reads this
-/// one map for any figure.
+/// `nextRole2s` (taxonomy v40) are here too, and English's `endRole1s`,
+/// `endRole2s`, `middleRole1s` and `middleRole2s` (ECD taxonomy v3), because
+/// the renderer reads this one map for any figure.
 const Map<String, String> squareRoleSelectorWords = {
   'headRole1s': 'head {role1s}',
   'headRole2s': 'head {role2s}',
   'sideRole1s': 'side {role1s}',
   'sideRole2s': 'side {role2s}',
+  'endRole1s': 'end {role1s}',
+  'endRole2s': 'end {role2s}',
+  'middleRole1s': 'middle {role1s}',
+  'middleRole2s': 'middle {role2s}',
   'prevRole1s': 'prev {role1s}',
   'prevRole2s': 'prev {role2s}',
   'nextRole1s': 'next {role1s}',

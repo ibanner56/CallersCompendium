@@ -4561,6 +4561,27 @@ bumps](#dance-links-and-taxonomy-bumps)).
     five once the user re-checks their imported figures. **Older devices
     (v1)** show a synced `ecd_hey_for_five` as an unknown move, its bare ID,
     and keep it as it is (ADR-006 §5.1).
+- v3: the end and middle dancers by role (ADR-006 §6.2, §9.7). `ecdSelectors`
+    gains `endRole1s`, `endRole2s`, `middleRole1s` and `middleRole2s`, after
+    `ends` and `middles`. The maintainer approved adding them on 22 December
+    2026. The rest is the implementer's call:
+    - **Names and words** follow `headRole1s`: `squareRoleSelectorWords`
+      words them by the dialect ("end larks cross"), and canonical text keeps
+      the role token (`end role1s cross`).
+    - **No opposite.** `ends` and `middles` are a pair in `ParamOpposites`;
+      these are not, as the head and side dancers are not.
+    - **Reading.** The ECD line reader reads `end` and `middle` before a role
+      word as it reads `head` and `side`: plural or singular, "leads" and
+      "follows" included, and carried over "and" or a comma ("End men and
+      ladies cross"). `end` is also a verb ("turn 1¼, end men facing out"),
+      so after an earlier step "end men" names dancers only before a
+      movement; otherwise the line reads as it did before. Rejected: reading
+      it anywhere, which would turn "Two-hand turn, end men" into a turn with
+      the end men.
+    - **Migration:** none. No stored figure changes, and v2's renderer gives
+      the new tokens the same canonical text, so no index rebuild is owed.
+      **Older devices (v2)** keep such a figure as it is, and show the token's
+      own words ("end role1s cross") rather than the dialect's.
 
 ### Square taxonomy versions
 

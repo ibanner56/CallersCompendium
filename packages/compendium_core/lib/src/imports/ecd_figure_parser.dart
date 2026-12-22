@@ -1082,6 +1082,15 @@ final Map<String, String> _dancerPhrases = {
   'head follows': 'headRole2s',
   'side leads': 'sideRole1s',
   'side follows': 'sideRole2s',
+  // ECD taxonomy v3: the end and middle dancers by role, in the same words.
+  // `end` is also a verb, so after an earlier step [_Reader.dancerAt] reads it
+  // only with a movement after it.
+  for (final place in const ['end', 'middle'])
+    for (final (words, role) in const [
+      (['role1s', 'role1', 'leads'], 'Role1s'),
+      (['role2s', 'role2', 'follows'], 'Role2s'),
+    ])
+      for (final word in words) '$place $word': '$place$role',
   'left file': 'leftFile',
   'right file': 'rightFile',
   // `L-file`, `R-file`: the hyphen is a space by now ([_lex]).
@@ -3356,18 +3365,18 @@ class _Reader {
       final next = dancerAt(pos + 1);
       if (next == null) break;
       // `partners and neighbors` is two sets; but `1s and turn` is a step.
-      out.add(_carriedHeadOrSide(out, next));
+      out.add(_carriedPlace(out, next));
       pos += 1 + next.$2;
     }
     return out;
   }
 
-  /// [next] after `and` or a comma, with the head or side of the dancer
-  /// before it carried over when [next] is a bare role word of the other
+  /// [next] after `and` or a comma, with the head, side, end or middle of the
+  /// dancer before it carried over when [next] is a bare role word of the other
   /// role: `head man and lady` is the head men and the head ladies, not every
   /// lady. A `the` before it stops the carry (`head man and the ladies`),
   /// which is how the display writes a bare role there.
-  static String _carriedHeadOrSide(List<String> before, (String, int) next) {
+  static String _carriedPlace(List<String> before, (String, int) next) {
     final previous = before.last;
     if (next.$2 != 1) return next.$1;
     final role = switch (next.$1) {
@@ -3376,7 +3385,7 @@ class _Reader {
       _ => null,
     };
     if (role == null) return next.$1;
-    for (final place in const ['head', 'side']) {
+    for (final place in const ['head', 'side', 'end', 'middle']) {
       // `head men and men`, `head men and ladies and men`: a role already
       // named is not named twice, so the later one is everyone's.
       if (before.contains('$place$role')) return next.$1;
@@ -3443,6 +3452,16 @@ class _Reader {
         !_movementFollows(i + 2)) {
       return null;
     }
+    // After an earlier step, `end men` names dancers only before a movement
+    // (`ones set, end men cross`). Otherwise `end` may be the verb (`circle left, end
+    // ladies in the middle`), and the line stays as it was.
+    if (phrase.$2 == 2 &&
+        word == 'end' &&
+        phrase.$1 != 'ends' &&
+        _clauseMayStart(i) &&
+        !_movementInStep(i + 2)) {
+      return null;
+    }
     final spelled = tokens.sublist(i, i + phrase.$2).join(' ');
     if (_nounTakingCodes.contains(spelled) &&
         _codeNouns[spelled[0]]!.contains(at(i + phrase.$2))) {
@@ -3455,6 +3474,34 @@ class _Reader {
     // `top`/`bottom` alone are places, not dancers, unless a movement follows
     // (`top couple` is read above).
     return phrase;
+  }
+
+  /// Whether a clause that goes on from an earlier one may start at [i]: after
+  /// a joining word or a comma, or after a number (`turn 1¼ end men facing
+  /// out`), rather than after a word that takes dancers (`set to`, `turn
+  /// the`). The start of the line has nothing before it to end.
+  bool _clauseMayStart(int i) {
+    if (i == 0) return false;
+    final before = tokens[i - 1];
+    return const {',', 'and', 'then', 'while', 'as'}.contains(before) ||
+        !RegExp('[a-z]').hasMatch(before);
+  }
+
+  /// Whether the step that goes on at [i] has a movement in it, after any
+  /// dancers joined on with `and` or a comma, and after any words before the
+  /// movement (`half`, `single file`). A style word counts as one: `end men
+  /// push` says who pushes a poussette.
+  bool _movementInStep(int i) {
+    var j = i;
+    while (at(j) == 'and' || at(j) == ',') {
+      final next = dancerAt(j + 1);
+      if (next == null) return false;
+      j += 1 + next.$2;
+    }
+    for (; j < tokens.length && !_boundaryWords.contains(tokens[j]); j++) {
+      if (verbAt(j) != null || _styleWords.containsKey(tokens[j])) return true;
+    }
+    return false;
   }
 
   /// Whether a movement starts at [i], after any dancers joined on with
