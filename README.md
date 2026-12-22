@@ -132,9 +132,9 @@ The page uses real captures stored in `assets/`:
 
 | File | Where it appears |
 |------|---------|
-| `assets/laptop-collection-view.png` | Hero showcase — desktop collection browser |
+| `assets/laptop-collection-view.webp` | Hero showcase — desktop collection browser |
 | `assets/phone-program-editor.png` | Hero showcase — the phone resting on the desktop's corner |
-| `assets/ipad-performance-view.jpeg` | Perform mode spotlight — tablet |
+| `assets/ipad-performance-view.png` | Perform mode spotlight — tablet |
 
 The desktop and phone captures are the app's dark scheme, and the tablet
 capture is Perform mode's high-contrast Stage theme; the dark hero and
