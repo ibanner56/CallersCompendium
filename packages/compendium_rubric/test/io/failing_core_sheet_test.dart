@@ -282,4 +282,96 @@ void main() {
     expect(places(bridgeCoreDance(flagged({5}))), 2);
     expect(places(bridgeCoreDance(flagged({0, 5}))), isNull);
   });
+
+  group('right hand high, left hand low (Hudson, 2026-12-22)', () {
+    Map<Object?, Object?> hallParams(BridgedDance bridged, String move) =>
+        ((bridged.record['figures']! as List)
+                .cast<Map<Object?, Object?>>()
+                .firstWhere((f) => f['move'] == move)['params'])!
+            as Map<Object?, Object?>;
+
+    test('Quern of the Century (#9721) compiles', () async {
+      final run = await _run(_record('9721'), '9721');
+
+      expect(run.outcome, DanceOutcome.compiled, reason: '$run');
+    });
+
+    test(
+      'the bridge reads the raiser\'s role from the record\'s line',
+      () async {
+        // "Man one right hand high and left hand low || Man two turn alone".
+        expect(
+          hallParams(
+            bridgeCoreDance(await _danced('9721')),
+            'down_the_hall',
+          )['raisedBy'],
+          'role1s',
+        );
+        // Cross Current writes the line beside another clause ("with N2; ...").
+        expect(
+          hallParams(
+            bridgeCoreDance(await _danced('19284')),
+            'down_the_hall',
+          )['raisedBy'],
+          'role1s',
+        );
+      },
+    );
+
+    test(
+      'Quern\'s figures 10 and 11 land where Hudson\'s grids put them',
+      () async {
+        // The reading the run compiles on: progression by the first N2.
+        final bridged = bridgeCoreDance(
+          await _danced('9721'),
+          useNextNeighborsFallback: true,
+        );
+        final dance =
+            (parseDance(bridged.record) as Ok<Dance, DanceParseError>).value;
+        var state = dance.instantiate();
+        final fold = FigureFold();
+        final after = <List<String>>[];
+        for (var i = 0; i < dance.figures.length; i++) {
+          final step = fold.step(dance.figures[i], state, index: i);
+          expect(
+            step,
+            isA<Ok<Formation, OpError>>(),
+            reason: 'figure ${i + 1}',
+          );
+          state = (step as Ok<Formation, OpError>).value;
+          // Numbers are not compared (Hudson, 2026-12-22).
+          after.add([
+            for (final row in state.toRolesNotation())
+              row.replaceAll(RegExp('[12]'), ''),
+          ]);
+        }
+        // Hudson's grid after the down the hall (figure 10): A and F out, the
+        // robins traded in each line, everyone facing up.
+        expect(after[9], [
+          'L-A . . . R-A',
+          '. . . . .',
+          'R-C L-B . R-B L-C',
+          '. . . . .',
+          'R-E L-D . R-D L-E',
+          'R-F . . . L-F',
+        ]);
+        // And after the up the hall and bend the line (figure 11).
+        expect(after[10], [
+          'L-A . . . R-A',
+          'R-C . . . L-C',
+          'L-B . . . R-B',
+          'R-E . . . L-E',
+          'L-D . . . R-D',
+          'R-F . . . L-F',
+        ]);
+        expect(
+          state.dancers.keys
+              .where((id) => state.stateOf(id).position.row == 2)
+              .map((id) => state.stateOf(id).facing)
+              .toSet(),
+          {Facing.acrossEast, Facing.acrossWest},
+        );
+      },
+    );
+  });
 }

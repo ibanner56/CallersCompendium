@@ -232,6 +232,61 @@ void main() {
     });
   });
 
+  group('rightHandHigh — the dancers beside the raiser trade', () {
+    // From Hudson's grids for Quern of the Century (Caller's Box #9721,
+    // 2026-12-21): "Man one right hand high and left hand low || Man two
+    // turn alone" trades the two robins and leaves both larks in their
+    // slots, everyone facing the other way.
+    test('a lark in the middle: the robins trade', () {
+      final after = applyOk(
+        const DownTheHall(ender: HallEnder.rightHandHigh, raisedBy: Role.lark),
+        base(),
+      );
+      // Gathered as R1-A L2-B . R2-B L1-A; L2-B is the lark in the middle.
+      expect(after.toRolesNotation(), ['. . . . .', 'R2-B L2-B . R1-A L1-A']);
+      expect(after.dancers.values.map((d) => d.facing).toSet(), {Facing.up});
+    });
+
+    test('a robin in the middle: the larks trade', () {
+      final after = applyOk(
+        const DownTheHall(ender: HallEnder.rightHandHigh, raisedBy: Role.robin),
+        base(),
+      );
+      expect(after.toRolesNotation(), ['. . . . .', 'R1-A L1-A . R2-B L2-B']);
+      expect(after.dancers.values.map((d) => d.facing).toSet(), {Facing.up});
+    });
+
+    test('up the hall too', () {
+      final after = applyOk(
+        const UpTheHall(ender: HallEnder.rightHandHigh, raisedBy: Role.lark),
+        base(),
+      );
+      expect(after.dancers.values.map((d) => d.facing).toSet(), {Facing.down});
+      // The two robins traded; the larks kept their columns.
+      final before = applyOk(const UpTheHall(ender: HallEnder.none), base());
+      for (final id in before.dancers.keys) {
+        final col = before.stateOf(id).position.col;
+        final moved = after.stateOf(id).position.col != col;
+        expect(moved, id.role == Role.robin, reason: '$id');
+      }
+    });
+
+    test('a line with both of the role in the middle is refused', () {
+      // An existing line facing down, larks in the middle and robins at the
+      // ends.
+      final unfaced = di(const ['R1-A L2-B . L1-A R2-B', '. . . . .']);
+      final line = unfaced.withUpdates({
+        for (final id in unfaced.dancers.keys)
+          id: unfaced.stateOf(id).copyWith(facing: Facing.down),
+      });
+      final error = applyErr(
+        const DownTheHall(ender: HallEnder.rightHandHigh, raisedBy: Role.lark),
+        line,
+      );
+      expect(error.kind, ErrorKind.unresolvableDancerSet, reason: '$line');
+    });
+  });
+
   group('hall figures — deferred parameters', () {
     test('moving:center is refused rather than approximated', () {
       final error = applyErr(
@@ -246,13 +301,20 @@ void main() {
         HallEnder.cozy,
         HallEnder.cloverleaf,
         HallEnder.threadNeedle,
-        HallEnder.rightHandHigh,
         // CallersCompendium taxonomy v41 (#2911): turn to face someone.
         HallEnder.face,
       ]) {
         final error = applyErr(DownTheHall(ender: ender), base());
         expect(error.kind, ErrorKind.unsupportedParam, reason: ender.key);
       }
+    });
+
+    test('rightHandHigh is refused when nothing says who raises the hand', () {
+      final error = applyErr(
+        const DownTheHall(ender: HallEnder.rightHandHigh),
+        base(),
+      );
+      expect(error.kind, ErrorKind.unsupportedParam);
     });
 
     test('a pair relation as the leaders is refused', () {

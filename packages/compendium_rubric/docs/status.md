@@ -1704,8 +1704,11 @@ from this table because the compiler never ran against them. **Pass rate** is
   trip (user-ruled 2026-11-23): nobody else moves, and the leaders end where
   they started, or in their partner's place after a `turnCouple`. Role-set
   leaders cannot trade, so their `turnCouple` stays deferred.
-- The `cozy`, `cloverleaf`, `threadNeedle`, `rightHandHigh` and `face`
-  (CallersCompendium v41, #2911) enders remain deferred.
+- The `cozy`, `cloverleaf`, `threadNeedle` and `face`
+  (CallersCompendium v41, #2911) enders remain deferred. `rightHandHigh` is
+  built for the whole hands four (2026-12-22, fundamentals §10.17) when the
+  Rubric-only param `raisedBy` names the raiser's role, which the Caller's Box
+  bridge reads from the record's line; without it, it stays deferred.
 
 ### Other boundaries
 

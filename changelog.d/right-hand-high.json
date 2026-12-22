@@ -1,0 +1,15 @@
+{
+  "id": "right-hand-high",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "The dance check now follows \"right hand high, left hand low\" at the end of a down or up the hall, when the dance says who raises the hand."
+    ]
+  },
+  "rubric": {
+    "added": [
+      "The hall `rightHandHigh` ender: the dancer of the role named by the Rubric-only param `raisedBy` (`role1s` or `role2s`) in the middle of each line raises the hand, the dancers either side trade places, and the line ends facing the other way. Without `raisedBy` it stays deferred.",
+      "The Caller's Box bridge reads `raisedBy` from the record's \"<dancer> right hand high and left hand low\" line."
+    ]
+  }
+}
