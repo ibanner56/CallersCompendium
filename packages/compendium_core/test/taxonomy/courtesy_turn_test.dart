@@ -81,8 +81,9 @@ void main() {
       // Schema 42 adds ECD's meter, key and proper/improper columns to
       // `dances` (ADR-006) and the nullable programs.archived_at, with no
       // taxonomy change either. Schema 43 (#2969) adds the nullable
-      // dances.tempo, taxonomy untouched.
-      expect(kCompendiumSchemaVersion, 43);
+      // dances.tempo, taxonomy untouched. Schema 44 (ADR-009) adds the
+      // nullable dances.formation_fields, likewise.
+      expect(kCompendiumSchemaVersion, 44);
     });
 
     test('registers with the maintainer-ruled param set', () {
