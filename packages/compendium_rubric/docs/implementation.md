@@ -1372,10 +1372,10 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   Caller's Box gives a set dance's progression as an order: `231` is the order
   of the couples in the set at the end of the dance. It reads like `BCA`, so
   the couple that started second is now at the top *(user-ruled 2026-12-22, on
-  Home Brew, Caller's Box 1048)*. A set dance has no 1s and 2s to pair up: its couples are
-  numbered to the bottom of the set, and the choreography decides who dances
-  with whom *(user-ruled, same note)*. On `main` at `45082d6f`, compiling one
-  would need, at least:
+  Home Brew, Caller's Box 1048)*. A set dance has no 1s and 2s to pair up: its
+  couples are numbered to the bottom of the set, and the choreography decides
+  who dances with whom *(user-ruled, same note)*. On `main` at `45082d6f`,
+  compiling one would need, at least:
   - the order itself. `compendium_core`'s `Progression` has no value for it, so
     the import records `other` and reports the text in an import message, and
     `parseDance` refuses the record;
@@ -1385,16 +1385,21 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
     `ProgressionCriterion`;
   - the couples each figure names. The import keeps a leading `[Ones and
     threes]` only as the figure's free-text note, so *Home Brew*'s B1 swing
-    reaches this compiler as a plain neighbour swing. 195 of the 244 triplets
-    with figures in the local mirror name a sub-group in this way;
+    reaches this compiler as a plain neighbour swing. Of the 244 triplets with
+    figures in the local mirror, 183 open at least one figure with a bracket
+    like this (not counting `[All six]`);
   - its own figure definitions ([`fundamentals.md`](fundamentals.md) §2): contra
     corners, for instance, uses all three couples.
 
-  Triple minor and three facing three need definitions of their own too. The
-  maintainer deferred all of these to a later workstream *(2026-12-22)* and
-  leaves dances in formations Rubric does not model out of the maintained pass
-  rates until then. The harness does not know about that exclusion and still
-  counts them.
+  The maintainer said to leave this open for the time being if looking into it
+  raised more questions than answers, which it did (the agent's judgement, for
+  the reasons above), and that triple minor and three facing three come later,
+  in another workstream *(2026-12-22)*. Until then the maintainer excludes
+  dances that are not duple minor from the pass rates (four facing four counts
+  once it is implemented). The harness does not apply that exclusion: it still
+  counts them, and since an unmodelled formation is read as Duple Improper with
+  an `unrecognizedFormation` warning, some triple minors and Sicilian circles
+  compile.
 
 ### 15.1 What the corpus says
 
