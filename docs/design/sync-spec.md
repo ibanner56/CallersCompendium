@@ -4301,7 +4301,7 @@ has the merged formation's shape, detail and improper flag, or has none. A
 copy whose fields disagree with its own formation supplies none. It is not
 part of the choreography fingerprint, and the tempo's **limit** applies.
 1.0.0 keeps the key and sends it back even after its user changes the shape or
-the form, so a receiver stores the value as received, readable or not, on a
+the form, so a receiver stores the value, any JSON object, as received, on a
 dance of any form, and ignores it while it does not apply; dropping them on arrival would leave its copy
 different from the sender's at one `updatedAt`, a conflict for the user.
 Decided by the implementer.

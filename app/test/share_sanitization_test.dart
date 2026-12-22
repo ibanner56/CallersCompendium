@@ -52,6 +52,26 @@ void main() {
     });
   });
 
+  test('sanitizeDanceForShare drops English formation fields left on another '
+      'form, and keeps an English dance\'s', () {
+    Dance dance(DanceForm form) => Dance(
+      id: 'd1',
+      title: 'A Test Dance',
+      form: form,
+      formation: const Formation(
+        FormationShape.other,
+        detail: 'a note',
+        fieldsJson: '{"shape":"other","sicilian":true}',
+      ),
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    final contra = sanitizeDanceForShare(dance(DanceForm.contra)).formation;
+    expect(contra, const Formation(FormationShape.other, detail: 'a note'));
+    final english = dance(DanceForm.ecd);
+    expect(sanitizeDanceForShare(english).formation, english.formation);
+  });
+
   Venue fullVenue() => Venue(
     id: 'v1',
     name: 'Town Hall',

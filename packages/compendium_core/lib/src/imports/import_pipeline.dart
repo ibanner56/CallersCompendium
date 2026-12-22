@@ -1553,7 +1553,8 @@ class ImportPipeline {
   /// resolved ids, never [src]'s. [keepFrom] is the dance being linked over:
   /// its custom-field values for fields [src] does not carry survive, and so
   /// do its rating, interpreters, interpretation date, other titles, Barnes
-  /// reference, tempo, meter, key and square fields when [src] carries none.
+  /// reference, tempo, meter, key and square fields when [src] carries none,
+  /// and its English formation fields while they still describe [src]'s.
   Dance _rebuildWithIdentity(
     Dance src, {
     required String id,

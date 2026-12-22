@@ -175,7 +175,7 @@ class Formation {
   /// and [detail] (ADR-009): [EcdFormationFields] as canonical JSON, or null
   /// when they say it all. **Read [fields] instead.**
   ///
-  /// This is the text as received, whatever it holds. A build that does not
+  /// This is the JSON object as received ([storedEcdFields]). A build that does not
   /// know the fields can change the shape, or the dance's form, and send them
   /// back as they were; a newer build can send a value this one cannot read.
   /// Dropping either on arrival would leave this device holding another body
@@ -198,29 +198,27 @@ class Formation {
         : EcdFormationFields.ofFormation(this);
   }
 
-  /// This formation as an edit should store it: without fields that add
-  /// nothing to its shape, no longer agree with it, or cannot be read.
+  /// This formation without fields that add nothing to its shape or no longer
+  /// agree with it. Fields this build cannot read stay: it cannot judge them.
   Formation normalizedEcd() {
-    if (fieldsJson == null) return this;
     final own = ecdFields;
+    if (own == null) return this;
     final keep =
-        own != null &&
-        own.agreesWith(this) &&
-        own != EcdFormationFields.ofFormation(this);
+        own.agreesWith(this) && own != EcdFormationFields.ofFormation(this);
     return keep ? this : withoutEcdFields();
   }
 
-  /// This formation, from a source that may not know the fields, with those
-  /// of [existing] where they still describe it: a source that says less does
-  /// not take away what the dance states (ADR-009 D9).
+  /// This formation, from an edit or a source that may not know the fields,
+  /// with those of [existing] where they described it and still describe this
+  /// one: saying less does not take away what the dance states (ADR-009 D9).
+  /// Fields this build cannot read are kept while the shape, the improper flag
+  /// and the Becket words are unchanged.
   Formation keepingFieldsOf(Formation existing) {
     if (fieldsJson != null || existing.fieldsJson == null) return this;
     final own = existing.ecdFields;
     final describes = own == null
-        ? shape == existing.shape &&
-              improper == existing.improper &&
-              detail == existing.detail
-        : own.agreesWith(this);
+        ? EcdFormationFields.sameBasis(this, existing)
+        : own.agreesWith(existing) && own.agreesWith(this);
     return describes
         ? Formation(
             shape,

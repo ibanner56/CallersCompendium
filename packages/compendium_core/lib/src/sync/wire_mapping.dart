@@ -25,7 +25,7 @@ const _danceFields = [
   SyncWireField('formation.shape', ['dances.formation_shape']),
   SyncWireField('formation.detail', ['dances.formation_detail']),
   SyncWireField('formation.improper', ['dances.formation_improper']),
-  // One leaf, kept as received whatever it holds, on any form
+  // One leaf, any JSON object, kept as received on a dance of any form
   // (`Formation.fieldsJson`), so it depends on no other column. A build that
   // cannot read a value or key in it goes by the shape.
   SyncWireField('formation.fields', ['dances.formation_fields']),

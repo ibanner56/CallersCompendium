@@ -1556,7 +1556,6 @@ void main() {
   });
 
   group('an English formation\'s fields (ADR-009)', () {
-    const ecd = {'form': 'ecd'};
     const second = {
       'shape': 'longways',
       'setSize': 3,
@@ -1566,13 +1565,14 @@ void main() {
       String id,
       int seconds, {
       String shape = 'threeCoupleLongways',
+      String form = 'ecd',
       Map<String, Object?> formation = const {'improper': true},
     }) => _danceCandidate(
       id,
       'Shared',
       updatedSeconds: seconds,
       extra: {
-        ...ecd,
+        'form': form,
         'formation': {'shape': shape, ...formation},
       },
     );
@@ -1629,6 +1629,7 @@ void main() {
           'detail',
           copy('z', 2, formation: const {...held, 'detail': 'another'}),
         ),
+        ('form', copy('z', 2, form: 'contra', formation: held)),
       ]) {
         expect(
           merged([copy('a-survivor', 1), newest]),

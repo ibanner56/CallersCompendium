@@ -410,7 +410,9 @@ screen sets or shows them yet, and no import writes them.
   ignored when read, and removed when the dance is next saved in this
   version's editor. **Limits:** other words typed into the detail are not
   read, so a detail of "1s improper" does not correct fields that say the 2s;
-  and fields apply again if the shape they describe is put back.
+  and fields apply again if the shape they describe is put back. Fields only a
+  newer version can read are kept by a save that leaves the shape, the
+  improper flag and the Becket words alone, and dropped by one that doesn't.
 - **Fields are kept as received**, even on a dance 1.0.0 has moved off ECD,
   or holding a value only a newer version knows. Dropping them on arrival
   would leave two devices holding different versions of a dance under one

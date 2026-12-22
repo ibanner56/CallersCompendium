@@ -2122,18 +2122,18 @@ class DanceEditorController extends ChangeNotifier {
       }
     }
     final formationDetail = formationDetailController.text.trim();
-    final formation = Formation(
+    var formation = Formation(
       _formationShape,
       detail: formationDetail.isEmpty ? null : formationDetail,
       // A form without the checkbox stores proper: `Dance` clears the flag
       // for it anyway, and the draft keeps it, so switching back restores it.
       improper: offersImproper && _improper,
-      // What the dance stated beyond its shape (ADR-009), dropped if the
-      // shape, the checkbox or the Becket words no longer agree with it.
-      fieldsJson: _form == DanceForm.ecd
-          ? _original?.formation.fieldsJson
-          : null,
-    ).normalizedEcd();
+    );
+    if (_original?.formation case final was? when _form == DanceForm.ecd) {
+      // What the dance stated beyond its shape (ADR-009), unless the shape,
+      // the checkbox or the Becket words no longer agree with it.
+      formation = formation.keepingFieldsOf(was);
+    }
     final meter = meterController.text.trim();
     final musicalKey = musicalKeyController.text.trim();
     final alternateTitles = normalizeAlternateTitles(

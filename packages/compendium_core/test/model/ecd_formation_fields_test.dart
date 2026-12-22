@@ -213,6 +213,31 @@ void main() {
       expect(square.keepingFieldsOf(existing), square);
     });
 
+    test('does not bring back fields the dance was ignoring', () {
+      final stale = Formation(
+        FormationShape.square,
+        improper: true,
+        fieldsJson: _secondImproper.encode(),
+      );
+      const triplet = Formation(
+        FormationShape.threeCoupleLongways,
+        improper: true,
+      );
+      expect(triplet.keepingFieldsOf(stale), triplet);
+    });
+
+    test('keeps fields only a newer build can read, while the formation is '
+        'otherwise the same', () {
+      const newer = Formation(
+        FormationShape.other,
+        fieldsJson: '{"shape":"hexagon"}',
+      );
+      const noted = Formation(FormationShape.other, detail: 'a note');
+      expect(noted.keepingFieldsOf(newer).fieldsJson, newer.fieldsJson);
+      const square = Formation(FormationShape.square);
+      expect(square.keepingFieldsOf(newer), square);
+    });
+
     test('a source with fields of its own is taken whole', () {
       final own = EcdFormationFields(
         shape: EcdSetShape.longways,
@@ -268,6 +293,25 @@ void main() {
         expect(EcdFormationFields.tryFromJson(raw), isNull, reason: '$raw');
       }
       expect(EcdFormationFields.tryDecode('{not json'), isNull);
+    });
+
+    test('a value that cannot be stored costs the fields, not the dance or '
+        'the file', () {
+      Object? nested = 1;
+      for (var i = 0; i < 5000; i++) {
+        nested = {'n': nested};
+      }
+      for (final raw in <Object?>[
+        nested,
+        {'n': double.infinity},
+        'text',
+        [1],
+      ]) {
+        expect(storedEcdFields(raw), isNull);
+      }
+      // Text is normalised as synced text is.
+      expect(storedEcdFields({'n': 'e\u0301'}), '{"n":"\u00e9"}');
+      expect(storedEcdFields({'b': 1, 'a': 2}), '{"a":2,"b":1}');
     });
 
     test('an archive carries them, stamped v10 only when a dance has them', () {

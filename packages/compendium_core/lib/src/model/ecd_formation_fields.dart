@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 
+import '../storage/shareable_text.dart';
 import '../sync/canonical_json.dart';
 import 'formation.dart';
 
@@ -285,6 +286,12 @@ class EcdFormationFields {
       improper == formation.improper &&
       _becketAgrees(_becketOf(formation.detail));
 
+  /// Whether [a] and [b] say the same in everything fields must agree with.
+  static bool sameBasis(Formation a, Formation b) =>
+      a.shape == b.shape &&
+      a.improper == b.improper &&
+      _becketOf(a.detail) == _becketOf(b.detail);
+
   bool _becketAgrees(EcdBecket? worded) {
     // Only a longways set takes its Becket from the words, so on any other
     // shape they say nothing the fields left out.
@@ -421,6 +428,40 @@ class EcdFormationFields {
 
   @override
   String toString() => 'EcdFormationFields(${encode()})';
+}
+
+/// [raw], a decoded `fields` value from a file or another device, as the text
+/// to store ([Formation.fieldsJson]): any JSON object, whether or not this
+/// build can read it, with its text normalised as every synced text is.
+///
+/// Null for anything else, and for an object that cannot be stored (a number
+/// JSON has no form for, keys that clash, nesting past [_maxStoredDepth]), so a
+/// malformed value costs the fields and never the dance or the file.
+String? storedEcdFields(Object? raw) {
+  if (raw is! Map || _nestsPast(raw, _maxStoredDepth)) return null;
+  try {
+    return canonicalJson(normalizeShareableJson(raw));
+  } on FormatException {
+    // diagnostics: silent — the dance reads by its shape.
+    return null;
+  } on ShareableJsonKeyCollision {
+    // diagnostics: silent — as above.
+    return null;
+  }
+}
+
+const int _maxStoredDepth = 32;
+
+/// Whether [value] nests deeper than [levels]. Goes no deeper than that, so a
+/// hostile file cannot exhaust the stack.
+bool _nestsPast(Object? value, int levels) {
+  final Iterable<Object?> children = switch (value) {
+    Map() => value.values,
+    List() => value,
+    _ => const [],
+  };
+  return (value is Map || value is List) &&
+      (levels == 0 || children.any((child) => _nestsPast(child, levels - 1)));
 }
 
 /// Whether [text] is an order couples can finish in: each of the first 2 to 9
