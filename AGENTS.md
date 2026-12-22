@@ -73,8 +73,8 @@ design docs, roadmap status, and code comments.
   `changelog.d/<id>.json` fragment; `app/CHANGELOG.md` is a release-managed,
   compiled historical record and is not edited in normal PRs.
 - **Never hand-edit a generated file.** Generated Markdown carries a
-  `<!-- generated-by: ... -->` marker on the first line naming the tool that
-  writes them and the source they are written from. Read the source, not the
+  `<!-- generated-by: ... -->` marker on the first line naming its tool and
+  source (not `app/assets/docs/`). Read the source, not the
   rendering: `docs/dev/data-classification.md` is mostly registry output whose
   source is `packages/compendium_core/lib/src/privacy/field_registry.dart`.
 - When a reviewer flags a claim as wrong, **grep for the claim across the repo**

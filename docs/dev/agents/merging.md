@@ -376,7 +376,7 @@ before concluding anything.
 
 ## Branch-sync PRs
 
-`main` is the only branch that takes every merge. Each minor also has a
+Work lands on `main` first. From 1.0 on, each minor also has a
 `release/X.Y` line, which is kept after it retires and is never merged with
 `main`: fixes reach it by cherry-pick, and its changelog returns by a
 forward-port PR ([releasing.md → Release lines](../releasing.md#release-lines)).

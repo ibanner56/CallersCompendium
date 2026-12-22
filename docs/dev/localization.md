@@ -93,8 +93,8 @@ The native open/save dialogs are opened from `data/`, which has no
 `BuildContext` and is reached through zero-argument test seams, so the filter
 names (in functions such as `backupJsonTypeGroup` and `importUsrTypeGroup`)
 cannot be resolved where they are built. The root `MaterialApp.builder` binds
-the active `AppLocalizations` to `FileDialogLabels` on every build; until one is bound (unit tests) the English
-strings are used. The `fileDialogType*` keys are ordinary ARB keys. Labels
+the active `AppLocalizations` to `FileDialogLabels` on every build;
+until one is bound (unit tests) the English strings are used. The `fileDialogType*` keys are ordinary ARB keys. Labels
 that are only a format name (`JSON`, `CSV`, `TXT, MD`, `iCalendar`, or the
 upper-cased extension) are not prose, and stay literals.
 

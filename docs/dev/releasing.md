@@ -38,10 +38,10 @@ This is the operator runbook for cutting a desktop release. It documents the
 - [Deploying the Athenaeum server](#deploying-the-athenaeum-server) — 67 lines
 - [CHANGELOG-driven release notes](#changelog-driven-release-notes) — 50 lines
 - [Software Bill of Materials (SBOM)](#software-bill-of-materials-sbom) — 93 lines
-- [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages) — 186 lines
+- [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages) — 187 lines
 - [Signing the update manifest (Ed25519, issue #431)](#signing-the-update-manifest-ed25519-issue-431) — 141 lines
 - [Signing the published-collection catalog (Ed25519, issue #2161)](#signing-the-published-collection-catalog-ed25519-issue-2161) — 85 lines
-- [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages) — 80 lines
+- [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages) — 81 lines
 - [Dry run (no release created)](#dry-run-no-release-created) — 48 lines
 - [Windows (Azure Trusted Signing)](#windows-azure-trusted-signing) — 71 lines
 - [macOS (Developer ID signed + notarized)](#macos-developer-id-signed--notarized) — 85 lines
@@ -1017,7 +1017,8 @@ https://callerscompendium.com/beta.json
 
 Builds up to and including 0.6.0-beta request
 `https://ibanner56.github.io/CallersCompendium/…` instead, which only works
-while Pages "Enforce HTTPS" is on: with it off, Pages 301s to `http://callerscompendium.com/…` and those clients refuse the non-https
+while Pages "Enforce HTTPS" is on: with it off, Pages 301s to
+`http://callerscompendium.com/…` and those clients refuse the non-https
 hop and silently report no update.
 
 On every real tagged release the `pages` job publishes the selected manifests
@@ -1438,7 +1439,8 @@ manual dispatch.
 Guides are **pre-rendered** because `.nojekyll` (which makes the JSON manifests
 serve verbatim) also stops Jekyll rendering Markdown for us. The renderer is
 stdlib-only, escapes all content, and allow-lists link targets, so the site
-stays dependency-free. Its output is never committed; a broken cross-link, `#anchor`, or repo-path link fails the build,
+stays dependency-free. Its output is never committed; a broken
+cross-link, `#anchor`, or repo-path link fails the build,
 and the same check runs on every PR via `docs-bundle-check.yml`.
 
 The site publisher is the **mirror image** of the manifest publisher: it starts

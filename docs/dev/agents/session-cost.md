@@ -111,7 +111,7 @@ branch's changes route to, and `--all` every gate
   routinely replaces several broad greps.
 - Do not read a **generated** document when you can read its source. Generated
   Markdown carries a `<!-- generated-by: ... -->` marker at the top, and the
-  repo map lists every generated file.
+  repo map has a table of the generated files.
 - The large design documents carry a section index at the top. Read the section,
   not the file.
 - **A source file is read once and then re-sent every remaining turn**, so
