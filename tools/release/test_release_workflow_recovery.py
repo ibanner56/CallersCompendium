@@ -456,6 +456,22 @@ def main() -> None:
             )
             assert safe_expansion in script, step_name
     assert "Build signed iOS .ipa (App Store archive)" in nounset_steps, nounset_steps
+    # The same rule for every array any step starts empty. The steps that run on
+    # Ubuntu's newer bash are held to it too: this file runs some of them with
+    # the local bash, which is 3.2 on a Mac.
+    guarded_arrays = []
+    for step in re.split(r"^      - ", text, flags=re.MULTILINE)[1:]:
+        if not nounset.search(step):
+            continue
+        for array in re.findall(r"^\s*(\w+)=\(\)\s*$", step, re.MULTILINE):
+            bare = f'"${{{array}[@]}}"'
+            safe = f"${{{array}[@]+{bare}}}"
+            assert bare not in step.replace(safe, ""), (
+                f"{step.splitlines()[0]!r} runs under set -u, starts {array} empty "
+                "and expands it bare, which bash 3.2 rejects when it stays empty"
+            )
+            guarded_arrays.append(array)
+    assert guarded_arrays.count("also") == 2, guarded_arrays
     assert "      CODENAME: ${{ needs.meta.outputs.codename }}" in build_job
     # Only the Google Play bundle tells the installed app it came from a store
     # (install_kind.dart); the sideload APK shares the manifest channel, so it
