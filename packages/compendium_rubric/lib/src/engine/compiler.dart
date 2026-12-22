@@ -5,6 +5,7 @@ import '../domain/formation.dart';
 import '../domain/formation_type.dart';
 import '../domain/position.dart';
 import '../domain/starting_formations.dart';
+import '../geometry/geometry.dart' show isShiftedBandPhase;
 import '../ops/diagnostics.dart';
 import '../ops/operation.dart';
 import '../ops/params.dart';
@@ -1155,7 +1156,12 @@ bool onlyEndNumbersDiffer(Formation actual, Formation expected) {
       actual.dancers.length != expected.dancers.length) {
     return false;
   }
-  final ends = {0, 1, expected.lastRow - 1, expected.lastRow};
+  // The end hands fours in the phase [expected] stands in, with any couple
+  // waiting out beside them.
+  final depth = isShiftedBandPhase(expected) ? 3 : 2;
+  final ends = {
+    for (var i = 0; i < depth; i++) ...{i, expected.lastRow - i},
+  };
   final differ = <DancerId>[];
   for (final MapEntry(:key, :value) in actual.dancers.entries) {
     final want = expected.dancers[key];
