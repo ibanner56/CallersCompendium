@@ -344,7 +344,10 @@ walkthrough snippets, you can also choose **Combine both** to keep everything
 from both devices. If both devices changed the same entry differently, such as
 the same dialect, the app asks which version of that entry to keep. **Combine
 both** isn't offered when the result would be longer than the app keeps: 128
-dialects, 500 in any one set of shorthands, or 2,000 snippets.
+dialects, 500 in any one set of shorthands, or 2,000 snippets. The app can also
+keep several versions of one snippet's text, so **Combine both** isn't offered
+for snippets when the two devices hold more versions between them than it can
+keep.
 
 The other device may ask about that set once more at its next sync, because it
 can't tell your choice from an ordinary change. Keep the version you chose on the

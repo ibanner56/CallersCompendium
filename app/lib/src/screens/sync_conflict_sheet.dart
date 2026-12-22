@@ -617,7 +617,9 @@ class _ConflictGroupTile extends StatelessWidget {
                   enabled: onCombine != null && !combination.overLimit,
                   title: Text(l10n.syncConflictCombineBoth),
                   subtitle: Text(
-                    combination.overLimit
+                    combination.losesSnippetVersions
+                        ? l10n.syncConflictCombineSnippetVersions
+                        : combination.overLimit
                         ? l10n.syncConflictCombineOverLimit(
                             combination.count,
                             combination.limit!,

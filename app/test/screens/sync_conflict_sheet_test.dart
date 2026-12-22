@@ -1122,6 +1122,45 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('is unavailable for walkthrough snippets with more versions '
+        'between them than the app keeps, and gives that as the reason', (
+      tester,
+    ) async {
+      const signature = 'swing(who=partner)';
+      Map<String, Object?> library(List<String> versions) =>
+          WalkthroughSnippetLibrary(
+            {signature: 'Swing.'},
+            conflicts: {signature: versions},
+          ).toJson();
+      final repos = await _pump(tester, size: const Size(400, 1400));
+      await tester.runAsync(
+        () => _queueTie(repos, [
+          (
+            'walkthrough_snippets',
+            library([
+              for (var i = 0; i < kMaxSnippetConflictValues; i++) 'version $i',
+            ]),
+            library(['another version']),
+          ),
+        ]),
+      );
+      await _open(tester);
+
+      final combine = tester.widget<RadioListTile<String>>(
+        find.byKey(
+          const ValueKey('sync-conflict-option-walkthrough_snippets-combine'),
+        ),
+      );
+      expect(combine.enabled, isFalse);
+      expect(
+        find.text(
+          "Can't combine: together these hold more saved versions of your "
+          'walkthrough snippets than the app can keep.',
+        ),
+        findsOneWidget,
+      );
+    });
   });
 
   group('undo', () {

@@ -1677,6 +1677,10 @@
       }
     }
   },
+  "syncConflictCombineSnippetVersions": "Can't combine: together these hold more saved versions of your walkthrough snippets than the app can keep.",
+  "@syncConflictCombineSnippetVersions": {
+    "description": "Subtitle of a disabled Combine both for walkthrough snippets: the app can keep several versions of the text for one figure, and the two devices' versions together are more than it keeps, so some would be lost. No numbers, since the limit is not the number of snippets."
+  },
   "syncConflictCombinePickEach": "Both devices changed these. For each, choose which to keep:",
   "@syncConflictCombinePickEach": {
     "description": "Shown under Combine both when some entries exist on both devices with different contents; the user picks a version of each before saving."

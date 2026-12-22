@@ -1811,6 +1811,12 @@ abstract class AppLocalizations {
   /// **'Can\'t combine: together these would be {count}, and this list holds at most {limit}.'**
   String syncConflictCombineOverLimit(int count, int limit);
 
+  /// Subtitle of a disabled Combine both for walkthrough snippets: the app can keep several versions of the text for one figure, and the two devices' versions together are more than it keeps, so some would be lost. No numbers, since the limit is not the number of snippets.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t combine: together these hold more saved versions of your walkthrough snippets than the app can keep.'**
+  String get syncConflictCombineSnippetVersions;
+
   /// Shown under Combine both when some entries exist on both devices with different contents; the user picks a version of each before saving.
   ///
   /// In en, this message translates to:

@@ -1136,6 +1136,10 @@
   "@syncConflictCombineOverLimit": {
     "x-sourceSha256": "8fe3d554da71b26402ff9d3913a93ad8a8ee092586fafb6ef027a6cccafe79b0"
   },
+  "syncConflictCombineSnippetVersions": "Kan ikke kombineres: tilsammen har de flere gemte versioner af dine gennemgangsuddrag, end appen kan beholde.",
+  "@syncConflictCombineSnippetVersions": {
+    "x-sourceSha256": "f84d43abb2dfec1bd9528b8a92fcc019d0013208d6cb7e50f6a30814699d287d"
+  },
   "syncConflictCombinePickEach": "Begge enheder har ændret disse. Vælg for hver, hvilken du vil beholde:",
   "@syncConflictCombinePickEach": {
     "x-sourceSha256": "2f2aabf8a65c0af3f835767a0f4234ec51a15e0584413fe746ba87e9a605d299"

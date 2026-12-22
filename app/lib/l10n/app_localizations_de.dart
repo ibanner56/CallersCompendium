@@ -1321,6 +1321,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get syncConflictCombineSnippetVersions =>
+      'Zusammenführen nicht möglich: Zusammen enthalten sie mehr gespeicherte Versionen deiner Ablauf-Ausschnitte, als die App behalten kann.';
+
+  @override
   String get syncConflictCombinePickEach =>
       'Beide Geräte haben diese geändert. Wähle jeweils, welche Fassung du behältst:';
 

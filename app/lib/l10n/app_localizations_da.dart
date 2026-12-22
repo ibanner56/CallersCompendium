@@ -1314,6 +1314,10 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get syncConflictCombineSnippetVersions =>
+      'Kan ikke kombineres: tilsammen har de flere gemte versioner af dine gennemgangsuddrag, end appen kan beholde.';
+
+  @override
   String get syncConflictCombinePickEach =>
       'Begge enheder har ændret disse. Vælg for hver, hvilken du vil beholde:';
 

@@ -13,6 +13,11 @@ import '../util/text_sanitizer.dart';
 /// [kMaxSnippetLibraryEntries] entries (in sorted-key order, deterministically)
 /// and drops the rest rather than throwing.
 const int kMaxSnippetLibraryEntries = 2000;
+
+/// Upper bound on the retained alternatives ([WalkthroughSnippetLibrary
+/// .conflicts]) for one signature. Also soft: the constructor keeps the first
+/// this many in sorted order and drops the rest. Device Sync's Combine both
+/// refuses a union this would cut (`combineSyncCollection`).
 const int kMaxSnippetConflictValues = 32;
 
 const MapEquality<String, String> _mapEq = MapEquality<String, String>();
@@ -46,7 +51,8 @@ class WalkthroughSnippetLibrary {
   /// Read-only view of all snippets, keyed by figure signature.
   Map<String, String> get snippets => _snippets;
 
-  /// Values retained when a signature migration merged distinct old keys.
+  /// Values retained when a signature migration merged distinct old keys, at
+  /// most [kMaxSnippetConflictValues] for each signature.
   Map<String, List<String>> get conflicts => _conflicts;
 
   /// Number of stored snippets.
