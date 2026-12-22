@@ -144,14 +144,15 @@ class Dances extends Table with TableInfo {
         'NOT NULL DEFAULT 0 CHECK (formation_improper IN (0, 1))',
     defaultValue: const CustomExpression('0'),
   );
-  late final GeneratedColumn<String> formationFields = GeneratedColumn<String>(
-    'formation_fields',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints: 'NULL',
-  );
+  late final GeneratedColumn<String> formationFieldsJson =
+      GeneratedColumn<String>(
+        'formation_fields_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        $customConstraints: 'NULL',
+      );
   late final GeneratedColumn<String> progression = GeneratedColumn<String>(
     'progression',
     aliasedName,
@@ -434,7 +435,7 @@ class Dances extends Table with TableInfo {
     formationShape,
     formationDetail,
     formationImproper,
-    formationFields,
+    formationFieldsJson,
     progression,
     phraseStructure,
     figuresJson,

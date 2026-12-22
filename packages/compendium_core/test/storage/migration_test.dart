@@ -2606,7 +2606,7 @@ void main() {
       await historical.customSelect('SELECT 1').get();
       expect(
         await danceColumns(historical),
-        isNot(contains('formation_fields')),
+        isNot(contains('formation_fields_json')),
       );
       if (withDance) {
         await historical.customStatement(
@@ -2633,7 +2633,7 @@ void main() {
       });
       expect(
         (await db
-                .customSelect('SELECT formation_fields AS f FROM dances')
+                .customSelect('SELECT formation_fields_json AS f FROM dances')
                 .get())
             .single
             .readNullable<String>('f'),
@@ -2675,7 +2675,9 @@ void main() {
 
     test('is idempotent over a column that already exists', () async {
       final raw = await v43File();
-      raw.execute('ALTER TABLE dances ADD COLUMN formation_fields TEXT NULL');
+      raw.execute(
+        'ALTER TABLE dances ADD COLUMN formation_fields_json TEXT NULL',
+      );
       final db = CompendiumDatabase(
         NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
       );
@@ -2683,7 +2685,7 @@ void main() {
         await db.close();
         raw.close();
       });
-      expect(await danceColumns(db), contains('formation_fields'));
+      expect(await danceColumns(db), contains('formation_fields_json'));
       final version = await db.customSelect('PRAGMA user_version').getSingle();
       expect(version.read<int>('user_version'), 44);
     });

@@ -82,7 +82,7 @@ void main() {
       // `dances` (ADR-006) and the nullable programs.archived_at, with no
       // taxonomy change either. Schema 43 (#2969) adds the nullable
       // dances.tempo, taxonomy untouched. Schema 44 (ADR-009) adds the
-      // nullable dances.formation_fields, likewise.
+      // nullable dances.formation_fields_json, likewise.
       expect(kCompendiumSchemaVersion, 44);
     });
 

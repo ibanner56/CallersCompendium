@@ -1014,7 +1014,11 @@ class DanceRepository {
                     : normalizeShareableText(normalisedDance.formation.detail!),
               ),
               formationImproper: Value(normalisedDance.formation.improper),
-              formationFields: Value(normalisedDance.formation.fieldsJson),
+              formationFieldsJson: Value(
+                normalizeShareableJsonTextOrNull(
+                  normalisedDance.formation.fieldsJson,
+                ),
+              ),
               progression: normalisedDance.progression,
               phraseStructure: Value(normalisedDance.phraseStructure.raw),
               // The single place a Dance's transcription becomes stored bytes.
@@ -3374,7 +3378,7 @@ class DanceRepository {
       row.formationShape == FormationShape.dupleImproper &&
       row.formationDetail == null &&
       !row.formationImproper &&
-      row.formationFields == null &&
+      row.formationFieldsJson == null &&
       row.progression == Progression.single &&
       row.phraseStructure.isEmpty &&
       row.figuresJson == '[]' &&
@@ -3476,7 +3480,7 @@ class DanceRepository {
         formationShape: const Value(FormationShape.dupleImproper),
         formationDetail: Value(normalizeShareableTextOrNull(null)),
         formationImproper: const Value(false),
-        formationFields: const Value(null),
+        formationFieldsJson: Value(normalizeShareableJsonTextOrNull(null)),
         progression: const Value(Progression.single),
         phraseStructure: const Value(''),
         figuresJson: Value(normalizeShareableJsonText('[]')),
@@ -4777,7 +4781,7 @@ class DanceRepository {
         row.formationShape,
         detail: row.formationDetail,
         improper: row.formationImproper,
-        fieldsJson: _formationFieldsOf(row.formationFields),
+        fieldsJson: _formationFieldsOf(row.formationFieldsJson),
       ),
       progression: row.progression,
       // Tolerant: the editor and importers once accepted unbounded counts, so
@@ -5115,7 +5119,7 @@ class CustomReparsePreview {
   final int upgradeCount;
 }
 
-/// A stored `dances.formation_fields`, or null when it is not a JSON object,
+/// A stored `dances.formation_fields_json`, or null when it is not a JSON object,
 /// which nothing here writes: the shape then speaks for the formation.
 String? _formationFieldsOf(String? stored) {
   if (stored == null) return null;

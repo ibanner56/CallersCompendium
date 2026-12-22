@@ -159,8 +159,8 @@
             "dsl_features": []
           },
           {
-            "name": "formation_fields",
-            "getter_name": "formationFields",
+            "name": "formation_fields_json",
+            "getter_name": "formationFieldsJson",
             "moor_type": "string",
             "nullable": true,
             "customConstraints": "NULL",

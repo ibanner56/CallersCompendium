@@ -338,7 +338,7 @@ fvm dart run packages/compendium_core/tool/generate_data_classification_doc.dart
 | `dances` | `figures_json` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `form` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `formation_detail` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
-| `dances` | `formation_fields` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
+| `dances` | `formation_fields_json` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `formation_improper` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `formation_shape` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |
 | `dances` | `free_form` | `dpv:NonPersonalData` | NonPersonalData | — | shareable |  |

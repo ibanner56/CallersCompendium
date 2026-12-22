@@ -1027,7 +1027,7 @@ class CompendiumDatabase extends _$CompendiumDatabase {
     }
   }
 
-  /// The v44 addition: `dances.formation_fields` (ADR-009), what an English
+  /// The v44 addition: `dances.formation_fields_json` (ADR-009), what an English
   /// formation states beyond its shape. Nullable, and no existing dance states
   /// anything its shape does not, so no data is rewritten. No derived index
   /// reads it, so no rebuild is needed.
@@ -1036,9 +1036,9 @@ class CompendiumDatabase extends _$CompendiumDatabase {
       "SELECT name FROM pragma_table_info('${dances.actualTableName}')",
     ).get();
     if (!columns.any(
-      (row) => row.read<String>('name') == dances.formationFields.name,
+      (row) => row.read<String>('name') == dances.formationFieldsJson.name,
     )) {
-      await m.addColumn(dances, dances.formationFields);
+      await m.addColumn(dances, dances.formationFieldsJson);
     }
   }
 
