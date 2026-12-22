@@ -788,7 +788,7 @@ when the points left open were answered (§9.1). Notes say which answer
 settled a point the draft had put to reviewers.
 Display wording can still change through the dialect system (R4) without a
 change to the stored form. Movements in which dancers travel, except
-`forward_and_back`, also accept
+those §6.4 lists, also accept
 `destination` (§6.4), and since ECD taxonomy v2 `endFacing` (§6.1,
 [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)), shown
 as "and face {endFacing}". The tables list `endFacing` only where a
@@ -929,7 +929,7 @@ Displayed (default dialect):
 ```text
 A1  first corners set forward and turn single back to place
     first corners two-hand turn
-B2  Right hands across and back by the left
+B2  right hands across and back by the left
 ```
 
 Points to notice:
@@ -1923,12 +1923,12 @@ an all-English evening.
 - **F3. Meter and key.** A dance gains optional meter and key text fields,
   shown on the dance and the program sheet, and searchable. Phrase
   structure still records beats per bar, but a meter that states one decides
-  a bar's length where the phrases agree (§5.5). *Note (22 December 2026): a
-  beats per bar that the source states now outranks the meter
-  ([#2970](https://github.com/ibanner56/CallersCompendium/issues/2970), §9.2
-  point 11), and an English dance has a tempo field
-  ([#2969](https://github.com/ibanner56/CallersCompendium/issues/2969), §9.2
-  point 10), which the maintainer decided on 10 December 2026 to add.*
+  a bar's length where the phrases agree (§5.5). A beats per bar that the
+  source states may come to outrank the meter ([#2970](https://github.com/ibanner56/CallersCompendium/issues/2970), open). A tempo
+  field is tracked in [#2969](https://github.com/ibanner56/CallersCompendium/issues/2969); the maintainer decided on 10 December 2026
+  to add one. *Note (22 December 2026): both
+  landed on 13 December 2026. A stated beats per bar outranks the meter
+  (§9.2 point 11), and an English dance has a tempo field (§9.2 point 10).*
 - **F4. Dances in several parts** use one phrase structure joined with `+`,
   with section labels derived as they are today. No part grouping is added.
 - **F5. ECD dances already imported** with contra moves are left as they
@@ -2063,6 +2063,25 @@ value is stored as `unspecified`.
     [7513](https://barndances.org.uk/Antony/dancecard.php?ID=7513) (contra)
 
 ## Appendix C: Changelog
+
+### What changed when the text was checked against the code (22 December 2026)
+
+Nothing about the grammar changes. These places now say what was built:
+
+- §5.5 no longer calls the stated beats per bar open
+  ([#2980](https://github.com/ibanner56/CallersCompendium/pull/2980)
+  implemented it), and notes that the editor and search allow for untimed
+  steps
+  ([#2269](https://github.com/ibanner56/CallersCompendium/pull/2269),
+  [#2296](https://github.com/ibanner56/CallersCompendium/pull/2296)).
+- §6.4 and §7 name the movements that take no destination as built in the
+  figure registry
+  ([#2250](https://github.com/ibanner56/CallersCompendium/pull/2250)).
+- §6.4, §7.5 and §8.1 quote display lines as the app renders them.
+- §6.1 says that no ECD movement uses `who2`, and §6.3 and Appendix A that
+  each ECD movement has its own display template.
+- §9.7 and §12.1 F3 carry notes on what has landed since, and pointers to
+  entries in this appendix name it.
 
 ### What changed when loop, draw and hole-in-the-wall were read (13 December 2026)
 

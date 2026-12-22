@@ -548,7 +548,7 @@ begins with `Balance` and names a wave.
 | --- | --- | --- |
 | `Balance wave of four …` | 2,764 | → `form_short_waves{balance}` |
 | `Balance long wave …` | 1,595 | → `form_long_waves{balance}` (or custom) |
-| `Balance wave of two/three/five/six/seven/eight` | 181 | `wave of two` → `balance` by its pair since #3023, for partners and opposite neighbors (a neighbor pair stays custom); three, five, six and eight → `balance` with the words as its custom formation since taxonomy v41 (#2809); seven stays custom (design/imports.md) |
+| `Balance wave of two/three/five/six/seven/eight` | 181 | `wave of two` → `balance` by its pair since #3023, for `P`/`P1`, `P2`, `P3`, `O` and trail buddies (`TB`); a neighbor pair stays custom; three, five, six and eight → `balance` with the words as its custom formation since taxonomy v41 (#2809); seven stays custom (design/imports.md) |
 | `Balance in­tersecting / interlocking waves` | 59 | stays custom (interlocking: → `form_a_long_wave` since 2026-12-09; see design/imports.md, "Interlocking long waves") |
 | other (`Balance circular wave`, `Balance wave across`) | 14 | stayed custom; `Balance circular wave` → `balance` with a custom formation since taxonomy v41 (#2809) |
 

@@ -29,7 +29,7 @@ baseline is AA:
 | One-handed, gross-motor use | Large touch targets (≥ 44×44 pt in performance mode, ≥ 24 px min elsewhere per WCAG 2.5.8), edge-reachable next/prev navigation, no precision gestures required |
 | No accidental state loss | No destructive actions reachable from performance mode without confirmation |
 | Screen must stay on | Wake-lock while performing |
-| Glare/angle issues | User-adjustable font, weight, line spacing in performance mode |
+| Glare/angle issues | User-adjustable font, weight, line spacing in performance mode. *Not built as of 1.0.0: Perform adjusts the text size only, and bold follows the device setting* |
 
 ## Core requirements (all screens)
 
@@ -114,8 +114,7 @@ added in `docs/dev/release-checklist.md` (§7, "Accessibility"), a **scoped
 subset** of it is release-blocking; the rest remains advisory/tracked until
 a later phase promotes it.
 
-- **Release-blocking (enforced, prospective from the next tagged release
-  onward — does not retroactively block a build already in progress):**
+- **Release-blocking (enforced for every tagged release):**
   - VoiceOver (iOS) + TalkBack (Android) screen-reader smoke test across the
     core flows (Collection browse/search, Dance detail, Program builder,
     Performance mode).

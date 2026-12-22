@@ -18,7 +18,7 @@
   85%/70% wording stays beside it for the record. The switch §5.6 describes
   is **Check choreography** in Settings ▸ Experimental, and §3.1 notes what
   its first version shows and how the app labels and colours its states.
-- **Amended (2026-12-22)**: notes in §3.3, §3.5, §4.3, §5.1 and §5.2 say
+- **Amended (2026-12-22)**: notes in §1.1, §3.3, §3.5, §4.3, §5.1 and §5.2 say
   where Rubric, as built since, differs from this text.
 
 ## How to read this record
@@ -68,8 +68,8 @@ are what make it a checker rather than an animator:
   figure. The success check compares position, role, couple number and
   couple identity cell by cell. It ignores facing and the bookkeeping for
   couples waiting out at the ends, and it settles a final wave onto the side
-  lines before comparing, as the next figure would. (Three tolerances have
-  been added since; see the end of §4.3.)
+  lines before comparing, as the next figure would. *Amended
+  (2026-12-22).* It now allows some differences; see the end of §4.3.
 - **Progression is stated, never inferred.** The figure that progresses
   carries a flag, and the compiler never decides from the floor that a
   progression happened.
@@ -449,6 +449,11 @@ match:
 
 The compiler adds a warning to the first two. §3.1's result does not carry
 it, so in the app all three read as any other pass.
+
+Separately, a dance that both opens and closes by forming short waves is,
+when nothing else compiles it, compared with the expected end taken into
+those opening waves (from the maintainer's note on one dance, 5 December
+2026; the limits are an agent's calls).
 
 ## 5. Decision: the engine underneath
 

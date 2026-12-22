@@ -308,17 +308,21 @@ not.
   ([phrase_structure.dart](../../packages/compendium_core/lib/src/model/phrase_structure.dart)).
   Three ECD-only additions sit beside it: counting in bars, named phrases
   (`A:2*4*2 + B:1*8*2`, #2298), and a `sequence` that carries one count with
-  untimed steps (#2269, #2296).
+  untimed steps (#2269, #2296). *(The last is open to squares too since
+  24 November 2026: Q10, #2493.)*
 - Validation checks the whole dance against its phrase structure
   (`phrase_overflow`, `phrase_underflow`), and warns when a `sequence` is
   longer than the phrase it starts in (`sequence_exceeds_phrase`; the longest
   phrase of the dance until the maintainer changed it on 23 November 2026).
   That warning judges a sequence's length, not whether the calls fill each
   phrase: there is no per-phrase fill check, for ECD either. The editor adds `other_form_figures`
-  for a dance that holds another form's figures (since ADR-010 §4.5 and
-  "the flip" in its §9, only figures the dance's own form has a counterpart
-  for), and, for ECD only,
-  `sequence_span_mismatch`.
+  for a dance that holds another form's figures (in contra and English
+  dances, since ADR-010 §4.5, only square calls and figures the dance's own
+  form has a counterpart for), and, for ECD only,
+  `sequence_span_mismatch`. *Note (22 December 2026): `sequence_span_mismatch`
+  covers squares too since #2493. Since #3035, `other_form_figures` counts, in
+  a dance of any form, only figures that form has a counterpart for (ADR-010
+  §9, "the flip").*
 
 ## 4. Evidence and sources
 
@@ -1173,15 +1177,16 @@ rather than adding a second one.
     stands for) is counted by the `other_form_figures` warning, now worded
     as for every form ("Square has a figure of its own for each"). No twin
     table maps contra moves to square calls yet, so none is upgraded; the
-    phase 3 migration above is still what would convert them. Both display
-    in their home form's wording (ADR-010 §4.7), so a name the caller's
-    square dialect gives a contra move is no longer shown for them.*
+    phase 3 migration above is still what would convert them. Both still
+    display as before, in their home form's wording (ADR-010 §4.7).*
   - *Note (22 December 2026): ECD's conversion, whose steps phase 3 copies,
     was retired on 14 December 2026 (#3018; ADR-006 §12.1, F5). An English
     dance's borrowed contra figures are now upgraded through their twin
     table instead, and Re-check re-reads its custom lines (ADR-010 §9). This
     record doesn't yet say which of the two ways squares take; phase 3 has
-    to settle it.*
+    to settle it. And "display as before" in the note above holds only for a
+    caller whose square dialect gives no contra move a name of its own: such
+    a name is no longer shown for them (ADR-010 §9, "the flip").*
 
 ## 9. Delivery phases
 
@@ -1570,8 +1575,9 @@ maintainer's:
   Square" is its example, and plain "Grand Square" from a static square is
   improper. CALLERLAB counts that facing as part of the call, but the
   registry stores it as the `face` figure before it, which takes no beats, so
-  the call's own count doesn't change. That figure's `direction` has no "partner" value, so it
-  is stored unstated. Rejected: a `who` that names the dancers who face,
+  the call stays 32. That figure's `direction` has no "partner" value, so it
+  is stored unstated. *(The 32 is this section's first version; the counts
+  bullet below gives 16. The `face` figure adds nothing to either.)* Rejected: a `who` that names the dancers who face,
   which would duplicate that figure and let the two disagree.
 - `fraction` is `half`, `full` or unstated, with no quarter or three
   quarters, as §7.2 lists. An unstated fraction takes the full, as an
