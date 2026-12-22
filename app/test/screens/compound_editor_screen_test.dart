@@ -1253,6 +1253,44 @@ void main() {
     }
   });
 
+  testWidgets('a hey whose first pass is the figure\'s own parameter names no '
+      'dancers for its ricochets (#3199)', (tester) async {
+    await pump(
+      tester,
+      initial: UserGlossaryEntry(
+        id: 'h3',
+        kindName: UserGlossaryEntryKind.compound.name,
+        name: 'any hey',
+        definition: 'A hey.',
+        description: 'A hey.',
+        payload: CompoundDefinition(
+          params: const [CompoundParam(key: 'who', kind: ParamKind.dancerSet)],
+          figures: [
+            testFigure(
+              move: 'hey',
+              params: const {'pass1': 'role2s', 'length': 'half'},
+            ),
+          ],
+          bindings: const [
+            CompoundSlotBinding(
+              figureIndex: 0,
+              slotKey: 'pass1',
+              paramKey: 'who',
+            ),
+          ],
+        ).toJson(),
+        createdAt: created,
+      ),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('compound-binding-0-rico1')),
+        matching: find.text('first pair ricochets, 1st time'),
+      ),
+      findsWidgets,
+    );
+  });
+
   testWidgets('a mirror center is a slot only on a mirrored part (#2829)', (
     tester,
   ) async {

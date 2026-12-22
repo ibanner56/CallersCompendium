@@ -16,9 +16,12 @@ import 'package:compendium_app/src/data/show_glossary_scope.dart';
 import 'package:compendium_app/src/data/user_figures_scope.dart';
 import 'package:compendium_app/src/screens/settings/matrix_column_editor_screen.dart';
 import 'package:compendium_app/src/screens/settings/settings_keys.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
 
 import 'support/l10n_harness.dart';
+import 'support/real_fonts.dart';
 import 'support/test_repositories.dart';
+import 'support/whole_text.dart';
 
 /// A small taxonomy (three plain "known" moves) so the editor renders a handful
 /// of rows that all fit on screen — the full contra taxonomy has ~100 columns,
@@ -488,6 +491,108 @@ void main() {
         await tester.pumpAndSettle();
       }
     });
+
+    testWidgets('a constraint picked in the dialect\'s words is stored '
+        'canonically (#3199)', (tester) async {
+      final read = await _pumpEditor(
+        tester,
+        taxonomy: Taxonomy(
+          version: contraTaxonomy.version,
+          form: contraTaxonomy.form,
+          moves: [contraTaxonomy.moves['hey']!],
+        ),
+      );
+      Future<void> tap(Finder finder) async {
+        await tester.ensureVisible(finder);
+        await tester.pumpAndSettle();
+        await tester.tap(finder);
+        await tester.pumpAndSettle();
+      }
+
+      Finder key(String value) => find.byKey(ValueKey(value));
+
+      Future<void> pickLarks(String prefix, String field) async {
+        await tap(key('$prefix-constraint-pass1'));
+        await tap(
+          find.byWidgetPredicate(
+            (w) => w is AppDropdownField && w.key == ValueKey('$field-pass1'),
+          ),
+        );
+        await tap(find.text('larks').last);
+      }
+
+      await tap(key('matrix-column-add-parameterized'));
+      await pickLarks('matrix-parameterized', 'matrix-parameterized');
+      await tester.enterText(key('matrix-parameterized-label'), 'Larks hey');
+      await tester.pump();
+      await tap(key('matrix-parameterized-save'));
+      expect(read().parameterized.single.params, {'pass1': 'role1s'});
+
+      await tap(key('matrix-column-add-compound'));
+      await pickLarks('matrix-compound-step-0', 'matrix-compound-step-0');
+      await tester.enterText(key('matrix-compound-label'), 'Two heys');
+      await tester.pump();
+      await tap(key('matrix-compound-save'));
+      expect(read().compound.single.steps.first.params, {'pass1': 'role1s'});
+    });
+
+    for (final locale in testSupportedLocales) {
+      testWidgets('at 2x text on a phone a constraint\'s chip shows its whole '
+          'label ($locale, #3199)', (tester) async {
+        await loadBundledFonts(tester);
+        await tester.binding.setSurfaceSize(const Size(360, 780));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: locale,
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            theme: AppTheme.light,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: _Harness(
+                initial: MatrixColumnConfig.empty,
+                taxonomy: Taxonomy(
+                  version: contraTaxonomy.version,
+                  form: contraTaxonomy.form,
+                  moves: [contraTaxonomy.moves['hey']!],
+                ),
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        for (final (add, prefix) in [
+          (
+            'matrix-column-add-parameterized',
+            'matrix-parameterized-constraint',
+          ),
+          ('matrix-column-add-compound', 'matrix-compound-step-0-constraint'),
+        ]) {
+          await tester.ensureVisible(find.byKey(ValueKey(add)));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(ValueKey(add)));
+          await tester.pumpAndSettle();
+          for (final flag in ['rico1', 'rico2', 'rico3', 'rico4']) {
+            final chip = find.byKey(ValueKey('$prefix-$flag'));
+            expect(tester.getSize(chip).width, lessThan(360));
+            expectWhole(
+              tester,
+              find.descendant(of: chip, matching: find.byType(Text)),
+            );
+          }
+          await tester.tap(find.byType(TextButton).first);
+          await tester.pumpAndSettle();
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('requires a non-empty parameterized column name', (
       tester,

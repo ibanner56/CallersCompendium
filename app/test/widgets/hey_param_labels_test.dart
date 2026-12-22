@@ -14,6 +14,7 @@ import 'package:material_ui/material_ui.dart';
 import '../support/l10n_harness.dart';
 import '../support/real_fonts.dart';
 import '../support/screen_size.dart';
+import '../support/whole_text.dart';
 
 const _flags = ['rico1', 'rico2', 'rico3', 'rico4'];
 
@@ -145,7 +146,7 @@ void main() {
 
   for (final locale in testSupportedLocales) {
     for (final direction in TextDirection.values) {
-      testWidgets('at 2x text on a phone each switch\'s label wraps '
+      testWidgets('at 2x text on a phone each switch\'s label is shown whole '
           '($locale, ${direction.name})', (tester) async {
         await _pump(
           tester,
@@ -161,6 +162,7 @@ void main() {
           final label = tester.getRect(_labelOf(flag));
           expect(label.left, greaterThanOrEqualTo(0), reason: flag);
           expect(label.right, lessThanOrEqualTo(360), reason: flag);
+          expectWhole(tester, _labelOf(flag));
         }
       });
     }

@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/search/facet_labels.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Unit coverage for the figure-param LABELLING helpers (issue #741).
@@ -80,7 +81,8 @@ void main() {
     test('words the contra hey\'s params as a caller would', () {
       String label(String key) => figureParamKeyLabel(l10n, key, moveId: 'hey');
       // The order of the passes, not where they happen: the first pass is in
-      // the center only when a same-role or same-couple pair makes it (#3199).
+      // the center only when a pair such as the robins or the ones makes it
+      // (#3199).
       expect(label('pass1'), 'first pass');
       expect(label('pass2'), 'second pass');
       expect(label('meetTarget'), 'until meeting');
@@ -223,7 +225,7 @@ void main() {
             final shown = labels(params, dialect: dialect);
             for (final (i, flag) in flags.indexed) {
               final line = renderer.render(
-                Figure(move: 'hey', params: {...params, flag: true}),
+                testFigure(move: 'hey', params: {...params, flag: true}),
                 dialect,
               );
               final time = i < 2 ? 'first' : 'second';

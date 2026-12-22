@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 /// [FigureRenderer.heyRicochetDancers] (#3199): the dancers a hey's ricochet
@@ -32,7 +33,10 @@ void main() {
     expect(dancers(params).take(2), ['ones', 'twos']);
     expect(
       renderer.render(
-        Figure(move: 'hey', params: {...params, 'rico1': true, 'rico2': true}),
+        testFigure(
+          move: 'hey',
+          params: {...params, 'rico1': true, 'rico2': true},
+        ),
         Dialect.larksRobins,
       ),
       endsWith(' - ones ricochet, twos ricochet'),
