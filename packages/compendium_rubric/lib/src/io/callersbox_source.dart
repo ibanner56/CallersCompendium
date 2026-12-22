@@ -427,6 +427,11 @@ List<int>? alternatingProgressionIndexes(core.Dance dance) {
 /// progressions and [bridgeCoreDance] places the third (from Hudson's
 /// positioning-sheet grids for Sail the Breakers, #14276, 2026-12-09;
 /// `docs/fundamentals.md` §10.16).
+///
+/// With no diagonal trade, the one two-place weave ([_weavesTwoPlaces]) is
+/// read the same way, carrying two progressions, and in a Triple the third
+/// is placed as it is for a trade (from Hudson's note on Weaving Together,
+/// #10865, 2026-12-21; `docs/fundamentals.md` §10.17).
 @visibleForTesting
 int? diagonalTradeProgressionIndex(core.Dance dance) {
   final rounds = _progressionRounds(dance);
@@ -1106,7 +1111,7 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// The translation is deliberately thin — four fields, because those are the
 /// four [parseDance] looks at. Its figures are [dancedFigures], so a `sequence`
 /// arrives as its children (and a flagged sequence's flag on its last child).
-/// Beyond that it does six things the source did not: it may supply the
+/// Beyond that it does seven things the source did not: it may supply the
 /// progression flag (see [assumedProgressionIndex]), it reads a slide
 /// after a balanced long wave as the Rory O'More it is (see
 /// [_slidesTheWave]), it reads a single-file circle around the major set to
@@ -1115,7 +1120,9 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// (see [_hallBackwards]), it reads a swing noted "face up" or "finish
 /// proper" as finishing facing up (see [_swingNoteFacing]), and it reads a
 /// half hey noted "face N2" as three passes stopping at the next neighbours
-/// (see [_heyStopsAtNextNeighbours]).
+/// (see [_heyStopsAtNextNeighbours]), and, on the reading that makes it the
+/// progression, it reads a weave noted with two legs of passes as weaving two
+/// places (see [_twoLegWeaveNote]).
 ///
 /// A single-file promenade around the major set, when the dance has one, is
 /// the progression on every reading, so no retry below moves it (agent's
@@ -1146,8 +1153,9 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// ([alternatingProgressionIndexes]), which [runCoreDance] tries next.
 ///
 /// Set [useDiagonalTradeReading] to place both progressions of a Double
-/// dance on its one couples trade on the diagonal
-/// ([diagonalTradeProgressionIndex]), which [runCoreDance] tries after that.
+/// dance on its one couples trade on the diagonal, or with none, on its one
+/// two-place weave ([diagonalTradeProgressionIndex]), which [runCoreDance]
+/// tries after that.
 /// A Triple dance's trade takes two, and its third is placed by the first
 /// mention of the fourth neighbours after it, or else by
 /// [lastProgressionIndex].

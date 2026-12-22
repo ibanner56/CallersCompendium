@@ -1,5 +1,5 @@
 // Guard tests for Hudson's answers on the Failing Core Dances positioning
-// sheet (2026-12-21) and his card of 2026-12-22. Each dance is the Caller's
+// sheet (2026-12-21) and his end-numbers ruling of 2026-12-22. Each dance is the Caller's
 // Box record verbatim (permission `full`), kept under
 // test/io/callersbox/failing_core/.
 import 'dart:io';
@@ -21,13 +21,10 @@ List<int?> _assumedAt(DanceRun run) => [
     if (w.kind == WarningKind.assumedProgression) w.opIndex,
 ];
 
-/// Whether [run] compiled as the near miss with only end couples' numbers
-/// off.
-bool _endNumbersOff(DanceRun run) => run.warnings.any(
-  (w) =>
-      w.kind == WarningKind.endCoupleChangedOver &&
-      (w.detail ?? '').contains('1/2 numbers in the end hands fours differ'),
-);
+/// Whether [run] carries no change-over warning: with only the end couples'
+/// 1/2 numbers off, the dance is a plain pass (Hudson, 2026-12-22).
+bool _noEndWarning(DanceRun run) =>
+    !run.warnings.any((w) => w.kind == WarningKind.endCoupleChangedOver);
 
 Future<core.Dance> _danced(String id) async {
   final adapter = core.CallersBoxAdapter();
@@ -38,12 +35,12 @@ Future<core.Dance> _danced(String id) async {
 }
 
 void main() {
-  test('Happy Jew Queer (#18425) compiles as a near miss, only the end '
-      'couples\' numbers off (Hudson\'s card, 2026-12-22)', () async {
+  test('Happy Jew Queer (#18425) compiles as a plain pass, only the end '
+      'couples\' numbers off (Hudson, 2026-12-22)', () async {
     final run = await _run(_record('18425'), '18425');
 
     expect(run.outcome, DanceOutcome.compiled, reason: '$run');
-    expect(_endNumbersOff(run), isTrue, reason: '$run');
+    expect(_noEndWarning(run), isTrue, reason: '$run');
   });
 
   test('The Dance Gypsy (#10371), a line-of-four start in a Becket set, '
@@ -59,14 +56,14 @@ void main() {
 
     expect(run.outcome, DanceOutcome.compiled, reason: '$run');
     expect(_assumedAt(run), [5]);
-    expect(_endNumbersOff(run), isTrue, reason: '$run');
+    expect(_noEndWarning(run), isTrue, reason: '$run');
   });
 
   test('Three of a Kind (#13706) compiles', () async {
     final run = await _run(_record('13706'), '13706');
 
     expect(run.outcome, DanceOutcome.compiled, reason: '$run');
-    expect(_endNumbersOff(run), isTrue, reason: '$run');
+    expect(_noEndWarning(run), isTrue, reason: '$run');
   });
 
   group('Ups and Downs (#19710)', () {
@@ -133,7 +130,8 @@ void main() {
     });
   });
 
-  group('the end-numbers near miss (Hudson\'s card, 2026-12-22)', () {
+  group('only the end couples\' numbers off is a pass (Hudson, '
+      '2026-12-22)', () {
     Formation set(List<String> rows) =>
         parseRolesNotation(rows, type: FormationType.dupleImproper);
     // Three hands fours: A-B, C-D, E-F.
@@ -146,7 +144,7 @@ void main() {
       'L2-F . . . R2-F',
     ]);
 
-    test('a whole end couple with the other number compiles, with a '
+    test('a whole end couple with the other number compiles, with no '
         'warning', () {
       final ended = set([
         'L2-A . . . R2-A',
@@ -158,10 +156,7 @@ void main() {
       ]);
       final result = judgeEnd(ended, expected);
       expect(result, isA<Compiled>(), reason: '$result');
-      expect(
-        result.warnings.map((w) => w.kind),
-        contains(WarningKind.endCoupleChangedOver),
-      );
+      expect(result.warnings, isEmpty);
     });
 
     test('one dancer of a couple with the other number does not', () {
@@ -188,6 +183,76 @@ void main() {
       ]);
       expect(judgeEnd(ended, expected), isA<Mismatch>());
     });
+
+    test('with the ends out, the end hands fours reach a row further in', () {
+      // The oracle in its shifted phase: A and F out, bands B-C and D-E.
+      final shifted = toggleBandPhase(expected);
+      final ended = toggleBandPhase(
+        set([
+          'L1-A . . . R1-A',
+          'L2-B . . . R2-B',
+          'L2-C . . . R2-C',
+          'L2-D . . . R2-D',
+          'L1-E . . . R1-E',
+          'L2-F . . . R2-F',
+        ]),
+      );
+      expect(isShiftedBandPhase(shifted), isTrue);
+      expect(judgeEnd(ended, shifted), isA<Compiled>());
+    });
+  });
+
+  group('the two-place weave', () {
+    test('in an improper set, each pass is the one-place weave', () {
+      final start = startingFormation(
+        FormationType.dupleImproper,
+        handsFour: 3,
+      );
+      Formation weave(List<Operation> steps) {
+        var formation = start;
+        for (final step in steps) {
+          formation = (step.apply(formation) as Ok<Formation, OpError>).value;
+        }
+        return formation;
+      }
+
+      expect(
+        weave(const ZigZag(places: 2).progressionSteps.toList()),
+        weave(const [ZigZag(), ZigZag()]),
+      );
+    });
+
+    test('in a Becket set, a first pass from the shifted bands is refused, '
+        'not guessed', () {
+      final shifted = toggleBandPhase(
+        startingFormation(FormationType.becketCw, handsFour: 3),
+      );
+      expect(isShiftedBandPhase(shifted), isTrue);
+
+      final result = const ZigZag(
+        places: 2,
+      ).progressionSteps.first.apply(shifted);
+      expect(
+        result,
+        isA<Err<Formation, OpError>>().having(
+          (e) => e.error.kind,
+          'kind',
+          ErrorKind.unsupportedParam,
+        ),
+      );
+    });
+  });
+
+  test('a first-shadows roll away never rolls partners, even at an end', () {
+    // Each side column of the top hands four holds one couple's lark and
+    // robin: partners, not shadows.
+    final partnered = parseRolesNotation([
+      'L1-A . . . L1-B',
+      'R1-A . . . R1-B',
+      'L2-C . . . R2-C',
+      'L2-D . . . R2-D',
+    ], type: FormationType.dupleImproper);
+    expect(RollAway.firstShadowRollPairs(partnered), isNull);
   });
 
   test('the two-leg weave note is two places only on the reading that '

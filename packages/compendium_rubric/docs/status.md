@@ -1743,8 +1743,8 @@ from this table because the compiler never ran against them. **Pass rate** is
   only the rolled dancer, which is deferred.
 - `zig_zag` is built for one place, and for two as the progression, where it
   is two progressions (fundamentals §10.17); an unflagged two-place weave,
-  three places, two with an ender, and half a place, a veer (#2919), are
-  deferred.
+  one in a dance that progresses once, three places, two with an ender, and
+  half a place, a veer (#2919), are deferred.
 - `petronella` is built for the whole ring, one place to the right; a
   two-person petronella, one by fewer than everyone, of more than one place or
   to the left (`twoPerson`, `who`, `places`, `direction`, taxonomy v41) is

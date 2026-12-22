@@ -2510,18 +2510,24 @@ same point and kept only if the dance compiles.
 ### 10.17 Hudson's failing-core-sheet answers (2026-12-21)
 
 From Hudson's answers on the Failing Core Dances positioning sheet and the Failures-sheet notes
-of 2026-12-21, and his card of 2026-12-22. Measured on the Caller's Box corpus, none of the
+of 2026-12-21, and his end-numbers ruling of 2026-12-22. Measured on the Caller's Box corpus, none of the
 readings below cost a dance that compiled without them.
 
-- **Only end couples' numbers off is a near miss** *(user-ruled, card 2026-12-22: "Yes, accept
-  as a near miss"; Happy Jew Queer, #18425)*. When every dancer stands where the oracle puts them
-  and the only differences are whole couples, both partners, holding the other 1/2 number in the
-  end hands fours (the oracle's first and last bands, and its rows waiting out), the dance
-  compiles with an `endCoupleChangedOver` warning, which the Caller's Box import treats as a near
-  miss. Facing and waiting out are not compared, as the exact match does not compare them. The
-  whole-couple limit, the end bands and reusing that warning kind rather than adding one are the
-  agent's calls. Happy Jew Queer, Weaving Together (#10865) and Three of a Kind (#13706) each
-  compile as this near miss.
+- **Only end couples' numbers off is a pass** *(user-ruled 2026-12-22, Hudson: "If the right
+  couples are out at the end and only their 1-vs-2-ness is wrong, i don't see that as a near
+  miss"; from Happy Jew Queer, #18425. It replaces his card answer of the same day, which
+  accepted it as a near miss)*. When every dancer stands where the oracle puts them and the
+  only differences are whole couples, both partners, holding the other 1/2 number in the end
+  hands fours, the dance compiles with no warning. The end hands fours are the oracle's two top
+  and two bottom rows, or three when it has couples out at the ends (the bands in its shifted
+  phase, with the couples out beside them). Facing and waiting out are not compared, as the
+  exact match does not compare them. Reading "out at the end" as those rows, whether or not the
+  oracle marks them waiting out (a Becket set's end couples, as in Happy Jew Queer, are not), and
+  the whole-couple limit are the agent's calls. Happy Jew Queer, Weaving Together (#10865) and
+  Three of a Kind (#13706) compile this way. Because it is a pass, a reading tried earlier that
+  ends this way is kept, so about 30 dances that already compiled now compile on another
+  reading, with the progression on another figure (any placement that compiles is fine,
+  user-ruled 2026-12-06).
 - **A two-place weave carries both progressions** *(Hudson's note on Weaving Together: "the
   double progression is carried on the fig 6 zig zag of 2 places")*. A flagged `zig_zag` of
   `places: 2` is two progressions, danced as two passes: the first sends the end rows out and
@@ -2530,9 +2536,12 @@ readings below cost a dance that compiled without them.
   has no diagonal couples trade (§10.16) reads its one such weave as both progressions. The
   Caller's Box bridge reads a two-leg pass list note ("L;R to S1; R;L to partner"), which the
   import keeps as a note, as `places: 2`, but only on the reading that makes that weave the
-  progression; every other reading keeps the import's one place. An unflagged two-place weave,
-  three places, two with an ender, and fewer than one stay deferred. The pass model, the end
-  trade, the note reading and the deferrals are the agent's calls.
+  progression, and only when no other figure is flagged; every other reading keeps the import's
+  one place. Outside a Becket set each pass is the one-place weave; in a Becket set a first pass
+  handed the shifted bands (a couple already out at an end) is refused, since no worked example
+  pins it. An unflagged two-place weave, one in a dance that progresses once, three places, two
+  with an ender, and fewer than one stay deferred. The pass model, the end trade, the note
+  reading and the deferrals are the agent's calls.
 - **Neighbours without their numbers** *(Hudson's note on Weaving Together: after two diagonal
   chains "dancers are directly across from their third neighbors, and this give and take should
   be accepted")*. In a hands four that is not two 1s and two 2s the numbers cannot say who is
@@ -2556,8 +2565,8 @@ readings below cost a dance that compiled without them.
   Gypsy, #10371: "a dance that starts in a line of four can validly end in a line of four with
   next neighbours")*: §10.10.
 - **An early reading's near miss is kept**. The readings tried ahead of the positional one stop
-  only on an exact match. Their first near miss is reported when nothing else compiles, after
-  every pass and the Swingline Stapler *(agent's call)*.
+  only on an exact match. Their first near miss (one column off, say) is reported when nothing
+  else compiles, after every pass and the Swingline Stapler *(agent's call)*.
 
 Ups and Downs (#19710) compiles once its 2B1 "face down" reads "face up", which Hudson calls a
 transcription error. As recorded it still refuses, since only Hudson marks a record inaccurate.

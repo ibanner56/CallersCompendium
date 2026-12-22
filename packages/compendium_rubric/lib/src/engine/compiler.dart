@@ -1081,7 +1081,9 @@ Formation? _intoOpeningWaves(Dance dance, Formation expected) =>
 /// [WarningKind.endedColumnOffset] naming the dancers off their column. So
 /// is an end where the only difference is a couple waiting out alone at an
 /// end with its partners in each other's places ([_endCouplesAsExpected]),
-/// with an added [WarningKind.endCoupleChangedOver]. Anything else is a
+/// with an added [WarningKind.endCoupleChangedOver]. So is an end where
+/// only whole couples in the end hands fours hold the other 1/2 number
+/// ([onlyEndNumbersDiffer]), with no warning added. Anything else is a
 /// [Mismatch].
 CompileResult judgeEnd(
   Formation state,
@@ -1137,7 +1139,8 @@ CompileResult judgeEnd(
 
 /// Whether [actual] differs from [expected] only in the 1/2 numbers of whole
 /// couples standing at the ends of the set (its two top and two bottom
-/// rows), every dancer standing where [expected] has them. Facing and waiting
+/// rows, or three when [expected] has couples out at the ends, so that the
+/// end hands fours of its shifted phase are covered), every dancer standing where [expected] has them. Facing and waiting
 /// out are not compared, as [Formation]'s equality, the exact match, does
 /// not compare them.
 ///
@@ -1149,7 +1152,7 @@ CompileResult judgeEnd(
 /// miss)*. Reading "out at the end" as standing in the end rows, whether or
 /// not the oracle marks them waiting out (a Becket set's end couples, as in
 /// Happy Jew Queer, are not marked), and asking for whole couples, are the
-/// agent's calls. In a set of two hands fours every row is an end row.
+/// agent's calls.
 @visibleForTesting
 bool onlyEndNumbersDiffer(Formation actual, Formation expected) {
   if (actual.rowCount != expected.rowCount ||

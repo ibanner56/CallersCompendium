@@ -458,6 +458,12 @@ bool _shadowsByNumber(Formation formation, DancerId a, DancerId b) =>
 /// check that needs waiting-out dancers near a neighbour must neither warn
 /// nor fail on them *(user-ruled 2026-12-02)*. Whoever they stand with, they
 /// dance the figure with.
+///
+/// **A hands four that is not two 1s and two 2s** is not checked either: its
+/// numbers cannot say who is whose neighbour (from Hudson's note on Weaving
+/// Together, Caller's Box #10865, 2026-12-21; skipping it always, rather
+/// than only under [withNumberlessNeighbours], is the agent's call, since
+/// the gated skip lost two dances).
 OpError? crossHandsFourRefusal(
   Formation before,
   Formation shifted,

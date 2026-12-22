@@ -902,6 +902,7 @@ void main() {
             _record(
               '{"move": "zig_zag", "progression": true, '
               '"params": {"places": 2}}',
+              progression: 'double',
             ),
           );
 
@@ -911,6 +912,20 @@ void main() {
           expect(weave.progressionSteps, hasLength(2));
         },
       );
+
+      test('a zig_zag of two places in a dance that progresses once is '
+          'deferred, not a mismatch', () {
+        final error = _parseErr(
+          _record(
+            '{"move": "zig_zag", "progression": true, '
+            '"params": {"places": 2}}',
+          ),
+        );
+
+        expect(error.path, 'figures[0].params.places');
+        expect(error.deferred, isTrue);
+        expect(error.message, contains('progresses once'));
+      });
 
       test(
         'a zig_zag of no places or three, or two with an ender, is deferred',
@@ -923,6 +938,7 @@ void main() {
             final error = _parseErr(
               _record(
                 '{"move": "zig_zag", "progression": true, "params": $params}',
+                progression: 'double',
               ),
             );
 
