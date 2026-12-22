@@ -6,19 +6,19 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 "gypsy"/"gyre"). Canonical IDs are permanent; display names go through dialect.*
 
 <!-- section-index -->
-> **Section index.** This document is ~255 KB — read the section you
+> **Section index.** This document is long — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
-- [Structure](#structure) — 115 lines
+- [Structure](#structure) — 129 lines
 - [Parameter types](#parameter-types) — 28 lines
-- [Move list v1 (~47)](#move-list-v1-47) — 38 lines
-- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 683 lines
-- [Validation & rendering](#validation--rendering) — 88 lines
-- [Taxonomy version history](#taxonomy-version-history) — 3095 lines
-- [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps) — 69 lines
-- [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 10 lines
+- [Move list v1 (~47)](#move-list-v1-47) — 41 lines
+- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 703 lines
+- [Validation & rendering](#validation--rendering) — 89 lines
+- [Taxonomy version history](#taxonomy-version-history) — 3690 lines
+- [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps) — 71 lines
+- [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 15 lines
 <!-- /section-index -->
 
 ## Structure
@@ -30,12 +30,12 @@ metadata tables — ContraDB pitfall #5):
 id: allemande              # permanent snake_case identifier
 displayName: "allemande"   # default English; overridable by dialect
 params:                    # NAMED, each with type + default
-  who:   {type: dancerPair, default: neighbors}
-  hand:  {type: handedness, default: right}
-  turn:  {type: rotation, default: 1.0}       # in full turns; 0.25 steps
-  beats: {type: beats, default: 8}
-renderTemplate: "{who} allemande {hand} {turn}"   # canonical text rendering
-searchKeywords: [allemande, almond]
+  who:    {type: dancerSet, default: neighbors}
+  hand:   {type: handedness, default: right}
+  travel: {type: rotation, default: 1.5}      # in full turns; 0.25 steps
+  beats:  {type: beats, default: 8}           # `center`, for a mirror, not shown
+renderTemplate: "{who} {move} {hand} {travel}"    # canonical text rendering
+searchKeywords: []         # other names a search finds it by
 ```
 
 - **Taxonomy is versioned data** (`contraTaxonomyVersion`,
@@ -53,9 +53,11 @@ searchKeywords: [allemande, almond]
   sync, search). It resolves IDs; it is not a vocabulary to parse a dance's
   text with, so the repository re-parses a dance's import-gap lines with
   `forForm(dance.form)`. The Glossary lists each form's built-in figures
-  from `forForm(form)`; the user's own figures and terms, shorthand and
-  Settings defaults surfaces, including decoding a stored compound's figures,
-  still use contra's taxonomy directly, until they gain a form of their own.
+  from `forForm(form)`; a figure or combination of the user's own is edited
+  with the taxonomy of the form it is for (`glossaryEntryDanceForm`), and a
+  stored compound's figures decode with `anyForm`, as does a shorthand for one.
+  Shorthands for built-in figures and the Settings defaults surfaces use
+  contra's taxonomy directly.
 - **English Country Dance has its own taxonomy** (`ecdTaxonomy`,
   `ecd_taxonomy.dart`): the 57 movements of ADR-006 §7, each stored under an
   `ecd_` ID, and three aliases (`ecd_swat_the_flea`, and `ecd_balance_ring`
@@ -90,7 +92,10 @@ searchKeywords: [allemande, almond]
   left}; long lines → forward and back{formation: longLines}; balance the
   ring → balance{who: everyone, formation: ring, hand: unspecified}). A structured
   search matches the id a figure is stored under, so a search for the move
-  does not find its alias's figures. An alias with an `inversePairId` routes
+  alone does not find its alias's figures; one that also names an alias's
+  pinned value (a do-si-do by the left shoulder) does, unless the alias is
+  listed as a move and pins only that value, as long lines and pass by are
+  (`aliasesNamedByParams`). An alias with an `inversePairId` routes
   a figure between itself and its target as the pinned params change
   (`Taxonomy.resolvedMoveId`): away from the alias when any pin changes, and
   to it when all of them hold (an alias pins more than one param since v41).
@@ -151,10 +156,10 @@ copy as a twin of the original.
 |---|---|---|
 | dancerSet | everyone, larks*, robins*, ones, twos, threes, fours, fives, partners, neighbors, sameRoles, shadows, secondShadows, prevNeighbors, prevRole1s, prevRole2s, nextNeighbors, nextRole1s, nextRole2s, thirdNeighbors, fourthNeighbors, fifthNeighbors, oppositeNeighbors, trailBuddies, firstCorners, secondCorners, thirdCorners, opposites, prevPartners, nextPartners, … | *canonical role IDs are `role1`/`role2` — see below. Positional/relational tokens (all except `role1s`/`role2s`) are also **dialect-substitutable** via the dialect `dancers` map. The four `prevRole1s`/`prevRole2s`/`nextRole1s`/`nextRole2s` (v40) read in the dialect's role words ("next larks") unless it rewords them. The five mixer partner-series tokens (`prevPartners`/`nextPartners`/`thirdPartners`/`fourthPartners`/`fifthPartners`) are offered in the **figure editor dropdown only when the dance is marked a mixer** — unless the figure already stores one of them, in which case it remains visible and selectable on that figure (see `offerableDancerSets`). The two four-face-four relationships (`oppositeNeighbors`/`trailBuddies`, v41) are gated the same way by the dance's formation: offered only in a four-face-four or three-face-three dance (`fourFaceFourShapes`), or on a figure that already stores one. The figure editors that have no dance (collection defaults, shorthands, a figure of your own's figure rows, program-matrix columns) offer neither the partner series nor these two; a figure-of-your-own parameter's default picker offers every token. The tokens are unrestricted everywhere else (dialect editor, search, etc.). |
 | dancerPair | subset of dancerSet valid for the move | |
-| handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`; ECD v2: `ecd_shoulder_round.shoulder`), `cloverleaf`, `towardPartner` or `awayFromPartner` (ECD `turn_single.shoulder`, the last two since ECD v2) |
+| handedness / shoulder | right, left | a param's `choices` may add values, such as `unspecified`, `mirror` (v41: `allemande.hand`, `pull_by.hand`, and the `shoulder` of `do_si_do`, `pass_through` and `shoulder_round`; ECD v2: the `hand` or `shoulder` of the moves in `ecdMirrorSideParams`, such as `ecd_shoulder_round`), `cloverleaf`, `towardPartner` or `awayFromPartner` (ECD `turn_single.shoulder`, the last two since ECD v2) |
 | spinDirection | clockwise, counterclockwise | a param's `choices` may add values, such as `unspecified`, or `mirror` (v41: `mad_robin.direction`) |
 | rotation | 0.25 … 2.5 in quarter steps | replaces ContraDB degrees (90–900) |
-| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` may also be `unspecified`, which renders nothing (v39). A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41). A spec may also take half a place (`ParamSpec.halfPlace`), the number 0.5: only `zig_zag.places`, a veer (v41, #2919). A spec may also take 0 (`ParamSpec.zeroPlace`): only `cast.places`, a loop (v41, survey batch F) |
+| places | 1 … 10 int | ring/star travel; replaces ContraDB degrees; renders "N places". `circle.places` and `star.places` (v39) and `cast.places` (v40) may also be `unspecified`, as every ECD `places` param may; it renders nothing. A spec may set a lower maximum (`ParamSpec.maxPlaces`): `zig_zag.places` is 1 … 5 and renders as extra zig and zag words, not "N places" (v41), and `grand_chain.places` is 1 … 3 (v41). A spec may also take half a place (`ParamSpec.halfPlace`), the number 0.5: only `zig_zag.places`, a veer (v41, #2919). A spec may also take 0 (`ParamSpec.zeroPlace`): only `cast.places`, a loop (v41, survey batch F) |
 | number | 0 … 99 int | a plain count; renders the digits alone, no unit word. Figures of your own, and `starburst.travel` (v39), the one built-in slot of this kind |
 | fraction | 1/4, 1/2, 3/4, full, other | figure 8, poussette; `other` states its amount in the move's `amount` param (v39) |
 | beats | 0–64 int | 0 allowed for formation labels |
@@ -181,9 +186,9 @@ allemande · arch & dive · balance (shapes, v41) · balance the ring (an alias 
 balance since v41) ·
 box circulate · box the gnat (alias: swat the flea) · butterfly whirl ·
 California twirl · cast (v40, not in ContraDB) · chain (role-parameterized, not "ladies chain") · circle ·
-circular hey (alias: square hey; v36, not in ContraDB) · contra corners · cross trails · **custom** · dosido (alias: seesaw) ·
+circular hey (keyword: square hey; v36, not in ContraDB) · contra corners · cross trails · **custom** · dosido (alias: seesaw) ·
 dolphin hey · down the hall · up the hall · facing star · figure 8 ·
-form long wave / ocean wave / long waves · forward and back (alias: long
+form a long wave / long waves / short waves · forward and back (alias: long
 lines; v39, formations beyond ContraDB) · gate (alias: hand cast, v40) ·
 give & take · grand chain (v41, not in ContraDB) ·
 **shoulder round** (was gyre/gypsy; keyword-searchable under old names) ·
@@ -194,6 +199,9 @@ slice · slide along set ·
 square through · stand still · star · starburst (v39, not in ContraDB) ·
 star promenade · swing (alias: meltdown swing) · trade the wave (v39, not in
 ContraDB) · turn alone · zig zag
+
+Added since, and not in the list above: star through (v11), pass the ocean
+(v13), courtesy turn (v23), and turn as couples and two hand turn (v31).
 
 Parameter-level details (per-move param sets, defaults, valid beats) follow
 ContraDB's definitions as surveyed in research/contradb.md and are finalized
@@ -225,10 +233,14 @@ The **seed taxonomy** (`contra_taxonomy.dart`) began as a conservative slice
 exercise every `ParamKind`. Full data entry for the remaining ContraDB moves is
 tracked as roadmap 2.4a and is purely additive, landing in feature-grouped
 slices. The complete extracted ContraDB reference (49 `defineFigure`s, all
-choosers, defaults, `goodBeats`, aliases) is archived in the session files as
-`contradb-taxonomy-extract.md`.
+choosers, defaults, `goodBeats`, aliases) was a working file that is not in the
+repository; the survey is [`research/contradb.md`](../research/contradb.md).
 
-**2.4a progress:**
+**2.4a progress:** (each bullet uses the parameter names of its own version. v35
+renamed many: `gate.face` is now `endFacing`, `form_long_waves.hand` is
+`whomHand`, `orbit`'s `turn` and `amount` are `direction` and `travel`,
+`circle.turn` is `direction`, `chain.dir` is `where`, and so on;
+`Taxonomy.normalizeFigureV35` reads the old names.)
 - **PR1 (simple moves, no new vocab):** added `butterfly_whirl`, `arch_and_dive`,
   `california_twirl`, `stand_still`, `slide_along_set`, `mad_robin`,
   `revolving_door`, `star_promenade` (whose `hand` was later removed — see v26;
@@ -321,7 +333,9 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
   **outcome clarifier** — "— drop off on the other side" — is added in
   `renderer.dart` `_summarySuffix` (same fixed, dialect-independent mechanism as
   the halls/hey/zig-zag/long-lines), mirroring ContraDB's `revolvingDoorWords`
-  without repeating params. `hand` remains a real param (an explicit `left` is
+  without repeating params. *(Corrected 2026-12-22: the display now writes the whole
+  phrase itself, "revolving door - robins take right hands and drop off partner
+  on other side", and `_summarySuffix` adds nothing.)* `hand` remains a real param (an explicit `left` is
   honored); atypical beats (e.g. TCB's 6 vs `goodBeats` [8]) stay a preserved
   warning. **Not byte-identical for existing data:** because these are default
   values, any previously-stored `revolving_door` figure that omitted `who`,
@@ -391,7 +405,9 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
     `true` case, and `renderCanonical` includes them too (added in taxonomy v27 with
     a migration + derived rebuild). The precedent `star.grip` previously set
     for non-rendering was the bug that #749 fixed; all three params are now
-    canonical-text-included.
+    canonical-text-included. *(Corrected 2026-12-22: since v30 the circle keeps its stored
+    direction: "single file circle left N places", and in canonical text "single
+    file promenade left N places (circle, clockwise)".)*
 - **v19 (`orbit` first-class + fused `allemande_orbit` retired, issue #295):**
   splits the fused `allemande_orbit` (which modeled "X allemande while Y
   orbits" as one combined move: `who`/`hand`/`inner`/`outer`/`beats`) into a
@@ -496,6 +512,9 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
     such lines stay `custom` rather than being approximated onto a token that
     means something else. See `docs/design/imports.md` for the recognizer rules and
     `docs/research/callersbox.md` for the glossary evidence and corpus counts.
+    *(Corrected 2026-12-22: since v41, #2907, a trail buddy is mapped where the
+    dance states a formation the reader knows; with none, or a formation of
+    `other`, it is still left unmapped.)*
 - **v21 (wave-formation balance, issue #295 — subsumes #296):** models The
   Caller's Box's largest custom bucket, the "balance an existing wave" line
   (`Balance wave of four (NR,WL)`, `Balance long wave (NR, women face in)` —
@@ -643,6 +662,7 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
   - **Out of scope:** `pull_by_dancers` and `pull_by_direction` also both
     display "pull by". That is the same presentational collision, but they are
     genuinely distinct moves and merging them is not obviously correct.
+    *(Added 2026-12-22: v35 did merge them, into `pull_by`; both IDs are now aliases of it.)*
 - **v23 (`courtesy_turn` added):** a Caller's Box figure the taxonomy had no
   home for. Purely additive — new move, no rename, no removal — so
   **it owed no migration of its own** (cf. v20's `mad_robin`/`butterfly_whirl`
@@ -669,7 +689,7 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
     |---|---|---|---|
     | `who` | `dancerSet` | `partners` | stated on every line — partner x53, neighbor x39, N2 neighbor x13, shadow/N3 neighbor/twos x1 each |
     | `whom` | `dancerSet` | `unspecified` | **no source states it**; authoring-only |
-    | `direction` | `spinDirection` | `clockwise` | 10 lines state one; all 10 say `clockwise` |
+    | `direction` | `spinDirection` | `clockwise` *(Corrected 2026-12-22: `counterclockwise` since v37)* | 10 lines state one; all 10 say `clockwise` |
     | `endFacing` | `dancerSet` | `unspecified` | `, face N2` x8, `, face N3` x4, `, face N0` x1 |
   - **`endFacing` is a DANCER, not a facing — the easiest thing to get wrong
     here.** The name matches `swing.endFacing` (v16/#543) and `gate.face` (v22);
@@ -704,7 +724,7 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
     The corollary: declaring a param `ParamKind.choice` **purely** so it can
     admit the sentinel is an **obsolete workaround** — do not copy it into new
     params. #739 unwound the three declarations that used it:
-    `form_long_waves.hand` is now a `ParamKind.handedness` and
+    `form_long_waves.hand` *(Added 2026-12-22: `whomHand` since v35)* is now a `ParamKind.handedness` and
     `mad_robin.direction` / `butterfly_whirl.direction` are
     `ParamKind.spinDirection`s, each still listing the sentinel in `choices`.
     (`gate.direction` stays a `choice` for an unrelated reason — its domain
@@ -712,7 +732,9 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
     `choices`, as the v41 mirror figures do; the gate's param predates them.) This param keeps the
     honest `ParamKind.spinDirection` and no sentinel because a courtesy turn
     wheels clockwise by construction — so `clockwise` is a real default, not a
-    fabricated one.
+    fabricated one. *(Corrected 2026-12-22: as v37 found, the ordinary courtesy turn wheels
+    counterclockwise, so that is the default, and the lines that state
+    `clockwise` are the mirrored turn. There is still no sentinel.)*
   - **`goodBeats: [2, 3, 4, 6]`** — the counts attested across the 115 lines the
     recognizer claims (4 x97, 2 x8, 3 x6, 6 x4). `5` and `8` appear only on
     lines that *mention* a courtesy turn but can never structure as one, so they
@@ -739,6 +761,8 @@ choosers, defaults, `goodBeats`, aliases) is archived in the session files as
     display-only like `swing.endFacing`) because that omission was a
     byte-stability concession a brand-new move does not need, and without it a
     counterclockwise courtesy turn would dedupe as identical to a clockwise one.
+    *(Corrected 2026-12-22: since v37 the display leaves out `counterclockwise` and states
+    `clockwise`.)*
   - Import mapping and what deliberately stays custom are documented in
     `docs/design/imports.md`; the corpus census is in
     `docs/research/callersbox.md`.
@@ -877,8 +901,8 @@ kinds:
   facing star, square through.
 - **move-specific enums** — DONE (PR2/PR3): `ParamKind.choice` with confirmed
   lowerCamelCase spellings (march facing, star grip, slice `slice`/`by`/`return`,
-  gate `face`, down-the-hall/zig-zag enders, hey length, all/center/outsides,
-  figure-8 dir, left/right spins).
+  gate `endFacing`, down-the-hall/zig-zag enders, hey length, all/center/outsides,
+  figure-8 `where`, left/right spins).
 - **`half_or_full`** — DONE (PR3): maps onto `fraction` (`half`/`full`).
   ContraDB writes nothing else (`stringParamHalfOrFullNotN` throws on any
   other value); since v39 a foreign quarter-step amount up to 2½ is kept as
@@ -909,8 +933,9 @@ figure as the progression. This is non-serialized taxonomy metadata, so no
   string that spells out notation glyphs (e.g. `1½` → "one and a half times")
   and is surfaced via `Semantics` labels on the dance detail card and the
   large-print Perform mode, while the visible text stays terse.
-- FTS indexing uses canonical rendered text + searchKeywords (incl. legacy
-  terms like "gypsy" so searches by older users still find shoulder round).
+- FTS indexes the canonical rendered text; a move name or searchKeyword in the
+  query is matched as the move it names (incl. legacy terms like "gypsy", so
+  searches by older users still find shoulder round).
 - Display may put a move's details in a different order from its canonical
   text where the template reads as search text rather than as a call:
   `pull by right across` (canonical `pull by across right`) and
@@ -937,7 +962,7 @@ figure as the progression. This is non-serialized taxonomy metadata, so no
 rotation-gate's ending facing, derived from `(startFacing, direction, turn)` in
 `taxonomy/gate_facing.dart` (issue #294, taxonomy v15) — was **withdrawn at
 taxonomy v22**, when the two gate moves merged and the ending facing became a
-stored `ParamSpec` (`gate.face`). This section is kept as a record of why,
+stored `ParamSpec` (`gate.face`, `endFacing` since v35). This section is kept as a record of why,
 because the failure mode is instructive and will recur for anything that tries
 to compute choreography from a figure in isolation.
 
@@ -981,7 +1006,7 @@ only, so the canonical byte-stable line stays template-driven; and no shared
 files under `taxonomy/derived/` once a second one exists.
 
 Contrast — and now the norm for facings: an *author-set* facing (a swing's
-`endFacing`, #543; the merged gate's `face`, v22) is stored data, a plain
+`endFacing`, #543; the merged gate's, v22) is stored data, a plain
 `ParamSpec` in the taxonomy. Its display wording is appended by the renderer
 only when it is actually set (swing's default `in`/gate's `unspecified` render
 as before), so the canonical line stays byte-stable.
@@ -990,7 +1015,9 @@ as before), so the canonical line stays byte-stable.
 
 `contraTaxonomyVersion`, declared in
 [`contra_taxonomy.dart`](../../packages/compendium_core/lib/src/taxonomy/contra_taxonomy.dart),
-is a documentary marker: nothing reads it at runtime. It records that the
+is a documentary marker: nothing keys a migration or a rebuild off it at
+runtime (only a validation message shows it). Entries below that say nothing
+reads it at runtime mean this. It records that the
 seeded move/param vocabulary changed, which users notice because dances are
 categorised, rendered or matched differently. The log lives here rather than on
 the declaration because it is a ledger of decisions already shipped — it does
@@ -1010,6 +1037,8 @@ rather than adding a version no release will carry. CONTRIBUTING.md
 because the constant does not move. A one-time rebuild pass that already ran
 on a dev database at that version (a `…DoneKey` marker) does not run again.
 If the amended change needs that pass to re-run, it needs a marker of its own.
+An entry below that calls its version unreleased, or not yet shipped, says so as
+of when it was written; the release tags say whether it still is.
 
 **A bump leaves the dance link dictionary alone**, in all three taxonomies: see
 [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps).
@@ -1187,7 +1216,9 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       `searchKeyword` so the picker still finds it.
     - gives `form_long_waves` a `whom` + `hand` (which pair you hold and by
       which hand) and a `balance` flag. TCB states all three on the line —
-      `Balance long wave (NR, women face in)` — on ~1,350 corpus lines;
+      `Balance long wave (NR, women face in)` — on ~1,350 corpus lines
+      *(Corrected 2026-12-22: ~1,500, by the census in
+      `docs/research/callersbox.md`)*;
       ContraDB's `formLongWavesWords` models only the facing, so `whom`/
       `hand` take the `unspecified` sentinel default (cf. `mad_robin.whom`,
       v20) and `balance` defaults false. `who` KEEPS its ContraDB meaning
@@ -1334,7 +1365,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
       NO `unspecified` sentinel — not for any editor-safety reason (the
       editor and validator halves of that gap closed with #726, the
       Advanced-search facet with PR #746), but simply because the move has
-      no semantic need for one; see the param comment.
+      no semantic need for one; see the param comment. *(Corrected 2026-12-22, from
+      v37 below: the ordinary turn is counterclockwise, now the default.)*
     - `endFacing` — a **DANCER**, not a facing. Every attested value is a
       neighbor relationship: `, face N2` x8, `, face N3` x4, `, face N0` x1.
       See the param comment: this is the single easiest thing to get wrong
@@ -1779,7 +1811,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
   `modifierContainerCanonicalRebuildDoneKey` one-shot sweep; stored figure JSON
   and the SQLite schema remain unchanged.
 - v36: adds `circular_hey`, the four-dancer hey passing by shoulders (alias
-    "square hey"), defined for contra on its own terms using
+    "square hey") *(Corrected 2026-12-22: "square hey" is a search keyword, and
+    always was)*, defined for contra on its own terms using
     [ADR-006](../adr/006-english-country-dance-canonical-grammar.md) §7.4 as a
     starting point; ADR-006 §2 keeps the ECD definition separate. Params: `who`
     (default `neighbors`; the group that passes first, so there is no `whom`,
@@ -2810,7 +2843,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     rubric (`packages/compendium_rubric`) defers a weave of more than one
     place, and reads a one-place weave whose `destination` is the next,
     third or fourth neighbours as that progression, as it read the note
-    "to N2" before.
+    "to N2" before. *(Added 2026-12-22: since #3187 it dances a two-place
+    weave with no ender when that weave is flagged as the progression of a
+    dance that progresses more than once. It still defers any other two-place
+    weave, and three or more places.)*
   - Privacy: both are figure params inside the already-classified dance
     figures column, so no registry entry is added.
   - Migration: none, and no rebuild. **Older devices (v40)**, checked against
@@ -3175,7 +3211,10 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
         because `diagonally` is not in `ParamVocab.directions`. The template is
         `{who} {move} {whom} {where}`, and an unspecified `where` renders
         nothing, so every stored figure keeps its canonical text and nothing is
-        rebuilt; a test pins that. The issue asked for an optional
+        rebuilt; a test pins that. *(Added 2026-12-22: the
+        walkthrough-snippet key does change. It now holds `where=unspecified`,
+        so a snippet saved for a roll away before v41 no longer matches, which
+        the maintainer ruled not a defect, #3161.)* The issue asked for an optional
         `[{where}]`; contra templates are expanded without optional groups, and
         the sentinel already renders empty, so the brackets were left out (the
         implementer's call). A stated `where` reaches canonical text as its raw
@@ -3385,7 +3424,11 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     default in Settings offers neither `custom` nor the words
     (`offersFormationChoice`, `skipsMoveDefault`); the words are stored only
     while stated, and join the snippet signature and the figure diff key only
-    then; Save and redaction treat them as figure text. The field keeps the
+    then; Save and redaction treat them as figure text. *(Added
+    2026-12-22: `formation` itself is in the template, so the snippet key of a
+    balance, `balance_the_ring` aside, now holds it, as
+    `formation=unspecified` when unstated. A snippet saved for one before v41
+    no longer matches, which the maintainer ruled not a defect, #3161.)* The field keeps the
     label "formation text" on a balance, since #2808's "formation or
     dancers" names dancers, which a balance's shape does not *(agent's call;
     rejected: a new localized label, which needs four translations)*. The
@@ -3815,7 +3858,8 @@ If the amended change needs that pass to re-run, it needs a marker of its own.
     dance records now, so a Caller's Box dance whose source stated none, which
     import recorded as duple improper and read with none, reads its trail
     buddy as the shadows on Re-check *(the implementer's call; rejected:
-    reading only a four- or three-face-four, which would leave every
+    reading only a four- or three-face-four *(Corrected 2026-12-22: a
+    four-face-four or three-face-three)*, which would leave every
     pre-v41 duple import's trail buddy custom)*.
   - A balance's pair of hand codes (`(ORH,WLH)`) writes a set of two words
     as words in its note ("opposite neighbors by the right, role2s by the
@@ -4109,6 +4153,8 @@ bumps](#dance-links-and-taxonomy-bumps)).
     older build rejects a stated `formation` as `unknown_param`. The
     maintainer chose to ship it now, with contra's change (2026-12-12), rather
     than hold it for the end of the gap assessment as #2809 first proposed.
+    *(Added 2026-12-22: a balance's snippet key gains `formation=unspecified`,
+    as contra's does; see v41's balance entry, #3161.)*
 - v2, also (a container's destination, issue #2875, ADR-006 §5.6, §6.4):
     where a whole `sequence`, `meanwhile` or `modifier` ends, in its
     `params`: `destination` with `destinationOf` and `destinationText`
@@ -4323,7 +4369,9 @@ bumps](#dance-links-and-taxonomy-bumps)).
       after a head or side dancer ("head larks and the robins"), so the
       figure reads back as itself.
       A contra forward and back in `headCouples` formation now converts to
-      English, as one in `sideCouples` did.
+      English, as one in `sideCouples` did. *(Corrected 2026-12-22: "Convert English
+      dances" did that, and has since been retired (#3018). No twin maps either
+      formation, so such a figure now stays a borrowed contra figure.)*
     - **Older devices.** A v1 build shows these figures in the same words
       and writes the same canonical text (checked on v0.11.2-beta), except
       a bare role after a head or side dancer, which it writes without
@@ -4481,7 +4529,7 @@ bumps](#dance-links-and-taxonomy-bumps)).
     `{who} [{shoulder}] {move}`, "partners right shoulder round". The maintainer
     chose on 2026-12-13 to fix it with #2945's modifier wording.
     - **Canonical text** changes for a shoulder round that states its
-      shoulder. ECD v2 has not shipped, so the v2 rebuild
+      shoulder. ECD v2 has not shipped *(Added 2026-12-22: it since has, in v1.0.0-beta)*, so the v2 rebuild
       (`ecdTaxonomyV2CanonicalRebuildDoneKey`) re-indexes it, and it needs no
       marker of its own. The ECD line reader already read both wordings as
       the same figure; a test now reads the new one back.
@@ -4523,7 +4571,7 @@ bumps](#dance-links-and-taxonomy-bumps)).
     changes of a circular hey"), as are rights and lefts ("slow rights and
     lefts"). The maintainer directed the fix on 2026-12-13.
     - **Canonical text** changes for a slow circular hey with no count. ECD
-      v2 has not shipped, so the v2 rebuild re-indexes it, as for the
+      v2 has not shipped *(Added 2026-12-22: it since has, in v1.0.0-beta)*, so the v2 rebuild re-indexes it, as for the
       shoulder round above. The ECD line reader read neither wording before
       and, until #2995, read neither (it read `slow circular hey`); the line
       reader now skips the article and "dance" the display writes before a
@@ -4607,7 +4655,7 @@ bumps](#dance-links-and-taxonomy-bumps)).
     already held `sq_` IDs was indexed while they were unknown, so a one-time
     canonical/FTS rebuild runs, guarded by
     `squareTaxonomyCanonicalRebuildDoneKey`. That marker has not shipped
-    either, so the rebuild a release runs writes the amended text. **Older devices.** A build without
+    either *(Added 2026-12-22: it since has, in v0.11.0-beta)*, so the rebuild a release runs writes the amended text. **Older devices.** A build without
     this taxonomy shows an `sq_` figure as an unknown move and keeps it as it
     is (ADR-007 §5.1).
 - v2: `sq_sweep_a_quarter`, the first of ADR-007 §7.2's borrowed club calls,
@@ -4690,7 +4738,9 @@ are the proposing session's, not the maintainer's.
   [`dance_code.dart`](../../app/lib/src/export/dance_code.dart)), or once the
   ECD taxonomy changes open on 2026-12-12 (#2850, #2861, #2862, #2864, #2873,
   #2875) have landed. One idea for a v3 then, not measured: a dictionary per
-  dance form, so that no form's vocabulary crowds out another's.
+  dance form, so that no form's vocabulary crowds out another's. *(Added
+  2026-12-22: all six have landed and shipped in 1.0.0. No new measurement is
+  recorded, and links are still version 2.)*
 
 ### Dance link versions
 
@@ -4725,9 +4775,15 @@ fails the release without the range; it does not check the explanation.
 ## Open questions (to resolve during implementation, with user input)
 
 1. Exact positional definition of role1/role2 across formations (esp. Becket).
+   For duple contra sets only, Becket included, the rubric lays out each
+   role's starting position (`startingFormation` in
+   `packages/compendium_rubric`); `compendium_core` defines none.
 2. Whether TCB's richer hey notation (per-pass lists like `(WR;PL;MR;N2L~)`)
    maps losslessly onto ContraDB-style hey params — drives the import parser;
-   worst case heys import as custom text.
+   worst case heys import as custom text. *Settled, not losslessly:* the
+   importer reads a pass list onto `hey` (the first two passes, the shoulder,
+   any ricochets), keeps a partial last pass as a note, and leaves a list it
+   can't decode as custom text.
 3. Beat conventions: TCB uses 16-beat phrases with explicit per-line counts;
    ContraDB defaults 8. We store explicit beats per figure — imports keep
    source counts.
