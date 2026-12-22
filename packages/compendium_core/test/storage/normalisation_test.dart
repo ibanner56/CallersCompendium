@@ -426,6 +426,90 @@ void main() {
     expect(row.read<String>('title'), 'café');
   });
 
+  /// The `table.column/record` of every recorded skip.
+  Future<Set<String>> recordedSkips() async => {
+    for (final row in await db.select(db.normalisationSkips).get())
+      '${row.tableNameValue}.${row.columnNameValue}/${row.recordId}',
+  };
+
+  Future<Map<String, String>> tagNames() async => {
+    for (final row in await db.select(db.tags).get()) row.id: row.name,
+  };
+
+  test('a skip is dropped when its row is erased, and kept when the row is '
+      'only soft-deleted', () async {
+    // Three spellings of one name, so two still collide without the third.
+    const spellings = {
+      'composed': 'r\u00e9sum\u00e9',
+      'mixed': 're\u0301sum\u00e9',
+      'decomposed': 're\u0301sume\u0301',
+    };
+    for (final MapEntry(key: id, value: name) in spellings.entries) {
+      await db.customStatement('INSERT INTO tags (id, name) VALUES (?, ?)', [
+        id,
+        name,
+      ]);
+    }
+    await repos.ensureMigrated();
+    expect(await recordedSkips(), {
+      'tags.name/composed',
+      'tags.name/mixed',
+      'tags.name/decomposed',
+    }, reason: 'precondition');
+
+    await repos.tags.delete('decomposed', at: DateTime.utc(2026, 1, 2));
+    await repos.tags.delete('mixed', permanent: true);
+    await CompendiumRepositories(db, contraTaxonomy).ensureMigrated();
+
+    expect(await recordedSkips(), {
+      'tags.name/composed',
+      'tags.name/decomposed',
+    });
+    expect(await tagNames(), {
+      'composed': spellings['composed'],
+      'decomposed': spellings['decomposed'],
+    });
+  });
+
+  test('a live row blocked only by a tombstone is skipped, and repaired once '
+      'the tombstone is purged', () async {
+    await db.customStatement('INSERT INTO tags (id, name) VALUES (?, ?)', [
+      'deleted',
+      'caf\u00e9',
+    ]);
+    await repos.tags.delete('deleted', at: DateTime.utc(2026, 1, 2));
+    await db.customStatement('INSERT INTO tags (id, name) VALUES (?, ?)', [
+      'live',
+      'cafe\u0301',
+    ]);
+
+    await repos.ensureMigrated();
+
+    expect(await tagNames(), {'deleted': 'caf\u00e9', 'live': 'cafe\u0301'});
+    expect(await recordedSkips(), {'tags.name/deleted', 'tags.name/live'});
+
+    await repos.tags.delete('deleted', permanent: true);
+    await CompendiumRepositories(db, contraTaxonomy).ensureMigrated();
+
+    expect(await tagNames(), {'live': 'caf\u00e9'});
+    expect(await recordedSkips(), isEmpty);
+  });
+
+  test('a tag and a choreographer with one name are both normalised', () async {
+    for (final table in ['tags', 'choreographers']) {
+      await db.customStatement('INSERT INTO $table (id, name) VALUES (?, ?)', [
+        'one',
+        'cafe\u0301',
+      ]);
+    }
+
+    await repos.ensureMigrated();
+
+    expect(await tagNames(), {'one': 'caf\u00e9'});
+    expect((await db.select(db.choreographers).get()).single.name, 'caf\u00e9');
+    expect(await recordedSkips(), isEmpty);
+  });
+
   test('a retry re-attempts only the recorded rows, not the library', () async {
     // Two tags deriving one target: both are recorded, and they stay recorded
     // because neither can take the target while the other holds its own bytes.

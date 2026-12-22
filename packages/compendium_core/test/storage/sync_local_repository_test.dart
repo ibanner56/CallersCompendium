@@ -489,6 +489,50 @@ void main() {
       },
     );
 
+    for (final (name, clear) in <(String, Future<void> Function())>[
+      // What the coordinator does when a store's epoch changed.
+      ('clearing the baseline', () => repository.clearBaseline()),
+      (
+        'an epoch reset',
+        () => repository.resetEpoch(epoch: '8b3d2e1f0a9c8b7d6e5f4a3b2c1d0e9f'),
+      ),
+      ('a detach', () => repository.clearOnDetach()),
+    ]) {
+      test('$name keeps the skipped normalisations, which are still repaired '
+          'later (sync-spec §4.1)', () async {
+        Future<Map<String, String>> tagNames() async => {
+          for (final row in await db.select(db.tags).get()) row.id: row.name,
+        };
+        Future<Set<String>> skipped() async => {
+          for (final row in await db.select(db.normalisationSkips).get())
+            '${row.tableNameValue}.${row.columnNameValue}/${row.recordId}',
+        };
+        await db.customStatement(
+          'INSERT INTO tags (id, name) VALUES (?, ?), (?, ?)',
+          ['composed', 'caf\u00e9', 'decomposed', 'cafe\u0301'],
+        );
+        await CompendiumRepositories(db, contraTaxonomy).ensureMigrated();
+        const both = {'tags.name/composed', 'tags.name/decomposed'};
+        expect(await skipped(), both, reason: 'precondition');
+
+        await clear();
+
+        expect(await skipped(), both);
+        // The scan is still recorded as done, so these entries are the only
+        // thing that leads back to the row once its partner moves away.
+        await db.customStatement('UPDATE tags SET name = ? WHERE id = ?', [
+          'tea',
+          'composed',
+        ]);
+        await CompendiumRepositories(db, contraTaxonomy).ensureMigrated();
+        expect(await tagNames(), {
+          'composed': 'tea',
+          'decomposed': 'caf\u00e9',
+        });
+        expect(await skipped(), isEmpty);
+      });
+    }
+
     test('detach erases every capability record, leaving no tombstone '
         '(#709)', () async {
       final repos = CompendiumRepositories(db, contraTaxonomy);
