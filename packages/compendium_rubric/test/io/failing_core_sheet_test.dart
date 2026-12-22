@@ -103,18 +103,14 @@ void main() {
     });
 
     test('a balanced hands four still reads its numbers', () {
+      // Two 1s and two 2s: L-B and R-D, both 2s, are no one's neighbours.
       final balanced = parseRolesNotation([
-        'L2-B . . . R1-A',
-        'R2-B . . . L1-A',
+        'L2-B . . . R2-D',
+        'R1-A . . . L1-C',
       ], type: FormationType.becketCw);
       expect(
         withNumberlessNeighbours(
-          () => whoMatches(
-            balanced,
-            const DancerId(1, Role.lark),
-            const DancerId(1, Role.robin),
-            WhoSet.thirdNeighbors,
-          ),
+          () => whoMatches(balanced, lb, rd, WhoSet.thirdNeighbors),
         ),
         isFalse,
       );
