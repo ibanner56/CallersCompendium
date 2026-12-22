@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 
+import '../sync/canonical_json.dart';
 import 'formation.dart';
 
 /// The shape of an English set (ADR-009 D2).
@@ -80,7 +81,7 @@ const int kMaxEcdSetSize = 99;
 ///
 /// **They are the record only where they say more.** [ofFormation] reads a
 /// formation's shape as fields, and a formation holds fields of its own
-/// ([Formation.ecdFields]) only when those differ from that reading. A dance
+/// ([Formation.fieldsJson]) only when those differ from that reading. A dance
 /// whose shape already says everything therefore stores, syncs and exports
 /// exactly as it did before the fields existed.
 ///
@@ -270,7 +271,7 @@ class EcdFormationFields {
           ? words
           : '$words; $rest',
       improper: improper,
-      ecdFields: this,
+      fieldsJson: encode(),
     ).normalizedEcd();
   }
 
@@ -365,8 +366,8 @@ class EcdFormationFields {
     );
   }
 
-  /// [toJson] as text, for the database; [tryDecode] reads it.
-  String encode() => jsonEncode(toJson());
+  /// [toJson] as canonical text ([Formation.fieldsJson]); [tryDecode] reads it.
+  String encode() => canonicalJson(toJson());
 
   static EcdFormationFields? tryDecode(String? stored) {
     if (stored == null) return null;

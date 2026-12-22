@@ -927,19 +927,64 @@ void main() {
       );
     });
 
-    test('left behind by an older build\'s change of shape do not speak, and '
-        'do not make this device\'s copy differ', () async {
+    /// [blob] with its formation replaced, as another build would send it.
+    SyncRecordBlob altered(SyncRecordBlob blob, Map<String, Object?> body) =>
+        SyncRecordBlob(
+          kind: blob.kind,
+          id: blob.id,
+          updatedAt: blob.updatedAt,
+          deletedAt: null,
+          existenceAt: blob.existenceAt,
+          body: {...blob.body, ...body},
+        );
+
+    final plainSquare = sent(const Formation(FormationShape.square));
+    for (final (label, blob) in [
       // 1.0.0 keeps the key it does not know and sends it back beside the
-      // shape its user chose.
-      final stale = sent(Formation(FormationShape.square, ecdFields: fields));
-      await apply(stale);
-      final formation = (await repositories.dances.getById('d1'))!.formation;
-      expect(formation.fields.shape, EcdSetShape.square);
-      expect(
-        canonicalJson((await published(stale.address)).blob.body),
-        canonicalJson(stale.body),
-      );
-    });
+      // shape, or on the form, its user chose.
+      (
+        'left behind by an older build\'s change of shape',
+        altered(plainSquare, {
+          'formation': {
+            'shape': 'square',
+            'detail': null,
+            'fields': fields.toJson(),
+          },
+        }),
+      ),
+      (
+        'left behind by an older build\'s change of form',
+        altered(plainSquare, {
+          'form': 'contra',
+          'formation': {
+            'shape': 'becketCw',
+            'detail': null,
+            'fields': fields.toJson(),
+          },
+        }),
+      ),
+      (
+        'holding a value only a newer build knows',
+        altered(plainSquare, {
+          'formation': {
+            'shape': 'square',
+            'detail': null,
+            'fields': {'shape': 'hexagon', 'addedLater': 1},
+          },
+        }),
+      ),
+    ]) {
+      test('$label do not speak, and do not make this device\'s copy '
+          'differ', () async {
+        await apply(blob);
+        final formation = (await repositories.dances.getById('d1'))!.formation;
+        expect(formation.fields, formation.withoutEcdFields().fields);
+        expect(
+          canonicalJson((await published(blob.address)).blob.body),
+          canonicalJson(blob.body),
+        );
+      });
+    }
   });
 
   group('after an upgrade that starts syncing a kept field', () {

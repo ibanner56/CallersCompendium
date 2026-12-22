@@ -404,12 +404,20 @@ screen sets or shows them yet, and no import writes them.
   is lost or invented holds because nothing is rewritten. Rejected: migrating
   every English dance, which would make each device republish its whole
   English library to say what the shapes already say.
-- **An edit made without the fields wins.** Version 1.0.0 can change a shape
-  and send the dance back with the fields as they were. Fields that disagree
-  with the shape, the improper flag or the Becket words are ignored when
-  read, and removed by the next edit made here. They are not removed on
-  arrival: that would leave two devices holding different versions of a dance
-  under one `updatedAt`, which Device Sync can only ask the user to settle.
+- **A change of shape made without the fields wins.** Version 1.0.0 can
+  change a shape and send the dance back with the fields as they were. Fields
+  that disagree with the shape, the improper flag or the Becket words are
+  ignored when read, and removed when the dance is next saved in this
+  version's editor. **Limits:** other words typed into the detail are not
+  read, so a detail of "1s improper" does not correct fields that say the 2s;
+  and fields apply again if the shape they describe is put back.
+- **Fields are kept as received**, even on a dance 1.0.0 has moved off ECD,
+  or holding a value only a newer version knows. Dropping them on arrival
+  would leave two devices holding different versions of a dance under one
+  `updatedAt`, which Device Sync can only ask the user to settle.
+- **An import that says no more than the shape does not remove fields** that
+  still agree with it, by D9's rule that `unspecified` never overwrites a
+  stated value.
 - **The Becket words stay in the detail (D4).** The direction has its field,
   and `detail` still starts "Becket" or "Becket CCW", because 1.0.0 shows
   only the detail. A Becket longways of any size derives `longways` for the

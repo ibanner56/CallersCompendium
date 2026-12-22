@@ -2130,7 +2130,9 @@ class DanceEditorController extends ChangeNotifier {
       improper: offersImproper && _improper,
       // What the dance stated beyond its shape (ADR-009), dropped if the
       // shape, the checkbox or the Becket words no longer agree with it.
-      ecdFields: _original?.formation.ecdFields,
+      fieldsJson: _form == DanceForm.ecd
+          ? _original?.formation.fieldsJson
+          : null,
     ).normalizedEcd();
     final meter = meterController.text.trim();
     final musicalKey = musicalKeyController.text.trim();

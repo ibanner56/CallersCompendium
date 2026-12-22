@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../model/choreographer.dart';
 import '../model/custom_field.dart';
 import '../model/dance.dart';
@@ -257,7 +259,7 @@ Map<String, Object?> archiveFormationToJson(
   // reason; a reader takes a missing key as `false`, proper.
   if (f.improper) 'improper': true,
   // Likewise (ADR-009); stamped by [archiveSchemaVersionEcdFormationFields].
-  if (f.ecdFields != null) 'fields': f.ecdFields!.toJson(),
+  if (f.fieldsJson case final fields?) 'fields': jsonDecode(fields),
 };
 
 Map<String, Object?> archiveCustomFieldValueToJson(

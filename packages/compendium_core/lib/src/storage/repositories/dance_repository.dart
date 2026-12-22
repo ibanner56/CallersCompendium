@@ -13,7 +13,6 @@ import '../../model/enums.dart';
 import '../../model/figure_source.dart';
 import '../../model/tunes_source.dart';
 import '../../model/figure.dart';
-import '../../model/ecd_formation_fields.dart';
 import '../../model/formation.dart';
 import '../../model/partial_date.dart';
 import '../../model/phrase_structure.dart';
@@ -1015,9 +1014,7 @@ class DanceRepository {
                     : normalizeShareableText(normalisedDance.formation.detail!),
               ),
               formationImproper: Value(normalisedDance.formation.improper),
-              formationFields: Value(
-                normalisedDance.formation.ecdFields?.encode(),
-              ),
+              formationFields: Value(normalisedDance.formation.fieldsJson),
               progression: normalisedDance.progression,
               phraseStructure: Value(normalisedDance.phraseStructure.raw),
               // The single place a Dance's transcription becomes stored bytes.
@@ -4780,7 +4777,7 @@ class DanceRepository {
         row.formationShape,
         detail: row.formationDetail,
         improper: row.formationImproper,
-        ecdFields: EcdFormationFields.tryDecode(row.formationFields),
+        fieldsJson: _formationFieldsOf(row.formationFields),
       ),
       progression: row.progression,
       // Tolerant: the editor and importers once accepted unbounded counts, so
@@ -5116,4 +5113,17 @@ class CustomReparsePreview {
   final String danceId;
   final String title;
   final int upgradeCount;
+}
+
+/// A stored `dances.formation_fields`, or null when it is not a JSON object,
+/// which nothing here writes: the shape then speaks for the formation.
+String? _formationFieldsOf(String? stored) {
+  if (stored == null) return null;
+  try {
+    return jsonDecode(stored) is Map ? stored : null;
+  } on FormatException {
+    // diagnostics: silent — only a damaged row holds one, and its dance still
+    // reads by its shape.
+    return null;
+  }
 }

@@ -1594,19 +1594,48 @@ void main() {
       );
     });
 
-    test('are never taken from, or left on, another formation', () {
+    test('are the most recent of two', () {
+      const third = {
+        'shape': 'longways',
+        'setSize': 3,
+        'improperCouples': [3],
+      };
+      Map<String, Object?> holding(Object fields) => {
+        'improper': true,
+        'fields': fields,
+      };
       expect(
         merged([
-          copy('a-survivor', 1),
-          copy(
-            'z-newest',
-            2,
-            shape: 'fourCoupleLongways',
-            formation: const {'improper': true, 'fields': second},
-          ),
+          copy('a-survivor', 1, formation: holding(second)),
+          copy('z-newest', 2, formation: holding(third)),
         ]),
-        isNot(contains('fields')),
+        containsPair('fields', third),
       );
+      // Fields that no longer agree with their own copy supply nothing.
+      expect(
+        merged([
+          copy('a-survivor', 1, formation: holding(second)),
+          copy('z-newest', 2, formation: holding({'shape': 'circle'})),
+        ]),
+        containsPair('fields', second),
+      );
+    });
+
+    test('are never taken from another formation', () {
+      const held = {'improper': true, 'fields': second};
+      for (final (label, newest) in [
+        ('shape', copy('z', 2, shape: 'fourCoupleLongways', formation: held)),
+        (
+          'detail',
+          copy('z', 2, formation: const {...held, 'detail': 'another'}),
+        ),
+      ]) {
+        expect(
+          merged([copy('a-survivor', 1), newest]),
+          isNot(contains('fields')),
+          reason: label,
+        );
+      }
     });
   });
 

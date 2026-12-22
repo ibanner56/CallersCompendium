@@ -42,7 +42,7 @@ void main() {
                 shape,
                 improper: improper,
                 detail: detail,
-                ecdFields: fields,
+                fieldsJson: fields.encode(),
               ).normalizedEcd(),
               formation,
               reason: 'fields that add nothing are not kept: $formation',
@@ -121,14 +121,14 @@ void main() {
   });
 
   group('a dance', () {
-    test('keeps fields that say more, on an English dance only', () {
+    test('keeps fields that say more; the improper flag is English only', () {
       final formation = _secondImproper.toFormation(detail: 'a note');
       expect(formation.shape, FormationShape.threeCoupleLongways);
       expect(formation.improper, isTrue);
       expect(_dance(formation).formation.ecdFields, _secondImproper);
       expect(
-        _dance(formation, form: DanceForm.contra).formation,
-        const Formation(FormationShape.threeCoupleLongways, detail: 'a note'),
+        _dance(formation, form: DanceForm.contra).formation.improper,
+        isFalse,
       );
     });
 
@@ -139,7 +139,11 @@ void main() {
         (FormationShape.threeCoupleLongways, false),
       ]) {
         final stale = _dance(
-          Formation(shape, improper: improper, ecdFields: _secondImproper),
+          Formation(
+            shape,
+            improper: improper,
+            fieldsJson: _secondImproper.encode(),
+          ),
         ).formation;
         // Kept as received, so this device still holds the sender's body.
         expect(stale.ecdFields, _secondImproper);
@@ -166,7 +170,7 @@ void main() {
         final changed = Formation(
           formation.shape,
           detail: detail,
-          ecdFields: fields,
+          fieldsJson: fields.encode(),
         );
         expect(changed.fields, isNot(fields), reason: '$detail');
         expect(changed.normalizedEcd().ecdFields, isNull, reason: '$detail');
@@ -176,7 +180,7 @@ void main() {
         Formation(
           formation.shape,
           detail: 'Becket CCW; another',
-          ecdFields: fields,
+          fieldsJson: fields.encode(),
         ).normalizedEcd().ecdFields,
         fields,
       );
@@ -189,6 +193,35 @@ void main() {
         becket: EcdBecket.unspecified,
       );
       expect(_dance(fields.toFormation()).formation.ecdFields, fields);
+    });
+  });
+
+  group('a source that says less (D9)', () {
+    final existing = _secondImproper.toFormation(detail: 'a note');
+
+    test('leaves what the dance states, where the shape still agrees', () {
+      const plain = Formation(
+        FormationShape.threeCoupleLongways,
+        improper: true,
+      );
+      final kept = plain.keepingFieldsOf(existing);
+      expect(kept.ecdFields, _secondImproper);
+      expect(kept.detail, isNull, reason: 'the rest is the source\'s');
+      const proper = Formation(FormationShape.threeCoupleLongways);
+      expect(proper.keepingFieldsOf(existing), proper);
+      const square = Formation(FormationShape.square, improper: true);
+      expect(square.keepingFieldsOf(existing), square);
+    });
+
+    test('a source with fields of its own is taken whole', () {
+      final own = EcdFormationFields(
+        shape: EcdSetShape.longways,
+        setSize: EcdSetSize.of(3),
+        unit: EcdSetUnit.couple,
+        minorSet: EcdMinorSet.none,
+        improperCouples: const [3],
+      ).toFormation();
+      expect(own.keepingFieldsOf(existing), own);
     });
   });
 

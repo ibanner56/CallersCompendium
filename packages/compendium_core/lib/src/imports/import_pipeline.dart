@@ -1573,7 +1573,11 @@ class ImportPipeline {
         : keepFrom?.alternateTitles ?? const [],
     authorIds: authorIds ?? src.authorIds,
     form: src.form,
-    formation: src.formation,
+    // As for [tempo]: a source that says no more than the shape does must not
+    // erase what the linked-over dance states beyond it (ADR-009).
+    formation: keepFrom == null || src.form != keepFrom.form
+        ? src.formation
+        : src.formation.keepingFieldsOf(keepFrom.formation),
     progression: src.progression,
     phraseStructure: src.phraseStructure.raw,
     // Carried through whole, so a re-identified dance keeps a transcription

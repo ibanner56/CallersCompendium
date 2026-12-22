@@ -10,8 +10,8 @@ import '../model/event_rule.dart' show normalizeEventRuleIds;
 import '../model/figure.dart';
 import '../model/figure_source.dart';
 import '../model/tunes_source.dart';
-import '../model/ecd_formation_fields.dart';
 import '../model/formation.dart';
+import '../sync/canonical_json.dart';
 import '../model/partial_date.dart';
 import '../model/program.dart';
 import '../model/provenance.dart';
@@ -795,8 +795,8 @@ Formation _formationFromJson(Object? raw) {
     _enumByName(FormationShape.values, _str(m, 'shape'), 'shape'),
     detail: _strOrNull(m, 'detail'),
     improper: _boolOr(m, 'improper', false),
-    // Tolerant: fields this build cannot read leave the shape to speak.
-    ecdFields: EcdFormationFields.tryFromJson(m['fields']),
+    // Kept as received; one this build cannot read leaves the shape to speak.
+    fieldsJson: m['fields'] is Map ? canonicalJson(m['fields']) : null,
   );
 }
 

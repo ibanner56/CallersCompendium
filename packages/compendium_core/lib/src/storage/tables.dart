@@ -72,9 +72,9 @@ class Dances extends Table {
   BoolColumn get formationImproper =>
       boolean().withDefault(const Constant(false))();
 
-  /// What an English formation states beyond its shape, `Formation.ecdFields`,
-  /// as JSON (ADR-009); NULL when the shape says it all, and always NULL for a
-  /// form other than ECD. A value this build cannot read is taken as NULL.
+  /// What an English formation states beyond its shape, `Formation.fieldsJson`,
+  /// as JSON (ADR-009); NULL when the shape says it all. Kept as received,
+  /// even on a dance an older build has since moved off ECD.
   /// Added in schema v44.
   TextColumn get formationFields => text().nullable()();
   TextColumn get progression =>

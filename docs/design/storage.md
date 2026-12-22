@@ -1158,14 +1158,14 @@ file past v39 already ran that repair on the same open.)
   dance key `beatsPerBar` without a wire bump.
 
 - v44 (ADR-009): what an English formation states beyond its shape. Adds one
-  nullable TEXT column, `dances.formation_fields` (`Formation.ecdFields`): the
+  nullable TEXT column, `dances.formation_fields` (`Formation.fieldsJson`): the
   set's shape, size, unit, minor set, improper couples, Becket direction,
   Sicilian and permutation, as JSON with every unstated field left out. NULL
   when the shape, the improper flag and the detail say it all, which every
-  existing dance's do, and always NULL for another form. A value or key this
-  build does not know reads as NULL. Read a formation through
-  `Formation.fields`, which ignores fields the shape no longer agrees with
-  (ADR-009 §8.2). Added by `_ensureV44Schema` in the `from < 44` step, only
+  existing dance's do. The text is kept as received, so it can hold a value
+  this build cannot read, or sit on a dance an older build has moved off ECD.
+  Read a formation through `Formation.fields`, which ignores fields that
+  cannot be read or that the shape no longer agrees with (ADR-009 §8.2). Added by `_ensureV44Schema` in the `from < 44` step, only
   if absent. No data rewritten; no derived index reads it. An archive holding
   a dance with fields is stamped core archive v10
   (`archiveSchemaVersionEcdFormationFields`); Device Sync carries them as

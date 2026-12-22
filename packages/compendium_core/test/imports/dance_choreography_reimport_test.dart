@@ -12,6 +12,36 @@ void main() {
     return CompendiumRepositories(db, contraTaxonomy);
   }
 
+  test('a re-import that says no more than the shape keeps what the English '
+      'formation states beyond it (ADR-009)', () {
+    final stamp = DateTime.utc(2026);
+    final fields = EcdFormationFields(
+      shape: EcdSetShape.longways,
+      setSize: EcdSetSize.of(3),
+      unit: EcdSetUnit.couple,
+      minorSet: EcdMinorSet.none,
+      improperCouples: const [2],
+    );
+    Dance dance(Formation formation) => Dance(
+      id: 'd',
+      title: 'A Test Dance',
+      form: DanceForm.ecd,
+      formation: formation,
+      createdAt: stamp,
+      updatedAt: stamp,
+    );
+    Formation after(Formation incoming) => withReimportedChoreography(
+      dance(fields.toFormation()),
+      dance(incoming),
+      updatedAt: stamp,
+    ).formation;
+
+    const same = Formation(FormationShape.threeCoupleLongways, improper: true);
+    expect(after(same).ecdFields, fields);
+    const square = Formation(FormationShape.square);
+    expect(after(square), square);
+  });
+
   test('a re-import does not cancel a peer\'s pending deletion', () async {
     // sync-spec 6.8 gates cancellation on the write's provenance, and
     // provenance is about where the content comes from rather than who asked

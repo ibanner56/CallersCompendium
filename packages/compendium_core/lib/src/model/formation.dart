@@ -151,7 +151,7 @@ class Formation {
     this.shape, {
     this.detail,
     this.improper = false,
-    this.ecdFields,
+    this.fieldsJson,
   });
 
   final FormationShape shape;
@@ -172,17 +172,21 @@ class Formation {
   final bool improper;
 
   /// What an English formation was recorded with beyond [shape], [improper]
-  /// and [detail] (ADR-009), or null when they say it all. `Dance` keeps it
-  /// only on an English dance.
+  /// and [detail] (ADR-009): [EcdFormationFields] as canonical JSON, or null
+  /// when they say it all. **Read [fields] instead.**
   ///
-  /// **Read [fields] instead.** A build that does not know these can change
-  /// the shape and send them back as they were, so they can describe a
-  /// formation the dance no longer has. They are kept as received all the
-  /// same: dropping them on arrival would leave this device holding another
-  /// body than the sender's under one `updatedAt`, which Device Sync can only
-  /// put to the user as a conflict (sync-spec §6.7). An edit here drops them
-  /// ([normalizedEcd]).
-  final EcdFormationFields? ecdFields;
+  /// This is the text as received, whatever it holds. A build that does not
+  /// know the fields can change the shape, or the dance's form, and send them
+  /// back as they were; a newer build can send a value this one cannot read.
+  /// Dropping either on arrival would leave this device holding another body
+  /// than the sender's under one `updatedAt`, which Device Sync can only put
+  /// to the user as a conflict (sync-spec §6.7). Saving the dance in the
+  /// editor drops what no longer applies ([normalizedEcd]).
+  final String? fieldsJson;
+
+  /// [fieldsJson], or null when there is none or this build cannot read it.
+  /// They may not agree with the shape: see [fields].
+  EcdFormationFields? get ecdFields => EcdFormationFields.tryDecode(fieldsJson);
 
   /// What this formation states, field by field: [ecdFields] while they agree
   /// with the shape, else what the shape says. Meaningful only for an English
@@ -194,14 +198,37 @@ class Formation {
         : EcdFormationFields.ofFormation(this);
   }
 
-  /// This formation as an edit should store it: without [ecdFields] that add
-  /// nothing to its shape, or that no longer agree with it.
+  /// This formation as an edit should store it: without fields that add
+  /// nothing to its shape, no longer agree with it, or cannot be read.
   Formation normalizedEcd() {
+    if (fieldsJson == null) return this;
     final own = ecdFields;
-    if (own == null) return this;
     final keep =
-        own.agreesWith(this) && own != EcdFormationFields.ofFormation(this);
+        own != null &&
+        own.agreesWith(this) &&
+        own != EcdFormationFields.ofFormation(this);
     return keep ? this : withoutEcdFields();
+  }
+
+  /// This formation, from a source that may not know the fields, with those
+  /// of [existing] where they still describe it: a source that says less does
+  /// not take away what the dance states (ADR-009 D9).
+  Formation keepingFieldsOf(Formation existing) {
+    if (fieldsJson != null || existing.fieldsJson == null) return this;
+    final own = existing.ecdFields;
+    final describes = own == null
+        ? shape == existing.shape &&
+              improper == existing.improper &&
+              detail == existing.detail
+        : own.agreesWith(this);
+    return describes
+        ? Formation(
+            shape,
+            detail: detail,
+            improper: improper,
+            fieldsJson: existing.fieldsJson,
+          )
+        : this;
   }
 
   Formation withoutEcdFields() =>
@@ -212,7 +239,7 @@ class Formation {
         shape ?? this.shape,
         detail: detail ?? this.detail,
         improper: improper ?? this.improper,
-        ecdFields: ecdFields,
+        fieldsJson: fieldsJson,
       );
 
   @override
@@ -221,14 +248,14 @@ class Formation {
       other.shape == shape &&
       other.detail == detail &&
       other.improper == improper &&
-      other.ecdFields == ecdFields;
+      other.fieldsJson == fieldsJson;
 
   @override
-  int get hashCode => Object.hash(shape, detail, improper, ecdFields);
+  int get hashCode => Object.hash(shape, detail, improper, fieldsJson);
 
   @override
   String toString() =>
       'Formation(${shape.name}${detail == null ? '' : ', $detail'}'
       '${improper ? ', improper' : ''}'
-      '${ecdFields == null ? '' : ', $ecdFields'})';
+      '${fieldsJson == null ? '' : ', $fieldsJson'})';
 }
