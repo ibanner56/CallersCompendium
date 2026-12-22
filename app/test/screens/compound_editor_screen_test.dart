@@ -1211,6 +1211,81 @@ void main() {
     );
   });
 
+  testWidgets('a hey\'s ricochet slots name the dancers its line names '
+      '(#3199)', (tester) async {
+    await pump(
+      tester,
+      initial: UserGlossaryEntry(
+        id: 'h2',
+        kindName: UserGlossaryEntryKind.compound.name,
+        name: 'half hey',
+        definition: 'A half hey.',
+        description: 'A half hey.',
+        payload: CompoundDefinition(
+          params: const [CompoundParam(key: 'ends', kind: ParamKind.dancerSet)],
+          // States no first pass: its line reads the taxonomy's.
+          figures: [
+            testFigure(move: 'hey', params: const {'length': 'half'}),
+          ],
+          bindings: const [
+            CompoundSlotBinding(
+              figureIndex: 0,
+              slotKey: 'pass2',
+              paramKey: 'ends',
+            ),
+          ],
+        ).toJson(),
+        createdAt: created,
+      ),
+    );
+    for (final (slot, label) in [
+      ('rico1', 'robins ricochet, 1st time'),
+      ('rico4', 'larks ricochet, 2nd time'),
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('compound-binding-0-$slot')),
+          matching: find.text(label),
+        ),
+        findsWidgets,
+        reason: slot,
+      );
+    }
+  });
+
+  UserGlossaryEntry heyWithBoundFirstPass() => UserGlossaryEntry(
+    id: 'h3',
+    kindName: UserGlossaryEntryKind.compound.name,
+    name: 'any hey',
+    definition: 'A hey.',
+    description: 'A hey.',
+    payload: CompoundDefinition(
+      params: const [CompoundParam(key: 'who', kind: ParamKind.dancerSet)],
+      figures: [
+        testFigure(
+          move: 'hey',
+          params: const {'pass1': 'role2s', 'length': 'half'},
+        ),
+      ],
+      bindings: const [
+        CompoundSlotBinding(figureIndex: 0, slotKey: 'pass1', paramKey: 'who'),
+      ],
+    ).toJson(),
+    createdAt: created,
+  );
+
+  testWidgets('a hey whose first pass is the figure\'s own parameter names no '
+      'dancers for its ricochets (#3199)', (tester) async {
+    await pump(tester, initial: heyWithBoundFirstPass());
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('compound-binding-0-rico1')),
+        matching: find.text('first pair ricochets, 1st time'),
+      ),
+      findsWidgets,
+    );
+  });
+
   testWidgets('a mirror center is a slot only on a mirrored part (#2829)', (
     tester,
   ) async {

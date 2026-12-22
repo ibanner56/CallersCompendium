@@ -5,8 +5,8 @@ Used by ``tools/site/render_user_docs.py`` to pre-render ``docs/user/*.md`` into
 static pages for the GitHub Pages site. It is deliberately **hand-written and
 dependency-free**:
 
-* the Pages publish job runs plain ``python3`` with no ``pip install`` step (the
-  whole ``tools/`` tree is stdlib-only), and
+* it needs nothing but ``python3``, so every job that builds the site can run it
+  without installing a package, and
 * the published site is dependency-free by design — a page linked from a
   privacy-policy-carrying app must not pull in third-party JS, CSS, or fonts.
 

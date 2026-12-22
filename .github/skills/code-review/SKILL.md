@@ -182,9 +182,10 @@ Documentation drift is this repo's most persistent defect class.
   each instance in its own context — the same sentence can be true in one file and
   false in another, so a uniform sweep can make a correct comment wrong
   ([#718→#721→#722](../../../docs/dev/agents/incidents.md#718---721---722-a-false-claim-chased-by-citation)).
-- **Never accept a hand-edit to a generated file.** Generated files carry a
-  `<!-- generated-by: ... -->` marker on line 1 (e.g.
-  `docs/dev/data-classification.md`). The fix is to change the source and
+- **Never accept a hand-edit to a generated file.** Generated Markdown carries
+  a `<!-- generated-by: ... -->` marker on line 1 (e.g.
+  `docs/dev/data-classification.md`), except the in-app guide bundle
+  `app/assets/docs/`. The fix is to change the source and
   regenerate.
 - **Changelog fragments are load-bearing, and release prep will not catch a
   missing entry.** Release prep compiles `changelog.d/*.json` — it does not diff

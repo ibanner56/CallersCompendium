@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/search/facet_labels.dart';
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Unit coverage for the figure-param LABELLING helpers (issue #741).
@@ -79,14 +80,13 @@ void main() {
 
     test('words the contra hey\'s params as a caller would', () {
       String label(String key) => figureParamKeyLabel(l10n, key, moveId: 'hey');
-      expect(label('pass1'), 'starts in the center');
-      expect(label('pass2'), 'starts on the ends');
+      // The order of the passes, not where they happen: the first pass is in
+      // the center only when a pair such as the robins or the ones makes it
+      // (#3199).
+      expect(label('pass1'), 'first pass');
+      expect(label('pass2'), 'second pass');
       expect(label('meetTarget'), 'until meeting');
       expect(label('shoulder'), 'shoulder to start');
-      expect(label('rico1'), 'starters ricochet, 1st time');
-      expect(label('rico2'), 'others ricochet, 1st time');
-      expect(label('rico3'), 'starters ricochet, 2nd time');
-      expect(label('rico4'), 'others ricochet, 2nd time');
       // A key with nothing to add keeps its own word.
       expect(label('length'), 'length');
       expect(label('where'), 'where');
@@ -95,11 +95,11 @@ void main() {
     test('words who starts and who is passed in the other heys', () {
       expect(
         figureParamKeyLabel(l10n, 'who', moveId: 'circular_hey'),
-        'passes first',
+        'first pass',
       );
       expect(
         figureParamKeyLabel(l10n, 'who2', moveId: 'circular_hey'),
-        'passes second',
+        'second pass',
       );
       expect(figureParamKeyLabel(l10n, 'who', moveId: 'dolphin_hey'), 'starts');
       expect(
@@ -121,6 +121,171 @@ void main() {
         isNot(figureParamKeyLabel(l10n, 'pass1', moveId: 'hey')),
       );
     });
+  });
+
+  group('the contra hey\'s ricochet switches (#3199)', () {
+    const flags = ['rico1', 'rico2', 'rico3', 'rico4'];
+    final renderer = FigureRenderer(contraTaxonomy);
+
+    List<String> labels(
+      Map<String, Object?>? params, {
+      required Dialect? dialect,
+    }) => [
+      for (final flag in flags)
+        figureParamKeyLabel(
+          l10n,
+          flag,
+          moveId: 'hey',
+          params: params,
+          dialect: dialect,
+        ),
+    ];
+
+    List<String> named(String starting, String other) => [
+      '$starting ricochet, 1st time',
+      '$other ricochet, 1st time',
+      '$starting ricochet, 2nd time',
+      '$other ricochet, 2nd time',
+    ];
+
+    const fallback = [
+      'first pair ricochets, 1st time',
+      'second pair ricochets, 1st time',
+      'first pair ricochets, 2nd time',
+      'second pair ricochets, 2nd time',
+    ];
+
+    test('name the pair that passes first, then the other pair', () {
+      expect(
+        labels({'pass1': 'role2s'}, dialect: larksRobins),
+        named('robins', 'larks'),
+      );
+      expect(
+        labels({'pass1': 'role1s'}, dialect: larksRobins),
+        named('larks', 'robins'),
+      );
+      expect(
+        labels({'pass1': 'ones'}, dialect: larksRobins),
+        named('ones', 'twos'),
+      );
+    });
+
+    test('name the pair in the second pass when the first is no pair', () {
+      expect(
+        labels({'pass1': 'partners', 'pass2': 'role1s'}, dialect: larksRobins),
+        named('larks', 'robins'),
+      );
+    });
+
+    test('name the first passers and the others when neither is a pair', () {
+      expect(
+        labels({
+          'pass1': 'neighbors',
+          'pass2': ParamVocab.unspecified,
+        }, dialect: larksRobins),
+        named('neighbors', 'others'),
+      );
+    });
+
+    test('follow the active dialect', () {
+      expect(
+        labels({'pass1': 'role2s'}, dialect: gentsLadies),
+        named('ladies', 'gents'),
+      );
+    });
+
+    test('name the pairs by order with no figure to name them', () {
+      expect(labels(null, dialect: larksRobins), fallback);
+      expect(labels({}, dialect: larksRobins), fallback);
+      expect(labels({'pass1': 'role2s'}, dialect: null), fallback);
+      // Who ricochets turns on a second pass that was not given.
+      expect(labels({'pass1': 'partners'}, dialect: larksRobins), fallback);
+    });
+
+    test('name the dancers the figure\'s line names', () {
+      final spec = contraTaxonomy.moves['hey']!.params;
+      final firsts = spec['pass1']!.choices ?? ParamVocab.dancerSets;
+      final seconds = spec['pass2']!.choices!;
+      expect(firsts, containsAll(['role1s', 'ones', 'partners']));
+      expect(seconds, containsAll(['role1s', ParamVocab.unspecified]));
+      final renamed = Dialect(
+        name: 'Renamed',
+        roles: {'role1': RoleTerm('lead'), 'role2': RoleTerm('follow')},
+        dancers: {'neighbors': 'corners', 'ones': 'actives'},
+      );
+      for (final dialect in [
+        larksRobins,
+        gentsLadies,
+        renamed,
+        Dialect.canonical,
+      ]) {
+        for (final pass1 in firsts) {
+          for (final pass2 in seconds) {
+            final params = {'pass1': pass1, 'pass2': pass2, 'length': 'full'};
+            final shown = labels(params, dialect: dialect);
+            for (final (i, flag) in flags.indexed) {
+              final line = renderer.render(
+                testFigure(move: 'hey', params: {...params, flag: true}),
+                dialect,
+              );
+              final time = i < 2 ? 'first' : 'second';
+              final dancers = RegExp(
+                ' - ([^-]+) ricochet $time time\$',
+              ).firstMatch(line)?[1];
+              expect(dancers, isNotNull, reason: line);
+              expect(
+                shown[i],
+                '$dancers ricochet, ${i < 2 ? '1st' : '2nd'} time',
+                reason: line,
+              );
+            }
+          }
+        }
+      }
+    });
+
+    test(
+      'read first pass, second pass and the dancers in every locale',
+      () async {
+        // Each locale's own words, pinned so a label cannot go back to saying
+        // where a pass happens.
+        const passes = {
+          'en': ('first pass', 'second pass'),
+          'da': ('første passage', 'anden passage'),
+          'de': ('erstes Passieren', 'zweites Passieren'),
+          'fr': ('premier croisement', 'second croisement'),
+          'ja': ('1回目のすれ違い', '2回目のすれ違い'),
+          'nl': ('eerste passage', 'tweede passage'),
+        };
+        expect({
+          for (final l in AppLocalizations.supportedLocales) l.toLanguageTag(),
+        }, passes.keys.toSet());
+        for (final MapEntry(key: tag, value: (first, second))
+            in passes.entries) {
+          final words = await AppLocalizations.delegate.load(Locale(tag));
+          String label(String key, String move) =>
+              figureParamKeyLabel(words, key, moveId: move);
+          expect(label('pass1', 'hey'), first);
+          expect(label('pass2', 'hey'), second);
+          expect(label('who', 'circular_hey'), first);
+          expect(label('who2', 'circular_hey'), second);
+          final shown = [
+            for (final flag in flags)
+              figureParamKeyLabel(
+                words,
+                flag,
+                moveId: 'hey',
+                params: const {'pass1': 'role2s'},
+                dialect: larksRobins,
+              ),
+          ];
+          expect(shown.toSet(), hasLength(4), reason: tag);
+          for (final (i, label) in shown.indexed) {
+            expect(label, contains(i.isEven ? 'robins' : 'larks'), reason: tag);
+          }
+        }
+      },
+    );
   });
 
   group('an English set\'s both-sides switch (#2850)', () {

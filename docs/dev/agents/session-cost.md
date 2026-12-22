@@ -37,8 +37,8 @@ read it, from that point on.
 ### What was measured
 
 Between 2026-07-22 and 2026-08-14, `AGENTS.md` grew from 1,181 bytes to 25,589 —
-21.7×, over thirteen commits, every one of them a net addition and every one
-individually justified. Nothing was budgeted against, so the growth was
+21.7×, over thirteen commits, all but one of them a net addition and every
+one individually justified. Nothing was budgeted against, so the growth was
 invisible. Meanwhile roughly 38% of the file applied only to the merge-owner
 path or to multi-worktree work, and was inert for a typical coding session — but
 still resident in all of them.
@@ -110,8 +110,8 @@ branch's changes route to, and `--all` every gate
 - Start from the repo map, [`docs/dev/README.md`](../README.md): one read
   routinely replaces several broad greps.
 - Do not read a **generated** document when you can read its source. Generated
-  files carry a `<!-- generated-by: ... -->` marker at the top and are listed in
-  the repo map.
+  Markdown carries a `<!-- generated-by: ... -->` marker at the top, and the
+  repo map has a table of the generated files.
 - The large design documents carry a section index at the top. Read the section,
   not the file.
 - **A source file is read once and then re-sent every remaining turn**, so

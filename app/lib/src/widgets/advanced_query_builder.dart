@@ -1334,6 +1334,7 @@ class _ParamDropdown extends StatelessWidget {
       paramKey,
       moveId: figure.move,
       params: figure.params,
+      dialect: dialect,
     );
     // Sized like the section dropdown, and bounded by the line the same way.
     return AppDropdownField<String?>(
@@ -1405,6 +1406,7 @@ class _FlagParamDropdown extends StatelessWidget {
       paramKey,
       moveId: figure.move,
       params: figure.params,
+      dialect: dialect,
     );
     return AppDropdownField<bool?>(
       key: ValueKey('param-${figure.id}-$paramKey'),
@@ -1460,6 +1462,7 @@ class _ParamNotice extends StatelessWidget {
         paramKey,
         moveId: figure.move,
         params: figure.params,
+        dialect: dialect,
       ),
       spec == null
           ? stored

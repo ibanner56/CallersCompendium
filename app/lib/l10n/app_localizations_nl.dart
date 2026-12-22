@@ -11732,33 +11732,39 @@ class AppLocalizationsNl extends AppLocalizations {
   String get figureParamHeyShoulderToStart => 'beginschouder';
 
   @override
-  String get figureParamHeyStartsInCenter => 'begint in het midden';
+  String get figureParamHeyFirstPass => 'eerste passage';
 
   @override
-  String get figureParamHeyStartsOnEnds => 'begint aan de uiteinden';
+  String get figureParamHeySecondPass => 'tweede passage';
 
   @override
   String get figureParamHeyUntilMeeting => 'tot de ontmoeting';
 
   @override
-  String get figureParamHeyRicochetStartersFirst =>
-      'starters ricochet, 1e keer';
+  String figureParamHeyRicochetFirstTime(String dancers) {
+    return '$dancers ricochet, 1e keer';
+  }
 
   @override
-  String get figureParamHeyRicochetOthersFirst => 'anderen ricochet, 1e keer';
+  String figureParamHeyRicochetSecondTime(String dancers) {
+    return '$dancers ricochet, 2e keer';
+  }
 
   @override
-  String get figureParamHeyRicochetStartersSecond =>
-      'starters ricochet, 2e keer';
+  String get figureParamHeyRicochetFirstPairFirstTime =>
+      'eerste tweetal ricochet, 1e keer';
 
   @override
-  String get figureParamHeyRicochetOthersSecond => 'anderen ricochet, 2e keer';
+  String get figureParamHeyRicochetFirstPairSecondTime =>
+      'eerste tweetal ricochet, 2e keer';
 
   @override
-  String get figureParamHeyPassesFirst => 'passeert eerst';
+  String get figureParamHeyRicochetSecondPairFirstTime =>
+      'tweede tweetal ricochet, 1e keer';
 
   @override
-  String get figureParamHeyPassesSecond => 'passeert als tweede';
+  String get figureParamHeyRicochetSecondPairSecondTime =>
+      'tweede tweetal ricochet, 2e keer';
 
   @override
   String get figureParamHeyStarts => 'begint';
