@@ -1,0 +1,9 @@
+{
+  "id": "glossary-library-and-sequence",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "In the guide's Glossary, the Library entry now says what a backup and Device Sync leave out, and the Sequence entry says that an English or square sequence can have a length of its own."
+    ]
+  }
+}

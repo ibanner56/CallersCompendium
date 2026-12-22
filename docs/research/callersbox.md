@@ -104,8 +104,8 @@ B2: (8) Ladies chain to neighbor / (8) Star left 1
   role, `S` shadow, `C1..C3` corners, `O` opposite, `TB` trail buddy, `1`/`2`
   ones/twos, `1CC/2CC` contra corners, `SRN` same-role neighbor. Since
   taxonomy v41 (#2907) `O`/`ON` read as `oppositeNeighbors`, `N5` as
-  `fifthNeighbors`, and `TB` as `trailBuddies` in a four- or three-face-four
-  and `shadows` in any other stated formation.
+  `fifthNeighbors`, and `TB` as `trailBuddies` in a four-face-four or
+  three-face-three and `shadows` in any other stated formation.
 - Operators: `;` then · `,`/`||` while (a literal `while` also appears in
   prose, e.g. `long lines … while N2 neighbor roll away (…)`; the importer reads
   the core+modifier pairings, #1415, and `<role> balance while <move>` as a
