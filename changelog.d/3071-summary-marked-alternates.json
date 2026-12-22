@@ -1,9 +1,0 @@
-{
-  "id": "3071-summary-marked-alternates",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "With Hide alternates in set list on, a program's summary now still shows an alternate you marked performed, since it counts toward calling history. Unmarked alternates stay hidden, and the PDF and exported set lists are unchanged."
-    ]
-  }
-}

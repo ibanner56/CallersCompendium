@@ -1,9 +1,0 @@
-{
-  "id": "a11-delete-confirmation-wording",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "You can now see in Confirm before delete that difficulty levels and swipe deletes skip the optional prompt; Undo and deletion behavior are unchanged."
-    ]
-  }
-}

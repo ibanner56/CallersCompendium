@@ -81,7 +81,7 @@ body:
     attributes:
       label: Beta expectations
       options:
-        - label: I understand this is pre-1.0 software and may have rough edges or change between builds.
+        - label: I understand test builds may have rough edges or change from one to the next.
           required: true
   - type: checkboxes
     id: privacy-ack

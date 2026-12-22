@@ -1,6 +1,6 @@
 # Caller's Compendium
 
-[![Latest release](https://img.shields.io/github/v/release/ibanner56/CallersCompendium?include_prereleases&sort=semver)](https://github.com/ibanner56/CallersCompendium/releases)
+[![Latest release](https://img.shields.io/github/v/release/ibanner56/CallersCompendium?sort=semver)](https://github.com/ibanner56/CallersCompendium/releases)
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20Android%20%7C%20iOS-lightgrey)  
 [![CI](https://github.com/ibanner56/CallersCompendium/actions/workflows/ci.yml/badge.svg)](https://github.com/ibanner56/CallersCompendium/actions/workflows/ci.yml)
@@ -15,12 +15,12 @@ tablet, or phone, with or without an internet connection.
 **[Website](https://callerscompendium.com/)** ·
 **[Download](https://github.com/ibanner56/CallersCompendium/releases)** ·
 **[User Guide](docs/user/README.md)** ·
-**[Join the beta](docs/beta/beta-guide.md)**
+**[Help test](docs/beta/beta-guide.md)**
 
 ## Availability
 
-Caller's Compendium is in **open beta**. The full feature set described below is
-available today, and new releases ship regularly.
+The full feature set described below is available today, and new releases ship
+regularly.
 
 | Platform | How to get it |
 |---|---|
@@ -30,10 +30,10 @@ available today, and new releases ship regularly.
 | Android | Google Play closed test, or a signed `.apk` from the Releases page |
 | iPhone and iPad | TestFlight open beta — [join directly](https://testflight.apple.com/join/REgW311w), no invitation needed |
 
-On the Releases page, choose the newest release and expand its **Assets**. The
-[Installation guide](docs/user/installation.md) explains which file to choose
-for each platform, what to expect the first time you open the app, and how to
-stay up to date.
+On the Releases page, choose the release marked **Latest** and expand its
+**Assets**. The [Installation guide](docs/user/installation.md) explains which
+file to choose for each platform, what to expect the first time you open the
+app, and how to stay up to date.
 
 ## Features
 
@@ -113,14 +113,14 @@ stay up to date.
 | Research | [docs/research/](docs/research/) — including the [accessibility baseline](docs/research/accessibility-baseline.md) |
 | Security | [SECURITY.md](SECURITY.md) — how to report a vulnerability |
 
-## Feedback and the beta program
+## Feedback and testing
 
 If you call dances, your feedback shapes what comes next. The
 [Beta guide](docs/beta/beta-guide.md) explains how to take part, what to try,
 and how to send feedback. Taking part is voluntary, feedback goes through
 GitHub, and the app collects nothing automatically.
 
-- **Join the beta** with the
+- **Become a tester** with the
   [signup form](https://github.com/ibanner56/CallersCompendium/issues/new?template=beta_signup.yml).
 - **Report a problem or suggest an idea** from the
   [issue chooser](https://github.com/ibanner56/CallersCompendium/issues/new/choose),

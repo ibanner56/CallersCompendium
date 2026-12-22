@@ -1,9 +1,0 @@
-{
-  "id": "alt-dance-subtitle",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "The Alternate dance checkbox in the Edit dance slot dialog now reads \"Make an alternate to the row above\" in English, a little shorter than before, and is reworded in every language."
-    ]
-  }
-}
