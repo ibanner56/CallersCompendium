@@ -127,14 +127,17 @@ which a row nobody deleted cannot trigger.
 `permanent: true` parameter to `delete()`/`remove()` on six repositories —
 `settings`, `choreographers`, `published_sources`, `custom_field_defs`,
 `tags` and `venues` — which bypasses the tombstone and removes the row
-outright. `TagRepository.hardDelete` and `DifficultyLevelRepository.hardDelete`
-are batch wrappers over the same hatch. Two of those kinds (`venue`,
-`choreographer`) produce blobs (§4.3). An earlier version of this paragraph
+outright; `UserGlossaryRepository.delete` has since gained one.
+`TagRepository`, `PublishedSourceRepository` and `CustomFieldDefRepository` also
+have a batch `hardDelete` over the same hatch, and
+`DifficultyLevelRepository.hardDelete` is a hatch of its own. Every one of these
+kinds produces blobs (§4.3). An earlier version of this paragraph
 named five repositories and omitted `tags`, which is how that hatch shipped
 from `v0.2.0-beta` with no referential guard at all (issue #1357).
 
 **Retention applies to every cascading hatch, not only to venues.**
-`dance_authors`, `dance_tags`, `dance_sources` and `custom_field_values` are
+`dance_authors`, `dance_interpreters`, `dance_tags`, `dance_sources` and
+`custom_field_values` are
 all `ON DELETE CASCADE`, so erasing a choreographer, tag, published source or
 custom field definition that a **tombstoned** dance still references destroys
 that dance's credit, tag, citation or value, and the dance comes back without
@@ -176,12 +179,11 @@ time was hard-deleted since the scan, and builds again under the lock when one
 was, so a hard delete that lands on either side of the marker leaves a tombstone
 or leaves the record out of the manifest. Its production callers divide in two:
 
-- **Safe by construction** — the editor draft keys (`editor_draft:<id>`,
-  `program_editor_draft:<id>`), which are never published because they carry no
-  `shareable` classification at all (§3.3).
-- **Guarded by the marker** — import undo, on dances, choreographers, programs
-  and venues (`import_pipeline.dart`, `compendium_archive_import.dart`,
-  `callers_companion_usr_import.dart`). `ImportSession` is in memory, so the
+- **Safe by construction** — settings keys with no `shareable` classification,
+  such as the editor draft keys (`editor_draft:<id>`,
+  `program_editor_draft:<id>`), which are never published (§3.3).
+- **Guarded by the marker** — import undo, on every record kind an import can
+  create. `ImportSession` is in memory, so the
   undo window lasts as long as the user leaves the screen open, and a pass can
   land inside it: Device Sync is opt-in, but once it is on, an import's own
   writes arm the debounced post-change pass (§6.12). If a pass has published the
@@ -451,9 +453,9 @@ the "no retirement" rule above stands unchanged.*
 ("Blank on retention too") that the retention purge blanks an expired published
 record as well, as described above.*
 
-`review_queue` requires a new review surface: `import_review_screen.dart`
-reviews dances only. A generic keep-both-or-merge list suffices; no per-kind
-editors are required.
+`review_queue` has a review surface of its own, `sync_review_screen.dart`:
+`import_review_screen.dart` reviews dances only. A generic keep-both-or-merge
+list suffices; no per-kind editors are required.
 
 ### 3.3 Classification dependency
 
@@ -466,14 +468,16 @@ privacy registry (`field_registry.dart`, `settings_registry.dart`).
 
 **`protocolIdentifier` is a fifth `EgressClass`, added by this programme.** It
 covers a value the protocol MUST put on the wire in order to function, and which
-carries no user data by construction: `sync_device_id` is the only such value
-here. It is not `deviceScoped`, because that class means *never transmitted by
+carries no user data by construction: `sync_device_id`, a peer's device id as
+the store lists it (`peer_manifests.peer_id`), and the `ETag` a kept peer
+manifest was served with (`peer_manifests.etag`). It is not `deviceScoped`, because that class means *never transmitted by
 any route* and this one is transmitted on every request; it is not `shareable`,
 because a receiving device that adopted the sender's value would give two
 devices one manifest. A `protocolIdentifier` value MUST:
 
-1. be generated locally from a cryptographically secure source, and derived from
-   no device, user or hardware attribute;
+1. be either random bytes a device minted from a cryptographically secure
+   source, derived from no device, user or hardware attribute, or an opaque
+   validator the server issued, returned only to that server;
 2. never be serialised into a record blob, exactly as the other four
    non-`shareable` classes;
 3. never be **applied** from a received record or envelope — a device's own
@@ -483,6 +487,10 @@ devices one manifest. A `protocolIdentifier` value MUST:
    including logs (§7.3) — for `sync_device_id` that bound is the store's
    lifetime rather than the device's, which the paragraph below states
    plainly because it is weaker than it reads.
+
+*Amended 2026-12-22 (#1757): this definition named `sync_device_id` as the only
+such value, and rule 1 required local generation. The class was widened by the
+maintainer's decision of 2026-10-14, recorded in [sync.md](sync.md).*
 
 Rule 3 is the one no other class expresses. `shareable` permits adoption and
 `deviceScoped` forbids it only by forbidding transmission outright, so a value
@@ -603,7 +611,8 @@ every one of these holds:
 3. `GET /v1/manifests/{self}` succeeds (a `404` means there is nothing to do);
 4. every other listed device's manifest is fetched, well formed, and in the
    store's current epoch; and
-5. **every entry** of this device's server-side manifest — kind, id and hash —
+5. **every entry** of this device's server-side manifest — kind, id and hash,
+   leaving out settings withdrawn from sync (§6.7) —
    is carried with the identical hash by at least one of those manifests
    **whose `writtenAt` is strictly later than this device's own manifest's**.
    Hashes are compared raw, with no alias resolution: that can only make a
@@ -745,16 +754,18 @@ a second store address, if one is ever added, inherits all five instead of
 rediscovering them.
 
 `protocolIdentifier` and `storeAddress` are represented by the Dart
-`EgressClass` enum. Their first registry entries land with **W5**:
-`sync_id` and `sync_device_id` are persisted settings keys, so W5 owns their
-classifications. The store address is persisted locally under that
+`EgressClass` enum. Their first registry entries landed with **W5**:
+`sync_id` and `sync_device_id` are persisted settings keys, classified in
+`settings_registry.dart`. The store address is persisted locally under that
 classification, while the server and any proxy must never retain it
 recoverably.
 
 The serialiser MUST filter by classification; the archive codec does not do this
 and MUST NOT be relied on for it. The registry uses snake_case `table.column`
-and the codec emits bare camelCase, so a generated mapping is required, and it
-MUST be proven by test rather than hand-maintained.
+and the codec emits bare camelCase, so an explicit mapping is required. It is
+declared once, as `syncWireFields` in
+`packages/compendium_core/lib/src/sync/wire_mapping.dart`; the allow-list is
+generated from it; and it MUST be proven by test.
 
 **Keys with no entry.** A `settings` key may be constructed at runtime
 (`editor_draft:<id>`, `program_editor_draft:<id>`), so resolution MUST go
@@ -996,8 +1007,8 @@ someone compares spellings across two call sites. The values MUST be the
 snake_case `table.column` form the classification registry already uses
 (`'choreographers.name'`), not the Dart-side accessor names, since that is the
 form the in-scope column set is defined over — but the point is the shared
-source rather than the choice: §3.3 requires a generated mapping *"proven by
-test rather than hand-maintained"* for the same class of mismatch between
+source rather than the choice: §3.3 requires a mapping declared once and proven
+by test for the same class of mismatch between
 registry and codec spellings, and the same standard applies here. That source
 was built in #1348 as `NormalisationSkipColumn` and the
 `naturalKeyNormalisationColumns` list, declared once beside
@@ -1150,8 +1161,8 @@ that happens at most once per reclassification.
 **The live in-scope set MUST be derived, not enumerated by hand.** Its column
 half is defined as `shareable` string columns that are not record identity, and
 that predicate cannot be read off the classification registry alone:
-`DataClassification` carries `term`, `subject`, `egress` and `note`
-(`DataClassification` in `data_classification.dart`) and no column type, so *string* is a
+`DataClassification` (in `data_classification.dart`) carries `term`, `subject`,
+`egress`, `note`, `isIdentity` and `notInShareFiles`, and no column type, so *string* is a
 fact about the schema rather than about the registry. The set MUST therefore be
 computed by reflecting over the schema's column types intersected with
 `fieldClassifications`, **and with identity columns excluded by reflection
@@ -1202,7 +1213,8 @@ was written the sweep markers sat outside the settings classification ratchet
 `…DoneKey` or `…RequiredKey`), and §3.3's fail-closed rule contained that — an
 unclassified key is treated as `deviceLocal` and never serialised. The ratchet
 has since been widened to any `…Key` declaration and every marker is classified
-`deviceScoped` in `settings_registry.dart`, which §3.3 never serialises either.
+in `settings_registry.dart` as `deviceScoped` or `deviceLocal` (this one is
+`deviceLocal`); §3.3 never serialises either.
 The content here is a list of schema identifiers, which carries no user data in
 any case. The marker is install state, not store state, and is not part of
 §3.2's inventory.
@@ -1248,12 +1260,15 @@ retiring its entry would drop a repair that is still owed and still blocked.
 Only the disappearance of the row itself retires an entry.
 
 **Both the existence check and retry's value read MUST use a lookup that does
-not filter `deleted_at`, and no such lookup exists today.** This is a new query,
-not an existing accessor, and the distinction is the difference between the two
-rules above working and one of them silently destroying repairs. All three
+not filter `deleted_at`.** `_retireMissingNormalisationSkips` and
+`_retryRecordedNaturalKeys` in `repositories.dart` query by id directly for this
+reason. No existing accessor is that lookup, and the distinction is the
+difference between the two
+rules above working and one of them silently destroying repairs. All four
 in-scope repositories expose a `getById` that filters on `deleted_at`
 (`ChoreographerRepository.getById`, `TagRepository.getById`,
-`CustomFieldDefRepository.getById`), and none takes an `includeDeleted`
+`CustomFieldDefRepository.getById`, `DifficultyLevelRepository.getById`), and
+none takes an `includeDeleted`
 parameter. Such a lookup returns `null` for a tombstone *and* for a hard-deleted
 row, so an implementer reaching for the obvious accessor retires exactly the
 entries the rule above forbids retiring — the quiet loss this section is written
@@ -1263,9 +1278,9 @@ recorded row may legitimately be a tombstone, since grouping deliberately
 includes soft-deleted rows.
 
 The trap is sharpened by an inconsistency in the codebase rather than by
-anything in this design: `DanceRepository.getById` *does* take
-`includeDeleted` (`DanceRepository.getById`), so the pattern looks uniform
-from the one place it is implemented and is not. Implementations MUST therefore
+anything in this design: `DanceRepository.getById` and
+`ProgramRepository.getById` *do* take `includeDeleted`, so the pattern looks
+uniform from the places it is implemented and is not. Implementations MUST therefore
 distinguish three outcomes, not two: a live row, a tombstoned row, and no row.
 
 **A later ordinary write to a row whose target is occupied MUST NOT fail, and
@@ -1527,8 +1542,9 @@ reflected, and where it is not, it MUST be declared and tested rather than
 asserted in prose or inferred from a schema that does not carry it.
 
 Two number values that JSON cannot represent MUST be handled rather than
-emitted: a `shareable` float column can hold NaN or ±Infinity — `SQLite` REAL
-admits both — and RFC 8785 has no encoding for either. A record whose canonical
+emitted: a `shareable` number can be NaN or ±Infinity in memory, and a `SQLite`
+REAL column can hold ±Infinity (it stores NaN as NULL), and RFC 8785 has no
+encoding for either. A record whose canonical
 form would require one MUST be treated as malformed and rejected on the terms of
 §6.7, never coerced to `null` or `0`, which would silently alter user data and
 still not converge.
@@ -1735,8 +1751,8 @@ envelope, as every kind's do. Text holds canonical role words, as stored.
 - Names are not natural keys: two entries with one name are two records, so
   neither kind takes part in collision reconciliation (§6.6).
 
-**A device MUST NOT publish a dance whose stored transcription it cannot
-decode.** The body is the archive codec's output restricted to `shareable`
+**A device MUST NOT publish a dance whose stored transcription or tune list it
+cannot decode.** The body is the archive codec's output restricted to `shareable`
 fields, and those two facts do not compose safely here. The archive shape
 carries an undecodable transcription verbatim in `figuresRaw`, beside a
 well-formed empty `figures` array — but `figuresRaw` is **not** a `shareable`
@@ -1745,7 +1761,9 @@ empty `figures` array and nothing else. The marker does not survive the
 projection, so this is not a question of peer vintage: a peer of **any** version
 would receive an empty transcription with no signal that anything was missing,
 and last-writer-wins would replace a transcription it can read with nothing — on
-the strength of a record the sender could not read in the first place.
+the strength of a record the sender could not read in the first place. The same
+holds for an undecodable tune list, which the archive carries in `tunesRaw`
+beside an empty `tunes` (#1391).
 
 Withholding is strictly conservative. A record never published cannot overwrite
 anything, the peer keeps what it has, and the local bytes are untouched. The
@@ -1756,7 +1774,7 @@ faithfully carry.
 The archive envelope's own version ledger — including the version that records
 `figuresRaw`, stamped only on an archive that actually carries one — lives with
 the archive codec and is deliberately not restated here. The only part that
-binds sync is that the key never reaches the wire.
+binds sync is that neither key ever reaches the wire.
 
 ### 4.4 Settings records
 
@@ -1855,8 +1873,12 @@ waiting per store.
 (`packages/compendium_core/lib/src/util/text_sanitizer.dart`) removes characters
 that are invisible, that reorder surrounding text, or that have no valid UTF-8
 encoding: unpaired surrogates, C0/C1 controls and `DEL`, the bidi marks and
-embedding controls, `U+200B` ZWSP, `U+2028`/`U+2029`, the word-joiner block, the
-Arabic letter mark and the Mongolian vowel separator. It deliberately keeps
+embedding controls, `U+200B` ZWSP, `U+2028`/`U+2029`, the word-joiner block
+through `U+206F`, the Arabic letter mark, the Mongolian vowel separator,
+`U+FEFF`, the interlinear annotation controls (`U+FFF9`–`U+FFFB`), the
+noncharacters, the tag block (`U+E0000`–`U+E007F`) and the script-specific
+format controls. `_isDisallowed` in that file is the authoritative set. It
+deliberately keeps
 `U+200C`/`U+200D`, which are shaping controls with no spoofing role.
 
 **Sanitisation applies to every write path, on exactly the terms §4.1 sets for
@@ -1902,8 +1924,8 @@ content-bearing text breaks
 "the hash identifies the content": it stores bytes whose hash is not the one the
 sender's manifest advertised, so under §6.3 step 9 **neither** device's baseline
 ever advances, both then read `changed`/`changed`, and because the receiver
-copies the envelope's `updatedAt` the tie is equal and §6.3 declines to resolve
-it. The result is not a bad pass; it is a conflict raised on both devices on
+copies the envelope's `updatedAt` the tie is equal and §6.3 does not resolve
+it on its own. The result is not a bad pass; it is a conflict raised on both devices on
 every pass, forever, triggered by a user pasting a zero-width space from a web
 page. Sanitising *inbound* is a no-op against a conforming peer for the same
 reason NFC is — the sender already ran it, and the function returns its input
@@ -2822,10 +2844,12 @@ An unconfigured app MUST make no sync-related network call. It gets its own
 top-level Settings blade.
 
 Every settings key Device Sync introduces is `deviceScoped` and MUST NOT sync,
-with two exceptions: `sync_device_id` is `protocolIdentifier` and `sync_id` is
-`storeAddress` (§3.3). Both travel on every request and MUST NEVER be
-applied from a peer. Neither exception widens what a *record* may carry: both
-are forbidden from every blob, and a blanket rule that omitted them would
+with three exceptions. `sync_device_id` is `protocolIdentifier` and `sync_id` is
+`storeAddress` (§3.3); `sync_capabilities:<deviceId>` is `shareable` and does
+sync, because telling the other devices is its purpose (§6.15). The first two
+travel on every request and MUST NEVER be
+applied from a peer. Neither of those two widens what a *record* may carry: both
+settings are forbidden from every blob, and a blanket rule that omitted them would
 classify the store address as never-transmittable while the protocol
 requires it on every request.
 
@@ -2840,8 +2864,9 @@ This does **not** follow from the classifications above, and MUST NOT be
 justified that way. The backup filter is not derived from `EgressClass` and
 #923 ruled that it should not be, so "not `shareable`, therefore not in a
 backup" is not a rule this codebase enforces. `deviceLocal` explicitly permits
-a user-controlled local backup, while the exact settings that remain
-`deviceScoped` (`window_frame` and `last_backup_at`) are denylisted. The
+a user-controlled local backup, while the settings classified `deviceScoped`
+(`window_frame`, `last_backup_at` and the one-time migration markers among them)
+are denylisted by name or prefix. The
 protocol's backup exclusions therefore remain key-specific: a newly introduced
 sync setting must be added explicitly rather than relying on its classification.
 A restored `sync_enabled` contradicts the first paragraph of this section,
@@ -2949,7 +2974,7 @@ republishes, which is an ordinary upload and needs no special path.
    nothing: it uploads blobs at step 4 and writes no manifest, so the
    attach-only upload MUST NOT mark `published_records`. Until §6.3's final
    snapshot is protected before its blob negotiation and its step 8 manifest
-   runs, this device is absent from §7.1's `devices` list, no peer can see any
+   runs, this device is absent from §5.2's `devices` list, no peer can see any
    record it holds, and by §7.3 the blobs it just uploaded are unreferenced
    and become collectable once the grace window elapses. A device attaching to
    an empty store — the shape on first attach, and again after a user confirms
@@ -3060,16 +3085,17 @@ republishes, which is an ordinary upload and needs no special path.
 
    A quarantined record MUST be excluded from this table entirely.
 
-   The last row exists because the two preceding ones are otherwise both
+   The absent-from-baseline on **both** sides row exists because the two rows
+   before it are otherwise both
    satisfied by a record absent from the baseline and present on **both** sides,
    which would make the table say "upload" and "download" for one case and let
    two conforming implementations diverge permanently. It is not an edge case.
    §4.4 makes the settings key the record `id`, so it is a natural key rather
    than a UUID: two attached devices that each set the same shareable preference
-   before the next pass reach exactly this state, and 64 settings keys are
-   `shareable` (exact keys in `settingsClassifications` whose egress is
-   `shareable`, counted 2026-10-15), as are three prefix entries,
-   `program_template:`, `saved_search:` and `sync_capabilities:` (§6.15).
+   before the next pass reach exactly this state, and any `shareable` settings
+   key can: the exact keys `settingsClassifications` marks `shareable`, and those
+   under the prefixes `program_template:`, `saved_search:` and
+   `sync_capabilities:` (§6.15).
    Records with UUID ids reach it too, because archive
    import preserves ids, so two devices importing one bundle and then editing it
    locally collide on the same id.
@@ -3123,8 +3149,8 @@ republishes, which is an ordinary upload and needs no special path.
    That is the convergent rule the ruling above forbids, applied only where
    choosing is arbitrary because nothing the user could weigh differs. The
    exception is not part of that ruling: it was requested in
-   [PR #1729](https://github.com/ibanner56/CallersCompendium/pull/1729)
-   (2026-10-11), and is the owner's to keep or reverse there.
+   [PR #1729](https://github.com/ibanner56/CallersCompendium/pull/1729), merged
+   2026-10-11.
    Dances are also compared **as this device would store them** before the
    choice is put to the user: each tied copy's `figures` read as a save on
    this build stores them (`danceFiguresJsonAsStored` in
@@ -3185,7 +3211,8 @@ republishes, which is an ordinary upload and needs no special path.
    reported, never applied under either identity. Hash verification alone does
    not establish this: the hash proves the bytes are the bytes that were
    uploaded, and says nothing about *which* record the manifest claimed they
-   were. A manifest is peer-supplied, and §9 of the ADR makes two people
+   were. A manifest is peer-supplied, and ADR-004 (*Harder, and knowingly
+   accepted*, "Sharing is not collaboration") makes two people
    sharing one sync ID an accepted configuration, so a manifest that files
    record `Y`'s blob under record `X` is reachable without positing a hostile
    peer at all — a partially-applied restore is enough. Applying it under the
@@ -3394,9 +3421,9 @@ its having won existence. Doing so silently discards a newer edit whenever the
 peer that most recently revived a record is not the peer that most recently
 edited it, which with N peers is the ordinary case rather than the exotic one.
 
-**Equal `existenceAt` is resolved silently, and that is the one place this
-design chooses a winner without reporting it.** A conflicting `updatedAt` is
-reported as bilateral divergence; existence is not, because a tie here has to
+**Equal `existenceAt` is resolved silently.** An equal `updatedAt` between
+differing live bodies is queued for the user's choice, unless they differ in
+nothing the user is shown (§6.3); existence is not, because a tie here has to
 resolve somewhere and deletions are sticky. The exposure is narrowed by the
 causal stamp — a device reviving a record it received as a tombstone stamps
 above that tombstone by construction, so it cannot tie with it — leaving only
@@ -3520,7 +3547,8 @@ satisfies **both** of the following.
 2. **Divergence-surfacing.** It MUST be row-local, *or* every way in which its
    output can depend on rows other than the one being written MUST be
    enumerated in this specification, and each such dependency MUST produce
-   divergence that is **reported** under §6.3 and never silently resolved.
+   divergence that **surfaces** under §6.3 — as a choice queued for the user or,
+   between tombstones, a report — unless it differs in nothing the user is shown.
 
 Condition 1 alone was the original formulation and it was **wrong**, because it
 was written as "consults no state outside the row" — which §4.1's own collision
@@ -3543,7 +3571,7 @@ edited.
 operations in this specification that qualify. Both are covered by the same
 proof: they share one cross-row dependency, the `UNIQUE` collision skip
 enumerated there, and either one's divergence surfaces as an equal-`updatedAt`
-`changed`/`changed` report under §6.3. Retry is named explicitly because §4.1
+`changed`/`changed` tie under §6.3. Retry is named explicitly because §4.1
 attaches the rewrite obligation to *any* pass that writes, retry included, and
 because retry is the pass that runs indefinitely rather than once — so an
 exception naming only the one-time pass would leave the recurring writer both
@@ -3560,7 +3588,7 @@ per operation, and the proof MUST cover both conditions:
 - For condition 2, the operation is run over **two different databases that
   contain the same row** — one where the enumerated cross-row dependency is
   triggered and one where it is not — and either the row's output is identical
-  in both, or the resulting difference is shown to surface as a §6.3 report.
+  in both, or the resulting difference is shown to surface as a §6.3 tie.
 
 The second half is not optional padding. A same-input-twice test is satisfied by
 any deterministic operation, including one that reads every other row in the
@@ -4090,7 +4118,7 @@ a snippet by its figure signature). Snippet libraries are first read as the
 library loads them, so a version saved under an older signature scheme is
 migrated to the current one before matching, and the combination is written at
 the current scheme; the alternatives either library retained for a signature
-are all kept. Where both hold an entry with different contents, the user
+are kept, up to the 32 a library holds for one signature. Where both hold an entry with different contents, the user
 chooses that entry's version; none is preselected. The combined value is
 written exactly as a kept version is. A combination holding
 more entries than its library keeps (128 dialects, 500 shorthands, 2000
@@ -4487,7 +4515,8 @@ rows, filtered at query time, because the full rebuild indexes them too.
 
 **Hostile input.** Per-record decode MUST catch `Error` as well as `Exception`;
 `PartialDate.parse` throws `ArgumentError` for a well-shaped invalid date. Text
-from a peer MUST pass through `sanitizeImportedText`.
+from a peer that is not already in the stored form §4.6 defines MUST be refused,
+not repaired (§6.9).
 
 ### 6.8 Deletion and pending tombstones
 
@@ -4596,7 +4625,7 @@ device can land holding a record that cites a tombstone.
 ### 6.9 Quarantine and repair
 
 **Inbound rejection.** A blob whose `existenceAt` **or** `updatedAt` exceeds
-`localNow + 24h` MUST be refused as malformed and reported: one record skipped,
+`localNow + 24h` MUST be refused and reported (as quarantined, not malformed): one record skipped,
 batch intact, local state unchanged. Values MUST NOT be clamped. A rejected hash
 is reported once per session (in memory).
 
@@ -4886,8 +4915,8 @@ at exactly this section**: an ingest-only rule would leave both sides of a
 fresh-attach comparison un-normalised, because at fresh attach neither library
 has been through a sync path. This divergence was live in shipped import dedupe
 independently of sync — filed as #1021, fixed by #1024, which normalises inside
-the fold. That repair is on the **comparison** only; stored values are still
-un-normalised, which is what §4.1's one-time pass exists to fix.
+the fold. That repair is on the **comparison** only; stored values
+are §4.1's one-time pass's to normalise, which has since shipped.
 
 The definition is normative, and given by reference to real code rather than as
 a restatement, because an earlier draft of this paragraph *did* restate it — as
@@ -4976,6 +5005,8 @@ ADR-004 itself uses. Roughly 93% of that is `DedupeIndex.fuzzyMatches`
 re-normalizing every indexed title and author set on every call — n² times
 across a sweep rather than n — so removing that repetition would bring 11 500
 dances to about 70 seconds. Still quadratic, still inside the transaction.
+(#1559 has since removed it, on 2026-10-03: `DedupeIndex` normalizes each entry
+once, at construction. The times above are those of the code as measured.)
 
 The queue volume is the other half. **The 17 112 figure above overstates a real
 library and should not be quoted as a prediction**: the corpus generator
@@ -5038,13 +5069,13 @@ tombstone.
 not at the time of the restore. Call that time *T*.
 
 - Every record the restore writes whose backed-up form carries no `updatedAt`
-  — the reference kinds, settings, glossary entries and figure notes — MUST
-  take *T* as its `updatedAt`. A record whose backed-up form carries its own
+  — the reference kinds, settings, glossary entries, figure notes and event
+  rules — MUST take *T* as its `updatedAt`. A record whose backed-up form carries its own
   (a dance, a program) keeps it.
 - A record the restore creates, revives or deletes MUST take *T* as its
   `existenceAt` (and, for a deletion, its `deletedAt`), including a setting,
   glossary entry or figure note that the backup does not hold and the restore
-  therefore deletes. This stamp is **not** causal: it MAY be lower than the
+  therefore deletes, and an event rule whose saved search it removes. This stamp is **not** causal: it MAY be lower than the
   value the row held before, which is what lets a peer's later deletion or
   revival win. Two exceptions keep the causal floor. A tombstoned tag the
   restore writes and then deletes takes *T* plus one tick. A merge restore's
@@ -5062,7 +5093,7 @@ future-dated backup can neither outrank edits made after the restore nor be
 refused by peers under §6.9. A backup that records no creation time is
 stamped at the Unix epoch, so every peer's copy wins. A part of the restore
 that runs again on its own afterwards (the reference client's retry of the
-settings, glossary and figure-note step) MUST drop the baseline again and be
+settings, glossary, figure-note and event-rule step) MUST drop the baseline again and be
 serialized with Device Sync as the restore is: a pass may have run in between,
 and against its baseline the backup-dated writes would read as local changes
 that every peer refuses. A client that offers a
@@ -5992,7 +6023,7 @@ behaviour of at least one common proxy violates it.
 | # | Requirement | Why it is not automatic |
 | --- | --- | --- |
 | 1 | The `Authorization` request header MUST reach the server unmodified. | It carries the sync ID (§5.1). A proxy that consumes it makes every request `401`. Apache needs `CGIPassAuth On` if the server is ever fronted by CGI/FPM. |
-| 2 | Request bodies MUST be permitted to at least the manifest limit in §5.4 (16 MB). | Defaults are wrong in opposite directions: nginx's `client_max_body_size` is 1 MB and rejects valid manifests; Apache's `LimitRequestBody` is unlimited and enforces nothing. Set it explicitly. |
+| 2 | Request bodies MUST be permitted to at least the manifest limit in §5.4 (16 MB). | Defaults are wrong in opposite directions: nginx's `client_max_body_size` is 1 MB and rejects valid manifests; Apache's `LimitRequestBody` defaults to 1 GiB (unlimited before 2.4.54), far above any limit here. Set it explicitly. |
 | 3 | The proxy MUST NOT decompress request bodies. | §4 puts the decompression limit on the receiver, enforced streaming-abort style. Inflating at the proxy moves a security control to a component that does not implement it. |
 | 4 | The sync ID MUST NOT be written to any log. | Common log formats omit headers, so this holds by default and is lost the moment someone adds `%{Authorization}i` or `$http_authorization` to a debug format. §5.1 keeps the ID out of URLs for the same reason. |
 | 5 | The public listener MUST NOT serve `/v1` over plaintext HTTP. A plaintext request to `/v1` MUST be **refused**, never proxied and never redirected; other paths MAY redirect. The `https` origin SHOULD send `Strict-Transport-Security` with a `max-age` of at least six months, as browser-only defence in depth. | A vhost that owns `:80` for ACME HTTP-01 (which the reference deployment does — see ADR-004) will serve whatever its configuration reaches, and a `ProxyPass` written outside a vhost, or copied into both, silently exposes the API on both ports. Nothing in the response distinguishes the two. |
@@ -6067,7 +6098,7 @@ HSTS store and performs no `http`→`https` upgrade, and `curl` honours HSTS onl
 when given an explicit `--hsts` file. So of the non-conforming callers
 enumerated above, the header reaches none of them; it is worth sending for the
 human who pastes the origin into a browser, and it MUST NOT be counted as part
-of the guarantee that the other four requirements provide.
+of the guarantee that the six requirements above provide.
 
 This binds the deployment this project operates. It cannot bind a self-hoster
 who reconfigures their own proxy, and no client-side rule can detect that they
@@ -6117,8 +6148,9 @@ containing `password` estimates 3 × 12.93 + 0 = 38.78 bits and a draw containin
 two of the five estimates at most 38.61 — both under the advisory floor — so a
 generator that re-rolls anything it would itself have to warn about will
 sometimes discard a structurally valid draw. This is accepted. Each of the five
-is drawn with probability ≈ 1/7776 per word, so the deviation from a uniform
-draw is bounded well under 0.1% of the output space, and the alternative is a
+is drawn with probability ≈ 1/7776 per word. A draw that repeats a word is
+discarded too, because a repeat scores nothing and three distinct words estimate
+38.78 bits. Together that is about 0.13% of draws, and the alternative is a
 generator that hands the user a phrase and immediately warns about it. The
 advisory floor applies to generated and typed phrases alike, which is what makes
 the re-roll coherent rather than a special case.
@@ -6423,10 +6455,10 @@ mutations is an improvement to this section, not a change to it.
 
 This list is scoped to the rules **this document** states normatively, and it is
 the completion bar for an implementation built from this document alone.
-[sync.md §Testing](sync.md) is a superset: it carries the same tests annotated
-with the reasoning behind each, plus cases that follow from the rationale rather
-than from a MUST here. An implementer who satisfies §9 is conforming; one who
-also reads sync.md will write more tests, not different ones. Where the two ever
+[sync.md §Testing](sync.md) overlaps it: it annotates many of these tests with
+the reasoning behind each, and adds cases that follow from the rationale rather
+than from a MUST here. It is not kept in step, and vectors added here since are
+not all there. An implementer who satisfies §9 is conforming. Where the two ever
 disagree, this section is what conformance is measured against.
 
 **Wire format.** Canonical-JSON goldens (two devices, byte-identical);
@@ -6473,7 +6505,7 @@ create a third row already holding the target in NFC, rename one member, then
 re-open: the survivor is a singleton by grouping and the retry raises against
 the third row, breaking totality at retry time). **An entry whose row is
 hard-deleted is retired, and one whose row is soft-deleted is not** (mutations:
-read existence through an accessor that filters `deleted_at`, as all three
+read existence through an accessor that filters `deleted_at`, as all four
 in-scope repositories' `getById` do — a tombstone is then indistinguishable
 from a deleted row, so an owed and still-blocked repair is dropped; retire on
 neither — retry has no stored value to re-derive from, and the entry
@@ -6654,7 +6686,8 @@ is caught only when a screen misbehaves. It has already decayed once — issue
 #1016, where `VenueRepository.externalIdToVenueId` resolved an archive re-import
 onto a tombstoned venue while the sibling `listAllIds` on the same class
 filtered correctly, so a program was written referencing a tombstone with no
-error. #1018 fixed that read; nothing yet stops the next one. Under sync that
+error. #1018 fixed that read, and `tools/ci/check_sync_invariants.py` (#1118)
+fails the build on another, for the parent tables it lists. Under sync that
 program publishes while its venue publishes as deleted. The mutation the test
 must catch is dropping the `deleted_at` predicate from any one such read.
 
@@ -6747,9 +6780,9 @@ device into the sender's store and gives two devices one manifest).
 **Classification.** Allow-list bijection over real `encodeArchive`-shaped
 output, never a hand-written key string. `deviceLocal` never serialised —
 property test over the registry, and it MUST NOT be allowed to become vacuous.
-Inbound apply preserves device-local columns. Inbound apply rejects present
-non-shareable keys, using the **wire** spelling. A peer cannot push a
-`deviceScoped` setting. **A `protocolIdentifier` value is never adopted**: a
+Inbound apply preserves device-local columns. Inbound apply never applies a
+present non-shareable key, matched by its **wire** spelling; it is kept aside
+(§6.7). A peer cannot push a `deviceScoped` setting. **A `protocolIdentifier` value is never adopted**: a
 manifest or settings record naming a `sync_device_id` other than this device's
 leaves the local identifier unchanged, asserted by reading it back after apply
 (mutation: treat `protocolIdentifier` as `shareable` on the inbound side, which
@@ -6886,8 +6919,8 @@ A blob this device holds locally but does not publish — an import
 `sync_exclude_imports` keeps back, the live row behind a pending tombstone — is
 not downloaded (mutation: take only the publication's hashes as held).
 
-**Detach clean-up (§3.3).** Removes this device's manifest when every entry is
-carried with the identical hash by some peer written later; keeps it when the
+**Detach clean-up (§3.3).** Removes this device's manifest when every entry
+(settings withdrawn from sync aside) is carried with the identical hash by some peer written later; keeps it when the
 only carrier was written earlier, such as this device's own leftover manifest
 (mutation: drop the `writtenAt` floor), and when it was written in the same
 second (mutation: accept an equal `writtenAt`); keeps it when one entry is carried
@@ -6910,7 +6943,7 @@ choice rather than swallowed, and stays queued across the next steady pass
 keeps local is indistinguishable from the rule). Fresh attach stays referentially closed across
 a pending hold. Three-peer fresh attach (deleter, pending holder, stale peer). A
 restore converges rather than diverging. **An attach publishes**: after
-attaching to an empty store, this device appears in §7.1's `devices` list and a
+attaching to an empty store, this device appears in §5.2's `devices` list and a
 second device attaching afterwards receives its records (mutation: end attach at
 step 6 — every merge, union and dedupe test still passes, because each of them
 inspects local state and the defect is that nothing was ever exposed). The pass
@@ -7323,8 +7356,8 @@ The following are recorded as known and are not specified here:
   The residual risk rests on identifier entropy alone and is borne by the user
   who dismissed the warning; §5.4's limits do not bound it, because a refused
   guess remains an answered one. At the ~2⁴⁰ bottom of the warned range that is
-  on the order of one expected finding per year against 500 stores from a
-  hundred attacking addresses, and ten times that from a thousand. Generated
+  about seven expected findings per year against 500 stores from a
+  hundred attacking addresses, and about seventy from a thousand (§8). Generated
   IDs, which is the default, are unaffected at ~2⁵².
 - Equal `updatedAt` with differing bodies does not converge on its own on the
   paths that compare one record against its own counterpart (§6.2 step 5,
@@ -7364,9 +7397,12 @@ The following are recorded as known and are not specified here:
 - Pepper rotation is impossible for inactive stores as specified.
 - The `T₀` backfill is per-device and can resurrect some pre-migration
   deletions; accepted for beta.
-- Alerting, retention proof, break-glass authorisation and lost-ID support are
-  operational prerequisites of shipping, not of implementation.
-- A privacy-policy amendment is a blocking prerequisite of shipping.
+- Alerting, retention proof, break-glass authorisation and lost-ID support were
+  operational prerequisites of shipping, not of implementation. The procedures
+  are in `docs/dev/athenaeum-operations.md`, and W16 exercised each of them
+  (`.github/tracking/adr-004/evidence/W16.md`).
+- A privacy-policy amendment was a blocking prerequisite of shipping, and is
+  done (#1115, #1330).
 - **Pinning a self-hosted server's certificate on first use.** Self-hosting
   requires a publicly-trusted certificate on a routable name whenever the sync
   set contains a phone (§5), which is most of them, and that is a real cost

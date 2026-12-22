@@ -437,6 +437,11 @@ reappear from any peer that still held it. A device that has not synced for a
 month must never conclude that records missing from a sibling's manifest were
 deleted.
 
+> **Amended 2026-12-22 (#1221).** The sync migration (schema v25) converted
+> six kinds, not seven: settings, choreographers, tags, published sources,
+> custom-field definitions and venues. Difficulty levels were added later, in
+> v34, with `deletedAt` already in place (sync-spec §3.1).
+
 ### Record model: nine first-class kinds
 
 Every persisted entity is a **first-class synced record** with its own blob:
@@ -458,6 +463,11 @@ time.
 > bodies have a codec of their own rather than the archive's shape; an entry's
 > kind and payload travel as the stored text, so sync keeps and shares back
 > unchanged an entry a build cannot read (sync-spec §4.3).
+>
+> **Amended 2026-12-22 (#2340).** A twelfth kind joined on 2026-11-24:
+> `eventRule`, the caller's event rules. The archive does not carry it either,
+> so it too has its own body codec, and it waits behind the `eventRules.v1`
+> capability (sync-spec §4.3, §6.15).
 
 An earlier revision of this ADR narrowed sync to three kinds and had the other
 five ride inline as content. That was withdrawn, and the reasoning is recorded
@@ -937,6 +947,10 @@ requirements, not deployment taste, and each has a concrete failure mode:
   wrong here: nginx's `client_max_body_size` is 1 MB and would reject valid
   manifests, while Apache's `LimitRequestBody` is unlimited and would enforce
   nothing. Set it explicitly either way.
+
+  > **Amended 2026-12-22.** Apache's default has been 1 GiB since 2.4.54 and
+  > was unlimited before that. Either is far above the cap, so the instruction
+  > stands.
 
 - **The proxy must not decompress request bodies.** The decompression-bomb
   limit — 10× compressed, 32 MB cap, enforced streaming-abort style — lives
@@ -1489,6 +1503,11 @@ makes self-hosting materially harder, which constraint 4 forbids.
   made its blobs refused everywhere while the device itself was told nothing. A
   device therefore also reports when its own values sit far above every peer's.
 
+  > **Amended 2026-12-22.** The detector is not a comparison of values
+  > (sync-spec §6.9, as amended 2026-10-02). A device reports, peer by peer, a
+  > peer that has published at least twice since a record was published here and
+  > still does not carry it.
+
   All three stay contained to the affected device, none can silently reverse
   another device's work, and each is now surfaced on the device whose clock is
   wrong rather than on the peers that cannot fix it. The only real remedy is the
@@ -1531,6 +1550,11 @@ makes self-hosting materially harder, which constraint 4 forbids.
   which it does only when every entry is already carried, at the identical
   hash, by another device's manifest (spec §3.3) — so either way some manifest
   still names the record.
+
+  > **Amended 2026-12-22.** What it records is that a record was selected for
+  > publication, not that bytes left this device. It is written before any
+  > upload, so a pass that then fails can mark a record no peer can fetch; that
+  > over-mark is deliberate (sync-spec §3.2).
 
   A device holding a deletion pending advertises the entity as a **tombstone**
   rather than omitting it. Omitting it stops the resurrection but leaves the
@@ -1596,6 +1620,10 @@ makes self-hosting materially harder, which constraint 4 forbids.
   > **Amended 2026-10-16.** A sixth joins them: `user_figure_shorthands`, the
   > user's shorthands for their own new figures (#1023), compared and combined
   > the same way.
+  >
+  > **Amended 2026-12-22 (#2248).** Two more joined on 2026-11-19, making
+  > eight: `custom_dialects_ecd` and `custom_dialects_square`, the dialect
+  > libraries for English country dance and for squares.
 - **Re-attaching to the same store can leave the previous attachment behind
   as an inactive device.** Because each attachment has its own device ID, an
   old manifest left on the server stays under the old identifier. It shows
@@ -1701,6 +1729,14 @@ makes self-hosting materially harder, which constraint 4 forbids.
   union is additive and no tombstone survives anywhere to contradict it. There is
   no fix inside this design that does not amount to unbounded tombstone
   retention.
+
+  > **Amended 2026-12-22 (#2053, #2061).** No longer true of a record that has
+  > been published. By the maintainer's decision of 2026-10-30 its deletion
+  > record is kept: when it expires, or the user deletes it permanently, its
+  > content is blanked and the tombstone stays published (sync-spec §3.2). A
+  > device returning after a long absence meets that tombstone at its fresh
+  > attach. A deletion can now come back only if no device still attached holds
+  > its tombstone.
 - **The operator can read a store if they choose to.** The design exposes only
   sizes, device counts and activity timestamps, but content is plaintext, so
   access is a matter of policy rather than capability. A break-glass path for
