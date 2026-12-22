@@ -4230,6 +4230,12 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
         ? entries.sublist(inlineCount)
         : const <MapEntry<String, ParamSpec>>[];
 
+    // What the figure's line reads, for the labels that name another field's
+    // value: a param the figure leaves out is the one its line shows.
+    final labelParams = widget.taxonomy.effectiveParams(
+      Figure(move: draft.move!, params: draft.params),
+    );
+
     Widget paramWrap(List<MapEntry<String, ParamSpec>> items) => Wrap(
       spacing: 12,
       runSpacing: 8,
@@ -4244,7 +4250,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             mixer: widget.mixer,
             formationShape: widget.formationShape,
             moveId: draft.move,
-            params: draft.params,
+            params: labelParams,
             fractionAmountFollows: true,
             // An omitted param shows what the figure's own id means by it: a
             // `pass_by`'s `who` is neighbors, its target's unstated (v40).
@@ -5075,6 +5081,11 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
         )
         .toList(growable: false);
     if (entries.isEmpty) return const SizedBox.shrink();
+    // What the figure's line reads, for the labels that name another field's
+    // value: a param the figure leaves out is the one its line shows.
+    final labelParams = widget.taxonomy.effectiveParams(
+      Figure(move: draft.move!, params: draft.params),
+    );
     final fields = Wrap(
       spacing: 12,
       runSpacing: 8,
@@ -5089,7 +5100,7 @@ class _MeanwhileSideEditorState extends State<_MeanwhileSideEditor> {
             mixer: widget.mixer,
             formationShape: widget.formationShape,
             moveId: draft.move,
-            params: draft.params,
+            params: labelParams,
             fractionAmountFollows: true,
             value: isStep && entry.key == 'beats'
                 ? _shownStepBeats(context, entry.value)

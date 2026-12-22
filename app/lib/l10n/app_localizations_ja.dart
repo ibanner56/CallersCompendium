@@ -11188,31 +11188,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String get figureParamHeyShoulderToStart => '最初に合わせる肩';
 
   @override
-  String get figureParamHeyStartsInCenter => '中央から始める人';
+  String get figureParamHeyFirstPass => '1回目のすれ違い';
 
   @override
-  String get figureParamHeyStartsOnEnds => '端から始める人';
+  String get figureParamHeySecondPass => '2回目のすれ違い';
 
   @override
   String get figureParamHeyUntilMeeting => '出会うまで';
 
   @override
-  String get figureParamHeyRicochetStartersFirst => '始める人のリコシェ（1回目）';
+  String figureParamHeyRicochetFirstTime(String dancers) {
+    return '$dancersのリコシェ（1回目）';
+  }
 
   @override
-  String get figureParamHeyRicochetOthersFirst => 'ほかの人のリコシェ（1回目）';
+  String figureParamHeyRicochetSecondTime(String dancers) {
+    return '$dancersのリコシェ（2回目）';
+  }
 
   @override
-  String get figureParamHeyRicochetStartersSecond => '始める人のリコシェ（2回目）';
+  String get figureParamHeyRicochetFirstPairFirstTime => '最初のペアのリコシェ（1回目）';
 
   @override
-  String get figureParamHeyRicochetOthersSecond => 'ほかの人のリコシェ（2回目）';
+  String get figureParamHeyRicochetFirstPairSecondTime => '最初のペアのリコシェ（2回目）';
 
   @override
-  String get figureParamHeyPassesFirst => '最初にすれ違う人';
+  String get figureParamHeyRicochetSecondPairFirstTime => '2番目のペアのリコシェ（1回目）';
 
   @override
-  String get figureParamHeyPassesSecond => '2番目にすれ違う人';
+  String get figureParamHeyRicochetSecondPairSecondTime => '2番目のペアのリコシェ（2回目）';
 
   @override
   String get figureParamHeyStarts => '始める人';
