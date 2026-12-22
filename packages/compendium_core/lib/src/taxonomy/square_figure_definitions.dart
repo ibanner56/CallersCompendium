@@ -297,7 +297,7 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
   'sq_allemande_left': FigureDefinition(
     definition: 'A hand turn by the left, most often with the corner.',
     description:
-        'Two dancers join left hands, or left forearms in modern western dancing, and walk forward around each other. The call names who turns whom and how far. It usually fills 8 beats, and a half turn can take as few as 4.',
+        'Two dancers join left hands, or left forearms in modern western dancing, and turn each other around, both walking forward. The call names who turns whom and how far. It usually fills 8 beats, and a half turn can take as few as 4.',
   ),
   // MS "Arm Turn Family", b. Allemande Left / Allemande Right; MS Timing
   // (as allemande left).
@@ -306,7 +306,7 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
   'sq_allemande_right': FigureDefinition(
     definition: 'A hand turn by the right.',
     description:
-        'Two dancers join right hands, or right forearms in modern western dancing, and walk forward around each other. It often comes straight after an allemande left, as a turn with the partner. The call names who turns whom and how far. It usually fills 8 beats, and a half turn can take as few as 4.',
+        'Two dancers join right hands, or right forearms in modern western dancing, and turn each other around, both walking forward. It often comes straight after an allemande left, as a turn with the partner. The call names who turns whom and how far. It usually fills 8 beats, and a half turn can take as few as 4.',
   ),
   // Plus Definitions (25 August 2026) "See Saw"; Plus Timing (8); MS
   // "Dosado", comments (a dosado that starts by the left is a "Left
