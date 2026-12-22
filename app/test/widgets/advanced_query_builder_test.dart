@@ -1273,6 +1273,25 @@ void _paramChoiceTests() {
       },
     );
 
+    testWidgets('a hey\'s ricochet filters name the dancers once the row\'s '
+        'passes settle them (#3199)', (tester) async {
+      final settled = BuilderFigure(move: 'hey')..params['pass1'] = 'role1s';
+      final open = BuilderFigure(move: 'hey');
+      await _pump(
+        tester,
+        root: BuilderGroup(
+          children: [BuilderThen(before: settled, after: open)],
+        ),
+        dialect: Dialect.larksRobins,
+      );
+      Finder any(BuilderFigure figure, String dancers) => find.descendant(
+        of: find.byKey(ValueKey('param-${figure.id}-rico1')),
+        matching: find.text('Any $dancers, 1st time'),
+      );
+      expect(any(settled, 'larks ricochet'), findsOneWidget);
+      expect(any(open, 'first pair ricochets'), findsOneWidget);
+    });
+
     testWidgets('changed by #741: structural vocabulary is humanized too', (
       tester,
     ) async {

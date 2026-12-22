@@ -212,7 +212,8 @@ class MatrixColumnEditor extends StatelessWidget {
   Future<void> _addParameterized(BuildContext context) async {
     final draft = await showDialog<_ParameterizedColumnDraft>(
       context: context,
-      builder: (context) => _ParameterizedColumnDialog(taxonomy: _taxonomy),
+      builder: (context) =>
+          _ParameterizedColumnDialog(taxonomy: _taxonomy, dialect: dialect),
       animationStyle: AppMotion.styleFor(context),
     );
     if (draft == null) return;
@@ -235,7 +236,8 @@ class MatrixColumnEditor extends StatelessWidget {
   Future<void> _addCompound(BuildContext context) async {
     final draft = await showDialog<_CompoundColumnDraft>(
       context: context,
-      builder: (context) => _CompoundColumnDialog(taxonomy: _taxonomy),
+      builder: (context) =>
+          _CompoundColumnDialog(taxonomy: _taxonomy, dialect: dialect),
       animationStyle: AppMotion.styleFor(context),
     );
     if (draft == null) return;
@@ -260,6 +262,7 @@ class MatrixColumnEditor extends StatelessWidget {
       context: context,
       builder: (context) => _CompoundColumnDialog(
         taxonomy: _taxonomy,
+        dialect: dialect,
         initial: column,
         initialLabel: config.renames[column.id] ?? '',
       ),
@@ -285,6 +288,7 @@ class MatrixColumnEditor extends StatelessWidget {
       context: context,
       builder: (context) => _ParameterizedColumnDialog(
         taxonomy: _taxonomy,
+        dialect: dialect,
         initial: column,
         initialLabel: config.renames[column.id] ?? '',
       ),
@@ -717,6 +721,62 @@ class _RenameDialogState extends State<_RenameDialog> {
   }
 }
 
+/// A chip that adds or drops one constraint.
+///
+/// A [FilterChip] keeps its label to one line, which at large text on a phone
+/// cuts off the words that tell two apart ("1st time", "2nd time"), so this
+/// one's wraps. The chip measures its label's height before it takes its
+/// padding and check mark off the width, which would cut the last line off a
+/// wrapped one, so both are inside the label here, at the chip's own sizes.
+class _ConstraintChip extends StatelessWidget {
+  const _ConstraintChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final ValueChanged<bool> onSelected;
+
+  @override
+  Widget build(BuildContext context) => FilterChip(
+    padding: EdgeInsets.zero,
+    labelPadding: EdgeInsets.zero,
+    showCheckmark: false,
+    selected: selected,
+    onSelected: onSelected,
+    label: Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        selected ? AppSpacing.xs : AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        AppSpacing.xs,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (selected)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
+              // In the label's color, which the chip sets for its state.
+              child: Builder(
+                builder: (context) => Icon(
+                  Icons.check,
+                  size: 18,
+                  color: DefaultTextStyle.of(context).style.color,
+                ),
+              ),
+            ),
+          // Over the chip's own limit of one line, and more than a label needs.
+          Flexible(child: Text(label, softWrap: true, maxLines: 10)),
+        ],
+      ),
+    ),
+  );
+}
+
 class _ParameterizedColumnDraft {
   const _ParameterizedColumnDraft({
     required this.baseMove,
@@ -732,11 +792,15 @@ class _ParameterizedColumnDraft {
 class _ParameterizedColumnDialog extends StatefulWidget {
   const _ParameterizedColumnDialog({
     required this.taxonomy,
+    required this.dialect,
     this.initial,
     this.initialLabel = '',
   });
 
   final Taxonomy taxonomy;
+
+  /// The active dialect, for the constraints' labels and dancers.
+  final Dialect dialect;
   final ParameterizedColumn? initial;
   final String initialLabel;
 
@@ -883,16 +947,16 @@ class _ParameterizedColumnDialogState
                     runSpacing: AppSpacing.xs,
                     children: [
                       for (final entry in params)
-                        FilterChip(
+                        _ConstraintChip(
                           key: ValueKey(
                             'matrix-parameterized-constraint-${entry.key}',
                           ),
-                          label: Text(
-                            figureParamKeyLabel(
-                              l10n,
-                              entry.key,
-                              moveId: _baseMove,
-                            ),
+                          label: figureParamKeyLabel(
+                            l10n,
+                            entry.key,
+                            moveId: _baseMove,
+                            params: _params,
+                            dialect: widget.dialect,
                           ),
                           selected: _selected.contains(entry.key),
                           onSelected: (selected) =>
@@ -914,8 +978,9 @@ class _ParameterizedColumnDialogState
                           value: _params[entry.key],
                           onChanged: (value) =>
                               setState(() => _params[entry.key] = value),
-                          dialect: Dialect.canonical,
+                          dialect: widget.dialect,
                           moveId: _baseMove,
+                          params: _params,
                         ),
                       ),
                 ],
@@ -984,11 +1049,15 @@ class _CompoundStepDraft {
 class _CompoundColumnDialog extends StatefulWidget {
   const _CompoundColumnDialog({
     required this.taxonomy,
+    required this.dialect,
     this.initial,
     this.initialLabel = '',
   });
 
   final Taxonomy taxonomy;
+
+  /// The active dialect, for the constraints' labels and dancers.
+  final Dialect dialect;
   final CompoundColumn? initial;
   final String initialLabel;
 
@@ -1273,12 +1342,16 @@ class _CompoundColumnDialogState extends State<_CompoundColumnDialog> {
                 runSpacing: AppSpacing.xs,
                 children: [
                   for (final entry in params)
-                    FilterChip(
+                    _ConstraintChip(
                       key: ValueKey(
                         'matrix-compound-step-$index-constraint-${entry.key}',
                       ),
-                      label: Text(
-                        figureParamKeyLabel(l10n, entry.key, moveId: step.move),
+                      label: figureParamKeyLabel(
+                        l10n,
+                        entry.key,
+                        moveId: step.move,
+                        params: step.params,
+                        dialect: widget.dialect,
                       ),
                       selected: step.selected.contains(entry.key),
                       onSelected: (selected) =>
@@ -1299,8 +1372,9 @@ class _CompoundColumnDialogState extends State<_CompoundColumnDialog> {
                       spec: entry.value,
                       value: step.params[entry.key],
                       onChanged: (value) => _setParam(index, entry.key, value),
-                      dialect: Dialect.canonical,
+                      dialect: widget.dialect,
                       moveId: step.move,
+                      params: step.params,
                     ),
                   ),
             ],
