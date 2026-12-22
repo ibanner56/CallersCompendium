@@ -11821,12 +11821,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String figureParamHeyRicochetFirstTime(String dancers) {
-    return 'ricochet : $dancers, 1re fois';
+    return 'ricochet : $dancers, 1re fois';
   }
 
   @override
   String figureParamHeyRicochetSecondTime(String dancers) {
-    return 'ricochet : $dancers, 2e fois';
+    return 'ricochet : $dancers, 2e fois';
   }
 
   @override

@@ -11034,11 +11034,11 @@
   "@figureParamHeyUntilMeeting": {
     "x-sourceSha256": "90f09ff71474ebbc753ec001e6957279154425e7ca1e771d95fc974c37c2755d"
   },
-  "figureParamHeyRicochetFirstTime": "ricochet : {dancers}, 1re fois",
+  "figureParamHeyRicochetFirstTime": "ricochet : {dancers}, 1re fois",
   "@figureParamHeyRicochetFirstTime": {
     "x-sourceSha256": "8f22ed3b51aa4f5bdb43c5ade0a29c16cf261e87eaef3202508fa7cef21eb318"
   },
-  "figureParamHeyRicochetSecondTime": "ricochet : {dancers}, 2e fois",
+  "figureParamHeyRicochetSecondTime": "ricochet : {dancers}, 2e fois",
   "@figureParamHeyRicochetSecondTime": {
     "x-sourceSha256": "a246fd338a7d11a24cc0d1f24de765bd89cfb1217a742fb88e5a60a2dd386a4a"
   },
