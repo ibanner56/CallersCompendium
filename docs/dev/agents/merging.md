@@ -125,10 +125,13 @@ ran, so a touching change on `main` may never have been tested or reviewed
 together with yours.
 
 A PR into a `release/X.Y` line gets the same check against that line, not
-`main` (maintainer's decision, 2026-12-22, on the December 2026 documentation
-audit's sheet). Read "the line" for `main` below, and `origin/release/X.Y` for
-`origin/main` in the commands. Never sync such a PR with `main`: `main`'s work
-reaches a line only by cherry-pick
+`main` (the maintainer's decision, 2026-12-22, question 2 of the December 2026
+documentation audit's sheet: "Yes, check against the release branch"). For such a
+PR, read "the line" for `main` in the rest of this section and its subsection,
+except inside quotations, and set `line=release/X.Y` in the commands. Applying
+the maintainer's two rulings quoted below, which speak of `main`, to a line as
+well is the authoring session's reading. Never sync a line's PR with `main`:
+`main`'s work reaches a line only by cherry-pick
 ([releasing.md → Release lines](../releasing.md#release-lines)).
 
 Right before merging (or enabling auto-merge), list what `main` gained and what
@@ -139,10 +142,11 @@ clone deep enough to hold the branch point: in a shallow clone, run
 letting an empty base turn both lists into something else.
 
 ```sh
-git fetch origin main
-base=$(git merge-base origin/main HEAD) || { echo "no merge base: fetch --unshallow"; exit 1; }
-git diff --name-only --no-renames "$base" origin/main   # main's side
-git diff --name-only --no-renames "$base" HEAD          # your side
+line=main   # or release/X.Y, the branch the PR goes into
+git fetch origin "$line"
+base=$(git merge-base "origin/$line" HEAD) || { echo "no merge base: fetch --unshallow"; exit 1; }
+git diff --name-only --no-renames "$base" "origin/$line"   # the base branch's side
+git diff --name-only --no-renames "$base" HEAD             # your side
 ```
 
 `--no-renames` lists both paths of a renamed file, so a file `main` renamed
@@ -242,13 +246,15 @@ The shared file does not count as a touch when all of these hold:
 - **A trial merge is clean and passes the Python gates.** Two sides that each
   stay under a file's byte budget (`agent-context`, on `AGENTS.md` and the
   instruction files) can exceed it together, and the gates run on `main` only
-  after the merge. On the PR's head as pushed:
+  after the merge (and never on a push to a `release/X.Y` line, where this trial
+  merge is the only check of the combined tree). On the PR's head as pushed:
 
   ```sh
-  git fetch origin main
+  line=main   # or release/X.Y, the branch the PR goes into
+  git fetch origin "$line"
   d=$(mktemp -d)/trial-merge
   git worktree add --detach "$d" HEAD &&
-    git -C "$d" merge --no-commit origin/main &&
+    git -C "$d" merge --no-commit "origin/$line" &&
     (cd "$d" && python3 tools/preflight.py --fast)
   git worktree remove --force "$d"
   ```
@@ -261,8 +267,8 @@ trial merge's preflight result.
 
 ## Merging as an agent
 
-GitHub merges when the `official` ruleset is satisfied (on a `release/X.Y` line,
-the `release lines` ruleset, which has the same rules). That ruleset requires
+GitHub merges when the branch's ruleset is satisfied: `official` on `main`,
+`release lines` on a `release/X.Y` line. The `official` ruleset requires
 only `Merge gate`, allows squash only, and lets nobody bypass it. `Merge gate`
 reads CI job results only (its `needs` in
 [`ci.yml`](../../../.github/workflows/ci.yml)), so nothing on GitHub waits for a
@@ -384,9 +390,9 @@ before concluding anything.
 
 Features and fixes land on `main` first. From 1.0 on, each minor also gets a
 `release/X.Y` line when its first beta is cut (1.0's was cut at `v1.0.0`). The
-line is kept after it retires and is never merged with `main`. Fixes reach it by cherry-pick, its own
-release-preparation PRs go straight into it, and its changelog returns to `main`
-by a forward-port PR ([releasing.md → Release lines](../releasing.md#release-lines)).
+line is kept after it retires and is never merged with `main`. Fixes reach it by
+cherry-pick, its own release-preparation PRs go straight into it, and its
+changelog returns to `main` by a forward-port PR ([releasing.md → Release lines](../releasing.md#release-lines)).
 The last two long-lived topic branches are gone: `athenaeum`, and `rubric`,
 squash-merged in #2816 and kept only as the `rubric-archive` tag.
 A PR that brings another branch into `main` is squash-merged like any other
