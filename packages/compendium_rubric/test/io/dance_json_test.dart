@@ -223,6 +223,38 @@ void main() {
     });
   });
 
+  group('the Rubric-only hall param raisedBy', () {
+    HallFigure hall(String raisedBy) =>
+        _parseOk(
+              _record(
+                '{ "move": "up_the_hall", "params": { "ender": '
+                '"rightHandHigh", "raisedBy": $raisedBy }, '
+                '"progression": true }',
+              ),
+            ).figures.single.operation
+            as HallFigure;
+
+    test('role1s and role2s name larks and robins', () {
+      expect(hall('"role1s"').raisedBy, Role.lark);
+      expect(hall('"role2s"').raisedBy, Role.robin);
+    });
+
+    test('the legacy role spellings are accepted, as for any role set', () {
+      expect(hall('"larks"').raisedBy, Role.lark);
+      expect(hall('"robins"').raisedBy, Role.robin);
+    });
+
+    test('an unknown value is refused, not ignored', () {
+      final error = _parseErr(
+        _record(
+          '{ "move": "down_the_hall", "params": { "ender": "rightHandHigh", '
+          '"raisedBy": "partners" }, "progression": true }',
+        ),
+      );
+      expect(error.message, contains('unknown raisedBy'));
+    });
+  });
+
   group('parseDanceJson — forward compatibility', () {
     test('ignores unknown top-level and per-figure fields', () {
       final json = '''
