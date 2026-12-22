@@ -830,7 +830,9 @@ Canonical JSON means:
     (`unstated`), `repeatOrderText` and `newPartnerText` (`''`), `singing`
     (`false`) and `freeForm` (`null`, following the kind), and an English
     dance's `tempo` (schema v43, #2969; `null`, not stated) and
-    `beatsPerBar` (schema v43, #2970; `null`, not stated);
+    `beatsPerBar` (schema v43, #2970; `null`, not stated), and
+    `formation.fields` (schema v44, ADR-009; `null`, nothing beyond the
+    shape);
   - a program's `dialectName`, `payMinorUnits` and `payCurrency` (omitted
     this way since before v0.10.0-beta), and `archivedAt`, `startMinute`,
     `endMinute`, `lessonMinute`, `arrivalMinute`, `calendarEventKey`,
@@ -4201,7 +4203,8 @@ The exception is the dance fields added after Device Sync shipped, listed in
 the square fields `squareKind`, `repeatOrder`, `repeatOrderText`,
 `newPartner`, `newPartnerText`, `singing` and `freeForm` (ADR-007 §8.1), and
 an English dance's `tempo` (#2969, schema v43; added without a wire bump, as
-the others were) and `beatsPerBar` (#2970, schema v43, likewise). The
+the others were) and `beatsPerBar` (#2970, schema v43, likewise), and
+`formation.fields` (ADR-009, schema v44, likewise). The
 sender omits
 each when it holds its default, so a
 dance that never had one keeps the body, and the content hash, it had before
@@ -4290,6 +4293,18 @@ leaves the count as it was, so the count can then disagree with the
 structure until a build that reads it sets one or the other again. Decided
 by the agent while implementing #2970, following the tempo; the rejected
 alternative is the same as the tempo's.
+
+`formation.fields` (ADR-009), what an English formation states beyond its
+shape, is one value: a build that cannot read all of it reads none of it. The
+merged dance takes it from the most recent copy of its form that holds one and
+has the merged formation's shape, detail and improper flag, or has none, so
+fields are never paired with a formation they were not set beside. It is not
+part of the choreography fingerprint, and the tempo's **limit** applies.
+1.0.0 keeps the key and sends it back even after its user changes the shape,
+so a receiver stores the fields as received and ignores them while they
+disagree with the shape; dropping them on arrival would leave its copy
+different from the sender's at one `updatedAt`, a conflict for the user.
+Decided by the implementer.
 
 The square fields are taken from the latest copy too (but see *Which copy
 speaks for them* below), each one omitted when

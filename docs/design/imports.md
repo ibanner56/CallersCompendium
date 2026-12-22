@@ -2386,6 +2386,12 @@ beats change. The issue's own census, from the maintainer's mirror, counts
   bar (#2970) joined v9 while it was unreleased: `beatsPerBar`, written only
   when set and stamped v9 (`archiveSchemaVersionDanceBeatsPerBar`) the same
   way.
+- **An English formation's fields (core archive v10, ADR-009).** A dance whose
+  formation states more than its shape does carries `fields` inside
+  `formation`; an archive holding one is stamped v10
+  (`archiveSchemaVersionEcdFormationFields`), so 1.0.0 warns that the file is
+  from a newer version, and reads the dance with its shape alone. An archive
+  without one keeps the version it had.
 - Deleted tags (schema v7). Tags are soft-deleted and their `dance_tags` rows are
   kept, so restoring a tag brings its dances back; a dance's `tagIds` never lists a
   tombstoned tag. A **backup-mode** archive therefore carries a `deletedTags` array,

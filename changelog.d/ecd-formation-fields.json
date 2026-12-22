@@ -1,0 +1,22 @@
+{
+  "id": "ecd-formation-fields",
+  "user_visible": true,
+  "app": {
+    "data_migrations": [
+      "The app adds an empty field to your saved dances the first time it opens, for English formations that say more than their shape, such as which couples start improper. Nothing else changes, and no screen shows it yet."
+    ]
+  },
+  "core": {
+    "added": [
+      "`EcdFormationFields`, with `EcdSetShape`, `EcdSetSize`, `EcdSetUnit`, `EcdMinorSet` and `EcdBecket`: what an English formation states, field by field (ADR-009). `Formation.ecdFields` holds them only where they say more than the shape; read `Formation.fields`, which falls back to what the shape says. `EcdFormationFields.toFormation` builds a formation from them, and `Formation.normalizedEcd` drops fields an edit has made wrong.",
+      "Schema v44: the nullable `dances.formation_fields` column (`_ensureV44Schema`), classified `_choreography` in the privacy registry.",
+      "Archive v10 (`archiveSchemaVersionEcdFormationFields`): a dance's `formation.fields`, written only when set; an archive is stamped v10 only when a dance has them.",
+      "Device Sync carries `formation.fields`, omitted when null, without a wire bump; a merge takes them only from a copy with the merged formation's shape, detail and improper flag."
+    ]
+  },
+  "server": {
+    "changed": [
+      "**Deploy this server before any client that sends an English formation's fields syncs with it.** The generated sync allow-list now accepts the `dance` record field `formation.fields`; a server built before it refuses such a dance as carrying a non-shareable field, which stops that device sharing until the server is updated. No wire version change; app schema v44."
+    ]
+  }
+}
