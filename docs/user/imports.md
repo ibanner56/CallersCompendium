@@ -50,9 +50,9 @@ starts on **The Caller's Box**. Choose another source from the list:
 **a list of titles**, **ContraDB**, **a Caller's Compendium JSON file**,
 **a Caller's Companion .USR file**, **a Dance Organiser database**, **Your own
 spreadsheet (CSV)**, **Your own text or Markdown file** or **Published
-collections**. If you paste a link the
-app recognizes before you have chosen a source, or choose a file of a kind it
-recognizes, it switches the source for you.
+collections**. If you paste a link the app recognizes before you have chosen a
+source, or choose a file of a kind it recognizes, it switches the source for
+you.
 
 ## What every import promises
 
@@ -434,7 +434,7 @@ If your camera app shows the link but won't open it, copy the link, open
 text field (then choose **Review import**). That works on a computer too, if
 someone sends you the link as text. The link is read on your device; nothing
 is fetched. A scanned code corrects its own small errors, but a pasted link
-can't. A link the app makes now carries a check, so if a character of it was
+can't. A link the app makes carries a check, so if a character of it was
 changed on the way it's almost always refused as damaged. A link made by
 Caller's Compendium 0.11.0 or 0.11.1 has no such check: a changed character
 usually gets it refused, but sometimes opens it as a slightly different dance.

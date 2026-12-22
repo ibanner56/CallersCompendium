@@ -161,7 +161,7 @@ a `severity: major` edge case that hits almost no one could sit at `priority: lo
 ## A worked example
 
 A tester files a **Bug report**: on their iPad, **Perform mode** goes blank when
-they advance past the last dance of a program mid-gig.
+they move to the next dance of a program mid-gig.
 
 A maintainer labels it:
 
