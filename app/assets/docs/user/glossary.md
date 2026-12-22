@@ -235,8 +235,11 @@ yet. See [Share, print & export](./sharing.md).
 
 Everything the app keeps for you: your [collection](#collection), your
 [programs](#program) and your settings. A [backup](#backup-and-restore) copies
-the whole library. [Device Sync](#device-sync) copies most of it; a few details
-and settings [stay on each device](./device-sync.md#what-stays-on-each-device).
+all of it except
+[a few things tied to the device](./backup-portability.md#whats-inside-a-backup).
+[Device Sync](#device-sync) copies most of it: a few details and settings
+[stay on each device](./device-sync.md#what-stays-on-each-device), and you can
+[leave out imported dances you don't use](./device-sync.md#keep-a-large-imported-collection-small).
 
 ## Matrix
 
