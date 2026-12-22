@@ -151,10 +151,9 @@ a `severity: major` edge case that hits almost no one could sit at `priority: lo
 
 - `beta` — apply to anything reported or raised during the beta program, so we can
   see the whole beta picture at a glance regardless of type or area.
-- `stable` — apply to work that will be delivered after the beta and is not
-  guaranteed to ship before `v1.0.0`. It records timing, not urgency, so
-  it does not replace a priority label: a `stable` issue can still be
-  `priority: high` for the post-beta milestone.
+- `stable` — retired on 22 December 2026, after `v1.0.0` shipped; don't apply it.
+  It meant "delivered after the beta, maybe not before `v1.0.0`", and stays on
+  closed issues as history. Use a priority label instead.
 - `good first issue` — a well-scoped, low-context task suitable for a first-time
   contributor. Adding this to confirmed, small issues invites help.
 

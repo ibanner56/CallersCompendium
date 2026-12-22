@@ -1,0 +1,9 @@
+{
+  "id": "guide-notes-print-and-missing-store",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "The guides inside the app now say that a program's Notes print on every set list you share, that a venue's time syncs between your devices, and where to look when your online store has gone and syncing has stopped."
+    ]
+  }
+}

@@ -749,13 +749,13 @@ already means the dancers end where the line began. It doesn't take
 | `becket` | The dancers end in a Becket arrangement (v2) | "into Becket formation" |
 | `custom` | A place no other value names, in words held in `destinationText` (v2) | "to the middle of the set" |
 
-- **Numbered places depend on the formation.** The editor offers only the
-  places a formation has: two in a duple minor, three in a triple minor or
-  three-couple longways set, four to six in four- to six-couple longways
-  sets (§12, F2). Circle
-  and square sets offer none for now, until testers show which numbering
-  callers use. That is this ADR's call (§9.1, point 2). Sixth is
-  the limit for now. Longer sets may extend it.
+- **Numbered places are offered in every formation.** The editor lists first to
+  sixth place whatever the dance's formation. Sixth is the limit for now. Longer
+  sets may extend it. *(Amended 2026-12-22: this ADR's own call was to offer
+  only the places a formation has, two in a duple minor and so on, and none in
+  circle and square sets. That was never built. The maintainer chose to leave
+  the editor as it is and correct the record; ADR-009 expects numbered places to
+  come from the set size, where a limit fits better.)*
 - **"Back to" is display.** `place` is one value, whichever words the
   source used for it.
 - **Added in ECD taxonomy v2 (§9.7, [#2860](https://github.com/ibanner56/CallersCompendium/issues/2860)):**
@@ -839,7 +839,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 | `balance` | `who`, `where`, `hand`, `formation`, `formationText` | `{who} [{hand} hand] {move} [{where}] [{formation}]` | Captions include "partner right hand balance" and "balance forward and back". `formation` (ECD taxonomy v2, §9.7) is the shape the dancers balance in: `ring`, `lineOfFour`, `square`, `diamond`, `becket`, or `custom` with the dancer's own words in `formationText`, shown only then and cleared when another shape is chosen. Unstated by default. `where` and `formation` can both be stated: "balance forward in a diamond". |
 | `balance_ring` | none | `balance the ring` | An alias of `balance` pinning `who = everyone`, `formation = ring` and an unstated hand and direction since ECD taxonomy v2, listed as a movement of its own so its stored figures and any dialect name for it are unchanged. |
 | `petronella` | `who`, `places`, `direction` | `{who} petronella [{places}] [to the {direction}]` | Added from a caller's notes (§9.3): "Balance the ring, petronella", "petronella one place to the right". `direction` is `left` or `right`. The parameters are this ADR's. |
-| `circle` | `who`, `direction`, `places`, `singleFile`, `step` | *as contra*; with `step`, the step word replaces "circle" ("slip left 3 places"); with `who`, prefixed "{who}, ..." | `who` is offered only outside duple minor ("2s and 3s circle left"). Evidence: 10 captions in 7 dances. 6 give the extent as "half" or "half way", not a number of places. One states a side ("circle six left"). Single-file circles are called clockwise/counter-clockwise. "Half" and "half way" are stored as `places`, derived from the size of the ring: half the number of dancers in it. The ring is normally set by the formation: two places in a duple minor (four dancers), three in a triple minor (six dancers). When `who` names only some of the couples, the ring is those couples: "1s+2s circle half" in a triple minor is two places. An unstated extent is `places = unspecified`. "Chase" ("chase single file CCW ¾") is a single-file circle, and a name it can be found by (§9.3). |
+| `circle` | `who`, `direction`, `places`, `singleFile`, `step` | *as contra*; with `step`, the step word replaces "circle" ("slip left 3 places"); with `who`, prefixed "{who}, ..." | `who` is optional and offered in every formation ("2s and 3s circle left"). *(Amended 2026-12-22: it was to be offered only outside duple minor, which was never built; the maintainer chose to keep asking, since hiding it could hide a value an import stored.)* Evidence: 10 captions in 7 dances. 6 give the extent as "half" or "half way", not a number of places. One states a side ("circle six left"). Single-file circles are called clockwise/counter-clockwise. "Half" and "half way" are stored as `places`, derived from the size of the ring: half the number of dancers in it. The ring is normally set by the formation: two places in a duple minor (four dancers), three in a triple minor (six dancers). When `who` names only some of the couples, the ring is those couples: "1s+2s circle half" in a triple minor is two places. An unstated extent is `places = unspecified`. "Chase" ("chase single file CCW ¾") is a single-file circle, and a name it can be found by (§9.3). |
 | `star` | `who`, `hand`, `places` | `[{who}, ] {hand} hands across [{places}]`; "and back by the {hand}" when it is the last step of a sequence and has `destination = place` | ECD stars are hands across, so the star takes no grip (Q13e). In the maintainer's words: "Pretty sure ECD only uses hands-across, so don't specify a grip for now and we'll add one if we need to later." The display always says "hands across"; that wording is this ADR's. The extent is `places` only (Q13b): "once around" is stored as the number of places in the ring, worked out as for `circle`. An unstated extent is `places = unspecified`. Evidence: all 3 transcribed stars say "hands across", and one gives the extent as "once around". |
 | `form_short_wave` | `axis`, `balance`, `center`, `centerHand`, `sides` | *as contra* | `balance` is a yes/no flag ("wave and balance"). |
 | `form_long_wave` | `who`, `whom`, `whomHand`, `balance` | *as contra* | Long and short waves follow contra (Q10d). Tidal waves stay out of scope (§10). |

@@ -351,15 +351,15 @@ const _programNote = DataClassification(
 /// classified [EgressClass.shareable] because an event\'s billing is already
 /// public and a program without its caller and band is close to meaningless.
 ///
-/// **Contested** — see the performer-names section of
+/// The maintainer ruled performer names shareable: see "Decisions on record" in
 /// `docs/dev/data-classification.md`.
 const _performerCredit = DataClassification(
   term: DpvTerm.name,
   subject: DataSubject.thirdParty,
   egress: EgressClass.shareable,
   note:
-      'Performer credit for a public event. CONTESTED — see the '
-      'performer-names section of docs/dev/data-classification.md.',
+      'Performer credit for a public event. Shareable by maintainer decision: '
+      'see "Decisions on record" in docs/dev/data-classification.md.',
 );
 
 /// Classification for every persisted column. See the file doc comment.
@@ -407,8 +407,8 @@ final Map<String, DataClassification> fieldClassifications = {
         'R2-out2-export, 2026-10-30), but Device Sync and Backup keep it. '
         'The one output the user sends on that carries it is the dances CSV '
         'export, which includes it by maintainer decision (#2332). '
-        'Kept shareable rather than deviceLocal because deviceLocal means '
-        'never serialised and would stop sync, which the maintainer wants '
+        'Kept shareable rather than deviceLocal because deviceLocal data '
+        'never syncs, although backups include it, and the maintainer wants '
         'to keep; the share-file strip lives in the share bundle builders '
         '(sanitizeDanceForShare), not in the archive codec. Sync can still '
         'reach another person when a store is shared (ADR-004 storeAddress), '
@@ -1088,7 +1088,7 @@ final Map<String, DataClassification> fieldClassifications = {
     note:
         'The settings table is a key/value store; classifying the column '
         'says nothing about an individual preference. Per-key classification '
-        'lives in the app package.',
+        'lives in settings_registry.dart, beside this file.',
   ),
   'settings.value_json': const DataClassification(
     term: DpvTerm.nonPersonal,

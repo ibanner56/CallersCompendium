@@ -105,7 +105,11 @@ flavour.
 What is **not** done is the acceptance side: **C6** (beta) and **C7** (the ship
 gate) are both outstanding, and C7 requires the server to be deployed ahead of
 the client release. Their contents are in the execution plan's checkpoint table;
-that table, and not this paragraph, is the authority on what they require.
+that table, and not this paragraph, is the authority on what they require. The
+maintainer confirmed on 22 December 2026, after 1.0.0 shipped Device Sync as an
+experimental option, that both are still open and that it stays experimental
+until they pass
+([decisions record](../dev/audits/2026-12-docs/maintainer-decisions.md), question 5).
 
 > **Amended 2026-09-23 (#1345).** This section used to state that none of the
 > sync client, the server or the network code had shipped, and carried a

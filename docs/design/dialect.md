@@ -593,8 +593,11 @@ in the display's own wording: trade the wave, forward and back, starburst and
 hey for three. The import
 grammars do not use these readings, except that a side of a meanwhile or of a
 `while` line which they leave custom may be read as a displayed forward and back
-(`parseMeanwhileSide`). An imported line still leaves a courtesy turn's `whom`
-out unless a source states it (the maintainer's decision, recorded in #2121).
+(`parseMeanwhileSide`), and that Dance Organiser's import reads each clause as
+typed entry does. An imported line still leaves a courtesy turn's `whom` out
+unless a source states it (the maintainer's decision, recorded in #2121). A
+Dance Organiser line that names the dancer (`partner courtesy turn larks`) states
+it, so that import records the larks (the maintainer's decision, 2026-12-22).
 
 **Role words that are also move words.** The chokepoint does not rewrite every
 role term it finds (`RoleCanonicalizer`, `dialect/role_canonicalizer.dart`).

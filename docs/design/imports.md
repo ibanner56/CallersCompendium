@@ -5,41 +5,40 @@
 
 <!-- section-index -->
 > **Section index.** This document is long — read the section you
-> need rather than the whole file. Line counts indicate size, not position;
-> follow the anchor. Keep this index current when you add or retitle a
-> section.
+> need rather than the whole file. Follow the
+> anchor. Keep this index current when you add or retitle a section.
 
-- [Pipeline](#pipeline) — 21 lines
-- [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam) — 475 lines
-  - [Multi-author tokenization (issue #685)](#multi-author-tokenization-issue-685) — 106 lines
-  - [Dedupe confident-match guarantee (issue #685)](#dedupe-confident-match-guarantee-issue-685) — 97 lines
-  - [Re-import replaces only the choreography (INTAKE-7)](#re-import-replaces-only-the-choreography-intake-7) — 168 lines
-  - [Possible matches under another title (issue #1907)](#possible-matches-under-another-title-issue-1907) — 53 lines
-  - [Program-import path (issue #685)](#program-import-path-issue-685) — 42 lines
-- [Sources](#sources) — 5122 lines
-  - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary) — 245 lines
-  - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65) — 465 lines
-  - [3. ContraDB (6.4)](#3-contradb-64) — 77 lines
-  - [Pass-list shorthands: grand right and left, weave the ring and weave the line (#295)](#pass-list-shorthands-grand-right-and-left-weave-the-ring-and-weave-the-line-295) — 434 lines
-  - [Caller's Box T6 batch D: either-or, `Modified`, formation prefixes and trailing clauses](#callers-box-t6-batch-d-either-or-modified-formation-prefixes-and-trailing-clauses) — 160 lines
-  - [Caller's Box facing and shape lines (survey family T5)](#callers-box-facing-and-shape-lines-survey-family-t5) — 71 lines
-  - [Caller's Box T6 batch E: pull by turning, mad robin around, slices, hole-in-the-wall, couple heys](#callers-box-t6-batch-e-pull-by-turning-mad-robin-around-slices-hole-in-the-wall-couple-heys) — 80 lines
-  - [Caller's Box relational trailers (survey family S8)](#callers-box-relational-trailers-survey-family-s8) — 68 lines
-  - [Caller's Box broken heys (survey family S10)](#callers-box-broken-heys-survey-family-s10) — 51 lines
-  - [Caller's Box glossed headings (survey family S7, batch F)](#callers-box-glossed-headings-survey-family-s7-batch-f) — 48 lines
-  - [Caller's Box two heys for three at once (survey family T6, row 8)](#callers-box-two-heys-for-three-at-once-survey-family-t6-row-8) — 37 lines
-  - [Caller's Box loops (survey family T6, row 23)](#callers-box-loops-survey-family-t6-row-23) — 41 lines
-  - [A hall walk's closing facing (#2911)](#a-hall-walks-closing-facing-2911) — 57 lines
-  - [4. Generic JSON (6.6)](#4-generic-json-66) — 139 lines
-  - [Signed published collections (#862)](#signed-published-collections-862) — 50 lines
-  - [5. A list of titles (#823)](#5-a-list-of-titles-823) — 99 lines
-  - [6. A spreadsheet (CSV) (#2329)](#6-a-spreadsheet-csv-2329) — 248 lines
-  - [7. A text or Markdown file (#2330)](#7-a-text-or-markdown-file-2330) — 85 lines
-  - [8. A Dance Organiser database (#2806)](#8-a-dance-organiser-database-2806) — 312 lines
-  - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572) — 67 lines
-  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting) — 1776 lines
-  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21) — 510 lines
-- [Error handling & testing](#error-handling--testing) — 15 lines
+- [Pipeline](#pipeline)
+- [Author resolution (resolve-or-create seam)](#author-resolution-resolve-or-create-seam)
+  - [Multi-author tokenization (issue #685)](#multi-author-tokenization-issue-685)
+  - [Dedupe confident-match guarantee (issue #685)](#dedupe-confident-match-guarantee-issue-685)
+  - [Re-import replaces only the choreography (INTAKE-7)](#re-import-replaces-only-the-choreography-intake-7)
+  - [Possible matches under another title (issue #1907)](#possible-matches-under-another-title-issue-1907)
+  - [Program-import path (issue #685)](#program-import-path-issue-685)
+- [Sources](#sources)
+  - [1. CallersBox — by link (primary)](#1-callersbox--by-link-primary)
+  - [2. Caller's Companion migration (6.5)](#2-callers-companion-migration-65)
+  - [3. ContraDB (6.4)](#3-contradb-64)
+  - [Pass-list shorthands: grand right and left, weave the ring and weave the line (#295)](#pass-list-shorthands-grand-right-and-left-weave-the-ring-and-weave-the-line-295)
+  - [Caller's Box T6 batch D: either-or, `Modified`, formation prefixes and trailing clauses](#callers-box-t6-batch-d-either-or-modified-formation-prefixes-and-trailing-clauses)
+  - [Caller's Box facing and shape lines (survey family T5)](#callers-box-facing-and-shape-lines-survey-family-t5)
+  - [Caller's Box T6 batch E: pull by turning, mad robin around, slices, hole-in-the-wall, couple heys](#callers-box-t6-batch-e-pull-by-turning-mad-robin-around-slices-hole-in-the-wall-couple-heys)
+  - [Caller's Box relational trailers (survey family S8)](#callers-box-relational-trailers-survey-family-s8)
+  - [Caller's Box broken heys (survey family S10)](#callers-box-broken-heys-survey-family-s10)
+  - [Caller's Box glossed headings (survey family S7, batch F)](#callers-box-glossed-headings-survey-family-s7-batch-f)
+  - [Caller's Box two heys for three at once (survey family T6, row 8)](#callers-box-two-heys-for-three-at-once-survey-family-t6-row-8)
+  - [Caller's Box loops (survey family T6, row 23)](#callers-box-loops-survey-family-t6-row-23)
+  - [A hall walk's closing facing (#2911)](#a-hall-walks-closing-facing-2911)
+  - [4. Generic JSON (6.6)](#4-generic-json-66)
+  - [Signed published collections (#862)](#signed-published-collections-862)
+  - [5. A list of titles (#823)](#5-a-list-of-titles-823)
+  - [6. A spreadsheet (CSV) (#2329)](#6-a-spreadsheet-csv-2329)
+  - [7. A text or Markdown file (#2330)](#7-a-text-or-markdown-file-2330)
+  - [8. A Dance Organiser database (#2806)](#8-a-dance-organiser-database-2806)
+  - [Simultaneous-action fan-out (`meanwhile`) (#591/#572)](#simultaneous-action-fan-out-meanwhile-591572)
+  - [Shared free-text figure parser (cross-cutting)](#shared-free-text-figure-parser-cross-cutting)
+  - [Balance-a-wave lines (CallersBox, #295 / taxonomy v21)](#balance-a-wave-lines-callersbox-295--taxonomy-v21)
+- [Error handling & testing](#error-handling--testing)
 <!-- /section-index -->
 
 ## Pipeline
@@ -3803,7 +3802,8 @@ has to be judged in its own context.
   shares these decoders, but where the leftover rule (#1971) applies (typed
   entry, which Dance Organiser's import also uses, Re-check, and the pieces of a
   Caller's Companion comma line) the noted amount counts as unread text, so
-  `Star left 1 & 1/8` stays custom there.
+  `Star left 1 & 1/8` stays custom there. The maintainer chose to keep that
+  difference on 2026-12-22.
   ContraDB's own structured `_rotationStrings` table is
   separate and unchanged. A rounded total outside the param's domain (past
   2½ turns, past 10 places) still declines. The CallersBox single-file circle

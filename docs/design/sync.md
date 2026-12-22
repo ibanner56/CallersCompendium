@@ -2067,10 +2067,12 @@ everywhere, permanently, with no signal that the deletion had been undone.
 Holding the tombstone pending instead means the deletion is never out-ranked and
 never republished. The two devices are legitimately divergent — one still needs
 the row, and says so only to itself — and they converge as soon as the last
-citation is removed. The inverse ordering is covered by the same rule: a device
-that tombstones a tag and then receives a dance citing it revives the row and
-re-marks the tombstone pending, rather than writing a join row against a
-tombstoned parent.
+citation is removed. In the inverse ordering, a device that has tombstoned a tag
+and then receives a dance citing it leaves the dance out and reports it, rather
+than writing a join row against a tombstoned parent. A later pass applies the
+dance once the tag is live again. *(Corrected 2026-12-22: this used to say the
+device revives the tag, which was never built. The maintainer chose to keep what
+the app does; documentation audit, question 6.)*
 
 Every kind counts live owners only, difficulty levels included: a dance in
 Recently deleted holds nothing back, so a level tombstone is held pending only
@@ -2167,13 +2169,14 @@ tombstone, the blob is unreachable from any manifest and garbage-collected, so
 there is nothing to fetch at all. Publishing the tombstone keeps the FK target
 addressable while carrying exactly the same "this is deleted" claim.
 
-**Fresh attach runs the revive-on-citation rule too.** A device attaching for the
-first time can download a tombstoned entity and a dance citing it in the same
-batch, and it has no baseline, so none of the steady-state deletion logic applies
-to it. Without this it would land holding a dance that credits a tombstone — the
-state the whole mechanism exists to prevent, reached on a clean device. Fresh
-attach therefore revives a tombstoned record that an incoming record cites, and
-marks the tombstone pending, exactly as the steady-state path does.
+**Fresh attach refuses such a dance too.** A device attaching for the first time
+can download a tombstoned entity and a dance citing it in the same batch, and it
+has no baseline, so none of the steady-state deletion logic applies to it.
+Applying both would leave it holding a dance that credits a tombstone — the state
+the whole mechanism exists to prevent, reached on a clean device. Fresh attach
+therefore applies the tombstone, leaves the dance out and reports it, exactly as
+the steady-state path does. The cost is that while a peer holds a deletion
+pending, an attaching device does not get the dances that still cite the record.
 
 **The baseline is not advanced for a pending-held record, and the merge table
 does not see it.** A pending-held record has **two hashes on one device**: the
@@ -2231,6 +2234,11 @@ choreographer or venue therefore still carries its full notes, URL and address
 content. The retention decision is unchanged, since the count is bounded by
 currently-pending items and each entry by the existing cap, but the justification
 should not lean on a size claim that is not true.
+
+**Only dances and programs are purged.** The retention sweep clears their
+tombstones after 30 days. Tombstones of the other kinds (tags, choreographers,
+venues and the rest) are kept for good; they are small. The maintainer confirmed
+this on 22 December 2026 (documentation audit, question 15).
 
 **A purge must not cascade off live records.** `DanceRepository.purgeDeleted`
 guards its hard delete with `_cleanupDanglingReferences` and a GC that never
@@ -3330,17 +3338,19 @@ has: `SyncController.setEnabled` leaves the attachment in place, and only
    this the ordinary union case and yielding the live entity. That premise is
    superseded — withholding broke referential closure — and so is the outcome it
    produced.
-6. Persist the epoch and the resulting manifest as the new baseline. **Quarantine
-   and repair run after this**, never during the union, so a wipe never presents
-   a record to the missing-entry rule looking like one that was never agreed, and
-   a locally quarantined record — which is not uploaded — cannot win the union
-   with a value this device already knows is impossible. A record
-   revived by the citation rule during this attach is **pending-held**, so the
-   same carve-out applies as in steady state: its baseline entry records the live
-   hash it holds locally, not the tombstone it advertises. The same holds for
-   rows carried over in `pending_deletions` from before the reset — the baseline
-   is rebuilt from scratch here, so both sources of pending holds need the
-   carve-out stated, not just the ones this attach created.
+6. Build the new baseline from the resulting manifest. It and the epoch are
+   persisted together once this device's own manifest is published, so an attach
+   that fails part-way starts again as a fresh attach. **Quarantine and repair
+   run before the union**: a locally quarantined record — which is not uploaded —
+   is left out of it, so it cannot win with a value this device already knows is
+   impossible, and a repaired record enters it with its repaired stamp.
+   *(Corrected 2026-12-22: this step used to persist first, and to repair after
+   the union. The maintainer chose the client's order for both; documentation
+   audit, questions 7 and 8.)* A **pending-held** record keeps the carve-out it
+   has in steady state: its baseline entry records the live hash it holds
+   locally, not the tombstone it advertises. That covers rows carried over in
+   `pending_deletions` from before the reset, because the baseline is rebuilt
+   from scratch here.
 
 ### Fresh-attach dedupe
 
@@ -4143,9 +4153,12 @@ transaction that already committed locally.
 **Metered connections.** A setting, *Sync only on Wi-Fi*, defaults to **on**, in
 the manner of any app with downloadable content. While it is on and the
 connection is metered, automatic sync does not run — and a manual "Sync now"
-does not silently override it. Instead it surfaces a snackbar explaining why,
-with a tap-through to the setting, so the data-usage decision is made once and
-stays made rather than being re-decided per press.
+does not silently override it. Instead a message explains why and names the
+setting, so the data-usage decision is made once and stays made rather than being
+re-decided per press. In Settings ▸ Device Sync the attempt also moves to the
+setting; the toolbar button's message has no link. *(Corrected 2026-12-22: this
+used to promise a link everywhere. The maintainer chose to leave the app as it
+is; documentation audit, question 13.)*
 
 The first sync of a large library is ~17 MB; every subsequent one is kilobytes.
 
@@ -5514,7 +5527,8 @@ with a dedupe review, for an operational event they did not cause).
   quota exhaustion, and a `422` rate hitting *everything at once* — the signature
   of a codec change breaking the allow-list mapping. **Partly met:** the server
   alerts on quota exhaustion, capacity exhaustion and sweeper failure, but not on
-  a `422` or `409` rate.
+  a `422` or `409` rate. The maintainer accepted going without an alert for
+  refused uploads on 22 December 2026 (documentation audit, question 14).
 - **The retention guarantee has no proof.** "Nothing survives 30 days of disuse"
   is prose, and this repository's position is that prose does not hold. It needs
   a test that the sweeper reaps and an assertion that it ran. **Met:**

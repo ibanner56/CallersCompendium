@@ -764,13 +764,13 @@ recoverably.
 
 The serialiser MUST filter by classification; the archive codec does not do this
 and MUST NOT be relied on for it. The registry uses snake_case `table.column`
-and the codec emits bare camelCase, so a generated mapping is required, and it
-MUST be proven by test rather than hand-maintained.
+and the codec emits bare camelCase, so a mapping is required. It MAY be written
+by hand, and tests MUST prove both its coverage and its pairings. The mapping is
+`syncWireFields` in `packages/compendium_core/lib/src/sync/wire_mapping.dart`,
+the allow-list is generated from it, and `wire_mapping_test.dart` is the proof.
 
-*As shipped (2026-12-22): the mapping itself, `syncWireFields` in
-`packages/compendium_core/lib/src/sync/wire_mapping.dart`, is written by hand. The
-allow-list is generated from it, and `wire_mapping_test.dart` checks both its
-coverage and its pairings.*
+*Amended 2026-12-22: this used to require a generated mapping. The maintainer
+accepted the hand-written, tested one (documentation audit, question 11).*
 
 **Keys with no entry.** A `settings` key may be constructed at runtime
 (`editor_draft:<id>`, `program_editor_draft:<id>`), so resolution MUST go
@@ -2974,9 +2974,21 @@ republishes, which is an ordinary upload and needs no special path.
    a peer was observed to carry this device's hash — which, in a tie, none does.
    Baselining it would record an agreement no peer confirmed. The reporting duty
    the step was reaching for is unchanged; `changed`/`changed` carries it too.*
-6. Persist the epoch and the resulting manifest as the new baseline, advancing
-   **only** entries a peer was observed to carry (§6.3 step 9). Quarantine
-   and repair run **after** this, never during the union.
+6. Build the resulting manifest as the new baseline, advancing **only** entries
+   a peer was observed to carry (§6.3 step 9). It and the epoch are persisted
+   together at the end of step 7, once that pass has published this device's
+   manifest. An attach that fails before then leaves neither, so the next pass
+   is a fresh attach again.
+
+   *Amended 2026-12-22: this step used to persist both here, before step 7
+   uploads the manifest. The maintainer chose the client's order (documentation
+   audit, question 7).*
+
+   Quarantine and repair run **before** the union: a repaired record enters it
+   with its repaired stamp, and a quarantined one is excluded from it (§6.9).
+
+   *Amended 2026-12-22: this step used to say they run after it. The maintainer
+   chose the client's order (documentation audit, question 8).*
 7. **Immediately run one steady-state pass (§6.3).** Attach itself publishes
    nothing: it uploads blobs at step 4 and writes no manifest, so the
    attach-only upload MUST NOT mark `published_records`. Until §6.3's final
@@ -2992,7 +3004,7 @@ republishes, which is an ordinary upload and needs no special path.
    operation, and §6.12's single-flight rule MUST NOT be read as forbidding it.
 
    **It MUST NOT re-enter attach.** If its §6.3 step 1 observes an epoch other
-   than the one step 6 just persisted, the store was re-created underneath this
+   than the one this attach observed, the store was re-created underneath this
    attach; the pass MUST stop without publishing and leave the fresh attach to
    the next ordinary trigger. Recursing instead is unbounded in the pathological
    case — a peer that keeps re-creating the store keeps restarting the union —
@@ -4630,8 +4642,15 @@ revival could never cancel a deferral. That left the two rules in conflict —
 re-apply the deletion afterwards — and the merge was decided in favour of
 §6.4.
 
-Fresh attach MUST run the revive-on-citation rule; without it an attaching
-device can land holding a record that cites a tombstone.
+An inbound live dance that cites a tombstoned tag, choreographer, published
+source or difficulty level MUST NOT be applied, on a fresh attach or in steady
+state. It is left out and reported as `unresolvedReference`, and it is applied
+by a later pass once the cited record is live again. A device therefore never
+holds a dance that cites a tombstone.
+
+*Amended 2026-12-22: this rule used to say a fresh attach revives the cited
+record. No client ever did. The maintainer chose to keep what the app does
+(documentation audit, question 6).*
 
 ### 6.9 Quarantine and repair
 
@@ -5160,7 +5179,8 @@ not stored.
 Triggers: app start, the app returning to the foreground, a debounced interval
 after a change, a manual "Sync now" (the same pass as an automatic trigger), and the automatic retry
 below. *Sync only on Wi-Fi* defaults to on; on a metered connection automatic
-sync does not run and a manual attempt routes to the setting. Every trigger
+sync does not run, and a manual attempt sends nothing and names the setting
+(only the one made in Settings ▸ Device Sync also moves to it). Every trigger
 passes the same connection gate, and a pass the gate suppresses runs at the next
 trigger.
 
@@ -7240,7 +7260,7 @@ validate only scheme, userinfo and port — every cosmetic check still passes an
 the sync ID, and with it the whole read, write and `DELETE` capability, leaves
 for an attacker-controlled origin on the first hop). **§6.12's triggers behave
 as specified**: *Sync only on Wi-Fi* defaults to on; on a metered connection no automatic pass runs and a
-manual attempt routes to the setting rather than failing; and a pass suppressed
+manual attempt names the setting rather than failing; and a pass suppressed
 for either reason runs at the next trigger without user action (mutation: treat
 a suppressed pass as a completed one — nothing reports an error, and the device
 simply stops syncing on any connection it considers metered, which the user
