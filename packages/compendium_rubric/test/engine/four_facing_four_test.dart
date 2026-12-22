@@ -193,6 +193,19 @@ void main() {
       expect(result, isA<Mismatch>());
     });
 
+    test('refuses a partner figure where partners are apart', () {
+      // A swing with the first corners leaves A's lark across the empty
+      // centre column from A's robin: a pull by with partners must not pass
+      // quietly, moving nobody, nor pair a dancer with a trail buddy.
+      final result = _compile([
+        _figure('swing', {'who': 'neighbors'}, {'group': 'firstCorners'}),
+        _figure('pull_by', {'who': 'partners', 'hand': 'right'}),
+      ]);
+      expect(result, isA<CompileError>(), reason: '$result');
+      expect((result as CompileError).opIndex, 1);
+      expect(result.error.kind, ErrorKind.whoMismatch);
+    });
+
     test('refuses partners left with each other\'s trail buddies', () {
       // A quarter ring of eight carries each 1s couple one place round,
       // so both 1s couples of a hands eight end in one group of four, which

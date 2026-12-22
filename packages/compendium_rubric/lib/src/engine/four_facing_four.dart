@@ -72,6 +72,9 @@ CompileResult compileFourFacingFour(
         final lane = lanes[side];
         final fold = folds[side];
         final before = fold.copy();
+        if (figure.operation.dancerSets.contains(WhoSet.partners)) {
+          if (_partnersApart(lane) case final apart?) return refused(apart);
+        }
         if (along) {
           switch (_danceTurned(fold, figure, lane.state, index)) {
             case Ok(:final value):
@@ -232,6 +235,33 @@ CompileResult compileFourFacingFour(
     }
   }
   return Compiled(actual, warnings: warnings);
+}
+
+/// A refusal when a dancer of [lane] has their partner in the other lane, on
+/// the other side of the hands eight, or `null` when every dancer there has
+/// theirs in it.
+///
+/// A lane names a couple by its index halved, so the two couples of a row
+/// share a name there. A figure for partners danced in a lane would then
+/// pair a dancer with their partner's trail buddy, or find no pair and move
+/// nobody, so it is refused instead.
+OpError? _partnersApart(_Lane lane) {
+  final here = lane.dancers.values.toSet();
+  for (final MapEntry(key: local, value: id) in lane.dancers.entries) {
+    if (lane.state.stateOf(local).waitingOut) continue;
+    final partner = DancerId(
+      id.coupleIndex,
+      id.role == Role.lark ? Role.robin : Role.lark,
+    );
+    if (!here.contains(partner)) {
+      return OpError(
+        ErrorKind.whoMismatch,
+        '$id and their partner $partner stand on different sides of the '
+        'hands eight, so a figure for partners is refused there (§13.2)',
+      );
+    }
+  }
+  return null;
 }
 
 /// The lanes of the starting set.

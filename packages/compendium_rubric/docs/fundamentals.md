@@ -2658,6 +2658,11 @@ the improper one (Sicilian circle, Tempest, double contra, a turned ring) *(agen
 
 A container whose parts name their own groups ("[Ends] … || [Center four] …") is deferred whole.
 
+A figure for partners danced by each group of four is refused when a dancer's partner stands on
+the other side of the hands eight, in the other lane (after a corner swing, say). A lane names a couple by its index halved
+(§13.4), so it would otherwise pair a dancer with their partner's trail buddy, or find no pair and
+quietly move nobody *(agent's call)*.
+
 **Known gaps** (not built yet): a group's "[with N2]" is not read, so such a figure is danced with
 the dancers' own hands eight; a figure by trail buddies or the centre four has no quarter turn, so
 a trail buddy swing from the start is refused, and its refusal, like a refused corner figure's,
