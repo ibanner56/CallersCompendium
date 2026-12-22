@@ -1844,6 +1844,12 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
     final figure = draft.toFigure();
     final slots = _slotsOf(draft);
     final bound = _bindings[draft] ?? const <String, _Binding>{};
+    // As the figure's line reads it, a param it leaves out included, but for
+    // the slots each use fills in: those are open until it does.
+    final labelParams = figure == null
+        ? null
+        : (_taxonomy.effectiveParams(figure)
+            ..removeWhere((slot, _) => bound[slot] != null));
     return Card(
       key: ValueKey('compound-bindings-$index'),
       margin: const EdgeInsets.fromLTRB(
@@ -1869,48 +1875,54 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
             for (final MapEntry(key: slot, value: spec) in slots)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: AppDropdownField<_Binding?>(
-                  key: ValueKey('compound-binding-$index-$slot'),
-                  value: bound[slot],
-                  // Two entries for each of the compound's own parameters: a
-                  // list that grows with them.
-                  filterable: true,
-                  decoration: InputDecoration(
-                    labelText: figureParamKeyLabel(
-                      l10n,
-                      slot,
-                      moveId: draft.move,
-                    ),
-                    border: const OutlineInputBorder(),
-                    isDense: denseControls(context),
+                child: _SlotLabel(
+                  label: figureParamKeyLabel(
+                    l10n,
+                    slot,
+                    moveId: draft.move,
+                    params: labelParams,
+                    dialect: dialect,
                   ),
-                  entries: [
-                    AppDropdownEntry<_Binding?>(
-                      value: null,
-                      label: l10n.compoundBindingFixed,
+                  builder: (inField, label) => AppDropdownField<_Binding?>(
+                    key: ValueKey('compound-binding-$index-$slot'),
+                    value: bound[slot],
+                    // Two entries for each of the compound's own parameters: a
+                    // list that grows with them.
+                    filterable: true,
+                    semanticLabel: inField ? null : label,
+                    decoration: InputDecoration(
+                      labelText: inField ? label : null,
+                      border: const OutlineInputBorder(),
+                      isDense: denseControls(context),
                     ),
-                    // Every choice is listed, the unavailable ones disabled
-                    // with their reason, so a binding made unavailable by a
-                    // later edit is still shown as what it is.
-                    for (final param in _params)
-                      for (final source in CompoundBindingSource.values)
-                        _bindingItem(
-                          l10n,
-                          draft,
-                          slot,
-                          spec,
-                          _Binding(param, source),
-                        ),
-                  ],
-                  onChanged: (binding) {
-                    final slotsOfDraft = _bindings[draft] ??= {};
-                    if (binding == null) {
-                      slotsOfDraft.remove(slot);
-                    } else {
-                      slotsOfDraft[slot] = binding;
-                    }
-                    _changed();
-                  },
+                    entries: [
+                      AppDropdownEntry<_Binding?>(
+                        value: null,
+                        label: l10n.compoundBindingFixed,
+                      ),
+                      // Every choice is listed, the unavailable ones disabled
+                      // with their reason, so a binding made unavailable by a
+                      // later edit is still shown as what it is.
+                      for (final param in _params)
+                        for (final source in CompoundBindingSource.values)
+                          _bindingItem(
+                            l10n,
+                            draft,
+                            slot,
+                            spec,
+                            _Binding(param, source),
+                          ),
+                    ],
+                    onChanged: (binding) {
+                      final slotsOfDraft = _bindings[draft] ??= {};
+                      if (binding == null) {
+                        slotsOfDraft.remove(slot);
+                      } else {
+                        slotsOfDraft[slot] = binding;
+                      }
+                      _changed();
+                    },
+                  ),
                 ),
               ),
           ],
@@ -1936,6 +1948,60 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
       label: reason == null
           ? label
           : l10n.compoundBindingUnavailable(label, reason),
+    );
+  }
+}
+
+/// The label of a slot's field: on the field's outline, or above the field and
+/// wrapped where it is too long for the outline, which holds one line and cuts
+/// off the rest (large text on a phone).
+///
+/// [builder] puts the label on the field when `inField` is true, and otherwise
+/// gives it to the field as its [AppDropdownField.semanticLabel]: the text
+/// above is left out of what a screen reader reads, so it is read once.
+class _SlotLabel extends StatelessWidget {
+  const _SlotLabel({required this.label, required this.builder});
+
+  final String label;
+  final Widget Function(bool inField, String label) builder;
+
+  /// What the field keeps for its padding and gaps beside the label, at the
+  /// most a text field uses.
+  static const double _fieldInsets = 40;
+
+  @override
+  Widget build(BuildContext context) {
+    // A label on the outline is drawn at three quarters of the field's text.
+    final fieldStyle = Theme.of(context).textTheme.bodyLarge!;
+    final style = fieldStyle.copyWith(fontSize: fieldStyle.fontSize! * 0.75);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: label, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout();
+        final inField = painter.width <= constraints.maxWidth - _fieldInsets;
+        painter.dispose();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (!inField)
+              ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                  child: Text(label, style: style),
+                ),
+              ),
+            // Keyed, so an open field keeps its state when the label moves.
+            KeyedSubtree(
+              key: const ValueKey('field'),
+              child: builder(inField, label),
+            ),
+          ],
+        );
+      },
     );
   }
 }

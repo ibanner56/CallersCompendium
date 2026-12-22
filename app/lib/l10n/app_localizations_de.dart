@@ -11766,34 +11766,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String get figureParamHeyShoulderToStart => 'Schulter zum Start';
 
   @override
-  String get figureParamHeyStartsInCenter => 'beginnt in der Mitte';
+  String get figureParamHeyFirstPass => 'erstes Passieren';
 
   @override
-  String get figureParamHeyStartsOnEnds => 'beginnt an den Enden';
+  String get figureParamHeySecondPass => 'zweites Passieren';
 
   @override
   String get figureParamHeyUntilMeeting => 'bis zum Treffen';
 
   @override
-  String get figureParamHeyRicochetStartersFirst =>
-      'Startende mit Ricochet, 1. Mal';
+  String figureParamHeyRicochetFirstTime(String dancers) {
+    return '$dancers mit Ricochet, 1. Mal';
+  }
 
   @override
-  String get figureParamHeyRicochetOthersFirst => 'Übrige mit Ricochet, 1. Mal';
+  String figureParamHeyRicochetSecondTime(String dancers) {
+    return '$dancers mit Ricochet, 2. Mal';
+  }
 
   @override
-  String get figureParamHeyRicochetStartersSecond =>
-      'Startende mit Ricochet, 2. Mal';
+  String get figureParamHeyRicochetFirstPairFirstTime =>
+      'erste Zweiergruppe mit Ricochet, 1. Mal';
 
   @override
-  String get figureParamHeyRicochetOthersSecond =>
-      'Übrige mit Ricochet, 2. Mal';
+  String get figureParamHeyRicochetFirstPairSecondTime =>
+      'erste Zweiergruppe mit Ricochet, 2. Mal';
 
   @override
-  String get figureParamHeyPassesFirst => 'passiert zuerst';
+  String get figureParamHeyRicochetSecondPairFirstTime =>
+      'zweite Zweiergruppe mit Ricochet, 1. Mal';
 
   @override
-  String get figureParamHeyPassesSecond => 'passiert als Zweite';
+  String get figureParamHeyRicochetSecondPairSecondTime =>
+      'zweite Zweiergruppe mit Ricochet, 2. Mal';
 
   @override
   String get figureParamHeyStarts => 'beginnt';
