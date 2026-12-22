@@ -2010,7 +2010,10 @@ final Taxonomy contraTaxonomy = Taxonomy(
       id: 'hey',
       displayName: 'hey',
       params: {
-        // Which pair starts in the center (ContraDB ladles -> role2s).
+        // Who passes first (ContraDB ladles -> role2s). A pair (one role, one
+        // couple, or first or second corners: the renderer's `_pairTokens`)
+        // passes in the center; anyone else (`partners`, `neighbors` …) on the
+        // ends.
         'pass1': ParamSpec(ParamKind.dancerSet, defaultValue: 'role2s'),
         // Full set of ContraDB named hey-length durations. The dynamic
         // dancer%%N meeting *target* is now captured by `meetTarget` (issue
@@ -2037,14 +2040,18 @@ final Taxonomy contraTaxonomy = Taxonomy(
           choices: _heyMeetTargetChoices,
         ),
         'shoulder': ParamSpec(ParamKind.shoulder, defaultValue: 'right'),
-        // The ends pair, or 'unspecified' (ContraDB chooser_pairz_or_unspecified).
+        // Who passes second, in the other place, or 'unspecified' (ContraDB
+        // chooser_pairz_or_unspecified).
         'pass2': ParamSpec(
           ParamKind.dancerSet,
           defaultValue: ParamVocab.unspecified,
           choices: _heyPass2Choices,
         ),
         'where': ParamSpec(ParamKind.direction, defaultValue: 'across'),
-        // Four ricochet flags: (1st/2nd meeting) x (center/ends dancers).
+        // Four ricochet flags: (1st/2nd time) x (a pair / the pair opposite
+        // it). `rico1` and `rico3` are the pair in `pass1`, else the one in
+        // `pass2`, else whoever passes first; `rico2` and `rico4` are the
+        // others (`FigureRenderer.heyRicochetDancers`).
         // Structured; kept for fidelity per the approved reduced model.
         'rico1': ParamSpec(ParamKind.flag, defaultValue: false),
         'rico2': ParamSpec(ParamKind.flag, defaultValue: false),

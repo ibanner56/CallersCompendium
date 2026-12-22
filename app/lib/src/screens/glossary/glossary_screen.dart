@@ -768,6 +768,7 @@ class GlossaryFigureDetail extends StatelessWidget {
     // (figure_table.dart): decimal turns, always-verbose, and capitalization;
     // a screen reader always gets the spoken-style rendering.
     final figure = Figure(move: entry.id);
+    final exampleParams = renderer.taxonomy.effectiveParams(figure);
     final spoken = renderer.renderVerbose(figure, dialect);
     final example = capitalizeFirstLetter(
       verbose ? spoken : renderer.render(figure, dialect, decimals: decimals),
@@ -841,7 +842,15 @@ class GlossaryFigureDetail extends StatelessWidget {
           Text(
             [
               for (final p in entry.params)
-                figureParamKeyLabel(l10n, p, moveId: entry.targetMoveId),
+                figureParamKeyLabel(
+                  l10n,
+                  p,
+                  moveId: entry.targetMoveId,
+                  // The example's, so a label that names dancers names the
+                  // ones the example above does.
+                  params: exampleParams,
+                  dialect: dialect,
+                ),
             ].join(', '),
             key: const ValueKey('glossary-parameters'),
           ),
