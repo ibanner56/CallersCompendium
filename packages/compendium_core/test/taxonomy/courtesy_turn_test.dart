@@ -125,7 +125,7 @@ void main() {
       ]) {
         expect(spec.validate(token), isTrue, reason: token);
       }
-      // The four set-relative cardinals `swing.endFacing` / `gate.face` use are
+      // The set-relative cardinals `swing.endFacing` / `gate.endFacing` use are
       // NOT in this domain.
       for (final cardinal in gateFacings) {
         expect(spec.validate(cardinal), isFalse, reason: cardinal);

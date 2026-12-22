@@ -34,11 +34,12 @@ void main() {
       // the vocabulary it had before, because the fix is additive.
       //
       // This was once justified as "EVERY param of these kinds omits
-      // `choices`", which #739 / PR #751 falsified — `form_long_waves.hand`,
-      // `mad_robin.direction` and `butterfly_whirl.direction` now declare one.
-      // The guard does not depend on that being true, so the claim is dropped
-      // rather than re-counted: what matters is the omit-`choices` SHAPE, which
-      // is a permanent case whether or not any live param currently takes it.
+      // `choices`", which #739 / PR #751 falsified —
+      // `form_long_waves.whomHand`, `mad_robin.direction` and
+      // `butterfly_whirl.direction` now declare one. The guard does not depend
+      // on that being true, so the claim is dropped rather than re-counted:
+      // what matters is the omit-`choices` SHAPE, which is a permanent case
+      // whether or not any live param currently takes it.
       test('$kind without choices returns the fixed vocabulary', () {
         final spec = ParamSpec(kind, defaultValue: defaultValue);
         expect(figureParamChoices(spec), fixedVocab);
@@ -140,7 +141,7 @@ void main() {
   group('kinds with no closed vocabulary return null', () {
     // `rotation`/`places`/`beats` are numeric and `text`/`flag` are not
     // enumerable, so there is nothing to put in a dropdown. Note `rotation` may
-    // still opt into the sentinel via `choices` (taxonomy v22's `gate.turn`) —
+    // still opt into the sentinel via `choices` (`gate.travel`, taxonomy v22) —
     // the facet deliberately still declines, because a rotation's domain is not
     // its `choices` list. See the PR's "known adjacent gaps" note.
     const cases = <ParamKind, Object?>{
@@ -224,7 +225,7 @@ void main() {
     //
     // The `offers nothing validate rejects` sweep below is one-directional: it
     // catches the facet offering TOO MUCH, never too little. Re-declaring
-    // `form_long_waves.hand` as a `handedness` and `mad_robin.direction` /
+    // `form_long_waves.whomHand` as a `handedness` and `mad_robin.direction` /
     // `butterfly_whirl.direction` as `spinDirection`s under the OLD hardcoded
     // facet would have moved them into a branch returning `ParamVocab.sides` /
     // `ParamVocab.spins`, silently dropping `unspecified` from the Advanced
@@ -244,9 +245,9 @@ void main() {
           final declared = spec.choices;
           if (declared == null) return;
           final offered = figureParamChoices(spec);
-          // `null` means "no dropdown for this kind at all" (e.g. `gate.turn`,
-          // a rotation that opts into the sentinel); that is a deliberate
-          // decision the facet makes per KIND, not a dropped value.
+          // `null` means "no dropdown for this kind at all" (e.g.
+          // `gate.travel`, a rotation that opts into the sentinel); that is a
+          // deliberate decision the facet makes per KIND, not a dropped value.
           if (offered == null) return;
           if (offered.join('\u0000') != declared.join('\u0000')) {
             offenders.add(

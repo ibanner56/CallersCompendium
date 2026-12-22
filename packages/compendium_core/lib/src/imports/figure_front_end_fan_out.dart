@@ -22,10 +22,9 @@ import 'structured_draft.dart';
 /// Rationale (maintainer, 2026-07-28): ContraDB has the most defined/rigid
 /// input→output rules (the shared recognizer's canonical dialect is
 /// ContraDB-aligned), CallersBox/TCB is next, and CallersCompanion is the least
-/// understood/supported. The three constants are referenced BY NAME so this
-/// orchestration automatically benefits once the ContraDB front-end is enriched
-/// from its current canonical alias into a real reverse-render front-end — no
-/// change is needed here.
+/// understood/supported. The three constants are referenced BY NAME so what
+/// each one learns to read (ContraDB's own reverse-parsers, say) reaches this
+/// orchestration with no change here.
 ///
 /// This list is `final` (not `const`) because [tcbFigureFrontEnd] is itself a
 /// runtime `final` (it closes over pre-recognizer functions).

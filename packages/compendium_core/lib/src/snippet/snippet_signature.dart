@@ -93,13 +93,15 @@ String migrateFigureSnippetSignature(String signature) {
 ///   [MoveDef.renderTemplate] placeholders (e.g. `{who} {move} {hand} {travel}`),
 ///   MINUS the implicit `{move}` name and MINUS `beats` (duration, not reading),
 ///   with exceptions, each commented in the body, for params added to a
-///   template later: such a param joins the key only while it states
-///   something (some also join from outside the template, such as a stated
-///   `other` fraction's amount), so every key stored before it was added
-///   still holds. A balance's `formation` (contra and ECD) and a roll away's
-///   `where` have no such exception: they join as `unspecified` when
-///   unstated, so a snippet stored before they were added no longer matches
-///   (the maintainer ruled this not a defect, #3161).
+///   template later: such a param stays out of the key, or joins it only while
+///   it states something (some also join from outside the template, such as a
+///   stated `other` fraction's amount), so a key stored before that param was
+///   added still holds. Not every added param has an exception:
+///   others, such as a chain's `hand`, a gate's `pair` and a mad robin's
+///   `direction` and `whom`, join as `unspecified` when unstated, so a snippet
+///   stored before the param was added no longer matches. A balance's
+///   `formation` (contra and ECD) and a roll away's `where` are like that too,
+///   and for those the maintainer ruled it not a defect (#3161).
 ///   This set is read from the taxonomy, so it is deterministic and versionable.
 /// - **Values** come from [Taxonomy.effectiveParams] (taxonomy defaults folded
 ///   in), so an explicit `hand: right` and a defaulted `hand` collapse to the

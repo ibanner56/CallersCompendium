@@ -855,7 +855,7 @@ void main() {
       'allowManualClear: false suppresses the Clear affordance even with a '
       'value set',
       (tester) async {
-        // Mirrors `promenade.turn`'s real shape: a concrete default plus
+        // Mirrors `promenade.direction`'s real shape: a concrete default plus
         // sentinel-admitting choices, with the manual escape hatch turned
         // off. This is the actual regression guard for F16/W5b — the
         // synthetic specs in the group above are `allowManualClear: true`
@@ -886,7 +886,7 @@ void main() {
     testWidgets('allowManualClear: true (the default) still shows Clear for a '
         'sentinel-admitting spec with a concrete default', (tester) async {
       // The zero-blast-radius companion to the test above: a spec shaped
-      // exactly like `promenade.turn` except for the flag must behave
+      // exactly like `promenade.direction` except for the flag must behave
       // exactly like every pre-v30 sentinel-admitting spec.
       const spec = ParamSpec(
         ParamKind.spinDirection,
@@ -931,7 +931,7 @@ void main() {
     expect(read(), 1.25);
   });
 
-  // Taxonomy v22's `gate.turn` opts a ROTATION param into the `unspecified`
+  // `gate.travel` (taxonomy v22) opts a ROTATION param into the `unspecified`
   // sentinel, because ContraDB's gate states no turn amount at all. Before this
   // the stepper coerced any non-numeric value to 1.0, so an unstated turn read
   // as "1 turn" — a number the source never gave — and the first nudge would
@@ -1010,7 +1010,7 @@ void main() {
   testWidgets('a rotation WITHOUT the sentinel keeps the numeric fallback', (
     tester,
   ) async {
-    // Unchanged behaviour for every other rotation param (mad_robin.turn, …):
+    // Unchanged behaviour for every other rotation param (mad_robin.travel, …):
     // the sentinel is opt-in per spec, so a stray non-numeric value still
     // reconciles to 1.0 rather than showing an unset state it cannot store.
     await _pumpEditor(

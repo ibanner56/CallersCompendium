@@ -1384,7 +1384,8 @@ void main() {
     });
 
     group('rendered figures', () {
-      // `_renderValue` (template path): figure_8 renders `{who} {half} {move}`.
+      // `_renderValue` (template path): figure_8 renders
+      // `{who} {fraction} {move}`.
       final templateFigure = Figure(
         move: 'figure_8',
         params: {'who': 'twosRole2', 'where': 'none'},
@@ -3141,7 +3142,7 @@ void main() {
     );
 
     group('pass_through canonical is byte-identical regardless of shoulder', () {
-      // The canonical render keeps expanding {move} {dir} — the base renderer
+      // The canonical render keeps expanding {move} {where} — the base renderer
       // is display-only.
       test('default: canonical unchanged', () {
         expect(
@@ -3157,7 +3158,7 @@ void main() {
           'pass through along',
         );
       });
-      // invalid-fixture: value is deliberately out of domain — pass_through canonical keeps bare {move} {dir} expansion regardless of shoulder
+      // invalid-fixture: value is deliberately out of domain — pass_through canonical keeps bare {move} {where} expansion regardless of shoulder
       test('wildcard shoulder: canonical unchanged', () {
         expect(
           renderer.renderCanonical(

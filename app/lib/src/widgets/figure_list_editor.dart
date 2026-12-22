@@ -4189,7 +4189,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     //   editor never offers a field the renderer will silently ignore (the
     // defect issue #989/F5 named). Unlike `direction`, its value is left alone
     //   rather than cleared: `across` is the taxonomy default, so a figure
-    //   loaded with a stored destination and no stated `dir` must not lose
+    //   loaded with a stored destination and no stated `where` must not lose
     //   that data on the mere act of opening the editor — only stop
     //   rendering it, exactly as Q3 specified.
     if (def.id == 'promenade') {

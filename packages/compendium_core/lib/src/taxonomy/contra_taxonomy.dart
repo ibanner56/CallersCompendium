@@ -324,13 +324,10 @@ const _gateFacingOrUnspecified = [...gateFacings, ParamVocab.unspecified];
 
 /// The seed contra move taxonomy.
 ///
-/// This is an initial, deliberately conservative slice of the full ContraDB
-/// move set (see docs/design/figure-taxonomy.md and the session extract).
-/// It covers every [ParamKind], the alias mechanism, and the custom figure,
-/// so the engine is exercised end-to-end. Moves whose faithful modeling needs
-/// param-vocabulary extensions or open design decisions (circle/star "places",
-/// hey's ten params, the ocean/long-wave family, etc.) are intentionally
-/// deferred pending review — adding them is purely additive.
+/// It began as a deliberately conservative slice of the ContraDB move set and
+/// has grown since: the moves that slice deferred (circle and star `places`,
+/// the hey, the ocean and long-wave family) are in it now, with moves from The
+/// Caller's Box. docs/design/figure-taxonomy.md records each version.
 ///
 /// Divergences from ContraDB, per our design decisions:
 /// - canonical roles are `role1`/`role2` (ContraDB gentlespoons/ladles);
@@ -386,7 +383,7 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // hand was silently dropped because balance had no slot. Defaults to
         // `unspecified` — not `right` — because most balances state no hand, and
         // defaulting to a side would assert something the source never said.
-        // Precedent: `form_long_waves.hand` (v21).
+        // Precedent: `form_long_waves.whomHand` (v21).
         'hand': ParamSpec(
           ParamKind.handedness,
           defaultValue: ParamVocab.unspecified,
@@ -704,8 +701,8 @@ final Taxonomy contraTaxonomy = Taxonomy(
       },
       // Hand precedes move, matching ContraDB's `chainWords`
       // (`words(sdiag, swho, thand, smove)`, `figure.js:266-278`) and the live
-      // render ("ladles left-hand chain") — NOT `{who} {move} {hand} {dir}`,
-      // which would read "ladies chain left across". `dir`'s position is
+      // render ("ladles left-hand chain") — NOT `{who} {move} {hand} {where}`,
+      // which would read "ladies chain left across". `where`'s position is
       // unchanged; ContraDB puts the diagonal first, but matching that would
       // reword all displayed diagonal chains for an unrelated reason.
       renderTemplate: '{who} {hand} {move} {where}',
@@ -809,7 +806,7 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // ⚠️ The corollary: declaring a param `ParamKind.choice` PURELY so it
         // can admit the sentinel is an OBSOLETE workaround — do not copy it
         // into new params. Issue #739 unwound the three declarations that used
-        // it: `form_long_waves.hand` (via `_handOrUnspecified`) now carries
+        // it: `form_long_waves.whomHand` (via `_handOrUnspecified`) now carries
         // `ParamKind.handedness`, and `mad_robin.direction` /
         // `butterfly_whirl.direction` (via `_spinOrUnspecified`; the mad
         // robin's via `_spinMirrorOrUnspecified` since v41) now carry
@@ -828,11 +825,11 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // ⚠️ THIS IS A DANCER, NOT A FACING — do not read it as `swing.endFacing`.
         // The names match; the domains do not. `swing.endFacing` (issue #543)
         // and `gate.endFacing` (v22; `face` until v35) hold the set-relative
-        // facings (`up`, `down` and so on, i.e. `gateFacings`). THIS param holds a
-        // dancer relationship, because that is what the source states: all 13
-        // corpus lines with an in-line ending facing write `, face N2` (x8),
-        // `, face N3` (x4) or `, face N0` (x1), which `tcbPassPeople` maps to
-        // `nextNeighbors` / `thirdNeighbors` / `prevNeighbors`.
+        // facings (`up`, `down` and so on, i.e. `gateFacings`). THIS param
+        // holds a dancer relationship, because that is what the source states:
+        // all 13 corpus lines with an in-line ending facing write `, face N2`
+        // (x8), `, face N3` (x4) or `, face N0` (x1), which `tcbPassPeople`
+        // maps to `nextNeighbors` / `thirdNeighbors` / `prevNeighbors`.
         //
         // The corpus DOES also contain cardinal facings — `Ones courtesy turn;
         // face down`, `Partner courtesy turn (power turn); face out`, `Partner
@@ -908,12 +905,13 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // dancerSet domain + unspecified sentinel.
         //
         // v30 (#989) re-gated this clause from `singleFile==true` to
-        // `dir != 'across'` — a promenade with an explicit rotation
-        // (`turn`, below) or a stated non-default direction can equally have a
-        // stated destination; `singleFile` is no longer the deciding factor.
-        // Owner ruling (2026-08-18): existing `singleFile==true, dir=='across'`
-        // figures that already carry a `destination` keep the stored param but
-        // lose the rendered clause — accepted knowingly, not a migration.
+        // `where != 'across'` — a promenade with an explicit rotation
+        // (`direction`, below) or a stated non-default direction can equally
+        // have a stated destination; `singleFile` is no longer the deciding
+        // factor. Owner ruling (2026-08-18): existing `singleFile==true,
+        // where=='across'` figures that already carry a `destination` keep the
+        // stored param but lose the rendered clause — accepted knowingly, not a
+        // migration.
         'destination': ParamSpec(
           ParamKind.dancerSet,
           defaultValue: ParamVocab.unspecified,
@@ -938,16 +936,17 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // survive"). Do not read #771's sentinel language as still binding.
         //
         // `choices` STILL lists the sentinel (`_spinOrUnspecified`) so a
-        // promenade whose `dir` is reset to `in`/`out`/`up`/`down` (where a
+        // promenade whose `where` is reset to `in`/`out`/`up`/`down` (where a
         // rotation sense is meaningless — mirroring how `destination` is
         // cleared alongside `singleFile`) can be driven back to "not stated"
         // rather than stuck holding a default it never earned. This makes
-        // `mad_robin.who` and `promenade.turn` combine a concrete default with
-        // a sentinel-admitting `choices` list. `mad_robin.who` intentionally
-        // retains the manual Clear affordance because the in-front pair is not
-        // always stated by an import; `promenade.turn` reaches the sentinel
-        // only through the automatic `dir`-driven reset. See the
-        // Clear-button gating in `figure_param_editors.dart`.
+        // `mad_robin.who` and `promenade.direction` combine a concrete default
+        // with a sentinel-admitting `choices` list. `mad_robin.who`
+        // intentionally retains the manual Clear affordance because the
+        // in-front pair is not always stated by an import;
+        // `promenade.direction` reaches the sentinel only through the automatic
+        // `where`-driven reset. See the Clear-button gating in
+        // `figure_param_editors.dart`.
         'direction': ParamSpec(
           ParamKind.spinDirection,
           defaultValue: 'counterclockwise',
@@ -956,12 +955,13 @@ final Taxonomy contraTaxonomy = Taxonomy(
         ),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 8),
       },
-      // `destination` and `turn` are NOT in this template — like `destination`
-      // since v29, `turn`'s rendering needs conditional silencing (silenced
-      // when `dir=='across' && turn=='counterclockwise'`, matching the
-      // "partner promenade" phrasing the maintainer's own examples use) that a
-      // flat `renderTemplate` cannot express. Both display and canonical
-      // render paths therefore build the full line in
+      // `destination` and `direction` are NOT in this template — like
+      // `destination` since v29, `direction`'s rendering needs conditional
+      // silencing (silenced when `where=='across' &&
+      // direction=='counterclockwise'`, matching the "partner promenade"
+      // phrasing the maintainer's own examples use) that a flat
+      // `renderTemplate` cannot express. Both display and canonical render
+      // paths therefore build the full line in
       // `_displayBaseRenderers['promenade']` / the `forCanonical` block in
       // `renderer.dart`, not via this template's placeholder expansion.
       renderTemplate: '{who} {move} {where}',
@@ -1295,8 +1295,8 @@ final Taxonomy contraTaxonomy = Taxonomy(
     // schema v18). TCB writes the orbit side standalone, e.g. "Men orbit
     // clockwise 1/2" / "Women orbit counterclockwise 1/2" (ContraDB has no
     // standalone orbit — only the combined allemande orbit — so TCB is the
-    // source). `turn` reuses the EXISTING `ParamKind.spinDirection`
-    // (clockwise/counterclockwise); `amount` is the orbiter's turn fraction,
+    // source). `direction` reuses the EXISTING `ParamKind.spinDirection`
+    // (clockwise/counterclockwise); `travel` is the orbiter's turn fraction,
     // defaulting to 0.5 to match the old fused `outer`.
     const MoveDef(
       id: 'orbit',
@@ -1524,15 +1524,15 @@ final Taxonomy contraTaxonomy = Taxonomy(
     ),
     // --- Roadmap 2.4a: choice-enum moves (PR3) ---
     // Additive ContraDB moves whose variants are move-specific enums
-    // (ParamKind.choice). Secondary modifiers — enders, figure-8 `dir`, embedded
-    // custom text (contra_corners/turn_alone), the who-coupled `moving`, and the
-    // single-dancer `lead` — are structured params but NOT render-template
-    // tokens: the terse canonical line carries the identifying phrase, while
-    // these are surfaced by the verbose/dialect renderer (design-doc TODO) and
-    // structural search. Swing's `prefix` follows the same "no literal sentinel
-    // words" rule (its `none` renders to nothing) even though it is now a
-    // render-template token (see the swing MoveDef); several of the choices
-    // below likewise include a "none"/unspecified value.
+    // (ParamKind.choice). Secondary modifiers — enders, figure-8 `where`,
+    // embedded custom text (contra_corners/turn_alone), the who-coupled
+    // `moving`, and the single-dancer `lead` — are structured params but NOT
+    // render-template tokens: the terse canonical line carries the identifying
+    // phrase, while these are surfaced by the verbose/dialect renderer
+    // (design-doc TODO) and structural search. Swing's `prefix` follows the
+    // same "no literal sentinel words" rule (its `none` renders to nothing)
+    // even though it is now a render-template token (see the swing MoveDef);
+    // several of the choices below likewise include a "none"/unspecified value.
     const MoveDef(
       id: 'down_the_hall',
       displayName: 'down the hall',
@@ -1902,7 +1902,7 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // circulation around the ring as "promenade single file around the
         // circle N places" (real render: Travels with Rick and Kim #455) — a
         // single-file circle, not the `promenade` move (no separate
-        // `circle_left` id exists in this taxonomy; `turn` already covers
+        // `circle_left` id exists in this taxonomy; `direction` already covers
         // left/right). A canonical render token since taxonomy v27 (issue
         // #749 / #840): display renders prefix "single file circle {left|right}
         // N places"; canonical emits "single file promenade {left|right} N
@@ -1911,16 +1911,16 @@ final Taxonomy contraTaxonomy = Taxonomy(
         // v30 (#989): both paths used to substitute `left`→"clockwise" /
         // `right`→"counterclockwise" so the rendered word matched contra
         // convention (circling left travels clockwise) instead of the stored
-        // token. That substitution is REMOVED — `turn` now renders its raw
-        // `left`/`right` value like every other move's `turn`/`direction`
-        // param, for display consistency with the rest of the app. The spin
-        // word is NOT dropped: it moves into the canonical parenthetical
-        // (`(circle, clockwise)`), mirroring how "(circle)" alone already
-        // exists solely to keep "circle" a matchable FTS token — this widens
-        // that same device to also keep the TCB source's own wording
-        // ("single file promenade clockwise …") searchable, since the
-        // recognizer that stores `direction:'left'` for it is
-        // `_singleFileCircleRecognizer` in `callersbox_figure_dialect.dart`.
+        // token. That substitution is REMOVED — `direction` now renders its
+        // raw `left`/`right` value like every other move's `direction` param,
+        // for display consistency with the rest of the app. The spin word is
+        // NOT dropped: it moves into the canonical parenthetical (`(circle,
+        // clockwise)`), mirroring how "(circle)" alone already exists solely to
+        // keep "circle" a matchable FTS token — this widens that same device to
+        // also keep the TCB source's own wording ("single file promenade
+        // clockwise …") searchable, since the recognizer that stores
+        // `direction:'left'` for it is `_singleFileCircleRecognizer` in
+        // `callersbox_figure_dialect.dart`.
         'singleFile': ParamSpec(ParamKind.flag, defaultValue: false),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 8),
         // v41 (#3022): who circles, when it is not the whole set. Last, so the

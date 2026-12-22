@@ -199,7 +199,7 @@ class FigureParamEditor extends StatelessWidget {
         );
       case ParamKind.rotation:
         // A rotation spec may opt into the `unspecified` sentinel by listing it
-        // in `choices` (taxonomy v22's `gate.turn`: ContraDB's gate states no
+        // in `choices` (`gate.travel`, taxonomy v22: ContraDB's gate states no
         // turn amount at all). For those, a non-numeric value means the source
         // stated NOTHING and must render as an explicit unset state — showing
         // the old `1.0` fallback would display "1 turn" for a figure that never
@@ -545,7 +545,7 @@ class FigureParamEditor extends StatelessWidget {
 
     // v30 (#989): the Clear affordance additionally requires
     // `spec.allowManualClear` (default `true`, so this changes nothing for
-    // any existing spec). `promenade.turn` sets it `false` — the owner
+    // any existing spec). `promenade.direction` sets it `false` — the owner
     // explicitly does not want a manual UX escape hatch back to "not stated"
     // for a spec whose default is a concrete value; only the automatic reset
     // triggered by `where` (in/out/up/down) may drive it there (core's

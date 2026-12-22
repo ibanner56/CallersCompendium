@@ -45,7 +45,7 @@ void main() {
       // This is a REGRESSION GUARD, not a bug-finder: it passes on today's
       // taxonomy because every sentinel-bearing param is declared on a kind
       // that honours `spec.choices`. Since issue #739 that includes the
-      // NATURAL typed kinds — `form_long_waves.hand` is a `handedness` and
+      // NATURAL typed kinds — `form_long_waves.whomHand` is a `handedness` and
       // `mad_robin.direction` / `butterfly_whirl.direction` are
       // `spinDirection`s, each listing the sentinel in `choices`. The rest sit
       // on `ParamKind.choice` (`gate.direction`, `swing.endFacing`) or
@@ -113,21 +113,21 @@ void main() {
     // that merely OVERLAPS a fixed vocabulary is legitimate and must not be
     // flagged: `gate.direction` is `spins` PLUS `mirror` (the two-couple gate,
     // which `ParamKind.spinDirection`'s fixed vocabulary does not hold, so
-    // converting it without `choices` would silently drop `mirror`), and `swing.endFacing`/`gate.face` are the
-    // set-relative `gateFacings`, a different concept from
-    // `ParamKind.direction`'s eight spatial tokens.
+    // converting it without `choices` would silently drop `mirror`), and
+    // `swing.endFacing`/`gate.endFacing` are the set-relative `gateFacings`, a
+    // different concept from `ParamKind.direction`'s eight spatial tokens.
     //
     // ⚠️ `ParamVocab.sides` needs the extra `hand`/`shoulder` name test, and it
     // is not belt-and-braces — writing this guard without it flagged five
     // params that are CORRECTLY `choice`: `slide_along_set.slide`,
-    // `rory_o_more.slide`, `slice.slice`, `zig_zag.turn` and `circle.turn`.
-    // `['left', 'right']` is an overloaded vocabulary: in those params it is a
-    // SPATIAL side (which way the move travels), not a hand or a shoulder, and
-    // `ParamKind.handedness` means specifically "right/left **hand**". Token
-    // identity is not kind identity for this one vocabulary, so the name is
-    // what distinguishes them. The other four vocabularies are unambiguous —
-    // nothing but a spin is `clockwise`/`counterclockwise` — and need no such
-    // qualification.
+    // `rory_o_more.slide`, `slice.slice`, `zig_zag.slide` and
+    // `circle.direction`. `['left', 'right']` is an overloaded vocabulary: in
+    // those params it is a SPATIAL side (which way the move travels), not a
+    // hand or a shoulder, and `ParamKind.handedness` means specifically
+    // "right/left **hand**". Token identity is not kind identity for this one
+    // vocabulary, so the name is what distinguishes them. The other four
+    // vocabularies are unambiguous — nothing but a spin is
+    // `clockwise`/`counterclockwise` — and need no such qualification.
     test('no param launders a fixed vocabulary through ParamKind.choice', () {
       const unambiguousVocabs = <String, List<String>>{
         'ParamKind.spinDirection (ParamVocab.spins)': ParamVocab.spins,
