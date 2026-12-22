@@ -20,10 +20,11 @@ final Object _countedAfterOpeningKey = Object();
 /// its neighbours from there: N1 the neighbours that progression brings, N0
 /// the ones the dancers started beside, N2 the ones after N1. *(User-ruled
 /// 2026-12-22, Hudson: add the reading "only for dances that open with their
-/// progression".)* The Caller's Box bridge runs a record's readings this way
-/// as its last resort, only when the record did not compile as written and
-/// only where the reading's first figure is its progression, and keeps the
-/// result only if the dance then compiles (or crashes). It never reads a
+/// progression".)* How the Caller's Box bridge uses it is the agent's call:
+/// it runs a record's readings this way as its last resort, only when the
+/// record did not compile as written and only where the reading's first
+/// figure is its progression, keeps the result only if the dance then
+/// compiles (or crashes), marks the run with a warning, and never reads a
 /// stored dance so.
 T withNeighboursCountedAfterOpening<T>(T Function() body) =>
     runZoned(body, zoneValues: {_countedAfterOpeningKey: true});

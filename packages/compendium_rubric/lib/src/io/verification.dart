@@ -156,8 +156,10 @@ enum CannotCheckReason {
 /// Synchronous and pure; it never throws. It runs the same readings as the
 /// corpus harness ([runStoredDance]), so a dance that compiles there
 /// compiles here, apart from the alternating reading a stored dance cannot
-/// offer, and apart from progressions: in the app Rubric does not guess one
-/// *(user-ruled 2026-12-13)*. A dance whose record marks no progression is
+/// offer, apart from the neighbours counted after the opening progression,
+/// which only a Caller's Box import is read with (`docs/fundamentals.md`
+/// §10.18), and apart from progressions: in the app Rubric does not guess
+/// one *(user-ruled 2026-12-13)*. A dance whose record marks no progression is
 /// run once with its very last figure marked, the one gap the app accepts:
 /// it reads [WorksIfProgressionAssumed] if that compiles and
 /// [CannotCheckYet] with [CannotCheckReason.progressionNotMarked] if that

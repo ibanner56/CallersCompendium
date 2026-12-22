@@ -1104,10 +1104,10 @@
 > one grouping further on, where the reading's first figure is its
 > progression, and kept only if it compiles, with the warning
 > `neighboursCountedAfterOpening` (`fundamentals.md` §10.18; where it is
-> tried and what counts as opening with the progression are the agent's
-> calls). A stored dance, and so the app's check, is not read this way
-> (agent's call; whether it should be is open). Measured against the tree
-> before it (`main` at `3ba2df2fe` with the Indecent Becket start): 5,367 to
+> tried, what counts as opening with the progression, and the warning are
+> the agent's calls). A stored dance, and so the app's check, is not read this way
+> (agent's call; whether it should be is open). Measured against `main` at
+> `b70e626c`: 5,367 to
 > 5,379 compiled of 6,418 in scope (83.6% to 83.8%), 12 gained and none
 > lost: Oil Cake (6905), Uncle Fred's Contra (7301), Gateway to Julian #1,
 > its alternate and #4 (11408, 11409, 11418), Doubling Back (13799), Warren's

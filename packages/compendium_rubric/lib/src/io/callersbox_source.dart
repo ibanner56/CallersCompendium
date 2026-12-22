@@ -528,7 +528,7 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) =>
 /// [runCoreDance] for a dance with no import record behind it: one stored in
 /// a library, or being entered by hand.
 ///
-/// Two things differ from an import:
+/// Three things differ from an import:
 ///
 /// - The alternating reading is skipped: an alternating dance
 ///   ([isAlternating]) is recognised by the source's phrase names, which a
@@ -860,12 +860,8 @@ DanceRun _runDance(
     // The Swingline Stapler (fundamentals §10.10, user-ruled 2026-12-04): a
     // dance that starts in a line of four and ends with a swing, read once
     // more from where that swing leaves the line, kept only if it compiles
-    // (or crashes: a crash is reported, never hidden). Never tried together
-    // with the neighbours counted after the opening progression, below
-    // (agent's call).
-    final staple = settled(attempt) || neighbourCountShift != 0
-        ? null
-        : stapleLineFacing(dance);
+    // (or crashes: a crash is reported, never hidden).
+    final staple = settled(attempt) ? null : stapleLineFacing(dance);
     if (staple != null) {
       final stapled = withSwinglineStapler(
         staple,
@@ -893,14 +889,17 @@ DanceRun _runDance(
 
   var attempt = bothRuns();
   // Neighbours counted after the opening progression (fundamentals §10.18,
-  // user-ruled 2026-12-22): a Caller's Box record that has not compiled as
-  // written, in either run, is read once more with every numbered neighbour
-  // one grouping further on, where a reading's first figure is its
-  // progression ([_attempt] leaves every other reading as failed), and kept
-  // only if it compiles (or crashes: a crash is reported, never hidden).
-  // Tried after everything else, so it displaces nothing that compiles as
-  // written, and only for an import ([runStoredDance] never reads a stored
-  // dance so); both are the agent's calls.
+  // user-ruled 2026-12-22: the reading, and only for a dance that opens with
+  // its progression): a Caller's Box record that has not compiled as
+  // written, in either run, goes through both runs once more with every
+  // numbered neighbour one grouping further on, where a reading's first
+  // figure is its progression ([_attempt] leaves every other reading as
+  // failed), and that is kept only if it compiles (or crashes: a crash is
+  // reported, never hidden). The agent's calls: it is tried after
+  // everything else, so it displaces nothing that compiles as written; it
+  // is only for an import ([runStoredDance] never reads a stored dance so);
+  // "opens" is read as the first figure carrying the progression of the
+  // reading being tried; and the run carries a warning.
   if (countsAfterOpening && !settled(attempt)) {
     final counted = withNeighboursCountedAfterOpening(bothRuns);
     if (settled(counted)) attempt = counted;
@@ -1003,7 +1002,9 @@ _Attempt _attempt(BridgedDance bridged) {
 
   // That reading is only of a dance that opens with its progression
   // *(user-ruled 2026-12-22)*: a reading that places the progression on any
-  // later figure is not compiled under it, and stays failed.
+  // later figure is not compiled under it, and stays failed. Taking "opens"
+  // as the first figure carrying this reading's progression, marked by the
+  // record or placed there by the reading, is the agent's call.
   if (counted && !opensWithItsProgression(bridged)) {
     return done(
       DanceOutcome.figureRefused,

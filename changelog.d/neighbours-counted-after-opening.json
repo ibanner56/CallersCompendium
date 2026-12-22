@@ -7,7 +7,7 @@
     ],
     "changed": [
       "`runCoreDance` reads a Caller's Box record that did not compile as written once more with its neighbours counted after the opening progression, where a reading's first figure is its progression. `runStoredDance`, and so the app's dance check, does not: a stored dance is checked with the neighbour numbers it carries.",
-      "The whole-dance retries (end crossing, the Ring of Power) are tried for a dance that names any neighbour-distance set, whatever its distance; as written this changes nothing, since no set stands at distance zero."
+      "The Ring of Power is tried for a dance that names any neighbour-distance set, whatever its distance (end crossing still needs a set a distance on); as written this changes nothing, since no set stands at distance zero."
     ]
   }
 }

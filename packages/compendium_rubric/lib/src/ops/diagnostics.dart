@@ -408,9 +408,10 @@ enum WarningKind {
   /// was read with its numbered neighbours counted from there: N1 the
   /// neighbours the opening progression brings, each number one grouping
   /// further on than Rubric counts it from the dancers' starting places
-  /// (`docs/fundamentals.md` §10.18, user-ruled 2026-12-22). Raised by the
-  /// Caller's Box bridge on the first figure of a run made this way, which
-  /// it keeps only when the dance then compiles (or crashes).
+  /// (`docs/fundamentals.md` §10.18; the reading is user-ruled 2026-12-22,
+  /// the warning is the agent's call). Raised by the Caller's Box bridge on
+  /// the first figure of a run made this way, which it keeps only when the
+  /// dance then compiles (or crashes).
   neighboursCountedAfterOpening(
     'neighboursCountedAfterOpening',
     'the dance did not compile with its neighbour numbers counted from the '

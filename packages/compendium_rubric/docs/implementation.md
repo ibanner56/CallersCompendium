@@ -575,7 +575,7 @@ index.
 | `turnIntoCentre` | engine (`compile`) | a dance that did not compile with its diagonal pairs' quarter allemandes turning to the corners compiled with every such allemande turning into the centre column instead *(agent's call, 2026-12-09)* |
 | `endedColumnOffset` | engine (comparison) | the dance compiled with every dancer in the expected row but some one column off *(user-ruled 2026-11-24)* |
 | `endCoupleChangedOver` | engine (comparison) | the dance compiled with a couple waiting out alone at an end standing with its partners in each other's places *(Hudson's note on Moments of Transition, 2026-12-08; the waiting-out and number limits and the near miss are the agent's calls)* |
-| `neighboursCountedAfterOpening` | **an import bridge** | a Caller's Box record that opens with its progression did not compile with its numbered neighbours counted from the starting places, and was read with each one grouping further on (`fundamentals.md` §10.18) *(user-ruled 2026-12-22; trying it last, and only for an import, are the agent's calls)* |
+| `neighboursCountedAfterOpening` | **an import bridge** | a Caller's Box record that opens with its progression did not compile with its numbered neighbours counted from the starting places, and was read with each one grouping further on (`fundamentals.md` §10.18) *(the reading is user-ruled 2026-12-22; trying it last, only for an import, what counts as opening with the progression, and the warning itself are the agent's calls)* |
 
 Three rules about warnings:
 
@@ -748,7 +748,9 @@ in the app takes the same path from `runStoredDance` instead of
 package README. A stored dance skips the alternating reading (it keeps no
 phrase names), and its Caller's Box-only stops (a promenade with no `where`,
 a "slight diagonal" note) apply only when its provenance is The Caller's Box
-*(agent's call, 2026-12-09)*.
+*(agent's call, 2026-12-09)*. Nor are its neighbours ever counted after the
+opening progression, whatever its provenance (`fundamentals.md` §10.18;
+*agent's call, 2026-12-22*).
 
 - **`runCoreDance`** sorts a dance into a `DanceOutcome` before anything else
   gets a chance to. It rejects an empty dance, then rejects any dance with a
@@ -1066,23 +1068,25 @@ a "slight diagonal" note) apply only when its provenance is The Caller's Box
 > **Last of all, the neighbours counted after the opening progression**
 > *(user-ruled 2026-12-22)*. When a Caller's Box record has not compiled as
 > written, by any reading, under the Stapler, or in the run that accepts an
-> end differing only in 1/2 numbers, `runCoreDance` runs all of that except
-> the Stapler once more inside `withNeighboursCountedAfterOpening`, where
+> end differing only in 1/2 numbers, `runCoreDance` runs all of that once
+> more inside `withNeighboursCountedAfterOpening`, where
 > every numbered neighbour is one grouping further on (`fundamentals.md`
 > §10.18). Only a reading whose first figure carries its progression
 > (`opensWithItsProgression`) is compiled there; any other is left as it
 > failed, without compiling. The result is kept only if it compiles, or
 > crashes, and carries the warning `neighboursCountedAfterOpening`.
 > `runStoredDance`, and so the app's check, never reads a dance this way.
-> Trying it last, never together with the Stapler, and only for an import
-> are the agent's calls.
+> The reading, and that it is only for a dance that opens with its
+> progression, are Hudson's. Trying it last, only for an import, taking
+> "opens" as the first figure carrying the reading's progression, and the
+> warning are the agent's calls.
 >
 > This stays inside rule 5 because the landmark comes from the *record*: it reads
 > figure parameters and notes, exactly as the positional rule reads formation and
 > move names. Nothing looks at where the dancers ended up. It is also not a search —
 > seven placements at most are ever tried (each compiled at most twice, without and with
 > the whole-dance retries, the N2 one up to twice more when a multiple progression
-> tries it first, and the role-allemande one up to twice more when it is tried first; under the Swingline Stapler retry, as often again; all of that once more when the first run, with only an exact end accepted (`withExactEnds`), refused some end only for its 1/2 numbers, `fundamentals.md` §10.17; and, for a record that still has not compiled, the readings that open with their progression as often again in each run with the neighbours counted after it, `fundamentals.md` §10.18), each chosen by a named rule — which matters, because 155 of the
+> tries it first, and the role-allemande one up to twice more when it is tried first; under the Swingline Stapler retry, as often again; all of that once more when the first run, with only an exact end accepted (`withExactEnds`), refused some end only for its 1/2 numbers, `fundamentals.md` §10.17; and, for a record that still has not compiled, all of that once more for the readings that open with their progression, with the neighbours counted after it, `fundamentals.md` §10.18), each chosen by a named rule — which matters, because 155 of the
 > 416 dances a perfect oracle would rescue admit **more than one** working
 > placement, and a search would have no principled way to choose among them.
 >
