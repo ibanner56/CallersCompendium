@@ -2333,7 +2333,10 @@ void main() {
       expect(find.text('larks ricochet, 1st time'), findsOneWidget);
 
       // A saved default for the first pass moves them.
-      await tester.tap(find.byKey(const ValueKey('move-default-hey-pass1')));
+      // The editor and its dropdown share the key: the inner one is last.
+      await tester.tap(
+        find.byKey(const ValueKey('move-default-hey-pass1')).last,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('ones').last);
       await tester.pumpAndSettle();
