@@ -1,0 +1,9 @@
+{
+  "id": "dutch-translation-review",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "The Dutch translation has been reviewed from end to end: one word for each term (beweging, melodie, collectie, callerhistorie), consistent quotation marks, and corrected grammar, word order and mistranslations in about 500 messages."
+    ]
+  }
+}

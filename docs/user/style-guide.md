@@ -213,7 +213,7 @@ them. `app/test/l10n/one_name_each_test.dart` keeps the retired wordings out.
   prose uses it too.
 - Write "and" in running text, not "&" or "+". Kept on purpose, because the
   space is short and they are fixed labels or names: the settings headings
-  "Backup & restore", "Dance details & shorthands",
+  "Backup & restore", "Glossary & custom figures", "Dance details & shorthands",
   "Surface & text" and "Outline & effects"; the button "Download & install";
   "Back up + reset" on the startup recovery screen; "+" as the name of the add
   icon; and "neighbor balance & swing", an example of text the user types.
@@ -395,8 +395,8 @@ alternative: straight marks are the easiest to type and to search for.
   becomes `#collection--search`. The in-app reader and the website use the same
   rules, so a link that works on GitHub works on stage and on the web.
 - **Keep every heading in a guide distinct.** Two headings that reduce to the
-  same anchor are ambiguous — GitHub would silently number them, the in-app
-  reader would jump to the last one, and the website build fails outright.
+  same anchor are ambiguous — GitHub and the in-app reader would silently
+  number them, and the website build fails outright.
   Reword one of them; a heading that needs its neighbor for context usually
   reads better spelled out anyway.
 - End each guide with a **Where to go next** section of onward links.

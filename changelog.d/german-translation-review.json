@@ -1,0 +1,13 @@
+{
+  "id": "german-translation-review",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "In German, your calling history is no longer called a phone log (\"Anrufverlauf\"), moves are no longer called figures in the programming matrix and in suggestions, and about 240 messages have corrected wording, cases and genders.",
+      "In German, many names of buttons and settings that you see inside a sentence are now in quotation marks, dashes and quotation marks follow German typography, and the app's name is always written \"Caller's Compendium\"."
+    ],
+    "changed": [
+      "In German, a few long labels are shorter, such as \"Relevanz\" for the best-match sort order and \"Beliebiger Ort\" for any venue."
+    ]
+  }
+}
