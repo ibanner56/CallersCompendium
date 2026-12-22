@@ -221,8 +221,14 @@ void main() {
     expect(enBars('½', 1), '½ bar');
     expect(enBars('1', 2), '1 bar');
     expect(enBars('1½', 3), '1½ bars');
-    expect(fr.danceEditorBarTotal('8', '1½', 3, 1), 'Total : 8 / 1½ mesure');
-    expect(fr.danceEditorBarTotal('8', '32', 64, 32), 'Total : 8 / 32 mesures');
+    expect(
+      fr.danceEditorBarTotal('8', '1½', 3, 1),
+      'Total\u00a0: 8 / 1½ mesure',
+    );
+    expect(
+      fr.danceEditorBarTotal('8', '32', 64, 32),
+      'Total\u00a0: 8 / 32 mesures',
+    );
     expect(en.danceEditorBarTotal('8', '1½', 3, 1), 'Total: 8 / 1½ bars');
   });
 }

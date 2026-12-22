@@ -1,17 +1,20 @@
 # ADR-011: Published items on Athenaeum, and import by phrase
 
-- **Status**: Proposed (22 December 2026). Nothing here is decided. Every
-  choice in it is the author's proposal, and §8 lists the questions the
-  maintainer has to answer before any of it is built. No implementation
-  exists.
-- **Roadmap item**: none yet. Proposed for
+- **Status**: Rejected (22 December 2026), the day it was proposed. The
+  maintainer answered §8 question 1, "Build this at all?", with no: the
+  proposal seemed shaky given the numerous other share options, and the
+  potential for abuse is significant. None of it was implemented. The rest
+  is the proposal, kept as the record of what was weighed. Apart from the
+  notes that record this decision, it is as first written: where it says what
+  the design does or would change, nothing was built and nothing is planned.
+- **Roadmap item**: none. Proposed for
   [issue 1423](https://github.com/ibanner56/CallersCompendium/issues/1423)
   ("[Feature]: Publish a dance or program to Athenaeum and import one by
   phrase (read-only pull)").
 - **Deciders**: @ibanner56
 - **Relates to**: [ADR-004](004-device-sync-and-athenaeum.md) (Device Sync
-  and Athenaeum) and [the sync specification](../design/sync-spec.md). If
-  accepted, both need the additions §6 and §7 list.
+  and Athenaeum) and [the sync specification](../design/sync-spec.md). Neither
+  changes.
 
 ## Context
 
@@ -71,9 +74,12 @@ holds is readable by its operator; no accounts and no sign-in (constraint
 
 ## Decision
 
-*Proposed.* Add one new thing to Athenaeum, a **published item**, and two
-actions to the app, **publish** and **import by phrase**. A published item
-is a copy of one share file, held under a phrase, that cannot be changed
+*Rejected; see Status.* The decision is alternative H: keep share files,
+links and codes, and do nothing.
+
+What was proposed: add one new thing to Athenaeum, a **published item**, and
+two actions to the app, **publish** and **import by phrase**. A published
+item is a copy of one share file, held under a phrase, that cannot be changed
 after it is stored and is removed 30 days after it was published.
 
 It is deliberately *not* a sync store, and importing one is deliberately
@@ -730,6 +736,8 @@ hands over a sync ID to share one dance.
 
 ## Revisit triggers
 
+These were written for a design in use, and lapse with it.
+
 - Callers ask to update what they published, or to keep it longer than 30
   days, often enough that "publish again" stops being an acceptable answer.
 - Reports of abusive or unwanted items arrive at all. One is enough to
@@ -747,8 +755,11 @@ hands over a sync ID to share one dance.
 
 ## 8. Questions for the maintainer
 
-Each is open. The recommendation is the author's, and so is every value
-and rule above that a question does not name.
+Question 1 was answered no on 22 December 2026, so questions 2 to 18 were
+not answered and need no answer for this proposal. Questions 13 and 14 also
+touch how the app imports share files today; rejecting this proposal decides
+nothing about that. The recommendations are the author's, and so is every
+value and rule above that a question does not name.
 
 1. **Build this at all?** The alternative is to keep share files, links
    and codes only. *Recommendation:* build it, in exactly this small form,

@@ -16,7 +16,7 @@
   "register": {
     "de": "Informal: du / dich / dir / dein, and du-imperatives ('Wähle', 'Gib … ein', 'Versuche es erneut'). Never Sie / Ihnen / Ihr. The maintainer's answer to question 22 of the pre-release audit's decision sheet, 2026-11-27.",
     "nl": "Informal: je / jouw, never u / uw (an agent's call in the pre-release audit, 2026-11: the majority voice when it found three 'u' strings).",
-    "fr": "Formal: vous / votre throughout.",
+    "fr": "Formal: vous / votre throughout. A no-break space (U+00A0, never U+202F or an ordinary space) goes before ; : ? ! and inside « ».",
     "da": "Informal: du / dig / din throughout."
   },
   "terms": {
@@ -24,7 +24,7 @@
       "note": "The person who teaches and prompts a social dance in real time. NOT a telephone caller. Many languages keep the English 'caller' as a loanword in the folk-dance community — prefer the established local term only if one genuinely exists."
     },
     "call": {
-      "note": "The spoken prompt a caller gives dancers (verb: to call a dance). Dance-instruction sense, not a phone call or opening something. de: callen (du callst, gecallt), not aufrufen or ansagen; nl: callen (je callt, gecalld), not bellen."
+      "note": "The spoken prompt a caller gives dancers (verb: to call a dance). Dance-instruction sense, not a phone call or opening something. de: callen (du callst, gecallt), not aufrufen or ansagen; nl: callen (je callt, gecalld), not bellen; da: calle (du caller, callede, callet) and calling, not kalde."
     },
     "dancer": {
       "note": "A person dancing; often plural, for a group a figure names. de: Tanzende (the maintainer's choice, gender-neutral), not Tänzer."

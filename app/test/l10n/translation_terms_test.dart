@@ -77,11 +77,21 @@ void main() {
       RegExp(r'\bgecald\b'): 'gecalld',
       RegExp(r'niet-herkend figuur'): 'niet-herkende figuur',
     },
-    'da': {RegExp(r'Kaldsnotes'): 'Kaldsnoter'},
+    'da': {RegExp(r'Kaldsnotes'): 'Callingnoter'},
     'fr': {
       // One apostrophe: the typographic one most strings already used.
       RegExp(r"[A-Za-zÀ-ÿ]'[A-Za-zÀ-ÿ]"): '’',
-      RegExp(r'liste de sets'): 'liste de danses',
+      RegExp(r'[Ll]istes? de sets'): 'liste(s) de danses',
+      // A product name keeps the straight apostrophe it is registered with.
+      RegExp(r'Caller’s'): "Caller's",
+      // French spacing is a no-break space (U+00A0) before ; : ? ! and
+      // inside « »: an ordinary space lets the mark wrap onto its own line,
+      // and no bundled font has a glyph for the narrow one (U+202F).
+      RegExp(r'\u202f'): 'U+00A0, which the bundled fonts can draw',
+      RegExp(r' [;:?!»]'): 'U+00A0 before ; : ? ! »',
+      RegExp(r'« '): 'U+00A0 after «',
+      RegExp(r'\b[Tt]ouchez\b'): 'Appuyez (sur)',
+      RegExp(r'\(optionnel'): '(facultatif)',
       // A path into this app's Settings names the tab and section as the
       // app shows them: Paramètres (navSettings, settingsTitle) and
       // Diagnostic (settingsDiagnosticsTitle). The keys in
@@ -148,6 +158,18 @@ void main() {
     'da': [
       _Term(slot, RegExp(r'[Pp]lads(?!holder)'), 'slot', keys: notWordingSlot),
       _Term(RegExp(r'\b[Tt]ypes?\b'), RegExp(r'Danseform'), 'type'),
+      // Danish callers write "at calle" (caller, callede, callet) and
+      // "calling". The two keys left out use "call" for naming a thing,
+      // which is kalde.
+      _Term(
+        RegExp(r'\b[Cc]all(s|ed|ing)?\b'),
+        RegExp(r'[Kk]ald'),
+        'calle / callet / calling / call',
+        keys: RegExp(
+          r'^(?!(libraryManagerMergeOfferOneRenamed|'
+          r'dialectEditorUserFigureNameHint)$)',
+        ),
+      ),
     ],
     'fr': [
       _Term(slot, RegExp(r'[Ee]mplacement'), 'créneau', keys: notWordingSlot),
@@ -239,6 +261,14 @@ void main() {
       'Vos figures par défaut dans les Réglages',
       '(Paramètres ▸ Diagnostics)',
       'Réglages\u00a0▸ Général',
+      'Créez des listes de sets',
+      'Bienvenue dans Caller’s Compendium',
+      'Format\u202f: {format}',
+      'Format : {format}',
+      '« Annuler »',
+      '«\u00a0Annuler »',
+      'Touchez un nom',
+      'Note (optionnelle)',
     ],
     'ja': ['休憩を挿入'],
   };
@@ -250,7 +280,7 @@ void main() {
       'Neues eigenes Feld',
       'Tanzart',
     ],
-    'da': ['Pladser', 'Danseform'],
+    'da': ['Pladser', 'Danseform', 'Aldrig kaldt'],
     'fr': ['Emplacements', '1 étiquette', 'Copier dans vos figures'],
     'nl': [
       'Plekken',
