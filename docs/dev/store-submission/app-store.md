@@ -151,8 +151,8 @@ Internal testing (≤100 teammates, instant) is already live. "Open beta" is
 
 - [x] **Broken/placeholder content** — make sure the seeded "Baby Rose" dance and
   all tabs work on a clean install.
-- [ ] **Reviewer can't reach a feature** — spell out that everything works offline and
-  login-free; give steps to trigger an import (paste a ContraDB dance link) so a
+- [ ] **Reviewer can't reach a feature** — spell out that the app is login-free
+  and that its core features work offline; give steps to trigger an import (paste a ContraDB dance link) so a
   network feature is demonstrable. The others are user-started or off by
   default: published collections, the update check, the calendar import and
   Device Sync.
