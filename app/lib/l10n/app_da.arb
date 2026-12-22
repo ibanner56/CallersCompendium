@@ -16022,6 +16022,10 @@
   "@danceCheckFreeTextBody": {
     "x-sourceSha256": "293d1ab2a1946b15f60f4eaf5ca55b1502bf298aefc5eed42ab9af08438b945d"
   },
+  "danceCheckFreeTextFigureBody": "Denne figur er skrevet som fritekst, som tjekket ikke kan læse:",
+  "@danceCheckFreeTextFigureBody": {
+    "x-sourceSha256": "7fe5f2980cef357c5494180920609e1debffef6abb42dc98f23ac888df519844"
+  },
   "danceCheckNoFiguresBody": "Denne dans har ingen figurer at tjekke.",
   "@danceCheckNoFiguresBody": {
     "x-sourceSha256": "5405a001b629273e44465cf19eafa65ec51d361dfe215a463c14e367e3109ac0"

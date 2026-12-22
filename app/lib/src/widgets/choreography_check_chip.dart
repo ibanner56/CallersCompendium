@@ -574,7 +574,12 @@ class ChoreographyCheckSheet extends StatelessWidget {
         say(l10n.danceCheckNoProgressionBody);
         if (canEdit) say(l10n.danceCheckNoProgressionHint);
       case CannotCheckReason.freeText:
-        say(l10n.danceCheckFreeTextBody);
+        if (index != null && describeFigure(index) != null) {
+          say(l10n.danceCheckFreeTextFigureBody);
+          figure(index);
+        } else {
+          say(l10n.danceCheckFreeTextBody);
+        }
       case CannotCheckReason.noFigures:
         say(l10n.danceCheckNoFiguresBody);
       case CannotCheckReason.unreadable:

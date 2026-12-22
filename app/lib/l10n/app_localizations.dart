@@ -24273,11 +24273,17 @@ abstract class AppLocalizations {
   /// **'No figure performs the progression the dance describes.'**
   String get danceCheckNoFigurePerformsProgression;
 
-  /// Explanation sheet body for "Can't check yet": a figure is free text.
+  /// Explanation sheet body for "Can't check yet": a figure is free text, when the check can't name it.
   ///
   /// In en, this message translates to:
   /// **'A figure is written as free text, which the check can\'t read.'**
   String get danceCheckFreeTextBody;
+
+  /// Explanation sheet body for "Can't check yet": a figure is free text. Followed by the first such figure.
+  ///
+  /// In en, this message translates to:
+  /// **'This figure is written as free text, which the check can\'t read:'**
+  String get danceCheckFreeTextFigureBody;
 
   /// Explanation sheet body for "Can't check yet": the dance has no figures.
   ///

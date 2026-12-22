@@ -17189,6 +17189,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eine Figur ist als Freitext geschrieben, den die Prüfung nicht lesen kann.';
 
   @override
+  String get danceCheckFreeTextFigureBody =>
+      'Diese Figur ist als Freitext geschrieben, den die Prüfung nicht lesen kann:';
+
+  @override
   String get danceCheckNoFiguresBody =>
       'Dieser Tanz hat keine Figuren, die sich prüfen lassen.';
 

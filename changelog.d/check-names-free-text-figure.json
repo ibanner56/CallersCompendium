@@ -1,0 +1,14 @@
+{
+  "id": "check-names-free-text-figure",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "When the choreography check can't read a figure written as free text, it now shows you which figure. It also no longer says a dance has free text when the figure it stopped at is a promenade it can't dance yet, such as one around the whole set."
+    ]
+  },
+  "rubric": {
+    "changed": [
+      "`CannotCheckYet` names the figure for `CannotCheckReason.freeText` (the first free-text one). A Caller's Box promenade that imported with no `where` reads `CannotCheckReason.unsupported` with its figure, not `freeText`; `DanceRun` still reports it as `unstructured`, now with `stoppedAt`."
+    ]
+  }
+}

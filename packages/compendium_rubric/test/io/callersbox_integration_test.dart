@@ -870,6 +870,11 @@ void main() {
         run.detail,
         startsWith('figure 4 (promenade) imported with no where'),
       );
+      expect(
+        run.stoppedAt,
+        3,
+        reason: 'the danced position, as every index here',
+      );
     });
 
     test('one inside a meanwhile is found in its slot', () async {
@@ -883,6 +888,7 @@ void main() {
         run.detail,
         startsWith('figure 3 (promenade) imported with no where'),
       );
+      expect(run.stoppedAt, 2);
       expect(run.moves, containsAll(<String>['meanwhile', 'promenade']));
     });
 
