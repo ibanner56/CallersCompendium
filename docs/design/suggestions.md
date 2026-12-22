@@ -36,7 +36,8 @@ off by default. The user-facing description is in
   is on and a position is present. It is
   never in the Collection's sorts (`availableCollectionSorts` is unchanged),
   the builder's pickers never open in it, and it lasts until another sort is
-  chosen or the picker closes.
+  chosen, a saved search is loaded (which brings its own sort), Suggestions is
+  turned off or the picker closes.
 - **Perform's swap sheet (#2348)** passes the place of the slot being swapped
   (`SuggestionPosition.replacing`, as Replace… does, so the dance being
   swapped out is neither a neighbour nor in the program compared with). With
@@ -112,16 +113,17 @@ results. The UI shows no numbers.
 | Difficulty curve | within a quarter of the level range of the curve's target, +0.5 | further off, −2 × the distance as a share of the range (at most −1) |
 | Recent calls at this venue | never called there, +0.3; last called there before the window, +0.3 | called there within the window, −1 |
 
-- **Variety** builds the candidate's matrix row with `buildMatrixRow` (the same
-  routing as `buildProgramMatrix`, including the matrix column config and the
-  user's own figures) and asks `ProgramMatrix.isCollisionOnMove` of the program
-  with the candidate in its place. It therefore honors
+- **Variety** builds the candidate's matrix row with `buildMatrixRowFromFigures`
+  (the same routing as `buildProgramMatrix`, including the matrix column config
+  and the user's own figures) and asks
+  `ProgramMatrix.collidingNeighborRowIndices` of the program with the candidate
+  in its place. It therefore honors
   `matrix_exact_beat_collision` (exact beats or phrase) and the matrix's notion
   of neighbours (`ProgramMatrix.neighborRowIndices`): every row of the
   alternate group on either side, never an alternative in the candidate's own
   group, and never across a break; a note or waltz between two dances does not
   separate them. The reason names the first neighbour the move really
-  collides with (`ProgramMatrix.collidingNeighborRowIndices`: the side
+  collides with (the side
   before, then after, nearest row first) and its side, and follows the
   setting: "Same partner swing beats as *Chorus Jig*, after it" under exact
   beats, "Partner swing in the same phrase as *Chorus Jig*, after it" under
@@ -224,8 +226,9 @@ mean something different.
 turned into slots before and after:
 
 - **The end**: every slot before, none after. The order there is pinned
-  against the #2343 scorer (`suggestions_end_regression_test.dart`, printed
-  before #2344 changed anything).
+  (`suggestions_end_regression_test.dart`: first printed by the #2343 scorer
+  before #2344 changed anything, and reprinted since when formation balance moved
+  to typical shares).
 - **An add before or after a slot**: split where the add lands,
   `Program.insertSlotAtGroupBoundary` with a placeholder, so the ranking and
   the add can never disagree: before a group's primary or after its last

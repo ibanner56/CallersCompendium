@@ -17,9 +17,9 @@ Applies to:
   state and the filled counterpart as `selectedIcon`, gated by `isSelected`
   (e.g. the Perform app bar's auto-size and stage toggles, and the nav rail /
   navigation bar destinations).
-- **Decorative / metadata markers** — the small facet avatars on Collection
-  rows (formation, level, mixed-level, rating, tags) and the Perform header's
-  meta rows use the **outlined** weight.
+- **Decorative / metadata markers** — the chip avatars on Collection rows
+  (times called, tags, unreadable figures) and the Perform header's meta rows
+  use the **outlined** weight.
 - **Status indicators** — status glyphs (`error_outline`,
   `warning_amber_outlined`, `check_circle_outline`) use the outlined weight;
   severity is carried by color + label, not by icon fill.
@@ -40,8 +40,9 @@ Concept glyphs live in one place so the same idea always reads the same way:
   eight, square a couple on each side of the square. The
   Material font has no glyph for any of the three sets, so these are painted;
   they take their size and colour from the ambient `IconTheme`, as an `Icon`
-  does. **Dancer level** = `Icons.signal_cellular_alt_outlined` (the same glyph
-  the dance-list level facet and Perform header use). Neither reuses the
+  does. **Dancer level** = `Icons.signal_cellular_alt_outlined` (Perform
+  header and program summary; the Level filter chips use
+  `Icons.signal_cellular_alt`). Neither reuses the
   Dialect pair above, so a form or level marker is never mistaken for the
   dialect quick-switch.
 - **App language (app locale)** = `Icons.translate_outlined` /
@@ -62,6 +63,8 @@ hurts recognizability. Document any such exception here.
   maintainer chose this set from mock-ups that also showed the dots as outlined
   rings, which were faint at the Collection avatar's 20 px. The dots stay filled
   whatever the state, since the glyph is never a toggle.
+- **The rating on a Collection row** (`DanceListTile`) is a filled `Icons.star`
+  beside its number: the glyph of a set star in the editor's rating control.
 
 Note: many line-based glyphs (e.g. `search`, `add`, `close`, `sort`,
 `more_vert`, `link`) expose an `_outlined` alias that is visually identical to

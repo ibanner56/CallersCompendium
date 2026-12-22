@@ -35,7 +35,7 @@ erDiagram
     Dance ||--o| Provenance : "imported from"
     Program ||--|{ ProgramSlot : "ordered slots"
     ProgramSlot }o--o| Dance : "references (nullable)"
-    Program ||--o| Event : "performed at"
+    Program }o--o| Venue : "held at (by id)"
     Program }o--o{ EventRule : "applies (by id)"
     EventRule }o--|| SavedSearch : "which dances"
 ```
@@ -57,8 +57,13 @@ erDiagram
 | figuresSource | `FigureSource`, a sealed type | the transcription. `DecodedFigures` holds an ordered `Figure[]`; `UnreadableFigures` holds the stored text verbatim when it cannot be decoded (#1347, landed in #1382). Sealed so the second case cannot be read as an empty list by accident, which is the whole point of it. The `Dance` constructor still takes `figures: Figure[]`. See design/figure-taxonomy.md |
 | hook | string | one-line "why call this" description |
 | callingNotes | text | teaching/history notes, dialect-aware free text |
+| walkthrough | text | a step-by-step walkthrough, kept apart from the shorter `callingNotes` |
 | status | enum | `active` / `deprecated` / `broken` / `draft` / `variation`. The first three mirror TCB; `draft` and `variation` are app-local additions (#1121) |
 | difficultyLevelId | UUID-like stable ref → DifficultyLevel, nullable | `null` = unspecified; separate from `mixedLevel` |
+| mixedLevel | `bool`, default `false` | the dance spans the difficulty scale rather than sitting at one level |
+| rating | `int?` | 1 to 5, higher is better; `null` = unrated |
+| composedOn, revisedOn | `PartialDate?` | when its author wrote and last revised it, at whatever precision is known; distinct from the record's own timestamps |
+| sourceCitations | ordered `SourceCitation[]` | the published sources it appears in, each with an optional page and number; distinct from `links` |
 | meter, musicalKey | string, default `""` | the tune's written meter ("3/2") and key ("G minor"), as typed (ADR-006 §12, F3). Where the meter states one meter and the dance states no `beatsPerBar`, an English dance whose phrases agree counts its bars by it (`danceBeatsPerBar`) |
 | barnesReference | string, default `""` | where the tune is printed in the Barnes books ("BIII p. 92", or "NiB"); English dances only (`formHasBarnesReference`), never parsed |
 | beatsPerBar | `int?` | how many beats (steps) a bar of an English dance is counted in, as its source states it, from 1 to 12 (`ecdMaxBeatsPerBar`); `null` = not stated. Outranks the meter in counting the dance's bars (`danceBeatsPerBar`, ADR-006 §5.5), and the editor sets the phrase structure's beats per bar to it. English dances only (`formHasBeatsPerBar`): the constructor reads a value out of range, or on another form, as `null` (#2970) |
@@ -326,7 +331,7 @@ its level; a program share does too for a custom level, while a shipped level
 still resolves through `DifficultyLevel.knownForId` and travels.
 
 ### Choreographer
-`id, name (unique), website?, notes?`. Imports create near-duplicates ("Gene
+`id, name (unique), website?, notes?, email?, location?, deceased`. Imports create near-duplicates ("Gene
 Hubert" vs "Hubert, Gene"); the Authors manager (Settings ▸ Collection ▸
 Dances ▸ Authors) renames, merges and deletes them
 ([tags-and-people.md](tags-and-people.md)).
@@ -378,9 +383,8 @@ page does not give two answers to when the dance runs.
 | hideAlternates, dialectName? (Perform's dialect), payMinorUnits?/payCurrency?, archivedAt? (#2218) | isPurgedDance (a purged dance's tombstone: text, no danceId) |
 
 `band`, `caller` (primary/host caller), and `dancerLevel` are the CC-parity
-event-metadata fields (schema v3). `dancerLevel` is nullable free-text for now;
-a first-class dance-level enum is separate (ROADMAP 4b.1) and a different
-concept. Per-slot, `guestCaller` names who called that slot, usually a caller
+event-metadata fields (schema v3). `dancerLevel` is nullable free text; a
+dance's own [DifficultyLevel](#difficultylevel) is a different concept. Per-slot, `guestCaller` names who called that slot, usually a caller
 other than the host (a Caller's Companion import keeps the host's name on
 their own slots too when a set has several callers, #1976), and
 `walkthroughMinutes` and `danceMinutes` are optional planned lengths, kept
@@ -521,8 +525,12 @@ URLs. (Every settings key is classified in
 ## Invariants (enforced in the core package, fully unit-tested)
 
 - Dance title non-empty; figures list may be empty (stub/metadata-only import).
-- Figure `move` must exist in the taxonomy for `dance.form` (or be `custom`);
-  `params` must validate against the move's parameter schema. That taxonomy
+- The text importers, shorthands and compound definitions produce only figures whose
+  `move` exists in the taxonomy for `dance.form` (or is `custom`) and whose
+  `params` validate against the move's parameter schema
+  (`Taxonomy.validateFigure`). A stored figure is not refused: one whose move
+  this build does not know, as sync or a restore can bring, is kept and shown by
+  its move ID. That taxonomy
   is `TaxonomyRegistry.forForm(dance.form)`: the form's own taxonomy over
   contra's, since a move ID with no form prefix is a contra move in a dance
   of any form (ADR-006 §5.1). Until a form ships its own, it is contra's.
@@ -624,7 +632,9 @@ carrying stable ids beside editable labels. Every kind's payload may name a
 dance `form` (contra when it names none). Every kind's payload carries keys a
 build does not know through an edit. A `FigureNote` is the user's note on one shipped figure.
 Neither is part of a dance; both are carried by backups (`app.glossary`) and by
-Device Sync (once every attached device can read them), not by archives.
+Device Sync (once every attached device can read them), not by archives, except
+that a share file carries the user's own figures its dances use, without their
+notes (see [storage](./storage.md), schema v40).
 Together they are held to a total size budget when the user writes them
 (`maxUserGlossaryBytes`), which keeps what the user adds from outgrowing a
 backup file; rows that arrive by sync or a restore are exempt. See

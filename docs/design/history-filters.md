@@ -42,14 +42,15 @@ not the maintainer's:
 
 **The gap.** A caller building tonight's program for the Grange wants a dance
 they have not called at the Grange, or not called in the last few months. The
-app cannot express either today:
+app could not express either when this note was written (H1 and H2 have since
+closed the first two points):
 
-- `CalledFilter` has only `called`, `callerFilter`, `performedOnly` and
-  `requireEventDate`. It has no venue or date scope
+- `CalledFilter` had only `called`, `callerFilter`, `performedOnly` and
+  `requireEventDate`. It had no venue or date scope
   (`CalledFilter` in `packages/compendium_core/lib/src/search/filter.dart`,
   compiled in `filter_compiler.dart`).
-- The Filters panel offers only a Called / Not called pair
-  (the `call-status-called` and `call-status-not-called` chips in `app/lib/src/widgets/facet_panel.dart`). It becomes a `CalledFilter`
+- The Filters panel offered only a Called / Not called pair
+  (the `call-status-called` and `call-status-not-called` chips in `app/lib/src/widgets/facet_panel.dart`). It became a `CalledFilter`
   in `packages/compendium_core/lib/src/search/collection_search_state.dart`
   (`buildCollectionFilter`).
 - The picker rows show "called ×N" and "in program ×N", but not when or where
@@ -67,7 +68,8 @@ written the picker searched with no `sort:` argument
 
 **Out of scope:**
 
-- Save, New and header placement (D-11 is still open).
+- Save, New and header placement (D-11, settled since: [ux.md](ux.md),
+  "Where Save, New and the record's name go").
 - Duplicate venue records and venue merging.
 - Saved searches: they came later (#2325), and keep a window as a distance in
   months, never as a date (`search.md`, "Saved searches").
@@ -88,9 +90,11 @@ this note cites by bare name are in the same directory.
      with its Dart twin `ProgramSlot.countsTowardCallingHistory`;
    - **the caller scope:** `callingHistoryCallerClause` (#583);
    - **the event-date rule:** `callingHistoryEventDateClause`;
-   - **the performed rule:** `performed_at IS NOT NULL`. It has no shared helper
-     and is written inline in `filter_compiler.dart`,
-     `program_repository.dart` and `dance_repository.dart`;
+   - **the performed rule:** `performed_at IS NOT NULL`.
+     `callingHistoryCountedSlotClause` applies it with the three rules above for
+     the dance's history and the repertoire counts; `filter_compiler.dart`, the
+     called-venues query in `program_repository.dart` and the Last-called sort in
+     `dance_repository.dart` write it inline;
    - **non-deleted programs only:** `p.deleted_at IS NULL`
      (`filter_compiler.dart`).
 
@@ -188,7 +192,7 @@ every option below.
 
 | Route | For | Against |
 | --- | --- | --- |
-| **A Dart SQL function** (recommended) | `applyCompendiumSqliteSetup` registers a function, `cc_venue_key(text)`, on every connection (`packages/compendium_core/lib/src/storage/database_setup.dart`). Both connections the app opens use that setup: the app's (`app/lib/src/data/app_database.dart`) and the sync isolate's (`app/lib/src/sync/sync_isolate.dart`). The compiler emits `AND p.venue_id IS NULL AND cc_venue_key(p.venue) = ?`. The summary calls the same Dart function. One rule, exact, no extra query. | Every connection must register it, and today only the two production ones run the setup. The test databases (`openTestDatabase` in `packages/compendium_core/test/storage/test_database.dart`, and a second connection there; `openWidgetTestDatabase` in `app/test/support/test_repositories.dart`) and the core tools and benchmarks (`packages/compendium_core/tool/write_head_database.dart`, `packages/compendium_core/benchmark/search_benchmark.dart` and `scalability_benchmark.dart`) open without it, and would fail with "no such function". (That was the state when this note was written. H1 then passed the setup to both test helpers and both benchmarks; `write_head_database.dart` still opens without it.) Only a search with a `text:` venue scope would fail there with "no such function" (since then the same setup also registers `cc_fold`, which an All fields or Author search calls; see [search.md](search.md)), and many more test files open their own connection. So H1 passes the setup in the two shared test helpers and the tools above (WAL is a no-op in memory, `applyCompendiumSqliteSetup` in `database_setup.dart`). Venue-scope tests use those helpers, and one test per production path asserts the function exists. An open-time check was rejected: it would break every other connection site, whether or not it searches by venue. |
+| **A Dart SQL function** (recommended) | `applyCompendiumSqliteSetup` registers a function, `cc_venue_key(text)`, on every connection (`packages/compendium_core/lib/src/storage/database_setup.dart`). Both connections the app opens use that setup: the app's (`app/lib/src/data/app_database.dart`) and the sync isolate's (`app/lib/src/sync/sync_isolate.dart`). The compiler emits `AND p.venue_id IS NULL AND cc_venue_key(p.venue) = ?`. The summary calls the same Dart function. One rule, exact, no extra query. | Every connection must register it, and today only the two production ones run the setup. The test databases (`openTestDatabase` in `packages/compendium_core/test/storage/test_database.dart`, and a second connection there; `openWidgetTestDatabase` in `app/test/support/test_repositories.dart`) and the core tools and benchmarks (`packages/compendium_core/tool/write_head_database.dart`, `packages/compendium_core/benchmark/search_benchmark.dart` and `scalability_benchmark.dart`) open without it, and would fail with "no such function". (That was the state when this note was written. H1 then passed the setup to both test helpers and both benchmarks; `write_head_database.dart` still opens without it.) Only a search with a `text:` venue scope would fail there with "no such function" (since then the same setup also registers `cc_fold`, which an All fields, Title or Author search and the Meter and Key filters call; see [search.md](search.md)), and many more test files open their own connection. So H1 passes the setup in the two shared test helpers and the tools above (WAL is a no-op in memory, `applyCompendiumSqliteSetup` in `database_setup.dart`). Venue-scope tests use those helpers, and one test per production path asserts the function exists. An open-time check was rejected: it would break every other connection site, whether or not it searches by venue. |
 | Resolve to program ids first | `DanceRepository.search` lists live programs and folds their venues in Dart before compiling, so the compiler stays pure. | An extra query on every search. An `IN (…)` list that grows with the venue's history and needs chunking past the bind limit (`_chunkIds` in `dance_repository.dart`). |
 | A stored folded column | Plain indexed SQL. | A schema bump, a migration, a registry entry and a sync review, all to fix a whitespace rule. |
 
@@ -297,7 +301,8 @@ back from the program's event date in the picker.*
 **Cutoff and granularity** (constraint 6). The cutoff is a calendar date, stored
 as `DateTime.utc(y, m, d)` like an event date.
 - **Dated programs** compare `event_date >= cutoff` exactly.
-- **Undated, performed programs** compare an instant with UTC midnight. So on the
+- **Undated, performed programs** (in a window only while *Recency only counts
+  dated programs* is off) compare an instant with UTC midnight. So on the
   boundary day a call can land on the wrong side by up to the device's UTC
   offset.
 - **Recommendation:** accept and document this. The question is asked in weeks,
@@ -312,8 +317,8 @@ for a slot that passes "Recency only counts dated programs", which is off only
 when the caller turned that setting off (see the amendment under Q2). The
 recency scope and the H3 chip read that variant.
 - The two Dart copies (`effectiveDate` and `callingHistoryDisplayDate`,
-  constraint 2) cannot share a SQL string. Today no test compares
-  `callingHistoryDisplayDate` with either of the others. H1 adds a lockstep
+  constraint 2) cannot share a SQL string. Before H1 no test compared
+  `callingHistoryDisplayDate` with either of the others. H1 added a lockstep
   test that the SQL, `effectiveDate` and the display date pick the same date
   for the same rows (the display date in local time), and the same lockstep for
   the recency variant.
@@ -388,15 +393,16 @@ so nothing in the picker reads the program's date. Rejected: passing it anyway
   context with `SuggestionPosition.replacing`, so that mount counts the program
   as `currentProgramId`. The adjust sheet's **Insert dance from search** mount
   still passes none.
-- It defaults to null, so B14's stable constructor API still holds, and all five
-  mounts compile unchanged.
+- It defaults to null, so B14's stable constructor API still holds, and every
+  mount compiles unchanged.
 - Four of the mounts are edited to pass it:
   - the three `CollectionPicker` mounts in `program_editor_screen.dart`;
   - the `CollectionPicker` mount in `perform_adjust_sheet.dart`, because a live swap at the venue asks the
     same question.
-- The `CollectionPicker` mount in `settings/defaults_section.dart` has no program and passes nothing.
-- Because the editor mounts are edited, H3 waits for F10, F11 and U7. F10
-  (#2022) and U7 (#2033) have merged; F11 (#2040) is open.
+- The `CollectionPicker` mount in `settings/program_templates_screen.dart` (in
+  `defaults_section.dart` until #2398) has no program and passes nothing.
+- Because the editor mounts are edited, H3 waited for F10 (#2022), F11 (#2040)
+  and U7 (#2033). All three have merged.
 
 ## Q4. Should picker rows show when and where a dance was last called?
 
@@ -405,10 +411,11 @@ marker** (N1-7 = (a), 2026-10-30, as recommended).
 
 - **The chip** shows a relative date: "3 mo ago", or "in 3 wk" for a program
   that is still ahead. Its semantics label and tooltip give the full date. It
-  uses the recency scope's date (Q2). A dance whose only counted calls have
-  neither an event date nor a performed stamp shows **undated** instead of a
-  date. So a called dance always has a chip, and the chip never shows an edit
-  time as a call. It is a new `CollectionTileField.lastCalled`, so the card-fields
+  uses the recency scope's date (Q2). A dance whose counted calls all have no
+  recency date (by default, calls in programs with no event date) shows
+  **undated** instead of a date. So a called dance always has a chip, and the
+  chip shows an edit time as a call only if the caller turned *Recency only
+  counts dated programs* off. It is a new `CollectionTileField.lastCalled`, so the card-fields
   setting can hide it.
 - **The here marker** is an icon and the word "here", never colour alone
   (`ux.md`, "Cross-cutting UX rules"). It is picker-only. Its data comes from one search,
@@ -466,8 +473,8 @@ instead, so the paragraph is corrected here.)*
 - FIND-2's evidence also notes that no screen shows the value the Last-called
   sort orders by. The chip shows it, with one exception. The sort keeps B1's
   `updated_at` fallback, because it needs a date for every called dance. So
-  whenever a dance's newest counted call has neither an event date nor a
-  performed stamp, the sort places it by that program's last edit. Its chip
+  whenever a dance's newest counted call has no recency date (Q2), the sort
+  places it by its performed stamp or that program's last edit. Its chip
   shows an older date, or "undated". This is
   a cost of N1-3 = (a), and the option text says so. The alternative, giving the sort the
   recency date too, would drop those dances into the never-called tail, which is
@@ -619,8 +626,7 @@ there these branches are N1-H1, N1-H2 and N1-H3.
 | H2 | `feat/history-filter-controls` | The Filters panel's Calling history section gains **At venue** and **Within** (1 month, 3 months, 6 months, Since a date…, and the never-called choice, N1-2), with the inert state and hint. The venue chooser. Active counts. ARB keys in all six files. `collection.md`. Changelog fragment. Both surfaces get it, because `FacetPanel` is shared (`dance_list_screen.dart`, `collection_picker.dart`). | `facet_panel.dart`, `collection_query.dart`, `collection_data.dart`, and both `FacetPanel` hosts: `dance_list_screen.dart` (venue keys) and `collection_picker.dart` (wiring). ARBs. | M (~400) | Sonnet | H1. After B14 → B15, which own both host files. |
 | H3 | `feat/picker-history-context` | `programContext` (id and venue, no date: N1-4). The Not called here chip. `currentProgramId` on the picker's scopes, row values and "called ×N" (N1-6). `lastCalledFor` and the bulk-count variants. `CollectionTileField.lastCalled` (allow-list unchanged, N1-8) and the here marker. ARBs. `programs.md` and `settings.md`. Changelog fragment saying where to turn the chip on. | `collection_picker.dart`, `dance_list_tile.dart`, `collection_tile_fields_scope.dart`, `dance_list_entry.dart`, `collection_data.dart`, `program_repository.dart`, `program_editor_screen.dart` (three mounts), `perform_adjust_sheet.dart` | L (~500) | Sonnet: read-only aggregates and widgets, with no transaction, sync or schema change (the work plan's model rule; the note first said Opus). | H1, H2, B14. F11 (#2040) for the editor mounts, so W3. Hot files: one open PR in the `program_editor_screen.dart` group (B4 → B5, B24, B29), and after B5 in the `program_repository.dart` chain. |
 
-H1 can start now: B1 has landed. It merges after B3. H2 follows H1 and B15. H3
-lands in W3.
+H1 and H2 are built. H3 is not, and every branch it depends on has merged.
 
 H1 shrinks from the note's ~500 to ~450 because B1 already added the shared
 date helper and moved the sort onto it. N1-7 = (a) keeps H3 at L; the M

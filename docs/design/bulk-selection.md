@@ -27,8 +27,9 @@ to the selected dances. It answers the four questions the work plan set:
 It adds a fifth question the first four force: where do the new actions go on a
 phone-width selection bar?
 
-**Out of scope.** Save, New and header placement belong to D-11, which is still
-open. This note changes which controls sit in the *selection* bar. It does not
+**Out of scope.** Save, New and header placement belonged to D-11, open when this
+note was written and settled since ([ux.md](ux.md),
+"Where Save, New and the record's name go"). This note changes which controls sit in the *selection* bar. It does not
 move the bar's title or close button, the New-dance button (hidden during
 selection, `dance_list_screen.dart`) or any editor Save control. The
 Add-to-program sheet's own design is note N3, and tag, choreographer and source
@@ -40,12 +41,13 @@ All paths are under `app/lib/src/` unless stated.
 
 **Selection state.** `screens/dance_list_screen.dart` keeps `_selectionMode` and
 `_selectedIds` (the audit-time name of the set; now `_selection`, a `CollectionSelection` in `search/collection_selection.dart`), a `Set<String>` that remembers tap order. A long-press on a row (`_buildDanceRow`) or *Select dances* in the ⋮ menu (`_buildMoreActions`) enters the mode. `_exitSelectionMode` clears the set.
-Every batch handler exits selection mode when it succeeds.
+Every batch handler that changes dances exits selection mode when it succeeds; Export as CSV and Print calling cards leave it open.
 
-**The selection bar** (`_buildSelectionAppBar`). A close button,
-a live-region title `"{count} selected"`, then Add tags, Remove tags and Set
-level as icons, and a ⋮ menu holding Set rating, Add tunes, Clear tunes and Edit
-custom field. The menu is `enum _BatchMoreAction`. Before S1 (#2069) there was no *Select all* anywhere in `app/lib`: the audit grepped for `selectAll`, and this note
+**The selection bar** (`_buildSelectionAppBar`). Before S1–S4 it held a close
+button, a live-region title `"{count} selected"`, then Add tags, Remove tags and
+Set level as icons, and a ⋮ menu holding Set rating, Add tunes, Clear tunes and
+Edit custom field; for the bar since, see [Selection bar
+layout](#selection-bar-layout). The menu is `enum _BatchMoreAction`. Before S1 (#2069) there was no *Select all* anywhere in `app/lib`: the audit grepped for `selectAll`, and this note
 re-ran the grep and also searched `select_all`.
 
 **Batch writes.** Each handler captures the dances' prior values, writes in one
@@ -74,7 +76,7 @@ sections came back on exit.
 
 **Online mode used to leave selection on.** Before S1 (#2069), turning online search on (`_onOnlineToggled`) swapped the body to online results but left `_selectionMode` and `_selectedIds` alone (the audit-time name; now `_selection`). The caller could then be looking at online results with a local selection behind them. S1 ends selection mode and clears `_selection` there.
 
-**Delete exists only per row.** `_softDeleteFromList` is reached from
+**Delete existed only per row before #2083 (S3).** `_softDeleteFromList` is reached from
 the row's ⋮ menu (`_buildDanceRow`, gated by `confirmDeleteIfEnabled`
 (`utils/confirm_delete.dart`)) and from the swipe action (the row `Slidable` in `dance_list_screen.dart`). Selection mode turns the swipe off (`_buildDanceRow`). The function has no `try`/`catch`, and
 its Undo calls the full `_boot()` reload.
@@ -231,7 +233,7 @@ core method or a dialog that does not exist yet.
 | Action | Fields written | Core call | Undo | Size of new work |
 | --- | --- | --- | --- | --- |
 | **Delete** | `deleted_at`, `existence_at` | `softDeleteMany` (added by #2083, S3) over the existing `softDelete` | `restoreMany` (added by #2083, S3) over `restore` | Core + dialog + snackbar |
-| **Status** | `dances.status` | New `setStatusForMany` beside `setLevelForMany` | Per-dance prior status | Core + one dialog |
+| **Status** | `dances.status` | `setStatusForMany` (added by S4) beside `setLevelForMany` | Per-dance prior status | Core + one dialog |
 | ~~Mixer~~ (not built, N4-5) | `dances.mixer` | — | — | — |
 | ~~Mixed level~~ (not built, N4-5) | `dances.mixed_level` | — | — | — |
 | **Add to program** | `program_slots` | Existing program `update`, as the single-dance sheet does (`_selectProgram` in `widgets/add_to_program_sheet.dart`) | Restore each program's prior slot list | The N3 sheet's list widget, plus a list of dances |
@@ -256,11 +258,10 @@ Undo (F14's pattern: `_undoBatchLevel`). The trash holds them for the
 retention window (30 days by default; `docs/user/collection.md`, "Keep your collection tidy").
 
 **Why a core method, not a loop in the screen.** `restore` also rebuilds the
-dance's derived rows and clears a pending sync deletion (`restore`). B9 is
-about to add reference revival to that same method (`decided-work-plan.md`, B9).
-`restoreMany` must therefore **call the same single-dance logic inside one
-transaction**, never a second SQL path, so B9's revival applies to bulk Undo
-without a second change.
+dance's derived rows and clears a pending sync deletion (`restore`), and since B9 (#2076) it revives the
+references the dance uses. `restoreMany` must therefore **call the same
+single-dance logic inside one transaction**, never a second SQL path, so that
+revival applies to bulk Undo too.
 
 **Interaction with B8 (trash does not protect).**
 - Dances have no referential guard to flip: programs may already reference a
@@ -360,7 +361,7 @@ drops mixer and mixed level, so only status remains.)*
 **Fit.** `dances.status` is a plain column, classified
 (`'dances.status'` in `privacy/field_registry.dart`) and edited today in the dance editor
 (the `status` drop-down in `screens/dance_editor/dance_editor_form.dart`). The Collection already
-filters on it (`CollectionSort.lastCalled` in `packages/compendium_core/lib/src/search/collection_sort.dart`), so the batch action closes
+filters on it (`FacetSelections.statuses` in `packages/compendium_core/lib/src/search/collection_search_state.dart`), so the batch action closes
 the "find, then fix" loop the audit describes.
 
 **Shape.**
@@ -393,13 +394,15 @@ source, with whatever page, is left alone and not counted. We reject *replace*
 and *remove*: a replace discards page numbers the caller typed by hand, and
 Undo of a replace is a second multi-field restore. Remove can come later.
 
-**Dependencies.** The picker and the create dialog are private to the dance
-editor (`screens/dance_editor_screen.dart`, around `_createSource`; the citations editor is
-`screens/dance_editor/dance_editor_form.dart`), so a reusable picker has to be extracted first.
+**Dependencies.** The create dialog is already shared
+(`PublishedSourceDetailsDialog` in `widgets/published_source_details_dialog.dart`).
+The picker, `_AddSourceAutocomplete` in
+`screens/dance_editor/source_citations_editor.dart`, is private, so it has to be
+extracted first.
 N2 has decided how sources are renamed and merged (N2-1, N2-4), and an add-only
 batch writes plain citations, so it pre-empts none of that. N4-5 builds it with
-the others rather than last. T3 (N2's Authors and Sources managers) also edits
-`dance_editor_screen.dart`, so the two branches serialize their merges there.
+the others rather than last. T3 (N2's Authors and Sources managers), which also
+edited `dance_editor_screen.dart`, has merged (#2084).
 
 ### Add to program
 
@@ -425,8 +428,8 @@ must not redesign any of them.
   this program".
 
 **Dependencies.** N3's sheet branches (the list widget N3-A2 extracts, §4.8 of
-that note), plus F11 (#2040, which fixes the program Undo this reuses; F10
-has merged). Sized at M (~350) now that N3 is decided.
+that note), plus F11 (#2040, the program Undo this reuses) and F10
+(#2022). All have merged. Sized at M (~350) now that N3 is decided.
 
 ### Order of value
 
@@ -447,8 +450,8 @@ to this bar if they are.
 
 ## Selection bar layout
 
-With these additions the bar would carry up to twelve actions, counting Select
-all (fourteen before N4-5 dropped mixer and mixed level). At the 48 dp
+With these additions the bar would carry up to fourteen actions, counting Select
+all and the two in the Export group below. At the 48 dp
 slot width the file already assumes (`_actionSlotWidth`), a 360 dp
 phone fits the close button, a count, and about three icons.
 
@@ -592,7 +595,7 @@ guard tests, docs and waves.
 | S3 | `feat/batch-delete` | `softDeleteMany`, `restoreMany`, Delete in the menu, confirmation through *Confirm before delete*, snackbar, failure path | `dance_repository.dart` (`softDelete`, `restore`), `dance_list_screen.dart`, `utils/confirm_delete.dart`, ARBs, core and widget tests | M (~350) | Opus (transaction, sync tombstones, shares the restore path with B9) | S1, B9 |
 | S4 | `feat/batch-status` | Status: one core method, one dialog; the grouped ⋮ menu | `dance_repository.dart` (beside `setLevelForMany`), a new batch dialog, `dance_list_screen.dart` (`_BatchMoreAction`, `_buildSelectionAppBar`), ARBs, tests | M (~220) | Sonnet | S1 |
 | S5 | `feat/batch-add-to-program` | Add to program for a list of dances, in list order; the multi-dance "already contains" question | `widgets/add_to_program_sheet.dart` and N3's list widget, `dance_list_screen.dart`, ARBs, tests | M (~350) | Opus (a multi-slot append and its Undo) | S4 (the grouped menu), N3-A2 (the list widget), F11 |
-| S6 | `feat/batch-add-source` | Add source (add only); extract the editor's source picker | `screens/dance_editor_screen.dart` (`_createSource`, `_editSource`), `dance_repository.dart`, new picker widget, ARBs, tests | M–L (~450) | Sonnet | S4; serialize with T3 on `dance_editor_screen.dart` |
+| S6 | `feat/batch-add-source` | Add source (add only); extract the editor's source picker | `screens/dance_editor/source_citations_editor.dart` (`_AddSourceAutocomplete`), `screens/dance_editor_screen.dart` (`_createSource`, `_editSource`), `dance_repository.dart`, new picker widget, ARBs, tests | M–L (~450) | Sonnet | S4; serialize with T3 on `dance_editor_screen.dart` |
 
 S4 was `feat/batch-details` (status, mixer and mixed level, ~400), the name the
 decisions file's N4-6 entry still uses. With mixer and mixed level dropped, *my
@@ -638,4 +641,4 @@ list; for S3, a failure mid-batch must leave every dance live.
 - **Sync after a mass delete.** S3 timed the local snapshot scan with 5,000
   tombstones (see Delete); a full pass to a server, with encryption and upload,
   is still untimed.
-- **Menu length** at 320 × 568 with the grouped menu (up to 9 entries and three dividers): S4 checks the menu as built (five entries and one divider after Select all) at 320 × 568 and 2× text in `test/screens/batch_status_test.dart`; it scrolls rather than overflowing. Re-check as S3, S5 and the Add source branch add entries. S3 re-checked it with Delete last (six entries, two dividers): the menu scrolls to Delete and it works (`test/screens/batch_delete_test.dart`).
+- **Menu length** at 320 × 568 with the grouped menu (up to 11 entries and five dividers once S5 and S6 land): S4 checks the menu as built (five entries and one divider after Select all) at 320 × 568 and 2× text in `test/screens/batch_status_test.dart`; it scrolls rather than overflowing. Re-check as S3, S5 and the Add source branch add entries. S3 re-checked it with Delete last (six entries, two dividers): the menu scrolls to Delete and it works (`test/screens/batch_delete_test.dart`).

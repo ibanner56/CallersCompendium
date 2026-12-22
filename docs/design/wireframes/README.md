@@ -1,5 +1,10 @@
 # Wireframes
 
+*Status: historical. Every screen here has shipped, and [`../ux.md`](../ux.md)
+describes the app as built and wins where they differ: Perform has no swipe
+navigation and only its type size is adjustable, and Settings has no snapshot
+URLs, custom fields or text scale.*
+
 Low-fidelity, per-screen wireframes for Caller's Compendium, committed as SVG so they
 diff in git and need no design-tool licence. They fulfil the **"Deliverables next"**
 item in [`../ux.md`](../ux.md) — the low-fi wireframes due *before Phase 3 implementation
@@ -41,10 +46,6 @@ Shared visual language, identical across every file:
 drawing every breakpoint. Performance mode (§5) is shown on its dark-stage default to convey
 the ≥7:1 contrast requirement from [`../../research/accessibility-baseline.md`](../../research/accessibility-baseline.md).
 
-The Matrix wireframe (#5) mirrors the **already-implemented** `program_matrix_table.dart`
-(pinned row/column headers, mirrored scrolling, ★ program-debut / ▸ dance's first figure /
-✓ present, legend) — its
-remaining work is theming only, per `ux-modernization.md` §5.
-
-Each wireframe's implementation issue will still carry the detailed semantics and
-keyboard/AT acceptance criteria; these files show the structure those criteria attach to.
+The Matrix wireframe (#5) mirrors `program_matrix_table.dart` (pinned row/column
+headers, mirrored scrolling, ★ program-debut, ✓ present, legend), except that the app
+marks a dance's first figure with a flag, not ▸.

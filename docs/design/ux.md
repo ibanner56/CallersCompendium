@@ -114,7 +114,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   Status chip, the "can't be read" warning), one detail line of plain text
   joined by " · " (authors, formation, level, mixed level, mixer, ★ rating;
   it wraps, never ellipsizes), and one chip line of what you act on: ×N first
-  (it opens the calling-history explanation), then tags (filters), then
+  (its tooltip and screen-reader label say what was counted; it is not a
+  button), then tags (filters), then
   list-enabled custom fields. The chip line folds by measured width onto one
   line at default text size into "+N more", which says what it hides, opens
   in place and folds back with "Show less"; each screen keeps which rows are
@@ -206,20 +207,22 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   are no names), formation, meter, key and an English dance's tempo (one
   labelled line, only when any is set; "Counted in 2" follows the meter
   where the dance states a beats per bar the meter does not and its phrases
-  agree in beats per bar, #2970), hook, tags, status banner (deprecated/broken),
+  agree in beats per bar, #2970), hook, tags, status banner (any status but Active),
   provenance line ("via The Caller's Box · CC-BY-NC").
-- Figure table grouped by derived section (A1…), progression ¶ marker, then
+- Figure table grouped by derived section (A1…), a progression icon (exports print ¶), then
   each figure's count in a column just before its words, at every width (#2231),
   written as Settings ▸ Collection ▸ Figure counts says for the dance's form
   ("8 beats", "8", "(8)"; an English dance "4 bars", "8 beats" or its bars
   "5–8"); dialect applied. The editor's summary rows and Perform use the same
-  leading column, and a screen reader hears the count in words. Toggle:
-  canonical ⇄ dialect view. A `meanwhile` container (#590/#594) renders its
+  leading column, and a screen reader hears the count in words. With
+  Settings ▸ Dialect ▸ Canonical figure text on (off by default) and a dialect
+  other than Canonical, a switch flips between the canonical and dialect views. A `meanwhile` container (#590/#594) renders its
   concurrent sides joined by "while" on one row with a single shared beat
   count — never split, never double-counted.
 - Sections after the figures include tunes and, when set, the Barnes
   reference ("Barnes books").
-- Side panel/tabs: calling notes, links (source/video/related), calling
+- Below the figures, or in a pane beside them (Settings ▸ Appearance ▸ Dance
+  details beside the figures, on a wide page, #2231): calling notes, links (source/video/related), calling
   history (from every program the dance is in by default; only from programs
   with the slot marked performed when *Require "mark performed"* is on, and an
   alternate counts only once marked performed either way), custom fields.
@@ -237,9 +240,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   Enter takes the option named exactly by the text first ("star" is star, not
   star through), then, with free-text entry on, a shorthand with that token,
   and only then the first option offered (audit AUTH-8);
-  Tab cycles named params with sensible defaults from the taxonomy; running
-  beat count per section shown continuously (overflow = inline warning, not
-  error). Full entry of a standard dance must be achievable in <1 min without
+  Tab cycles named params with sensible defaults from the taxonomy; a running
+  total for the whole dance against its phrase structure under the figures
+  (overflow = inline warning, not error). Full entry of a standard dance must be achievable in <1 min without
   the mouse.
 - **From Title to the figures**: on a new dance, the Title field's keyboard
   action is Next, and it opens the first figure still to fill (a blank row
@@ -444,9 +447,11 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   ranked row carries a one-line reason (the top one or two, lightbulb icon,
   text not colour; a neighbour reason names the dance and the side, "…as
   *Chorus Jig*, after it") and a **Why?** icon button whose dialog (AppMotion
-  animation) lists every reason as "Raises it" / "Lowers it" with an arrow
-  icon. Settings ▸ Experimental ▸ Suggestions holds the toggle and **What
-  suggestions look for**: Off / A little / A lot per factor as segmented
+  animation) lists every reason with an up or down arrow (a screen reader
+  hears "Raises it" / "Lowers it"; a reason that moved nothing has an info
+  icon). Settings ▸ Experimental ▸ Suggestions holds the toggle, **Use in
+  Perform's Swap this dance** (shown while it is on, off by default; see
+  [suggestions.md](suggestions.md)) and **What suggestions look for**: Off / A little / A lot per factor as segmented
   buttons, the curve shape and venue window as dropdowns, and Reset to
   defaults; no numbers. With Event rules on too and rules applied (#2345), a
   dance that would break one at that place carries a marker above its reason
@@ -578,8 +583,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   "mark performed" stamps performedAt on called slots (feeds calling history).
 
 ### 5. Performance mode
-- Full-screen card: current dance, huge type (user-set size/weight/spacing,
-  no upper bound), 7:1 contrast themes (dark-stage default), wake-lock on.
+- Full-screen card: current dance, huge type (user-set size, no upper bound;
+  weight and line spacing are fixed), 7:1 contrast themes (dark-stage default), wake-lock on.
   The header adds the composed year to the authors line, the interpreters and
   interpreted year on their own line, the dance's meter (with "Counted in N"
   where it states a beats per bar the meter does not and its phrases agree
@@ -655,14 +660,16 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 - Data sources: import from file (CC .USR, JSON) and published collections
   (Settings ▸ General ▸ Import). The snapshot URL(s) and update check planned
   here were cut with the hosted snapshot (storage.md, "Tables (abridged)").
-- Custom field definitions; appearance (theme gallery — System / Light / Dark /
-  High-contrast plus IDE-inspired palettes; see ux-modernization.md §4A; text
-  scale); backup/export.
+- Appearance (theme gallery — System / Light / Dark / High-contrast plus
+  IDE-inspired palettes; see ux-modernization.md §4A); backup/export. Custom
+  field definitions are managed from the Collection's ⋮ menu, and text size
+  follows the system (Perform has its own size controls, §5).
 
 ## Cross-cutting UX rules
 
-- Undo/soft-delete everywhere (restore within 30 days), destructive confirms
-  only where undo is impossible. One named exception, by maintainer decision
+- Undo everywhere (a deleted dance or program also waits in Recently deleted, for
+  30 days unless Settings ▸ General ▸ Keep recently deleted items for says
+  otherwise), destructive confirms only where undo is impossible. One named exception, by maintainer decision
   (N3-4): the add-to-program sheet asks "Add it again?" before adding a dance
   the program already holds, though the add is undoable. Cancel keeps the sheet
   open. Other flows do not cite the exception.

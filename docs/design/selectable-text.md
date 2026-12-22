@@ -14,12 +14,13 @@ UX rules". Docs-only: this note changes no app code and settles no D-11 question
 
 A desktop caller who wants one figure line, the calling notes or a program's
 notes in an email has one option: the whole-card **Copy dance** action
-(`DanceExportActions.copyText` in `app/lib/src/widgets/dance_export_actions.dart`). The dance detail,
-the program summary and Perform draw their text with plain `Text`, which a
-pointer cannot select.
+(`DanceExportActions.copyText` in `app/lib/src/widgets/dance_export_actions.dart`). Before S1 the dance
+detail drew its text with plain `Text`, which a pointer cannot select; the
+program summary and Perform still do.
 
-The audit report says `SelectionArea` appears in the Guide. It does not. There
-is no `SelectionArea` and no `SelectableRegion` anywhere in `app/lib`. The
+The audit report says `SelectionArea` appears in the Guide. It does not: when
+this note was written there was no `SelectionArea` and no `SelectableRegion`
+anywhere in `app/lib`. The
 Guide renders with `Markdown(selectable: true)`
 (`app/lib/src/screens/user_guide/user_guide_doc_view.dart`) and a
 `SelectableText` heading builder (`_AnchoredHeadingBuilder`). That makes each Markdown block its
@@ -27,11 +28,11 @@ own selection island: a drag cannot cross from one paragraph to the next. The
 Guide is a precedent for *whether* to allow selection, not for *how* to build
 it here.
 
-## What the code does today
+## What the code did before S1
 
-| Surface | Where | Widget today |
+| Surface | Where | Widget then |
 | --- | --- | --- |
-| Dance detail body | `DanceDetailScreen._buildBody` (`ListView`) | Plain `Text` throughout |
+| Dance detail body | `DanceDetailScreen._buildBody` (its `ListView`s are now in `_layOutBody`) | Plain `Text` throughout |
 | Hook and calling notes | the `_CrossReferenceText` calls in `DanceDetailScreen._buildBody` | `_CrossReferenceText` (`dance_detail_screen.dart`): `Text`, or `Text.rich` with `WidgetSpan` links |
 | Figure rows | `_FigureRow` in `widgets/figure_table.dart` | One `Text` for the figure, one for the note, one for beats, all inside `Semantics(excludeSemantics: true)` |
 | Tag chips | the `TagChip`s in `DanceDetailScreen._buildBody`; `widgets/tag_chip.dart` | `ActionChip` when the Collection scope is present, otherwise `Chip` |
@@ -146,7 +147,7 @@ under "Copying a selection instead" in the sharing guide.
 - **B. All platforms.** *Trade-off:* long-press starts a selection on Android
   and iOS, which is standard but changes what a long press on detail text
   means, adds drag handles over a scrolling `ListView`, and puts a toolbar over
-  the Edit FAB clearance zone (the `ListView` in `DanceDetailScreen._buildBody`). It needs
+  the Edit FAB clearance zone (the padding in `DanceDetailScreen._layOutBody`). It needs
   phone-sized golden and gesture tests this note cannot run.
 
 **Decided: A** (N5-1 = (a), 2026-10-30, as recommended), with the gate in one place so B is a one-line change
@@ -233,7 +234,7 @@ child in `SelectionArea` on desktop and returns the child unchanged elsewhere.
 It carries the single platform gate (Question 4). Callers mark non-selectable
 islands with `SelectionContainer.disabled`.
 
-- **Dance detail.** Wrap the `ListView` in `_buildBody`
+- **Dance detail.** Wrap the whole body that `_buildBody` returns
   (`dance_detail_screen.dart`). Disable the tag chip row, the figure beats
   column and the import-gap badge, and any action buttons in rows.
 - **Program summary.** Wrap the header block: title, detail rows and notes
