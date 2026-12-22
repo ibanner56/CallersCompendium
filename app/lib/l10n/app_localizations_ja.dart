@@ -506,7 +506,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String importCcTermsEditLabel(String name) {
-    return '「$name」を編集';
+    return '$nameを編集';
   }
 
   @override
@@ -545,7 +545,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String glossaryTermSource(String source) {
-    return '出典：$source';
+    return 'ソース：$source';
   }
 
   @override
@@ -829,7 +829,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSyncQuotaNearlyFull => 'ストアの容量がまもなくいっぱいになります。';
 
   @override
-  String get settingsSyncQuotaExcludeImports => '未使用のインポートしたダンスをスキップ';
+  String get settingsSyncQuotaExcludeImports => 'インポートした未使用のダンスをスキップ';
 
   @override
   String settingsSyncNoticeNewerVersionItems(String items) {
@@ -1539,7 +1539,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'このストアはサーバー上にもう存在しないため、表示できるデバイスはありません。';
 
   @override
-  String get settingsSyncDevicesRetry => 'もう一度試す';
+  String get settingsSyncDevicesRetry => '再試行';
 
   @override
   String get settingsSyncDeviceRemoveTooltip => 'このデバイスを削除';
@@ -1820,7 +1820,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDateFormatCustomInvalid =>
-      '認識できないパターンです。修正されるまでシステムの既定値を使用します。';
+      '認識できないパターンです。修正されるまでシステムの既定を使用します。';
 
   @override
   String get settingsFirstDayOfWeekTitle => '週の始まりの曜日';
@@ -2239,7 +2239,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appThemeLabelHighContrast => 'ハイコントラスト';
 
   @override
-  String get appThemeDescriptionSystem => 'デバイスのライト／ダーク設定に合わせます';
+  String get appThemeDescriptionSystem => 'デバイスのライト/ダーク設定に合わせます';
 
   @override
   String get appThemeDescriptionLight => '暖かみのあるライトパレット';
@@ -2804,7 +2804,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDefaultsFigureShorthandsEmptySubtitle =>
-      '短いトークンを、フリーテキスト入力時に挿入できる1つ以上のフィギュアに割り当てます。';
+      '短いトークンを、フリーテキスト入力時に挿入できる1件以上のフィギュアに割り当てます。';
 
   @override
   String settingsDefaultsFigureShorthandsCountSubtitle(int count) {
@@ -3460,13 +3460,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsFigureCountFormatNumber => '数字：8';
 
   @override
-  String get settingsFigureCountFormatParenthesized => '括弧付き：(8)';
+  String get settingsFigureCountFormatParenthesized => 'かっこ付き：(8)';
 
   @override
   String get settingsFigureCountFormatBars => '小節：4小節';
 
   @override
-  String get settingsFigureCountFormatBarRange => '小節番号：5–8';
+  String get settingsFigureCountFormatBarRange => '小節番号：5〜8';
 
   @override
   String get settingsGeneralCapitalizeFiguresTitle => 'フィギュアを大文字で始める';
@@ -3935,7 +3935,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'このデバイスのローカルのクラッシュログが完全に削除されます。この操作は元に戻せません。';
 
   @override
-  String get diagnosticsClearAction => '削除';
+  String get diagnosticsClearAction => 'クリア';
 
   @override
   String get diagnosticsLogCleared => '診断ログをクリアしました。';
@@ -4933,7 +4933,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get collectionFacetWithinSince => '指定日以降…';
+  String get collectionFacetWithinSince => '日付以降…';
 
   @override
   String collectionFacetWithinSinceDate(String date) {
@@ -5639,7 +5639,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get callingHistoryPrimaryRule =>
-      '主要スロットは実施済みマークがなくても数えられます。代替スロットはマークがある場合だけ数えられます。';
+      'メインのスロットは実施済みマークがなくても数えられます。代替スロットはマークがある場合だけ数えられます。';
 
   @override
   String get callingHistoryMarkedRule => '実施済みマークのあるスロットだけが数えられます。';
@@ -7251,8 +7251,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String delta,
   ) {
     String _temp0 = intl.Intl.selectLogic(direction, {
-      'over': ' (+$delta)',
-      'under': ' (−$delta)',
+      'over': '（+$delta）',
+      'under': '（−$delta）',
       'other': '（予定どおり）',
     });
     return 'ウォークスルー$actual$_temp0';
@@ -7661,7 +7661,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count件のフリーテキストスロット（ブレイク、ノート）を省略しました。マトリックスにはダンスのみ表示されます。',
+      other: '$count件のフリーテキストスロット（ブレイク、ノート）を省略しています。マトリックスにはダンスのみ表示されます。',
     );
     return '$_temp0';
   }
@@ -7920,7 +7920,7 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: '$notes件のノート',
     );
-    return '「$title」をインポートしました（$_temp0、$linked件リンク済み、$_temp1）。';
+    return '「$title」をインポートしました：$_temp0（$linked件リンク済み、$_temp1）。';
   }
 
   @override
@@ -8430,7 +8430,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String importErrorFileTooLarge(int megabytes) {
-    return 'そのファイルは上限の${megabytes}MBを超えています。より小さいファイルを選んで、もう一度お試しください。';
+    return 'そのファイルは上限の$megabytes MBを超えています。より小さいファイルを選んで、もう一度お試しください。';
   }
 
   @override
@@ -8719,7 +8719,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String importIssueArchiveCustomFieldKeyConflict(String label, String key) {
-    return 'あなたのカスタムフィールド「$label」は、このファイルでは種類または選択肢が異なるため、ファイルの値は代わりにキー「$key」のフィールドに入ります（まだない場合は追加されます）。あなたのフィールドは変更されません。';
+    return 'あなたのカスタムフィールド「$label」は、このファイルではタイプまたは選択肢が異なるため、ファイルの値は代わりにキー「$key」のフィールドに入ります（まだない場合は追加されます）。あなたのフィールドは変更されません。';
   }
 
   @override
@@ -8926,7 +8926,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importRecordErrorNotJson =>
-      'JSONファイルではありません。取得元がエクスポートした.jsonファイルを選ぶか、JSONをもう一度貼り付けてください。';
+      'JSONファイルではありません。インポート元がエクスポートした.jsonファイルを選ぶか、JSONをもう一度貼り付けてください。';
 
   @override
   String get importRecordErrorNotCompendiumArchive =>
@@ -9270,7 +9270,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importReviewPossibleTitleMatch =>
-      '別のタイトルで既にあるダンスかもしれません。インポート方法を選択してください：';
+      '別のタイトルですでにあるダンスかもしれません。インポート方法を選択してください：';
 
   @override
   String get importReviewUncheckedTitle => '重複を確認できませんでした';
@@ -9339,7 +9339,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'そのうち$count件はダンスの形式が変わり、Barnes 掲載箇所、「インプロパーで始まる」の印、テンポ、または1小節の拍数が削除されます（各行に表示）。',
+          'そのうち$count件はダンスの形式が変わり、Barnes掲載箇所、「インプロパーで始まる」の印、テンポ、または1小節の拍数が削除されます（各行に表示）。',
     );
     return '$_temp0';
   }
@@ -10265,12 +10265,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String validationOrphanedAlt(int position) {
-    return '位置$positionの代替には、先行する主要スロットがありません。';
+    return '位置$positionの代替には、先行するメインのスロットがありません。';
   }
 
   @override
   String validationOrphanedAltNamed(int position, String text) {
-    return '位置$position（「$text」）の代替には、先行する主要スロットがありません。';
+    return '位置$position（「$text」）の代替には、先行するメインのスロットがありません。';
   }
 
   @override
@@ -10764,7 +10764,7 @@ class AppLocalizationsJa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String limitString = limitNumberFormat.format(limit);
 
-    return 'この画像は$limitString MBを超えているため、読み取りませんでした。もっと小さい画像を選んでください。';
+    return 'この画像は$limitString MBを超えているため、読み取りませんでした。小さい画像を選んでください。';
   }
 
   @override
@@ -10889,17 +10889,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String commonMoveItemUp(String name) {
-    return '「$name」を上に移動';
+    return '$nameを上に移動';
   }
 
   @override
   String commonMoveItemDown(String name) {
-    return '「$name」を下に移動';
+    return '$nameを下に移動';
   }
 
   @override
   String commonMovedItemPosition(String name, int position, int count) {
-    return '「$name」を$count件中$position番目に移動しました';
+    return '$nameを$count件中$position番目に移動しました';
   }
 
   @override
@@ -10915,7 +10915,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceEditorMarkProgression => 'プログレッションとしてマーク';
 
   @override
-  String get danceEditorGroupWithNext => '次のフィギュアと同時進行としてグループ化';
+  String get danceEditorGroupWithNext => '次と同時進行としてグループ化';
 
   @override
   String get danceEditorGroupWithNextAsModifier => '次のフィギュアとモディファイアとしてグループ化';
@@ -11176,7 +11176,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get danceEditorLessTooltip => '少なく';
+  String get danceEditorLessTooltip => '減らす';
 
   @override
   String get danceEditorParamNotStated => '未指定';
@@ -11296,7 +11296,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String updateBannerCompletedRevealed(String appName, String version) {
-    return '$appName $versionをダウンロードして検証しました。インストーラーをファイルマネージャーで表示しています。実行してアップデートを完了してください。';
+    return '$appName $versionをダウンロードして検証しました。インストーラーをファイルマネージャーで表示しました。実行してアップデートを完了してください。';
   }
 
   @override
@@ -13008,7 +13008,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String compoundEditorNameTakenHidden(String name) {
-    return '「$name」はすでにあなた自身のフィギュアの名前として使われています。「カスタムフィギュア」がオンのとき、用語集に表示されます。別の名前を選んでください。';
+    return '「$name」はすでに自分のフィギュアの名前として使われています。「カスタムフィギュア」がオンのとき、用語集に表示されます。別の名前を選んでください。';
   }
 
   @override
@@ -13017,7 +13017,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get compoundEditorNoFigures => 'フィギュアを1つ以上追加してください。';
+  String get compoundEditorNoFigures => 'フィギュアを1件以上追加してください。';
 
   @override
   String compoundEditorEmptyDomain(String param) {
@@ -13315,7 +13315,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String context,
     String example,
   ) {
-    return '「$context」の「$brace」が閉じられていません。「$example」のように、名前の後に「$closeBrace」を追加してください。';
+    return '「$context」の「$brace」が閉じられていません。$exampleのように、名前の後に「$closeBrace」を追加してください。';
   }
 
   @override
@@ -13329,7 +13329,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String wordingIssueBadSlot(String found, String fix) {
-    return '「$found」はスロットではありません。「$fix」のように、波かっこには名前を一つだけ入れてください。';
+    return '「$found」はスロットではありません。$fixのように、波かっこには名前を一つだけ入れてください。';
   }
 
   @override
@@ -13368,7 +13368,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String suggestion,
     String names,
   ) {
-    return '「$found」はこの文言で調べられるものではありません。「$suggestion」のことですか？ 調べられるもの：$names。';
+    return '「$found」はこの文言で調べられるものではありません。「$suggestion」のことですか？調べられるもの：$names。';
   }
 
   @override
@@ -13382,7 +13382,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String suggestion,
     String names,
   ) {
-    return '「if」で始まる角かっこには条件が入りますが、「$found」はこの文言で調べられるものではありません。「$suggestion」のことですか？ 調べられるもの：$names。';
+    return '「if」で始まる角かっこには条件が入りますが、「$found」はこの文言で調べられるものではありません。「$suggestion」のことですか？調べられるもの：$names。';
   }
 
   @override
@@ -13417,7 +13417,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String suggestion,
     String values,
   ) {
-    return '「$found」は「$name」が取れる値ではありません。「$suggestion」のことですか？ 「$name」の値：$values。';
+    return '「$found」は「$name」が取れる値ではありません。「$suggestion」のことですか？「$name」の値：$values。';
   }
 
   @override
@@ -13884,7 +13884,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get callingCardHelpOptionHighlight =>
-      'figures 用：ムーブを濃い赤の太字、ダンサーを太字、½ や 3 places などの量を青みがかった灰色で表示します。';
+      'figures 用：ムーブを濃い赤の太字、ダンサーを太字、½や3 placesなどの量を青みがかった灰色で表示します。';
 
   @override
   String get settingsCallingCardsSheetsTitle => '1ページに複数枚';
@@ -14035,7 +14035,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSuggestionsEnabledSubtitle =>
-      'プログラム作成画面のダンス一覧の「並べ替え」メニューに「おすすめ順」を追加します。新しいダンスを入れる位置に合わせてダンスを並べ、その理由を示します。';
+      'プログラム作成画面のダンス一覧の「並び順」メニューに「おすすめ順」を追加します。新しいダンスを入れる位置に合わせてダンスを並べ、その理由を示します。';
 
   @override
   String get settingsSuggestionsInPerformSwapTitle =>
