@@ -274,4 +274,37 @@ void main() {
     expect(find.textContaining(english), findsWidgets);
     expect(find.textContaining(contra), findsNothing);
   });
+
+  testWidgets('an English figure shows the definition English ships for it, '
+      'in English\'s dialect', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const ValueKey('glossary-form-ecd')));
+    await tester.pumpAndSettle();
+    await search(tester, 'california twirl');
+    await tester.tap(
+      find.byKey(const ValueKey('glossary-entry-ecd_california_twirl')),
+    );
+    await tester.pumpAndSettle();
+
+    final shipped = ecdFigureDefinitions['ecd_california_twirl']!;
+    final renderer = FigureRenderer(ecdTaxonomy);
+    String shown(String key) =>
+        tester.widget<Text>(find.byKey(ValueKey(key))).data!;
+    // A control: the definition names a role and the two dialects word it
+    // differently, so the reading below shows contra's dialect was not used.
+    expect(shipped.definition, contains('role2'));
+    expect(
+      renderer.renderFreeText(shipped.definition, Dialect.canonical),
+      isNot(renderer.renderFreeText(shipped.definition, Dialect.larksRobins)),
+    );
+    expect(
+      shown('glossary-definition'),
+      renderer.renderFreeText(shipped.definition, Dialect.canonical),
+    );
+    expect(
+      shown('glossary-description'),
+      renderer.renderFreeText(shipped.description, Dialect.canonical),
+    );
+    expect(find.byKey(const ValueKey('glossary-no-definition')), findsNothing);
+  });
 }

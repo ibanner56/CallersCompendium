@@ -3,11 +3,13 @@ import 'package:meta/meta.dart';
 import '../model/enums.dart' show DanceForm;
 import '../model/figure.dart' show customMoveId;
 import 'contra_figure_definitions.dart';
+import 'ecd_figure_definitions.dart';
 import 'move_def.dart';
 import 'square_figure_definitions.dart';
 import 'taxonomy.dart';
 
 export 'contra_figure_definitions.dart' show contraFigureDefinitions;
+export 'ecd_figure_definitions.dart' show ecdFigureDefinitions;
 export 'square_figure_definitions.dart' show squareFigureDefinitions;
 
 /// Shipped, read-only glossary text for one bundled figure (issue #695).
@@ -66,12 +68,12 @@ final class FigureGlossaryEntry {
 }
 
 /// The shipped definitions of [form]'s own figures, keyed by move or alias
-/// id: empty for a form whose figures ship none yet.
+/// id.
 Map<String, FigureDefinition> shippedFigureDefinitionsFor(DanceForm form) =>
     switch (form) {
       DanceForm.contra => contraFigureDefinitions,
       DanceForm.square => squareFigureDefinitions,
-      DanceForm.ecd => const {},
+      DanceForm.ecd => ecdFigureDefinitions,
     };
 
 /// The shipped glossary's figure entries for [taxonomy], in taxonomy order:

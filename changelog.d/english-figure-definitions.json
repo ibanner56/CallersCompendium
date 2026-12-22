@@ -1,0 +1,14 @@
+{
+  "id": "english-figure-definitions",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "The Glossary now has a definition and a description for every English country dance figure, where it said \"No definition yet.\" Like contra's, they are in English whatever language the app is set to, and role words follow your English dialect. A copy you make of an English figure starts with that text."
+    ]
+  },
+  "core": {
+    "added": [
+      "Add `ecdFigureDefinitions`, the shipped glossary text for every English figure and alias; `shippedFigureDefinitionsFor` gives it for `DanceForm.ecd`."
+    ]
+  }
+}
