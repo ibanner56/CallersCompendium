@@ -26,6 +26,9 @@
     "call": {
       "note": "The spoken prompt a caller gives dancers (verb: to call a dance). Dance-instruction sense, not a phone call or opening something. de: callen (du callst, gecallt), not aufrufen or ansagen; nl: callen (je callt, gecalld), not bellen."
     },
+    "dancer": {
+      "note": "A person dancing; often plural, for a group a figure names. de: Tanzende (the maintainer's choice, gender-neutral), not Tänzer."
+    },
     "set": {
       "note": "The formation of dancers on the floor (e.g. a longways set), or the act of 'setting' as a step. NOT a collection, a settings screen, or 'to set a value'."
     },

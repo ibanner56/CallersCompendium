@@ -56,6 +56,8 @@ void main() {
       // The calling history is the "Calling-Verlauf"; an "Anruf" is a phone
       // call, and an "Anrufverlauf" a phone's call log.
       RegExp(r'[Aa]nruf'): 'Calling-Verlauf / gecallt',
+      // The gender-neutral word, by the maintainer's choice.
+      RegExp(r'[Tt]änzer'): 'Tanzende',
     },
     'nl': {
       RegExp(r'\b[Uu]w?\b'): 'je / jouw',
@@ -142,8 +144,6 @@ void main() {
         'benutzerdefiniertes Feld',
       ),
       _Term(RegExp(r'\b[Tt]ypes?\b'), RegExp(r'Tanzart'), 'Typ'),
-      // The maintainer's choice, 2026-12-22: the gender-neutral word.
-      _Term(RegExp(r'\b[Dd]ancers?\b'), RegExp(r'[Tt]änzer'), 'Tanzende'),
     ],
     'da': [
       _Term(slot, RegExp(r'[Pp]lads(?!holder)'), 'slot', keys: notWordingSlot),
@@ -217,6 +217,7 @@ void main() {
       '{actual} Beats',
       'Timer beim Perform eines einzelnen Tanzes anzeigen',
       'Mehrfach genutzte Veranstaltungsorte im Anrufverlauf',
+      'Tänzerniveau',
     ],
     'nl': [
       'Auteurs die u bij een dans vermeldt',
@@ -248,7 +249,6 @@ void main() {
       'Ausgewogene Aufstellungen',
       'Neues eigenes Feld',
       'Tanzart',
-      'Tänzerniveau',
     ],
     'da': ['Pladser', 'Danseform'],
     'fr': ['Emplacements', '1 étiquette', 'Copier dans vos figures'],
