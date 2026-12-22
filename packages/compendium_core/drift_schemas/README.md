@@ -143,7 +143,7 @@ files.
 
 **The exception: realigning with a release line.** A re-soak beta on a
 `release/X.Y` line can ship a version `N` while `main`'s unreleased vNext holds
-other work as `N` ([releasing.md → Release lines](../../docs/dev/releasing.md#release-lines),
+other work as `N` ([releasing.md → Release lines](../../../docs/dev/releasing.md#release-lines),
 "Re-soak"). Then `main` makes its `N` exactly the line's and moves its own work
 to `N+1`: copy `drift_schema_vN.json` and `schema_vN.dart` from the re-soak's tag
 (`git show vX.Y.Z-beta:<path>`), and generate `N+1`'s files as for a new head.
