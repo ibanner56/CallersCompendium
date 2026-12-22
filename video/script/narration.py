@@ -2,7 +2,10 @@
 # Pitch: v4, the originally recorded script updated for app 1.0 with the
 # maintainer's corrections and the wording of their final takes. The version
 # number is left out on purpose, so the video does not date.
-# Tour: v3 (the plainer, friendlier voice).
+# Tour: v4, v3 (the plainer, friendlier voice) updated for app 1.0 with the
+# maintainer's pitch corrections: general sharing instead of the QR code,
+# "figures" rather than "moves", Device Sync on its own Settings page, and
+# "out now" instead of the open beta.
 # Original copy written for this project. Each scene: (id, title, on-screen, [(line_id, text)]).
 
 PITCH = [
@@ -70,8 +73,8 @@ LONG = [
         ("l_dance_4", "Its calling history shows every time you've called it, and where it fell in the evening."),
         ("l_dance_5", "From here you can edit it, add it to a program, share or print it, or open it straight into Perform mode."),
     ]),
-    ("l_code", "Share a dance as a code", "Export, Show code: the dance as a full-screen QR code.", [
-        ("l_code_1", "To hand a dance to another caller, choose Show code. They point their phone's camera at it, and the dance opens in their app, ready to look over."),
+    ("l_share", "Share a dance", "Export, Share dance file, sent to another caller; it opens in their app for review before anything is added.", [
+        ("l_share_1", "To hand a dance to another caller, share it however you like. It opens in their app, ready to look over before they add it."),
     ]),
     ("l_author", "Write a dance", "Simplicity Swing (Becky Hill): the first figures typed in, the rest pasted with Add figures from text, then saved.", [
         ("l_author_1", "Not every dance is online. To add one from your own notes, choose New dance and start typing."),
@@ -95,25 +98,25 @@ LONG = [
         ("l_program_1", "Now let's plan an evening. In Programs, start a new one, and give it a date, a venue, a band, even start and end times."),
         ("l_program_2", "Add dances from your collection, put them in order, and drop in a break, a waltz, or a note to yourself."),
         ("l_program_3", "Mark a dance as an alternate, and you've got a backup ready on the night."),
-        ("l_program_4", "The Matrix tab turns the program into a grid worked out from the choreography: dances down the side, moves across the top."),
-        ("l_program_5", "It marks where each move first shows up, and flags neighboring dances that put the same move on the same beats."),
+        ("l_program_4", "The Matrix tab turns the program into a grid worked out from the choreography: dances down the side, figures across the top."),
+        ("l_program_5", "It marks where each figure first shows up, and flags neighboring dances that put the same figure on the same beats."),
         ("l_program_6", "When it's ready, print it, email it, share it along with every dance in it, or put it on your calendar."),
     ]),
     ("l_templates", "Program templates", "Settings, Program templates: a template with a slot rule; a new program from it and Fill; Import program, From calendar.", [
-        ("l_templates_1", "If you call the same kind of evening over and over, make it a template, under Program defaults in Settings."),
+        ("l_templates_1", "If you call the same kind of evening over and over, make it a template, in Settings, under Defaults."),
         ("l_templates_2", "A template can hold dances and breaks, plus slot rules: a placeholder, like an easy opener, tied to one of your saved searches."),
         ("l_templates_3", "Start a program from the template, choose Fill, and the app offers just the dances that fit."),
         ("l_templates_4", "And if your bookings live in an online calendar, the app can turn each gig into a draft program for you."),
     ]),
     ("l_perform", "Perform mode", "Perform mode: next slots, clocks, tap tempo, the walkthrough-done button, then Swap this dance.", [
-        ("l_perform_1", "When it's time to call, open Perform. Each dance gets a big, high-contrast card that fills the screen and reads easily from a distance."),
+        ("l_perform_1", "When it's time to call, open Perform. Each dance gets a big, high-contrast card that fills the screen, made to be read at a glance."),
         ("l_perform_2", "Step through the program with the arrows or your keyboard. Clocks keep track of the evening and of each dance, and the screen stays awake."),
         ("l_perform_3", "Need a tempo? Tap it out on the silent metronome. And when the walkthrough's done, one tap starts the dance clock."),
-        ("l_perform_4", "If the floor isn't ready for the next dance, swap it. The swap opens already searching for dances like the one you planned, and the one you swapped out stays on as an alternate."),
+        ("l_perform_4", "If the floor isn't ready for the next dance, swap in a better fit without stepping away from the stage. The swap opens already searching for dances like the one you planned, and the one you swapped out stays on as an alternate."),
     ]),
     ("l_dialect", "Your dialect", "Settings, Dialect: a new Larks and Ravens dialect with its live preview, then Leads/Follows applied to a dance.", [
         ("l_dialect_1", "Callers don't all use the same words, and Caller's Compendium doesn't make you."),
-        ("l_dialect_2", "Your dialect sets the role names, how each move is worded, and which terms get flagged."),
+        ("l_dialect_2", "Your dialect sets the role names, how each figure is called, and which terms get flagged."),
         ("l_dialect_3", "Larks and Robins is the default, and Leads and Follows is built in. You can also make your own, with a live preview as you go."),
         ("l_dialect_4", "Underneath, every dance uses one standard vocabulary, so search keeps working and your library stays portable. Each type of dance has its own dialect, and a program can have its own for a particular hall."),
     ]),
@@ -122,13 +125,13 @@ LONG = [
         ("l_lab_2", "The Glossary covers every figure the app knows, for contra, English and square dances: what it means, how it's danced, and what else it's called. You can add your own notes to any of them."),
     ]),
     ("l_custom", "Custom Figures", "Custom Figures on; a new combination figure in the editor, saved.", [
-        ("l_custom_1", "Custom Figures let you teach the app moves of your own."),
+        ("l_custom_1", "Custom Figures let you teach the app figures of your own."),
         ("l_custom_2", "Combine figures it already knows, or make a brand-new one with its own wording and settings."),
         ("l_custom_3", "Once it's saved, you can use it in any dance."),
     ]),
     ("l_exp", "Experimental: Repertoire", "Settings, Experimental; Repertoire turned on and opened from the Collection.", [
         ("l_exp_1", "Now for the experimental features. They're under Settings, Experimental, and each one stays off until you turn it on."),
-        ("l_exp_2", "Repertoire shows your most and least called dances, the ones you've never called, and the moves, authors and formations you lean on."),
+        ("l_exp_2", "Repertoire shows your most and least called dances, the ones you've never called, and the figures, authors and formations you lean on."),
     ]),
     ("l_suggest", "Experimental: Suggestions and Event rules", "Suggestions on; the program builder's dance list sorted by Suggested, with Why?; Event rules in Settings.", [
         ("l_suggest_1", "Suggestions can rank the next dance for your program, weighing variety, formation balance, the difficulty curve, and what you've called lately at that venue."),
@@ -141,17 +144,17 @@ LONG = [
     ("l_cards", "Experimental: Calling cards", "Calling cards on; the card layout editor with live preview.", [
         ("l_cards_1", "Calling cards print dances onto index cards, laid out the way you like, for one dance, a whole program, or a handful you pick."),
     ]),
-    ("l_sync", "Experimental: Device Sync and backups", "Two devices side by side: one creates a sync store, the other joins with the phrase and receives the library; then Backup & restore.", [
-        ("l_sync_1", "And Device Sync keeps your library in step across your own devices, with no account and no sign-in."),
+    ("l_sync", "Device Sync and backups", "Settings, Device Sync, on two devices side by side: one creates a sync store, the other joins with the phrase and receives the library; then Backup & restore.", [
+        ("l_sync_1", "Device Sync is experimental too, but it has its own page in Settings. It keeps your library in step across your own devices, with no account and no sign-in."),
         ("l_sync_2", "On your first device, turn it on and choose Create a new store. The app comes up with a four-word sync phrase."),
         ("l_sync_2b", "On your other device, choose Connect to an existing store, and enter that same phrase."),
         ("l_sync_2c", "A moment later, your whole library shows up."),
         ("l_sync_3", "Sync isn't a backup, so keep making those. Export your whole library, programs and settings to one file, and restore it on any device."),
     ]),
-    ("l_outro", "Private, accessible, yours", "High-contrast theme, Language & region, and back to the collection.", [
+    ("l_outro", "Private, accessible, yours", "Settings, Appearance with the High contrast theme, then App language, and back to the collection.", [
         ("l_outro_1", "The whole app is accessible, with keyboard shortcuts, screen reader support, and high-contrast themes, and it speaks six languages."),
         ("l_outro_2", "There's no analytics, no tracking, no telemetry. It only goes online when you ask it to."),
-        ("l_outro_3", "Caller's Compendium is in open beta. Give it a try, tell us what you think, and happy calling!"),
+        ("l_outro_3", "Caller's Compendium is out now. Download it free, help shape what comes next, and happy calling!"),
     ]),
 ]
 
