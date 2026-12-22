@@ -25,7 +25,8 @@ import '../engine/result.dart';
 import '../ops/diagnostics.dart';
 import '../ops/operation.dart'
     show swinglineStaplerFacing, withSwinglineStapler, withoutWholeDanceRetries;
-import '../ops/params.dart' show FaceDirection;
+import '../ops/params.dart'
+    show FaceDirection, neighbourCountShift, withNeighboursCountedAfterOpening;
 import 'dance_json.dart';
 
 /// What became of one dance, from payload to verdict.
@@ -518,6 +519,7 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) =>
       danceAsDanced(draft),
       callersBoxRecord: true,
       alternating: isAlternating(draft),
+      countsAfterOpening: true,
       sourceId: draft.raw.externalId,
       quality: draft.quality,
       label: label,
@@ -538,6 +540,12 @@ DanceRun runCoreDance(core.StructuredDraft draft, {String label = '<draft>'}) =>
 ///   a dance entered by hand, may leave a promenade's `where` to the
 ///   taxonomy's default (`_promenadeWithNoWhere`). *(Agent's call, 2026-12-09;
 ///   the rejected alternative was applying them to every stored dance.)*
+/// - The neighbours are never counted after the opening progression
+///   (`docs/fundamentals.md` §10.18): a stored dance is checked with the
+///   neighbour numbers it carries, whatever its provenance. *(Agent's call,
+///   2026-12-22. The rejected alternative was reading it so here too:
+///   `verifyDance` would then call a dance verified on numbers the record
+///   does not carry, with no way yet to say so.)*
 ///
 /// Its quality is counted over its top-level figures, as
 /// [core.StructuredDraft] counts it by default.
@@ -547,6 +555,7 @@ DanceRun runStoredDance(core.Dance dance, {String label = '<stored>'}) =>
       callersBoxRecord:
           dance.provenance?.source == core.ProvenanceSource.callersbox,
       alternating: false,
+      countsAfterOpening: false,
       sourceId: null,
       quality: core.ParseQuality.ofFigures(
         decodedFigures(dance) ?? const <core.Figure>[],
@@ -558,6 +567,7 @@ DanceRun _runDance(
   core.Dance dance, {
   required bool callersBoxRecord,
   required bool alternating,
+  required bool countsAfterOpening,
   required String? sourceId,
   required core.ParseQuality quality,
   required String label,
@@ -648,6 +658,10 @@ DanceRun _runDance(
     );
   }
 
+  bool settled(_Attempt attempt) =>
+      attempt.outcome == DanceOutcome.compiled ||
+      attempt.outcome == DanceOutcome.crashed;
+
   // The readings are tried first with only an exact end accepted
   // ([withExactEnds]), so a reading that matches exactly keeps its
   // placement. If none passed (a near miss is not a pass) and some end was
@@ -669,8 +683,10 @@ DanceRun _runDance(
     // reading is tried once, seven placements in all (each compiled twice at
     // most, without and then with the whole-dance retries, below, and the N2
     // and role-allemande ones up to twice more when tried first; the Swingline Stapler can
-    // compile them all as often again, below, and the numbers-only run above
-    // all of that as often again), each chosen
+    // compile them all as often again, below, the numbers-only run above
+    // all of that as often again, and an import's neighbours counted after
+    // the opening progression, after both runs, those that open with it as
+    // often again in each run), each chosen
     // by reading the figures rather than the formation, and a failed retry is
     // reported as the positional one's.
     //
@@ -840,15 +856,16 @@ DanceRun _runDance(
       return attempt;
     }
 
-    bool settled(_Attempt attempt) =>
-        attempt.outcome == DanceOutcome.compiled ||
-        attempt.outcome == DanceOutcome.crashed;
     var attempt = plainReadingsFirst(readings, settled: settled);
     // The Swingline Stapler (fundamentals §10.10, user-ruled 2026-12-04): a
     // dance that starts in a line of four and ends with a swing, read once
     // more from where that swing leaves the line, kept only if it compiles
-    // (or crashes: a crash is reported, never hidden).
-    final staple = settled(attempt) ? null : stapleLineFacing(dance);
+    // (or crashes: a crash is reported, never hidden). Never tried together
+    // with the neighbours counted after the opening progression, below
+    // (agent's call).
+    final staple = settled(attempt) || neighbourCountShift != 0
+        ? null
+        : stapleLineFacing(dance);
     if (staple != null) {
       final stapled = withSwinglineStapler(
         staple,
@@ -865,15 +882,28 @@ DanceRun _runDance(
       attempt.outcome == DanceOutcome.crashed ||
       (attempt.outcome == DanceOutcome.compiled &&
           !_isNearMiss(attempt.outcome, attempt.warnings));
-  final (result: exact, :refusedNumbersOnly) = withExactEnds(ladder);
-  final _Attempt attempt;
-  if (passed(exact) || !refusedNumbersOnly) {
-    attempt = exact;
-  } else {
+  _Attempt bothRuns() {
+    final (result: exact, :refusedNumbersOnly) = withExactEnds(ladder);
+    if (passed(exact) || !refusedNumbersOnly) return exact;
     final relaxed = ladder();
-    attempt = passed(relaxed) || exact.outcome != DanceOutcome.compiled
+    return passed(relaxed) || exact.outcome != DanceOutcome.compiled
         ? relaxed
         : exact;
+  }
+
+  var attempt = bothRuns();
+  // Neighbours counted after the opening progression (fundamentals §10.18,
+  // user-ruled 2026-12-22): a Caller's Box record that has not compiled as
+  // written, in either run, is read once more with every numbered neighbour
+  // one grouping further on, where a reading's first figure is its
+  // progression ([_attempt] leaves every other reading as failed), and kept
+  // only if it compiles (or crashes: a crash is reported, never hidden).
+  // Tried after everything else, so it displaces nothing that compiles as
+  // written, and only for an import ([runStoredDance] never reads a stored
+  // dance so); both are the agent's calls.
+  if (countsAfterOpening && !settled(attempt)) {
+    final counted = withNeighboursCountedAfterOpening(bothRuns);
+    if (settled(counted)) attempt = counted;
   }
   return finish(
     attempt.outcome,
@@ -948,6 +978,14 @@ bool retryReplaces({
             _isNearMiss(retry.$1, retry.$2)));
 
 _Attempt _attempt(BridgedDance bridged) {
+  // Under the reading that counts the numbered neighbours after the opening
+  // progression (§10.18), a compile says so.
+  final counted = neighbourCountShift != 0;
+  final bridgeWarnings = [
+    ...bridged.warnings,
+    if (counted)
+      const Warning(WarningKind.neighboursCountedAfterOpening, opIndex: 0),
+  ];
   _Attempt done(
     DanceOutcome outcome, {
     String? detail,
@@ -957,11 +995,23 @@ _Attempt _attempt(BridgedDance bridged) {
   }) => (
     outcome: outcome,
     detail: detail,
-    warnings: extra ?? bridged.warnings,
+    warnings: extra ?? bridgeWarnings,
     assumedAt: bridged.assumedProgressionAt,
     stoppedAt: stoppedAt,
     deferred: deferred,
   );
+
+  // That reading is only of a dance that opens with its progression
+  // *(user-ruled 2026-12-22)*: a reading that places the progression on any
+  // later figure is not compiled under it, and stays failed.
+  if (counted && !opensWithItsProgression(bridged)) {
+    return done(
+      DanceOutcome.figureRefused,
+      detail:
+          'the numbered neighbours are counted after the opening '
+          'progression only where the first figure is the progression',
+    );
+  }
 
   switch (parseDance(bridged.record)) {
     case Err(:final error):
@@ -981,7 +1031,7 @@ _Attempt _attempt(BridgedDance bridged) {
         // end the sweep. The outcome keeps it loud.
         return done(DanceOutcome.crashed, detail: '$error');
       }
-      final warnings = [...bridged.warnings, ...result.warnings];
+      final warnings = [...bridgeWarnings, ...result.warnings];
       return switch (result) {
         Compiled() => done(DanceOutcome.compiled, extra: warnings),
         Mismatch() => done(
@@ -1024,6 +1074,17 @@ class BridgedDance {
   /// in order (`laterNeighborsProgressionIndex`); empty for a single one.
   final List<int> laterProgressionsAt;
 }
+
+/// Whether [bridged]'s first figure is a progression: marked so by the
+/// source, or placed there by the reading [bridged] is. The one kind of
+/// reading [runCoreDance] compiles with the numbered neighbours counted
+/// after the opening progression (`docs/fundamentals.md` §10.18).
+@visibleForTesting
+bool opensWithItsProgression(BridgedDance bridged) =>
+    switch (bridged.record['figures']) {
+      [final Map<String, Object?> first, ...] => first['progression'] == true,
+      _ => false,
+    };
 
 /// The figures a [dance] progresses on by its "face next" notes: every
 /// top-level figure whose note has the clause `face next` alone, when there

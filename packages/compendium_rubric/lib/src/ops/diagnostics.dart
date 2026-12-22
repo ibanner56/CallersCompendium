@@ -402,6 +402,20 @@ enum WarningKind {
     'endCoupleChangedOver',
     'the dance ended as expected except that a couple waiting out at an end '
         'stands with the partners in each other\'s places; accepted as a match',
+  ),
+
+  /// The dance opens with its progression, did not compile as written, and
+  /// was read with its numbered neighbours counted from there: N1 the
+  /// neighbours the opening progression brings, each number one grouping
+  /// further on than Rubric counts it from the dancers' starting places
+  /// (`docs/fundamentals.md` §10.18, user-ruled 2026-12-22). Raised by the
+  /// Caller's Box bridge on the first figure of a run made this way, which
+  /// it keeps only when the dance then compiles (or crashes).
+  neighboursCountedAfterOpening(
+    'neighboursCountedAfterOpening',
+    'the dance did not compile with its neighbour numbers counted from the '
+        'starting places, so they were counted from its opening progression: '
+        'each numbered neighbour is one grouping further on',
   );
 
   const WarningKind(this.key, this.description);

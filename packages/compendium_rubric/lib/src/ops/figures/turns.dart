@@ -141,6 +141,14 @@ final class Allemande extends Operation {
   /// nextNeighbors should be, based on starting positions", not by the turn.)*
   final int? amongNeighbours;
 
+  /// [amongNeighbours] as the dance is being read: one grouping further on
+  /// under `withNeighboursCountedAfterOpening` ([neighbourCountShift]), as
+  /// the neighbour sets' own distances are.
+  int? get _among {
+    final named = amongNeighbours;
+    return named == null ? null : named + neighbourCountShift;
+  }
+
   /// Whether this allemande counts as reaching one grouping over after
   /// [progressions], by arithmetic: an odd distance left on an odd number of
   /// quarter turns. It only sizes the set ([reachAfter]); who is paired,
@@ -149,7 +157,7 @@ final class Allemande extends Operation {
   /// here Gypsy O'More {alternate} compiled and Zag and Snag crashed at
   /// the end check.)*
   bool reachesOver(int progressions) {
-    final among = amongNeighbours;
+    final among = _among;
     return among != null && (among - progressions).isOdd && endsInWave;
   }
 
@@ -164,7 +172,7 @@ final class Allemande extends Operation {
   /// reads its stays-in change-over and what follows the reach from this,
   /// so they go where the dancers actually turned (§10.14).
   bool dancesOver(Formation formation, int progressions) {
-    final among = amongNeighbours;
+    final among = _among;
     if (among == null) return false;
     return !(standsWithinHandsFour(formation) ?? among == progressions);
   }
@@ -174,7 +182,7 @@ final class Allemande extends Operation {
   /// it names no next or previous neighbours, or no pair there can be told
   /// apart by number.
   bool? standsWithinHandsFour(Formation formation) {
-    final among = amongNeighbours;
+    final among = _among;
     if (among == null) return null;
     return _standsWithNamed(formation, formation, among);
   }
@@ -183,7 +191,7 @@ final class Allemande extends Operation {
   int reachAfter(int progressions) {
     final own = super.reachAfter(progressions);
     if (!reachesOver(progressions)) return own;
-    return math.max(own, (amongNeighbours! - progressions).abs());
+    return math.max(own, (_among! - progressions).abs());
   }
 
   /// Pairs the dancers the token names (§10.14). Their pairs are looked for
@@ -242,7 +250,7 @@ final class Allemande extends Operation {
     required int progressions,
     required bool besideShift,
   }) {
-    final among = amongNeighbours;
+    final among = _among;
     if (among == null) {
       return super.apply(formation, progressions: progressions);
     }
