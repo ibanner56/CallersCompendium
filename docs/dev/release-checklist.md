@@ -209,9 +209,10 @@ explicitly mark N/A with a reason. "Gate" = must pass before tagging.
  editorial and need no bump; leave `site/index.html` alone unless the copy
  actually changed (editing it triggers the full build matrix) — see
  [releasing.md → Keeping the landing page aligned](releasing.md#keeping-the-landing-page-aligned).
- (Downloads self-update from `beta.json`; only the editorial copy needs a look.)
- After publishing, confirm <https://callerscompendium.com/> shows
- the new version — `pages-site.yml` redeploys on merge to `main`, or run
+ (Downloads self-update from `stable.json`; only the editorial copy needs a look.)
+ After publishing a stable release, confirm <https://callerscompendium.com/>
+ shows the new version; after a beta, confirm it still shows the latest stable
+ one. For editorial copy, `pages-site.yml` redeploys on merge to `main`, or run
  `gh workflow run pages-site.yml`.
 
 ## 5. Licensing & attribution (Gate — AGPL-3.0-only)

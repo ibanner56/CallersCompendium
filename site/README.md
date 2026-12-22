@@ -12,7 +12,7 @@ gets served. The **user guides** at `/guide/` are generated (see below).
 site/
 ├── index.html      # the page
 ├── styles.css      # styling for every page (dark, responsive, a11y-minded)
-├── app.js          # fetches beta.json and renders the download cards
+├── app.js          # fetches stable.json and renders the download cards
 ├── CNAME           # the custom domain
 ├── privacy/        # the privacy policy page
 └── assets/         # logo, favicon, social card, screenshots, fonts/
@@ -61,7 +61,7 @@ done
 
 The page presents the app as a product, not a progress report: hero, the Collect → Program → Perform
 workflow, a Perform mode spotlight, "More in the box", privacy principles,
-downloads, the user guides, and a feedback call for the open beta. There is no
+downloads, the user guides, and a call for feedback and testers. There is no
 per-feature status list to keep current; a feature that is not finished
 carries an *Experimental* chip (`<span class="chip">`), and what is planned
 but not shipped (store listings, Flathub) is one sentence under Downloads.
@@ -115,10 +115,11 @@ the site. GitHub Pages stays on **Deploy from a branch → `gh-pages` → `/ (ro
 ## Why the downloads never go stale
 
 The download cards are populated **at page load** by `app.js`, which fetches
-`beta.json` from this same origin — the very manifest the release pipeline
-refreshes on every tagged release. So version, codename, links, sizes, and
-checksums track each release automatically, with no edits to this page. If the
-fetch fails, the section falls back to a link to the Releases page.
+`stable.json` from this same origin — the very manifest the release pipeline
+refreshes on every stable release (a beta leaves it alone). So version,
+codename, links, sizes, and checksums track each stable release automatically,
+with no edits to this page. If the fetch fails, the section falls back to a link
+to the Releases page.
 
 What is **not** automatic is the editorial copy (the feature copy, the
 *Experimental* chips, the planned-listings note under Downloads, screenshots). Keep that aligned each release — see the
@@ -167,7 +168,7 @@ python3 -m http.server 8000
 ```
 
 Serving `build/site` rather than `site/` is what makes `/guide/` resolve — it is
-the same tree the publisher pushes. The `beta.json` fetch is same-origin, so the
+the same tree the publisher pushes. The `stable.json` fetch is same-origin, so the
 live download cards only render when the page is served from the deployed site
-(or if you drop a `beta.json` next to `index.html` locally). Everything else
+(or if you drop a `stable.json` next to `index.html` locally). Everything else
 previews fine offline.

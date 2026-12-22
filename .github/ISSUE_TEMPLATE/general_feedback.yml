@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: >-
-        Thanks for helping shape Caller's Compendium during the beta! This is a
+        Thanks for helping shape Caller's Compendium! This is a
         low-effort form — a sentence or two is plenty. Bugs have their own form,
         but anything that felt confusing, slow, or just *off* belongs here.
   - type: markdown

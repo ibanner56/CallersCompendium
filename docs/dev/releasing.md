@@ -41,7 +41,7 @@ This is the operator runbook for cutting a desktop release. It documents the
 - [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages) — 179 lines
 - [Signing the update manifest (Ed25519, issue #431)](#signing-the-update-manifest-ed25519-issue-431) — 141 lines
 - [Signing the published-collection catalog (Ed25519, issue #2161)](#signing-the-published-collection-catalog-ed25519-issue-2161) — 84 lines
-- [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages) — 77 lines
+- [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages) — 79 lines
 - [Dry run (no release created)](#dry-run-no-release-created) — 46 lines
 - [Windows (Azure Trusted Signing)](#windows-azure-trusted-signing) — 71 lines
 - [macOS (Developer ID signed + notarized)](#macos-developer-id-signed--notarized) — 85 lines
@@ -1165,8 +1165,9 @@ GitHub-Actions Pages source.
 ### Keeping the landing page aligned
 
 The **downloads section stays correct automatically**: `site/app.js` fetches
-`beta.json` at page load, so version, links, sizes, and checksums track whatever
-the release pipeline just published — no edits needed.
+`stable.json` at page load, so version, links, sizes, and checksums track the
+latest stable release the pipeline published — no edits needed. A beta refreshes
+only `beta.json`, so the page does not change for one.
 
 What does **not** auto-update is the **editorial copy**. As part of cutting a
 release (see the [Release Checklist](release-checklist.md) §4), skim `site/` and
@@ -1181,8 +1182,8 @@ refresh anything the release changed:
   [`site/README.md`](../../site/README.md#updating-screenshots) for the capture
   procedure).
 - **Version fallbacks** — nothing to do. The hero version pill and the downloads
-  version line are both **version-free placeholders** (`Latest beta`) that
-  `app.js` replaces with the real version from `beta.json` on load, so neither
+  version line are both **version-free placeholders** (`Latest release`) that
+  `app.js` replaces with the real version from `stable.json` on load, so neither
   needs bumping at a release. Please keep them that way: `site/index.html` is not
   a Markdown file, so editing it defeats `ci.yml`'s `paths-ignore: ['**.md']` and
   triggers the whole five-platform build matrix for a cosmetic string. It also
