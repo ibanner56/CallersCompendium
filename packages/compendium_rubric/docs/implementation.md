@@ -702,7 +702,8 @@ authority. Implementation notes:
 `io/dance_json.dart` is the single place raw maps exist. Past it, everything is
 typed.
 
-- **`_registry`** maps `move` string -> builder. **45 entries.** A move not in the
+- **`_registry`** maps `move` string -> builder. **57 entries** (the 54 figures and
+  the three containers of §15). A move not in the
   table is an error, never a skip: silently dropping a figure would change the
   dance and then compare the result against the oracle anyway.
 - **`_Params`** helpers: `enumOr` (with default), `optionalEnum` (no default),
@@ -1174,10 +1175,13 @@ adapter — `packages/compendium_core/lib/src/imports/callersbox_adapter.dart`.
 a custom figure can never compile, so a fixture containing one is not a test, it
 is a guaranteed failure. Never hand-translate a dance record into a fixture.
 
-**Exactly one Caller's Box payload is committed.** The corpus runs to tens of
-thousands of files and belongs nowhere near this repository, so
-`callersbox_integration_test.dart` proves the seam on a single dance and the
-same code answers to a command line for everything else:
+**Only a handful of Caller's Box payloads are committed.** The corpus runs to
+tens of thousands of files and belongs nowhere near this repository, so
+`callersbox_integration_test.dart` proves the seam on a single dance
+(`test/io/callersbox/once_more_with_feeling.json`). The other records under
+`test/io/callersbox/` are each the verbatim record of one dance a guard test
+pins (permission `full`, nothing left as free text, never a synthetic
+record). The same code answers to a command line for everything else:
 
 ```
 fvm dart run bin/callersbox_harness.dart <file-or-directory>...
@@ -1276,7 +1280,8 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 ## 14. Environment
 
 - **Use `fvm dart`.** The toolchain is pinned by the repository's `.fvmrc`
-  (Flutter 3.47.0 / Dart 3.13 when last checked; see `architecture.md` §7).
+  (Flutter 3.50.2 / Dart 3.14.2 when last checked, 2026-12-22; see
+  `architecture.md` §7).
 - **The repository's gates are Python** (`python3 tools/preflight.py` from the
   repository root runs this package's analyzer and suite among them).
 - **This package lives inside the CallersCompendium repository** — the pub
@@ -1298,8 +1303,9 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 
 ## 15. Current state and known debt
 
-- **1,804 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
-  `analyze` clean; `format` clean** — against `compendium_core` taxonomy v40,
+- **2,332 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
+  `analyze` clean; `format` clean** — on `main` at `b768cc3e7` (2026-12-22),
+  against `compendium_core` taxonomy v41,
   with `promenade` across and single file along the set, and `shift`, built.
 - **54 figures registered**, plus the three containers (`modifier`,
   `meanwhile`, and `sequence` when nested in one; `docs/taxonomy.md`,
@@ -1382,9 +1388,13 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 - `FormLongWaves.hand` **without** `whom` currently asserts nothing falsifiable.
   Deliberate and documented in its test; revisit if a record turns up that means
   something by it.
-- **One crash is open.** *Gypsy for Chris & Sara* collides at `r0,c2` in
-  centre-line choreography and has not yet been isolated to an operation. The
-  `crashed` outcome keeps a sweep alive through it. The two former
+- **One crash is open** on `main` at `b768cc3e7`: *Penguin Quits!* (Caller's
+  Box #2109) collides at `r0,c0` in the expected end the Swingline Stapler
+  retry works out for a Double dance (`status.md`, "Known crashes"). The
+  `crashed` outcome keeps a sweep alive through it. *Gypsy for Chris & Sara*
+  (#9779), which this bullet used to name, no longer collides: its
+  `form_a_long_wave` now steps in only the dancers of active hands fours
+  (`status.md`). The two former
   `give_and_take` crashes, *The Digital Divide* and *Road to Rochester*, put
   both takers of a hands four on one side of the set; `give_and_take` now
   refuses that with an `OpError` instead of colliding. *(User-ruled
@@ -1457,8 +1467,12 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 
 Measured over the full 24,107-file Caller's Box mirror (not in this repository;
 see §12) at commit `9fcef5b`. This subsection preserves the evidence and
-attribution from that measurement; [`status.md`](status.md) holds the current
-post-taxonomy-v35 snapshot.
+attribution from that measurement, and its counts are that commit's, not
+today's. [`status.md`](status.md) holds the current snapshot: on `main` at
+`b768cc3e7` (2026-12-22, taxonomy v41) 5,425 of 6,459 in-scope dances
+compile (84.0%), 1,177 are deferred, 3,863 arrive with a figure left as
+free text or a promenade the import could not place, and `swing` raising
+`whoMismatch` is still the largest in-scope gap, at 310 dances.
 
 - **Fewer than half the files are dances.** 9,017 are empty and 3,591 contain a
   bare `NaN`, which is the Caller's Box API's answer for a dance it will not
@@ -1508,6 +1522,10 @@ post-taxonomy-v35 snapshot.
 - **`rory_o_more` appears in none of the 24,107 dances**, which is not credible
   for a figure this common — the likely explanation is that core's adapter does
   not recognise its wording. Worth confirming; it would be an upstream finding.
+  *(Confirmed and since fixed: the bridge reads a balanced long wave and a
+  slide as a Rory O'More, 2026-11-24, and on `main` at `b768cc3e7` 234
+  records name the figure, of which 183 reach the compiler and 158
+  compile.)*
 - **Refusals, measured fresh at the current head**: `whoMismatch` 894,
   `unsupportedParam` 332, `unresolvableDancerSet` 23, `notAdjacent` 9. The
   single largest genuine gap in the compiler is **`swing` raising
