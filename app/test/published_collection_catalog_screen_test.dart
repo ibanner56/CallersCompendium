@@ -377,7 +377,7 @@ void main() {
     ) async {
       await pump(tester, locale: const Locale('ja'));
 
-      expect(find.text('対象: コーリングノート、ウォークスルー、フック、newField'), findsOneWidget);
+      expect(find.text('対象：コーリングノート、ウォークスルー、フック、newField'), findsOneWidget);
     });
 
     testWidgets('a NONE licence reads as No license', (tester) async {
