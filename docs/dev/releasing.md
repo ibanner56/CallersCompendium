@@ -842,8 +842,8 @@ reviewers** (it is the approval gate). Under **Deployment branches and tags**,
 allow exactly the tag rule `v*` (tag pushes), the branch `main` and the
 `release/X.Y` lines ([Release lines](#release-lines) gives the pattern): an
 [existing-tag recovery](#recovering-a-failed-existing-tag-run) is dispatched
-from one of them, so without them the recovery's deploy, mobile and manifest
-jobs are refused. No other branch can reach the key. Unlike the signing legs, a missing value
+from one of them, so without them a recovery's server deploy is refused, and the
+manifest job, which needs it, is skipped. No other branch can reach the key. Unlike the signing legs, a missing value
 fails the job rather than skipping it.
 
 | Kind | Name | Value |
