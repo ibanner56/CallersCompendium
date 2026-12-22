@@ -553,7 +553,7 @@ into "malformed input".
 `unperformedProgression` is the only **dance-level** error and carries no figure
 index.
 
-### 7.2 Warnings — eight kinds
+### 7.2 Warnings
 
 | Kind | Raised by | When |
 |---|---|---|
@@ -575,6 +575,7 @@ index.
 | `turnIntoCentre` | engine (`compile`) | a dance that did not compile with its diagonal pairs' quarter allemandes turning to the corners compiled with every such allemande turning into the centre column instead *(agent's call, 2026-12-09)* |
 | `endedColumnOffset` | engine (comparison) | the dance compiled with every dancer in the expected row but some one column off *(user-ruled 2026-11-24)* |
 | `endCoupleChangedOver` | engine (comparison) | the dance compiled with a couple waiting out alone at an end standing with its partners in each other's places *(Hudson's note on Moments of Transition, 2026-12-08; the waiting-out and number limits and the near miss are the agent's calls)* |
+| `neighboursCountedAfterOpening` | **an import bridge** | a Caller's Box record that opens with its progression did not compile with its numbered neighbours counted from the starting places, and was read with each one grouping further on (`fundamentals.md` §10.18) *(user-ruled 2026-12-22; trying it last, and only for an import, are the agent's calls)* |
 
 Three rules about warnings:
 
@@ -1023,7 +1024,7 @@ a "slight diagonal" note) apply only when its provenance is The Caller's Box
 > description of Haven't We Met Before?, whose two hey halves are both marked
 > and whose second progresses. It places one progression and no later ones.
 >
-> **Last of all, the Swingline Stapler** *(user-ruled 2026-12-04, named by
+> **After the readings, the Swingline Stapler** *(user-ruled 2026-12-04, named by
 > Hudson)*. When no reading compiles, with or without the whole-dance
 > retries, and the record's formation detail states a line of four facing
 > up or down (and does not say Indecent, `fundamentals.md` §10.10) and the
@@ -1062,12 +1063,26 @@ a "slight diagonal" note) apply only when its provenance is The Caller's Box
 > them moved the progression of 190 compiling dances, nearly all from the N2
 > reading to the last figure, and 62 more through the ring.
 >
+> **Last of all, the neighbours counted after the opening progression**
+> *(user-ruled 2026-12-22)*. When a Caller's Box record has not compiled as
+> written, by any reading, under the Stapler, or in the run that accepts an
+> end differing only in 1/2 numbers, `runCoreDance` runs all of that except
+> the Stapler once more inside `withNeighboursCountedAfterOpening`, where
+> every numbered neighbour is one grouping further on (`fundamentals.md`
+> §10.18). Only a reading whose first figure carries its progression
+> (`opensWithItsProgression`) is compiled there; any other is left as it
+> failed, without compiling. The result is kept only if it compiles, or
+> crashes, and carries the warning `neighboursCountedAfterOpening`.
+> `runStoredDance`, and so the app's check, never reads a dance this way.
+> Trying it last, never together with the Stapler, and only for an import
+> are the agent's calls.
+>
 > This stays inside rule 5 because the landmark comes from the *record*: it reads
 > figure parameters and notes, exactly as the positional rule reads formation and
 > move names. Nothing looks at where the dancers ended up. It is also not a search —
 > seven placements at most are ever tried (each compiled at most twice, without and with
 > the whole-dance retries, the N2 one up to twice more when a multiple progression
-> tries it first, and the role-allemande one up to twice more when it is tried first; under the Swingline Stapler retry, as often again; and all of that once more when the first run, with only an exact end accepted (`withExactEnds`), refused some end only for its 1/2 numbers, `fundamentals.md` §10.17), each chosen by a named rule — which matters, because 155 of the
+> tries it first, and the role-allemande one up to twice more when it is tried first; under the Swingline Stapler retry, as often again; all of that once more when the first run, with only an exact end accepted (`withExactEnds`), refused some end only for its 1/2 numbers, `fundamentals.md` §10.17; and, for a record that still has not compiled, the readings that open with their progression as often again in each run with the neighbours counted after it, `fundamentals.md` §10.18), each chosen by a named rule — which matters, because 155 of the
 > 416 dances a perfect oracle would rescue admit **more than one** working
 > placement, and a search would have no principled way to choose among them.
 >
