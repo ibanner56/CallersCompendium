@@ -12,15 +12,16 @@ text and the exact Data-safety / content-rating answers are in
 > Open testing or Production until you have run a **Closed test with at least 12
 > testers who stay opted-in for 14 continuous days**. Internal testing does **not**
 > count toward it. So the fast "open beta = one click" mental model from Apple
-> does **not** apply here. **Start recruiting your 12 closed testers now** — it is
-> the critical path for Android. (Organization accounts are exempt; see
+> does **not** apply here. Our 12 testers are in place and their
+> 14 days run from 2026-12-08 to 2026-12-22 (Section 5b). (Organization accounts are exempt; see
 > [Account type](#account-type-decision-read-first--one-time-gate).)
 
 > **Where we already are.** CI builds a **signed universal `.apk`** for
 > sideloading from GitHub Releases and a **signed `.aab`** for Play (Section 2).
 > The Play Console account, listing and policy forms are done (Sections 0–4), and
-> the app is in **closed testing** (Section 5b): the closed-testing gate is the
-> remaining work before open testing.
+> the app is in **closed testing** (Section 5b) with its 12 testers: the 14-day
+> clock and the production-access application are the remaining work before open
+> testing.
 
 Legend: **[Gate]** = blocks progress. **[One-time]** = account/setup. **[New]** =
 work we have not done before.
@@ -115,14 +116,16 @@ Fill Play Console → **Grow → Store presence → Main store listing**. Text i
 
 - [x] **[Gate]** **App name** (30 chars): "Caller's Compendium".
 - [x] **[Gate]** **Short description** (80 chars): from draft.
-- [x] **[Gate]** **Full description** (4000 chars): from draft.
+- [ ] **[Gate]** **Full description** (4000 chars): from draft. The draft changed
+  for v1.0.0, so paste it again.
 - [x] **[Gate]** **App icon** — 512×512 PNG, 32-bit, no rounded corners/alpha
   weirdness.
 - [x] **[Gate]** **Feature graphic** — 1024×500 PNG/JPG (Play-specific; required).
-- [x] **[Gate]** **Phone screenshots** — 2–8, 16:9 or 9:16, min 320px, max 3840px.
-- [x] **[Recommended]** **7-inch and 10-inch tablet screenshots** — we support
+- [ ] **[Gate]** **Phone screenshots** — 2–8, 16:9 or 9:16, min 320px, max 3840px.
+  Being retaken from v1.0.0 ([shot list](listing-copy.md#screenshot-shot-list)).
+- [ ] **[Recommended]** **7-inch and 10-inch tablet screenshots** — we support
   tablets, so add them to qualify for tablet featuring and avoid a "not optimized
-  for tablets" note.
+  for tablets" note. Being retaken from v1.0.0, like the phone set.
 - [ ] ~~**[Optional]** A **promo video** (YouTube URL).~~
 - [x] **[Gate]** **Contact details**: email (required), website, phone (optional).
 - [x] **[Gate]** **Privacy Policy URL** — required. Publish
@@ -203,13 +206,15 @@ flowchart LR
 ### 5b. Closed testing (the mandatory gate) — [Gate, New, long pole]
 
 - [x] **[Gate]** Create a **Closed testing** track and release.
-- [ ] **[Gate]** Recruit **≥12 testers** (real Google accounts, real devices) —
+- [x] **[Gate]** Recruit **≥12 testers** (real Google accounts, real devices) —
   e.g. from the beta guide, Discussions, and the caller community. Add them via an
   email list or a Google Group.
-  - Current status: **6 testers** recruited, still seeking others to join the Android beta.
+  - **12 testers** are recruited.
 - [ ] **[Gate]** All 12+ must **opt in and keep the app installed for 14
   continuous days**. If the count drops below 12, replace testers promptly — the
   clock is unforgiving.
+  - The 14 days started at midday on **2026-12-08**, so they are complete at
+    midday on **2026-12-22** if the count has held. Tick this then.
 - [ ] Gather their feedback (Play gives you a feedback channel + pre-launch report).
 - [ ] **[Gate]** After 14 days with 12+ testers, Play unlocks **"Apply for
   production access."** Fill in the short questionnaire about how you tested.

@@ -1,7 +1,7 @@
 # Privacy Policy (mirror of the published page)
 
 > **Published.** The live, authoritative version of this policy is the page at
-> <https://ibanner56.github.io/CallersCompendium/privacy/>, served from
+> <https://callerscompendium.com/privacy/>, served from
 > `site/privacy/index.html` (part of the existing GitHub Pages site) — that is
 > the copy the stores link to. Use that URL in both App Store Connect and the
 > Play Console; both stores require a working privacy-policy link before you can
