@@ -1,9 +1,0 @@
-{
-  "id": "con1-everforest-light-focus-contrast",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "In the Everforest Light theme, text is slightly darker, so it stays easy to read on a row you have moved to with the keyboard, in sheets, cards and dialogs as well as on the main screen. Draft, Deprecated, Finalized and Performed status colors are a little deeper with it; Broken keeps its coral."
-    ]
-  }
-}

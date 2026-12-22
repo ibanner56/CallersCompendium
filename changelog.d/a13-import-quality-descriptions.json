@@ -1,9 +1,0 @@
-{
-  "id": "a13-import-quality-descriptions",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "You see “No figures” instead of a 0/0 score when reviewing an import with an empty figure list, and can read the complete quality label on narrow screens with larger text."
-    ]
-  }
-}

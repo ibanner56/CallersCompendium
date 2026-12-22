@@ -1,9 +1,0 @@
-{
-  "id": "b10-dance-editor-delete-overflow",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "On a narrow screen, such as a phone, the dance editor's Delete dance moves into a More actions menu (⋮) beside Save, so a stray tap near Save can no longer start a delete. Wider screens keep the Delete button in the top bar."
-    ]
-  }
-}

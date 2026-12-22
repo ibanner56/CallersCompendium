@@ -1,9 +1,0 @@
-{
-  "id": "3139-builder-tab-order",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "Keyboard focus in the program builder moves pane by pane and row by row: with the editor and the dance picker side by side, Tab finishes one pane before the other, and each slot's controls are visited left to right before the next slot's. Tab no longer stops once on the whole window, where nothing showed focus."
-    ]
-  }
-}

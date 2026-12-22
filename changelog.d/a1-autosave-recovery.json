@@ -1,9 +1,0 @@
-{
-  "id": "a1-autosave-recovery",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "You can recover older dance drafts without silently changing a roll away's movement. If its meaning is uncertain, choose half sashay or guiding dancer stays put before restoring, or cancel to keep the draft for later."
-    ]
-  }
-}

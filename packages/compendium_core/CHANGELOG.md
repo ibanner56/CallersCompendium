@@ -21,7 +21,7 @@ core version. They are left that way deliberately — do not renumber them.
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-14
+## [1.0.0] - 2026-12-21
 
 ### Added
 
@@ -90,6 +90,14 @@ core version. They are left that way deliberately — do not renumber them.
 - Contra taxonomy v41: `petronella` gains `twoPerson` (`petronellaTwoPersonParam`, a flag, default false), `who` (a contra dancer set, default `everyone`), `places` (1 to 10, default 1) and `direction` (`right` or `left`, default `right`). Each is stored only while it differs from that default (`Taxonomy.neverStoresParamValue`, `dropUnstatedParams`, `applyParamChange`) and takes no Settings default (`statedByOmission`). The display line is `{who} {twoPerson} {move} {places} {direction}`, each slot empty at its default; canonical text is unchanged. The shared line grammar reads a leading dancer set, `two-person`, `reverse` or `to the left`, a whole `N places`, and The Caller's Box's `: move CW one place around ring while spinning CCW` gloss when it agrees with the line. A ring balance, or a bare `Balance`, folds only into a petronella the whole ring dances; a pair's balance folds into a petronella only when the petronella names that pair. The shared line grammar writes a petronella's `balance` both ways, `false` when the line states none, and the ContraDB dialect reads `N places` and `to the left` after its `[balance] petronella`. The figure editor shows only a petronella's balance and beats before More options.
 - Square taxonomy v2: `sq_grand_square` (`fraction` of `half`, `full` or unstated, a `reverse` flag, `beats` 16, or 8 for a half, the same with `reverse`; good beats 8, 16 and 32), labelled Mainstream in `squareCallPrograms`.
 - Square taxonomy v2: `sq_sweep_a_quarter` (`who`, `beats` 4, or 2 for a `who` naming two couples; good beats 2 and 4), labelled Mainstream in `squareCallPrograms`.
+- DanceCallingHistory.uncountedProgramCount: for an empty history, how many live programs contain the dance although the settings in force count none of them.
+- GenericJsonAdapter raises an in-memory `archive_entries_unreadable` batch warning (`archiveEntriesUnreadableCode`, data `count`) for dance and program entries the codec left out, counted by `GenericJsonAdapter.unreadableEntryCount`; `ArchiveError` gains the in-memory `entrySkipped` flag. No archive format change.
+- `FigureRenderer.renderComparisonSummary` adds a stated hey `pass2` to the summary for comparisons, and `diffFigures` uses it; `FigureDiffEntry.note` carries an added line's incoming figure note. `renderSummary` and the canonical key are unchanged.
+- `ProgramExportLabels.continued` formats a figure-appendix card's title repeated on the page it runs onto, such as "Petronella (continued)".
+- `DanceExportLabels.continuedPhrase` formats the label of a phrase a PDF page begins part-way through, such as "A2 (continued)".
+- `ProgramMatrixExportLabels.shortenedInTable`, the heading of the matrix PDF's list of texts (dance titles, program labels, formations, column headings) too long for their table cell or in a column too narrow for their letters.
+- Add `Program.alternateGroupRanges`, `Program.moveAlternateGroup`, `Program.moveAlternateWithinGroup` and `Program.moveAlternateOutOfGroup`, which move a primary with its alternates, reorder an alternate within its group, and take one out of its group as a primary or as another group's alternate.
+- `ProgramMatrixExportLabels.legendNoFigures`, the matrix PDF's legend caption for the dash printed in a dance with no structured figures.
 
 ### Changed
 
@@ -140,11 +148,20 @@ core version. They are left that way deliberately — do not renumber them.
 - `FigureRenderer` gives every ECD movement and alias its own modifier-child wording (#2945), checked by a test that enumerates them; `ecd_shoulder_round`'s template names its shoulder once (ECD taxonomy v2, canonical text included).
 - The English line reader skips the article "a" before a named figure (the figures a modifier words "with a") and "dance" after a subject, at any step of a sequence.
 - The shared figure grammar keeps a chain's bare `to opposite(s)` / `to corner(s)` as the chain's note, as it does for a grand chain, so the Caller's Box and Caller's Companion importers read the line the way Re-check and typed entry do.
+- Full-text search matches straight and typographic apostrophes and double quotes, and hyphens, en dashes and em dashes, against each other: a substring-index word ORs its spellings (`ftsPunctuationVariants`), and `foldForSearch` (and so `cc_fold`) folds typographic punctuation to ASCII. Adds `foldTypographicPunctuation`.
+- Re-check reads the sides of a line it has just turned into a meanwhile or modifier with the dance's borrowing form and counterparts, as it reads every other figure, so one run reads a `while` line whose halves come from different forms, as far as each half reads as a single figure; a half that reads as a sequence still waits for a second run.
+- Keep unresolved Dance Organiser source identities from falling through to a resolved namesake when linking imported event slots.
+- Match equivalent unambiguous UTC and wall-clock recurrence keys within a calendar UID without rewriting persisted event keys.
+- Decline explicit fractional place/places counts in Caller's Box single-file promenades to custom text; preserve unitless turns and integer place counts.
+- Preserve ECD circular hey and rights and lefts pass-list asides unless an explicit changes count matches the list length.
+- Resolve move aliases for Caller's Box mirror split-annotation lookup without changing the parsed move identity.
+- CSV import reads a bare Becket formation as Becket (CW) with an info note, and a value kept in the calling notes records the column it came from.
 
 ### Removed
 
 - `migrateEcdDance`, `EcdMigration`, `ecdReadingOfContraWording`, `migrateEcdDanceForStorage`, `EcdDanceMigrator`, `EcdDanceMigrationResult`, `EcdMigrationPreview`, `DanceRepository.previewEcdMigration` and `DanceRepository.migrateEcdDances` (ADR-010 §9): the opt-in conversion of English dances is retired. `reparseImportGapFigures` no longer takes `borrowing`. `ecdTwinOfContraMove` and `ecdMigratableContraMoves` stay, unchanged, and now live in `figure_counterparts.dart`.
 - The top-level `borrowingForms` (now `FigureCounterparts.borrowingForms`, shipped as `shippedBorrowingForms`) and `lendingFormOf` (now `FigureCounterparts.lendingFormsOf`).
+- Remove `Program.moveSlotPromotingAlternate`; the builder now moves a primary together with its alternates.
 
 ## [0.12.2] - 2026-12-11
 
