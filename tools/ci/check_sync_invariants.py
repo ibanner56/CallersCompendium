@@ -34,6 +34,9 @@ from check_settings_marker_reads import extract_sql_literals
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
+# Every table with a `deleted_at` column, by SQL name and by Drift accessor.
+# `test_soft_delete_lists_match_the_schema` fails when a table in the schema is
+# missing here, or a name here is no longer such a table.
 SOFT_SQL_TABLES = frozenset(
     {
         "dances",
@@ -46,6 +49,8 @@ SOFT_SQL_TABLES = frozenset(
         "settings",
         "user_glossary_entries",
         "figure_notes",
+        "difficulty_levels",
+        "event_rules",
     }
 )
 
@@ -60,6 +65,8 @@ SOFT_DRIFT_TABLES = {
     "settings",
     "userGlossaryEntries",
     "figureNotes",
+    "difficultyLevels",
+    "eventRules",
 }
 SQL_ALIAS_STOP_WORDS = frozenset(
     {"where", "join", "on", "group", "order", "limit", "having", "union"}
@@ -131,6 +138,12 @@ CERTIFICATE_PATTERNS = (
     (
         "badCertificateCallback",
         re.compile(r"\.badCertificateCallback\s*(?:\?\?=|=(?!=))", re.IGNORECASE),
+    ),
+    (
+        # The `SecureSocket` form of the same hatch: a named argument of
+        # `connect`, `secure`, `startConnect` and `RawSecureSocket`'s own.
+        "onBadCertificate",
+        re.compile(r"\bonBadCertificate\s*:", re.IGNORECASE),
     ),
     (
         "SecurityContext(withTrustedRoots: false)",

@@ -1031,9 +1031,10 @@ implied otherwise.
   same comment-stripping as `app/test/data/settings_classification_test.dart`
   (its `sourceRoots` and `blankComments`) (*as shipped, 2026-12-22: it reads
   `app/lib` and `packages/*/lib`, and matches a `badCertificateCallback`
-  assignment, `SecurityContext(withTrustedRoots: false)` and
-  `setTrustedCertificates` with its `Bytes` form, but not other `SecurityContext`
-  construction or `onBadCertificate`*); and two **single-definition** source scans, one
+  assignment, `SecurityContext(withTrustedRoots: false)`,
+  `setTrustedCertificates` with its `Bytes` form, and an `onBadCertificate:`
+  argument, but not other `SecurityContext` construction*); and two
+  **single-definition** source scans, one
   asserting that sync-ID normalisation (contract 5) exists once and is imported
   by both W5 and W10, the other that `normalizeTitle` (contract 6) is the only
   title-normalising definition in the tree **and that every sync call site
@@ -1620,7 +1621,7 @@ cannot fail is not a checkpoint.
 
 | ID | Lands after | Gate |
 | --- | --- | --- |
-| **C0** | W0 | **Shipped, with a caveat.** Migration merged as #898 (schema v25, via #901 and #903); eight tables, twenty columns, six entity-level hard deletes converted to tombstones. §3.1 also carries a §9 bucket — *Soft-delete join coverage* — which nothing enforced when this row was written; the one known violation (#1016) was fixed by #1018 while the *rule* still decayed silently. **That is now enforced.** #1118 shipped `tools/ci/check_sync_invariants.py`, which fails the build on a Drift or raw-SQL join through any soft-deletable parent the script lists with no `deleted_at IS NULL` predicate (`difficulty_levels` and `event_rules`, which came later, are not listed). C0 is green on both halves. W17's complementary ratchet is a *different* invariant — that every write reaches W18's choke point — and is gated at C1, not here. |
+| **C0** | W0 | **Shipped, with a caveat.** Migration merged as #898 (schema v25, via #901 and #903); eight tables, twenty columns, six entity-level hard deletes converted to tombstones. §3.1 also carries a §9 bucket — *Soft-delete join coverage* — which nothing enforced when this row was written; the one known violation (#1016) was fixed by #1018 while the *rule* still decayed silently. **That is now enforced.** #1118 shipped `tools/ci/check_sync_invariants.py`, which fails the build on a Drift or raw-SQL join through any soft-deletable parent with no `deleted_at IS NULL` predicate; its own tests fail when a table with a `deleted_at` column is missing from its list. C0 is green on both halves. W17's complementary ratchet is a *different* invariant — that every write reaches W18's choke point — and is gated at C1, not here. |
 | **C1** | W1, W2, W3, W17, W18 | **Wire format frozen.** RFC 8785 vectors pass; two independently written encoders agree on a corpus including a fractional `value_num`, an NFC/NFD title pair, a locally-created never-synced NFD title, and a row normalised by W18's backfill; the surrogate rejection fires before encoding; allow-list bijection and W17's write-routing guard are green and non-vacuous. *Parallel work begins here.* |
 | **C2** | W10, W5 | **Loopback round trip.** One client against a local server: `POST /v1/store` creates and `GET /v1/store` is `404` until it does, with neither call able to stand in for the other; connecting to a first-time missing ID reports it and performs no `POST`; blob and manifest survive `PUT`/`GET` byte-identically; `413` and `415` paths exercised — **not `422`, which is the allow-list rejection and belongs to W11 at C5**, since W10 inherits W2 only *via* W11 and cannot reject a key it has no mapping for; `ETag`/`304` honoured; client and server agree on `id_key` for the same typed ID under differing whitespace and Unicode form (contract 5). |
 | **C3** | W6 | **Two devices converge.** §9 *Merge* and *Existence* green, including the both-present row, ≥3-device interleaved edits, a stale peer failing to roll back newer data, and an equal-`updatedAt` tie the user could see being queued for their choice rather than broken. A previously used store returning `404` pauses without creation and emits one replacement decision. |
