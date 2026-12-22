@@ -1,6 +1,6 @@
 # ADR-NNN: Title
 
-- **Status**: Proposed | Accepted | Superseded by ADR-XXX (date)
+- **Status**: Proposed | Accepted | Rejected | Superseded by ADR-XXX (date)
 - **Roadmap item**: (if applicable)
 - **Deciders**:
 
