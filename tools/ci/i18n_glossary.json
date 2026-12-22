@@ -151,6 +151,9 @@
     },
     "tag": {
       "note": "A short label the user attaches to a dance. fr: tag (étiquette means a label, a different thing)."
+    },
+    "remove": {
+      "note": "To take something out of a list, a search, a dance or a program. Not delete, which destroys the thing itself. fr: retirer (supprimer is delete)."
     }
   }
 }

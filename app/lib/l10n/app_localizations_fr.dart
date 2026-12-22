@@ -3067,7 +3067,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ajouter un paramètre par défaut de mouvement';
 
   @override
-  String get settingsDefaultsRemoveMoveTooltip => 'Supprimer';
+  String get settingsDefaultsRemoveMoveTooltip => 'Retirer';
 
   @override
   String get settingsDefaultsMoveGone => 'Ce mouvement n’est plus disponible.';
@@ -3512,7 +3512,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsMatrixColumnsCompoundAddStep => 'Ajouter une étape';
 
   @override
-  String get settingsMatrixColumnsCompoundRemoveStep => 'Supprimer l’étape';
+  String get settingsMatrixColumnsCompoundRemoveStep => 'Retirer l’étape';
 
   @override
   String get settingsMatrixColumnsCompoundMoveUp =>
@@ -4235,7 +4235,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diagnosticsFullDetailSubtitle =>
-      'Désactivé par défaut. Désactivé : l’export supprime votre contenu, chemins de fichiers, adresses e-mail et numéros de téléphone.';
+      'Désactivé par défaut. Désactivé : l’export retire votre contenu, chemins de fichiers, adresses e-mail et numéros de téléphone.';
 
   @override
   String get diagnosticsExportShareLogTitle => 'Exporter / partager le journal';
@@ -4733,7 +4733,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get collectionAddTags => 'Ajouter des tags';
 
   @override
-  String get collectionRemoveTags => 'Supprimer des tags';
+  String get collectionRemoveTags => 'Retirer des tags';
 
   @override
   String get collectionSetLevel => 'Définir le niveau';
@@ -4824,7 +4824,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String searchCriterionRemove(String criterion) {
-    return 'Supprimer $criterion';
+    return 'Retirer $criterion';
   }
 
   @override
@@ -4889,7 +4889,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String searchCriterionRemoved(String criterion) {
-    return 'Supprimé : $criterion';
+    return 'Retiré : $criterion';
   }
 
   @override
@@ -4971,8 +4971,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Tags supprimés de $count danses',
-      one: 'Tags supprimés de $count danse',
+      other: 'Tags retirés de $count danses',
+      one: 'Tags retirés de $count danse',
     );
     return '$_temp0';
   }
@@ -5416,7 +5416,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String collectionByPhraseRemoveMove(String move, String field) {
-    return 'Supprimer $move de $field';
+    return 'Retirer $move de $field';
   }
 
   @override
@@ -5435,7 +5435,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get collectionQueryTheseConditions => 'ces conditions';
 
   @override
-  String get collectionQueryRemoveGroup => 'Supprimer le groupe';
+  String get collectionQueryRemoveGroup => 'Retirer le groupe';
 
   @override
   String get collectionQueryEmptyGroup =>
@@ -5465,7 +5465,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get collectionQueryTagHint => 'Choisir un tag';
 
   @override
-  String get collectionQueryRemoveTag => 'Supprimer le tag';
+  String get collectionQueryRemoveTag => 'Retirer le tag';
 
   @override
   String get collectionQuerySequenceThen => 'Séquence (puis)';
@@ -5477,7 +5477,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get collectionQueryAddButton => 'Ajouter';
 
   @override
-  String get collectionQueryRemoveFigure => 'Supprimer la figure';
+  String get collectionQueryRemoveFigure => 'Retirer la figure';
 
   @override
   String get collectionQueryThenFirst => 'D’abord';
@@ -5489,7 +5489,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get collectionQueryThenNext => 'Ensuite';
 
   @override
-  String get collectionQueryRemoveSequence => 'Supprimer la séquence';
+  String get collectionQueryRemoveSequence => 'Retirer la séquence';
 
   @override
   String get collectionQueryGroupFigures => 'Grouper les figures';
@@ -5508,8 +5508,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get collectionQueryAddFigure => 'Ajouter une figure';
 
   @override
-  String get collectionQueryRemoveFigureGroup =>
-      'Supprimer le groupe de figures';
+  String get collectionQueryRemoveFigureGroup => 'Retirer le groupe de figures';
 
   @override
   String get collectionQueryMoveLabel => 'Mouvement';
@@ -5545,7 +5544,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get collectionBatchTagEmptyRemove =>
-      'Les danses sélectionnées n’ont pas de tags à supprimer.';
+      'Les danses sélectionnées n’ont pas de tags à retirer.';
 
   @override
   String get collectionCreateTagLabel => 'Créer un tag';
@@ -5561,7 +5560,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get collectionBatchTagAddConfirm => 'Ajouter';
 
   @override
-  String get collectionBatchTagRemoveConfirm => 'Supprimer';
+  String get collectionBatchTagRemoveConfirm => 'Retirer';
 
   @override
   String collectionBatchRatingStars(int count) {
@@ -5595,7 +5594,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String collectionBatchTunesRemove(String tune) {
-    return 'Supprimer $tune de la liste';
+    return 'Retirer $tune de la liste';
   }
 
   @override
@@ -5606,7 +5605,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get collectionBatchClearTunesConfirmBody =>
-      'Cette action supprime tous les airs des danses sélectionnées. Vous pouvez l’annuler ensuite.';
+      'Cette action retire tous les airs des danses sélectionnées. Vous pouvez l’annuler ensuite.';
 
   @override
   String get collectionBatchClearTunesConfirmButton => 'Effacer les airs';
@@ -5967,11 +5966,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get callingHistoryRequireMarksHelp =>
-      'Pour ne compter que les créneaux marqués, activez Exiger « marquer comme joué » pour l’historique d’appel. Cela change les éléments inclus ; aucune marque n’est ajoutée ni supprimée.';
+      'Pour ne compter que les créneaux marqués, activez Exiger « marquer comme joué » pour l’historique d’appel. Cela change les éléments inclus ; aucune marque n’est ajoutée ni retirée.';
 
   @override
   String get callingHistoryRequireMarksOnHelp =>
-      'Exiger « marquer comme joué » pour l’historique d’appel est activé : seuls les créneaux marqués comptent. Cela change les éléments inclus ; aucune marque n’est ajoutée ni supprimée.';
+      'Exiger « marquer comme joué » pour l’historique d’appel est activé : seuls les créneaux marqués comptent. Cela change les éléments inclus ; aucune marque n’est ajoutée ni retirée.';
 
   @override
   String get callingHistoryPrimaryRule =>
@@ -6938,7 +6937,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String programsRemovedSlot(String name) {
-    return '« $name » supprimé.';
+    return '« $name » retiré.';
   }
 
   @override
@@ -10160,7 +10159,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get importReviewVariationAdded => 'Ajoutées';
 
   @override
-  String get importReviewVariationRemoved => 'Supprimées';
+  String get importReviewVariationRemoved => 'Retirées';
 
   @override
   String get importReviewVariationShowNote => 'Afficher la note';
@@ -10889,7 +10888,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceEditorLabelOptional => 'Étiquette (facultatif)';
 
   @override
-  String get danceEditorRemoveLinkTooltip => 'Supprimer le lien';
+  String get danceEditorRemoveLinkTooltip => 'Retirer le lien';
 
   @override
   String get danceEditorAddLink => 'Ajouter un lien';
@@ -10912,11 +10911,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get danceEditorRelatedDanceUnresolved =>
-      'Choisissez une danse dans la liste, ou supprimez cette ligne';
+      'Choisissez une danse dans la liste, ou retirez cette ligne';
 
   @override
   String get danceEditorRelatedDanceUnresolvedBanner =>
-      'Danses associées : une ligne n’a pas de danse choisie. Choisissez-en une dans la liste, ou supprimez la ligne.';
+      'Danses associées : une ligne n’a pas de danse choisie. Choisissez-en une dans la liste, ou retirez la ligne.';
 
   @override
   String danceEditorCustomNumberInvalidNamed(String field) {
@@ -11615,7 +11614,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceEditorAddSequenceStep => 'Ajouter la figure suivante';
 
   @override
-  String get danceEditorRemoveSequenceStep => 'Supprimer cette figure';
+  String get danceEditorRemoveSequenceStep => 'Retirer cette figure';
 
   @override
   String danceEditorModifierGroupLabel(num count) {
@@ -11657,11 +11656,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get danceEditorRemoveModifierCore => 'Supprimer la figure noyau';
+  String get danceEditorRemoveModifierCore => 'Retirer la figure noyau';
 
   @override
-  String get danceEditorRemoveModifierChild =>
-      'Supprimer la figure modificateur';
+  String get danceEditorRemoveModifierChild => 'Retirer la figure modificateur';
 
   @override
   String danceEditorMeanwhileGroupLabel(int count) {
@@ -11698,7 +11696,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceEditorAddMeanwhileSide => 'Ajouter un côté';
 
   @override
-  String get danceEditorRemoveMeanwhileSide => 'Supprimer ce côté';
+  String get danceEditorRemoveMeanwhileSide => 'Retirer ce côté';
 
   @override
   String danceEditorMeanwhileSidesCapReached(int max) {
@@ -11906,7 +11904,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonBack => 'Retour';
 
   @override
-  String get commonRemove => 'Supprimer';
+  String get commonRemove => 'Retirer';
 
   @override
   String updateBannerDownloading(String appName, String version) {
@@ -12702,7 +12700,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$count danses',
       one: '$count danse',
     );
-    return 'Impossible de supprimer « $label » : encore utilisé par $_temp0. Supprimez d’abord la valeur de toutes les danses.';
+    return 'Impossible de supprimer « $label » : encore utilisé par $_temp0. Retirez d’abord la valeur de toutes les danses.';
   }
 
   @override
@@ -12761,7 +12759,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String customFieldsRemoveValueError(String value) {
-    return 'Impossible de supprimer « $value » : défini sur au moins une danse.';
+    return 'Impossible de retirer « $value » : défini sur au moins une danse.';
   }
 
   @override
@@ -12825,7 +12823,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get customFieldsChoiceInUseTooltip =>
-      'Utilisé — ne peut pas être supprimé';
+      'Utilisé — ne peut pas être retiré';
 
   @override
   String get customFieldsNewChoiceHint => 'Nouveau choix…';
@@ -13109,7 +13107,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String venueManagerDeleteBlocked(String name) {
-    return 'Impossible de supprimer « $name » tant qu’il est encore lié à un programme. Changez ou supprimez d’abord le lieu sur ces programmes.';
+    return 'Impossible de supprimer « $name » tant qu’il est encore lié à un programme. Changez ou retirez d’abord le lieu sur ces programmes.';
   }
 
   @override
@@ -13674,7 +13672,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get compoundEditorAddParam => 'Ajouter un paramètre';
 
   @override
-  String get compoundEditorRemoveParam => 'Supprimer le paramètre';
+  String get compoundEditorRemoveParam => 'Retirer le paramètre';
 
   @override
   String get compoundEditorParamNames =>
@@ -14052,7 +14050,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String wordingIssueStrayCloseBracket(String context) {
-    return 'Il y a un « ] » sans « [ » avant lui, près de « $context ». Supprimez-le, ou ajoutez « [ » là où cette partie commence.';
+    return 'Il y a un « ] » sans « [ » avant lui, près de « $context ». Retirez-le, ou ajoutez « [ » là où cette partie commence.';
   }
 
   @override
@@ -14071,7 +14069,7 @@ class AppLocalizationsFr extends AppLocalizations {
     String closeBrace,
     String context,
   ) {
-    return 'Il y a une « $closeBrace » sans « $brace » avant elle, près de « $context ». Supprimez-la, ou ajoutez « $brace » avant le nom.';
+    return 'Il y a une « $closeBrace » sans « $brace » avant elle, près de « $context ». Retirez-la, ou ajoutez « $brace » avant le nom.';
   }
 
   @override
@@ -14199,12 +14197,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String wordingIssueStrayCloseParen(String context) {
-    return 'Il y a une « ) » sans « ( » avant elle, près de « $context ». Supprimez-la, ou ajoutez la « ( » là où elle commence.';
+    return 'Il y a une « ) » sans « ( » avant elle, près de « $context ». Retirez-la, ou ajoutez la « ( » là où elle commence.';
   }
 
   @override
   String get wordingIssueEmptyParens =>
-      'Il n’y a rien entre « ( » et « ) ». Mettez-y une condition, ou supprimez-les.';
+      'Il n’y a rien entre « ( » et « ) ». Mettez-y une condition, ou retirez-les.';
 
   @override
   String wordingIssueExpectedConnective(String before, String found) {
@@ -16970,11 +16968,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get programsRulesPickerNotHereHelp =>
-      'Ajoutées sur un autre appareil et encore en chemin, ou disparues pour de bon. Supprimer les enlève de ce programme.';
+      'Ajoutées sur un autre appareil et encore en chemin, ou disparues pour de bon. Retirer les enlève de ce programme.';
 
   @override
   String get programTemplateRulesPickerNotHereHelp =>
-      'Ajoutées sur un autre appareil et encore en chemin, ou disparues pour de bon. Supprimer les enlève de ce modèle.';
+      'Ajoutées sur un autre appareil et encore en chemin, ou disparues pour de bon. Retirer les enlève de ce modèle.';
 
   @override
   String get programsRulesPickerUnreadable =>
