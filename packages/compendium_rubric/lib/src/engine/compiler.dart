@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:meta/meta.dart';
 
 import '../domain/dancer.dart';
@@ -1131,11 +1133,25 @@ CompileResult judgeEnd(
   // The couples at the ends are the ones the oracle has there, and only
   // their 1/2 numbers differ: that is a pass, not a near miss *(user-ruled
   // 2026-12-22, see [onlyEndNumbersDiffer])*.
-  if (onlyEndNumbersDiffer(settled, expected)) {
+  if (!exactEndsActive && onlyEndNumbersDiffer(settled, expected)) {
     return Compiled(state, warnings: warnings);
   }
   return Mismatch(actual: state, expected: expected, warnings: warnings);
 }
+
+final Object _exactEndsKey = Object();
+
+/// Runs [body] with [judgeEnd] not accepting an end that differs only in the
+/// end couples' 1/2 numbers ([onlyEndNumbersDiffer]). The Caller's Box
+/// bridge reads every placement this way first, so that a reading matching
+/// exactly keeps its progression placement over one that passes only on the
+/// end numbers (agent's call, 2026-12-22: without it about 30 dances that
+/// compiled moved their progression to another figure).
+T withExactEnds<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_exactEndsKey: true});
+
+/// Whether [withExactEnds] is in force.
+bool get exactEndsActive => Zone.current[_exactEndsKey] == true;
 
 /// Whether [actual] differs from [expected] only in the 1/2 numbers of whole
 /// couples standing at the ends of the set (its two top and two bottom

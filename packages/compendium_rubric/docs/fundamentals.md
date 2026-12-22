@@ -2524,10 +2524,10 @@ readings below cost a dance that compiled without them.
   exact match does not compare them. Reading "out at the end" as those rows, whether or not the
   oracle marks them waiting out (a Becket set's end couples, as in Happy Jew Queer, are not), and
   the whole-couple limit are the agent's calls. Happy Jew Queer, Weaving Together (#10865) and
-  Three of a Kind (#13706) compile this way. Because it is a pass, a reading tried earlier that
-  ends this way is kept, so about 30 dances that already compiled now compile on another
-  reading, with the progression on another figure (any placement that compiles is fine,
-  user-ruled 2026-12-06).
+  Three of a Kind (#13706) compile this way. The Caller's Box bridge tries every reading first
+  with only an exact end accepted (`withExactEnds`), and only then with this pass, so a reading
+  that matches exactly keeps its progression placement *(agent's call: taking the first reading
+  that passes this way moved the progression of about 30 dances that already compiled)*.
 - **A two-place weave carries both progressions** *(Hudson's note on Weaving Together: "the
   double progression is carried on the fig 6 zig zag of 2 places")*. A flagged `zig_zag` of
   `places: 2` is two progressions, danced as two passes: the first sends the end rows out and
@@ -2564,9 +2564,6 @@ readings below cost a dance that compiled without them.
 - **The Swingline Stapler in a Becket set** *(agent's call, from Hudson's note on The Dance
   Gypsy, #10371: "a dance that starts in a line of four can validly end in a line of four with
   next neighbours")*: §10.10.
-- **An early reading's near miss is kept**. The readings tried ahead of the positional one stop
-  only on an exact match. Their first near miss (one column off, say) is reported when nothing
-  else compiles, after every pass and the Swingline Stapler *(agent's call)*.
 
 Ups and Downs (#19710) compiles once its 2B1 "face down" reads "face up", which Hudson calls a
 transcription error. As recorded it still refuses, since only Hudson marks a record inaccurate.

@@ -15,7 +15,7 @@
       "A final set with every dancer in place and only whole couples in the end hands fours holding the other 1/2 number compiles as a plain pass, with no warning.",
       "The distance check of a figure naming a neighbour distance skips a hands four that is not two 1s and two 2s.",
       "The Swingline Stapler also reads Becket records.",
-      "The Caller's Box bridge reads a Double dance's one two-place weave as both progressions when it has no diagonal couples trade, reads a two-leg pass list note as a two-place weave on that reading only (and only when no other figure is flagged), and reports a near miss from a reading tried before the positional one when nothing else compiles."
+      "The Caller's Box bridge reads a Double dance's one two-place weave as both progressions when it has no diagonal couples trade, and reads a two-leg pass list note as a two-place weave on that reading only (and only when no other figure is flagged). It tries every reading with only an exact end accepted before accepting the end couples' numbers off, so an exact reading keeps its progression placement."
     ]
   }
 }
