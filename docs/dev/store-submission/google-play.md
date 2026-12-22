@@ -12,8 +12,8 @@ text and the exact Data-safety / content-rating answers are in
 > Open testing or Production until you have run a **Closed test with at least 12
 > testers who stay opted-in for 14 continuous days**. Internal testing does **not**
 > count toward it. So the fast "open beta = one click" mental model from Apple
-> does **not** apply here. Our 12 testers are in place and the 14-day clock is
-> running (Section 5b). (Organization accounts are exempt; see
+> does **not** apply here. Our 12 testers are in place and their
+> 14 days run from 2026-12-08 to 2026-12-22 (Section 5b). (Organization accounts are exempt; see
 > [Account type](#account-type-decision-read-first--one-time-gate).)
 
 > **Where we already are.** CI builds a **signed universal `.apk`** for
@@ -116,14 +116,16 @@ Fill Play Console → **Grow → Store presence → Main store listing**. Text i
 
 - [x] **[Gate]** **App name** (30 chars): "Caller's Compendium".
 - [x] **[Gate]** **Short description** (80 chars): from draft.
-- [x] **[Gate]** **Full description** (4000 chars): from draft.
+- [ ] **[Gate]** **Full description** (4000 chars): from draft. The draft changed
+  for v1.0.0, so paste it again.
 - [x] **[Gate]** **App icon** — 512×512 PNG, 32-bit, no rounded corners/alpha
   weirdness.
 - [x] **[Gate]** **Feature graphic** — 1024×500 PNG/JPG (Play-specific; required).
-- [x] **[Gate]** **Phone screenshots** — 2–8, 16:9 or 9:16, min 320px, max 3840px.
-- [x] **[Recommended]** **7-inch and 10-inch tablet screenshots** — we support
+- [ ] **[Gate]** **Phone screenshots** — 2–8, 16:9 or 9:16, min 320px, max 3840px.
+  Being retaken from v1.0.0 ([shot list](listing-copy.md#screenshot-shot-list)).
+- [ ] **[Recommended]** **7-inch and 10-inch tablet screenshots** — we support
   tablets, so add them to qualify for tablet featuring and avoid a "not optimized
-  for tablets" note.
+  for tablets" note. Being retaken from v1.0.0, like the phone set.
 - [ ] ~~**[Optional]** A **promo video** (YouTube URL).~~
 - [x] **[Gate]** **Contact details**: email (required), website, phone (optional).
 - [x] **[Gate]** **Privacy Policy URL** — required. Publish

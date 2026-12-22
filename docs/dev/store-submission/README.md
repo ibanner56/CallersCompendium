@@ -195,8 +195,8 @@ flowchart TD
 **The single biggest surprise:** on a **new personal Google Play account**, you
 cannot jump straight to open testing (public beta). Google requires a **closed
 test with at least 12 testers who stay opted-in for 14 continuous days** before
-it unlocks open testing / production. The 12 testers are recruited and the
-14-day clock is running; the Play checklist has
+it unlocks open testing / production. Our 12 testers are recruited and
+their 14 days run from 2026-12-08 to 2026-12-22; the Play checklist has
 [the dates and the exact flow](google-play.md#5b-closed-testing-the-mandatory-gate--gate-new-long-pole).
 
 Apple has no equivalent tester-count gate: once your first external build passes

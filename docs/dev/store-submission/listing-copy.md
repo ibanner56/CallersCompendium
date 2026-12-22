@@ -22,7 +22,7 @@ file.
 | App name | Both | 30 | `Caller's Compendium` |
 | Subtitle | Apple | 30 | `Organize & call dances` |
 | Short description | Play | 80 | `A local-first organizer for dance callers—catalog, program, and perform.` |
-| Promotional text | Apple | 170 | `New in 1.0: bring your dances across from Dance Organiser, share a dance as a QR code, and start from free published collections. Open source, offline, no account.` |
+| Promotional text | Apple | 170 | `Bring your dances across from Dance Organiser, share a dance as a QR code, and start from free published collections. Open source, offline, no account.` |
 
 `Caller's Compendium` = 19 chars. `Organize & call dances` = 22. `The caller's notebook` = 21. The short
 description above is 72 chars. Verify counts in the console before saving.
@@ -100,9 +100,9 @@ SHARE
 YOUR DATA STAYS YOURS
 - Local-first: your collection lives on your device and the app works fully
   offline. No account, no telemetry, nothing collected automatically.
-- Device Sync is disabled by default and opt-in only. Once you turn it on and
-  connect a store, it syncs automatically; the store is anonymous and can be shared
-  across your devices or with other callers using the app.
+- Device Sync is experimental, disabled by default and opt-in only. Once you
+  turn it on and connect a store, it syncs automatically; the store is anonymous
+  and can be shared across your devices or with other callers using the app.
 - Export a full backup to a single human-readable file (with a built-in
   integrity checksum) and restore it anywhere.
 
@@ -141,8 +141,9 @@ app's first App Store version):
 Caller's Compendium 1.0. This release gives English country dances a tempo,
 mirror figures and many more figures read from imports, and contra and square
 dances more of theirs. Recent betas added Dance Organiser imports, dance codes
-you can show and scan, and gigs imported from your calendar. Your collection stays on your device, apart from optional
-Device Sync and your device's own backup — no account, no telemetry.
+you can show and scan, and gigs imported from your calendar. Your collection
+stays on your device, apart from optional Device Sync and your device's own
+backup — no account, no telemetry.
 ```
 
 ## TestFlight "Test Information" (Apple, external testing)
@@ -153,8 +154,9 @@ Device Sync and your device's own backup — no account, no telemetry.
   and square dance callers: catalog dances, build programs, and call from a
   large-print Perform mode. This
   beta is for real callers to use it at real gigs and tell us what breaks. No
-  account or sign-in; everything works offline. Optional: try an import (paste a
-  ContraDB program link) to exercise a network feature.
+  account or sign-in; the core features work offline. Optional: try an import
+  (Collection > Import dances, then paste a ContraDB dance link) to exercise a
+  network feature.
   ```
 - **Feedback email:** compendium@contra.dance
 - **Marketing URL:** https://callerscompendium.com/
@@ -309,9 +311,10 @@ Review** notes and Play's **App access** section.
 Caller's Compendium is an offline organizer/reference for contra, English
 country and square dance callers.
 
-- No account or login is required. Every feature is available offline on first
-  launch; the app seeds one sample dance ("The Baby Rose") so the collection is
-  never empty.
+- No account or login is required. Everything except online searches and
+  imports, published collections, calendar import, the update check and Device
+  Sync works offline from first launch; the app seeds one sample dance ("The
+  Baby Rose") so the collection is never empty.
 - On iPhone and iPad, the camera is requested only when the user taps Take a
   photo in Add figures from text (open a dance, then Add figure > Add figures
   from text...) or Scan a dance code in Import (Settings > General >
@@ -322,37 +325,41 @@ country and square dance callers.
   code from a picture... in Import. On iPhone and iPad this opens the system
   photo picker, which passes the app only the picture chosen, without
   photo-library access; the picture is read on the device and never uploaded,
-  and the app's copy is deleted once read. No other special
-  device permissions are requested (no microphone, location, contacts, or
-  photos). On Android, Scan a dance code opens the phone's own camera app, so
-  no camera permission is declared (some camera apps may keep their own gallery
-  copy; the app does not save one). Permissions are INTERNET and ACCESS_NETWORK_STATE (the
-  latter added by the `connectivity_plus` plugin, used to honour the Wi-Fi-only
-  sync setting), used for user-initiated imports, browsing or importing published collections, an opt-in (off by
-  default) update check, an opt-in (off by default) calendar import at startup,
-  and Device Sync when the user enables it.
+  and the app's copy is deleted once read. No other special device permissions
+  are requested (no microphone, location, contacts, or photos). On Android,
+  Scan a dance code opens the phone's own camera app, so no camera permission
+  is declared (some camera apps may keep their own gallery copy; the app does
+  not save one). Permissions are INTERNET and ACCESS_NETWORK_STATE (the latter
+  added by the `connectivity_plus` plugin, used to honour the Wi-Fi-only sync
+  setting), used for user-initiated imports, browsing or importing published
+  collections, an opt-in (off by default) update check, an opt-in (off by
+  default) calendar import at startup, and Device Sync when the user enables
+  it.
 - To exercise an import network feature: open Import (Collection > Import
-  dances, or Settings > General > Import...) and paste a ContraDB program URL
-  (e.g. https://contradb.com/programs/1) or a Caller's Box dance id, then
-  review and commit. Nothing is uploaded — imports only fetch.
+  dances, or Settings > General > Import...), choose ContraDB as the source
+  and paste a dance URL (e.g. https://contradb.com/dances/1), or choose The
+  Caller's Box and enter a dance id, then review and commit. Nothing is
+  uploaded — imports only fetch.
 - Published collections: Settings > General > Published collections lists
   free, signed dance collections from the project's own server; pick one and
   import it. Each is checked against its signature before it is offered.
 - Dance codes: open any dance, then its Export menu (the share icon; on a
-  phone, under More actions) > Show code to show it as a QR code. On a second device, Import > Scan a dance code reads it
-  and opens the dance for review. Both work offline.
+  phone, under More actions) > Show code to show it as a QR code. On a second
+  device, Import > Scan a dance code reads it and opens the dance for review.
+  Both work offline.
 - The Dance Organiser import reads a DanceOrg.mdb file from Colin Hume's
   Windows program. It needs that file on the device, so a reviewer without one
-  can skip it; choosing any other file shows a "not a Dance Organiser
-  database" message and imports nothing.
-- Device Sync is disabled by default. When a user enables it and connects a store,
-  the app then syncs automatically, transferring
-  configured application settings, choreography, and programming content to an 
-  anonymous sync store so the user can share it across devices or with other 
-  callers using the app. This data is used only for app functionality, is not 
-  linked to the user's identity, and does not require an account.
+  can skip it; choosing any other file shows a message that it isn't a Dance
+  Organiser database, or has no dances, and imports nothing.
+- Device Sync is disabled by default. When a user enables it and connects a
+  store, the app then syncs automatically, transferring configured application
+  settings, choreography, and programming content to an anonymous sync store
+  so the user can share it across devices or with other callers using the app.
+  This data is used only for app functionality, is not linked to the user's
+  identity, and does not require an account.
 - The app has no analytics, advertising, or tracking telemetry.
-- Free and open source (AGPL-3.0-only): https://github.com/ibanner56/CallersCompendium
+- Free and open source (AGPL-3.0-only):
+  https://github.com/ibanner56/CallersCompendium
 ```
 
 ## Assets checklist (recap)
@@ -377,7 +384,7 @@ Both stores and every device use the same eight shots, in this order:
 4. **Program view**
 5. **Program editor** (the builder)
 6. **Program matrix**
-7. **Performance mode** — landscape on tablets
+7. **Perform mode** — landscape on tablets
 8. **Dialect editor**
 
 Eight is Play's limit per device type, so a new shot has to replace one. Take

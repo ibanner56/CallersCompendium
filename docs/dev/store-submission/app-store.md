@@ -84,7 +84,8 @@ need all of this for the eventual public release. Fill these in ASC → your app
 - [x] **[Gate]** **Privacy Policy URL** — required. Publish
   [`privacy-policy.md`](privacy-policy.md) first and paste its URL.
 - [x] **[Gate]** **Category** — Primary: **Productivity**; Secondary: **Reference**.
-- [x] **[Gate]** **Promotional text** + **Description** + **Keywords** — from draft.
+- [ ] **[Gate]** **Promotional text** + **Description** + **Keywords** — from draft.
+  The first two changed for v1.0.0, so paste them again.
 - [x] **[Gate]** **Support URL** and **Marketing URL** — from the app-facts table.
 - [x] **[Gate]** **Copyright** — "© 2026 Isaac Banner".
 - [ ] **[Gate]** **Screenshots** at the required device sizes (see below). Missing
@@ -151,7 +152,7 @@ Internal testing (≤100 teammates, instant) is already live. "Open beta" is
 - [x] **Broken/placeholder content** — make sure the seeded "Baby Rose" dance and
   all tabs work on a clean install.
 - [ ] **Reviewer can't reach a feature** — spell out that everything works offline and
-  login-free; give steps to trigger an import (paste a ContraDB link) so a
+  login-free; give steps to trigger an import (paste a ContraDB dance link) so a
   network feature is demonstrable. The others are user-started or off by
   default: published collections, the update check, the calendar import and
   Device Sync.

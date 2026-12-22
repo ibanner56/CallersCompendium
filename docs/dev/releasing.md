@@ -487,9 +487,8 @@ This is policy, not behaviour the release tooling enforces. Betas reach testers
 beyond the maintainer: anyone can join on iPhone and iPad through the public
 TestFlight link, and a Google Play closed test runs on Android
 ([google-play.md](store-submission/google-play.md#5b-closed-testing-the-mandatory-gate--gate-new-long-pole)).
-Testers report what they choose to, on no schedule, so no rule below waits on
-them: the maintainer's own soak and the mechanical gates still decide whether a
-beta passes.
+Testers report what they choose to, on no schedule, so the rules below still
+make the maintainer's own soak and the mechanical gates carry the weight.
 
 **Beta**
 
@@ -501,8 +500,6 @@ beta passes.
 - A beta passes when the library opens, the upgrade migration completes, a
   backup/restore round-trips, and the updater offers the next build.
 - A release with a schema or taxonomy change always gets a full beta soak first.
-- A problem a tester reports during the soak counts like one the maintainer
-  finds.
 
 **Stable**
 
