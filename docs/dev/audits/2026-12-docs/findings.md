@@ -853,7 +853,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Same check as S03-18, plus Ed25519 verification of published collections.
 
-**Outcome:** Put to the maintainer: whether the notes behind the App Store encryption answer should list every use of cryptography. The text is unchanged.
+**Outcome:** Put to the maintainer: whether the notes behind the App Store encryption answer should list every use of cryptography. The text is unchanged. Answered on 22 December 2026: question 3 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S04-8: `docs/dev/store-submission/README.md`, line 154
 
@@ -3265,7 +3265,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Read SOFT_SQL_TABLES and SOFT_DRIFT_TABLES; two tables with deleted_at are missing. Gate itself passes.
 
-**Outcome:** Fixed in #3208. The check's table list also misses two tables; that was not filed as an issue when this was written, and was put to the maintainer.
+**Outcome:** Fixed in #3208. The check's table list also misses two tables; that was not filed as an issue when this was written, and was put to the maintainer. Answered on 22 December 2026: question 36 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S20-5: `docs/design/sync-implementation.md`, line 963
 
@@ -3361,7 +3361,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Probed CERTIFICATE_PATTERNS: onBadCertificate, SecurityContext() not matched.
 
-**Outcome:** Fixed in #3208. The check's table list also misses two tables; that was not filed as an issue when this was written, and was put to the maintainer.
+**Outcome:** Fixed in #3208. The check's table list also misses two tables; that was not filed as an issue when this was written, and was put to the maintainer. Answered on 22 December 2026: question 36 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S20-13: `docs/design/sync-implementation.md`, line 1573
 
