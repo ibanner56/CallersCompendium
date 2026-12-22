@@ -106,9 +106,10 @@ reasoning below when a gate fails, or when you are checking by hand.
   neither endpoint answers the question alone.
 
 - **The PR closes only the issues you intend** (below).
-- **For a PR into `main`: `main`'s changes since your base do not touch your
-  change**, or you have synced and cleared the gates again on the new head
-  (below). No script checks this one.
+- **The base branch's changes since your base do not touch your change**, or
+  you have synced and cleared the gates again on the new head (below). The base
+  branch is `main`, or the `release/X.Y` line a PR goes into. No script checks
+  this one.
 - **State verified from the remote**, not from memory or a stale local checkout.
 
 ## Sync with `main` when its changes touch yours
@@ -123,8 +124,11 @@ branch without those changes, and CI saw `main` only as it stood when CI last
 ran, so a touching change on `main` may never have been tested or reviewed
 together with yours.
 
-This section is about a PR into `main`. Never sync a PR into a `release/X.Y`
-line with `main`: `main`'s work reaches a line only by cherry-pick
+A PR into a `release/X.Y` line gets the same check against that line, not
+`main` (maintainer's decision, 2026-12-22, on the December 2026 documentation
+audit's sheet). Read "the line" for `main` below, and `origin/release/X.Y` for
+`origin/main` in the commands. Never sync such a PR with `main`: `main`'s work
+reaches a line only by cherry-pick
 ([releasing.md → Release lines](../releasing.md#release-lines)).
 
 Right before merging (or enabling auto-merge), list what `main` gained and what
@@ -268,9 +272,9 @@ clear those gates yourself, before either path below.
 sessions take both without a prompt.
 
 - **CI still running: enable auto-merge.** Enable it only once the Claude
-  review of the current head has posted, every gate except `ci` passes, and, for
-  a PR into `main`, [the sync check](#sync-with-main-when-its-changes-touch-yours)
-  finds nothing on `main` touching your change (or you have synced). Not for a PR that
+  review of the current head has posted, every gate except `ci` passes, and
+  [the sync check](#sync-with-main-when-its-changes-touch-yours) finds nothing
+  on the base branch touching your change (or you have synced). Not for a PR that
   relies on [the shared-doc exception](#a-shared-doc-edited-elsewhere): wait
   for CI and merge directly, so a later PR landing on that doc is checked:
 
@@ -299,9 +303,9 @@ sessions take both without a prompt.
 - **CI already green: merge directly.** GitHub refuses to enable auto-merge on
   a PR whose checks have all passed, which is common when CI finishes before
   the review posts (#2208). Squash-merge once
-  `check_pr_review_gates.py all <PR> --closes <ISSUE>...` exits `0` and,
-  for a PR into `main`, [the sync check](#sync-with-main-when-its-changes-touch-yours)
-  finds nothing touching (or you have synced), and pass
+  `check_pr_review_gates.py all <PR> --closes <ISSUE>...` exits `0` and
+  [the sync check](#sync-with-main-when-its-changes-touch-yours) finds nothing
+  touching (or you have synced), and pass
   the head SHA the gates checked as the expected head (`sha` in the REST merge
   call, `expectedHeadSha` in the GitHub MCP tool), so a push in between fails
   the merge instead of landing an unchecked commit.
