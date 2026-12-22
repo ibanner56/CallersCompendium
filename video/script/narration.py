@@ -133,10 +133,10 @@ LONG = [
         ("l_exp_1", "Now for the experimental features. They're under Settings, Experimental, and each one stays off until you turn it on."),
         ("l_exp_2", "Repertoire shows your most and least called dances, the ones you've never called, and the figures, authors and formations you lean on."),
     ]),
-    ("l_validate", "Experimental: Dance validation", "Check choreography turned on; a dance's details card ending in Verified; then, in the editor, one figure changed so the result becomes A figure didn't fit, and the sheet naming the figure. The change is discarded.", [
+    ("l_validate", "Experimental: Dance validation", "Check choreography turned on; a dance's details ending in the Verified strip; the same dance in the editor, one figure changed, and the status chip turning to A figure didn't fit; the chip is clicked and the explanation opens, naming the figure, and stays up long enough to read. The change is discarded.", [
         ("l_validate_1", "Dance validation checks the choreography of your contra dances. It dances the figures in order, to see whether each one works from where the dancers are standing, and whether the set progresses."),
-        ("l_validate_2", "The result shows up at the bottom of the dance's details. If a figure doesn't fit, select the result to see which one."),
-        ("l_validate_3", "It's in the editor, too, so when you're writing or changing a dance, you can see the result change as you go."),
+        ("l_validate_2", "The result shows up at the bottom of the dance's details. It's in the editor, too, so when you're writing or changing a dance, you can see it change as you go."),
+        ("l_validate_3", "If a figure doesn't fit, select the result, and the app explains what went wrong, and at which figure."),
         ("l_validate_4", "It's still learning, so take it as a second pair of eyes, not a verdict on the dance."),
     ]),
     ("l_suggest", "Experimental: Suggestions and Event rules", "Suggestions on; the program builder's dance list sorted by Suggested, with Why?; Event rules in Settings.", [
