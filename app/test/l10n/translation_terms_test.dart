@@ -75,7 +75,12 @@ void main() {
       RegExp(r'\bgecald\b'): 'gecalld',
       RegExp(r'niet-herkend figuur'): 'niet-herkende figuur',
     },
-    'da': {RegExp(r'Kaldsnotes'): 'Callingnoter'},
+    'da': {
+      RegExp(r'Kaldsnotes'): 'Callingnoter',
+      // Their English can say "count", which the beat rule below misses.
+      RegExp(r'[Ss]lagantal'): 'antal taktslag',
+      RegExp(r'[Ss]tandardslag'): 'Standardtaktslag',
+    },
     'fr': {
       // One apostrophe: the typographic one most strings already used.
       RegExp(r"[A-Za-zÀ-ÿ]'[A-Za-zÀ-ÿ]"): '’',
@@ -161,7 +166,7 @@ void main() {
       // a new word there would stop older Danish exports importing whole.
       _Term(
         RegExp(r'\b[Bb]eats?\b'),
-        RegExp(r'\b[Ss]lag(?!s)|[Ss]tandardslag'),
+        RegExp(r'\b[Ss]lag(?!s)'),
         'taktslag',
         keys: RegExp(r'^(?!(exportBeatsLabel|csvColumnBeatsPerBar)$)'),
       ),
@@ -259,7 +264,7 @@ void main() {
       'als hij wordt gecald',
       '1 niet-herkend figuur nu gelezen',
     ],
-    'da': ['Kaldsnotes'],
+    'da': ['Kaldsnotes', 'Slagantallet', 'Standardslag'],
     'fr': [
       "s'ajoutent",
       'Partager la liste de sets',
