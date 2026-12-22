@@ -25,15 +25,24 @@
 > list, 701 are in scope and **679 compile (96.9%)**. The 22 in-scope
 > failures are 9 with a progression this compiler does not read, 10 refused
 > at a figure and 3 that ran and landed elsewhere. Outside the scope, 66 are
-> deferred, 104 are free text and 40 have no figures on record. The list is
-> kept outside the repository. The maintainer supplied it on 2026-12-22 as
-> the dances of the Seattle list that matched a Caller's Box record, and how
-> they were matched is not recorded, so it may not be the list the log's
-> core-set counts used: those counts, and the one under "Known crashes",
-> stand as recorded there, and this count does not continue them. The list
-> marks 27 of its ids as excluded, which `--core-ids` does not read: they
-> are counted above (7 compile, 15 fail in scope, 4 are deferred and 1 is
-> free text), and without them 672 of 679 in scope compile.
+> deferred, 104 arrive with a figure left as free text or a promenade the
+> import could not place, and 40 supplied no figures.
+> The list carries the marks of the maintainer's failure sheet, which
+> `--core-ids` does not read, and 27 of its ids are marked excluded there.
+> They are counted above: 7 compile, 15 fail in scope, 4 are deferred and 1
+> is among the 104. Leaving them out, 679 are in scope and 672 of those
+> compile (99.0%). The 7 that do not are four-facing-four dances whose
+> progression is written "Single. Swap sides" (4182, 10369, 10425, 10686,
+> 14259, 14831, 17142), which this compiler does not read. ADR 008's
+> criterion 4, as amended, is that every in-scope core-set dance the
+> maintainer has not excluded compiles.
+> The list is kept outside the repository. The maintainer supplied this
+> copy on 2026-12-22 as the dances of the Seattle list that matched a
+> Caller's Box record. ADR 008 says the set is matched by title and
+> choreographer; how this copy was made is not recorded, so it may not be
+> the list the log's core-set counts used. Those counts, and the one under
+> "Known crashes", stand as recorded there, and this count does not
+> continue them.
 >
 > **The log.** The dated entries that follow record what most changes since
 > 2026-11-22 measured as they landed, most of them against a commit they
@@ -2230,7 +2239,9 @@ contains, an alias under the figure this compiler resolves it to, and reads
 the first `figureRefused` result to populate the **At figure** column. The
 formation and exclusion counts read `FormationBase`, `Virtual?` and the
 record's text from the mirror's own files.
+
 The core-set counts come from the second run named at the top of this
-file, made with `--core-ids <file>`: the report's `summary.md` prints the
-in-scope failures in the core set, and the other counts were taken from the
-same `DanceRun` results for the listed ids.
+file, made with `--core-ids <file>`: the report's `summary.md` prints how
+many of the in-scope failures are in the core set, with a core column by
+cause, and the other counts were taken from the same `DanceRun` results for
+the listed ids.
