@@ -2,7 +2,7 @@
 """Generate a CycloneDX 1.5 Software Bill of Materials (SBOM) for a release.
 
 The release pipeline (``.github/workflows/release.yml``) attaches this SBOM to
-every desktop release and cryptographically attests it (``actions/attest-sbom``),
+every desktop release and cryptographically attests it (``actions/attest``),
 so downstream users can see exactly which dependencies went into the build with
 signed provenance. This complements the existing keyless SLSA build-provenance
 attestation.

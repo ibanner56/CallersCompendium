@@ -3,7 +3,7 @@
 # `AGENTS.md` and each `.github/instructions/*.instructions.md` are injected into
 # an agent's prompt rather than read on demand, so their cost is
 # `bytes x turns x sessions`. `AGENTS.md` grew from 1,181 bytes to 25,589 in
-# three weeks over thirteen commits — every one a net addition, every one
+# three weeks over thirteen commits — all but one a net addition, every one
 # individually justified, none budgeted against — which is why the growth was
 # invisible until someone measured the bill. The gate makes an addition displace
 # something rather than append to it.
