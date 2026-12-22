@@ -4388,7 +4388,7 @@
   "@commonFormationDupleImproper": {
     "x-sourceSha256": "808a0c372428e6e217915030f238b73e494ec4fbb18e8fd5ec2004b7237e2031"
   },
-  "commonFormationProgressedImproper": "Progresseret improper",
+  "commonFormationProgressedImproper": "Improper, allerede progresseret",
   "@commonFormationProgressedImproper": {
     "x-sourceSha256": "acd6b205deeb0da526a85ebf3ef8a12fd2eca062ef472de6e93b31ace24d4541"
   },
@@ -4456,7 +4456,7 @@
   "@commonFormationOther": {
     "x-sourceSha256": "f97e9da0e3b879f0a9df979ae260a5f7e1371edb127c1862d4f861981166cdc1"
   },
-  "commonFormationWithDetail": "{shape} – {detail}",
+  "commonFormationWithDetail": "{shape} — {detail}",
   "@commonFormationWithDetail": {
     "x-sourceSha256": "bd226738c03b5e1c1c546a7565e9d079875131e876c6c7de0b0c6d67bdc57fa6"
   },
@@ -11054,7 +11054,7 @@
   "@figureParamHeyPassesFirst": {
     "x-sourceSha256": "662c18c4961a69c0d1de5e13f13e5147de0fb04ff3568c31c58cad860d969559"
   },
-  "figureParamHeyPassesSecond": "passerer dernæst",
+  "figureParamHeyPassesSecond": "passerer som nummer to",
   "@figureParamHeyPassesSecond": {
     "x-sourceSha256": "5b1c6219053b8a5671d3098bfb078a92d1e681541541bed04e7542308502fcfc"
   },

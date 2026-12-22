@@ -4323,7 +4323,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get commonFormationDupleImproper => 'Improper';
 
   @override
-  String get commonFormationProgressedImproper => 'Progresseret improper';
+  String get commonFormationProgressedImproper =>
+      'Improper, allerede progresseret';
 
   @override
   String get commonFormationReverseProgressionImproper =>
@@ -4376,7 +4377,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String commonFormationWithDetail(String shape, String detail) {
-    return '$shape – $detail';
+    return '$shape — $detail';
   }
 
   @override
@@ -11686,7 +11687,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get figureParamHeyPassesFirst => 'passerer først';
 
   @override
-  String get figureParamHeyPassesSecond => 'passerer dernæst';
+  String get figureParamHeyPassesSecond => 'passerer som nummer to';
 
   @override
   String get figureParamHeyStarts => 'starter';
