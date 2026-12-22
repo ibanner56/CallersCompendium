@@ -105,6 +105,8 @@ Cherry-picks onto a release/X.Y line are yours too.
    - the release: `gh release view <TAG> --json isDraft,isPrerelease,name,assets`;
    - for a published release whose `<LINE>` is `release/X.Y`, its forward-port:
      `gh pr list --state all --search '"docs(release): forward-port <TAG>" in:title' --json number,state,title`.
+     Compare the titles exactly: a search for a stable's tag also returns its
+     beta's pull request.
 
    If this conversation has no release run, find the newest one with
    `gh pr list --state all --search '"docs(release): prepare" in:title' --limit 3 --json number,title,state,baseRefName`
