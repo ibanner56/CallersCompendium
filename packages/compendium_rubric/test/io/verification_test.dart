@@ -176,6 +176,23 @@ void main() {
       );
     });
 
+    test('with free text inside a meanwhile names its line', () async {
+      final dance = await _onceMoreWithFeeling();
+      final figures = _figures(dance);
+      figures[4] = core.Figure.meanwhile(
+        figures: [
+          core_test.testFigure(move: 'swing'),
+          core_test.testFigure(move: core.customMove),
+        ],
+        beats: 8,
+      );
+
+      expect(
+        verifyDance(dance.copyWith(figures: figures)),
+        const CannotCheckYet(CannotCheckReason.freeText, figure: 4),
+      );
+    });
+
     group('that does not mark its progression', () {
       test('is tried only with its last figure as the progression', () async {
         // "face next" moved to figure 5: the harness then guesses figure 5,

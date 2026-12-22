@@ -23,7 +23,8 @@ import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/capitalize_figures_scope.dart';
 import 'package:compendium_app/src/data/check_choreography_scope.dart';
 import 'package:compendium_app/src/data/choreography_check.dart';
-import 'package:compendium_rubric/compendium_rubric.dart' show FigureDidNotFit;
+import 'package:compendium_rubric/compendium_rubric.dart'
+    show FigureDidNotFit, verifyDance;
 import 'package:compendium_app/src/data/dance_reimport.dart';
 import 'package:compendium_app/src/data/dance_share_fields_scope.dart';
 import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
@@ -316,6 +317,81 @@ void main() {
         findsOneWidget,
       );
       // The real check's own answer, whatever it is, is shown.
+    });
+
+    testWidgets('names a promenade it cannot dance with its note, not as free '
+        'text', (tester) async {
+      // Be My Valentine's B2, as The Caller's Box imports it.
+      choreographyCheckRunner = (dance) async => verifyDance(dance);
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        contra().copyWith(
+          figures: [
+            Figure(
+              move: 'promenade',
+              params: const {
+                'who': 'partners',
+                'direction': 'clockwise',
+                'beats': 6,
+              },
+              note: '*around* the major set',
+              progression: true,
+            ),
+          ],
+          provenance: Provenance(
+            source: ProvenanceSource.callersbox,
+            importedAt: DateTime.utc(2026),
+          ),
+        ),
+      );
+      await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
+      await tester.tap(strip);
+      await tester.pumpAndSettle();
+      final texts = [
+        for (final text in tester.widgetList<Text>(
+          find.descendant(
+            of: find.byKey(const ValueKey('choreography-check-sheet')),
+            matching: find.byType(Text),
+          ),
+        ))
+          text.data ?? '',
+      ];
+      expect(texts, contains(l10n.danceCheckNotYetFigureBody));
+      expect(
+        texts,
+        contains(
+          'A1: partner promenade clockwise across\naround the major set',
+        ),
+      );
+    });
+
+    testWidgets('names a free-text figure in its own words, unmarked', (
+      tester,
+    ) async {
+      choreographyCheckRunner = (dance) async => verifyDance(dance);
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        contra().copyWith(
+          figures: [
+            Figure(
+              move: 'swing',
+              params: const {'who': 'partners', 'beats': 16},
+            ),
+            Figure(
+              move: 'custom',
+              params: const {'text': 'do *that* thing', 'beats': 16},
+            ),
+          ],
+        ),
+      );
+      await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
+      await tester.tap(strip);
+      await tester.pumpAndSettle();
+      final sheet = find.byKey(const ValueKey('choreography-check-sheet'));
+      Finder inSheet(String text) =>
+          find.descendant(of: sheet, matching: find.text(text));
+      expect(inSheet(l10n.danceCheckFreeTextFigureBody), findsOneWidget);
+      expect(inSheet('A2: do that thing'), findsOneWidget);
     });
 
     testWidgets('is a strip across the bottom of the details card, and '

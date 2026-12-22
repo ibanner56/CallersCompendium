@@ -780,7 +780,9 @@ opening progression, whatever its provenance (`fundamentals.md` §10.18;
 
 An `unstructured` run splits in two there: a free-text figure is
 `CannotCheckReason.freeText`, and a Caller's Box promenade with no `where` is
-`CannotCheckReason.unsupported`, since it is a structured figure and not text.
+`CannotCheckReason.unsupported`, since it is a structured figure and not text
+*(agent's call; a reason of its own was rejected, since the app would word it
+the same)*.
 Both name the figure *(user-ruled 2026-12-22)*; with several free-text figures
 it is the first *(agent's call)*.
 

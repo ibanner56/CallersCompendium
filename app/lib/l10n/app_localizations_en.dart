@@ -16990,7 +16990,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get danceCheckFreeTextFigureBody =>
-      'This figure is written as free text, which the check can\'t read:';
+      'This figure is all or partly free text, which the check can\'t read:';
 
   @override
   String get danceCheckNoFiguresBody => 'This dance has no figures to check.';

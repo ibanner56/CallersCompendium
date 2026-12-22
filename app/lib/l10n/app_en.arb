@@ -23040,7 +23040,7 @@
   "@danceCheckFreeTextBody": {
     "description": "Explanation sheet body for \"Can't check yet\": a figure is free text, when the check can't name it."
   },
-  "danceCheckFreeTextFigureBody": "This figure is written as free text, which the check can't read:",
+  "danceCheckFreeTextFigureBody": "This figure is all or partly free text, which the check can't read:",
   "@danceCheckFreeTextFigureBody": {
     "description": "Explanation sheet body for \"Can't check yet\": a figure is free text. Followed by the first such figure."
   },
