@@ -112,7 +112,7 @@ String? squareRoleTokenWords(String token, String Function(String) roleTerm) {
 enum CallerlabProgram { mainstream, plus, advanced }
 
 /// The CALLERLAB program of each square move or alias that CALLERLAB lists
-/// (ADR-007 §7.2's closing note), keyed by ID. A traditional call CALLERLAB
+/// (ADR-007 §7.2), keyed by ID. A traditional call CALLERLAB
 /// does not list (a hey, a shoulder round) has no entry. The label is the 2026 program;
 /// it is not versioned by edition.
 const Map<String, CallerlabProgram> squareCallPrograms = {
