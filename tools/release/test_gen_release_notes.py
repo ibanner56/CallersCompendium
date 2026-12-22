@@ -48,6 +48,12 @@ All notable changes to Caller's Compendium (the app) are documented here.
 - Initial app scaffold.
 """
 
+# 0.2.0-beta re-soaked as 0.2.1-beta; 0.2.1 is the minor's first stable.
+RESOAK = CHANGELOG.replace(
+    "## [0.2.0] - 2026-08-01",
+    "## [0.2.1] - 2026-08-09\n\n### Fixed\n\n- The re-soak fix.\n\n## [0.2.0] - 2026-08-01",
+)
+
 # A CHANGELOG whose newest entry has no trailing " - <date>" on the heading.
 CHANGELOG_NO_DATE = """\
 # Changelog
@@ -211,6 +217,8 @@ def _cases() -> None:
     with tempfile.TemporaryDirectory() as td:
         cl = Path(td) / "CHANGELOG.md"
         cl.write_text(CHANGELOG, encoding="utf-8")
+        resoak = Path(td) / "RESOAK.md"
+        resoak.write_text(RESOAK, encoding="utf-8")
         argv_common = ["--tag", "v9.9.9", "--changelog", str(cl), "--check"]
         with contextlib.redirect_stderr(io.StringIO()) as err:
             rc_stable = g.main(
@@ -225,6 +233,49 @@ def _cases() -> None:
             )
         assert rc_beta == 1
         assert "::error::" in err.getvalue()
+
+        # 13b. A stable that promotes a re-soak carries the superseded
+        #      version's section, under its own heading, after its own.
+        out_also = Path(td) / "notes-also.md"
+        rc = g.main(
+            ["--version", "0.2.1", "--channel", "stable", "--tag", "v0.2.1",
+             "--also-version", "0.2.0", "--changelog", str(resoak), "--output", str(out_also)]
+        )
+        assert rc == 0
+        also_body = out_also.read_text(encoding="utf-8")
+        assert also_body.index("- The re-soak fix.") < also_body.index(
+            "## Also in 0.2.1: first released in 0.2.0-beta"
+        ) < also_body.index("- A shiny new feature.") < also_body.index("---"), also_body
+        assert "Initial app scaffold." not in also_body
+        plain = Path(td) / "notes-plain.md"
+        assert g.main(
+            ["--version", "0.2.1", "--channel", "stable", "--tag", "v0.2.1",
+             "--changelog", str(resoak), "--output", str(plain)]
+        ) == 0
+        assert "A shiny new feature." not in plain.read_text(encoding="utf-8")
+        # --check requires the extra section, and only a lower X.Y version of a stable.
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert g.main(["--version", "0.2.1", "--channel", "stable", "--tag", "v0.2.1",
+                           "--also-version", "0.2.0", "--changelog", str(resoak), "--check"]) == 0
+        for bad, needle in (
+            (["--also-version", "0.1.9"], "is not a lower 0.2 version"),
+            (["--also-version", "0.2.1"], "is not a lower 0.2 version"),
+            (["--also-version", "0.2"], "is not an X.Y.Z version"),
+        ):
+            with contextlib.redirect_stderr(io.StringIO()) as err, contextlib.redirect_stdout(io.StringIO()):
+                assert g.main(["--version", "0.2.1", "--channel", "stable", "--tag", "v0.2.1",
+                               *bad, "--changelog", str(resoak), "--check"]) == 1, bad
+            assert needle in err.getvalue(), (bad, err.getvalue())
+        missing = Path(td) / "missing.md"
+        missing.write_text(RESOAK.replace("## [0.2.0] - 2026-08-01", "## [0.1.5] - 2026-08-01"), encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()) as err, contextlib.redirect_stdout(io.StringIO()):
+            assert g.main(["--version", "0.2.1", "--channel", "stable", "--tag", "v0.2.1",
+                           "--also-version", "0.2.0", "--changelog", str(missing), "--check"]) == 1
+        assert "no '## [0.2.0]' section" in err.getvalue(), err.getvalue()
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            assert g.main(["--version", "0.2.1-beta", "--channel", "beta", "--tag", "v0.2.1-beta",
+                           "--also-version", "0.2.0", "--changelog", str(resoak), "--check"]) == 1
+        assert "applies only to a stable release" in err.getvalue()
 
         # 14. --macos-signing toggles the footer's macOS claim end-to-end via the
         #     CLI (default = unsigned; 'configured' = Developer ID-signed).

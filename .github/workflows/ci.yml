@@ -163,8 +163,14 @@ jobs:
       # fragment or app/pubspec.yaml's version differs from the newest merged v*
       # tag's (the states a release-preparation PR leaves, and in the second a
       # pending fragment fails); otherwise it passes. It needs the tags, hence
-      # fetch-depth: 0.
+      # fetch-depth: 0. The PR title says whether the tree prepares X.Y.Z or
+      # X.Y.Z-beta (the pubspec says X.Y.Z for both, and only a re-soak beta may
+      # raise the schema); it goes in through the environment because a title
+      # is attacker-chosen. A push has none, and the script reads the newest
+      # preparation commit's subject instead.
       - name: Guard release notes as the tag will (release-preparation trees only)
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: python3 tools/ci/check_changelog_promoted.py --release-prep
 
   build:
@@ -512,8 +518,11 @@ jobs:
   # fixture, or a drift schema dump) in the same PR; a retired version's
   # fixture, dump or schema class may not come back; and a
   # released version's drift schema dump or schema class (one at or below the
-  # newest v* tag's schema) may not change, except a dump regenerated to equal
-  # JSON. Needs full history to diff against the PR base, and the release tags,
+  # highest schema any v* release ships; for a PR into release/X.Y, any release
+  # on that line) may not change, except a dump regenerated to equal JSON, or
+  # an edit onto exactly the form a release shipped from one no release
+  # shipped (main realigning with a release line's re-soak beta).
+  # Needs full history to diff against the PR base, and the release tags,
   # which the same full checkout fetches; with no tag the gate fails. See
   # tools/ci/check_schema_migration.py.
   schema-guard:
@@ -527,7 +536,8 @@ jobs:
       - name: Guard schema bumps ship migration evidence, and released versions stay frozen
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: python3 tools/ci/check_schema_migration.py "$BASE_SHA"
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+        run: python3 tools/ci/check_schema_migration.py "$BASE_SHA" HEAD --branch "$BASE_BRANCH"
       # Same PR-only shape, same base ref, one more thing a bump must ship: the
       # per-version entry in the design doc that now holds the log. The
       # taxonomy and schema ledgers used to sit as doc comments on their own
@@ -544,13 +554,15 @@ jobs:
       # Same base ref again, for the opposite mistake: a PR that bumps a
       # versioned format when main already carries an unreleased vNext should
       # have amended it. It watches the same six constants as the step above
-      # (CONTRIBUTING.md's versioned-formats table). Compares the latest release
-      # tag, base and head, so it needs the tags this checkout's fetch-depth: 0
-      # brings. See tools/ci/check_version_bump_policy.py.
+      # (CONTRIBUTING.md's versioned-formats table). Compares, per constant, the
+      # release carrying its highest value (for a PR into release/X.Y, that
+      # line's releases), base and head, so it needs the tags this checkout's
+      # fetch-depth: 0 brings. See tools/ci/check_version_bump_policy.py.
       - name: Guard version bumps do not stack on an unreleased vNext
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: python3 tools/ci/check_version_bump_policy.py "$BASE_SHA"
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+        run: python3 tools/ci/check_version_bump_policy.py "$BASE_SHA" HEAD --branch "$BASE_BRANCH"
 
   # PR-only advisory reports: they print and never fail. Deliberately not in
   # Merge gate's needs, and the step is continue-on-error, so a bug in a report

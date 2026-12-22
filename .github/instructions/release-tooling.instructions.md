@@ -40,9 +40,9 @@ prevent on its own are in
   `docs(release): prepare vX.Y.Z-beta` for a beta release, using the actual
   version literal, with X.Y.Z equal to `app/pubspec.yaml`'s version (for the
   `v0.10.0-beta` tag: `docs(release): prepare v0.10.0-beta`). When a PR into
-  `main` changes `app/pubspec.yaml`'s version, the title is checked by
-  `tools/ci/check_release_pr_title.py`; commit subjects are not, because
-  squash-merge makes the title `main`'s subject. Promoting an existing beta to
+  `main` or a `release/X.Y` line changes `app/pubspec.yaml`'s version, the
+  title is checked by `tools/ci/check_release_pr_title.py`; commit subjects are
+  not, yet a one-commit PR's squash takes its commit's subject. Promoting an existing beta to
   stable keeps the same core version, so that PR changes no version and its
   title is not checked: get it right by hand. Never use
   `chore(release)` unless a maintainer explicitly overrides this convention.
@@ -83,8 +83,9 @@ prevent on its own are in
   every explicit build-version literal in `.github/ISSUE_TEMPLATE/*.yml` and
   `*.yaml` to the new bare app `X.Y.Z`; `tools/ci/check_app_version.py` rejects
   a stale, suffixed, or tag-prefixed literal. The release workflow makes that
-  pubspec version the tag core, so the hints match the latest release after the
-  tag lands.
+  pubspec version the tag core; GitHub shows reporters `main`'s copy.
+- **Tag on the release's line**, and forward-port a line's changelog to `main`:
+  [Release lines](../../docs/dev/releasing.md#release-lines).
 - **Publish only after the provenance gate is green**, then confirm the channel
   manifest *and* its detached `.sig` are both live and that the signature
   verifies. A manifest without its signature makes the in-app updater fail closed
@@ -105,6 +106,6 @@ a publish step simpler.
 ## Concurrency
 
 Guard it mechanically, not by agreement: compare the candidate commit against
-the newest release tag, check for an in-progress release run, and let the remote
+the newest tag on its line, check for an in-progress release run, and let the remote
 reject a duplicate tag. Deference between two agents fails silently the moment
 one stops existing.

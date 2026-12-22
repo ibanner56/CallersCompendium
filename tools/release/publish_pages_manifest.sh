@@ -9,7 +9,11 @@
 # the WHOLE site each deploy, so a stable release would clobber `beta.json` and
 # vice-versa. This script instead starts from the EXISTING gh-pages content and
 # overwrites ONLY the current channel's file — the other channel is preserved by
-# construction. It is deliberately parameterized (REMOTE/BRANCH/WORKTREE/PAGES_*)
+# construction. A channel never moves backwards: when the live file already
+# names a newer version (a beta that outranks this stable patch, or a recovery
+# of an older tag), it is left alone and the run succeeds with a notice
+# (docs/dev/releasing.md#release-lines). It is deliberately parameterized
+# (REMOTE/BRANCH/WORKTREE/PAGES_*)
 # so it can be exercised offline against local bare repos by
 # tools/release/test_publish_pages_manifest.py (no network, no third-party
 # action, nothing new to SHA-pin).
@@ -77,6 +81,29 @@ fi
 cleanup() { git worktree remove --force "$worktree" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
+# The manifest's top-level "version" (X.Y.Z or X.Y.Z-beta; no other key of the
+# manifest is called "version"), or nothing when it has none. Never a failure:
+# under pipefail a grep that matched nothing would end the script before the
+# caller's own error.
+manifest_version() {
+  grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$1" | head -n1 | sed 's/.*"\([^"]*\)"$/\1/' || true
+}
+# Sortable key in the updater's order: X.Y.Z-beta precedes X.Y.Z. Empty for a
+# version outside the release grammar, which cannot be ordered.
+version_key() {
+  local v="$1" stable=1 major minor patch
+  [[ "$v" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-beta)?$ ]] || return 0
+  if [[ "$v" == *-beta ]]; then stable=0; fi
+  IFS=. read -r major minor patch <<< "${v%-beta}"
+  printf '%09d%09d%09d%d' "$((10#$major))" "$((10#$minor))" "$((10#$patch))" "$stable"
+}
+incoming_version="$(manifest_version "$manifest_abs")"
+incoming_key="$(version_key "$incoming_version")"
+if [ -z "$incoming_key" ]; then
+  echo "::error::cannot read an X.Y.Z or X.Y.Z-beta \"version\" from $manifest" >&2
+  exit 2
+fi
+
 # Stage the current channel's manifest into a gh-pages worktree, preserving every
 # other file already on the branch. Returns with $worktree checked out to $branch.
 prepare_worktree() {
@@ -100,6 +127,15 @@ prepare_worktree() {
 }
 
 commit_manifest() {
+  if [ -f "$worktree/$dest" ]; then
+    local live_version live_key
+    live_version="$(manifest_version "$worktree/$dest")"
+    live_key="$(version_key "$live_version")"
+    if [ -n "$live_key" ] && [[ "$live_key" > "$incoming_key" ]]; then
+      echo "::notice::$dest stays at $live_version, newer than $incoming_version ($tag); nothing published for this channel."
+      return 1
+    fi
+  fi
   cp "$manifest_abs" "$worktree/$dest"
   touch "$worktree/.nojekyll"   # serve JSON verbatim; skip Jekyll processing.
 

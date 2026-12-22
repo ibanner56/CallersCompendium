@@ -124,20 +124,32 @@ files: write a fresh head database (step 2 below), dump it over
 4). `drift_dev schema generate` rewrites every version's class, so check that
 those below head come out byte-identical and commit only head's. Earlier
 versions are fixed: each dump records the shape its version had when it was
-last head, and nothing amends them. For a version a release tag carries,
-`tools/ci/check_schema_migration.py` enforces it: such a dump may change only
-to semantically equal JSON, and such a schema class not at all.
+last head, and nothing amends them, with one exception below. For a version a
+release tag carries, `tools/ci/check_schema_migration.py` enforces it: such a
+dump may change only to semantically equal JSON, and such a schema class not at
+all.
 
 ## Regenerating
 
 **Released versions come out unchanged.** A version a release tag carries
-(at or below the newest `v*` tag's `kCompendiumSchemaVersion`) is frozen, and
+(at or below the highest `kCompendiumSchemaVersion` any `v*` tag ships; for a
+PR into a `release/X.Y` branch, any tag on that line) is frozen, and
 `tools/ci/check_schema_migration.py` fails a PR that changes its files: its
 dump may come out reformatted, but its JSON must parse equal to the committed
 one, and its schema class must be byte-identical. If a regeneration changes
 either, revert those files and commit only the unreleased versions'. A change a
 released version really needs is a new schema version, not an edit to its
 files.
+
+**The exception: realigning with a release line.** A re-soak beta on a
+`release/X.Y` line can ship a version `N` while `main`'s unreleased vNext holds
+other work as `N` ([releasing.md → Release lines](../../docs/dev/releasing.md#release-lines),
+"Re-soak"). Then `main` makes its `N` exactly the line's and moves its own work
+to `N+1`: copy `drift_schema_vN.json` and `schema_vN.dart` from the re-soak's tag
+(`git show vX.Y.Z-beta:<path>`), and generate `N+1`'s files as for a new head.
+The gate lets those two edits through because they land on the form a release
+shipping `N` has: JSON-equal for the dump, byte-identical for the class. It
+refuses them when `main`'s own form of `N` had shipped too.
 
 `drift_dev` cannot run from this workspace. Every release from 2.34.1 onwards
 requires `analyzer ^13.0.0`, while `flutter_test` pins `matcher`/`test_api` such

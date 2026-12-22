@@ -1002,9 +1002,9 @@ from `CompendiumDatabase.schemaVersion`: a taxonomy bump implies no database
 migration unless its own entry says so. `tools/ci/check_version_history.py`
 fails a PR that moves the constant without adding the matching entry.
 
-**Bump only when the current version has shipped.** While the latest release
-tag carries an older `contraTaxonomyVersion` than `main`, the head version is
-unreleased: a further taxonomy change joins it and amends its entry here,
+**Bump only when the current version has shipped.** While every release tag
+(on `main` or a `release/X.Y` line) carries an older `contraTaxonomyVersion`
+than `main`, the head version is unreleased: a further taxonomy change joins it and amends its entry here,
 rather than adding a version no release will carry. CONTRIBUTING.md
 ("Versioned formats") gives the check. The gate cannot see an amendment,
 because the constant does not move. A one-time rebuild pass that already ran

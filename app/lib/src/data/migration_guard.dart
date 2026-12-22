@@ -301,12 +301,12 @@ class MigrationSnapshotAborted implements Exception {
 /// must hold (or null for presence). `ensureMigrated` runs those repairs after
 /// this preflight, and several rewrite `figures_json` and shareable text in
 /// place without changing `user_version` — repairs ship as markers, not schema
-/// bumps, in a PATCH release. A version-only check would let them run with no
-/// safety copy (UPGRADE-1), so a file at the running version still snapshots
-/// when any marker is absent, tombstoned or stale. A fully repaired file reads
-/// every marker as done and does not snapshot. Pass an empty map only where no
-/// repair can follow the preflight; an empty map also owes nothing, so it
-/// releases a pin (below).
+/// bumps, in a stable PATCH release. A version-only check would let them run
+/// with no safety copy (UPGRADE-1), so a file at the running version still
+/// snapshots when any marker is absent, tombstoned or stale. A fully repaired
+/// file reads every marker as done and does not snapshot. Pass an empty map
+/// only where no repair can follow the preflight; an empty map also owes
+/// nothing, so it releases a pin (below).
 ///
 /// **Pinning.** A repair that keeps failing meets the same debt on every launch
 /// and Retry and snapshots each time, while its sweeps commit separately; with

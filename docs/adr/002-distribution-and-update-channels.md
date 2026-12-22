@@ -57,9 +57,12 @@
   - **A beta release publishes only `beta.json`.** §1 says each release
     publishes `stable.json` and `beta.json`. A `-beta` tag publishes
     `beta.json` alone; a stable tag publishes both, and its `beta.json`
-    describes the stable build (`manifest_channels` in
-    `.github/workflows/release.yml`; `build_channel_manifests` in
-    `tools/release/gen_release_metadata.py`).
+    describes the stable build, unless a published beta outranks it (a patch
+    on an older release line while the next minor soaks), when it publishes
+    `stable.json` alone. No publish lowers a channel's version
+    (`manifest_channels` in `.github/workflows/release.yml`, from
+    `tools/release/release_lines.py channels`; `build_channel_manifests` in
+    `tools/release/gen_release_metadata.py`; `publish_pages_manifest.sh`).
   - **A store copy reads its own build's channel.** §3 says only a user who
     opts into beta fetches `beta.json`. A copy installed from an app store
     has no channel choice: it reads `beta.json` when its own build is a beta,
@@ -539,6 +542,13 @@ Migrations are forward-only today (`schemaVersion` 9). We **add**:
 - **Release rule** — **never bump `schemaVersion` in a PATCH release.** A schema
   change is at least a MINOR version, so users reason about data-format changes
   from the version number.
+  - **A re-soak beta may raise it.** Amended by the maintainer on 2026-12-22
+    (recorded in #3189): a `vX.Y.Z-beta` with `Z` above zero, while `X.Y` has
+    no stable, may bump `schemaVersion`, so a fix that needs a migration can
+    soak before its minor goes stable. A stable patch still may not. That a
+    stable also keeps its beta's schema is a rule the same PR's tooling added,
+    not part of the maintainer's amendment
+    ([releasing.md → Release lines](../dev/releasing.md#release-lines)).
 
 ### 8. Placement and testability (ADR-001)
 
