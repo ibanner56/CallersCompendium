@@ -4,6 +4,13 @@ Load this chapter when cutting a release. The step-by-step lives in
 [../releasing.md](../releasing.md); these are the failure modes that
 step-by-step does not prevent on its own.
 
+An agent session that cuts a release works from
+[release-run.md](release-run.md), which the `/cut-release` skill loads; the
+maintainer moves it past each irreversible step with
+[release-gates.md](release-gates.md), which `/release-gate` loads. Both skills
+read those files from `main`, so a pull request that changes how a release is
+cut, tagged, published or forward-ported updates them in the same change.
+
 - **Compiling fragments is the release's highest-risk moment.** Contributors add
   independent JSON records under `changelog.d/`; release preparation validates,
   compiles, and then consumes them. Give the compiler an explicit app
