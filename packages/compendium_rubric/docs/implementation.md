@@ -1060,7 +1060,7 @@ a "slight diagonal" note) apply only when its provenance is The Caller's Box
 > move names. Nothing looks at where the dancers ended up. It is also not a search —
 > seven placements at most are ever tried (each compiled at most twice, without and with
 > the whole-dance retries, the N2 one up to twice more when a multiple progression
-> tries it first, and the role-allemande one up to twice more when it is tried first; under the Swingline Stapler retry, as often again; and all of that once more when the first run, with only an exact end accepted (`withExactEnds`), refused some end only for the end couples' 1/2 numbers, `fundamentals.md` §10.17), each chosen by a named rule — which matters, because 155 of the
+> tries it first, and the role-allemande one up to twice more when it is tried first; under the Swingline Stapler retry, as often again; and all of that once more when the first run, with only an exact end accepted (`withExactEnds`), refused some end only for its 1/2 numbers, `fundamentals.md` §10.17), each chosen by a named rule — which matters, because 155 of the
 > 416 dances a perfect oracle would rescue admit **more than one** working
 > placement, and a search would have no principled way to choose among them.
 >

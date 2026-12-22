@@ -2513,23 +2513,18 @@ From Hudson's answers on the Failing Core Dances positioning sheet and the Failu
 of 2026-12-21, and his end-numbers ruling of 2026-12-22. Measured on the Caller's Box corpus, none of the
 readings below cost a dance that compiled without them.
 
-- **Only end couples' numbers off is a pass** *(user-ruled 2026-12-22, Hudson: "If the right
-  couples are out at the end and only their 1-vs-2-ness is wrong, i don't see that as a near
-  miss"; from Happy Jew Queer, #18425. It replaces his card answer of the same day, which
-  accepted it as a near miss)*. When every dancer stands where the oracle puts them and the
-  only differences are whole couples, both partners, holding the other 1/2 number in the end
-  hands fours, the dance compiles with no warning. The end hands fours are the oracle's two top
-  and two bottom rows, in either band phase; with couples out, the couple beside an end hands
-  four is not "out at the end", so David's Dilemma (#114), whose couples third from each end
-  hold the other number, still does not compile. In a set of two hands fours every row is an
-  end row. Facing and waiting out are not compared, as the
-  exact match does not compare them. Reading "out at the end" as those rows, whether or not the
-  oracle marks them waiting out (a Becket set's end couples, as in Happy Jew Queer, are not),
-  and the whole-couple limit are the agent's calls; stopping at two rows is user-ruled
-  (Hudson's card, 2026-12-22: "No, only the two end rows"). Happy Jew Queer, Weaving Together (#10865) and
-  Three of a Kind (#13706) compile this way. The Caller's Box bridge tries every reading first
+- **Only 1/2 numbers off is a pass** *(user-ruled 2026-12-22, Hudson: "If all the lettered
+  couples are in the right place I don't care what their numbers are. Their 1/2-ness is meant
+  to be assistive to you in forming hands-four, not a validation rule"; from Happy Jew Queer,
+  #18425. It replaces his earlier answers of the same day: a near miss, then only the two end
+  rows)*. When every dancer stands where the oracle puts them and only 1/2 numbers differ,
+  anywhere in the set, the dance compiles with no warning. Facing and waiting out are not
+  compared, as the exact match does not compare them. Hudson adds that getting the numbers
+  right is still better, "since the inaccuracies point to a gap in our compiler", so such a
+  pass is a lead for compiler work, not a settled reading. Happy Jew Queer, Weaving Together
+  (#10865) and Three of a Kind (#13706) compile this way. The Caller's Box bridge tries every reading first
   with only an exact end accepted (`withExactEnds`), and again with this pass only when nothing
-  passed and some end was refused for the numbers alone, so a reading
+  passed and some end was refused for its numbers alone, so a reading
   that matches exactly keeps its progression placement *(agent's call: taking the first reading
   that passes this way moved the progression of about 30 dances that already compiled)*.
 - **A two-place weave carries both progressions** *(Hudson's note on Weaving Together: "the

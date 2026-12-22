@@ -650,9 +650,9 @@ DanceRun _runDance(
   // The readings are tried first with only an exact end accepted
   // ([withExactEnds]), so a reading that matches exactly keeps its
   // placement. If none passed (a near miss is not a pass) and some end was
-  // refused only for the end couples' 1/2 numbers, they are all tried again
-  // with that end accepted as the pass it is (user-ruled 2026-12-22,
-  // [onlyEndNumbersDiffer]); otherwise the second run could not differ.
+  // refused only for 1/2 numbers, they are all tried again with that end
+  // accepted as the pass it is (user-ruled 2026-12-22,
+  // [onlyNumbersDiffer]); otherwise the second run could not differ.
   // The second run is the agent's call.
   _Attempt ladder() {
     // One compile with the positional assumption. If the assumption is the only
@@ -864,9 +864,9 @@ DanceRun _runDance(
       attempt.outcome == DanceOutcome.crashed ||
       (attempt.outcome == DanceOutcome.compiled &&
           !_isNearMiss(attempt.outcome, attempt.warnings));
-  final (result: exact, :refusedEndNumbers) = withExactEnds(ladder);
+  final (result: exact, :refusedNumbersOnly) = withExactEnds(ladder);
   final _Attempt attempt;
-  if (passed(exact) || !refusedEndNumbers) {
+  if (passed(exact) || !refusedNumbersOnly) {
     attempt = exact;
   } else {
     final relaxed = ladder();

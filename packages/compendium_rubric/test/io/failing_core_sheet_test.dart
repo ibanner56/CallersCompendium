@@ -1,5 +1,5 @@
 // Guard tests for Hudson's answers on the Failing Core Dances positioning
-// sheet (2026-12-21) and his end-numbers ruling of 2026-12-22. Each dance is the Caller's
+// sheet (2026-12-21) and his 1/2-numbers ruling of 2026-12-22. Each dance is the Caller's
 // Box record verbatim (permission `full`), kept under
 // test/io/callersbox/failing_core/.
 import 'dart:io';
@@ -21,8 +21,8 @@ List<int?> _assumedAt(DanceRun run) => [
     if (w.kind == WarningKind.assumedProgression) w.opIndex,
 ];
 
-/// Whether [run] carries no near-miss warning: with only the end couples'
-/// 1/2 numbers off, the dance is a plain pass (Hudson, 2026-12-22).
+/// Whether [run] carries no near-miss warning: with only 1/2 numbers off,
+/// the dance is a plain pass (Hudson, 2026-12-22).
 bool _noEndWarning(DanceRun run) => !run.warnings.any(
   (w) =>
       w.kind == WarningKind.endCoupleChangedOver ||
@@ -133,8 +133,7 @@ void main() {
     });
   });
 
-  group('only the end couples\' numbers off is a pass (Hudson, '
-      '2026-12-22)', () {
+  group('only 1/2 numbers off is a pass (Hudson, 2026-12-22)', () {
     Formation set(List<String> rows) =>
         parseRolesNotation(rows, type: FormationType.dupleImproper);
     // Three hands fours: A-B, C-D, E-F.
@@ -147,8 +146,7 @@ void main() {
       'L2-F . . . R2-F',
     ]);
 
-    test('a whole end couple with the other number compiles, with no '
-        'warning', () {
+    test('an end couple with the other number compiles, with no warning', () {
       final ended = set([
         'L2-A . . . R2-A',
         'L2-B . . . R2-B',
@@ -162,59 +160,31 @@ void main() {
       expect(result.warnings, isEmpty);
     });
 
-    test('one dancer of a couple with the other number does not', () {
+    test('numbers off anywhere, even within one couple, compile', () {
       final ended = set([
         'L2-A . . . R1-A',
         'L2-B . . . R2-B',
-        'L1-C . . . R1-C',
-        'L2-D . . . R2-D',
+        'L2-C . . . R2-C',
+        'L1-D . . . R2-D',
         'L1-E . . . R1-E',
         'L2-F . . . R2-F',
       ]);
-      expect(judgeEnd(ended, expected), isA<Mismatch>());
+      final result = judgeEnd(ended, expected);
+      expect(result, isA<Compiled>(), reason: '$result');
+      expect(result.warnings, isEmpty);
     });
 
-    test('a couple in the middle hands four with the other number does '
-        'not', () {
+    test('a couple out of place still does not, whatever the numbers', () {
+      // C and D trade rows: the numbers match the rows, the letters do not.
       final ended = set([
         'L1-A . . . R1-A',
         'L2-B . . . R2-B',
+        'L1-D . . . R1-D',
         'L2-C . . . R2-C',
-        'L2-D . . . R2-D',
         'L1-E . . . R1-E',
         'L2-F . . . R2-F',
       ]);
       expect(judgeEnd(ended, expected), isA<Mismatch>());
-    });
-
-    group('with the ends out', () {
-      // Four hands fours, the oracle in its shifted phase: A and H out.
-      final rows = [
-        'L1-A . . . R1-A',
-        'L2-B . . . R2-B',
-        'L1-C . . . R1-C',
-        'L2-D . . . R2-D',
-        'L1-E . . . R1-E',
-        'L2-F . . . R2-F',
-        'L1-G . . . R1-G',
-        'L2-H . . . R2-H',
-      ];
-      final shifted = toggleBandPhase(set(rows));
-      Formation flipped(int row) => toggleBandPhase(
-        set([
-          for (final (i, r) in rows.indexed)
-            i == row ? r.replaceAll(r[1], r[1] == '1' ? '2' : '1') : r,
-        ]),
-      );
-
-      test('the couple beside an end out still counts', () {
-        expect(isShiftedBandPhase(shifted), isTrue);
-        expect(judgeEnd(flipped(1), shifted), isA<Compiled>());
-      });
-
-      test('the couple a row further in is not out at the end', () {
-        expect(judgeEnd(flipped(2), shifted), isA<Mismatch>());
-      });
     });
 
     test('under withExactEnds it is a mismatch, and the run says why', () {
@@ -228,9 +198,9 @@ void main() {
       ]);
       final run = withExactEnds(() => judgeEnd(ended, expected));
       expect(run.result, isA<Mismatch>());
-      expect(run.refusedEndNumbers, isTrue);
+      expect(run.refusedNumbersOnly, isTrue);
       expect(
-        withExactEnds(() => judgeEnd(expected, expected)).refusedEndNumbers,
+        withExactEnds(() => judgeEnd(expected, expected)).refusedNumbersOnly,
         isFalse,
       );
     });

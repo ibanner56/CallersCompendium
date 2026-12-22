@@ -1083,8 +1083,8 @@ Formation? _intoOpeningWaves(Dance dance, Formation expected) =>
 /// is an end where the only difference is a couple waiting out alone at an
 /// end with its partners in each other's places ([_endCouplesAsExpected]),
 /// with an added [WarningKind.endCoupleChangedOver]. So is an end where
-/// only whole couples in the end hands fours hold the other 1/2 number
-/// ([onlyEndNumbersDiffer]), with no warning added. Anything else is a
+/// every dancer is in place and only 1/2 numbers differ
+/// ([onlyNumbersDiffer]), with no warning added. Anything else is a
 /// [Mismatch].
 CompileResult judgeEnd(
   Formation state,
@@ -1129,10 +1129,10 @@ CompileResult judgeEnd(
       ],
     );
   }
-  // The couples at the ends are the ones the oracle has there, and only
-  // their 1/2 numbers differ: that is a pass, not a near miss *(user-ruled
-  // 2026-12-22, see [onlyEndNumbersDiffer])*.
-  if (onlyEndNumbersDiffer(settled, expected) && !exactEndsActive) {
+  // Every lettered dancer is where the oracle has them, and only 1/2
+  // numbers differ: that is a pass, not a near miss *(user-ruled
+  // 2026-12-22, see [onlyNumbersDiffer])*.
+  if (onlyNumbersDiffer(settled, expected) && !exactEndsActive) {
     return Compiled(state, warnings: warnings);
   }
   return Mismatch(actual: state, expected: expected, warnings: warnings);
@@ -1145,62 +1145,47 @@ final class _ExactEndsRun {
   bool refused = false;
 }
 
-/// Runs [body] with [judgeEnd] not accepting an end that differs only in the
-/// end couples' 1/2 numbers ([onlyEndNumbersDiffer]), and says whether any
-/// end was refused for that alone, so a caller need run again only then.
+/// Runs [body] with [judgeEnd] not accepting an end that differs only in
+/// 1/2 numbers ([onlyNumbersDiffer]), and says whether any end was refused
+/// for that alone, so a caller need run again only then.
 /// The Caller's Box bridge reads every placement this way first, so that a
 /// reading matching exactly keeps its progression placement over one that
-/// passes only on the end numbers (agent's call, 2026-12-22: without it
+/// passes only on the numbers (agent's call, 2026-12-22: without it
 /// about 30 dances that compiled moved their progression to another figure).
-({T result, bool refusedEndNumbers}) withExactEnds<T>(T Function() body) {
+({T result, bool refusedNumbersOnly}) withExactEnds<T>(T Function() body) {
   final run = _ExactEndsRun();
   final result = runZoned(body, zoneValues: {_exactEndsKey: run});
-  return (result: result, refusedEndNumbers: run.refused);
+  return (result: result, refusedNumbersOnly: run.refused);
 }
 
 /// Whether [withExactEnds] is in force.
 bool get exactEndsActive => Zone.current[_exactEndsKey] is _ExactEndsRun;
 
-/// Whether [actual] differs from [expected] only in the 1/2 numbers of whole
-/// couples standing at the ends of the set (its two top and two bottom
-/// rows, whichever band phase [expected] stands in), every dancer standing where [expected] has them. Facing and waiting
-/// out are not compared, as [Formation]'s equality, the exact match, does
-/// not compare them.
+/// Whether [actual] differs from [expected] only in 1/2 numbers: every
+/// dancer stands where [expected] has them, and some number differs.
+/// Facing and waiting out are not compared, as [Formation]'s equality, the
+/// exact match, does not compare them.
 ///
-/// The right couples are at the ends and only their number is unsettled,
-/// which is a plain pass *(user-ruled 2026-12-22, Hudson: "If the right
-/// couples are out at the end and only their 1-vs-2-ness is wrong, i don't
-/// see that as a near miss"; from Happy Jew Queer, Caller's Box #18425. It
-/// replaces his card answer of the same day, which accepted it as a near
-/// miss)*. Reading "out at the end" as standing in the end rows, whether or
-/// not the oracle marks them waiting out (a Becket set's end couples, as in
-/// Happy Jew Queer, are not marked), and asking for whole couples, are the
-/// agent's calls. Stopping at the second row from each end when couples
-/// are out is user-ruled *(Hudson's card, 2026-12-22: "No, only the two end
-/// rows")*: the couple beside an end hands four is not out at the end
-/// (David's Dilemma, Caller's Box #114, would pass with three rows).
-/// In a set of two hands fours every row is an end row.
+/// The lettered couples are in the right places, which is a plain pass
+/// whatever their numbers *(user-ruled 2026-12-22, Hudson: "If all the
+/// lettered couples are in the right place I don't care what their numbers
+/// are. Their 1/2-ness is meant to be assistive to you in forming
+/// hands-four, not a validation rule"; from Happy Jew Queer, Caller's Box
+/// #18425. It replaces his earlier answers of the same day: a near miss,
+/// then only the two end rows)*.
 @visibleForTesting
-bool onlyEndNumbersDiffer(Formation actual, Formation expected) {
+bool onlyNumbersDiffer(Formation actual, Formation expected) {
   if (actual.rowCount != expected.rowCount ||
       actual.dancers.length != expected.dancers.length) {
     return false;
   }
-  final ends = {0, 1, expected.lastRow - 1, expected.lastRow};
-  final hit = Zone.current[_exactEndsKey];
-  final differ = <DancerId>[];
+  var differs = false;
   for (final MapEntry(:key, :value) in actual.dancers.entries) {
     final want = expected.dancers[key];
     if (want == null || value.position != want.position) return false;
-    if (value.number != want.number) {
-      if (!ends.contains(value.row)) return false;
-      differ.add(key);
-    }
+    if (value.number != want.number) differs = true;
   }
-  // Whole couples only: a dancer whose number differs from their partner's
-  // is no couple's.
-  final couples = {for (final id in differ) id.coupleIndex};
-  final differs = differ.isNotEmpty && differ.length == 2 * couples.length;
+  final hit = Zone.current[_exactEndsKey];
   if (differs && hit is _ExactEndsRun) hit.refused = true;
   return differs;
 }
@@ -1262,8 +1247,8 @@ bool _endsInOpeningWaves(Dance dance) =>
 /// Only the column is relaxed. Here a wrong number (a couple at an end whose
 /// change-over never ran) or two dancers trading places in a row is still a
 /// mismatch; [judgeEnd] accepts the trade separately for a couple waiting
-/// out at an end, and, as a pass, a wrong number only on whole couples at
-/// the ends with every dancer in place ([onlyEndNumbersDiffer]).
+/// out at an end, and, as a pass, wrong numbers with every dancer in place
+/// ([onlyNumbersDiffer]).
 bool endsWithinOneColumn(Formation actual, Formation expected) {
   if (actual.rowCount != expected.rowCount) return false;
   if (actual.dancers.length != expected.dancers.length) return false;

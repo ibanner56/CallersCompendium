@@ -211,9 +211,8 @@ expected west-to-east order (a dance ending in a wave the settling does not reco
 side lines), the dance compiles, with an `endedColumnOffset` warning so the near miss is never
 read as an exact one. A dancer in the wrong row, two columns off, or with the wrong number (a
 couple at an end whose change-over never ran), or two dancers trading places in a row, is still a
-mismatch. The exception is whole couples holding the other number only in the end hands fours
-with every dancer in place: that is a plain pass, with no warning *(user-ruled 2026-12-22;
-fundamentals §10.17)*, which `withExactEnds` turns off; the Caller's Box bridge tries every
+mismatch, except a wrong number with every dancer in place: that is a plain pass, with no
+warning *(user-ruled 2026-12-22; fundamentals §10.17)*, which `withExactEnds` turns off; the Caller's Box bridge tries every
 reading with it off first, so an exact reading keeps its placement *(agent's call)*. The Caller's Box bridge retries the record's own alternative progression placement on a
 near miss too, and takes it if it matches exactly *(agent's call)*. A dance that compiled from an
 allemande's short waves (`allemandeWaveRetry`, `fundamentals.md` §8.5.8) is not a near miss: it
