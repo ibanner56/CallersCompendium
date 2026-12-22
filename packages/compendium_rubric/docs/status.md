@@ -26,12 +26,16 @@
 >
 > **The log.** The dated entries that follow record what most changes since
 > 2026-11-22 measured as they landed, most of them against a commit they
-> name. The latest count in it is 5,387 compiled of 6,418 in scope, against
-> `main` at `33710375b`; the right-hand-high hall ender (#3190) landed after
-> that with no count of its own, so the step from there to the headline is
-> not itemised. An entry dated up to the measurement above is history, and
-> where it and a table disagree the table is the later measurement. An
-> entry added after it records a change the tables do not count yet.
+> name. The latest count in it taken before this measurement is 5,387
+> compiled of 6,418 in scope, against `main` at `33710375b`; the
+> right-hand-high hall ender (#3190) landed after that with no count of its
+> own, so the step from there to the headline is not itemised. Every entry
+> in the log at this measurement is for a change that was on `main` at the
+> commit measured above: it is history, and where it and a table disagree
+> the table is the later measurement. An entry for a later change records
+> something the tables do not count yet, whatever its date; give it a
+> sentence saying so, so that the two kinds can be told apart from the
+> entries themselves until the tables are next refreshed.
 >
 > **Added since (2026-11-22):** `slice`, `butterfly_whirl` and `revolving_door`
 > are built on user rulings (`taxonomy.md` has each entry). Measured on the
@@ -1844,7 +1848,10 @@ figures it holds and is not counted as a move. A refusal inside a
 - `cross_trails` and `form_short_waves` support across only;
   `right_left_through` supports across and the diagonals, the diagonals only
   with no couples waiting out.
-- `chain dir:along` is deferred as four-facing-four choreography.
+- `chain dir:along` is deferred. It is not only four-facing-four
+  choreography (`taxonomy.md`, the `chain` entry, has the count), and no
+  Caller's Box record reaches it: a chain marked "(along the set)" arrives
+  with no direction and is danced across.
 - `promenade` supports `where: across` for side-by-side pairs, and single file
   `where: along` the set to the next neighbours. Other single-file
   promenades (one along the set to anyone else, or to no one stated), other
@@ -2166,6 +2173,11 @@ committed Caller's Box corpus was then deliberately one dance.
   (37, 24); their pass rates say little.
 - No corpus record nests a `sequence` inside another container.
 - `orbit` is attempted in 192 dances and 155 compile.
+- A chain marked "(along the set)" reaches the compiler as a chain across
+  (`taxonomy.md`, the `chain` entry). 16 dances with such a line compile
+  (122, 861, 2690, 2719, 2741, 3440, 3838, 4302, 5441, 5584, 11831, 15175,
+  15888, 17125, 17126, 17130), so their compiling says nothing about that
+  chain; 13 more mismatch and 21 are refused.
 - `rory_o_more` is named by 183 attempted dances and 158 compile; of the
   other 25, 3 mismatch and 22 refuse, 9 at the figure itself. Another 13
   dances refuse at a Rory O'More the record does not name: the bridge reads
