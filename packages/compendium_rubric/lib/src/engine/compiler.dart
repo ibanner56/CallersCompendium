@@ -16,6 +16,7 @@ import '../ops/who.dart' show withNumberlessNeighbours;
 import 'allemande_waves.dart';
 import 'compile_result.dart';
 import 'end_effects.dart';
+import 'end_normalization.dart';
 import 'figure_fold.dart';
 import 'invocation.dart';
 import 'result.dart';
@@ -163,9 +164,30 @@ class Dance {
 /// means it could not run at all. Those are different facts about the
 /// choreography and collapsing them would hide which one happened.
 ///
+/// Whenever a fold gave a Becket couple that had gone round an end in the
+/// lines its new number (`docs/fundamentals.md` §10.2.5) and the dance did
+/// not compile, all of the above is run once more with such a couple keeping
+/// the number it had ([withEndNumbersAsDanced]), and kept only if the dance
+/// then compiles; otherwise the first result stands. That second run is the
+/// compile as it was before the number rule, so the rule costs no dance. It
+/// comes after everything else, the centre-column turns included, raises no
+/// warning, and is not one of the whole-dance retries: it is made even where
+/// those are not allowed, so that the rule costs nothing at any step of an
+/// importer's ladder of readings *(agent's call, 2026-12-22)*.
+///
 /// Pure: nothing here mutates [dance] or any formation, and no exception is
 /// used for control flow.
 CompileResult compile(Dance dance) {
+  final (result, renumbered) = watchRoundTheEnds(() => _compileOnce(dance));
+  if (result is Compiled || !renumbered) return result;
+  final asDanced = withEndNumbersAsDanced(() => _compileOnce(dance));
+  return asDanced is Compiled ? asDanced : result;
+}
+
+/// [compile] without its last step, the numbers as danced. The dances
+/// `compile` builds to try again (a turn rounded to a whole, turns into the
+/// centre column) go through this too, so that step is made once, last.
+CompileResult _compileOnce(Dance dance) {
   final warnings = <Warning>[
     ...dance.warnings,
     ..._oneSidedHallWarnings(dance),
@@ -330,7 +352,8 @@ CompileResult? _withTurnsIntoCentre(Dance dance) {
     figures.add(OperationInvocation(centred, progression: figure.progression));
   }
   if (first == null) return null;
-  final retried = compile(
+  // `_compileOnce`: the numbers as danced are `compile`'s own last step.
+  final retried = _compileOnce(
     Dance(
       formation: dance.formation,
       success: dance.success,
@@ -417,9 +440,9 @@ CompileResult? _withExtraQuarterWhole(Dance dance, CompileResult result) {
   };
   if (replaced == null) return null;
   // Without the centre-column last resort: `compile` tries that on the
-  // dance as written after this one.
+  // dance as written after this one, and the numbers as danced after both.
   final retried = withoutTurnsIntoCentre(
-    () => compile(
+    () => _compileOnce(
       Dance(
         formation: dance.formation,
         success: dance.success,

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import '../domain/couple_number.dart';
 import '../domain/dancer.dart';
 import '../domain/facing.dart';
 import '../domain/formation.dart';
@@ -300,6 +303,136 @@ Formation? finishHeldProgression(
 }) => endHasWholeCouple(formation)
     ? applyEndNormalization(formation, servedRound: servedRound)
     : null;
+
+final Object _roundTheEndsKey = Object();
+
+/// Runs [body] and says whether any fold in it gave a Becket couple that had
+/// gone round an end in the lines its new number
+/// ([becketCouplesRoundTheEnds], `docs/fundamentals.md` §10.2.5), so that
+/// `compile` runs a dance that did not compile once more with those numbers
+/// left as the figures leave them ([withEndNumbersAsDanced]) only when one
+/// did. A watch nested in another reports to it too. The answer is read when
+/// [body] returns, so [body] must do its folding before it returns: work a
+/// returned future does later is not seen.
+(T, bool) watchRoundTheEnds<T>(T Function() body) {
+  final seen = [false];
+  final result = runZoned(body, zoneValues: {_roundTheEndsKey: seen});
+  if (seen.first) noteRoundTheEnd();
+  return (result, seen.first);
+}
+
+/// Tells the nearest [watchRoundTheEnds] that a couple was renumbered.
+void noteRoundTheEnd() {
+  if (Zone.current[_roundTheEndsKey] case final List<bool> seen) {
+    seen[0] = true;
+  }
+}
+
+final Object _endNumbersAsDancedKey = Object();
+
+/// Runs [body] with a Becket couple that goes round an end in the lines
+/// **keeping the number it had** (`docs/fundamentals.md` §10.2.5): no fold in
+/// it asks [becketCouplesRoundTheEnds]. `compile` runs a dance through this
+/// once it has failed every other way with such a couple renumbered, and
+/// keeps it only if the whole dance then compiles, so that the number rule
+/// costs no dance that compiles without it *(agent's call, 2026-12-22)*.
+T withEndNumbersAsDanced<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_endNumbersAsDancedKey: true});
+
+/// Whether a fold here gives a Becket couple round an end its new number.
+bool get endNumbersFollowTheLines =>
+    Zone.current[_endNumbersAsDancedKey] != true;
+
+/// [formation] with each Becket couple that has **gone round an end in the
+/// lines** holding the number of the line it has joined, or `null` when no
+/// couple has (`docs/fundamentals.md` §10.2.5).
+///
+/// A Becket dance that progresses one role at a time, on diagonal chains or
+/// turns with the next neighbours' dancers, need not stand a couple across an
+/// end row: the couple at the end of a line has nobody on its diagonal, stays
+/// where it is while the others change lines around it, and so stands in the
+/// line its number does not name. No change-over of [applyEndNormalization]
+/// sees it, so it would keep the number of the line it left.
+///
+/// Where it stands is read off the hands fours, each as two couples standing
+/// in the two lines (a hands four with a split couple, or fewer than four
+/// dancers, says nothing):
+///
+/// - A hands four holding a 1s couple and a 2s couple says which line each
+///   number stands on just now. A figure across the set swaps the two, so it
+///   is read from the set and not from the formation. Every such hands four
+///   must agree, and there must be one.
+/// - Walking in from an end, a hands four whose two couples both hold the
+///   number that runs off that end (the other number than
+///   `FormationType.topEndNumber` at the top, than `bottomEndNumber` at the
+///   bottom) holds one couple that has turned the corner: the one standing on
+///   the other number's line. It takes that number. The walk stops at the
+///   first hands four that is anything else.
+///
+/// Only numbers change: nobody moves, turns or is marked waiting out, and no
+/// held progression is finished. `FigureFold` asks only while a progression
+/// is held, and not at all under [withEndNumbersAsDanced].
+Formation? becketCouplesRoundTheEnds(Formation formation) {
+  if (!formation.type.couplesShareColumn) return null;
+  // The whole couple standing in column [col] of the two rows, if any.
+  int? coupleIn(({int topRow, int bottomRow}) band, int col) {
+    final top = formation.dancerAt(Position(band.topRow, col));
+    final bottom = formation.dancerAt(Position(band.bottomRow, col));
+    if (top == null || bottom == null) return null;
+    return top.coupleIndex == bottom.coupleIndex ? top.coupleIndex : null;
+  }
+
+  final numbers = <int, CoupleNumber>{
+    for (final MapEntry(:key, :value) in formation.dancers.entries)
+      key.coupleIndex: value.number,
+  };
+  // Each hands four as its west and east couples, or `null` when it is not
+  // two whole couples in the two lines.
+  final lined = [
+    for (final band in handsFourBands(formation))
+      if ((
+            coupleIn(band, Position.westColumn),
+            coupleIn(band, Position.eastColumn),
+          )
+          case (final west?, final east?)
+          when formation.dancersInRow(band.topRow).length == 2 &&
+              formation.dancersInRow(band.bottomRow).length == 2)
+        (west: west, east: east)
+      else
+        null,
+  ];
+  // The number standing on the west line, from the hands fours that hold one
+  // couple of each.
+  CoupleNumber? westNumber;
+  for (final four in lined) {
+    if (four == null) continue;
+    final west = numbers[four.west]!;
+    if (west == numbers[four.east]) continue;
+    if (westNumber != null && westNumber != west) return null;
+    westNumber = west;
+  }
+  if (westNumber == null) return null;
+
+  final turned = <int, CoupleNumber>{};
+  void walkIn(Iterable<({int west, int east})?> inward, CoupleNumber end) {
+    for (final four in inward) {
+      if (four == null) return;
+      final west = numbers[four.west]!;
+      // Only the number that runs off this end piles up there.
+      if (west != numbers[four.east] || west == end) return;
+      turned[westNumber == west ? four.east : four.west] = end;
+    }
+  }
+
+  walkIn(lined, formation.type.topEndNumber);
+  walkIn(lined.reversed, formation.type.bottomEndNumber);
+  if (turned.isEmpty) return null;
+  return formation.withUpdates({
+    for (final MapEntry(:key, :value) in formation.dancers.entries)
+      if (turned[key.coupleIndex] case final number?)
+        key: value.copyWith(number: number),
+  });
+}
 
 /// The one couple with **both** partners in [row], or `null` when there is no
 /// such couple or more than one.

@@ -38,9 +38,11 @@ Future<core.Dance> _danced(String id) async {
 }
 
 void main() {
-  test('Happy Jew Queer (#18425) compiles as a plain pass, only the end '
-      'couples\' numbers off (Hudson, 2026-12-22)', () async {
-    final run = await _run(_record('18425'), '18425');
+  test('Happy Jew Queer (#18425) compiles with the end couples\' numbers '
+      'right: the couple round each end takes its line\'s number', () async {
+    final run = await withExactEnds(
+      () => _run(_record('18425'), '18425'),
+    ).result;
 
     expect(run.outcome, DanceOutcome.compiled, reason: '$run');
     expect(_noEndWarning(run), isTrue, reason: '$run');
@@ -62,8 +64,11 @@ void main() {
     expect(_noEndWarning(run), isTrue, reason: '$run');
   });
 
-  test('Three of a Kind (#13706) compiles', () async {
-    final run = await _run(_record('13706'), '13706');
+  test('Three of a Kind (#13706) compiles with the end couples\' numbers '
+      'right', () async {
+    final run = await withExactEnds(
+      () => _run(_record('13706'), '13706'),
+    ).result;
 
     expect(run.outcome, DanceOutcome.compiled, reason: '$run');
     expect(_noEndWarning(run), isTrue, reason: '$run');

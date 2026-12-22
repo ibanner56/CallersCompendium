@@ -168,6 +168,12 @@ behind §3.5's equality rule.
                                any held progression is overtaken (given up, reported)
                              else, if a progression is held:
                                finishHeldProgression(...) once a whole couple is at an end
+                             then, if a progression is still held (this figure's own
+                               included), the set is Becket, and not inside
+                               withEndNumbersAsDanced (step 16):
+                               becketCouplesRoundTheEnds(...) -- a couple that has gone
+                               round an end in the lines takes its new line's number;
+                               the hold itself is left as it was (fundamentals §10.2.5)
                              if flagged, progressions += progressionCount (counted where flagged, held or not; a flagged diagonal slice or diagonal right_left_through counts two)
                         c. Err  -> if the error names a dancer of a pair alone at an end who
                                    stood still while others moved, and who stood out of
@@ -258,6 +264,15 @@ behind §3.5's equality rule.
                       raises a shadowPhaseRetry warning (fundamentals §10.15). Step
                       13's own compile runs this step too, so a turn rounded there
                       with the shadows' grouping is tried before this step alone
+14a. numberless    <- on anything but Compiled, if a top-level figure names a
+                      neighbour set: steps 4-6 inside withNumberlessNeighbours,
+                      then inside it and withEarlierEndTrades, kept only if it
+                      Compiles (fundamentals §10.17)
+14b. first shadows <- on anything but Compiled, if a top-level figure names
+                      shadows: steps 4-6 inside withFirstShadows, alone, with
+                      withEarlierEndTrades, and, if a figure names a neighbour
+                      set, with withNumberlessNeighbours and with both, kept
+                      only if it Compiles (fundamentals §10.17)
 15. into centre    <- on anything but Compiled, if steps 1-14 turned a
                       diagonal pair to the corners (watchCornerTurns):
                       the dance compiled again (steps 1-15) with every
@@ -267,8 +282,18 @@ behind §3.5's equality rule.
                       Compiles, with a turnIntoCentre warning at the first;
                       step 13's own compile does not run this step
                       (fundamentals §8.5.6)
+16. numbers as danced <- on anything but Compiled, if a fold in steps 1-15 gave a
+                      Becket couple round an end its new line's number
+                      (watchRoundTheEnds): the dance compiled again (steps
+                      1-15) inside withEndNumbersAsDanced, where no fold does,
+                      kept only if it Compiles; no warning. When it does not,
+                      the result of steps 1-15 stands. The dances steps 13
+                      and 15 build do not take this step themselves
+                      (fundamentals §10.2.5)
    Steps 7 to 15 are skipped inside withoutWholeDanceRetries, which the
-   Caller's Box import uses to try every reading without them first.
+   Caller's Box import uses to try every reading without them first. Step
+   16 is not: it is what the compile was before the number rule, so it is
+   made wherever the rule is.
    Inside withSwinglineStapler, step 3's start is first taken through the
    dance's last swing, facing the starting line's way (Swing.staplerStart),
    when the dance ends with a swing (fundamentals §10.10).
@@ -327,14 +352,15 @@ exception: `FigureFold` does not run the end-effect retry (`fundamentals.md`
 side-line retry (§8.5.11), end crossing (§10.8),
 the Ring of Power (§10.9) or the earlier end trades last resort (§10.7), and follows the other
 last resorts (weaves sending the ends out, §8.5.14; faced-out ring figures, §10.11; neighbours back
-home, §10.12) only when their zones are set, and never makes the shadows' grouping retry (§10.15), so a
+home, §10.12) only when their zones are set, never makes the shadows' grouping retry (§10.15), and gives a
+Becket couple round an end its new number (§10.2.5) unless `withEndNumbersAsDanced` is set, so a
 dance that compiled only after a waiting pair traded places (an `endEffectSwap` warning), from
 an allemande's, shoulder round's or hey's short waves (an `allemandeWaveRetry` warning), from a
 centre swing ended with each pair in the other's place (a `spinOrbitRetry` warning), from a pass
 through out of short waves settled on the side lines (a `passThroughSettledRetry` warning), from
 the shadows' grouping a figure naming shadows can leave (a `shadowPhaseRetry` warning), or with end crossing, the Ring of
-Power or a weave, faced-out ring or neighbours-home last resort (which raise no warning), traces as refusing or
-mismatching where `compile` retried.
+Power or a weave, faced-out ring or neighbours-home last resort (which raise no warning), or with the numbers
+as danced (no warning either), traces as refusing or mismatching where `compile` retried.
 
 - **`servedRound` is read from the state the figure *started* in.** Only
   `slide_along_set` (and `slice`, which dances it) can tell the difference — it sets its own waiting-out state,
