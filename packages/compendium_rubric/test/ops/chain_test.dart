@@ -354,10 +354,75 @@ void main() {
       expect(moved.length, 6);
     });
 
-    test('waiting-out state itself is untouched by the chain', () {
+    // docs/taxonomy.md, the `chain` entry: the dancer who chains to a couple
+    // waiting out is the one waiting out afterwards (user-ruled 2026-12-22).
+    // The robins who trade on each diagonal, by where they stand in
+    // `setWithEndsOut`: the top waiting robin is on the west line and the
+    // bottom one on the east line.
+    for (final (dir, inFromTop, inFromBottom) in const [
+      (ChainDirection.leftDiagonal, 2, 3),
+      (ChainDirection.rightDiagonal, 1, 4),
+    ]) {
+      test('on a ${dir.name} chain the dancer who chains to a waiting couple '
+          'is waiting out, and the one she trades with is not', () {
+        final before = setWithEndsOut();
+        final top = waitingRobin(before, 0);
+        final bottom = waitingRobin(before, 5);
+        final toTop = waitingRobin(before, inFromTop);
+        final toBottom = waitingRobin(before, inFromBottom);
+        final after = applyOk(Chain(who: WhoSet.role2s, dir: dir), before);
+
+        // The trades are the ones the test reads the marks of.
+        expect(after.stateOf(toTop).position.row, 0);
+        expect(after.stateOf(toBottom).position.row, 5);
+        expect(after.stateOf(top).position.row, isNot(0));
+        expect(after.stateOf(bottom).position.row, isNot(5));
+
+        expect(after.stateOf(toTop).waitingOut, isTrue, reason: '$toTop');
+        expect(after.stateOf(toBottom).waitingOut, isTrue, reason: '$toBottom');
+        expect(after.stateOf(top).waitingOut, isFalse, reason: '$top');
+        expect(after.stateOf(bottom).waitingOut, isFalse, reason: '$bottom');
+        // So the end rows still wait out and the hands fours stand where
+        // they stood.
+        expect(waitingOutRows(after), [0, 5]);
+        expect(groupingsDownTheSet(after).map((g) => g.rows), [
+          [0],
+          [1, 2],
+          [3, 4],
+          [5],
+        ]);
+        // Nobody else's mark moves.
+        for (final id in before.dancers.keys) {
+          if ({top, bottom, toTop, toBottom}.contains(id)) continue;
+          expect(
+            after.stateOf(id).waitingOut,
+            before.stateOf(id).waitingOut,
+            reason: '$id',
+          );
+        }
+      });
+
+      test('a ${dir.name} chain with a waiting couple changes nobody\'s '
+          'number', () {
+        // The same ruling: being the one now waiting out "might not mean
+        // that their number changes".
+        final before = setWithEndsOut();
+        final after = applyOk(Chain(who: WhoSet.role2s, dir: dir), before);
+        for (final id in before.dancers.keys) {
+          expect(
+            after.stateOf(id).number,
+            before.stateOf(id).number,
+            reason: '$id',
+          );
+        }
+      });
+    }
+
+    test('a chain across leaves the waiting-out marks where they were', () {
+      // A waiting couple has one robin, so nobody trades with it across.
       final before = setWithEndsOut();
       final after = applyOk(
-        const Chain(who: WhoSet.role2s, dir: ChainDirection.leftDiagonal),
+        const Chain(who: WhoSet.role2s, dir: ChainDirection.across),
         before,
       );
       for (final id in before.dancers.keys) {
