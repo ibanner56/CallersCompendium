@@ -23,6 +23,12 @@ One row of the core's table is not a chapter: work on an issue (starting,
 stopping, finishing) routes to [CONTRIBUTING.md § Issue status](../../../CONTRIBUTING.md#issue-status),
 because human contributors follow the same steps.
 
+Two files here are not chapters and the core does not name them:
+[release-run.md](release-run.md) and [release-gates.md](release-gates.md) are
+the procedures behind the `/cut-release` and `/release-gate` skills
+(`.claude/skills/`). A skill loads its file when the maintainer types the
+command; the [releasing](releasing.md) chapter points to both.
+
 Path-scoped instructions live in [`.github/instructions/`](../../../.github/instructions/).
 Those attach automatically to sessions touching the matching paths, so a session
 that never opens `packages/compendium_core/lib/src/privacy/` never pays for the
