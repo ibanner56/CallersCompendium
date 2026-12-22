@@ -182,10 +182,11 @@ Safety) were rejected as the primary vocabulary because they classify
 *collection*, and Apple defines collection as transmission: "'Collect' refers to
 transmitting data off the device in a way that allows you and/or your
 third-party partners to access it for a period longer than what is necessary to
-service the transmitted request in real time." Nothing leaves the device today,
-so every field would be tagged "Not collected" — one constant value across the
-whole catalogue. Worth revisiting as an *additional* column if sync ships, at
-which point the catalogue and the store declarations become one artefact.
+service the transmitted request in real time." When this was chosen (#779) nothing
+left the device, so every field would have been tagged "Not collected" — one
+constant value across the whole catalogue. Device Sync has shipped since, so that reason no longer holds for the fields it
+sends. The catalogue has no store column; the store declarations are in
+[`store-submission/listing-copy.md`](store-submission/listing-copy.md).
 
 **GDPR Art. 4(1) / Art. 9** was rejected as the primary vocabulary because it
 collapses to two values, and every field we care about lands in the same one.

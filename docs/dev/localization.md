@@ -71,7 +71,7 @@ maps those to localized ARB strings via `data/import_error_labels.dart`
 same "lives under `data/` but imports `AppLocalizations`" pattern as
 `online_search_labels.dart`). Opaque lower-layer/server messages (ContraDB batch
 errors, `record.error?.message`) map to a **generic** localized string and are
-kept only for `kDebugMode` logging — never surfaced (CWE-209). The six
+kept only for `kDebugMode` logging — never surfaced (CWE-209). The
 `backup_document.dart` `ArchiveError(message:)` literals are internal diagnostics
 that are never shown, so they carry an inline `// i18n-ignore` and the file left
 the allow-list. As a result the allow-list is now **empty** — only the
@@ -91,13 +91,12 @@ knowingly and visibly exempted.
 **File-dialog filter names reach the data layer through `FileDialogLabels`.**
 The native open/save dialogs are opened from `data/`, which has no
 `BuildContext` and is reached through zero-argument test seams, so the filter
-names (`backupJsonTypeGroup`, `importJsonTypeGroup`, `importUsrTypeGroup`,
-`crashLogTypeGroup`, `macosUpdateTypeGroup`, `recognitionImageTypeGroup`)
-cannot be resolved where they are built. The root `MaterialApp.builder` binds the active `AppLocalizations` to
-`FileDialogLabels` on every build; until one is bound (unit tests) the English
-strings are used. The `fileDialogType*` keys are ordinary ARB keys. The JSON
-bundle filter's `JSON` label and the upper-cased extension label are format
-names, not prose, and stay literals.
+names (in functions such as `backupJsonTypeGroup` and `importUsrTypeGroup`)
+cannot be resolved where they are built. The root `MaterialApp.builder` binds
+the active `AppLocalizations` to `FileDialogLabels` on every build; until one is bound (unit tests) the English
+strings are used. The `fileDialogType*` keys are ordinary ARB keys. Labels
+that are only a format name (`JSON`, `CSV`, `TXT, MD`, `iCalendar`, or the
+upper-cased extension) are not prose, and stay literals.
 
 ## How it's wired
 
@@ -402,9 +401,10 @@ You do **not** need to write code to translate the app.
    `app/lib/l10n/app_<locale>.arb`. The **filename** uses gen-l10n's underscore
    notation: a bare language code (`app_fr.arb`, `app_ja.arb`), a
    language+region (`app_pt_BR.arb`), or a language+script (`app_zh_Hant.arb` —
-   `Hant`/`Hans` are *scripts*, not regions). The equivalent **BCP-47 tag** used
-   everywhere else (the `@@locale` value, platform metadata, the in-app selector)
-   is the same subtags joined with a hyphen: `pt-BR`, `zh-Hant`.
+   `Hant`/`Hans` are *scripts*, not regions). `@@locale` uses the same
+   underscore form (step 2). The equivalent **BCP-47 tag**, used by platform
+   metadata and the in-app selector, is the same subtags joined with a hyphen:
+   `pt-BR`, `zh-Hant`.
 2. **Set the file's `"@@locale"`** to the copied locale (e.g. `"pt_BR"` or
    `"zh_Hant"`). The template still carries `"en"`; leaving it unchanged makes
    gen-l10n see conflicting locale metadata and can misfile your translations.
@@ -583,10 +583,10 @@ of stale excuses.
 **Two known limitations, stated rather than hidden:**
 
 1. **A locale value byte-identical to English passes.** This is the
-   paste-English anti-pattern above, and it cannot be caught mechanically: 415
-   values in the current corpus are *legitimately* identical to their English
-   source (`appTitle`, `commonOk`, `Formation` in Danish and German, `September`
-   in three languages), so an identical-to-English rule would need a
+   paste-English anti-pattern above, and it cannot be caught mechanically:
+   several hundred values are *legitimately* identical to their English source
+   (`appTitle`, `commonOk`, `Formation` in Danish, German and French,
+   `September` in three languages), so an identical-to-English rule would need a
    several-hundred-entry allowlist on day one. The mitigation is the failure
    annotation, which names this as the wrong fix and explains why — that
    annotation is what a contributor reads at the moment they decide how to go
@@ -597,9 +597,9 @@ of stale excuses.
    Delete the keys you haven't translated yet (see step 3) and the ratchet
    measures your language honestly.
 
-Both limitations are asserted as tests in
-`tools/ci/test_check_arb_translation_coverage.py`, so they stay documented
-properties rather than becoming surprises.
+The first is asserted as a test in
+`tools/ci/test_check_arb_translation_coverage.py`, so it stays a documented
+property rather than becoming a surprise. The second follows from it.
 
 ### The quote-style ratchet: straight quotes in English
 

@@ -10,12 +10,12 @@ rule and want the shape of the failure it should prevent.
 
 ## #842: suppressed findings accumulate every round
 
-Seven of eight review rounds contained a `Suppressed comments` block (twelve of
+Seven of eight review rounds contained a `Suppressed comments` block (sixteen of
 nineteen total findings were suppressed), and only round 1 did not. Checking
 once after round 1 would have concluded the pattern did not apply.
 
-The inline comment count held at 4 (2 findings + 2 author replies) through all
-eight rounds while nineteen findings accumulated: `GET /pulls/<N>/comments`,
+The inline comment count held at 4 (2 findings + 2 author replies) through
+round 7 while sixteen findings accumulated: `GET /pulls/<N>/comments`,
 thread state, and unresolved count are all blind to suppressed findings by
 construction. The review **body** is their only surface.
 
@@ -169,7 +169,7 @@ of 557 files" is a count, and the sync's new test file made the 557 into 558.
 
 Rendering SUBSTITUTES rather than validates, so an invalid figure param renders
 literally and every test still passes. Seven `meanwhile` fixtures went stale
-when #697 split `orbit` into a first-class move, unnoticed for days until #745
+when #697 split `orbit` into a first-class move, unnoticed for a day until #745
 fixed them by hand.
 
 `packages/compendium_core/tool/check_fixture_validity.dart` now guards it, run

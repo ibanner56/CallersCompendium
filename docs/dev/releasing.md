@@ -9,19 +9,18 @@ This is the operator runbook for cutting a desktop release. It documents the
 > the App Privacy / Data safety / content-rating forms — lives in
 > [`store-submission/`](store-submission/README.md).
 
-> **Scope of this wave.** The **Linux** (`tar.gz`/AppImage) artifacts are
-> **UNSIGNED**. Windows
-> (installer/`zip`) artifacts use Azure Trusted Signing when the five
-> `AZURE_*` repository variables are configured; otherwise Windows users bypass
-> the SmartScreen prompt manually ("More info → Run anyway"). **macOS is the
-> desktop exception:** the release pipeline **Developer ID-signs and notarizes**
-> the `.app`/`.dmg`/`.zip` (hardened runtime + `notarytool` + stapled ticket)
-> once the maintainer adds the Apple secrets — see
-> [macOS (Developer ID signed + notarized)](#macos-developer-id-signed--notarized).
-> Until those secrets exist the macOS leg stays a clean UNSIGNED build (users
-> bypass Gatekeeper with right-click → Open). **Android** likewise ships a
-> **self-signed** APK via a real upload keystore once its CI secrets are added —
-> see [Android (signed APK)](#android-signed-apk). See
+> **What is signed.** The **Linux** (`tar.gz`/AppImage) artifacts are
+> **UNSIGNED**. The others were signed in v1.0.0: **Windows**
+> (installer/`zip`) with Azure Trusted Signing, **macOS** (`.app`/`.dmg`/`.zip`)
+> with a Developer ID and **notarized** (hardened runtime + `notarytool` +
+> stapled ticket), and the **Android** APK **self-signed** with the upload
+> keystore. Each leg signs only while its credentials are configured. Without
+> them, Windows and macOS build unsigned (users bypass SmartScreen with "More
+> info → Run anyway", or Gatekeeper with right-click → Open), and Android
+> produces no artifact. See
+> [Windows (Azure Trusted Signing)](#windows-azure-trusted-signing),
+> [macOS (Developer ID signed + notarized)](#macos-developer-id-signed--notarized)
+> and [Android (signed APK)](#android-signed-apk), and
 > [ADR-002 §6](../adr/002-distribution-and-update-channels.md) for the full
 > per-platform signing table.
 
@@ -41,14 +40,14 @@ This is the operator runbook for cutting a desktop release. It documents the
 - [Software Bill of Materials (SBOM)](#software-bill-of-materials-sbom) — 93 lines
 - [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages) — 186 lines
 - [Signing the update manifest (Ed25519, issue #431)](#signing-the-update-manifest-ed25519-issue-431) — 141 lines
-- [Signing the published-collection catalog (Ed25519, issue #2161)](#signing-the-published-collection-catalog-ed25519-issue-2161) — 84 lines
-- [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages) — 81 lines
+- [Signing the published-collection catalog (Ed25519, issue #2161)](#signing-the-published-collection-catalog-ed25519-issue-2161) — 85 lines
+- [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages) — 80 lines
 - [Dry run (no release created)](#dry-run-no-release-created) — 48 lines
 - [Windows (Azure Trusted Signing)](#windows-azure-trusted-signing) — 71 lines
 - [macOS (Developer ID signed + notarized)](#macos-developer-id-signed--notarized) — 85 lines
 - [Android (signed APK)](#android-signed-apk) — 281 lines
-- [iOS (TestFlight via App Store Connect API)](#ios-testflight-via-app-store-connect-api) — 132 lines
-- [Packaging tooling notes](#packaging-tooling-notes) — 102 lines
+- [iOS (TestFlight via App Store Connect API)](#ios-testflight-via-app-store-connect-api) — 136 lines
+- [Packaging tooling notes](#packaging-tooling-notes) — 109 lines
 - [Pinned native dependencies](#pinned-native-dependencies) — 83 lines
 - [Transient download failures in CI and release builds](#transient-download-failures-in-ci-and-release-builds) — 45 lines
 <!-- /section-index -->
@@ -106,9 +105,9 @@ asset / `SHA256SUMS` / channel-manifest entry.
 **Android** now builds a **signed universal APK** in the release pipeline (a real
 `release` signingConfig in `app/android/app/build.gradle.kts` + the workflow's
 android build+sign+stage leg, see [Android (signed APK)](#android-signed-apk)
-below). The only remaining maintainer step is generating the upload keystore and
-adding the four CI secrets; until those exist the android leg is a clean no-op
-and produces no Android artifact.
+below). It needs the upload keystore and the four CI secrets, which are
+configured (v1.0.0 shipped the APK); without them the android leg is a clean
+no-op and produces no Android artifact.
 
 ## Safety model
 
@@ -342,10 +341,10 @@ and produces no Android artifact.
 
      The taxonomy **constant** migrates nothing — nothing reads
      `contraTaxonomyVersion` at runtime — but the change it records usually
-     ships with a one-time pass that does. Several taxonomy changes rewrote
-     stored figures on first launch (v26, v28, v33, v34, v35) and others only
-     rebuilt the search index (v27, v30, v32, v37, v38), each gated by its own
-     `'__…_done__'` marker rather than by either version. So describe what
+     ships with a one-time pass that does. Some taxonomy changes rewrote
+     stored figures on first launch and others only rebuilt the search
+     index, each gated by its own `'__…_done__'` marker rather than by
+     either version. So describe what
      changed about recognition or canonical form, **and** describe every
      one-time pass the release runs over stored figures or text: what it
      rewrites, and whether it changes the user's data or only the search
@@ -412,7 +411,7 @@ and produces no Android artifact.
    auto-merge on a release-preparation PR; merge it once every check on its head
    is green ([merging.md](agents/merging.md#merging-as-an-agent)). If the check
    fails, fix the title by editing it, then push a commit to the branch (merging
-   `main` into it is one) and clear the gates again on the new head. Editing
+   the PR's base branch into it is one) and clear the gates again on the new head. Editing
    starts a new run that passes, but the failed run stays among the head's
    check runs, and `check_pr_review_gates.py ci` keeps failing on it until the
    head changes (the per-suite listing described under
@@ -748,19 +747,19 @@ review; the review itself is.
 ### One-time setup (maintainer)
 
 - **Protect the lines** like `main`: no deletion, no force push, changes by
-  squash-merged PR, the `Merge gate` check required. The repository ruleset
-  that protects `main` targets the default branch only. Match `release/X.Y`
-  but not a topic branch such as `release/prepare-v1.0.0`: a pattern like
-  `release/[0-9]*`, checked against both names before saving.
+  squash-merged PR, the `Merge gate` check required. Done: the `release lines`
+  repository ruleset does this.
+  Its pattern is `release/[0-9]*`, which leaves out topic branches such as
+  `release/prepare-v1.0.0`. The ruleset that protects `main` targets the
+  default branch only.
 - **Environments.** Add the same pattern to the deployment branches of
   `release-signing`, `release-server` and `release-manifest`, beside `main` and
   `v*`, or a recovery dispatched from a line is refused.
-- Cut `release/1.0` at `v1.0.0`, the first stable, which predates the lines,
-  and cherry-pick the pipeline change that introduced them onto it with
-  `git cherry-pick -x <its commit on main>`, so later releases see it as
-  carried. Until
-  `release/1.0` exists, `meta` refuses every `1.0` release but a beta,
-  a recovery of `v1.0.0` included.
+- **Cut `release/1.0`** at `v1.0.0`, the first stable, which predates the
+  lines. Done.
+  The pipeline change that introduced the lines (#3189) was then cherry-picked
+  onto it in #3198 with `git cherry-pick -x`, so later releases see it as
+  carried.
 
 ## Release cadence
 
@@ -842,9 +841,9 @@ reviewers** (it is the approval gate). Under **Deployment branches and tags**,
 allow exactly the tag rule `v*` (tag pushes), the branch `main` and the
 `release/X.Y` lines ([Release lines](#release-lines) gives the pattern): an
 [existing-tag recovery](#recovering-a-failed-existing-tag-run) is dispatched
-from one of them, so without them the recovery's deploy, mobile and manifest
-jobs are refused. No other branch can reach the key. Unlike the signing legs, a missing value
-fails the job rather than skipping it.
+from one of them, so without them the recovery's deploy job is refused, and the
+manifest job that waits on it never runs. No other branch can reach the key.
+Unlike the signing legs, a missing value fails the job rather than skipping it.
 
 | Kind | Name | Value |
 |------|------|-------|
@@ -951,8 +950,8 @@ supply chain with signed provenance.
   against the same lockfile and MSVC manifest diff cleanly.
 - **Where it lands.** It's uploaded as a release asset, its checksum is included
   in `SHA256SUMS`, and it is **cryptographically attested** with
-  `actions/attest-sbom` (keyless GitHub OIDC — same trust model as the build
-  provenance), bound to the release binaries as subjects.
+  `actions/attest` with `sbom-path` (keyless GitHub OIDC — same trust model as
+  the build provenance), bound to the release binaries as subjects.
 
 Generate + test it locally:
 
@@ -1016,15 +1015,15 @@ https://callerscompendium.com/stable.json
 https://callerscompendium.com/beta.json
 ```
 
-Builds before 0.6.0-beta request `https://ibanner56.github.io/CallersCompendium/…`
-instead, which only works while Pages "Enforce HTTPS" is on: with it off, Pages
-301s to `http://callerscompendium.com/…` and those clients refuse the non-https
+Builds up to and including 0.6.0-beta request
+`https://ibanner56.github.io/CallersCompendium/…` instead, which only works
+while Pages "Enforce HTTPS" is on: with it off, Pages 301s to `http://callerscompendium.com/…` and those clients refuse the non-https
 hop and silently report no update.
 
 On every real tagged release the `pages` job publishes the selected manifests
 to those URLs. The channel advances only after verification and public release (it is not
 ordered against the mobile store uploads (TestFlight / Google Play), which run independently after
-`verify`): the job needs `verify`, waits behind the `release-manifest` approval (granted after
+`deploy_server`): the job needs `verify` and `deploy_server`, waits behind the `release-manifest` approval (granted after
 the draft is published), and fails closed unless the release is public and its
 manifests download anonymously. It then downloads the `channel-manifests`
 artifact (the exact signed `stable.json` / `beta.json` files that `publish_draft`
@@ -1170,8 +1169,8 @@ the `pages` job in `release.yml` (defence in depth).
 
 The gate has no `push: branches: [gh-pages]` trigger because GitHub Actions evaluates
 push-triggered workflows from the workflow files on the pushed branch — and
-`publish_pages_site.sh` preserves only `.git`, `.nojekyll`, `*.json`, and `*.json.sig`
-on `gh-pages`, so `.github/` is absent and a push trigger would never fire.
+`publish_pages_site.sh` preserves only `.git`, `.nojekyll`, `CNAME`, `*.json`, and
+`*.json.sig` on `gh-pages`, so `.github/` is absent and a push trigger would never fire.
 
 Run it manually at any time:
 
@@ -1383,8 +1382,9 @@ trust the key Analect is signing with:
    Analect keeps signing with the current key, so every install still verifies.
 3. **Wait until that release is widespread.** Installs that predate it trust
    only the old key and will reject the catalog after step 4 until they update.
-   They see "Published collections could not be verified… update the app" on
-   the **Published collections** screen; only builds that contain #2161 say so,
+   They see "Couldn't verify the published collections, so nothing was loaded.
+   If this keeps happening, update the app." on the **Published collections**
+   screen; only builds that contain #2161 say so,
    and older ones say "temporarily unavailable".
 4. **Switch Analect's signer** in one Analect change: replace the
    `ANALECT_SIGNING_KEY_B64` secret with the next private key, **base64
@@ -1437,9 +1437,8 @@ manual dispatch.
 
 Guides are **pre-rendered** because `.nojekyll` (which makes the JSON manifests
 serve verbatim) also stops Jekyll rendering Markdown for us. The renderer is
-stdlib-only — the Pages job has no `pip install` step — escapes all content, and
-allow-lists link targets, so the site stays dependency-free. Its output is never
-committed; a broken cross-link, `#anchor`, or repo-path link fails the build,
+stdlib-only, escapes all content, and allow-lists link targets, so the site
+stays dependency-free. Its output is never committed; a broken cross-link, `#anchor`, or repo-path link fails the build,
 and the same check runs on every PR via `docs-bundle-check.yml`.
 
 The site publisher is the **mirror image** of the manifest publisher: it starts
@@ -1636,7 +1635,7 @@ Store) path: a **Developer ID Application** certificate + Apple's **`notarytool`
 >
 > **Gated exactly like Android:** the `Determine macOS signing availability`
 > step sets `signing=configured` **only** when the full cert set **and** all
-> three notarytool credentials are present. Until then `signing=missing` and the
+> three notarytool credentials are present. Otherwise `signing=missing` and the
 > macOS leg builds the **UNSIGNED** `zip` + `dmg` (the same
 > [installer disk image](#macos-installer-disk-image), unsigned) — so the leg
 > never fails for want of the secrets and never produces a half-signed artifact.
@@ -1698,8 +1697,8 @@ tag; omit any and the macOS leg stays a clean **unsigned** build:
 | `APPLE_API_ISSUER_ID` | The API key **Issuer ID** |
 
 The secrets are passed via step `env:` (never interpolated into a `run:` line)
-and are only available to the canonical repo's tag-triggered run — not to forks
-or PRs.
+and are only available to the canonical repo's release runs (a tag push or a
+manual dispatch) — not to forks or PRs.
 
 ## Android (signed APK)
 
@@ -1742,12 +1741,10 @@ the canonical Flutter `key.properties` pattern in `app/android/app/build.gradle.
 > debug-signed. Debug builds (`flutter run`, `--debug`) and `flutter test` do
 > not require a keystore and are unaffected.
 >
-> **The only remaining maintainer action** is generating the upload keystore and
-> adding the four CI secrets below. Until those secrets exist the android leg is
-> a **clean no-op** — it logs "Android signing secrets not configured; skipping
-> Android release artifact", stages no APK, and still succeeds — so merging this
-> job never changes the current release output and never publishes a
-> debug-signed APK.
+> The upload keystore and the four CI secrets below are configured. Without the
+> secrets the android leg is a **clean no-op** — it logs "Android signing secrets
+> not configured; skipping Android release artifact", stages no APK, and still
+> succeeds — so it never publishes a debug-signed APK.
 
 ### Deterministic Android `versionCode`
 
@@ -1770,13 +1767,15 @@ Flutter's generated `versionCode`.
 
 ### Toolchain: build on JDK 21
 
-Build the signed release APK with **JDK 21**, not JDK 17. AGP 9.3.x's bundled
-Android Lint (IntelliJ `intellij-core` 32.3.x) ships a `JavaDocParser` that calls
-the JDK 21 API `java.util.List.removeLast()` (JEP 431, `SequencedCollection`) but is
-compiled to Java 8 bytecode, so the release-only `lintVitalAnalyzeRelease` gate
-throws `NoSuchMethodError` on **JDK < 21** while analyzing a dependency's inline
-Javadoc (e.g. the `file_selector_android` plugin) — which fails `flutter build apk
---release`. Running Gradle on JDK 21 lets release lint run to completion.
+Build the signed release APK with **JDK 21**, not JDK 17. The failure was found
+on AGP 9.3.x (`app/android/settings.gradle.kts` pins a later version now). Its
+bundled Android Lint (IntelliJ `intellij-core` 32.3.x) ships a `JavaDocParser`
+that calls the JDK 21 API `java.util.List.removeLast()` (JEP 431,
+`SequencedCollection`) but is compiled to Java 8 bytecode, so the release-only
+`lintVitalAnalyzeRelease` gate throws `NoSuchMethodError` on **JDK < 21** while
+analyzing a dependency's inline Javadoc (e.g. the `file_selector_android`
+plugin) — which fails `flutter build apk --release`. Running Gradle on JDK 21
+lets release lint run to completion.
 
 The release workflow's android leg pins JDK 21 for exactly this reason, so a
 maintainer building a signed release APK **locally** must likewise run on JDK 21
@@ -1865,8 +1864,8 @@ The workflow decodes `ANDROID_KEYSTORE_BASE64` to
 `storeFile=callerscompendium-upload.jks` at build time; both are gitignored and
 are never uploaded as artifacts (only the APK is staged). The secrets are passed
 via step `env:` (never interpolated into a `run:` line) so they can't leak into
-logs, and they are only available to the canonical repo's tag-triggered run — not
-to forks or PRs.
+logs, and they are only available to the canonical repo's release runs (a tag
+push or a manual dispatch) — not to forks or PRs.
 
 ### Upload to Google Play
 
@@ -2025,9 +2024,12 @@ signing identities. The App Store Connect API key is used for TestFlight upload
 only and must have the **App Manager** role.
 
 The Apple bundle identifier is `org.callerscompendium.compendiumApp` (unified
-across platforms; `app/ios/Runner.xcodeproj`, `CODE_SIGN_STYLE = Automatic`). No
-entitlements/capabilities are declared and none are needed. The App Store Connect
-app record (SKU `CallersCompendiumApp`) already exists.
+across platforms; `app/ios/Runner.xcodeproj`, `CODE_SIGN_STYLE = Automatic`). The
+app and its Share Extension each declare one entitlement, the App Group
+`group.org.callerscompendium.compendiumApp` (`Runner.entitlements`,
+`ShareExtension.entitlements`), so both App IDs and both provisioning profiles
+need the App Groups capability. The App Store Connect app record (SKU
+`CallersCompendiumApp`) already exists.
 
 The generated `ExportOptions.plist` uses `method = app-store`, `signingStyle =
 manual`, the team ID, and a profile UUID for each bundle ID. `DEVELOPMENT_TEAM`
@@ -2112,7 +2114,8 @@ profiles are iOS-only.
 | `APPLE_SHAREEXT_DISTRIBUTION_PROFILE` | App Store provisioning profile for the Share Extension, base64 `.mobileprovision` |
 
 The secrets are passed via step `env:` (never interpolated into a `run:` line) and
-are only available to the canonical repo's tag-triggered run — not to forks or PRs.
+are only available to the canonical repo's release runs (a tag push or a manual
+dispatch) — not to forks or PRs.
 
 ## Packaging tooling notes
 
@@ -2121,14 +2124,16 @@ contract and `SHA256SUMS`, using only free tooling available on GitHub-hosted
 runners:
 
 - **Linux tar.gz** — `tar` over the release bundle, plus the launcher
-  `org.callerscompendium.compendiumApp.desktop` and its icon
-  (`compendium_app.png`) at the top of the extracted folder. The step fails if
-  either, or the bundle's own `data/compendium_app.png`, is missing from the
-  archive.
+  `org.callerscompendium.compendiumApp.desktop`, its icon
+  (`compendium_app.png`) and the `.ccshare` file type
+  (`org.callerscompendium.compendiumApp.xml`) at the top of the extracted
+  folder. The step fails if any of them, or the bundle's own
+  `data/compendium_app.png`, is missing from the archive.
 - **Linux AppImage** — `appimagetool` (pinned to `1.9.1`, checksum-verified)
   with a pinned runtime (`type2-runtime` `20251108`) over the committed AppDir
   recipe in `packaging/linux/` (`AppRun`,
-  `org.callerscompendium.compendiumApp.desktop`, `icon.png`). Runs with
+  `org.callerscompendium.compendiumApp.desktop`,
+  `org.callerscompendium.compendiumApp.xml`, `icon.png`). Runs with
   `APPIMAGE_EXTRACT_AND_RUN=1` so no FUSE is required on CI; the build
   container has none.
 - **Linux launcher and window identity** — the `.desktop` file is named after
@@ -2140,8 +2145,13 @@ runners:
   installed into the bundle as `data/compendium_app.png` by the CMake build and
   loaded by `app/linux/runner/my_application.cc`.
   `tools/release/test_linux_desktop_integration.py` checks that these agree.
-  The launcher declares no file types (`MimeType=`) and its `Exec=` takes no
-  files: the running app has no way to receive a file from a second launch.
+- **Linux `.ccshare` file type** — the launcher names it
+  (`MimeType=application/x-callerscompendium-share`) and takes the opened file
+  (`Exec=compendium_app %f`), and `org.callerscompendium.compendiumApp.xml`
+  defines it. Neither download registers it; that is up to the user or an
+  AppImage integration tool ([installation guide](../user/installation.md)).
+  Opening a file starts a new process: the running app has no way to receive one
+  from a second launch.
 - **macOS zip/dmg** — `ditto` for the zip; the `.dmg` is built by
   `packaging/macos/build_dmg.sh` with `dmgbuild` — see
   [macOS installer disk image](#macos-installer-disk-image). When the Apple

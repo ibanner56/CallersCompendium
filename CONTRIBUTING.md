@@ -354,12 +354,13 @@ The invariant is load-bearing: `repositories.dart` performs a deliberate hard
 `DELETE` to clear the rebuild marker and justifies that design choice in a
 comment by asserting that every raw read already filters deleted rows. A future
 unfiltered read would silently falsify that justification too — the dependency
-exists only in a comment, and the two locations are ninety lines apart.
+exists only in a comment, and the reads it depends on are spread across the
+file.
 
 The ratchet handles Dart adjacent-string concatenation, so a read split across
 two lines is also checked. The hard `DELETE` (which has no `deleted_at IS NULL`
-and is intentionally correct) is excluded by name in the script rather than by
-narrowing the detection pattern.
+and is intentionally correct) never matches, because the pattern requires
+`SELECT`; the script records it by name in `_NOTED_EXCEPTIONS`.
 
 ### Caught errors must reach the diagnostic log (or say why not)
 
@@ -655,7 +656,6 @@ fvm flutter run                 # default device (prompts if several)
 fvm flutter run -d macos        # macOS desktop
 fvm flutter run -d windows      # Windows desktop
 fvm flutter run -d linux        # Linux desktop
-fvm flutter run -d chrome       # quick web preview (not a shipping target)
 fvm flutter run -d <android-id> # Android device/emulator (see `flutter devices`)
 fvm flutter run -d <ios-id>     # iOS simulator/device (macOS host only)
 ```
