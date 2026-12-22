@@ -166,6 +166,9 @@ importer may skip the graphics themselves". ADR-009 D1 says an ECDDB record
 information. Under this record a text diagram is kept, in its place. An
 embedded image still has nowhere to go. *The maintainer decided* (question
 5 in §9) that an importer skips it and records an import gap on the dance.
+That is an exception to ADR-009 D1: the picture is lost, and the gap says
+so. The app has no dance-level import gap today (`importGap` marks a custom
+figure), so where this one is kept is for the importer's design.
 
 ### 3.2 Two places (M3)
 
@@ -246,8 +249,8 @@ choreography; the diagram text is a view the caller may then edit by hand.
 The app does not parse a diagram back into figures and does not keep the
 two in step. Rejected: reading the notation as an import format for
 figures, which would make it a second figure grammar beside ADR-006's.
-*The maintainer decided* (question 4 in §9) that the app does not say when
-figures changed after the text was generated.
+*The maintainer decided* (question 4 in §9) that the first change does not
+say when figures changed after the text was generated.
 
 Generation writes abbreviations into callers' libraries, so it fixes the
 syntax it uses. *The maintainer decided* (questions 1 and 3 in §9) that it
@@ -351,13 +354,20 @@ repository separate from this project. It defines the markup language and
 offers compilers in several common languages, Dart among them, that people
 can copy into their own projects.
 
+George Williams and the Take a Dance team are consulted before generation
+ships. Whether and when to contact them is the maintainer's to decide, and
+nothing here authorizes anyone else to.
+
 What follows from that is the author's proposal:
 
+- **What a compiler does.** It parses the text and draws it as SVG, so one
+  of them is the reference renderer question 3 asked about.
 - **Its own licence.** This project is AGPL-3.0-only, so a compiler copied
   from here would bring those terms with it. For people to copy one freely,
-  the new repository needs a permissive licence, and its Dart compiler is
-  written there and copied into this app, not the other way round. Which
-  licence is the maintainer's choice, made when the repository is created.
+  the new repository needs a permissive licence. The simplest order is to
+  write the Dart compiler there and copy it into this app with its licence
+  notice, as CONTRIBUTING.md asks for ported code. Which licence is the
+  maintainer's choice, made when the repository is created.
 - **One set of examples for every compiler.** The repository holds sample
   texts with their expected parse, and each compiler is tested against
   them. Without that, compilers in several languages drift apart.
@@ -492,10 +502,10 @@ Rejected:
 - The diagram text of a dance can disagree with its figures (§3.5), and
   generated wording stays in the dialect it was generated in (§3.2).
 - A notation is only useful to others if it is specified outside this
-  repository and has compilers they can use. Both are planned (§4.1) and
+  repository and has compilers they can use. Both are intended (§4.1) and
   neither exists. Until then this is an app feature with an aspiration.
-- Generation waits on that work and on other people's replies. The first
-  change does not.
+- Generation waits on a draft specification and the consultation, so on
+  other people's replies. The first change does not.
 - Crib abbreviations are a convention dancers have to learn. The quoted
   fallback keeps a generated crib readable to those who have not.
 - Monospace text does not reflow. At large text sizes a wide picture
@@ -514,16 +524,21 @@ Rejected:
 
 ## 9. Questions, and the maintainer's answers
 
-The maintainer answered questions 1 to 5 on 22 December 2026.
+The maintainer answered questions 1 to 5 on 22 December 2026. Each
+question is given with what the author recommended, which is what a plain
+"yes" agrees to.
 
 | Question | Answer |
 | --- | --- |
-| 1. **Scope of the first change.** Ship both storage places and monospace display first, generation after question 3's consultation, and leave the drawn crib to a later record? | Yes. |
-| 2. **Storage.** A new text column and top-level key for a dance's diagram text (§5.1), and a reserved structural move with no beats for a diagram line, accepting that a build without the feature shows it as one word (§5.2)? | Yes. |
-| 3. **The notation outside the app.** Publish the specification and a reference renderer separately, and consult George Williams and the Take a Dance team before generation ships? | Yes: "we'll likely want this in a repo separate from this project, defining the markup language and offering compilers in several common languages" (and Dart) "that folks can copy from in their own projects." See §4.1. |
-| 4. **Generated text going stale.** Should the app note that a dance's figures changed after its diagram text was generated? | No. |
-| 5. **An embedded image on import.** Skip it and record an import gap on the dance (§3.1)? | Yes. ADR-006's reading of position diagrams is amended to match when this is implemented. |
+| 1. **Scope of the first change.** Ship both storage places and monospace display first, generation after question 3's consultation, and leave the drawn crib to a later record? Recommended: yes. | "Yes." |
+| 2. **Storage.** A new text column and top-level key for a dance's diagram text (§5.1), and a reserved structural move with no beats for a diagram line, accepting that a build without the feature shows it as one word (§5.2)? Recommended: yes to both. | "Yes." |
+| 3. **The notation outside the app.** Publish the specification and a reference renderer separately, and consult George Williams and the Take a Dance team before generation ships? Recommended: yes; whether and when to contact them is the maintainer's to decide. | "Yes, we'll likely want this in a repo separate from this project, defining the markup language and offering compilers in several common languages" (and Dart) "that folks can copy from in their own projects." See §4.1. |
+| 4. **Generated text going stale.** Should the app note that a dance's figures changed after its diagram text was generated? That needs one more stored value. Recommended: no for the first change. | "No." |
+| 5. **An embedded image on import.** ADR-009 D1 allows no import loss, and this record has nowhere to keep an image (§3.1). Skip it and record an import gap on the dance, or hold the import design until images have a home? Recommended: the recorded gap, and amending ADR-006's reading of position diagrams to match when this is implemented. | "Yes", to the recommendation. |
 | 6. **The name.** "Crib text" is a working name. Scottish dancers also use "crib" for written instructions in words. | Open. |
+
+Question 5's answer also needs a note in ADR-009 D1, which it makes an
+exception to. The author proposes adding it with the ADR-006 amendment.
 
 **What the name holds up.** Only the separate repository and generation,
 which writes the name into the version line. The first change uses the word
