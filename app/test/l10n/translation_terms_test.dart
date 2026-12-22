@@ -46,6 +46,9 @@ void main() {
           'callen / gecallt',
       RegExp(r'\bBeats?\b'): 'Schlag / Schläge',
       RegExp(r'Perform eines'): 'im Perform-Modus',
+      // The calling history is the "Calling-Verlauf"; an "Anruf" is a phone
+      // call, and an "Anrufverlauf" a phone's call log.
+      RegExp(r'[Aa]nruf'): 'Calling-Verlauf / gecallt',
     },
     'nl': {
       RegExp(r'\b[Uu]w?\b'): 'je / jouw',
@@ -165,6 +168,7 @@ void main() {
       'Der Ansageverlauf',
       '{actual} Beats',
       'Timer beim Perform eines einzelnen Tanzes anzeigen',
+      'Mehrfach genutzte Veranstaltungsorte im Anrufverlauf',
     ],
     'nl': [
       'Auteurs die u bij een dans vermeldt',
