@@ -645,7 +645,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String userFigureSwitchConfirmKeepsWording(String name) {
-    return 'Jede Verwendung einer Tänzergruppe, die $name nicht hat, behält stattdessen ihren Wortlaut.';
+    return 'Jede Verwendung einer Gruppe von Tanzenden, die $name nicht hat, behält stattdessen ihren Wortlaut.';
   }
 
   @override
@@ -6561,7 +6561,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get programsCallerHint => 'Haupt-Caller für die Veranstaltung';
 
   @override
-  String get programsDancerLevelLabel => 'Tänzerniveau';
+  String get programsDancerLevelLabel => 'Niveau der Tanzenden';
 
   @override
   String get programsDancerLevelHint => 'z. B. Alle willkommen, Erfahren';
@@ -6573,14 +6573,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get programsPayLabel => 'Gage';
 
   @override
-  String get programsPayHint => 'z. B. 250.00';
+  String get programsPayHint => 'z. B. 250,00';
 
   @override
   String get programsPayCurrencyLabel => 'Währung';
 
   @override
   String get programsPayInvalid =>
-      'Gib einen Betrag wie 250 oder 250.50 in dieser Währung ein.';
+      'Gib einen Betrag wie 250 oder 250,50 in dieser Währung ein.';
 
   @override
   String get programsAutoSavePausedNoTitle =>
@@ -10457,7 +10457,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get danceEditorMixerSubtitle =>
-      'Tänzer wechseln bei jedem Durchgang den Partner';
+      'Tanzende wechseln bei jedem Durchgang den Partner';
 
   @override
   String danceDetailSquareField(String field, String value) {
@@ -12833,7 +12833,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dialectEditorSectionMoveSubs => 'Bewegungsersetzungen';
 
   @override
-  String get dialectEditorSectionDancerSubs => 'Tänzerersetzungen';
+  String get dialectEditorSectionDancerSubs => 'Ersetzungen für Tanzende';
 
   @override
   String get dialectEditorSectionDiscouraged => 'Unerwünschte Begriffe';
@@ -12868,7 +12868,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dialectEditorDancerSubHint => 'Ersetzung';
 
   @override
-  String get dialectEditorAddDancerTerm => 'Tänzerbegriff hinzufügen…';
+  String get dialectEditorAddDancerTerm => 'Begriff für Tanzende hinzufügen…';
 
   @override
   String get dialectEditorDiscouragedHelp =>
@@ -13934,13 +13934,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get compoundParamKindDancers => 'Tänzer';
+  String get compoundParamKindDancers => 'Tanzende';
 
   @override
-  String get compoundParamKindDancerList => 'Tänzerliste';
+  String get compoundParamKindDancerList => 'Liste von Tanzenden';
 
   @override
-  String get compoundParamKindDancerPair => 'Tänzerpaar';
+  String get compoundParamKindDancerPair => 'Paar von Tanzenden';
 
   @override
   String get compoundParamKindHand => 'Hand';
@@ -15031,7 +15031,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get figureParamSearchDancersHint => 'Tänzer suchen';
+  String get figureParamSearchDancersHint => 'Tanzende suchen';
 
   @override
   String get exportAddToCalendar => 'Zum Kalender hinzufügen (.ics)';
@@ -15387,7 +15387,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get csvColumnBand => 'Band';
 
   @override
-  String get csvColumnDancerLevel => 'Tänzerniveau';
+  String get csvColumnDancerLevel => 'Niveau der Tanzenden';
 
   @override
   String get csvColumnPayAmount => 'Gage';

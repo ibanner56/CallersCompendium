@@ -124,6 +124,8 @@ void main() {
         'benutzerdefiniertes Feld',
       ),
       _Term(RegExp(r'\b[Tt]ypes?\b'), RegExp(r'Tanzart'), 'Typ'),
+      // The maintainer's choice, 2026-12-22: the gender-neutral word.
+      _Term(RegExp(r'\b[Dd]ancers?\b'), RegExp(r'[Tt]änzer'), 'Tanzende'),
     ],
     'da': [
       _Term(slot, RegExp(r'[Pp]lads(?!holder)'), 'slot', keys: notWordingSlot),
@@ -194,6 +196,7 @@ void main() {
       'Ausgewogene Aufstellungen',
       'Neues eigenes Feld',
       'Tanzart',
+      'Tänzerniveau',
     ],
     'da': ['Pladser', 'Danseform'],
     'fr': ['Emplacements', '1 étiquette', 'Copier dans vos figures'],
