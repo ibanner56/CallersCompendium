@@ -436,14 +436,14 @@ is no longer any code path that migrates from them.
   (existing rows get NULL); programs/slots do not feed the derived
   `dance_figures`/`dance_fts` indexes, so no derived rebuild is required.
 - v4 (2026-07-13): CC-parity dance difficulty (`docs/design/domain-model.md`
-  "CC parity backfill", ROADMAP 4b.1). Adds the nullable
+  "CC parity backfill", ROADMAP-archive 4b.1). Adds the nullable
   `dances.level` (ordered [DanceLevel], persisted by name) and
   `dances.mixed_level` (bool, defaults `false`) columns. Existing rows get
   `level` NULL / `mixed_level` false. `level`/`mixed_level` are dance-scalar
   metadata, not figure text, so they do not feed the derived
   `dance_figures`/`dance_fts` indexes and no derived rebuild is required.
 - v5 (2026-07-13): CC-parity composed/revised dates (`docs/design/
-  domain-model.md` "CC parity backfill", ROADMAP 4b.2). Adds the nullable
+  domain-model.md` "CC parity backfill", ROADMAP-archive 4b.2). Adds the nullable
   `dances.composed_on` and `dances.revised_on` columns, each holding a
   canonical partial-precision [PartialDate] string (`YYYY`/`YYYY-MM`/
   `YYYY-MM-DD`). Existing rows get NULL. These are author/bibliographic
@@ -451,13 +451,13 @@ is no longer any code path that migrates from them.
   `updated_at`), not figure text, so they do not feed the derived
   `dance_figures`/`dance_fts` indexes and no derived rebuild is required.
 - v6 (2026-07-13): CC-parity dance rating (`docs/design/domain-model.md`
-  "CC parity backfill", ROADMAP 4b.3). Adds the nullable `dances.rating`
+  "CC parity backfill", ROADMAP-archive 4b.3). Adds the nullable `dances.rating`
   column (an `int` star rating validated to `1..5` at the [Dance] boundary;
   `null` = unrated). Existing rows get NULL. `rating` is dance-scalar
   curation metadata, not figure text, so it does not feed the derived
   `dance_figures`/`dance_fts` indexes and no derived rebuild is required.
 - v7 (2026-07-14): CC-parity author contact (`docs/design/domain-model.md`
-  "CC parity backfill", ROADMAP 4b.4). Adds the nullable
+  "CC parity backfill", ROADMAP-archive 4b.4). Adds the nullable
   `choreographers.email` and `choreographers.location` columns plus
   `choreographers.deceased` (bool, defaults `false`). Existing rows get
   email/location NULL and deceased false. Choreographer contact is
@@ -466,15 +466,15 @@ is no longer any code path that migrates from them.
   required. (`email`/`location` are private — never emitted in shareable
   exports; see [Choreographer].)
 - v8 (2026-07-14): first-class published-source citations
-  (`docs/design/domain-model.md` "CC parity backfill", ROADMAP 4b.5).
+  (`docs/design/domain-model.md` "CC parity backfill", ROADMAP-archive 4b.5).
   Adds two brand-new tables: `published_sources` (a reusable bibliographic
   entity — id/title plus nullable author/year/url/notes) and the ordered
   `dance_sources` join (danceId/sourceId FKs cascade, freeform nullable
   page/number, position). No columns are added to existing tables and no
   data is back-filled (fresh tables start empty). These new tables do NOT
   feed the derived `dance_fts`/`dance_figures` indexes (searchability is
-  ROADMAP 4b.5b), so NO derived rebuild is required by this migration.
-- v9 (2026-07-14): published-source citations become SEARCHABLE (ROADMAP
+  ROADMAP-archive 4b.5b), so NO derived rebuild is required by this migration.
+- v9 (2026-07-14): published-source citations become SEARCHABLE (ROADMAP-archive
   4b.5b). Adds a `sources` column to the `dance_fts` FTS5 virtual table
   holding the searchable text (title + author) of each cited
   [PublishedSources] row. Because an FTS5 table's column set is fixed at
@@ -1190,7 +1190,7 @@ Until the sync engine landed this paragraph said nothing read it for a merge
 decision and that Device Sync was not implemented; both are now false, and the
 migration that added the column remains behaviour-preserving on its own.
 
-**Deletion is a tombstone, with four named exceptions.** Deleting an entity
+**Deletion is a tombstone, with named exceptions.** Deleting an entity
 writes `deleted_at` and leaves the row on disk, so the deletion is something a
 peer can learn from rather than an absence. The exceptions are all erasures
 rather than deletions:
@@ -1208,6 +1208,14 @@ rather than deletions:
   a draft is cleared on every save, so its tombstones would pile up.
 - The retention purge and **Permanently delete**, for a dance or program that
   was never published (see [Durability](#durability)).
+- A Replace restore, which clears the user's tables before it loads the backup,
+  in one transaction (`ArchiveRestorer._clearAll`).
+- Device Sync, in two places. When it finds that two rows are one record, it
+  moves the references to the surviving id and deletes the losing row
+  (`_applyDanceDedupeMerge` for the dances a fresh attach merges,
+  `_deleteIdentityRow` for a natural-key match). And when a dance or program it has just
+  written has to be undone, it deletes the row if the device had none before
+  (`restorePreImage`).
 - `DanceRepository`'s orphaned-reference GC (#462), which runs when a dance is
   erased or blanked (an import rollback opts out) and collects the reusable
   rows this leaves unreferenced.

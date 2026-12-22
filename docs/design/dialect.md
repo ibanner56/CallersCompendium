@@ -543,7 +543,8 @@ free text (notes/custom) ──term regex (case-preserving)──▶ display tex
 - Search always runs against canonical text/structures → dialect never affects
   results (dialect-agnostic search for free).
 - Print and text exports render each dance in the active dialect of its form
-  (`wordingForDance`), whatever the dance page's Canonical switch says, and do
+  (`wordingForDance`, with the larks and robins some choreographers ask for,
+  `dialectForDance`), whatever the dance page's Canonical switch says, and do
   not name the dialect.
 
 ## Canonicalization on input (single chokepoint)
@@ -589,9 +590,11 @@ dialect gives them. After those, a courtesy turn naming a second dancer in the
 display's wording (`partner courtesy turn larks`) is read with that dancer as
 `whom` (#2121, `readDisplayedCourtesyTurnWithWhom`), and then a few other lines
 in the display's own wording: trade the wave, forward and back, starburst and
-hey for three. Imports read none of
-these, so an imported line still leaves a courtesy turn's `whom` out unless a
-source states it (the maintainer's decision, recorded in #2121).
+hey for three. The import
+grammars do not use these readings, except that a side of a meanwhile or of a
+`while` line which they leave custom may be read as a displayed forward and back
+(`parseMeanwhileSide`). An imported line still leaves a courtesy turn's `whom`
+out unless a source states it (the maintainer's decision, recorded in #2121).
 
 **Role words that are also move words.** The chokepoint does not rewrite every
 role term it finds (`RoleCanonicalizer`, `dialect/role_canonicalizer.dart`).

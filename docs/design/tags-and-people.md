@@ -473,7 +473,7 @@ only dances and programs (`danceRecentlyDeletedConfig` and `programRecentlyDelet
 `recently_deleted_screen.dart`), and a venue
 delete is already permanent (`docs/user/settings.md`, "Venues").
 
-- `ux.md`'s "restore within 30 days" ("Cross-cutting UX rules") would need tags in Recently deleted.
+- Following `ux.md`'s Recently deleted rule ("Cross-cutting UX rules") would need tags in Recently deleted.
 - Restoring a tag weeks later onto dances edited since would be a merge of
   its own.
 - **Decided:** snackbar Undo only (D-N2-5 = N2-5 (a), 2026-10-30, as
@@ -723,7 +723,7 @@ the user typed.
 
 Implemented by T4: the three `DELETE`s in `_garbageCollectOrphanedRefs`
 carry a bare-row predicate, and its doc comment and `storage.md` ("Deletion is
-a tombstone, with two named exceptions") describe the rule. A text column
+a tombstone") describe the rule. A text column
 counts as empty when it is NULL or blank, so a whitespace-only value is not a
 detail (my call: the editors normalise blanks to NULL, so this only matters
 for rows written by sync or import, and erring toward erasing a blank matches
@@ -805,7 +805,7 @@ tombstone gives up its name, a peer that created that name on its own gets no
 "deleted something this device still has" review row
 (`docs/user/device-sync.md`, "Sync decisions"). On a peer that holds the
 loser's deletion pending, a step-1 collision waits without a review row until
-the held entry gives up the name (§6.6, "User merges", rule 6), which closed the
+the held deletion lands (§6.6, "User merges", rule 6), which closed the
 open risk described under [Merge](#merge).
 
 ## Docs to change with the code

@@ -374,7 +374,7 @@ compiles to the literal `1` (TRUE); `OrFilter([])` to `0` (FALSE); the outer
 
 | Node | Predicate |
 |---|---|
-| `FullTextFilter(q)` | one predicate per word, AND-ed: a `MATCH` on `dance_fts` (one or two characters) or `dance_substring_fts` (three or more), plus the scope's folded branches (other titles, interpreters, meter, key) described below |
+| `FullTextFilter(q)` | one predicate per word, AND-ed (a phrase that a move name, keyword or role term covers is kept as one word): a `MATCH` on `dance_fts` (one or two characters) or `dance_substring_fts` (three or more), plus the scope's folded branches (other titles, interpreters, meter, key, Barnes reference) described below |
 | `AuthorFilter(cid)` | `id IN (SELECT da.dance_id FROM dance_authors da JOIN choreographers c ON c.id = da.choreographer_id WHERE da.choreographer_id = ? AND c.deleted_at IS NULL)` |
 | `SourceFilter(q)` | `id IN (SELECT ds.dance_id FROM dance_sources ds JOIN published_sources ps ON ps.id = ds.source_id WHERE ps.deleted_at IS NULL AND (ps.title LIKE '%' \|\| ? \|\| '%' ESCAPE '\' OR ps.author LIKE '%' \|\| ? \|\| '%' ESCAPE '\'))` (2 binds) |
 | `SourceIdFilter(sid)` | `id IN (SELECT ds.dance_id FROM dance_sources ds JOIN published_sources ps ON ps.id = ds.source_id WHERE ds.source_id = ? AND ps.deleted_at IS NULL)` |
@@ -1347,10 +1347,11 @@ Target (from [storage.md](storage.md)): **< 50 ms** for a representative query
 over **20k dances** (TCB scale) on tablet-class hardware, with no full-table
 in-memory scans.
 
-- The design meets this by construction: every predicate is either a `dances`
-  column compare, an indexed `dance_id` subquery, or an `id IN` subquery over
-  `dance_figures` served by the `(move, section)` index and the
-  `{dance_id, idx}` primary key. `figures_json` is never parsed at query time.
+- The design meets this by construction. Most predicates are a `dances`
+  column compare or an `id IN` subquery; the one over
+  `dance_figures` is served by the `(move, section)` index and the
+  `{dance_id, idx}` primary key. `CalledFilter` and `CustomFieldFilter` are an
+  `EXISTS` tested per dance, over rows indexed by `dance_id`. `figures_json` is never parsed at query time.
 - `json_extract` on `params_json` is evaluated only for figure rows already
   narrowed by the indexed `(move, section)` predicate, keeping it off the hot
   path.
@@ -1364,10 +1365,12 @@ in-memory scans.
    Deterministic seed so runs are comparable.
 2. **Query set**: a handful of representative trees — a bare `FullTextFilter`, a
    single facet, a multi-facet `AndFilter`, a `FigureFilter` leaf with a param+section, and
-   a `ThenFilter` sequence — each executed after a warm-up. The fixture fills
-   neither `dance_substring_fts` nor `dance_figures.group_idx`, so today the bare
-   `FullTextFilter` and the `ThenFilter` match no dance, and their timings do not
-   cover a search that finds something.
+   a `ThenFilter` sequence — each executed after a warm-up. Today three of
+   these match no dance, so their timings do not cover a search that finds
+   something: the bare `FullTextFilter`, because the fixture leaves
+   `dance_substring_fts` empty; the `ThenFilter`, because it leaves
+   `dance_figures.group_idx` at 0; and the `AndFilter`, because every
+   third dance is a contra and those are the ones the fixture gives no tag.
 3. **Assertion**: measure median wall-clock per query; assert median **< 50 ms**
    (`failMedianMs`). Report timings in CI output.
 4. **Location & gating**: runs on Ubuntu in the `core-tests` job of

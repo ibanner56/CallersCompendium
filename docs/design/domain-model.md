@@ -525,12 +525,16 @@ URLs. (Every settings key is classified in
 ## Invariants (enforced in the core package, fully unit-tested)
 
 - Dance title non-empty; figures list may be empty (stub/metadata-only import).
-- The text importers, shorthands and compound definitions produce only figures whose
-  `move` exists in the taxonomy for `dance.form` (or is `custom`) and whose
-  `params` validate against the move's parameter schema
-  (`Taxonomy.validateFigure`). A stored figure is not refused: one whose move
+- A line of text becomes a figure only if the figure passes
+  `Taxonomy.validateFigure` for `dance.form` (its `move` is in the taxonomy and
+  its `params` fit the move's parameter schema); otherwise it stays `custom`
+  (`parseFigureLine`). Shorthands and compound definitions are checked the same
+  way. The structural containers (`containerMoves`: meanwhile, modifier,
+  sequence) are deliberately not in the taxonomy, and the ContraDB dump adapter
+  maps each move from its own table without this check. A stored figure is not
+  refused: one whose move
   this build does not know, as sync or a restore can bring, is kept and shown by
-  its move ID. That taxonomy
+  its move ID. The taxonomy
   is `TaxonomyRegistry.forForm(dance.form)`: the form's own taxonomy over
   contra's, since a move ID with no form prefix is a contra move in a dance
   of any form (ADR-006 §5.1). Until a form ships its own, it is contra's.
@@ -587,7 +591,7 @@ choreography validation (external project), authoring back to online sources.
 A direct parse of the shipped Caller's Companion `.USR`
 (research/callers-companion.md "Schema-level addendum") surfaced native CC
 fields/entities the original v0.1 model did not carry. **These have since
-landed (ROADMAP Phase 4b is complete)** and are now part of the model above;
+landed (Phase 4b in [ROADMAP-archive.md](../ROADMAP-archive.md) is complete)** and are now part of the model above;
 the list is kept here as a record of what the audit added and why.
 
 **Dance** — added:
@@ -600,7 +604,7 @@ the list is kept here as a record of what the audit added and why.
 - `composedOn` / `revisedOn` (optional, partial-precision `PartialDate`) —
   distinct from `createdAt`/`updatedAt` record stamps.
 - `rating` (optional `int? rating`, 1–5) — sortable curation signal, shipped as
-  a first-class nullable column (ROADMAP 4b.3).
+  a first-class nullable column (ROADMAP-archive 4b.3).
 - structured published-source `reference` (title + page/number), beyond a URL
   `DanceLink`.
 

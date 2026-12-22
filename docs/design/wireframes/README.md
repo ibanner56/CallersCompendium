@@ -2,8 +2,10 @@
 
 *Status: historical. Every screen here has shipped, and [`../ux.md`](../ux.md)
 describes the app as built and wins where they differ: Perform has no swipe
-navigation and only its type size is adjustable, and Settings has no snapshot
-URLs, custom fields or text scale.*
+navigation, and only its type size can be adjusted so far
+([`accessibility-baseline.md`](../../research/accessibility-baseline.md) also asks
+for font, weight and line spacing); Settings has no snapshot URLs, custom fields or
+text scale.*
 
 Low-fidelity, per-screen wireframes for Caller's Compendium, committed as SVG so they
 diff in git and need no design-tool licence. They fulfil the **"Deliverables next"**

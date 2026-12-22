@@ -215,8 +215,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   ("8 beats", "8", "(8)"; an English dance "4 bars", "8 beats" or its bars
   "5–8"); dialect applied. The editor's summary rows and Perform use the same
   leading column, and a screen reader hears the count in words. With
-  Settings ▸ Dialect ▸ Canonical figure text on (off by default) and a dialect
-  other than Canonical, a switch flips between the canonical and dialect views. A `meanwhile` container (#590/#594) renders its
+  Settings ▸ Dialect ▸ Canonical figure text on (off by default), a switch flips
+  between the canonical and dialect views where they differ: under a dialect other
+  than Canonical, or when the dance borrows a figure that another form's dialect
+  rewords. A `meanwhile` container (#590/#594) renders its
   concurrent sides joined by "while" on one row with a single shared beat
   count — never split, never double-counted.
 - Sections after the figures include tunes and, when set, the Barnes
@@ -584,7 +586,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 
 ### 5. Performance mode
 - Full-screen card: current dance, huge type (user-set size, no upper bound;
-  weight and line spacing are fixed), 7:1 contrast themes (dark-stage default), wake-lock on.
+  font, weight and line spacing, which
+  [accessibility-baseline.md](../research/accessibility-baseline.md) also asks
+  to be adjustable, cannot be adjusted yet), 7:1 contrast themes (dark-stage default), wake-lock on.
   The header adds the composed year to the authors line, the interpreters and
   interpreted year on their own line, the dance's meter (with "Counted in N"
   where it states a beats per bar the meter does not and its phrases agree
@@ -667,7 +671,7 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 
 ## Cross-cutting UX rules
 
-- Undo everywhere (a deleted dance or program also waits in Recently deleted, for
+- Undo/soft-delete everywhere (a deleted dance or program waits in Recently deleted, for
   30 days unless Settings ▸ General ▸ Keep recently deleted items for says
   otherwise), destructive confirms only where undo is impossible. One named exception, by maintainer decision
   (N3-4): the add-to-program sheet asks "Add it again?" before adding a dance

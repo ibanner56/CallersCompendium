@@ -93,8 +93,9 @@ this note cites by bare name are in the same directory.
    - **the performed rule:** `performed_at IS NOT NULL`.
      `callingHistoryCountedSlotClause` applies it with the three rules above for
      the dance's history and the repertoire counts; `filter_compiler.dart`, the
-     called-venues query in `program_repository.dart` and the Last-called sort in
-     `dance_repository.dart` write it inline;
+     called-venues query and the bulk counts (`_programDerivedRows`) in
+     `program_repository.dart`, and the Last-called sort in
+     `dance_repository.dart`, write it inline;
    - **non-deleted programs only:** `p.deleted_at IS NULL`
      (`filter_compiler.dart`).
 
@@ -474,9 +475,10 @@ instead, so the paragraph is corrected here.)*
   sort orders by. The chip shows it, with one exception. The sort keeps B1's
   `updated_at` fallback, because it needs a date for every called dance. So
   whenever a dance's newest counted call has no recency date (Q2), the sort
-  places it by its performed stamp or that program's last edit. Its chip
+  still places it, by the program's event date, the performed stamp or the
+  program's last edit, whichever comes first. Its chip
   shows an older date, or "undated". This is
-  a cost of N1-3 = (a), and the option text says so. The alternative, giving the sort the
+  a cost of N1-3 = (a), whose option text says so, and of its 2026-11-05 amendment. The alternative, giving the sort the
   recency date too, would drop those dances into the never-called tail, which is
   FIND-2's original complaint.
 
@@ -626,7 +628,8 @@ there these branches are N1-H1, N1-H2 and N1-H3.
 | H2 | `feat/history-filter-controls` | The Filters panel's Calling history section gains **At venue** and **Within** (1 month, 3 months, 6 months, Since a date…, and the never-called choice, N1-2), with the inert state and hint. The venue chooser. Active counts. ARB keys in all six files. `collection.md`. Changelog fragment. Both surfaces get it, because `FacetPanel` is shared (`dance_list_screen.dart`, `collection_picker.dart`). | `facet_panel.dart`, `collection_query.dart`, `collection_data.dart`, and both `FacetPanel` hosts: `dance_list_screen.dart` (venue keys) and `collection_picker.dart` (wiring). ARBs. | M (~400) | Sonnet | H1. After B14 → B15, which own both host files. |
 | H3 | `feat/picker-history-context` | `programContext` (id and venue, no date: N1-4). The Not called here chip. `currentProgramId` on the picker's scopes, row values and "called ×N" (N1-6). `lastCalledFor` and the bulk-count variants. `CollectionTileField.lastCalled` (allow-list unchanged, N1-8) and the here marker. ARBs. `programs.md` and `settings.md`. Changelog fragment saying where to turn the chip on. | `collection_picker.dart`, `dance_list_tile.dart`, `collection_tile_fields_scope.dart`, `dance_list_entry.dart`, `collection_data.dart`, `program_repository.dart`, `program_editor_screen.dart` (three mounts), `perform_adjust_sheet.dart` | L (~500) | Sonnet: read-only aggregates and widgets, with no transaction, sync or schema change (the work plan's model rule; the note first said Opus). | H1, H2, B14. F11 (#2040) for the editor mounts, so W3. Hot files: one open PR in the `program_editor_screen.dart` group (B4 → B5, B24, B29), and after B5 in the `program_repository.dart` chain. |
 
-H1 and H2 are built. H3 is not, and every branch it depends on has merged.
+H1 and H2 are built. H3 is not, except the pieces in the updates under Q3, and
+every branch it depends on has merged.
 
 H1 shrinks from the note's ~500 to ~450 because B1 already added the shared
 date helper and moved the sort onto it. N1-7 = (a) keeps H3 at L; the M

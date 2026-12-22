@@ -387,7 +387,7 @@ the "find, then fix" loop the audit describes.
 but not the page or number, which differ per dance.
 
 **Recommendation: add only** (this note's; N4-5 decided *that* source is built,
-not its shape). *Add source* picks (or creates) a
+not its shape). Not built yet (S6). *Add source* picks (or creates) a
 `PublishedSource` and appends a citation with no page or number to every
 selected dance that does not already cite it. A dance that already cites the
 source, with whatever page, is left alone and not counted. We reject *replace*
@@ -405,6 +405,8 @@ the others rather than last. T3 (N2's Authors and Sources managers), which also
 edited `dance_editor_screen.dart`, has merged (#2084).
 
 ### Add to program
+
+Not built yet (S5).
 
 **What exists.** The single-dance sheet appends one slot and offers an Undo that
 takes that slot back out, as a compare-and-replace against the program it
@@ -460,8 +462,9 @@ phone fits the close button, a count, and about three icons.
 level). Add *Select all* as a fourth icon, only on widths that fit it. The ⋮
 menu becomes a grouped menu, with dividers between:
 1. *Details*: Set rating, Status.
-2. *Other*: Add tunes, Clear tunes, Edit custom field, Add source.
-3. *Programs*: Add to program.
+2. *Other*: Add tunes, Clear tunes, Edit custom field, Add source (S6, not
+   built yet).
+3. *Programs*: Add to program (S5, not built yet).
 4. *Export*: Export as CSV (#2332, which named the menu; the group's place
    before Delete is the implementer's call, since it changes no dance).
    Print calling cards sits above Export as CSV in this group, offered only
