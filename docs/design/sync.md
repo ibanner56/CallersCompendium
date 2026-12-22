@@ -84,7 +84,8 @@ sync by the ordinary allow-list, not by the fallback.
 
 Two obligations survive that fix. The serialiser MUST resolve through
 `classifySettingsKey` rather than reading the exact map directly, because a
-future prefix classified `shareable` would otherwise resolve to nothing and be
+prefix classified `shareable` — `program_template:`, `saved_search:` and
+`sync_capabilities:` are — would otherwise resolve to nothing and be
 dropped from sync. That failure is safe but invisible — fail-closed produces
 exactly the outcome a correct lookup produces for a `deviceScoped` prefix, so
 the bug is indistinguishable from the rule working, and the coverage ratchet
@@ -271,8 +272,9 @@ fuses two people's contact details on a guess.
 Reconciliation produces an **id remap** (`losing UUID → surviving UUID`) that
 must be applied to more than the local join rows:
 
-- **Local references** — `dance_authors`, `dance_tags`, `custom_field_values`,
-  `dance_sources`.
+- **Local references** — `dance_authors`, `dance_interpreters`, `dance_tags`,
+  `custom_field_values`, `dance_sources`, `dances.level_id`, and the saved
+  searches that name the losing id (spec §6.6).
 - **Every inbound record in the same batch.** The peer's dances and programs
   reference the reconciled entity by whichever UUID *it* used, which is the
   losing one whenever the local id wins. Applying them unremapped writes a
@@ -615,7 +617,7 @@ than by prose around it.
 
 ### Device Sync's own configuration never syncs
 
-Every settings key Device Sync introduces is `deviceScoped`, with two
+Every setting that configures Device Sync on a device is `deviceScoped`, with two
 exceptions — the two values the protocol itself puts on the wire.
 `sync_device_id` is `protocolIdentifier` for the reasons above: it must travel,
 and it must never be adopted. `sync_id` is `storeAddress`, because it names
@@ -637,6 +639,10 @@ synced** — `sync_device_id` included, which travels as a routing key without
 ever being applied to the receiving device. Anything else is a bootstrapping
 paradox at best and a redirection vector at worst.
 
+One Device Sync key does sync, because it is not configuration:
+`sync_capabilities:<deviceId>` (#709, spec §6.15) says what a device's build can
+read. It is `shareable`, and no device takes another's as its own.
+
 **Device Sync also introduces persisted state that is not a settings key**, and the
 repository requires everything persisted to be classified in the PR that adds
 it:
@@ -655,19 +661,25 @@ it:
 | This device's last published manifest — its hash and confirmation time | Baseline table | `deviceScoped` |
 | Each peer's last verified manifest — `epoch`, `body` | `peer_manifests` | `deviceScoped` |
 | Each peer's device id (`peer_id`) and the `ETag` its kept manifest was served with (`etag`), both sent back to the store | `peer_manifests` | `protocolIdentifier` |
+| Parts of a peer's record this build does not sync — which record (`kind`, `record_id`, `whole_record`) | `retained_sync_fields` | `deviceScoped` |
+| Parts of a peer's record this build does not sync — the parts themselves (`payload`) | `retained_sync_fields` | `shareable` |
 
 Writes to the sync bookkeeping tables above (`baseline_state`, `baseline_entries`, `id_aliases`, `pending_deletions`, `review_queue`, `published_records`, `retained_sync_fields`, `peer_manifests`) never schedule a sync pass: they are the engine's own state, not user edits. The app derives that set from the registry (`syncBookkeepingTables`).
 
-**Three of these are scoped to the store identity**, and `id_aliases` and
-`review_queue` are additionally scoped to the epoch and cleared with the
-baseline. Each records a conclusion drawn *about a particular store* — that two
-ids were merged, that a pair needs adjudicating — and neither conclusion survives
-a different store or a re-seeded one. `published_records` is one exception, for
+**`id_aliases`, `review_queue`, `peer_manifests` and `pending_deletions` are
+scoped to the store identity**, and the first three are additionally scoped to
+the epoch and cleared with the
+baseline. Each records something *about a particular store* — that two
+ids were merged, that a pair needs adjudicating, what a peer last published. Only a pending deletion outlives a re-seeding of the
+same store, as below. `retained_sync_fields` is record content
+and follows its record: it survives an epoch reset, a detach and a restore (spec
+§3.2). `published_records` is another exception, for
 reasons given below: it records an event rather than a conclusion, and events do
 not stop having happened when the store changes.
 
-`normalisation_skips` is the other, and it is the odder of the two because it is
-not store state in any sense. It records that two rows in **this library** hold
+`normalisation_skips` is the third, and the oddest, because it is
+not store state in any sense. It records, most often, that two rows in **this
+library** hold
 values that collapse onto the same `UNIQUE` string — a fact that is true before
 the device ever attaches, stays true while it is attached, and is still true
 after it detaches. Nothing about a store makes it true or false, so neither an
@@ -683,15 +695,15 @@ Individual entries retire on one further event: the row they name being
 **hard-deleted**, which an ordinary import undo already does. An entry that
 outlives its row can never be written, so it would never clear, and retry would
 have no stored value to re-derive from. That retirement belongs in the retry
-loop rather than in the delete paths — a polymorphic `record_id` spanning three
+loop rather than in the delete paths — a polymorphic `record_id` spanning several
 tables cannot carry `ON DELETE CASCADE`, and a self-healing consumer beats an
 obligation on every delete path anyone adds later. A *soft*-deleted row is not
 retired: its tombstone still occupies the key, so the repair is still owed.
-Telling those two apart needs a read that ignores `deleted_at`, which does not
-exist in any of the three repositories today — every `getById` there filters,
-so both states return `null` and the natural implementation retires both. That
-lookup is new work, and it is called out in the plan because the rule reads as
-though it were free.
+Telling those two apart needs a read that ignores `deleted_at`. The
+repositories' own `getById` is not it: it filters,
+so both states return `null` and the natural implementation retires both.
+`_retireMissingNormalisationSkips` in `repositories.dart` reads the rows
+directly instead.
 
 The table carries a primary key on `(table, column, record_id)` and recording is
 an upsert, because a duplicate entry would make a row block itself: the retry
@@ -714,7 +726,7 @@ re-published rather than reversed and the entity remains addressable for anythin
 still citing it. On **detach** `pending_deletions` clears along with the baseline
 and the aliases, because the user has left the store entirely.
 
-Leaving *those three* unscoped is wrong in the other direction, which is why the
+Leaving *those* unscoped is wrong in the other direction, which is why the
 scoping is stated rather than left to the implementation: retained across a
 *detach*, a stale `pending_deletions` row would suppress an entity from the
 manifest of an unrelated store indefinitely, and a stale alias would silently
@@ -990,8 +1002,8 @@ several places, and a change to it must be traced to all of them:
 This rule said `+ 1ms` for most of its life, and at this storage precision that
 was a **silent no-op**. Drift persists a `DateTimeColumn` as a unix *second*
 count — there is no `build.yaml` in this repository, so the default applies, and
-the v23 fixture confirms it empirically: `dances.updated_at` for
-2026-01-01T00:00:00Z is the integer `1767225600`, not `1767225600000`. A
+the v23 fixture, since retired, confirmed it empirically: `dances.updated_at` for
+2026-01-01T00:00:00Z was the integer `1767225600`, not `1767225600000`. A
 millisecond added to a value that is about to be truncated to a second does not
 survive the write, so `max(localNow, current + 1ms)` returned a value equal to
 the one it was supposed to exceed.
@@ -1046,11 +1058,13 @@ per-record sampling on the strength of the clamping argument, which does not
 carry over to the mechanism actually chosen.)
 
 So a blob whose `existenceAt` **or `updatedAt`** exceeds `localNow + 24h` is
-**refused as malformed and reported**, exactly like a record that fails to decode
-— one record skipped, the batch intact, local state unchanged. This is stated as
-a check to implement rather than assumed: `_dtOrNull` validates only ISO-8601
+**refused and reported**, as a record that fails to decode is
+— one record skipped, the batch intact, local state unchanged — though the report
+calls it quarantined rather than malformed. The archive codec
+does not do this: `_dtOrNull` validates only ISO-8601
 parseability and calls `.toUtc()`, and the codec's clamping is all string and
-list length, so no date range check exists today.
+list length. The check is Device Sync's own, `SyncQuarantineClassifier` in
+`sync_quarantine.dart`.
 
 **An honestly skewed value needs a repair path, because monotonicity makes it
 permanent.** The reasoning above is about a hostile peer; the likelier case is
@@ -1128,6 +1142,13 @@ other copies actually hold:
     **this device's own baseline** for the record; stamp `peer + 1 tick` when it
     does not, since only a local write can have poisoned it, so a difference from
     the baseline means this device edited and that edit must survive.
+
+    *Amended 2026-12-22: spec §6.9 and the code are narrower. With a baseline
+    entry, `updatedAt` is rebuilt only when an in-window peer still carries the
+    baseline's content and so does this device. Otherwise — this device edited,
+    or the peer moved on — the record stays quarantined and reported until a
+    fresh in-window local write. `peer + 1 tick` applies to `updatedAt` only
+    where there is no baseline entry.*
 
   A field that is **inside** the window is left exactly as it is, and a record
   with neither a baseline entry nor any peer copy — a new record on a
@@ -1731,15 +1752,15 @@ is nothing left to reconcile. When their content differs they do **not**:
 repairing concurrently means observing the same peer set, and no rebuild formula
 reads a local *timestamp* — the baseline only selects a branch — so two devices
 that take the same branch compute the same value and tie at equal `updatedAt`,
-`changed`/`changed` on a row the merge table does not resolve. That divergence is
-bilateral and reported, the same posture as the residual above.
+`changed`/`changed` on a row the merge table does not resolve on its own. That
+divergence is queued for the user's choice (spec §6.3).
 
-Two repairers that take **different** branches do resolve, and correctly: the one
-whose content diverges from its baseline edited the record and stamps
-`peer + 1 tick`, while the one that merely fell behind adopts the peer value
-verbatim and loses to it. That is the intended outcome rather than a tie, and it
-is the classifier doing its job — the ties are confined to the case where both
-devices genuinely edited, which is a real conflict and is reported as one.
+Two repairers that take **different** branches do not tie. With a baseline, the
+one whose content diverges from it edited the record and stays quarantined, so
+nothing it holds is published until the user writes to it again, while the other
+adopts the peer value verbatim, and only if that peer still carries the
+baseline's content. Without a baseline, the one whose content differs from every
+peer stamps `peer + 1 tick` and wins over the one that adopted.
 
 The independence from local timestamps is what makes that analysis hold. An
 intermediate draft took `max(local updatedAt, peer + 1 tick)` in one branch,
@@ -1806,12 +1827,14 @@ every device is the failure this whole mechanism exists to prevent, and it is
 also the harder of the two to notice.
 
 `existenceAt` is `shareable`: it is a bare timestamp with no subject, it must
-travel for the rule to work, and it is stored per record on all eleven syncable
-kinds (see the sync-migration scope; the glossary's two tables were created
-with it in schema v40, #709).
+travel for the rule to work, and it is stored per record on every syncable
+kind (see the sync-migration scope; the tables added since were created with it).
 
-Because nothing has shipped, this lands in envelope `v: 1` rather than bumping
-the version — there is no deployed client that could receive a blob without it.
+Because nothing had shipped when it was added, this landed in envelope `v: 1`
+rather than bumping
+the version — there was no deployed client that could receive a blob without it.
+That reason has expired: a later envelope change bumps `v` (CONTRIBUTING.md,
+*Versioned formats*).
 
 Reusing the archive codec matters: it is already hardened (bounded, clamping,
 parse-never-fails) and already round-trip tested. Device Sync must not grow a second
@@ -1841,8 +1864,9 @@ Note also that settings whose value is an entire collection —
 `custom_dialects_square`, `custom_themes`,
 `shorthand_mappings`, `user_figure_shorthands`, `walkthrough_snippets` —
 collide as a unit, so a
-changed/changed conflict on one of them goes to the user's choice between the
-whole sets rather than to last-writer-wins (spec §6.3; ADR-004 consequences).
+changed/changed conflict on one of them goes to the user, who keeps one device's
+set or combines them, rather than to last-writer-wins (spec §6.3 and §6.6,
+*Conflict choices*; ADR-004 consequences).
 
 A pass that applies settings records also has to reach the running app, which
 caches most preferences in memory: when a pass reports `setting` among its
@@ -1890,7 +1914,7 @@ and tables this design does not migrate.
 
 An earlier draft also called it "one column on `settings`". Under first-class
 records, and with the provenance gate needing `existence_at` on every kind that can
-be tombstoned, it is **nine tables and twenty-three columns**:
+be tombstoned, it is **eight tables and twenty columns**:
 
 | Table | Adds |
 | --- | --- |
@@ -1900,7 +1924,6 @@ be tombstoned, it is **nine tables and twenty-three columns**:
 | `published_sources` | `updated_at`, `deleted_at`, `existence_at` |
 | `custom_field_defs` | `updated_at`, `deleted_at`, `existence_at` |
 | `venues` | `updated_at`, `deleted_at`, `existence_at` |
-| `difficulty_levels` | `updated_at`, `deleted_at`, `existence_at` |
 | `dances` | `existence_at` |
 | `programs` | `existence_at` |
 
@@ -1908,6 +1931,10 @@ be tombstoned, it is **nine tables and twenty-three columns**:
 the migration only for `existence_at` — but join it they must, since both can be
 deleted and both can be deliberately restored, and the rule has to be able to
 tell those apart on every kind rather than most of them.
+
+The syncable tables added since were created with all three columns:
+`difficulty_levels` in v34 (#1221), the glossary's two in v40 (#709) and
+`event_rules` in v42 (#2340).
 
 Every write that deletes or restores a record must stamp it as
 `max(localNow, currentExistenceAt + 1 tick)` — **not** from a bare clock, which
@@ -2001,10 +2028,11 @@ cascades, and the five kinds converting here are on the other side of them. Each
 needs a per-kind decision, and two of them carry an app-behaviour regression if
 converted naively.
 
-**`TagRepository.delete` relies on the FK cascade** to clear `dance_tags` — its
-own comment says so (`TagRepository.delete`). A soft delete is an `UPDATE`, so
+**`TagRepository.delete` relied on the FK cascade** to clear `dance_tags` before
+the migration. A soft delete is an `UPDATE`, so
 **the cascade never fires**: the join rows survive, and because `dance_tags`
-gains no `deleted_at` in the sync migration, nothing filters them. The tag would
+gained no `deleted_at` in the sync migration, only the parent's can filter them.
+Without that filter the tag would
 vanish from the
 tag manager while staying silently attached to every dance. The same applies to
 `custom_field_values` and `dance_sources`.
@@ -2053,7 +2081,8 @@ it, and sync-spec §6.8 was amended on 2026-10-30 to match.
 This preserves the property the guard exists for — no dance ever credits a
 tombstone — without achieving it by resurrecting deleted data. The cost is real
 and is disclosed rather than hidden: a deletion can sit unapplied on another
-device indefinitely, and the user is not told why. See the Consequences section.
+device indefinitely, and the user is not told why. See the Consequences section of
+[ADR-004](../adr/004-device-sync-and-athenaeum.md#consequences).
 
 **A local edit cancels the pending tombstone.** If the user on the holding
 device edits the entity while a deletion is pending, that is a deliberate act on
@@ -2226,7 +2255,8 @@ own, before the protocol, the client or the server exist.
 
 Three reasons, and the third is the one that matters most:
 
-1. **It is the only schema change in the whole programme.** Getting it out of the
+1. **It is the only change in the programme to tables that had already shipped**
+   (the sync-local tables are new and start empty). Getting it out of the
    way leaves the rest as pure feature work with no migration risk, and lets the
    migration be reviewed as what it is — a small, independently testable change
    with its own fixture and red-run proof — rather than as one commit inside a
@@ -2313,11 +2343,11 @@ choreographer matching key — and neither writes a normalised value back.
 narrowing.** #1119 added `normalizeShareableText` in the storage layer and
 routed every repository write through it, so stored values are normalised today
 and the write-path half of this argument is satisfied. Two things it did not do
-keep §4.1 alive: it composes NFC and sanitisation in the order §4.6 rules out,
-and it repairs a row only when that row is next written — so the rows §4.1's
-one-time pass exists for, the ones never edited since import, are untouched by
-it. The pass is still required; what changed is that the work is now a
-correction to a shipped transform rather than a new one.
+kept §4.1 alive: it composed NFC and sanitisation in the order §4.6 rules out,
+and it repaired a row only when that row was next written — so the rows §4.1's
+one-time pass exists for, the ones never edited since import, were untouched by
+it. Both are done: #1137 corrected the order, and the one-time pass ships as
+`_normaliseShareableTextIfNeeded`.
 
 **Correcting the rule was not the same as assigning the work, and I did only
 the first.** Round 31 fixed §4.1 and left the implementation plan saying "NFC
@@ -2415,6 +2445,10 @@ edits one side. It is a standing non-convergent state, not a resolution — and
 identified as how a specification records that it knows it is contradicting
 itself. The design still prefers it to a silent merge. It is a residual, and it
 had to be written as one.
+
+*Amended 2026-12-22: the tie rule has since changed (spec §6.3, 2026-10-02 and
+#1729). Such a tie is now queued for the user's choice, or settled by rule where
+nothing the user is shown differs; between tombstones it is still reported.*
 
 **A skip recorded as final is a defect with two faces.** Nothing re-ran the pass
 after the completion marker was written, so a skipped row stayed un-normalised
@@ -2974,10 +3008,11 @@ wrong no matter how clean its inputs were. Deleting this section on the strength
 of "the sanitiser handles it now" would have removed a rule about the encoder
 because a different component was fixed.
 
-**This is entirely new code.** The archive codec emits keys in *insertion* order,
-not lexicographic, and there is no SHA-256 anywhere in `packages/`. "Reuse the
+**This was entirely new code.** The archive codec emits keys in *insertion* order,
+not lexicographic, and there was no SHA-256 anywhere in `packages/`. "Reuse the
 archive codec" applies to the record *body*; the canonicalisation and hashing
-layer is built for sync.
+layer (`packages/compendium_core/lib/src/sync/canonical_json.dart`) is built for
+sync.
 
 Three concrete divergences the golden tests must pin, each of which silently
 degrades delta sync to full sync by giving two devices different hashes for the
@@ -3213,9 +3248,10 @@ reports the missing store; a steady-state client pauses, explains that the
 previously used collection may have expired or been removed, and creates a
 fresh epoch only after confirmation.
 
-`422` should never occur in normal operation. It fires only when a client bug
-would otherwise put a venue address on our infrastructure, so it is a **loud**
-failure: surfaced to the user, logged, never silently retried.
+`422` means the client and server allow-lists disagree. In practice the app is
+newer than the server; the case it exists for is a client bug that
+would otherwise put a venue address on our infrastructure. Either way it is a
+**loud** failure: surfaced to the user, logged, never silently retried.
 
 ## Client algorithm
 
@@ -3230,7 +3266,8 @@ construction for every user who does not opt in — not merely true by policy.
 Device Sync gets its **own top-level blade in Settings**, not a row buried under
 General. It is the one feature that sends a user's collection off the device, so
 it is surfaced at the same level as the decision it represents, showing the
-endpoint URL, the sync ID, paired-device count and last-sync status in one place.
+endpoint URL, the sync ID, the last-sync status and a way to the other devices in
+one place.
 
 Turning it off again stops all network activity but does **not** detach: the
 sync ID, endpoint and attachment are kept, so re-enabling resumes syncing the
@@ -3313,9 +3350,11 @@ hold different ids for it, so union alone yields duplicates.
 **Silent merge** where both hold:
 
 1. exact normalized-title match (`normalizeTitle`), and
-2. the shared `choreographyFingerprint` contract — form, formation,
-   progression, phrase structure, figures *including params*, hook, calling
-   notes, level, mixed level, tunes.
+2. the shared `choreographyFingerprint` contract — the fields
+   `_choreographyFields` in
+   `packages/compendium_core/lib/src/imports/dedupe.dart` lists, among them
+   form, formation, progression, phrase structure, figures *including params*,
+   calling notes and tunes.
 
 **Tombstones do not participate.** A deleted dance is not a duplicate candidate.
 Merging a live copy with a tombstoned one would decide existence by title and
@@ -3339,7 +3378,8 @@ records under different UUIDs, and existence is a per-record property. That is
 the opposite of the `UNIQUE`-key kinds, where collision reconciliation makes two
 UUIDs into one record and existence therefore has to be settled between them.
 
-Everything else that the existing `DedupeIndex` flags is **deferred for review**.
+A pair with the same normalized title but different choreography is **deferred for
+review**. There is no fuzzy tier: spec §6.10 records its removal (#1355).
 
 **`normalizeTitle` is specified by reference, not paraphrase**, and the reason
 is a defect caught in round 30 rather than a stylistic preference. The normative
@@ -3360,16 +3400,18 @@ under test.
 
 The NFD hazard is worth calling out because it is not obvious even with the
 implementation in front of you. The diacritic fold is a lookup table keyed on
-*precomposed* characters, so a combining mark misses it entirely and is then
-caught by the punctuation rule, which turns it into a **space**. `résumé` folds
-to `resume` in NFC and to `re sume` in NFD. A *trailing* accent is harmless, as
-the injected space gets trimmed — so the failure shows up only on interior
+*precomposed* characters, so on its own a combining mark misses it entirely and is
+then
+caught by the punctuation rule, which turns it into a **space**. `résumé` folded
+to `resume` in NFC and to `re sume` in NFD. A *trailing* accent was harmless, as
+the injected space gets trimmed — so the failure showed up only on interior
 accents, which is exactly the distribution that makes a bug get filed as
-"sometimes duplicates my French dance titles" and never reproduced. Requiring
-NFC on ingest fixes this at the boundary; extending the fold table would not,
-since the combining sequence has no single character to key on.
+"sometimes duplicates my French dance titles" and never reproduced. Extending the
+fold table would not have fixed it,
+since the combining sequence has no single character to key on. #1024 normalises
+inside the fold, and #1119 normalises stored values on write.
 
-#### The review queue needs durable storage; today it has none
+#### The review queue has durable storage of its own
 
 An earlier draft said these go "to the review queue, through the import
 pipeline's plan → review → commit flow." That overstates what exists, in the same
@@ -3382,7 +3424,8 @@ import review-queue UI. What is missing is **storage**. It is a synchronous
 screen driven by a user who has just started an import, and the batch it works
 from is `ImportSession`, whose own doc comment says it is "Deliberately NOT a
 persisted table … a durable cross-session undo log's shape depends on the
-review-queue UX". There is no `review_queue` table in `tables.dart` today.
+review-queue UX". There was no `review_queue` table when this was written. The
+table and the review surface described below have both since shipped.
 
 That is the mismatch, and it is not small. Sync runs non-interactively — on app
 start, and debounced after a change — with nobody watching, so there is no
@@ -3467,9 +3510,8 @@ shared choreography contract ignores — tags, custom fields, links, citations �
 **unioned**, since they are additive and neither side is more correct.
 
 **The scalars the shared choreography contract does not compare are resolved by
-recency, not taken from the survivor.** It compares form, formation, progression,
-phrase structure, figures, hook, calling notes, level, mixed-level and tunes — so
-`walkthrough`, `rating`, `status`, `composedOn` and `revisedOn` fall outside both
+recency, not taken from the survivor.** `walkthrough`, `rating`, `status`,
+`composedOn` and `revisedOn`, among others, fall outside both
 the equality test and the union. Taking them from the tie-break survivor would
 discard a caller's own walkthrough notes and their rating on an arbitrary UUID
 comparison, with no prompt and no recovery. The merge is silent precisely because
@@ -3524,8 +3566,8 @@ The user is told the count afterwards ("merged 412 duplicates"), not asked.
 
    What makes it worse than a typo is that the case is ordinary. Settings
    records are keyed by the settings key itself rather than a UUID, so two
-   devices that each set `theme_mode` create the same id independently; 47 of
-   the settings keys carry the shareable `_preference` classification. Records
+   devices that each set `theme_mode` create the same id independently, and
+   so does any other `shareable` key. Records
    with UUID ids get there too, since archive import preserves ids.
 
    The fix invents nothing. `changed`/`changed` already means "both sides moved
@@ -3598,9 +3640,9 @@ The user is told the count afterwards ("merged 412 duplicates"), not asked.
    is otherwise undefined.
 
    This rule is only universally applicable because of the record model: all
-   eleven syncable kinds carry `updatedAt` — the five that lacked it, plus
-   `settings` and `difficultyLevel`, gain it in the sync migration, and the
-   glossary's two tables were created with it (schema v40, #709). A kind without a modification timestamp
+   syncable kinds carry `updatedAt` — the five that lacked it, plus
+   `settings`, gained it in the sync migration, and the
+   tables added since were created with it. A kind without a modification timestamp
    cannot participate in this rule at all, which is why the migration is a prerequisite
    rather than a convenience.
 
@@ -3697,16 +3739,18 @@ checked against the discriminator rule above.
 ### Backup restore invalidates the baseline
 
 Restore is a **local, direct-to-repository path that bypasses the merge engine
-entirely.** `ArchiveRestorer` writes every entity through unconditional
-`upsert`/`create` — `ChoreographerRepository.upsert` is a bare
-`insertOnConflictUpdate` — with no awareness of `updatedAt`, `deletedAt`,
-`existenceAt`, the sync baseline or `pending_deletions`. That predates this design
-and is right for what restore is: putting a device back to a known state.
+entirely.** Before this design `ArchiveRestorer` wrote every entity through
+unconditional
+`upsert`/`create`, with no awareness of `updatedAt`, `deletedAt`,
+`existenceAt`, the sync baseline or `pending_deletions`. That
+was right for what restore is: putting a device back to a known state. It now
+stamps what it writes and clears the baseline in the same transaction, for the
+reasons below.
 
 Left alone, the two features contradict each other. A user restores a backup
 taken before X was deleted and synced away. X returns as a live row whose stamps
 are no later than the backup (see *What a restore stamps* below), while the
-sync baseline — a separate table restore never touches — still records X as a
+sync baseline — a separate table — still records X as a
 tombstone. The next pass reads local as `changed`, remote as `same`, and the
 table says **upload**, unconditionally. Peers correctly refuse it, since the
 restored `updatedAt` and `existenceAt` both predate the deletion, so it does not
@@ -3732,10 +3776,11 @@ the old baseline after the writer and overwrite the restored library. Refusal
 and failure paths still recreate the coordinator so a partially closed runtime
 is not left unusable. Shared-import Undo uses the same boundary.
 
-**That bound is real and is not a formality.** Once the deletion has been applied
-everywhere and each device's sweep has purged the soft-deleted row past the
-retention window, no tombstone survives to out-rank anything. A user restoring a
-pre-deletion backup then uploads X as live against nothing, and **X returns on
+**That bound is real and is not a formality.** A published record's tombstone is
+kept, with a dance's or program's content blanked (spec §3.2, LIFE-2), so it goes on out-ranking
+the backup for as long as some attached device holds it. Once none does, a user
+restoring a
+pre-deletion backup uploads X as live against nothing, and **X returns on
 every device.** This is the tombstone-retention tradeoff already disclosed for a
 long-absent peer reattaching — but restore is an ordinary action a user takes
 deliberately, which moves the case from exotic to reachable, so the convergence
@@ -3973,9 +4018,10 @@ the client serialiser is the control and "neither is sufficient alone". A
 self-hosted server, a `localhost` endpoint with TLS waived, an older server, or a
 hostile operator all leave no client-side gate at all.
 
-So **before overlaying, the receiver drops any inbound key not classified
-`shareable`** for its record kind and nesting context — symmetric with the
-sender, and enforced client-side.
+So **before overlaying, the receiver sets aside any inbound key not classified
+`shareable`** for its record kind and nesting context: it is never applied, and
+that is enforced client-side. Since 2026-10-12 the value is kept in
+`retained_sync_fields` and shared back rather than dropped (spec §6.7).
 
 **Settings need a second check, on the key rather than the field.** For
 `kind: "setting"` the egress decision is per settings key, but every setting blob
@@ -3989,8 +4035,10 @@ sits outside the disclosed trust boundary, which covers a second person writing
 *shareable records* rather than altering another device's update policy.
 
 On applying a `setting`, therefore, look the record id up in
-`settingsClassifications` and **refuse anything not `shareable`**, independently
-of the server.
+`settingsClassifications` and **never apply anything not `shareable`**,
+independently of the server. Such a record is kept whole and shared back (spec
+§6.7), except the sync ID and device ID, which are refused outright, and settings
+withdrawn from sync, which are dropped.
 
 ### Apply ordering
 
@@ -4157,24 +4205,9 @@ The GC sweep reads hashes from the database rather than from a caller, so it is
 not covered by that property, and it applies the check anyway: a row written
 before this rule existed would otherwise escape it.
 
-```sql
-CREATE TABLE stores (
-  id_key      TEXT PRIMARY KEY,   -- HMAC-SHA256(pepper, syncID); never plaintext
-  epoch       TEXT NOT NULL,
-  created_at  INTEGER NOT NULL,
-  last_seen   INTEGER NOT NULL,   -- any request refreshes it; drives the TTL
-  bytes_used  INTEGER NOT NULL
-);
-CREATE TABLE manifests (
-  id_key TEXT NOT NULL, device_id TEXT NOT NULL,
-  etag TEXT NOT NULL, written_at INTEGER NOT NULL, body BLOB NOT NULL,
-  PRIMARY KEY (id_key, device_id)
-);
-CREATE TABLE blob_refs (
-  id_key TEXT NOT NULL, hash TEXT NOT NULL, size INTEGER NOT NULL,
-  PRIMARY KEY (id_key, hash)
-);
-```
+The tables are defined in [sync-spec.md](sync-spec.md) §7.1. A store is keyed by
+`HMAC-SHA256(pepper, syncID)`, never the plaintext, and every row that names
+content carries its `epoch`.
 
 Blobs are namespaced per store. Cross-store deduplication would be a privacy
 leak: an attacker could probe whether *anyone* holds a given dance by uploading
@@ -4413,9 +4446,9 @@ Two CI tests, neither of which can be satisfied by a fixture someone invented:
    reviewed artifact**, not a name transform, because the relationship is
    structural: `dances.figures_json` → `figures`; `formation_shape` +
    `formation_detail` → one nested `formation`; `value_text` + `value_num` → one
-   `value`; join tables → bare `authorIds`/`tagIds`. Two `shareable` registry
-   keys are **never emitted at all** — `dance_authors.position` and
-   `dance_sources.position`, whose ordering rides implicitly in the array order.
+   `value`; join tables → bare `authorIds`/`tagIds`. The join tables' `position` keys are
+   **never emitted at all** — `dance_authors`, `dance_interpreters` and
+   `dance_sources` — because their ordering rides implicitly in the array order.
 
    So the test is not "every key round-trips" — that is unsatisfiable and an
    earlier draft was wrong to specify it. It is: **every `shareable` registry key
@@ -4551,26 +4584,29 @@ Every limit is enforced **before** allocation, streaming-abort style, following
 | JSON parse depth | 32 | **New bound.** The codec has no general depth cap; `kMaxContainerDepth` (2) bounds *figure* nesting only, so the server needs its own guard against deeply-nested JSON. |
 | Decompressed size | 10x compressed, cap 32 MB | Decompression bomb. |
 | Encoded gzip size | Per route: decoded limit plus gzip framing slack, cap 32 MB | A stream of empty gzip members decodes to zero chunks and evades the decoded-size checks. |
-| Request rate | per-IP and per-store | Brute force. |
+| Request rate | per-IP and per-store | Load. It does not bound guessing (spec §8). |
 
-Text arriving from a peer is passed through `sanitizeImportedText`, exactly as
-imported text is. A peer is not more trusted than an import source: a shared
-sync ID means a second person can write to the store.
+Text arriving from a peer must already be in the stored form, as sanitising and
+then NFC would leave it. A record whose text would change is refused and reported,
+never cleaned on receipt (spec §6.9). A peer is not more trusted than an import
+source: a shared sync ID means a second person can write to the store.
 
 **"Parse never fails" does not hold for peer input, and this was verified rather
-than assumed.** `decodeArchive` catches `on Exception` and deliberately lets Dart
+than assumed.** At the time, `decodeArchive` caught only `Exception` and
+deliberately let Dart
 `Error`s escape, on the reasoning that an `Error` signals a bug. But
 `PartialDate.parse` throws **`ArgumentError`** — an `Error`, not an `Exception` —
 for a well-shaped but invalid date. A blob containing `"composedOn":
-"0000-13-99"` escapes the decoder uncaught. Confirmed by direct execution against
+"0000-13-99"` escaped the decoder uncaught. Confirmed by direct execution against
 a valid archive: five such inputs (`0000-13-99`, `2026-13-01`, `2026-02-30`,
 `0000`, `2026-04-31`) all escaped as `ArgumentError` while the same archive
 decoded cleanly without them — a remotely triggerable crash from a peer blob.
 
 The sync apply path therefore catches `Error` as well as `Exception` around
 per-record decode, and reports the record as rejected rather than letting it
-abort the batch. This applies to the sync boundary only; the existing archive
-path's stance is deliberate and unchanged.
+abort the batch. The archive path has since been fixed for this case too: #1300
+records an `ArgumentError` from a malformed entry as a skipped entry, while other
+`Error`s still escape it.
 
 ### Transport
 
@@ -4578,8 +4614,8 @@ path's stance is deliberate and unchanged.
 - **Redirects are followed manually with per-hop validation**, taking the
   pattern from `_sendFollowingHttpsRedirects` in `artifact_downloader.dart`, and
   `package:http`'s default `followRedirects = true` is not used. This is a
-  **recurring** defect class in this codebase — found and fixed once in the
-  ContraDB search path (#765), still open in the update-manifest fetcher (#784)
+  **recurring** defect class in this codebase — found and fixed in the
+  ContraDB search path (#765) and then in the update-manifest fetcher (#784)
   — so the sync client adopts the hardened pattern from the start rather than
   becoming the third instance.
 - **Every hop must match the configured endpoint's origin, and the sync ID
@@ -4643,15 +4679,17 @@ must say this plainly rather than implying sync is opaque to us.
 - **Fresh-attach union and silent merge** — `{B,C}` joining `{A,B}` yields
   `{A,B,C}`; identical-choreography duplicates merge without a prompt;
   same-title-same-author-different-figures reaches the review queue.
-- **A fresh-attach tie is reported, not swallowed** — two devices attach holding
+- **A fresh-attach tie is queued, not swallowed** — two devices attach holding
   the same id with different bodies and identical `updatedAt`; assert neither
-  body is applied over the other, that both devices report the divergence, and
-  that a following steady pass reports it again. Mutation-proved by dropping the
-  report, **not** by changing which body survives: keeping local *is* the
+  body is applied over the other, that both devices queue the versions for the
+  user's choice, and that the choice reaches the other device as a newer edit
+  (spec §6.3; §6.6, *Conflict choices*). Mutation-proved by dropping the queued
+  row, **not** by changing which body survives: keeping local until the user
+  chooses *is* the
   specified behaviour, so a mutation that picks local is indistinguishable from
-  the rule and the test would pass against it. The harm here is silence rather
-  than the pick — the two devices do not converge either way, which is why this
-  sits in the deferred list — and a divergence nobody is told about is the one
+  the rule and the test would pass against it. A tie between tombstones is only
+  reported, and a tie in nothing the user is shown is settled by rule. A
+  divergence nobody is told about is the one
   outcome the rule excludes. Fresh attach is also the case the tie rule's own
   justification cites as a same-second-edit generator, so leaving it unspecified
   would have manufactured exactly the state the rule exists to surface.
@@ -4670,12 +4708,13 @@ must say this plainly rather than implying sync is opaque to us.
 - **Inbound apply preserves device-local columns** — apply a venue blob that
   changes only `website`; assert the address block and both contact blocks are
   untouched. This is the data-loss guard.
-- **Inbound apply rejects present non-shareable keys** — a hand-built blob
-  carrying `contact1Email` (the **wire** spelling, which is the point) is
-  stripped by the receiver, not merely by the server.
-- **A peer cannot push a non-shareable setting** — applying a `setting` blob for
-  `update_auto_check` is refused client-side. Guards the update-suppression
-  primitive.
+- **Inbound apply never writes a non-shareable key** — a hand-built blob
+  carrying `contact1Email` (the **wire** spelling, which is the point) leaves this
+  device's contact column untouched. The value is kept aside and shared back
+  (spec §6.7).
+- **A peer cannot push a non-shareable setting** — a `setting` blob for
+  `update_auto_check` is kept aside and never applied. Guards the
+  update-suppression primitive.
 - **Collision reconciliation** — two devices create the same choreographer name
   under different UUIDs; after sync there is one row, references are rewritten,
   and no `UNIQUE` violation aborts the batch.
@@ -4827,8 +4866,9 @@ must say this plainly rather than implying sync is opaque to us.
 - **Repair does not push stale content** — a peer legitimately edits a record
   while the poisoned device is offline holding older content; repair the poisoned
   device and assert the peer's edit survives. The poisoned device never edited,
-  so its content still matches its own baseline and the peer value is adopted
-  verbatim. Mutation-proved two ways, both of which make the stale copy outrank
+  so its content still matches its own baseline, but the peer no longer carries
+  that content, so the record stays quarantined rather than being restamped (spec
+  §6.9). Mutation-proved two ways, both of which make the stale copy outrank
   the peer and lose its edit fleet-wide: restamp `peer + 1 tick`
   unconditionally, or
   classify on local content differing from **the peer's** rather than from the
@@ -4849,9 +4889,10 @@ must say this plainly rather than implying sync is opaque to us.
   matches, adopts the peers' older `updatedAt`, and strands newer content at an
   equal timestamp where the strict-`>` gate moves nothing in either direction.
 - **A local edit made while poisoned survives repair** — the mirror case: the
-  device edits a quarantined record, so its content diverges from its own
-  baseline; assert the repaired `updatedAt` outranks the peer's and the edit
-  propagates. This and the test above are the pair that must *both* pass, which
+  device's content diverges from its own
+  baseline; assert repair leaves the out-of-window `updatedAt` alone, the record
+  stays quarantined with the edit intact, and the edit propagates once a fresh
+  in-window write replaces the stamp. This and the test above are the pair that must *both* pass, which
   is what the baseline classifier buys and what no local-versus-peer rule could
   provide.
 - **An in-window `updatedAt` is never touched by repair** — edit a quarantined
@@ -4873,7 +4914,7 @@ must say this plainly rather than implying sync is opaque to us.
   deletes still succeed while it holds.
 - **Concurrent repairers with differing content tie rather than converging** —
   two devices repair the same record in the same window against the same peers;
-  assert the documented outcome, which is a reported bilateral divergence, not a
+  assert the documented outcome, which is a conflict queued on both devices, not a
   silent winner. This asserts a limitation rather than a guarantee, and exists
   because an earlier draft claimed convergence here.
 - **An out-of-window `updatedAt` is rebuilt, even when only it is poisoned** —
@@ -5139,7 +5180,9 @@ must say this plainly rather than implying sync is opaque to us.
   `VenueRepository.externalIdToVenueId` resolved an archive re-import onto a
   tombstoned venue, so a program was written referencing a tombstone with no
   error, while `listAllIds` on the same class filtered correctly. #1018 fixed
-  that read and changed nothing about the class. Two things make
+  that read and changed nothing about the class, which
+  `tools/ci/check_sync_invariants.py` (#1118) now checks for the parent tables it
+  lists. Two things make
   that instructive: the correct behaviour was already present *in the sibling
   method*, and the write-time guard that would have caught it exists but is
   bypassed on the `knownVenueIds` fast path. Neither a reviewer reading the
@@ -5396,9 +5439,8 @@ no discriminator at all, which is worse.
 
 Held here rather than in issues while the design was under review. **ADR-004 is
 now `Accepted`**, so the bar these were held behind is gone and they become
-issues as the implementation units that own them are filed. Nothing below is
-resolved; what has changed is that filing them no longer presumes an agreement
-that had not been given.
+issues as the implementation units that own them are filed. The operational
+prerequisites say which of them have since been met.
 
 ### Dance dedupe runs only at fresh attach, so a dance can fork permanently
 
@@ -5470,24 +5512,36 @@ with a dedupe review, for an operational event they did not cause).
   minutes. Also worth alerting: `409` rate (clients re-attaching means something
   reset), sweeper failure (the retention promise silently stops being kept),
   quota exhaustion, and a `422` rate hitting *everything at once* — the signature
-  of a codec change breaking the allow-list mapping.
+  of a codec change breaking the allow-list mapping. **Partly met:** the server
+  alerts on quota exhaustion, capacity exhaustion and sweeper failure, but not on
+  a `422` or `409` rate.
 - **The retention guarantee has no proof.** "Nothing survives 30 days of disuse"
   is prose, and this repository's position is that prose does not hold. It needs
-  a test that the sweeper reaps and an assertion that it ran.
+  a test that the sweeper reaps and an assertion that it ran. **Met:**
+  `server/test/athenaeum_store_test.dart` tests the reap, and W16 showed it on the
+  running server (`.github/tracking/adr-004/evidence/W16.md`). A sweep that fails
+  raises an alert; one that never runs does not.
 - **Break-glass authorisation is undefined**, and the log is bypassable: content
   sits in ordinary SQLite and filesystem storage, so an operator can read a store
   without the instrumented path and can then edit the log. Append-only or
   independently-administered storage would make the record meaningful rather than
-  advisory.
+  advisory. **Partly met:** the authorisation process is in
+  `docs/dev/athenaeum-operations.md`; the log can still be bypassed.
 - **Boot invariants.** A server started with no pepper must **refuse to boot**,
   not default to empty — an empty pepper reduces every derived key to a bare
   hash, which is the weakness the pepper exists to remove. Version skew should
   also be detectable, since a server older than its clients now rejects valid
-  uploads by design and would otherwise present as mysterious `422`s.
+  uploads by design and would otherwise present as mysterious `422`s. **Met** for
+  the pepper: the server refuses to start with one missing or shorter than 32
+  bytes. Skew is reduced by order instead: the release workflow holds the mobile
+  uploads and the update manifest until the hosted server is deployed. The release
+  itself is published by hand, and self-hosters upgrade themselves.
 - **Lost-ID support has no answer.** "No recovery, no revocation" is honestly
   stated, but *"I lost my ID"* and *"my dances vanished after five weeks"* are
   predictable inbound. The second is not a fault at all — it is the disuse TTL
-  working — and it will read as data loss.
+  working — and it will read as data loss. **Met:**
+  `docs/dev/athenaeum-operations.md` has the operator's answer and the user guide's
+  FAQ and Device Sync page have the user's.
 
 ### Sanitising on write, and the transform that must never run on receive
 
@@ -5511,9 +5565,9 @@ from a web page produces a record whose hash differs from the one a peer
 computes over the same *visible* text; §6.3 step 9 advances a baseline only
 where a peer's manifest carries this device's current hash, so **neither**
 baseline advances, and the resulting `changed`/`changed` carries an equal
-`updatedAt` because the receiver copies the envelope stamp. §6.3 declines to
-resolve an equal tie and requires it reported — on both devices, on every pass,
-until a human edits a character they cannot see.
+`updatedAt` because the receiver copies the envelope stamp. §6.3 does not resolve
+such a tie on its own: both devices ask the user to choose between two versions
+that look identical.
 
 **Maintainer's ruling: run the sanitiser on all shareable text**, on write, not
 only on the columns sync serialises. The alternative — reject on send and skip

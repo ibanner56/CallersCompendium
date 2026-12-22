@@ -103,9 +103,13 @@ assumption about one of these six:
    is Dart at all (ADR, *Why Dart for the server*): a second language means a
    second hand-maintained list, which is the drift the registry exists to end.
 3. **The blob and manifest schemas** (§4.3, §4.4, §4.5).
-4. **The two non-content-addressed JSON shapes** — `GET /v1/store` and
-   `POST /v1/blobs/missing` (§5.2). These are the endpoints nothing *forced*
-   into a schema, which is exactly why they were the last to get one.
+4. **The non-content-addressed JSON shapes** — `GET /v1/store` and
+   `POST /v1/blobs/missing` (§5.2), and since #1734 and #1747 the request body
+   of `POST /v1/blobs/batch` and the results body of `PUT /v1/blobs/batch`,
+   whose frame format is
+   `packages/compendium_core/lib/src/sync/blob_batch_frames.dart`. These are
+   the endpoints nothing *forced* into a schema, which is exactly why they were
+   the last to get one.
 5. **Sync-ID normalisation and header encoding** (§5.1, §8). Trim → NFC →
    locale-independent
    lowercase, applied identically by client and server before the HMAC — and
@@ -418,8 +422,8 @@ constraints on it are non-obvious and each has a matching test above.
 *It runs under an exception to invariant I1, and the exception is conditional.*
 §6.5 permits a content change without a stamp bump only for an operation that is
 content-derived — no clock, device identity or randomness — **and** whose every
-cross-row dependency is enumerated in the spec and produces divergence that is
-reported rather than silently resolved. This pass has exactly one such
+cross-row dependency is enumerated in the spec and produces divergence that
+surfaces under §6.3 rather than being silently resolved. This pass has exactly one such
 dependency, the collision skip below. That is not a courtesy extended to the
 pass; it is the reason it may leave stamps alone, and every other constraint
 here exists to keep the condition true. The §6.5 proof obligation has two
@@ -494,11 +498,15 @@ the retirement in retry makes it self-healing rather than an obligation on every
 present and future delete path. Do **not** retire on soft delete: a tombstone
 still occupies the key, so the repair is still owed and still blocked.
 
-*Write the unfiltered lookup first — it does not exist, and the accessor you
-will reach for is wrong.* Telling a tombstone from a hard-deleted row needs a
-read that ignores `deleted_at`, and all three in-scope repositories filter:
-`ChoreographerRepository.getById`, `TagRepository.getById` and
-`CustomFieldDefRepository.getById` each `where` on `deletedAt.isNull()`, and none
+*Use the unfiltered lookup, not the accessor you will reach for.* It did not
+exist when this card was written; the retry loop in
+`packages/compendium_core/lib/src/storage/repositories/repositories.dart` now
+reads rows by id itself (`_retireMissingNormalisationSkips`,
+`_retryRecordedNaturalKeys`). Telling a tombstone from a hard-deleted row needs
+a read that ignores `deleted_at`, and all four in-scope repositories filter:
+`ChoreographerRepository.getById`, `TagRepository.getById`,
+`CustomFieldDefRepository.getById` and `DifficultyLevelRepository.getById` each
+`where` on `deletedAt.isNull()`, and none
 takes an `includeDeleted` parameter. Both states come back `null`, so the
 natural implementation retires the entries the spec forbids retiring and drops
 owed repairs with no error anywhere. `DanceRepository.getById` *does* take
@@ -581,16 +589,17 @@ entries by grouping on those two strings. Two spellings of the same column —
 the registry's `'choreographers.name'` against a Dart accessor name — never
 group, so condition (a) stops correlating and collision detection degrades with
 nothing raised. §3.3 already demands a generated, test-proven mapping for the
-identical registry-versus-code mismatch. Note that the source does not exist
-yet: the registry's identifiers are inline string literals used as map keys, and
-the carve-out has a call site in each of the three repositories, so this unit
-declares the constants once and imports them at all four sites rather than
-typing two literals and reconciling them afterwards.
+identical registry-versus-code mismatch. The source did not exist when this was
+written: the registry's identifiers are inline string literals used as map keys.
+#1390 (closing #1348) declared the constants once, as `NormalisationSkipColumn`
+and `naturalKeyNormalisationColumns` in
+`packages/compendium_core/lib/src/storage/database.dart`, and the pass and the
+four natural-key repositories' carve-outs import them.
 
 *Expect the rebuild to be blunter than the repair.* `runDerivedRebuild` is the
-only whole-library rebuild routine there is (the other, #1023's
-`reindexDancesUsingUserFigure`, serves only the dances using one figure of
-your own), and it clears and repopulates the dance FTS and figure tables for
+only whole-library rebuild routine there is (the others,
+`reindexDancesUsingUserFigure`, `reindexDancesHoldingCustomFields` and
+`reindexDerived`, each serve a chosen set of dances), and it clears and repopulates the dance FTS and figure tables for
 the whole library. Its indexed columns reach `choreographers`
 through resolved author names, but neither `tags.name` nor `custom_field_defs`
 keys appear in either FTS schema — so a tag-only repair, the likeliest kind,
@@ -651,20 +660,21 @@ above.
 content without moving `updated_at`, so on the first device to upgrade *every*
 never-edited non-ASCII record becomes an equal-`updatedAt` difference against a
 peer that has not upgraded yet. §10 treats ties as an occasional edge case; here
-they arrive in a batch whose size is the user's non-ASCII library. They resolve
-correctly and are reported, so this is a UX volume question — the report must
-not be a per-record prompt — rather than a correctness one.
+they arrive in a batch whose size is the user's non-ASCII library. They are
+settled by §6.3's tie rule like any other, so this is a UX volume question — it
+must not become a prompt per record — rather than a correctness one.
 
 **#1021 is no longer this unit's first act.** It was fixed on `main` by #1024
 while this plan was being written, so the red-run instruction that stood here
 does not apply. What remains is narrower than it was, and is no longer a first
 implementation: #1024 repaired *comparison* in the import dedupe path, and #1119
 then added `normalizeShareableText` on every repository write path **and the
-one-time backfill**, so stored values **are** normalised today. This unit's job
-is corrective: the shipped helper composes the two transforms in the order §4.6
-rules out, so the backfill must be *re-run* — its completion marker invalidated,
-as this card's opening requires — rather than written. Scheduling a new backfill
-instead would leave the marker standing and repair nothing.
+one-time backfill**, so stored values **are** normalised today. What remained
+was corrective: the helper #1119 shipped composed the two transforms in the
+order §4.6 rules out, so the backfill had to be *re-run* — its completion marker
+invalidated, as this card's opening requires — rather than written. Scheduling a
+new backfill instead would have left the marker standing and repaired nothing.
+#1137 fixed the order and versioned the marker, so the backfill ran again.
 
 ### Phase 2 — client foundation and server core, in parallel
 
@@ -693,8 +703,9 @@ instead would leave the marker standing and repair nothing.
   new table by analogy.
 
 `published_records` is the one to get right, because its whole purpose is to
-resist the intuitive rule. It records that bytes physically left this device,
-which no local action can retract — so detach, epoch reset and restore all leave
+resist the intuitive rule. It records that a record was selected for publication,
+marked before any upload. Peers may have fetched it, and no local action can
+retract that, so detach, epoch reset and restore all leave
 it alone. Clearing it on detach converts "the deletion sticks" into "the
 deletion silently reverts".
 
@@ -723,10 +734,12 @@ deletion silently reverts".
   W5 also owns **`sync_id` and `sync_device_id` as persisted settings keys, with
   their classifications** — `storeAddress` and `protocolIdentifier` — and
   therefore owns **adding those two members to `EgressClass`**. ADR-004 and spec
-  §3.3 specify both classes; neither is in the Dart enum, deliberately, because
+  §3.3 specify both classes; neither was in the Dart enum when this card was
+  written, deliberately, because
   a member with no registry entry is a member no ratchet exercises. Assigning
   them here lands each member in the same change as its first entry, and keeps
-  both in one unit rather than splitting an enum edit across two.
+  both in one unit rather than splitting an enum edit across two. W5 landed
+  both.
 
   That this needed saying at all is the point: those two keys are the only
   persisted values in the feature whose classification is neither `shareable`
@@ -961,7 +974,9 @@ backup taken on a syncing device leaves sync off and makes no network call.
   **step-1** natural-key rename collisions (both the ordinary and the
   shipped-difficulty variant), and W8's live-dance choreography ambiguity.
   Other current or future reasons remain visible as retained/unsupported rows
-  with no mutating action. For the four `UNIQUE` natural-key kinds, resolving **keep both** MUST
+  with no mutating action. Two exceptions came with #1527: a record whose
+  versions conflict (§6.6, *Conflict choices*) is actionable on a surface of its
+  own, and the bookkeeping rows that record such a choice are not listed. For the four `UNIQUE` natural-key kinds, resolving **keep both** MUST
   rename a live row before the counterpart record is applied: the surviving
   local row for a tombstone (§6.6 step 2), and the row that *holds the
   colliding name* for a step-1 collision — which is `counterpart_id` there, not
@@ -1014,7 +1029,11 @@ implied otherwise.
   `badCertificateCallback`, `SecurityContext` construction,
   `setTrustedCertificates` and equivalents — over the same roots and with the
   same comment-stripping as `app/test/data/settings_classification_test.dart`
-  (its `sourceRoots` and `blankComments`); and two **single-definition** source scans, one
+  (its `sourceRoots` and `blankComments`) (*as shipped, 2026-12-22: it reads
+  `app/lib` and `packages/*/lib`, and matches a `badCertificateCallback`
+  assignment, `SecurityContext(withTrustedRoots: false)` and
+  `setTrustedCertificates` with its `Bytes` form, but not other `SecurityContext`
+  construction or `onBadCertificate`*); and two **single-definition** source scans, one
   asserting that sync-ID normalisation (contract 5) exists once and is imported
   by both W5 and W10, the other that `normalizeTitle` (contract 6) is the only
   title-normalising definition in the tree **and that every sync call site
@@ -1135,9 +1154,8 @@ what it protects.
   leaves a device, which is the event S7 orders the amendment ahead of. C7
   re-checks it at public release, because the date must name the release that
   actually ships. The policy's §9 moves the effective date whenever the policy
-  changes: after #2164 and #2173 changed its text, the maintainer moved it to
-  **November 12, 2026**, so September 21 is the beta's historical date, not
-  the one C7 checks for.
+  changes, so September 21 is the beta's historical date; the one C7 checks is
+  whatever `docs/dev/store-submission/privacy-policy.md` carries.
 
   **The scope this card was written against no longer exists.** #1086 removed
   the absolute claims ("We have no servers that receive or hold your content,
@@ -1170,8 +1188,9 @@ the programme and the only one that can block a release on its own.
   missing, with the pass stopped and no `POST`.
 - **Unblocks** W7, W8, W9, and **W13**'s `sync_exclude_imports` filter.
 - **Done when** the §9 *Merge* and *Existence* buckets are green, including
-  ≥3-device convergence with interleaved edits, the equal-`updatedAt` tie being
-  **reported rather than resolved**, and a bystander failing to resurrect a
+  ≥3-device convergence with interleaved edits, an equal-`updatedAt` tie the
+  user could see being **queued for their choice rather than resolved** (between
+  tombstones, reported), and a bystander failing to resurrect a
   tombstone. Merge coverage is **total** over the baseline: a record present in
   the baseline and missing from a peer's manifest survives, and one missing
   locally with its baseline entry standing is downloaded back. Both mutations —
@@ -1181,9 +1200,10 @@ the programme and the only one that can block a release on its own.
   **merge** clause of *Cross-kind identity*: a dance
   and a program sharing an id are merged independently and neither is treated as
   the other's remote side. The inbound-apply half of *Classification* is also
-  W6's: apply preserves `deviceLocal` columns, rejects present non-shareable
-  keys by their **wire** spelling, and refuses a peer's `deviceScoped` setting.
-  **Both spec-only egress classes are covered by that half**: a peer-supplied
+  W6's: apply preserves `deviceLocal` columns, never applies a present
+  non-shareable key, matched by its **wire** spelling, and never applies a
+  peer's `deviceScoped` setting.
+  **Both of W5's egress classes are covered by that half**: a peer-supplied
   `sync_device_id` (`protocolIdentifier`) and a peer-supplied `sync_id`
   (`storeAddress`) are never applied from a received record or envelope.
   Their non-adoption vectors are **receive-only**, which is why they need naming
@@ -1193,8 +1213,8 @@ the programme and the only one that can block a release on its own.
   automatic recreation fails.
   The worker opens the database file on its **own connection**, so it and the
   app are two writers against one file. Both therefore run
-  `applyCompendiumSqliteSetup` (WAL, a busy timeout and the `cc_venue_key`
-  SQL function); without the first two an
+  `applyCompendiumSqliteSetup` (WAL, a busy timeout and the `cc_venue_key` and
+  `cc_fold` SQL functions); without the first two an
   ordinary app write landing inside the pass's apply transaction fails with
   "database is locked" rather than waiting. See *Durability* in
   [storage.md](storage.md).
@@ -1297,8 +1317,9 @@ content conflict for W6's table rather than a reconciliation for this unit.
   card's `Produces` states and as the fresh-attach exclusion below requires.
   Read as the broader "a fresh attach never deletes", it would license a test
   that fails the correct implementation. Also green on:
-  union and silent merge; an equal-`updatedAt` fresh-attach tie reported rather
-  than swallowed *and* reported again on the next steady pass; referential
+  union and silent merge; an equal-`updatedAt` fresh-attach tie raised rather
+  than swallowed, *and* still raised on the next steady pass — queued for the
+  user's choice where they could tell the versions apart; referential
   closure across a pending hold; the three-peer case of deleter, pending holder
   and stale peer. A replacement cannot enter this path before confirmation, and
   cancellation leaves both server and baseline untouched. It is also green on
@@ -1570,10 +1591,9 @@ cannot recover from.
 - **S6 · W0 stays early.** Already satisfied, and the gap it opened is doing
   work — see W0.
 - **S7 · W15 lands before *any real user's content leaves a device*, which is
-  C6, not C7.** #1115 has already amended both published policy documents with
-  the required Device Sync disclosures. The remaining release-time obligation
-  is to bump their effective date before beta content first leaves a device;
-  C7 re-checks that date for the public release.
+  C6, not C7.** #1115 amended both published policy documents with the required
+  Device Sync disclosures, and #1330 dated them for v0.5.0-beta before beta
+  content first left a device. C7 re-checks that date for the public release.
 - **S8 · The C1 contract freeze needs an amendment path, not just a freeze.**
   Frozen does not mean immutable — a defect found at C4 in the manifest schema
   has to be fixable. What it means is that a change after C1 is an *event*: it
@@ -1600,10 +1620,10 @@ cannot fail is not a checkpoint.
 
 | ID | Lands after | Gate |
 | --- | --- | --- |
-| **C0** | W0 | **Shipped, with a caveat.** Migration merged as #898 (schema v25, via #901 and #903); eight tables, twenty columns, six entity-level hard deletes converted to tombstones. §3.1 also carries a §9 bucket — *Soft-delete join coverage* — which nothing enforced when this row was written; the one known violation (#1016) was fixed by #1018 while the *rule* still decayed silently. **That is now enforced.** #1118 shipped `tools/ci/check_sync_invariants.py`, which fails the build on a Drift or raw-SQL join through a soft-deletable parent with no `deleted_at IS NULL` predicate. C0 is green on both halves. W17's complementary ratchet is a *different* invariant — that every write reaches W18's choke point — and is gated at C1, not here. |
+| **C0** | W0 | **Shipped, with a caveat.** Migration merged as #898 (schema v25, via #901 and #903); eight tables, twenty columns, six entity-level hard deletes converted to tombstones. §3.1 also carries a §9 bucket — *Soft-delete join coverage* — which nothing enforced when this row was written; the one known violation (#1016) was fixed by #1018 while the *rule* still decayed silently. **That is now enforced.** #1118 shipped `tools/ci/check_sync_invariants.py`, which fails the build on a Drift or raw-SQL join through any soft-deletable parent the script lists with no `deleted_at IS NULL` predicate (`difficulty_levels` and `event_rules`, which came later, are not listed). C0 is green on both halves. W17's complementary ratchet is a *different* invariant — that every write reaches W18's choke point — and is gated at C1, not here. |
 | **C1** | W1, W2, W3, W17, W18 | **Wire format frozen.** RFC 8785 vectors pass; two independently written encoders agree on a corpus including a fractional `value_num`, an NFC/NFD title pair, a locally-created never-synced NFD title, and a row normalised by W18's backfill; the surrogate rejection fires before encoding; allow-list bijection and W17's write-routing guard are green and non-vacuous. *Parallel work begins here.* |
 | **C2** | W10, W5 | **Loopback round trip.** One client against a local server: `POST /v1/store` creates and `GET /v1/store` is `404` until it does, with neither call able to stand in for the other; connecting to a first-time missing ID reports it and performs no `POST`; blob and manifest survive `PUT`/`GET` byte-identically; `413` and `415` paths exercised — **not `422`, which is the allow-list rejection and belongs to W11 at C5**, since W10 inherits W2 only *via* W11 and cannot reject a key it has no mapping for; `ETag`/`304` honoured; client and server agree on `id_key` for the same typed ID under differing whitespace and Unicode form (contract 5). |
-| **C3** | W6 | **Two devices converge.** §9 *Merge* and *Existence* green, including the both-present row, ≥3-device interleaved edits, a stale peer failing to roll back newer data, and an equal-`updatedAt` tie being reported rather than broken. A previously used store returning `404` pauses without creation and emits one replacement decision. |
+| **C3** | W6 | **Two devices converge.** §9 *Merge* and *Existence* green, including the both-present row, ≥3-device interleaved edits, a stale peer failing to roll back newer data, and an equal-`updatedAt` tie the user could see being queued for their choice rather than broken. A previously used store returning `404` pauses without creation and emits one replacement decision. |
 | **C4** | W7, W8, W14 | **Attach and dedupe on a real library.** §9 *Dedupe*, *Reconciliation*, *Deletion* and the attach half of *Attach and restore* green; the review queue survives a restart; the merge count is reported after the fact; an accepted replacement creates exactly once and then fresh-attaches. |
 | **C5** | W11, W12 | **Server hardened.** §9 *Server* green; **`422` exercised over a blob carrying a non-`shareable` key, and an unknown `v` accepted**; limits rejected before allocation; grace window honoured and `DELETE` exempt from it. |
 | **C6** | W9, W13, **C4 and C5** | **Beta.** Off by default with the no-network-call property proven; quarantine, repair and restore working; WiFi-only default honoured; backup offered but never automatic; first-time missing and previously used missing collections distinguished; expiry/removal explained and replacement confirmed before creation, with cancellation network-silent. **W15 must have landed**, *and the policy's effective date must be bumped*, if any real user's content moves (S7) — the amendment text and the date that puts it in force are one prerequisite, not two. Exit is an explicit qualitative maintainer judgment after ordinary low-volume use and repair, with no numeric user or duration threshold. |
@@ -1658,7 +1678,7 @@ unlikely to have enough beta users for statistical thresholds to say anything
 honest. Maintainers use it in ordinary low-volume operation, fix breakage they
 observe, and explicitly decide when that experience is satisfactory enough to
 advance to C7. Review-queue entries, skipped-record reports, repeated
-equal-`updatedAt` ties and the ADR revisit triggers remain observations to
+equal-`updatedAt` ties, queued or reported, and the ADR revisit triggers remain observations to
 record, but there is no minimum device count, duration or numerical pass rate.
 
 ## 8. Parallelism hazards
@@ -1671,7 +1691,7 @@ theoretical one.
 - **W7 and W8** both act on dedupe outcomes — W7 owns alias rewriting, W8 owns
   survivor selection, and the survivor's references are rewritten by W7's rules.
 - **W8 and W13** share a contract that lives in neither: **what the user is
-  told.** The merge count, the reported ties and the skipped-record reports are
+  told.** The merge count, the queued or reported ties and the skipped-record reports are
   produced by W8 and rendered by W13. Different files, one contract — now also
   a declared edge, for the report specifically.
 - **W5 and W10 both implement sync-ID normalisation** (contract 5), in different
@@ -1720,17 +1740,24 @@ theoretical one.
   `changelog.d/<id>.json` files; compilation is release-only, eliminating the
   shared `## [Unreleased]` edit hotspot.
 
-**None of these is detectable by CI today**, and S3 is the one worth building a
-detector for: a PR adding a `shareable` field, settings key or key prefix, or a
+**Only the standing checks W17 owns run in CI** — one sync-ID normaliser, one
+`normalizeTitle`, and W18's write-path routing. Of the rest, S3 is the one worth
+building a detector for. The release workflow holds the mobile uploads and the
+update manifest until the hosted server is deployed, but not the release a person
+publishes by hand, and self-hosters upgrade themselves. Nothing recognises the
+change that needs the order: a PR adding a `shareable` field, settings key or key prefix, or a
 new record kind is mechanically recognisable from the field and settings
 registry diffs, and recent history shows
-ordinary feature PRs adding classified fields routinely. Everything else on this
-list is caught by review or not at all.
+ordinary feature PRs adding classified fields routinely. The others are caught by
+review or not at all.
 
 ## 9. Coverage
 
-Every implementable section of the spec is owned. This table is the check on the
-plan, and a section appearing twice or not at all is a defect in this document.
+Every implementable section of the spec as it stood when these units were planned
+is owned. This table is the check on the plan, and such a section appearing twice
+or not at all is a defect in this document. Sections and §9 buckets added after
+the units closed — §6.15 *Capability gate* (#1770) is one — belong to no unit;
+the PRs that added them carry their tests.
 §1 (status) and §2 (terminology) carry no behaviour and are not listed.
 
 Several sections name two units, and the pairing is not sloppiness. §3.1 and
@@ -1789,10 +1816,11 @@ buckets. Ownership is now explicit:
 
 A bucket split across units is split by clause, not left jointly owned: each
 unit's **Done when** names the clauses it carries. §10 (deferred) is owned by
-nobody by definition — but two of its entries are shipping prerequisites rather
-than deferrals: the **privacy-policy amendment**, carried by W15, and
+nobody by definition — but two of its entries were shipping prerequisites rather
+than deferrals: the **privacy-policy amendment**, carried by W15 and made by
+#1115 and #1330, and
 **alerting, retention proof, break-glass authorisation and lost-ID support**,
-carried by W16. They are named rather than located, because an earlier draft
+carried by W16 and exercised in `.github/tracking/adr-004/evidence/W16.md`. They are named rather than located, because an earlier draft
 said "its last two entries" and §10 has since gained the certificate-pinning
 deferral at the end — a positional reference into a list that grows silently
 stops pointing at what it meant.
@@ -1800,8 +1828,7 @@ stops pointing at what it meant.
 ## 10. Relationship to repository work tracking
 
 The grouping below is **mine, not the ADR's.** An earlier draft of this document
-said "the ADR anticipated seven issues"; it does not, and the word "seven"
-appears nowhere in it. I carried the list forward from my own planning notes and
+said "the ADR anticipated seven issues"; it does not. I carried the list forward from my own planning notes and
 attributed it upward, which is the failure this repository's own guidance names
 — grep for the property, not the citation — committed in the same document that
 records two other instances of it. The grouping remains a useful human overview,
