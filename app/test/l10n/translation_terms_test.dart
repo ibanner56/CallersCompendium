@@ -156,6 +156,15 @@ void main() {
     'da': [
       _Term(slot, RegExp(r'[Pp]lads(?!holder)'), 'slot', keys: notWordingSlot),
       _Term(RegExp(r'\b[Tt]ypes?\b'), RegExp(r'Danseform'), 'type'),
+      // The maintainer's word for beat is "taktslag" (2026-10-30, H-2). The
+      // two keys left out are written to and read back from a dances CSV, so
+      // a new word there would stop older Danish exports importing whole.
+      _Term(
+        RegExp(r'\b[Bb]eats?\b'),
+        RegExp(r'\b[Ss]lag(?!s)|[Ss]tandardslag'),
+        'taktslag',
+        keys: RegExp(r'^(?!(exportBeatsLabel|csvColumnBeatsPerBar)$)'),
+      ),
       // Danish callers write "at calle" (caller, callede, callet) and
       // "calling". The two keys left out use "call" for naming a thing,
       // which is kalde.
@@ -277,7 +286,7 @@ void main() {
       'Neues eigenes Feld',
       'Tanzart',
     ],
-    'da': ['Pladser', 'Danseform', 'Aldrig kaldt'],
+    'da': ['Pladser', 'Danseform', 'Aldrig kaldt', '{beats} slag'],
     'fr': ['Emplacements', '1 étiquette', 'Copier dans vos figures'],
     'nl': [
       'Plekken',
