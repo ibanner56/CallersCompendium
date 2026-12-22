@@ -1308,8 +1308,10 @@ around both rules above rather than through them:
   busy timeout (under which an app write landing during an inbound apply fails
   with "database is locked" rather than waiting). The same setup registers
   `cc_venue_key(text)`, the venue fold a typed-venue calling-history search
-  compiles to (see [search.md](search.md)); the shared test-database helpers
-  and the core benchmarks pass it too, so that search runs there.
+  compiles to, and `cc_fold(text)`, the accent and case fold that meter, key,
+  other-title and interpreter matches use (see [search.md](search.md)); the
+  shared test-database helpers and the core benchmarks pass it too, so those
+  searches run there.
 - All writes in transactions via repository layer; dance/program soft deletes
   purge after a configurable retention (default 30 days) via startup sweep,
   except for rows Device Sync has published: those are retained as tombstones
