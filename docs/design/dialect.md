@@ -177,8 +177,8 @@ wording, saved unchanged, reads as the default line. Imported
   `DialectLibraries` holds one `DialectLibraryController` per form, and
   `DialectsByForm` carries the active dialect of each form; a dance renders in
   `DialectsByForm.wordingForDance(dance)`: its form's dialect (`forDance`),
-  with each figure the dance borrows from the other of contra and English
-  named and worded by that form's dialect (`withBorrowedWording`, ADR-010
+  with each figure the dance borrows from another form (contra, English or
+  square) named and worded by that form's dialect (`withBorrowedWording`, ADR-010
   §4.7), and the role terms, dancers and discouraged terms the dance's form's.
   `forForm`/`forDance` stay the dialect chosen for a form, which settings, the
   quick switch and a program's pick compare, and with which typed text is read
@@ -221,13 +221,13 @@ wording, saved unchanged, reads as the default line. Imported
   suggestion ("Same ... beats as the previous dance") name a column through the
   same rule as the program matrix, `matrixColumnDialect`: a figure of your own,
   and an `ecd_` or `sq_` figure, read in the dialect of their own form, as the
-  column does, except that an `ecd_` figure in a program whose dances are all
-  contra reads in contra's `wordingFor` (ADR-010 §4.7). The picker has no
+  column does, except that where the program's dances are all of one form that
+  borrows the figure, it reads in that form's `wordingFor` (ADR-010 §4.7). The picker has no
   matrix to say which dances use a figure, so it goes by the program's
   dances. A figure with no prefix (contra's) reads in contra's dialect when
-  they are all contra, in English's `wordingFor` when they are all English
-  (its contra name, English role terms), in square's dialect when they are
-  all squares, and in contra's when they mix forms or there are none; in a
+  they are all contra, in English's or square's `wordingFor` when they are all
+  of that form (its contra name, their role terms; that form's dialect alone for
+  a figure the form has a counterpart for), and in contra's when they mix forms or there are none; in a
   program that mixes forms, its column may still read in the form of the
   dances using it where the reason reads in contra's. Program-wide
   text and the switch screen's names for the app's figure, which is always one
@@ -542,16 +542,20 @@ free text (notes/custom) ──term regex (case-preserving)──▶ display tex
   both entries from every dialect (plan C9).
 - Search always runs against canonical text/structures → dialect never affects
   results (dialect-agnostic search for free).
-- Print/export lets the user choose canonical or active dialect; exports embed
-  which dialect was applied.
+- Print and text exports render each dance in the active dialect of its form
+  (`wordingForDance`, with the larks and robins some choreographers ask for,
+  `dialectForDance`), whatever the dance page's Canonical switch says, and do
+  not name the dialect.
 
 ## Canonicalization on input (single chokepoint)
 
 ContraDB's `DialectReverser` ran only on some code paths (pitfall #7). Here,
 **figure-bearing free text passes through one `canonicalize(text, dialect)`
-function** before persistence: it inverse-maps the user's dialect terms and
-known synonyms/legacy terms (gypsy → shoulder round) back to canonical
-vocabulary, and flags ambiguities inline ("lingo line" underlining: recognized
+function** before persistence: it maps the user's role words and known role
+synonyms back to canonical role tokens, and flags other terms. Legacy move words
+(gypsy → shoulder round) are rewritten by `scrubFigureText`, in imported text
+and in a figure line typed as free text, and by `canonicalizeGlossaryText`, in
+glossary text. The editor marks terms inline ("lingo line" underlining: recognized
 terms underlined, discouraged terms struck through, unknown terms plain).
 Free-text figure entry parses the typed line as written first and canonicalises
 against the active dialect only when that reading does not account for the
@@ -582,11 +586,15 @@ shadow`), so
 any other (`hey` names its dancers in `pass1`) or an unknown word the line
 stays custom. Role words (`ravens mad robin`) are not in that list: the dancer
 lookup also runs on the retries' text above, so they keep the meaning the
-dialect gives them. Last of all, a courtesy turn naming a second dancer in the
+dialect gives them. After those, a courtesy turn naming a second dancer in the
 display's wording (`partner courtesy turn larks`) is read with that dancer as
-`whom` (#2121, `readDisplayedCourtesyTurnWithWhom`). Imports read none of
-these, so an imported line still leaves a courtesy turn's `whom` out unless a
-source states it (the maintainer's decision, recorded in #2121).
+`whom` (#2121, `readDisplayedCourtesyTurnWithWhom`), and then a few other lines
+in the display's own wording: trade the wave, forward and back, starburst and
+hey for three. The import
+grammars do not use these readings, except that a side of a meanwhile or of a
+`while` line which they leave custom may be read as a displayed forward and back
+(`parseMeanwhileSide`). An imported line still leaves a courtesy turn's `whom`
+out unless a source states it (the maintainer's decision, recorded in #2121).
 
 **Role words that are also move words.** The chokepoint does not rewrite every
 role term it finds (`RoleCanonicalizer`, `dialect/role_canonicalizer.dart`).
@@ -819,15 +827,17 @@ into `The role2 role1s across` by that later save. The implementer chose
 this; the rejected alternative was the glossary variant for every field.
 
 Edge rules:
-- Round-trip safety: `canonicalize(render(x)) == x` for all taxonomy terms in
-  every shipped preset — property-tested.
+- Round-trip safety: `canonicalizeText(render(x)) == x` for the four role
+  tokens, tested over preset and custom role words
+  (`canonicalize_test.dart`).
 - Collisions (user maps two canonical terms to one word) are rejected at
   dialect-edit time, since they'd make reversal ambiguous.
 - Canonicalization is conservative: unknown phrases are stored as typed; only
-  exact dialect/synonym matches are rewritten.
+  exact role words and synonyms are rewritten.
 - Migration: a schema-v17 step once canonicalized existing prose in place. It
   was reverted before any release contained it (see above), so no database in
-  the wild was rewritten. v17 remains a no-op step so v18+ keep their numbering.
+  the wild was rewritten. v17 stayed a no-op step, so v18+ kept their
+  numbering, until the steps below the schema floor were retired.
 
 ## Scope of substitution
 
@@ -844,7 +854,7 @@ Edge rules:
 | Program notes / free-text slots | ❌ verbatim (intentional; #665 not planned) |
 | Search input | canonicalized before matching |
 | Stored data, snapshots, JSON export (canonical mode) | ❌ canonical |
-| Print/share | user choice, labeled |
+| Print/share | ✅ active dialect |
 
 ## A11y note
 

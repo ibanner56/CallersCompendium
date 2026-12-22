@@ -194,16 +194,18 @@ Two pieces of this sketch were built and later removed, both at schema v21:
 - A `snapshots(source PK, snapshot_date, manifest_json, imported_at)` table
   recorded the last-imported hosted-archive snapshot so the app could offer
   "update available" prompts. That feature was cut in favour of direct in-app
-  import (ROADMAP 6.2/6.3; see `callersbox-snapshot.md`, marked superseded), and
+  import (items 6.2/6.3 in [ROADMAP-archive.md](../ROADMAP-archive.md); see
+  `callersbox-snapshot.md`, marked superseded), and
   nothing ever wrote a row, so the table was dropped (#782).
 
 ## Search execution
 
 Filter expressions (ContraDB-style composable tree — and/or/no/then/figure/
 formation/…, see [search.md](search.md)) compile to SQL:
-- structural leaves → `EXISTS (SELECT 1 FROM dance_figures WHERE move=? AND
-  params_json ->> '$.who' = ?)` (JSON1 on derived rows),
-- text leaves → `dance_fts MATCH ?`,
+- structural leaves → `id IN (SELECT dance_id FROM dance_figures WHERE move = ?
+  AND json_extract(params_json, '$.who') = ?)` (JSON1 on derived rows),
+- text leaves → `MATCH` on `dance_fts` or `dance_substring_fts`, by the length
+  of each word,
 - `then` (sequence) → self-join within a dance, correlated on
   `dance_figures.group_idx` (not `idx`; #748).
 No full-table in-memory scans (ContraDB pitfall #2). Target: <50 ms over
@@ -227,7 +229,10 @@ No full-table in-memory scans (ContraDB pitfall #2). Target: <50 ms over
   dumps are
   deleted — and a database stamped below the floor is refused rather than
   partially migrated. See "Retiring a schema version" below.
-- `figures_json.schemaVersion` migrates lazily on read + bulk on upgrade.
+- A stored figure's `schemaVersion` drives no migration. It has stayed 1, new
+  keys being additive; a change to stored figures ships as a one-time
+  `ensureMigrated` pass (below), and sync refuses a peer's figure stating a
+  newer version (`unsupportedFigurePath`).
 - Derived tables rebuilt after any migration touching figures.
 - A change to how a derived index is *written*, with no schema change, is
   repaired by a one-time `ensureMigrated` pass keyed by a device-scoped
@@ -431,14 +436,14 @@ is no longer any code path that migrates from them.
   (existing rows get NULL); programs/slots do not feed the derived
   `dance_figures`/`dance_fts` indexes, so no derived rebuild is required.
 - v4 (2026-07-13): CC-parity dance difficulty (`docs/design/domain-model.md`
-  "CC parity backfill", ROADMAP 4b.1). Adds the nullable
+  "CC parity backfill", ROADMAP-archive 4b.1). Adds the nullable
   `dances.level` (ordered [DanceLevel], persisted by name) and
   `dances.mixed_level` (bool, defaults `false`) columns. Existing rows get
   `level` NULL / `mixed_level` false. `level`/`mixed_level` are dance-scalar
   metadata, not figure text, so they do not feed the derived
   `dance_figures`/`dance_fts` indexes and no derived rebuild is required.
 - v5 (2026-07-13): CC-parity composed/revised dates (`docs/design/
-  domain-model.md` "CC parity backfill", ROADMAP 4b.2). Adds the nullable
+  domain-model.md` "CC parity backfill", ROADMAP-archive 4b.2). Adds the nullable
   `dances.composed_on` and `dances.revised_on` columns, each holding a
   canonical partial-precision [PartialDate] string (`YYYY`/`YYYY-MM`/
   `YYYY-MM-DD`). Existing rows get NULL. These are author/bibliographic
@@ -446,13 +451,13 @@ is no longer any code path that migrates from them.
   `updated_at`), not figure text, so they do not feed the derived
   `dance_figures`/`dance_fts` indexes and no derived rebuild is required.
 - v6 (2026-07-13): CC-parity dance rating (`docs/design/domain-model.md`
-  "CC parity backfill", ROADMAP 4b.3). Adds the nullable `dances.rating`
+  "CC parity backfill", ROADMAP-archive 4b.3). Adds the nullable `dances.rating`
   column (an `int` star rating validated to `1..5` at the [Dance] boundary;
   `null` = unrated). Existing rows get NULL. `rating` is dance-scalar
   curation metadata, not figure text, so it does not feed the derived
   `dance_figures`/`dance_fts` indexes and no derived rebuild is required.
 - v7 (2026-07-14): CC-parity author contact (`docs/design/domain-model.md`
-  "CC parity backfill", ROADMAP 4b.4). Adds the nullable
+  "CC parity backfill", ROADMAP-archive 4b.4). Adds the nullable
   `choreographers.email` and `choreographers.location` columns plus
   `choreographers.deceased` (bool, defaults `false`). Existing rows get
   email/location NULL and deceased false. Choreographer contact is
@@ -461,15 +466,15 @@ is no longer any code path that migrates from them.
   required. (`email`/`location` are private — never emitted in shareable
   exports; see [Choreographer].)
 - v8 (2026-07-14): first-class published-source citations
-  (`docs/design/domain-model.md` "CC parity backfill", ROADMAP 4b.5).
+  (`docs/design/domain-model.md` "CC parity backfill", ROADMAP-archive 4b.5).
   Adds two brand-new tables: `published_sources` (a reusable bibliographic
   entity — id/title plus nullable author/year/url/notes) and the ordered
   `dance_sources` join (danceId/sourceId FKs cascade, freeform nullable
   page/number, position). No columns are added to existing tables and no
   data is back-filled (fresh tables start empty). These new tables do NOT
   feed the derived `dance_fts`/`dance_figures` indexes (searchability is
-  ROADMAP 4b.5b), so NO derived rebuild is required by this migration.
-- v9 (2026-07-14): published-source citations become SEARCHABLE (ROADMAP
+  ROADMAP-archive 4b.5b), so NO derived rebuild is required by this migration.
+- v9 (2026-07-14): published-source citations become SEARCHABLE (ROADMAP-archive
   4b.5b). Adds a `sources` column to the `dance_fts` FTS5 virtual table
   holding the searchable text (title + author) of each cited
   [PublishedSources] row. Because an FTS5 table's column set is fixed at
@@ -818,7 +823,10 @@ file past v39 already ran that repair on the same open.)
   longer has is kept and not shown. Both carry the `updated_at` /
   `deleted_at` / `existence_at` triple and are `shareable`. They travel in a
   backup's `app.glossary` section, not in the core archive, and never in a
-  `.ccshare` export. Device Sync carries them as the `glossaryEntry` and
+  `.ccshare` export. *Amended 2026-10-16 (#1804):* a `.ccshare` export now
+  carries the user's own figures (`customFigure`) that its dances use, without
+  their notes (the registry's `notInShareFiles`); compounds, terms and figure
+  notes still never go in one. Device Sync carries them as the `glossaryEntry` and
   `figureNote` record kinds, behind the capability gate (sync-spec §4.3,
   §6.15); those kinds came later in #709 and needed no schema change. An entry
   of a kind this build does not know, or whose payload no longer decodes as a
@@ -1152,10 +1160,10 @@ file past v39 already ran that repair on the same open.)
 
 Every syncable kind — dances, programs, choreographers, tags, published
 sources, custom field definitions, difficulty levels, venues, settings keys,
-and the user's glossary entries and figure notes —
+event rules, and the user's glossary entries and figure notes —
 carries three timestamps. Most kinds gained this shape in schema v25 (issue
 #898); difficulty levels gained the same triple in v34, and the glossary's two
-tables were created with it in v40. They answer three
+tables (v40) and `event_rules` (v42) were created with it. They answer three
 different questions and are deliberately not collapsed into fewer columns:
 
 | Column | Question it answers |
@@ -1182,12 +1190,12 @@ Until the sync engine landed this paragraph said nothing read it for a merge
 decision and that Device Sync was not implemented; both are now false, and the
 migration that added the column remains behaviour-preserving on its own.
 
-**Deletion is a tombstone, with two named exceptions.** Deleting an entity
+**Deletion is a tombstone, with named exceptions.** Deleting an entity
 writes `deleted_at` and leaves the row on disk, so the deletion is something a
-peer can learn from rather than an absence. The exceptions are both erasures
+peer can learn from rather than an absence. The exceptions are all erasures
 rather than deletions:
 
-- The `hardDelete` / `permanent: true` paths, used only to roll back a
+- The `hardDelete` / `permanent: true` paths that roll back a
   just-committed import. A rollback treats the import as never having happened,
   so a tombstone would advertise the removal of a record no other device saw.
   **Unless the record was already published**: once Device Sync has named a
@@ -1195,14 +1203,27 @@ rather than deletions:
   (`sync-spec.md` §3.1), because a peer may hold it live and the next pass
   would download it back. Those rows are tombstoned instead, so an undo of an
   already-synced import is a partial rollback by construction.
-- `DanceRepository`'s orphaned-reference GC (#462), which runs inside the
-  retention purge and collects reusable rows the purge left unreferenced.
+- `SettingsRepository.remove(key, permanent: true)`, for editor drafts and
+  keys that never sync. No peer needs to learn that one is gone, and
+  a draft is cleared on every save, so its tombstones would pile up.
+- The retention purge and **Permanently delete**, for a dance or program that
+  was never published (see [Durability](#durability)).
+- A Replace restore, which clears the user's tables before it loads the backup,
+  in one transaction (`ArchiveRestorer._clearAll`).
+- Device Sync, in two places. When it finds that two rows are one record, it
+  moves the references to the surviving id and deletes the losing row
+  (`_applyDanceDedupeMerge` for the dances a fresh attach merges,
+  `_deleteIdentityRow` for a natural-key match). And when a dance or program it has just
+  written has to be undone, it deletes the row if the device had none before
+  (`restorePreImage`).
+- `DanceRepository`'s orphaned-reference GC (#462), which runs when a dance is
+  erased or blanked (an import rollback opts out) and collects the reusable
+  rows this leaves unreferenced.
   Nobody deleted those; they went away as a side effect. Only *bare* rows go
   (N2-6 (b)): a tag with a colour, an author with a website, notes, email,
   location or deceased mark, or a source with an author, year, URL or notes
-  survives, unused. The user removes it in the Library managers (N2-T2 and
-  N2-T3), which have not shipped yet; until then only a tag's Undo path deletes
-  a reference row in the app.
+  survives, unused. The user can remove it in the Tags, Authors and Sources
+  managers ([tags-and-people.md](tags-and-people.md)).
 
 **Two consequences follow from soft delete, and both are load-bearing:**
 
@@ -1287,8 +1308,10 @@ around both rules above rather than through them:
   busy timeout (under which an app write landing during an inbound apply fails
   with "database is locked" rather than waiting). The same setup registers
   `cc_venue_key(text)`, the venue fold a typed-venue calling-history search
-  compiles to (see [search.md](search.md)); the shared test-database helpers
-  and the core benchmarks pass it too, so that search runs there.
+  compiles to, and `cc_fold(text)`, the accent and case fold that meter, key,
+  other-title and interpreter matches use (see [search.md](search.md)); the
+  shared test-database helpers and the core benchmarks pass it too, so those
+  searches run there.
 - All writes in transactions via repository layer; dance/program soft deletes
   purge after a configurable retention (default 30 days) via startup sweep,
   except for rows Device Sync has published: those are retained as tombstones
@@ -1298,9 +1321,7 @@ around both rules above rather than through them:
   mark, `sync-spec.md` §6.4), and the records citing a dance are not rewritten
   (a cited dance keeps its title until nothing cites it); `sync-spec.md` §3.2
   gives the reasons. The
-  six kinds that became soft-deletable in v25 have no retention sweep yet:
-  their tombstones accumulate until Device Sync, which owns retention, adds
-  one.
+  other syncable kinds have no retention sweep: their tombstones stay.
 - **Permanently delete** (Recently deleted) marks a dance or program with
   `deleted_at` = the unix epoch, then erases it, or, if it is published,
   **blanks** it: every content column is reset, its join rows, derived rows,
@@ -1482,8 +1503,11 @@ by opening drift — and compares it to the running `kCompendiumSchemaVersion`:
 
 **The four terminal startup screens (amendment, 2026-10-30).** The downgrade,
 below-floor, snapshot-aborted and relocation-blocked outcomes above each render
-a terminal `AppBootstrap` screen. Every one offers **Copy details** and a link
-to the Releases page; none offers Retry or a "Check again". Copy details is the
+a terminal `AppBootstrap` screen. Every one offers **Copy details** and says
+where to report the problem; none offers Retry or a "Check again". All but
+below-floor also link to the Releases page. Below-floor instead links straight
+to the bridge release on Windows, macOS and Linux, and on Android and iOS offers
+a scrubbed copy to share and a guide to updating it on a computer. Copy details is the
 error's type, typed discriminators (storage versions, the failure cause or
 reason as an enum name, each conflicting copy's folder and size) and the stack
 scrubbed by `CrashRedactor`; it never includes the error's own message, which

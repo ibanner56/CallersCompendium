@@ -15,11 +15,11 @@ Conforms to [ux.md](ux.md) and the
 
 ## 0. Summary
 
-The sheet that opens from a dance's row menu and from the dance detail screen
-lists every program in one flat list. It has no search, no status, no sign that
-a program already holds the dance, and no "new program" button once any program
-exists. The editor's dance picker, which solves the mirror-image problem, does
-better on all of these.
+Before #2071 and #2080, the sheet that opens from a dance's row menu and from
+the dance detail screen listed every program in one flat list. It had no search,
+no status, no sign that a program already held the dance, and no "new program"
+button once any program existed. The editor's dance picker, which solves the
+mirror-image problem, did better on all of these.
 
 The maintainer chose four changes to the sheet. One of them changes what a tap
 does on a program that already holds the dance:
@@ -35,7 +35,7 @@ does on a program that already holds the dance:
 
 It changes no stored data, adds no setting, and adds no record kind. It does
 not touch the sheet's Undo (F11 owns it), the Save/New/header conventions
-(D-11 is open), or the batch version of the sheet (N4).
+(D-11, settled since in [ux.md](ux.md), "Where Save, New and the record's name go"), or the batch version of the sheet (N4).
 
 ## 1. What the sheet did before #2080 and #2071
 
@@ -79,7 +79,7 @@ building" (`docs/user/collection.md`, "What you can do with a dance").
 | State is not colour-only. | `programStatusPresentation` (`program_status_chip.dart`); `ux.md` cross-cutting rules | The marker uses an icon and text, as the picker's does. |
 | Persisted state needs a registry entry on all three axes, in the same PR. | `AGENTS.md`, "Every persisted field must be classified"; `.github/instructions/privacy-registry.instructions.md`, "What must be classified, and when" | This design persists nothing (§4.6), so it adds no entry. |
 | A new record kind or merge goes through sync-spec §6.6 and §6.15. | `sync-spec.md`, "6.6 Collision reconciliation" and "6.15 Capability gate" | This design adds neither, so both are out of play (§4.7). |
-| D-11 (Save, New, header placement) is open. | `maintainer-decisions-2026-10-29.md`, "D-11 (UX6-2)" (D-11); the decision to write this note is under "design-add-to-program (FIND-17)" | The pinned "New program" row is inside the sheet. It does not decide where New sits on any screen. |
+| D-11 (Save, New, header placement) was open when this note was written. | `maintainer-decisions-2026-10-29.md`, "D-11 (UX6-2)" (D-11); the decision to write this note is under "design-add-to-program (FIND-17)" | The pinned "New program" row is inside the sheet. It does not decide where New sits on any screen. |
 | A new string needs keys in all six ARBs, beside related keys, and a `changelog.d` fragment. | `decided-work-plan.md`, the "Format and conventions" list (conventions) | Listed in each branch (§7). |
 
 The `batch-plan.md`, `decided-work-plan.md`, `design-work-plan.md`,
@@ -101,9 +101,9 @@ cited by symbol, not line number; a document is cited by its section heading.
 
 ### 4.1 Search
 
-**Today:** none, and the Programs list itself has no text filter either, only a
-sort (`ProgramSort` in `program_sort.dart`). A caller with 80 programs scrolls an
-edit-time-ordered list.
+**Before #2080:** none, and the Programs list itself has no text filter either,
+only a sort (`ProgramSort` in `program_sort.dart`). A caller with 80 programs
+scrolled an edit-time-ordered list.
 
 **Options**
 
@@ -127,9 +127,9 @@ follows §4.2; match rank (`rankTitleMatch`) is not used, because with a handful
 of matches the grouped order is more useful than "exact first".
 
 The venue label means resolving a linked venue the way the Programs list does
-(`resolveVenueLabel`, used in `program_list_tile.dart`). The sheet does not
-load venues today (`showAddToProgramSheet` reads only programs). Loading
-them adds one read when the sheet opens. The maintainer chose the venue match
+(`resolveVenueLabel`, used in `program_list_tile.dart`). The sheet did
+not load venues before #2080; now `showAddToProgramSheet` reads them when it opens,
+if any program links one. The maintainer chose the venue match
 and accepted that read ("one extra read on open").
 
 **Focus.** Do not autofocus on a phone: the keyboard would cover the list the
@@ -464,4 +464,4 @@ as `maintainer-decisions-2026-10-30.md` records it. The maintainer left no notes
    recommended.
 
 Not on this list because they are not open: Save, New and header placement
-(D-11 is open and this note does not touch it) and the sheet's Undo (F11).
+(D-11, which this note does not touch) and the sheet's Undo (F11).

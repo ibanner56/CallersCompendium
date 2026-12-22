@@ -8,8 +8,8 @@ against `origin/main` at `acacb05`, and re-checked after merging `main` at
 on 2026-10-29/30 answered all seven of its questions, each as the note
 recommended (N2-1 … N2-7 in
 `docs/dev/audits/2026-10-behavior/maintainer-decisions-2026-10-30.md`; this note's D-N2-*n* is the file's
-N2-*n*). [Decisions](#decisions) quotes them. N2-1 leaves one choice to T1: the
-fix for the open risk under [Merge](#merge). Everything still marked
+N2-*n*). [Decisions](#decisions) quotes them. N2-1 left one choice to T1, the
+fix for the open risk under [Merge](#merge), which T1 made ("What T1 found" there). Everything still marked
 **Recommendation** without a decision beside it is my view as the note's
 author, with the alternative I rejected.
 
@@ -30,8 +30,9 @@ The work plan's section for this note (`decided-work-plan.md`, "N2 Tags, choreog
 same directory) lists the questions, and the section `Design notes (design group, "Design note now")` sets the constraints common to
 all five notes. Each question has its own section below.
 
-**Out of scope.** D-11 is still open, so nothing here places a Save or New
-button or changes a screen header. The managers proposed below need neither:
+**Out of scope.** Nothing here places a Save or New button or changes a screen
+header: that was D-11, open when this note was written and settled since
+([ux.md](ux.md), "Where Save, New and the record's name go"). The managers proposed below need neither:
 they write immediately with Undo, and they create nothing.
 
 ## How it works today
@@ -40,10 +41,10 @@ they write immediately with Undo, and they create nothing.
 | --- | --- | --- | --- |
 | Table | `tags` (`Tags` in `tables.dart`) | `choreographers` (`Choreographers` in `tables.dart`) | `published_sources` (`PublishedSources` in `tables.dart`) |
 | Natural key | `name`, `UNIQUE` | `name`, `UNIQUE` | none. `title` is not unique |
-| Join | `dance_tags` (`DanceTags`) | `dance_authors`, ordered (`DanceAuthors`) | `dance_sources`, ordered, with `page` and `number` (`DanceSources`) |
-| Rename in the app | nowhere | the author details dialog (`_editChoreographer` in `dance_editor_screen.dart`); a name another live author holds is offered as a merge (T3) | the source details dialog (`_editSource` in `dance_editor_screen.dart`) |
-| Delete in the app | only an Undo of batch tagging removes an *unused* tag it created (`dance_list_screen.dart`, the batch-tag Undo) | nowhere | nowhere |
-| Merge in the app | only the sync review queue (`docs/user/device-sync.md`, "Sync decisions") | the same | nowhere |
+| Join | `dance_tags` (`DanceTags`) | `dance_authors`, ordered (`DanceAuthors`); since #2251 also `dance_interpreters`, ordered (`DanceInterpreters`) | `dance_sources`, ordered, with `page` and `number` (`DanceSources`) |
+| Rename in the app | the Tags manager (T2) | the Authors manager (T3) or the author details dialog (`_editChoreographer` in `dance_editor_screen.dart`); a name another live author holds is offered as a merge | the Sources manager (T3) or the source details dialog (`_editSource` in `dance_editor_screen.dart`) |
+| Delete in the app | the Tags manager, in use or not; an Undo of batch tagging also removes an *unused* tag it created (`dance_list_screen.dart`, the batch-tag Undo) | the Authors manager, unused entries only | the Sources manager, unused entries only |
+| Merge in the app | the Tags manager and the sync review queue (`docs/user/device-sync.md`, "Sync decisions") | the Authors manager, the details dialog's offer and the sync review queue | the Sources manager |
 | Purge GC | erased with the last dance, unless it holds a detail (`_garbageCollectOrphanedRefs`) | the same | the same |
 
 Four details shape every proposal below.
@@ -109,7 +110,8 @@ already handles normalisation and sync stamping (`TagRepository.upsert`,
     nothing.
   - The default `idByName` skips tombstones (`TagRepository.idByName`).
     A rename onto a name a tombstone holds would then reach `upsert` and
-    throw `DuplicateNaturalKeyError` (`raiseExistenceAbove` in `existence.dart`).
+    throw `DuplicateNaturalKeyError` (`resolveNaturalKeyCollision` in
+    `duplicate_natural_key.dart`).
   - **Recommendation:** free **every** tombstone the lookup finds before
     anything writes the name, using the name-only tombstone write described
     under Merge. This applies whether or not a live match also exists: a
@@ -207,8 +209,8 @@ The steps run in one transaction:
    - **A peer's own record gets queued.** A peer that created the name on its
      own would put the pair in the review queue as "a device deleted
      something another device still has" (`docs/user/device-sync.md`, "Sync decisions").
-2. **Re-point the joins.** Every `dance_tags`, `dance_authors` or
-   `dance_sources` row that names the loser moves to the survivor. Where a
+2. **Re-point the joins.** Every `dance_tags`, `dance_authors`,
+   `dance_interpreters` or `dance_sources` row that names the loser moves to the survivor. Where a
    dance already cites both, the loser's row is dropped. Dances in Recently
    deleted are re-pointed too (trash-policy (b)), so restoring one shows the
    survivor.
@@ -441,9 +443,9 @@ does today** (D-N2-7 = N2-7 (a), 2026-10-30, as recommended). The reason is sync
   hidden state. Only a *revival* of the same tag would show the difference:
   this device would re-tag the old dances, and its peers would not.
 
-The rejected alternative keeps today's behaviour (joins kept, dances bumped),
-under which a revival on this device brings the dances back. No UI deletes an
-in-use tag today, so nothing depends on the current behaviour yet. The option
+The rejected alternative kept the behaviour of the time (joins kept, dances bumped),
+under which a revival on this device brings the dances back. No UI deleted an
+in-use tag when this was decided, so nothing depended on that behaviour. The option
 text names the consequence: "bringing the tag back does not re-tag old
 dances".
 
@@ -471,7 +473,7 @@ only dances and programs (`danceRecentlyDeletedConfig` and `programRecentlyDelet
 `recently_deleted_screen.dart`), and a venue
 delete is already permanent (`docs/user/settings.md`, "Venues").
 
-- `ux.md`'s "restore within 30 days" ("Cross-cutting UX rules") would need tags in Recently deleted.
+- Following `ux.md`'s Recently deleted rule ("Cross-cutting UX rules") would need tags in Recently deleted.
 - Restoring a tag weeks later onto dances edited since would be a merge of
   its own.
 - **Decided:** snackbar Undo only (D-N2-5 = N2-5 (a), 2026-10-30, as
@@ -494,11 +496,11 @@ delete is already permanent (`docs/user/settings.md`, "Venues").
 
 ### Authors
 
-- **Rename** in the details dialog stops refusing a taken name. Today a
-  collision shows `danceEditorChoreographerDuplicate` and saves nothing
-  (the author-details rename in `dance_editor_screen.dart`). Instead it offers the merge dialog,
+- **Rename** in the details dialog no longer refuses a taken name. Before T3 a
+  collision showed `danceEditorChoreographerDuplicate` and saved nothing
+  (the author-details rename in `dance_editor_screen.dart`). Now it offers the merge dialog,
   from the dance editor as well as from the manager.
-- **Merge** re-points `dance_authors`. A dance credited to both keeps the
+- **Merge** re-points `dance_authors` and `dance_interpreters`. A dance credited to both keeps the
   survivor at its own position. The search index's `authors` column must
   follow for every affected dance; the branch checks that the shared helper
   does this, and adds it if not.
@@ -721,7 +723,7 @@ the user typed.
 
 Implemented by T4: the three `DELETE`s in `_garbageCollectOrphanedRefs`
 carry a bare-row predicate, and its doc comment and `storage.md` ("Deletion is
-a tombstone, with two named exceptions") describe the rule. A text column
+a tombstone") describe the rule. A text column
 counts as empty when it is NULL or blank, so a whitespace-only value is not a
 detail (my call: the editors normalise blanks to NULL, so this only matters
 for rows written by sync or import, and erring toward erasing a blank matches
@@ -801,9 +803,10 @@ reusing §6.6's alias table and needing nothing from §6.15. The sync "Merge"
 choice (`docs/user/device-sync.md`, "Sync decisions") keeps working as it does. Because the loser's
 tombstone gives up its name, a peer that created that name on its own gets no
 "deleted something this device still has" review row
-(`docs/user/device-sync.md`, "Sync decisions"). A step-1 collision can still arise on a peer that
-holds the loser's deletion pending. That is the open risk described under
-[Merge](#merge).
+(`docs/user/device-sync.md`, "Sync decisions"). On a peer that holds the
+loser's deletion pending, a step-1 collision waits without a review row until
+the held deletion lands (§6.6, "User merges", rule 6), which closed the
+open risk described under [Merge](#merge).
 
 ## Docs to change with the code
 
@@ -900,7 +903,9 @@ merged; B7 is in flight; B8 and B13 have not started). In the audit record's
   - `TagRepository`, `ChoreographerRepository` and
     `PublishedSourceRepository` gain `rename`, `mergeInto` and an
     in-use-aware `delete` (tags only), each returning an undo token, plus
-    the matching `undo`.
+    the matching `undo`. *As built:* one class, `ReferenceEditRepository`, has
+    `rename`, `merge`, `deleteTag` and `undo` for the three kinds, and T3 added
+    `deleteUnused`.
   - `_rewriteLocalReferences` (then in `sync_storage.dart`) moves into a
     storage helper that both sync and the merge call. Sync keeps its
     behaviour exactly; its existing tests are the guard.

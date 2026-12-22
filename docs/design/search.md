@@ -192,15 +192,10 @@ tree. Conforms to [ux.md](ux.md) §1 and [dialect.md](dialect.md)
    one the panel describes: usually broader, but narrower under a negation
    (**None of**), where a dropped condition makes the excluded set larger. The note rides on the rows, so a search that finds no
    dances shows no note. A value of `unspecified` means "not set" and is not
-   reported. The parameters with no ContraDB counterpart, pinned by
-   `contradb_advanced_params_test.dart`: `balance.hand`, `butterfly_whirl.who`
-   and `.direction`, `circle.singleFile`, `contra_corners.custom`,
-   `down_the_hall.faceWhom` and `up_the_hall.faceWhom` (#2911), `figure_8.lead`, `form_long_waves.balance`/`whom`/`whom2`/`whomHand`, `gate.pair`/
-   `direction`/`travel`, `hey.meetTarget`/`pass2`, `mad_robin.direction`/`whom`,
-   `promenade.destination`/`singleFile`, `roll_away.halfSashay`/`where`,
-   `slice.by`/`return`, `swing.endFacing`, `turn_alone.custom`, `zig_zag.ender`/
-   `places`/`destination` (taxonomy v41).
-   Most are parameters the importer never sets (it sees only rendered prose).
+   reported. `contradb_advanced_params_test.dart` ("the params left out are
+   exactly the documented ones") lists every parameter with no ContraDB
+   counterpart, `balance.hand`, `hey.pass2` and `swing.endFacing` among them,
+   and fails when the taxonomy adds another. Most are parameters the importer never sets (it sees only rendered prose).
 
    *Mechanics that are easy to get wrong.* `*` means "any" at every formal
    except a free-text one (`contra corners`, `turn alone`, position 1), which is
@@ -273,8 +268,8 @@ sealed DanceFilter
   NotFilter(DanceFilter child)
 
   // metadata leaves
-  FullTextFilter(String query, [FullTextScope scope = omni])
-                                              // → scoped FTS5 MATCH
+  FullTextFilter(String query, {FullTextScope scope = omni})
+                                              // → scoped FTS5 MATCH, one per word
   AuthorFilter(String choreographerId)
   SourceFilter(String query)                 // substring match on cited source title/author
   SourceIdFilter(String sourceId)            // identity match on cited source id
@@ -290,7 +285,8 @@ sealed DanceFilter
   MixerFilter(bool mixer)                    // → dances.mixer (issue #732)
   CalledFilter(bool called, {String? callerFilter, bool performedOnly = false,
                bool requireEventDate = false, VenueKey? venue,
-               DateTime? since, String? currentProgramId})
+               DateTime? since, String? currentProgramId,
+               CallingHistoryTracking tracking = CallingHistoryTracking.defaults})
                                                // → scoped calling-history EXISTS
   RatingFilter(int minimum)                  // minimum-star floor, 1..5
   TempoFilter({int? min, int? max})          // an English dance's tempo in BPM, inclusive; either end may be open (#2969)
@@ -378,10 +374,10 @@ compiles to the literal `1` (TRUE); `OrFilter([])` to `0` (FALSE); the outer
 
 | Node | Predicate |
 |---|---|
-| `FullTextFilter(q)` | `id IN (SELECT dance_id FROM dance_fts WHERE dance_fts MATCH ?)` |
-| `AuthorFilter(cid)` | `id IN (SELECT dance_id FROM dance_authors WHERE choreographer_id = ?)` |
-| `SourceFilter(q)` | `id IN (SELECT ds.dance_id FROM dance_sources ds JOIN published_sources ps ON ps.id = ds.source_id WHERE ps.title LIKE '%' \|\| ? \|\| '%' ESCAPE '\' OR ps.author LIKE '%' \|\| ? \|\| '%' ESCAPE '\')` (2 binds) |
-| `SourceIdFilter(sid)` | `id IN (SELECT dance_id FROM dance_sources WHERE source_id = ?)` |
+| `FullTextFilter(q)` | one predicate per word, AND-ed (a phrase that a move name, keyword or role term covers is kept as one word): a `MATCH` on `dance_fts` (one or two characters) or `dance_substring_fts` (three or more), plus the scope's folded branches (other titles, interpreters, meter, key, Barnes reference) described below |
+| `AuthorFilter(cid)` | `id IN (SELECT da.dance_id FROM dance_authors da JOIN choreographers c ON c.id = da.choreographer_id WHERE da.choreographer_id = ? AND c.deleted_at IS NULL)` |
+| `SourceFilter(q)` | `id IN (SELECT ds.dance_id FROM dance_sources ds JOIN published_sources ps ON ps.id = ds.source_id WHERE ps.deleted_at IS NULL AND (ps.title LIKE '%' \|\| ? \|\| '%' ESCAPE '\' OR ps.author LIKE '%' \|\| ? \|\| '%' ESCAPE '\'))` (2 binds) |
+| `SourceIdFilter(sid)` | `id IN (SELECT ds.dance_id FROM dance_sources ds JOIN published_sources ps ON ps.id = ds.source_id WHERE ds.source_id = ? AND ps.deleted_at IS NULL)` |
 | `TunesFilter(q)` | `CASE WHEN NOT json_valid(dances.tunes_json) THEN 0 WHEN json_type(dances.tunes_json) <> 'array' THEN 0 WHEN EXISTS (… json_each(dances.tunes_json) j WHERE j.type <> 'text') THEN 0 ELSE EXISTS (… json_each(dances.tunes_json) j WHERE j.value LIKE '%' \|\| ? \|\| '%' ESCAPE '\') END` (1 bind, LIKE-escaped). The `CASE` is load-bearing: `json_each` over malformed text raises for the whole query, and `AND` operand order is not guaranteed, so an undecodable list (`UnreadableTunes`) must be excluded by an *ordered* guard. Case folding is SQLite's `LIKE` (ASCII only). |
 | `MeterFilter(m)` / `MusicalKeyFilter(k)` | `(meter <> '' AND (CASE WHEN length(meter) = length(CAST(meter AS BLOB)) THEN lower(trim(meter, char(9, 10, 11, 12, 13, 32))) ELSE cc_fold(meter) END) = ?)` (and the same over `musical_key`), 1 bind: the trimmed value folded by `foldForSearch`. An ASCII value is lowered and trimmed of ASCII whitespace in SQL; any other is folded by `cc_fold`, which trims with Dart's `trim` first. A blank value compiles to `0`. |
 | `TagFilter(tid)` | `id IN (SELECT dt.dance_id FROM dance_tags dt JOIN tags t ON t.id = dt.tag_id WHERE dt.tag_id = ? AND t.deleted_at IS NULL)` — a soft-deleted tag matches nothing, though its `dance_tags` rows survive the tombstone |
@@ -390,8 +386,8 @@ compiles to the literal `1` (TRUE); `OrFilter([])` to `0` (FALSE); the outer
 | `FormationFilter(s)` | `formation_shape = ?` (enum `.name`) |
 | `ProgressionFilter(p)` | `progression = ?` (enum `.name`) |
 | `StatusFilter(s)` | `status = ?` (enum `.name`) |
-| `LevelFilter(l, eq)` | `level_id = ?` |
-| `LevelFilter(l, lte/gte)` | `level_id IN (SELECT candidate.id FROM difficulty_levels candidate CROSS JOIN (SELECT position, id FROM difficulty_levels WHERE id = ?) target WHERE (candidate.position, candidate.id) <=/>= (target.position, target.id))` |
+| `LevelFilter(l, eq)` | `level_id IN (SELECT id FROM difficulty_levels WHERE id = ? AND deleted_at IS NULL)` |
+| `LevelFilter(l, lte/gte)` | `level_id IN (SELECT candidate.id FROM difficulty_levels candidate CROSS JOIN (SELECT position, id FROM difficulty_levels WHERE id = ? AND deleted_at IS NULL) target WHERE candidate.deleted_at IS NULL AND (candidate.position, candidate.id) <=/>= (target.position, target.id))` |
 | `MixedLevelFilter(b)` | `mixed_level = ?` (bind `1`/`0`) |
 | `MixerFilter(b)` | `mixer = ?` (bind `1`/`0`) |
 | `CalledFilter(true, scope)` | `EXISTS` over `program_slots` joined to non-deleted `programs`. An alternate slot matches only once it is marked performed (`callingHistoryAlternateClause`). An optional caller scope includes matching, NULL, and blank host callers; `performedOnly` adds `performed_at IS NOT NULL`, and `requireEventDate` adds `event_date IS NOT NULL`. The scopes narrow the same slots: `venue` adds `p.venue_id = ?` for a record key, or `p.venue_id IS NULL AND cc_venue_key(p.venue) = ?` for a typed one; `since` adds `<date> >= ?`, where `<date>` is `callingHistoryRecencyDateSql`: `COALESCE(p.event_date, ps.performed_at, p.updated_at)`, NULL (in no window) for a slot whose program has no event date while the tracking setting `recencyRequireEventDate` is on (the default), or that is not marked performed while `recencyRequirePerformed` is on. No end date; `currentProgramId` adds `p.id <> ?` |
@@ -446,7 +442,7 @@ with `<op predicate>` selected by operator (all values bound):
 
 | Op | Predicate |
 |---|---|
-| `contains` | `v.value_text LIKE '%' || ? || '%'` |
+| `contains` | `v.value_text LIKE '%' || ? || '%' ESCAPE '\'` (LIKE-escaped) |
 | `equals` / `is` (text/choice) | `v.value_text = ?` |
 | `in` (choice) | `v.value_text IN (?, ?, …)` |
 | `eq` (number) | `v.value_num = ?` |
@@ -460,17 +456,20 @@ an illegal pairing is rejected when the leaf is constructed.
 
 ### Structural: `FigureFilter` / `FigureLeaf`
 
-A figure leaf compiles to an `EXISTS` over the dance's `dance_figures` rows:
+A figure leaf compiles to an `id IN` subquery over `dance_figures`:
 
 ```sql
-EXISTS (SELECT 1 FROM dance_figures f
-        WHERE f.dance_id = dances.id
-          AND f.move = ?
-          [AND json_extract(f.params_json, '$.<key>') = ?]   -- per param
-          [AND COALESCE(json_extract(f.params_json, '$.<key>'), ?) = ?]
-                                                -- per flag param, below
-          [AND f.section = ?])                                -- if section set
+id IN (SELECT f.dance_id FROM dance_figures f
+       WHERE f.move = ?
+         [AND json_extract(f.params_json, '$.<key>') = ?]   -- per param
+         [AND COALESCE(json_extract(f.params_json, '$.<key>'), ?) = ?]
+                                               -- per flag param, below
+         [AND f.section = ?])                                -- if section set
 ```
+
+It is not a correlated `EXISTS`: driving the query from `dance_figures` lets
+SQLite use the `(move, section)` index, which a correlated `EXISTS` under a scan
+of `dances` could not.
 
 - `move` is canonicalized (below) then bound.
 - Each `params` entry adds one `json_extract(f.params_json, '$.<key>') = ?`
@@ -500,7 +499,7 @@ EXISTS (SELECT 1 FROM dance_figures f
   or one whose figure is gone, is not found. The id is bound as given, never
   canonicalized (below): it is an id, not prose.
 
-`FigureAnd` / `FigureOr` combine the *inner* clauses of a **single** `EXISTS`
+`FigureAnd` / `FigureOr` combine the *inner* clauses of a **single** subquery
 (all constraints on the same `f` row), joined by `AND` / `OR`. Negation has two
 distinct paths, because `FigureNot` lives in `FigureQuery`, not `DanceFilter`:
 
@@ -581,18 +580,17 @@ so #748 tracked and fixed it.
 a self-join on `dance_figures.group_idx` against the next group:
 
 ```sql
-EXISTS (SELECT 1 FROM dance_figures a
-        JOIN dance_figures b
-          ON a.dance_id = b.dance_id
-         AND a.dance_id = dances.id
-         AND (a.group_idx <> b.group_idx OR a.idx = b.idx)
-         AND b.group_idx = COALESCE(
-               (SELECT MIN(m.group_idx) FROM dance_figures m
-                 WHERE m.dance_id = a.dance_id AND m.group_idx > a.group_idx),
-               (SELECT MIN(m.group_idx) FROM dance_figures m
-                 WHERE m.dance_id = a.dance_id))
-        WHERE (<before applied to a>)
-          AND (<after applied to b>))
+id IN (SELECT a.dance_id FROM dance_figures a
+       JOIN dance_figures b
+         ON a.dance_id = b.dance_id
+        AND (a.group_idx <> b.group_idx OR a.idx = b.idx)
+        AND b.group_idx = COALESCE(
+              (SELECT MIN(m.group_idx) FROM dance_figures m
+                WHERE m.dance_id = a.dance_id AND m.group_idx > a.group_idx),
+              (SELECT MIN(m.group_idx) FROM dance_figures m
+                WHERE m.dance_id = a.dance_id))
+       WHERE (<before applied to a>)
+         AND (<after applied to b>))
 ```
 
 **Requested by the user on 2026-11-05 and implemented by the agent, not
@@ -626,7 +624,7 @@ divergence but did not pick between them.
 
 `<before applied to a>` / `<after applied to b>` are the `FigureQuery` clauses
 compiled against aliases `a` and `b` respectively (same clause shapes as the
-`EXISTS` above, minus the `dance_id` correlation which the join supplies).
+figure leaf's above).
 Nested `ThenFilter` is not supported in v1 — `ThenFilter` operands are
 `FigureQuery`, which excludes `ThenFilter` — keeping the compiled join to a
 single pair of aliases.
@@ -641,7 +639,8 @@ single compiled `SELECT` performs *all filtering* and every **SQL-expressible**
 sort: `title COLLATE NOCASE` (the default), `created_at DESC` / `updated_at
 DESC` (recently added / edited, each with a `title COLLATE NOCASE` tiebreak,
 since timestamps are stored at one-second precision and an import batch shares
-one instant), and — only for a bare Omni `FullTextFilter` leaf with at most two
+one instant), `composed_on` and `rating` (missing values last, the same
+tiebreak), and — only for a bare Omni `FullTextFilter` leaf with at most two
 Unicode scalar values — `bm25(dance_fts)` relevance (each matching dance
 keeps its best score over the branches it is found by; see "Meter, key and
 interpreters" below). Three sorts are **not**
@@ -695,14 +694,13 @@ compiles to:
 SELECT id FROM dances
 WHERE deleted_at IS NULL
   AND ( form = ?                                     -- 'contra'
-    AND EXISTS (SELECT 1 FROM dance_figures a
-                JOIN dance_figures b
-                  ON a.dance_id = b.dance_id
-                 AND a.dance_id = dances.id
-                 AND (a.group_idx <> b.group_idx OR <a lone row pairs with itself>)
-                 AND b.group_idx = <next group after a's, wrapping>
-                WHERE (a.move = ? AND a.section = ?)  -- 'petronella','B1'
-                  AND (b.move = ?)) )                 -- 'swing'
+    AND id IN (SELECT a.dance_id FROM dance_figures a
+               JOIN dance_figures b
+                 ON a.dance_id = b.dance_id
+                AND (a.group_idx <> b.group_idx OR <a lone row pairs with itself>)
+                AND b.group_idx = <next group after a's, wrapping>
+               WHERE (a.move = ? AND a.section = ?)  -- 'petronella','B1'
+                 AND (b.move = ?)) )                 -- 'swing'
 ORDER BY title COLLATE NOCASE;
 ```
 
@@ -895,7 +893,9 @@ are ([dialect.md](dialect.md) "Canonicalization on input"):
   of 25 runs on one machine), All fields `swing` took 3.1 ms before the
   accent folding and 8.9 ms with it. Calling `cc_fold` on every row instead
   took 36 ms, and testing each value with `GLOB` and lowering and trimming it
-  in SQL took 14.5 ms. All are inside the 50 ms target.
+  in SQL took 14.5 ms. All are inside the 50 ms target. The benchmark's fixture
+  leaves `dance_substring_fts` empty, so these time the other branches, not a
+  search whose word the text index finds.
   A word of one or two characters must start a word of the value, where a word
   starts after a space, `/`, `-` or `(` ("D" finds "D minor", "8", "6/" and
   "/8" find "6/8"; a separator the word starts or ends with is dropped), close to what the prefix index does (it splits on every
@@ -1042,9 +1042,10 @@ immutable JSON value:
   text, is display-only and not stored: the chip names a venue from the
   chooser's row for it, else from the venue record, while it shows.) Builder row ids are session counters and are **never stored**;
   they are minted again on load.
-- `tagsMatchAll` and the sort **direction** are stored, though the panel does not
-  persist them on its own: leaving them out would change which dances a saved
-  search returns, or its order.
+- `tagsMatchAll` and the sort **direction** are stored: leaving them out would
+  change which dances a saved search returns, or its order. The panel
+  never persists `tagsMatchAll` itself; the Collection keeps the direction with
+  its last-used sort.
 - Settings that are not part of a search stay live: `performedOnly`,
   `requireEventDate` and `tracking` come from Settings ▸ Program ▸ Calling
   history, and `callerFilter` from the default caller (Settings ▸ Defaults ▸
@@ -1346,16 +1347,17 @@ Target (from [storage.md](storage.md)): **< 50 ms** for a representative query
 over **20k dances** (TCB scale) on tablet-class hardware, with no full-table
 in-memory scans.
 
-- The design meets this by construction: every predicate is either a `dances`
-  column compare, an indexed `dance_id` subquery, or an `EXISTS`/self-join over
-  `dance_figures` served by the `(move, section)` index and the
-  `{dance_id, idx}` primary key. `figures_json` is never parsed at query time.
+- The design meets this by construction. Most predicates are a `dances`
+  column compare or an `id IN` subquery; the one over
+  `dance_figures` is served by the `(move, section)` index and the
+  `{dance_id, idx}` primary key. `CalledFilter` and `CustomFieldFilter` are an
+  `EXISTS` tested per dance, over rows indexed by `dance_id`. `figures_json` is never parsed at query time.
 - `json_extract` on `params_json` is evaluated only for figure rows already
   narrowed by the indexed `(move, section)` predicate, keeping it off the hot
   path.
 
-**CI benchmark harness** (`packages/compendium_core/test/` or a dedicated
-`benchmark/`, run in CI):
+**CI benchmark harness**
+(`packages/compendium_core/benchmark/search_benchmark.dart`, run in CI):
 
 1. **Fixture generator**: build ~20k synthetic dances with realistic figure
    counts (≈8–12 figures each) and varied moves/sections/authors/tags/custom
@@ -1363,14 +1365,18 @@ in-memory scans.
    Deterministic seed so runs are comparable.
 2. **Query set**: a handful of representative trees — a bare `FullTextFilter`, a
    single facet, a multi-facet `AndFilter`, a `FigureFilter` leaf with a param+section, and
-   a `ThenFilter` sequence — each executed after a warm-up.
+   a `ThenFilter` sequence — each executed after a warm-up. Today three of
+   these match no dance, so their timings do not cover a search that finds
+   something: the bare `FullTextFilter`, because the fixture leaves
+   `dance_substring_fts` empty; the `ThenFilter`, because it leaves
+   `dance_figures.group_idx` at 0; and the `AndFilter`, because every
+   third dance is a contra and those are the ones the fixture gives no tag.
 3. **Assertion**: measure median wall-clock per query; assert median **< 50 ms**
-   with headroom (fail threshold set with margin, e.g. alert well before 50 ms
-   to catch regressions early). Report timings in CI output.
-4. **Location & gating**: lives beside the storage tests; runs on the same CI
-   matrix as [ci.yml](../../.github/workflows/ci.yml). Marked so a slow CI
-   runner's variance doesn't flake the build (generous absolute threshold,
-   with the real regression signal being the reported median).
+   (`failMedianMs`). Report timings in CI output.
+4. **Location & gating**: runs on Ubuntu in the `core-tests` job of
+   [_checks.yml](../../.github/workflows/_checks.yml). A median at or over the
+   target fails the build; the reported medians are the earlier signal of a
+   regression.
 
 The picker's **Suggested** order (#2343) is not a query: it ranks the results
 a query returned, off the UI thread. Its benchmark case and timing are in
@@ -1419,7 +1425,7 @@ was asked. `ThenFilter` takes `FigureQuery` operands, as Q1 recommends.
    alternative in either mode, so `Untagged` + `TagA` + `TagB` under **All
    tags** lists untagged dances plus dances with both tags, and the group still
    ANDs with every other facet. The choice is session state, like every facet
-   selection; nothing persists it.
+   selection; only a saved search stores it.
 8. **Migration rebuild wiring** *(implementation, 3.2b)*. Whether the v2
    backfill runs `rebuildAllDerived()` from within `onUpgrade` (needs
    repository/taxonomy access) or via inline SQL + a post-open integrity pass.
@@ -1432,7 +1438,7 @@ Both follow-ups have shipped: **3.2b** (core — `DanceFilter`/`FigureQuery`,
 **3.2c** (app — FTS bar, facet chips, Advanced tree builder). See
 `ROADMAP-archive.md` item 3.2.
 
-## Future leaves (CC parity backfill, ROADMAP 4b)
+## Future leaves (CC parity backfill, Phase 4b in ROADMAP-archive.md)
 
 *Not part of 3.2; recorded so the AST/compiler grow consistently when the
 dance-model backfill lands (design/domain-model.md "CC parity backfill").*

@@ -8,8 +8,10 @@ add a real design-system layer. No heavy third-party UI kit.*
 
 *Status: built. The tokens and theme (`app/lib/src/theme/`), the bundled
 Fraunces and Atkinson Hyperlegible fonts, the theme gallery (§4A), custom
-themes (§4B) and the sectioned Settings (§4C) all ship. §0's summary and §8
-describe the app as it was when this was drafted.*
+themes (§4B) and the sectioned Settings (§4C) all ship. §0's summary, the
+"before" text of §3 and §4, and all of §5 to §8 describe the app as it was, or
+the change as planned, when this was drafted. Where they differ from
+[ux.md](ux.md), §1 or §4A to §4C, those win.*
 
 ## 0. Summary & decisions
 
@@ -156,8 +158,10 @@ those weights (labels 700, Perform body 400). Screen titles in the app bar,
 empty-state titles and dialog titles use Fraunces, with app-bar titles leading
 rather than centred on every platform.
 
-Perform mode uses its own scale (Atkinson Bold, ~28px floor, **no upper bound**,
-user-adjustable size/weight/line-spacing).
+Perform mode uses its own scale: Atkinson w400, a 24 px body and 28 px section
+headers, multiplied by the caller's size (**no upper bound**) or fitted to the
+card by auto-size. Font, weight and line spacing, which
+`accessibility-baseline.md` also asks to be adjustable, cannot be adjusted yet.
 
 ### 1d. Spacing, density, shape, elevation
 
@@ -195,7 +199,7 @@ user-adjustable size/weight/line-spacing).
 
 Replaces the two inline lines in `main.dart`:
 
-- `color_schemes.dart` — three `const ColorScheme`s (light / dark / high-contrast).
+- `color_schemes.dart` — `const ColorScheme`s (light / dark / soft dark / high-contrast).
 - `app_typography.dart` — `TextTheme` + font-family constants.
 - `app_spacing.dart`, `app_shapes.dart` — spacing/shape tokens.
 - `component_themes.dart` — sub-themes for FilledButton/OutlinedButton, Chip,
@@ -257,8 +261,8 @@ in every scheme. Chips on dialogs are not covered.
 
 **Other semantic tokens:**
 
-- `dialectAccent` → tertiary hue as a leading border/underline on dialect-scoped
-  terms, always with a small "dialect" badge.
+- `dialectAccent` → tertiary hue for the underline on recognized dialect terms
+  in text fields (`LingoTextEditingController`).
 - `perform*` → `performSurface` / `performOnSurface` / `performAccent` /
   `performFocus` = the HC tokens in §1b.
 
@@ -333,7 +337,7 @@ enum AppThemeSelection { system, light, dark, highContrast }
 
 ## 4A. Theme gallery — palette picker (net-new; extends §4)
 
-The default Hearth palette + System/Light/Dark/High-contrast (§4) covers the
+The default Blue Hour palette + System/Light/Dark/High-contrast (§4) covers the
 baseline, but callers coming from code editors expect their favorite look. This
 section adds a **theme gallery**: a curated set of selectable palettes inspired
 by the most-used IDE themes. Each gallery palette bakes in its own brightness,
@@ -442,8 +446,8 @@ adding one is just "identity colors + one enum entry":
 | Everforest Dark | dark | `#2D353B` | soft green | Everforest |
 | Rosé Pine | dark | `#191724` | rose / iris | Rosé Pine |
 | Ayu Mirage | dark | `#1F2430` | amber / slate | Ayu |
-| Cutie Pro | dark | `#231F20` | pink pastel | Cutie Pro |
-| Pink as Heck | dark | `#2D1E2F` | hot pink | Pink as Heck |
+| Cutie Pro | dark | `#181818` | pink pastel | Cutie Pro |
+| Pink as Heck | dark | `#2B111B` | hot pink | Pink as Heck |
 | Vitesse Light | light | `#FFFFFF` | muted sage / teal | Vitesse (antfu) |
 | Zenburn | dark | `#3F3F3F` | low-contrast warm grey | Zenburn |
 | Shades of Purple | dark | `#2D2B55` | gold on indigo | Shades of Purple |
@@ -519,7 +523,7 @@ requested; it's a natural extension of the same registry.
 
 ### 4A.4 Accessibility contract (non-negotiable)
 
-- **Every gallery palette clears the same bar as Hearth**: WCAG 2.2 **AA** per
+- **Every gallery palette clears the same bar as Blue Hour**: WCAG 2.2 **AA** per
   `research/accessibility-baseline.md` — body text ≥ 4.5:1, large text &
   non-text UI ≥ 3:1 — validated by the same contrast test used for §1a during
   implementation. Beyond the on-color pairs, `palette_contrast_test.dart`
@@ -535,10 +539,11 @@ requested; it's a natural extension of the same registry.
   themes). Policy: **preserve the identity hue, tune the tone** until the pairing
   reaches AA. We never ship a text role below AA to stay "pixel-accurate" to a
   source theme; identity is in the hues, not the exact luminance.
-- **Gallery choice is app-chrome only and cannot weaken Perform mode.** The
-  `perform*` tokens in `AppThemeExtension` are fixed to the ≥7:1 high-contrast
-  values (§1b/§2) regardless of the active `ColorScheme`, so selecting a
-  low-contrast gallery theme leaves Perform legibility untouched. High-contrast
+- **Gallery choice does not reach Perform's stage theme.** While the stage theme
+  is on (the default), Perform is wrapped in `AppTheme.highContrast`
+  (`PerformStageTheme`) whatever theme is selected, so it keeps ≥7:1. A caller
+  who turns the stage theme off gets the app's own theme there: AA for a gallery
+  palette, unchecked for a custom one (§4B). High-contrast
   remains its own gallery entry and the OS high-contrast route (§4) is unchanged.
 - **No color-only meaning**, still. Palettes only re-tint the §2 semantic tokens
   via `AppThemeExtension.fromColorScheme`; every status/badge keeps its icon +
@@ -549,7 +554,7 @@ requested; it's a natural extension of the same registry.
 The §4 four-item `RadioGroup` doesn't scale to ~12 palettes. Replace the
 Appearance body with a **grouped swatch gallery**:
 
-- Labeled sections — **System · Default (Hearth) · Light · Dark** — each a wrap
+- Labeled sections — **System · Default · Light · Dark** — each a wrap
   of selectable **preview cards**.
 - Each card renders a **mini live sample over that palette's real background**: a
   surface tile, a Fraunces heading + Atkinson body line, three accent chips, and
@@ -581,15 +586,13 @@ tells a screen reader how many themes match as the search changes.
 
 ### 4A.6 Attribution & licensing
 
-- **Solarized** — a precise, **MIT-licensed** palette (Ethan Schoonover); we may
-  reproduce its exact values and credit it (in an in-app "About themes" note and
-  in `docs/`).
+- **Solarized** — an **MIT-licensed** palette (Ethan Schoonover). Neither variant
+  is in the gallery any more (§4A.3), so there is nothing to credit.
 - **Monokai / Atom One / One Dark Pro / Noctis** — names and looks associated
   with their authors and editors. We ship **"inspired by" palettes** — our own
   contrast-tuned `ColorScheme`s — credit the inspiration, and avoid implying
   endorsement. If a specific name is a concern, use a descriptive house name with
-  an "inspired by X" subtitle. Resolve exact naming in the UX-6 implementation
-  issue.
+  an "inspired by X" subtitle.
 
 ### 4A.7 Scope & sequencing
 
