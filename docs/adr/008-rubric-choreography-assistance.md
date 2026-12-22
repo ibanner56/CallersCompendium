@@ -18,6 +18,8 @@
   85%/70% wording stays beside it for the record. The switch §5.6 describes
   is **Check choreography** in Settings ▸ Experimental, and §3.1 notes what
   its first version shows and how the app labels and colours its states.
+- **Amended (2026-12-22)**: notes in §1.1, §3.3, §3.5, §4.3, §5.1 and §5.2 say
+  where Rubric, as built since, differs from this text.
 
 ## How to read this record
 
@@ -66,7 +68,8 @@ are what make it a checker rather than an animator:
   figure. The success check compares position, role, couple number and
   couple identity cell by cell. It ignores facing and the bookkeeping for
   couples waiting out at the ends, and it settles a final wave onto the side
-  lines before comparing, as the next figure would.
+  lines before comparing, as the next figure would. *Amended
+  (2026-12-22).* It now allows some differences; see the end of §4.3.
 - **Progression is stated, never inferred.** The figure that progresses
   carries a flag, and the compiler never decides from the floor that a
   progression happened.
@@ -330,6 +333,9 @@ in review.
   untouched: it never infers a progression, and a record with no flag still
   refuses. The rejected alternative was to offer no repair at all, which
   leaves the caller with a diagram and no next step.
+  *Amended (2026-12-22).* The importer now tries a fixed list of placements,
+  longer than two, each read from the dance's figures. It is still not a
+  search.
 
 ### 3.4 Generate: write me a dance
 
@@ -375,13 +381,18 @@ which *the maintainer decided* in review.
   square dances: mature square dance tools already exist, and the maintainer
   does not have the square dance expertise to rule on figures. This holds
   even if the app gains square dance records, as the square dance grammar
-  proposed in pull request #2204 would allow.
+  proposed in pull request #2204 would allow. *Amended (2026-12-22).* That
+  grammar was accepted
+  ([ADR-007](007-square-dance-canonical-grammar.md)) and the app now has
+  square dance records. Rubric still does not compile them.
 - **English country dance and other longways forms.** Not decided by this
   record. Rubric models duple improper and Becket contra today, and each new
   formation needs its own figure definitions (triple minor, three facing
   three and four facing four among them). English country dances have their
   own grammar ([ADR-006](006-english-country-dance-canonical-grammar.md)),
-  and compiling them would be a decision of its own.
+  and compiling them would be a decision of its own. *Amended
+  (2026-12-22).* Rubric also models proper and indecent contra starts
+  (`FormationType`). The three forms named above are still missing.
 
 ## 4. Rationale
 
@@ -423,6 +434,27 @@ it. Where an outside description of a figure places dancers continuously,
 Rubric reads it for the order of the dancers and their facing, and decides
 the cells itself.
 
+*Amended (2026-12-22).* The end check (`judgeEnd` in `compiler.dart`, which
+records who made each call) now also passes three ends that are not an exact
+match:
+
+- every dancer in the right row, and each row in the right order, but some
+  up to one column to the side (*the maintainer decided*, 24 November 2026);
+- a couple waiting out alone at an end with its partners in each other's
+  places (from the maintainer's note on one dance, 8 December 2026; limiting
+  it to the expected couple, with its expected numbers, is an agent's call);
+  and
+- every dancer in place, with only the 1/2 couple numbers different (*the
+  maintainer decided*, 22 December 2026).
+
+The compiler adds a warning to the first two. §3.1's result does not carry
+it, so in the app all three read as any other pass.
+
+Separately, a dance that both opens and closes by forming short waves is,
+when nothing else compiles it, compared with the expected end taken into
+those opening waves (from the maintainer's note on one dance, 5 December
+2026; the limits are an agent's calls).
+
 ## 5. Decision: the engine underneath
 
 ### 5.1 The state model
@@ -444,13 +476,23 @@ the cells itself.
   dancers across the set and their facing come out right; the geometry is a
   projection onto Rubric's grid. Quarter turns across the set are still
   deferred. Which turns' quarter landings are ruled is recorded in Rubric's
-  own domain model.
+  own domain model. *Amended (2026-12-22).* Some quarters across the set now
+  have a landing. An `allemande`'s pair can land in the centre column (*the
+  maintainer decided*, 1 December 2026) or, from a diagonal, beside the next
+  corners, and a `shoulder_round` can land in a few narrow cases. The rest,
+  every `do_si_do` among them, are still deferred.
 
 ### 5.2 Containers: `sequence`, `meanwhile` and `modifier`
 
 Core's taxonomy has three structural containers, and Rubric reads none of
 them today. `sequence` cost the 96 dances lost in the taxonomy-v40 sync
 (§1.2), and `meanwhile` blocked 131 more in September.
+
+*Amended (2026-12-22).* Rubric now reads all three
+([`containers.dart`](../../packages/compendium_rubric/lib/src/ops/figures/containers.dart)).
+A `sequence` on a line of its own is danced as its figures. A `meanwhile` or
+a `modifier` is one figure, and a `sequence` inside either is danced in order
+there.
 
 **`sequence`** is an ordered run of figures on one line ("balance and
 swing"). *Author's call*: Rubric folds its children in order, exactly as if
@@ -490,12 +532,31 @@ The couple-`who` `orbit`, whose true half turn carries a couple onto the
 cells the centre figure vacates, fits the merge model provided the centre
 figure does vacate them, and is checked against it when it is next worked.
 
+*Amended (2026-12-22).* The model as built differs in three ways:
+
+- A `shift` side is danced after the other sides are merged, from where they
+  leave the set (*the maintainer decided*, 1 December 2026, recorded in
+  `containers.dart`).
+- A few fixed pairings that turn a whole hands four, such as one role's
+  allemande three quarters while the other orbits a quarter, are danced as
+  that one turn, not side by side.
+- Step 4 refuses two sides that *move* the same dancer to another cell. A
+  dancer whom two sides name, but whom only one of them moves, is not
+  caught.
+
 **`modifier`** is a whole-set figure changed by another ("long lines, while
 the robins roll away"). Core builds one for two cores (`long_lines` and
 `slice`) and two modifiers (`roll_away` and `give_and_take`). *Author's
 call*: each pairing is a figure of its own, defined by a maintainer ruling
 like any other figure, because a modifier changes how its core is danced
 and is not two independent groups. Pairings without a ruling are deferred.
+
+*Amended (2026-12-22).* *The maintainer decided* (23 November 2026, recorded
+in `containers.dart`) one rule for every pairing instead. The set ends as if
+the core were danced and then each modifier after it, and a `modifier` that
+carries the progression flag is its own progression exactly when its core is.
+So no pairing waits for a ruling of its own; one refuses when one of its
+figures does. Core now builds a `modifier` on `forward_and_back` too.
 
 ### 5.3 Collisions
 

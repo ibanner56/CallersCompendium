@@ -8,28 +8,32 @@ The Caller's Box (TCB) is the largest contra dance collection: **16,874 dances**
 The web DB is extracted from Chris's personal desktop database, which is not public.
 
 <!-- section-index -->
-> **Section index.** This document is ~55 KB — read the section you
+> **Section index.** This document is long: read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
 - [Key findings](#key-findings) — 13 lines
-- [Record format (JSON)](#record-format-json) — 44 lines
-- [Notation conventions (documented in Brief-glossary.htm / Glossary.htm)](#notation-conventions-documented-in-brief-glossaryhtm--glossaryhtm) — 306 lines
+- [Record format (JSON)](#record-format-json) — 48 lines
+  - [Example (id=1, "The Nice Combination", Gene Hubert, CC-BY-NC)](#example-id1-the-nice-combination-gene-hubert-cc-by-nc) — 10 lines
+- [Notation conventions (documented in Brief-glossary.htm / Glossary.htm)](#notation-conventions-documented-in-brief-glossaryhtm--glossaryhtm) — 332 lines
   - [Compound figures — `(beats) Name:` with indented children](#compound-figures--beats-name-with-indented-children) — 26 lines
-  - [Grand right and left & flutterwheel — compound shorthands (2026-07-31, issue #295)](#grand-right-and-left--flutterwheel--compound-shorthands-2026-07-31-issue-295) — 180 lines
+  - [Grand right and left & flutterwheel — compound shorthands (2026-07-31, issue #295)](#grand-right-and-left--flutterwheel--compound-shorthands-2026-07-31-issue-295) — 194 lines
   - [Residual variance to handle in the snapshot pipeline](#residual-variance-to-handle-in-the-snapshot-pipeline) — 6 lines
-  - [Figure-line sample: mad robin & butterfly whirl (2026-07-31, issue #295)](#figure-line-sample-mad-robin--butterfly-whirl-2026-07-31-issue-295) — 38 lines
+  - [Figure-line sample: mad robin & butterfly whirl (2026-07-31, issue #295)](#figure-line-sample-mad-robin--butterfly-whirl-2026-07-31-issue-295) — 39 lines
   - [Gate lines (surveyed 2026-07-31 over the full 24,107-dance mirror)](#gate-lines-surveyed-2026-07-31-over-the-full-24107-dance-mirror) — 36 lines
-- [Search capabilities (hints at internal schema)](#search-capabilities-hints-at-internal-schema) — 42 lines
-- [Permissions & rehosting (critical)](#permissions--rehosting-critical) — 523 lines
-  - [Wave-balance corpus census (2026-07-31, issue #295)](#wave-balance-corpus-census-2026-07-31-issue-295) — 66 lines
-  - [Figure-line census: courtesy turn (2026-07-31, taxonomy v23)](#figure-line-census-courtesy-turn-2026-07-31-taxonomy-v23) — 83 lines
-  - [Figure-line census: walk forward (2026-08-01, issue #733)](#figure-line-census-walk-forward-2026-08-01-issue-733) — 127 lines
-  - [Figure-line census: chain/promenade/right_left_through annotations](#figure-line-census-chainpromenaderight_left_through-annotations) — 75 lines
+- [Search capabilities (hints at internal schema)](#search-capabilities-hints-at-internal-schema) — 70 lines
+  - [Title punctuation and query encoding (verified live 2026-10-08)](#title-punctuation-and-query-encoding-verified-live-2026-10-08) — 28 lines
+  - [Results-page markers and paging (verified live 2026-08-06, issue #845)](#results-page-markers-and-paging-verified-live-2026-08-06-issue-845) — 36 lines
+- [Permissions & rehosting (critical)](#permissions--rehosting-critical) — 674 lines
+  - [Wave-balance corpus census (2026-07-31, issue #295)](#wave-balance-corpus-census-2026-07-31-issue-295) — 76 lines
+  - [Figure-line census: courtesy turn (2026-07-31, taxonomy v23)](#figure-line-census-courtesy-turn-2026-07-31-taxonomy-v23) — 93 lines
+  - [Figure-line census: walk forward (2026-08-01, issue #733)](#figure-line-census-walk-forward-2026-08-01-issue-733) — 148 lines
+  - [Figure-line census: chain/promenade/right_left_through annotations](#figure-line-census-chainpromenaderight_left_through-annotations) — 76 lines
   - [Figure-line census: the remaining annotation drop (2026-08-04, issue #744)](#figure-line-census-the-remaining-annotation-drop-2026-08-04-issue-744) — 150 lines
-- [Open questions](#open-questions) — 9 lines
-- [Coverage figures: correction (issue #769, 2026-08-04)](#coverage-figures-correction-issue-769-2026-08-04) — 39 lines
+  - [Figure-line census: cast (2026-11-19, issue #770, taxonomy v40)](#figure-line-census-cast-2026-11-19-issue-770-taxonomy-v40) — 104 lines
+- [Open questions](#open-questions) — 11 lines
+- [Coverage figures: correction (issue #769, 2026-08-04)](#coverage-figures-correction-issue-769-2026-08-04) — 40 lines
 <!-- /section-index -->
 
 ## Key findings
@@ -262,7 +266,7 @@ original N-series line plus the 19 newly surfaced P-series ones described above.
 | `P1` and no other in-range `P` | 916 | 368 | **548** |
 
 The prose path is the main gain — **1,185 lines** become structured, of which
-**555** involve only the current-partner `P1` mapping. The grand-right-and-left
+**548** involve only the current-partner `P1` mapping. The grand-right-and-left
 path adds a further 29 lines. What still declines: ~89 mid-line `to P2` /
 `face P2` forms whose trailing `partner` qualifier leaves leftover prose; the
 deliberately-unmapped "new partner" prose forms (~95 lines in mixers); and any
@@ -283,7 +287,9 @@ LEFT) 23 · `Neighbor reverse` 8 · `(along the set)` · `[with N2]` ·
 `N2`/`N3 neighbor` · `Shadow` · `[Top two couples]` bracket prefixes · 6-beat
 parents splitting `(2)+(4)` · and a `(7-12)` beat SPAN. Two
 `(12) Grand partner flutterwheel:` blocks have a `(4) Women star right 1/2`
-child that does not structure, so they correctly stay whole-custom.
+child that did not structure when this was measured, so they stayed
+whole-custom. *(That child reads as a `star` now, so it no longer blocks
+them; the two blocks were not re-measured.)*
 
 `Glossary.htm` on **Flutterwheel**: "When facing across, the right-hand people
 (typically the women) right-hand turn 1/2 to the other side… They then continue
@@ -351,7 +357,8 @@ clarifications; non-default phrase structures; encoding quirks.
 ### Figure-line sample: mad robin & butterfly whirl (2026-07-31, issue #295)
 
 Method: 900 random dance ids fetched via `dance.php?id=N&format=JSON`
-(517 returned data — the rest are the documented ~16.5% id gaps), yielding
+(517 returned data; the documented ~16.5% id gaps account for only part of
+the rest), yielding
 **5,147 figure lines**. Used to source the taxonomy-v20 param enrichment.
 
 | move | lines | share | states a direction | states the other fact |
@@ -502,6 +509,11 @@ time, so a snapshot can go stale legally as well as factually.
 
 **Conclusions for roadmap 6.2 / 1.13:**
 
+> **Superseded (2026-07):** the hosted snapshot was cut, and the app imports
+> directly from The Caller's Box instead (roadmap 6.2 and 6.3 in
+> [ROADMAP-archive.md](../ROADMAP-archive.md)). The conclusions are kept as a
+> record.
+
 - Do not scrape-and-rehost unilaterally. **Contact Chris Page
   (chriscpage+thecallersbox@gmail.com) and Michael Dyck (jmdyck@ibiblio.org)**
   before building the public snapshot — discuss bulk access (possibly a direct dump
@@ -517,7 +529,8 @@ time, so a snapshot can go stale legally as well as factually.
 ### Wave-balance corpus census (2026-07-31, issue #295)
 
 Method: full local mirror of the TCB JSON export — **24,107 files**, of which
-20,516 carry redistributable figures. Counted every figure line whose text
+20,516 are dance records, and 11,499 of those (`Permission: full`) carry
+figures. Counted every figure line whose text
 begins with `Balance` and names a wave.
 
 **4,613 such lines** across **296 distinct wordings** — the single largest
@@ -528,16 +541,16 @@ begins with `Balance` and names a wave.
 > qualified lines (`Men balance long wave in center` → scrubbed to `role1s
 > balance long wave in center`) were excluded from both. The 4,613 figure
 > therefore understates the true population. The widened predicate now folds
-> such lines; re-running the census against the full mirror to produce an
-> updated total and per-bucket breakdown is tracked in issue #872.
+> such lines. #872 closed with that change on 9 August 2026, and no re-run of
+> the census is recorded, so there is no updated total or per-bucket breakdown.
 
 | bucket | lines | disposition |
 | --- | --- | --- |
 | `Balance wave of four …` | 2,764 | → `form_short_waves{balance}` |
 | `Balance long wave …` | 1,595 | → `form_long_waves{balance}` (or custom) |
-| `Balance wave of two/three/five/six/seven/eight` | 181 | `wave of two` → `balance` by its pair since #3023 (design/imports.md); the other sizes stay custom |
+| `Balance wave of two/three/five/six/seven/eight` | 181 | `wave of two` → `balance` by its pair since #3023, for `P`/`P1`, `P2`, `P3`, `O` and trail buddies (`TB`); a neighbor pair stays custom; three, five, six and eight → `balance` with the words as its custom formation since taxonomy v41 (#2809); seven stays custom (design/imports.md) |
 | `Balance in­tersecting / interlocking waves` | 59 | stays custom (interlocking: → `form_a_long_wave` since 2026-12-09; see design/imports.md, "Interlocking long waves") |
-| other (`Balance circular wave`, `Balance wave across`) | 14 | stays custom |
+| other (`Balance circular wave`, `Balance wave across`) | 14 | stayed custom; `Balance circular wave` → `balance` with a custom formation since taxonomy v41 (#2809) |
 
 Top wordings: `Balance wave of four (NR,WL)` ×776, `Balance long wave (NR, women
 face in)` ×292, `Balance wave of four (PR,WL)` ×285, `Balance wave of four
@@ -579,8 +592,10 @@ WORDING, not of anything that was previously mis-structured: 85 of those lines
 already fell to custom, and only **one** (dance 2463 *Gypsy Star* B1, the sole
 plural `form long waves` line) was ever folded into a wave figure. *(Since
 2026-12-09 an `interlocking` balance on its own line reads as
-`form_a_long_wave`; see design/imports.md, "Interlocking long waves". This
-census predates that.)*
+`form_a_long_wave`; see design/imports.md, "Interlocking long waves". Since
+taxonomy v41, #2809, `Balance circular wave` reads as a `balance` with a
+custom formation; `Balance long circular wave` stays custom. This census
+predates both.)*
 
 Effect of taxonomy v21 measured by running the real adapter over the whole
 mirror: custom figures 24,775 → 22,272, structured share 76.24% → **78.69%**,
@@ -590,7 +605,7 @@ forward-merge move losing a balance.
 ### Figure-line census: courtesy turn (2026-07-31, taxonomy v23)
 
 Method: the real `CallersBoxAdapter` run over the whole 24,107-file mirror
-before and after the change (20,516 dances with figures). Every line mentioning
+before and after the change (20,516 dance records). Every line mentioning
 "courtesy" was extracted from `phrases[].figures[]` — **228** lines.
 
 Before v23, **all 228 fell to `custom`**: the taxonomy had no such move, so
@@ -629,17 +644,21 @@ role1s' chain); the ordinary turn, and the taxonomy default since v37, is
 facing is a neighbor relationship — `, face N2` x8, `, face N3` x4, `, face N0`
 x1 — which `tcbPassPeople` maps to `nextNeighbors` / `thirdNeighbors` /
 `prevNeighbors`. Despite the shared name, this is **not** the `in`/`out`/`up`/
-`down` domain `swing.endFacing` and `gate.face` use.
+`down` domain `swing.endFacing` and `gate.endFacing` (`gate.face` then) use.
 
 The corpus **does** contain cardinal facings on courtesy-turn lines — `Ones
 courtesy turn; face down`, `Partner courtesy turn (power turn); face out`,
 `Partner courtesy turn 2; face clockwise around the major set` — and it is worth
 being precise about why they do not contradict the finding. Every one of them
-uses a **semicolon**, and the CallersBox `;`-compound splitter is
-all-or-nothing: the `; face down` clause structures to nothing, so the whole
+uses a **semicolon**, and at the time of this census the CallersBox
+`;`-compound splitter was all-or-nothing: the `; face down` clause structures to nothing, so the whole
 line stays `custom` and the cardinal never reaches a slot. That is a property of
 the compound rule, not of the facing grammar — if the `;` handling is ever
-loosened, cardinals would start arriving at a dancer-valued param.
+loosened, cardinals would start arriving at a dancer-valued param. *(It has
+been loosened since, with a guard: `; face down` and `; face out` are kept as
+the courtesy turn's note, and only a dancer, as in `; face N3`, fills
+`endFacing`. The `2; face clockwise …` line still stays custom, for its
+amount.)*
 
 **⚠️ There is no two-dancer form.** Searching for `<X> courtesy turn <Y>` finds
 nothing: `who` always names the pairing, never a turner plus a turnee. So the
@@ -656,8 +675,9 @@ reversed — unmodeled here, and ContraDB has no such concept either). 6 state a
 **rotation amount** the four-slot model has no param for. The rest name dancers
 the vocabulary deliberately does not map (`phantom partner`, `P1`/`P2`/`P4
 partner`, `next corner`, `opposite neighbor`, `bottom couple`, `fives`;
-`opposite neighbor` and `fives` have tokens since taxonomy v41, #2907, not
-re-measured). A
+since then `P1`/`P2`/`P4 partner` map (#732), `opposite neighbor` and `fives`
+have tokens (taxonomy v41, #2907), and an "arky" line reads as a courtesy
+turn with the swapped sides in its note (#2848); none was re-measured). A
 further 19 lines contain the word "courtesy" but no courtesy turn at all — the
 `("courtesy fling")` variant of a right and left through.
 
@@ -716,7 +736,9 @@ a bare `form long wave` is the side-of-set long waves, not the centre wave the
 walk-forward fold absorbs into, so this one line stays custom),
 `… form long wave [with phantoms]` x1 (`[…]` is stripped for recognition, so
 this one line loses its bracket exactly as a standalone
-`Form long wave [with phantoms]` line already does — noted for #729's audit).
+`Form long wave [with phantoms]` line already does — noted for #729's audit;
+since then the bracket is kept, in the custom line's words or, for a wave
+`in center`, in the figure's note).
 
 Group 1b: `with N2` x92, `with shadow` x19, `with N3` x9, `with partner` x3,
 `with N0` x2, `with N1` x2. Group 2: `to N2` x139 (+1 annotated), `to shadow`
@@ -774,7 +796,8 @@ with no formation clause). Of the 29, **28** are group-1b-shaped
 `(optional spin)`.
 
 All 29 stay `custom` rather than being flattened into a plain `across` wave:
-`form_a_long_wave` has no `dir` param at all, and `form_short_waves` does but
+`form_a_long_wave` has no `dir` param at all, and `form_short_waves` does
+(`axis` since taxonomy v35) but
 its domain (`set_direction_acrossish`) describes the WAVE's orientation while
 the source states the direction of TRAVEL. The recognizer already refuses
 TCB's *explicit* `form diagonal wave of four` on the same prefer-custom
@@ -809,7 +832,7 @@ wave the source line actually names.
 **One line structures only because #733 and #734 combine**, and it is worth
 recording as the shape of the interaction: dance 8166 B1
 `(13-16) [Heads (ones+fours)] Pass through across (NR); face partner; walk
-forward to partner` now yields `pass_through{dir: across}` carrying #734's
+forward to partner` now yields `pass_through{dir: across}` (`where` since) carrying #734's
 note-ified `face partner`, plus #733's `pass_through` carrying `to partner`.
 Neither change alone structures it — #734 could not, because the trailing walk
 clause failed; #733 could not, because the middle facing clause failed. Beats
@@ -825,8 +848,9 @@ an error, and no beats param is fabricated to suppress it.
 
 **⚠️ Methodology differs from every other census in this document.** The
 sections above are all measured against a **local file mirror** of the
-24,107-ID TCB corpus (20,516 parseable records, 11,499–20,516 `full`-permission
-dances depending on the section, per the denominator note above). This section
+24,107-ID TCB corpus (20,516 parseable records, 11,499 of them
+`full`-permission dances; which one a section counts over is in the
+denominator note above). This section
 instead used a **live crawl** of `dance.php?id=N&format=JSON` for
 `id` 1–20,500, because the local mirror was not available in this session:
 **16,874 dances fetched**, 0 HTTP errors, ~3,626 IDs missing/gapped (`omit`/
@@ -1151,12 +1175,14 @@ The harness was not committed, like the others in this document.
 
 ## Open questions
 
-- Fraction of dances at each permission tier (only a crawl or the maintainers can
-  answer).
+- Fraction of dances at each permission tier. *Answered for `full` only:
+  12,001 of the 16,874 dances fetched on 2026-08-01, and 11,499 of the 20,516
+  records in the local mirror. The other tiers were not split.*
 - Whether the maintainers would prefer to publish an official dump we mirror,
-  versus us hosting a derived snapshot.
-- How much of the figure corpus parses cleanly into our structured model —
-  needs a prototype parser against a sample (Phase 1.8 input).
+  versus us hosting a derived snapshot. *Moot: the snapshot was cut (see
+  [Permissions & rehosting](#permissions--rehosting-critical)).*
+- How much of the figure corpus parses cleanly into our structured model.
+  *Measured since: see the coverage correction below.*
 
 ## Coverage figures: correction (issue #769, 2026-08-04)
 
