@@ -144,23 +144,23 @@
   "@migrationDowngradeVersions": {
     "x-sourceSha256": "e98535aaca5822fdd932b29a528215a0c8cb34647f524f6818da24899f6b538a"
   },
-  "migrationDowngradeMessage": "Diese Daten wurden mit einer neueren Version von Caller’s Compendium erstellt. Aktualisiere die App und öffne sie dann erneut.",
+  "migrationDowngradeMessage": "Diese Daten wurden mit einer neueren Version von Caller's Compendium erstellt. Aktualisiere die App und öffne sie dann erneut.",
   "@migrationDowngradeMessage": {
     "x-sourceSha256": "ae550c7961c13cd776d8e5256592d7414fd7349d254b08d5f05b40af5ba96033"
   },
-  "migrationRelocationBothExist": "Caller’s Compendium wurde nicht gestartet, weil gespeicherte Datendateien am neuen Speicherort und zusätzlich in einem Ordner gefunden wurden, den eine frühere Version verwendet hat. Es wurde nichts geändert oder gelöscht. Behalte die gewünschte Kopie, verschiebe die andere an einen anderen Ort und öffne die App dann erneut. Der FAQ-Eintrag „Wo werden meine Daten gespeichert?“ nennt die Speicherorte.",
+  "migrationRelocationBothExist": "Caller's Compendium wurde nicht gestartet, weil gespeicherte Datendateien am neuen Speicherort und zusätzlich in einem Ordner gefunden wurden, den eine frühere Version verwendet hat. Es wurde nichts geändert oder gelöscht. Behalte die gewünschte Kopie, verschiebe die andere an einen anderen Ort und öffne die App dann erneut. Der FAQ-Eintrag „Wo werden meine Daten gespeichert?“ nennt die Speicherorte.",
   "@migrationRelocationBothExist": {
     "x-sourceSha256": "09373f470d553719e7696a3036f81043bff65c24db0a5c0fffb6d09c36fdf724"
   },
-  "migrationRelocationMultipleLegacy": "Caller’s Compendium wurde nicht gestartet, weil gespeicherte Daten in mehr als einem Ordner gefunden wurden, den frühere Versionen verwendet haben. Es wurde nichts geändert oder gelöscht. Behalte die gewünschte Kopie, verschiebe die anderen an einen anderen Ort und öffne die App dann erneut. Der FAQ-Eintrag „Wo werden meine Daten gespeichert?“ nennt die Speicherorte.",
+  "migrationRelocationMultipleLegacy": "Caller's Compendium wurde nicht gestartet, weil gespeicherte Daten in mehr als einem Ordner gefunden wurden, den frühere Versionen verwendet haben. Es wurde nichts geändert oder gelöscht. Behalte die gewünschte Kopie, verschiebe die anderen an einen anderen Ort und öffne die App dann erneut. Der FAQ-Eintrag „Wo werden meine Daten gespeichert?“ nennt die Speicherorte.",
   "@migrationRelocationMultipleLegacy": {
     "x-sourceSha256": "8e1dd218ea7818a7b75ac7e95f81c6b7fd0531de9766a73d80fde1a80393ca22"
   },
-  "migrationRelocationFailed": "Caller’s Compendium wurde nicht gestartet, weil das Verschieben deiner gespeicherten Daten an den neuen Speicherort nicht abgeschlossen werden konnte. Es wurde nichts gelöscht. Schaffe Speicherplatz, schließe andere Programme, die die Daten möglicherweise verwenden, oder prüfe die Ordnerberechtigungen und öffne die App dann erneut, um es noch einmal zu versuchen.",
+  "migrationRelocationFailed": "Caller's Compendium wurde nicht gestartet, weil das Verschieben deiner gespeicherten Daten an den neuen Speicherort nicht abgeschlossen werden konnte. Es wurde nichts gelöscht. Schaffe Speicherplatz, schließe andere Programme, die die Daten möglicherweise verwenden, oder prüfe die Ordnerberechtigungen und öffne die App dann erneut, um es noch einmal zu versuchen.",
   "@migrationRelocationFailed": {
     "x-sourceSha256": "0a448e88a981c4668354bc56a0c8df54276aaa4e20dab3e4c0bc97e78a68b538"
   },
-  "migrationRelocationLegacyUnreachable": "Caller’s Compendium wurde nicht gestartet, weil dein Dokumente-Ordner nicht erreichbar war, in dem frühere Versionen deine gespeicherten Daten abgelegt haben. Es wurde nichts geändert oder angelegt. Liegt der Dokumente-Ordner auf einem anderen Laufwerk oder in einem Netzwerkordner, verbinde ihn erneut und öffne die App dann noch einmal. Hast du keinen Dokumente-Ordner, lege einen leeren an und öffne die App dann noch einmal. Der FAQ-Eintrag „Wo werden meine Daten gespeichert?“ erklärt mehr.",
+  "migrationRelocationLegacyUnreachable": "Caller's Compendium wurde nicht gestartet, weil dein Dokumente-Ordner nicht erreichbar war, in dem frühere Versionen deine gespeicherten Daten abgelegt haben. Es wurde nichts geändert oder angelegt. Liegt der Dokumente-Ordner auf einem anderen Laufwerk oder in einem Netzwerkordner, verbinde ihn erneut und öffne die App dann noch einmal. Hast du keinen Dokumente-Ordner, lege einen leeren an und öffne die App dann noch einmal. Der FAQ-Eintrag „Wo werden meine Daten gespeichert?“ erklärt mehr.",
   "@migrationRelocationLegacyUnreachable": {
     "x-sourceSha256": "d82828907e37e654ffc6d3a407ff85d0aa53376ea747cca7b5329b0be4947e96"
   },
@@ -184,7 +184,7 @@
   "@migrationRelocationCopyDetails": {
     "x-sourceSha256": "26e7cdb8f7afe2d471212d37420ffa8e966adf5a0462a26ad7f411bd473f9c18"
   },
-  "migrationSnapshotAbortedMessage": "Caller’s Compendium wurde nicht gestartet, weil vor Änderungen an deinen gespeicherten Daten keine automatische Sicherung erstellt werden konnte. {cause}Schaffe Speicherplatz (oder repariere den Sicherungsordner) und öffne die App dann erneut – oder öffne sie erneut und fahre ohne Sicherung fort.",
+  "migrationSnapshotAbortedMessage": "Caller's Compendium wurde nicht gestartet, weil vor Änderungen an deinen gespeicherten Daten keine automatische Sicherung erstellt werden konnte. {cause}Schaffe Speicherplatz (oder repariere den Sicherungsordner) und öffne die App dann erneut – oder öffne sie erneut und fahre ohne Sicherung fort.",
   "@migrationSnapshotAbortedMessage": {
     "x-sourceSha256": "373045547ba04d4776d51ddeecf26c38f485afc7bc47aed67ac4fbac1d3622f4"
   },
@@ -200,11 +200,11 @@
   "@migrationSnapshotCauseDatabaseInUse": {
     "x-sourceSha256": "9fe556f07fca5ab643b841d48a8f5d28c912b29f755e37ac1178a1a88191136b"
   },
-  "migrationSnapshotInUseConsentBody": "Bevor deine gespeicherten Daten geändert werden, erstellt Caller’s Compendium eine automatische Sicherung, damit sich die Änderungen rückgängig machen lassen, falls etwas schiefgeht. Gerade hat eine andere App deine Bibliothek geöffnet, daher würden einer jetzt erstellten Sicherung deine neuesten Änderungen fehlen.\n\nWenn du ohne Sicherung fortfährst und die Änderungen unterbrochen werden, könnten einige deiner Tänze oder Programme verloren gehen. Du kannst Caller’s Compendium beenden, alle anderen Apps schließen, die deine Bibliothek geöffnet haben, und Caller’s Compendium dann erneut öffnen, um es noch einmal zu versuchen.",
+  "migrationSnapshotInUseConsentBody": "Bevor deine gespeicherten Daten geändert werden, erstellt Caller's Compendium eine automatische Sicherung, damit sich die Änderungen rückgängig machen lassen, falls etwas schiefgeht. Gerade hat eine andere App deine Bibliothek geöffnet, daher würden einer jetzt erstellten Sicherung deine neuesten Änderungen fehlen.\n\nWenn du ohne Sicherung fortfährst und die Änderungen unterbrochen werden, könnten einige deiner Tänze oder Programme verloren gehen. Du kannst Caller's Compendium beenden, alle anderen Apps schließen, die deine Bibliothek geöffnet haben, und Caller's Compendium dann erneut öffnen, um es noch einmal zu versuchen.",
   "@migrationSnapshotInUseConsentBody": {
     "x-sourceSha256": "20d61ed5b8415eeca3265d2534032a65b34f4808d11bdd6e2df58f7689ad5fc5"
   },
-  "migrationSnapshotInUseAbortedMessage": "Caller’s Compendium wurde nicht gestartet, weil eine andere App deine Bibliothek geöffnet hat, sodass der automatischen Sicherung vor Änderungen an deinen gespeicherten Daten deine neuesten Änderungen fehlen würden. Schließe alle anderen Apps, die deine Bibliothek geöffnet haben, und öffne Caller’s Compendium dann erneut – oder öffne es erneut und fahre ohne Sicherung fort.",
+  "migrationSnapshotInUseAbortedMessage": "Caller's Compendium wurde nicht gestartet, weil eine andere App deine Bibliothek geöffnet hat, sodass der automatischen Sicherung vor Änderungen an deinen gespeicherten Daten deine neuesten Änderungen fehlen würden. Schließe alle anderen Apps, die deine Bibliothek geöffnet haben, und öffne Caller's Compendium dann erneut – oder öffne es erneut und fahre ohne Sicherung fort.",
   "@migrationSnapshotInUseAbortedMessage": {
     "x-sourceSha256": "807eb23829aafdccc4616f33502179af13af6b1f6bf14eca55dc0696b087fb7a"
   },
@@ -212,7 +212,7 @@
   "@migrationSnapshotConsentTitle": {
     "x-sourceSha256": "809b2d6dbd0aae49496f566c318ff23d50bf7ffd3fa9dc0a81a49bd78b153d1c"
   },
-  "migrationSnapshotConsentBody": "Bevor deine gespeicherten Daten geändert werden, erstellt Caller’s Compendium eine automatische Sicherung, damit sich die Änderungen rückgängig machen lassen, falls etwas schiefgeht. Diese Sicherung konnte diesmal nicht erstellt werden.{cause}\n\nWenn du ohne Sicherung fortfährst und die Änderungen unterbrochen werden, könnten einige deiner Tänze oder Programme verloren gehen. Du kannst die App beenden, Speicherplatz schaffen (oder den Sicherungsordner reparieren) und sie erneut öffnen, um es noch einmal zu versuchen.",
+  "migrationSnapshotConsentBody": "Bevor deine gespeicherten Daten geändert werden, erstellt Caller's Compendium eine automatische Sicherung, damit sich die Änderungen rückgängig machen lassen, falls etwas schiefgeht. Diese Sicherung konnte diesmal nicht erstellt werden.{cause}\n\nWenn du ohne Sicherung fortfährst und die Änderungen unterbrochen werden, könnten einige deiner Tänze oder Programme verloren gehen. Du kannst die App beenden, Speicherplatz schaffen (oder den Sicherungsordner reparieren) und sie erneut öffnen, um es noch einmal zu versuchen.",
   "@migrationSnapshotConsentBody": {
     "x-sourceSha256": "58443cc689fbdcd885acb4babbe96daccdd52c3dc6d63c0d728af76094461a3b"
   },
@@ -228,15 +228,15 @@
   "@migrationBelowFloorHeadline": {
     "x-sourceSha256": "1d2b566481c81781760f0547504ebc01146c2d99b8a81830b4cafc02e2be4eb6"
   },
-  "migrationBelowFloorBody": "Deine Daten können wiederhergestellt werden. Installiere {bridgeTag}, öffne die App einmal, damit sie deine Daten aktualisiert, und installiere dann diese Version erneut.\n\nWenn du lieber neu starten möchtest, nutze die Optionen unten — deine aktuellen Daten gehen dabei verloren.",
+  "migrationBelowFloorBody": "Deine Daten können wiederhergestellt werden. Installiere {bridgeTag}, öffne die App einmal, damit sie deine Daten aktualisiert, und installiere dann diese Version erneut.\n\nWenn du lieber neu beginnen möchtest, nutze die Optionen unten – deine aktuellen Daten gehen dabei verloren.",
   "@migrationBelowFloorBody": {
     "x-sourceSha256": "6855c6b21e03dea3850d71a05c79c42f710923c44dfb9f02f392e81939616c9d"
   },
-  "migrationBelowFloorBodyAndroid": "Deine Daten sind noch auf diesem Gerät, aber diese Version kann sie hier nicht aktualisieren. Deinstalliere die App nicht: Dabei werden deine Daten gelöscht, und Android installiert {bridgeTag} ohnehin nicht über diese Version. Damit deine Daten erhalten bleiben, wähle „Eine Kopie deiner Daten teilen“ und speichere die Datei außerhalb der App, zum Beispiel auf einem Computer oder in einem Cloud-Speicher. Ein Computer mit {bridgeTag} kann sie aktualisieren, und diese App kann sie dann wiederherstellen: siehe „So aktualisierst du sie auf einem Computer“.\n\nWenn du lieber neu starten möchtest, nutze die Optionen unten — deine aktuellen Daten gehen dabei verloren.",
+  "migrationBelowFloorBodyAndroid": "Deine Daten sind noch auf diesem Gerät, aber diese Version kann sie hier nicht aktualisieren. Deinstalliere die App nicht: Dabei werden deine Daten gelöscht, und Android installiert {bridgeTag} ohnehin nicht über diese Version. Damit deine Daten erhalten bleiben, wähle „Eine Kopie deiner Daten teilen“ und speichere die Datei außerhalb der App, zum Beispiel auf einem Computer oder in einem Cloud-Speicher. Ein Computer mit {bridgeTag} kann sie aktualisieren, und diese App kann sie dann wiederherstellen: siehe „So aktualisierst du sie auf einem Computer“.\n\nWenn du lieber neu beginnen möchtest, nutze die Optionen unten – deine aktuellen Daten gehen dabei verloren.",
   "@migrationBelowFloorBodyAndroid": {
     "x-sourceSha256": "8e961b255e303fcb519305e8dc89c42e53c004b130b9eaa9b2efbb060c1dbe89"
   },
-  "migrationBelowFloorBodyIos": "Deine Daten sind noch auf diesem Gerät. Lösche die App nicht: Dabei werden deine Daten gelöscht. Öffne in TestFlight Caller’s Compendium und suche unter „Frühere Builds“ nach Version {bridgeVersion}. Wenn sie dort steht, installiere sie, öffne die App einmal, damit sie deine Daten aktualisiert, und installiere dann wieder den neuesten Build. Wenn sie nicht dort steht, wähle „Eine Kopie deiner Daten teilen“ und aktualisiere sie stattdessen auf einem Computer: siehe „So aktualisierst du sie auf einem Computer“.\n\nWenn du lieber neu starten möchtest, nutze die Optionen unten — deine aktuellen Daten gehen dabei verloren.",
+  "migrationBelowFloorBodyIos": "Deine Daten sind noch auf diesem Gerät. Lösche die App nicht: Dabei werden deine Daten gelöscht. Öffne in TestFlight Caller's Compendium und suche unter „Frühere Builds“ nach Version {bridgeVersion}. Wenn sie dort steht, installiere sie, öffne die App einmal, damit sie deine Daten aktualisiert, und installiere dann wieder den neuesten Build. Wenn sie nicht dort steht, wähle „Eine Kopie deiner Daten teilen“ und aktualisiere sie stattdessen auf einem Computer: siehe „So aktualisierst du sie auf einem Computer“.\n\nWenn du lieber neu beginnen möchtest, nutze die Optionen unten – deine aktuellen Daten gehen dabei verloren.",
   "@migrationBelowFloorBodyIos": {
     "x-sourceSha256": "bed41858683d7fdf0ef8dcf24b2f20910a8a349e98a575f57c98e4838cce53f8"
   },
@@ -276,7 +276,7 @@
   "@migrationBelowFloorGetBridge": {
     "x-sourceSha256": "a22c9000eea678b7fc49084f79848b61cbd29e56b4908a01711a9b155f33cdee"
   },
-  "migrationBelowFloorStartFresh": "Stattdessen neu starten",
+  "migrationBelowFloorStartFresh": "Stattdessen neu beginnen",
   "@migrationBelowFloorStartFresh": {
     "x-sourceSha256": "5d81e15c0ff0695da33a1a0a2b53dbf17120c8298d9c581e8a02a2d24e36a8fd"
   },
@@ -308,7 +308,7 @@
   "@migrationBelowFloorResetConfirmAction": {
     "x-sourceSha256": "daee7606b339f3c339076fe2c9f372a3ff40c8ee896005d829c7481b64ca5303"
   },
-  "migrationBelowFloorBackupSavedAt": "Sicherungskopie gespeichert unter: {backupPath}",
+  "migrationBelowFloorBackupSavedAt": "Sicherung gespeichert unter: {backupPath}",
   "@migrationBelowFloorBackupSavedAt": {
     "x-sourceSha256": "093dbdfdb24c2b850914fd56d3fb2d7aadf7a744fc9ee14e92d176bbfa65e912"
   },
@@ -712,7 +712,7 @@
   "@settingsSyncIdCopied": {
     "x-sourceSha256": "4a9bd6708b5e26c6e1d09963fe725d9e570d770f9616d8eae0f1b40df2f4803d"
   },
-  "settingsSyncIdCaution": "Gib sie auf deinem anderen Gerät ein, um es zu verbinden. Dort liegt deine geteilte Bibliothek, also kann jeder, der sie hat, diese Bibliothek öffnen: alles lesen, was du synchronisierst, davon auf jedem verbundenen Gerät beliebiges ändern oder löschen und den gesamten Speicher vom Server löschen. Zu einer anderen Phrase zu wechseln heißt, alle Geräte auf sie umzustellen.",
+  "settingsSyncIdCaution": "Gib sie auf deinem anderen Gerät ein, um es zu verbinden. Die Phrase ist der Ort, an dem deine geteilte Bibliothek liegt, also kann jeder, der die Phrase hat, diese Bibliothek öffnen: alles lesen, was du synchronisierst, davon auf jedem verbundenen Gerät Beliebiges ändern oder löschen und den gesamten Speicher vom Server löschen. Zu einer anderen Phrase zu wechseln heißt, alle Geräte auf sie umzustellen.",
   "@settingsSyncIdCaution": {
     "x-sourceSha256": "6b1c3d9041b3824b166fb6a6152c973e16dddf7fa17300a24eb677c3a71482e3"
   },
@@ -740,7 +740,7 @@
   "@settingsSyncMergedDuplicates": {
     "x-sourceSha256": "f3420d8fa206527f49c22fec0d183d6d67d54ddb0fa188597b4c169dfe5784d5"
   },
-  "settingsSyncStatusSyncing": "Synchronisiert …",
+  "settingsSyncStatusSyncing": "Wird synchronisiert …",
   "@settingsSyncStatusSyncing": {
     "x-sourceSha256": "8a046cc90ab0a981f95cbf2c9c609309e0cfda272d8c01fdffecdb8286877e91"
   },
@@ -792,7 +792,7 @@
   "@settingsSyncFailureStoreFull": {
     "x-sourceSha256": "fe85d2f9042026db6856474a66938efc4cec13086b431081b1bd36c120ee6bc1"
   },
-  "settingsSyncFailureStoreFullAdvice": "Änderungen von diesem Gerät können erst gespeichert werden, wenn wieder Platz ist. Wenn du Ungenutzte importierte Tänze überspringen einschaltest, kann dieses Gerät weniger hochladen. Wenn du einen eigenen Server betreibst, erhöhe sein Speicherlimit oder schaffe Speicherplatz.",
+  "settingsSyncFailureStoreFullAdvice": "Änderungen von diesem Gerät können erst gespeichert werden, wenn wieder Platz ist. Wenn du „Ungenutzte importierte Tänze überspringen“ einschaltest, kann dieses Gerät weniger hochladen. Wenn du einen eigenen Server betreibst, erhöhe sein Speicherlimit oder schaffe Speicherplatz.",
   "@settingsSyncFailureStoreFullAdvice": {
     "x-sourceSha256": "389af930898c6dac228225a1fc6fa29b71671614d807ac1449ff857f628b3a9b"
   },
@@ -800,7 +800,7 @@
   "@settingsSyncFailureTooLarge": {
     "x-sourceSha256": "0f5b2479a4a67fcc162a38d2a6259b45a4bfe2cb5a9367558777657492a4d100"
   },
-  "settingsSyncFailureTooLargeAdvice": "Wenn du eine große importierte Sammlung hast, bringt sie das Einschalten von Ungenutzte importierte Tänze überspringen vielleicht unter das Limit. Wenn du einen eigenen Server betreibst, prüfe sein Limit für die Uploadgröße.",
+  "settingsSyncFailureTooLargeAdvice": "Wenn du eine große importierte Sammlung hast, bringt sie das Einschalten von „Ungenutzte importierte Tänze überspringen“ vielleicht unter das Limit. Wenn du einen eigenen Server betreibst, prüfe sein Limit für die Uploadgröße.",
   "@settingsSyncFailureTooLargeAdvice": {
     "x-sourceSha256": "f30c59fd533ca30a49e5a82ccf7040955fe1a9190357e5ae5d7e3e04ceb98cf6"
   },
@@ -820,7 +820,7 @@
   "@settingsSyncStatusWaiting": {
     "x-sourceSha256": "9094e5e7a92ad9b12fa90cf7ecfb6357e7da8e03376a319b9a5f7f8532ea6e99"
   },
-  "settingsSyncQuotaNearlyFull": "Dein Speicher ist fast voll.",
+  "settingsSyncQuotaNearlyFull": "Dein Synchronisierungsspeicher ist fast voll.",
   "@settingsSyncQuotaNearlyFull": {
     "x-sourceSha256": "ee9eeab2d4546db0aff91e5d1a4ac537b1e9e94b19418e1797d5f6e318445d29"
   },
@@ -912,7 +912,7 @@
   "@settingsSyncFailurePeerUnavailable": {
     "x-sourceSha256": "58814e7e830bb6b7942a74fe19642750e35d0414cb7ae53a238ecf74dc1e226a"
   },
-  "settingsSyncFailurePeerUnavailableAdvice": "Um sich mit einem Speicher zu verbinden, wird die neueste Liste jedes Geräts darin benötigt. Öffne die App auf deinen anderen Geräten, lass sie synchronisieren und versuche es dann erneut. Wenn ein Gerät endgültig weg ist, entferne es unter Andere Geräte.",
+  "settingsSyncFailurePeerUnavailableAdvice": "Um sich mit einem Speicher zu verbinden, wird die neueste Liste jedes Geräts darin benötigt. Öffne die App auf deinen anderen Geräten, lass sie synchronisieren und versuche es dann erneut. Wenn ein Gerät endgültig weg ist, entferne es unter „Andere Geräte“.",
   "@settingsSyncFailurePeerUnavailableAdvice": {
     "x-sourceSha256": "68d34d85a75b3b0d989123c0c9c38d0948e5bca6b0be66bff443752f489d904a"
   },
@@ -964,7 +964,7 @@
   "@settingsSyncNoticeRecordNamed": {
     "x-sourceSha256": "82b7f901c41bcc687f29edb68280e64fc0ebdd16cbb1a427cc748c59be664c8a"
   },
-  "settingsSyncNoticeRecordNotHere": "{kind}, nicht auf diesem Gerät",
+  "settingsSyncNoticeRecordNotHere": "{kind} nicht auf diesem Gerät",
   "@settingsSyncNoticeRecordNotHere": {
     "x-sourceSha256": "26cb94ed02bbe50614443d20b73107a471d16600fe41f3425c65f60cded6a9e0"
   },
@@ -1004,7 +1004,7 @@
   "@settingsSyncStatusStoreNotFound": {
     "x-sourceSha256": "7eb8a9fcc42e8368f1b00c025755d94b46f4d1462fe1c5c79268e8e7f3f563ac"
   },
-  "settingsSyncStatusPaused": "Die Synchronisierung ist pausiert, weil der Speicher, den dieses Gerät genutzt hat, nicht mehr existiert. Tippe auf Jetzt synchronisieren, um erneut zu entscheiden.",
+  "settingsSyncStatusPaused": "Die Synchronisierung ist pausiert, weil der Speicher, den dieses Gerät genutzt hat, nicht mehr existiert. Tippe auf „Jetzt synchronisieren“, um erneut zu entscheiden.",
   "@settingsSyncStatusPaused": {
     "x-sourceSha256": "9951cbd96bc1256a19254ff7c403db58f67549cbd3fbb716b1aba6a650e29150"
   },
@@ -1128,7 +1128,7 @@
   "@syncConflictCombineBoth": {
     "x-sourceSha256": "8017d383bfbdc52bb9f107f52e10ab4b2dac54983175f7e9e0c6eabad7f1155e"
   },
-  "syncConflictCombineSummary": "{count, plural, =1{Behält den 1 Eintrag von beiden Geräten} other{Behält alle {count} Einträge von beiden Geräten}}",
+  "syncConflictCombineSummary": "{count, plural, =1{Behält den einen Eintrag von beiden Geräten} other{Behält alle {count} Einträge von beiden Geräten}}",
   "@syncConflictCombineSummary": {
     "x-sourceSha256": "2208c32919b0b421c5b90c75d4a54c3de99a5e199ec5f64be5eef78c24b9d142"
   },
@@ -1176,11 +1176,11 @@
   "@syncConflictThemeBrightness": {
     "x-sourceSha256": "9c259901979dc2195dc36e59bf07ea998c75f090cbd266614bb4b3bcffe04333"
   },
-  "syncConflictFigureWalkthrough": "Durchgang: {text}",
+  "syncConflictFigureWalkthrough": "Ablauf: {text}",
   "@syncConflictFigureWalkthrough": {
     "x-sourceSha256": "4a2db98e253ea43f885a5a9d12b184164bc47cc0e99632f4be5b51c3fe3186a8"
   },
-  "syncConflictFigureWording": "Formulierung: {text}",
+  "syncConflictFigureWording": "Wortlaut: {text}",
   "@syncConflictFigureWording": {
     "x-sourceSha256": "374ef857ff128ceeb05b02102e309a97eafbf24b226e406598d5b8a2f0648d81"
   },
@@ -1280,7 +1280,7 @@
   "@settingsSyncNoticeQuarantinedLocal": {
     "x-sourceSha256": "3634a80939d6da514d886f89bbb4a9c38e5dafaaa86c1db56766b2bccd3af851"
   },
-  "settingsSyncNoticeWithheldUnreadable": "Einige Tänze auf diesem Gerät haben gespeicherte Figuren oder Melodien, die die App nicht lesen kann, und werden deshalb nicht an deine anderen Geräte gesendet. Es wurde nichts gelöscht — öffne einen davon und gib seine Figuren oder Melodien erneut ein, damit er einbezogen wird.",
+  "settingsSyncNoticeWithheldUnreadable": "Einige Tänze auf diesem Gerät haben gespeicherte Figuren oder Melodien, die die App nicht lesen kann, und werden deshalb nicht an deine anderen Geräte gesendet. Es wurde nichts gelöscht – öffne einen davon und gib seine Figuren oder Melodien erneut ein, damit er einbezogen wird.",
   "@settingsSyncNoticeWithheldUnreadable": {
     "x-sourceSha256": "45fe046a8e986296c00a31c98d784abcd58e04c15f1b6d330e98dca3c6a832bf"
   },
@@ -1288,7 +1288,7 @@
   "@settingsSyncNoticeSkippedRecord": {
     "x-sourceSha256": "810e587b9c60b4b432183640a0295d35a70a59a9ce5f3825436d2b666600afd3"
   },
-  "settingsSyncNoticeClock": "Die Uhr eines anderen Geräts weicht deutlich von der dieses Geräts ab. Prüfe Datum und Uhrzeit auf deinen Geräten — die Synchronisierung entscheidet daran, welche Änderung neuer ist.",
+  "settingsSyncNoticeClock": "Die Uhr eines anderen Geräts weicht deutlich von der dieses Geräts ab. Prüfe Datum und Uhrzeit auf deinen Geräten – die Synchronisierung entscheidet danach, welche Änderung neuer ist.",
   "@settingsSyncNoticeClock": {
     "x-sourceSha256": "78e689dce36d771c2530e7a90bc5084ed9977b4aa9dee7fd78f31c1e89029f71"
   },
@@ -1312,7 +1312,7 @@
   "@settingsSyncNoticeSeeDevices": {
     "x-sourceSha256": "7dfff4069880913086af6f2b4047af66c461b42ffa9997e3a0e41519c23b97dd"
   },
-  "settingsSyncNotBackup": "Synchronisierung ist kein Backup. Ein Speicher, der 30 Tage lang nicht genutzt wird, wird entfernt. Erstelle also weiterhin Dateisicherungen.",
+  "settingsSyncNotBackup": "Synchronisierung ist keine Sicherung. Ein Speicher, der 30 Tage lang nicht genutzt wird, wird entfernt. Erstelle also weiterhin Dateisicherungen.",
   "@settingsSyncNotBackup": {
     "x-sourceSha256": "11cd21133a59a470d73d8b582f2307c314309fe99564283639556d8afcfd4fa3"
   },
@@ -1452,7 +1452,7 @@
   "@settingsSyncWipeFailed": {
     "x-sourceSha256": "f19f64fc8215946c6367ba858ba3517bd80ec370c67a1bfb67c296e8dab792cd"
   },
-  "settingsSyncWipeDetachFailed": "Der Speicher wurde vom Server gelöscht, aber dieses Gerät konnte die Verbindung dazu nicht trennen. Der Speicher ist weg und lässt sich nicht zurückholen. Nutze Dieses Gerät trennen, um es abzuschließen.",
+  "settingsSyncWipeDetachFailed": "Der Speicher wurde vom Server gelöscht, aber dieses Gerät konnte die Verbindung dazu nicht trennen. Der Speicher ist weg und lässt sich nicht zurückholen. Nutze „Dieses Gerät trennen“, um es abzuschließen.",
   "@settingsSyncWipeDetachFailed": {
     "x-sourceSha256": "ac763fba9e00e2a235a8877b2058b006c655d5e1afb26a7009b2a925794f173f"
   },
@@ -1524,7 +1524,7 @@
   "@settingsSyncPairingPersonalInfoTitle": {
     "x-sourceSha256": "fb0e2cbd0c4bfd6ddfe49b8d0885f41492d738229a1011c2f1e059ff255147e0"
   },
-  "settingsSyncPairingPersonalInfoBody": "Wenn du deine eigene Phrase eingibst, lass Namen, Adressen, Geburtstage und alles andere über dich heraus. Die Phrase geht bei jeder Anfrage an den Server und wird auf jedem Gerät, das du verbindest, vorgelesen oder eingetippt — behandle sie also wie etwas, das außen auf einer Kiste steht, und nicht als Ort für Privates.",
+  "settingsSyncPairingPersonalInfoBody": "Wenn du deine eigene Phrase eingibst, lass Namen, Adressen, Geburtstage und alles andere über dich heraus. Die Phrase geht bei jeder Anfrage an den Server und wird auf jedem Gerät, das du verbindest, vorgelesen oder eingetippt – behandle sie also wie etwas, das außen auf einer Kiste steht, und nicht als Ort für Privates.",
   "@settingsSyncPairingPersonalInfoBody": {
     "x-sourceSha256": "843baaa107338c8fbfba60e77c42edaa6fcf76602f0bf47f1563ea5c6919968a"
   },
@@ -1580,7 +1580,7 @@
   "@settingsSyncPairingSharingTitle": {
     "x-sourceSha256": "a548ef1b356aecc00f474bccd2b37174449f06c5f7e4e807a43c9b2abe47ab07"
   },
-  "settingsSyncPairingSharingBody": "Eine zweite Person kann dieselbe Phrase auf ihrem Gerät verwenden. Wenn ihr beide gleichzeitig denselben Tanz oder dasselbe Programm bearbeitet, überschreibt eine Änderung die andere stillschweigend — es gibt keine Warnung und keine Möglichkeit, sie zu kombinieren.",
+  "settingsSyncPairingSharingBody": "Eine zweite Person kann dieselbe Phrase auf ihrem Gerät verwenden. Wenn ihr beide gleichzeitig denselben Tanz oder dasselbe Programm bearbeitet, überschreibt eine Änderung die andere stillschweigend – es gibt keine Warnung und keine Möglichkeit, sie zu kombinieren.",
   "@settingsSyncPairingSharingBody": {
     "x-sourceSha256": "a98a2f3493bfcb71d5e1c5020747752924342c3821a4aa3ca1b4cca5b4c195d1"
   },
@@ -1596,7 +1596,7 @@
   "@settingsSyncPairingBearerTitle": {
     "x-sourceSha256": "45858e1bf94c0decbeb0f3870a62926a932f62bd361bc394dda6c5c07f7ebb81"
   },
-  "settingsSyncPairingBearerBody": "Die Phrase ist der Ort, an dem deine geteilte Bibliothek liegt — kein Passwort davor. Es gibt nichts, wo man sich anmeldet. Jeder, dem du sie gibst, und jeder, der sie einfach in die Hände bekommt, kann diese Bibliothek vom eigenen Gerät aus öffnen: alles lesen, was du synchronisierst, davon überall, wo es angekommen ist, beliebiges ändern oder löschen und das Ganze vom Server löschen. Es gibt keine Variante einer Phrase, die weniger kann.",
+  "settingsSyncPairingBearerBody": "Die Phrase ist der Ort, an dem deine geteilte Bibliothek liegt – kein Passwort davor. Es gibt nichts, wo man sich anmeldet. Jeder, dem du sie gibst, und jeder, der sie einfach in die Hände bekommt, kann diese Bibliothek vom eigenen Gerät aus öffnen: alles lesen, was du synchronisierst, davon überall, wo es angekommen ist, Beliebiges ändern oder löschen und das Ganze vom Server löschen. Es gibt keine Variante einer Phrase, die weniger kann.",
   "@settingsSyncPairingBearerBody": {
     "x-sourceSha256": "d891d4e75ca3b4c4380a99d41a68416e96b015b5b8150baad9cac1cb56e312f6"
   },
@@ -1604,7 +1604,7 @@
   "@settingsSyncPairingCredentialTitle": {
     "x-sourceSha256": "e16277566dc4bddb09274f24707f2825a2f4a162d467f22b2b0898ab82b96dc8"
   },
-  "settingsSyncPairingCredentialBody": "Nichts sonst kennt diese Phrase irgendwo. Verlierst du sie, bleibt die Bibliothek an dieser Stelle liegen und niemand kommt mehr heran. Jemandem die Phrase zu nennen, lässt sich ebenso wenig rückgängig machen. Stellst du deine Geräte auf eine neue Phrase um, beginnst du damit nur eine zweite Bibliothek an anderer Stelle: die erste liegt weiterhin dort, und wer die alte Phrase behalten hat, kann sie weiterhin öffnen und ändern. Nur das Löschen des Speichers nimmt sie sofort weg.",
+  "settingsSyncPairingCredentialBody": "Nichts sonst kennt diese Phrase irgendwo. Verlierst du sie, bleibt die Bibliothek an dieser Stelle liegen und niemand kommt mehr heran. Jemandem die Phrase zu nennen, lässt sich ebenso wenig rückgängig machen. Stellst du deine Geräte auf eine neue Phrase um, beginnst du damit nur eine zweite Bibliothek an anderer Stelle: Die erste liegt weiterhin dort, und wer die alte Phrase behalten hat, kann sie weiterhin öffnen und ändern. Nur das Löschen des Speichers nimmt sie sofort weg.",
   "@settingsSyncPairingCredentialBody": {
     "x-sourceSha256": "a17138ff1230ef39c2340d60de66280c2bfa4fb66bbe315d72da7804fbe93e3a"
   },
@@ -1612,7 +1612,7 @@
   "@settingsSyncPairingBackupOfferTitle": {
     "x-sourceSha256": "24b757c0b07a4d48d526b0b6209c02df4f0c0feb3c2653db25f715cf23b97426"
   },
-  "settingsSyncPairingBackupOfferBody": "Das ist optional und dient nur deiner eigenen Sicherheit — das Verbinden selbst sichert nichts.",
+  "settingsSyncPairingBackupOfferBody": "Das ist optional und dient nur deiner eigenen Sicherheit – das Verbinden selbst sichert nichts.",
   "@settingsSyncPairingBackupOfferBody": {
     "x-sourceSha256": "5ae08149f55bb36e3c45f515fe4ec91824a12bfec3c9cb7a555bbc209f20db1d"
   },
@@ -1668,11 +1668,11 @@
   "@settingsSyncReplacementNewPhrase": {
     "x-sourceSha256": "851c453dd3a4f21a28d18633c1915a39aaf0fe34fdc559d1a12df86fe0bc9aa2"
   },
-  "settingsSyncReplacementCancel": "Jetzt nicht",
+  "settingsSyncReplacementCancel": "Nicht jetzt",
   "@settingsSyncReplacementCancel": {
     "x-sourceSha256": "a0e63d7c7125d29af84d6919af5550529be77c327324940c98c4b2cb13a99c8c"
   },
-  "settingsSyncReplacementFailed": "Der letzte Versuch, neu zu verbinden, ist nicht durchgegangen. Du kannst es erneut versuchen oder Jetzt nicht wählen und später entscheiden.",
+  "settingsSyncReplacementFailed": "Der letzte Versuch, neu zu verbinden, ist nicht durchgegangen. Du kannst es erneut versuchen oder „Nicht jetzt“ wählen und später entscheiden.",
   "@settingsSyncReplacementFailed": {
     "x-sourceSha256": "8e4b25d593716d5ffe9ca615bb887e9c9f3de664ece8101767477717f5660453"
   },
@@ -1736,7 +1736,7 @@
   "@settingsFirstDayOfWeekTitle": {
     "x-sourceSha256": "be9a6943be5d26b8c5580acf05a7bfe4152fc68cd1e7e0b7ddfa2dbad9a3db85"
   },
-  "settingsFirstDayOfWeekSubtitle": "Welcher Tag die Woche in den eigenen Datumsansichten der App beginnt, etwa im Wochenstreifen der Programmliste.",
+  "settingsFirstDayOfWeekSubtitle": "Mit welchem Tag die Woche in den eigenen Datumsansichten der App beginnt, etwa im Wochenstreifen der Programmliste.",
   "@settingsFirstDayOfWeekSubtitle": {
     "x-sourceSha256": "1977a4730d59651439b4748d02b171293267a56c1a694a6e6d6b858af134b7da"
   },
@@ -1792,15 +1792,15 @@
   "@settingsAboutFontsBody": {
     "x-sourceSha256": "86b818b9b63cc6518218f7c1fb1c08ef083ffece9c761f394701e3234e5cbafe"
   },
-  "settingsAboutFontFrauncesSubtitle": "SIL Open Font License 1.1 · © The Fraunces Project Authors — Display und Überschriften",
+  "settingsAboutFontFrauncesSubtitle": "SIL Open Font License 1.1 · © The Fraunces Project Authors – Display und Überschriften",
   "@settingsAboutFontFrauncesSubtitle": {
     "x-sourceSha256": "23d69a64bb033c398b2af31f2a3aa573f5ee8b198be6f4bed8ffbaacbcb0d444"
   },
-  "settingsAboutFontAtkinsonSubtitle": "SIL Open Font License 1.1 · © Braille Institute of America, Inc. — Fließtext, Oberfläche und Perform-Modus",
+  "settingsAboutFontAtkinsonSubtitle": "SIL Open Font License 1.1 · © Braille Institute of America, Inc. – Fließtext, Oberfläche und Perform-Modus",
   "@settingsAboutFontAtkinsonSubtitle": {
     "x-sourceSha256": "8fb391fb2c18087a31339aae85bcb4760b093cf27bfbd25b41f304e3edcf57c7"
   },
-  "settingsAboutFontRobotoSubtitle": "SIL Open Font License 1.1 · © The Roboto Project Authors — Fallback",
+  "settingsAboutFontRobotoSubtitle": "SIL Open Font License 1.1 · © The Roboto Project Authors – Fallback",
   "@settingsAboutFontRobotoSubtitle": {
     "x-sourceSha256": "dfae03bcf4d2a253c0d73e26704c0c9143cd53e8c9ca747d19f3ae2b4cbbaa5d"
   },
@@ -1840,11 +1840,11 @@
   "@settingsAboutTagline": {
     "x-sourceSha256": "ab464ac61f0cd45dd2c18f6dcb875ebe5f59de7fd7fbafccdcf9874dc2c4af54"
   },
-  "settingsAboutVersion": "Version {version}, “{codename}”",
+  "settingsAboutVersion": "Version {version}, „{codename}“",
   "@settingsAboutVersion": {
     "x-sourceSha256": "d7f0eb30563030d3528997697d6a1e1a7b90be868efb52da1a13b7d1ee7f299a"
   },
-  "settingsAboutVersionLine": "{appName} · “{codename}” · {license}",
+  "settingsAboutVersionLine": "{appName} · „{codename}“ · {license}",
   "@settingsAboutVersionLine": {
     "x-sourceSha256": "060fed61c59a6d71fac50dbd4c83e2af6c684fbc164a2f1ae44638bc1a3d6018"
   },
@@ -1904,11 +1904,11 @@
   "@settingsUpdatesAutoSubtitle": {
     "x-sourceSha256": "714fa486bfaec4f1907d33ca08c2096908d4bdb3ef3ed57405369ae3ced54400"
   },
-  "settingsUpdatesAutoStoreSubtitle": "Beim Start der App im Hintergrund nach einem Datum für das Ende der Unterstützung dieser Version suchen. Standardmäßig aus.",
+  "settingsUpdatesAutoStoreSubtitle": "Beim Start der App im Hintergrund nach einem Datum für das Ende des Supports dieser Version suchen. Standardmäßig aus.",
   "@settingsUpdatesAutoStoreSubtitle": {
     "x-sourceSha256": "3a7d703804b7f49cf78065166a77bb567810a90345b58a283ded6683be7986b0"
   },
-  "settingsUpdatesPrivacyNote": "Die Update-Prüfung lädt über HTTPS nur eine kleine Versionsdatei herunter – es werden keinerlei Daten über dich, dein Gerät oder deine Nutzung übertragen. Es wird nichts automatisch heruntergeladen oder installiert: du entscheidest, wann ein Update heruntergeladen wird, es wird vor dem Öffnen verifiziert, und dein Systeminstallationsprogramm schließt die Installation ab.",
+  "settingsUpdatesPrivacyNote": "Die Update-Prüfung lädt über HTTPS nur eine kleine Versionsdatei herunter – es werden keinerlei Daten über dich, dein Gerät oder deine Nutzung übertragen. Es wird nichts automatisch heruntergeladen oder installiert: Du entscheidest, wann ein Update heruntergeladen wird, es wird vor dem Öffnen verifiziert, und dein Systeminstallationsprogramm schließt die Installation ab.",
   "@settingsUpdatesPrivacyNote": {
     "x-sourceSha256": "c8815fc787434dbbc8184498535e50532203e8bebe25e8ea4febae05cf99aafb"
   },
@@ -1964,7 +1964,7 @@
   "@settingsUpdatesStoreTitle": {
     "x-sourceSha256": "53e9be4c9dadaca5e7677a817a615dd6d698146fe548efd09d346ebfa4afc5ad"
   },
-  "settingsUpdatesStoreSubtitle": "Diese Kopie wurde aus einem App-Store installiert, der sie daher auch aktualisiert. Die App sucht nur nach einem Datum für das Ende der Unterstützung, nie nach einer neuen Version.",
+  "settingsUpdatesStoreSubtitle": "Diese Kopie wurde aus einem App-Store installiert, der sie daher auch aktualisiert. Die App sucht nur nach einem Datum für das Ende des Supports, nie nach einer neuen Version.",
   "@settingsUpdatesStoreSubtitle": {
     "x-sourceSha256": "db003b621e3b71c206dd26c0ff18cb86c13b0bee31bae687eefd882f6f3f12ba"
   },
@@ -1996,7 +1996,7 @@
   "@settingsDialectFormHelper": {
     "x-sourceSha256": "3a17283d31ad2e485ab73c03de6827bedf5104f4480f39819d560d985a0db663"
   },
-  "settingsDialectDanceDetailsHeader": "Tanzdetails und Kurzformen",
+  "settingsDialectDanceDetailsHeader": "Tanzdetails und Abkürzungen",
   "@settingsDialectDanceDetailsHeader": {
     "x-sourceSha256": "e57fecfc79262b31fc400248ab3c80ea51fc859e4314166c868c38db46d472e0"
   },
@@ -2012,7 +2012,7 @@
   "@settingsDialectCanonicalDiscouragedTermsTitle": {
     "x-sourceSha256": "c3cd1539f3a19b4f0a2a77daa0b119d57a5052ce0bac40c2c3e6728eec122526"
   },
-  "settingsDialectCanonicalDiscouragedTermsSubtitle": "Wenn aktiviert, verwenden Tanzdetails, Notizen und Exporte für unterstützte unerwünschte Begriffe eine kanonische Formulierung. Gespeicherter Text und Eingabefelder bleiben unverändert. Standardmäßig aktiviert.",
+  "settingsDialectCanonicalDiscouragedTermsSubtitle": "Wenn aktiviert, verwenden Tanzdetails, Notizen und Exporte für unterstützte unerwünschte Begriffe einen kanonischen Wortlaut. Gespeicherter Text und Eingabefelder bleiben unverändert. Standardmäßig aktiviert.",
   "@settingsDialectCanonicalDiscouragedTermsSubtitle": {
     "x-sourceSha256": "6da747058b2195c2a5b721e0887ad4866e699160433d7de1e72c10d5deba3652"
   },
@@ -2056,7 +2056,7 @@
   "@settingsDialectDuplicateToCustomize": {
     "x-sourceSha256": "38e6ec3ccb117e6f2219f9b5c797f817517cad4a8a49a62a7dc610800b7e3abd"
   },
-  "settingsDialectEditConflictSnack": "\"{name}\" wurde umbenannt oder gelöscht, während du es bearbeitet hast. Deine Änderungen wurden nicht gespeichert.",
+  "settingsDialectEditConflictSnack": "„{name}“ wurde umbenannt oder gelöscht, während du ihn bearbeitet hast. Deine Änderungen wurden nicht gespeichert.",
   "@settingsDialectEditConflictSnack": {
     "x-sourceSha256": "9e3281ba02ea73d6457c7fde6f74101343054453e9bcd3dbc84e5967101cb3a0"
   },
@@ -2320,7 +2320,7 @@
   "@appThemeDescriptionAyuMirage": {
     "x-sourceSha256": "7c23da42889ecc6a43908f8a76e843eec3359990c9d0b4b841fe6c5b7d0235f5"
   },
-  "appThemeDescriptionCutiePro": "Superniedliches dunkles Pastell, rosa betont",
+  "appThemeDescriptionCutiePro": "Verspieltes dunkles Pastell, rosabetont",
   "@appThemeDescriptionCutiePro": {
     "x-sourceSha256": "9bfa109c980213572f8c068bb63446e88be7a0da796d57b32fa08764b10bb548"
   },
@@ -2600,7 +2600,7 @@
   "@settingsAppearanceColourDanceTitle": {
     "x-sourceSha256": "a3cfa97e6d2eb429ec709302b29e9cbe9a6f54d1c2682bf293ebe2f4393a12ee"
   },
-  "settingsAppearanceColourDanceSubtitle": "Eine spielerische Überraschung: Wenn du einen Tanz öffnest, dessen Titel einen Farbnamen enthält – wie Baby Rose oder Blue Boy –, wird seine Ansicht in dieser Farbe getönt. Standardmäßig deaktiviert, und es weicht zurück, wenn ein Hochkontrast-Design aktiv ist, damit die Lesbarkeit immer gewährleistet bleibt.",
+  "settingsAppearanceColourDanceSubtitle": "Eine spielerische Überraschung: Wenn du einen Tanz öffnest, dessen Titel einen Farbnamen enthält – wie Baby Rose oder Blue Boy –, wird seine Ansicht in dieser Farbe getönt. Standardmäßig deaktiviert, und die Tönung entfällt, wenn ein Hochkontrast-Design aktiv ist, damit die Lesbarkeit immer gewährleistet bleibt.",
   "@settingsAppearanceColourDanceSubtitle": {
     "x-sourceSha256": "77705ddecab35b76d2ffd219af0973aa4276877a088bcda32dc90131e2eb6482"
   },
@@ -2608,7 +2608,7 @@
   "@settingsAppearanceSetListColorTitle": {
     "x-sourceSha256": "954bb7ba19588d6ab1d6cf694242401c53b4c474be3d915951391cfd9d19389b"
   },
-  "settingsAppearanceSetListColorSubtitle": "Jede Tanzzeile nach Formationsfamilie (Contra, Mixer, Square, …) einfärben – es sei denn, du hast dieser Formation eine eigene Farbe gegeben; sie hat Vorrang. Tänze, die als Mixer markiert sind, erhalten stets die Mixer-Farbe, unabhängig von der Formation. Die Formation wird immer als Text angezeigt, sodass Zeilen auch ohne Farbe lesbar bleiben.",
+  "settingsAppearanceSetListColorSubtitle": "Jede Tanzzeile nach Formationsfamilie (Contra, Mixer, Square, …) einfärben – es sei denn, du hast dieser Formation eine eigene Farbe gegeben; sie hat Vorrang. Tänze, die als Mixer markiert sind, erhalten stets die Mixer-Farbe, unabhängig von der Formation. Die Formation wird immer auch als Text angezeigt, sodass Zeilen auch ohne Farbe lesbar bleiben.",
   "@settingsAppearanceSetListColorSubtitle": {
     "x-sourceSha256": "13da083afec0044164fbf2d2ebee6900cc2a60793df81b849776df06d2079ce7"
   },
@@ -2616,7 +2616,7 @@
   "@settingsAppearanceFormationColoursTitle": {
     "x-sourceSha256": "f1156db10110fd919696c1d67b5435018b3d91a2ef5f1ca9f658329bed91884d"
   },
-  "settingsAppearanceFormationColoursSubtitle": "Einzelne Formationen in eigenen Farben hervorheben – z. B. Becket (CW) in Gelb, Becket (CCW) in Pink – auf Tanzkarten, in den Tanzdetails, im Perform-Header und in den Zeilen der Tanzfolge.",
+  "settingsAppearanceFormationColoursSubtitle": "Einzelne Formationen in eigenen Farben hervorheben – z. B. Becket (CW) in Gelb, Becket (CCW) in Pink – auf Tanzkarten, in den Tanzdetails, im Perform-Header und in Setlisten-Zeilen.",
   "@settingsAppearanceFormationColoursSubtitle": {
     "x-sourceSha256": "4f74986fa0ba38b09a8a83b9b388cc783b7f9cea7dc8db236da2d3563142b3a7"
   },
@@ -2628,7 +2628,7 @@
   "@settingsAppearancePreviewHeading": {
     "x-sourceSha256": "748af32d589f5469c37623baa98c40f8b802aafffbe77a305063c751ced4ae0e"
   },
-  "settingsAppearancePreviewBody": "Beispiel Fließtext",
+  "settingsAppearancePreviewBody": "Beispiel für Fließtext",
   "@settingsAppearancePreviewBody": {
     "x-sourceSha256": "ea536aea06580bb4ba9cd1d68d1a80de67b96ac3f0c2c2bd7831e900c7a117ef"
   },
@@ -2680,7 +2680,7 @@
   "@settingsDefaultsDifficultyLevelEmpty": {
     "x-sourceSha256": "73b344eaf69d212da60fbfcbd492b38de4422eab6082d304d2db3b5f3878055e"
   },
-  "settingsDefaultsDifficultyLevelDuplicate": "Ein Grad mit dem Namen „{label}“ gibt es bereits.",
+  "settingsDefaultsDifficultyLevelDuplicate": "Es gibt bereits einen Schwierigkeitsgrad namens „{label}“.",
   "@settingsDefaultsDifficultyLevelDuplicate": {
     "x-sourceSha256": "299b0ac11fd2f4ec4a83777cb99396136360e43ecea80e3a74a20d7321b3458d"
   },
@@ -2888,7 +2888,7 @@
   "@settingsDefaultsImportTagsTitle": {
     "x-sourceSha256": "b1dd2d836caef6fe35201a4a9633de08a139ef06a2d899cf238a707968aff9b3"
   },
-  "settingsDefaultsImportTagsSubtitle": "Wird jedem neuen Tanz hinzugefügt, den ein Import anlegt, auch Tänzen aus einer Datei, die dir jemand geteilt hat. Tänze, die beim Import eines Programms für seine Slots angelegt werden, erhalten keine Tags.",
+  "settingsDefaultsImportTagsSubtitle": "Wird jedem neuen Tanz hinzugefügt, den ein Import anlegt, auch Tänzen aus einer Datei, die jemand mit dir geteilt hat. Tänze, die beim Import eines Programms für seine Slots angelegt werden, erhalten keine Tags.",
   "@settingsDefaultsImportTagsSubtitle": {
     "x-sourceSha256": "c803a49bf8e714711870e4bb5dab2f5c13a4b3a046e3ed0e7098968df11254bd"
   },
@@ -2960,7 +2960,7 @@
   "@settingsDefaultsPhraseLabel": {
     "x-sourceSha256": "375ed21d8fab6f3a5188bb63f7c402a70dc2b707483f43ba38c6c4229524ea08"
   },
-  "settingsDefaultsPhraseHelper": "In neue Tänze voreingestellt. Leer = Standard 4×16 (A1 A2 B1 B2); z. B. 6*8*2.",
+  "settingsDefaultsPhraseHelper": "Wird in neue Tänze übernommen. Leer = Standard 4×16 (A1 A2 B1 B2); sonst z. B. 6*8*2.",
   "@settingsDefaultsPhraseHelper": {
     "x-sourceSha256": "0e842922f30814537cebd073dfd111b46eb74b54750b4dade2080896af34936c"
   },
@@ -3000,7 +3000,7 @@
   "@settingsDefaultsMoveGone": {
     "x-sourceSha256": "8e2dedb60b670bd25719453512063d921dc3d8f42e8d1b7ce0d725020cdadf11"
   },
-  "settingsDefaultsMoveNoParams": "Diese Bewegung hat keine Standard-Parameter.",
+  "settingsDefaultsMoveNoParams": "Für diese Bewegung lassen sich keine Standardwerte festlegen.",
   "@settingsDefaultsMoveNoParams": {
     "x-sourceSha256": "38802ff4d39c19db26f4aefea4f66c92ecc517e3affc9555c1d9f1f2eedfc972"
   },
@@ -3008,7 +3008,7 @@
   "@settingsFormationColoursTitle": {
     "x-sourceSha256": "f5bed80cba5128dbbd3dba32dca30f420f7d065cee301344178bcc0378aa067c"
   },
-  "settingsFormationColoursIntro": "Einer Formation eine eigene Farbe geben, um die Symbole ihrer Tänze in den Zeilen von Tanzlisten damit zu füllen, ihre Bezeichnung in Tanzdetails und im Perform-Header hervorzuheben und ihre Zeilen in der Tanzfolge einzufärben (Mixer behalten die Mixer-Farbe). Während du mehrere Tänze auswählst, sind diese Symbole Kontrollkästchen; dann zeigt stattdessen ein kleiner Punkt vor der Formation die Farbe. Nur die angepassten Formationen werden hervorgehoben; die übrigen zeigen ihre Bezeichnung wie gewöhnlich. Die Formation wird immer als Text angezeigt, sodass Bezeichnungen auch ohne Farbe lesbar bleiben.",
+  "settingsFormationColoursIntro": "Gib einer Formation eine eigene Farbe, um die Symbole ihrer Tänze in den Zeilen von Tanzlisten damit zu füllen, ihre Bezeichnung in Tanzdetails und im Perform-Header hervorzuheben und ihre Setlisten-Zeilen einzufärben (Mixer behalten die Mixer-Farbe). Während du mehrere Tänze auswählst, sind diese Symbole Kontrollkästchen; dann zeigt stattdessen ein kleiner Punkt vor der Formation die Farbe. Nur die angepassten Formationen werden hervorgehoben; die übrigen zeigen ihre Bezeichnung wie gewöhnlich. Die Formation wird immer auch als Text angezeigt, sodass Bezeichnungen auch ohne Farbe lesbar bleiben.",
   "@settingsFormationColoursIntro": {
     "x-sourceSha256": "5e45e9225da60a10cc67b57d428b23b7f7df3d0f818e6e99aab6c5bd579275a5"
   },
@@ -3316,7 +3316,7 @@
   "@settingsGeneralMatrixExactCollisionTitle": {
     "x-sourceSha256": "6877e4a9153aed977728160cf1cccaf58f10d5b1500280fb8c9c0343213f1a2e"
   },
-  "settingsGeneralMatrixExactCollisionSubtitle": "In der Programmiermatrix wird eine wiederholte Figur zwischen zwei aufeinanderfolgenden Tänzen nur markiert, wenn sich ihre Schläge tatsächlich überschneiden — nicht schon, wenn sie in dieselbe benannte Phrase (A1, A2, B1, B2…) fällt. Schalte dies aus, um jede Wiederholung in derselben Phrase zu markieren, selbst wenn sich die Schläge selbst nicht überschneiden.",
+  "settingsGeneralMatrixExactCollisionSubtitle": "In der Programmiermatrix wird eine wiederholte Bewegung zwischen zwei aufeinanderfolgenden Tänzen nur markiert, wenn sich ihre Schläge tatsächlich überschneiden – nicht schon, wenn sie in dieselbe benannte Phrase (A1, A2, B1, B2…) fällt. Schalte dies aus, um jede Wiederholung in derselben Phrase zu markieren, selbst wenn sich die Schläge selbst nicht überschneiden.",
   "@settingsGeneralMatrixExactCollisionSubtitle": {
     "x-sourceSha256": "ed4a553eae16a0d67ad5b3b9758bc3297aaae691115adcc5dd2a0d8ad4fa5b4e"
   },
@@ -3376,11 +3376,11 @@
   "@settingsMatrixColumnsResetRemoved": {
     "x-sourceSha256": "eef52a509d4369d8a2dbd005139538ccfda5c3f1c1e7768e1db5e608e866845c"
   },
-  "settingsMatrixColumnsResetTrue": "Alle Standardeinstellungen wiederherstellen",
+  "settingsMatrixColumnsResetTrue": "Alle Standardwerte wiederherstellen",
   "@settingsMatrixColumnsResetTrue": {
     "x-sourceSha256": "852b18700e935563af668b8706259da2dea54c90c4012f6843c22d1005033c52"
   },
-  "settingsMatrixColumnsResetTrueTitle": "Alle Standardeinstellungen wiederherstellen?",
+  "settingsMatrixColumnsResetTrueTitle": "Alle Standardwerte wiederherstellen?",
   "@settingsMatrixColumnsResetTrueTitle": {
     "x-sourceSha256": "bf5c00240e2ff9d8ea793e0681b7a1813f0ec874c4e0d10c61b682599509545b"
   },
@@ -3404,7 +3404,7 @@
   "@settingsMatrixColumnsParameterizedEditTitle": {
     "x-sourceSha256": "fc7260597f7b88fd2618b8400137b8537791840c4221f819fe6ce2e69b9432a7"
   },
-  "settingsMatrixColumnsParameterizedMove": "Figur",
+  "settingsMatrixColumnsParameterizedMove": "Bewegung",
   "@settingsMatrixColumnsParameterizedMove": {
     "x-sourceSha256": "6ecc3df6bffdd06c58cd4f6e276929e119c8f653c53f5a6a5a5e66dfa1c3fc93"
   },
@@ -3412,7 +3412,7 @@
   "@settingsMatrixColumnsParameterizedConstraints": {
     "x-sourceSha256": "c23ee5dcee08c117c55b926179971535e2a711238fbe00effc1be97eb2132511"
   },
-  "settingsMatrixColumnsParameterizedNoParams": "Diese Figur hat keine Parameter.",
+  "settingsMatrixColumnsParameterizedNoParams": "Diese Bewegung hat keine Parameter.",
   "@settingsMatrixColumnsParameterizedNoParams": {
     "x-sourceSha256": "c58cbe05a04a3835da51804006e8978698c5baf157a242d5bc6ca8ea0e4970ed"
   },
@@ -3444,7 +3444,7 @@
   "@settingsMatrixColumnsCompoundSteps": {
     "x-sourceSha256": "1de3df70ddf4faab9d799e3c45ea53c465aae9fccacd7ac77d8e85435828e6dc"
   },
-  "settingsMatrixColumnsCompoundMove": "Figur",
+  "settingsMatrixColumnsCompoundMove": "Bewegung",
   "@settingsMatrixColumnsCompoundMove": {
     "x-sourceSha256": "6ecc3df6bffdd06c58cd4f6e276929e119c8f653c53f5a6a5a5e66dfa1c3fc93"
   },
@@ -3496,7 +3496,7 @@
   "@settingsShowIndividualPerformTimerTitle": {
     "x-sourceSha256": "db8ce7d40d2984da90d9f787414aab63db6b2e2bcef167b6775bafe6ff09678b"
   },
-  "settingsShowIndividualPerformTimerSubtitle": "Verstrichene Zeit beim Ausführen eines einzelnen Tanzes anzeigen. Der Timer startet, sobald er angezeigt wird, und kann pausiert werden.",
+  "settingsShowIndividualPerformTimerSubtitle": "Verstrichene Zeit beim Aufführen eines einzelnen Tanzes anzeigen. Der Timer startet, sobald er angezeigt wird, und kann pausiert werden.",
   "@settingsShowIndividualPerformTimerSubtitle": {
     "x-sourceSha256": "c3f8f61c6df18fe8d4ce2b3aa7fd6b904e66b2f7874e047dee26af2c2ed7f46f"
   },
@@ -3504,7 +3504,7 @@
   "@settingsConfirmPerformExitTitle": {
     "x-sourceSha256": "dd55a064b6c2d36dda0c6b127960fc0cc77dea42a68d56c226642b72f3f87546"
   },
-  "settingsConfirmPerformExitSubtitle": "Nachfragen, bevor dich die Schließen-Schaltfläche oder Zurück aus dem Perform-Modus führt. Schalte das aus, um mit einem Tippen zu verlassen; der Perform-Modus für ein Programm behält deine Position in jedem Fall.",
+  "settingsConfirmPerformExitSubtitle": "Nachfragen, bevor dich die Schließen-Schaltfläche oder Zurück aus dem Perform-Modus führt. Schalte das aus, um ihn mit einem Tippen zu verlassen; der Perform-Modus für ein Programm behält deine Position in jedem Fall.",
   "@settingsConfirmPerformExitSubtitle": {
     "x-sourceSha256": "0f27a7a06bb52d7aa2277ff3e8eef107574ab8acfa4e4500775c3fc66b74201b"
   },
@@ -3536,7 +3536,7 @@
   "@settingsGeneralShowPerformedTogglesSubtitle": {
     "x-sourceSha256": "bbfad0f7e461ca279423bfe1931e0c936ea4c19d19d4509df61a5624cab7c324"
   },
-  "settingsGeneralMarkAllSetsStatusTitle": "Alle als aufgeführt markieren setzt den Status",
+  "settingsGeneralMarkAllSetsStatusTitle": "„Alle als aufgeführt markieren“ setzt den Status",
   "@settingsGeneralMarkAllSetsStatusTitle": {
     "x-sourceSha256": "53147c7a4cf23b7008fac77293870b25247cb606e0f385422ff0826732577c8e"
   },
@@ -3596,11 +3596,11 @@
   "@settingsGeneralTrackHistoryForAllCallersTitle": {
     "x-sourceSha256": "e2a17c48a924c46655d80157c23b97a219699dc1321f4afa460c2b3c56e3f72e"
   },
-  "settingsGeneralTrackHistoryForAllCallersSubtitle": "Wenn aus und ein Standard-Caller festgelegt ist, enthalten Calling-Verlauf und Zählungen Programme, die von diesem Caller geleitet wurden, sowie Programme ohne eingetragenen Caller (die als deine eigenen gezählt werden). Wenn an — oder wenn kein Standard-Caller festgelegt ist — wird jedes Programm erfasst, das den Tanz enthält.",
+  "settingsGeneralTrackHistoryForAllCallersSubtitle": "Wenn deaktiviert und ein Standard-Caller festgelegt ist, enthalten Calling-Verlauf und Zählungen Programme, die von diesem Caller geleitet wurden, sowie Programme ohne eingetragenen Caller (die als deine eigenen gezählt werden). Wenn aktiviert – oder wenn kein Standard-Caller festgelegt ist –, wird jedes Programm erfasst, das den Tanz enthält.",
   "@settingsGeneralTrackHistoryForAllCallersSubtitle": {
     "x-sourceSha256": "b07a802d076006a8e3c62ad016048de051cc378c847bff0a8bf97bba3dcf0b02"
   },
-  "settingsProgramVenueCallCountTitle": "Mehrfach genutzte Veranstaltungsorte im Anrufverlauf",
+  "settingsProgramVenueCallCountTitle": "Mehrfach genutzte Veranstaltungsorte im Calling-Verlauf",
   "@settingsProgramVenueCallCountTitle": {
     "x-sourceSha256": "fdf9b29bd90c4ed9bfad0d1d18525a867fb36abb1e2d5058d7b9a4cfdf57df39"
   },
@@ -3620,7 +3620,7 @@
   "@settingsAppearanceDanceSidePanelTitle": {
     "x-sourceSha256": "7718a285dcc399cdadf4b373301d574659b1f8b6f640ee86b4f2107685dc9e0f"
   },
-  "settingsAppearanceDanceSidePanelSubtitle": "In einem breiten Fenster zeigt die Seite eines Tanzes seine Figuren in einer Spalte und Notizen, Walkthrough, Melodien, Links und Verlauf daneben, und der Tanzeditor zeigt Titel und Figuren in einer Spalte und Urheber, Formation, Musik und Notizen daneben. Schmale Fenster und Telefone bleiben unverändert.",
+  "settingsAppearanceDanceSidePanelSubtitle": "In einem breiten Fenster zeigt die Seite eines Tanzes seine Figuren in einer Spalte und Notizen, Ablauf, Melodien, Links und Verlauf daneben, und der Tanzeditor zeigt Titel und Figuren in einer Spalte und Urheber, Formation, Musik und Notizen daneben. Schmale Fenster und Telefone bleiben unverändert.",
   "@settingsAppearanceDanceSidePanelSubtitle": {
     "x-sourceSha256": "0e8d918e054ec01974cc59904591b93491455f6b2f6c28072b25ffacdd84b5e7"
   },
@@ -3700,7 +3700,7 @@
   "@settingsGeneralVerboseFiguresTitle": {
     "x-sourceSha256": "74db001078c0edac0150cd39f2a870db0631c3f2faa8a7ec5836f5898e5bd2fb"
   },
-  "settingsGeneralVerboseFiguresSubtitle": "Den vollständigen gesprochen-artigen Figurentext in der Tanzansicht auf dem Bildschirm anzeigen, nicht nur für Bildschirmleseprogramme. Deaktivieren für die Kurznotation.",
+  "settingsGeneralVerboseFiguresSubtitle": "Den vollständigen Figurentext im Sprechstil in der Tanzansicht auf dem Bildschirm anzeigen, nicht nur für Bildschirmleseprogramme. Deaktivieren für die Kurznotation.",
   "@settingsGeneralVerboseFiguresSubtitle": {
     "x-sourceSha256": "bdcb01da2cbff4ae4fe94d206bd09e80757f511b9e036d3c7a98449171465b55"
   },
@@ -3708,7 +3708,7 @@
   "@settingsGeneralDecimalTurnsTitle": {
     "x-sourceSha256": "0c553fc953e132e10532c901ed5b4638f20644c58240923238aedffbface6e38"
   },
-  "settingsGeneralDecimalTurnsSubtitle": "Dreh- und Rotationsmengen als Dezimalzahlen (0,75) statt als Brüche (¾) anzeigen. Bildschirmleseprogramm-Text ist nicht betroffen.",
+  "settingsGeneralDecimalTurnsSubtitle": "Dreh- und Rotationsangaben als Dezimalzahlen (0,75) statt als Brüche (¾) anzeigen. Bildschirmleseprogramm-Text ist nicht betroffen.",
   "@settingsGeneralDecimalTurnsSubtitle": {
     "x-sourceSha256": "cc771ae465ee8c30dbdcc11ae8f7aaa1ed5650345655c606a8a496b4dcf7cb7a"
   },
@@ -3740,11 +3740,11 @@
   "@settingsGeneralDeletedItemsHeader": {
     "x-sourceSha256": "90a0c00f7933cf773642af6df3532772ec03f3cda84545f9fd9e1e34a4ab5c1a"
   },
-  "settingsGeneralSoftDeleteRetentionTitle": "Zuletzt gelöschte Elemente behalten für",
+  "settingsGeneralSoftDeleteRetentionTitle": "Zuletzt gelöschte Einträge behalten für",
   "@settingsGeneralSoftDeleteRetentionTitle": {
     "x-sourceSha256": "aaab206bb2bd76b9b2eda37429503ddfb39529ad8b6c8f145391ffb39865246b"
   },
-  "settingsGeneralSoftDeleteRetentionSubtitle": "Gelöschte Tänze und Programme werden so lange aufbewahrt, bevor sie beim App-Start dauerhaft entfernt werden. Mit der Gerätesynchronisierung gilt das auf all deinen Geräten: Ein geteilter Eintrag wird überall geleert, nur ein kleiner Löschvermerk bleibt. „Nie“ behält sie, bis du sie manuell bereinigst.",
+  "settingsGeneralSoftDeleteRetentionSubtitle": "Gelöschte Tänze und Programme werden so lange aufbewahrt, bevor sie beim App-Start dauerhaft entfernt werden. Mit der Gerätesynchronisierung gilt das auf all deinen Geräten: Ein geteilter Eintrag wird überall geleert, nur ein kleiner Löschvermerk bleibt. „Nie“ behält sie, bis du sie selbst endgültig löschst.",
   "@settingsGeneralSoftDeleteRetentionSubtitle": {
     "x-sourceSha256": "6c4f9fdb230a5e41d5afc9b1d4d34e6fe145156254be79776a35fe1fbdb48151"
   },
@@ -3852,7 +3852,7 @@
   "@syncReviewTombstoneReason": {
     "x-sourceSha256": "c4b0272effc8c2e4334c65ffa0b2c6647fc82cd1e93b4a8bac667bf8d681ce3a"
   },
-  "syncReviewDanceAmbiguityReason": "Live-Tänze haben denselben Titel, aber eine unterschiedliche Choreografie.",
+  "syncReviewDanceAmbiguityReason": "Vorhandene Tänze haben denselben Titel, aber eine unterschiedliche Choreografie.",
   "@syncReviewDanceAmbiguityReason": {
     "x-sourceSha256": "4adede982e807d2622c96688129b256f04f230f759b6b07585c0ea726a501730"
   },
@@ -3960,7 +3960,7 @@
   "@backupRestoreIntegrityFailed": {
     "x-sourceSha256": "d703f8d4fb16f7ada0434c839ecee87ed7c822484198760a766705996941022d"
   },
-  "backupRestoreIncompatibleVersion": "Diese Sicherung enthält Elemente, die diese App-Version nicht lesen kann (sie stammt möglicherweise von einer neueren Version), daher wurde die Wiederherstellung abgebrochen. Deine Daten sind unverändert.",
+  "backupRestoreIncompatibleVersion": "Diese Sicherung enthält Einträge, die diese App-Version nicht lesen kann (sie stammt möglicherweise von einer neueren Version), daher wurde die Wiederherstellung abgebrochen. Deine Daten sind unverändert.",
   "@backupRestoreIncompatibleVersion": {
     "x-sourceSha256": "91cebd18d5b71ae24a466ad06e6825c35c69f0bd6ed16fc0c7e4e75c1bf47c68"
   },
@@ -4068,7 +4068,7 @@
   "@backupRestoreDialogBody": {
     "x-sourceSha256": "81f0d533aa26652bb9a779bfdfaaf16fdd7996387d70a516ee3537b847546bf9"
   },
-  "backupRestoreDialogSyncNote": "Dieses Gerät ist mit der Gerätesynchronisierung verbunden. Alles, was die Gerätesynchronisierung überträgt und nach dieser Sicherung auf einem Gerät geändert wurde, mit dem du synchronisierst, kommt bei der nächsten Synchronisierung von diesem Gerät zurück – auch hier vorgenommene und bereits synchronisierte Änderungen. Alles andere erhält die Version der Sicherung.",
+  "backupRestoreDialogSyncNote": "Dieses Gerät ist mit der Gerätesynchronisierung verbunden. Alles, was die Gerätesynchronisierung überträgt und nach dieser Sicherung auf einem Gerät geändert wurde, mit dem du synchronisierst, kommt bei der nächsten Synchronisierung von dort zurück – auch hier vorgenommene und bereits synchronisierte Änderungen. Alles andere erhält die Version der Sicherung.",
   "@backupRestoreDialogSyncNote": {
     "x-sourceSha256": "79ad56b6871d887a13d6c4c1c2625aad3c140d3b98ef2845e174d1c7fd56c995"
   },
@@ -4104,7 +4104,7 @@
   "@backupFileClearAction": {
     "x-sourceSha256": "83b12c2216efb4fdc924e1deb5182e905e4926ed0c1c324d467107f46d5a26a9"
   },
-  "backupFileTooLarge": "Diese Datei ist zu groß für eine Caller’s-Compendium-Sicherung ({sizeMb} MB; Grenze {limitMb} MB). Deine Daten bleiben unverändert.",
+  "backupFileTooLarge": "Diese Datei ist zu groß für eine Sicherung von Caller's Compendium ({sizeMb} MB; Grenze {limitMb} MB). Deine Daten bleiben unverändert.",
   "@backupFileTooLarge": {
     "x-sourceSha256": "ab07d740afd2da7fb4666cc1582d933fbb9b7ac576af1f96ac6a309360aca0e3"
   },
@@ -4128,7 +4128,7 @@
   "@backupRestoreProgress": {
     "x-sourceSha256": "399de1a943b7134dfed9179444eed01ab33c2e94a72a792f1833075a8d5ae880"
   },
-  "diagnosticsNoDiagnosticsToExport": "Keine Diagnosen zum Exportieren.",
+  "diagnosticsNoDiagnosticsToExport": "Keine Diagnosedaten zum Exportieren.",
   "@diagnosticsNoDiagnosticsToExport": {
     "x-sourceSha256": "4b2ec04b33c101f9ffc8f0247367de28a965422b6994d570658ca550707892bb"
   },
@@ -4664,7 +4664,7 @@
   "@collectionSortByTooltip": {
     "x-sourceSha256": "940a44214ba7ef3a0ba76b63f9ec710e8a0e99688d57c58102a387a4d6e48b29"
   },
-  "collectionSortRelevance": "Beste Übereinstimmung",
+  "collectionSortRelevance": "Relevanz",
   "@collectionSortRelevance": {
     "x-sourceSha256": "d83ab68f742891bc2c1808588512188539f2f49d68d2dcfe5276a990336d8416"
   },
@@ -4956,7 +4956,7 @@
   "@collectionBatchLevelSet": {
     "x-sourceSha256": "8b3750c7e02dfed410920e3b441f12acaee00b6b7d21855cf2ac7e075f84e5cd"
   },
-  "collectionBatchLevelCleared": "{count, plural, =1{Niveau bei 1 Tanz geleert} other{Niveau bei {count} Tänzen geleert}}",
+  "collectionBatchLevelCleared": "{count, plural, =1{Niveau bei 1 Tanz gelöscht} other{Niveau bei {count} Tänzen gelöscht}}",
   "@collectionBatchLevelCleared": {
     "x-sourceSha256": "0e77383038a935a4e753bd81028f34847adf85a5d5ee7532b0da2c6efd402971"
   },
@@ -4988,7 +4988,7 @@
   "@collectionBatchRatingSet": {
     "x-sourceSha256": "f66df4c67eca10b080ee1bbeee68fe7e6b10c095d02d51ee0e43fc59d13924c0"
   },
-  "collectionBatchRatingCleared": "{count, plural, =1{Bewertung bei 1 Tanz geleert} other{Bewertung bei {count} Tänzen geleert}}",
+  "collectionBatchRatingCleared": "{count, plural, =1{Bewertung bei 1 Tanz gelöscht} other{Bewertung bei {count} Tänzen gelöscht}}",
   "@collectionBatchRatingCleared": {
     "x-sourceSha256": "1431305adfa65f4bfff1262d0dbeb4340cc38ddc8e6e2d06fa4a076b5f0e7318"
   },
@@ -5000,7 +5000,7 @@
   "@collectionBatchTunesAdded": {
     "x-sourceSha256": "531998608282232b5aee10290b6d08465b2d7fb390d3fcb7eb13ab5863128c34"
   },
-  "collectionBatchTunesCleared": "{count, plural, =1{Melodien von 1 Tanz geleert} other{Melodien von {count} Tänzen geleert}}",
+  "collectionBatchTunesCleared": "{count, plural, =1{Melodien von 1 Tanz entfernt} other{Melodien von {count} Tänzen entfernt}}",
   "@collectionBatchTunesCleared": {
     "x-sourceSha256": "c9a615b026d869beeff3a4708859f100bef788ae08b867857f19699468fd4f16"
   },
@@ -5060,7 +5060,7 @@
   "@collectionFacetStatus": {
     "x-sourceSha256": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355"
   },
-  "collectionFacetCallStatus": "Anrufverlauf",
+  "collectionFacetCallStatus": "Calling-Verlauf",
   "@collectionFacetCallStatus": {
     "x-sourceSha256": "c031a28388c659300d676a3d5637c3824e7e7ef28ae0c47cbf75e35b1eb700f1"
   },
@@ -5080,7 +5080,7 @@
   "@collectionFacetVenue": {
     "x-sourceSha256": "15eb58b66f23bfdd0886b1836f7d53ee09b9f83eed1c48965678024d957b0ea6"
   },
-  "collectionFacetVenueAny": "Beliebiger Veranstaltungsort",
+  "collectionFacetVenueAny": "Beliebiger Ort",
   "@collectionFacetVenueAny": {
     "x-sourceSha256": "458db77c1c503d46bd543c8ebbdc892c139c2b2903bbf1af707b3263b5a89545"
   },
@@ -5088,7 +5088,7 @@
   "@collectionFacetVenueUnnamed": {
     "x-sourceSha256": "d05aef5da8914bd969562f34dd344d7251dd248c6e2cf2674efd76ee9f84704b"
   },
-  "collectionFacetVenueClear": "Veranstaltungsort löschen",
+  "collectionFacetVenueClear": "Veranstaltungsort entfernen",
   "@collectionFacetVenueClear": {
     "x-sourceSha256": "f07d0528a8fb25d5f9ed27af5d3f7512d1afa86dfdc5f576fb7d51a856a7f1d9"
   },
@@ -5104,7 +5104,7 @@
   "@collectionFacetVenueTyped": {
     "x-sourceSha256": "2259e961582c9ae17235db655c751ddb198605c3bea788a4170a8baa3511c614"
   },
-  "collectionFacetWithin": "Innerhalb von",
+  "collectionFacetWithin": "Zeitraum",
   "@collectionFacetWithin": {
     "x-sourceSha256": "2c46a91dc5c6930274259f8bfd4af2e357b609cfc6e07736972d34a8e3302c9a"
   },
@@ -5116,7 +5116,7 @@
   "@collectionFacetWithinNever": {
     "x-sourceSha256": "a523b2ac225d3979beb78fe0272ba337772b159e4932f6e27b7df2bce6384a42"
   },
-  "collectionFacetWithinMonths": "{count, plural, =1{1 Monat} other{{count} Monaten}}",
+  "collectionFacetWithinMonths": "{count, plural, =1{1 Monat} other{{count} Monate}}",
   "@collectionFacetWithinMonths": {
     "x-sourceSha256": "66be719ed3455ce0c8690aabb3c822e941f268edc163a37a050194e1f6d12926"
   },
@@ -5428,7 +5428,7 @@
   "@collectionQueryFigureGroupMatch": {
     "x-sourceSha256": "0ee853bb9ac7ab4ff9f366629c3f3db08d927e6cb314dff7285496a53abbd8e4"
   },
-  "collectionQueryOfTheseFigures": "dieser Figuren",
+  "collectionQueryOfTheseFigures": "diesen Figuren",
   "@collectionQueryOfTheseFigures": {
     "x-sourceSha256": "806a136501f44bcd96df7914debb28af6e1fa2566592d9a25e91b3b444382b48"
   },
@@ -5476,7 +5476,7 @@
   "@collectionBatchLevelConfirm": {
     "x-sourceSha256": "b6f6f3ad07b3c05fa0bbbbf2e3d257ff1e3e31a83efbe2c9369cd008594f94e0"
   },
-  "collectionBatchTagEmptyAdd": "Noch keine Tags. Erstelle unten einen.",
+  "collectionBatchTagEmptyAdd": "Noch keine Tags. Erstelle unten eines.",
   "@collectionBatchTagEmptyAdd": {
     "x-sourceSha256": "2aa83d35274272814ffd3b0cb620545be550a47082b02a32a3b93a023ff8f7e6"
   },
@@ -5556,7 +5556,7 @@
   "@collectionBatchCustomFieldKeyLabel": {
     "x-sourceSha256": "f45fc1dfdc96db2761a434542f105c04d1e15cf96f410656460051efd33ea5b6"
   },
-  "collectionBatchCustomFieldClearOption": "Dieses Feld löschen",
+  "collectionBatchCustomFieldClearOption": "Dieses Feld leeren",
   "@collectionBatchCustomFieldClearOption": {
     "x-sourceSha256": "ccd1eb519d5bbeae63e60bf8157eb0068a481106370f9945bebde8a02ee8f6f6"
   },
@@ -5624,11 +5624,11 @@
   "@danceEditorBarsLabel": {
     "x-sourceSha256": "f2c3526915d35ece0e07e451c134a880a4d39a09ffacde637d69831115fb92bd"
   },
-  "danceEditorStepUntimed": "Ohne eigene Taktangabe",
+  "danceEditorStepUntimed": "Ohne eigene Länge",
   "@danceEditorStepUntimed": {
     "x-sourceSha256": "1362a25d689a8f29594b4451226fdca286ca6f4c9686f906f6e8297e41d554c1"
   },
-  "danceEditorBarsRangeError": "Ganze oder halbe Takte eingeben, bis {max}",
+  "danceEditorBarsRangeError": "Gib ganze oder halbe Takte ein, bis {max}",
   "@danceEditorBarsRangeError": {
     "x-sourceSha256": "c1d6b8e804fee78f756507d4d4d8b7bc40c25df7ac2a78e4f5f4dfdf3f2209de"
   },
@@ -5904,7 +5904,7 @@
   "@callingHistoryPolicy": {
     "x-sourceSha256": "67b91bfb3798aff511a69566fef961f24e564ce7c7e236dad4996c20d73ac6c7"
   },
-  "callingHistoryBadgeExplanation": "{countLabel}. {policy} Siehe Über den Calling-Verlauf in der Detailansicht des Tanzes.",
+  "callingHistoryBadgeExplanation": "{countLabel}. {policy} Siehe „Über den Calling-Verlauf“ in der Detailansicht des Tanzes.",
   "@callingHistoryBadgeExplanation": {
     "x-sourceSha256": "ccbc6ab9b369a8c632fbe83178c48088a2a3729ff066a9c98fc7948b44f399c9"
   },
@@ -5912,7 +5912,7 @@
   "@danceCallingHistoryEmpty": {
     "x-sourceSha256": "05283fd1209490c845bc66f2df15365833619fea0568f7aed1fb95e7de1d67b0"
   },
-  "danceCallingHistoryNoneCounts": "{count, plural, =1{In 1 Programm, aber es zählt nach deinen Einstellungen für den Calling-Verlauf nicht.} other{In {count} Programmen, aber keines davon zählt nach deinen Einstellungen für den Calling-Verlauf.}} Über den Calling-Verlauf erklärt, warum.",
+  "danceCallingHistoryNoneCounts": "{count, plural, =1{In 1 Programm, aber es zählt nach deinen Einstellungen für den Calling-Verlauf nicht.} other{In {count} Programmen, aber keines davon zählt nach deinen Einstellungen für den Calling-Verlauf.}} „Über den Calling-Verlauf“ erklärt, warum.",
   "@danceCallingHistoryNoneCounts": {
     "x-sourceSha256": "7b94311e9fdd8619ecebe87a8bf1e9f2085ae4886528025fc1d129fe4ee30452"
   },
@@ -5920,7 +5920,7 @@
   "@danceCallingHistoryError": {
     "x-sourceSha256": "6fd4c38aaf09f9e6346e81d53d4316cccd03bc7f638fc3b71133b1bd900d7947"
   },
-  "danceVenueCallCount": "{count, plural, =1{1-mal an {venue} gecallt} other{{count}-mal an {venue} gecallt}}",
+  "danceVenueCallCount": "{count, plural, =1{1-mal in {venue} gecallt} other{{count}-mal in {venue} gecallt}}",
   "@danceVenueCallCount": {
     "x-sourceSha256": "0046b9ca011ff24c3e6640bd63f208089cd477cee692ff4cceccdcf06ca835e1"
   },
@@ -5932,7 +5932,7 @@
   "@danceCanonicalToggleLabel": {
     "x-sourceSha256": "782621d03699b3741c7977a212b58f042e8bf0120a560e33307698c566e24e89"
   },
-  "danceRoleTermsOverrideNote": "Mit larks und robins angezeigt: Der Autor bzw. die Autorin hat darum gebeten, diesen Tanz nur mit diesen Rollenbezeichnungen anzusagen, daher werden die Rollenbezeichnungen deines Dialekts hier nicht verwendet.",
+  "danceRoleTermsOverrideNote": "Mit larks und robins angezeigt: Der Autor bzw. die Autorin hat darum gebeten, diesen Tanz nur mit diesen Rollenbezeichnungen zu callen, daher werden die Rollenbezeichnungen deines Dialekts hier nicht verwendet.",
   "@danceRoleTermsOverrideNote": {
     "x-sourceSha256": "17d9d6af6c1bb038aca866cee669d6c0fbfe0a07693f3e78c7f4e05742e43f19"
   },
@@ -6248,7 +6248,7 @@
   "@programsDraftDiscard": {
     "x-sourceSha256": "eb1a70e39274bb762b5d7c1adb5debeea2b05e12af28207f21a375b596853273"
   },
-  "programsBuildProgram": "Programm erstellen",
+  "programsBuildProgram": "Programm zusammenstellen",
   "@programsBuildProgram": {
     "x-sourceSha256": "0bf000d4cfa83043ab4d76a765243d0d57b4d4cb80ac763858de050c769630ce"
   },
@@ -6344,7 +6344,7 @@
   "@programsTitleLabel": {
     "x-sourceSha256": "7e8cd2056da73a7fefb6cd91f4e5d199d08d9058c517b9a2476b1b520324d674"
   },
-  "programsTitleHint": "z. B. Freitagsabend-Contra",
+  "programsTitleHint": "z. B. Freitagabend-Contra",
   "@programsTitleHint": {
     "x-sourceSha256": "87e73a7259c96f9d388ab622fefb2d5cdb6a58d47ec094e000c85d43caa4bf87"
   },
@@ -6520,11 +6520,11 @@
   "@programsHideAlternatesTitle": {
     "x-sourceSha256": "e42d7529d97c27b262b8945b6efcd767042acd059767bfde5f3ed29f06f3729a"
   },
-  "programsHideAlternatesSubtitle": "Lässt ALT-Slots aus dem PDF und der exportierten Setliste aus, und aus der Zusammenfassung, solange sie nicht als aufgeführt markiert sind. Der Builder zeigt weiterhin jeden Slot.",
+  "programsHideAlternatesSubtitle": "Lässt ALT-Slots aus dem PDF und der exportierten Setliste aus, und aus der Übersicht, solange sie nicht als aufgeführt markiert sind. Der Editor zeigt weiterhin jeden Slot.",
   "@programsHideAlternatesSubtitle": {
     "x-sourceSha256": "5c08f01dfda525b3a48ae0b6f44c8430d15f4054aeda9953ced7fc3755dd55f1"
   },
-  "programsDialectFieldLabel": "Dialekt für Perform",
+  "programsDialectFieldLabel": "Perform-Dialekt",
   "@programsDialectFieldLabel": {
     "description": "Label of the program editor field that picks the dialect Perform uses for this program.",
     "x-sourceSha256": "b1b99c1bf4dfe979032dc75d4dda29ceca9ed615be49cb0e9d2cbd36ae1df4b4"
@@ -6545,7 +6545,7 @@
     },
     "x-sourceSha256": "da395d8f45efc28a2cf1da9c04d45e23d72965116f73d1eb8637e291a1a9bbe3"
   },
-  "programsDialectHelper": "Wird nur im Perform-Modus dieses Programms verwendet. Editor, Zusammenfassung und Exporte behalten den App-Dialekt.",
+  "programsDialectHelper": "Wird nur im Perform-Modus dieses Programms verwendet. Editor, Übersicht und Exporte behalten den App-Dialekt.",
   "@programsDialectHelper": {
     "description": "Helper text under the program dialect field: where the dialect applies.",
     "x-sourceSha256": "6fbb6e1c0ad1bfc6fe359ec31e2e33a162ea584cba751c917c105d4903950aa7"
@@ -6650,7 +6650,7 @@
   "@programsSetListHeaderWithNotes": {
     "x-sourceSha256": "da55e39b4a6b4af7e9cb3b54b1e8001fc35453173f7fd8b0c43938ec04fe9d9f"
   },
-  "programsSummaryEmptySetList": "Noch keine Slots – öffne den Builder, um Tänze hinzuzufügen.",
+  "programsSummaryEmptySetList": "Noch keine Slots – öffne den Editor, um Tänze hinzuzufügen.",
   "@programsSummaryEmptySetList": {
     "x-sourceSha256": "fc27512d49a7c5d1cba0f3d62033088f8047872f8d0137a777e9e59b5994a84d"
   },
@@ -6662,7 +6662,7 @@
   "@programsPlannedMinutes": {
     "x-sourceSha256": "e1bded87ee24b702d6c1baf5edf99fccfc0d2e1d5bca603aef4937fb6c282fe2"
   },
-  "programsAltBadge": "Alt",
+  "programsAltBadge": "ALT",
   "@programsAltBadge": {
     "x-sourceSha256": "c91da2e0203bbe907d39b323ce7f5de534ce2529069c5aa04737cb0bcefc635b"
   },
@@ -6670,7 +6670,7 @@
   "@programsDanceUnavailable": {
     "x-sourceSha256": "9d95900b4ab614941ea821016ffbda4e12b0eb45af2188021586dc739b73b566"
   },
-  "programsSummaryNoCues": "Keine Figuren, Notizen oder Ablauf",
+  "programsSummaryNoCues": "Keine Figuren, keine Notizen, kein Ablauf",
   "@programsSummaryNoCues": {
     "x-sourceSha256": "15dbb5c9c006ac3f9dc32a57aba3d36363a604f526e2149bef7ce4d4d8d71981"
   },
@@ -6938,7 +6938,7 @@
   "@programsCallerNoteLabel": {
     "x-sourceSha256": "72124dc9dd25c16e0c8da9a2e6c5c2866e09fd6de4519906f4193cb4bfe2e013"
   },
-  "programsCallerNoteHint": "z. B. zuerst den Hey lehren",
+  "programsCallerNoteHint": "z. B. zuerst das Hey lehren",
   "@programsCallerNoteHint": {
     "x-sourceSha256": "7d0dfb9e3d81c60b3dc3ff1d26c73eb29a636621433e8657fddaae686da7005a"
   },
@@ -6970,11 +6970,11 @@
   "@commonDone": {
     "x-sourceSha256": "11a6767d5674c7e45f7e00dc525762275b3a48491ad6045427d2609cc496c516"
   },
-  "programsMatrixSemanticLabel": "Programmiermatrix: {danceCount} Tänze nach {moveCount, plural, =1{1 Bewegung} other{{moveCount} Bewegungen}}",
+  "programsMatrixSemanticLabel": "Programmiermatrix: {danceCount} Tänze mal {moveCount, plural, =1{1 Bewegung} other{{moveCount} Bewegungen}}",
   "@programsMatrixSemanticLabel": {
     "x-sourceSha256": "796444e814dc03ab3c43c8c7c94eda4964bb7fd87e7c1e990ab53899efb712b0"
   },
-  "programsMatrixOmittedCaption": "{count, plural, =1{1 Freitext-Slot} other{{count} Freitext-Slots}} (Pausen, Notizen) ausgelassen — die Matrix zeigt nur Tänze.",
+  "programsMatrixOmittedCaption": "{count, plural, =1{1 Freitext-Slot} other{{count} Freitext-Slots}} (Pausen, Notizen) ausgelassen – die Matrix zeigt nur Tänze.",
   "@programsMatrixOmittedCaption": {
     "x-sourceSha256": "82f5856ecf62b9ca32acf5c706251045400d2276e3a88d60a61d5a58f3f82d4c"
   },
@@ -7038,7 +7038,7 @@
   "@programsMatrixNOfTotal": {
     "x-sourceSha256": "de344ba2ec6092cb227466341c121d6acc24c2cc8b560ac2845812d3ce9e7e93"
   },
-  "programsMatrixNoComparableMoves": "Keiner dieser Tänze hat noch strukturierte Figuren, daher gibt es keine Bewegungen zu vergleichen.",
+  "programsMatrixNoComparableMoves": "Keiner dieser Tänze hat bisher strukturierte Figuren, daher gibt es keine Bewegungen zu vergleichen.",
   "@programsMatrixNoComparableMoves": {
     "x-sourceSha256": "bb65e2261fc9e908d24e3f61a568b7b1da844552a3d8417795da2fe107b86a6d"
   },
@@ -7102,7 +7102,7 @@
   "@performTitle": {
     "x-sourceSha256": "6adb770a21ae7200bfac6d1e694fc76b3e8b8166c788022362ed1e66055ab88a"
   },
-  "performExitTooltip": "Perform verlassen",
+  "performExitTooltip": "Perform-Modus verlassen",
   "@performExitTooltip": {
     "x-sourceSha256": "f32f8eabfc151cc0fc5bf23346dbf4fae98e4651180e24e9bc2db782acf161fb"
   },
@@ -7110,11 +7110,11 @@
   "@performExitTitle": {
     "x-sourceSha256": "05f34c2fcc32861d8d4f88635e026ddb3e728884f72be8249bb370eadf3338dd"
   },
-  "performExitBody": "Perform verlassen? Dein Platz und die laufende Uhr werden gespeichert, sodass du dort weitermachen kannst, wo du aufgehört hast.",
+  "performExitBody": "Perform-Modus verlassen? Deine Position und die laufende Uhr werden gespeichert, sodass du dort weitermachen kannst, wo du aufgehört hast.",
   "@performExitBody": {
     "x-sourceSha256": "432007a3c48d257c1346100918b110e8c22e660455d2a3f58c466cea7f8162c4"
   },
-  "performDanceExitBody": "Perform verlassen? Im Perform-Modus für einen einzelnen Tanz wird dein Platz nicht gespeichert, daher beginnt es beim nächsten Mal von vorn.",
+  "performDanceExitBody": "Perform-Modus verlassen? Im Perform-Modus für einen einzelnen Tanz wird deine Position nicht gespeichert, daher beginnt es beim nächsten Mal von vorn.",
   "@performDanceExitBody": {
     "x-sourceSha256": "b6ff050aa1203d57274da113489f60011a83823c770fecebb5acf6c6413ff667"
   },
@@ -7330,7 +7330,7 @@
   "@performPauseTimers": {
     "x-sourceSha256": "18b85c0574b83bcd592f1959021cfd910c460a5bfccd2c80a7280d81fb4fe196"
   },
-  "performTimingSemantic": "Programmzeit {programTime}, Slotzeit {slotTime}{hasPlanned, select, yes{, geplant {planned, plural, =1{1 Minute} other{{planned} Minuten}}: {walkthrough} Minuten Durchlauf und {dance} Minuten Tanz} other{}}{manual, select, yes{, Durchlauf endete bei {actual}{direction, select, over{, {delta} über Plan} under{, {delta} unter Plan} other{, planmäßig}}} other{}}{walkthroughComplete, select, yes{, Durchlauf abgeschlossen} other{}}{over, select, yes{, über der geplanten Zeit} other{}}{paused, select, yes{, pausiert} other{}}",
+  "performTimingSemantic": "Programmzeit {programTime}, Slotzeit {slotTime}{hasPlanned, select, yes{, geplant {planned, plural, =1{1 Minute} other{{planned} Minuten}}: {walkthrough} Min. Durchlauf und {dance} Min. Tanz} other{}}{manual, select, yes{, Durchlauf endete bei {actual}{direction, select, over{, {delta} über Plan} under{, {delta} unter Plan} other{, planmäßig}}} other{}}{walkthroughComplete, select, yes{, Durchlauf abgeschlossen} other{}}{over, select, yes{, über der geplanten Zeit} other{}}{paused, select, yes{, pausiert} other{}}",
   "@performTimingSemantic": {
     "x-sourceSha256": "01bd1a6f6039355065cf9bfeda8e220c463f9738472835c5838843737801f3dc"
   },
@@ -7342,11 +7342,11 @@
   "@performPlannedSplit": {
     "x-sourceSha256": "190de91bab1de6736f037fdd70e8a3c11378544359cd019343e8b3bff3615621"
   },
-  "performDanceStartUnused": "Durchlauf fertig — Tanz starten",
+  "performDanceStartUnused": "Durchlauf fertig – Tanz starten",
   "@performDanceStartUnused": {
     "x-sourceSha256": "e92edca90964e4b477d200ef6be8b84b06caf7bc6a0d2051de249ec49663623c"
   },
-  "performDanceStartUsed": "Tanz gestartet — zum Rückgängigmachen tippen",
+  "performDanceStartUsed": "Tanz gestartet – zum Rückgängigmachen tippen",
   "@performDanceStartUsed": {
     "x-sourceSha256": "df3731aa1e3f5c58ae6888723a837fcd8e88af4f6475c48b3ce532aa30605d37"
   },
@@ -7362,7 +7362,7 @@
   "@performWalkthroughCompleteSuffix": {
     "x-sourceSha256": "b4ada2c57806b7acea6ad77cc840e595146492dcc117fa7c78faceabd3098317"
   },
-  "performOverSuffix": " über",
+  "performOverSuffix": " überzogen",
   "@performOverSuffix": {
     "x-sourceSha256": "1dd5a67f8afc17b092e937172d1903e40bb1ca68cd7444f946650ecac8dfcaac"
   },
@@ -7578,7 +7578,7 @@
   "@exportJsonCopied": {
     "x-sourceSha256": "d9814e4e8f9d7701928f694eace852e1ad1c2a6128ed7780d0480cc5d6e5858f"
   },
-  "exportJsonSaved": "\"{fileName}\" gespeichert.",
+  "exportJsonSaved": "„{fileName}“ gespeichert.",
   "@exportJsonSaved": {
     "x-sourceSha256": "f4b1e3424a0a122b103d8c5432e17d716a4fa549ff7aebe828aab898feef6bf6"
   },
@@ -7586,7 +7586,7 @@
   "@exportJsonSavedGeneric": {
     "x-sourceSha256": "1e704d84de560410ab7df1e301c5c801ba4cb9737b1c50e5035aea28a3332391"
   },
-  "exportJsonSavedTo": "\"{fileName}\" in {destination} gespeichert.",
+  "exportJsonSavedTo": "„{fileName}“ in {destination} gespeichert.",
   "@exportJsonSavedTo": {
     "x-sourceSha256": "9690800e4667ee82849220789d0aec9e12689716721d794acc087d5e47e45987"
   },
@@ -7626,7 +7626,7 @@
   "@exportIncludeFiguresSetListAndFigures": {
     "x-sourceSha256": "b4ea0147102d7e5d27401158954b78accde499cf73d23accb0c02fcd5328f0e6"
   },
-  "exportIncludeFiguresAlternate": "Alternativ",
+  "exportIncludeFiguresAlternate": "Alternative",
   "@exportIncludeFiguresAlternate": {
     "x-sourceSha256": "1b99710fd13e12caf702cb99b9c9528ae453f8d2399fb62c834ac3d99edb6410"
   },
@@ -7786,7 +7786,7 @@
   "@exportMatrixFormationColumn": {
     "x-sourceSha256": "49a63d72be2fc0e6aa6de315ca626d27816fe9d584a01484daa694221f1ef7e1"
   },
-  "exportMatrixEmptyState": "Noch keine strukturierten Figuren — die Matrix wird automatisch gefüllt, wenn die Tänze des Programms strukturierte Figuren erhalten.",
+  "exportMatrixEmptyState": "Noch keine strukturierten Figuren – die Matrix wird automatisch gefüllt, wenn die Tänze des Programms strukturierte Figuren erhalten.",
   "@exportMatrixEmptyState": {
     "x-sourceSha256": "91c6e19638f210dbea87105db3b3a2b97f02fc14f8d94cba9bfde3a31f0efdbb"
   },
@@ -7810,7 +7810,7 @@
   "@exportMatrixLegendCollisionBeats": {
     "x-sourceSha256": "0a365ce270024cc558afcc42e8145ea39eac9b4782a421d840c23c22c66eafb4"
   },
-  "exportMatrixOmittedCaption": "{count, plural, =1{1 Freitext-Slot} other{{count} Freitext-Slots}} (Pausen, Notizen) ausgelassen — die Matrix zeigt nur Tänze.",
+  "exportMatrixOmittedCaption": "{count, plural, =1{1 Freitext-Slot} other{{count} Freitext-Slots}} (Pausen, Notizen) ausgelassen – die Matrix zeigt nur Tänze.",
   "@exportMatrixOmittedCaption": {
     "x-sourceSha256": "e0d9473b7bc6d55ffa119bf9cca749256aaebb7ed7acc683270c9a3ca095b09d"
   },
@@ -7886,7 +7886,7 @@
   "@onlineResultCountMaybeMore": {
     "x-sourceSha256": "c5b5f11f6b702a5ff3a1128423d99d5be82e54d781c24c4cb16cc350f3528323"
   },
-  "onlineAdvancedPartlyApplied": "Einige erweiterte Bedingungen gibt es bei ContraDB nicht und wurden weggelassen.",
+  "onlineAdvancedPartlyApplied": "Einige erweiterte Bedingungen gibt es bei ContraDB nicht; sie wurden weggelassen.",
   "@onlineAdvancedPartlyApplied": {
     "x-sourceSha256": "0f99aeb37e287f4bd13ae20c95c8aa72018ee9556c316dadf1f61e09e8958c78"
   },
@@ -7950,7 +7950,7 @@
   "@onlineImportVariationDialogActionLink": {
     "x-sourceSha256": "7a89241607bf07561ac5217d1fead66bc5c4636e6f94a7608108da241cd65443"
   },
-  "onlineImportVariationDialogLinkWarning": "Deine Version von „{existingTitle}“ wird durch den Online-Eintrag ersetzt — einschließlich ihres Titels, ihrer Figuren, Notizen und Tags. Sie behält deine Bewertung, deine benutzerdefinierten Felder, ihren Platz in deinen Programmen und ihren Calling-Verlauf.",
+  "onlineImportVariationDialogLinkWarning": "Deine Version von „{existingTitle}“ wird durch den Online-Eintrag ersetzt – einschließlich ihres Titels, ihrer Figuren, Notizen und Tags. Sie behält deine Bewertung, deine benutzerdefinierten Felder, ihren Platz in deinen Programmen und ihren Calling-Verlauf.",
   "@onlineImportVariationDialogLinkWarning": {
     "x-sourceSha256": "1056677505f70fcc93e4c1e610f1c824a31479de32f29cacbe8fbec1213fcb8c"
   },
@@ -7978,7 +7978,7 @@
   "@onlineImportPossibleMatchDialogBody": {
     "x-sourceSha256": "c23d4f0bdd76d65aa431c58419d8a497eca0ed5d84d68e16e2ebee368fc2b303"
   },
-  "onlineImportPossibleMatchDialogLinkWarning": "Der Tanz, den du auswählst, wird durch den Online-Eintrag ersetzt — einschließlich seines Titels, seiner Figuren, Notizen und Tags. Er behält deine Bewertung, deine benutzerdefinierten Felder, seinen Platz in deinen Programmen und seinen Calling-Verlauf.",
+  "onlineImportPossibleMatchDialogLinkWarning": "Der Tanz, den du auswählst, wird durch den Online-Eintrag ersetzt – einschließlich seines Titels, seiner Figuren, Notizen und Tags. Er behält deine Bewertung, deine benutzerdefinierten Felder, seinen Platz in deinen Programmen und seinen Calling-Verlauf.",
   "@onlineImportPossibleMatchDialogLinkWarning": {
     "x-sourceSha256": "198184a9f1d632e4877e2a250b04522e9893cd1161387dea8599a936ec044ef6"
   },
@@ -8050,7 +8050,7 @@
   "@importProgramCreateError": {
     "x-sourceSha256": "2db69890bb968cc25ba47a694ad7d00d805ff5d229d7d8378a9641d962722ffe"
   },
-  "importProgramCommitted": "„{title}“ importiert — {slots, plural, =1{1 Slot} other{{slots} Slots}} ({linked} verknüpft, {notes, plural, =1{1 Notiz} other{{notes} Notizen}}).",
+  "importProgramCommitted": "„{title}“ importiert – {slots, plural, =1{1 Slot} other{{slots} Slots}} ({linked} verknüpft, {notes, plural, =1{1 Notiz} other{{notes} Notizen}}).",
   "@importProgramCommitted": {
     "x-sourceSha256": "a1a4877d16d3889771c3a497ebe7127e81b3ced85e2c2b7c060cb35c583b64ac"
   },
@@ -8206,7 +8206,7 @@
   "@importResolving": {
     "x-sourceSha256": "c31723ab330289fe2cc4c7b69b7a862361da79a01f84893dc7b89a6de0ab4b42"
   },
-  "importResolveOnline": "Nicht zugeordnete online auflösen",
+  "importResolveOnline": "Nicht zugeordnete online suchen",
   "@importResolveOnline": {
     "x-sourceSha256": "80adb7c46e8275ab83e72cb1b511a9ab32e3bf3d66c57ace9a543695c94e7eae"
   },
@@ -8234,7 +8234,7 @@
   "@importPlaintextSlotCount": {
     "x-sourceSha256": "caa898d6da7283b1c6390e2d3c4bc26411578269d37aff2208672d7bc25efc30"
   },
-  "importPlaintextResolvedNone": "Keine sicheren Online-Treffer gefunden — {remaining, plural, =1{{remaining} Titel als Notiz gespeichert} other{{remaining} Titel als Notizen gespeichert}}.",
+  "importPlaintextResolvedNone": "Keine sicheren Online-Treffer gefunden – {remaining, plural, =1{{remaining} Titel als Notiz gespeichert} other{{remaining} Titel als Notizen gespeichert}}.",
   "@importPlaintextResolvedNone": {
     "x-sourceSha256": "82a0aacc5431571db67139bd700232f4ea76548cb70d02cdd808fedd272f7b50"
   },
@@ -8310,7 +8310,7 @@
   "@fileDialogTypeCompendiumShare": {
     "x-sourceSha256": "329b4fa51e491e433856a73f529749c1c540fd4712ab8b983012036ae35c2584"
   },
-  "fileDialogTypeCompanionUsr": "Caller’s Companion .USR",
+  "fileDialogTypeCompanionUsr": "Caller's Companion .USR",
   "@fileDialogTypeCompanionUsr": {
     "x-sourceSha256": "b2ce336e9fe2cae14103c5a112ba0b9e0779fde39bbef3608debdc9a484ca7f7"
   },
@@ -8322,7 +8322,7 @@
   "@fileDialogTypeDiagnosticsLog": {
     "x-sourceSha256": "b360224c51bbe0794b72d16f15a777cf23c2ee71a7978f68f81b4173411d7ecf"
   },
-  "fileDialogTypeMacosUpdate": "Caller’s Compendium-Update",
+  "fileDialogTypeMacosUpdate": "Update für Caller's Compendium",
   "@fileDialogTypeMacosUpdate": {
     "x-sourceSha256": "d102e2c62eb82c1d9834753a6a16aceda0e147365178ce73a0fbb9a8ef588383"
   },
@@ -8350,7 +8350,7 @@
   "@importSourceLabelTitleList": {
     "x-sourceSha256": "ef3427022d2dccebc56c37f13523d97c2d95e98a884a487007b112159955597e"
   },
-  "importReviewTitleListSubtitle": "Füge einen Tanztitel pro Zeile ein. Jeder Titel wird zur Prüfung aufgeführt — die bereits vorhandenen werden angezeigt, aber nie erneut importiert, und nichts wird deiner Sammlung hinzugefügt, bevor du bestätigst.",
+  "importReviewTitleListSubtitle": "Füge einen Tanztitel pro Zeile ein. Jeder Titel wird zur Prüfung aufgeführt – die bereits vorhandenen werden angezeigt, aber nie erneut importiert, und nichts wird deiner Sammlung hinzugefügt, bevor du bestätigst.",
   "@importReviewTitleListSubtitle": {
     "x-sourceSha256": "bfcf9b06a1eca4251196b45f81ac10b044f7f7993178eadbf36ea076db3048de"
   },
@@ -8390,11 +8390,11 @@
   "@importReviewTitleListPasted": {
     "x-sourceSha256": "e524b5247662541304b96807c83d4083646529514f126b7c2fca33e917ac08b9"
   },
-  "importReviewProgramAmbiguousLine": "„{title}“ — einen auswählen oder als Notiz belassen",
+  "importReviewProgramAmbiguousLine": "„{title}“ – einen auswählen oder als Notiz belassen",
   "@importReviewProgramAmbiguousLine": {
     "x-sourceSha256": "64f34196c48ede648b27e75c39bed0c16801a40f9a1027866ea97720f66a2952"
   },
-  "importReviewAmbiguousGroup": "„{title}“ — eine auswählen oder überspringen",
+  "importReviewAmbiguousGroup": "„{title}“ – einen auswählen oder überspringen",
   "@importReviewAmbiguousGroup": {
     "x-sourceSha256": "bc31d7d6dd0c16b79cc7003485e095b8ddec6cabfa6cea2720b9b670459ab113"
   },
@@ -8406,7 +8406,7 @@
   "@importReviewMetadataFormation": {
     "x-sourceSha256": "2cf85de09de252ffc700591fcb6a1a61a84a7ff392d4d99f59cf599647bee48f"
   },
-  "importReviewMetadataSource": "Von {source}",
+  "importReviewMetadataSource": "Aus {source}",
   "@importReviewMetadataSource": {
     "x-sourceSha256": "f8cd93f784e1604a9602292564fd69fc104ba62b0a0c595a327d6ecaa7e570e0"
   },
@@ -8442,7 +8442,7 @@
   "@importTitleListReasonNoResults": {
     "x-sourceSha256": "440cafed1ac8e7c53b56788a9a58a39e8fa7cc8da0e7019a24e639e8027cf746"
   },
-  "importTitleListReasonNoExactMatch": "Nur ähnliche Treffer — nichts mit genau diesem Titel.",
+  "importTitleListReasonNoExactMatch": "Nur ähnliche Treffer – nichts mit genau diesem Titel.",
   "@importTitleListReasonNoExactMatch": {
     "x-sourceSha256": "fd1c6017a7039bcef192b8e3762f1d9ccc4ec89a07ec5dac4c49a831eb7a8752"
   },
@@ -8466,7 +8466,7 @@
   "@importTitleListReasonLineTooLong": {
     "x-sourceSha256": "2e83f669234c65baeae1145f525ec623f4537bdc02ee680f78f20594d4e3c52d"
   },
-  "importReviewTitleListNothingToImport": "Hier gibt es nichts zu importieren — jeder Titel ist entweder bereits in deiner Sammlung oder konnte nicht gefunden werden.",
+  "importReviewTitleListNothingToImport": "Hier gibt es nichts zu importieren – jeder Titel ist entweder bereits in deiner Sammlung oder konnte nicht gefunden werden.",
   "@importReviewTitleListNothingToImport": {
     "x-sourceSha256": "573b7bf479cfc5e816dc0f035aaf9810a90dfd751197f0eef00728f88d53dbb7"
   },
@@ -8494,7 +8494,7 @@
   "@archiveIntakeRejectedEmpty": {
     "x-sourceSha256": "df8ae7fb82013ee8878a5dc2266a1f03c6d5d57ab6a93f5d8b05cefcdbc33799"
   },
-  "danceLinkRefusedNewerVersion": "Dieser Tanzcode wurde mit einer neueren Version von Caller’s Compendium erstellt. Aktualisiere die App, um ihn zu öffnen.",
+  "danceLinkRefusedNewerVersion": "Dieser Tanzcode wurde mit einer neueren Version von Caller's Compendium erstellt. Aktualisiere die App, um ihn zu öffnen.",
   "@danceLinkRefusedNewerVersion": {
     "x-sourceSha256": "795cff95aed1a03d6269045ea7ae32efb22911f6c6dde7277b64a361a8081e42"
   },
@@ -8538,7 +8538,7 @@
   "@importScanCameraOff": {
     "x-sourceSha256": "869f1f26a4aeb36d0d17ccd4cf21bbb313746189f5a00e0abdacd705a7decd6c"
   },
-  "archiveIntakeRejectedNotArchive": "Diese Datei ist keine Freigabedatei von Caller’s Compendium.",
+  "archiveIntakeRejectedNotArchive": "Diese Datei ist keine Freigabedatei von Caller's Compendium.",
   "@archiveIntakeRejectedNotArchive": {
     "x-sourceSha256": "80dd7dada7feaccdf4d83c86ca2567fad99deb5ad4b25ffc22cdd87c7d4de1d8"
   },
@@ -8610,7 +8610,7 @@
   "@importErrorCallersBoxInvalidUrl": {
     "x-sourceSha256": "f0f7b146e8362ac001b69eeb079daca60ea130e83fb1bc1796b3f7d06d5f103a"
   },
-  "importErrorCallersBoxMissingId": "Diese Caller's Box-URL fehlt eine Tanz-ID (…dance.php?id=N).",
+  "importErrorCallersBoxMissingId": "Dieser Caller's Box-URL fehlt eine Tanz-ID (…dance.php?id=N).",
   "@importErrorCallersBoxMissingId": {
     "x-sourceSha256": "8a46c3d24c2d2257a17b570e988f47117bcf0fc5a37922479810e37cdb82c33d"
   },
@@ -8618,7 +8618,7 @@
   "@importErrorCallersBoxUnsupportedHost": {
     "x-sourceSha256": "c6569642ee20586fd6f2f645907007b739941c7bb3969bc9d1924125083f26a6"
   },
-  "importErrorCallersBoxEmptySearch": "Gib einen Titel oder Phrase-Figuren ein, um The Caller's Box zu durchsuchen.",
+  "importErrorCallersBoxEmptySearch": "Gib einen Titel oder Figuren nach Phrase ein, um The Caller's Box zu durchsuchen.",
   "@importErrorCallersBoxEmptySearch": {
     "x-sourceSha256": "de498ee8e0e593d834bdab0c8d9da0fbecd0d4e3cc47dceaee8854e2c13cae7c"
   },
@@ -8662,7 +8662,7 @@
   "@importErrorContraDbEmptyTitle": {
     "x-sourceSha256": "09eecfc63a328b106265565c2292a6ff0eaa08f51bcc08e512ef721ba042e616"
   },
-  "importErrorContraDbUnsupportedFigure": "ContraDB-Figurensuchen verwenden einen vollständigen Bewegungsnamen, z. B. \"box circulate\".",
+  "importErrorContraDbUnsupportedFigure": "ContraDB-Figurensuchen verwenden einen vollständigen Bewegungsnamen, z. B. „box circulate“.",
   "@importErrorContraDbUnsupportedFigure": {
     "x-sourceSha256": "b3cdc0346e556478bbeb56d45067b5cc4e6361aa0ed3e239efe070a08fd08b57"
   },
@@ -8678,7 +8678,7 @@
   "@importErrorContraDbInvalidDanceUrl": {
     "x-sourceSha256": "d5b5d7c30f8f504b15f4132485f0be680c52f059095d0348ce2b14ecf0f083c3"
   },
-  "importErrorContraDbMissingDanceId": "Diese ContraDB-URL fehlt eine Tanz-ID (…/dances/N).",
+  "importErrorContraDbMissingDanceId": "Dieser ContraDB-URL fehlt eine Tanz-ID (…/dances/N).",
   "@importErrorContraDbMissingDanceId": {
     "x-sourceSha256": "9cfcaeb879fa57fbafd4f2600c2b892743753a90cb0acf486a2c92a45898f56f"
   },
@@ -8690,7 +8690,7 @@
   "@importErrorContraDbInvalidProgramUrl": {
     "x-sourceSha256": "a27637166d3295ae220259195f0a15df6853b833c9112b3cac9c458c24727e1f"
   },
-  "importErrorContraDbMissingProgramId": "Diese ContraDB-URL fehlt eine Programm-ID (…/programs/N).",
+  "importErrorContraDbMissingProgramId": "Dieser ContraDB-URL fehlt eine Programm-ID (…/programs/N).",
   "@importErrorContraDbMissingProgramId": {
     "x-sourceSha256": "f5c5ce565d4766ef2e1d4135aeab012f1140fcf460ddefcb88f9b2e8f1ea1033"
   },
@@ -8734,7 +8734,7 @@
   "@importErrorContraDbImportFailed": {
     "x-sourceSha256": "0a96bd7ccdd8c2a6ea7adb95d999299e233df433bf0877658ff2653a2818195e"
   },
-  "importIssueGeneric": "Dieses Element wurde mit einem Hinweis importiert.",
+  "importIssueGeneric": "Dieser Eintrag wurde mit einem Hinweis importiert.",
   "@importIssueGeneric": {
     "x-sourceSha256": "6357b3791a45d47ac5e39ecb5c8237b18e1a0ac000c65da66ae629edcda7bdee"
   },
@@ -8798,7 +8798,7 @@
   "@importIssueUsrSetsSkipped": {
     "x-sourceSha256": "5f5400d8510ba5ebe48553f47bcf44943b6d8315388ec8c5d4a3f658fe0c0429"
   },
-  "importIssueUsrRelatedRowsSkipped": "Einige verknüpfte Tänze in dieser Datei waren ungültig und wurden übersprungen.",
+  "importIssueUsrRelatedRowsSkipped": "Einige Verknüpfungen zu verwandten Tänzen in dieser Datei waren ungültig und wurden übersprungen.",
   "@importIssueUsrRelatedRowsSkipped": {
     "x-sourceSha256": "35f91356e72f9ee0df050fbf3bf9315f36f031b59b2f8e26b953ba95cbfb8c5b"
   },
@@ -8810,7 +8810,7 @@
   "@importIssueDirectionUnmapped": {
     "x-sourceSha256": "055717da02ed80a5a6563dcf6ff6cdbbe571b4a6cadea1549b53c6d88c973d32"
   },
-  "importIssueBecketAssumedClockwise": "Eine Becket-Formation nannte keine Drehrichtung; als Uhrzeigersinn (CW) gelesen.",
+  "importIssueBecketAssumedClockwise": "Eine Becket-Formation nannte keine Drehrichtung; als im Uhrzeigersinn (CW) gelesen.",
   "@importIssueBecketAssumedClockwise": {
     "x-sourceSha256": "70ddb797b49a1841c46de06daf699759b1aa7ee493bfc0b2b40a9002613bceb3"
   },
@@ -8822,7 +8822,7 @@
   "@importIssueCsvValueKeptInNotesColumn": {
     "x-sourceSha256": "021f1903f9d1ddde4f39472a765a2641d488ac265671e872db5b5e0744e2543c"
   },
-  "importIssueFormationUnclassified": "Eine Formation konnte nicht erkannt werden; als Detail bei „other“ beibehalten.",
+  "importIssueFormationUnclassified": "Eine Formation konnte nicht erkannt werden; als Detail bei „Sonstige“ beibehalten.",
   "@importIssueFormationUnclassified": {
     "x-sourceSha256": "9993768e300f3db9c3c34ee3c47966b2d2dd58918ccf589aeaed899c7ec3b5e3"
   },
@@ -8830,7 +8830,7 @@
   "@importIssuePhraseStructureUnreadable": {
     "x-sourceSha256": "9ccadc89d836daffbd1562c21b8d5d9a48b9a3a63fd0d3e57f3e02ba14e89faa"
   },
-  "importIssueProgressionUnmapped": "Eine Progression wurde nicht erkannt; als „other“ erfasst.",
+  "importIssueProgressionUnmapped": "Eine Progression wurde nicht erkannt; als „Sonstige“ erfasst.",
   "@importIssueProgressionUnmapped": {
     "x-sourceSha256": "aefba6d9bbe3bb3a88151b7c24bc1e2e4aee705f1e4b34049729e075a27c8119"
   },
@@ -9118,7 +9118,7 @@
   "@importDanceOrganiserVenuesAsText": {
     "x-sourceSha256": "dde083fda6442ce07e9125a6f283770a8a9afc7eae2ad33d0dbe2a308b19f183"
   },
-  "importDanceOrganiserEventsNotes": "Notizen zu diesen Veranstaltungen sowie Zeit- oder Honorarangaben, die sich nicht als solche lesen lassen, werden zu Programmnotizen, die mit deinen Geräten synchronisiert werden und in Programmlisten und Dateien erscheinen können, die du teilst.",
+  "importDanceOrganiserEventsNotes": "Notizen zu diesen Veranstaltungen sowie Zeit- oder Honorarangaben, die sich nicht als solche lesen lassen, werden zu Programmnotizen, die mit deinen Geräten synchronisiert werden und in Setlisten und Dateien erscheinen können, die du teilst.",
   "@importDanceOrganiserEventsNotes": {
     "x-sourceSha256": "8d239a5a4423b99e304a4fbe7941d15c290d10f61e9f5f834ffae1f1b691c4f1"
   },
@@ -9286,11 +9286,11 @@
   "@importReviewOptionDuplicate": {
     "x-sourceSha256": "b4ed3ed8907b60111f687f32d121971db2fd9cf7381dce15d89d00295559c2f1"
   },
-  "importReviewPossibleMatch": "Mögliche Übereinstimmung — wähle, wie importiert werden soll:",
+  "importReviewPossibleMatch": "Mögliche Übereinstimmung – wähle, wie importiert werden soll:",
   "@importReviewPossibleMatch": {
     "x-sourceSha256": "7ee5b6b8742356f4ce77e8ee288919c91abd3a8f38aa3769aebd59c349c5bde6"
   },
-  "importReviewPossibleTitleMatch": "Möglicherweise ein Tanz, den du bereits unter einem anderen Titel hast — wähle, wie importiert werden soll:",
+  "importReviewPossibleTitleMatch": "Möglicherweise ein Tanz, den du bereits unter einem anderen Titel hast – wähle, wie importiert werden soll:",
   "@importReviewPossibleTitleMatch": {
     "x-sourceSha256": "cf6adaa989c54db756c4f1dde8166ae0aa2e5889d024d12569508b37967317a7"
   },
@@ -9342,7 +9342,7 @@
   "@importReviewComplete": {
     "x-sourceSha256": "a9c747fe220f0a9f1cf16923b4fd8d8dc7d11e9f15a58eeb28d1c7c769267185"
   },
-  "sharedImportSoftCapWarning": "{count, plural, =1{Dieser Import enthält 1 Element — mehr als für eine normale Freigabe erwartet.} other{Dieser Import enthält {count} Elemente — mehr als für eine normale Freigabe erwartet.}}",
+  "sharedImportSoftCapWarning": "{count, plural, =1{Dieser Import enthält 1 Eintrag – mehr als für eine normale Freigabe erwartet.} other{Dieser Import enthält {count} Einträge – mehr als für eine normale Freigabe erwartet.}}",
   "@sharedImportSoftCapWarning": {
     "x-sourceSha256": "2d67a897d4ecda16b89d9690a2f7300c9969e2fc874a5f4b6e73a93961cfa5f6"
   },
@@ -9410,7 +9410,7 @@
   "@importReviewProgramsUpdated": {
     "x-sourceSha256": "d276d2253d5c3596bcd2d40ae1952182fdb05658e37d7b7d0bcfa067132c8e9e"
   },
-  "importReviewProgramNotes": "{count, plural, =1{{count} Programm-Notiz:} other{{count} Programm-Notizen:}}",
+  "importReviewProgramNotes": "{count, plural, =1{{count} Programmhinweis:} other{{count} Programmhinweise:}}",
   "@importReviewProgramNotes": {
     "x-sourceSha256": "f0d200093b45fbc3d9ec78cdcca8ee9337de0ccabec50527c532c3f2f3f6673b"
   },
@@ -9450,11 +9450,11 @@
   "@importReviewEditError": {
     "x-sourceSha256": "7e1d4579e7a51a4ee4e115621ccd1456c04f4eb568dd4caf23ad9a1fb3b22375"
   },
-  "importUsrEnglishTitle": "Sind das englische Country Dances?",
+  "importUsrEnglishTitle": "Sind das English Country Dances?",
   "@importUsrEnglishTitle": {
     "x-sourceSha256": "4ccb8d548911fe8a939c5c7baf01eb8662cb28fe120d64ae579dcdeb47928c7e"
   },
-  "importUsrEnglishBody": "Caller's Companion führt englische Country Dances oft als Contra. Enthält diese Datei englische Tänze, werden sie mit englischen Figuren, Formationen und Taktzählungen gelesen, und ein als Square geführter Tanz wird zu einem englischen Tanz in einem Square-Set.",
+  "importUsrEnglishBody": "Caller's Companion führt English Country Dances oft als Contra. Enthält diese Datei englische Tänze, werden sie mit englischen Figuren, Formationen und Taktzählungen gelesen, und ein als Square geführter Tanz wird zu einem englischen Tanz in einem Square-Set.",
   "@importUsrEnglishBody": {
     "x-sourceSha256": "722d3f38bf7d6258d236dd5203b0244c02c53754f979386f44bd588cd6061304"
   },
@@ -9518,7 +9518,7 @@
   "@importReviewOptionSameDance": {
     "x-sourceSha256": "4c97cd9489f823bb5b64caf129c802d63b316f64ae2b468f056198e0e722f32b"
   },
-  "importReviewOptionLinkBack": "Auch mit „{title}“ als verwandten Tanz zurückverknüpfen",
+  "importReviewOptionLinkBack": "Auch mit „{title}“ als verwandtem Tanz zurückverknüpfen",
   "@importReviewOptionLinkBack": {
     "x-sourceSha256": "3fbcc140d689ed565bf91e019b165351effdd53e5c0b54b9c85891fce52be627"
   },
@@ -9578,7 +9578,7 @@
   "@danceEditorPhraseStructureLabel": {
     "x-sourceSha256": "c4a8aa43019b624b2e4879379d33afad251af1bf0e8dcea94ba19ce58ca04ab3"
   },
-  "danceEditorPhraseStructureHint": "Leer = Standard A1 A2 B1 B2; z. B. 6*8*2",
+  "danceEditorPhraseStructureHint": "Leer = Standard A1 A2 B1 B2; sonst z. B. 6*8*2",
   "@danceEditorPhraseStructureHint": {
     "x-sourceSha256": "78ca5e99c98fa6e6357b8a18866b14978b0be6de237b2a451d6b5e79baece580"
   },
@@ -9686,7 +9686,7 @@
   "@danceEditorFiguresSection": {
     "x-sourceSha256": "f2f410e7009e9a31dcc7c971e662285f4071150ef1e211f76e838efb35082d1e"
   },
-  "danceEditorFiguresHelp": "Gib eine Bewegung ein (z. B. „sw“ → swing) und drücke Eingabe, um sie mit Standardwerten hinzuzufügen; Text, den die App nicht lesen kann, wird eine nicht erkannte Figur.",
+  "danceEditorFiguresHelp": "Gib eine Bewegung ein (z. B. „sw“ → swing) und drücke die Eingabetaste, um sie mit Standardwerten hinzuzufügen; Text, den die App nicht lesen kann, wird eine nicht erkannte Figur.",
   "@danceEditorFiguresHelp": {
     "x-sourceSha256": "0c0a8a2d3fd6e6bfb1ac1e798e43e4e101138f5711ca5a3584cbc21948dd93fc"
   },
@@ -9806,7 +9806,7 @@
   "@danceEditorFillWalkthroughReplaceConfirm": {
     "x-sourceSha256": "95e154398a4bc0091aa4d6b607472ac5a89e41fbc84a3a49f823314d6de9eebc"
   },
-  "danceEditorFillWalkthroughEmpty": "Keine dieser Figuren hat bereits einen gespeicherten Ablauf-Ausschnitt.",
+  "danceEditorFillWalkthroughEmpty": "Keine dieser Figuren hat bisher einen gespeicherten Ablauf-Ausschnitt.",
   "@danceEditorFillWalkthroughEmpty": {
     "x-sourceSha256": "d8cac4c1aef425d137e42f1cf51f85a4bd94134c9a779abd8743e1d69bc694a3"
   },
@@ -9970,7 +9970,7 @@
   "@danceEditorComposedLabel": {
     "x-sourceSha256": "48f8b936056c4a698e3bde4460b37d246596eda04eabdde954820dbd0bc877b2"
   },
-  "danceEditorComposedHelper": "Wann der Tanz komponiert wurde (Jahr oder Monat/Tag hinzufügen)",
+  "danceEditorComposedHelper": "Wann der Tanz komponiert wurde (Jahr, bei Bedarf auch Monat/Tag)",
   "@danceEditorComposedHelper": {
     "x-sourceSha256": "82d4988c39428b943b94b1ae4d50e3cb362e7a44bc722a61bf5198fd8a3411dc"
   },
@@ -9982,7 +9982,7 @@
   "@danceEditorInterpretedOnLabel": {
     "x-sourceSha256": "83512bf0aa63b8443c4367033657fdd3212ff4116b4d28bf73b6ad6d93d5f706"
   },
-  "danceEditorInterpretedOnHelper": "Wann der Tanz interpretiert wurde (Jahr oder Monat/Tag hinzufügen)",
+  "danceEditorInterpretedOnHelper": "Wann der Tanz interpretiert wurde (Jahr, bei Bedarf auch Monat/Tag)",
   "@danceEditorInterpretedOnHelper": {
     "x-sourceSha256": "7c2e7fb3012e2e8f557ae3c9b372cc5a3a8a3b66d0a7e30e852f607d41c8ab2e"
   },
@@ -10242,15 +10242,15 @@
   "@validationDialectCollision": {
     "x-sourceSha256": "dee51ecec06a3f41cec908aa62b70496bc898557a127384eaed31fec2ae72dd1"
   },
-  "validationGeneric": "Dieses Element hat ein Validierungsproblem.",
+  "validationGeneric": "Dieser Eintrag hat ein Validierungsproblem.",
   "@validationGeneric": {
     "x-sourceSha256": "e62e710b802e72df320cf9f06a38409a4073d81ff4d1351fe1701471a0d4bc30"
   },
-  "danceEditorDiscouragedTermSemantic": "Abgeratener Begriff: {term}",
+  "danceEditorDiscouragedTermSemantic": "Unerwünschter Begriff: {term}",
   "@danceEditorDiscouragedTermSemantic": {
     "x-sourceSha256": "26c987cbcbd666bc024cb21a781d83e91c2e4f42dc611562812bd0021c69c94e"
   },
-  "danceEditorDiscouragedTermText": "Abgeraten: {term}",
+  "danceEditorDiscouragedTermText": "Unerwünscht: {term}",
   "@danceEditorDiscouragedTermText": {
     "x-sourceSha256": "15bc3f4ff4fd90742e2ceb05b024510b99642e95ad9077138468e21b7541317a"
   },
@@ -10318,7 +10318,7 @@
   "@danceEditorTypeToSearchHint": {
     "x-sourceSha256": "1e825b4f95587a80947ae38c367f27593ec670b55f6ec4a02e2a9c4625f533cd"
   },
-  "danceEditorTransitiveGroup": "In verwandte-Tanzgruppe aufnehmen",
+  "danceEditorTransitiveGroup": "In Gruppe verwandter Tänze aufnehmen",
   "@danceEditorTransitiveGroup": {
     "x-sourceSha256": "46976c6f7036d269a82ae172d5fdb9612c2faa6a2fccb18d41e49bcde059df9d"
   },
@@ -10366,7 +10366,7 @@
   "@danceEditorChoreographerDuplicate": {
     "x-sourceSha256": "fdaed74b83034f2a0be3ed81a41932cf5610fbaed70a2bde9e846ccb9a5d9fc1"
   },
-  "danceEditorChoreographerCreateDuplicate": "Ein Autor namens „{name}“ existiert bereits. Der neue Autor wurde nicht erstellt — wähle stattdessen den vorhandenen aus.",
+  "danceEditorChoreographerCreateDuplicate": "Ein Autor namens „{name}“ existiert bereits. Der neue Autor wurde nicht erstellt – wähle stattdessen den vorhandenen aus.",
   "@danceEditorChoreographerCreateDuplicate": {
     "x-sourceSha256": "e28de3c6d201456d70a68bbcf37cbcf6d9681b07cb92f936a9aa799d70a15120"
   },
@@ -10462,7 +10462,7 @@
   "@danceEditorChoreographerDetailsTitle": {
     "x-sourceSha256": "37df1019715359df173fa9d26d75e501c4a6f3c840f28a9320cc171621656ed8"
   },
-  "danceEditorChoreographerDetailsIntro": "Diese Details werden für alle Tänze geteilt, die diesem Autor zugeschrieben werden. E-Mail, Standort und die Markierung „verstorben“ sind privat: nicht enthalten in allem, was du teilst, und nicht in der Gerätesynchronisierung. Deine eigene Sicherung enthält sie.",
+  "danceEditorChoreographerDetailsIntro": "Diese Details werden für alle Tänze geteilt, die diesem Autor zugeschrieben werden. E-Mail, Standort und die Markierung „verstorben“ sind privat: weder in dem enthalten, was du teilst, noch in der Gerätesynchronisierung. Deine eigene Sicherung enthält sie.",
   "@danceEditorChoreographerDetailsIntro": {
     "x-sourceSha256": "f51d7182d06fb2ce127677e4bcf524c9c6faed7d80af0a444f38a80217108131"
   },
@@ -10534,7 +10534,7 @@
   "@danceEditorCollapsedFigureAnnouncement": {
     "x-sourceSha256": "a6da5e4854025d628854b834ab577b860e9adfb0adc882e4a1529bf7da4344da"
   },
-  "danceEditorTypeFigureAnnouncement": "Gib eine Figur ein und drücke Eingabe, um sie hinzuzufügen.",
+  "danceEditorTypeFigureAnnouncement": "Gib eine Figur ein und drücke die Eingabetaste, um sie hinzuzufügen.",
   "@danceEditorTypeFigureAnnouncement": {
     "x-sourceSha256": "6e79b14acebce619661dbe4568ca7be28d3755a35bf3f86da7e2636df5393af1"
   },
@@ -10702,7 +10702,7 @@
   "@danceEditorTypeFigureLabel": {
     "x-sourceSha256": "7ccf7680382ede2417ef49debfe983593dc35d1ebb3f297c718970c626358692"
   },
-  "danceEditorTypeFigureHelper": "z. B. „neighbor balance & swing“ oder „16 circle left 3/4“. Eingabe fügt sie hinzu; Text, den die App nicht lesen kann, wird als nicht erkannte Figur gespeichert.",
+  "danceEditorTypeFigureHelper": "z. B. „neighbor balance & swing“ oder „16 circle left 3/4“. Die Eingabetaste fügt sie hinzu; Text, den die App nicht lesen kann, wird als nicht erkannte Figur gespeichert.",
   "@danceEditorTypeFigureHelper": {
     "x-sourceSha256": "5e1e62ec4422021ce2e21bca6575f1cacafab29d0c98d39a43f2921afd87c8fb"
   },
@@ -10718,7 +10718,7 @@
   "@danceEditorCustomFigureName": {
     "x-sourceSha256": "40c9fa51157047c4c812c3343c465ecf0e0d770b363875750dcf9f3af3b18f5e"
   },
-  "danceEditorEmptyFigureSummary": "(leer — Bewegung auswählen)",
+  "danceEditorEmptyFigureSummary": "(leer – Bewegung auswählen)",
   "@danceEditorEmptyFigureSummary": {
     "x-sourceSha256": "6495572b6d6ea162a8540932c617e893103c4e3aa008d538b5aaecc81da17b36"
   },
@@ -10798,7 +10798,7 @@
   "@danceEditorMarkProgression": {
     "x-sourceSha256": "5a63dc1a54571061b634941e482be7e7e739ad4803dbb1b0eb07138cbd6186fc"
   },
-  "danceEditorGroupWithNext": "Mit nächster als gleichzeitig gruppieren",
+  "danceEditorGroupWithNext": "Mit der nächsten Figur als Meanwhile gruppieren",
   "@danceEditorGroupWithNext": {
     "x-sourceSha256": "dc34c0f319507937f94950afc08a884226c87a7eb291e261c722152c4203451a"
   },
@@ -10910,15 +10910,15 @@
   "@danceEditorRemoveModifierCore": {
     "x-sourceSha256": "52c053f2494266fc5563c8ab384c8b966a36fe150a4ee5ca712e9bfa589743ea"
   },
-  "danceEditorRemoveModifierChild": "Modifierfigur entfernen",
+  "danceEditorRemoveModifierChild": "Modifier-Figur entfernen",
   "@danceEditorRemoveModifierChild": {
     "x-sourceSha256": "40e4cd57b4f043e19b125bf547d62b0df9c36a635212d752b0194a739defb192"
   },
-  "danceEditorMeanwhileGroupLabel": "{count, plural, other{Gleichzeitig ({count} Seiten)}}",
+  "danceEditorMeanwhileGroupLabel": "{count, plural, other{Meanwhile ({count} Seiten)}}",
   "@danceEditorMeanwhileGroupLabel": {
     "x-sourceSha256": "182377025ac57fc5f2a7008a610a8c7a268dda54f8f347f02758ccdc58a73dc1"
   },
-  "danceEditorMeanwhileGroupSemantic": "Gleichzeitig-Gruppe, {count, plural, =1{1 gleichzeitige Figur} other{{count} gleichzeitige Figuren}}, gemeinsam {timing}.",
+  "danceEditorMeanwhileGroupSemantic": "Meanwhile-Gruppe, {count, plural, =1{1 gleichzeitige Figur} other{{count} gleichzeitige Figuren}}, gemeinsam {timing}.",
   "@danceEditorMeanwhileGroupSemantic": {
     "x-sourceSha256": "5db458c33f2241131c95a9250d7a50aad649320be1da2abdbf4e8967ea43cdcd"
   },
@@ -10974,7 +10974,7 @@
   "@danceEditorCustomFigureTextLabel": {
     "x-sourceSha256": "e9aee7d9b5da315ad742929e9a11de30ed13cddd2b170b6c6552edacc8d55baa"
   },
-  "danceEditorLingoStylingHelper": "Bewegungsnamen werden punktiert unterstrichen, Rollenbegriffe unterstrichen und abgeratene Begriffe durchgestrichen",
+  "danceEditorLingoStylingHelper": "Bewegungsnamen werden punktiert unterstrichen, Rollenbegriffe unterstrichen und unerwünschte Begriffe durchgestrichen",
   "@danceEditorLingoStylingHelper": {
     "x-sourceSha256": "dad9477c721781411e575d8ab7388d8d97b37402d9399db55fad5096e3c992ca"
   },
@@ -11234,7 +11234,7 @@
   "@retirementBannerGetUpdate": {
     "x-sourceSha256": "d164c847efdf4db63556a6e0a99523b7b66f83db21bda3716547563a27965dab"
   },
-  "retirementBannerLater": "Ausblenden",
+  "retirementBannerLater": "Schließen",
   "@retirementBannerLater": {
     "x-sourceSha256": "48845bff334a50a59aaecf499f28a7a24c3b4b891b8b18a9f1169ad8e8a6b261"
   },
@@ -11274,7 +11274,7 @@
   "@updateMacosReadyBody": {
     "x-sourceSha256": "8230ec5164a04b24a1e6c3d6d3d2a1403dd219e3fde998235c83f7b99c8f4785"
   },
-  "updateMacosNotNow": "Jetzt nicht",
+  "updateMacosNotNow": "Nicht jetzt",
   "@updateMacosNotNow": {
     "x-sourceSha256": "a0e63d7c7125d29af84d6919af5550529be77c327324940c98c4b2cb13a99c8c"
   },
@@ -11294,7 +11294,7 @@
   "@commandPaletteProgramSubtitle": {
     "x-sourceSha256": "90920d93e2c7e6323a947c6edb0e31a9702002e329af32a67fea53f221983cb0"
   },
-  "commandPaletteEmptyInitial": "Noch nichts zu suchen.",
+  "commandPaletteEmptyInitial": "Noch nichts zum Durchsuchen.",
   "@commandPaletteEmptyInitial": {
     "x-sourceSha256": "eb390dcd2401c50f50d70d0918037dc471e6af96f3ec22cf9473511807cd8a18"
   },
@@ -11554,7 +11554,7 @@
   "@shorthandEditorExpandsTo": {
     "x-sourceSha256": "b58865e2268cf7e2e4fa7bee42a936de81ea04bc5a8bac7a1f86a8001f988bf0"
   },
-  "shorthandEditorExpandsToHelp": "Die Figur(en), die diese Abkürzung einfügt, in Reihenfolge. Genau wie eine normale Figur aufgebaut, sodass Parameter und Validierung identisch sind.",
+  "shorthandEditorExpandsToHelp": "Die Figur(en), die diese Abkürzung einfügt, der Reihe nach. Genau wie eine normale Figur aufgebaut, sodass Parameter und Validierung identisch sind.",
   "@shorthandEditorExpandsToHelp": {
     "x-sourceSha256": "a20166bd4de38f8bc6dfb1489796c45878922a0f366728434664fce81d6d44af"
   },
@@ -11598,7 +11598,7 @@
   "@importShorthandSeedUseAlt": {
     "x-sourceSha256": "1b99710fd13e12caf702cb99b9c9528ae453f8d2399fb62c834ac3d99edb6410"
   },
-  "importShorthandSeedConflictHeader": "Bereits definiert — übersprungen",
+  "importShorthandSeedConflictHeader": "Bereits definiert – übersprungen",
   "@importShorthandSeedConflictHeader": {
     "x-sourceSha256": "89f0924da1fa3a974a864370858efde6be29068d1f9d3838b0ddf3d96f3b1f25"
   },
@@ -11702,7 +11702,7 @@
   "@themeEditorRatioPass": {
     "x-sourceSha256": "2255cdbb58de6d6d599a5b2483767760d232d7330259eea76ca87484ce6cc0b9"
   },
-  "themeEditorRatioFail": "{ratio}:1 nicht bestanden",
+  "themeEditorRatioFail": "{ratio}:1 zu gering",
   "@themeEditorRatioFail": {
     "x-sourceSha256": "4f94e42b1749a9d5f23e19838e32f141336843fa4146d329ad981b4ebef48b16"
   },
@@ -11710,7 +11710,7 @@
   "@themeEditorPreviewHeading": {
     "x-sourceSha256": "748af32d589f5469c37623baa98c40f8b802aafffbe77a305063c751ced4ae0e"
   },
-  "themeEditorBodySample": "Beispiel Fließtext",
+  "themeEditorBodySample": "Beispiel für Fließtext",
   "@themeEditorBodySample": {
     "x-sourceSha256": "ea536aea06580bb4ba9cd1d68d1a80de67b96ac3f0c2c2bd7831e900c7a117ef"
   },
@@ -11850,7 +11850,7 @@
   "@customFieldsValidatorMinChoice": {
     "x-sourceSha256": "c3e9f6f907d6be83a467a5fc690a788d1ca2a1b36051a4860b48774c6ae06919"
   },
-  "customFieldsRemoveValueError": "„{value}“ kann nicht entfernt werden: es ist bei mindestens einem Tanz gesetzt.",
+  "customFieldsRemoveValueError": "„{value}“ kann nicht entfernt werden: Es ist bei mindestens einem Tanz gesetzt.",
   "@customFieldsRemoveValueError": {
     "x-sourceSha256": "2c603eb3ca15606d8fd92570444ce11cd414d958ff887cbcab550f0694e2aae1"
   },
@@ -11878,7 +11878,7 @@
   "@customFieldsKeyHelper": {
     "x-sourceSha256": "13ba1a7e20edddb97f6e7a1aae325c44d30ffcec1467de1654ab065988b2cdef"
   },
-  "customFieldsKeyLocked": "Schlüssel ist gesperrt — Feld wird in Tänzen verwendet",
+  "customFieldsKeyLocked": "Schlüssel ist gesperrt – Feld wird in Tänzen verwendet",
   "@customFieldsKeyLocked": {
     "x-sourceSha256": "2cd458604548fbecf3ed6476f12472554ccb5c2a83335209f6776c8f8c579ecf"
   },
@@ -11898,7 +11898,7 @@
   "@customFieldsTypeFieldLabel": {
     "x-sourceSha256": "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae"
   },
-  "customFieldsTypeLocked": "Typ ist gesperrt — Feld hat Werte in Tänzen",
+  "customFieldsTypeLocked": "Typ ist gesperrt – Feld hat Werte in Tänzen",
   "@customFieldsTypeLocked": {
     "x-sourceSha256": "d2b590cb0b69e25a8461eae462920a372b2df4ecfa9aee3dc3cf1f57855509b3"
   },
@@ -11922,7 +11922,7 @@
   "@customFieldsChoicesLabel": {
     "x-sourceSha256": "2f75b64ac9163e816311e5c21589498f54c449f2da1d1436cb9ab2f10c160af5"
   },
-  "customFieldsChoiceInUseTooltip": "In Verwendung — kann nicht entfernt werden",
+  "customFieldsChoiceInUseTooltip": "In Verwendung – kann nicht entfernt werden",
   "@customFieldsChoiceInUseTooltip": {
     "x-sourceSha256": "d229c11e986f254b7c3fee963618458a2f2792c85db5930f7b73cf214edf8bca"
   },
@@ -11962,7 +11962,7 @@
   "@customFieldsSharingNoticeTitle": {
     "x-sourceSha256": "809665c936b4d5704b0f62203370969b74f9250e74ab322d91378def0e3c74a1"
   },
-  "customFieldsSharingNoticeBody": "Die Inhalte aller benutzerdefinierten Felder, die du erstellst, werden in deinen Sicherungen eingeschlossen. Wenn du deine Sammlung teilst, deaktiviere „Beim Teilen einschließen“ in den Einstellungen des Feldes, um es privat zu halten.",
+  "customFieldsSharingNoticeBody": "Die Inhalte aller benutzerdefinierten Felder, die du erstellst, sind in deinen Sicherungen enthalten. Wenn du deine Sammlung teilst, deaktiviere „Beim Teilen einschließen“ in den Einstellungen des Feldes, um es privat zu halten.",
   "@customFieldsSharingNoticeBody": {
     "x-sourceSha256": "5d0563d1a447693421b4d9aa9ed1fb112ad5e57cd39a7833fe0d808e0a5bf0ed"
   },
@@ -11986,7 +11986,7 @@
   "@dialectEditorSectionDancerSubs": {
     "x-sourceSha256": "5adb5c00d80a36a82faa673f1a007ad87ea4884cfb3f5ce8fc286993f46e7133"
   },
-  "dialectEditorSectionDiscouraged": "Abgeratene Begriffe",
+  "dialectEditorSectionDiscouraged": "Unerwünschte Begriffe",
   "@dialectEditorSectionDiscouraged": {
     "x-sourceSha256": "30b36b8e7d323ddb128c15104b4aab2bd1abcd5c2f4f8c30e37d25987612b5f3"
   },
@@ -12030,11 +12030,11 @@
   "@dialectEditorAddDancerTerm": {
     "x-sourceSha256": "c88a1e3744891a125da7c443a8da717724699c889a20696f3b223ffad0b4e9bd"
   },
-  "dialectEditorDiscouragedHelp": "Begriffe, die der Editor markiert (durchgestrichen) — nie blockiert.",
+  "dialectEditorDiscouragedHelp": "Begriffe, die der Editor markiert (durchgestrichen) – nie blockiert.",
   "@dialectEditorDiscouragedHelp": {
     "x-sourceSha256": "faae5c58d7b42bbb2f5b6b4035c6ba2dec10b836800090c12a9324e20c426652"
   },
-  "dialectEditorDiscouragedEmpty": "Keine abgeratenen Begriffe.",
+  "dialectEditorDiscouragedEmpty": "Keine unerwünschten Begriffe.",
   "@dialectEditorDiscouragedEmpty": {
     "x-sourceSha256": "4615689f77b3a6d9d700a7c77caabc6a6d90a718d0cf5bb20204928813164624"
   },
@@ -12082,7 +12082,7 @@
   "@recentlyDeletedTitle": {
     "x-sourceSha256": "90a0c00f7933cf773642af6df3532772ec03f3cda84545f9fd9e1e34a4ab5c1a"
   },
-  "recentlyDeletedLoadError": "Deine zuletzt gelöschten Elemente konnten nicht geladen werden. Es wurde nichts entfernt. Versuche es erneut.",
+  "recentlyDeletedLoadError": "Deine zuletzt gelöschten Einträge konnten nicht geladen werden. Es wurde nichts entfernt. Versuche es erneut.",
   "@recentlyDeletedLoadError": {
     "x-sourceSha256": "b5d4fab9123b668a0c3db174031ae9061586fafc2de6f28cafc24c6efa9c2141"
   },
@@ -12110,7 +12110,7 @@
   "@recentlyDeletedRestore": {
     "x-sourceSha256": "a76e13b9839270eb73ed11417f7d8acca55df0ad52065799361631d0fff74f27"
   },
-  "recentlyDeletedPurgeKept": "Aufbewahrt bis du es löschst",
+  "recentlyDeletedPurgeKept": "Aufbewahrt, bis du es löschst",
   "@recentlyDeletedPurgeKept": {
     "x-sourceSha256": "29d344f488fbcbdbbdc8e17d8d6358128afea550a4c66dd889dd374a6e0b5350"
   },
@@ -12150,7 +12150,7 @@
   "@recentlyDeletedEmptyProgramsRetention": {
     "x-sourceSha256": "d8d9e042cb37149061af9d04b38e8b6e285c14757a1a174797a6b03d7542dced"
   },
-  "recentlyDeletedRestoredDance": "„{title}“ in deine Sammlung wiederhergestellt.",
+  "recentlyDeletedRestoredDance": "„{title}“ in deiner Sammlung wiederhergestellt.",
   "@recentlyDeletedRestoredDance": {
     "x-sourceSha256": "b7467d8b6764d486c999497324bba06af62e12526512d34652493277c37c8d13"
   },
@@ -12234,7 +12234,7 @@
   "@venueEditorSharedNote": {
     "x-sourceSha256": "4d048ad644a9c5f9e11abdd572cd76096caa35733d56f6295aa43a866b42c407"
   },
-  "venueEditorPartialSyncHint": "Die Adress- und Kontaktfelder dieses Veranstaltungsorts unten bleiben auf diesem Gerät — die Gerätesynchronisierung überträgt sie nicht auf deine anderen Geräte, daher können sie dort leer sein. Das Notizfeld wird synchronisiert. Vermeide dort also Kontaktdaten, wenn du sie lieber privat auf diesem Gerät behalten möchtest.",
+  "venueEditorPartialSyncHint": "Die Adress- und Kontaktfelder dieses Veranstaltungsorts unten bleiben auf diesem Gerät – die Gerätesynchronisierung überträgt sie nicht auf deine anderen Geräte, daher können sie dort leer sein. Das Notizfeld wird synchronisiert. Vermeide dort also Kontaktdaten, wenn du sie lieber privat auf diesem Gerät behalten möchtest.",
   "@venueEditorPartialSyncHint": {
     "x-sourceSha256": "d52232511ecaada9223a7115219345b13a4fe2c368b92b48330d533d3f3efba0"
   },
@@ -12298,7 +12298,7 @@
   "@venueEditorTimeLabel": {
     "x-sourceSha256": "33b93476cf597a3330653b66a658983d892ac264b5d6029a2dc642b9b1f30870"
   },
-  "venueEditorScheduleLabel": "Zeitplan (z. B. „2. Samstage“)",
+  "venueEditorScheduleLabel": "Zeitplan (z. B. „2. Samstag im Monat“)",
   "@venueEditorScheduleLabel": {
     "x-sourceSha256": "c540fedb5755ab11738eefbf2c8b3ceb144b2a5f0393a60608890cab370565bf"
   },
@@ -12374,7 +12374,7 @@
   "@danceReimport": {
     "x-sourceSha256": "a421d81d5302fb71ab3107203740f95cda92b17f3b214b5b9016faa7fe81b31b"
   },
-  "danceReimportJson": "Caller’s Compendium JSON",
+  "danceReimportJson": "Caller's Compendium JSON",
   "@danceReimportJson": {
     "x-sourceSha256": "cde854fb2c1d68fad80d747b9c1a9898664a2f35cdec2676fcda80d90e440d15"
   },
@@ -12494,7 +12494,7 @@
   "@licenseNone": {
     "x-sourceSha256": "322fa1e6aa26b491809dbdc11fd2a6c4225e5d3b8f41d4bdbef87a467a686250"
   },
-  "publishedCollectionGrantorLabel": "Berechtigung von",
+  "publishedCollectionGrantorLabel": "Genehmigung von",
   "@publishedCollectionGrantorLabel": {
     "x-sourceSha256": "510289345d4366b26b2ad43e8b311a49ecac775285b11707841a8b1acd1a816b"
   },
@@ -12526,7 +12526,7 @@
   "@publishedCollectionNewerImported": {
     "x-sourceSha256": "e603ad144214c03c7ea4fb869baec235ecd5c3685942006ab5e970aa59cdd62c"
   },
-  "dialectEditorSectionMoveWordings": "Vorlagen für Bewegungsformulierungen",
+  "dialectEditorSectionMoveWordings": "Wortlautvorlagen",
   "@dialectEditorSectionMoveWordings": {
     "x-sourceSha256": "e776e219bd5c6c0c9a4c6e9dccb50dca6355b01218be78e525e72658db282512"
   },
@@ -12566,11 +12566,11 @@
   "@dialectEditorMoveWordingBranchOrdinary": {
     "x-sourceSha256": "f46f36f72dc634e236787d444cf10ee3c22280413e0cdeda3d3a8d7d1714f7fd"
   },
-  "dialectEditorMoveWordingBranchSingleFile": "Einzelne Reihe",
+  "dialectEditorMoveWordingBranchSingleFile": "Hintereinander",
   "@dialectEditorMoveWordingBranchSingleFile": {
     "x-sourceSha256": "c8bfd38b98637807f9121e7f44305b993c4d6119075b994d966654a79ed3d503"
   },
-  "dialectEditorAddMoveWording": "Vorlage für eine Bewegungsformulierung hinzufügen…",
+  "dialectEditorAddMoveWording": "Wortlautvorlage hinzufügen…",
   "@dialectEditorAddMoveWording": {
     "x-sourceSha256": "e79095cf90f43cdae1d4dc4078672c76da8aefc8de7b1bc10bb10444afeb2ffb"
   },
@@ -12582,11 +12582,11 @@
   "@dialectEditorMoveWordingSlots": {
     "x-sourceSha256": "f48b49339c2633613c708334bcf874efa16032e1559f864855dab5c873622810"
   },
-  "dialectEditorMoveWordingInvalid": "Diese Vorlage ist ungültig; daher wird die normale Formulierung verwendet.",
+  "dialectEditorMoveWordingInvalid": "Diese Vorlage ist ungültig; daher wird der normale Wortlaut verwendet.",
   "@dialectEditorMoveWordingInvalid": {
     "x-sourceSha256": "75208996f5a3de732968e35c2a456e07ae6ad7986a9e17efe461441f13108c86"
   },
-  "dialectEditorMoveWordingSaveError": "Behebe ungültige Vorlagen für Bewegungsformulierungen, bevor du speicherst: {figures}",
+  "dialectEditorMoveWordingSaveError": "Behebe ungültige Wortlautvorlagen, bevor du speicherst: {figures}",
   "@dialectEditorMoveWordingSaveError": {
     "x-sourceSha256": "bda0bd00f9f267ad6105147dd29294ce1122fb9708765a52d6dacd047c496675"
   },
@@ -12610,7 +12610,7 @@
   "@dialectEditorUserFigureNameSide": {
     "x-sourceSha256": "de620408b0e6908452dc3948cdce88f9be7cabc92f43575094b394f065024e3b"
   },
-  "dialectEditorUserFigureWordingUnknownSlots": "Deine Figur hat kein {slots}, daher wird sie mit ihrem eigenen Wortlaut gelesen, bis du sie entfernst.",
+  "dialectEditorUserFigureWordingUnknownSlots": "Deine Figur hat kein {slots}, daher wird sie mit ihrem eigenen Wortlaut gelesen, bis du diese Platzhalter entfernst.",
   "@dialectEditorUserFigureWordingUnknownSlots": {
     "x-sourceSha256": "de788db6fdbfc47a07c303c2fb01008d1a6f5b0e6a5f2f9ed81a178db331e8dd"
   },
@@ -12622,19 +12622,19 @@
   "@dialectEditorMoveWordingPreview": {
     "x-sourceSha256": "eb74dfe9699ddb9f3228db695dcb5912dfd5d282c1dee2a3fe95b33ae2eaa42b"
   },
-  "dialectEditorMoveWordingsReset": "Vorlagen für Bewegungsformulierungen zurücksetzen",
+  "dialectEditorMoveWordingsReset": "Wortlautvorlagen zurücksetzen",
   "@dialectEditorMoveWordingsReset": {
     "x-sourceSha256": "c1384a65483f73ab0f7a946327262497817cd12c9e9e84faf569ff9539d36737"
   },
-  "dialectEditorMoveWordingsResetTitle": "Vorlagen für Bewegungsformulierungen zurücksetzen?",
+  "dialectEditorMoveWordingsResetTitle": "Wortlautvorlagen zurücksetzen?",
   "@dialectEditorMoveWordingsResetTitle": {
     "x-sourceSha256": "7b136825007b4ff58697fa84f53a5d2bcbf85d79f6eccf1ec2a3c408805ec9e7"
   },
-  "dialectEditorMoveWordingsResetBody": "Alle benutzerdefinierten Vorlagen für Bewegungsformulierungen werden entfernt.",
+  "dialectEditorMoveWordingsResetBody": "Alle benutzerdefinierten Wortlautvorlagen werden entfernt.",
   "@dialectEditorMoveWordingsResetBody": {
     "x-sourceSha256": "03d74231c9dc3afc7814c1d6d2972dc46a4a82476e6eb785c568ec9366f9baa6"
   },
-  "dialectEditorMoveWordingConfirmTitle": "Unvollständige Formulierungsvorlagen speichern?",
+  "dialectEditorMoveWordingConfirmTitle": "Unvollständige Wortlautvorlagen speichern?",
   "@dialectEditorMoveWordingConfirmTitle": {
     "x-sourceSha256": "acf92e20c8a89719edfb58d0767e917e81bbee977fcfde70b83167f8e111d974"
   },
@@ -12646,7 +12646,7 @@
   "@settingsExperimentalShowCustomFiguresTitle": {
     "x-sourceSha256": "5678ffb9929561067862bd046b5b3a21f57923e2403c78826dece4b932e87462"
   },
-  "settingsExperimentalShowCustomFiguresSubtitle": "Lässt dich deine eigenen Figuren hinzufügen und bearbeiten, und bietet sie beim Bearbeiten eines Tanzes an. Das Glossar ist dafür nicht nötig. Ausschalten blendet sie aus, löscht sie aber nicht.",
+  "settingsExperimentalShowCustomFiguresSubtitle": "Lässt dich deine eigenen Figuren hinzufügen und bearbeiten und bietet sie beim Bearbeiten eines Tanzes an. Das Glossar ist dafür nicht nötig. Ausschalten blendet sie aus, löscht sie aber nicht.",
   "@settingsExperimentalShowCustomFiguresSubtitle": {
     "x-sourceSha256": "5ce2c57ca69de578c904a491d2536e64b58451a23db4430c7b18e72b81aee958"
   },
@@ -12838,7 +12838,7 @@
   "@compoundEditorFigures": {
     "x-sourceSha256": "f2f410e7009e9a31dcc7c971e662285f4071150ef1e211f76e838efb35082d1e"
   },
-  "compoundEditorFiguresHelp": "Die Figuren, zu denen sie beim Speichern eines Tanzes wird, in Reihenfolge.",
+  "compoundEditorFiguresHelp": "Die Figuren, zu denen sie beim Speichern eines Tanzes wird, der Reihe nach.",
   "@compoundEditorFiguresHelp": {
     "x-sourceSha256": "98b04d72d69262255e1c4f6ee4a0c31c54341b893336a7b3d771728d3278d0dc"
   },
@@ -12890,7 +12890,7 @@
   "@compoundEditorNameTakenHidden": {
     "x-sourceSha256": "c459d9a38e24676aa7579bd96e1af3e42fd301308a72b2b41debb524afdb5740"
   },
-  "compoundEditorNameTakenHiddenTerm": "„{name}“ ist bereits der Name eines deiner eigenen Begriffe. Diese stehen im Glossar, solange Glossar anzeigen eingeschaltet ist. Wähle einen anderen Namen.",
+  "compoundEditorNameTakenHiddenTerm": "„{name}“ ist bereits der Name eines deiner eigenen Begriffe. Diese stehen im Glossar, solange „Glossar anzeigen“ eingeschaltet ist. Wähle einen anderen Namen.",
   "@compoundEditorNameTakenHiddenTerm": {
     "x-sourceSha256": "3fe7add0ffbae2797ecfc53705f2ab841319b6295e897821110d12b9f678bcaa"
   },
@@ -12942,11 +12942,11 @@
   "@glossaryEntryKindHeading": {
     "x-sourceSha256": "1f36becc3aa7c8a8893bc0688d52b8bef91dae5528528706003bc4f45e409f96"
   },
-  "glossaryEntryKindHelp": "Eine Kombination wird beim Speichern eines Tanzes zu eingebauten Figuren. Eine neue Figur bleibt eine eigene Figur, mit deinem eigenen Wortlaut. Ein Begriff ist ein Wort, das du selbst definierst, ohne Figur; du kannst ihm später eine geben.",
+  "glossaryEntryKindHelp": "Eine Kombination wird beim Speichern eines Tanzes zu eingebauten Figuren. Eine neue Figur bleibt eine einzelne Figur, mit deinem eigenen Wortlaut. Ein Begriff ist ein Wort, das du selbst definierst, ohne Figur; du kannst ihm später eine geben.",
   "@glossaryEntryKindHelp": {
     "x-sourceSha256": "15b0b15d966bd8e76d6b6c189c7c7f944e5d5957ebc837d1da8914d608015536"
   },
-  "glossaryEntryKindHelpFiguresOnly": "Eine Kombination wird beim Speichern eines Tanzes zu eingebauten Figuren. Eine neue Figur bleibt eine eigene Figur, mit deinem eigenen Wortlaut.",
+  "glossaryEntryKindHelpFiguresOnly": "Eine Kombination wird beim Speichern eines Tanzes zu eingebauten Figuren. Eine neue Figur bleibt eine einzelne Figur, mit deinem eigenen Wortlaut.",
   "@glossaryEntryKindHelpFiguresOnly": {
     "x-sourceSha256": "88207860515a937eaa3a035c86ca465d2bed902bfad7e051fec78ff656096f5f"
   },
@@ -12982,7 +12982,7 @@
   "@glossaryEntryFormLabel": {
     "x-sourceSha256": "29c681cc37b84d4e1262914451b1a7639a18d34339ac92da8a1cdc4dbd0b222f"
   },
-  "glossaryEntryFormHelper": "Die Art von Tanz, für die sie gedacht ist.",
+  "glossaryEntryFormHelper": "Die Art von Tanz, für die der Eintrag gedacht ist.",
   "@glossaryEntryFormHelper": {
     "x-sourceSha256": "2646baa33c159895818c5bded921dde99cdfe4aa6aa02dd21d3a5f21c17733ff"
   },
@@ -13446,7 +13446,7 @@
   "@settingsCallingCardsLayoutTitle": {
     "x-sourceSha256": "f6853e95b79e5fd186406c0fd065c7e8b5b535f9973e9a42ef7d08a4d7e2b61e"
   },
-  "settingsCallingCardsLayoutSubtitle": "Wählen, was auf jede Karte kommt, und wohin.",
+  "settingsCallingCardsLayoutSubtitle": "Wähle, was auf jede Karte kommt und wohin.",
   "@settingsCallingCardsLayoutSubtitle": {
     "x-sourceSha256": "8fbeda7fcac48111058462d6ffe14f43b8dba14e528fa8e5c8e2a90afaff2a9d"
   },
@@ -13582,7 +13582,7 @@
   "@callingCardHelpBlockMeta": {
     "x-sourceSha256": "1928a9d33c4ba8624ec07f3fca1ea6e98c0a289f9874f6f63a0307d616555f75"
   },
-  "callingCardHelpBlockMusic": "Taktart und Tonart der Melodie sowie die Barnes-Angabe in einer Zeile.",
+  "callingCardHelpBlockMusic": "Taktart und Tonart der Melodie sowie der Barnes-Verweis in einer Zeile.",
   "@callingCardHelpBlockMusic": {
     "x-sourceSha256": "f4aa25ebd36e9bd35718ab99ebb5fca1119d764965c467a703d6a0a05b1afb6d"
   },
@@ -13594,7 +13594,7 @@
   "@callingCardHelpBlockNotes": {
     "x-sourceSha256": "37ea466016ef613f0827b3dd1e47e5fa54069d83912a2b25cf5e0045c9683e14"
   },
-  "callingCardHelpBlockWalkthrough": "Der Walkthrough.",
+  "callingCardHelpBlockWalkthrough": "Der Ablauf.",
   "@callingCardHelpBlockWalkthrough": {
     "x-sourceSha256": "5e241bc691e735c43329130cd0155c38ca3ff17c61d7deecde4153184972f32c"
   },
@@ -13614,7 +13614,7 @@
   "@callingCardHelpBlockProgram": {
     "x-sourceSha256": "60b8c9c27cbc17a9b41c7b62e7b46407ea436e08c755aff12467f938fba2a608"
   },
-  "callingCardHelpBlockNumber": "Die Stelle des Tanzes im Programm (1, 2, 3 oder Alternativ), wenn du ein Programm druckst.",
+  "callingCardHelpBlockNumber": "Die Stelle des Tanzes im Programm (1, 2, 3 oder Alternative), wenn du ein Programm druckst.",
   "@callingCardHelpBlockNumber": {
     "x-sourceSha256": "8f8f656b53ee8af05379e0c2966cabb28198177f25470c53a05b5605be8d15c6"
   },
@@ -13642,7 +13642,7 @@
   "@callingCardHelpOptionStyle": {
     "x-sourceSha256": "e458e391df6b3154c1e9c6229c151ed53213ac8bbc38de0d485d361ab318e432"
   },
-  "callingCardHelpOptionAlign": "Wo der Text in seinem Platz steht.",
+  "callingCardHelpOptionAlign": "Wo der Text in seinem Bereich steht.",
   "@callingCardHelpOptionAlign": {
     "x-sourceSha256": "448a1ef1ccf77370305f5d6604c8ced1682f781cc2250469325dbfd2e31f7f41"
   },
@@ -13902,7 +13902,7 @@
   "@suggestionFactorMatrixVarietyTitle": {
     "x-sourceSha256": "88d5967f0dfdfd8d240e4ea431c9442c4225f500e117e0f8585d546523ada039"
   },
-  "suggestionFactorMatrixVarietyHelp": "Bevorzugt Tänze mit Figuren, die das Programm noch nicht verwendet. Meidet Figuren auf denselben Schlägen wie im Tanz davor.",
+  "suggestionFactorMatrixVarietyHelp": "Bevorzugt Tänze mit Bewegungen, die das Programm noch nicht verwendet. Meidet Bewegungen auf denselben Schlägen wie im Tanz davor.",
   "@suggestionFactorMatrixVarietyHelp": {
     "x-sourceSha256": "d24a8fb5e03bc9371ce6c64750efafeb8b4c1b66e8c6502c5d6fc0e182c0c130"
   },
@@ -13922,7 +13922,7 @@
   "@suggestionFactorDifficultyCurveHelp": {
     "x-sourceSha256": "8a9942835d3a0e09b9c5078cdd6b82aec808c295d8de61f82ce70adee0ca0c94"
   },
-  "suggestionFactorVenueRecencyTitle": "Kürzlich an diesem Veranstaltungsort",
+  "suggestionFactorVenueRecencyTitle": "Kürzlich an diesem Veranstaltungsort gecallt",
   "@suggestionFactorVenueRecencyTitle": {
     "x-sourceSha256": "695ce122f13868364f32404dc8bf658286a18a8168914591881880a5b45cfc88"
   },
@@ -13974,7 +13974,7 @@
   "@collectionSortSuggested": {
     "x-sourceSha256": "93b63bab4c3a28d73a8bb83bcdfdcc5f6ddecfc8fc702296ca159d94c5dc6e53"
   },
-  "suggestionReasonNewMoves": "{count, plural, =1{Eine neue Figur für heute Abend} other{{count} neue Figuren für heute Abend}}",
+  "suggestionReasonNewMoves": "{count, plural, =1{Eine neue Bewegung für heute Abend} other{{count} neue Bewegungen für heute Abend}}",
   "@suggestionReasonNewMoves": {
     "x-sourceSha256": "d30adb9fb62f77dd9b437bb8e74f8c330309adb5b6c666d05fe8dd072badb774"
   },
@@ -14038,7 +14038,7 @@
   "@suggestionReasonNeverCalledHere": {
     "x-sourceSha256": "6e54fa550b125ed9913ef8406f6d1336d4f2053ec4c82061cc7975d9b1d3e797"
   },
-  "suggestionReasonVenueSkipped": "Kürzlich an diesem Veranstaltungsort: übersprungen, weil das Programm keinen Veranstaltungsort hat",
+  "suggestionReasonVenueSkipped": "Kürzlich an diesem Veranstaltungsort gecallt: übersprungen, weil das Programm keinen Veranstaltungsort hat",
   "@suggestionReasonVenueSkipped": {
     "x-sourceSha256": "6318d52f775093d02881f6acbfdacc1261194ea878aaa6cc88e635ca2fb9273b"
   },
@@ -14138,7 +14138,7 @@
   "@exportCalendarShowPast": {
     "x-sourceSha256": "3f94290ca9527673e8b23273869540e2a57224cd8ada68cf042e53b1b6fca0ee"
   },
-  "exportCalendarNoUpcoming": "Keine kommenden Programme zum Auflisten. Archivierte Programme werden hier nicht aufgeführt. Schalte „Vergangene Programme anzeigen“ ein, um ein früheres auszuwählen.",
+  "exportCalendarNoUpcoming": "Keine kommenden Programme zum Auflisten. Archivierte Programme werden hier nicht aufgelistet. Schalte „Vergangene Programme anzeigen“ ein, um ein früheres auszuwählen.",
   "@exportCalendarNoUpcoming": {
     "x-sourceSha256": "1a64efc53cf4aa10bbb236edb8b21869c2a8333d70f3eea80aaf32162bbe53e0"
   },
@@ -14542,7 +14542,7 @@
   "@exportProgramsCsvIncludePay": {
     "x-sourceSha256": "52c0f4e53063124de4554b3cef8e69f318c9fc416752bfb976e8d34e3d4dc345"
   },
-  "exportProgramsCsvPayRecorded": "{count, plural, =0{Kein Programm in der Datei hat eine Gage eingetragen.} =1{1 Programm hat eine Gage eingetragen.} other{{count} Programme haben eine Gage eingetragen.}}",
+  "exportProgramsCsvPayRecorded": "{count, plural, =0{Bei keinem Programm in der Datei ist eine Gage eingetragen.} =1{Bei 1 Programm ist eine Gage eingetragen.} other{Bei {count} Programmen ist eine Gage eingetragen.}}",
   "@exportProgramsCsvPayRecorded": {
     "x-sourceSha256": "e2de1591684ab0c5beb4466ed05a9e41b5080da1119813a4d622171b92fc54d9"
   },
@@ -14630,7 +14630,7 @@
   "@performSwapMoreFilters": {
     "x-sourceSha256": "b1ab49a6fedc4d334a37dc3da5bfe172ab72d0944e4e51f316d11a2a75b99fc7"
   },
-  "performSwapKeepInPanels": "Die übrigen Beibehalten-Optionen stehen jetzt unter Filter und Erweitert.",
+  "performSwapKeepInPanels": "Die übrigen Beibehalten-Optionen stehen jetzt unter „Filter“ und „Erweitert“.",
   "@performSwapKeepInPanels": {
     "x-sourceSha256": "ecfe9dad2d04adad8177df3a3be5ef6e6be3dd59020276ddbb201fedbd81fa75"
   },
@@ -14706,11 +14706,11 @@
   "@repertoireTypeLabel": {
     "x-sourceSha256": "2c004974318a3075ebadbd65e39bd0efc9bd6b1eee3f8a9c679d5c669b326ce0"
   },
-  "repertoireTypeAll": "Alle Arten",
+  "repertoireTypeAll": "Alle Typen",
   "@repertoireTypeAll": {
     "x-sourceSha256": "f10988e79e8d9a49f45a71ecf3f4ebe143a96eb9d83272156ab54101b3777046"
   },
-  "repertoireSummary": "Mal gecallt in diesem Zeitraum: {calls}. Gecallte Tänze: {called} von {total}.",
+  "repertoireSummary": "In diesem Zeitraum gecallt: {calls}-mal. Gecallte Tänze: {called} von {total}.",
   "@repertoireSummary": {
     "x-sourceSha256": "4a7cbbf7c87e3bc46500abc1affb3190fd2f410e54fa5e6c41b9b31665ea822f"
   },
@@ -14842,7 +14842,7 @@
   "@settingsExperimentalShowRepertoireSubtitle": {
     "x-sourceSha256": "f537bb665c51db4ea2f7bebe359ced80907a25a71ab9fee34cf7c48159b6e946"
   },
-  "importSourceLabelCsv": "Deine eigene Tabelle (CSV)",
+  "importSourceLabelCsv": "deiner eigenen Tabelle (CSV)",
   "@importSourceLabelCsv": {
     "x-sourceSha256": "9da38651a5a702664efb34eceb35b14d12b6934834c6b3d30162dcc1a8c20a96"
   },
@@ -14850,11 +14850,11 @@
   "@importCsvPickFile": {
     "x-sourceSha256": "3bb43e45815cd926a5fdc5fc234a382e7ca35f88ece0d4f9d4ea4abf1a867690"
   },
-  "importSourceLabelTextDocument": "Deine eigene Text- oder Markdown-Datei",
+  "importSourceLabelTextDocument": "deiner eigenen Text- oder Markdown-Datei",
   "@importSourceLabelTextDocument": {
     "x-sourceSha256": "b82e1c3bc4a3756645ff8d0db9a4fc78dc203aee7daa42b21ef3de1476a7a06a"
   },
-  "importTextHint": "Wähle eine .txt- oder .md-Datei. Beginne jeden Tanz mit einer Überschrift (## Title) oder mit seinem Titel nach einer Leerzeile. Schreibe Angaben in „Label: value“-Zeilen (Formation: Improper) und eine Figur pro Zeile (A1 (8) Neighbor swing).",
+  "importTextHint": "Wähle eine .txt- oder .md-Datei. Beginne jeden Tanz mit einer Überschrift (## Title) oder mit seinem Titel nach einer Leerzeile. Schreibe Angaben in „Bezeichnung: Wert“-Zeilen (Formation: Improper) und eine Figur pro Zeile (A1 (8) Neighbor swing).",
   "@importTextHint": {
     "x-sourceSha256": "d179b5ab74145d2de4bfe01f731e2c4e284b6a18d318ca80c1b34b338f68740a"
   },
@@ -14954,7 +14954,7 @@
   "@importCsvTargetNewField": {
     "x-sourceSha256": "569155455b946e4dc1eba8e3f5d45cb8667f7bcd2e1429545770340d08f3296d"
   },
-  "importCsvTargetExistingField": "Eigenes Feld: {name}",
+  "importCsvTargetExistingField": "Benutzerdefiniertes Feld: {name}",
   "@importCsvTargetExistingField": {
     "x-sourceSha256": "ccca5cc4ed6d5700d62324937469253825ff3c52ebc51b9430afb5135790b05b"
   },
@@ -15202,7 +15202,7 @@
   "@savedSearchWindowCalled": {
     "x-sourceSha256": "8d8eeb142c430ef9c1b2d4902074b3f1c3f5ab9cb5882f557d51df9d866573d2"
   },
-  "savedSearchWindowInert": "{count, plural, =1{Gespeicherter Zeitraum im Anrufverlauf: der letzte Monat} other{Gespeicherter Zeitraum im Anrufverlauf: die letzten {count} Monate}}",
+  "savedSearchWindowInert": "{count, plural, =1{Gespeicherter Zeitraum im Calling-Verlauf: der letzte Monat} other{Gespeicherter Zeitraum im Calling-Verlauf: die letzten {count} Monate}}",
   "@savedSearchWindowInert": {
     "x-sourceSha256": "c2f2d0219a330f1ffd99a268d8de8b05f42768d9ecd8aeb4f094d3e219d5a11d"
   },
@@ -15266,11 +15266,11 @@
   "@savedSearchNoticeClose": {
     "x-sourceSha256": "48a4eccdf1100a36491fef33df9c8db691358cec7e6ce67c5a0b1a6e19d80b92"
   },
-  "savedSearchMissingTag": "Der Tag {name}, der gelöscht wurde",
+  "savedSearchMissingTag": "Das Tag {name}, das gelöscht wurde",
   "@savedSearchMissingTag": {
     "x-sourceSha256": "088c7551d733b5540d0ac148876709fbe5ccaddeee6eb132706fdc8914095747"
   },
-  "savedSearchMissingTagUnnamed": "Ein Tag, der gelöscht wurde",
+  "savedSearchMissingTagUnnamed": "Ein Tag, das gelöscht wurde",
   "@savedSearchMissingTagUnnamed": {
     "x-sourceSha256": "7b4393c62ef2d67a12d2fc529a46ea9c245e0fbfb03c07d16b88672f72b12567"
   },
@@ -15390,7 +15390,7 @@
   "@settingsEventRulesCheckPerformSwapTitle": {
     "x-sourceSha256": "ade46fc57816e47da968e7d781bfeaa2c649ab62490f62c8777552e84b622956"
   },
-  "settingsEventRulesCheckPerformSwapSubtitle": "Wenn du im Perform-Modus einen Tanz tauschst, wird jeder Tanz markiert, der eine der Regeln des Programms brechen würde, und zuletzt aufgeführt. Nichts wird ausgelassen.",
+  "settingsEventRulesCheckPerformSwapSubtitle": "Wenn du im Perform-Modus einen Tanz tauschst, wird jeder Tanz markiert, der eine der Regeln des Programms verletzen würde, und ans Ende der Liste gestellt. Nichts wird ausgelassen.",
   "@settingsEventRulesCheckPerformSwapSubtitle": {
     "x-sourceSha256": "9d3ee1b97146a4b815f50022cf19bd18ea8688d004455c03e335d2cd92602343"
   },
@@ -15406,7 +15406,7 @@
   "@eventRulesEmptyTitle": {
     "x-sourceSha256": "d29cf782366d138c1caa5421be061a9bd8a9d6607c3a6b8ca9f0d5ea986e5db8"
   },
-  "eventRulesEmptyBody": "Eine Regel verwendet eine deiner gespeicherten Suchen, um zu sagen, welche Tänze sie meint. Wähle Neue Regel…, um eine hinzuzufügen.",
+  "eventRulesEmptyBody": "Eine Regel verwendet eine deiner gespeicherten Suchen, um zu sagen, welche Tänze sie meint. Wähle „Neue Regel…“, um eine hinzuzufügen.",
   "@eventRulesEmptyBody": {
     "x-sourceSha256": "c8c922348a950f211fff1f9082d6c080d9a9177e9b4aafdba21b09fdf4025650"
   },
@@ -15526,7 +15526,7 @@
   "@eventRulesOrderManual": {
     "x-sourceSha256": "94ae00f8fb08f5c7decfdc9c3bce35030178a8eb3999cc9bc93274b7c64cfffb"
   },
-  "eventRulesOrderManualSubtitle": "Die Regelauswahl zeigt deine Regeln in der Reihenfolge, die du ihnen unter Regeln verwalten gegeben hast.",
+  "eventRulesOrderManualSubtitle": "Die Regelauswahl zeigt deine Regeln in der Reihenfolge, die du ihnen unter „Regeln verwalten“ gegeben hast.",
   "@eventRulesOrderManualSubtitle": {
     "x-sourceSha256": "18b81226dfdf90d61654f8ac8c88bcd90ced23af0334bd3e00515a5a2c92c827"
   },
@@ -15534,7 +15534,7 @@
   "@eventRulesOrderMostUsed": {
     "x-sourceSha256": "d3365a6d0d4789d6c13da5d3219bde6bc4e71ce0a52cc07a3810235e70610a19"
   },
-  "eventRulesOrderMostUsedSubtitle": "Die Regelauswahl zeigt zuerst die Regeln, die deine Programme am häufigsten verwenden; Programme unter Zuletzt gelöscht zählen nicht.",
+  "eventRulesOrderMostUsedSubtitle": "Die Regelauswahl zeigt zuerst die Regeln, die deine Programme am häufigsten verwenden; Programme unter „Zuletzt gelöscht“ zählen nicht.",
   "@eventRulesOrderMostUsedSubtitle": {
     "x-sourceSha256": "408d26442398abcb048bd4b64fddf1a47983d0aee1596009349ceb0153a30a8e"
   },
@@ -15682,7 +15682,7 @@
   "@programsSlotRuleMarkerAlternateSemantic": {
     "x-sourceSha256": "255b3c7c450d5eaf9d96688258f0e69616c5a0cf9f12d3edb5ef7093f94f4909"
   },
-  "savedSearchInUseRulesOff": "Abendregeln sind ausgeschaltet, aber mit Regeln verwalten kannst du deine Regeln jetzt ändern. Um Programme anhand deiner Regeln zu prüfen, schalte „Programme anhand deiner Regeln prüfen“ unter Einstellungen ▸ Experimentell ▸ Abendregeln ein.",
+  "savedSearchInUseRulesOff": "Abendregeln sind ausgeschaltet, aber mit „Regeln verwalten“ kannst du deine Regeln jetzt ändern. Um Programme anhand deiner Regeln zu prüfen, schalte „Programme anhand deiner Regeln prüfen“ unter Einstellungen ▸ Experimentell ▸ Abendregeln ein.",
   "@savedSearchInUseRulesOff": {
     "x-sourceSha256": "c4899dbdd0fc6556f1aff8895c4ea8e010c66d6e41e9241cfb19973686be077e"
   },
@@ -15706,7 +15706,7 @@
   "@programTemplateSlotRuleNotSavedSearchGone": {
     "x-sourceSha256": "6688d691e5716697612548cfe5d8de2887a3591418f7183f21ad7828ed53a456"
   },
-  "programTemplateRulesHelp": "Wird jedem neuen Programm hinzugefügt, das aus dieser Vorlage erstellt wird.",
+  "programTemplateRulesHelp": "Werden jedem neuen Programm hinzugefügt, das aus dieser Vorlage erstellt wird.",
   "@programTemplateRulesHelp": {
     "x-sourceSha256": "78e5f1977f7429c49733b64700a138e80d30c89e72165c0fccd44fa4de0a6bf2"
   },
@@ -15990,11 +15990,11 @@
   "@danceCheckCannotCheckYet": {
     "x-sourceSha256": "2b832690af5557274e7c7401d89f0186cc956a35be0f85580f5496c517fd1345"
   },
-  "danceCheckWorksBody": "Jede Figur lässt sich von dort tanzen, wo die Tanzenden stehen, und die Reihe progressiert so, wie der Tanz es angibt.",
+  "danceCheckWorksBody": "Jede Figur lässt sich von dort tanzen, wo die Tanzenden stehen, und das Set progressiert so, wie der Tanz es angibt.",
   "@danceCheckWorksBody": {
     "x-sourceSha256": "7f583a2b11a62ee7d849223f0b2164a80d16de10a775167d967a12a0682c4741"
   },
-  "danceCheckWorksIfProgressionAssumedBody": "Jede Figur lässt sich tanzen, und die Reihe progressiert, wenn der Tanz dort progressiert, wo die Prüfung es angenommen hat.",
+  "danceCheckWorksIfProgressionAssumedBody": "Jede Figur lässt sich tanzen, und das Set progressiert, wenn der Tanz dort progressiert, wo die Prüfung es angenommen hat.",
   "@danceCheckWorksIfProgressionAssumedBody": {
     "x-sourceSha256": "331e7f6c5b5729d34fcdfe89648a792144e43d2a0b3e2243374b808511904f8c"
   },
@@ -16038,7 +16038,7 @@
   "@danceCheckUnreadableBody": {
     "x-sourceSha256": "424c3554a38145d632e09b7f22405be6cba0ed4d6e702b1ed2388fdd1a5f435b"
   },
-  "danceCheckInternalErrorBody": "Bei der Prüfung ist mit diesem Tanz ein eigener Fehler aufgetreten.",
+  "danceCheckInternalErrorBody": "Bei diesem Tanz ist in der Prüfung selbst ein Fehler aufgetreten.",
   "@danceCheckInternalErrorBody": {
     "x-sourceSha256": "b98425486a7a67ef0c6f5171f3626799e877b1eabdf209680e33d20a31a36af2"
   },
@@ -16062,7 +16062,7 @@
   "@settingsExperimentalCheckChoreographyTitle": {
     "x-sourceSha256": "7d02f6bd189fc985cf6179e91691ce8e1492c2bea9e940bbc815f244fb879a3d"
   },
-  "settingsExperimentalCheckChoreographySubtitle": "Zeigt in den Details eines Contra-Tanzes und im Editor, ob sich seine Figuren der Reihe nach tanzen lassen und die Reihe progressiert. Was die Prüfung meldet, kann eine Lücke der Prüfung sein, nicht des Tanzes.",
+  "settingsExperimentalCheckChoreographySubtitle": "Zeigt in den Details eines Contra-Tanzes und im Editor, ob sich seine Figuren der Reihe nach tanzen lassen und das Set progressiert. Was die Prüfung meldet, kann eine Lücke der Prüfung sein, nicht des Tanzes.",
   "@settingsExperimentalCheckChoreographySubtitle": {
     "x-sourceSha256": "442df77d9600f6c97cf021d69889bbc6661a337856b34276a122a32e62f50504"
   },

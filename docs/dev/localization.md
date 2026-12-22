@@ -646,6 +646,11 @@ translation must not use the word the language retired. When a translation
 trips it, use the word it names; if the old word is right in that string,
 narrow the rule rather than allow-listing the key silently.
 
+What German-speaking contra, English country and square dance groups call
+roles, figures and the parts of an evening, with the pages it was read from, is
+in [docs/research/german-dance-terms.md](../research/german-dance-terms.md).
+Check a German dance term against it before changing one.
+
 ## Text the code puts together
 
 A break slot is stored as the English token `Break`
