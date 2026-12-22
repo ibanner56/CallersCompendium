@@ -1416,7 +1416,7 @@ through §8.5.8's retry.
 | **Duple Improper** (our standard start) | 1s face down & normalize (Lark c4, Robin c0); 2s face up & normalize (Lark c0, Robin c4). Larks and Robins alternate down each line. | **Active** |
 | **Duple Proper** | All Larks in c0, all Robins in c4. The 2s face up and stand as in Duple Improper; the 1s face down **crossed** (Lark c0), so a swing that normalizes them leaves them improper *(user-ruled 2026-11-24: "the dance is proper. The ones do end improper after they swing")*. The 1s facing down is the *agent's call*: on the Caller's Box corpus, facing them up instead changes no outcome (end-state equality compares cells, not facing). A couple changing over to #1 at the top turns down standing crossed the same way, since nobody crosses the set at the top of a proper set. Same hands fours, numbering and travel as Duple Improper. | **Active** |
 | **Becket CW** / **Becket CCW** (two separate formations) | DI circled **left one place** — **partners share a column**, both lines facing **across (in)**. c4 = 1s line, c0 = 2s line. Direction sets progression sense (§10.6). Tracked as two formations for now (only two directions exist); easy to unify later. | **Active** |
-| **Indecent Becket CW** / **Indecent Becket CCW** (two more formations) | The Becket start with each couple's Lark and Robin **in each other's places**: every couple keeps its line, rows and facing and stands **crossed**, Robin on the Lark's left: `[[R2-B,0,0,0,L1-A],[L2-B,0,0,0,R1-A]]` *(Hudson, 2026-12-22, on Caller's Box records whose formation detail reads "Indecent becket": read it strictly)*. A swing leaves its couple normalized, as in any formation, so the dance's own figures are what bring each couple back to this start. A couple changing over at **either** end stands crossed too (§10.2; *agent's call*). Same hands fours, numbering, travel and progression sense as the plain Becket of the same direction (§10.6). The core shapes have no name for it: the Caller's Box bridge reads the word "Indecent" from a Becket's free-text formation detail (`rubricFormationKey`; reading it there is the *agent's call*), for an imported and a stored dance alike, and does **not** try the plain Becket start as well, so a record that compiles only from the plain start fails. | **Active** |
+| **Indecent Becket CW** / **Indecent Becket CCW** (two more formations) | The Becket start with each couple's Lark and Robin **in each other's places**: every couple keeps its line, rows and facing and stands **crossed**, Robin on the Lark's left: `[[R2-B,0,0,0,L1-A],[L2-B,0,0,0,R1-A]]` *(Hudson, 2026-12-22, on Caller's Box records whose formation detail reads "Indecent becket": read it strictly)*. A swing leaves its couple normalized, as in any formation, so the dance's own figures are what bring each couple back to this start. A couple changing over at **either** end stands crossed too, and comes back into its new line crossed (§10.2, §10.6; *agent's call*). Same hands fours, numbering, travel and progression sense as the plain Becket of the same direction (§10.6). The core shapes have no name for it: the Caller's Box bridge reads the word "Indecent" from a Becket's free-text formation detail (`rubricFormationKey`; reading it there is the *agent's call*), for an imported and a stored dance alike, and does **not** try the plain Becket start as well, so a record that compiles only from the plain start fails; nor is it stapled into a line of four (§10.10). | **Active** |
 | **Indecent** | Duple Improper with every couple on the other side: the **1s proper**, the **2s improper** *(Hudson's note on Circular Logic, 2026-11-25)*: `[[L1-A,0,0,0,R1-A],[R2-B,0,0,0,L2-B]]`. Each couple keeps its DI facing (1s face down, 2s face up) and so stands **crossed**, Lark on the right; a swing that normalizes a couple leaves it as in Duple Improper. The facings are the *agent's call*. A couple changing over at **either** end stands crossed as that number's start does (§10.2). Same hands fours, numbering and travel as Duple Improper. Caller's Box "Duple Minor - Indecent". | **Active** |
 | **Progressed Improper** | Duple Improper with the **1s below the 2s** in each hands four *(user-ruled 2026-11-24)*: `[[L2-B,0,0,0,R2-B],[R1-A,0,0,0,L1-A]]`. Each couple keeps its DI side and facing (2s face up, 1s face down), which the normalization rule gives for that matrix *(agent's call; on the Caller's Box corpus, facing every couple the other way changes no outcome)*. Same hands fours, numbering and travel as Duple Improper. | **Active** |
 | **Reverse Progression Improper** | The Duple Improper matrix with the progression sense reversed: the **1s travel up** and the **2s down**, so couple B and the next hands four's couple C are **next neighbours** *(Hudson's note on Galena, 2026-12-05: "This is marked as reverse progression improper - that means B and C are next neighbors")*. A couple changing over at either end stands **crossed**, Lark on the right, as in Indecent ("Couples wait out on the ends Indecent, with the lark on the right and the robin on the left"), and takes **#2 at the top and #1 at the bottom**, since the couple that runs off the top is a 1 and comes back down. The Duple Improper start matrix, reading "next neighbours" as the 1s travelling up, and the end numbers are the *agent's calls* from that ruling. The oracle's second round is §10.3.2's note. Same hands fours as Duple Improper. Caller's Box "Duple Minor - Reverse progression improper". | **Active** |
@@ -1471,8 +1471,14 @@ When the flagged progression executes, the **couple** currently collected into t
    it does in a **Reverse Progression Improper** set *(Hudson's note on Galena, 2026-12-05)*
    (`topEndCrossed`, `bottomEndCrossed`; agent's call, from Hudson's 2026-11-25 start). So it
    does in an **Indecent Becket** set (§9): a couple that walks round the end of its line into
-   the end row keeps the Robin on the Lark's left, as it stood in the line *(agent's call; on
-   the Caller's Box corpus, standing it normalized instead changes no outcome)*.
+   the end row keeps the Robin on the Lark's left, as it stood in the line *(agent's call)*.
+   The same two getters place a waiting couple that swings on a distance swing (`taxonomy.md`,
+   `swing`) and a couple a Becket weave sends out (§8.5.14), so in an Indecent Becket those
+   stand crossed too. Measured on the 22 Caller's Box records that reach the compiler with
+   this start: standing the end couple normalized instead changes no outcome, and spares
+   Pleasure Before Business (19884) the two end trades (§10.7) it otherwise makes before its
+   N1 swing; but a dance of nothing but slides and whole circles that progresses twice then
+   brings a couple back into its line normalized, which no figure it danced accounts for.
 
 All **interior** rows are left **unchanged** by the progression step itself.
 
@@ -1903,6 +1909,10 @@ single/double reference states):**
   end-normalization (top → face down, Lark c4 / Robin c0; bottom → face up, Lark c0 /
   Robin c4). It then re-enters on the **opposite line**, where that number is the line's
   number (a 1 travels down c4; a 2 travels up c0 — reversed for CCW).
+- In an **Indecent Becket** (§9) the couple stands **crossed** throughout: across the end row
+  (top → face down, Lark c0 / Robin c4; bottom → face up, Lark c4 / Robin c0, §10.2), and
+  crossed again on the line it re-enters, as every couple of that formation stands in its
+  line *(agent's call)*.
 
 This makes the two lines **counter-shift** past each other; the couple leaving one line's end
 crosses to the other line. h4 grouping after a Becket progression follows the same
@@ -1920,9 +1930,20 @@ number-derived rule as §10.3.
   — mirror: A→top (1s→2s), D→bottom (2s→1s); B↓, C↑ form the active h4.
 - **CCW + Double:** `[[L2-A,0,0,0,R1-C],[R2-A,0,0,0,L1-C],[L2-B,0,0,0,R1-D],[R2-B,0,0,0,L1-D]]`.
 
+**Worked reference — Indecent Becket start**
+`[[R2-B,0,0,0,L1-A],[L2-B,0,0,0,R1-A],[R2-D,0,0,0,L1-C],[L2-D,0,0,0,R1-C]]`
+(the same couples in the same cells as above, each couple's Lark and Robin exchanged, and so
+are they in every state below)
+
+- **CW + Single:** `[[L1-B,0,0,0,R1-B],[R2-D,0,0,0,L1-A],[L2-D,0,0,0,R1-A],[R2-C,0,0,0,L2-C]]`.
+- **CW + Double:** `[[R2-D,0,0,0,L1-B],[L2-D,0,0,0,R1-B],[R2-C,0,0,0,L1-A],[L2-C,0,0,0,R1-A]]`.
+- **CCW + Single:** `[[L2-A,0,0,0,R2-A],[R2-B,0,0,0,L1-C],[L2-B,0,0,0,R1-C],[R1-D,0,0,0,L1-D]]`.
+- **CCW + Double:** `[[R2-A,0,0,0,L1-C],[L2-A,0,0,0,R1-C],[R2-B,0,0,0,L1-D],[L2-B,0,0,0,R1-D]]`.
+
 > **Success-criterion note (architecture §3.4):** for Becket, the reference oracle applies
 > `count` Becket-progressions in the formation's **direction** (CW/CCW). The direction is
-> carried by the **formation** (`Becket CW` and `Becket CCW` are **two separate formations**);
+> carried by the **formation** (`Becket CW` and `Becket CCW` are **two separate formations**,
+> and so are the two Indecent Beckets);
 > the criterion supplies only the **count** (single/double/…).
 
 > **Confirmed:** Becket-start **facing** is **across/in**; **direction** = two separate
@@ -1948,6 +1969,9 @@ number-derived rule as §10.3.
 > CW+Single and CW+Double reference states above are reproduced exactly by the figure's own
 > mechanic. So **`slide:left` ↔ the CW sense**, and `slide:right` ↔ CCW. The figure and this
 > oracle were derived independently, which is what makes the agreement worth something.
+> The same holds from an Indecent Becket start, in both senses, at `count: 1`, `2` and `3`,
+> with a `circle` left all the way after each slide: the slide carries a crossed couple round
+> the end and back into its line crossed, as the oracle has it.
 >
 > The `count: 2` case additionally exercises the figure's **re-banding**: the second slide has
 > to bring the couples the first one stranded back into the set rather than trading them for a
@@ -2232,6 +2256,9 @@ Under the Stapler (`withSwinglineStapler`, set to the line's facing):
 - The Caller's Box import gives the last swing the line's facing as its `endFacing` when it states
   none. A dance that is neither improper nor Becket, or whose last swing states another finish, as a parameter or
   a note clause ("face up" on a line facing down, "face in", "finish proper"), is not stapled.
+  Nor is a Becket whose formation detail says Indecent (§9): the Stapler's line is where a swing
+  leaves the set, every couple normalized, which is the plain Becket's line, and that start is
+  not tried for an Indecent Becket *(agent's call)*.
 - The record's own line order ("M1-W2-M2-W1") is not read or checked against the start the
   Stapler builds *(agent's call; deferred)*.
 

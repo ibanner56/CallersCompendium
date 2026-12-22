@@ -4,6 +4,7 @@
 // Becket start. Each dance's figure lines are the Caller's Box record's own
 // (permission `full`).
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:compendium_core/compendium_core.dart' as core;
 import 'package:compendium_rubric/compendium_rubric.dart';
@@ -103,6 +104,7 @@ void main() {
       for (final detail in [
         'Indecent becket',
         'indecent Becket',
+        'indecent_becket',
         'Indecent becket; Wave of four (PL,MR)',
         'Long wave (PR, women face in); INDECENT',
       ]) {
@@ -126,6 +128,7 @@ void main() {
         'Line of four facing down',
         'Decent becket',
         'Indecently fast',
+        'Unindecent',
       ]) {
         expect(
           FormationType.fromKey(rubricFormationKey(_becket(detail))),
@@ -166,10 +169,10 @@ void main() {
     );
   });
 
-  test('started as a plain Becket, Contradiction does not compile', () async {
+  test('started as a plain Becket, Contradiction lands elsewhere', () async {
     final run = await _run(_contradiction(detail: ''));
 
-    expect(run.outcome, isNot(DanceOutcome.compiled), reason: '$run');
+    expect(run.outcome, DanceOutcome.mismatch, reason: '$run');
   });
 
   test('Overbalanced (#4556, Becket CCW) compiles from the Indecent Becket '
@@ -179,10 +182,10 @@ void main() {
     expect(run.outcome, DanceOutcome.compiled, reason: '$run');
   });
 
-  test('started as a plain Becket, Overbalanced does not compile', () async {
+  test('started as a plain Becket, Overbalanced lands elsewhere', () async {
     final run = await _run(_overbalanced(detail: ''));
 
-    expect(run.outcome, isNot(DanceOutcome.compiled), reason: '$run');
+    expect(run.outcome, DanceOutcome.mismatch, reason: '$run');
   });
 
   group('the detail is read strictly: the plain Becket start is not tried', () {
@@ -200,22 +203,102 @@ void main() {
     });
   });
 
-  test(
-    'the app\'s check reads a stored dance\'s detail the same way',
-    () async {
+  group('the app\'s check reads a stored dance\'s detail the same way', () {
+    Future<core.Dance> stored(String payload) async {
       final adapter = core.CallersBoxAdapter();
-      Future<core.Dance> stored(String payload) async {
+      final found = await adapter.discover(
+        core.ImportRequest(payload: payload),
+      );
+      return adapter.parse(await adapter.fetch(found.single)).dance;
+    }
+
+    /// [dance] with its last figure marked as the progression, as the app's
+    /// user marks it, and no import behind it when [byHand].
+    core.Dance marked(core.Dance dance, {bool byHand = false}) {
+      final figures = [...decodedFigures(dance)!];
+      figures[figures.length - 1] = figures.last.copyWith(progression: true);
+      final now = DateTime.utc(2020);
+      return byHand
+          ? core.Dance(
+              id: 'by-hand',
+              title: dance.title,
+              formation: dance.formation,
+              progression: dance.progression,
+              figures: figures,
+              createdAt: now,
+              updatedAt: now,
+            )
+          : dance.copyWith(figures: figures);
+    }
+
+    test('an imported Contradiction works; as a plain Becket it does not '
+        'progress', () async {
+      expect(
+        verifyDance(marked(await stored(_contradiction()))),
+        const Works(),
+      );
+      expect(
+        verifyDance(marked(await stored(_contradiction(detail: '')))),
+        isA<DoesNotProgress>(),
+      );
+    });
+
+    test('so does one entered by hand, with no import behind it', () async {
+      final byHand = marked(await stored(_contradiction()), byHand: true);
+      expect(byHand.provenance, isNull);
+      expect(verifyDance(byHand), const Works());
+
+      final plain = marked(
+        await stored(_contradiction(detail: '')),
+        byHand: true,
+      );
+      expect(verifyDance(plain), isA<DoesNotProgress>());
+    });
+  });
+
+  group('an Indecent Becket is not stapled into a line of four', () {
+    /// The Dance Gypsy (Caller's Box #10371), a Becket record that starts in
+    /// a line of four and compiles only through the Swingline Stapler.
+    String danceGypsy({required String detail}) {
+      final record =
+          jsonDecode(
+                File(
+                  'test/io/callersbox/failing_core/10371.json',
+                ).readAsStringSync().replaceFirst('\uFEFF', ''),
+              )
+              as Map<String, Object?>;
+      return jsonEncode({...record, 'FormationDetail': detail});
+    }
+
+    const line = 'Line of four facing down (M1-W1-M2-W2)';
+
+    test('the record as it is compiles stapled', () async {
+      final run = await _run(danceGypsy(detail: line));
+
+      expect(run.outcome, DanceOutcome.compiled, reason: '$run');
+    });
+
+    test('marked Indecent as well, it is read from the Indecent Becket '
+        'start alone, as it is with no line of four stated', () async {
+      final both = await _run(danceGypsy(detail: 'Indecent becket; $line'));
+      final indecentOnly = await _run(danceGypsy(detail: 'Indecent becket'));
+
+      expect(both.outcome, isNot(DanceOutcome.compiled), reason: '$both');
+      expect(both.outcome, indecentOnly.outcome);
+      expect(both.detail, indecentOnly.detail);
+    });
+
+    test('stapleLineFacing reads no line for it', () async {
+      final adapter = core.CallersBoxAdapter();
+      Future<core.Dance> danced(String detail) async {
         final found = await adapter.discover(
-          core.ImportRequest(payload: payload),
+          core.ImportRequest(payload: danceGypsy(detail: detail)),
         );
-        return adapter.parse(await adapter.fetch(found.single)).dance;
+        return danceAsDanced(adapter.parse(await adapter.fetch(found.single)));
       }
 
-      final indecent = runStoredDance(await stored(_contradiction()));
-      final plain = runStoredDance(await stored(_contradiction(detail: '')));
-
-      expect(indecent.outcome, DanceOutcome.compiled, reason: '$indecent');
-      expect(plain.outcome, isNot(DanceOutcome.compiled), reason: '$plain');
-    },
-  );
+      expect(stapleLineFacing(await danced(line)), FaceDirection.down);
+      expect(stapleLineFacing(await danced('Indecent becket; $line')), isNull);
+    });
+  });
 }

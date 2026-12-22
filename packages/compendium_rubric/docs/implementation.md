@@ -1026,7 +1026,8 @@ a "slight diagonal" note) apply only when its provenance is The Caller's Box
 > **Last of all, the Swingline Stapler** *(user-ruled 2026-12-04, named by
 > Hudson)*. When no reading compiles, with or without the whole-dance
 > retries, and the record's formation detail states a line of four facing
-> up or down and the dance ends with a swing that states no other facing
+> up or down (and does not say Indecent, `fundamentals.md` §10.10) and the
+> dance ends with a swing that states no other facing
 > (`stapleLineFacing`), `runCoreDance` runs every reading once more inside
 > `withSwinglineStapler`, where the bridge gives that last swing the line's
 > facing and `compile` starts from the line it leaves (`fundamentals.md`

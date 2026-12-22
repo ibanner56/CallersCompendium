@@ -64,7 +64,9 @@ enum FormationType {
   /// it strictly, each couple's lark and robin in each other's places)*.
   ///
   /// A swing leaves its couple normalized whatever the formation, so the
-  /// dance's own figures are what bring each couple back to this start.
+  /// dance's own figures are what bring each couple back to this start. (The
+  /// one swing that does not is a waiting couple's on a distance swing, which
+  /// stands the couple as end normalization does: [topEndCrossed].)
   bool get startsCrossed =>
       this == indecentBecketCw || this == indecentBecketCcw;
 
