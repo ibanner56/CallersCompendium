@@ -1,0 +1,13 @@
+{
+  "id": "neighbours-counted-after-opening",
+  "user_visible": false,
+  "rubric": {
+    "added": [
+      "`withNeighboursCountedAfterOpening` reads every numbered neighbour set, and every allemande of one role with the next or previous neighbours', one grouping further on than its name counts from the starting places. A Caller's Box record compiled this way by `runCoreDance` carries the new warning `neighboursCountedAfterOpening`."
+    ],
+    "changed": [
+      "`runCoreDance` reads a Caller's Box record that did not compile as written once more with its neighbours counted after the opening progression, where a reading's first figure is its progression. `runStoredDance`, and so the app's dance check, does not: a stored dance is checked with the neighbour numbers it carries.",
+      "The Ring of Power is tried for a dance that names any neighbour-distance set, whatever its distance (end crossing still needs a set a distance on); as written this changes nothing, since no set stands at distance zero."
+    ]
+  }
+}

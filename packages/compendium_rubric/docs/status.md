@@ -414,7 +414,9 @@
 > none lost. Devil's Fantasy, which compiled with the slice and the last
 > swing flagged, now progresses on the slice alone. Warren's Roadhouse Reel
 > still refuses as recorded: its neighbours after the slice are written N2
-> where the slice has carried every couple two places on (N3). Devil's
+> where the slice has carried every couple two places on (N3). (Since
+> 2026-12-22 it compiles as recorded, with its neighbours counted after the
+> opening slice; see that entry.) Devil's
 > Fantasy writes its neighbours after the slice the same way and compiles
 > with them written either N2 or N3; without its circle ¾ the N2 version
 > refuses as Warren's does, so its new placement is worth Hudson's look.
@@ -1091,6 +1093,27 @@
 > lands elsewhere: its last figure, "Men orbit clockwise 7/8", arrives as a
 > whole orbit, so each couple ends normalized where the start has it crossed;
 > that this is the cause is the agent's reading).
+>
+> **Neighbours counted after the opening progression (2026-12-22)**: a
+> record that opens with its progression may number its neighbours from the
+> ones that progression brings, so that its N0 is the neighbours the dance
+> started beside and each number is one lower than Rubric counts it from the
+> starting places. On Hudson's ruling to read such numbers one higher "only
+> for dances that open with their progression", a Caller's Box record that
+> did not compile as written is read once more with every numbered neighbour
+> one grouping further on, where the reading's first figure is its
+> progression, and kept only if it compiles, with the warning
+> `neighboursCountedAfterOpening` (`fundamentals.md` §10.18; where it is
+> tried, what counts as opening with the progression, and the warning are
+> the agent's calls). A stored dance, and so the app's check, is not read this way
+> (agent's call; whether it should be is open). Measured against `main` at
+> `b70e626c`: 5,367 to
+> 5,379 compiled of 6,418 in scope (83.6% to 83.8%), 12 gained and none
+> lost: Oil Cake (6905), Uncle Fred's Contra (7301), Gateway to Julian #1,
+> its alternate and #4 (11408, 11409, 11418), Doubling Back (13799), Warren's
+> Roadhouse Reel (14561), A Quarter More or Less (14662), Bicycle (16006),
+> Time For a Change (18672), Nothing Burger (19440) and Terpsichore
+> Celebrations (19555).
 >
 > **A chain's courtesy turn ends on the side of the pull-by hand
 > (2026-12-02)**: from Hudson's Summer Time Reel note (11551) of 2026-11-25.

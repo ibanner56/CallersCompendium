@@ -267,7 +267,7 @@ void main() {
     });
   });
 
-  group('runCoreDance tries the Stapler last', () {
+  group('runCoreDance tries the Stapler after the readings', () {
     test('a line-of-four record that fails plainly compiles stapled', () {
       final plain = runCoreDance(_lazySundayDraft(detail: ''));
       expect(plain.outcome, isNot(DanceOutcome.compiled));

@@ -50,7 +50,9 @@ figure marked, and reads `WorksIfProgressionAssumed` if that compiles, or
 `CannotCheckYet` with `CannotCheckReason.progressionNotMarked` if that run
 mismatches or a figure refuses. Only a deferred, unsupported, free-text or
 similar reason still names itself.
-It runs the same readings as the Caller's Box harness, carries no text (the
+It runs the same readings as the Caller's Box harness, except the two only an
+import gets (the alternating reading, and the neighbours counted after the
+opening progression of `docs/fundamentals.md` §10.18), carries no text (the
 app words each state itself), and never throws. Rubric has its own `Dance`
 type, so import one of the two packages with a prefix.
 

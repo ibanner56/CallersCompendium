@@ -451,7 +451,10 @@ bool _shadowsByNumber(Formation formation, DancerId a, DancerId b) =>
 /// distance apart, counted from their original places *(user-ruled
 /// 2026-12-02: N2, N3 and N4 are always indexed from dancers' original
 /// places)*. An N3 figure after one progression is danced one grouping on,
-/// with the couple that started two away.
+/// with the couple that started two away. Under
+/// `withNeighboursCountedAfterOpening` the set's own distance is one
+/// grouping further on (`WhoSet.distance`), so the couples met must have
+/// started that much further apart.
 ///
 /// **Dancers waiting out** in the set the figure was handed are not checked:
 /// re-banding to reach can stand a couple that is out beside someone, but a

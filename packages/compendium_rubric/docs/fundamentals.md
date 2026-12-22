@@ -2599,6 +2599,76 @@ Ups and Downs (#19710) compiles once its 2B1 "face down" reads "face up", which 
 transcription error. As recorded it still refuses, since only Hudson marks a record inaccurate.
 Quern of the Century (#9721) stops at `down_the_hall ender:rightHandHigh`, which is deferred.
 
+### 10.18 Neighbours counted after the opening progression
+
+Rubric counts a numbered neighbour set from where the dancers start: N1 the neighbours they
+start beside, N2 the next ones on, N0 the ones behind (*user-ruled 2026-12-02 and 2026-12-06*;
+`taxonomy.md`, "The neighbor-distance sets"). Some records that open with their progression
+count from there instead: N1 is the neighbours that progression brings, N0 the ones the dancers
+started beside, N2 the ones after N1. Oil Cake (Caller's Box #6905) opens "Shift left" and
+later has "N0 neighbor do-si-do" with the neighbours it started beside; Warren's Roadhouse Reel
+(#14561) opens with a double slice that carries both its progressions and calls the neighbours
+it brings N2, where Rubric counts them third. Bicycle's record (#16006) says so in its own
+calling note: "Because of database conventions where if you start the A1 by circling with new
+neighbors, they're marked N1, this dance looks weird. It still progresses normally." Hudson's
+note on Time For a Change (#18672, 2026-12-05) names the habit: "This is the same issue as
+Warrens Roadhouse, where Chris will annotate neighbors one lower than he ought to when the
+progression is right at the start of the dance."
+
+*(User-ruled 2026-12-22: add the reading "only for dances that open with their progression".)*
+A dance read this way has every numbered neighbour one grouping further on than its name
+counts from the start (`withNeighboursCountedAfterOpening`): `prevNeighbors` are the
+neighbours the dance started beside (distance 0), `nextNeighbors` are two groupings from the
+start, `thirdNeighbors` three and `fourthNeighbors` four, and an allemande of one role with the
+next or previous neighbours' (§10.14) moves with them. Everything else about a reach is as it
+was: the progressions already danced come off the distance, the parity of what is left picks
+the band phase, the couples met must have started the shifted distance apart, and a dance that
+names a distance set still gets the Ring of Power (§10.9), N0 included (it stands no grouping
+from the start, and still a grouping back from where the opening progression left the
+dancers). End crossing (§10.8) is, as before, only for a set a distance on. Plain `neighbors`
+names no distance and is unchanged, which is also what the record means by its N1.
+
+The rest is the agent's call:
+
+- **Where it is tried.** `runCoreDance`, the bridge's run of a Caller's Box record, compiles
+  the dance once more this way only when nothing compiled as written: after every reading, the
+  Swingline Stapler (§10.10) and the run that accepts an end differing only in 1/2 numbers
+  (§10.17). It then goes through all of those again with the neighbours counted so, and the
+  result is kept only if it compiles (or crashes: a crash is reported, never hidden). The
+  reading therefore displaces nothing that compiles as written and moves no placement.
+- **Not for a stored dance.** `runStoredDance`, which the app's check (`verifyDance`) uses,
+  never reads a dance this way, whatever its provenance: a stored dance is checked with the
+  neighbour numbers it carries, so Oil Cake with its opening shift marked is still reported as
+  a figure that does not fit. The rejected alternative was reading a stored dance so too: the
+  check would then call a dance verified on numbers the record does not carry, and it has no
+  way yet to say that it did. Whether the app should read a dance this way, and how it would
+  say so, is open.
+- **What "opens with its progression" means.** A reading is compiled this way only when its
+  first danced figure carries that reading's progression (`opensWithItsProgression`): marked
+  so by the record, or placed there by whichever reading is being tried. In the corpus that is
+  the positional rule on an opening slide or slice and the diagonal trade reading on an opening
+  double slice; any other reading that puts the progression on the first figure passes the
+  same test. A reading that places the progression on any later figure is left as it failed.
+- **It says so.** A run that compiles this way carries the warning
+  `neighboursCountedAfterOpening` on its first figure (and so would one that crashed this way).
+- **Built in the engine, not as an edit to the record.** No value in the taxonomy names "the
+  neighbours the dance started beside, reached from after a progression", so rewriting each
+  `who` could not say it. The rejected alternative read N0 as the neighbours in the hands four,
+  which compiled the same dances only where the N0 figure moved nobody.
+
+Measured against `main` at `b70e626c`: 5,367 to 5,379 compiled of 6,418 in scope, 12 gained and
+none lost. The twelve: Oil Cake; Uncle Fred's Contra (#7301); Gateway to Julian #1 (#11408),
+its alternate (#11409) and #4 (#11418); Nothing Burger (#19440); Doubling Back (#13799) and
+Bicycle, both of which compile with a couple changed over at an end (`endCoupleChangedOver`, a
+near miss); Warren's Roadhouse Reel; A Quarter More or Less (#14662); Terpsichore Celebrations
+(#19555); and Time For a Change, which Hudson had marked an inaccurate record (2026-12-05).
+Two dances that open with their progression still fail, and the reading is not what they lack:
+Heart and Home (#19274) names no numbered neighbour, so the reading changes nothing in it, and
+Reel Macho (#6115) counts N2 from the start, as Rubric does. With the test for an opening
+progression taken off, the reading would also compile Lisa's Contra {variant} (#532), Star
+Light (#2685) and 0.0238095238 or 1/42 (#12155), none of which opens with the progression it
+compiled on.
+
 ## 11. Worked Example — 8 dancers at the standard start (2 h4, 4 couples ⇒ 4×5)
 
 Matrix (decimal), empty rows not represented:

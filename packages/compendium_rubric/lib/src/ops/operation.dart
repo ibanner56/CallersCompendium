@@ -416,7 +416,9 @@ sealed class Operation {
   /// neighbours is still that same couple after a progression has carried the
   /// dancer to them. What changes is how far away they are — each progression
   /// closes the gap by one grouping, hence `distance - progressions`. Pass `0`
-  /// for the reach measured from the start of the dance.
+  /// for the reach measured from the start of the dance. (Read under
+  /// `withNeighboursCountedAfterOpening`, each set's distance is one grouping
+  /// more, for the whole dance.)
   ///
   /// `neighbors` is the single exception in the vocabulary, and it needs no
   /// arithmetic here because it carries no distance at all: it always means

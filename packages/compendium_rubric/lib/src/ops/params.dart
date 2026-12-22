@@ -5,6 +5,35 @@
 /// sets stay with their figure.
 library;
 
+import 'dart:async';
+
+final Object _countedAfterOpeningKey = Object();
+
+/// Runs [body] with the numbered neighbours **counted after the opening
+/// progression** (`docs/fundamentals.md` §10.18): every neighbour set that
+/// names a distance along the set ([WhoSet.distance]), and every allemande of
+/// one role with the next or previous neighbours' (`Allemande.amongNeighbours`),
+/// is read one grouping further on than its name counts from the dancers'
+/// starting places.
+///
+/// It is the reading of a record that opens with its progression and numbers
+/// its neighbours from there: N1 the neighbours that progression brings, N0
+/// the ones the dancers started beside, N2 the ones after N1. *(User-ruled
+/// 2026-12-22, Hudson: add the reading "only for dances that open with their
+/// progression".)* How the Caller's Box bridge uses it is the agent's call:
+/// it runs a record's readings this way as its last resort, only when the
+/// record did not compile as written and only where the reading's first
+/// figure is its progression, keeps the result only if the dance then
+/// compiles (or crashes), marks the run with a warning, and never reads a
+/// stored dance so.
+T withNeighboursCountedAfterOpening<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_countedAfterOpeningKey: true});
+
+/// What [withNeighboursCountedAfterOpening] adds to a numbered neighbour
+/// set's distance: one grouping under it, nothing otherwise.
+int get neighbourCountShift =>
+    Zone.current[_countedAfterOpeningKey] == true ? 1 : 0;
+
 /// Which hand a figure is danced with.
 ///
 /// For `star` this also selects the rotation direction (left hand in the centre
@@ -83,7 +112,8 @@ enum WhoSet {
   fourthNeighbors('fourthNeighbors', aliases: {'fourthNeighbor'}, distance: 3),
   everyone('everyone', aliases: {'all'});
 
-  const WhoSet(this.key, {this.aliases = const {}, this.distance});
+  const WhoSet(this.key, {this.aliases = const {}, int? distance})
+    : _fromTheStart = distance;
 
   /// The canonical value as it appears in the external JSON.
   final String key;
@@ -98,7 +128,18 @@ enum WhoSet {
   /// neighbours are one grouping on (`+1`) and the *third* are two (`+2`).
   /// `prevNeighbors` reaches one grouping back against the direction of travel
   /// (`-1`).
-  final int? distance;
+  ///
+  /// Read under [withNeighboursCountedAfterOpening] every one is a grouping
+  /// further on ([neighbourCountShift]): the first neighbours are then the
+  /// ones the opening progression brings, so the *next* are two groupings
+  /// from where the dancers started and the *previous* are the ones they
+  /// started beside (`0`).
+  int? get distance =>
+      _fromTheStart == null ? null : _fromTheStart + neighbourCountShift;
+
+  /// [distance] as the set's name counts it from the dancers' starting
+  /// places, before [neighbourCountShift].
+  final int? _fromTheStart;
 
   /// Whether this set names dancers a **fixed distance** along the set,
   /// outside the current hands four.

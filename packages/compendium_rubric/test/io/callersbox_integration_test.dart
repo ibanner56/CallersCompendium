@@ -4410,9 +4410,12 @@ void main() {
       return danceAsDanced(adapter.parse(await adapter.fetch(found.single)));
     }
 
-    test('Warren\'s Roadhouse Reel as recorded still refuses', () async {
-      // Its neighbours after the slice are written N2; the diagonal reading
-      // fails there and the positional one's failure is reported.
+    test('Warren\'s Roadhouse Reel as recorded compiles only with its '
+        'neighbours counted after the opening slice', () async {
+      // Its neighbours after the slice are written N2, so counted from the
+      // starting places every reading fails. The diagonal reading opens
+      // with its progression, and compiles with each numbered neighbour one
+      // grouping further on (fundamentals §10.18).
       final runs = await runCallersBoxPayload(
         record(
           '14561',
@@ -4436,7 +4439,12 @@ void main() {
         ),
         label: '14561',
       );
-      expect(runs.single.outcome, DanceOutcome.figureRefused);
+      expect(runs.single.outcome, DanceOutcome.compiled, reason: '$runs');
+      expect(assumedAt(runs.single), [0]);
+      expect(
+        runs.single.warnings.map((w) => w.kind),
+        contains(WarningKind.neighboursCountedAfterOpening),
+      );
     });
 
     test('a slice falling back straight is no diagonal trade', () async {

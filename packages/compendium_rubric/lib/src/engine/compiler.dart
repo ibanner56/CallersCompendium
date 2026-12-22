@@ -532,9 +532,14 @@ Formation _stapled(Dance dance, Formation start) {
 
 /// Whether [dance] names a set any distance along the set, the only figures
 /// the Ring of Power changes.
+///
+/// It asks whether the set carries a distance at all, not whether that
+/// distance is other than zero: none is zero as written, but with the
+/// neighbours counted after the opening progression (`docs/fundamentals.md`
+/// §10.18) the previous neighbours stand no grouping from the start, and
+/// are still a grouping back from where that progression left the dancers.
 bool _reaches(Dance dance) => dance.figures.any(
-  (figure) =>
-      figure.operation.dancerSets.any((who) => (who?.distance ?? 0) != 0),
+  (figure) => figure.operation.dancerSets.any((who) => who?.distance != null),
 );
 
 /// Whether [dance] names a set a distance on along the set (the next, third
