@@ -6,7 +6,7 @@
       "The app adds an empty field to your saved dances the first time it opens, for English formations that say more than their shape, such as which couples start improper. Nothing else changes, and no screen shows it yet."
     ],
     "fixed": [
-      "Device Sync: deleting a walkthrough snippet or resetting a formation's color on one device now does the same on your others, once they have this version. Before, the others kept it."
+      "Device Sync: deleting a walkthrough snippet, resetting a formation's color or clearing a filter in a saved search on one device now does the same on your others. Before, the others kept it, and you were asked to choose which version to keep, even when only one had changed. Update all your devices: one still on 1.0.0 can bring the old entry back."
     ]
   },
   "core": {

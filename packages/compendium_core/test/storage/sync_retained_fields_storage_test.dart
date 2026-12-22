@@ -639,10 +639,10 @@ void main() {
       // `SettingsRepository.setFromRestore` and `removeFromRestore`, which
       // stamp the backup's creation time. The `set` and `remove` used below
       // stamp now, standing in for a backup made after the peer's copy.
-      SyncRecordBlob colors({Map<String, Object?> extra = const {}}) =>
+      SyncRecordBlob dialects({Map<String, Object?> extra = const {}}) =>
           SyncRecordBlob(
             kind: SyncRecordKind.setting,
-            id: 'formation_color_overrides',
+            id: 'custom_dialects',
             updatedAt: _stamp,
             deletedAt: null,
             existenceAt: _stamp,
@@ -686,13 +686,11 @@ void main() {
 
       test('the value the backup applies afterwards is shared with the part '
           'kept for it', () async {
-        final peer = colors(extra: const {'addedLater': 'kept'});
+        final peer = dialects(extra: const {'addedLater': 'kept'});
         await apply(peer);
 
         await replaceRestore();
-        await repositories.settings.set('formation_color_overrides', [
-          'Contra',
-        ]);
+        await repositories.settings.set('custom_dialects', ['Contra']);
 
         final mine = await published(peer.address);
         expect(mine.blob.updatedAt.isAfter(peer.updatedAt), isTrue);
@@ -701,11 +699,11 @@ void main() {
 
       test('a setting the backup lacks is removed with its kept part still '
           'beside the tombstone, as for a local removal', () async {
-        final peer = colors(extra: const {'addedLater': 'kept'});
+        final peer = dialects(extra: const {'addedLater': 'kept'});
         await apply(peer);
 
         await replaceRestore();
-        await repositories.settings.remove('formation_color_overrides');
+        await repositories.settings.remove('custom_dialects');
 
         final mine = await published(peer.address);
         expect(mine.blob.deletedAt, isNotNull);
@@ -713,7 +711,7 @@ void main() {
           (await repositories.syncLocal.listRetainedSyncFields()).map(
             (row) => row.recordId,
           ),
-          ['formation_color_overrides'],
+          ['custom_dialects'],
         );
       });
     });
