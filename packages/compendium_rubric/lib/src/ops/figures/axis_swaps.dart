@@ -432,8 +432,10 @@ final class ZigZag extends Operation {
 
 /// One pass of a two-place [ZigZag] danced as the progression: the couples
 /// weave past the couple they face, into the next grouping, each with its
-/// own change-over. Outside a Becket set each pass is the one-place weave,
-/// so a two-place weave dances as two flagged one-place weaves do. In a
+/// own change-over. Outside a Becket set each pass performs the one-place
+/// weave's transform; unlike a flagged one-place weave, a pass is its own
+/// progression ([isItsOwnProgression]), so it never reaches along the set
+/// for a distance-named `who` and is never held. In a
 /// Becket set the first pass sends the end rows out, the dancers there
 /// trading sides as they turn back in, and the second, danced on the
 /// shifted bands, brings them back in.
