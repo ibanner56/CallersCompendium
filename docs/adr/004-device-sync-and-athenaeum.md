@@ -1731,10 +1731,10 @@ makes self-hosting materially harder, which constraint 4 forbids.
   retention.
 
   > **Amended 2026-12-22 (#2053, #2061).** No longer true of a record that has
-  > been published. By the maintainer's decision of 2026-10-30 its deletion
-  > record is kept: when it expires, or the user deletes it permanently, its
-  > content is blanked and the tombstone stays published (sync-spec §3.2). A
-  > device returning after a long absence meets that tombstone at its fresh
+  > been published: its tombstone is kept. For a dance or program, the content
+  > is blanked when the user deletes it permanently (maintainer, 2026-10-29) or
+  > when it expires (maintainer, 2026-10-30), and the tombstone stays published
+  > (sync-spec §3.2). A device returning after a long absence meets that tombstone at its fresh
   > attach. A deletion can now come back only if no device still attached holds
   > its tombstone.
 - **The operator can read a store if they choose to.** The design exposes only

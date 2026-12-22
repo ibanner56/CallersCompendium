@@ -129,8 +129,9 @@ which a row nobody deleted cannot trigger.
 `tags` and `venues` — which bypasses the tombstone and removes the row
 outright; `UserGlossaryRepository.delete` has since gained one.
 `TagRepository`, `PublishedSourceRepository` and `CustomFieldDefRepository` also
-have a batch `hardDelete` over the same hatch, and
-`DifficultyLevelRepository.hardDelete` is a hatch of its own. Every one of these
+have a batch `hardDelete` over the same hatch, while
+`VenueRepository.hardDelete` (above) and `DifficultyLevelRepository.hardDelete`
+are hatches of their own. Every one of these
 kinds produces blobs (§4.3). An earlier version of this paragraph
 named five repositories and omitted `tags`, which is how that hatch shipped
 from `v0.2.0-beta` with no referential guard at all (issue #1357).
@@ -762,10 +763,13 @@ recoverably.
 
 The serialiser MUST filter by classification; the archive codec does not do this
 and MUST NOT be relied on for it. The registry uses snake_case `table.column`
-and the codec emits bare camelCase, so an explicit mapping is required. It is
-declared once, as `syncWireFields` in
-`packages/compendium_core/lib/src/sync/wire_mapping.dart`; the allow-list is
-generated from it; and it MUST be proven by test.
+and the codec emits bare camelCase, so a generated mapping is required, and it
+MUST be proven by test rather than hand-maintained.
+
+*As shipped (2026-12-22): the mapping itself, `syncWireFields` in
+`packages/compendium_core/lib/src/sync/wire_mapping.dart`, is written by hand. The
+allow-list is generated from it, and `wire_mapping_test.dart` checks both its
+coverage and its pairings.*
 
 **Keys with no entry.** A `settings` key may be constructed at runtime
 (`editor_draft:<id>`, `program_editor_draft:<id>`), so resolution MUST go
@@ -1007,8 +1011,8 @@ someone compares spellings across two call sites. The values MUST be the
 snake_case `table.column` form the classification registry already uses
 (`'choreographers.name'`), not the Dart-side accessor names, since that is the
 form the in-scope column set is defined over — but the point is the shared
-source rather than the choice: §3.3 requires a mapping declared once and proven
-by test for the same class of mismatch between
+source rather than the choice: §3.3 requires a generated mapping *"proven by
+test rather than hand-maintained"* for the same class of mismatch between
 registry and codec spellings, and the same standard applies here. That source
 was built in #1348 as `NormalisationSkipColumn` and the
 `naturalKeyNormalisationColumns` list, declared once beside
@@ -1884,7 +1888,8 @@ deliberately keeps
 **Sanitisation applies to every write path, on exactly the terms §4.1 sets for
 NFC**, and for the same reason: it is a transform on stored text, so if it runs
 on some paths and not others, two devices hold one record id and two byte
-strings, and §6.3 reports a `changed`/`changed` conflict that no edit resolves.
+strings, and §6.3 raises a `changed`/`changed` conflict between versions that
+look the same.
 A conforming client MUST therefore sanitise every `shareable` string on every
 path that can populate it, at the same repository write choke point, including
 recursively through the decoded value of a `shareable` settings key; and MUST
@@ -2843,7 +2848,8 @@ Device Sync MUST be disabled on every installation until the user turns it on.
 An unconfigured app MUST make no sync-related network call. It gets its own
 top-level Settings blade.
 
-Every settings key Device Sync introduces is `deviceScoped` and MUST NOT sync,
+Every settings key Device Sync introduces, apart from §4.1's completion marker
+(`deviceLocal`, and never synced either), is `deviceScoped` and MUST NOT sync,
 with three exceptions. `sync_device_id` is `protocolIdentifier` and `sync_id` is
 `storeAddress` (§3.3); `sync_capabilities:<deviceId>` is `shareable` and does
 sync, because telling the other devices is its purpose (§6.15). The first two
@@ -3547,8 +3553,10 @@ satisfies **both** of the following.
 2. **Divergence-surfacing.** It MUST be row-local, *or* every way in which its
    output can depend on rows other than the one being written MUST be
    enumerated in this specification, and each such dependency MUST produce
-   divergence that **surfaces** under §6.3 — as a choice queued for the user or,
-   between tombstones, a report — unless it differs in nothing the user is shown.
+   divergence that is **surfaced** under §6.3 — queued for the user's choice or,
+   between tombstones, reported — and never silently resolved. *As shipped
+   (2026-12-22), a difference in nothing the user is shown is settled by rule
+   under §6.3, without a report.*
 
 Condition 1 alone was the original formulation and it was **wrong**, because it
 was written as "consults no state outside the row" — which §4.1's own collision
@@ -4118,7 +4126,9 @@ a snippet by its figure signature). Snippet libraries are first read as the
 library loads them, so a version saved under an older signature scheme is
 migrated to the current one before matching, and the combination is written at
 the current scheme; the alternatives either library retained for a signature
-are kept, up to the 32 a library holds for one signature. Where both hold an entry with different contents, the user
+are all kept. *As shipped (2026-12-22), a known limit: a snippet library holds at
+most 32 alternatives for one signature (`kMaxSnippetConflictValues`), so any past
+that are dropped without a message.* Where both hold an entry with different contents, the user
 chooses that entry's version; none is preselected. The combined value is
 written exactly as a kept version is. A combination holding
 more entries than its library keeps (128 dialects, 500 shorthands, 2000
@@ -4625,9 +4635,10 @@ device can land holding a record that cites a tombstone.
 ### 6.9 Quarantine and repair
 
 **Inbound rejection.** A blob whose `existenceAt` **or** `updatedAt` exceeds
-`localNow + 24h` MUST be refused and reported (as quarantined, not malformed): one record skipped,
+`localNow + 24h` MUST be refused as malformed and reported: one record skipped,
 batch intact, local state unchanged. Values MUST NOT be clamped. A rejected hash
-is reported once per session (in memory).
+is reported once per session (in memory). *As shipped (2026-12-22), the report's
+code is `quarantinedRecord`, not `malformedRecord`.*
 
 A body that is not canonical under the receiver's shareable JSON normalizer
 MUST likewise be refused before reconciliation, except for the bounded
@@ -4737,8 +4748,8 @@ client uploads it before publishing the manifest.
 
 **A record a device holds but cannot read is a third publication state, and it
 is not quarantine.** Quarantine is a derived predicate over timestamps, it has
-a fallback hash, and repair clears it. A dance whose stored transcription cannot
-be decoded (§4.3) has none of those: the row is live, it is not deleted, no
+a fallback hash, and repair clears it. A dance whose stored transcription
+or tune list cannot be decoded (§4.3) has none of those: the row is live, it is not deleted, no
 clock is involved, and nothing a later pass does will make the device able to
 read it. It is simply never offered to a peer, because the device cannot speak
 for a record it cannot read.
@@ -5075,7 +5086,10 @@ not at the time of the restore. Call that time *T*.
 - A record the restore creates, revives or deletes MUST take *T* as its
   `existenceAt` (and, for a deletion, its `deletedAt`), including a setting,
   glossary entry or figure note that the backup does not hold and the restore
-  therefore deletes, and an event rule whose saved search it removes. This stamp is **not** causal: it MAY be lower than the
+  therefore deletes. So MUST an event rule a replace restore deletes: when the
+  backup's rules section was read whole, every live rule it does not hold;
+  when that section is absent or incomplete, each rule whose saved search the
+  restore removes. This stamp is **not** causal: it MAY be lower than the
   value the row held before, which is what lets a peer's later deletion or
   revival win. Two exceptions keep the causal floor. A tombstoned tag the
   restore writes and then deletes takes *T* plus one tick. A merge restore's
@@ -6098,7 +6112,7 @@ HSTS store and performs no `http`→`https` upgrade, and `curl` honours HSTS onl
 when given an explicit `--hsts` file. So of the non-conforming callers
 enumerated above, the header reaches none of them; it is worth sending for the
 human who pastes the origin into a browser, and it MUST NOT be counted as part
-of the guarantee that the six requirements above provide.
+of the guarantee that the MUSTs above provide.
 
 This binds the deployment this project operates. It cannot bind a self-hoster
 who reconfigures their own proxy, and no client-side rule can detect that they
@@ -6687,7 +6701,9 @@ is caught only when a screen misbehaves. It has already decayed once — issue
 onto a tombstoned venue while the sibling `listAllIds` on the same class
 filtered correctly, so a program was written referencing a tombstone with no
 error. #1018 fixed that read, and `tools/ci/check_sync_invariants.py` (#1118)
-fails the build on another, for the parent tables it lists. Under sync that
+fails the build on another for the parent tables it lists. *As shipped
+(2026-12-22), that list omits `difficulty_levels` and `event_rules`, which this
+rule covers too.* Under sync that
 program publishes while its venue publishes as deleted. The mutation the test
 must catch is dropping the `deleted_at` predicate from any one such read.
 
@@ -6721,7 +6737,7 @@ clock, the device id or a random source then passes, and its output diverges
 between devices with no stamp to order it). For the divergence-surfacing
 condition, the operation is run over **two databases that contain the same row**
 and differ only in whether its enumerated cross-row dependency fires, and the
-row's output is either identical in both or shown to surface as a §6.3 report
+row's output is either identical in both or shown to surface as a §6.3 tie
 (mutation: assert only the same-database property — it is satisfied by any
 deterministic operation, including one that reads every other row in the table,
 so a deterministic sibling read whose result differs between devices passes it
@@ -6782,7 +6798,8 @@ output, never a hand-written key string. `deviceLocal` never serialised —
 property test over the registry, and it MUST NOT be allowed to become vacuous.
 Inbound apply preserves device-local columns. Inbound apply never applies a
 present non-shareable key, matched by its **wire** spelling; it is kept aside
-(§6.7). A peer cannot push a `deviceScoped` setting. **A `protocolIdentifier` value is never adopted**: a
+(§6.7), except that `sync_id` and `sync_device_id` settings are refused and
+settings withdrawn from sync are dropped. A peer cannot push a `deviceScoped` setting. **A `protocolIdentifier` value is never adopted**: a
 manifest or settings record naming a `sync_device_id` other than this device's
 leaves the local identifier unchanged, asserted by reading it back after apply
 (mutation: treat `protocolIdentifier` as `shareable` on the inbound side, which

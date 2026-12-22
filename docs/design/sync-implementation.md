@@ -703,8 +703,9 @@ new backfill instead would have left the marker standing and repaired nothing.
   new table by analogy.
 
 `published_records` is the one to get right, because its whole purpose is to
-resist the intuitive rule. It records that bytes physically left this device,
-which no local action can retract — so detach, epoch reset and restore all leave
+resist the intuitive rule. It records that a record was selected for publication,
+marked before any upload. Peers may have fetched it, and no local action can
+retract that, so detach, epoch reset and restore all leave
 it alone. Clearing it on detach converts "the deletion sticks" into "the
 deletion silently reverts".
 
@@ -1024,11 +1025,15 @@ implied otherwise.
 - **Produces** a CI ratchet enumerating every read that joins through to a
   soft-deletable parent and asserting the `deleted_at IS NULL` filter; a ratchet
   for I1/I2 over write paths; and a source scan asserting that no
-  certificate-validation escape hatch exists anywhere in the client — as built,
-  it matches a `badCertificateCallback` assignment,
-  `SecurityContext(withTrustedRoots: false)` and `setTrustedCertificates` with
-  its `Bytes` form, in `app/lib` and `packages/*/lib` with comments stripped,
-  and does not match `onBadCertificate`; and two **single-definition** source scans, one
+  certificate-validation escape hatch exists anywhere in the client —
+  `badCertificateCallback`, `SecurityContext` construction,
+  `setTrustedCertificates` and equivalents — over the same roots and with the
+  same comment-stripping as `app/test/data/settings_classification_test.dart`
+  (its `sourceRoots` and `blankComments`) (*as shipped, 2026-12-22: it reads
+  `app/lib` and `packages/*/lib`, and matches a `badCertificateCallback`
+  assignment, `SecurityContext(withTrustedRoots: false)` and
+  `setTrustedCertificates` with its `Bytes` form, but not other `SecurityContext`
+  construction or `onBadCertificate`*); and two **single-definition** source scans, one
   asserting that sync-ID normalisation (contract 5) exists once and is imported
   by both W5 and W10, the other that `normalizeTitle` (contract 6) is the only
   title-normalising definition in the tree **and that every sync call site
@@ -1673,7 +1678,7 @@ unlikely to have enough beta users for statistical thresholds to say anything
 honest. Maintainers use it in ordinary low-volume operation, fix breakage they
 observe, and explicitly decide when that experience is satisfactory enough to
 advance to C7. Review-queue entries, skipped-record reports, repeated
-equal-`updatedAt` ties and the ADR revisit triggers remain observations to
+equal-`updatedAt` ties, queued or reported, and the ADR revisit triggers remain observations to
 record, but there is no minimum device count, duration or numerical pass rate.
 
 ## 8. Parallelism hazards
@@ -1686,7 +1691,7 @@ theoretical one.
 - **W7 and W8** both act on dedupe outcomes — W7 owns alias rewriting, W8 owns
   survivor selection, and the survivor's references are rewritten by W7's rules.
 - **W8 and W13** share a contract that lives in neither: **what the user is
-  told.** The merge count, the reported ties and the skipped-record reports are
+  told.** The merge count, the queued or reported ties and the skipped-record reports are
   produced by W8 and rendered by W13. Different files, one contract — now also
   a declared edge, for the report specifically.
 - **W5 and W10 both implement sync-ID normalisation** (contract 5), in different
@@ -1737,8 +1742,10 @@ theoretical one.
 
 **Only the standing checks W17 owns run in CI** — one sync-ID normaliser, one
 `normalizeTitle`, and W18's write-path routing. Of the rest, S3 is the one worth
-building a detector for. The release workflow deploys the hosted server ahead of
-the client, but nothing recognises the change that needs it: a PR adding a `shareable` field, settings key or key prefix, or a
+building a detector for. The release workflow holds the mobile uploads and the
+update manifest until the hosted server is deployed, but not the release a person
+publishes by hand, and self-hosters upgrade themselves. Nothing recognises the
+change that needs the order: a PR adding a `shareable` field, settings key or key prefix, or a
 new record kind is mechanically recognisable from the field and settings
 registry diffs, and recent history shows
 ordinary feature PRs adding classified fields routinely. The others are caught by

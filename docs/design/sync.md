@@ -2446,6 +2446,10 @@ identified as how a specification records that it knows it is contradicting
 itself. The design still prefers it to a silent merge. It is a residual, and it
 had to be written as one.
 
+*Amended 2026-12-22: the tie rule has since changed (spec §6.3, 2026-10-02 and
+#1729). Such a tie is now queued for the user's choice, or settled by rule where
+nothing the user is shown differs; between tombstones it is still reported.*
+
 **A skip recorded as final is a defect with two faces.** Nothing re-ran the pass
 after the completion marker was written, so a skipped row stayed un-normalised
 permanently — and separately, tombstones occupy their natural keys, because soft
@@ -3773,7 +3777,7 @@ and failure paths still recreate the coordinator so a partially closed runtime
 is not left unusable. Shared-import Undo uses the same boundary.
 
 **That bound is real and is not a formality.** A published record's tombstone is
-kept after its content is purged (spec §3.2, LIFE-2), so it goes on out-ranking
+kept, with a dance's or program's content blanked (spec §3.2, LIFE-2), so it goes on out-ranking
 the backup for as long as some attached device holds it. Once none does, a user
 restoring a
 pre-deletion backup uploads X as live against nothing, and **X returns on
@@ -5515,7 +5519,8 @@ with a dedupe review, for an operational event they did not cause).
   is prose, and this repository's position is that prose does not hold. It needs
   a test that the sweeper reaps and an assertion that it ran. **Met:**
   `server/test/athenaeum_store_test.dart` tests the reap, and W16 showed it on the
-  running server (`.github/tracking/adr-004/evidence/W16.md`).
+  running server (`.github/tracking/adr-004/evidence/W16.md`). A sweep that fails
+  raises an alert; one that never runs does not.
 - **Break-glass authorisation is undefined**, and the log is bypassable: content
   sits in ordinary SQLite and filesystem storage, so an operator can read a store
   without the instrumented path and can then edit the log. Append-only or
@@ -5528,8 +5533,9 @@ with a dedupe review, for an operational event they did not cause).
   also be detectable, since a server older than its clients now rejects valid
   uploads by design and would otherwise present as mysterious `422`s. **Met** for
   the pepper: the server refuses to start with one missing or shorter than 32
-  bytes. Skew is handled by order instead: the release workflow deploys the server
-  before the client.
+  bytes. Skew is reduced by order instead: the release workflow holds the mobile
+  uploads and the update manifest until the hosted server is deployed. The release
+  itself is published by hand, and self-hosters upgrade themselves.
 - **Lost-ID support has no answer.** "No recovery, no revocation" is honestly
   stated, but *"I lost my ID"* and *"my dances vanished after five weeks"* are
   predictable inbound. The second is not a fault at all — it is the disuse TTL
