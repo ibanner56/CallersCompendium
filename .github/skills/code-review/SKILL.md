@@ -240,8 +240,7 @@ Documentation drift is this repo's most persistent defect class.
   updates `docs/dev/agents/release-run.md` and
   `docs/dev/agents/release-gates.md`, or says why neither needs it. The
   `/cut-release` and `/release-gate` skills run a release from those two
-  files, and the only gate on them checks that the `tools/` scripts they cite
-  exist.
+  files, and no gate checks them against the pipeline.
 
 ### Every persisted field must be classified
 

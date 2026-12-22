@@ -12,7 +12,7 @@ is on `main`**. During a release this checkout is often a branch cut from a
 `release/X.Y` line, whose copy would describe an older process. Before
 anything else:
 
-1. Run `git fetch origin main`, then
+1. Run `git fetch origin '+refs/heads/main:refs/remotes/origin/main'`, then
    `git diff --quiet origin/main -- docs/dev/agents/release-gates.md; echo "exit=$?"`.
 2. If it prints `exit=0`, the checkout's copy is `main`'s: read
    `docs/dev/agents/release-gates.md` in full.

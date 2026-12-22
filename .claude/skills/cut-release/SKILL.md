@@ -12,7 +12,7 @@ on `main`**. This checkout may be a `release/X.Y` line or a worktree that has
 not been updated, and its copy would then describe an older process. Before
 anything else:
 
-1. Run `git fetch origin main`, then
+1. Run `git fetch origin '+refs/heads/main:refs/remotes/origin/main'`, then
    `git diff --quiet origin/main -- docs/dev/agents/release-run.md docs/dev/agents/release-gates.md; echo "exit=$?"`.
 2. If it prints `exit=0`, the checkout's copies are `main`'s: read
    `docs/dev/agents/release-run.md` in full.

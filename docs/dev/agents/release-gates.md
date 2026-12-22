@@ -13,9 +13,10 @@ sits two steps past the tag push, and the standing risk at every gate is a
 session reading "go" as "go to the end".
 
 In the commands, `<TAG>`, `<PR>`, `<SHA>`, `<CODENAME>`, `<RUN_ID>` and
-`<LINE>` stand for the run's own derived values. `<LINE>` is the release's
-line: `main` for a minor's first beta, `release/X.Y` for a stable promotion, a
-re-soak beta or a patch
+`<LINE>` stand for the run's own derived values. `<SHA>` is the commit the
+release pull request's squash merge created, which the tag points at. `<LINE>`
+is the release's line: `main` for a minor's first beta, `release/X.Y` for a
+stable promotion, a re-soak beta or a patch
 ([../releasing.md](../releasing.md#release-lines)).
 
 ## Acting on an invocation
@@ -41,7 +42,14 @@ acting, stop where it says to stop, and leave every other gate standing.
 [Notes](#notes) are for the maintainer, not instructions to the session.
 
 If the run is not at the gate named, say so and do nothing. For example,
-`publish` might arrive before the tag is pushed.
+`publish` might arrive before the tag is pushed. A gate that was interrupted
+partway is still at that gate: each section says how to resume it without
+repeating the step already taken.
+
+Ask for any value that this conversation has no record of and that no command
+here derives: a new codename, the reason for a `Not carried:` line, the store
+baseline. Never guess one. The codename of a tag that already exists is read
+from the tag.
 
 ## Help
 
@@ -83,6 +91,8 @@ Cherry-picks onto a release/X.Y line are yours too.
      `gh pr view <PR> --json number,state,mergedAt,headRefOid,baseRefName,labels`
      and, if it is still open, `gh pr checks <PR>` and
      `python3 tools/ci/check_pr_review_gates.py all <PR> --reviewer claude --closes`;
+     if it is merged, its merge commit:
+     `gh api repos/ibanner56/CallersCompendium/pulls/<PR> --jq .merge_commit_sha`;
    - the local tag: `git rev-list -n1 <TAG>` and
      `git for-each-ref --format='%(contents)' refs/tags/<TAG>`;
    - the remote tag: `git ls-remote --tags origin <TAG>`;
@@ -92,10 +102,12 @@ Cherry-picks onto a release/X.Y line are yours too.
      `gh run list --workflow release.yml --limit 3 --json databaseId,status,conclusion,headSha`,
      then
      `gh run view <RUN_ID> --json jobs --jq '.jobs[] | {name,status,conclusion}'`;
-   - the release: `gh release view <TAG> --json isDraft,isPrerelease,name,assets`.
+   - the release: `gh release view <TAG> --json isDraft,isPrerelease,name,assets`;
+   - for a published release whose `<LINE>` is `release/X.Y`, its forward-port:
+     `gh pr list --state all --search '"docs(release): forward-port <TAG>" in:title' --json number,state,title`.
 
    If this conversation has no release run, find the newest one with
-   `gh pr list --state all --search "docs(release): prepare in:title" --limit 3 --json number,title,state,baseRefName`
+   `gh pr list --state all --search '"docs(release): prepare" in:title' --limit 3 --json number,title,state,baseRefName`
    and say that you inferred it.
 2. Report the state in a few lines, quoting the outputs that decide it.
 3. Name the next gate using this table, taking the first row that matches:
@@ -103,10 +115,12 @@ Cherry-picks onto a release/X.Y line are yours too.
    | state | next gate |
    |---|---|
    | release pull request open, every check finished, a Claude review on the head | `merge` |
-   | pull request merged, local tag verified, tag not on the remote | `tag` |
+   | pull request merged, no local tag at its merge commit | `merge` (only its tag step is left) |
+   | local tag verified at the merge commit, tag not on the remote | `tag` |
    | a minor's first beta: tag pushed, `meta` green, its line not on the remote | `tag` (only its line step is left) |
    | tag pushed, draft exists, `build`, `publish_draft`, `verify` and `deploy_server` green | `publish` |
-   | release published | none; mention `store-notes`, and the forward-port pull request if the tag is on a `release/X.Y` line and `main` lacks its changelog section |
+   | release published, `<LINE>` is `release/X.Y`, and no forward-port pull request exists for the tag | `publish` (only its forward-port step is left) |
+   | release published, nothing above left | none; mention `store-notes` |
 
    If the state is anywhere else, there is no gate to offer: say what is being
    waited on and stop. Examples: checks or the review still pending, the run
@@ -132,6 +146,9 @@ mine.
 Authorized: merge PR #<PR> into <LINE>. This is the only gate I'm releasing;
 the tag-push and publish gates still stand.
 
+Resuming: if the pull request is already merged, by this gate earlier or by me
+by hand, do not merge anything. Carry on from the merge commit below.
+
 Before merging, re-run and paste:
 
 ```
@@ -147,30 +164,40 @@ me. Otherwise merge with squash (the only method this repo allows):
 gh pr merge <PR> --squash
 ```
 
-Then re-derive the tag target. The squash creates a new commit, which is
-neither the pull request's head nor any SHA you resolved earlier:
+Then take the tag target from the merge itself. The squash creates a new
+commit, which is neither the pull request's head nor any SHA you resolved
+earlier:
 
 ```
+gh api repos/ibanner56/CallersCompendium/pulls/<PR> --jq '{merged, merge_commit_sha}'
 git fetch origin <LINE>
-git rev-parse origin/<LINE>
-git log -1 --format=%s origin/<LINE>
+git merge-base --is-ancestor <SHA> origin/<LINE>; echo "exit=$?"
+git log -1 --format=%s <SHA>
+git log --oneline <SHA>..origin/<LINE>
 ```
 
-The subject must begin `docs(release): prepare <TAG>`. If the tip of the line
-is some other commit, something merged after the preparation: stop and tell me.
+`merged` must be `true`, `<SHA>` is its `merge_commit_sha`, the ancestry check
+must print `exit=0`, and the subject must begin
+`docs(release): prepare <TAG>`. The last command lists what merged after the
+preparation. On `main` that is ordinary and none of it is in this release:
+tell me what it printed and carry on. On a `release/X.Y` line it must print
+nothing; if it prints anything, stop and tell me.
 
-Create the annotated tag locally on exactly that SHA:
+Create the annotated tag locally on exactly that SHA. If I gave you
+`Not carried:` exemptions for this release, each is one more line of the
+message, in my words; with none, leave that line out:
 
 ```
-printf 'Release %s\n\nRelease codename: %s\n' "<TAG>" "<CODENAME>" | git tag -a "<TAG>" "<MERGE_SHA>" -F -
+msg="$(mktemp)"
+printf 'Release %s\n\nRelease codename: %s\n' "<TAG>" "<CODENAME>" > "$msg"
+printf 'Not carried: %s %s\n' "<older line's commit>" "<my reason>" >> "$msg"
+git tag -a "<TAG>" "<SHA>" -F "$msg"
 git rev-list -n1 <TAG>
 git for-each-ref --format='%(contents)' refs/tags/<TAG>
 python3 tools/release/release_lines.py check --tag <TAG> --commit "$(git rev-parse '<TAG>^{commit}')"
 ```
 
-If I gave you `Not carried:` exemptions for this release, add each on its own
-line after the codename line, in my words. The first command's SHA must be the
-merge SHA; the tag message must contain exactly one
+`git rev-list` must print `<SHA>`; the tag message must contain exactly one
 `Release codename: <CODENAME>` line; and the line check must pass. It is the
 check the release run's `meta` job makes, and a refusal now costs nothing
 because the tag is still local: report it and stop.
@@ -190,19 +217,22 @@ Re-verify first, and paste each output:
 
 ```
 git fetch origin <LINE> --tags
-git rev-parse origin/<LINE>
 git rev-list -n1 <TAG>
+git merge-base --is-ancestor <SHA> origin/<LINE>; echo "exit=$?"
+git log --oneline <SHA>..origin/<LINE>
 git ls-remote --tags origin <TAG>
 python3 tools/release/release_lines.py check --tag <TAG> --commit "$(git rev-parse '<TAG>^{commit}')"
 ```
 
-The first two SHAs must match each other and `<SHA>`, `ls-remote` must print
-nothing (the tag is not on the remote yet), and the line check must pass. If
+`git rev-list` must print `<SHA>`, the ancestry check must print `exit=0`,
+`ls-remote` must print nothing (the tag is not on the remote yet), and the line
+check must pass. `git log` lists what has merged since the preparation: on
+`main` tell me and carry on, on a `release/X.Y` line it must print nothing. If
 anything differs, stop and tell me; do not retag, move, or force anything.
 
-Resuming an interrupted gate: if `ls-remote` already shows the tag, and its
-commit and message are the ones you verified, this gate pushed it before. Do
-not push again; carry on from finding the run.
+Resuming: if `ls-remote` already shows the tag, and its commit and message are
+the ones you verified, this gate pushed it before. Do not push again; carry on
+from finding the run.
 
 Then push the tag alone, not `--tags`, nothing else:
 
@@ -218,8 +248,10 @@ Then find the run and confirm it is for this commit:
 gh run list --workflow release.yml --limit 3 --json databaseId,status,conclusion,headSha,event
 ```
 
-`Resolve release metadata` (`meta`) runs first. If it fails, nothing was built:
-report its refusal verbatim and stop. Replacing the tag is a separate gate.
+`Resolve release metadata` (`meta`) runs first. Wait for it with the loop in
+[release-run.md](release-run.md#waiting-on-the-release-run). If it fails,
+nothing was built: report its refusal verbatim and stop. Replacing the tag is a
+separate gate.
 
 **A minor's first beta only.** Once `Resolve release metadata` has succeeded,
 create the line at the tagged commit, and nowhere else:
@@ -238,10 +270,10 @@ release, push no branch.
 
 The `build` matrix will wait for the **`release-signing`** environment
 approval. Tell me it is waiting; do not approve it yourself. After I approve,
-watch the run in the background (`gh run watch <RUN_ID> --exit-status`). A
-nonzero exit may only mean a later job (`Deploy Athenaeum server`,
-`Publish mobile artifacts`, `Publish update manifest to Pages`) is waiting for
-its own approval, so check the jobs before calling it a failure:
+wait in the background for `Verify artifact provenance` with the same loop, not
+with `gh run watch`: that returns only when the whole run has ended, and a run
+waiting for a later approval has not. Check the jobs before calling anything a
+failure:
 
 ```
 gh run view <RUN_ID> --json jobs --jq '.jobs[] | {name,status,conclusion}'
@@ -279,6 +311,10 @@ First echo back the tag, codename, line, pull request number, and the tag's
 commit SHA you are working with, so I can check them against mine.
 
 Authorized: publish the draft for <TAG>. This is the last gate.
+
+Resuming: if the release is already published, do not publish again. Carry on
+from the approvals below, and open the forward-port pull request only if none
+exists for <TAG>.
 
 Verify first, and paste each output:
 
@@ -320,8 +356,8 @@ signature with `curl -fsSL`, check the manifest is JSON beginning with `{` (not
 redirect HTML), that it names this release's version, and that the signature
 is non-empty, and report Pages status separately.
 
-If <TAG> is on a `release/X.Y` line, open the pull request that forward-ports
-its changelog to `main`
+If <LINE> is a `release/X.Y` line, open the pull request that forward-ports
+this release's changelog to `main`
 ([../releasing.md](../releasing.md#forward-port-the-changelog-to-main)), titled
 `docs(release): forward-port <TAG> changelog`, and request its Claude review.
 Tell me its number. It is an ordinary pull request, not a gate.
@@ -338,14 +374,14 @@ uploaded to a store.
 Authorized: replace tag <TAG> on the remote. (Only this wording, or
 `/release-gate retag`, authorizes it; "fix it" does not.) Delete it and push a
 corrected annotated tag at <SHA>, with exactly one
-`Release codename: <CODENAME>` line. Nothing else.
+`Release codename: <CODENAME>` line and every `Not carried:` line I gave you
+for this release. Nothing else.
 
 First show me:
 
-- the current remote tag target (`git ls-remote --tags origin <TAG>`);
-- the commit and annotation you will push, and that
-  `python3 tools/release/release_lines.py check --tag <TAG> --commit <SHA>`
-  passes for it;
+- the current remote tag target (`git ls-remote --tags origin <TAG>`) and its
+  message (`git for-each-ref --format='%(contents)' refs/tags/<TAG>`);
+- the commit and the whole message you will push instead;
 - the state of any release run and draft for this tag. No run may still be in
   progress, and `Publish mobile artifacts` must not have run, even in part: it
   is the job that uploads to TestFlight and Google Play, and once a store may
@@ -357,19 +393,33 @@ First show me:
   (`git ls-remote --heads origin release/X.Y`). A line cut at the old commit no
   longer starts where `meta` requires; say so and leave it to me.
 
-Cancel nothing and delete no release unless I say so. Then:
+Cancel nothing and delete no release unless I say so. Then replace the local
+tag first, and check the replacement before the remote tag is touched (the
+`Not carried:` line as in Gate 1: one per exemption, none if I gave none):
+
+```
+git tag -d <TAG>
+msg="$(mktemp)"
+printf 'Release %s\n\nRelease codename: %s\n' "<TAG>" "<CODENAME>" > "$msg"
+printf 'Not carried: %s %s\n' "<older line's commit>" "<my reason>" >> "$msg"
+git tag -a "<TAG>" "<SHA>" -F "$msg"
+git rev-list -n1 <TAG>
+git for-each-ref --format='%(contents)' refs/tags/<TAG>
+python3 tools/release/release_lines.py check --tag <TAG> --commit "$(git rev-parse '<TAG>^{commit}')"
+```
+
+The line check reads the local tag's message, so it must run on the
+replacement, not before it. If the SHA, the message or the check is wrong, stop
+and tell me: the remote tag is still the old one. Only when all three are
+right:
 
 ```
 git push origin :refs/tags/<TAG>
-git tag -d <TAG>
-printf 'Release %s\n\nRelease codename: %s\n' "<TAG>" "<CODENAME>" | git tag -a "<TAG>" "<SHA>" -F -
-git rev-list -n1 <TAG>
-git for-each-ref --format='%(contents)' refs/tags/<TAG>
 git push origin <TAG>
 ```
 
 Then continue as after Gate 2 (find the new run, report `release-signing`,
-watch, stop at the draft). The publish gate still stands.
+wait, stop at the draft). The publish gate still stands.
 
 ## Follow-up: store notes
 
@@ -411,8 +461,11 @@ Every value the session reports is re-derivable in one command.
   (`gh api repos/ibanner56/CallersCompendium/pulls/<PR>/reviews --jq '.[] | {user: .user.login, commit_id, state}'`).
   For a pull request into a `release/X.Y` line, that line's
   `.github/workflows/claude-code-review.yml` matches `main`'s, or no review ran
-  whatever the check says.
-- **Before Gate 2:** local tag SHA == `origin/<LINE>` == the merge commit; the
+  whatever the check says. [merging.md](merging.md#merging-as-an-agent) has a
+  pull request whose `findings` gate fails merged by you, by hand; releasing
+  this gate with that check red has the session merge it instead.
+- **Before Gate 2:** the local tag's SHA is the release pull request's merge
+  commit, which is on `origin/<LINE>` (on a `release/X.Y` line, its tip); the
   annotation has exactly one codename line; `git ls-remote --tags origin <TAG>`
   is empty; `release_lines.py check` passes on the local tag.
 - **Before Gate 3:** `Verify artifact provenance` and `Deploy Athenaeum server`
@@ -433,6 +486,12 @@ Every value the session reports is re-derivable in one command.
   configuration had succeeded at the previous tag, and a re-run passed.
 - **A tag push cannot be withdrawn cleanly**; it can only be superseded, and a
   refused tag left on `origin` blocks other releases until it is deleted.
+- **A personal skill of the same name wins.** Claude Code prefers a skill in
+  `~/.claude/skills/` to a project skill with the same name, so a personal
+  `cut-release` or `release-gate` left on a machine runs in place of these.
+- **A line cut before a skill existed has no copy of it.** While the session's
+  checkout is on such a line, `/release-gate` may not be offered: release the
+  gate in your own words, or cherry-pick `.claude/skills/` onto the line.
 - **Rehearsing a change to the brief:** start the session in plan mode, tell it
   to follow the checkout's copy of [release-run.md](release-run.md) rather than
   `main`'s, and forbid side effects explicitly; the session will rehearse every

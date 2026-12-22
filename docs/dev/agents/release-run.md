@@ -72,7 +72,8 @@ on `origin`, and put them in the first derivations row:
 | stable | a lower stable `vX.Y.W` | patch | `release/X.Y` |
 
 The line is where the release is prepared and tagged: the preparation branch
-starts from it, the pull request targets it, and the tag goes on its tip.
+starts from it, the pull request targets it, and the tag goes on the commit
+the pull request's merge creates there.
 `<line>` below means `main` or `release/X.Y` as this table gives it.
 
 Anything the table does not list is not a release this process has: a beta on a
@@ -95,9 +96,8 @@ Never derive any of these yourself:
    or settings sets in the generated sync allow-list), or a pending fragment has
    a `server` object.
 7. Whether any open pull request is meant to ship in this release, only if
-   `gh pr list` shows open ones (the checklist's "no open PR is intended for
-   this release but still unmerged"). On a line this includes a cherry-pick that
-   is still open.
+   `gh pr list` shows open ones (the checklist's open-pull-request item). On a
+   line this includes a cherry-pick that is still open.
 8. For a promotion whose beta was published fewer than 7 days ago: whether to
    promote anyway. The soak is policy
    ([Release cadence](../releasing.md#release-cadence)), not something the
@@ -209,7 +209,7 @@ terminal printed, not a paraphrase; if a command printed nothing, write
 | channel, base `X.Y.Z`, codename choice → tag; the kind and the line (`git tag --list 'vX.Y.*'`, `git ls-remote --heads origin release/X.Y`) | | | | |
 | the line check on the candidate: `python3 tools/release/release_lines.py check --tag <tag> --commit "$(git rev-parse origin/<line>)"` (the tag need not exist yet) | | | | |
 | previous released tag on the line: the newest release tag merged into `origin/<line>` that has a published (non-draft) GitHub release | | | | |
-| target tag is free: not present locally or on `origin`, no release or draft with that name, no `release.yml` run whose `status` is not `completed`; for a beta, `git tag --list \| python3 tools/release/check_beta_prerelease_history.py --candidate-tag <tag>` passes | | | | |
+| target tag is free: not present locally or on `origin`, no release or draft with that name, no `release.yml` run whose `status` is not `completed`; for a beta, the prerelease-history command under the table passes | | | | |
 | open pull requests (`gh pr list --state open`, and for a `release/X.Y` line `gh pr list --state open --base <line>`), and the maintainer's answer on whether any must ship first (added once asked) | | | | |
 | candidate commit (`origin/<line>` now; informational, since the tag SHA is re-derived after the merge) | | | | |
 | `kCompendiumSchemaVersion` at the candidate vs at the previous tag; whether the wire paths or settings sets in `generated_sync_allow_list.dart` changed since the previous tag (name each); whether a pending fragment has a `server` object → server bump needed? (if yes: current `server/pubspec.yaml` `version:` and the maintainer's answer) | | | | |
@@ -218,13 +218,23 @@ terminal printed, not a paraphrase; if a command printed nothing, write
 | one-time passes new since the previous tag: the `'__…_done__'` keys in `packages/compendium_core/lib/src/storage/database.dart` (compare with `CompendiumRepositories.oneTimeRepairMarkers`), and for each, which pending `app.data_migrations` line describes it | | | | |
 | pending fragments at the candidate: count, which have `core` objects (→ core version question; current core `version:` and the answer), which have `rubric` objects (→ rubric version question; current `packages/compendium_rubric/pubspec.yaml` `version:` and the answer), which carry `app.data_migrations`, and that every `user_visible: true` fragment has an `app` entry | | | | |
 | version literals at the candidate: `app/pubspec.yaml`, `kAppVersion` in `app/lib/src/app_metadata.dart`, and every SemVer literal in `.github/ISSUE_TEMPLATE/*.yml`/`*.yaml`: current and target | | | | |
-| update channels the release will refresh: `gh api --paginate "repos/ibanner56/CallersCompendium/releases?per_page=100" --jq '.[] \| select(.draft == false) \| .tag_name' \| python3 tools/release/release_lines.py channels --tag <tag>` | | | | |
+| update channels the release will refresh: the channels command under the table | | | | |
+
+Two of those commands contain a pipe, which a table cell cannot hold as
+written:
+
+```sh
+# target tag is free (a beta only)
+git tag --list | python3 tools/release/check_beta_prerelease_history.py --candidate-tag <tag>
+# update channels the release will refresh
+gh api --paginate "repos/ibanner56/CallersCompendium/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name' | python3 tools/release/release_lines.py channels --tag <tag>
+```
 
 Rows that apply to one kind only:
 
 | kind | value | why it's needed | command run | verbatim output | conclusion |
 |---|---|---|---|---|---|
-| a minor's first beta | forward-ports `main` is owed (the loop below) | a release tagged on a line whose CHANGELOG section `main` lacks would have its fixes listed again in this beta's notes; no gate catches a forgotten forward-port | | | |
+| a minor's first beta | forward-ports `main` is owed (the loop below) | a release tagged on a line and never forward-ported has its fixes listed again in this beta's notes; no gate catches a forgotten forward-port | | | |
 | a minor's first beta | the previous minor has its stable (`git tag --list`) | the lifecycle cuts the next beta after the promotion; if the previous minor is still a beta, say so and ask | | | |
 | any release on a `release/X.Y` line | what the line holds since the previous tag: `git log --no-merges --format='%h %s' <previous-tag>..origin/<line>`, and for each commit whether its message has a `(cherry picked from commit …)` line (`git log -1 --format=%B <sha>`) | everything on a line after its start arrives by cherry-pick; `meta` checks only where the line starts, so `main` work merged into it is yours to notice | | | |
 | any release on a `release/X.Y` line | pipeline files that differ from `main`: `git diff --stat origin/<line> origin/main -- .github/workflows/release.yml tools/release` | a pipeline fix on `main` does nothing for the line until it is cherry-picked; list the differences so the maintainer can say whether any matters to this release | | | |
@@ -233,21 +243,25 @@ Rows that apply to one kind only:
 | promotion, patch | the schema did not move: `kCompendiumSchemaVersion` at the candidate equals the previous tag's | a stable keeps the schema of the beta it promotes and a patch may not raise it; `check_changelog_promoted.py` refuses either, so a schema change here needs a re-soak beta, not this release | | | |
 | stable on a line while a published release outranks it | the server: whether this release needs a server bump | one server serves every line and runs the newest release's; `deploy_server` fails a lower-ranked release that changes the server ([What `meta` enforces](../releasing.md#what-meta-enforces), "The server"). If a bump is needed, stop and ask before preparing anything | | | |
 
-The forward-port check for a minor's first beta. It prints one line per release
-tagged on a line whose section `main` lacks, and nothing when none is owed:
+The forward-port check for a minor's first beta, run from a checkout of
+`origin/main`. For each line it asks the forward-port tool, as a dry run, what
+the newest release tagged there would still change on `main`; a line's newest
+forward-port carries every earlier one:
 
 ```sh
-for line in $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/release/*'); do
-  for tag in $(git tag --list 'v*' --merged "$line" --no-merged origin/main); do
-    core="${tag#v}"; core="${core%-beta}"
-    git show origin/main:app/CHANGELOG.md | grep -qF "## [$core]" ||
-      echo "forward-port owed: $tag ($line)"
-  done
+for line in $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/release/*' | grep -E '^origin/release/[0-9]+\.[0-9]+$'); do
+  tag=$(git tag --list 'v*' --merged "$line" --no-merged origin/main --sort=-creatordate | head -1)
+  [ -n "$tag" ] || { echo "$line: no release tagged on it that main lacks"; continue; }
+  echo "$line: $tag: $(python3 tools/release/forward_port_changelog.py --tag "$tag" 2>&1 | tail -1)"
 done
 ```
 
-If it prints anything, stop and tell the maintainer: the forward-port lands on
-`main` before this beta is prepared
+It prints one line for every `release/X.Y` on `origin`; if it prints none while
+`git ls-remote --heads origin 'release/*'` lists one, the lines were not
+fetched. `OK: main already carries …` and `no release tagged on it …` mean
+nothing is owed. `Dry run: nothing written` means a forward-port is owed, and
+an `::error::` line means the tool refuses one. For either, stop and tell the
+maintainer: the forward-port lands on `main` before this beta is prepared
 ([releasing.md](../releasing.md#forward-port-the-changelog-to-main)).
 
 One worked row, for a value that is not in the table, to show the expected
@@ -392,10 +406,10 @@ whose line has no pending `app` entry has nothing to tell users; stop and ask.
    subject rather than the title, so both must be right.
 9. Open the pull request with the same title
    (`gh pr create --base <line> --head release/prepare-<tag> --title "docs(release): prepare <tag>" --body-file <file>`),
-   filling in `.github/pull_request_template.md`. Get the title right before
-   the first push: PR CI's `CHANGELOG validation` job runs the release check in
-   its `--release-prep` mode and reads the title to tell a beta's preparation
-   from a stable's, and an edited title is judged only after the next push. The
+   filling in `.github/PULL_REQUEST_TEMPLATE.md`. Get the title right when you
+   open it: PR CI's `CHANGELOG validation` job runs the release check in its
+   `--release-prep` mode and reads the title to tell a beta's preparation from
+   a stable's, and an edited title is judged only after the next push. The
    description must include a `## Validation` section with the verbatim stdout
    of your final `check_changelog_promoted.py` run in a fenced block, preceded
    by the exact command, plus the preflight summary line: the maintainer
@@ -413,9 +427,12 @@ whose line has no pending `app` entry has nothing to tell users; stop and ask.
     workflow run (`gh run list --workflow claude-code-review.yml`, then
     `gh run view <id> --log`) to see why; you may remove and re-add the label
     once to retrigger it. If there is still no review, report that at the merge
-    gate. Read the review body and its inline comments. Fix real findings with
-    new commits (each push is reviewed again); for each Suspected item, reply
-    to confirm or dismiss it and resolve the thread.
+    gate. Read the review body and its inline comments. Clear each finding
+    and each Suspected item the way
+    [code-review.md](code-review.md#what-a-round-posts) says: fix it with a new
+    commit (each push is reviewed again), or dispute it with evidence on its
+    thread and re-request the review on the same head. Resolving a thread does
+    not clear its item; resolve each thread once its item is fixed or dropped.
 12. Check the pull request's checks with `gh pr checks <PR>`. If any are
     pending, wait in the background
     (`gh pr checks <PR> --watch > /dev/null; echo "exit=$?"`) and do not
@@ -617,7 +634,7 @@ proceed anyway.
 
 What each authorization covers, so you neither stop short nor run on:
 
-- Merge gate → merge, take the post-merge SHA, create and verify the *local*
+- Merge gate → merge, take the merge commit, create and verify the *local*
   tag in the same turn, and run the line check on it (creating the local tag is
   part of this authorization; pushing it is not), then stop at the tag-push
   gate.
@@ -644,15 +661,20 @@ own correct plan.
 
 Once the merge gate is authorized and the pull request is merged:
 
-- Re-fetch and take the post-merge tip of the line:
-  `git fetch origin <line> && git rev-parse origin/<line>`. Tag that SHA, never
-  one resolved before the merge: the squash merge creates a new commit.
-- Confirm the merged commit is the release preparation:
-  `git log -1 --format=%s origin/<line>` begins `docs(release): prepare <tag>`,
-  and `git log -1 --format=%B origin/<line>` has no
-  `(cherry picked from commit …)` line. If the tip is some other commit,
-  something merged into the line after the preparation; its fragments are not
-  compiled, so stop and tell the maintainer.
+- Take the commit the squash merge created:
+  `gh api repos/ibanner56/CallersCompendium/pulls/<PR> --jq '{merged, merge_commit_sha}'`.
+  Tag that SHA, never the pull request's head or one resolved before the merge.
+- Re-fetch the line and confirm the commit is on it and is the release
+  preparation: after `git fetch origin <line>`,
+  `git merge-base --is-ancestor <sha> origin/<line>; echo "exit=$?"` prints
+  `exit=0`, `git log -1 --format=%s <sha>` begins
+  `docs(release): prepare <tag>`, and `git log -1 --format=%B <sha>` has no
+  `(cherry picked from commit …)` line.
+- List what has merged since: `git log --oneline <sha>..origin/<line>`. On
+  `main` other work lands all the time and none of it is in this release: say
+  what the command printed and carry on. On a `release/X.Y` line anything it
+  prints reached the line after the preparation and would be left out of this
+  release: stop and tell the maintainer.
 - Create the annotated tag locally on that explicit SHA with exactly one
   `Release codename: <name>` line (80 characters or fewer, no control
   characters):
@@ -662,7 +684,7 @@ Once the merge gate is authorized and the pull request is merged:
   if the previous tag has none, ask for a new one. If the maintainer gave
   `Not carried:` exemptions (input 9), each goes on its own line after the
   codename line, as `Not carried: <sha> <their reason>`.
-- Verify: `git rev-list -n1 <tag>` prints the post-merge SHA, and
+- Verify: `git rev-list -n1 <tag>` prints the merge commit's SHA, and
   `git for-each-ref --format='%(contents)' refs/tags/<tag>` has exactly one
   codename line.
 - Run the check `meta` will run, on the local tag:
@@ -705,13 +727,13 @@ Authorized separately; `git push origin <tag>`, the tag alone, never `--tags`.
   stop.
 - The `build` matrix waits for the `release-signing` environment approval. Tell
   the maintainer it is waiting; do not approve it.
-- Wait in the background (see [Environment](#environment)), then inspect
-  `gh run view <run-id> --json jobs --jq '.jobs[] | {name,status,conclusion}'`
-  before calling anything a failure. A nonzero watch exit is benign only if
-  every job that is not `success` is waiting for an environment approval or
-  skipped by design (`deploy_server`, `publish_mobile`, `pages`); any `failure`
-  or `cancelled` among `meta`, `checks`, `build`, `publish_draft`, `verify` or
-  `deploy_server` is a real failure.
+- Wait in the background with the loop under
+  [Waiting on the release run](#waiting-on-the-release-run), then read its
+  snapshot before calling anything a failure. A job that is not `success` may
+  be waiting for an environment approval or skipped by design (`deploy_server`,
+  `publish_mobile`, `pages`); any `failure` or `cancelled` among `meta`,
+  `checks`, `build`, `publish_draft`, `verify` or `deploy_server` is a real
+  failure.
 - On a failed build job, follow the red-build trap in
   [Known traps](#known-traps): one `gh run rerun <run-id> --failed` is allowed
   without asking. If the re-run waits for an approval, report that and wait. If
@@ -742,6 +764,40 @@ Authorized separately; `git push origin <tag>`, the tag alone, never `--tags`.
   patch on an older line while a newer beta is on the same Play track, say so
   in that request: its Android version code is lower than the beta's
   ([Stores](../releasing.md#stores)).
+
+### Waiting on the release run
+
+`gh run watch` returns only when the whole run has ended, and a run with a job
+waiting for an environment approval has not ended: it would hold the session
+past every stop above. Wait for the one job you need instead, in the background
+and with a deadline:
+
+```sh
+run=<run-id>
+want='Verify artifact provenance'   # the job this wait is for
+skip_env=''                         # an environment whose pending approval should not end the wait
+repo=ibanner56/CallersCompendium
+deadline=$(( $(date +%s) + 7200 ))
+while [ "$(date +%s)" -lt "$deadline" ]; do
+  gh run view "$run" --json jobs --jq "any(.jobs[]; (.name == \"$want\" and .status == \"completed\") or .conclusion == \"failure\" or .conclusion == \"cancelled\")" | grep -qx true && break
+  [ "$(gh api "repos/$repo/actions/runs/$run/pending_deployments" --jq "[.[].environment.name] - [\"$skip_env\"] | length")" = "0" ] || break
+  sleep 60
+done
+[ "$(date +%s)" -lt "$deadline" ] || echo "deadline passed"
+gh run view "$run" --json jobs --jq '.jobs[] | {name,status,conclusion}'
+gh api "repos/$repo/actions/runs/$run/pending_deployments" --jq '[.[].environment.name]'
+```
+
+It ends when the wanted job has finished, when any job has failed or been
+cancelled, when an environment is waiting for the maintainer's approval, or at
+the deadline; the two snapshots it prints say which. Wait for
+`Resolve release metadata` after pushing the tag, for
+`Verify artifact provenance` from there to the draft (the loop ends early at
+the `release-signing` wait: report it, and run the loop again once the
+maintainer has approved), for `Deploy Athenaeum server` after the
+`release-server` approval, and for `Publish update manifest to Pages` after
+publishing, with `skip_env=release-publication` if the maintainer is leaving
+the store upload for later.
 
 ## After publishing
 
@@ -807,9 +863,10 @@ Facts about this repository, learned from real failures on this task:
   `--previous-ref` all start from the newest published tag merged into this
   release's line.
 - **Squash only.** `gh pr merge --merge` or `--rebase` fails.
-- **Tag the post-merge tip of the line.** Tagging a pre-merge SHA points the
+- **Tag the preparation's merge commit.** Tagging a pre-merge SHA points the
   release at a tree with pending fragments and at a commit that is on no line,
-  and the `meta` job fails before any build.
+  and the `meta` job fails before any build. The tip of the line is that
+  commit only until something else merges, which on `main` is soon.
 - **A stable is never tagged on `main`.** Nor is a re-soak beta or a patch.
   `meta` refuses it, and the refusal for a missing line says how to create
   one; creating a line outside gate 2 is the maintainer's call.
@@ -820,8 +877,7 @@ Facts about this repository, learned from real failures on this task:
   rubric and server sections are always new.
 - **`--version` is bare.** `gen_release_notes.py` and
   `check_changelog_promoted.py` take `X.Y.Z` or `X.Y.Z-beta` with no `v`; only
-  `--tag` carries the `v`. A leading `v` produces a plausible "heading not
-  found" error one character off.
+  `--tag` carries the `v`. Both refuse a `--version` with a leading `v`.
 - **Data / Migrations ranges.** When the schema, taxonomy or dance link version
   moved since the previous tag, the release's section needs a labelled range
   for each one that moved (`schema … 38 → 39`, `taxonomy … 35 → 36`,
@@ -865,11 +921,11 @@ Facts about this repository, learned from real failures on this task:
   Check a tool exists and read its `--help` before planning around it; do not
   invent paths.
 - Long waits (preflight, CI, the review, the release run) belong in a
-  background command you are notified about, not a sleep loop. A cloud session
-  ends with its conversation, so do not start a multi-hour watch there; report
-  the run URL and stop. `gh run watch` prints megabytes on a release run; use
-  `gh run watch <run-id> --exit-status --compact > /dev/null; echo "exit=$?"`
-  and then take one `gh run view <run-id> --json jobs` snapshot to report from.
+  background command you are notified about, not a foreground sleep. A cloud
+  session ends with its conversation, so do not start a multi-hour wait there;
+  report the run URL and stop. Never use `gh run watch` on a release run: it
+  prints megabytes and returns only when the whole run has ended. Use the loop
+  under [Waiting on the release run](#waiting-on-the-release-run).
 - Write pull request descriptions and other long text to a temporary file
   outside the repository and pass it with `--body-file`; heredocs with
   backticks have broken before. Use `python3` (there may be no `python`) and
@@ -883,11 +939,12 @@ Facts about this repository, learned from real failures on this task:
 - This brief overrides any standing instruction to request Copilot reviews, to
   act as another GitHub account, or to merge a pull request you opened once it
   is approved: the release pull request merges only at its gate.
-- Cloud sessions: the GitHub proxy rejects GraphQL, so `gh pr …` and the thread
-  check in `check_pr_review_gates.py` may fail with 403
+- Cloud sessions: the GitHub proxy rejects GraphQL, so a `gh pr …` command may
+  fail with 403; `check_pr_review_gates.py` answers its thread and closing
+  checks from REST there and says so
   ([merging.md](merging.md#when-graphql-is-refused-claude-code-cloud-sessions)).
-  Use `gh api` REST equivalents where one exists, and if a check cannot run,
-  say so at the gate rather than skipping it silently.
+  Use the `gh api` REST equivalent of a command that fails, and if a check
+  cannot run, say so at the gate rather than skipping it silently.
 - Never work on `main` or a `release/X.Y` line directly, and never create a
   second release or publish the Pages manifest by hand.
 
