@@ -1117,9 +1117,9 @@ To be defined later with worked examples.
       these dancers, or the next h4's when `progression:true`), the up/down result is finessed
       into the `sides` line-of-four form. **The line-of-four side of this is now settled** —
       see §8.1 of `fundamentals.md` and `down_the_hall`: the hall figures **gather** a non-line
-      input using this same column-pair rule (or, for a couple facing the other along the hall,
-      the walk-in rule there), so a `where:center` result that is not already a line is simply
-      gathered by the following figure. What remains open here is only the
+      input using this same column-pair rule (or, for a couple alone in its row facing the way
+      the line will face, the couple-in-the-middle rules there), so a `where:center` result
+      that is not already a line is simply gathered by the following figure. What remains open here is only the
       `where:center` placement itself.
   - **"Ones swing" — built for `who: ones`** *(user-ruled 2026-11-23)*. Caller's Box writes it
     with no `where`, so it arrives as `where: sides`. When every active hands four has its ones
@@ -3178,6 +3178,33 @@ To be defined later with worked examples.
   call)*. The standing pair's facing is not checked, a couple whose facing is flexible (as
   the twos are after "Ones swing") never walks, and in each h4 the first qualifying couple
   walks *(agent's calls)*.
+
+  **The same couple keeps the middle when it stands ahead of the other pair** *(agent's call,
+  2026-12-22)*. A couple (partners) alone on the side lines of its row and facing the way the
+  line will end up facing takes the middle of the line whichever row of the h4 it stands in:
+  behind the other pair it walks forward into their row, as above, and ahead of them, facing
+  away, the other pair takes its ends. After a neighbour swing the ones stand in
+  the lower row of their h4, so "Ones swing" then leaves them below the twos, facing down, and
+  "go down the hall" still lines up twos on the ends and ones in the middle; the swing gather
+  had stood the ones on the ends. A couple behind is looked for first, so nothing the rule
+  above arranged changes. It comes from the Caller's Box records that state their line's
+  order, which is still not read: Ray's Ribs (#17792) follows a neighbour swing and "Ones
+  swing" with a line "W2-M1-W1-M2", and A Pocketful of Pumpernickel (#17964) is the mirror,
+  "Twos swing" and a line up the hall with the twos in the middle. The rule reads where the
+  couple stands and which way it faces, not that it swung: a couple still facing that way
+  from the start qualifies as well, as the ones do standing below the twos after a roll away
+  (the same knowing choice as in the rule above). Measured on the corpus, stepping each dance
+  through as first read (not by whichever reading it compiles by), the rule changes the line
+  of 13 dances that state its order (25 lines); none agreed with the stated order before and
+  all do now, and no stated line that agreed stopped agreeing. Eight dances that landed
+  elsewhere compile (5947, 15416, 15421, 17774, 17775, 17777, 17792, 17964) and none is lost.
+  Two dances that compiled with the ones on the ends still compile by another reading. June
+  Cold Spell (#15343) now takes the N2 reading, with its progression on the ones' swing where
+  its record marks the line "[with N2]", and its lines stand as stated there. Its original
+  version (#12617) does not: as first read it now forms the stated line and lands elsewhere,
+  and it compiles from the short waves its shoulder round can leave (`fundamentals.md`
+  §8.5.8), where the twos stand behind the ones facing down, so the twos take the middle, as
+  the couple behind does, and its stated lines still disagree.
 
   > ⚠️ **The gather is conditional, and must be.** If it re-ran on a line that already exists,
   > it would silently re-normalize it — and `turnAlone` would be erased by the `up_the_hall`
