@@ -1,9 +1,9 @@
 # ADR-012: Diagrams on a dance, kept as text in a crib notation
 
 - **Status**: Proposed (22 December 2026). No implementation exists. The
-  maintainer set the direction (§2); the syntax in §4 and the storage in §5
-  are the author's proposals, and §9 lists what the maintainer has to answer
-  before any of it is built.
+  maintainer set the direction (§2); everything else, including the syntax
+  in §4 and the storage in §5, is the author's proposal, and §9 lists what
+  the maintainer has to answer before any of it is built.
 - **Roadmap item**: none yet.
 - **Deciders**: @ibanner56
 - **Relates to**:
@@ -93,7 +93,8 @@ dances.
   ([his additions](https://upadouble.info/krcd/symbols.html)) and
   documents [an XML format](https://upadouble.info/dancexml/krcdxml.html)
   with a converter that draws it. A box has a bar count, an optional strain
-  label, a header saying who dances, and either a standard figure
+  label, a header line (in his example, the dancers involved), and either
+  a standard figure
   (abbreviation, modifier, half) or hand-written drawing commands. Two
   grouping elements mark simultaneous and consecutive actions. He says he
   has not written a schema for it. The author saw the drawn diagrams on his
@@ -123,15 +124,23 @@ names.
 
 ## 2. What the maintainer decided
 
+Each is quoted from the maintainer's messages of 22 December 2026.
+
 - **M1. Diagrams are stored with the dance, as Take a Dance stores them.**
-  A caller can keep a diagram alongside a dance's figures.
+  "I'm interested in just allowing users to store diagrams alongside their
+  dances in the same way that Take a Dance offers it."
 - **M2. The notation is semi-structured free text, modelled on ABC, not
-  tag-driven XML.** This departs from George Williams's XML knowingly. The
-  aim is a notation that works for everyone and could see wider use.
-- **M3. Both places.** A diagram can sit as a line between figures, and a
-  dance can hold one diagram text of its own.
+  tag-driven XML.** Of ABC notation: "what I would like is something like
+  that: semistructured free-text rather than tag driven XML. That means
+  that we depart from George's work, but hopefully we end up with a system
+  that works for everyone" and one that sees "more widespread use long
+  term."
+- **M3. Both places.** Asked whether the text should live as lines between
+  figures or as one diagram text per dance: "support both (since we're
+  going to offer to generate this text)".
 - **M4. The app offers to generate the text** from a dance's structured
-  figures.
+  figures. The same reply, and "yes" to the question whether the app should
+  also generate it.
 
 Everything below is the author's proposal for carrying those out.
 
@@ -145,50 +154,59 @@ store at 250 MB, sync specification §5.4), a share-file change, alternative
 text, and a credit and licence per image. Take a Dance has a handful of
 them. Rejected: adding image attachments now for parity.
 
-ADR-006 records a maintainer's reading: "Position diagrams are notes or
-attachments. An importer may skip the graphics themselves". ADR-009
-requires that a Take a Dance record "come into Compendium without loss"
-(D1 there).
-*Author's call:* under this record a text diagram is kept, in its place,
-and only an image may be skipped, with the gap recorded on the dance.
-Whether to amend ADR-006's wording is question 5 in §9.
+That leaves an import loss this record does not close. ADR-006 records a
+maintainer's reading: "Position diagrams are notes or attachments. An
+importer may skip the graphics themselves". ADR-009 D1 says an ECDDB record
+"must come into Compendium without loss" and that no import may lose
+information. Under this record a text diagram is kept, in its place. An
+embedded image still has nowhere to go. What an importer does with one is
+question 5 in §9.
 
 ### 3.2 Two places (M3)
 
 - **A diagram line** sits in a dance's sequence between figures. It has no
-  beats, holds text as written, and keeps its position when figures around
-  it are edited. This is Take a Dance's diagram line, and an import maps
-  one to the other.
+  beats and keeps its position when figures around it are edited. Its text
+  is a picture: it is shown as written and is never parsed. This is Take a
+  Dance's diagram line, and this record proposes that an import maps one
+  to the other.
 - **A dance's diagram text** is one text field on the dance holding a
-  whole crib: every strain, in order. This is what generation (§3.5)
-  fills.
+  whole crib in the notation of §4: every strain, in order. This is what
+  generation (§3.5) fills.
 
-Both hold the same notation (§4). A diagram line usually holds only a
-picture; a dance's diagram text usually holds a whole crib.
+*Author's call:* neither is dialect-aware. Calling notes and the
+walkthrough have their role words substituted for the reader's dialect; a
+diagram is shown character for character, because substitution changes
+widths and breaks alignment. Generated text (§3.5) is worded in the dialect
+in use when it is generated and stays that way.
 
 ### 3.3 Reading never fails
 
-*Author's call.* Text that the app cannot parse is not an error. It is
-shown exactly as written, in a monospace font. So a diagram copied from a
-book, a web page or Take a Dance works on the day the field ships, before
-any of §4 is implemented, and a diagram written for a later version of the
-notation still shows. Rejected: validating on entry, which would refuse the
-diagrams callers already have.
+*Author's call.* Text that the app cannot parse is not an error. Every
+character of it is shown as written, in a monospace font. So a diagram
+copied from a book, a web page or Take a Dance works on the day the field
+ships, before any of §4 is implemented, and a diagram written for a later
+version of the notation still shows. Rejected: validating on entry, which
+would refuse the diagrams callers already have.
 
 ### 3.4 Display in two stages
 
 *Author's call.*
 
 1. **Monospace text.** Shown as written, without wrapping, scrolling
-   sideways when it is wider than the screen, at the user's text size. A
-   screen reader reads the text. Print and PDF export use a monospace
-   face. This stage needs no parser.
-2. **A drawn crib.** The app parses §4 and draws boxes, dividers and
-   symbols. The text stays available as the alternative for a screen
-   reader and for copying. Where a line does not parse, that line falls
-   back to stage 1.
+   sideways when it is wider than the screen, at the user's text size.
+   Print and PDF export use a monospace face. This stage needs no parser.
+2. **A drawn crib.** The app parses a dance's diagram text (§4) and draws
+   boxes, dividers and symbols. Where a line does not parse, that line
+   falls back to stage 1, comments included.
 
 Stage 2 is a later decision and is not committed to here.
+
+**Screen readers.** A screen reader reads the characters. For a crib of
+abbreviations that is usable; for a picture it is not a description. A
+diagram line is an entry in the sequence (§5.2), so it can carry a figure's
+`note`, and this record proposes using that note as the picture's caption
+and spoken alternative. The dance's figure list remains the accessible
+equivalent of a whole crib.
 
 ### 3.5 Generating the text (M4)
 
@@ -198,16 +216,24 @@ call* on each mapping:
 | In the dance | In the text |
 | --- | --- |
 | Section labels derived from the phrase structure | Strain labels |
-| A figure's beats, with the dance's beats per bar | A box's bar count |
+| A figure's length | A box's count, in the unit the header states |
 | A figure the notation has an abbreviation for | That abbreviation |
 | Any other figure | Its rendered wording, quoted |
 | A `meanwhile` container | A simultaneous group |
 | A `sequence` container | A consecutive group |
+| A `modifier` container | Its first figure, the rest as a quoted annotation |
 | A figure's note | A quoted annotation |
-| A diagram line | Its text, in place |
+| A diagram line | Picture lines, in place |
 
-Because any figure can fall back to quoted wording, generation always
-produces something.
+- **Unit.** Only an English dance counts figures in bars, and one in mixed
+  metre has no single bar length (`barTimingFor` in
+  `packages/compendium_core/lib/src/model/bar_count.dart`). Generation
+  writes bars where the dance has one bar length and beats otherwise, and
+  says which in the header (§4, `L:`).
+- **Version.** Generated text always starts with the version line, so a
+  later change to the notation can tell old generated text from new.
+- **Fallback.** Any figure can fall back to quoted wording, so generation
+  always produces something.
 
 *Author's call:* generation is one-way. The figures stay the record of the
 choreography; the diagram text is a view the caller may then edit by hand.
@@ -217,10 +243,14 @@ figures, which would make it a second figure grammar beside ADR-006's.
 Whether the app should say that figures changed after the text was
 generated is question 4 in §9.
 
+Generation writes abbreviations into callers' libraries, so it fixes the
+syntax it uses. The author recommends shipping it after the consultation
+in question 3, not with the first change (question 1).
+
 ### 3.6 Import
 
 - **Take a Dance** diagram lines become diagram lines, in place. The
-  importer is not designed yet (ADR-009); this binds it when it is.
+  importer is not designed yet (ADR-009); this is a proposal for it.
 - **Text import.** A run of lines that the text adapter cannot read as
   figures and that looks preformatted could become a diagram line. *Not
   established:* how to tell one from prose reliably. Left to the
@@ -232,50 +262,62 @@ generated is question 4 in §9.
 ## 4. The notation (author's strawman)
 
 Every choice in this section is the author's, made to show that the shape
-works. The working name is "crib text". None of it is settled.
+works. The working name is "crib text". None of it is settled. It applies
+to a dance's diagram text; a diagram line is a picture and is not parsed
+(§3.2).
 
 ```text
 %crib-0.1
 T: Example Reel
 M: 8x32 R
+L: bars
 C: A. Devisor, 2020
-F: DM
+F: duple minor
 
-A1: 2 1s+2s S^ ; 2 TS ; 4 T.B |
-A2: 2 1s+2s S^ ; 2 TS ; 4 T.B |
-B1: 4 1s lead.down "wheel around" ; 4 { 1s cast.up & 2s lead.up } |
-B2: 4 RHA ; 4 RL*1/2 |
-
+A1 | 2 1s+2s S^ ; 2 TS ; 4 T.B |
+A2 | 2 1s+2s S^ ; 2 TS ; 4 T.B |
+B1 | 4 1s lead.down "wheel around" ;
 > M1  W2
 > W1  M2
+     4 { 1s cast.up & 2s lead.up } |
+B2 | 4 RHA ; 4 RL*1/2 |
 ```
 
-The dance in the example is invented.
+The dance in the example is invented, and so are its abbreviations and
+dancer names (`S^`, `TS`, `1s+2s`): the vocabulary is not designed here.
 
-- **Version line.** `%crib-0.1`, optional. With it, a reader reports what
-  it cannot parse. Without it, a reader is silent and shows the line as
-  written (§3.3).
-- **Comment.** `%` to the end of the line.
-- **Header.** Present only when the first line that is not a comment is
-  `T:`. It ends at the first blank line. Fields: `T:` title, `M:` music as
-  repeats, bars and tempo letter, `C:` devisor and date, `F:` formation,
-  `N:` note. Text stored on a dance normally has no header, since the
-  dance holds those values; export writes one.
-- **Strain line.** A label and a colon, then boxes, then `|`. A reader can
-  check that the bars in a strain add up.
-- **Box.** A bar count, optionally who dances, a figure, and optionally a
-  quoted annotation. Boxes are separated by `;`. A box may be a bar count
-  and a quotation alone.
+- **Version line.** `%crib-0.1` as the first line, optional. It never
+  changes what is shown (§3.3). With it, an editor may also list the lines
+  it could not parse; without it, or with a version newer than the reader
+  knows, it stays silent.
+- **Comment.** A line whose first character is `%`. A `%` anywhere else is
+  an ordinary character.
+- **Header field.** A line of one capital letter, a colon and a value,
+  anywhere before the first strain: `T:` title, `M:` music as repeats,
+  count and tune type, `L:` the unit of every count (`bars`, the default,
+  or `beats`), `C:` devisor and date, `F:` formation, `N:` note. A reader
+  skips a letter it does not know. Text stored on a dance normally carries
+  only `L:`, since the dance holds the rest; export writes them all.
+- **Strain.** A label, then `|`, then boxes, then a closing `|`. It may
+  run over several lines. A strain label never takes a colon, so it cannot
+  be mistaken for a header field. A reader can check that a strain's
+  counts add up.
+- **Box.** A count, optionally who dances, a figure, and optionally a
+  quoted annotation. Boxes are separated by `;`. A box may be a count and a
+  quotation alone. A count may be a fraction.
+- **Who dances.** One or more dancer names joined by `+`.
 - **Figure.** An abbreviation, then `.` and a modifier (hand, shoulder,
-  direction), then `*` and a fraction: `T.B` is a two-hand turn, `RL*1/2`
-  half rights and lefts.
-- **Simultaneous group.** `{ … & … }`, after ABC's overlay. A bar count
-  before the brace applies to every part.
+  direction), then `*` and a fraction: `T.B` could be a two-hand turn and
+  `RL*1/2` half rights and lefts.
+- **Annotation.** Text in double quotes; a quote inside it is written
+  `\"`.
+- **Simultaneous group.** `{ … & … }`, after ABC's overlay. A count before
+  the brace applies to every part.
 - **Consecutive group.** `( … ; … )`, for a run that must sit where one
   box does, such as one side of a simultaneous group.
 - **Picture line.** A line starting with `>` is kept verbatim, and
   consecutive picture lines form one picture. One space after the `>` is
-  dropped.
+  dropped. A picture may sit between strains or between the lines of one.
 - **Characters.** UTF-8. Every symbol has an ASCII spelling so the text
   can be typed on a phone.
 
@@ -296,15 +338,18 @@ Not designed here:
 ## 5. Storage, sync and privacy (author's proposal)
 
 These are persisted formats, so none of this is built until the maintainer
-answers question 2 in §9.
+answers question 2 in §9, which covers both subsections.
 
 ### 5.1 A dance's diagram text
 
 A new text column on `dances` and a new top-level key in the dance record
 and the share file.
 
-- **Device Sync.** A build that does not know a top-level key of a dance
-  keeps it and publishes it back unchanged (sync specification §6.7), so
+- **Device Sync.** The key is written only when the text is not empty, and
+  joins `omittedDanceDefaults`, so a dance without one keeps its wire hash
+  (sync specification §6.7, "Sender/receiver contract"). A build since
+  v0.7.0 that does not know a top-level key keeps it and sends it back; an
+  older one reports the record as malformed and keeps the copy it had. So
   this needs no capability.
 - **Share files.** A new archive schema version, stamped only when a dance
   holds a diagram text, as the tempo field did.
@@ -312,61 +357,87 @@ and the share file.
   is (`dances.calling_notes`): non-personal, no data subject, shareable.
   It is freeform, so a caller can type anything into it; the registry
   classifies such a field by intent.
-- **Limit.** *Author's call:* 20,000 characters, the walkthrough's limit.
+- **Duplicates.** Not part of the choreography fingerprint, as notes are
+  not.
+- **Limit.** 20,000 characters, the walkthrough's limit.
 
 ### 5.2 A diagram line
 
 *Author's call:* a diagram line is an entry in `figures` with a reserved
-structural move, as `meanwhile`, `modifier` and `sequence` are, with zero
-beats and its text in `params`. It then keeps its place through every edit
-to the sequence with no bookkeeping.
+structural move, as `meanwhile`, `modifier` and `sequence` are, written
+with `beats: 0` and its text in `params`. It then keeps its place through
+every edit to the sequence with no bookkeeping. No key is added to a
+figure and no schema version changes.
 
-- **Older builds.** The sync specification (§6.7) makes a build refuse a whole
-  dance record whose figures carry a key, a `customOrigin` or a figure
-  `schemaVersion` it does not know. It has no rule for a move id it does
-  not know. *Not established:* what a build without this feature does
-  with such a figure, in sync or on screen. *Author's call:* write a
-  diagram line with a new figure `schemaVersion`, so that an older build
-  refuses the record under the rule that exists, and reports it, instead
-  of doing something untested.
-- **Cost.** A dance with a diagram line does not reach a device on an
-  older build until that device updates. And every consumer of a dance's
-  figures has to skip the line or show it as a diagram: analysis, search
-  indexes, the walkthrough, Rubric, exports and every screen that lists a
-  dance's figures.
-- **Limit.** *Author's call:* 4,000 characters, the limit of a figure's
-  walkthrough snippet.
+**What a build without this feature does with it.** The author read these
+paths and did not run an older build:
 
-Rejected: a separate list of diagram lines on the dance, each anchored to a
-figure's index. An older build would keep the list (it is a top-level key)
-but would not move the anchors when it reorders figures, so diagrams would
-drift to the wrong place without notice.
+- Device Sync applies the record. It refuses a dance only for a figure
+  key, a `customOrigin` or a figure `schemaVersion` it does not know
+  (`unsupportedFigurePath` in
+  `packages/compendium_core/lib/src/serialization/figure_codec.dart`); a
+  move id it does not know is not among them.
+- The move and its `params` are kept and sent back unchanged; a stated
+  `beats` is respected (`effectiveParams` in
+  `packages/compendium_core/lib/src/taxonomy/taxonomy.dart`).
+- The figure renders as its raw move id
+  (`packages/compendium_core/lib/src/dialect/renderer.dart`), and the
+  editor shows it read-only as an unrecognized move that can be reordered
+  or deleted (`app/lib/src/widgets/figure_list_editor.dart`).
+
+So on an older build the line survives, in place, and reads as the one
+word of its move id with no picture. The author proposes accepting that.
+
+**Cost.** Every consumer of a dance's figures on a build that has the
+feature must skip the line or show it as a diagram: analysis, search
+indexes, the choreography fingerprint, the walkthrough, Rubric, exports and
+every screen that lists a dance's figures.
+
+**Limit.** 4,000 characters, the limit of a figure's walkthrough snippet.
+
+Rejected:
+
+- **A new figure `schemaVersion`**, to make older builds refuse the dance
+  instead. `figureSchemaVersion` is one constant: it is stamped on every
+  figure a build writes and is the ceiling a reader accepts. Raising it
+  would make older builds refuse every dance edited on a newer build,
+  diagram or not. The refusal also exists only in Device Sync; a share
+  file is decoded without it.
+- **A custom figure holding the text.** An older build would show the
+  text, but as a figure: in a proportional face, wrapped, counted as a
+  custom figure and with its role words substituted. Telling it from a
+  real custom figure needs a new key, which older builds refuse.
+- **A separate list of diagram lines on the dance**, each anchored to a
+  figure's index. An older build would keep the list (it is a top-level
+  key) but would not move the anchors when it reorders figures, so
+  diagrams would drift to the wrong place without notice.
 
 ## 6. Rationale
 
 ### Alternatives considered
 
 - **Adopt George Williams's XML.** It exists, has a converter, and has
-  been used on real dances. The maintainer chose free text (M2): XML is
-  hard to type on a phone, cannot be read unrendered, and a box that
-  needs a picture holds raw drawing commands. The vocabulary is shared, so
-  conversion between the two stays possible for standard boxes.
+  been used on real dances. The maintainer chose free text (M2). The
+  author's reasons for agreeing: XML is hard to type on a phone, is hard to
+  read unrendered, and a box that needs a picture holds raw drawing
+  commands. The vocabulary is shared, so conversion between the two stays
+  possible for standard boxes.
 - **Image attachments.** §3.1.
 - **Draw everything from structure and store nothing.** ADR-008 §3.2
   already plans this for formations. It closes no import loss, covers
   contra only today, and gives a caller nowhere to keep a diagram from a
   book. It complements this record.
 - **Plain text with no notation.** This is stage 1 of §3.4 and is what
-  ships first. The notation costs nothing until stage 2, because §3.3
-  makes every text valid.
+  ships first. Until generation or stage 2 ships, the notation commits
+  the app to nothing, because §3.3 shows every text as written.
 
 ## 7. Consequences
 
-- A Take a Dance diagram line can be imported without loss.
+- A Take a Dance diagram line can be imported in place, with its layout.
 - The notation can change without a change to any persisted format: the
-  app stores text, and the version is inside the text.
-- The diagram text of a dance can disagree with its figures. That is
-  accepted (§3.5).
+  app stores text, and generated text states its version.
+- The diagram text of a dance can disagree with its figures (§3.5), and
+  generated wording stays in the dialect it was generated in (§3.2).
 - A notation is only useful to others if it is specified outside this
   repository and has a free renderer. Neither exists. Until then this is
   an app feature with an aspiration (question 3 in §9).
@@ -374,6 +445,8 @@ drift to the wrong place without notice.
   fallback keeps a generated crib readable to those who have not.
 - Monospace text does not reflow. At large text sizes a wide picture
   scrolls sideways.
+- A device on a build without the feature shows a diagram line as one
+  word (§5.2).
 
 ## 8. Revisit triggers
 
@@ -386,22 +459,24 @@ drift to the wrong place without notice.
 
 ## 9. Questions for the maintainer
 
-1. **Scope of the first change.** Ship stage 1 only (both storage places,
-   monospace display, generation with quoted fallback and a first table of
-   abbreviations), and leave the drawn crib to a later record? The author
-   recommends yes.
-2. **Storage of a diagram line.** A reserved structural move in `figures`
-   with a new figure `schemaVersion` (§5.2), accepting that older builds
-   refuse such a dance until they update? The author recommends yes.
+1. **Scope of the first change.** Ship both storage places and monospace
+   display first, generation after question 3's consultation, and leave
+   the drawn crib to a later record? The author recommends yes.
+2. **Storage.** A new text column and top-level key for a dance's diagram
+   text (§5.1), and a reserved structural move with no beats for a diagram
+   line, accepting that a build without the feature shows it as one word
+   (§5.2)? The author recommends yes to both.
 3. **The notation outside the app.** Publish the specification and a
    reference renderer separately, and consult George Williams and the Take
-   a Dance team before the syntax hardens? The author recommends yes;
+   a Dance team before generation ships? The author recommends yes;
    whether and when to contact them is the maintainer's to decide.
 4. **Generated text going stale.** Should the app note that a dance's
    figures changed after its diagram text was generated? That needs one
    more stored value. The author recommends no for the first change.
-5. **ADR-006's reading of position diagrams.** Amend it to say text
-   diagrams are kept and only images may be skipped (§3.1)? The author
-   recommends yes, in the pull request that implements this.
+5. **An embedded image on import.** ADR-009 D1 allows no import loss, and
+   this record has nowhere to keep an image (§3.1). Skip it and record an
+   import gap on the dance, or hold the import design until images have a
+   home? The author recommends the recorded gap, and amending ADR-006's
+   reading of position diagrams to match when this is implemented.
 6. **The name.** "Crib text" is a working name. Scottish dancers also use
    "crib" for written instructions in words.
