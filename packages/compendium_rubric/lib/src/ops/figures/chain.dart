@@ -52,7 +52,9 @@ enum ChainDirection {
 /// chaining dancers' sides it chained them on the other diagonal.
 ///
 /// A couple waiting out at an end takes part from whichever line its
-/// chaining dancer stands on *(user-ruled 2026-11-23)*.
+/// chaining dancer stands on *(user-ruled 2026-11-23)*. The dancer who
+/// chains to it is the one waiting out afterwards: on a diagonal the
+/// waiting-out mark stays with the place *(user-ruled 2026-12-22)*.
 ///
 /// Iterating the starting dancers alone is what guarantees the taxonomy's
 /// *vital* invariant that **no dancer is swapped twice**. Where no couple
@@ -366,7 +368,7 @@ final class Chain extends Operation {
   /// keeps their cell and the chained dancer ends in the cell beside them on
   /// the side of [hand]. Where a Becket set's chaining dancers stand on a
   /// diagonal of their own hands four, that is a row outside it. The chain
-  /// itself marks nobody waiting out; when it is the progression, the
+  /// itself sends no couple out; when it is the progression, the
   /// change-over that follows finds the whole couples it left at the ends
   /// and sends them out, and the hands fours it leaves are one row on.
   ///
@@ -477,10 +479,9 @@ final class Chain extends Operation {
   /// After it, a dancer in [turnedBy] is beside the turner she ends next to,
   /// which on a diagonal can be across a hands-four boundary
   /// ([_courtesyTurnedInPlace]); anyone else is read in the same hands fours
-  /// as before, since a trade with a couple waiting out can leave the end
-  /// rows looking like a different grouping. A dancer who lands in a waiting couple's row, or
-  /// beside someone of her own role or her own partner, remembers nobody
-  /// *(agent's calls)*.
+  /// as before, the ones the chain was danced in. A dancer who lands in a
+  /// waiting couple's row, or beside someone of her own role or her own
+  /// partner, remembers nobody *(agent's calls)*.
   static Formation _rememberShadows(
     Formation before,
     Formation after,

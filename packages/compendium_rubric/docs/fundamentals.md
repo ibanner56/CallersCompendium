@@ -1898,7 +1898,10 @@ row is simply the best way to do it.
 A couple standing out is outside every active hands four, so **no figure's transform takes it
 out of its end row** (a swing naming a distance set turns it in place, `taxonomy.md` `swing`, and a
 couple sent out mid-dance trades sides in a circle ½, §10.7.1): it is still sitting
-in the end row when the next progression fires. Something has to bring
+in the end row when the next progression fires. A diagonal chain is the one figure that changes
+who is in that row: it trades one dancer of the couple with a dancer from the set, and the
+waiting-out mark stays with the place, so the row is still a waiting row (`taxonomy.md` `chain`,
+user-ruled 2026-12-22). Something has to bring
 it back in, and that something is the progression itself. §10.6 fixes the term: **wait-out lasts
 one round.** So each progression, in order:
 
@@ -2100,8 +2103,9 @@ are they in every state below)
 ### 10.7 End effects — a waiting pair trades places
 
 Dancers waiting out at an end stand outside every hands four, so no figure moves them, apart from
-a swing naming a distance set, which turns them in place (`taxonomy.md` `swing`), and a circle ½
-after a figure sent them out mid-dance (§10.7.1). In the
+a swing naming a distance set, which turns them in place (`taxonomy.md` `swing`), a circle ½
+after a figure sent them out mid-dance (§10.7.1), and a diagonal chain, which trades one of them
+with a dancer from the set (`taxonomy.md` `chain`). In the
 hall they do not stand perfectly still: when the active couples all cross the set, or swap with
 a neighbour, the pair waiting at the end often crosses too, so as to be in the right place when
 they come back in. The source never writes this down. *(User-ruled, 2026-11-24: "This is

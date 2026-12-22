@@ -1261,6 +1261,28 @@
 > misreading. The fourteenth is Carried Away (214), a Becket diagonal chain
 > to the shadow, now refused at a later next-neighbours swing.
 >
+> **The dancer who chains to a waiting couple is the one waiting out
+> (2026-12-22)**: on a diagonal chain a couple waiting out at an end takes
+> part (user-ruled 2026-11-23), and its chaining dancer trades with one
+> from the set. The waiting-out mark went into the set with her, so the end
+> row stopped being a waiting row and the figures after it were danced in
+> hands fours one row out. The mark now stays with the place *(user-ruled
+> 2026-12-22; `taxonomy.md`, the `chain` entry, quotes the ruling)*: the
+> dancer who chains to the waiting couple waits out there, the one she
+> trades with is back in the set, and nobody's number changes. Measured
+> against `main` at `005431a63`: 5,425 to 5,433 compiled of 6,459 in scope,
+> none lost. Now compiling: The Second Ring (10722) and its blues variant
+> (10929), Chain the Triangle (10948), Chain the Right Triangle (10949),
+> The Vicar's Machine Gun (12225), Swing Fever {alternate B2} (18910),
+> Carried Away (214) and Daisy Chain (222). Five more still fail, in
+> another way: Ragtime Annie Reel (10098), the dance the 2026-11-23 ruling
+> was made on, ran and landed elsewhere and is now refused at its partner
+> swing; Associate Reel (1053) gets past a refused allemande and lands
+> elsewhere; The Pantomine Dance (16616), Star Light (2685) and Maginel's
+> Mushroom Makeover (6100) are refused as before, for another pair or at
+> another figure. No other run differs in outcome, detail, deferral,
+> assumed progression or warnings. The tables below do not count this yet.
+>
 > **Shadows pair alike at both ends of the set (2026-12-03)**: a figure
 > naming shadows now pairs as many dancers as it can, and among those
 > pairings takes the one with the most pairs by couple number rather than

@@ -1,0 +1,14 @@
+{
+  "id": "chain-waiting-mark",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "The dance check could answer \"A figure didn't fit\" or \"The dance didn't come back around\" for a dance where a diagonal chain reaches a couple waiting out at the end of the set. The dancer who chains to that couple now waits out in their place, as on the floor."
+    ]
+  },
+  "rubric": {
+    "fixed": [
+      "On a diagonal `chain`, the waiting-out mark stays with the place: the dancer who chains to a couple waiting out is the one waiting out afterwards, and the dancer she trades with is back in the set (user-ruled 2026-12-22). The mark used to travel with the dancer, which left the end row half waiting and moved the hands fours for the figures after it (The Second Ring, Caller's Box #10722)."
+    ]
+  }
+}
