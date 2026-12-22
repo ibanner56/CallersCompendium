@@ -265,7 +265,10 @@ def _cases() -> None:
         _git(checkout, "fetch", "--quiet", "origin", REMOTE_BRANCH)
         _git(checkout, "checkout", "--quiet", "-B", "pages-edit", "FETCH_HEAD")
         (checkout / "beta.json").write_text(_manifest("beta", "2026-10-17"), encoding="utf-8")
-        _git(checkout, "commit", "--quiet", "-am", "legacy manifest")
+        _git(
+            checkout, "-c", "user.email=legacy@example.com", "-c", "user.name=Legacy",
+            "commit", "--quiet", "-am", "legacy manifest",
+        )
         _git(checkout, "push", "--quiet", "origin", f"HEAD:{REMOTE_BRANCH}")
         _git(checkout, "checkout", "--quiet", "-")
         replacement = _write(man / "beta.json", _manifest("beta", "0.6.1"))

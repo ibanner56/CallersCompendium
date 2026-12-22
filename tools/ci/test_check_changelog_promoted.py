@@ -710,6 +710,14 @@ def release_prep_resoak() -> None:
     with tempfile.TemporaryDirectory() as temp:
         repo = Path(temp)
         git = lambda *args: subprocess.run(["git", *args], cwd=repo, check=True)  # noqa: E731
+
+        def tag(name: str, day: int) -> None:
+            # Dated explicitly: tags made in the same second tie on creatordate,
+            # and the newest tag is the previous release here.
+            stamp = f"{1_700_000_000 + day * 86_400} +0000"
+            subprocess.run(["git", "tag", "-a", name, "-m", name], cwd=repo, check=True,
+                           env={**os.environ, "GIT_COMMITTER_DATE": stamp})
+
         git("init", "-q", "-b", "main")
         git("config", "user.email", "test@example.invalid")
         git("config", "user.name", "Test")
@@ -722,7 +730,7 @@ def release_prep_resoak() -> None:
               "## [Unreleased]\n\n## [0.3.0] - 2026-08-07\n\n### Added\n\n- Something.\n")
         git("add", ".")
         git("commit", "-qm", "docs(release): prepare v0.3.0-beta")
-        git("tag", "-a", "v0.3.0-beta", "-m", "v0.3.0-beta")
+        tag("v0.3.0-beta", 0)
         write(repo, DATABASE, database(32))
         write(repo, pubspec, "name: app\nversion: 0.3.1+8\n")
         write(repo, Path("app/CHANGELOG.md"),
@@ -767,7 +775,7 @@ def release_prep_resoak() -> None:
 
         # Once v0.3.1-beta is tagged, the only thing left to prepare is its
         # promotion, whatever the title says, and the stable keeps its schema.
-        git("tag", "-a", "v0.3.1-beta", "-m", "v0.3.1-beta")
+        tag("v0.3.1-beta", 2)
         write(repo, DATABASE, database(33))
         git("commit", "-qam", "fix: a schema change after the re-soak was tagged")
         promoted = run("--release-prep", cwd=repo, title="docs(release): prepare v0.3.1-beta")
