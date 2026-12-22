@@ -154,13 +154,16 @@ void main() {
     ],
     'fr': [
       'Aucune danse n’est sélectionnée au départ.',
-      'Les événements sont sélectionnés s’il y en a ; décochez-les si vous les avez déjà importés.',
+      'Les événements sont sélectionnés s’il y en a\u00a0; décochez-les si vous les avez déjà importés.',
     ],
     'nl': [
       'Er zijn aanvankelijk geen dansen geselecteerd.',
       'Events zijn geselecteerd als ze aanwezig zijn; vink ze uit als je ze al eerder hebt geïmporteerd.',
     ],
-    'ja': ['最初はダンスは選択されていません。', 'イベントがある場合は選択されています。以前に取り込んだ場合は、チェックを外してください。'],
+    'ja': [
+      '最初はダンスは選択されていません。',
+      'イベントがある場合は選択されています。以前にインポートした場合は、チェックを外してください。',
+    ],
   };
   for (final entry in hints.entries) {
     testWidgets('source hint explains both selections in ${entry.key}', (
