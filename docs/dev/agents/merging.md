@@ -106,9 +106,9 @@ reasoning below when a gate fails, or when you are checking by hand.
   neither endpoint answers the question alone.
 
 - **The PR closes only the issues you intend** (below).
-- **`main`'s changes since your base do not touch your change**, or you have
-  synced and cleared the gates again on the new head (below). No script checks
-  this one.
+- **For a PR into `main`: `main`'s changes since your base do not touch your
+  change**, or you have synced and cleared the gates again on the new head
+  (below). No script checks this one.
 - **State verified from the remote**, not from memory or a stale local checkout.
 
 ## Sync with `main` when its changes touch yours
@@ -268,9 +268,9 @@ clear those gates yourself, before either path below.
 sessions take both without a prompt.
 
 - **CI still running: enable auto-merge.** Enable it only once the Claude
-  review of the current head has posted, every gate except `ci` passes, and
-  [the sync check](#sync-with-main-when-its-changes-touch-yours) finds nothing
-  on `main` touching your change (or you have synced). Not for a PR that
+  review of the current head has posted, every gate except `ci` passes, and, for
+  a PR into `main`, [the sync check](#sync-with-main-when-its-changes-touch-yours)
+  finds nothing on `main` touching your change (or you have synced). Not for a PR that
   relies on [the shared-doc exception](#a-shared-doc-edited-elsewhere): wait
   for CI and merge directly, so a later PR landing on that doc is checked:
 
@@ -287,8 +287,10 @@ sessions take both without a prompt.
   Otherwise the PR can merge as soon as CI on the new head goes green, before
   that head has been reviewed.
 
-  **Not for a PR into `main` or a `release/X.Y` line that changes
-  `app/pubspec.yaml`.** The `Release PR title` workflow runs on it (and checks
+  **Not for a release-preparation PR
+  ([releasing.md](../releasing.md#cutting-a-release), step 3), nor for any other
+  PR into `main` or a `release/X.Y` line that changes `app/pubspec.yaml`.** The
+  `Release PR title` workflow runs on a PR that changes that file (and checks
   the title when the version changed), and it is not a required status and is
   not in `Merge gate`'s `needs`, so auto-merge does not wait for it: a release PR with
   a wrong title would merge, and a squash commit's subject cannot be changed
@@ -297,9 +299,9 @@ sessions take both without a prompt.
 - **CI already green: merge directly.** GitHub refuses to enable auto-merge on
   a PR whose checks have all passed, which is common when CI finishes before
   the review posts (#2208). Squash-merge once
-  `check_pr_review_gates.py all <PR> --closes <ISSUE>...` exits `0` and
-  [the sync check](#sync-with-main-when-its-changes-touch-yours) finds nothing
-  touching (or you have synced), and pass
+  `check_pr_review_gates.py all <PR> --closes <ISSUE>...` exits `0` and,
+  for a PR into `main`, [the sync check](#sync-with-main-when-its-changes-touch-yours)
+  finds nothing touching (or you have synced), and pass
   the head SHA the gates checked as the expected head (`sha` in the REST merge
   call, `expectedHeadSha` in the GitHub MCP tool), so a push in between fails
   the merge instead of landing an unchecked commit.
@@ -376,10 +378,11 @@ before concluding anything.
 
 ## Branch-sync PRs
 
-Work lands on `main` first. From 1.0 on, each minor also has a
-`release/X.Y` line, which is kept after it retires and is never merged with
-`main`: fixes reach it by cherry-pick, and its changelog returns by a
-forward-port PR ([releasing.md → Release lines](../releasing.md#release-lines)).
+Features and fixes land on `main` first. From 1.0 on, each minor also gets a
+`release/X.Y` line when its first beta is cut (1.0's was cut at `v1.0.0`). The
+line is kept after it retires and is never merged with `main`. Fixes reach it by cherry-pick, its own
+release-preparation PRs go straight into it, and its changelog returns to `main`
+by a forward-port PR ([releasing.md → Release lines](../releasing.md#release-lines)).
 The last two long-lived topic branches are gone: `athenaeum`, and `rubric`,
 squash-merged in #2816 and kept only as the `rubric-archive` tag.
 A PR that brings another branch into `main` is squash-merged like any other
