@@ -2452,6 +2452,11 @@ FaceDirection? stapleLineFacing(core.Dance dance) {
       dance.formation.shape != core.FormationShape.becketCcw) {
     return null;
   }
+  // An Indecent Becket is not stapled: the Stapler's line is where a swing
+  // leaves the set, every couple normalized, which is the plain Becket's
+  // line, and the plain Becket start is not tried for a record that says
+  // Indecent ([rubricFormationKey]; agent's call).
+  if (_saysIndecent(dance.formation)) return null;
   // A same-role swing is not modelled (`Swing.staplerStart`).
   final who = last.params['who'];
   if (who == 'role1s' || who == 'role2s') return null;
@@ -2485,10 +2490,7 @@ FaceDirection? stapleLineFacing(core.Dance dance) {
 /// [stapleLineFacing] reads a line of four's facing, is the agent's call.
 @visibleForTesting
 String rubricFormationKey(core.Formation formation) {
-  final indecent = RegExp(
-    r'\bindecent\b',
-    caseSensitive: false,
-  ).hasMatch(formation.detail ?? '');
+  final indecent = _saysIndecent(formation);
   return switch (formation.shape) {
     core.FormationShape.becketCw when indecent =>
       FormationType.indecentBecketCw.key,
@@ -2497,6 +2499,18 @@ String rubricFormationKey(core.Formation formation) {
     final shape => shape.name,
   };
 }
+
+/// Whether [formation]'s free-text detail holds the word "indecent", in any
+/// case, with no letter on either side of it ("Indecent becket",
+/// "indecent_becket", "Wave of four; INDECENT"; not "indecently").
+///
+/// Only the word is looked for, not what is said about it: a detail reading
+/// "not indecent" says Indecent too. The detail is free text, typed by a
+/// source or by the app's user, and no Caller's Box record negates the word.
+bool _saysIndecent(core.Formation formation) => RegExp(
+  r'(?<![a-z])indecent(?![a-z])',
+  caseSensitive: false,
+).hasMatch(formation.detail ?? '');
 
 /// The finishing facing the Swingline Stapler (§10.10) gives the dance's last
 /// figure when it is a swing stating none: the way the starting line faces,

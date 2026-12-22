@@ -174,8 +174,11 @@ enum FormationType {
       'becketccw' ||
       'becket_counterclockwise' ||
       'becket_ccw' => FormationType.becketCcw,
-      'indecentbecketcw' || 'indecent_becket' => FormationType.indecentBecketCw,
-      'indecentbecketccw' => FormationType.indecentBecketCcw,
+      'indecentbecketcw' ||
+      'indecent_becket' ||
+      'indecent_becket_clockwise' => FormationType.indecentBecketCw,
+      'indecentbecketccw' ||
+      'indecent_becket_counterclockwise' => FormationType.indecentBecketCcw,
       _ => null,
     };
   }

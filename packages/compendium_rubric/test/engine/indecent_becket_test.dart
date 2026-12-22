@@ -13,23 +13,25 @@ const _pairs = [
 
 /// A Becket dance that ends where it began but for the progression: slide
 /// along the set the way the formation progresses (the progression), then
-/// circle left all the way. Nobody swings, so each dancer keeps the side of
-/// their partner they started on.
-Map<String, Object?> _circleDance(String shape) => {
-  'title': 'Circle and pass through',
+/// circle left all the way, [rounds] times over. Nobody swings, so each
+/// dancer keeps the side of their partner they started on.
+Map<String, Object?> _circleDance(String shape, {int rounds = 1}) => {
+  'title': 'Slide and circle',
   'form': 'contra',
   'formation': {'shape': shape},
-  'progression': 'single',
+  'progression': const ['single', 'double', 'triple'][rounds - 1],
   'figures': [
-    {
-      'move': 'slide_along_set',
-      'params': {'slide': shape.endsWith('ccw') ? 'right' : 'left'},
-      'progression': true,
-    },
-    {
-      'move': 'circle',
-      'params': {'direction': 'left', 'places': 4},
-    },
+    for (var round = 0; round < rounds; round++) ...[
+      {
+        'move': 'slide_along_set',
+        'params': {'slide': shape.endsWith('ccw') ? 'right' : 'left'},
+        'progression': true,
+      },
+      {
+        'move': 'circle',
+        'params': {'direction': 'left', 'places': 4},
+      },
+    ],
   ],
 };
 
@@ -45,6 +47,22 @@ Map<String, Object?> _swingDance(String shape) => {
     },
   ],
 };
+
+/// Whether every couple of [formation] standing in a side line is crossed,
+/// the robin on the lark's left as the two face in: on the west line the
+/// robin is the one further up the set, on the east line the lark.
+bool _everyLineCoupleCrossed(Formation formation) {
+  for (final id in formation.dancers.keys) {
+    if (id.role != Role.lark) continue;
+    final lark = formation.stateOf(id);
+    final robin = formation.stateOf(DancerId(id.coupleIndex, Role.robin));
+    if (lark.waitingOut) continue;
+    if (lark.col != robin.col) return false;
+    final robinAbove = robin.row < lark.row;
+    if (robinAbove != (lark.col == Position.westColumn)) return false;
+  }
+  return true;
+}
 
 CompileResult _compile(Map<String, Object?> record) =>
     compile((parseDance(record) as Ok<Dance, DanceParseError>).value);
@@ -140,11 +158,100 @@ void main() {
     }
   });
 
-  test('a dance in which nobody swings compiles from the Indecent Becket '
-      'start: each couple ends crossed, as it began', () {
-    for (final shape in ['indecent_becket_cw', 'indecent_becket_ccw']) {
-      final result = _compile(_circleDance(shape));
-      expect(result, isA<Compiled>(), reason: '$shape: $result');
+  for (final rounds in [1, 2, 3]) {
+    test('a dance in which nobody swings, progressing $rounds time(s), '
+        'compiles exactly from the Indecent Becket start: every couple in a '
+        'line ends crossed, as it began', () {
+      for (final shape in ['indecent_becket_cw', 'indecent_becket_ccw']) {
+        final dance =
+            (parseDance(_circleDance(shape, rounds: rounds))
+                    as Ok<Dance, DanceParseError>)
+                .value;
+        final result = compile(dance);
+        expect(result, isA<Compiled>(), reason: '$shape x$rounds: $result');
+        result as Compiled;
+        // No near miss, no retry and no end effect: the end is the oracle's,
+        // cell for cell and number for number.
+        expect(result.warnings, isEmpty, reason: '$shape x$rounds');
+        final expected = ProgressionCriterion(
+          count: rounds,
+        ).expected(dance.instantiate());
+        expect(
+          result.finalFormation.toRolesNotation(),
+          expected.toRolesNotation(),
+          reason: '$shape x$rounds',
+        );
+        expect(
+          _everyLineCoupleCrossed(result.finalFormation),
+          isTrue,
+          reason: '$shape x$rounds: ${result.finalFormation}',
+        );
+        // The plain Becket dances the same figures to the same cells, each
+        // couple the other way round.
+        final plain = compile(
+          (parseDance(
+                    _circleDance(
+                      shape.replaceFirst('indecent_', ''),
+                      rounds: rounds,
+                    ),
+                  )
+                  as Ok<Dance, DanceParseError>)
+              .value,
+        );
+        expect(plain, isA<Compiled>(), reason: 'plain $shape x$rounds');
+        final swapped = (plain as Compiled).finalFormation;
+        for (final id in swapped.dancers.keys) {
+          final partner = DancerId(
+            id.coupleIndex,
+            id.role == Role.lark ? Role.robin : Role.lark,
+          );
+          expect(
+            result.finalFormation.stateOf(id).position,
+            swapped.stateOf(partner).position,
+            reason: '$shape x$rounds $id',
+          );
+          expect(
+            result.finalFormation.stateOf(id).number,
+            swapped.stateOf(id).number,
+            reason: '$shape x$rounds $id',
+          );
+        }
+      }
+    });
+  }
+
+  test('a couple that waited out a round comes back into its new line '
+      'crossed', () {
+    for (final (plain, indecent) in _pairs) {
+      for (final count in [2, 3]) {
+        final end = ProgressionCriterion(
+          count: count,
+        ).expected(startingFormation(indecent, handsFour: count + 1));
+        expect(
+          _everyLineCoupleCrossed(end),
+          isTrue,
+          reason: '${indecent.label} x$count: $end',
+        );
+        final plainEnd = ProgressionCriterion(
+          count: count,
+        ).expected(startingFormation(plain, handsFour: count + 1));
+        for (final id in end.dancers.keys) {
+          final partner = DancerId(
+            id.coupleIndex,
+            id.role == Role.lark ? Role.robin : Role.lark,
+          );
+          expect(
+            end.stateOf(id).position,
+            plainEnd.stateOf(partner).position,
+            reason: '${indecent.label} x$count $id',
+          );
+          expect(
+            end.stateOf(id).number,
+            plainEnd.stateOf(id).number,
+            reason: '${indecent.label} x$count $id',
+          );
+        }
+      }
     }
   });
 
@@ -160,6 +267,76 @@ void main() {
         isA<Mismatch>(),
         reason: indecent,
       );
+    }
+  });
+
+  test('a couple waiting out at an end that swings on a distance swing is '
+      'left crossed, as the change-over left it', () {
+    for (final (_, indecent) in _pairs) {
+      final waiting = const ProgressionCriterion().expected(
+        startingFormation(indecent, handsFour: 3),
+      );
+      final after =
+          (const Swing(who: WhoSet.prevNeighbors).perform(waiting)
+                  as Ok<Formation, OpError>)
+              .value;
+      for (final (row, facing) in [
+        (0, Facing.down),
+        (waiting.lastRow, Facing.up),
+      ]) {
+        final ids = waiting.dancersInRow(row).toList();
+        expect(ids, hasLength(2), reason: '${indecent.label} row $row');
+        final normal = normalizeAlongHall(row: row, facing: facing);
+        for (final id in ids) {
+          expect(waiting.stateOf(id).waitingOut, isTrue, reason: '$id');
+          expect(
+            after.stateOf(id).position,
+            id.role == Role.lark ? normal.robin : normal.lark,
+            reason: '${indecent.label} $id',
+          );
+          expect(after.stateOf(id).facing, facing, reason: '$id');
+        }
+      }
+    }
+  });
+
+  test('a weave that sends a couple out at an end leaves it crossed there, '
+      'where the plain Becket leaves it normalized', () {
+    for (final (plain, indecent) in _pairs) {
+      for (final (type, crossed) in [(plain, false), (indecent, true)]) {
+        final start = startingFormation(type, handsFour: 2);
+        // Couples A and B across from each other in the top two rows, so the
+        // weave leaves B alone in the top row.
+        DancerState at(DancerId id, int col) => start
+            .stateOf(id)
+            .copyWith(
+              position: Position(id.coupleIndex == 0 ? 0 : 1, col),
+              facing: col == 0 ? Facing.acrossEast : Facing.acrossWest,
+            );
+        const la = DancerId(0, Role.lark), ra = DancerId(0, Role.robin);
+        const lb = DancerId(1, Role.lark), rb = DancerId(1, Role.robin);
+        final across = start.withUpdates({
+          la: at(la, 0),
+          ra: at(ra, kColumnCount - 1),
+          rb: at(rb, 0),
+          lb: at(lb, kColumnCount - 1),
+        });
+        final woven = withWeavesSendingOut(
+          () =>
+              (const ZigZag().perform(across) as Ok<Formation, OpError>).value,
+        );
+        expect(woven.dancersInRow(0).toSet(), {lb, rb}, reason: type.label);
+        final normal = normalizeAlongHall(row: 0, facing: Facing.down);
+        for (final id in [lb, rb]) {
+          expect(woven.stateOf(id).waitingOut, isTrue, reason: '$id');
+          expect(woven.stateOf(id).facing, Facing.down, reason: '$id');
+          expect(
+            woven.stateOf(id).position,
+            (id.role == Role.lark) != crossed ? normal.lark : normal.robin,
+            reason: '${type.label} $id',
+          );
+        }
+      }
     }
   });
 

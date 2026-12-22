@@ -383,18 +383,35 @@ void main() {
         ('indecentBecketCw', FormationType.indecentBecketCw),
         ('Indecent Becket CW', FormationType.indecentBecketCw),
         ('Indecent becket', FormationType.indecentBecketCw),
+        ('indecent_becket_clockwise', FormationType.indecentBecketCw),
         ('indecent_becket_ccw', FormationType.indecentBecketCcw),
         ('indecentBecketCcw', FormationType.indecentBecketCcw),
         ('Indecent Becket CCW', FormationType.indecentBecketCcw),
+        ('Indecent Becket counterclockwise', FormationType.indecentBecketCcw),
       ]) {
         expect(FormationType.fromKey(key), type, reason: key);
       }
     });
 
-    test('every formation type is read back from its own key and label', () {
+    test('every formation type is read back from its own key, name and '
+        'label', () {
       for (final type in FormationType.values) {
         expect(FormationType.fromKey(type.key), type, reason: type.key);
         expect(FormationType.fromKey(type.name), type, reason: type.name);
+        expect(FormationType.fromKey(type.label), type, reason: type.label);
+      }
+    });
+
+    test('the existing spellings still name the formations they did', () {
+      for (final (key, type) in [
+        ('Indecent', FormationType.dupleIndecent),
+        ('indecent', FormationType.dupleIndecent),
+        ('becket', FormationType.becketCw),
+        ('Becket CW', FormationType.becketCw),
+        ('becket_clockwise', FormationType.becketCw),
+        ('becket_counterclockwise', FormationType.becketCcw),
+      ]) {
+        expect(FormationType.fromKey(key), type, reason: key);
       }
     });
   });
