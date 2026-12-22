@@ -2,15 +2,17 @@
  *
  * The download section is populated LIVE from the update manifest that the
  * release pipeline already publishes to this same origin
- * (tools/release/publish_pages_manifest.sh -> gh-pages/beta.json). That means
- * versions, codenames, links, sizes and checksums stay correct every release
- * with no edits to this page. If the fetch fails we fall back to the Releases
+ * (tools/release/publish_pages_manifest.sh -> gh-pages/stable.json). That means
+ * versions, codenames, links, sizes and checksums stay correct every stable
+ * release with no edits to this page. If the fetch fails we fall back to the Releases
  * page.
  */
 (function () {
   "use strict";
 
-  var MANIFEST = "beta.json"; // relative to the site root -> …/CallersCompendium/beta.json
+  // The stable channel: a beta release refreshes only beta.json, so this page
+  // keeps offering the latest stable release while a beta is out.
+  var MANIFEST = "stable.json"; // relative to the site root -> …/CallersCompendium/stable.json
   var RELEASES = "https://github.com/ibanner56/CallersCompendium/releases";
   // The 0.4.0 manifests were published before codename became a manifest field.
   // Keep the current Pages copy branded until the next release refreshes them.
@@ -49,7 +51,7 @@
       var codename = releaseCodename(manifest, version);
       var releaseIdentity = formatReleaseIdentity(version, codename);
       setText("hero-version", releaseIdentity);
-      setText("hero-status", "Now in open beta — " + releaseIdentity);
+      setText("hero-status", "Available now — " + releaseIdentity);
       var line = document.getElementById("dl-version-line");
       if (line) {
         line.textContent = "Version " + version;

@@ -17,7 +17,7 @@
 
   <g font-family="Atkinson Hyperlegible, system-ui, sans-serif" font-size="26" font-weight="600">
     <rect x="98" y="486" width="220" height="58" rx="29" fill="#FFB784"/>
-    <text x="208" y="524" text-anchor="middle" fill="#4A2400">Public beta live</text>
+    <text x="208" y="524" text-anchor="middle" fill="#4A2400">Free download</text>
     <rect x="338" y="486" width="180" height="58" rx="29" fill="none" stroke="#384654" stroke-width="2"/>
     <text x="428" y="524" text-anchor="middle" fill="#B4C1CE">Open source</text>
     <rect x="538" y="486" width="250" height="58" rx="29" fill="none" stroke="#384654" stroke-width="2"/>
