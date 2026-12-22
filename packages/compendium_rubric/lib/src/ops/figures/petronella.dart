@@ -9,20 +9,7 @@ part of '../operation.dart';
 /// The optional balance lead-in has no end-state effect, matching `swing`'s
 /// `prefix: balance`.
 final class Petronella extends Operation {
-  const Petronella({this.balance = true, this.among});
-
-  /// The neighbours this ring is danced with, when the source names them in
-  /// a note on a figure that names no dancers ("[with N3, shadow S1]"): the
-  /// Caller's Box bridge passes them as the Rubric-only param `among`. The
-  /// ring is then danced in the grouping where they stand together, as a
-  /// figure naming them is.
-  final WhoSet? among;
-
-  @override
-  Iterable<WhoSet?> get dancerSets => [if (ringNotesActive) ?among];
-
-  @override
-  bool get keepsReachedPhase => ringNotesActive && among != null;
+  const Petronella({this.balance = true});
 
   /// Whether the figure is danced with a balance lead-in. No end-state effect.
   final bool balance;
@@ -42,10 +29,10 @@ final class Petronella extends Operation {
 
   @override
   bool operator ==(Object other) =>
-      other is Petronella && other.balance == balance && other.among == among;
+      other is Petronella && other.balance == balance;
 
   @override
-  int get hashCode => Object.hash(name, balance, among);
+  int get hashCode => Object.hash(name, balance);
 
   @override
   String toString() => 'petronella(balance: $balance)';

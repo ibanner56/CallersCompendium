@@ -53,14 +53,46 @@ final class RollAway extends Operation {
 
   @override
   Result<Formation, OpError> perform(Formation formation) => Ok(
-    swapPairs(formation, [
-      if (whom == WhoSet.shadows && firstShadowsActive) ...[
-        ..._columnPairs(formation),
-        ..._firstShadowsAtEnds(formation),
-      ] else
-        ...whoPairsInSet(formation, whom),
-    ]),
+    swapPairs(
+      formation,
+      (whom == WhoSet.shadows && firstShadowsActive
+              ? firstShadowRollPairs(formation)
+              : null) ??
+          whoPairsInSet(formation, whom),
+    ),
   );
+
+  /// The pairs a roll away with the shadows rolls under [withFirstShadows]:
+  /// the lark and robin sharing each side column of every hands four, and
+  /// the first shadows alone together in an end row, when every one of them
+  /// is a first-shadow pair, couples that started one grouping apart
+  /// ([homeGrouping], read from starting positions as the distance sets
+  /// are), or neighbours in an end hands four, where the shadow wraps round;
+  /// otherwise `null`, and the roll away pairs as it always does.
+  /// Also what the figure remembers as danced.
+  static List<DancerPair>? firstShadowRollPairs(Formation formation) {
+    final pairs = [
+      ..._columnPairs(formation),
+      ..._firstShadowsAtEnds(formation),
+    ];
+    final bands = handsFourBands(formation);
+    bool atAnEnd(DancerId id) {
+      if (bands.isEmpty) return false;
+      final row = formation.stateOf(id).row;
+      return row <= bands.first.bottomRow || row >= bands.last.topRow;
+    }
+
+    bool firstShadows(DancerPair pair) =>
+        switch ((homeGrouping(pair.a) - homeGrouping(pair.b)).abs()) {
+          1 => true,
+          // At an end the shadow wraps round to the neighbour (user-ruled
+          // 2026-11-22, `whoMatches`).
+          0 => atAnEnd(pair.a) && atAnEnd(pair.b),
+          _ => false,
+        };
+    if (pairs.isEmpty || !pairs.every(firstShadows)) return null;
+    return pairs;
+  }
 
   /// In each hands four, the lark and robin sharing a side column: the
   /// shadows a roll away with the first shadows (S1) rolls, read under

@@ -29,7 +29,9 @@ bool whoMatches(Formation formation, DancerId a, DancerId b, WhoSet who) {
   return switch (who) {
     WhoSet.partners => a.coupleIndex == b.coupleIndex,
     // Opposite role, different couple, and different number - all three, which
-    // is what separates a neighbour from a partner or a same-role pairing.
+    // is what separates a neighbour from a partner or a same-role pairing;
+    // under [withNumberlessNeighbours], in a hands four that is not two 1s
+    // and two 2s, the number is not read.
     WhoSet.neighbors ||
     WhoSet.prevNeighbors ||
     WhoSet.nextNeighbors ||
@@ -66,15 +68,14 @@ final Object _numberlessNeighboursKey = Object();
 
 /// Runs [body] with neighbours told apart without their numbers in a hands
 /// four whose dancers are not two 1s and two 2s: a pair of opposite roles
-/// from different couples there is any distance's neighbours ([whoMatches]),
-/// and a give and take pairs each taker with the dancer across the set in
-/// their row (`GiveAndTake`). `compile` runs a dance this way last, and keeps
+/// from different couples there is any distance's neighbours ([whoMatches]).
+/// `compile` runs a dance this way among its last resorts, and keeps
 /// it only if the whole dance then compiles. From Hudson's positioning-sheet
 /// note on Weaving Together (Caller's Box #10865, 2026-12-21): after two
 /// diagonal chains "dancers are directly across from their third neighbors,
 /// and this give and take should be accepted". Making it a last resort is
-/// the agent's call: read on every figure it lost three dances that compile
-/// without it.
+/// the agent's call: read always, it lost three dances that compile without
+/// it.
 T withNumberlessNeighbours<T>(T Function() body) =>
     runZoned(body, zoneValues: {_numberlessNeighboursKey: true});
 

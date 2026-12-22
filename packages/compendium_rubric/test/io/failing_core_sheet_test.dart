@@ -4,6 +4,7 @@
 // test/io/callersbox/failing_core/.
 import 'dart:io';
 
+import 'package:compendium_core/compendium_core.dart' as core;
 import 'package:compendium_rubric/compendium_rubric.dart';
 import 'package:test/test.dart';
 
@@ -20,16 +21,29 @@ List<int?> _assumedAt(DanceRun run) => [
     if (w.kind == WarningKind.assumedProgression) w.opIndex,
 ];
 
+/// Whether [run] compiled as the near miss with only end couples' numbers
+/// off.
+bool _endNumbersOff(DanceRun run) => run.warnings.any(
+  (w) =>
+      w.kind == WarningKind.endCoupleChangedOver &&
+      (w.detail ?? '').contains('1/2 numbers in the end hands fours differ'),
+);
+
+Future<core.Dance> _danced(String id) async {
+  final adapter = core.CallersBoxAdapter();
+  final found = await adapter.discover(
+    core.ImportRequest(payload: _record(id)),
+  );
+  return danceAsDanced(adapter.parse(await adapter.fetch(found.single)));
+}
+
 void main() {
   test('Happy Jew Queer (#18425) compiles as a near miss, only the end '
       'couples\' numbers off (Hudson\'s card, 2026-12-22)', () async {
     final run = await _run(_record('18425'), '18425');
 
     expect(run.outcome, DanceOutcome.compiled, reason: '$run');
-    expect(
-      run.warnings.map((w) => w.detail ?? ''),
-      contains(contains('1/2 numbers in the end hands fours differ')),
-    );
+    expect(_endNumbersOff(run), isTrue, reason: '$run');
   });
 
   test('The Dance Gypsy (#10371), a line-of-four start in a Becket set, '
@@ -45,12 +59,14 @@ void main() {
 
     expect(run.outcome, DanceOutcome.compiled, reason: '$run');
     expect(_assumedAt(run), [5]);
+    expect(_endNumbersOff(run), isTrue, reason: '$run');
   });
 
   test('Three of a Kind (#13706) compiles', () async {
     final run = await _run(_record('13706'), '13706');
 
     expect(run.outcome, DanceOutcome.compiled, reason: '$run');
+    expect(_endNumbersOff(run), isTrue, reason: '$run');
   });
 
   group('Ups and Downs (#19710)', () {
@@ -115,5 +131,75 @@ void main() {
         isFalse,
       );
     });
+  });
+
+  group('the end-numbers near miss (Hudson\'s card, 2026-12-22)', () {
+    Formation set(List<String> rows) =>
+        parseRolesNotation(rows, type: FormationType.dupleImproper);
+    // Three hands fours: A-B, C-D, E-F.
+    final expected = set([
+      'L1-A . . . R1-A',
+      'L2-B . . . R2-B',
+      'L1-C . . . R1-C',
+      'L2-D . . . R2-D',
+      'L1-E . . . R1-E',
+      'L2-F . . . R2-F',
+    ]);
+
+    test('a whole end couple with the other number compiles, with a '
+        'warning', () {
+      final ended = set([
+        'L2-A . . . R2-A',
+        'L2-B . . . R2-B',
+        'L1-C . . . R1-C',
+        'L2-D . . . R2-D',
+        'L1-E . . . R1-E',
+        'L2-F . . . R2-F',
+      ]);
+      final result = judgeEnd(ended, expected);
+      expect(result, isA<Compiled>(), reason: '$result');
+      expect(
+        result.warnings.map((w) => w.kind),
+        contains(WarningKind.endCoupleChangedOver),
+      );
+    });
+
+    test('one dancer of a couple with the other number does not', () {
+      final ended = set([
+        'L2-A . . . R1-A',
+        'L2-B . . . R2-B',
+        'L1-C . . . R1-C',
+        'L2-D . . . R2-D',
+        'L1-E . . . R1-E',
+        'L2-F . . . R2-F',
+      ]);
+      expect(judgeEnd(ended, expected), isA<Mismatch>());
+    });
+
+    test('a couple in the middle hands four with the other number does '
+        'not', () {
+      final ended = set([
+        'L1-A . . . R1-A',
+        'L2-B . . . R2-B',
+        'L2-C . . . R2-C',
+        'L2-D . . . R2-D',
+        'L1-E . . . R1-E',
+        'L2-F . . . R2-F',
+      ]);
+      expect(judgeEnd(ended, expected), isA<Mismatch>());
+    });
+  });
+
+  test('the two-leg weave note is two places only on the reading that '
+      'makes it the progression', () async {
+    final dance = await _danced('10865');
+    Object? places(BridgedDance bridged) =>
+        ((bridged.record['figures']! as List)[5] as Map)['params'] is Map
+        ? (((bridged.record['figures']! as List)[5] as Map)['params']
+              as Map)['places']
+        : null;
+
+    expect(places(bridgeCoreDance(dance, useDiagonalTradeReading: true)), 2);
+    expect(places(bridgeCoreDance(dance)), isNull);
   });
 }

@@ -5,6 +5,7 @@ import '../domain/formation.dart';
 import '../domain/formation_type.dart';
 import '../domain/position.dart';
 import '../domain/starting_formations.dart';
+import '../geometry/geometry.dart' show handsFourBands, waitingOutRows;
 import '../ops/diagnostics.dart';
 import '../ops/operation.dart';
 import '../ops/params.dart';
@@ -143,8 +144,13 @@ class Dance {
 /// that refuses straight after a turn of one role, danced as the nearest
 /// whole turn (§8.5.6, `extraQuarterWholeTurn`), then a
 /// dance with a figure naming shadows with the shadows' grouping kept after
-/// it (`withShadowPhaseKept`, §10.15, with the earlier end trades too), and
-/// very last the dance with every diagonal pair's quarter allemande turning
+/// it (`withShadowPhaseKept`, §10.15, with the earlier end trades too),
+/// then the dance with neighbours told apart without their numbers in a
+/// hands four that is not two 1s and two 2s (`withNumberlessNeighbours`,
+/// §10.17, with the earlier end trades too), then a dance naming shadows
+/// with a shadows figure danced where the first shadows stand
+/// (`withFirstShadows`, §10.17: alone, with the earlier end trades, and with
+/// neighbours told apart without numbers), and very last the dance with every diagonal pair's quarter allemande turning
 /// into the centre column rather than to the corners (§8.5.6,
 /// `turnIntoCentre`); each is kept only if the whole dance then compiles.
 /// Under the
@@ -169,8 +175,7 @@ CompileResult compile(Dance dance) {
     return CompileError(error: unperformed, warnings: warnings);
   }
 
-  final input = _stapled(dance, dance.instantiate());
-  CompileResult run() => _foldFrom(
+  CompileResult runFrom(Formation input) => _foldFrom(
     dance,
     input: input,
     state: input,
@@ -180,6 +185,8 @@ CompileResult compile(Dance dance) {
     inherited: warnings,
     spentRows: const {},
   );
+  final input = _stapled(dance, dance.instantiate());
+  CompileResult run() => runFrom(input);
   final (result, cornered) = watchCornerTurns(
     () => _withLastResorts(dance, run),
   );
@@ -256,16 +263,6 @@ CompileResult _withLastResorts(Dance dance, CompileResult Function() run) {
     final kept = withShadowPhaseKept(() => withEarlierEndTrades(run));
     if (kept is Compiled) return kept;
   }
-  // Then ring figures danced with the neighbours their notes name, the set
-  // staying in that grouping after them (the agent's call from Hudson's
-  // positions for Quern of the Century and Happy Jew Queer, 2026-12-22):
-  // read on every such figure it lost 29 dances that compile without it.
-  if (dance.figures.any((f) => _hasRingNote(f.operation))) {
-    final noted = withRingNotes(run);
-    if (noted is Compiled) return noted;
-    final tradedNoted = withRingNotes(() => withEarlierEndTrades(run));
-    if (tradedNoted is Compiled) return tradedNoted;
-  }
   // Last, neighbours told apart without their numbers in a hands four that
   // is not two 1s and two 2s (withNumberlessNeighbours, from Hudson's note
   // on Weaving Together, 2026-12-21).
@@ -277,14 +274,12 @@ CompileResult _withLastResorts(Dance dance, CompileResult Function() run) {
   if (tradedNumberless is Compiled) return tradedNumberless;
   // Then a figure naming shadows danced where the first shadows (S1) stand,
   // when both phases hold shadow pairs (withFirstShadows, from Hudson's note
-  // on Happy Jew Queer, 2026-12-21), alone, with the earlier end trades, with
-  // the ring notes, and with neighbours told apart without their numbers.
+  // on Happy Jew Queer, 2026-12-21), alone, with the earlier end trades, and
+  // with neighbours told apart without their numbers.
   if (dance.figures.any((f) => namesShadows(f.operation))) {
     for (final body in <CompileResult Function()>[
       run,
       () => withEarlierEndTrades(run),
-      () => withRingNotes(run),
-      () => withRingNotes(() => withEarlierEndTrades(run)),
       () => withNumberlessNeighbours(run),
       () => withNumberlessNeighbours(() => withEarlierEndTrades(run)),
     ]) {
@@ -294,16 +289,6 @@ CompileResult _withLastResorts(Dance dance, CompileResult Function() run) {
   }
   return result;
 }
-
-/// Whether [operation] is a ring figure whose note names the neighbours it
-/// is danced with ([withRingNotes]).
-bool _hasRingNote(Operation operation) => switch (operation) {
-  Circle(:final among) ||
-  Star(:final among) ||
-  BalanceTheRing(:final among) ||
-  Petronella(:final among) => among != null,
-  _ => false,
-};
 
 /// [dance] compiled again with every quarter or three-quarter allemande
 /// that could turn a diagonal pair to the corners
@@ -1143,8 +1128,9 @@ CompileResult judgeEnd(
 }
 
 /// The dancers whose numbers differ when every dancer of [actual] stands
-/// where [expected] has them and only dancers in the two end hands fours
-/// (rows 0, 1 and the last two) hold the other number; otherwise `null`.
+/// where [expected] has them and only whole couples in the end hands fours
+/// ([expected]'s first and last bands, and its rows waiting out) hold the
+/// other number; otherwise `null`.
 /// Facing and waiting out are not compared, as [Formation]'s equality, the
 /// exact match, does not compare them.
 ///
@@ -1160,7 +1146,15 @@ List<DancerId>? _onlyEndNumbersDiffer(Formation actual, Formation expected) {
       actual.dancers.length != expected.dancers.length) {
     return null;
   }
-  final ends = {0, 1, actual.lastRow - 1, actual.lastRow};
+  final bands = handsFourBands(expected);
+  if (bands.isEmpty) return null;
+  final ends = {
+    ...waitingOutRows(expected),
+    for (final band in {bands.first, bands.last}) ...[
+      band.topRow,
+      band.bottomRow,
+    ],
+  };
   final differ = <DancerId>[];
   for (final MapEntry(:key, :value) in actual.dancers.entries) {
     final want = expected.dancers[key];
@@ -1170,6 +1164,10 @@ List<DancerId>? _onlyEndNumbersDiffer(Formation actual, Formation expected) {
       differ.add(key);
     }
   }
+  // Whole couples only: a dancer whose number differs from their partner's
+  // is no couple's change-over.
+  final couples = {for (final id in differ) id.coupleIndex};
+  if (differ.length != 2 * couples.length) return null;
   return differ.isEmpty ? null : differ;
 }
 

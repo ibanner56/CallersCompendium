@@ -438,16 +438,28 @@ int? diagonalTradeProgressionIndex(core.Dance dance) {
     for (final (index, figure) in figures.indexed)
       if (_tradesCouplesOnTheDiagonal(figure)) index,
   ];
-  return at.length == 1 ? at.single : null;
+  if (at.isNotEmpty) return at.length == 1 ? at.single : null;
+  // With no diagonal trade, a weave of two places carries couples the same
+  // distance (Hudson's note on Weaving Together, 2026-12-21; see
+  // [ZigZag]). Tried only when the dance has no diagonal trade, so it never
+  // takes this reading from one (agent's call).
+  final weaves = [
+    for (final (index, figure) in figures.indexed)
+      if (_weavesTwoPlaces(figure)) index,
+  ];
+  return weaves.length == 1 ? weaves.single : null;
 }
 
 /// Whether [figure] is a one-place-as-imported `zig_zag` whose note is a
 /// two-leg pass list, "L;R to S1; R;L to partner": the weave passes one
 /// couple and then the next, two places. The importer reads that list as
 /// `places: 2` only when it ends at a neighbour set (#2705); one ending at
-/// a partner stays a note. Reading the note here is the agent's call, for
-/// Weaving Together (Caller's Box #10865), whose double progression Hudson
-/// puts on that weave (positioning sheet, 2026-12-21).
+/// a partner stays a note. The bridge writes `places: 2` for it only on the
+/// reading that makes it the progression of a multiple-progression dance,
+/// and leaves the import's one place on every other reading. Reading the
+/// note here is the agent's call, for Weaving Together (Caller's Box
+/// #10865), whose double progression Hudson puts on that weave (positioning
+/// sheet, 2026-12-21).
 bool _twoLegWeaveNote(core.Figure figure) =>
     figure.move == 'zig_zag' &&
     !figure.params.containsKey('places') &&
@@ -481,9 +493,6 @@ bool _tradesCouplesOnTheDiagonal(core.Figure figure) => switch (figure.move) {
   }.contains(figure.params['where']),
   // A diagonal half hey dances as the diagonal right and left through
   // (user-ruled 2026-12-05, `HeyForFour`); a ricochet keeps it deferred.
-  // A weave of two places trades couples two places along, the same distance
-  // (Hudson's note on Weaving Together, 2026-12-21; see [ZigZag]).
-  'zig_zag' => _weavesTwoPlaces(figure),
   'hey' =>
     const {'leftDiagonal', 'rightDiagonal'}.contains(figure.params['where']) &&
         (figure.params['length'] ?? 'half') == 'half' &&
@@ -681,12 +690,14 @@ DanceRun _runDance(
   // positioning-sheet answers of 2026-12-03 on A Dance for Rose 2 and Rory
   // O'Most, both Double, both compiling positionally with the flag on the
   // last figure where he placed the first progression by the N2 mention).
+  // The first reading tried ahead of the positional one that compiled only
+  // as a near miss. Those readings return only an exact match, so without
+  // this a near miss found there would be lost when nothing later compiles;
+  // it is reported only after every pass, the Swingline Stapler's included,
+  // has failed to compile (agent's call, 2026-12-22, for Weaving Together
+  // #10865).
+  _Attempt? earlyNearMiss;
   _Attempt readings() {
-    // The first reading tried ahead of the positional one that compiled only
-    // as a near miss: kept when no later reading compiles, as a later near
-    // miss would be, so a reading tried early is never worse off than one
-    // tried late (agent's call, 2026-12-22, for Weaving Together #10865).
-    _Attempt? earlyNearMiss;
     // The "face next" figures, one per progression, are the dance's
     // progressions (Hudson's Spare Parts note, 2026-12-04, for a single
     // progression; for a multiple one the agent's call, ratified by Hudson
@@ -829,11 +840,6 @@ DanceRun _runDance(
         }
       }
     }
-    if (earlyNearMiss != null &&
-        attempt.outcome != DanceOutcome.compiled &&
-        attempt.outcome != DanceOutcome.crashed) {
-      return earlyNearMiss;
-    }
     return attempt;
   }
 
@@ -853,6 +859,7 @@ DanceRun _runDance(
     );
     if (settled(stapled)) attempt = stapled;
   }
+  if (!settled(attempt) && earlyNearMiss != null) attempt = earlyNearMiss!;
   return finish(
     attempt.outcome,
     detail: attempt.detail,
@@ -1213,6 +1220,9 @@ BridgedDance bridgeCoreDance(
   // from Hudson's positioning-sheet grids for Sail the Breakers, Caller's
   // Box 14276)*.
   if (diagonalAt != null && rounds == 3) {
+    final carrier = figures[diagonalAt].move == 'zig_zag'
+        ? 'the two-place weave'
+        : 'the couples trade on the diagonal';
     final byN4 = laterNeighborsProgressionIndex(dance, n: 4, after: diagonalAt);
     final last = byN4 == null
         ? lastProgressionIndex(dance, after: diagonalAt)
@@ -1220,7 +1230,7 @@ BridgedDance bridgeCoreDance(
     if (byN4 != null) {
       laterAt.add(byN4);
       laterWhy.add(
-        'the couples trade on the diagonal carries two progressions of this '
+        '$carrier carries two progressions of this '
         'Triple dance, and this is where the first mention of '
         '${_laterNeighbours[4]!.label} (${_laterNeighbours[4]!.key}) puts '
         'the third',
@@ -1228,7 +1238,7 @@ BridgedDance bridgeCoreDance(
     } else if (last != null) {
       laterAt.add(last.at);
       laterWhy.add(
-        'the couples trade on the diagonal carries two progressions of this '
+        '$carrier carries two progressions of this '
         'Triple dance, and ${last.why}',
       );
     }
@@ -1328,13 +1338,15 @@ BridgedDance bridgeCoreDance(
                 : {
                     ..._recordParams(figures[index].params),
                     'eighths': ?_circleEighths(figures[index]),
-                    'among': ?_ringAmong(figures[index]),
                     if (figures[index].move == 'star_promenade')
                       ..._starCentre(figures[index]),
                     if (figures[index].move == 'zig_zag' &&
                         _noteSays(figures[index], _twoFacedLine))
                       'ender': 'allemande',
-                    if (_twoLegWeaveNote(figures[index])) 'places': 2,
+                    if (_twoLegWeaveNote(figures[index]) &&
+                        (index == diagonalAt ||
+                            (figures[index].progression && rounds >= 2)))
+                      'places': 2,
                     if (_hallBackwards(figures[index])) 'facing': 'backward',
                     'endFacing':
                         ?_swingNoteFacing(figures[index]) ??
@@ -1890,37 +1902,6 @@ int? _circleEighths(core.Figure figure) {
   if (places is! int || places != (eighths + 1) ~/ 2) return null;
   return eighths;
 }
-
-/// The neighbours a ring figure that names no dancers is danced with, by
-/// its note ("[with N3, shadow S1]", which the import keeps as the note
-/// "with N3, shadow S1"): the key of the second, third or fourth neighbours,
-/// or `null` when the figure names dancers, its note names no such
-/// neighbours, or the clause speaks of only some dancers or of other
-/// neighbours too ([_partialNthMention]).
-String? _ringAmong(core.Figure figure) {
-  if (!_ringFigures.contains(figure.move)) return null;
-  if (figure.params['who'] case final Object who when who != 'everyone') {
-    return null;
-  }
-  final note = figure.note ?? '';
-  for (final (n, label, key) in const [
-    (2, 'N2', 'nextNeighbors'),
-    (3, 'N3', 'thirdNeighbors'),
-    (4, 'N4', 'fourthNeighbors'),
-  ]) {
-    final mention = RegExp(
-      r'\bwith\s+(?:\w+\s*(?:,|\band\b)\s*)*'
-      '($label|${key.substring(0, key.length - 1)}s?)'
-      r'\b',
-    );
-    if (!mention.hasMatch(note)) continue;
-    if (_partialNthMention(n).hasMatch(note)) return null;
-    return key;
-  }
-  return null;
-}
-
-const _ringFigures = {'circle', 'balance_the_ring', 'star', 'petronella'};
 
 /// The centre pair a `star_promenade` states, as the record's `centre` and
 /// `centreHand`, or nothing when it states none (§8.5.16). Caller's Box writes

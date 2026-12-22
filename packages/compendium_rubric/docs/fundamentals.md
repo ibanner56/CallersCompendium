@@ -2198,7 +2198,7 @@ all from the N2 reading to the last figure, and 62 more through the ring)*.
 ### 10.10 The Swingline Stapler — starting in the line the last swing leaves
 
 Caller's Box records some dances as starting in a **line of four** ("Line of four facing down
-(M1-W2-M2-W1)") on an improper base. Such a dance often ends with a swing that finishes facing up
+(M1-W2-M2-W1)") on an improper or Becket base. Such a dance often ends with a swing that finishes facing up
 or down the hall, and the line it begins in each time through is the line that swing leaves.
 Hudson named the tool that connects the two the **Swingline Stapler**: a dance that starts in
 lines of four and ends with a swing works out its starting line from that swing *(user-ruled
@@ -2208,7 +2208,9 @@ dance ends with a swing and starts in lines of four, and reads the facing from t
 Under the Stapler (`withSwinglineStapler`, set to the line's facing):
 
 - `compile` starts the dance from where its last swing, finishing facing the line's way, leaves
-  the improper start (`Swing.staplerStart`).
+  the improper or Becket start (`Swing.staplerStart`). A Becket record is stapled too *(agent's
+  call, 2026-12-22, from Hudson's note on The Dance Gypsy, #10371: "a dance that starts in a line
+  of four can validly end in a line of four with next neighbours"; §10.17)*.
 - The expected end is the **progressed lines of four** *(user-ruled 2026-12-04, Hudson: "for
   dances which start in a line of 4, the expected end positions are those progressed lines of
   four")*: the improper start progressed as usual, then taken into its lines the same way, in
@@ -2224,7 +2226,7 @@ Under the Stapler (`withSwinglineStapler`, set to the line's facing):
   Stapler leaves the start alone). A same-role swing (`role1s`, `role2s`) is not modelled and is
   not stapled.
 - The Caller's Box import gives the last swing the line's facing as its `endFacing` when it states
-  none. A dance that is not improper, or whose last swing states another finish, as a parameter or
+  none. A dance that is neither improper nor Becket, or whose last swing states another finish, as a parameter or
   a note clause ("face up" on a line facing down, "face in", "finish proper"), is not stapled.
 - The record's own line order ("M1-W2-M2-W1") is not read or checked against the start the
   Stapler builds *(agent's call; deferred)*.
@@ -2310,8 +2312,8 @@ from where it leaves the set. Not read this way: a flagged figure, a container (
 reaches, §10.3.0), a figure after a progression, or a figure under the Ring of
 Power (§10.9). Lints, the readings after the figure (§8.5.8) and the next figure's end trades read
 the set the figure was danced from, crossed couple included. It raises no warning, is kept only if the whole dance
-then compiles, and runs after every other last resort but the extra quarter turn (§8.5.6) and the
-shadows' grouping (§10.15).
+then compiles, and runs after every other last resort but the extra quarter turn (§8.5.6), the
+shadows' grouping (§10.15) and those of §10.17.
 
 Song in the Night now ends where Hudson's positions do, except that Rubric's change-over crosses
 the couple waiting at the bottom over too (§10.3.2), where his grid leaves it on its side.
@@ -2484,7 +2486,7 @@ more reading after each such figure among the readings §8.5.8 retries from
 The retry follows §8.5.8's: a refusal straight after the figure is re-run from the next figure
 with the set in that reading, a refusal further on or a dance landing elsewhere from the figure
 after each earlier figure with a reading, each kept only if the whole dance then compiles, with a
-`shadowPhaseRetry` warning. It runs after every other last resort. Tried among the ordinary
+`shadowPhaseRetry` warning. It runs after every other last resort but those of §10.17. Tried among the ordinary
 readings instead, it compiled three more dances but changed how eight that already compile get
 there, three of them moving their assumed
 progression.
@@ -2508,56 +2510,58 @@ same point and kept only if the dance compiles.
 ### 10.17 Hudson's failing-core-sheet answers (2026-12-21)
 
 From Hudson's answers on the Failing Core Dances positioning sheet and the Failures-sheet notes
-of 2026-12-21, and his card of 2026-12-22. None of the readings below cost a dance that
-compiled without them (measured on the Caller's Box corpus).
+of 2026-12-21, and his card of 2026-12-22. Measured on the Caller's Box corpus, none of the
+readings below cost a dance that compiled without them.
 
-- **Only the end couples' numbers off is a near miss** *(user-ruled, card 2026-12-22: "Yes,
-  accept as a near miss"; Happy Jew Queer, #18425)*. When every dancer stands where the oracle
-  puts them and the only differences are 1/2 numbers in the two end hands fours (rows 0, 1 and
-  the last two), the dance compiles with an `endCoupleChangedOver` warning, which the Caller's
-  Box import treats as a near miss. Facing and waiting out are not compared, as the exact match
-  does not compare them. Reusing that warning kind rather than adding one is the agent's call.
-- **A two-place weave carries both progressions** *(Hudson's note on Weaving Together, #10865:
-  "the double progression is carried on the fig 6 zig zag of 2 places")*. A flagged `zig_zag`
-  of `places: 2` is two progressions, danced as two passes: the first sends the end rows out and
+- **Only end couples' numbers off is a near miss** *(user-ruled, card 2026-12-22: "Yes, accept
+  as a near miss"; Happy Jew Queer, #18425)*. When every dancer stands where the oracle puts them
+  and the only differences are whole couples, both partners, holding the other 1/2 number in the
+  end hands fours (the oracle's first and last bands, and its rows waiting out), the dance
+  compiles with an `endCoupleChangedOver` warning, which the Caller's Box import treats as a near
+  miss. Facing and waiting out are not compared, as the exact match does not compare them. The
+  whole-couple limit, the end bands and reusing that warning kind rather than adding one are the
+  agent's calls. Happy Jew Queer, Weaving Together (#10865) and Three of a Kind (#13706) each
+  compile as this near miss.
+- **A two-place weave carries both progressions** *(Hudson's note on Weaving Together: "the
+  double progression is carried on the fig 6 zig zag of 2 places")*. A flagged `zig_zag` of
+  `places: 2` is two progressions, danced as two passes: the first sends the end rows out and
   the two dancers in each end row trade sides as they turn to weave back in; the second is
-  danced on the shifted bands and brings them back in. A `Double` dance that flags nothing reads
-  its one such weave as both progressions, as it does a diagonal couples trade (§10.16). The
-  Caller's Box bridge reads a two-leg pass list note ("L;R to S1; R;L to partner") as
-  `places: 2` where the import kept it as a note. An unflagged two-place weave, three places,
-  and two with an ender stay deferred. The pass model, the end trade, the note reading and the
-  deferrals are the agent's calls.
+  danced on the shifted bands and brings them back in. A `Double` dance that flags nothing and
+  has no diagonal couples trade (§10.16) reads its one such weave as both progressions. The
+  Caller's Box bridge reads a two-leg pass list note ("L;R to S1; R;L to partner"), which the
+  import keeps as a note, as `places: 2`, but only on the reading that makes that weave the
+  progression; every other reading keeps the import's one place. An unflagged two-place weave,
+  three places, two with an ender, and fewer than one stay deferred. The pass model, the end
+  trade, the note reading and the deferrals are the agent's calls.
 - **Neighbours without their numbers** *(Hudson's note on Weaving Together: after two diagonal
   chains "dancers are directly across from their third neighbors, and this give and take should
   be accepted")*. In a hands four that is not two 1s and two 2s the numbers cannot say who is
-  whose neighbour. As a last resort (`withNumberlessNeighbours`) a neighbour set there matches
-  any opposite-role pair from different couples, and a give and take pairs each taker with the
-  dancer across the set in their row. The check that a distance-named figure's couples started
-  that distance apart (`crossHandsFourRefusal`) always skips such a hands four. Making the first
-  two a last resort (always on, they lost three dances) and the third always on (as a last
-  resort, it lost two) are the agent's calls. Three of a Kind (#13706) and Weaving Together
-  compile this way.
+  whose neighbour. As a last resort (`withNumberlessNeighbours`, with the earlier end trades too)
+  a neighbour set there matches any opposite-role pair from different couples. The check that a
+  distance-named figure's couples started that distance apart (`crossHandsFourRefusal`) always
+  skips such a hands four. Making the first a last resort (always on, it lost three dances) and
+  the second always on (as a last resort, it lost two) are the agent's calls.
 - **Shadows are the first shadows, S1** *(Hudson's note on Happy Jew Queer: "The roll away is
-  with shadow S1, not S2")*. As a last resort (`withFirstShadows`), a figure naming shadows where
-  shadow pairs stand in both band phases is danced in the phase holding more first shadows
-  (couples that started one grouping apart), and a roll away with the shadows rolls the lark and
-  robin sharing each side column of a hands four, and an end row's first-shadow pair across.
-  Everywhere else both phases is still a guess and the remembered shadows still decide (the
-  shadows rulings of 2026-11-22 and 2026-11-23). The last-resort placement and the roll away
-  pairing are the agent's calls, from his grids.
-- **Ring notes name the ring's neighbours** *(agent's call, from Hudson's positions for Quern of
-  the Century, #9721, and Happy Jew Queer)*. A `circle`, `balance_the_ring`, `star` or
-  `petronella` naming no dancers whose note says "with N2" (or N3, N4) gets the Rubric-only
-  param `among`. As a last resort (`withRingNotes`) the ring is danced in that grouping and the
-  set stays there after it. Read on every such figure, it lost 29 dances.
+  with shadow S1, not S2")*. As a last resort (`withFirstShadows`: alone, with the earlier end
+  trades, and with neighbours told apart without numbers), a figure naming shadows where shadow
+  pairs stand in both band phases is danced in the phase holding more first shadows (couples
+  that started one grouping apart). A roll away with the shadows there rolls the lark and robin
+  sharing each side column of a hands four, and the pair alone in an end row, when every such
+  pair started one grouping apart (or, in an end hands four, where the shadow wraps round, are
+  neighbours); it remembers those pairs as its shadows. Everywhere else both phases is still a
+  guess and the remembered shadows still decide (the shadows rulings of 2026-11-22 and
+  2026-11-23). The last-resort placement and the roll away pairing are the agent's calls, from
+  his grids. Happy Jew Queer and Three of a Kind need it.
 - **The Swingline Stapler in a Becket set** *(agent's call, from Hudson's note on The Dance
   Gypsy, #10371: "a dance that starts in a line of four can validly end in a line of four with
-  next neighbours")*. §10.10 also applies to Becket records.
-- **An early reading's near miss is kept**. A reading tried ahead of the positional one that
-  compiles only as a near miss is reported when no later reading compiles *(agent's call)*.
+  next neighbours")*: §10.10.
+- **An early reading's near miss is kept**. The readings tried ahead of the positional one stop
+  only on an exact match. Their first near miss is reported when nothing else compiles, after
+  every pass and the Swingline Stapler *(agent's call)*.
 
 Ups and Downs (#19710) compiles once its 2B1 "face down" reads "face up", which Hudson calls a
 transcription error. As recorded it still refuses, since only Hudson marks a record inaccurate.
+Quern of the Century (#9721) stops at `down_the_hall ender:rightHandHigh`, which is deferred.
 
 ## 11. Worked Example — 8 dancers at the standard start (2 h4, 4 couples ⇒ 4×5)
 

@@ -349,7 +349,6 @@ Operation _buildCircle(_Params p) {
     places: _statedPlaces(p, 'circle', 3),
     singleFile: p.boolOr(['singleFile'], false),
     eighths: p.optionalInt(['eighths']),
-    among: p.optionalEnum(['among'], WhoSet.fromWhoKey),
   );
 }
 
@@ -365,7 +364,6 @@ Operation _buildStar(_Params p) {
       null || 'none' => null,
       final String grip => grip,
     },
-    among: p.optionalEnum(['among'], WhoSet.fromWhoKey),
   );
 }
 
@@ -396,10 +394,7 @@ Operation _buildPetronella(_Params p) {
       deferred: true,
     );
   }
-  return Petronella(
-    balance: p.boolOr(['balance'], true),
-    among: p.optionalEnum(['among'], WhoSet.fromWhoKey),
-  );
+  return Petronella(balance: p.boolOr(['balance'], true));
 }
 
 Operation _buildSwing(_Params p) => Swing(
@@ -896,14 +891,15 @@ Operation _buildZigZag(_Params p) {
     );
   }
   final places = p.intOr(['places'], 1);
-  if (places > 2 ||
+  if (places < 1 ||
+      places > 2 ||
       (places == 2 &&
           p.enumOr(['ender'], ZigZagEnder.fromKey, ZigZagEnder.none) !=
               ZigZagEnder.none)) {
     p._fail(
       'places',
-      places > 2
-          ? 'zig_zag of more than two places is deferred'
+      places != 2
+          ? 'zig_zag of $places places is deferred'
           : 'zig_zag of two places with an ender is deferred',
       deferred: true,
     );
@@ -1000,8 +996,7 @@ Operation _buildBalance(_Params p) {
   );
 }
 
-Operation _buildBalanceTheRing(_Params p) =>
-    BalanceTheRing(among: p.optionalEnum(['among'], WhoSet.fromWhoKey));
+Operation _buildBalanceTheRing(_Params p) => const BalanceTheRing();
 
 /// `forward_and_back` (taxonomy v39), of which `long_lines` is now the alias
 /// pinning `formation: longLines`.

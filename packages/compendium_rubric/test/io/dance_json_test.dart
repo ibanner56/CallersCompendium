@@ -912,21 +912,25 @@ void main() {
         },
       );
 
-      test('a zig_zag of three places, or two with an ender, is deferred', () {
-        for (final params in [
-          '{"places": 3}',
-          '{"places": 2, "ender": "allemande"}',
-        ]) {
-          final error = _parseErr(
-            _record(
-              '{"move": "zig_zag", "progression": true, "params": $params}',
-            ),
-          );
+      test(
+        'a zig_zag of no places or three, or two with an ender, is deferred',
+        () {
+          for (final params in [
+            '{"places": 0}',
+            '{"places": 3}',
+            '{"places": 2, "ender": "allemande"}',
+          ]) {
+            final error = _parseErr(
+              _record(
+                '{"move": "zig_zag", "progression": true, "params": $params}',
+              ),
+            );
 
-          expect(error.path, 'figures[0].params.places', reason: params);
-          expect(error.deferred, isTrue, reason: params);
-        }
-      });
+            expect(error.path, 'figures[0].params.places', reason: params);
+            expect(error.deferred, isTrue, reason: params);
+          }
+        },
+      );
 
       // #2919: half a place, a veer, is one slide and no zag, which ZigZag
       // does not perform either. Deferred, not rejected as malformed.

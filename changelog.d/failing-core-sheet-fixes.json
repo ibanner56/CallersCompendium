@@ -8,15 +8,14 @@
   },
   "rubric": {
     "added": [
-      "A `zig_zag` of two places flagged as the progression is two progressions, danced as two passes; an unflagged one, three places, or two with an ender stays deferred.",
-      "Rubric-only param `among` on `circle`, `balance_the_ring`, `star` and `petronella`, written by the Caller's Box bridge from a \"[with N2]\" style note, and danced in that grouping as a last resort.",
-      "Last resorts `withNumberlessNeighbours` (neighbours told apart without numbers in a hands four that is not two 1s and two 2s, and a give and take paired across the row) and `withFirstShadows` (a shadows figure danced where the first shadows stand, and a shadow roll away by side column)."
+      "A `zig_zag` of two places flagged as the progression is two progressions, danced as two passes; an unflagged one, fewer than one or more than two places, or two with an ender stays deferred.",
+      "Last resorts `withNumberlessNeighbours` (neighbours told apart without numbers in a hands four that is not two 1s and two 2s) and `withFirstShadows` (a shadows figure danced where the first shadows stand, and a first-shadow roll away by side column)."
     ],
     "changed": [
-      "A final set with every dancer in place and only the end hands fours' 1/2 numbers off compiles as a near miss with `endCoupleChangedOver`.",
+      "A final set with every dancer in place and only whole end couples' 1/2 numbers off compiles as a near miss with `endCoupleChangedOver`.",
       "The distance check of a figure naming a neighbour distance skips a hands four that is not two 1s and two 2s.",
       "The Swingline Stapler also reads Becket records.",
-      "The Caller's Box bridge reads a Double dance's one two-place weave as both progressions, reads a two-leg pass list note as a two-place weave, and keeps a near miss from a reading tried before the positional one when no later reading compiles."
+      "The Caller's Box bridge reads a Double dance's one two-place weave as both progressions when it has no diagonal couples trade, reads a two-leg pass list note as a two-place weave on that reading only, and reports a near miss from a reading tried before the positional one when nothing else compiles."
     ]
   }
 }
