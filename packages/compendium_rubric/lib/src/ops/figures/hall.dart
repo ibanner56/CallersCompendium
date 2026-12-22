@@ -44,8 +44,8 @@ enum HallFacing {
 
 /// The figure that reshapes or reorients the line at the end of its travel.
 ///
-/// Six of the eleven are implemented; the rest are deferred (see the Held table
-/// in `docs/taxonomy.md`). [HallEnder.circle] is a **synonym** of
+/// Seven of the eleven are implemented; the rest are deferred (see the Held
+/// table in `docs/taxonomy.md`). [HallEnder.circle] is a **synonym** of
 /// [HallEnder.bendTheLine]: as an ender, "circle" says only that the line
 /// closes into a ring, which is why it carries no `places` or direction.
 enum HallEnder {
@@ -58,6 +58,10 @@ enum HallEnder {
   cozy('cozy'),
   cloverleaf('cloverleaf'),
   threadNeedle('threadNeedle'),
+
+  /// One dancer of the line raises the right hand and lowers the left; the
+  /// dancers either side of them trade places through those hands, and the
+  /// whole line ends facing the other way (see [HallFigure.raisedBy]).
   rightHandHigh('rightHandHigh'),
 
   /// The line turns to face someone (CallersCompendium taxonomy v41, #2911);
@@ -105,9 +109,19 @@ sealed class HallFigure extends Operation {
     required this.moving,
     required this.facing,
     required this.ender,
+    this.raisedBy,
     this.returnLeg,
     this.isReturnLeg = false,
   });
+
+  /// The role of the dancer who raises the right hand, for a
+  /// [HallEnder.rightHandHigh] ender; `null` when nothing says.
+  ///
+  /// The taxonomy's ender names no dancer. The Caller's Box bridge reads the
+  /// dancer from the record's own wording ("Man one right hand high and left
+  /// hand low") and passes the role as the Rubric-only param `raisedBy`
+  /// (`docs/fundamentals.md` §10.17). Without it the ender is deferred.
+  final Role? raisedBy;
 
   /// The lead back that immediately follows this lead out, when the two are
   /// danced as one round trip (see [pairedWith]). `null` otherwise.
@@ -467,7 +481,16 @@ sealed class HallFigure extends Operation {
         'a shape that is not a line of four; deferred',
       );
     }
-    if (_enderSlots(ender) == null && !ender.closesTheRing) {
+    if (ender == HallEnder.rightHandHigh && raisedBy == null) {
+      return OpError(
+        ErrorKind.unsupportedParam,
+        '$name ender:rightHandHigh is deferred when nothing says which '
+        'dancer raises the hand',
+      );
+    }
+    if (_enderSlots(ender) == null &&
+        ender != HallEnder.rightHandHigh &&
+        !ender.closesTheRing) {
       return OpError(
         ErrorKind.unsupportedParam,
         '$name ender:${ender.key} is deferred',
@@ -505,11 +528,40 @@ sealed class HallFigure extends Operation {
     _ => null,
   };
 
+  /// The slot permutation of a [HallEnder.rightHandHigh] ender on the line
+  /// [slots], or `null` when the line has no dancer to raise the hand.
+  ///
+  /// The dancer of role [raisedBy] in the middle of the line raises the
+  /// hand. The dancers either side of them trade places, one under the arch
+  /// and one over the low hand, and the raiser stays in their slot; the
+  /// other dancer of that role, at an end, turns alone. Every dancer ends
+  /// facing the other way, as in `turnAlone`.
+  ///
+  /// The dancer's number ("Man **one**") is not read: which of the two is
+  /// meant follows from the role, because a line of alternating roles holds
+  /// one dancer of each role in the middle. That follows Hudson's ruling of
+  /// 2026-12-22 that a dancer's 1 or 2 helps form hands fours and is not
+  /// checked *(agent's call to apply it here)*. A line with both dancers of
+  /// the role in the middle, or both at the ends, is refused.
+  List<int>? _raisedHandSlots(List<DancerId> slots) {
+    final middle = [
+      for (final slot in [1, 2])
+        if (slots[slot].role == raisedBy) slot,
+    ];
+    final ends = [
+      for (final slot in [0, 3])
+        if (slots[slot].role == raisedBy) slot,
+    ];
+    if (middle.length != 1 || ends.length != 1) return null;
+    return middle.single == 1 ? const [2, 1, 0, 3] : const [0, 3, 2, 1];
+  }
+
   /// Whether the ender reverses the line's facing.
   bool _reversesFacing(HallEnder value) =>
       value == HallEnder.turnCouple ||
       value == HallEnder.turnAlone ||
-      value == HallEnder.slidingDoors;
+      value == HallEnder.slidingDoors ||
+      value == HallEnder.rightHandHigh;
 
   /// The columns backing slots `s0..s3`.
   static const List<int> _slotColumns = [
@@ -644,9 +696,22 @@ sealed class HallFigure extends Operation {
         continue;
       }
 
+      final order = ender == HallEnder.rightHandHigh
+          ? _raisedHandSlots(slots)
+          : permutation;
+      if (order == null) {
+        return Err(
+          OpError(
+            ErrorKind.unresolvableDancerSet,
+            '$name ender:rightHandHigh needs one ${raisedBy!.name} in the '
+            'middle of the line and the other at an end, but the line in row '
+            '$row has not',
+          ),
+        );
+      }
       final destinationRow = lineRowFor(band, endFacing) ?? row;
       for (var slot = 0; slot < _slotColumns.length; slot++) {
-        final id = slots[permutation![slot]];
+        final id = slots[order[slot]];
         changes[id] = lined
             .stateOf(id)
             .copyWith(
@@ -747,18 +812,28 @@ sealed class HallFigure extends Operation {
       other.moving == moving &&
       other.facing == facing &&
       other.ender == ender &&
+      other.raisedBy == raisedBy &&
       other.returnLeg == returnLeg &&
       other.isReturnLeg == isReturnLeg;
 
   @override
-  int get hashCode =>
-      Object.hash(name, who, moving, facing, ender, returnLeg, isReturnLeg);
+  int get hashCode => Object.hash(
+    name,
+    who,
+    moving,
+    facing,
+    ender,
+    raisedBy,
+    returnLeg,
+    isReturnLeg,
+  );
 
   @override
   String toString() {
     final base = _ledByPart
         ? '$name(${who.key}, ${moving.key}, ${facing.key}, ender: ${ender.key})'
-        : '$name(${facing.key}, ender: ${ender.key})';
+        : '$name(${facing.key}, ender: ${ender.key}'
+              '${raisedBy == null ? '' : ', raisedBy: ${raisedBy!.name}'})';
     if (isReturnLeg) return '$base [lead back]';
     if (returnLeg != null) return '$base [round trip]';
     return base;
@@ -772,6 +847,7 @@ final class DownTheHall extends HallFigure {
     super.moving = HallMoving.all,
     super.facing = HallFacing.forward,
     super.ender = HallEnder.turnCouple,
+    super.raisedBy,
     super.returnLeg,
     super.isReturnLeg,
   });
@@ -783,6 +859,7 @@ final class DownTheHall extends HallFigure {
         moving: moving,
         facing: facing,
         ender: ender,
+        raisedBy: raisedBy,
         returnLeg: returnLeg,
         isReturnLeg: isReturnLeg,
       );
@@ -804,6 +881,7 @@ final class UpTheHall extends HallFigure {
     super.moving = HallMoving.all,
     super.facing = HallFacing.forward,
     super.ender = HallEnder.circle,
+    super.raisedBy,
     super.returnLeg,
     super.isReturnLeg,
   });
@@ -815,6 +893,7 @@ final class UpTheHall extends HallFigure {
         moving: moving,
         facing: facing,
         ender: ender,
+        raisedBy: raisedBy,
         returnLeg: returnLeg,
         isReturnLeg: isReturnLeg,
       );
