@@ -2525,7 +2525,8 @@ readings below cost a dance that compiled without them.
   end row. Facing and waiting out are not compared, as the
   exact match does not compare them. Reading "out at the end" as those rows, whether or not the
   oracle marks them waiting out (a Becket set's end couples, as in Happy Jew Queer, are not),
-  stopping at two rows, and the whole-couple limit are the agent's calls. Happy Jew Queer, Weaving Together (#10865) and
+  and the whole-couple limit are the agent's calls; stopping at two rows is user-ruled
+  (Hudson's card, 2026-12-22: "No, only the two end rows"). Happy Jew Queer, Weaving Together (#10865) and
   Three of a Kind (#13706) compile this way. The Caller's Box bridge tries every reading first
   with only an exact end accepted (`withExactEnds`), and again with this pass only when nothing
   passed and some end was refused for the numbers alone, so a reading

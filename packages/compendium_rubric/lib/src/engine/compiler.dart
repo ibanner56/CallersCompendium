@@ -1175,9 +1175,10 @@ bool get exactEndsActive => Zone.current[_exactEndsKey] is _ExactEndsRun;
 /// miss)*. Reading "out at the end" as standing in the end rows, whether or
 /// not the oracle marks them waiting out (a Becket set's end couples, as in
 /// Happy Jew Queer, are not marked), and asking for whole couples, are the
-/// agent's calls. So is stopping at the second row from each end when
-/// couples are out: the couple beside an end hands four is not out at the
-/// end (David's Dilemma, Caller's Box #114, would pass with three rows).
+/// agent's calls. Stopping at the second row from each end when couples
+/// are out is user-ruled *(Hudson's card, 2026-12-22: "No, only the two end
+/// rows")*: the couple beside an end hands four is not out at the end
+/// (David's Dilemma, Caller's Box #114, would pass with three rows).
 /// In a set of two hands fours every row is an end row.
 @visibleForTesting
 bool onlyEndNumbersDiffer(Formation actual, Formation expected) {
