@@ -11022,41 +11022,41 @@
   "@figureParamHeyShoulderToStart": {
     "x-sourceSha256": "f12d4e6c894cfde057dfeb08b83e5258a71c41569cb6f551d88dbc5ce82fd933"
   },
-  "figureParamHeyStartsInCenter": "commence au centre",
-  "@figureParamHeyStartsInCenter": {
-    "x-sourceSha256": "41cb014e15a1340ae01bb93e56882eee791125d9e34b701748ab48b507606530"
+  "figureParamHeyFirstPass": "premier croisement",
+  "@figureParamHeyFirstPass": {
+    "x-sourceSha256": "1cd751c16c55d487a672346d03392b8f029d43007dee01f08a979f131879f9fb"
   },
-  "figureParamHeyStartsOnEnds": "commence aux extrémités",
-  "@figureParamHeyStartsOnEnds": {
-    "x-sourceSha256": "22ecea7a5036cb794433e2384dbdce194f3d001b6ff6565d7f1d7d5627c591fe"
+  "figureParamHeySecondPass": "second croisement",
+  "@figureParamHeySecondPass": {
+    "x-sourceSha256": "e11216f906b304b691b62b59044868fc9f3737b61f291169334823d640153c32"
   },
   "figureParamHeyUntilMeeting": "jusqu’à la rencontre",
   "@figureParamHeyUntilMeeting": {
     "x-sourceSha256": "90f09ff71474ebbc753ec001e6957279154425e7ca1e771d95fc974c37c2755d"
   },
-  "figureParamHeyRicochetStartersFirst": "ricochet de ceux qui commencent, 1re fois",
-  "@figureParamHeyRicochetStartersFirst": {
-    "x-sourceSha256": "78019601eb10dd249e33a494ec466f0e5e0ad335827caa69088a9de919dd9e6d"
+  "figureParamHeyRicochetFirstTime": "ricochet : {dancers}, 1re fois",
+  "@figureParamHeyRicochetFirstTime": {
+    "x-sourceSha256": "8f22ed3b51aa4f5bdb43c5ade0a29c16cf261e87eaef3202508fa7cef21eb318"
   },
-  "figureParamHeyRicochetOthersFirst": "ricochet des autres, 1re fois",
-  "@figureParamHeyRicochetOthersFirst": {
-    "x-sourceSha256": "b5539d88cf307ffbbe7a343f045677f9d4716ee5258e8cc69f464f27ef7a978e"
+  "figureParamHeyRicochetSecondTime": "ricochet : {dancers}, 2e fois",
+  "@figureParamHeyRicochetSecondTime": {
+    "x-sourceSha256": "a246fd338a7d11a24cc0d1f24de765bd89cfb1217a742fb88e5a60a2dd386a4a"
   },
-  "figureParamHeyRicochetStartersSecond": "ricochet de ceux qui commencent, 2e fois",
-  "@figureParamHeyRicochetStartersSecond": {
-    "x-sourceSha256": "982f7948eae9da63a69a692b187909ffef61ba17a88bb41e812ac59dd391d380"
+  "figureParamHeyRicochetFirstPairFirstTime": "ricochet de la première paire, 1re fois",
+  "@figureParamHeyRicochetFirstPairFirstTime": {
+    "x-sourceSha256": "12ec1e9b6d6b940d79c5e6e902c066465c662e185ec4c7b35af233cb3017fde7"
   },
-  "figureParamHeyRicochetOthersSecond": "ricochet des autres, 2e fois",
-  "@figureParamHeyRicochetOthersSecond": {
-    "x-sourceSha256": "cc24d50149bd4dc622a66512c3a0ecb6b85d9e9571fea7089acd3659ef01dd0d"
+  "figureParamHeyRicochetFirstPairSecondTime": "ricochet de la première paire, 2e fois",
+  "@figureParamHeyRicochetFirstPairSecondTime": {
+    "x-sourceSha256": "44b78b9f887d5a385d260037584043f19fba1ff0340291f5ae7605f7af4592db"
   },
-  "figureParamHeyPassesFirst": "passe en premier",
-  "@figureParamHeyPassesFirst": {
-    "x-sourceSha256": "662c18c4961a69c0d1de5e13f13e5147de0fb04ff3568c31c58cad860d969559"
+  "figureParamHeyRicochetSecondPairFirstTime": "ricochet de la seconde paire, 1re fois",
+  "@figureParamHeyRicochetSecondPairFirstTime": {
+    "x-sourceSha256": "d6f9b72d2a0fdc0603a8763b8680e8e0844fa9ff60db65007c5eeb37125763be"
   },
-  "figureParamHeyPassesSecond": "passe en second",
-  "@figureParamHeyPassesSecond": {
-    "x-sourceSha256": "5b1c6219053b8a5671d3098bfb078a92d1e681541541bed04e7542308502fcfc"
+  "figureParamHeyRicochetSecondPairSecondTime": "ricochet de la seconde paire, 2e fois",
+  "@figureParamHeyRicochetSecondPairSecondTime": {
+    "x-sourceSha256": "cc89c02ee28ce011b8bec5ec022dd5edca929ecf8705c946c70dfbc80105d5bd"
   },
   "figureParamHeyStarts": "commence",
   "@figureParamHeyStarts": {

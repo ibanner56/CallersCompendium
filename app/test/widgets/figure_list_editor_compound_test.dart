@@ -245,7 +245,7 @@ void main() {
     expect(status.data, startsWith('Your figure can\'t be expanded'));
   });
 
-  // A hey whose ends pair is the compound's parameter: `hey.pass2` admits
+  // A hey whose second pass is the compound's parameter: `hey.pass2` admits
   // "not stated", so the field could claim it.
   CompoundDefinition heyWithEnds() => CompoundDefinition(
     params: const [CompoundParam(key: 'ends', kind: ParamKind.dancerSet)],

@@ -2340,6 +2340,7 @@ class _MoveDefaultsEditor extends StatelessWidget {
                             onMoveParamOverrideChanged(moveId, entry.key, v),
                         dialect: dialect,
                         moveId: moveId,
+                        params: {...effective, ...moveOverrides},
                       ),
                 ],
               ),
