@@ -748,7 +748,7 @@ class _ConstraintChip extends StatelessWidget {
     selected: selected,
     onSelected: onSelected,
     label: Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(selected ? 8 : 16, 6, 16, 6),
+      padding: EdgeInsetsDirectional.fromSTEB(selected ? 8 : 16, 8, 16, 8),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
