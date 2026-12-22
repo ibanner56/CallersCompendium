@@ -53,6 +53,15 @@ enum EightGroup {
   /// *(Hudson, 2026-12-21)*. The figure names them as neighbours.
   firstCorners('firstCorners'),
 
+  /// Each dancer with their opposite, the second corner C2: the dancer of
+  /// the other role who is neither their partner, their first corner, nor
+  /// their partner's first corner's partner *(Hudson, 2026-12-21)*, read
+  /// from where they stand. At the start that is diagonally across the
+  /// hands eight; a figure with them needs them side by side.
+  /// Named `opposites` as the taxonomy names C2, since its `secondCorners`
+  /// is the English country dance's second corner, another relationship.
+  opposites('opposites'),
+
   /// Each dancer with their third corner, C3: their partner's first
   /// corner's partner. For the ends of the lines that is their opposite-role
   /// trail buddy; for the centre four, the dancer in the same column

@@ -2642,6 +2642,7 @@ eight, moves the dancers there, and splits them again by where they stand:
 | `endFour` ("[Ends]") | the same, for c0 and c4 |
 | `trailBuddies` (a figure by trail buddies) | both of those, with the trail buddies as the couple |
 | `role1s` / `role2s` (a star by the men or women) | that role's four dancers turn around the cells they stand in, in ring order |
+| `opposites` (a figure with C2) | each dancer with their opposite, found by Hudson's definition and required to stand side by side with them: a balance or whole turn stays, an odd half turn or a pull by trades, a swing stays where it stands (§13.6) |
 | `firstCorners` / `thirdCorners` (a figure with C1 or C3) | the end four and the centre four as for trail buddies, with each dancer's corner named as their neighbour; where the corners stand side by side in a row, that view is turned a quarter (§13.6) |
 
 Lines of four, a ring, or long lines going forward and back move no one (`stand_still`). A
@@ -2651,7 +2652,7 @@ a given dancer, but it could also mean that dancer's same-role trail buddy")*. *
 up and down, between the rows, and **across** is left and right within a row *(Hudson,
 2026-12-21)*, which is what along and across already mean in a lane. Every other group
 ("[Heads]", "[Sides]", "[Ones]", the outer and inner groups of four, ...) is deferred. So are
-corner C2 (imported as `opposites`), a figure whose note, or a note inside it, names a corner ("to
+a figure whose note, or a note inside it, names a corner ("to
 corner C2", "Centers with C3, ends with C1"), `grand_chain` and every other square figure, and every Four Facing Four start but
 the improper one (Sicilian circle, Tempest, double contra, a turned ring) *(agent's calls)*.
 
@@ -2710,7 +2711,7 @@ swap sides" stay `other`.
 
 ### 13.6 Corners
 
-*(Hudson, 2026-12-21; C1 and C3 built, C2 not yet.)* In the hands eight:
+*(Hudson, 2026-12-21; built.)* In the hands eight:
 
 - **C1** is the dancer next to you who is not your partner. On an edge, that is the dancer in the
   same column as you. Otherwise it is your opposite-role trail buddy.
@@ -2736,3 +2737,21 @@ allemande, box the gnat, balance, pull by, shoulder round and two-hand turn. A f
 hands eight, so it is deferred *(agent's calls: the views, the turn, reading corners by position,
 and the figures read)*. A square ("form square", heads and sides) is still not modelled, so a corner
 swing ends as a Duple Improper swing would.
+
+C2 (group `opposites`, the taxonomy's name for C2; its `secondCorners` is the English country
+dance's second corner) is worked out as Hudson defined it, from where the dancers stand when the
+figure starts: of the four dancers of the other role in the hands eight, the one who is neither
+your partner, your C1, nor your partner's C1's partner. Each must be the other's. At the start
+that dancer is diagonally across the hands eight, so a C2 figure needs the dancers already next to
+each other: side by side in a row of one group of four, the only way two opposites can be, since
+across the empty centre column or in one column stands a C1 *(Hudson, 2026-12-22: "A C2 swing should start from positions
+where dancers are already next to their second corners, if they're not, we probably have another
+bug")*; a pair that is not is refused, and nobody is moved to make it fit. The pair then dances
+where it stands. A balance, or a whole number of allemande or do-si-do turns, leaves it in place.
+An odd number of half turns trades the two: an allemande turns each dancer round, while a
+do-si-do, like a pull by, keeps each dancer's facing. A swing leaves them in their two places, the
+lark on the left, facing the other line *(agent's call)*. A quarter turn, a swing with a stated
+facing, a two-hand turn, a shoulder round, a box the gnat, a C2 figure that is the progression,
+and every other figure are deferred *(agent's calls)*. The bridge
+reads the taxonomy's `opposites` as C2; a bare "Opposite" in a Caller's Box line imports as
+`opposites` too, though the glossary's pass code `O` is the opposite neighbour (#2907).

@@ -285,6 +285,114 @@ void main() {
       }
     });
 
+    group('C2, the opposite,', () {
+      Map<String, Object?> withOpposite(
+        String move, [
+        Map<String, Object?> params = const {},
+      ]) => _figure(
+        move,
+        {'who': 'neighbors', ...params},
+        {'group': 'opposites'},
+      );
+
+      // The robins' star half way round brings each robin beside their
+      // opposite: D's robin to row 0, column 0, beside A's lark in column 1;
+      // A's robin to row 1, column 4, beside D's lark in column 3.
+      final star = _figure(
+        'star',
+        {'hand': 'right', 'places': 2},
+        {'group': 'role2s'},
+      );
+      const larkD = DancerId(3, Role.lark);
+      const robinD = DancerId(3, Role.robin);
+
+      test('is refused where the opposites are not next to each other', () {
+        // At the start each dancer's opposite is diagonally across the
+        // hands eight (Hudson, 2026-12-22: "if they're not, we probably have
+        // another bug").
+        final result = _compile([withOpposite('swing')]);
+        expect(result, isA<CompileError>(), reason: '$result');
+        expect(
+          (result as CompileError).error.message,
+          contains('not next to each other'),
+        );
+      });
+
+      test('swing where they stand, the lark on the left', () {
+        final end = after([star, withOpposite('swing')]);
+        expect(end[robinD], (0, 0, Facing.down));
+        expect(end[larkA], (0, 1, Facing.down));
+        expect(end[larkD], (1, 3, Facing.up));
+        expect(end[robinA], (1, 4, Facing.up));
+      });
+
+      test('trade places on a half allemande, turning round', () {
+        final before = after([star]);
+        final end = after([
+          star,
+          withOpposite('allemande', {'travel': 0.5}),
+        ]);
+        expect(end[larkA], (0, 0, Facing.up));
+        expect(end[larkD], (1, 4, Facing.down));
+        expect(end[robinD]!.$1, before[larkA]!.$1);
+        expect(end[robinD]!.$2, before[larkA]!.$2);
+      });
+
+      test('trade places on a do-si-do 1 1/2 or a pull by, facing on', () {
+        for (final figure in [
+          withOpposite('do_si_do', {'travel': 1.5}),
+          withOpposite('pull_by', {'hand': 'right'}),
+        ]) {
+          final end = after([star, figure]);
+          expect(end[larkA], (0, 0, Facing.down), reason: '$figure');
+          expect(end[larkD], (1, 4, Facing.up), reason: '$figure');
+        }
+      });
+
+      test('stay in place on a whole allemande or a balance', () {
+        final before = after([star]);
+        for (final figure in [
+          withOpposite('allemande', {'travel': 1.0}),
+          withOpposite('balance'),
+        ]) {
+          expect(after([star, figure]), before, reason: '$figure');
+        }
+      });
+
+      test('defer a quarter turn', () {
+        final result = _compile([
+          star,
+          withOpposite('allemande', {'travel': 0.25}),
+        ]);
+        expect((result as CompileError).error.kind, ErrorKind.unsupportedParam);
+      });
+
+      test('refuse a figure naming another pairing', () {
+        final result = _compile([
+          star,
+          _figure('swing', {'who': 'partners'}, {'group': 'opposites'}),
+        ]);
+        expect((result as CompileError).error.kind, ErrorKind.unsupportedParam);
+      });
+
+      test('defer a swing with a stated facing, a two-hand turn, or the '
+          'progression', () {
+        for (final figure in [
+          withOpposite('swing', {'endFacing': 'up'}),
+          withOpposite('two_hand_turn', {'travel': 0.5}),
+          {...withOpposite('swing'), 'progression': true},
+        ]) {
+          final result = _compile([star, figure]);
+          expect(
+            (result as CompileError).error.kind,
+            ErrorKind.unsupportedParam,
+            reason: '$figure',
+          );
+          expect(result.opIndex, 1, reason: '$figure');
+        }
+      });
+    });
+
     test('defers a corner figure that travels', () {
       final result = _compile([
         _figure('pass_through', {'where': 'across'}, {'group': 'firstCorners'}),
@@ -351,6 +459,32 @@ void main() {
           reason: '$line: ${runs.single.detail}',
         );
       }
+    });
+
+    test('reads C2 as the opposite across the hands eight', () async {
+      final runs = await runCallersBoxPayload(
+        jsonEncode({
+          ..._constellation,
+          'phrases': [
+            {
+              'name': 'A1',
+              'figures': [
+                '(4) Women star right 1/2',
+                '(4) C2 corner allemande left 1',
+                '(4) Women star right 1/2',
+                '(4) Partner balance',
+              ],
+            },
+          ],
+        }),
+      );
+      // Danced, not deferred: the robins star beside their opposites and
+      // back home, and nobody moves on, so the set did not progress.
+      expect(
+        runs.single.outcome,
+        DanceOutcome.mismatch,
+        reason: '${runs.single.detail}',
+      );
     });
 
     test('reads plain neighbours as the dancer sharing a column', () async {

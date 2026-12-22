@@ -17,6 +17,8 @@
 /// dance")*, without any rule of its own.
 library;
 
+import 'dart:math' show max, min;
+
 import '../domain/couple_number.dart';
 import '../domain/dancer.dart';
 import '../domain/facing.dart';
@@ -447,6 +449,17 @@ Result<Formation, OpError> _danceEight(
         (1, 3),
         (0, 4),
       ], progressions);
+    case EightGroup.opposites:
+      if (figure.progression) {
+        return Err(
+          OpError(
+            ErrorKind.unsupportedParam,
+            '${operation.name} with second corners as the progression is '
+            'deferred (§13.6)',
+          ),
+        );
+      }
+      return _danceWithOpposites(operation, eight, bands);
     // The figure names the corners as neighbours: the dancers sharing a
     // column of a view. Where the corners stand side by side in a row
     // instead, the view is danced turned a quarter, so they share one.
@@ -487,6 +500,189 @@ const Set<Type> _cornerFigures = {
   ShoulderRound,
   TwoHandTurn,
 };
+
+/// The place of each dancer's first corner, C1, in [band]: "the person next
+/// to you that isn't your partner" — at an end of a line, the dancer in the
+/// same column; in the centre, the dancer across the empty column *(Hudson,
+/// 2026-12-21)*.
+Position _firstCornerPlace(
+  Position place,
+  ({int topRow, int bottomRow}) band,
+) => switch (place.col) {
+  1 => Position(place.row, 3),
+  3 => Position(place.row, 1),
+  _ => Position(
+    place.row == band.topRow ? band.bottomRow : band.topRow,
+    place.col,
+  ),
+};
+
+/// Whether [a] and [b] stand side by side in a row of one group of four.
+///
+/// That is the only way two opposites stand next to each other: across the
+/// empty centre column, or in one column, stands a first corner, whom the
+/// definition of C2 excludes.
+bool _sideBySide(Position a, Position b) =>
+    a.row == b.row && a.col != b.col && (a.col < 2) == (b.col < 2);
+
+/// Dances [operation] by each dancer of each complete hands eight in [bands]
+/// with their opposite, the second corner C2 (§13.6).
+///
+/// C2 is worked out as Hudson defined it, from where the dancers stand: "the
+/// person that is neither your C1 nor the partner of your partner's C1".
+/// The two must already stand next to each other, side by side in a row of
+/// one group of four *(Hudson, 2026-12-22: "A
+/// C2 swing should start from positions where dancers are already next to
+/// their second corners, if they're not, we probably have another bug")*,
+/// so a pair that is not is refused, and nobody is moved to make it fit.
+/// The pair then dances where it stands:
+///
+/// - a balance, or a whole number of allemande or do-si-do turns, leaves
+///   the pair in place;
+/// - an odd number of half turns trades them: an allemande turns each
+///   dancer round, as a turn does, while a do-si-do keeps each dancer's
+///   facing, as a pull by does;
+/// - a swing leaves them in the two places they stand, the lark on the
+///   left, facing the other line, as a row pair of a group of four danced
+///   turned a quarter does (§13.3) *(agent's call)*.
+///
+/// Anything else is deferred: a quarter turn, a swing with a stated facing,
+/// a two-hand turn (which ends with the pair facing each other), a shoulder
+/// round (whose facing follows the shoulder) and a box the gnat.
+Result<Formation, OpError> _danceWithOpposites(
+  Operation operation,
+  Formation eight,
+  List<({int topRow, int bottomRow})> bands,
+) {
+  OpError deferred(String why) => OpError(
+    ErrorKind.unsupportedParam,
+    '${operation.name} with second corners in a four-facing-four hands '
+    'eight $why is deferred (§13.6)',
+  );
+  OpError refused(String why) => OpError(
+    ErrorKind.whoMismatch,
+    '$why, so ${operation.name} with second corners is refused (§13.6)',
+  );
+  // The figure names the pair as neighbours; any other pairing it carries
+  // is not this one.
+  final named = operation.dancerSets.toList();
+  if (named.length != 1 || named.single != WhoSet.neighbors) {
+    return Err(deferred('naming ${named.map((who) => who?.key).join(', ')}'));
+  }
+  // Whether the pair trades places, and whether each then turns round.
+  (bool, bool)? halves(double turn, {required bool turns}) =>
+      turn * 2 == (turn * 2).roundToDouble()
+      ? ((turn * 2).round().isOdd, turns)
+      : null;
+  final (bool trades, bool turnsRound)? amount = switch (operation) {
+    Balance() => (false, false),
+    Allemande(:final turn, amongNeighbours: null) => halves(turn, turns: true),
+    DoSiDo(circling: final turn) => halves(turn, turns: false),
+    PullByDancers() => (true, false),
+    _ => null,
+  };
+  final swing = operation is Swing;
+  if (swing &&
+      (operation.face != FaceDirection.towardSet ||
+          operation.where != SwingWhere.sides)) {
+    return Err(
+      deferred(
+        'ending ${operation.where == SwingWhere.sides ? 'facing ${operation.face.key}' : 'in the centre'}',
+      ),
+    );
+  }
+  if (amount == null && !swing) return Err(deferred('by this amount'));
+  final changes = <DancerId, DancerState>{};
+  for (final band in bands) {
+    final ring = _ringOfEight(band);
+    if (ring.any((cell) => eight.dancerAt(cell) == null)) continue;
+    final at = {for (final cell in ring) cell: eight.dancerAt(cell)!};
+    final placeOf = {
+      for (final MapEntry(:key, :value) in at.entries) value: key,
+    };
+    // The dancer's partner, or the dancer when the partner is elsewhere.
+    DancerId partnerOf(DancerId id) => placeOf.keys.firstWhere(
+      (other) => other.coupleIndex == id.coupleIndex && other != id,
+      orElse: () => id,
+    );
+    DancerId firstCorner(DancerId id) =>
+        at[_firstCornerPlace(placeOf[id]!, band)]!;
+    DancerId? secondCorner(DancerId dancer) {
+      final partner = partnerOf(dancer);
+      final c1 = firstCorner(dancer);
+      final c3 = partnerOf(firstCorner(partner));
+      final candidates = [
+        for (final other in placeOf.keys)
+          if (other.role != dancer.role &&
+              other != partner &&
+              other != c1 &&
+              other != c3)
+            other,
+      ];
+      return candidates.length == 1 ? candidates.single : null;
+    }
+
+    final done = <DancerId>{};
+    for (final dancer in placeOf.keys) {
+      if (done.contains(dancer)) continue;
+      final partner = partnerOf(dancer);
+      if (partner == dancer) {
+        return Err(refused('$dancer\'s partner is not in their hands eight'));
+      }
+      final c2 = secondCorner(dancer);
+      // Each must be the other's: a second corner is a pair.
+      if (c2 == null || secondCorner(c2) != dancer) {
+        return Err(refused('$dancer has no one opposite in their hands eight'));
+      }
+      final place = placeOf[dancer]!;
+      final otherPlace = placeOf[c2]!;
+      if (!_sideBySide(place, otherPlace)) {
+        return Err(
+          refused(
+            '$dancer and their second corner $c2 are not next to each other '
+            '(r${place.row},c${place.col} and r${otherPlace.row},'
+            'c${otherPlace.col})',
+          ),
+        );
+      }
+      done.addAll([dancer, c2]);
+      final state = eight.stateOf(dancer);
+      final otherState = eight.stateOf(c2);
+      if (swing) {
+        final (lark, robin) = dancer.role == Role.lark
+            ? (dancer, c2)
+            : (c2, dancer);
+        // Facing the other line, the lark on the left: east in the top row
+        // (facing down), west in the bottom row (facing up).
+        final facing = place.row == band.topRow ? Facing.down : Facing.up;
+        final west = Position(place.row, min(place.col, otherPlace.col));
+        final east = Position(place.row, max(place.col, otherPlace.col));
+        final (larkPlace, robinPlace) = facing == Facing.down
+            ? (east, west)
+            : (west, east);
+        changes[lark] = eight
+            .stateOf(lark)
+            .copyWith(position: larkPlace, facing: facing);
+        changes[robin] = eight
+            .stateOf(robin)
+            .copyWith(position: robinPlace, facing: facing);
+        continue;
+      }
+      final (trades, turnsRound) = amount!;
+      if (!trades) continue;
+      for (final (id, mine, theirs) in [
+        (dancer, state, otherState),
+        (c2, otherState, state),
+      ]) {
+        changes[id] = mine.copyWith(
+          position: theirs.position,
+          facing: turnsRound ? mine.facing.reversed : mine.facing,
+        );
+      }
+    }
+  }
+  return Ok(eight.withUpdates(changes));
+}
 
 /// [eight] with each complete ring of eight in [bands] turned [steps] places:
 /// positive counter-clockwise, as [rotateHandsFourRings] counts.

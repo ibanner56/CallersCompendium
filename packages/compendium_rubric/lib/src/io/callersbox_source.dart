@@ -1386,6 +1386,14 @@ Map<String, Object?> _inFourFacingFour(
     group = params['who']! as String;
     params['who'] = 'neighbors';
   }
+  // Opposites are the second corners, C2 (Hudson, 2026-12-21: "C2 is your
+  // opposite"), danced across the hands eight.
+  if (params['who'] == 'opposites' &&
+      group == null &&
+      _oppositeMoves.contains(record['move'])) {
+    group = 'opposites';
+    params['who'] = 'neighbors';
+  }
   // A ladies chain to the opposite neighbour goes from one line of four to
   // the other, along the set, unless the note says otherwise.
   if (record['move'] == 'chain' &&
@@ -1426,6 +1434,17 @@ bool _notesNameCorners(core.Figure figure) =>
               _numberedCorner.hasMatch(clause),
         ) ||
     figure.subFigures.any(_notesNameCorners);
+
+/// The moves danced with the opposite, C2 (§13.6): those whose end is plain
+/// for the pair standing side by side, where the engine dances them.
+const Set<String> _oppositeMoves = {
+  'swing',
+  'do_si_do',
+  'see_saw',
+  'allemande',
+  'balance',
+  'pull_by',
+};
 
 /// The moves danced with the first or third corners (§13.6): each in place,
 /// as the engine's corner figures are.
