@@ -49,8 +49,10 @@ A figure's page shows:
   [discouraged terms](./glossary.md#discouraged-term) struck through
 - **Your notes** on it
 
-Contra figures have definitions. English figures and square calls are listed
-with their examples and parameters, and say **No definition yet.**
+Contra figures and square calls have definitions. A square call is described
+as traditional squares dance it; some descriptions also say how modern
+western (club) dancing counts or dances it. English figures are
+listed with their examples and parameters, and say **No definition yet.**
 
 Names, definitions and examples follow your active
 [dialect](./glossary.md#dialect) for the type shown, so role words read the way
