@@ -573,7 +573,7 @@ index.
 | `extraQuarterWholeTurn` | engine (`compile`) | a mixed pair's turn a quarter past a whole or half that could not land in a wave, straight after a one-role turn, was danced as the nearest whole turn, and the dance then compiled *(agent's call, 2026-12-08, from Hudson's Wave Turns sheet notes)* |
 | `turnIntoCentre` | engine (`compile`) | a dance that did not compile with its diagonal pairs' quarter allemandes turning to the corners compiled with every such allemande turning into the centre column instead *(agent's call, 2026-12-09)* |
 | `endedColumnOffset` | engine (comparison) | the dance compiled with every dancer in the expected row but some one column off *(user-ruled 2026-11-24)* |
-| `endCoupleChangedOver` | engine (comparison) | the dance compiled with a couple waiting out alone at an end standing with its partners in each other's places *(Hudson's note on Moments of Transition, 2026-12-08; the waiting-out and number limits and the near miss are the agent's calls)* |
+| `endCoupleChangedOver` | engine (comparison) | the dance compiled with a couple waiting out alone at an end standing with its partners in each other's places *(Hudson's note on Moments of Transition, 2026-12-08; the waiting-out and number limits and the near miss are the agent's calls)*, or with every dancer in place and only end-hands-four numbers off *(user-ruled 2026-12-22; fundamentals §10.17)* |
 
 Three rules about warnings:
 

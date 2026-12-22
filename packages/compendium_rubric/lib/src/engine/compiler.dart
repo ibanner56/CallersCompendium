@@ -1143,13 +1143,10 @@ CompileResult judgeEnd(
 }
 
 /// The dancers whose numbers differ when every dancer of [actual] stands
-/// where [expected] has them, and only dancers in the two end hands fours
+/// where [expected] has them and only dancers in the two end hands fours
 /// (rows 0, 1 and the last two) hold the other number; otherwise `null`.
-/// Every dancer must face as [expected] has them and wait out where it does,
-/// except one at an end waiting out in either, who may face either way and
-/// be in or out (agent's call, 2026-12-22: 12 of the dances the ruling
-/// admits end with such a couple, as a couple waiting out changes over
-/// while it waits, `_endCouplesAsExpected`).
+/// Facing and waiting out are not compared, as [Formation]'s equality, the
+/// exact match, does not compare them.
 ///
 /// The dance then ends right but for a change-over the ends never ran, and
 /// is accepted as a near miss *(user-ruled, Hudson's card 2026-12-22: "Yes,
@@ -1168,14 +1165,8 @@ List<DancerId>? _onlyEndNumbersDiffer(Formation actual, Formation expected) {
   for (final MapEntry(:key, :value) in actual.dancers.entries) {
     final want = expected.dancers[key];
     if (want == null || value.position != want.position) return null;
-    final atEnd = ends.contains(value.row);
-    final out = value.waitingOut || want.waitingOut;
-    if ((value.facing != want.facing || value.waitingOut != want.waitingOut) &&
-        !(atEnd && out)) {
-      return null;
-    }
     if (value.number != want.number) {
-      if (!atEnd) return null;
+      if (!ends.contains(value.row)) return null;
       differ.add(key);
     }
   }
@@ -1239,7 +1230,8 @@ bool _endsInOpeningWaves(Dance dance) =>
 /// Only the column is relaxed. Here a wrong number (a couple at an end whose
 /// change-over never ran) or two dancers trading places in a row is still a
 /// mismatch; [judgeEnd] accepts the trade separately for a couple waiting
-/// out at an end.
+/// out at an end, and a wrong number only in the end hands fours with every
+/// dancer in place (`_onlyEndNumbersDiffer`).
 bool endsWithinOneColumn(Formation actual, Formation expected) {
   if (actual.rowCount != expected.rowCount) return false;
   if (actual.dancers.length != expected.dancers.length) return false;

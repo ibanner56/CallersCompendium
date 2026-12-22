@@ -500,8 +500,14 @@ OpError? crossHandsFourRefusal(
     );
   }
 
-  final bands = handsFourBands(shifted);
-  for (final band in bands) {
+  for (final band in handsFourBands(shifted)) {
+    // A hands four that is not two 1s and two 2s has no number pairing to
+    // check: after diagonal chains or at a re-banded end the numbers no
+    // longer say who is whose neighbour, so it is left unchecked (agent's
+    // call, 2026-12-22, from Hudson's positioning-sheet notes on Three of a
+    // Kind and Weaving Together; first limited to the end hands fours, then
+    // widened: gating it to the withNumberlessNeighbours last resort lost
+    // two dances, 4301 and 9734, that compile with it).
     if (!_numbersBalanced(shifted, band.topRow, band.bottomRow)) {
       continue;
     }

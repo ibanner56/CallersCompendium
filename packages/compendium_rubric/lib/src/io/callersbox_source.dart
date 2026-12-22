@@ -357,7 +357,7 @@ int _timesThrough(String payload) {
 /// Whether [a] and [b] dance the same move, a container (`meanwhile`,
 /// `modifier`) also holding the same moves in the same order.
 bool _sameMoves(core.Figure a, core.Figure b) {
-  if (a.move != b.move && !_hallMirror(a.move, b.move)) return false;
+  if (a.move != b.move) return false;
   if (!a.isContainer) return true;
   final ac = a.subFigures, bc = b.subFigures;
   if (ac.length != bc.length) return false;
@@ -366,12 +366,6 @@ bool _sameMoves(core.Figure a, core.Figure b) {
   }
   return true;
 }
-
-/// Whether [a] and [b] are a line going down the hall and one going up it,
-/// the same figure danced each way.
-bool _hallMirror(String a, String b) =>
-    {a, b}.length == 2 &&
-    {a, b}.containsAll(const {'down_the_hall', 'up_the_hall'});
 
 /// A phrase name of a later time through the tune: `2A1`, `3B2`.
 final _numberedPhrase = RegExp(r'^(\d+)[A-Z]\d*$');
@@ -1296,7 +1290,7 @@ BridgedDance bridgeCoreDance(
                       'figure so for each progression the dance makes' : ''}'
             '${alternatingAt != null ? ', because the dance goes through the tune twice and '
                       'progresses once each time, on the same figure' : ''}'
-            '${diagonalAt != null ? ', because it trades couples on the diagonal, which '
+            '${diagonalAt != null ? ', because ${figures[diagonalAt].move == 'zig_zag' ? 'it weaves two places' : 'it trades couples on the diagonal'}, which '
                       '${rounds == 3 ? 'carries two progressions of a Triple dance' : 'carries both progressions of a Double dance'}' : ''}'
             '${usePartialPassFallback && aroundAt == null ? ', because the earlier placements '
                       'did not compile and this is the last hey whose final '
@@ -2436,7 +2430,10 @@ String? _swingNoteFacing(core.Figure figure) {
 
 /// The way the line of four a dance starts in faces, for the Swingline
 /// Stapler (`docs/fundamentals.md` §10.10), or `null` when the Stapler does
-/// not apply: the record must be improper, its formation detail must state a
+/// not apply: the record must be improper or Becket (Becket is the agent's
+/// call, 2026-12-22, from Hudson's note on The Dance Gypsy, #10371: "a dance
+/// that starts in a line of four can validly end in a line of four with next
+/// neighbours"), its formation detail must state a
 /// line of four facing up or down, and the dance's last figure must be a
 /// swing, not a same-role one, that states no other finish, as a parameter
 /// or a note clause (`face …`, `finish …`) *(user-ruled 2026-12-04, Hudson on Ups and Downs:
