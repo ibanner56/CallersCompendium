@@ -1327,7 +1327,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get syncConflictCombineOverLimitError =>
-      'Tilsammen ville det være mere, end denne liste kan rumme, så intet blev ændret.';
+      'Tilsammen ville det være mere, end appen kan beholde, så intet blev ændret.';
 
   @override
   String get syncConflictSaved => 'Dine valg er gemt.';

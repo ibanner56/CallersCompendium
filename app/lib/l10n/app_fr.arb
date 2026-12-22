@@ -1148,9 +1148,9 @@
   "@syncConflictCombineUnavailable": {
     "x-sourceSha256": "c9b1bf15e8e01d03075aafa3dfc84559be3d097991f9333c2d6b3c1ca52fde34"
   },
-  "syncConflictCombineOverLimitError": "Ensemble, cela dépasserait ce que cette liste peut contenir ; rien n’a été modifié.",
+  "syncConflictCombineOverLimitError": "Ensemble, cela dépasserait ce que l’application peut conserver ; rien n’a été modifié.",
   "@syncConflictCombineOverLimitError": {
-    "x-sourceSha256": "db88271a77fc1dec70c5d8beb99cb99710a3b132bf1af43a077784175716650e"
+    "x-sourceSha256": "7b777da0a8a09aa2193881f20d2a21590f4d2d3afbdbabf946374a420e5af2a3"
   },
   "syncConflictSaved": "Vos choix sont enregistrés.",
   "@syncConflictSaved": {

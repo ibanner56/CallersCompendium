@@ -1829,10 +1829,10 @@ abstract class AppLocalizations {
   /// **'These can\'t be combined, so nothing was changed.'**
   String get syncConflictCombineUnavailable;
 
-  /// Shown when saving a combination failed because it would exceed the list's limit.
+  /// Shown when saving a combination failed because the app could not keep all of it: too many entries in the list, or too many saved versions of walkthrough snippets.
   ///
   /// In en, this message translates to:
-  /// **'Together these would be more than this list can hold, so nothing was changed.'**
+  /// **'Together these would be more than the app can keep, so nothing was changed.'**
   String get syncConflictCombineOverLimitError;
 
   /// Snackbar after saving conflict choices; its action reopens them to choose again.

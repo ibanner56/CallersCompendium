@@ -1336,7 +1336,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get syncConflictCombineOverLimitError =>
-      'Samen zou dit meer zijn dan deze lijst kan bevatten, dus er is niets gewijzigd.';
+      'Samen zou dit meer zijn dan de app kan bewaren, dus er is niets gewijzigd.';
 
   @override
   String get syncConflictSaved => 'Je keuzes zijn opgeslagen.';

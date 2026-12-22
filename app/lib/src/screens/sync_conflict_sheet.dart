@@ -141,6 +141,23 @@ typedef _Choice = ({
   Map<String, bool> takeOther,
 });
 
+/// [group]'s two versions combined, or null when Combine both is not offered:
+/// it is for a whole-collection setting with exactly two versions.
+SyncCollectionCombination? _combinationOf(SyncConflictGroup group) {
+  final local = group.localBody;
+  if (group.kind != SyncRecordKind.setting ||
+      !syncWholeCollectionSettingKeys.contains(group.recordId) ||
+      group.candidates.length != 1 ||
+      local == null) {
+    return null;
+  }
+  return combineSyncCollection(
+    group.recordId,
+    local['value'],
+    group.candidates.single.candidate?.body['value'],
+  );
+}
+
 class _SyncConflictChoiceState extends State<SyncConflictChoice> {
   List<SyncConflictGroup>? _groups;
 
@@ -179,9 +196,15 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
       _lookups = lookups;
       setState(() {
         _groups = groups;
-        _choices.removeWhere(
-          (key, _) => !groups.any((g) => (g.kind, g.recordId) == key),
-        );
+        // Dropped with its record, and a combination also once the reloaded
+        // versions can no longer be combined: its option is then disabled.
+        _choices.removeWhere((key, choice) {
+          final group = groups
+              .where((g) => (g.kind, g.recordId) == key)
+              .firstOrNull;
+          if (group == null) return true;
+          return choice.combine && (_combinationOf(group)?.overLimit ?? true);
+        });
       });
     } on Object catch (error, stackTrace) {
       logCaughtError(error, stackTrace, source: 'sync_conflict_sheet._load');
@@ -499,22 +522,12 @@ class _ConflictGroupTile extends StatelessWidget {
         : picked.combine
         ? _combineBoth
         : (picked.candidateHash ?? _thisDevice);
-    // Combine both is offered for a whole-collection setting with two
-    // versions to combine.
-    final combinable =
-        group.kind == SyncRecordKind.setting &&
-        syncWholeCollectionSettingKeys.contains(group.recordId) &&
-        group.candidates.length == 1 &&
-        local != null;
-    final otherValue = group.candidates.first.candidate?.body['value'];
-    final combination = combinable
-        ? combineSyncCollection(group.recordId, local['value'], otherValue)
-        : null;
-    final changedEntries = combinable
+    final combination = _combinationOf(group);
+    final changedEntries = combination != null
         ? compareSyncCollection(
                 group.recordId,
-                local['value'],
-                otherValue,
+                local?['value'],
+                group.candidates.single.candidate?.body['value'],
               )?.changed ??
               const []
         : const <({SyncCollectionEntry local, SyncCollectionEntry other})>[];

@@ -1160,6 +1160,74 @@ void main() {
         ),
         findsOneWidget,
       );
+      // The snippets themselves match, so the comparison says that what
+      // differs is not shown, rather than only counting what is the same.
+      expect(
+        find.text(
+          "These versions differ only in details this view doesn't show.",
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('the same on both'), findsNothing);
+    });
+
+    testWidgets('is no longer picked once a refused save finds the result '
+        'would be too long to keep', (tester) async {
+      Future<void> queue(CompendiumRepositories repos, int mine) =>
+          _queueTie(repos, [
+            (
+              'custom_dialects',
+              [
+                for (var i = 0; i < mine; i++) {'name': 'm$i'},
+              ],
+              [
+                {'name': 'theirs'},
+              ],
+            ),
+          ]);
+      final repos = await _pump(tester, size: const Size(400, 1400));
+      await tester.runAsync(() => queue(repos, 1));
+      await _open(tester);
+      await tester.tap(find.text('Combine both'));
+      await tester.pump();
+      FilledButton apply() => tester.widget<FilledButton>(
+        find.byKey(const ValueKey('sync-conflict-apply')),
+      );
+      expect(apply().onPressed, isNotNull);
+
+      // This device's set grows, and a sync queues the conflict afresh, while
+      // the choice is open.
+      await tester.runAsync(() => queue(repos, syncMaxCustomDialects));
+      await _apply(tester);
+
+      expect(
+        find.text(
+          'Together these would be more than the app can keep, so nothing was '
+          'changed.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<RadioListTile<String>>(
+              find.byKey(
+                const ValueKey('sync-conflict-option-custom_dialects-combine'),
+              ),
+            )
+            .enabled,
+        isFalse,
+      );
+      expect(
+        apply().onPressed,
+        isNull,
+        reason: 'the pick is an option that is no longer available',
+      );
+      expect(
+        tester
+            .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
+            .groupValue,
+        isNull,
+      );
     });
   });
 

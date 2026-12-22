@@ -1319,7 +1319,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncConflictCombineOverLimitError =>
-      'Together these would be more than this list can hold, so nothing was changed.';
+      'Together these would be more than the app can keep, so nothing was changed.';
 
   @override
   String get syncConflictSaved => 'Your choices are saved.';

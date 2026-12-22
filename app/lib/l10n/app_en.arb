@@ -1689,9 +1689,9 @@
   "@syncConflictCombineUnavailable": {
     "description": "Shown when Combine both was chosen for something that cannot be combined."
   },
-  "syncConflictCombineOverLimitError": "Together these would be more than this list can hold, so nothing was changed.",
+  "syncConflictCombineOverLimitError": "Together these would be more than the app can keep, so nothing was changed.",
   "@syncConflictCombineOverLimitError": {
-    "description": "Shown when saving a combination failed because it would exceed the list's limit."
+    "description": "Shown when saving a combination failed because the app could not keep all of it: too many entries in the list, or too many saved versions of walkthrough snippets."
   },
   "syncConflictSaved": "Your choices are saved.",
   "@syncConflictSaved": {

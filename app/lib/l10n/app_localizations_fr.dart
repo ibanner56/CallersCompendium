@@ -1349,7 +1349,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncConflictCombineOverLimitError =>
-      'Ensemble, cela dépasserait ce que cette liste peut contenir ; rien n’a été modifié.';
+      'Ensemble, cela dépasserait ce que l’application peut conserver ; rien n’a été modifié.';
 
   @override
   String get syncConflictSaved => 'Vos choix sont enregistrés.';
