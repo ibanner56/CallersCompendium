@@ -1820,6 +1820,8 @@ text for these three figures?
 The Glossary lists each ECD figure by name, but shows no definition for any
 of them: so far only contra's figures have definitions
 (`shippedFigureGlossaryEntriesFor` in `app/lib/src/glossary/figure_titles.dart`).
+*(Since 22 December 2026 square calls have them too; English figures still
+have none.)*
 Contra's definitions of its three twins (ADR-010 §4.6), in
 `packages/compendium_core/lib/src/taxonomy/contra_figure_definitions.dart`,
 could be what ECDDB is asked to correct, rather than a blank page. That

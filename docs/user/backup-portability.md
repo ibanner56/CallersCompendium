@@ -163,14 +163,14 @@ setting up a new device or recovering after a problem.
 On success, you'll see a **Backup restored.** confirmation. If any
 dance, program or other core item in the file can't be read, the restore
 stops *before* anything changes and tells you; only optional extras (custom
-dialects and themes, and any of your own figures, terms or notes the app can't
-store) can be skipped, and the app tells you how many problems it skipped. If the file is invalid or
-corrupt, comes from a newer version of the app that this one can't
-read, or has no app-settings section (an older, hand-edited or incomplete
-file that couldn't say what your settings, themes and dialects should
-become), the restore stops *before* any of your current data is touched —
-so you never lose what you already have by trying. A file too large to be a
-backup is refused the same way, with its size and the limit.
+dialects and themes, and any of your own figures, terms, notes or event rules
+the app can't store) can be skipped, and the app tells you how many problems it
+skipped. If the file is invalid or corrupt, comes from a newer version of the
+app that this one can't read, or has no app-settings section (an older,
+hand-edited or incomplete file that couldn't say what your settings, themes and
+dialects should become), the restore stops *before* any of your current data is
+touched — so you never lose what you already have by trying. A file too large to
+be a backup is refused the same way, with its size and the limit.
 
 > **Restoring on an older version of the app.** A backup that holds your own
 > Glossary figures, terms or notes, or pay or a Perform dialect on any program, needs

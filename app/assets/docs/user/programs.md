@@ -544,20 +544,20 @@ with **Move up**, **Move down**, **View details** and **Cut**.
 
 ### Event details
 
-A program carries the details of its event:
+A program carries the details of its event. All but the event date are under
+**More details**, which starts closed:
 
 - **Event date**, **Venue** and **Notes**. Where the date and its **Set date**
   (or **Change**) button don't fit on one line, as at large text sizes, the
   button moves below the date.
 - Program-level **Band**, **Caller** and **Dancer level**.
-- Four optional times under **More details**; see [Times](#times).
-- **Pay**, an amount and currency under **More details**. It shows on the
-  program's summary but never in the shared set list, the PDF, or a program
-  file you share. Apart from your [backup](./backup-portability.md), only the
-  [programs spreadsheet](./sharing.md#export-programs-as-a-spreadsheet-csv)
-  includes it. If you don't track pay, turn off **Show pay** in
-  [Settings ▸ Program ▸ Programs](./settings.md#programs); pay you already
-  entered is kept.
+- Four optional times; see [Times](#times).
+- **Pay**, an amount and currency. It shows on the program's summary but never
+  in the shared set list, the PDF, or a program file you share. Apart from your
+  [backup](./backup-portability.md), only the [programs
+  spreadsheet](./sharing.md#export-programs-as-a-spreadsheet-csv) includes it.
+  If you don't track pay, turn off **Show pay** in [Settings ▸ Program ▸
+  Programs](./settings.md#programs); pay you already entered is kept.
 - A **Status**: **Draft**, **Finalized** or **Performed**. Saving a change to
   **Performed** marks every unmarked planned dance performed, which writes
   [calling history](#track-what-you-have-called). Changing the status back later
@@ -698,8 +698,8 @@ alternate of a neighboring dance counts, since you might call any of them.
 What to expect:
 
 - The picker always opens in your usual order. Suggested lasts until you choose
-  another sort or close the picker, and re-orders as you search, add dances or
-  change where the dance will go.
+  another sort, open a saved search or close the picker, and re-orders as you
+  search, add dances or change where the dance will go.
 - On a large collection, ordering takes a moment. Meanwhile the list shows in
   its plain order with a spinner by the count, and you can add dances as usual.
 - Suggestions don't cover English dances. They are listed after the ordered
@@ -853,12 +853,13 @@ These controls above the matrix change only your view. They last while you
 switch between **Matrix** and **Build** or resize the window, reset when you
 close the program, and never change what prints.
 
-- **Show phrase labels** (the text-fields button) shows every phrase where that
-  move starts, in order (A1, A2, B1…). Alert, star and flag markers stay visible
-  alongside the phrases, in that priority order; ordinary presence needs only
-  the phrase labels, not a check. This works in the grid and the compact
-  move-by-move view. Compound columns and the **Custom** column keep their
-  markers.
+- **Show phrase labels** (the shapes button) shows every phrase where that
+  move starts, in order (A1, A2, B1…). While the labels show, the button is
+  named **Show presence glyphs** and turns them off again. Alert, star and flag
+  markers stay visible alongside the phrases, in that priority order; ordinary
+  presence needs only the phrase labels, not a check. This works in the grid and
+  the compact move-by-move view. Compound columns and the **Custom** column keep
+  their markers.
 - **Hide a column** with the eye icon in its header. The icon is always there,
   so it works by touch, mouse or keyboard. **Show all columns** brings them all
   back; it is available only while something is hidden. The **Formation**

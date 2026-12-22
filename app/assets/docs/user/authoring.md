@@ -131,16 +131,9 @@ beat total visible below the list.*
 
 ![The dance editor showing figure entry in progress, recognized figure rows, and the running beat total](images/dance-editor-figure-entry.png)
 
-The box stays open after each figure so you can keep going: type, Enter, type,
-Enter. When you have entered all your figures, choose **Finish adding**: it adds
-a line still in the box, as Enter would, and then closes the box. Press Enter on
-a blank box to close it too. Escape closes the box without adding what is in it.
-
-A line you have typed but not added is not lost if you move on. **Save** adds it
-first, as Enter would, and leaving the editor with a line in the box asks
-**Discard changes?**. If the app closes first, the line is kept in the
-[draft](#your-work-is-kept-while-you-type): restoring the draft puts it back in
-the box, still not added.
+To go on to the next figure, choose **Add figure** again. On a computer you can
+press **Ctrl-Enter** (**Cmd-Enter** on a Mac) instead: from the last figure, it
+adds a new one.
 
 Anything you add that the app can't recognize is still kept: it becomes an
 [unrecognized figure](#unrecognized-figure) holding your text. Nothing you add
@@ -181,34 +174,35 @@ Select a figure to open it. What you can change depends on the move:
   Unchecking them all leaves it *not stated*.
 - **Beats** — every figure has a beat count you can raise or lower.
 - **Progression** — mark the figure the dance
-  [progresses](./glossary.md#progression) on. Moves that can carry the
-  progression say so.
+  [progresses](./glossary.md#progression) on.
 - **Add note** — a short note attached to that figure alone.
 
-A figure 8 or a poussette can go a quarter, half, three quarter or full way,
-or **other amount…**: picking that shows an amount, starting at one and a
-half, that you can step from 1¼ to 2½. The figure then reads with it, as in
-`ones 1½ figure 8 up between twos`, and a figure 8 counts 16 beats for each
-full amount. A figure 8 marked "other" with no amount, as an older version of
-the app could save it, reads `an unstated amount of figure 8` and asks you to
-choose the amount; nothing is filled in for you. Your own figures and the per-figure defaults in Settings
-don't offer "other", because they have no amount to go with it.
+In a contra dance, a figure 8 or a poussette can go a quarter, half, three
+quarter or full way, or **other amount…**: picking that shows an amount,
+starting at one and a half, that you can step from 1¼ to 2½. The figure then
+reads with it, as in `ones 1½ figure 8 up between twos`, and a figure 8 counts
+16 beats for each full amount. A figure 8 marked "other" with no amount, as an
+older version of the app could save it, reads `an unstated amount of figure 8`
+and asks you to choose the amount; nothing is filled in for you. Your own
+figures and the per-figure defaults in Settings don't offer "other", because
+they have no amount to go with it.
 
-A **forward and back** names its formation: long lines, lines of three to
-six, squares, couples, head or side couples, a ring, or lines at the heads or
-sides. For any other, choose **custom** and type it in the **formation or
-dancers** field that appears: the formation (`lines of eight`, `two rings`) or
-the dancers who go (`ones`, `robins`). The figure then reads with your words in
-the formation's place, as in `lines of eight forward & back`. Typing a line such
-as `ones forward and back` fills this in for you. The per-figure defaults in
-Settings don't offer "custom", because they have no words to go with it.
+In a contra dance, a **forward and back** names its formation: long lines, lines
+of three to six, squares, couples, head or side couples, a ring, or lines at the
+heads or sides. For any other, choose **custom** and type it in the **formation
+or dancers** field that appears: the formation (`lines of eight`, `two rings`)
+or the dancers who go (`ones`, `robins`). The figure then reads with your words
+in the formation's place, as in `lines of eight forward & back`. Typing a line
+such as `ones forward and back` fills this in for you. The per-figure defaults
+in Settings don't offer "custom", because they have no words to go with it.
 
-**Pass by** and **pass through** are one figure under two names, and both are
-in the move list. Each says who passes, in which direction, by which shoulder,
-and its beats; **Pass type** under **More options** switches between the two.
-When you add one to a dance, choose who passes and the direction before you save: until
-you do, the figure says so under its fields and the dance doesn't save. A pass
-already saved, or imported, with either one unstated saves as it is.
+In a contra dance, **pass by** and **pass through** are one figure under two
+names, and both are in the move list. Each says who passes, in which direction,
+by which shoulder, and its beats; **Pass type** under **More options** switches
+between the two. When you add one to a dance, choose who passes and the
+direction before you save: until you do, the figure says so under its fields and
+the dance doesn't save. A pass already saved, or imported, with either one
+unstated saves as it is.
 
 A **balance** can say the shape it is danced in, under **formation**. In a
 contra dance that is a ring, star, diamond, facing star, cloverleaf or long
@@ -451,7 +445,7 @@ same way (see **Phrase structure** below).
   [mixer](./glossary.md#mixer): one where you change partners each time through.
   It's kept separate from the formation, because a mixer can be danced in many
   shapes and not every circle is a mixer.
-- **Square fields** — a square dance shows five more fields here:
+- **Square fields** — a square dance shows more fields here:
   - **Kind of square**: **Main part** (the figure danced several times
     through), **Break**, or **Patter**.
   - **Free form**: turn this on for patter that follows no phrasing. The
@@ -466,7 +460,7 @@ same way (see **Phrase structure** below).
   - **New partner**: who each dancer ends with each time through, such as
     **Corner** or **Partners stay the same**. **Other** opens a field here
     too. **Mixer** still says whether partners change; this says to whom.
-  - **Singing call**: put the song under **Tunes**.
+  - **Singing call**, for a **Main part** only: put the song under **Tunes**.
 
   The dance's page shows each one you've set. Another type of dance doesn't
   show them, but keeps the ones it has, so changing the type and back loses
@@ -499,8 +493,8 @@ same way (see **Phrase structure** below).
   shows no rows until it can.
 - **Phrases** (English dances) — choose **Name the phrases**, under the rows,
   to give the tune's parts their own names instead; the named phrases then
-  take the rows' place: one row each for A, B and C, with
-  its **Bars**, its **Beats per bar** and whether it plays **Once** or
+  take the place of the rows and of the **Phrase structure** field: one row
+  each for A, B and C, with its **Bars**, its **Beats per bar** and whether it plays **Once** or
   **Twice**, the repeat straight after it. A=4 played twice and B=8 played once
   labels the figures A1, A2 and B; A=4, B=4 and C=8 each once labels them A, B
   and C. A phrase's beats to the bar start as the dance's **Meter** gives them
@@ -524,8 +518,8 @@ same way (see **Phrase structure** below).
   beats (or change the **Meter** so that it states other beats, which sets
   every phrase's, as above).
   Remove every phrase to go back to unnamed phrases: the standard A1 A2 B1
-  B2, counted in the dance's meter. You can also
-  type names into the **Phrase structure** field (`A:2*4*2 + B:1*8*2`);
+  B2, counted in the dance's meter. While the
+  phrases are unnamed, you can also type names into the **Phrase structure** field (`A:2*4*2 + B:1*8*2`);
   only an English dance can be saved with them.
   Printed cards, PDFs and copied text show named phrases the way English
   callers write them: A=4 played twice and B=8 once prints as
@@ -901,6 +895,16 @@ With it on:
 - **Add figure** opens **Type a figure**: one box that takes a whole line and
   offers no move suggestions. Press Enter and the line is added. (`sw` typed
   there on its own is an unrecognized figure, not a swing.)
+- The box stays open after each line so you can keep going: type, Enter, type,
+  Enter. When you have entered all your figures, choose **Finish adding**: it
+  adds a line still in the box, as Enter would, and then closes the box. Press
+  Enter on a blank box to close it too. Escape closes the box without adding
+  what is in it.
+- A line you have typed but not added is not lost if you move on. **Save** adds
+  it first, as Enter would, and leaving the editor with a line in the box asks
+  **Discard changes?**. If the app closes first, the line is kept in the
+  [draft](#your-work-is-kept-while-you-type): restoring the draft puts it back
+  in the box, still not added.
 - A line under the box tells you how many figures the line added and invites
   you to type another (a screen reader announces the count too). It goes away
   when you start typing.
@@ -944,11 +948,14 @@ the English cross.
 
 #### What a line can say
 
-Any move's own name typed on its own works, whatever your dialect: `hey`, `mad
-robin`, `contra corners`, `give & take` (or `give and take`, `give-and-take`),
-in capitals or not, with or without a full stop, comma or exclamation mark after
-it (`hey.`). Your dialect's own name for a move works too. A name on its own
-gives the figure with its usual options, which you can then change.
+In a contra or square dance, any move's own name typed on its own works,
+whatever your dialect: in a contra dance, `hey`, `mad robin`, `contra corners`,
+`give & take` (or `give and take`, `give-and-take`), in capitals or not, with or
+without a full stop, comma or exclamation mark after it (`hey.`). Most English
+figures' names work the same way in an English dance; a hand turn needs its hand
+(`right hand turn`) and a face its direction (`face up`). Your dialect's own
+name for a move works too. A name on its own gives the figure with its usual
+options, which you can then change.
 
 **Who dances.** Put `ones`, `twos`, `threes`, `fours`, `partners`, `neighbors`,
 `everyone`, `role1s`, `role2s` (or the singular `partner` or `neighbor`), or any
@@ -997,10 +1004,11 @@ form to set the beats.
 
 #### English figures on a line
 
-In an English country dance, the line is read as English figures (`1st corners
-set and turn single`, `Partner R shoulder round`, `circle left half way`), never
-as contra moves; anything it can't read exactly is kept as you typed it. It
-reads callers' shorthand too:
+In an English country dance, the line is read as English figures first (`1st
+corners set and turn single`, `Partner R shoulder round`, `circle left half
+way`). Only a line English can't read is tried as another type's figures, as
+[above](#free-text-entry); anything still not read exactly is kept as you typed
+it. It reads callers' shorthand too:
 
 - The words the app writes before a figure are read: `a circular hey`,
   `ones dance a slow circular hey`, `ones dance 3 changes of rights and lefts`,
@@ -1021,9 +1029,11 @@ reads callers' shorthand too:
   aside such as `(take left hands)` names) and a cast down one place. In `cross
   and go outside below the twos who move up`, the words after "go" are kept as
   its note.
-- In rights and lefts or a circular hey, passes in brackets such as
-  `(PR, NL, PR, NL)` (partner right, neighbor left) name who it starts with and
-  its first side, and `lefts and rights` starts by the left.
+- In rights and lefts or a circular hey that says how many changes, a matching
+  list of passes in brackets, as in `4 changes of rights and lefts (PR, NL, PR,
+  NL)` (partner right, neighbor left), names who it starts with and its first
+  side. Without the count, or when the two differ, the passes are kept as its
+  note. `lefts and rights` starts by the left.
 - `M` and `W` are men and women, and `M1`, `W2` or `1M` one couple's man or
   woman. `RHT` and `LHT` are right- and left-hand turns, `RHA` and `LHA` right-
   and left-hand stars, `Rsh` and `Lsh` (or `R-sh`) the right and left shoulder,
@@ -1133,9 +1143,13 @@ of the phrase structure, as the **Bars** field does.
 A `;` between figures makes a list, and each part is read as its own figure:
 `circle left 3/4; turn alone` gives two figures, in order. A count stays with
 the part it follows: `circle left (8); turn alone` gives the circle 8 beats, and
-`circle left; turn alone (4)` gives the turn 4. If any part can't be read as a
-figure, or a count can't be matched to a figure (a part that became a note on
-the one before it), the whole line is kept as one unrecognized figure instead.
+`circle left; turn alone (4)` gives the turn 4. In a contra dance, when a line
+has two parts and only the second isn't a figure, it can become the first
+figure's note, as words after a figure do (see
+[What a line can say](#what-a-line-can-say)): `circle left; smile` is a circle
+with the note "smile". Otherwise, if any part can't be read as a figure, or a
+count can't be matched to a figure (a part that became a note on the one before
+it), the whole line is kept as one unrecognized figure instead.
 
 A `||` makes its two sides a [meanwhile](./glossary.md#meanwhile):
 `circle left || neighbor swing` gives one meanwhile group whose sides are the

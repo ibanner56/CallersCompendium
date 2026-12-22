@@ -33,6 +33,7 @@ void main() {
       DialectsByForm({
         DanceForm.contra: Dialect.larksRobins,
         DanceForm.ecd: Dialect.canonical,
+        DanceForm.square: Dialect.larksRobins,
       }),
     );
     final glossary = ValueNotifier(true);
@@ -150,6 +151,42 @@ void main() {
     } finally {
       semantics.dispose();
     }
+  });
+
+  testWidgets('a square call shows its shipped definition and description, in '
+      'the square dialect', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const ValueKey('glossary-form-square')));
+    await tester.pumpAndSettle();
+    await search(tester, 'swing');
+    final swing = squareFigureDefinitions['sq_swing']!;
+    final renderer = FigureRenderer(squareTaxonomy);
+    final definition = renderer.renderFreeText(
+      swing.definition,
+      Dialect.larksRobins,
+    );
+    // The list's subtitle is the definition.
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('glossary-entry-sq_swing')),
+        matching: find.text(definition),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('glossary-entry-sq_swing')));
+    await tester.pumpAndSettle();
+
+    String text(String key) =>
+        tester.widget<Text>(find.byKey(ValueKey(key)).last).data!;
+    expect(find.byKey(const ValueKey('glossary-no-definition')), findsNothing);
+    expect(text('glossary-definition'), definition);
+    // A control: the description names a role, so the dialect shows in it.
+    expect(swing.description, contains('role1'));
+    expect(
+      text('glossary-description'),
+      renderer.renderFreeText(swing.description, Dialect.larksRobins),
+    );
+    expect(text('glossary-description'), contains('the lark on the left'));
   });
 
   testWidgets('a term added while English is shown is an English one, '

@@ -60,8 +60,9 @@ Every charter has the same shape so you know what you are being asked:
 >
 > **To discover:** Can you read the card at a glance from calling distance? Is the
 > type big enough, the contrast strong enough? Does the screen stay awake? Can you
-> move to the next and previous figure without looking down or fumbling? If you
-> need an on-the-fly change mid-dance, can you make it without losing your place?
+> find the next figure at a glance? In a program, can you move to the next and
+> previous dance without fumbling? If you need an on-the-fly change mid-dance, can
+> you make it without losing your place?
 
 This is the charter we care about most. If you only run one session, run this one —
 ideally **at a real dance**, but a full living-room rehearsal counts too.
