@@ -2,7 +2,6 @@ import '../domain/couple_number.dart';
 import '../domain/dancer.dart';
 import '../domain/facing.dart';
 import '../domain/formation.dart';
-import '../domain/formation_type.dart';
 import '../domain/position.dart';
 import '../domain/role.dart';
 
@@ -269,7 +268,7 @@ int travelDirection(Formation formation, DancerId id) {
     return formation.type.reversesProgression ? -down : down;
   }
   final onEastLine = state.number == CoupleNumber.one;
-  final eastGoesDown = formation.type == FormationType.becketCw;
+  final eastGoesDown = formation.type.progressesClockwise;
   return onEastLine == eastGoesDown ? 1 : -1;
 }
 

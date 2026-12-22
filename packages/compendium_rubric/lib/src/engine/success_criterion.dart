@@ -230,6 +230,12 @@ final class ProgressionCriterion extends SuccessCriterion {
   /// line — `#1 ⇒ c4`, `#2 ⇒ c0`, in both Becket senses. It re-enters from the
   /// end it is sitting at, taking that end row and the one beside it, and
   /// normalizes across facing into the set like any other side couple.
+  ///
+  /// In an **Indecent Becket** (`FormationType.startsCrossed`) every side
+  /// couple stands crossed, so the returning one does too: it walks round
+  /// from the end row, where it waited crossed, keeping the robin on the
+  /// lark's left (agent's call, with the end crossing of
+  /// `FormationType.topEndCrossed`).
   void _reenterWaitingCouples(
     Formation formation,
     Map<DancerId, DancerState> changes,
@@ -243,15 +249,18 @@ final class ProgressionCriterion extends SuccessCriterion {
       final atTop = entry.value.position.row == 0;
       final col = entry.value.number == CoupleNumber.one ? kColumnCount - 1 : 0;
       final facing = col == 0 ? Facing.acrossEast : Facing.acrossWest;
+      final normal = normalizeAcross(
+        col: col,
+        topRow: atTop ? 0 : formation.lastRow - 1,
+        facing: facing,
+      );
       _placeCouple(
         formation,
         changes,
         coupleIndex: entry.key,
-        placement: normalizeAcross(
-          col: col,
-          topRow: atTop ? 0 : formation.lastRow - 1,
-          facing: facing,
-        ),
+        placement: formation.type.startsCrossed
+            ? (lark: normal.robin, robin: normal.lark)
+            : normal,
         facing: facing,
       );
     }

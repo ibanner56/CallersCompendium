@@ -333,6 +333,89 @@ void main() {
     });
   });
 
+  group('indecent becket start (Hudson, 2026-12-22)', () {
+    final formation = startingFormation(
+      FormationType.indecentBecketCw,
+      handsFour: 2,
+    );
+
+    test('is the Becket start with each couple\'s lark and robin in each '
+        'other\'s places', () {
+      expect(formation.toRolesNotation(), [
+        'R2-B . . . L1-A',
+        'L2-B . . . R1-A',
+        'R2-D . . . L1-C',
+        'L2-D . . . R1-C',
+      ]);
+    });
+
+    test('keeps the Becket lines and facings, so every couple stands '
+        'crossed', () {
+      final becket = startingFormation(FormationType.becketCw, handsFour: 2);
+      for (final id in formation.dancers.keys) {
+        final state = formation.stateOf(id);
+        final partner = DancerId(
+          id.coupleIndex,
+          id.role == Role.lark ? Role.robin : Role.lark,
+        );
+        expect(state.position, becket.stateOf(partner).position, reason: '$id');
+        expect(state.facing, becket.stateOf(id).facing, reason: '$id');
+        expect(state.number, becket.stateOf(id).number, reason: '$id');
+      }
+    });
+
+    test('CW and CCW share a starting matrix', () {
+      expect(
+        formation,
+        startingFormation(FormationType.indecentBecketCcw, handsFour: 2),
+      );
+    });
+
+    test('keeps the Becket hands fours and sizing', () {
+      expect(formation.rowCount, 4);
+      expect(formation.handsFourCount, 2);
+      expect(waitingOutRows(formation), isEmpty);
+    });
+
+    test('is read from the record spellings', () {
+      for (final (key, type) in [
+        ('indecent_becket_cw', FormationType.indecentBecketCw),
+        ('indecentBecketCw', FormationType.indecentBecketCw),
+        ('Indecent Becket CW', FormationType.indecentBecketCw),
+        ('Indecent becket', FormationType.indecentBecketCw),
+        ('indecent_becket_clockwise', FormationType.indecentBecketCw),
+        ('indecent_becket_ccw', FormationType.indecentBecketCcw),
+        ('indecentBecketCcw', FormationType.indecentBecketCcw),
+        ('Indecent Becket CCW', FormationType.indecentBecketCcw),
+        ('Indecent Becket counterclockwise', FormationType.indecentBecketCcw),
+      ]) {
+        expect(FormationType.fromKey(key), type, reason: key);
+      }
+    });
+
+    test('every formation type is read back from its own key, name and '
+        'label', () {
+      for (final type in FormationType.values) {
+        expect(FormationType.fromKey(type.key), type, reason: type.key);
+        expect(FormationType.fromKey(type.name), type, reason: type.name);
+        expect(FormationType.fromKey(type.label), type, reason: type.label);
+      }
+    });
+
+    test('the existing spellings still name the formations they did', () {
+      for (final (key, type) in [
+        ('Indecent', FormationType.dupleIndecent),
+        ('indecent', FormationType.dupleIndecent),
+        ('becket', FormationType.becketCw),
+        ('Becket CW', FormationType.becketCw),
+        ('becket_clockwise', FormationType.becketCw),
+        ('becket_counterclockwise', FormationType.becketCcw),
+      ]) {
+        expect(FormationType.fromKey(key), type, reason: key);
+      }
+    });
+  });
+
   group('formation type resolution', () {
     test('accepts the JSON keys used by the golden fixtures', () {
       expect(

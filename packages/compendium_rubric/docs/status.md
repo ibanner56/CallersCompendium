@@ -1074,6 +1074,24 @@
 > two Indecent dances lost, which had compiled from the Duple Improper start:
 > Passing Through (10637, now lands elsewhere) and Epiphany (18953, now
 > refused at its partner swing).
+>
+> **An Indecent Becket starts with each couple crossed (2026-12-22)**: a
+> Caller's Box "Duple Minor - Becket" record whose formation detail reads
+> "Indecent becket" was read as a plain Becket. On Hudson's ruling to read it
+> strictly, it now has its own start (`fundamentals.md` §9), the Becket one
+> with each couple's lark and robin in each other's places, and the plain
+> Becket start is not tried as well, nor is the Swingline Stapler. The bridge
+> reads the word from the formation's free-text detail, and an end couple
+> stands crossed at either end and comes back into its line crossed (the
+> agent's calls). Of the corpus's 22 such records that reach the compiler, 20
+> are in scope: 2 of them compiled before and 13 do now. Measured against
+> `main` at `3ba2df2fe`: 5,356 to 5,367 compiled of 6,418 in scope (83.5% to
+> 83.6%), 12 gained (Contradiction, 2662, among them) and one lost that had
+> compiled from the plain Becket start, Maggie Brown's Favorite (12760, now
+> lands elsewhere: its last figure, "Men orbit clockwise 7/8", arrives as a
+> whole orbit, so each couple ends normalized where the start has it crossed;
+> that this is the cause is the agent's reading).
+>
 > **A chain's courtesy turn ends on the side of the pull-by hand
 > (2026-12-02)**: from Hudson's Summer Time Reel note (11551) of 2026-11-25.
 > A chain used to swap the chaining dancers and leave the turners where they

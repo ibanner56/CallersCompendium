@@ -1245,7 +1245,10 @@ const _fallbackFormation = FormationType.dupleImproper;
 
 FormationType _parseFormation(Object? raw, List<Warning> warnings) {
   // The record nests the shape under a `formation` object alongside a
-  // free-text `detail` that is documentation, not data.
+  // free-text `detail` that is documentation, not data: this parser does not
+  // read it. (The Caller's Box bridge reads an Indecent Becket from a core
+  // dance's detail and writes it here as a shape key of its own,
+  // `rubricFormationKey`.)
   final shape = switch (raw) {
     {'shape': final Object? shape} => shape,
     _ => raw,

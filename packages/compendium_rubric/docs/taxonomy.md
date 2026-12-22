@@ -1064,7 +1064,8 @@ To be defined later with worked examples.
     14633) cross back before their N1 swing through the end-effect retry (`fundamentals.md`
     §10.7). A plain `neighbors` swing is not read this way (the agent's call, to stay with what was
     ruled; reading it too changed no Caller's Box dance). A stated `face` is not applied to them, and at the top of a Duple
-    Proper set they stand crossed, as end normalization leaves them (the agent's calls).
+    Proper set, or at either end of an Indecent, Reverse Progression Improper or Indecent Becket one,
+    they stand crossed, as end normalization leaves them (the agent's calls; `fundamentals.md` §10.2).
   - **distance sets** (`nextNeighbors`, `thirdNeighbors`, `fourthNeighbors`, `prevNeighbors`):
     **distinguished, and enforced.** The engine checks the named distance against the couples
     actually standing together, using **home grouping** — `coupleIndex ~/ 2`, which the starting

@@ -426,7 +426,8 @@ Which way "on down the set" points for one dancer. **Duple Improper** (and
 Progressed Improper, Duple Proper and Indecent): by
 number, 1s `+1` (down), 2s `-1`. **Reverse Progression Improper** reverses
 that: 1s `-1` (up), 2s `+1`. **Becket:** by line and Becket sense — under CW
-the c4 line shifts down, CCW mirrors. The line is read from the dancer's
+the c4 line shifts down, CCW mirrors (`FormationType.progressesClockwise`; an
+Indecent Becket travels as the plain Becket of its direction). The line is read from the dancer's
 **number** (c4 = 1s line, c0 = 2s line, `fundamentals.md` §10.2.2), never from
 their current column: mid-dance a couple can stand across the set.
 
@@ -777,7 +778,12 @@ a "slight diagonal" note) apply only when its provenance is The Caller's Box
   so after a sequence it can run past `totalFigures` *(agent's call,
   unratified; the alternative was mapping each index back to a source line)*.
 - **`bridgeCoreDance`** rewrites a `core.Dance` into the record this package's
-  parser reads: `title`, `form`, `formation.shape`, `progression` (the success
+  parser reads: `title`, `form`, `formation.shape` (the core shape's name,
+  except that a Becket whose free-text formation detail says "Indecent" is
+  written as `indecent_becket_cw` or `indecent_becket_ccw`, a start the core
+  shapes have no name for: `rubricFormationKey`, `fundamentals.md` §9;
+  *user-ruled 2026-12-22 to read Caller's Box's "Indecent becket" strictly,
+  reading the word from the detail being the agent's call*), `progression` (the success
   criterion — single or double — not the flag), and `figures` (the danced
   figures above), each carrying its
   `move` and `params` (a container's child figures become figure records of
@@ -1020,7 +1026,8 @@ a "slight diagonal" note) apply only when its provenance is The Caller's Box
 > **Last of all, the Swingline Stapler** *(user-ruled 2026-12-04, named by
 > Hudson)*. When no reading compiles, with or without the whole-dance
 > retries, and the record's formation detail states a line of four facing
-> up or down and the dance ends with a swing that states no other facing
+> up or down (and does not say Indecent, `fundamentals.md` §10.10) and the
+> dance ends with a swing that states no other facing
 > (`stapleLineFacing`), `runCoreDance` runs every reading once more inside
 > `withSwinglineStapler`, where the bridge gives that last swing the line's
 > facing and `compile` starts from the line it leaves (`fundamentals.md`

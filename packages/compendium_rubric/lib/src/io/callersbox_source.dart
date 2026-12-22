@@ -18,6 +18,7 @@ import 'dart:convert';
 import 'package:compendium_core/compendium_core.dart' as core;
 import 'package:meta/meta.dart';
 
+import '../domain/formation_type.dart';
 import '../engine/compile_result.dart';
 import '../engine/compiler.dart';
 import '../engine/result.dart';
@@ -1338,7 +1339,7 @@ BridgedDance bridgeCoreDance(
     record: {
       'title': dance.title,
       'form': dance.form.name,
-      'formation': {'shape': dance.formation.shape.name},
+      'formation': {'shape': rubricFormationKey(dance.formation)},
       'progression': dance.progression.name,
       'figures': [
         for (var index = 0; index < figures.length; index++)
@@ -2451,6 +2452,11 @@ FaceDirection? stapleLineFacing(core.Dance dance) {
       dance.formation.shape != core.FormationShape.becketCcw) {
     return null;
   }
+  // An Indecent Becket is not stapled: the Stapler's line is where a swing
+  // leaves the set, every couple normalized, which is the plain Becket's
+  // line, and the plain Becket start is not tried for a record that says
+  // Indecent ([rubricFormationKey]; agent's call).
+  if (_saysIndecent(dance.formation)) return null;
   // A same-role swing is not modelled (`Swing.staplerStart`).
   final who = last.params['who'];
   if (who == 'role1s' || who == 'role2s') return null;
@@ -2473,6 +2479,38 @@ FaceDirection? stapleLineFacing(core.Dance dance) {
   }
   return facing;
 }
+
+/// The formation key the bridge writes into the record for [formation]: its
+/// shape's name, except that a Becket whose detail says it is **Indecent**
+/// (Caller's Box's "Indecent becket") is an Indecent Becket
+/// (`FormationType.startsCrossed`, `docs/fundamentals.md` §9), which the core
+/// shapes have no name for *(Hudson, 2026-12-22: read it strictly; a record
+/// that only compiles from the plain Becket start is not tried from it)*.
+/// Reading the word from the formation's free-text detail, as
+/// [stapleLineFacing] reads a line of four's facing, is the agent's call.
+@visibleForTesting
+String rubricFormationKey(core.Formation formation) {
+  final indecent = _saysIndecent(formation);
+  return switch (formation.shape) {
+    core.FormationShape.becketCw when indecent =>
+      FormationType.indecentBecketCw.key,
+    core.FormationShape.becketCcw when indecent =>
+      FormationType.indecentBecketCcw.key,
+    final shape => shape.name,
+  };
+}
+
+/// Whether [formation]'s free-text detail holds the word "indecent", in any
+/// case, with no letter on either side of it ("Indecent becket",
+/// "indecent_becket", "Wave of four; INDECENT"; not "indecently").
+///
+/// Only the word is looked for, not what is said about it: a detail reading
+/// "not indecent" says Indecent too. The detail is free text, typed by a
+/// source or by the app's user, and no Caller's Box record negates the word.
+bool _saysIndecent(core.Formation formation) => RegExp(
+  r'(?<![a-z])indecent(?![a-z])',
+  caseSensitive: false,
+).hasMatch(formation.detail ?? '');
 
 /// The finishing facing the Swingline Stapler (§10.10) gives the dance's last
 /// figure when it is a swing stating none: the way the starting line faces,

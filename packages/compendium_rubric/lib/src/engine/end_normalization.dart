@@ -249,7 +249,8 @@ Formation _normalizeEndRow(
   // A Duple Proper couple turning down at the top stands crossed, as the 1s
   // start: nobody crosses the set at the top of a proper set. An Indecent
   // couple stands crossed at either end, as both of its starts do, and so
-  // does a Reverse Progression Improper one (Hudson's note on Galena).
+  // does a Reverse Progression Improper one (Hudson's note on Galena) and an
+  // Indecent Becket one (agent's call).
   final crossed = row == 0
       ? formation.type.topEndCrossed
       : formation.type.bottomEndCrossed;
