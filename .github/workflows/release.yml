@@ -268,13 +268,15 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/release/compile_changelog_fragments.py --check
+          # The ${arr[@]+...} form: bash 3.2 (macOS) under `set -u` calls a bare
+          # "${arr[@]}" of an empty array unbound.
           also=()
           for core in $NOTES_ALSO; do also+=(--also-version "$core"); done
           python3 tools/release/gen_release_notes.py --check \
             --version "$VERSION" \
             --tag "$TAG" \
             --channel "$CHANNEL" \
-            "${also[@]}" \
+            ${also[@]+"${also[@]}"} \
             --changelog app/CHANGELOG.md
           previous_tag=""
           while IFS= read -r candidate; do
@@ -962,6 +964,8 @@ jobs:
           # Read existing keychains line-by-line into an array so paths that
           # contain spaces (possible on custom/self-hosted runners) survive:
           # word-splitting an unquoted string would corrupt them.
+          # The ${arr[@]+...} form: bash 3.2 (macOS) under `set -u` calls a bare
+          # "${arr[@]}" of an empty array unbound.
           existing_keychains=()
           while IFS= read -r line; do
             line="${line#"${line%%[![:space:]]*}"}"   # trim leading whitespace
@@ -969,7 +973,7 @@ jobs:
             line="${line#\"}"; line="${line%\"}"       # strip wrapping quotes
             if [ -n "$line" ]; then existing_keychains+=("$line"); fi
           done < <(security list-keychains -d user)
-          security list-keychains -d user -s "$keychain" "${existing_keychains[@]}"
+          security list-keychains -d user -s "$keychain" ${existing_keychains[@]+"${existing_keychains[@]}"}
           security find-identity -v -p codesigning "$keychain"
 
           # Install the App Store provisioning profile so MANUAL export signing
@@ -1961,13 +1965,15 @@ jobs:
             && [ -n "${AZURE_CERT_PROFILE_NAME:-}" ]; then
             windows_signing=configured
           fi
+          # The ${arr[@]+...} form: bash 3.2 (macOS) under `set -u` calls a bare
+          # "${arr[@]}" of an empty array unbound.
           also=()
           for core in $NOTES_ALSO; do also+=(--also-version "$core"); done
           python3 tools/release/gen_release_notes.py \
             --version "$VERSION" \
             --tag "$TAG" \
             --channel "$CHANNEL" \
-            "${also[@]}" \
+            ${also[@]+"${also[@]}"} \
             --macos-signing "$macos_signing" \
             --windows-signing "$windows_signing" \
             --changelog app/CHANGELOG.md \
@@ -1989,6 +1995,8 @@ jobs:
             files+=("dist/${channel}.json" "dist/${channel}.json.sig")
           done
 
+          # The ${arr[@]+...} form: bash 3.2 (macOS) under `set -u` calls a bare
+          # "${arr[@]}" of an empty array unbound.
           pre_flag=()
           if [ "$PRERELEASE" = "true" ]; then pre_flag=(--prerelease); fi
 
@@ -2005,7 +2013,7 @@ jobs:
             # when the release API compares that SHA with current main.
             gh release create "$TAG" "${files[@]}" \
               --draft \
-              "${pre_flag[@]}" \
+              ${pre_flag[@]+"${pre_flag[@]}"} \
               --title "$CODENAME" \
               --notes-file release-notes.md
           fi
