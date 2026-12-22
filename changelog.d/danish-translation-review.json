@@ -1,0 +1,9 @@
+{
+  "id": "danish-translation-review",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Danish: every string has been checked against the English. Calling a dance is now \"calle\" (\"callet\", \"callinghistorik\", \"callingnoter\"), as Danish callers write it, quotation marks are „…“, and several hundred mistranslated, inconsistent or ungrammatical strings are corrected. If you exported a CSV in Danish before this version, map its \"Kaldsnoter\" and \"Publicerede kilder\" columns yourself when you import it: they are now \"Callingnoter\" and \"Udgivne kilder\"."
+    ]
+  }
+}

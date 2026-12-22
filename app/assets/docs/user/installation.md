@@ -48,8 +48,7 @@ The downloads for Linux, macOS, Windows and Android live on the project's
 
 1. Open the [Releases page](https://github.com/ibanner56/CallersCompendium/releases).
 2. Choose the release marked **Latest**. A beta is marked **Pre-release** and
-   may be listed above it. If every release is marked that way, choose the one at
-   the top.
+   may be listed above it.
 3. Expand its **Assets** list to see the files you can download.
 
 Each file is named `CallersCompendium-<version>-<platform>-<arch>`, so you can
@@ -204,8 +203,8 @@ There are two ways to get Caller's Compendium on Android. You only need one.
 4. Finish the install and open Caller's Compendium.
 
 > **Pick one route and stay with it.** The Play Store build and the direct
-> `.apk` are signed with **different keys**, so Android treats them as two
-> separate apps. You can't upgrade from one to the other in place: installing
+> `.apk` are signed with **different keys**, so you can't have both at once, and
+> you can't upgrade from one to the other in place: installing
 > the Play version won't replace a sideloaded `.apk` (or the other way round),
 > and your data doesn't carry across on its own. If you ever need to switch, do
 > it deliberately:
@@ -279,7 +278,7 @@ How you installed the app decides how it updates:
 | How you installed it | How it updates |
 | --- | --- |
 | Google Play, or TestFlight on iPhone and iPad | The store updates it for you |
-| Windows installer, Linux AppImage, or macOS `.dmg` or `.zip` | The app can download, verify and open the update for you |
+| Windows installer, Linux AppImage, or macOS `.dmg` or `.zip` | The app can download and verify the update, then open it (on Linux, show it in your file manager) for you to finish |
 | Android `.apk` from the Releases page | The app tells you about the update and links to the release |
 | Windows `.zip` or Linux `.tar.gz` (a portable copy) | The app tells you about the update and links to the new archive |
 

@@ -49,8 +49,10 @@ A figure's page shows:
   [discouraged terms](./glossary.md#discouraged-term) struck through
 - **Your notes** on it
 
-Contra figures have definitions. English figures and square calls are listed
-with their examples and parameters, and say **No definition yet.**
+Contra figures and square calls have definitions. A square call is described
+as traditional squares dance it; some descriptions also say how modern
+western (club) dancing counts or dances it. English figures are
+listed with their examples and parameters, and say **No definition yet.**
 
 Names, definitions and examples follow your active
 [dialect](./glossary.md#dialect) for the type shown, so role words read the way
@@ -292,8 +294,9 @@ A figure of yours can carry a marker in the list and on its page:
 
 If an update to the app brings a figure with the same name as one of your new
 figures, your figure's page says so and offers two choices. (Where the app's
-figure is an English one and yours is English too, such as *Swing* or *Circle*,
-yours is marked **Rename needed** instead.)
+figure is an English figure or a square call, and yours was made for the same
+type of dance, such as *Swing* or *Circle*, yours is marked **Rename needed**
+instead.)
 
 - **Rename mine** opens your figure to give it another name.
 - **Switch to the app's figure** moves your dances over to the app's figure and
@@ -309,9 +312,10 @@ first, or rename yours instead.
 them uses the app's figure instead, with the same beats, and your figure is
 removed. Your default figures switch the same way, and your shorthands for it
 insert the app's figure. A line that holds a value or a group of dancers the
-app's figure doesn't have keeps its wording as plain text; the confirmation
-says so. Each dialect's name and wording for your figure, and its column in
-**Matrix columns**, are removed: the app's figure has its own.
+app's figure doesn't have keeps its wording as plain text; for an English
+figure that names dancers, the confirmation says this can happen. Each dialect's
+name and wording for your figure, and its column in **Matrix columns**, are
+removed: the app's figure has its own.
 
 ## Bring in figures and terms from a file
 
