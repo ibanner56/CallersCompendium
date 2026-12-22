@@ -239,11 +239,16 @@ void main() {
       expect(hall('"role2s"').raisedBy, Role.robin);
     });
 
+    test('the legacy role spellings are accepted, as for any role set', () {
+      expect(hall('"larks"').raisedBy, Role.lark);
+      expect(hall('"robins"').raisedBy, Role.robin);
+    });
+
     test('an unknown value is refused, not ignored', () {
       final error = _parseErr(
         _record(
           '{ "move": "down_the_hall", "params": { "ender": "rightHandHigh", '
-          '"raisedBy": "larks" }, "progression": true }',
+          '"raisedBy": "partners" }, "progression": true }',
         ),
       );
       expect(error.message, contains('unknown raisedBy'));

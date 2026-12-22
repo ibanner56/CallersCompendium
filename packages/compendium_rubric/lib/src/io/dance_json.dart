@@ -1157,13 +1157,17 @@ Operation _buildUpTheHall(_Params p) => UpTheHall(
 /// The Rubric-only param `raisedBy` of a hall figure: `role1s` or `role2s`,
 /// the role of the dancer who raises the right hand in a `rightHandHigh`
 /// ender. The taxonomy's ender names no one; the Caller's Box bridge writes
-/// this from the record's wording (`docs/fundamentals.md` §10.17).
-Role? _raisedBy(_Params p) => switch (p.optionalString(['raisedBy'])) {
-  null => null,
-  'role1s' => Role.lark,
-  'role2s' => Role.robin,
-  final other => p._fail('raisedBy', 'unknown raisedBy "$other"'),
-};
+/// this from the record's wording (`docs/fundamentals.md` §10.17). The
+/// legacy spellings a role set accepts (`larks`, `robins`) are accepted too.
+Role? _raisedBy(_Params p) {
+  final value = p.optionalString(['raisedBy']);
+  if (value == null) return null;
+  return switch (WhoSet.fromKey(value)) {
+    WhoSet.role1s => Role.lark,
+    WhoSet.role2s => Role.robin,
+    _ => p._fail('raisedBy', 'unknown raisedBy "$value"'),
+  };
+}
 
 /// How a record's top-level `progression` maps to a success criterion.
 const Map<String, int> _progressionCounts = {
