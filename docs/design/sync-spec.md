@@ -469,16 +469,14 @@ privacy registry (`field_registry.dart`, `settings_registry.dart`).
 
 **`protocolIdentifier` is a fifth `EgressClass`, added by this programme.** It
 covers a value the protocol MUST put on the wire in order to function, and which
-carries no user data by construction: `sync_device_id`, a peer's device id as
-the store lists it (`peer_manifests.peer_id`), and the `ETag` a kept peer
-manifest was served with (`peer_manifests.etag`). It is not `deviceScoped`, because that class means *never transmitted by
+carries no user data by construction: `sync_device_id` is the only such value
+here (since widened: see the amendment below). It is not `deviceScoped`, because that class means *never transmitted by
 any route* and this one is transmitted on every request; it is not `shareable`,
 because a receiving device that adopted the sender's value would give two
 devices one manifest. A `protocolIdentifier` value MUST:
 
-1. be either random bytes a device minted from a cryptographically secure
-   source, derived from no device, user or hardware attribute, or an opaque
-   validator the server issued, returned only to that server;
+1. be generated locally from a cryptographically secure source, and derived from
+   no device, user or hardware attribute;
 2. never be serialised into a record blob, exactly as the other four
    non-`shareable` classes;
 3. never be **applied** from a received record or envelope — a device's own
@@ -489,9 +487,12 @@ devices one manifest. A `protocolIdentifier` value MUST:
    lifetime rather than the device's, which the paragraph below states
    plainly because it is weaker than it reads.
 
-*Amended 2026-12-22 (#1757): this definition named `sync_device_id` as the only
-such value, and rule 1 required local generation. The class was widened by the
-maintainer's decision of 2026-10-14, recorded in [sync.md](sync.md).*
+*Amended 2026-12-22 (#1757): `sync_device_id` is no longer the only value in the
+class. By the maintainer's decision of 2026-10-14, recorded in
+[sync.md](sync.md), it also holds two values a device keeps with a peer's
+manifest: that peer's device id (`peer_manifests.peer_id`) and the `ETag` the
+manifest was served with (`peer_manifests.etag`). The server issues the `ETag`,
+so rule 1's local generation does not describe it.*
 
 Rule 3 is the one no other class expresses. `shareable` permits adoption and
 `deviceScoped` forbids it only by forbidding transmission outright, so a value
