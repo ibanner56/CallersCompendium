@@ -315,8 +315,8 @@ const Map<String, FigureDefinition> squareFigureDefinitions = {
   // left shoulders close, usually after Walk Around the Corner, and CALLERLAB
   // asks callers to say "Left Dosado" for the back-to-back action. The
   // taxonomy's alias is that older use, a dosido by the left shoulder, as
-  // contra's seesaw is. Its program label is Plus, where CALLERLAB now lists
-  // the name.
+  // contra's seesaw is. Its program label is therefore Mainstream, where
+  // CALLERLAB covers the left dosado, not Plus, where it lists the name.
   'sq_see_saw': FigureDefinition(
     definition:
         'A dosido by the left shoulder: two dancers pass left shoulders, go back to back, and back up to place.',
