@@ -321,6 +321,7 @@ String figureParamKeyLabel(
   String paramKey, {
   String? moveId,
   Map<String, Object?>? params,
+  Dialect? dialect,
 }) {
   if (moveId == 'ecd_set' && paramKey == ecdSetBothSidesParam) {
     return switch (params?['direction']) {

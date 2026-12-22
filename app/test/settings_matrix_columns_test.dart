@@ -445,6 +445,50 @@ void main() {
       expect(find.text('backing up'), findsNWidgets(2));
     });
 
+    testWidgets('a hey\'s ricochet constraints name the dancers of the first '
+        'pass, once it is set (#3199)', (tester) async {
+      await _pumpEditor(
+        tester,
+        taxonomy: Taxonomy(
+          version: contraTaxonomy.version,
+          form: contraTaxonomy.form,
+          moves: [contraTaxonomy.moves['hey']!],
+        ),
+      );
+      Future<void> tapKey(String key) async {
+        await tester.ensureVisible(find.byKey(ValueKey(key)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(ValueKey(key)));
+        await tester.pumpAndSettle();
+      }
+
+      for (final (add, prefix) in [
+        ('matrix-column-add-parameterized', 'matrix-parameterized-constraint'),
+        ('matrix-column-add-compound', 'matrix-compound-step-0-constraint'),
+      ]) {
+        await tapKey(add);
+        // Constraints that say nothing of the passes match heys whoever
+        // ricochets.
+        await tapKey('$prefix-rico1');
+        // The chip, and the switch it adds.
+        final inStep = find.text('first pair ricochets, 1st time');
+        expect(inStep, findsAtLeast(2), reason: prefix);
+        final before = inStep.evaluate().length;
+        await tapKey('$prefix-pass1');
+        // The active dialect, in the chip, the switch and the pass's own value.
+        expect(
+          find.text('robins ricochet, 1st time'),
+          findsNWidgets(2),
+          reason: prefix,
+        );
+        expect(inStep, findsNWidgets(before - 2), reason: prefix);
+        expect(find.text('robins'), findsWidgets, reason: prefix);
+        expect(find.text('role2s'), findsNothing, reason: prefix);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+      }
+    });
+
     testWidgets('requires a non-empty parameterized column name', (
       tester,
     ) async {
