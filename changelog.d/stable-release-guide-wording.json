@@ -1,9 +1,0 @@
-{
-  "id": "stable-release-guide-wording",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "The guides no longer describe the app as in beta or tell you to turn on Beta channel to hear about new versions. With it off, you're offered stable releases; turn it on only if you also want to try betas. If you turned it on during the beta, it stays on until you turn it off."
-    ]
-  }
-}

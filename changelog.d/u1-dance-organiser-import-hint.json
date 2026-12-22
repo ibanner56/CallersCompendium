@@ -1,9 +1,0 @@
-{
-  "id": "u1-dance-organiser-import-hint",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "When you import a Dance Organiser database, the introduction now explains that dances start unselected but events start selected, and reminds you to untick events you imported before."
-    ]
-  }
-}

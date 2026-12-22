@@ -1,9 +1,0 @@
-{
-  "id": "slot-wording-de-nl",
-  "user_visible": true,
-  "app": {
-    "fixed": [
-      "German now uses the same word for a program slot as the rest of the app in the empty-slot import note, the message about an alternate with no primary slot before it, and the message when you create a dance from a program note. Dutch does so in the alternate message."
-    ]
-  }
-}

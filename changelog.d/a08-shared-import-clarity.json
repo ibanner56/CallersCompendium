@@ -1,9 +1,0 @@
-{
-  "id": "a08-shared-import-clarity",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "You can distinguish a shared file's contents from the dances and programs you chose to import, see skipped dances explicitly, and hear a saving status while the shared collection is committed."
-    ]
-  }
-}

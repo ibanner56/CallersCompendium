@@ -1,9 +1,0 @@
-{
-  "id": "settings-collection-groups",
-  "user_visible": true,
-  "app": {
-    "changed": [
-      "You now find Collection card fields, Shared dance fields and Collection filters under Settings ▸ Collection, after Saved searches, instead of under Settings ▸ Defaults. Settings search finds them there too."
-    ]
-  }
-}
