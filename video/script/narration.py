@@ -1,6 +1,8 @@
 # Narration for the Caller's Compendium intro videos.
-# Pitch: v4 (the original recorded script, updated for app 1.0, with the
-# maintainer's corrections). Tour: v3 (the plainer, friendlier voice).
+# Pitch: v4, the originally recorded script updated for app 1.0 with the
+# maintainer's corrections and the wording of their final takes. The version
+# number is left out on purpose, so the video does not date.
+# Tour: v3 (the plainer, friendlier voice).
 # Original copy written for this project. Each scene: (id, title, on-screen, [(line_id, text)]).
 
 PITCH = [
@@ -25,11 +27,11 @@ PITCH = [
         ("p_dialect_1", "Call in your own words: Larks and Robins, Leads and Follows, or a dialect you build yourself."),
     ]),
     ("p_more", "More, and everywhere", "The Share menu, the calendar export, Settings ▸ Device Sync, and the high-contrast theme.", [
-        ("p_more_1", "Share dances and programs with other callers, put your gigs in your calendar, and try experimental features like Device Sync, which keeps your devices in step with no account required."),
+        ("p_more_1", "Share dances and programs with other callers, put your gigs in your calendar, and try experimental features like Device Sync, which keeps your devices in step without requiring an account."),
         ("p_more_2", "It runs on Windows, Mac, Linux, iPhone, iPad and Android. It works offline, and it never tracks you."),
     ]),
     ("p_cta", "Call to action", "End card with platforms and the download link.", [
-        ("p_cta_1", "Caller's Compendium 1.0 is out now. Download it free, and help shape what comes next."),
+        ("p_cta_1", "Caller's Compendium is out now. Download it free, and help shape what comes next."),
     ]),
 ]
 
@@ -152,3 +154,10 @@ LONG = [
         ("l_outro_3", "Caller's Compendium is in open beta. Give it a try, tell us what you think, and happy calling!"),
     ]),
 ]
+
+# Pitch lines whose wording is unchanged since the maintainer's earlier
+# recording: their takes are reused, so the teleprompter leaves them out.
+REUSED = {
+    'p_hook_1', 'p_hook_2', 'p_collect_1', 'p_collect_2', 'p_program_1',
+    'p_program_2', 'p_dialect_1', 'p_more_2',
+}

@@ -71,7 +71,7 @@ details.guide li{margin:4px 0}
     <details class="guide">
       <summary>How to record</summary>
       <ul>
-        <li>One audio file per scene, named as shown (<b>l_import.wav</b>; .m4a or .flac are fine).</li>
+        <li>One audio file per scene, named as shown (<b>p_perform.m4a</b>; .wav or .flac are fine), even when it holds only one line.</li>
         <li>Read the lines in order, with about two seconds of silence between them.</li>
         <li>Flubbed a line? Pause, say “pickup”, pause, and read it again. The last take is kept.</li>
         <li>Times are targets, not limits: the video is cut to your takes.</li>
@@ -112,7 +112,7 @@ details.guide li{margin:4px 0}
 <script>
 {
 const DATA = /*DATA*/null;
-const KEY = 'cc-teleprompter-v4';
+const KEY = 'cc-teleprompter-v4b';
 let st = {s: 0, l: 0, done: {}, z: 1};
 try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };

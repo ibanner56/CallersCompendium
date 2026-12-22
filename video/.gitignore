@@ -2,9 +2,9 @@
 .venv/
 work/
 takes/
-vo/user/
 out/
 deliver/
 music/*.mp3
 music/*.wav
 teleprompter/teleprompter.html
+vo/

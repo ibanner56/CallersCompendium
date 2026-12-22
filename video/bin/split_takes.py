@@ -8,7 +8,8 @@ TAKES_DIR holds one file per scene, named after the scene (p_hook.m4a, l_intro.w
 transcribed with word timings (faster-whisper small.en, offline once downloaded),
 and each script line is matched to the LAST stretch of words that reads like it
 before the next line's match, so a flubbed line re-read after "pickup" keeps the
-re-read. Lines are cut from a denoised copy of the whole take (bin/denoise.py),
+re-read. A line missing from a take keeps its earlier recording, so a scene
+can be re-recorded in part. Lines are cut from a denoised copy of the whole take (bin/denoise.py),
 with short fades, into OUT_DIR/<line_id>.wav (default vo/user/), and their
 lengths go to OUT_DIR/durations.json, and (for the default OUT_DIR only) into
 vo/pace.json, which paces the screen recording.
@@ -19,6 +20,8 @@ V = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(V, 'bin'))
 DENOISE = 0.85
 MIN_SCORE = 0.6
+PHRASE_GAP = 0.5    # a pause longer than this ends a spoken line
+LEAD = 0.25         # word timings run late: keep this much before the first word
 
 
 def narration():
@@ -97,7 +100,12 @@ def main():
         for k in range(len(lines) - 1, -1, -1):     # backwards: each line's last take before the next line
             score, i, j = best_span(words, lines[k][1], 0, hi)
             if i is None:
-                problems.append(f'{lines[k][0]}: not found'); continue
+                lid = lines[k][0]
+                if os.path.exists(os.path.join(out, lid + '.wav')):
+                    print(f'{lid}: not in this take, keeping the earlier one')   # a partial re-record
+                else:
+                    problems.append(f'{lid}: not found')
+                continue
             spans[k] = (score, i, j); hi = i
         with tempfile.TemporaryDirectory() as tmp:
             clean = os.path.join(tmp, 'clean.wav')
@@ -106,12 +114,24 @@ def main():
                 if not sp:
                     continue
                 score, i, j = sp
-                a = words[i][1] - 0.12
+                # A read that ends (or starts) in different words from the script
+                # still belongs to the line: follow the phrase while the words run
+                # on without a pause, but never into the next line's span.
+                nxt = spans[k + 1][1] if k + 1 < len(spans) and spans[k + 1] else len(words)
+                prv = spans[k - 1][2] if k > 0 and spans[k - 1] else 0
+                while j < nxt and words[j][1] - words[j - 1][2] < PHRASE_GAP:
+                    j += 1
+                while i > prv and words[i][1] - words[i - 1][2] < PHRASE_GAP:
+                    i -= 1
+                a = words[i][1] - LEAD
                 if i > 0: a = max(a, words[i - 1][2] + 0.05)
                 b = words[j - 1][2] + 0.25
                 if j < len(words): b = min(b, words[j][1] - 0.05)
                 lid = lines[k][0]
                 cut(clean, os.path.join(out, lid + '.wav'), max(0.0, a), b)
+                stale = os.path.join(out, lid + '.unmatched.wav')     # left by match_room.py
+                if os.path.exists(stale):
+                    os.remove(stale)
                 durations[lid] = round(b - max(0.0, a), 2)
                 flag = '' if score > 0.85 else '   <- check wording'
                 print(f'{lid}: {durations[lid]:.2f}s  match {score:.2f}{flag}')

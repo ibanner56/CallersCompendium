@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Title and end cards for the intro videos; render.js screenshots one per ?card=. -->
+<style>
+@font-face{font-family:Fraunces;src:url(../../app/assets/fonts/Fraunces-VariableFont.ttf)}
+@font-face{font-family:Atkinson;src:url(../../app/assets/fonts/AtkinsonHyperlegible-Regular.ttf)}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../../app/assets/fonts/AtkinsonHyperlegible-Bold.ttf)}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
+body{background:#1E2A38;color:#F4EDE3;font-family:Atkinson,sans-serif;display:flex;align-items:center;justify-content:center}
+[hidden]{display:none!important}
+h1{white-space:nowrap}
+.c{display:flex;flex-direction:column;align-items:center;text-align:center;gap:28px}
+img{width:260px;height:260px;border-radius:58px;box-shadow:0 18px 60px rgba(0,0,0,.35)}
+h1{font:600 108px/1.02 Fraunces,serif;letter-spacing:-.02em;margin:10px 0 0}
+p{margin:0;font-size:40px;color:#F0DAC2}
+.plat{font-size:34px;color:#C9D3DE;letter-spacing:.01em}
+.url{font-weight:700;font-size:48px;color:#fff;margin-top:18px;padding:14px 34px;border:3px solid #E08A52;border-radius:18px}
+.v{color:#E08A52}
+</style></head><body>
+<div class="c" id="title"><img src="../../app/assets/brand/icon.svg" alt=""><h1>Caller's Compendium</h1><p>A free, open-source dance organizer for callers</p></div>
+<div class="c" id="end" hidden><img src="../../app/assets/brand/icon.svg" alt=""><h1>Caller's Compendium</h1>
+<p class="plat">Windows · Mac · Linux · iPhone &amp; iPad · Android</p><p>Free and open source. Works offline. Never tracks you.</p>
+<div class="url">callerscompendium.com</div></div>
+<script>
+const k=new URLSearchParams(location.search).get('card')||'title';
+for(const e of document.querySelectorAll('.c'))e.hidden=e.id!==k;
+</script>
+</body></html>

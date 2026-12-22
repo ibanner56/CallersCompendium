@@ -1,0 +1,67 @@
+# Intro-video tooling
+
+Everything used to make the Caller's Compendium intro videos: the narration
+script and teleprompter, the in-app screen recordings, and the audio and video
+assembly. It lives only on the intro-video branch, kept here so it survives a
+change of machine. It is not for `main`, and no media is committed: takes,
+recordings, music and renders stay in the git-ignored `work/`, `vo/`, `out/`
+and `music/` folders.
+
+## Pipeline
+
+```sh
+./setup.sh                      # once: Python venv (numpy, scipy, noisereduce, faster-whisper)
+music/fetch.sh                  # once: the CC0 background music
+
+# 1. Script and teleprompter
+#    script/narration.py holds every line; REUSED lists pitch lines whose earlier takes are kept.
+python3 bin/make_teleprompter.py          # -> teleprompter/teleprompter.html (the published voice-over page)
+
+# 2. The narrator's takes: one file per scene (p_perform.m4a ...), in any folder
+.venv/bin/python -I bin/split_takes.py TAKES_DIR   # denoise, find each line, cut to vo/user/<line>.wav, update vo/pace.json
+.venv/bin/python -I bin/check_lines.py p_more_1 ... # transcript of a cut line beside the script
+.venv/bin/python -I bin/room_stats.py REF.wav... -- OTHER.wav...   # compare two recording rooms
+.venv/bin/python -I bin/match_room.py --ref REF.wav... --fix NEW.wav...   # EQ + level-match NEW to REF
+
+# 3. Screen recordings (real app, virtual display, real pointer), paced by vo/pace.json
+bin/run_scene.sh repl base      # live session for building work/state/base or exploring (bin/repl.py)
+bin/record_pitch.sh             # every pitch scene, each from a fresh copy of work/state/base
+bin/sheet.py p_collect          # contact sheet in work/chk/
+
+# 4. Cut, then music and voice treatment
+node cards/render.js work/cards
+.venv/bin/python bin/assemble.py pitch --length 114
+.venv/bin/python -I bin/bed.py out/pitch_raw.mp4 out/pitch.mp4 music/st-louis-waltz.mp3 \
+    --polish 1 --lift 4 --end-at 111.35 --end-fade 0.4 \
+    --voice-room -22 --voice-rt60 0.35 --voice-warm 0 --deess 12 --deess-thr -37 --deess-ratio 8
+```
+
+`bin/estimate_pace.py` fills `vo/pace.json` with estimated line lengths, so the
+scenes can be rehearsed before the takes exist.
+
+## The base library
+
+`work/state/base` is an app-data folder built by hand in a `repl` session:
+18 real dances found by the app's own online title search (no invented
+dances), and the program "Saturday Contra Dance" on 9 January 2027 (13 dances,
+a break after slot 6, United We Dance as an alternate, matrix collisions after
+The Baby Rose and in the partner-swing run after the break). Fiddleheads,
+Petronella and Hull's Victory are held back for the on-camera title import.
+
+## Decisions behind the settings
+
+- **Pacing:** nothing is ever sped up (the maintainer found sped-up footage
+  hard to follow). Each line gets one or two visual beats in real time; menu
+  navigation and network waits are jump cuts (`cut_in` / `cut_out` cues).
+- **Music:** "St. Louis Waltz", Lucas Gonze, CC0 (archive.org/details/StLouisWaltz),
+  starting at 0 under the title card, ending by letting a home (D major) chord
+  ring and fading before the next phrase. The approved first cut ended at
+  98.8 s; the longer 1.0 pitch ends on the equivalent chord before 111.35 s.
+- **Voice:** a faint small room (wet -22 dB, rt60 0.35, no warmth EQ) and a
+  strong split-band de-esser, both chosen by the maintainer by ear. The 1.0
+  pickups were recorded in a different room and are matched to the first
+  batch with `match_room.py`.
+- **Recorded app:** the Linux desktop build in profile mode, 2880x1620 at 2x
+  scale under Xvfb, driven through `app/integration_test/` (Director,
+  scenes, repl) with `shouldPropagateDevicePointerEvents` so the real X pointer
+  and keyboard reach the app.
