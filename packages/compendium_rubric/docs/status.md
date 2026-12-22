@@ -19,10 +19,21 @@
 > These numbers are a snapshot: re-run the corpus harness after figure,
 > parser, or `compendium_core` changes, and name the commit measured.
 >
-> **The Seattle core set was not measured.** Its id list (the `--core-ids`
-> file) is kept outside the repository and was not to hand for this
-> measurement. The core-set counts in the log, and the one under "Known
-> crashes", stand as recorded there and are not carried forward.
+> **The Seattle core set** was measured the same day on `main` at
+> `005431a63`, by running the whole corpus again with `--core-ids`; every
+> record's outcome matched the run at `b768cc3e7`. Of the 911 ids on the
+> list, 701 are in scope and **679 compile (96.9%)**. The 22 in-scope
+> failures are 9 with a progression this compiler does not read, 10 refused
+> at a figure and 3 that ran and landed elsewhere. Outside the scope, 66 are
+> deferred, 104 are free text and 40 have no figures on record. The list is
+> kept outside the repository. The maintainer supplied it on 2026-12-22 as
+> the dances of the Seattle list that matched a Caller's Box record, and how
+> they were matched is not recorded, so it may not be the list the log's
+> core-set counts used: those counts, and the one under "Known crashes",
+> stand as recorded there, and this count does not continue them. The list
+> marks 27 of its ids as excluded, which `--core-ids` does not read: they
+> are counted above (7 compile, 15 fail in scope, 4 are deferred and 1 is
+> free text), and without them 672 of 679 in scope compile.
 >
 > **The log.** The dated entries that follow record what most changes since
 > 2026-11-22 measured as they landed, most of them against a commit they
@@ -2219,3 +2230,7 @@ contains, an alias under the figure this compiler resolves it to, and reads
 the first `figureRefused` result to populate the **At figure** column. The
 formation and exclusion counts read `FormationBase`, `Virtual?` and the
 record's text from the mirror's own files.
+The core-set counts come from the second run named at the top of this
+file, made with `--core-ids <file>`: the report's `summary.md` prints the
+in-scope failures in the core set, and the other counts were taken from the
+same `DanceRun` results for the listed ids.
