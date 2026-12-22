@@ -1561,6 +1561,7 @@ Map<String, Object?> _recordParams(Map<String, Object?> params) => {
                     ..._recordParams(child.params),
                     if (_hallBackwards(child)) 'facing': 'backward',
                     'endFacing': ?_swingNoteFacing(child),
+                    'raisedBy': ?_handRaisedBy(child),
                   },
                   if (child.progression) 'progression': true,
                 }
@@ -1956,7 +1957,7 @@ final RegExp _raisedHandNote = RegExp(
 );
 
 /// The centre pair a `star_promenade` states, as the record's `centre` and
-/// `centreHand`, or nothing when it states none (§10.17). Caller's Box writes
+/// `centreHand`, or nothing when it states none (§8.5.16). Caller's Box writes
 /// it as "(WR)": since `compendium_core`'s taxonomy v41 (#2789) the import
 /// fills the figure's `center` and `centerHand` params; before that it kept
 /// the note "role2s by the right in the center", which is still read for a

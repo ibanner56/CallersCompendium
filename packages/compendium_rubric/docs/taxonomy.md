@@ -3258,8 +3258,9 @@ To be defined later with worked examples.
   `threadNeedle`, or `slidingDoors`; `TryCloverleaf` (:1224) is a **different, standalone**
   figure (h4 ring rotation) and "cloverleaf turn single" sits in the unsupported-patterns list
   (:800); `TryRightHandHigh` (:4229) requires a named pivot dancer from free text; the
-  Caller's Box bridge reads that dancer's role from the record's line (§10.17 of fundamentals). User: travel is "not a matrix transformation, but a movement of the entire matrix";
-  one-sided hall is a warning, not an error; `circle` and `bend the line` are synonymous;
+  Caller's Box bridge reads that dancer's role from the record's line (§10.17 of fundamentals).
+  User: travel is "not a matrix transformation, but a movement of the entire matrix"; one-sided
+  hall is a warning, not an error; `circle` and `bend the line` are synonymous;
   `slidingDoors` worked example supplied directly.
 - **Led by part of the set** (`who` other than `everyone`: "ones lead down the center"):
   - **user-ruled (2026-11-23):** the leaders move the set the way a `cast` does — they move

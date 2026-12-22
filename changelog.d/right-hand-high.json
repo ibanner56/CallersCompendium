@@ -9,7 +9,7 @@
   "rubric": {
     "added": [
       "The hall `rightHandHigh` ender: the dancer of the role named by the Rubric-only param `raisedBy` (`role1s` or `role2s`) in the middle of each line raises the hand, the dancers either side trade places, and the line ends facing the other way. Without `raisedBy` it stays deferred.",
-      "The Caller's Box bridge reads `raisedBy` from the record's \"<dancer> right hand high and left hand low\" line."
+      "The Caller's Box bridge reads `raisedBy` from the record's \"Man/Woman (or Lark/Robin, Gent/Lady) right hand high and left hand low\" line; other wording, such as \"M1\", leaves the ender deferred."
     ]
   }
 }
