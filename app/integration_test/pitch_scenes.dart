@@ -201,10 +201,10 @@ Future<void> pMore(Director d) async {
   d.cutIn();
   await d.click(txt('Appearance'), after: 0.6);
   await d.click(find.text('Theme').hitTestable().last, after: 1.0);
-  await d.glideTo(txt('High contrast'), secs: 0.3);
+  await d.glideTo(txt('Soft dark'), secs: 0.3);
   d.cutOut();
   await d.hold(0.4);
-  await d.click(txt('High contrast'), after: 1.2);
+  await d.click(txt('Soft dark'), after: 1.2);
   d.cutIn();
   await d.click(tip('Back'), after: 0.6);
   await d.click(txt('Collection'), after: 0.6);
