@@ -54,7 +54,7 @@ void main() {
       RegExp(r'\bgecald\b'): 'gecalld',
       RegExp(r'niet-herkend figuur'): 'niet-herkende figuur',
     },
-    'da': {RegExp(r'Kaldsnotes'): 'Kaldsnoter'},
+    'da': {RegExp(r'Kaldsnotes'): 'Callingnoter'},
     'fr': {
       // One apostrophe: the typographic one most strings already used.
       RegExp(r"[A-Za-zÀ-ÿ]'[A-Za-zÀ-ÿ]"): '’',
@@ -125,6 +125,18 @@ void main() {
     'da': [
       _Term(slot, RegExp(r'[Pp]lads(?!holder)'), 'slot', keys: notWordingSlot),
       _Term(RegExp(r'\b[Tt]ypes?\b'), RegExp(r'Danseform'), 'type'),
+      // Danish callers write "at calle" (caller, callede, callet) and
+      // "calling". The two keys left out use "call" for naming a thing,
+      // which is kalde.
+      _Term(
+        RegExp(r'\b[Cc]all(s|ed|ing)?\b'),
+        RegExp(r'[Kk]ald'),
+        'calle / callet / calling / call',
+        keys: RegExp(
+          r'^(?!(libraryManagerMergeOfferOneRenamed|'
+          r'dialectEditorUserFigureNameHint)$)',
+        ),
+      ),
     ],
     'fr': [
       _Term(slot, RegExp(r'[Ee]mplacement'), 'créneau', keys: notWordingSlot),
@@ -191,7 +203,7 @@ void main() {
       'Neues eigenes Feld',
       'Tanzart',
     ],
-    'da': ['Pladser', 'Danseform'],
+    'da': ['Pladser', 'Danseform', 'Aldrig kaldt'],
     'fr': ['Emplacements', '1 étiquette', 'Copier dans vos figures'],
     'nl': ['Plekken', '{beats} beats te veel', 'Nieuw eigen veld', 'Danssoort'],
     'ja': ['枠', 'メモ', '隊形のバランス'],

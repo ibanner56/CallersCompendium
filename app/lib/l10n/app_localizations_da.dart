@@ -17,11 +17,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorAddedModifierAnnouncement =>
-      'Et modifier-element blev tilføjet.';
+      'Et modifikatorelement blev tilføjet.';
 
   @override
   String get danceEditorAddedSequenceAnnouncement =>
-      'Et sekvens-element blev tilføjet.';
+      'Et sekvenselement blev tilføjet.';
 
   @override
   String get navCollection => 'Samling';
@@ -34,12 +34,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'De sidefigurer, der indsættes, når du tilføjer et meanwhile-element. Ryd listen for to tomme sider; én konfigureret side får en tom ledsagerside. Du kan redigere elementet efter indsættelsen.';
 
   @override
-  String get settingsDefaultsModifierTitle =>
-      'Standardindstillinger for modifikatorer';
+  String get settingsDefaultsModifierTitle => 'Modifikatorstandarder';
 
   @override
   String get settingsDefaultsModifierSubtitle =>
-      'De figurer, der indsættes, når du tilføjer en modifikatorkontejner. Ryd den for to tomme figurer; én konfigureret figur får én tom ledsager.';
+      'De figurer, der indsættes, når du tilføjer et modifikatorelement. Ryd listen for to tomme figurer; én konfigureret figur får én tom ledsager.';
 
   @override
   String get navPrograms => 'Programmer';
@@ -71,13 +70,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get menuNewDance => 'Ny dans';
 
   @override
-  String get menuImportDances => 'Importér danse …';
+  String get menuImportDances => 'Importér danse…';
 
   @override
   String get menuClose => 'Luk';
 
   @override
-  String get menuSettings => 'Indstillinger …';
+  String get menuSettings => 'Indstillinger…';
 
   @override
   String get menuView => 'Oversigt';
@@ -99,7 +98,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String appBootstrapRebuildingIndexProgress(int percent) {
-    return 'Genopbygger søgeindeks… $percent%';
+    return 'Genopbygger søgeindeks… $percent %';
   }
 
   @override
@@ -114,7 +113,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get appBootstrapLogHint =>
-      'Detaljer blev også skrevet til diagnostiklogget i appens supportmappe.';
+      'Detaljer blev også skrevet til diagnostikloggen i appens supportmappe.';
 
   @override
   String get appBootstrapReleasesLink => 'Åbn Releases-siden';
@@ -143,23 +142,23 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get migrationDowngradeMessage =>
-      'Disse data blev oprettet med en nyere version af Caller’s Compendium. Opdatér appen, og åbn den derefter igen.';
+      'Disse data blev oprettet med en nyere version af Caller\'s Compendium. Opdater appen, og åbn den derefter igen.';
 
   @override
   String get migrationRelocationBothExist =>
-      'Caller’s Compendium blev ikke startet, fordi der blev fundet gemte datafiler både på den nye placering og i en mappe, en tidligere version brugte. Intet blev ændret eller slettet. Behold den kopi, du vil bruge, flyt den anden væk, og åbn derefter appen igen. Spørgsmålet “Hvor er mine data gemt?” i FAQ’en angiver placeringerne.';
+      'Caller\'s Compendium blev ikke startet, fordi der blev fundet gemte datafiler både på den nye placering og i en mappe, en tidligere version brugte. Intet blev ændret eller slettet. Behold den kopi, du vil bruge, flyt den anden væk, og åbn derefter appen igen. Spørgsmålet „Hvor er mine data gemt?“ i FAQ\'en angiver placeringerne.';
 
   @override
   String get migrationRelocationMultipleLegacy =>
-      'Caller’s Compendium blev ikke startet, fordi der blev fundet gemte data i mere end én mappe, som tidligere versioner brugte. Intet blev ændret eller slettet. Behold den kopi, du vil bruge, flyt de andre væk, og åbn derefter appen igen. Spørgsmålet “Hvor er mine data gemt?” i FAQ’en angiver placeringerne.';
+      'Caller\'s Compendium blev ikke startet, fordi der blev fundet gemte data i mere end én mappe, som tidligere versioner brugte. Intet blev ændret eller slettet. Behold den kopi, du vil bruge, flyt de andre væk, og åbn derefter appen igen. Spørgsmålet „Hvor er mine data gemt?“ i FAQ\'en angiver placeringerne.';
 
   @override
   String get migrationRelocationFailed =>
-      'Caller’s Compendium blev ikke startet, fordi det ikke kunne færdiggøre flytningen af dine gemte data til deres nye placering. Intet blev slettet. Frigør plads, luk andre programmer, der muligvis bruger dem, eller kontrollér mappens tilladelser, og åbn derefter appen igen for at prøve igen.';
+      'Caller\'s Compendium blev ikke startet, fordi det ikke kunne færdiggøre flytningen af dine gemte data til deres nye placering. Intet blev slettet. Frigør plads, luk andre programmer, der muligvis bruger dem, eller kontrollér mappens tilladelser, og åbn derefter appen igen for at prøve igen.';
 
   @override
   String get migrationRelocationLegacyUnreachable =>
-      'Caller’s Compendium blev ikke startet, fordi appen ikke kunne få adgang til din Dokumenter-mappe, hvor tidligere versioner gemte dine data. Intet blev ændret eller oprettet. Hvis Dokumenter ligger på et andet drev eller i en netværksmappe, så tilslut den igen, og åbn derefter appen igen. Hvis du ikke har en Dokumenter-mappe, så opret en tom mappe, og åbn derefter appen igen. Spørgsmålet “Hvor er mine data gemt?” i FAQ’en fortæller mere.';
+      'Caller\'s Compendium blev ikke startet, fordi appen ikke kunne få adgang til din Dokumenter-mappe, hvor tidligere versioner gemte dine data. Intet blev ændret eller oprettet. Hvis Dokumenter ligger på et andet drev eller i en netværksmappe, så tilslut den igen, og åbn derefter appen igen. Hvis du ikke har en Dokumenter-mappe, så opret en tom mappe, og åbn derefter appen igen. Spørgsmålet „Hvor er mine data gemt?“ i FAQ\'en fortæller mere.';
 
   @override
   String get migrationRelocationCopiesHeading =>
@@ -190,7 +189,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String migrationSnapshotAbortedMessage(String cause) {
-    return 'Caller’s Compendium startede ikke, fordi der ikke kunne oprettes en automatisk sikkerhedskopi, før der blev foretaget ændringer i dine gemte data. ${cause}Frigør plads (eller reparer sikkerhedskopimappen), og åbn derefter appen igen — eller åbn igen og vælg at fortsætte uden en sikkerhedskopi.';
+    return 'Caller\'s Compendium startede ikke, fordi der ikke kunne oprettes en automatisk sikkerhedskopi, før der blev foretaget ændringer i dine gemte data. ${cause}Frigør plads (eller reparer sikkerhedskopimappen), og åbn derefter appen igen – eller åbn igen og vælg at fortsætte uden en sikkerhedskopi.';
   }
 
   @override
@@ -207,11 +206,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get migrationSnapshotInUseConsentBody =>
-      'Før der foretages ændringer i dine gemte data, opretter Caller’s Compendium en automatisk sikkerhedskopi, så ændringerne kan fortrydes, hvis noget går galt. En anden app har dit bibliotek åbent lige nu, så en sikkerhedskopi lavet nu ville mangle dine seneste ændringer.\n\nHvis du fortsætter uden en sikkerhedskopi, og ændringerne afbrydes, kan nogle af dine danse eller programmer gå tabt. Du kan afslutte, lukke alle andre apps, der har dit bibliotek åbent, og åbne Caller’s Compendium igen for at prøve igen.';
+      'Før der foretages ændringer i dine gemte data, opretter Caller\'s Compendium en automatisk sikkerhedskopi, så ændringerne kan fortrydes, hvis noget går galt. En anden app har dit bibliotek åbent lige nu, så en sikkerhedskopi lavet nu ville mangle dine seneste ændringer.\n\nHvis du fortsætter uden en sikkerhedskopi, og ændringerne afbrydes, kan nogle af dine danse eller programmer gå tabt. Du kan afslutte, lukke alle andre apps, der har dit bibliotek åbent, og åbne Caller\'s Compendium igen for at prøve igen.';
 
   @override
   String get migrationSnapshotInUseAbortedMessage =>
-      'Caller’s Compendium startede ikke, fordi en anden app har dit bibliotek åbent, så den automatiske sikkerhedskopi, der laves før ændringer i dine gemte data, ville mangle dine seneste ændringer. Luk alle andre apps, der har dit bibliotek åbent, og åbn derefter Caller’s Compendium igen — eller åbn den igen og vælg at fortsætte uden en sikkerhedskopi.';
+      'Caller\'s Compendium startede ikke, fordi en anden app har dit bibliotek åbent, så den automatiske sikkerhedskopi, der laves før ændringer i dine gemte data, ville mangle dine seneste ændringer. Luk alle andre apps, der har dit bibliotek åbent, og åbn derefter Caller\'s Compendium igen – eller åbn den igen og vælg at fortsætte uden en sikkerhedskopi.';
 
   @override
   String get migrationSnapshotConsentTitle =>
@@ -219,7 +218,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String migrationSnapshotConsentBody(String cause) {
-    return 'Før der foretages ændringer i dine gemte data, opretter Caller’s Compendium en automatisk sikkerhedskopi, så ændringerne kan fortrydes, hvis noget går galt. Den sikkerhedskopi kunne ikke oprettes denne gang.$cause\n\nHvis du fortsætter uden en sikkerhedskopi, og ændringerne afbrydes, kan nogle af dine danse eller programmer gå tabt. Du kan afslutte, frigøre plads (eller reparere sikkerhedskopimappen) og åbne appen igen for at prøve igen.';
+    return 'Før der foretages ændringer i dine gemte data, opretter Caller\'s Compendium en automatisk sikkerhedskopi, så ændringerne kan fortrydes, hvis noget går galt. Den sikkerhedskopi kunne ikke oprettes denne gang.$cause\n\nHvis du fortsætter uden en sikkerhedskopi, og ændringerne afbrydes, kan nogle af dine danse eller programmer gå tabt. Du kan afslutte, frigøre plads (eller reparere sikkerhedskopimappen) og åbne appen igen for at prøve igen.';
   }
 
   @override
@@ -234,17 +233,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String migrationBelowFloorBody(String bridgeTag) {
-    return 'Dine data kan gendannes. Installer $bridgeTag, åbn appen én gang for at lade den opdatere dine data, og installer derefter denne version igen.\n\nHvis du foretrækker at starte forfra, brug indstillingerne nedenfor — dine nuværende data vil gå tabt.';
+    return 'Dine data kan gendannes. Installer $bridgeTag, åbn appen én gang for at lade den opdatere dine data, og installer derefter denne version igen.\n\nHvis du foretrækker at starte forfra, så brug mulighederne nedenfor – dine nuværende data vil gå tabt.';
   }
 
   @override
   String migrationBelowFloorBodyAndroid(String bridgeTag) {
-    return 'Dine data er stadig på denne enhed, men denne version kan ikke opdatere dem her. Afinstaller ikke appen: Det sletter dine data, og Android vil alligevel ikke installere $bridgeTag oven på denne version. For at beholde dine data skal du vælge »Del en kopi af dine data« og gemme filen uden for appen, for eksempel på en computer eller i et cloudlager. En computer med $bridgeTag kan opdatere dem, og derefter kan denne app gendanne dem: se »Sådan opdaterer du dem på en computer«.\n\nHvis du foretrækker at starte forfra, brug indstillingerne nedenfor — dine nuværende data vil gå tabt.';
+    return 'Dine data er stadig på denne enhed, men denne version kan ikke opdatere dem her. Afinstaller ikke appen: Det sletter dine data, og Android vil alligevel ikke installere $bridgeTag oven på denne version. For at beholde dine data skal du vælge „Del en kopi af dine data“ og gemme filen uden for appen, for eksempel på en computer eller i et cloudlager. En computer med $bridgeTag kan opdatere dem, og derefter kan denne app gendanne dem: se „Sådan opdaterer du dem på en computer“.\n\nHvis du foretrækker at starte forfra, så brug mulighederne nedenfor – dine nuværende data vil gå tabt.';
   }
 
   @override
   String migrationBelowFloorBodyIos(String bridgeVersion) {
-    return 'Dine data er stadig på denne enhed. Slet ikke appen: Det sletter dine data. Åbn Caller’s Compendium i TestFlight, og kig under »Tidligere builds« efter version $bridgeVersion. Hvis den står der, så installer den, åbn appen én gang for at lade den opdatere dine data, og installer derefter det nyeste build igen. Hvis den ikke står der, så vælg »Del en kopi af dine data«, og opdater dem i stedet på en computer: se »Sådan opdaterer du dem på en computer«.\n\nHvis du foretrækker at starte forfra, brug indstillingerne nedenfor — dine nuværende data vil gå tabt.';
+    return 'Dine data er stadig på denne enhed. Slet ikke appen: Det sletter dine data. Åbn Caller\'s Compendium i TestFlight, og kig under „Tidligere builds“ efter version $bridgeVersion. Hvis den står der, så installer den, åbn appen én gang for at lade den opdatere dine data, og installer derefter det nyeste build igen. Hvis den ikke står der, så vælg „Del en kopi af dine data“, og opdater dem i stedet på en computer: se „Sådan opdaterer du dem på en computer“.\n\nHvis du foretrækker at starte forfra, så brug mulighederne nedenfor – dine nuværende data vil gå tabt.';
   }
 
   @override
@@ -255,7 +254,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get migrationBelowFloorBackupKeptInApp =>
-      'Sikkerhedskopien ligger i appen, hvor du ikke kan åbne den. Hvis du vil beholde en kopi, du kan bruge på en computer, så vælg »Del en kopi«, før du nulstiller.';
+      'Sikkerhedskopien ligger i appen, hvor du ikke kan åbne den. Hvis du vil beholde en kopi, du kan bruge på en computer, så vælg „Del en kopi“, før du nulstiller.';
 
   @override
   String get migrationBelowFloorShareCopyFailedTitle =>
@@ -286,7 +285,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get migrationBelowFloorStartFresh => 'Start forfra i stedet';
 
   @override
-  String get migrationBelowFloorBackUpAndReset => 'Sikkerhedskopi + Nulstil';
+  String get migrationBelowFloorBackUpAndReset => 'Sikkerhedskopiér + nulstil';
 
   @override
   String get migrationBelowFloorResetOnly => 'Kun nulstil';
@@ -300,7 +299,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Kunne ikke skrive sikkerhedskopien, så dine data er ikke nulstillet. Frigør noget plads, og prøv igen.';
 
   @override
-  String get migrationBelowFloorResetConfirmTitle => 'Nulstil app-data?';
+  String get migrationBelowFloorResetConfirmTitle => 'Nulstil appdata?';
 
   @override
   String get migrationBelowFloorResetConfirmBody =>
@@ -366,8 +365,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count danse mister dette program fra deres kaldshistorik.',
-      one: '1 dans mister dette program fra sin kaldshistorik.',
+      other: '$count danse mister dette program fra deres callinghistorik.',
+      one: '1 dans mister dette program fra sin callinghistorik.',
     );
     return '„$itemLabel“ slettes. $_temp0 Du kan fortryde dette.';
   }
@@ -470,7 +469,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String settingsSearchNoMatches(String query) {
-    return 'Ingen indstillinger matcher “$query”.';
+    return 'Ingen indstillinger matcher „$query“.';
   }
 
   @override
@@ -484,7 +483,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String glossaryNoMatches(String query) {
-    return 'Ingen figurer matcher “$query”.';
+    return 'Ingen figurer matcher „$query“.';
   }
 
   @override
@@ -643,7 +642,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String userFigureSwitchConfirmKeepsWording(String name) {
-    return 'Enhver brug af en dansergruppe, som $name ikke har, beholder i stedet sin ordlyd.';
+    return 'Enhver brug af en dansergruppe, som $name ikke har, beholder i stedet sin formulering.';
   }
 
   @override
@@ -698,14 +697,14 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSyncIntro =>
-      'Hold dit bibliotek ajour på tværs af dine egne enheder. Enhedssynkronisering er slået fra, indtil du slår det til, og der sendes intet nogen steder hen, mens det er slået fra.';
+      'Hold dit bibliotek ajour på tværs af dine egne enheder. Enhedssynkronisering er slået fra, indtil du slår den til, og der sendes intet nogen steder hen, mens den er slået fra.';
 
   @override
   String get settingsSyncExperimentalNote =>
       'Enhedssynkronisering er eksperimentel, så den kan ændre sig, før den bliver en almindelig funktion.';
 
   @override
-  String get settingsSyncEnableTitle => 'Slå enhedssynkronisering til';
+  String get settingsSyncEnableTitle => 'Slå Enhedssynkronisering til';
 
   @override
   String get settingsSyncEnableSubtitle =>
@@ -779,25 +778,25 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Fandt og sammenlagde $count duplikerede danse.',
-      one: 'Fandt og sammenlagde $count duplikeret dans.',
+      other: '$count dublerede danse fundet og flettet.',
+      one: '$count dubleret dans fundet og flettet.',
     );
     return '$_temp0';
   }
 
   @override
-  String get settingsSyncStatusSyncing => 'Synkroniserer …';
+  String get settingsSyncStatusSyncing => 'Synkroniserer…';
 
   @override
   String get settingsSyncStatusFailed => 'Sidste synkronisering mislykkedes.';
 
   @override
   String get settingsSyncStatusSettingsUnreadable =>
-      'Indstillingerne for enhedssynkronisering kunne ikke læses, så de indstillinger, der vises her, kan være forældede, og enhedssynkronisering kan være slået fra, selvom du har slået den til. Genstart appen for at prøve igen.';
+      'Indstillingerne for Enhedssynkronisering kunne ikke læses, så de indstillinger, der vises her, kan være forældede, og Enhedssynkronisering kan være slået fra, selvom du har slået den til. Genstart appen for at prøve igen.';
 
   @override
   String get syncRestoredCopyNotice =>
-      'Enhedssynkronisering er slået fra, fordi dette bibliotek er gendannet fra en sikkerhedskopi af enheden. Slå det til igen under Indstillinger ▸ Enhedssynkronisering, så synkroniserer denne enhed som en ny enhed og ikke som den enhed, sikkerhedskopien kom fra.';
+      'Enhedssynkronisering er slået fra, fordi dette bibliotek er gendannet fra en sikkerhedskopi af enheden. Slå den til igen under Indstillinger ▸ Enhedssynkronisering, så synkroniserer denne enhed som en ny enhed og ikke som den enhed, sikkerhedskopien kom fra.';
 
   @override
   String get settingsSyncFailureUnreachable =>
@@ -913,8 +912,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count mærker',
-      one: '1 mærke',
+      other: '$count tags',
+      one: '1 tag',
     );
     return '$_temp0';
   }
@@ -957,8 +956,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count steder',
-      one: '1 sted',
+      other: '$count spillesteder',
+      one: '1 spillested',
     );
     return '$_temp0';
   }
@@ -1046,12 +1045,12 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String settingsSyncFailureStep(String step) {
     String _temp0 = intl.Intl.selectLogic(step, {
-      'lookup': 'Stoppede under opslag af lageret.',
-      'download': 'Stoppede under download fra dine andre enheder.',
-      'upload': 'Stoppede under upload af denne enheds ændringer.',
-      'publish': 'Stoppede under udgivelse af denne enheds ændringer.',
-      'createStore': 'Stoppede under oprettelse af lageret.',
-      'other': 'Stoppede undervejs.',
+      'lookup': 'Stoppet under opslag af lageret.',
+      'download': 'Stoppet under download fra dine andre enheder.',
+      'upload': 'Stoppet under upload af denne enheds ændringer.',
+      'publish': 'Stoppet under udgivelse af denne enheds ændringer.',
+      'createStore': 'Stoppet under oprettelse af lageret.',
+      'other': 'Stoppet undervejs.',
     });
     return '$_temp0';
   }
@@ -1092,7 +1091,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String settingsSyncNoticeRecordNamed(String kind, String name) {
-    return '$kind »$name«';
+    return '$kind „$name“';
   }
 
   @override
@@ -1102,7 +1101,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String settingsSyncNoticeRecordNewerFigures(String kind, String name) {
-    return '$kind »$name« (har figurer, som kun en nyere version kan læse)';
+    return '$kind „$name“ (har figurer, som kun en nyere version kan læse)';
   }
 
   @override
@@ -1115,7 +1114,7 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'og $count mere',
+      other: 'og $count til',
     );
     return '$_temp0';
   }
@@ -1214,7 +1213,7 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count mere er ens på begge',
+      other: '$count flere er ens på begge',
       one: '1 mere er ens på begge',
     );
     return '$_temp0';
@@ -1277,7 +1276,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get syncConflictSlotsDetailsDiffer =>
-      'De samme danse med andre detaljer, fx tider eller alternativer.';
+      'De samme danse med andre detaljer, f.eks. tider eller alternativer.';
 
   @override
   String get syncConflictUnknownItem => 'Ikke på denne enhed';
@@ -1390,7 +1389,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String syncConflictValueNamesAndMore(String names, int count) {
-    return '$names og $count mere';
+    return '$names og $count til';
   }
 
   @override
@@ -1473,7 +1472,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSyncNoticeWithheldUnreadable =>
-      'Nogle danse på denne enhed har gemte figurer eller melodier, som appen ikke kan læse, så de bliver ikke sendt til dine andre enheder. Intet er blevet slettet — åbn en af dem, og indtast dens figurer eller melodier igen for at få den med.';
+      'Nogle danse på denne enhed har gemte figurer eller melodier, som appen ikke kan læse, så de bliver ikke sendt til dine andre enheder. Intet er blevet slettet – åbn en af dem, og indtast dens figurer eller melodier igen for at få den med.';
 
   @override
   String get settingsSyncNoticeSkippedRecord =>
@@ -1481,7 +1480,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSyncNoticeClock =>
-      'En anden enheds ur ser ud til at afvige meget fra denne enheds. Tjek dato og klokkeslæt på dine enheder — synkronisering bruger dem til at afgøre, hvilken ændring der er nyest.';
+      'En anden enheds ur ser ud til at afvige meget fra denne enheds. Tjek dato og klokkeslæt på dine enheder – synkronisering bruger dem til at afgøre, hvilken ændring der er nyest.';
 
   @override
   String get settingsSyncNoticeDeferredInbound =>
@@ -1506,7 +1505,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get settingsSyncNoticeNeedsYou => 'Kræver din handling';
+  String get settingsSyncNoticeNeedsYou => 'Venter på dig';
 
   @override
   String get settingsSyncNoticeSeeDevices => 'Se andre enheder';
@@ -1692,7 +1691,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsSyncConnectTitle => 'Forbind';
 
   @override
-  String get settingsSyncPairingTitle => 'Forbind enhedssynkronisering';
+  String get settingsSyncPairingTitle => 'Forbind Enhedssynkronisering';
 
   @override
   String get settingsSyncPairingChooseHeading =>
@@ -1750,7 +1749,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSyncPairingEndpointHelper =>
-      'Lad dette være, medmindre du kører din egen synkroniseringsserver.';
+      'Lad dette stå, som det er, medmindre du kører din egen synkroniseringsserver.';
 
   @override
   String get settingsSyncPairingInvalidPhrase =>
@@ -1775,14 +1774,14 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSyncPairingCustomEndpointBody =>
-      'Dette er ikke standardserveren til enhedssynkronisering. Den, der driver den, kan læse, ændre og slette alt, hvad du synkroniserer, så brug kun en server, du stoler på.';
+      'Dette er ikke standardserveren til Enhedssynkronisering. Den, der driver den, kan læse, ændre og slette alt, hvad du synkroniserer, så brug kun en server, du stoler på.';
 
   @override
   String get settingsSyncPairingSharingTitle => 'Deling er ikke samarbejde';
 
   @override
   String get settingsSyncPairingSharingBody =>
-      'En anden person kan bruge den samme sætning på deres enhed. Hvis I begge redigerer den samme dans eller det samme program på samme tid, overskriver den ene redigering stille den anden — der er ingen advarsel og ingen måde at kombinere dem på.';
+      'En anden person kan bruge den samme sætning på sin enhed. Hvis I begge redigerer den samme dans eller det samme program på samme tid, overskriver den ene redigering stille den anden – der er ingen advarsel og ingen måde at kombinere dem på.';
 
   @override
   String get settingsSyncPairingNewerDataTitle =>
@@ -1798,7 +1797,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSyncPairingBearerBody =>
-      'Sætningen er dér, hvor dit delte bibliotek ligger — ikke en adgangskode foran det. Der er intet at logge ind på. Enhver, du giver den til, og enhver, der tilfældigvis får fat i den, kan åbne det bibliotek fra sin egen enhed: læse alt, hvad du synkroniserer, ændre eller slette hvad som helst af det, overalt hvor det er nået hen, og slette det hele fra serveren. Der findes ikke en udgave af en sætning, der kan mindre.';
+      'Sætningen er dér, hvor dit delte bibliotek ligger – ikke en adgangskode foran det. Der er intet at logge ind på. Enhver, du giver den til, og enhver, der tilfældigvis får fat i den, kan åbne det bibliotek fra sin egen enhed: læse alt, hvad du synkroniserer, ændre eller slette hvad som helst af det, overalt hvor det er nået hen, og slette det hele fra serveren. Der findes ikke en udgave af en sætning, der kan mindre.';
 
   @override
   String get settingsSyncPairingCredentialTitle =>
@@ -1814,7 +1813,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSyncPairingBackupOfferBody =>
-      'Dette er valgfrit og kun til din egen sikkerhed — selve forbindelsen sikkerhedskopierer ikke noget.';
+      'Dette er valgfrit og kun til din egen sikkerhed – selve forbindelsen sikkerhedskopierer ikke noget.';
 
   @override
   String get settingsSyncPairingBackupOfferAccept => 'Sikkerhedskopiér nu';
@@ -1963,19 +1962,19 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsAboutFontsBody =>
-      'Denne app inkluderer følgende skrifttyper under SIL Open Font License 1.1. De fulde licensetekster er tilgængelige under \"Se licenser\" nedenfor.';
+      'Denne app inkluderer følgende skrifttyper under SIL Open Font License 1.1. De fulde licenstekster er tilgængelige under „Se licenser“ nedenfor.';
 
   @override
   String get settingsAboutFontFrauncesSubtitle =>
-      'SIL Open Font License 1.1 · © The Fraunces Project Authors — visning og overskrifter';
+      'SIL Open Font License 1.1 · © The Fraunces Project Authors – displaytekst og overskrifter';
 
   @override
   String get settingsAboutFontAtkinsonSubtitle =>
-      'SIL Open Font License 1.1 · © Braille Institute of America, Inc. — brødtekst, UI og Fremfør';
+      'SIL Open Font License 1.1 · © Braille Institute of America, Inc. – brødtekst, UI og Fremfør';
 
   @override
   String get settingsAboutFontRobotoSubtitle =>
-      'SIL Open Font License 1.1 · © The Roboto Project Authors — reserveskrifttype';
+      'SIL Open Font License 1.1 · © The Roboto Project Authors – reserveskrifttype';
 
   @override
   String get settingsAboutThemesHeader => 'Temaer';
@@ -1999,7 +1998,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsAboutViewLicensesSubtitle =>
-      'Fulde open source-licensetekster, inkl. de medfølgende skrifttyper.';
+      'Fulde open source-licenstekster, inkl. de medfølgende skrifttyper.';
 
   @override
   String get settingsAboutLegalese =>
@@ -2010,7 +2009,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String settingsAboutVersion(String version, String codename) {
-    return 'Version $version, “$codename”';
+    return 'Version $version, „$codename“';
   }
 
   @override
@@ -2019,7 +2018,7 @@ class AppLocalizationsDa extends AppLocalizations {
     String codename,
     String license,
   ) {
-    return '$appName · “$codename” · $license';
+    return '$appName · „$codename“ · $license';
   }
 
   @override
@@ -2091,7 +2090,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String settingsUpdatesDownloadingPercent(int percent) {
-    return 'Henter… $percent%';
+    return 'Henter… $percent %';
   }
 
   @override
@@ -2125,7 +2124,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsUpdatesMacosReadySubtitle =>
-      'Din opdatering er klar. Monter diskaftrykket, og luk appen, så du kan erstatte den i Programmer.';
+      'Din opdatering er klar. Monter diskbilledet, og luk appen, så du kan erstatte den i Programmer.';
 
   @override
   String get settingsUpdatesStoreTitle =>
@@ -2152,7 +2151,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String settingsUpdatesDownloadSubtitle(String version) {
-    return 'Hent version $version, verificer den, og åbn derefter dit installationsprogram. Appen erstatter aldrig sig selv på stedet.';
+    return 'Hent version $version, verificer den, og åbn derefter dit installationsprogram. Appen overskriver aldrig sig selv.';
   }
 
   @override
@@ -2163,8 +2162,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Hver dansetype har sine egne dialekter. Vælg en type for at se og indrette dens dialekter.';
 
   @override
-  String get settingsDialectDanceDetailsHeader =>
-      'Dansedetaljer og forkortelser';
+  String get settingsDialectDanceDetailsHeader => 'Dansedetaljer og kortformer';
 
   @override
   String get settingsDialectCanonicalFigureTextTitle => 'Kanonisk figurtekst';
@@ -2191,11 +2189,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsDialectCreateConfirm => 'Opret';
 
   @override
-  String get settingsDialectDuplicateFrom => 'Kopier fra…';
+  String get settingsDialectDuplicateFrom => 'Dupliker fra…';
 
   @override
   String get settingsDialectDuplicateFromOtherForm =>
-      'Kopier fra en anden type…';
+      'Dupliker fra en anden type…';
 
   @override
   String get settingsDialectDuplicateFromOtherFormEmpty =>
@@ -2211,11 +2209,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsDialectEditTerms => 'Rediger termer';
 
   @override
-  String get settingsDialectDuplicateToCustomize => 'Kopier for at tilpasse';
+  String get settingsDialectDuplicateToCustomize => 'Dupliker for at tilpasse';
 
   @override
   String settingsDialectEditConflictSnack(String name) {
-    return '\"$name\" blev omdøbt eller slettet, mens du redigerede den, så dine ændringer blev ikke gemt.';
+    return '„$name“ blev omdøbt eller slettet, mens du redigerede den, så dine ændringer blev ikke gemt.';
   }
 
   @override
@@ -2369,7 +2367,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get appThemeDescriptionMonokai =>
-      'One Monokai – Monokai-syntaks på trækul';
+      'One Monokai – Monokai-syntaks på koksgrå';
 
   @override
   String get appThemeDescriptionNoctis =>
@@ -2380,7 +2378,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get appThemeDescriptionCatppuccinLatte =>
-      'Blød pastellys, fællesskabets favorit';
+      'Blødt pastellys, fællesskabets favorit';
 
   @override
   String get appThemeDescriptionGruvboxLight =>
@@ -2404,7 +2402,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get appThemeDescriptionNordLight =>
-      'Kolde arktiske sneestorm-neutraler';
+      'Kolde, neutrale arktiske snestormstoner';
 
   @override
   String get appThemeDescriptionKanagawaLotus =>
@@ -2412,7 +2410,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get appThemeDescriptionDracula =>
-      'Den klassiske favorit: lilla på trækul';
+      'Den klassiske favorit: lilla på koksgrå';
 
   @override
   String get appThemeDescriptionNord => 'Kolde arktiske blå toner, afdæmpede';
@@ -2422,14 +2420,14 @@ class AppLocalizationsDa extends AppLocalizations {
       'Neonindigo-palet fra en by om natten';
 
   @override
-  String get appThemeDescriptionGruvboxDark => 'Varm retro-rav på trækul';
+  String get appThemeDescriptionGruvboxDark => 'Varm retro-rav på koksgrå';
 
   @override
   String get appThemeDescriptionCatppuccinMocha =>
-      'Hyggeligt pastelmørk, fællesskabets favorit';
+      'Hyggeligt pastelmørke, fællesskabets favorit';
 
   @override
-  String get appThemeDescriptionGithubDark => 'GitHubs neutrale mørk';
+  String get appThemeDescriptionGithubDark => 'GitHubs neutrale mørke';
 
   @override
   String get appThemeDescriptionEverforestDark =>
@@ -2443,7 +2441,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get appThemeDescriptionCutiePro =>
-      'Superlækker mørk pastel, med lyserød i front';
+      'Legende mørk pastel, med lyserød i front';
 
   @override
   String get appThemeDescriptionPinkAsHeck => 'Skamløs knaldpink på bærfarve';
@@ -2661,14 +2659,14 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsAppearanceColourDanceSubtitle =>
-      'En legende overraskelse: når du åbner en dans, hvis titel nævner en farve – som Baby Rose eller Blue Boy – farvetones visningen i den farve. Fra som standard, og den træder til side, når et højkontrast-tema er aktivt, så læsbarheden altid vinder.';
+      'En legende overraskelse: når du åbner en dans, hvis titel nævner en farve – som Baby Rose eller Blue Boy – farvetones visningen i den farve. Fra som standard, og den træder til side, når et højkontrasttema er aktivt, så læsbarheden altid vinder.';
 
   @override
-  String get settingsAppearanceSetListColorTitle => 'Farvekod sætlistrækker';
+  String get settingsAppearanceSetListColorTitle => 'Farvekod sætlisterækker';
 
   @override
   String get settingsAppearanceSetListColorSubtitle =>
-      'Farveton hver dansrække efter dens formationsfamilie (contra, mixer, firkantet dans, …) — medmindre du har givet den formation sin egen farve, som så gælder. Danse markeret som mixer-danse får altid mixer-farvetonen, uanset formation. Formationen vises altid som tekst, så rækkerne forbliver læsbare uden farver.';
+      'Farveton hver danserække efter dens formationsfamilie (contra, mixer, square, …) – medmindre du har givet den formation sin egen farve, som så gælder. Danse markeret som mixer-danse får altid mixer-farvetonen, uanset formation. Formationen vises altid som tekst, så rækkerne forbliver læsbare uden farver.';
 
   @override
   String get settingsAppearanceFormationColoursTitle =>
@@ -2676,7 +2674,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsAppearanceFormationColoursSubtitle =>
-      'Fremhæv individuelle formationer i dine egne farver – f.eks. Becket (CW) i gult, Becket (CCW) i lyserødt – på danskort, dansdetaljer, Perform-overskriften og sætlisterækker.';
+      'Fremhæv individuelle formationer i dine egne farver – f.eks. Becket (CW) i gult, Becket (CCW) i lyserødt – på dansekort, dansedetaljer, Fremfør-overskriften og sætlisterækker.';
 
   @override
   String get settingsAppearanceSelectedBadge => 'Valgt';
@@ -2702,7 +2700,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsDefaultsProgramHeader => 'Programstandarder';
 
   @override
-  String get settingsDefaultsCallerLabel => 'Standard-caller';
+  String get settingsDefaultsCallerLabel => 'Standardcaller';
 
   @override
   String get settingsDefaultsPrefilledHelper =>
@@ -2719,7 +2717,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingProgramNoteLabel =>
-      'Caller-note (valgfri)';
+      'Callernote (valgfrit)';
 
   @override
   String get settingsDefaultsStartingProgramUnavailableDance =>
@@ -2727,11 +2725,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsDefaultsDifficultyLevelEmpty =>
-      'Et sværhedsniveau skal have et navn.';
+      'En sværhedsgrad skal have et navn.';
 
   @override
   String settingsDefaultsDifficultyLevelDuplicate(String label) {
-    return 'Et niveau med navnet \"$label\" findes allerede.';
+    return 'Et niveau med navnet „$label“ findes allerede.';
   }
 
   @override
@@ -2747,7 +2745,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsDefaultsDifficultyLevelActionFailed =>
-      'Sværhedsniveauerne kunne ikke gemmes. Prøv igen.';
+      'Sværhedsgraderne kunne ikke gemmes. Prøv igen.';
 
   @override
   String settingsDefaultsDifficultyLevelDeleted(String label) {
@@ -2768,7 +2766,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Hvordan samlingen sorteres, når du åbner den. Du kan stadig ændre sorteringen under gennemsynet.';
 
   @override
-  String get settingsDefaultsSortLastUsed => 'Sidst brugt';
+  String get settingsDefaultsSortLastUsed => 'Senest brugt';
 
   @override
   String get settingsDefaultsProgramSortTitle =>
@@ -2790,7 +2788,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsDefaultsCanonicalTitle =>
-      'Åbn dansdetaljer med kanoniske termer';
+      'Åbn dansedetaljer med kanoniske termer';
 
   @override
   String get settingsDefaultsCanonicalSubtitle =>
@@ -2801,7 +2799,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsDefaultsCollectionCardSubtitle =>
-      'Vælg hvilke detaljer der vises på hver dansrække. Alle felter vises som standard.';
+      'Vælg hvilke detaljer der vises på hver danserække. Alle felter vises som standard.';
 
   @override
   String get settingsCollectionRowExampleLabel =>
@@ -2809,7 +2807,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsCollectionRowExampleSemantics =>
-      'Eksempelrække, ikke i din samling. Den viser, hvordan dine indstillinger ændrer en dansrække.';
+      'Eksempelrække, ikke i din samling. Den viser, hvordan dine indstillinger ændrer en danserække.';
 
   @override
   String get settingsCollectionRowExampleWarningsNote =>
@@ -2834,7 +2832,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsDefaultsCollectionCardAuthors => 'Forfattere';
 
   @override
-  String get settingsDefaultsCollectionCardCalledCount => 'Antal gange kaldt';
+  String get settingsDefaultsCollectionCardCalledCount => 'Antal gange callet';
 
   @override
   String get settingsDefaultsCollectionCardFormation => 'Formation';
@@ -2881,7 +2879,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsDefaultsShareFieldsPhraseStructure => 'Frase';
 
   @override
-  String get settingsDefaultsShareFieldsCallingNotes => 'Kaldsnoter';
+  String get settingsDefaultsShareFieldsCallingNotes => 'Callingnoter';
 
   @override
   String get settingsDefaultsShareFieldsWalkthrough => 'Gennemgang';
@@ -2921,14 +2919,15 @@ class AppLocalizationsDa extends AppLocalizations {
       'Du har endnu ingen tags. Føj et til en dans i editoren, og vælg det derefter her.';
 
   @override
-  String get settingsDefaultsAuthoringHeader => 'Standarder for dansforfatning';
+  String get settingsDefaultsAuthoringHeader =>
+      'Standarder for oprettelse af danse';
 
   @override
   String get settingsDefaultsFreeTextEntryTitle => 'Fri tekstindtastning';
 
   @override
   String get settingsDefaultsFreeTextEntrySubtitle =>
-      'Når aktiveret kan du ved tilføjelse af en ny figur skrive den som én linje (f.eks. \"nabo balance & swing\") i stedet for at bygge den felt for felt, og en linje skrevet i en eksisterende figurs bevægelse erstatter figuren, når du trykker Enter. Linjen omdannes til figurer; alt, som appen ikke kan læse, gemmes som en ukendt figur, du kan rette senere. Nye danse starter uden figurer, medmindre du har gemt startfigurer.';
+      'Når den er slået til, kan du ved tilføjelse af en ny figur skrive den som én linje (f.eks. „neighbor balance & swing“) i stedet for at bygge den felt for felt, og en linje skrevet i en eksisterende figurs bevægelse erstatter figuren, når du trykker på Enter. Linjen omdannes til figurer; alt, som appen ikke kan læse, gemmes som en ukendt figur, du kan rette senere. Nye danse starter uden figurer, medmindre du har gemt startfigurer.';
 
   @override
   String get settingsDefaultsAggressiveBeatsUpdateTitle =>
@@ -2936,14 +2935,14 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsDefaultsAggressiveBeatsUpdateSubtitle =>
-      'Når slået til, genberegner en ændring af en figurs bevægelse eller en parameter, der påvirker timing, straks dens antal taktslag — selv hvis det overskriver et antal taktslag, du selv har indtastet. Når slået fra (standard), ændres et antal taktslag, du har redigeret, kun automatisk, når du slår en balance-indstilling til eller fra, hvilket tilføjer eller fjerner 4 taktslag.';
+      'Når den er slået til, genberegner en ændring af en figurs bevægelse eller en parameter, der påvirker timing, straks dens antal taktslag – selv hvis det overskriver et antal taktslag, du selv har indtastet. Når den er slået fra (standard), ændres et antal taktslag, du har redigeret, kun automatisk, når du slår en balance-indstilling til eller fra, hvilket tilføjer eller fjerner 4 taktslag.';
 
   @override
   String get settingsDefaultsFigureShorthandsTitle => 'Figurkortformer';
 
   @override
   String get settingsDefaultsFigureShorthandsEmptySubtitle =>
-      'Map korte tokens til en eller flere figurer, du kan indsætte under fri tekstindtastning.';
+      'Knyt korte tokens til en eller flere figurer, du kan indsætte under fri tekstindtastning.';
 
   @override
   String settingsDefaultsFigureShorthandsCountSubtitle(int count) {
@@ -2961,7 +2960,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsDefaultsFormSubtitle =>
-      'Den danstype en ny dans starter som. Du kan stadig ændre det per dans.';
+      'Den dansetype, en ny dans starter som. Du kan stadig ændre den for hver enkelt dans.';
 
   @override
   String get settingsDefaultsFormLastUsed => 'Senest brugt';
@@ -2981,11 +2980,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'Den progression en ny dans starter med. Du kan stadig ændre det per dans.';
 
   @override
-  String get settingsDefaultsPhraseLabel => 'Standard frastruktur';
+  String get settingsDefaultsPhraseLabel => 'Standardfrasestruktur';
 
   @override
   String get settingsDefaultsPhraseHelper =>
-      'Sås i nye danse. Tom = standard 4×16 (A1 A2 B1 B2); ellers f.eks. 6*8*2.';
+      'Indsættes i nye danse. Tom = standard 4×16 (A1 A2 B1 B2); ellers f.eks. 6*8*2.';
 
   @override
   String get settingsDefaultsStartingFiguresTitle => 'Startfigurer';
@@ -3002,11 +3001,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsDefaultsUserFiguresSubtitle =>
-      'Hver af dine figurer har sine egne standarder: de værdier, den starter med, og dens beats. Vælg en for at ændre dem.';
+      'Hver af dine figurer har sine egne standarder: de værdier, den starter med, og dens taktslag. Vælg en for at ændre dem.';
 
   @override
   String get settingsDefaultsMoveDefaultsSubtitle =>
-      'Foretrukne parameterværdier der anvendes, når du indsætter en bevægelse under dansinputet. Disse tilsidesætter bevægelsens indbyggede standarder; du kan stadig ændre enhver parameter på figuren bagefter. Ikke-angivne bevægelser og parametre bruger de indbyggede standarder.';
+      'Foretrukne parameterværdier, der anvendes, når du indsætter en bevægelse, mens du indtaster en dans. Disse tilsidesætter bevægelsens indbyggede standarder; du kan stadig ændre enhver parameter på figuren bagefter. Ikke-angivne bevægelser og parametre bruger de indbyggede standarder.';
 
   @override
   String get settingsDefaultsAddMoveButton => 'Tilføj bevægelsesstandard';
@@ -3016,7 +3015,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsDefaultsMoveGone =>
-      'Dette move er ikke længere tilgængeligt.';
+      'Denne bevægelse er ikke længere tilgængelig.';
 
   @override
   String get settingsDefaultsMoveNoParams =>
@@ -3027,7 +3026,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsFormationColoursIntro =>
-      'Giv en formation sin egen farve for at fylde ikonerne for dens danse med farven på rækkerne i danselister, fremhæve dens etiket i dansdetaljer og Perform-overskriften og farve dens sætlisterækker (mixer-danse beholder mixer-farven). Mens du vælger flere danse, er ikonerne afkrydsningsfelter, så en lille prik foran formationen viser farven i stedet. Kun de formationer, du tilpasser, fremhæves; de øvrige viser deres etiket som normalt. Formationen vises altid som tekst, så etiketter forbliver læsbare uden farver.';
+      'Giv en formation sin egen farve for at fylde ikonerne for dens danse med farven på rækkerne i danselister, fremhæve dens etiket i dansedetaljer og Fremfør-overskriften og farve dens sætlisterækker (mixer-danse beholder mixer-farven). Mens du vælger flere danse, er ikonerne afkrydsningsfelter, så en lille prik foran formationen viser farven i stedet. Kun de formationer, du tilpasser, fremhæves; de øvrige viser deres etiket som normalt. Formationen vises altid som tekst, så etiketter forbliver læsbare uden farver.';
 
   @override
   String get settingsFormationColoursListHeader => 'Formationer';
@@ -3055,7 +3054,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsAppearanceTagColoursSubtitle =>
-      'Giv et tag sin egen farve, så det skiller sig ud på danskort og i dansdetaljer. Taggets navn vises altid også, så tags forbliver læsbare uden farve.';
+      'Giv et tag sin egen farve, så det skiller sig ud på dansekort og i dansedetaljer. Taggets navn vises altid også, så tags forbliver læsbare uden farve.';
 
   @override
   String get settingsTagColoursEmptyTitle => 'Ingen tags endnu';
@@ -3095,21 +3094,21 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Slettede „$name“ fra $count danse',
-      one: 'Slettede „$name“ fra 1 dans',
-      zero: 'Slettede „$name“',
+      other: '„$name“ slettet fra $count danse',
+      one: '„$name“ slettet fra 1 dans',
+      zero: '„$name“ slettet',
     );
     return '$_temp0';
   }
 
   @override
   String tagManagerRenamedSnack(String from, String to) {
-    return 'Omdøbte „$from“ til „$to“';
+    return '„$from“ omdøbt til „$to“';
   }
 
   @override
   String tagManagerMergedSnack(String from, String into) {
-    return 'Flettede „$from“ ind i „$into“';
+    return '„$from“ flettet ind i „$into“';
   }
 
   @override
@@ -3252,17 +3251,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String libraryManagerRenamedSnack(String from, String to) {
-    return 'Omdøbte „$from“ til „$to“';
+    return '„$from“ omdøbt til „$to“';
   }
 
   @override
   String libraryManagerMergedSnack(String from, String into) {
-    return 'Flettede „$from“ ind i „$into“';
+    return '„$from“ flettet ind i „$into“';
   }
 
   @override
   String libraryManagerDeletedSnack(String name) {
-    return 'Slettede „$name“';
+    return '„$name“ slettet';
   }
 
   @override
@@ -3288,7 +3287,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralSortIgnoreArticlesSubtitle =>
-      'Når aktiveret alfabetiserer danslisten titler og ignorerer et foranstillet \"the\", \"a\" eller \"an\" – så \"The Nice Combination\" arkiveres under N. Deaktiver for at sortere efter den bogstavelige titel.';
+      'Når den er slået til, alfabetiserer danselisten titler og ignorerer et foranstillet „the“, „a“ eller „an“ – så „The Nice Combination“ sorteres under N. Slå den fra for at sortere efter den bogstavelige titel.';
 
   @override
   String get settingsGeneralVenuesHeader => 'Spillesteder';
@@ -3299,7 +3298,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralVenueEntityModeSubtitle =>
-      'Gør spillesteder til genanvendelige poster med adresse, kontakter og tidsplan, som mange programmer kan dele og du redigerer ét sted. Når deaktiveret er et programs spillested et simpelt fritekstfelt. Skiftet er tabsfrit – dit indtastede spillested og eventuel tilknyttet post bevares begge.';
+      'Gør spillesteder til genanvendelige poster med adresse, kontakter og tidsplan, som mange programmer kan dele, og som du redigerer ét sted. Når den er slået fra, er et programs spillested et simpelt fritekstfelt. Skiftet er tabsfrit – dit indtastede spillested og eventuel tilknyttet post bevares begge.';
 
   @override
   String get settingsGeneralManageVenuesTitle => 'Administrer spillesteder';
@@ -3324,7 +3323,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSharingDateVenueTitle =>
-      'Medtag dato, tidspunkter og sted, når en sætliste deles';
+      'Medtag dato, tidspunkter og spillested, når en sætliste deles';
 
   @override
   String get settingsSharingSubtitle =>
@@ -3336,7 +3335,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralMatrixExactCollisionSubtitle =>
-      'I programmeringsmatrixen markeres en gentaget figur mellem to danse i træk kun, når dens slag rent faktisk overlapper — ikke blot når den falder i samme navngivne frase (A1, A2, B1, B2…). Slå fra for at markere enhver gentagelse i samme frase, selv hvis slagene ikke overlapper.';
+      'I programmeringsmatrixen markeres en gentaget bevægelse mellem to danse i træk kun, når dens slag rent faktisk overlapper – ikke blot når den falder i samme navngivne frase (A1, A2, B1, B2…). Slå fra for at markere enhver gentagelse i samme frase, selv hvis slagene ikke overlapper.';
 
   @override
   String get settingsProgramAutoCommitTitle =>
@@ -3394,7 +3393,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsMatrixColumnsResetTrueBody =>
-      'Dette rydder alle omarrangeringer, omdøbninger og fjernelser af kolonner — inklusive eventuelle brugerdefinerede kolonner — og fører matrixen tilbage til dens standardkolonner. Dette kan ikke fortrydes.';
+      'Dette rydder alle omarrangeringer, omdøbninger og fjernelser af kolonner – inklusive eventuelle brugerdefinerede kolonner – og fører matrixen tilbage til dens standardkolonner. Dette kan ikke fortrydes.';
 
   @override
   String get settingsMatrixColumnsResetTrueConfirm => 'Gendan standarder';
@@ -3412,7 +3411,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Rediger parameteriseret kolonne';
 
   @override
-  String get settingsMatrixColumnsParameterizedMove => 'Figur';
+  String get settingsMatrixColumnsParameterizedMove => 'Bevægelse';
 
   @override
   String get settingsMatrixColumnsParameterizedConstraints =>
@@ -3420,7 +3419,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsMatrixColumnsParameterizedNoParams =>
-      'Denne figur har ingen parametre.';
+      'Denne bevægelse har ingen parametre.';
 
   @override
   String get settingsMatrixColumnsParameterizedLabel => 'Kolonnenavn';
@@ -3446,7 +3445,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsMatrixColumnsCompoundSteps => 'Trin';
 
   @override
-  String get settingsMatrixColumnsCompoundMove => 'Figur';
+  String get settingsMatrixColumnsCompoundMove => 'Bevægelse';
 
   @override
   String get settingsMatrixColumnsCompoundParameters => 'Eksakte parametre';
@@ -3477,11 +3476,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralAutoSizePerformTitle =>
-      'Auto-størrelse Perform-kort';
+      'Tilpas Fremfør-kort automatisk';
 
   @override
   String get settingsGeneralAutoSizePerformSubtitle =>
-      'Skalér hvert kort, så det passer på skærmen, men aldrig mindre end din sædvanlige tekststørrelse: en længere dans eller slot ruller i stedet. Deaktiver for at angive størrelsen selv med A- / A+.';
+      'Skalér hvert kort, så det passer på skærmen, men aldrig mindre end din sædvanlige tekststørrelse: en længere dans eller et længere slot ruller i stedet. Slå den fra for at angive størrelsen selv med A- / A+.';
 
   @override
   String get settingsShowIndividualPerformTimerTitle =>
@@ -3489,7 +3488,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsShowIndividualPerformTimerSubtitle =>
-      'Vis den forløbne tid, mens du udfører en enkelt dans. Timeren starter, når den vises, og kan sættes på pause.';
+      'Vis den forløbne tid, mens du fremfører en enkelt dans. Timeren starter, når den vises, og kan sættes på pause.';
 
   @override
   String get settingsConfirmPerformExitTitle =>
@@ -3509,15 +3508,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsCallingHistoryWhatCountsHeader =>
-      'Kaldshistorik: hvad der tæller';
+      'Callinghistorik: hvad der tæller';
 
   @override
   String get settingsGeneralRequirePerformedForHistoryTitle =>
-      'Kræv \"markeret som fremført\" til kaldshistorik';
+      'Kræv „markér som fremført“ for callinghistorik';
 
   @override
   String get settingsGeneralRequirePerformedForHistorySubtitle =>
-      'Afgør, hvad der tæller som kaldt. Når aktiveret tæller kun slots markeret som fremført overalt, hvor kaldshistorik bruges: historiklisten, antal kald (×N), Kaldt-filteret og sorteringen efter sidst kaldt. Når deaktiveret tæller et slot, så snart dets program indeholder dansen. Et slot, som dette udelader, forbliver udeladt, uanset hvad indstillingerne for datering og sortering siger.';
+      'Afgør, hvad der tæller som callet. Når den er slået til, tæller kun slots, der er markeret som fremført, alle de steder, hvor callinghistorik bruges: historiklisten, antal calls (×N), Callet-filteret og sorteringen Sidst callet. Når den er slået fra, tæller et slot, så snart dets program indeholder dansen. Et slot, som dette udelader, forbliver udeladt, uanset hvad indstillingerne for datering og sortering siger.';
 
   @override
   String get settingsGeneralShowPerformedTogglesTitle =>
@@ -3525,7 +3524,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralShowPerformedTogglesSubtitle =>
-      'Når aktiveret har hver dans i programvisningen en knap til at markere den som fremført eller ej, uden at åbne editoren. Når deaktiveret viser rækkerne kun, om en dans er fremført.';
+      'Når den er slået til, har hver dans i programvisningen en knap til at markere den som fremført eller ej, uden at åbne editoren. Når den er slået fra, viser rækkerne kun, om en dans er fremført.';
 
   @override
   String get settingsGeneralMarkAllSetsStatusTitle =>
@@ -3533,71 +3532,71 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralMarkAllSetsStatusSubtitle =>
-      'Når aktiveret sætter Markér alle som fremført også programmets status til Fremført, og Fortryd sætter begge tilbage. Når deaktiveret forbliver status uændret.';
+      'Når den er slået til, sætter Markér alle som fremført også programmets status til Fremført, og Fortryd sætter begge tilbage. Når den er slået fra, forbliver status uændret.';
 
   @override
   String get settingsGeneralRequireEventDateForHistoryTitle =>
-      'Kræv en begivenhedsdato til kaldshistorik';
+      'Kræv en begivenhedsdato for callinghistorik';
 
   @override
   String get settingsGeneralRequireEventDateForHistorySubtitle =>
-      'Afgør, hvad der tæller som kaldt. Når aktiveret tæller et program uden begivenhedsdato ingen steder, hvor kaldshistorik bruges, før du giver det en. Duplikerede og modtagne programmer kommer uden dato. Når deaktiveret tæller et program, uanset om det har en dato. Et program, som dette udelader, forbliver udeladt, uanset hvad indstillingerne for datering og sortering siger.';
+      'Afgør, hvad der tæller som callet. Når den er slået til, tæller et program uden begivenhedsdato ingen steder, hvor callinghistorik bruges, før du giver det en. Duplikerede og modtagne programmer kommer uden dato. Når den er slået fra, tæller et program, uanset om det har en dato. Et program, som dette udelader, forbliver udeladt, uanset hvad indstillingerne for datering og sortering siger.';
 
   @override
   String get settingsCallingHistoryDateSortHeader =>
-      'Kaldshistorik: datering og sortering';
+      'Callinghistorik: datering og sortering';
 
   @override
   String get settingsCallingHistoryProgramControlsHeader =>
-      'Kaldshistorik: knapper på et program';
+      'Callinghistorik: knapper på et program';
 
   @override
   String get settingsRecencyRequireEventDateTitle =>
-      'Aktualitet tæller kun programmer med dato';
+      'Tidsvinduer tæller kun programmer med dato';
 
   @override
   String get settingsRecencyRequireEventDateSubtitle =>
-      'Ændrer kun tidsvinduerne i Kaldt-filteret, aldrig optællingerne. Når aktiveret ligger et program uden begivenhedsdato i intet vindue, selvom dets danse stadig tæller som kaldt. Når deaktiveret dateres et program uden dato efter, hvornår dets slot blev markeret som fremført, ellers efter hvornår det sidst blev redigeret.';
+      'Ændrer kun tidsvinduerne i Callet-filteret, aldrig optællingerne. Når den er slået til, ligger et program uden begivenhedsdato ikke i noget vindue, selvom dets danse stadig tæller som callet. Når den er slået fra, dateres et program uden dato efter, hvornår dets slot blev markeret som fremført, ellers efter hvornår det sidst blev redigeret.';
 
   @override
   String get settingsRecencyRequirePerformedTitle =>
-      'Aktualitet tæller kun slots markeret som fremført';
+      'Tidsvinduer tæller kun slots markeret som fremført';
 
   @override
   String get settingsRecencyRequirePerformedSubtitle =>
-      'Ændrer kun tidsvinduerne i Kaldt-filteret, aldrig optællingerne. Når aktiveret ligger et slot, der ikke er markeret som fremført, i intet vindue, selvom det stadig tæller som kaldt. Indtil du selv vælger, følger den indstillingen om krav om fremført ovenfor.';
+      'Ændrer kun tidsvinduerne i Callet-filteret, aldrig optællingerne. Når den er slået til, ligger et slot, der ikke er markeret som fremført, ikke i noget vindue, selvom det stadig tæller som callet. Indtil du selv vælger, følger den indstillingen om krav om fremført ovenfor.';
 
   @override
   String get settingsHistoryOrderIgnoreUndatedTitle =>
-      'Historikrækkefølge og sidst kaldt ignorerer programmer uden dato';
+      'Historikrækkefølge og Sidst callet ignorerer programmer uden dato';
 
   @override
   String get settingsHistoryOrderIgnoreUndatedSubtitle =>
-      'Ændrer kun rækkefølgen i en dans\' historik og sorteringen efter sidst kaldt, aldrig optællingerne. Når aktiveret står et program uden begivenhedsdato efter dem med dato og giver ingen dato for sidst kaldt. Når deaktiveret sorteres det efter, hvornår dets slot blev markeret som fremført, ellers efter hvornår det sidst blev redigeret.';
+      'Ændrer kun rækkefølgen i en dans\' historik og sorteringen Sidst callet, aldrig optællingerne. Når den er slået til, står et program uden begivenhedsdato efter dem med dato og giver ingen dato for Sidst callet. Når den er slået fra, sorteres det efter, hvornår dets slot blev markeret som fremført, ellers efter hvornår det sidst blev redigeret.';
 
   @override
   String get settingsHistoryOrderIgnoreUnperformedTitle =>
-      'Historikrækkefølge og sidst kaldt ignorerer slots, der ikke er markeret som fremført';
+      'Historikrækkefølge og Sidst callet ignorerer slots, der ikke er markeret som fremført';
 
   @override
   String get settingsHistoryOrderIgnoreUnperformedSubtitle =>
-      'Ændrer kun rækkefølgen i en dans\' historik og sorteringen efter sidst kaldt, aldrig optællingerne. Når aktiveret står et slot, der ikke er markeret som fremført, efter de øvrige og giver ingen dato for sidst kaldt. Når deaktiveret sorteres det efter sit programs dato.';
+      'Ændrer kun rækkefølgen i en dans\' historik og sorteringen Sidst callet, aldrig optællingerne. Når den er slået til, står et slot, der ikke er markeret som fremført, efter de øvrige og giver ingen dato for Sidst callet. Når den er slået fra, sorteres det efter sit programs dato.';
 
   @override
   String get settingsGeneralTrackHistoryForAllCallersTitle =>
-      'Spor kaldshistorik for alle callere';
+      'Spor callinghistorik for alle callere';
 
   @override
   String get settingsGeneralTrackHistoryForAllCallersSubtitle =>
-      'Når den er slået fra, og der er valgt en standardcaller, omfatter kaldshistorik og antal programmer ledet af den caller samt programmer uden registreret caller (behandlet som dine egne). Når den er slået til — eller når der ikke er valgt en standardcaller — spores alle programmer, der indeholder dansen.';
+      'Når den er slået fra, og der er valgt en standardcaller, omfatter callinghistorik og antal programmer ledet af den caller samt programmer uden registreret caller (behandlet som dine egne). Når den er slået til – eller når der ikke er valgt en standardcaller – spores alle programmer, der indeholder dansen.';
 
   @override
   String get settingsProgramVenueCallCountTitle =>
-      'Gentagne spillesteder i dansehistorikken';
+      'Gentagne spillesteder i callinghistorikken';
 
   @override
   String get settingsProgramVenueCallCountSubtitle =>
-      'Vis de øverste spillesteder, hvor en dans blev kaldt mere end én gang. Vælg „Vis ikke“ for at skjule denne oversigt.';
+      'Vis de øverste spillesteder, hvor en dans blev callet mere end én gang. Vælg „Vis ikke“ for at skjule denne oversigt.';
 
   @override
   String settingsProgramVenueCallCountOption(num count) {
@@ -3627,7 +3626,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsFigureCountFormatDescription =>
-      'Hvordan hver figurs længde skrives foran den i dansevisningen, figureditoren og Perform-tilstand. Skærmlæsere, eksport og udskrifter angiver stadig længden i ord.';
+      'Hvordan hver figurs længde skrives foran den i dansevisningen, figureditoren og Fremfør. Skærmlæsere, eksport og udskrifter angiver stadig længden i ord.';
 
   @override
   String get settingsFigureCountFormatBeats => 'Slag: 8 slag';
@@ -3645,12 +3644,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsFigureCountFormatBarRange => 'Taktnumre: 5–8';
 
   @override
-  String get settingsGeneralCapitalizeFiguresTitle =>
-      'Brug stort begyndelsesbogstav i figurer';
+  String get settingsGeneralCapitalizeFiguresTitle => 'Skriv figurer med stort';
 
   @override
   String get settingsGeneralCapitalizeFiguresSubtitle =>
-      'Når aktiveret, begynder hver figur i dansevisningen, Perform-tilstand og figureditoren med et stort bogstav (“Neighbors allemande left”). Når deaktiveret, vises figurer som skrevet; indbyggede figurer begynder med lille bogstav, som i ContraDB. Kun figurernes udseende disse steder ændres; eksport, søgning, synkroniseringssammenligninger og skærmlæserens ordlyd er upåvirket.';
+      'Når den er slået til, begynder hver figur i dansevisningen, Fremfør og figureditoren med et stort bogstav („Neighbors allemande left“). Når den er slået fra, vises figurer som skrevet; indbyggede figurer begynder med lille bogstav, som i ContraDB. Kun figurernes udseende disse steder ændres; eksport, søgning, synkroniseringssammenligninger og skærmlæserens formulering er upåvirket.';
 
   @override
   String get settingsGeneralLibraryTagsTitle => 'Tags';
@@ -3689,7 +3687,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralVerboseFiguresSubtitle =>
-      'Vis den fulde talte figurtekst på skærmen i dansvisningen, ikke kun til skærmlæsere. Deaktiver for den korte notation.';
+      'Vis den fulde talte figurtekst på skærmen i dansevisningen, ikke kun til skærmlæsere. Slå den fra for at få den korte notation.';
 
   @override
   String get settingsGeneralDecimalTurnsTitle =>
@@ -3697,7 +3695,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralDecimalTurnsSubtitle =>
-      'Vis dreje- og rotationsbeløb som decimaltal (0,75) i stedet for brøker (¾). Skærmlæserteksten er upåvirket.';
+      'Vis drejninger og rotationer som decimaltal (0,75) i stedet for brøker (¾). Skærmlæserteksten er upåvirket.';
 
   @override
   String get settingsGeneralConfirmBeforeDeleteTitle => 'Bekræft før sletning';
@@ -3736,7 +3734,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralSoftDeleteRetentionSubtitle =>
-      'Slettede danse og programmer bevares i denne periode, inden de fjernes permanent ved appopstart. Med enhedssynkronisering gælder det på alle dine enheder: et delt element ryddes overalt, og kun en lille sletningspost bliver tilbage. Aldrig bevarer dem, indtil du renser manuelt.';
+      'Slettede danse og programmer bevares i denne periode, inden de fjernes permanent ved appopstart. Med Enhedssynkronisering gælder det på alle dine enheder: et delt element ryddes overalt, og kun en lille sletningspost bliver tilbage. „Aldrig“ bevarer dem, indtil du selv sletter dem permanent.';
 
   @override
   String settingsGeneralSoftDeleteRetentionDays(int days) {
@@ -3769,20 +3767,20 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get syncReviewLoadFailed =>
-      'Kunne ikke indlæse synkroniseringsvalgene. Prøv igen.';
+      'Kunne ikke indlæse synkroniseringsbeslutningerne. Prøv igen.';
 
   @override
   String get syncReviewResolved => 'Synkroniseringsbeslutning anvendt.';
 
   @override
   String get syncReviewActionFailed =>
-      'Kunne ikke anvende det synkroniseringsvalg. Elementet blev beholdt, så du kan prøve igen.';
+      'Kunne ikke anvende den synkroniseringsbeslutning. Elementet blev beholdt, så du kan prøve igen.';
 
   @override
   String get syncReviewKindChoreographer => 'Forfatter';
 
   @override
-  String get syncReviewKindTag => 'Mærke';
+  String get syncReviewKindTag => 'Tag';
 
   @override
   String get syncReviewKindCustomField => 'Brugerdefineret felt';
@@ -3800,7 +3798,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get syncReviewKindPublishedSource => 'Udgivet kilde';
 
   @override
-  String get syncReviewKindVenue => 'Sted';
+  String get syncReviewKindVenue => 'Spillested';
 
   @override
   String get syncReviewKindSetting => 'Indstilling';
@@ -3832,15 +3830,14 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get syncReviewDanceAmbiguityReason =>
-      'Levende danse har samme titel, men forskellig koreografi.';
+      'Ikke-slettede danse har samme titel, men forskellig koreografi.';
 
   @override
   String get syncReviewRenameCollisionReason =>
       'En anden enhed har omdøbt denne post til et navn, som en anden post her allerede bruger.';
 
   @override
-  String get syncReviewMergeDiscardsContactsTitle =>
-      'Vil du flette disse forfattere sammen?';
+  String get syncReviewMergeDiscardsContactsTitle => 'Flet disse forfattere?';
 
   @override
   String get syncReviewMergeDiscardsContactsBody =>
@@ -3930,15 +3927,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get backupRestoreIncompatibleVersion =>
-      'Denne sikkerhedskopi indeholder elementer, som denne version af appen ikke kan læse (den kan stamme fra en nyere version), så gendannelsen blev annulleret. Dine data er uændret.';
+      'Denne sikkerhedskopi indeholder elementer, som denne version af appen ikke kan læse (den kan stamme fra en nyere version), så gendannelsen blev annulleret. Dine data er uændrede.';
 
   @override
   String get backupRestoreMissingAppSection =>
-      'Denne sikkerhedskopi indeholder ikke dine appindstillinger, temaer eller dialekter, så den kan ikke erstatte dine nuværende data. Gendannelsen blev annulleret, og dine data er uændret.';
+      'Denne sikkerhedskopi indeholder ikke dine appindstillinger, temaer eller dialekter, så den kan ikke erstatte dine nuværende data. Gendannelsen blev annulleret, og dine data er uændrede.';
 
   @override
   String get backupRestoreInvalidFile =>
-      'Kunne ikke gendanne: filen er ikke en gyldig sikkerhedskopi. Dine data er uændret.';
+      'Kunne ikke gendanne: filen er ikke en gyldig sikkerhedskopi. Dine data er uændrede.';
 
   @override
   String backupRestoreSkippedProblems(int count) {
@@ -3980,7 +3977,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get backupExportSubtitle =>
-      'Gem hele dit bibliotek i én JSON-fil, som du kan opbevare sikkert eller flytte til en anden enhed. Den indeholder dine danse, programmer, egne felter, dialekter, temaer og indstillinger.';
+      'Gem hele dit bibliotek i én JSON-fil, som du kan opbevare sikkert eller flytte til en anden enhed. Den indeholder dine danse, programmer, brugerdefinerede felter, dialekter, temaer og indstillinger.';
 
   @override
   String get backupExportAction => 'Eksportér';
@@ -4031,11 +4028,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get backupRestoreDialogBody =>
-      'Gendannelse erstatter alt, hvad der er i appen nu (dine danse, programmer, dialekter, temaer og indstillinger), med sikkerhedskopiens indhold. Det kan ikke fortrydes.';
+      'Gendannelse erstatter alt, hvad der er i appen nu (din samling, dine programmer, dialekter, temaer og indstillinger), med sikkerhedskopiens indhold. Det kan ikke fortrydes.';
 
   @override
   String get backupRestoreDialogSyncNote =>
-      'Denne enhed er forbundet til enhedssynkronisering. Alt, hvad enhedssynkronisering overfører, og som er ændret efter denne sikkerhedskopi blev lavet på en enhed, du synkroniserer med, kommer tilbage fra den enhed ved næste synkronisering – også ændringer foretaget her og allerede synkroniseret. Alt andet får sikkerhedskopiens version.';
+      'Denne enhed er forbundet til Enhedssynkronisering. Alt, hvad Enhedssynkronisering overfører, og som er ændret på en af de enheder, du synkroniserer med, efter at denne sikkerhedskopi blev lavet, kommer tilbage fra den enhed ved næste synkronisering – også ændringer, der er foretaget her og allerede synkroniseret. Alt andet får sikkerhedskopiens version.';
 
   @override
   String get backupChooseFileAction => 'Vælg fil…';
@@ -4082,7 +4079,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String backupFileTooLarge(String sizeMb, String limitMb) {
-    return 'Filen er for stor til at være en Caller’s Compendium-sikkerhedskopi ($sizeMb MB; grænse $limitMb MB). Dine data er uændrede.';
+    return 'Filen er for stor til at være en Caller\'s Compendium-sikkerhedskopi ($sizeMb MB; grænse $limitMb MB). Dine data er uændrede.';
   }
 
   @override
@@ -4112,7 +4109,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get diagnosticsScrubbedExportUnavailable =>
-      'Kunne ikke forberede en sikker (renset) eksport, så intet blev gemt. Prøv igen, eller brug fuld detalje bevidst.';
+      'Kunne ikke forberede en sikker (renset) eksport, så intet blev gemt. Prøv igen, eller brug bevidst fulde detaljer.';
 
   @override
   String get diagnosticsLogExported => 'Diagnostiklog eksporteret.';
@@ -4122,11 +4119,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get diagnosticsExportFailed =>
-      'Kunne ikke eksportere diagnostiklogget. Prøv igen.';
+      'Kunne ikke eksportere diagnostikloggen. Prøv igen.';
 
   @override
   String get diagnosticsClearFailed =>
-      'Kunne ikke rydde diagnostiklogget. Prøv igen.';
+      'Kunne ikke rydde diagnostikloggen. Prøv igen.';
 
   @override
   String get diagnosticsClearLogTitle => 'Ryd diagnostiklog?';
@@ -4146,7 +4143,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get diagnosticsIntro =>
-      'Når noget går galt, registrerer appen en teknisk note til en lokal log på denne enhed for at hjælpe med at diagnosticere problemet. Det sendes aldrig nogen steder – der er ingen telemetri. Du kan eksportere det for at vedhæfte til en fejlrapport eller rydde det til enhver tid.';
+      'Når noget går galt, registrerer appen en teknisk note i en lokal log på denne enhed for at hjælpe med at diagnosticere problemet. Den sendes aldrig nogen steder hen – der er ingen telemetri. Du kan eksportere den for at vedhæfte den til en fejlrapport eller rydde den til enhver tid.';
 
   @override
   String get diagnosticsRecentEntriesHeader => 'Seneste poster';
@@ -4162,7 +4159,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get diagnosticsEmptyTitle => 'Ingen fejl registreret';
 
   @override
-  String get diagnosticsEmptySubtitle => 'Intet er optaget på denne enhed.';
+  String get diagnosticsEmptySubtitle => 'Intet er registreret på denne enhed.';
 
   @override
   String get diagnosticsExportHeader => 'Eksportér';
@@ -4173,7 +4170,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get diagnosticsFullDetailSubtitle =>
-      'Fra som standard. Når fra fjerner eksporten dit indhold, filstier, e-mails og telefonnumre.';
+      'Fra som standard. Når den er slået fra, fjerner eksporten dit indhold, filstier, e-mailadresser og telefonnumre.';
 
   @override
   String get diagnosticsExportShareLogTitle => 'Eksportér / del log';
@@ -4184,7 +4181,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get diagnosticsExportShareScrubbedSubtitle =>
-      'Deler en renset kopi, der er sikker at vedhæfte til en fejlrapport.';
+      'Deler en renset kopi, som trygt kan vedhæftes en fejlrapport.';
 
   @override
   String get diagnosticsClearLogRowTitle => 'Ryd log';
@@ -4246,7 +4243,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get commonDelete => 'Slet';
 
   @override
-  String get commonDuplicate => 'Kopier';
+  String get commonDuplicate => 'Dupliker';
 
   @override
   String commonDuplicateTitleSuffix(String title) {
@@ -4326,8 +4323,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get commonFormationDupleImproper => 'Improper';
 
   @override
-  String get commonFormationProgressedImproper =>
-      'Improper, allerede progresseret';
+  String get commonFormationProgressedImproper => 'Progresseret improper';
 
   @override
   String get commonFormationReverseProgressionImproper =>
@@ -4380,7 +4376,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String commonFormationWithDetail(String shape, String detail) {
-    return '$shape — $detail';
+    return '$shape – $detail';
   }
 
   @override
@@ -4541,7 +4537,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importGapMessage =>
-      'Kunne ikke genkende dette kald – beholdt præcis som skrevet som en ukendt figur.';
+      'Kunne ikke genkende dette call – beholdt præcis som skrevet som en ukendt figur.';
 
   @override
   String get importGapDialogTitle => 'Ukendt figur';
@@ -4587,7 +4583,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get collectionSortRecentlyAdded => 'For nylig tilføjet';
 
   @override
-  String get collectionSortLastCalled => 'Sidst kaldt';
+  String get collectionSortLastCalled => 'Sidst callet';
 
   @override
   String get collectionSortAscendingTooltip => 'Stigende (tryk for faldende)';
@@ -4705,12 +4701,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String collectionDuplicatedSnack(String title) {
-    return 'Kopieret som „$title“.';
+    return 'Duplikeret som „$title“.';
   }
 
   @override
   String get collectionEmptyBody =>
-      'Tilføj eller importér en dans for at komme i gang – eller aktiver onlinesøgning i indstillinger.';
+      'Tilføj eller importér en dans for at komme i gang – eller slå Onlinesøgning til ovenfor for at importere fra en onlinekilde.';
 
   @override
   String get collectionEmptyTitle => 'Din samling er tom';
@@ -4768,7 +4764,7 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '+$count mere',
+      other: '+$count flere',
     );
     return '$_temp0';
   }
@@ -4778,8 +4774,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count mere vises ikke. Vis dem',
-      one: '1 mere vises ikke. Vis den',
+      other: '$count flere vises ikke. Vis dem',
+      one: '1 mere vises ikke. Vis det',
     );
     return '$_temp0';
   }
@@ -4906,8 +4902,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Fjernede tags fra $count danse',
-      one: 'Fjernede tags fra 1 dans',
+      other: 'Tags fjernet fra $count danse',
+      one: 'Tags fjernet fra 1 dans',
     );
     return '$_temp0';
   }
@@ -4928,8 +4924,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ryddede niveau på $count danse',
-      one: 'Ryddede niveau på 1 dans',
+      other: 'Niveau ryddet på $count danse',
+      one: 'Niveau ryddet på 1 dans',
     );
     return '$_temp0';
   }
@@ -4968,8 +4964,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ryddede vurdering på $count danse',
-      one: 'Ryddede vurdering på 1 dans',
+      other: 'Vurdering ryddet på $count danse',
+      one: 'Vurdering ryddet på 1 dans',
     );
     return '$_temp0';
   }
@@ -4990,8 +4986,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Tilføjede melodier til $count danse',
-      one: 'Tilføjede melodier til 1 dans',
+      other: 'Melodier tilføjet til $count danse',
+      one: 'Melodier tilføjet til 1 dans',
     );
     return '$_temp0';
   }
@@ -5001,8 +4997,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ryddede melodier fra $count danse',
-      one: 'Ryddede melodier fra 1 dans',
+      other: 'Melodier ryddet fra $count danse',
+      one: 'Melodier ryddet fra 1 dans',
     );
     return '$_temp0';
   }
@@ -5012,8 +5008,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Opdaterede felt på $count danse',
-      one: 'Opdaterede felt på 1 dans',
+      other: 'Felt opdateret på $count danse',
+      one: 'Felt opdateret på 1 dans',
     );
     return '$_temp0';
   }
@@ -5023,8 +5019,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ryddede felt på $count danse',
-      one: 'Ryddede felt på 1 dans',
+      other: 'Felt ryddet på $count danse',
+      one: 'Felt ryddet på 1 dans',
     );
     return '$_temp0';
   }
@@ -5034,8 +5030,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Slettede $count danse',
-      one: 'Slettede 1 dans',
+      other: '$count danse slettet',
+      one: '1 dans slettet',
     );
     return '$_temp0';
   }
@@ -5045,8 +5041,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Slettede $count danse. Gendan dem fra For nylig slettet.',
-      one: 'Slettede 1 dans. Gendan den fra For nylig slettet.',
+      other: '$count danse slettet. Gendan dem fra For nylig slettet.',
+      one: '1 dans slettet. Gendan den fra For nylig slettet.',
     );
     return '$_temp0';
   }
@@ -5099,17 +5095,17 @@ class AppLocalizationsDa extends AppLocalizations {
   String get collectionFacetStatus => 'Status';
 
   @override
-  String get collectionFacetCallStatus => 'Opkaldshistorik';
+  String get collectionFacetCallStatus => 'Callinghistorik';
 
   @override
-  String get collectionFacetCalled => 'Kaldt';
+  String get collectionFacetCalled => 'Callet';
 
   @override
-  String get collectionFacetNotCalled => 'Ikke kaldt';
+  String get collectionFacetNotCalled => 'Ikke callet';
 
   @override
   String get collectionFacetHistoryInert =>
-      'Gælder sammen med Kaldt eller Ikke kaldt';
+      'Gælder sammen med Callet eller Ikke callet';
 
   @override
   String get collectionFacetVenue => 'På spillested';
@@ -5147,7 +5143,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get collectionFacetWithinAnyTime => 'Når som helst';
 
   @override
-  String get collectionFacetWithinNever => 'Aldrig kaldt';
+  String get collectionFacetWithinNever => 'Aldrig callet';
 
   @override
   String collectionFacetWithinMonths(int count) {
@@ -5430,10 +5426,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get collectionQueryGroupFigures => 'Gruppér figurer';
 
   @override
-  String get collectionQueryFigureGroupMatch => 'Figurgruppes match';
+  String get collectionQueryFigureGroupMatch => 'Match for figurgruppe';
 
   @override
-  String get collectionQueryOfTheseFigures => 'af disse figurer';
+  String get collectionQueryOfTheseFigures => 'disse figurer';
 
   @override
   String get collectionQuerySingleFigure => 'Enkelt figur';
@@ -5695,7 +5691,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorSequenceSpanEmptyHelp =>
-      'Lad feltet være tomt for at lægge trinnenes takter sammen, eller angiv takterne for hele sekvensen, som i “A, B og C i takt 1–4”.';
+      'Lad feltet være tomt for at lægge trinnenes takter sammen, eller angiv takterne for hele sekvensen, som i „A, B og C i takt 1–4“.';
 
   @override
   String get danceEditorSequenceSpanHelp =>
@@ -5716,7 +5712,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorSequenceSpanBeatsEmptyHelp =>
-      'Lad feltet være tomt for at lægge trinnenes slag sammen, eller angiv slagene for hele sekvensen, som i “forward again and swing (8)”.';
+      'Lad feltet være tomt for at lægge trinnenes slag sammen, eller angiv slagene for hele sekvensen, som i „forward again and swing (8)“.';
 
   @override
   String get danceEditorSequenceSpanBeatsHelp =>
@@ -5754,7 +5750,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditFab => 'Rediger';
 
   @override
-  String get danceDuplicateTooltip => 'Kopier dans';
+  String get danceDuplicateTooltip => 'Dupliker dans';
 
   @override
   String get danceDeleteTooltip => 'Slet dans';
@@ -5786,7 +5782,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceSectionFigures => 'Figurer';
 
   @override
-  String get danceSectionCallingNotes => 'Kaldsnoter';
+  String get danceSectionCallingNotes => 'Callingnoter';
 
   @override
   String get danceSectionWalkthrough => 'Gennemgang';
@@ -5817,7 +5813,7 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '+$count mere',
+      other: '+$count flere',
     );
     return '$_temp0';
   }
@@ -5827,7 +5823,7 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Vis $count mere for $title: $hidden',
+      other: 'Vis $count flere for $title: $hidden',
       one: 'Vis 1 mere for $title: $hidden',
     );
     return '$_temp0';
@@ -5856,13 +5852,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceMissingRelated => '(manglende dans)';
 
   @override
-  String get danceSectionPublishedSources => 'Publicerede kilder';
+  String get danceSectionPublishedSources => 'Udgivne kilder';
 
   @override
   String get danceSectionCustomFields => 'Brugerdefinerede felter';
 
   @override
-  String get danceSectionCallingHistory => 'Kaldshistorik';
+  String get danceSectionCallingHistory => 'Callinghistorik';
 
   @override
   String callingHistoryEventDate(String date) {
@@ -5880,10 +5876,10 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get callingHistoryAbout => 'Om kaldshistorik';
+  String get callingHistoryAbout => 'Om callinghistorik';
 
   @override
-  String get callingHistorySettings => 'Indstillinger for kaldshistorik';
+  String get callingHistorySettings => 'Indstillinger for callinghistorik';
 
   @override
   String get callingHistoryCountMeaning =>
@@ -5895,15 +5891,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get callingHistoryRequireMarksHelp =>
-      'For kun at tælle markerede slots skal du slå Kræv \"markeret som fremført\" til kaldshistorik til. Det ændrer, hvad der medregnes; det tilføjer eller fjerner ikke markeringer.';
+      'For kun at tælle markerede slots skal du slå Kræv „markér som fremført“ for callinghistorik til. Det ændrer, hvad der medregnes; det tilføjer eller fjerner ikke markeringer.';
 
   @override
   String get callingHistoryRequireMarksOnHelp =>
-      'Kræv \"markeret som fremført\" til kaldshistorik er slået til, så kun markerede slots tæller. Det ændrer, hvad der medregnes; det tilføjer eller fjerner ikke markeringer.';
+      'Kræv „markér som fremført“ for callinghistorik er slået til, så kun markerede slots tæller. Det ændrer, hvad der medregnes; det tilføjer eller fjerner ikke markeringer.';
 
   @override
   String get callingHistoryPrimaryRule =>
-      'Primære slots tæller uden en fremførelsesmarkering; alternativer tæller kun, når de er markeret.';
+      'Primære slots tæller uden en fremført-markering; alternativer tæller kun, når de er markeret.';
 
   @override
   String get callingHistoryMarkedRule =>
@@ -5926,7 +5922,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get callingHistoryConfiguredCaller =>
-      'Caller-afgrænsningen følger indstillingerne for kaldshistorik.';
+      'Caller-afgrænsningen følger indstillingerne for callinghistorik.';
 
   @override
   String callingHistoryPolicy(
@@ -5939,7 +5935,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String callingHistoryBadgeExplanation(String countLabel, String policy) {
-    return '$countLabel. $policy Se Om kaldshistorik i dansens detaljevisning.';
+    return '$countLabel. $policy Se Om callinghistorik i dansens detaljevisning.';
   }
 
   @override
@@ -5952,24 +5948,24 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'I $count programmer, men ingen af dem tæller med dine indstillinger for kaldshistorik.',
+          'I $count programmer, men ingen af dem tæller med dine indstillinger for callinghistorik.',
       one:
-          'I 1 program, men det tæller ikke med dine indstillinger for kaldshistorik.',
+          'I 1 program, men det tæller ikke med dine indstillinger for callinghistorik.',
     );
-    return '$_temp0 Om kaldshistorik forklarer hvorfor.';
+    return '$_temp0 Om callinghistorik forklarer hvorfor.';
   }
 
   @override
   String get danceCallingHistoryError =>
-      'Kunne ikke indlæse calling-historikken. Intet blev ændret. Prøv igen.';
+      'Kunne ikke indlæse callinghistorikken. Intet blev ændret. Prøv igen.';
 
   @override
   String danceVenueCallCount(int count, String venue) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Kaldt $count gange på $venue',
-      one: 'Kaldt 1 gang på $venue',
+      other: 'Callet $count gange på $venue',
+      one: 'Callet 1 gang på $venue',
     );
     return '$_temp0';
   }
@@ -5982,7 +5978,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceRoleTermsOverrideNote =>
-      'Vist med larks og robins: forfatteren har bedt om, at denne dans kun nogensinde kaldes med de rollebetegnelser, så din dialekts rollebetegnelser bruges ikke her.';
+      'Vist med larks og robins: forfatteren har bedt om, at denne dans udelukkende calles med disse rolletermer, så din dialekts rolletermer bruges ikke her.';
 
   @override
   String danceProvenanceVia(String source) {
@@ -5990,7 +5986,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get danceProvenanceSourceManual => 'manuel indlæsning';
+  String get danceProvenanceSourceManual => 'manuel indtastning';
 
   @override
   String get danceProvenanceSourceJson => 'JSON-import';
@@ -6019,8 +6015,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Kaldt $count gange i første halvdel',
-      one: 'Kaldt 1 gang i første halvdel',
+      other: 'Callet $count gange i første halvdel',
+      one: 'Callet 1 gang i første halvdel',
     );
     return '$_temp0';
   }
@@ -6155,12 +6151,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String programsAddToProgramPerformedGroup(int count) {
-    return 'Gennemført ($count)';
+    return 'Fremført ($count)';
   }
 
   @override
   String programsAddedToProgramSnack(String danceTitle, String programTitle) {
-    return 'Tilføjede „$danceTitle“ til $programTitle.';
+    return '„$danceTitle“ tilføjet til $programTitle.';
   }
 
   @override
@@ -6168,7 +6164,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String programsCreatedProgramSnack(String programTitle, String danceTitle) {
-    return 'Oprettede „$programTitle“ med „$danceTitle“.';
+    return '„$programTitle“ oprettet med „$danceTitle“.';
   }
 
   @override
@@ -6202,34 +6198,34 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String programsAddedDanceSnack(String title) {
-    return 'Tilføjede „$title“.';
+    return '„$title“ tilføjet.';
   }
 
   @override
   String programsAddedDanceAnnounce(String title) {
-    return 'Tilføjede $title til program.';
+    return '$title tilføjet til programmet.';
   }
 
   @override
-  String get programsAddedNoteAnnounce => 'Tilføjede note til program.';
+  String get programsAddedNoteAnnounce => 'Note tilføjet til programmet.';
 
   @override
-  String get programsAddedBreakAnnounce => 'Tilføjede pause til program.';
+  String get programsAddedBreakAnnounce => 'Pause tilføjet til programmet.';
 
   @override
-  String get programsMarkedAllPerformed => 'Markerede alle danse som fremført.';
+  String get programsMarkedAllPerformed => 'Alle danse markeret som fremført.';
 
   @override
   String get programsMarkedAllPerformedExceptAlternates =>
-      'Markerede alle danse som fremført undtagen alternativer. Markér selv et alternativ, hvis du kaldte det.';
+      'Alle danse undtagen alternativer markeret som fremført. Markér selv et alternativ, hvis du callede det.';
 
   @override
   String get programsMarkedAllPerformedSetStatus =>
-      'Markerede alle danse som fremført og satte status til Fremført.';
+      'Alle danse markeret som fremført, og status sat til Fremført.';
 
   @override
   String get programsMarkedAllPerformedExceptAlternatesSetStatus =>
-      'Markerede alle danse som fremført undtagen alternativer og satte status til Fremført. Markér selv et alternativ, hvis du kaldte det.';
+      'Alle danse undtagen alternativer markeret som fremført, og status sat til Fremført. Markér selv et alternativ, hvis du callede det.';
 
   @override
   String programsSavedSnack(String title) {
@@ -6250,7 +6246,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String programsDuplicatedSnack(String title) {
-    return 'Kopieret som „$title“.';
+    return 'Duplikeret som „$title“.';
   }
 
   @override
@@ -6401,7 +6397,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get programsTitleLabel => 'Titel';
 
   @override
-  String get programsTitleHint => 'f.eks. Fredagsaften contra';
+  String get programsTitleHint => 'f.eks. Contra fredag aften';
 
   @override
   String get programsTitleRequired => 'En titel er påkrævet.';
@@ -6485,7 +6481,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String programsVenueLinkedHint(String venueName) {
-    return 'Også knyttet til gemt spillested: $venueName. Aktiver genanvendelige spillesteder i indstillinger for at se eller ændre.';
+    return 'Også knyttet til gemt spillested: $venueName. Slå genanvendelige spillesteder til i Indstillinger for at se eller ændre det.';
   }
 
   @override
@@ -6493,7 +6489,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String programsVenueLegacyTextHint(String venueText) {
-    return 'Tidligere indtastet spillested: „$venueText“. Knyt et gemt spillested nedenfor for at bruge genanvendelige detaljer.';
+    return 'Tidligere indtastet spillested: „$venueText“. Knyt et gemt spillested nedenfor for at bruge genanvendelige detaljer – dit indtastede spillested bevares.';
   }
 
   @override
@@ -6532,15 +6528,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programsAutoSavePausedNoTitle =>
-      'Automatisk gem er sat på pause: giv programmet en titel.';
+      'Automatisk lagring er sat på pause: giv programmet en titel.';
 
   @override
   String get programsAutoSavePausedPay =>
-      'Automatisk gem er sat på pause: ret honorarbeløbet.';
+      'Automatisk lagring er sat på pause: ret honorarbeløbet.';
 
   @override
   String get programsAutoSavePausedInvalid =>
-      'Automatisk gem er sat på pause: ændringerne kan ikke gemmes endnu.';
+      'Automatisk lagring er sat på pause: ændringerne kan ikke gemmes endnu.';
 
   @override
   String get programsStatusFieldLabel => 'Status';
@@ -6593,7 +6589,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get programsFreeTextLabel => 'Tekst';
 
   @override
-  String get programsFreeTextHint => 'f.eks. Pause, vals, bekendtgørelse';
+  String get programsFreeTextHint => 'f.eks. Pause, vals, meddelelse';
 
   @override
   String get commonAdd => 'Tilføj';
@@ -6652,7 +6648,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programsPerformDisabledTooltip =>
-      'Tilføj mindst én slot for at fremføre dette program';
+      'Tilføj mindst ét slot for at fremføre dette program';
 
   @override
   String programsSummaryBand(String band) {
@@ -6987,12 +6983,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String programsCreatedDanceFromNoteAnnounce(String title) {
-    return 'Oprettede $title og knyttede dette slot til den.';
+    return '$title oprettet, og dette slot knyttet til den.';
   }
 
   @override
   String get programsSlotTextRequiredError =>
-      'Indtast noget tekst til denne slot.';
+      'Indtast noget tekst til dette slot.';
 
   @override
   String get programsWholeNumberError => 'Indtast et heltal ≥ 0.';
@@ -7018,10 +7014,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get programsEditNoteTitle => 'Rediger note';
 
   @override
-  String get programsCallerNoteLabel => 'Caller-note (valgfrit)';
+  String get programsCallerNoteLabel => 'Callernote (valgfrit)';
 
   @override
-  String get programsCallerNoteHint => 'f.eks. lær hey\'et først';
+  String get programsCallerNoteHint => 'f.eks. undervis i hey\'et først';
 
   @override
   String get programsGuestCallerLabel => 'Gæstecaller (valgfrit)';
@@ -7088,7 +7084,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get programsMatrixShowAlternatesSemantic => 'Vis alternative rækker';
 
   @override
-  String get programsMatrixShowPhrasesSemantic => 'Vis fraseetiketter';
+  String get programsMatrixShowPhrasesSemantic => 'Vis frasebetegnelser';
 
   @override
   String get programsMatrixHidePhrasesSemantic => 'Vis tilstedeværelsesglyffer';
@@ -7213,7 +7209,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programsMatrixRepeatedMovesSubtitle =>
-      'Bevægelser delt på tværs af to eller flere danse, mest-gentagne først.';
+      'Bevægelser delt på tværs af to eller flere danse, de mest gentagne først.';
 
   @override
   String get programsMatrixNoRepeatsNote =>
@@ -7268,7 +7264,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get performExitBody =>
-      'Forlad Fremfør? Din placering og det kørende ur bevares, så du kan genoptage når som helst.';
+      'Forlad Fremfør? Din placering og det kørende ur bevares, så du kan fortsætte, hvor du slap.';
 
   @override
   String get performDanceExitBody =>
@@ -7308,25 +7304,25 @@ class AppLocalizationsDa extends AppLocalizations {
       'Bliv ved med at trykke for at forfine · Nulstil for at starte forfra';
 
   @override
-  String get performTapTwiceHint => 'Tryk mindst to gange i takt med takten';
+  String get performTapTwiceHint => 'Tryk mindst to gange i takt med musikken';
 
   @override
   String get performResetTempo => 'Nulstil';
 
   @override
-  String get performUntitledSlot => 'Unavngiven slot';
+  String get performUntitledSlot => 'Unavngivet slot';
 
   @override
   String performMarkedPerformedAnnounce(String label) {
-    return 'Markerede $label som fremført';
+    return '$label markeret som fremført';
   }
 
   @override
-  String get performClearedPerformedAnnounce => 'Ryddede fremført-markering';
+  String get performClearedPerformedAnnounce => 'Fremført-markering ryddet';
 
   @override
   String performMovedToPosition(String label, int position) {
-    return 'Flyttede $label til position $position';
+    return '$label flyttet til position $position';
   }
 
   @override
@@ -7334,11 +7330,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String performInsertedAnnounce(String title) {
-    return 'Indsatte $title';
+    return '$title indsat';
   }
 
   @override
-  String get performAddedNoteAnnounce => 'Tilføjede note';
+  String get performAddedNoteAnnounce => 'Note tilføjet';
 
   @override
   String get performInsertADance => 'Indsæt en dans';
@@ -7369,7 +7365,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get performAdHocNoteLabel => 'Ad-hoc-note / pause';
 
   @override
-  String get performAdHocNoteHint => 'f.eks. Vals, bekendtgørelser';
+  String get performAdHocNoteHint => 'f.eks. Vals, meddelelser';
 
   @override
   String get performAddNote => 'Tilføj note';
@@ -7426,7 +7422,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String performResumeSlotChanged(int slot) {
-    return 'Slot $slot er ændret, siden du gik, så dens timer er startet forfra. Programuret bevares.';
+    return 'Slot $slot er ændret, siden du gik, så dets timer er startet forfra. Programuret bevares.';
   }
 
   @override
@@ -7446,7 +7442,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get performAdjustmentUndone => 'Justering fortrudt.';
+  String get performAdjustmentUndone => 'Justering fortrudt';
 
   @override
   String get performUndoNoLongerAvailable =>
@@ -7507,7 +7503,7 @@ class AppLocalizationsDa extends AppLocalizations {
     );
     String _temp1 = intl.Intl.selectLogic(hasPlanned, {
       'yes':
-          ', planlagt $_temp0: $walkthrough minutters gennemgang og $dance minutters dans',
+          ', planlagt $_temp0: $walkthrough til gennemgang og $dance til dans',
       'other': '',
     });
     String _temp2 = intl.Intl.selectLogic(direction, {
@@ -7549,10 +7545,10 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get performDanceStartUnused => 'Gennemgang færdig — start dansen';
+  String get performDanceStartUnused => 'Gennemgang færdig – start dansen';
 
   @override
-  String get performDanceStartUsed => 'Dans startet — tryk for at fortryde';
+  String get performDanceStartUsed => 'Dans startet – tryk for at fortryde';
 
   @override
   String get performDanceStartCaption => 'Kun timing';
@@ -7578,10 +7574,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get performOverSuffix => ' over';
 
   @override
-  String get performSlotCallerNote => 'Caller-note';
+  String get performSlotCallerNote => 'Callernote';
 
   @override
-  String get performCallingNotes => 'Kaldsnoter';
+  String get performCallingNotes => 'Callingnoter';
 
   @override
   String get performWalkthrough => 'Gennemgang';
@@ -7615,7 +7611,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get performMoreActions => 'Flere handlinger';
 
   @override
-  String get performAutoSizeMenuLabel => 'Auto-størrelse tekst til skærm';
+  String get performAutoSizeMenuLabel => 'Tilpas tekst til skærmen automatisk';
 
   @override
   String get performAutoSizeOnTooltip =>
@@ -7773,7 +7769,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String exportJsonSaved(String fileName) {
-    return '\"$fileName\" gemt.';
+    return '„$fileName“ gemt.';
   }
 
   @override
@@ -7781,7 +7777,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String exportJsonSavedTo(String fileName, String destination) {
-    return '\"$fileName\" gemt i $destination.';
+    return '„$fileName“ gemt i $destination.';
   }
 
   @override
@@ -7844,7 +7840,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get exportLabelFigures => 'Figurer';
 
   @override
-  String get exportLabelCallingNotes => 'Kaldsnoter';
+  String get exportLabelCallingNotes => 'Callingnoter';
 
   @override
   String get exportLabelWalkthrough => 'Gennemgang';
@@ -7964,7 +7960,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get exportMatrixEmptyState =>
-      'Ingen strukturerede figurer endnu — matrixen udfyldes automatisk, efterhånden som programmets danse får strukturerede figurer.';
+      'Ingen strukturerede figurer endnu – matrixen udfyldes automatisk, efterhånden som programmets danse får strukturerede figurer.';
 
   @override
   String get exportMatrixLegendDebut => 'Introduceret her';
@@ -8001,7 +7997,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get exportVenueContactBody =>
-      'Dette er personlige kontaktoplysninger for spillestedet. De udelades fra denne eksport, medmindre du bekræfter nedenfor.';
+      'Dette er personlige kontaktoplysninger for spillestedet. De udelades fra denne eksport, medmindre du vælger at tage dem med.';
 
   @override
   String get exportVenueContact1Name => 'Kontaktperson 1 navn';
@@ -8030,7 +8026,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String onlineSearchFieldLabel(String source) {
-    return 'Søg $source';
+    return 'Søg i $source';
   }
 
   @override
@@ -8074,22 +8070,22 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String onlineSearchHintByPhrase(String source) {
-    return 'Skriv en titel eller forfatter, eller tilføj figurer efter frase for at søge $source.';
+    return 'Skriv en titel eller forfatter, eller tilføj figurer efter frase for at søge i $source.';
   }
 
   @override
   String onlineSearchHintTitle(String source) {
-    return 'Skriv en titel eller forfatter for at søge $source.';
+    return 'Skriv en titel eller forfatter for at søge i $source.';
   }
 
   @override
   String collectionOnlineSearchHintByPhrase(String source) {
-    return 'Skriv en titel, forfatter eller figur, eller tilføj figurer efter frase for at søge $source.';
+    return 'Skriv en titel, forfatter eller figur, eller tilføj figurer efter frase for at søge i $source.';
   }
 
   @override
   String collectionOnlineSearchHintTitle(String source) {
-    return 'Skriv en titel, forfatter eller figur for at søge $source.';
+    return 'Skriv en titel, forfatter eller figur for at søge i $source.';
   }
 
   @override
@@ -8112,12 +8108,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String onlineImportCreated(String title) {
-    return 'Importerede „$title“.';
+    return '„$title“ importeret.';
   }
 
   @override
   String onlineImportUpdated(String title) {
-    return 'Opdaterede „$title“ med onlineversionen.';
+    return '„$title“ opdateret med onlineversionen.';
   }
 
   @override
@@ -8141,11 +8137,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get onlineImportVariationDialogActionLink =>
-      'Samme dans (opdatér eksisterende)';
+      'Samme dans (opdater eksisterende)';
 
   @override
   String onlineImportVariationDialogLinkWarning(String existingTitle) {
-    return 'Din version af „$existingTitle“ erstattes af onlineposten — inklusive dens titel, figurer, noter og tags. Den beholder din vurdering, dine brugerdefinerede felter, sin plads i dine programmer og sin kaldshistorik.';
+    return 'Din version af „$existingTitle“ erstattes af onlineposten – inklusive dens titel, figurer, noter og tags. Den beholder din vurdering, dine brugerdefinerede felter, sin plads i dine programmer og sin callinghistorik.';
   }
 
   @override
@@ -8177,7 +8173,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get onlineImportPossibleMatchDialogLinkWarning =>
-      'Den dans, du vælger, erstattes af onlineposten — inklusive dens titel, figurer, noter og tags. Den beholder din vurdering, dine brugerdefinerede felter, sin plads i dine programmer og sin kaldshistorik.';
+      'Den dans, du vælger, erstattes af onlineposten – inklusive dens titel, figurer, noter og tags. Den beholder din vurdering, dine brugerdefinerede felter, sin plads i dine programmer og sin callinghistorik.';
 
   @override
   String get importFigurelessCannotReplace =>
@@ -8258,7 +8254,7 @@ class AppLocalizationsDa extends AppLocalizations {
       other: '$notes noter',
       one: '1 note',
     );
-    return 'Importerede „$title“ – $_temp0 ($linked tilknyttet, $_temp1).';
+    return '„$title“ importeret – $_temp0 ($linked tilknyttet, $_temp1).';
   }
 
   @override
@@ -8283,7 +8279,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get importContraDbFetch => 'Hent program';
 
   @override
-  String get importContraDbSearchLabel => 'Søg ContraDB-programmer';
+  String get importContraDbSearchLabel => 'Søg i ContraDB-programmer';
 
   @override
   String get importContraDbSearchHint => 'Skriv en del af et programnavn';
@@ -8294,7 +8290,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importContraDbSearchPrompt =>
-      'Skriv en del af et programnavn for at søge ContraDB.';
+      'Skriv en del af et programnavn for at søge i ContraDB.';
 
   @override
   String get importContraDbNoMatches => 'Ingen matchende programmer.';
@@ -8329,7 +8325,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importContraDbPastePrompt =>
-      'Indsæt en ContraDB-program-URL ovenfor og tryk \"Hent program\".';
+      'Indsæt en ContraDB-program-URL ovenfor, og tryk på „Hent program“.';
 
   @override
   String get importContraDbEmptyProgram =>
@@ -8416,7 +8412,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get importResolving => 'Søger…';
 
   @override
-  String get importResolveOnline => 'Opløs umatchede online';
+  String get importResolveOnline => 'Slå umatchede op online';
 
   @override
   String get importPlaintextImportedOnline => 'Importeret online';
@@ -8452,7 +8448,7 @@ class AppLocalizationsDa extends AppLocalizations {
       other: '$remaining titler gemt som noter',
       one: '$remaining titel gemt som note',
     );
-    return 'Ingen sikre onlinematch fundet — $_temp0.';
+    return 'Ingen sikre onlinematch fundet – $_temp0.';
   }
 
   @override
@@ -8470,7 +8466,7 @@ class AppLocalizationsDa extends AppLocalizations {
       one: '; $remaining stadig en note.',
       zero: '.',
     );
-    return 'Koblede $_temp0 online$_temp1';
+    return '$_temp0 knyttet online$_temp1';
   }
 
   @override
@@ -8478,8 +8474,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       linked,
       locale: localeName,
-      other: ' – $linked titler koblet online.',
-      one: ' – $linked titel koblet online.',
+      other: ' – $linked titler knyttet online.',
+      one: ' – $linked titel knyttet online.',
       zero: '.',
     );
     return 'Opslaget af titler blev stoppet efter en forbindelsesfejl$_temp0 Prøv resten igen, når du er online.';
@@ -8490,8 +8486,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       linked,
       locale: localeName,
-      other: ' – $linked titler koblet online.',
-      one: ' – $linked titel koblet online.',
+      other: ' – $linked titler knyttet online.',
+      one: ' – $linked titel knyttet online.',
       zero: '.',
     );
     return 'Opslaget af titler blev stoppet$_temp0';
@@ -8575,7 +8571,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get fileDialogTypeCompendiumShare => 'Compendium-delefil';
 
   @override
-  String get fileDialogTypeCompanionUsr => 'Caller’s Companion .USR';
+  String get fileDialogTypeCompanionUsr => 'Caller\'s Companion .USR';
 
   @override
   String get fileDialogTypeDanceOrganiser => 'Dance Organiser-database';
@@ -8584,7 +8580,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get fileDialogTypeDiagnosticsLog => 'Diagnostiklog';
 
   @override
-  String get fileDialogTypeMacosUpdate => 'Caller’s Compendium-opdatering';
+  String get fileDialogTypeMacosUpdate => 'Caller\'s Compendium-opdatering';
 
   @override
   String get fileDialogTypeImages => 'Billeder';
@@ -8607,7 +8603,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importReviewTitleListSubtitle =>
-      'Indsæt én danstitel pr. linje. Alle titler vises til gennemsyn — dem du allerede har, vises, men importeres aldrig igen, og intet føjes til din samling, før du bekræfter.';
+      'Indsæt én dansetitel pr. linje. Alle titler vises til gennemsyn – dem du allerede har, vises, men importeres aldrig igen, og intet føjes til din samling, før du bekræfter.';
 
   @override
   String get importReviewPasteTitles => 'Danstitler, én pr. linje';
@@ -8670,12 +8666,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String importReviewProgramAmbiguousLine(String title) {
-    return '\"$title\" — vælg én, eller behold som note';
+    return '„$title“ – vælg én, eller behold som note';
   }
 
   @override
   String importReviewAmbiguousGroup(String title) {
-    return '\"$title\" — vælg én, eller lad den være sprunget over';
+    return '„$title“ – vælg én, eller lad den være sprunget over';
   }
 
   @override
@@ -8757,7 +8753,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importTitleListReasonNoExactMatch =>
-      'Kun lignende match — intet med præcis denne titel.';
+      'Kun lignende match – intet med præcis denne titel.';
 
   @override
   String get importTitleListReasonMultipleExactMatches =>
@@ -8777,11 +8773,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importTitleListReasonLineTooLong =>
-      'For lang til at være en danstitel, så der blev ikke søgt.';
+      'For lang til at være en dansetitel, så der blev ikke søgt.';
 
   @override
   String get importReviewTitleListNothingToImport =>
-      'Der er intet at importere her — alle titler er enten allerede i din samling eller kunne ikke findes.';
+      'Der er intet at importere her – alle titler er enten allerede i din samling eller kunne ikke findes.';
 
   @override
   String importReviewSummaryAlreadyOwned(int count) {
@@ -8811,7 +8807,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceLinkRefusedNewerVersion =>
-      'Denne dansekode er lavet af en nyere version af Caller’s Compendium. Opdater appen for at åbne den.';
+      'Denne dansekode er lavet af en nyere version af Caller\'s Compendium. Opdater appen for at åbne den.';
 
   @override
   String get danceLinkRefusedDamaged =>
@@ -8845,7 +8841,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importScanNoCamera =>
-      'Denne enhed har ingen kameraapp til at tage billedet. Vælg i stedet »Dansekode fra et billede…«.';
+      'Denne enhed har ingen kameraapp til at tage billedet. Vælg i stedet „Dansekode fra et billede…“.';
 
   @override
   String get importScanCameraOff =>
@@ -8853,7 +8849,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get archiveIntakeRejectedNotArchive =>
-      'Den fil er ikke en delefil fra Caller’s Compendium.';
+      'Den fil er ikke en delefil fra Caller\'s Compendium.';
 
   @override
   String get archiveIntakeRejectedNoContent =>
@@ -8865,7 +8861,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importErrorInsecureScheme =>
-      'Imports skal bruge en sikker https://-URL.';
+      'Import kræver en sikker https://-URL.';
 
   @override
   String get importErrorBlockedHost =>
@@ -8917,11 +8913,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importErrorCallersBoxEmptyInput =>
-      'Indtast en Caller\'s Box dans-URL eller id at importere fra.';
+      'Indtast en Caller\'s Box-dans-URL eller et id, der skal importeres fra.';
 
   @override
   String get importErrorCallersBoxInvalidUrl =>
-      'Det ligner ikke en Caller\'s Box dans-URL eller et numerisk id.';
+      'Det ligner ikke en Caller\'s Box-dans-URL eller et numerisk id.';
 
   @override
   String get importErrorCallersBoxMissingId =>
@@ -8933,7 +8929,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importErrorCallersBoxEmptySearch =>
-      'Indtast en titel eller frase-figurer for at søge The Caller\'s Box.';
+      'Indtast en titel eller figurer efter frase for at søge i The Caller\'s Box.';
 
   @override
   String importErrorSearchTimeout(int seconds) {
@@ -8980,19 +8976,19 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importErrorContraDbUnsupportedFigure =>
-      'ContraDB-figursøgninger bruger et komplet figurnavn, f.eks. \"box circulate\".';
+      'ContraDB-figursøgninger bruger et komplet bevægelsesnavn, f.eks. „box circulate“.';
 
   @override
   String get importErrorContraDbUnsupportedAdvanced =>
-      'ContraDB kan kun køre avancerede søgninger, der består af grupperne “Alle af”, “Nogen af” og “Ingen af” med “Har figur”- og “Sekvens (derefter)”-betingelser. Fjern tags, figursektioner, bevægelser uden præcis modsvarighed i ContraDB og andre betingelser for at søge i ContraDB.';
+      'ContraDB kan kun køre avancerede søgninger, der består af grupperne „Alle af“, „Nogen af“ og „Ingen af“ med „Har figur“- og „Sekvens (derefter)“-betingelser. Fjern tags, figursektioner, bevægelser uden præcis modsvarighed i ContraDB og andre betingelser for at søge i ContraDB.';
 
   @override
   String get importErrorContraDbEmptyDanceInput =>
-      'Indtast en ContraDB dans-URL eller id at importere fra.';
+      'Indtast en ContraDB-dans-URL eller et id, der skal importeres fra.';
 
   @override
   String get importErrorContraDbInvalidDanceUrl =>
-      'Det ligner ikke en ContraDB dans-URL eller et numerisk id.';
+      'Det ligner ikke en ContraDB-dans-URL eller et numerisk id.';
 
   @override
   String get importErrorContraDbMissingDanceId =>
@@ -9000,11 +8996,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importErrorContraDbEmptyProgramInput =>
-      'Indtast en ContraDB program-URL eller id at importere fra.';
+      'Indtast en ContraDB-program-URL eller et id, der skal importeres fra.';
 
   @override
   String get importErrorContraDbInvalidProgramUrl =>
-      'Det ligner ikke en ContraDB program-URL eller et numerisk id.';
+      'Det ligner ikke en ContraDB-program-URL eller et numerisk id.';
 
   @override
   String get importErrorContraDbMissingProgramId =>
@@ -9101,7 +9097,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importIssueArchiveCustomFieldKeyConflictGeneric =>
-      'Et eget felt i denne fil kunne ikke bruge sin nøgle, som allerede er i brug, så dets værdier lægges i et felt med en nummereret nøgle i stedet.';
+      'Et brugerdefineret felt i denne fil kunne ikke bruge sin nøgle, som allerede er i brug, så dets værdier lægges i et felt med en nummereret nøgle i stedet.';
 
   @override
   String get importIssueUsrFileTruncated =>
@@ -9125,7 +9121,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importIssueUsrRelatedRowsSkipped =>
-      'Nogle relaterede dansekoblinger i denne fil var ugyldige og blev sprunget over.';
+      'Nogle links til relaterede danse i denne fil var ugyldige og blev sprunget over.';
 
   @override
   String get importIssueUsrTermsSkipped =>
@@ -9141,24 +9137,24 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importIssueCsvValueKeptInNotes =>
-      'En værdi passede ikke i sit felt; den blev beholdt i Kaldsnoter.';
+      'En værdi passede ikke i sit felt; den blev beholdt i Callingnoter.';
 
   @override
   String importIssueCsvValueKeptInNotesColumn(int column) {
-    return 'Værdien i kolonne $column passede ikke i sit felt; den blev beholdt i Kaldsnoter.';
+    return 'Værdien i kolonne $column passede ikke i sit felt; den blev beholdt i Callingnoter.';
   }
 
   @override
   String get importIssueFormationUnclassified =>
-      'En formation kunne ikke genkendes; bevaret som detalje på “other”.';
+      'En formation kunne ikke genkendes; bevaret som detalje på „Anden“.';
 
   @override
   String get importIssuePhraseStructureUnreadable =>
-      'En frastruktur kunne ikke læses; en standardstruktur blev brugt.';
+      'En frasestruktur kunne ikke læses; en standardstruktur blev brugt.';
 
   @override
   String get importIssueProgressionUnmapped =>
-      'En progression blev ikke genkendt; registreret som “other”.';
+      'En progression blev ikke genkendt; registreret som „Andet“.';
 
   @override
   String get importIssueMetadataOnlyStub =>
@@ -9176,7 +9172,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importIssueMissingTitle =>
-      'Dansen havde ingen titel; en pladsholdertitel blev brugt. Redigér den, før du gemmer.';
+      'Dansen havde ingen titel; en pladsholdertitel blev brugt. Rediger den, før du gemmer.';
 
   @override
   String get importIssueProgramUnparsedDate =>
@@ -9184,7 +9180,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importIssueRatingOutOfRange =>
-      'En bedømmelse lå uden for skalaen 1–5; ikke bedømt.';
+      'En vurdering lå uden for skalaen 1–5; ikke vurderet.';
 
   @override
   String get importIssueUnmappedFormation =>
@@ -9196,12 +9192,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String importIssueNewLevel(String level) {
-    return 'Niveauet \"$level\" føjes til dine sværhedsgrader.';
+    return 'Niveauet „$level“ føjes til dine sværhedsgrader.';
   }
 
   @override
   String get importIssueUnmappedProgression =>
-      'En progression blev ikke genkendt; standard til enkelt.';
+      'En progression blev ikke genkendt; sat til enkelt som standard.';
 
   @override
   String get importIssueBarsMeterUnstated =>
@@ -9225,15 +9221,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importIssueDanceOrganiserProgrammeIncomplete =>
-      'Nogle arrangementers programmer var for lange til at blive læst helt; det, der blev læst, er bevaret.';
+      'Nogle begivenheders programmer var for lange til at blive læst helt; det, der blev læst, er bevaret.';
 
   @override
   String get importIssueDanceOrganiserEventsSkipped =>
-      'Filen har flere arrangementer, end der kan importeres på én gang; resten blev udeladt.';
+      'Filen har flere begivenheder, end der kan importeres på én gang; resten blev udeladt.';
 
   @override
   String get importIssueDanceOrganiserEventsUnreadable =>
-      'Arrangementerne i filen kunne ikke læses, så kun dens danse kan importeres.';
+      'Begivenhederne i filen kunne ikke læses, så kun dens danse kan importeres.';
 
   @override
   String importIssueUnparsedDate(String field) {
@@ -9250,7 +9246,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importIssueUnparsedRating =>
-      'En bedømmelse kunne ikke læses; ikke bedømt.';
+      'En vurdering kunne ikke læses; ikke vurderet.';
 
   @override
   String get importIssueFiguresUnreadable =>
@@ -9289,7 +9285,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importIssueRelatedDanceUnresolved =>
-      'Et relateret-dans-link pegede på en dans, der ikke blev importeret; linket blev sprunget over.';
+      'Et link til en relateret dans pegede på en dans, der ikke blev importeret; linket blev sprunget over.';
 
   @override
   String get importIssueDuplicateExternalIdInBatch =>
@@ -9322,7 +9318,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importRecordErrorNotContraDbDance =>
-      'Det er ikke en ContraDB-dans. Kontrollér, at du har kopieret en dansesiden fra ContraDB, og prøv igen.';
+      'Det er ikke en ContraDB-dans. Kontrollér, at du har kopieret en danseside fra ContraDB, og prøv igen.';
 
   @override
   String get importRecordErrorNotUsrDatabase =>
@@ -9413,22 +9409,22 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get importDanceOrganiserEventsTitle => 'Arrangementer';
+  String get importDanceOrganiserEventsTitle => 'Begivenheder';
 
   @override
   String importDanceOrganiserEventsImport(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Hent dens $count arrangementer som programmer',
-      one: 'Hent dens 1 arrangement som program',
+      other: 'Hent dens $count begivenheder som programmer',
+      one: 'Hent dens 1 begivenhed som program',
     );
     return '$_temp0';
   }
 
   @override
   String importDanceOrganiserEventsSummary(int performed, int drafts) {
-    return 'Allerede afholdt, markeret som udført: $performed. Endnu ikke afholdt, som kladder: $drafts.';
+    return 'Allerede afholdt, markeret som fremført: $performed. Endnu ikke afholdt, som kladder: $drafts.';
   }
 
   @override
@@ -9436,8 +9432,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count nye steder: $names',
-      one: 'Nyt sted: $names',
+      other: '$count nye spillesteder: $names',
+      one: 'Nyt spillested: $names',
     );
     return '$_temp0';
   }
@@ -9447,19 +9443,19 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count steder, du allerede har: $names',
-      one: 'Sted, du allerede har: $names',
+      other: '$count spillesteder, du allerede har: $names',
+      one: 'Spillested, du allerede har: $names',
     );
     return '$_temp0';
   }
 
   @override
   String get importDanceOrganiserVenuesAsText =>
-      'Steder som poster er slået fra, så hvert program beholder sit sted som tekst, og stedernes kontakter hentes ikke.';
+      'Spillestedsposter er slået fra, så hvert program beholder sit spillested som tekst, og spillestedernes kontakter hentes ikke.';
 
   @override
   String get importDanceOrganiserEventsNotes =>
-      'Noter om disse arrangementer og tids- eller honorartekst, der ikke kan læses som sådan, bliver programnoter, som synkroniseres til dine enheder og kan stå i programlister og filer, du deler.';
+      'Noter om disse begivenheder og tids- eller honorartekst, der ikke kan læses som sådan, bliver programnoter, som synkroniseres til dine enheder og kan stå i sætlister og filer, du deler.';
 
   @override
   String get importDanceOrganiserEventTimeLabel => 'Tid';
@@ -9468,12 +9464,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get importDanceOrganiserEventFeeLabel => 'Honorar';
 
   @override
-  String get importDanceOrganiserEventUntitled => 'Dance Organiser-arrangement';
+  String get importDanceOrganiserEventUntitled => 'Dance Organiser-begivenhed';
 
   @override
   String importReviewChosenFileKind(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'share': 'Caller\'s Compendium-delingsfil',
+      'share': 'Caller\'s Compendium-delefil',
       'json': 'JSON-fil',
       'usr': 'Caller\'s Companion-fil',
       'mdb': 'Dance Organiser-database',
@@ -9650,15 +9646,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importReviewReimportTitleAndCredit =>
-      'Opdatér også titel og forfatter';
+      'Opdater også titel og forfatter';
 
   @override
   String importReviewReimportTitleAndCreditHint(String title) {
-    return 'Overtager filens titel og forfatterangivelse for „$title“. Din bedømmelse, dine tags, noter og links forbliver som de er.';
+    return 'Overtager filens titel og forfatterangivelse for „$title“. Din vurdering, dine tags, noter og links forbliver, som de er.';
   }
 
   @override
-  String get importReviewOptionDuplicate => 'Importér som ny (duplikat) dans';
+  String get importReviewOptionDuplicate => 'Importér som ny dans (dublet)';
 
   @override
   String get importReviewPossibleMatch =>
@@ -9697,7 +9693,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String importReviewOptionLink(String title, int percent) {
-    return 'Samme dans – erstat „$title“ med denne version ($percent% match)';
+    return 'Samme dans – erstat „$title“ med denne version ($percent % match)';
   }
 
   @override
@@ -9717,9 +9713,9 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Reimport erstatter figurer, formation og progression for $count eksisterende danse og kan ændre deres danseform. Deres bedømmelser, tags og noter bevares.',
+          'Reimport erstatter figurer, formation og progression for $count eksisterende danse og kan ændre deres danseform. Deres vurderinger, tags og noter bevares.',
       one:
-          'Reimport erstatter figurer, formation og progression for 1 eksisterende dans og kan ændre dens danseform. Dens bedømmelse, tags og noter bevares.',
+          'Reimport erstatter figurer, formation og progression for 1 eksisterende dans og kan ændre dens danseform. Dens vurdering, tags og noter bevares.',
     );
     return '$_temp0';
   }
@@ -9844,7 +9840,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String importReviewSummaryDuplicated(int count) {
-    return 'Kopieret: $count';
+    return 'Duplikeret: $count';
   }
 
   @override
@@ -10012,17 +10008,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String importReviewVariationTitle(String title) {
-    return 'Variation af \"$title\"?';
+    return 'Variation af „$title“?';
   }
 
   @override
   String importReviewVariationBody(String title) {
-    return 'Denne dans\' titel og forfatter matcher \"$title\", men figurerne er forskellige. Se, hvordan de adskiller sig, og vælg derefter, hvordan den skal importeres.';
+    return 'Denne dans\' titel og forfatter matcher „$title“, men figurerne er forskellige. Se, hvordan de adskiller sig, og vælg derefter, hvordan den skal importeres.';
   }
 
   @override
   String importReviewOptionVariation(String title) {
-    return 'Importér som en variation af \"$title\"';
+    return 'Importér som en variation af „$title“';
   }
 
   @override
@@ -10032,7 +10028,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String importReviewOptionLinkBack(String title) {
-    return 'Link også tilbage til \"$title\" som en relateret dans';
+    return 'Link også tilbage til „$title“ som en relateret dans';
   }
 
   @override
@@ -10085,7 +10081,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorFormationDetailLabel => 'Formationsdetalje (valgfrit)';
 
   @override
-  String get danceEditorPhraseStructureLabel => 'Frastruktur';
+  String get danceEditorPhraseStructureLabel => 'Frasestruktur';
 
   @override
   String get danceEditorPhraseStructureHint =>
@@ -10150,7 +10146,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorPhraseRowsHelp =>
-      'Hver række er en serie ens fraser: hvor mange der er, takterne i hver og slagene i en takt. Frastrukturen nedenfor ændres sammen med rækkerne.';
+      'Hver række er en serie ens fraser: hvor mange der er, takterne i hver og slagene i en takt. Frasestrukturen nedenfor ændres sammen med rækkerne.';
 
   @override
   String get danceEditorPhraseRowsPhrasesLabel => 'Fraser';
@@ -10181,7 +10177,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String danceEditorPhraseRowsInvalid(int max) {
-    return 'Angiv et helt tal fra 1 til $max i hvert felt, i en struktur der ikke er for lang. Indtil da bevares den sidste gyldige frastruktur.';
+    return 'Angiv et helt tal fra 1 til $max i hvert felt, i en struktur der ikke er for lang. Indtil da bevares den sidste gyldige frasestruktur.';
   }
 
   @override
@@ -10197,30 +10193,30 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorPhraseRowsDisabledNote =>
-      'Rækkerne viser den sidste gyldige frastruktur. Ret frastrukturen nedenfor for at redigere dem igen.';
+      'Rækkerne viser den sidste gyldige frasestruktur. Ret frasestrukturen nedenfor for at redigere dem igen.';
 
   @override
   String get danceEditorFiguresSection => 'Figurer';
 
   @override
   String get danceEditorFiguresHelp =>
-      'Skriv en bevægelse (f.eks. \"sw\" → swing) og tryk Enter for at tilføje den med standardværdier; tekst, som appen ikke kan læse, bliver til en ukendt figur.';
+      'Skriv en bevægelse (f.eks. „sw“ → swing) og tryk på Enter for at tilføje den med standardværdier; tekst, som appen ikke kan læse, bliver til en ukendt figur.';
 
   @override
   String get danceEditorFiguresHelpFreeText =>
-      'Tilføj en figur ved at skrive en hel linje (f.eks. \"nabo balance & swing\") og trykke Enter. En linje skrevet i en eksisterende figurs bevægelse erstatter figuren. Tekst, som appen ikke kan læse, bliver en ukendt figur.';
+      'Tilføj en figur ved at skrive en hel linje (f.eks. „neighbor balance & swing“) og trykke på Enter. En linje skrevet i en eksisterende figurs bevægelse erstatter figuren. Tekst, som appen ikke kan læse, bliver en ukendt figur.';
 
   @override
   String get danceEditorNotesSection => 'Noter';
 
   @override
-  String get danceEditorCallingNotesLabel => 'Kaldsnoter';
+  String get danceEditorCallingNotesLabel => 'Callingnoter';
 
   @override
   String get danceEditorHookLabel => 'Hook';
 
   @override
-  String get danceEditorHookHint => 'Én linje „hvorfor kalde denne dans“';
+  String get danceEditorHookHint => 'Én linje „hvorfor calle denne dans“';
 
   @override
   String get danceEditorHookHelper =>
@@ -10259,7 +10255,8 @@ class AppLocalizationsDa extends AppLocalizations {
       'Dette trin hører kun til denne dans; når du forlader feltet, gemmes ingen genanvendelig standard.';
 
   @override
-  String get danceEditorAddWordingOverride => 'Tilpas ordlyden for denne dans';
+  String get danceEditorAddWordingOverride =>
+      'Tilpas formuleringen for denne dans';
 
   @override
   String get danceEditorGroupTitleLabel => 'Gruppetitel (valgfri)';
@@ -10269,14 +10266,15 @@ class AppLocalizationsDa extends AppLocalizations {
       'Et navn for hele gruppen, f.eks. Flutterwheel. Det vises foran gruppens figurer, efterfulgt af en tankestreg.';
 
   @override
-  String get danceEditorWordingOverrideLabel => 'Figurordlyd for denne dans';
+  String get danceEditorWordingOverrideLabel =>
+      'Figurformulering for denne dans';
 
   @override
   String get danceEditorWordingOverrideHelper =>
       'Erstatter den viste linje for denne figur i denne dans. Den kanoniske figur forbliver søgbar.';
 
   @override
-  String get danceEditorResetWordingOverride => 'Brug standardordlyd';
+  String get danceEditorResetWordingOverride => 'Brug standardformulering';
 
   @override
   String danceEditorWordingOverridePreview(Object text) {
@@ -10363,7 +10361,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorMixerSubtitle =>
-      'Danserne skifter partner hver gang igennem';
+      'Danserne skifter partner for hver omgang';
 
   @override
   String danceDetailSquareField(String field, String value) {
@@ -10442,7 +10440,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorFreeFormSubtitle =>
-      'Følger ingen frasering: ingen frasenavne og intet frasetjek';
+      'Følger ingen frasering: ingen frasebetegnelser og intet frasetjek';
 
   @override
   String get danceEditorImproperLabel => 'Starter improper';
@@ -10473,7 +10471,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorRevisedHelper =>
-      'Hvornår dansen sidst blev revideret af dens forfatter';
+      'Hvornår dansen sidst blev revideret af sin forfatter';
 
   @override
   String get danceEditorTagsLabel => 'Tags';
@@ -10485,7 +10483,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorLinksLabel => 'Links';
 
   @override
-  String get danceEditorPublishedSourcesLabel => 'Publicerede kilder';
+  String get danceEditorPublishedSourcesLabel => 'Udgivne kilder';
 
   @override
   String get danceEditorRelatedDancesLabel => 'Relaterede danse';
@@ -10616,7 +10614,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String validationPhraseBeatMismatch(int actual, int expected) {
-    return 'Figurerne tæller i alt $actual slag; frastrukturen forventer $expected.';
+    return 'Figurerne tæller i alt $actual slag; frasestrukturen forventer $expected.';
   }
 
   @override
@@ -10635,7 +10633,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String validationPhraseCountMismatch(String actual, String expected) {
-    return 'Figurerne varer i alt $actual; frastrukturen forventer $expected.';
+    return 'Figurerne varer i alt $actual; frasestrukturen forventer $expected.';
   }
 
   @override
@@ -10682,12 +10680,12 @@ class AppLocalizationsDa extends AppLocalizations {
       other: '$count figurer er',
       one: '1 figur er',
     );
-    return 'Dette er en $danceForm-dans, men $_temp0 fra $figureForm, og $danceForm har en egen figur for hver. De beholdes som de er.';
+    return 'Denne dans er $danceForm, men $_temp0 fra $figureForm, og $danceForm har en egen figur for hver. De beholdes, som de er.';
   }
 
   @override
   String validationFigureCrossesPhrase(int position, String label) {
-    return 'Figur $position går ud over slutningen af $label. I en squaredans bør kaldene i hver frase fylde den helt ud.';
+    return 'Figur $position går ud over slutningen af $label. I en squaredans bør callene i hver frase fylde den helt ud.';
   }
 
   @override
@@ -10696,7 +10694,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get validationPhraseInvalid => 'Den frastruktur er ugyldig.';
+  String get validationPhraseInvalid => 'Den frasestruktur er ugyldig.';
 
   @override
   String get validationPhraseNamedEnglishOnly =>
@@ -10704,17 +10702,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String validationOrphanedAlt(int position) {
-    return 'Alternativet på position $position har ingen forudgående primært slot.';
+    return 'Alternativet på position $position har intet forudgående primært slot.';
   }
 
   @override
   String validationOrphanedAltNamed(int position, String text) {
-    return 'Alternativet på position $position (“$text”) har ingen forudgående primært slot.';
+    return 'Alternativet på position $position („$text“) har intet forudgående primært slot.';
   }
 
   @override
   String validationEmptySubstitution(String term) {
-    return 'Erstatningen for “$term” er tom.';
+    return 'Erstatningen for „$term“ er tom.';
   }
 
   @override
@@ -10723,7 +10721,7 @@ class AppLocalizationsDa extends AppLocalizations {
     String existing,
     String substitution,
   ) {
-    return '“$source” og “$existing” peger begge på “$substitution” — en omvendelse ville være tvetydig.';
+    return '„$source“ og „$existing“ peger begge på „$substitution“ – en omvendelse ville være tvetydig.';
   }
 
   @override
@@ -10840,7 +10838,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String danceEditorChoreographerCreateDuplicate(String name) {
-    return 'En forfatter ved navn „$name“ findes allerede. Den nye forfatter blev ikke oprettet — vælg den eksisterende i stedet.';
+    return 'En forfatter ved navn „$name“ findes allerede. Den nye forfatter blev ikke oprettet – vælg den eksisterende i stedet.';
   }
 
   @override
@@ -10903,7 +10901,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorEditDanceTitle => 'Rediger dans';
 
   @override
-  String get danceEditorRedoLabel => 'Annullér fortryd';
+  String get danceEditorRedoLabel => 'Annuller fortryd';
 
   @override
   String get editorDraftNotSaved =>
@@ -10921,8 +10919,8 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String danceEditorRedoShortcutTooltip(String platform) {
     String _temp0 = intl.Intl.selectLogic(platform, {
-      'apple': 'Annullér fortryd (⇧⌘Z)',
-      'other': 'Annullér fortryd (Ctrl+Shift+Z)',
+      'apple': 'Annuller fortryd (⇧⌘Z)',
+      'other': 'Annuller fortryd (Ctrl+Shift+Z)',
     });
     return '$_temp0';
   }
@@ -10939,7 +10937,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorChoreographerDetailsIntro =>
-      'Disse detaljer deles på tværs af alle danse krediteret til denne forfatter. E-mail, placering og markeringen som afdød er private: de indgår ikke i noget, du deler, eller i Enhedssynkronisering. Din egen sikkerhedskopi indeholder dem.';
+      'Disse detaljer deles på tværs af alle danse krediteret til denne forfatter. E-mail, sted og markeringen som afdød er private: de indgår ikke i noget, du deler, eller i Enhedssynkronisering. Din egen sikkerhedskopi indeholder dem.';
 
   @override
   String get danceEditorNameRequiredLabel => 'Navn';
@@ -10954,7 +10952,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorEmailPrivateLabel => 'E-mail (privat)';
 
   @override
-  String get danceEditorLocationPrivateLabel => 'Placering (privat)';
+  String get danceEditorLocationPrivateLabel => 'Sted (privat)';
 
   @override
   String get danceEditorNotesLabel => 'Noter';
@@ -10980,7 +10978,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String danceEditorAddedFigureChooseMove(int count) {
-    return 'Tilføjede figur $count. Vælg en bevægelse.';
+    return 'Figur $count tilføjet. Vælg en bevægelse.';
   }
 
   @override
@@ -11000,12 +10998,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String danceEditorCollapsedFigureAnnouncement(int position) {
-    return 'Kollapsede figur $position.';
+    return 'Figur $position foldet sammen.';
   }
 
   @override
   String get danceEditorTypeFigureAnnouncement =>
-      'Skriv en figur og tryk Enter for at tilføje den.';
+      'Skriv en figur og tryk på Enter for at tilføje den.';
 
   @override
   String danceEditorFreeTextFiguresAddedAnnouncement(int count) {
@@ -11013,9 +11011,9 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Tilføjede $count figurer. Skriv en anden, eller tryk Escape for at afslutte.',
+          '$count figurer tilføjet. Skriv en til, eller tryk på Escape for at afslutte.',
       one:
-          'Tilføjede 1 figur. Skriv en anden, eller tryk Escape for at afslutte.',
+          '1 figur tilføjet. Skriv en til, eller tryk på Escape for at afslutte.',
     );
     return '$_temp0';
   }
@@ -11026,9 +11024,9 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Tilføjede $count figurer. Skriv en anden, eller vælg Afslut tilføjelse, når du er færdig.',
+          '$count figurer tilføjet. Skriv en til, eller vælg Afslut tilføjelse, når du er færdig.',
       one:
-          'Tilføjede 1 figur. Skriv en anden, eller vælg Afslut tilføjelse, når du er færdig.',
+          '1 figur tilføjet. Skriv en til, eller vælg Afslut tilføjelse, når du er færdig.',
     );
     return '$_temp0';
   }
@@ -11041,8 +11039,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Tilføjede $count figurer.',
-      one: 'Tilføjede 1 figur.',
+      other: '$count figurer tilføjet.',
+      one: '1 figur tilføjet.',
     );
     return '$_temp0';
   }
@@ -11060,12 +11058,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String danceEditorDeletedFigureAnnouncement(int position) {
-    return 'Slettede figur $position. Fortryd er tilgængeligt.';
+    return 'Figur $position slettet. Fortryd er tilgængeligt.';
   }
 
   @override
   String danceEditorDuplicatedFigureAnnouncement(int position) {
-    return 'Kopierede figur $position.';
+    return 'Figur $position duplikeret.';
   }
 
   @override
@@ -11073,7 +11071,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String danceEditorCutBanner(String figure) {
-    return '„$figure“ er klippet – tryk Indsæt for at placere det.';
+    return '„$figure“ er klippet – tryk på Indsæt for at placere den.';
   }
 
   @override
@@ -11104,11 +11102,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get figureTextSheetHelp =>
-      'Skriv eller indsæt én figur pr. linje, f.eks. \"(8) neighbor balance & swing\". Hver linje læses, som bevægelsesfeltet læser en skrevet linje med fri tekstindtastning slået til, også når den er slået fra. Intet gemmes, før du gemmer dansen.';
+      'Skriv eller indsæt én figur pr. linje, f.eks. „(8) neighbor balance & swing“. Hver linje læses, som bevægelsesfeltet læser en skrevet linje med Fri tekstindtastning slået til, også når den er slået fra. Intet gemmes, før du gemmer dansen.';
 
   @override
   String get figureTextSheetHelpDropsLabels =>
-      'Skriv eller indsæt én figur pr. linje, f.eks. \"A1 (8) neighbor balance & swing\". En frasebetegnelse som A1 i starten af en linje udelades, og hver linje læses, som bevægelsesfeltet læser en skrevet linje med fri tekstindtastning slået til, også når den er slået fra. Intet gemmes, før du gemmer dansen.';
+      'Skriv eller indsæt én figur pr. linje, f.eks. „A1 (8) neighbor balance & swing“. En frasebetegnelse som A1 i starten af en linje udelades, og hver linje læses, som bevægelsesfeltet læser en skrevet linje med Fri tekstindtastning slået til, også når den er slået fra. Intet gemmes, før du gemmer dansen.';
 
   @override
   String get figureTextSheetFieldLabel => 'Figurer, én pr. linje';
@@ -11253,7 +11251,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorTypeFigureHelper =>
-      'f.eks. „nabo balance & swing“ eller „16 circle left 3/4“. Enter tilføjer den; tekst, som appen ikke kan læse, gemmes som en ukendt figur.';
+      'f.eks. „neighbor balance & swing“ eller „16 circle left 3/4“. Enter tilføjer den; tekst, som appen ikke kan læse, gemmes som en ukendt figur.';
 
   @override
   String get danceEditorPasteHere => 'Indsæt her';
@@ -11297,7 +11295,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorCompoundUnavailable =>
-      'Din figur kan ikke udvides: Den er slettet eller ændret, eller den accepterer ikke disse værdier. Ved gemning bevares kun dens navn, beats, note og progressionsmarkering.';
+      'Din figur kan ikke udvides: Den er slettet eller ændret, eller den accepterer ikke disse værdier. Ved gemning bevares kun dens navn, taktslag, note og progressionsmarkering.';
 
   @override
   String get danceEditorIncompleteFigure => 'Ikke færdig, så Gem udelader den.';
@@ -11395,7 +11393,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorConvertToMeanwhile => 'Konvertér til meanwhile';
 
   @override
-  String get danceEditorConvertToModifier => 'Konvertér til modifier';
+  String get danceEditorConvertToModifier => 'Konvertér til modifikator';
 
   @override
   String get danceEditorConvertToSequence => 'Konvertér til sekvens';
@@ -11404,10 +11402,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorUngroupMeanwhile => 'Ophæv meanwhile-gruppering';
 
   @override
-  String get danceEditorUngroupModifier => 'Ophæv modifier-gruppering';
+  String get danceEditorUngroupModifier => 'Ophæv modifikatorgruppering';
 
   @override
-  String get danceEditorUngroupSequence => 'Ophæv sekvens-gruppering';
+  String get danceEditorUngroupSequence => 'Ophæv sekvensgruppering';
 
   @override
   String get danceEditorSequenceOptionLabel => 'sekvens';
@@ -11503,21 +11501,22 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorModifierCoreLabel => 'Kerne';
 
   @override
-  String get danceEditorModifierChildLabel => 'Modifier';
+  String get danceEditorModifierChildLabel => 'Modifikator';
 
   @override
-  String get danceEditorModifierCoreSemantic => 'Kernefigur i modifier-gruppe.';
+  String get danceEditorModifierCoreSemantic =>
+      'Kernefigur i modifikatorgruppe.';
 
   @override
   String danceEditorModifierChildSemantic(int number, int total) {
-    return 'Modifierfigur $number af $total.';
+    return 'Modifikatorfigur $number af $total.';
   }
 
   @override
   String get danceEditorRemoveModifierCore => 'Fjern kernefigur';
 
   @override
-  String get danceEditorRemoveModifierChild => 'Fjern modifierfigur';
+  String get danceEditorRemoveModifierChild => 'Fjern modifikatorfigur';
 
   @override
   String danceEditorMeanwhileGroupLabel(int count) {
@@ -11568,7 +11567,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String danceEditorUnrecognizedMoveReadOnly(String move) {
-    return 'Ukendt move \"$move\": Denne version af appen kender det ikke. Det vises skrivebeskyttet, så dets data bevares, og det kan redigeres normalt igen, hvis movet bliver kendt. Du kan stadig flytte eller slette det.';
+    return 'Ukendt bevægelse „$move“: Denne version af appen kender den ikke. Den vises skrivebeskyttet, så dens data bevares, og den kan redigeres normalt igen, hvis bevægelsen bliver kendt. Du kan stadig flytte eller slette den.';
   }
 
   @override
@@ -11593,7 +11592,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorLingoStylingHelper =>
-      'Bevægelsesnavne får en prikket understregning, rolleudtryk en understregning, og frarådte termer en gennemstregning';
+      'Bevægelsesnavne får en prikket understregning, rolletermer en understregning, og frarådede termer en gennemstregning';
 
   @override
   String danceEditorBeatTotalFreeForm(int total) {
@@ -11687,7 +11686,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get figureParamHeyPassesFirst => 'passerer først';
 
   @override
-  String get figureParamHeyPassesSecond => 'passerer som nummer to';
+  String get figureParamHeyPassesSecond => 'passerer dernæst';
 
   @override
   String get figureParamHeyStarts => 'starter';
@@ -11759,7 +11758,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String updateBannerDownloadingPct(String appName, String version, int pct) {
-    return 'Henter $appName $version… $pct%';
+    return 'Henter $appName $version… $pct %';
   }
 
   @override
@@ -11792,7 +11791,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get updateDownloadFailureDestination =>
-      'Kunne ikke vælge et sted at downloade opdateringen til. Prøv igen, eller brug \"Se udgivelse\".';
+      'Kunne ikke vælge et sted at downloade opdateringen til. Prøv igen, eller brug „Se udgivelse“.';
 
   @override
   String get updateDownloadFailureDestinationOccupied =>
@@ -11800,7 +11799,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get updateDownloadFailureIncomplete =>
-      'Kunne ikke gennemføre downloadet, og den ufuldstændige fil blev slettet. Prøv igen, eller brug \"Se udgivelse\".';
+      'Kunne ikke gennemføre downloadet, og den ufuldstændige fil blev slettet. Prøv igen, eller brug „Se udgivelse“.';
 
   @override
   String get updateDownloadFailureRefusedHost =>
@@ -11808,19 +11807,19 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get updateDownloadFailureUnreachable =>
-      'Kunne ikke downloade opdateringen. Tjek din forbindelse, og prøv igen, eller brug \"Se udgivelse\".';
+      'Kunne ikke downloade opdateringen. Tjek din forbindelse, og prøv igen, eller brug „Se udgivelse“.';
 
   @override
   String get updateDownloadFailureServerError =>
-      'Opdateringsserveren kunne ikke levere filen. Prøv igen senere, eller brug \"Se udgivelse\".';
+      'Opdateringsserveren kunne ikke levere filen. Prøv igen senere, eller brug „Se udgivelse“.';
 
   @override
   String get updateDownloadFailureDiskFull =>
-      'Der er ikke nok ledig diskplads til at gemme opdateringen. Frigør noget plads, og prøv igen, eller brug \"Se udgivelse\".';
+      'Der er ikke nok ledig diskplads til at gemme opdateringen. Frigør noget plads, og prøv igen, eller brug „Se udgivelse“.';
 
   @override
   String get updateDownloadFailureUnwritable =>
-      'Kunne ikke gemme opdateringen, fordi downloadplaceringen ikke kan skrives til. Tjek dens tilladelser, og prøv igen, eller brug \"Se udgivelse\".';
+      'Kunne ikke gemme opdateringen, fordi downloadplaceringen ikke kan skrives til. Tjek dens tilladelser, og prøv igen, eller brug „Se udgivelse“.';
 
   @override
   String get updateDownloadFailureChecksumMismatch =>
@@ -11828,11 +11827,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get updateDownloadFailureHandoffFailed =>
-      'Opdateringen blev downloadet og verificeret, men kunne ikke åbnes automatisk. Brug \"Se udgivelse\" for at gennemføre installationen.';
+      'Opdateringen blev downloadet og verificeret, men kunne ikke åbnes automatisk. Brug „Se udgivelse“ for at gennemføre installationen.';
 
   @override
   String get updateDownloadFailureInstallFailed =>
-      'Kunne ikke installere opdateringen. Prøv igen, eller brug \"Se udgivelse\" for at downloade den manuelt.';
+      'Kunne ikke installere opdateringen. Prøv igen, eller brug „Se udgivelse“ for at downloade den manuelt.';
 
   @override
   String get startupIntegrityCheckIncomplete =>
@@ -11899,7 +11898,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get updateMacosReadyBody =>
-      'Opdateringen er bekræftet. Opdater nu åbner diskaftrykket og lukker Caller\'s Compendium, så du kan erstatte den i Programmer.';
+      'Opdateringen er verificeret. Opdater nu åbner diskbilledet og lukker Caller\'s Compendium, så du kan erstatte den i Programmer.';
 
   @override
   String get updateMacosNotNow => 'Ikke nu';
@@ -11917,7 +11916,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get commandPaletteProgramSubtitle => 'Program';
 
   @override
-  String get commandPaletteEmptyInitial => 'Intet at søge endnu.';
+  String get commandPaletteEmptyInitial => 'Intet at søge i endnu.';
 
   @override
   String get commandPaletteNoMatches => 'Ingen matches for den søgning.';
@@ -12001,7 +12000,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String collectionPickerAddedTooltip(String title) {
-    return 'Tilføjede $title';
+    return '$title tilføjet';
   }
 
   @override
@@ -12120,7 +12119,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get shorthandMappingsIntro =>
-      'Kortformer lader dig skrive et kort token under fri tekstindtastning og få det udvidet til en eller flere figurer.';
+      'Kortformer lader dig skrive et kort token under fri tekstindtastning og få det udvidet til en eller flere figurer, som du har sat op her.';
 
   @override
   String get shorthandMappingsNew => 'Ny kortform';
@@ -12144,14 +12143,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get shorthandsCompoundTitle => 'Kortformer for dine egne figurer';
 
   @override
-  String get shorthandsUserFigureSyncLabel => 'Forkortelser til nye figurer';
+  String get shorthandsUserFigureSyncLabel => 'Kortformer for nye figurer';
 
   @override
   String get syncSavedSearchLabel => 'Gemt søgning';
 
   @override
   String get shorthandsCompoundIntro =>
-      'Når fri tekstindtastning er slået til, tilføjer du en af dine egne figurer med de værdier, der er valgt her, ved at skrive en af disse kortformer som en hel linje, mens du redigerer en dans.';
+      'Når Fri tekstindtastning er slået til, tilføjer du en af dine egne figurer med de værdier, der er valgt her, ved at skrive en af disse kortformer som en hel linje, mens du redigerer en dans.';
 
   @override
   String get shorthandsCompoundNew => 'Ny kortform for en af dine figurer';
@@ -12170,7 +12169,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get shorthandsUserFigureShadowedByCompound =>
-      'Bruges ikke: En forkortelse til en kombination har samme tekst.';
+      'Bruges ikke: En kortform for en kombination har samme tekst.';
 
   @override
   String get compoundShorthandEditorFigureLabel => 'Din figur';
@@ -12197,7 +12196,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get shorthandEditorTokenHelper =>
-      'Skriv denne nøjagtige linje under fri tekstindtastning for at indsætte figurerne nedenfor. Matches store/små bogstaver ufølsomt.';
+      'Skriv denne nøjagtige linje under fri tekstindtastning for at indsætte figurerne nedenfor. Der skelnes ikke mellem store og små bogstaver.';
 
   @override
   String shorthandEditorTokenShadowsFigure(String token) {
@@ -12205,23 +12204,23 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get shorthandEditorExpandsTo => 'Udvider til';
+  String get shorthandEditorExpandsTo => 'Udvides til';
 
   @override
   String get shorthandEditorExpandsToHelp =>
-      'Den/de figur(er) denne kortform indsætter, i rækkefølge. Bygget nøjagtigt som en normal figur, så parametre og progression virker.';
+      'Den/de figur(er) denne kortform indsætter, i rækkefølge. Bygget nøjagtigt som en normal figur, så parametre og validering er de samme.';
 
   @override
   String get shorthandEditorErrorEmpty => 'Indtast et kortform-token.';
 
   @override
   String shorthandEditorErrorTooLong(int max) {
-    return 'Kortform er for lang (maks. $max tegn).';
+    return 'Kortformen er for lang (maks. $max tegn).';
   }
 
   @override
   String shorthandEditorErrorDuplicate(String token) {
-    return 'En anden kortform bruger allerede „$token“ (kortformer matches store/små bogstaver ufølsomt).';
+    return 'En anden kortform bruger allerede „$token“ (der skelnes ikke mellem store og små bogstaver i kortformer).';
   }
 
   @override
@@ -12231,17 +12230,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get shorthandEditorErrorNoFigures =>
-      'Tilføj mindst én figur, som denne kortform skal udvide til.';
+      'Tilføj mindst én figur, som denne kortform skal udvides til.';
 
   @override
   String get importShorthandSeedTitle => 'Opret figurkortformer';
 
   @override
   String get importShorthandSeedIntro =>
-      'Kaldeknapperne i din Caller\'s Companion-fil kan blive til figurkortformer. Vælg dem, du vil have; hver enkelt udvides til de viste figurer. Intet tilføjes, før du bekræfter, og dine eksisterende kortformer overskrives aldrig.';
+      'Call-knapperne i din Caller\'s Companion-fil kan blive til figurkortformer. Vælg dem, du vil have; hver enkelt udvides til de viste figurer. Intet tilføjes, før du bekræfter, og dine eksisterende kortformer overskrives aldrig.';
 
   @override
-  String get importShorthandSeedAvailableHeader => 'Fra dine kaldeknapper';
+  String get importShorthandSeedAvailableHeader => 'Fra dine call-knapper';
 
   @override
   String get importShorthandSeedUsePrimary => 'Primær';
@@ -12251,7 +12250,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importShorthandSeedConflictHeader =>
-      'Allerede defineret — sprunget over';
+      'Allerede defineret – sprunget over';
 
   @override
   String importShorthandSeedConflictNote(String token) {
@@ -12337,8 +12336,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Oprettede $count kortformer',
-      one: 'Oprettede 1 kortform',
+      other: '$count kortformer oprettet',
+      one: '1 kortform oprettet',
     );
     return '$_temp0';
   }
@@ -12349,9 +12348,9 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count opkaldsknapper blev udeladt, fordi deres tekst ikke kan læses som figurer.',
+          '$count call-knapper blev udeladt, fordi deres tekst ikke kan læses som figurer.',
       one:
-          '1 opkaldsknap blev udeladt, fordi dens tekst ikke kan læses som figurer.',
+          '1 call-knap blev udeladt, fordi dens tekst ikke kan læses som figurer.',
     );
     return '$_temp0';
   }
@@ -12391,7 +12390,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get themeEditorContrastAllPass =>
-      'Alle markerede par består WCAG AA-kontrast.';
+      'Alle kontrollerede par består WCAG AA-kontrast.';
 
   @override
   String themeEditorContrastFailing(int count) {
@@ -12417,7 +12416,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get themeEditorPreviewHeading => 'Aa Forhåndsvisning';
+  String get themeEditorPreviewHeading => 'Aa forhåndsvisning';
 
   @override
   String get themeEditorBodySample => 'Eksempel på brødtekst';
@@ -12521,7 +12520,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get reparseEmptyBody =>
-      'Ingen af dine ukendte figurer fra imports kan genkendes som en kendt bevægelse lige nu. Tjek igen efter en kommende opdatering, der forbedrer genkendelsen af figurer.';
+      'Ingen af dine ukendte figurer fra importer kan genkendes som en kendt bevægelse lige nu. Tjek igen efter en kommende opdatering, der forbedrer genkendelsen af figurer.';
 
   @override
   String get reparseErrorTitle => 'Kunne ikke tjekke dine figurer';
@@ -12564,7 +12563,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get customFieldsLoadError =>
-      'Kunne ikke indlæse egne felter. Intet blev ændret. Prøv igen.';
+      'Kunne ikke indlæse brugerdefinerede felter. Intet blev ændret. Prøv igen.';
 
   @override
   String get customFieldsEmptyTitle => 'Ingen brugerdefinerede felter endnu';
@@ -12615,17 +12614,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get customFieldsKeyHelper =>
-      'Et kort ID til dette felt. Kun bogstaver, cifre og understregninger; skal starte med et bogstav eller en understregning. Kan ikke ændres, når feltet bruges på danse.';
+      'Et kort ID til dette felt. Kun bogstaver, cifre og understregningstegn; skal starte med et bogstav eller et understregningstegn. Kan ikke ændres, når feltet bruges på danse.';
 
   @override
-  String get customFieldsKeyLocked => 'Nøgle er låst – felt bruges på danse';
+  String get customFieldsKeyLocked => 'Nøglen er låst – feltet bruges på danse';
 
   @override
   String get customFieldsKeyRequired => 'Nøgle er påkrævet';
 
   @override
   String get customFieldsKeyInvalid =>
-      'Nøgle skal starte med et bogstav eller underscore og kun indeholde bogstaver, cifre og underscores.';
+      'Nøglen skal starte med et bogstav eller et understregningstegn og kun indeholde bogstaver, cifre og understregningstegn';
 
   @override
   String get customFieldsSaveFailed =>
@@ -12636,14 +12635,14 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get customFieldsTypeLocked =>
-      'Type er låst – felt har værdier på danse';
+      'Typen er låst – feltet har værdier på danse';
 
   @override
   String get customFieldsShowInList => 'Vis i liste';
 
   @override
   String get customFieldsShowInListSubtitle =>
-      'Vis dette felts værdi i danselistens felt';
+      'Vis dette felts værdi i danselisten';
 
   @override
   String get customFieldsSearchableSubtitle =>
@@ -12694,7 +12693,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get customFieldsSharingNoticeBody =>
-      'Indholdet af alle brugerdefinerede felter, du opretter, inkluderes i dine sikkerhedskopier. Når du deler din samling, skal du slå \"Inkludér ved deling\" fra i feltets indstillinger for at holde feltet privat.';
+      'Indholdet af alle brugerdefinerede felter, du opretter, inkluderes i dine sikkerhedskopier. Når du deler din samling, skal du slå „Inkludér ved deling“ fra i feltets indstillinger for at holde feltet privat.';
 
   @override
   String get customFieldsSharingNoticeOk => 'Forstået';
@@ -12714,7 +12713,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dialectEditorSectionDancerSubs => 'Danser-erstatninger';
 
   @override
-  String get dialectEditorSectionDiscouraged => 'Frarådte termer';
+  String get dialectEditorSectionDiscouraged => 'Frarådede termer';
 
   @override
   String get dialectEditorSectionPreview => 'Forhåndsvisning';
@@ -12749,10 +12748,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dialectEditorDiscouragedHelp =>
-      'Termer som indlæsningseditoren markerer (gennemstreget) – blokeres aldrig.';
+      'Termer, som danseeditoren markerer (gennemstreget) – blokeres aldrig.';
 
   @override
-  String get dialectEditorDiscouragedEmpty => 'Ingen frarådte termer.';
+  String get dialectEditorDiscouragedEmpty => 'Ingen frarådede termer.';
 
   @override
   String get dialectEditorAddTermLabel => 'Tilføj en term';
@@ -12765,7 +12764,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dialectEditorDiscouragedResetTitle =>
-      'Gendan standardtermer for frarådede ord?';
+      'Gendan de frarådede standardtermer?';
 
   @override
   String get dialectEditorDiscouragedResetBody =>
@@ -12830,7 +12829,7 @@ class AppLocalizationsDa extends AppLocalizations {
       other: '$days dage',
       one: '1 dag',
     );
-    return 'Auto-slettes om $_temp0';
+    return 'Slettes automatisk om $_temp0';
   }
 
   @override
@@ -12902,11 +12901,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get venueManagerNoMatches => 'Ingen spillesteder matcher din søgning.';
 
   @override
-  String get venueLinkOfferTitle => 'Vil du knytte tidligere programmer?';
+  String get venueLinkOfferTitle => 'Knyt tidligere programmer?';
 
   @override
   String get venueLinkOfferBody =>
-      'Nogle programmer har et spillested skrevet som tekst, der matcher en spillestedspost. Når du knytter dem, tæller opkaldshistorikken dem som ét spillested. Den skrevne tekst bevares.';
+      'Nogle programmer har et spillested skrevet som tekst, der matcher en spillestedspost. Når du knytter dem, tæller callinghistorikken dem som ét spillested. Den skrevne tekst bevares.';
 
   @override
   String venueLinkOfferRow(String name, int count) {
@@ -12916,7 +12915,7 @@ class AppLocalizationsDa extends AppLocalizations {
       other: '$count programmer',
       one: '1 program',
     );
-    return '“$name”: $_temp0';
+    return '„$name“: $_temp0';
   }
 
   @override
@@ -12938,7 +12937,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String venueManagerDeleteBlocked(String name) {
-    return 'Kan ikke slette „$name“ mens det stadig er knyttet til et program. Skift eller fjern dets spillested på programmet først.';
+    return 'Kan ikke slette „$name“, mens det stadig er knyttet til et program. Skift eller fjern spillestedet på disse programmer først.';
   }
 
   @override
@@ -12959,7 +12958,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get venueEditorPartialSyncHint =>
-      'Denne mødesteds adresse- og kontaktfelter nedenfor bliver på denne enhed — enhedssynkronisering overfører dem ikke til dine andre enheder, så de kan være tomme der. Feltet Noter synkroniseres, så undgå at skrive kontaktoplysninger der, hvis du hellere vil holde dem private for denne enhed.';
+      'Dette spillesteds adresse- og kontaktfelter nedenfor bliver på denne enhed – Enhedssynkronisering overfører dem ikke til dine andre enheder, så de kan være tomme der. Feltet Noter synkroniseres, så undgå at skrive kontaktoplysninger der, hvis du hellere vil holde dem private for denne enhed.';
 
   @override
   String get venueEditorNameLabel => 'Navn';
@@ -12971,7 +12970,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get venueEditorWebsiteLabel => 'Hjemmeside';
 
   @override
-  String get venueEditorSponsorLabel => 'Sponsor / værtorganisation';
+  String get venueEditorSponsorLabel => 'Sponsor / værtsorganisation';
 
   @override
   String get venueEditorAddressSection => 'Adresse';
@@ -13066,7 +13065,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceReimport => 'Genimportér koreografi';
 
   @override
-  String get danceReimportJson => 'Caller’s Compendium JSON';
+  String get danceReimportJson => 'Caller\'s Compendium JSON';
 
   @override
   String get danceReimportLinkOrId => 'Link eller id';
@@ -13242,7 +13241,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String dialectEditorMoveWordingsForceHelp(String example) {
-    return 'Nogle felter udelades, når de ikke tilføjer noget, f.eks. en kædes hånd, når rollen allerede angiver den. Sæt et ! foran et felt, som $example, for altid at vise det.';
+    return 'Nogle pladsholdere udelades, når de ikke tilføjer noget, f.eks. hånden i en chain, når rollen allerede angiver den. Sæt et ! foran en pladsholder, som $example, for altid at vise den.';
   }
 
   @override
@@ -13313,7 +13312,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String dialectEditorUserFigureWordingUnknownSlots(String slots) {
-    return 'Din figur har ingen $slots, så den læses med sin egen ordlyd, indtil du fjerner dem.';
+    return 'Din figur har ingen $slots, så den læses med sin egen formulering, indtil du fjerner dem.';
   }
 
   @override
@@ -13340,7 +13339,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dialectEditorMoveWordingConfirmTitle =>
-      'Gem ufuldstændige ordlydsskabeloner?';
+      'Gem ufuldstændige formuleringsskabeloner?';
 
   @override
   String dialectEditorMoveWordingConfirmBody(String figures) {
@@ -13403,7 +13402,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String glossaryCustomExpandsTo(int beats) {
-    return 'Udvider til ($beats slag)';
+    return 'Udvides til ($beats slag)';
   }
 
   @override
@@ -13411,7 +13410,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String glossaryCustomDeleteTitle(String name) {
-    return 'Slet »$name«?';
+    return 'Slet „$name“?';
   }
 
   @override
@@ -13435,7 +13434,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get glossaryNotesHint =>
-      'Hvordan du kalder den, hvad du skal holde øje med…';
+      'Hvordan du caller den, hvad du skal holde øje med…';
 
   @override
   String get glossaryNotesTooLong =>
@@ -13555,17 +13554,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String compoundEditorNameTaken(String name) {
-    return '»$name« er allerede navnet på en figur eller kortform. Vælg et andet navn.';
+    return '„$name“ er allerede navnet på en figur eller kortform. Vælg et andet navn.';
   }
 
   @override
   String compoundEditorNameTakenHidden(String name) {
-    return '»$name« er allerede navnet på en af dine egne figurer. De vises i ordlisten, når Egne figurer er slået til. Vælg et andet navn.';
+    return '„$name“ er allerede navnet på en af dine egne figurer. De vises i ordlisten, mens Egne figurer er slået til. Vælg et andet navn.';
   }
 
   @override
   String compoundEditorNameTakenHiddenTerm(String name) {
-    return '“$name” er allerede navnet på et af dine egne begreber. De vises i ordlisten, mens Vis ordliste er slået til. Vælg et andet navn.';
+    return '„$name“ er allerede navnet på et af dine egne begreber. De vises i ordlisten, mens Vis ordliste er slået til. Vælg et andet navn.';
   }
 
   @override
@@ -13582,7 +13581,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get compoundEditorBindingInvalid =>
-      'En figurs indstilling udfyldes af en parameter, som ikke længere passer til den. Tjek »Udfyldes af parametre«.';
+      'En figurs indstilling udfyldes af en parameter, som ikke længere passer til den. Tjek „Udfyldes af parametre“.';
 
   @override
   String get compoundEditorInvalidFigures =>
@@ -13631,11 +13630,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get glossaryEntryKindHelp =>
-      'En kombination bliver til indbyggede figurer, når en dans gemmes. En ny figur forbliver én figur med din egen ordlyd. Et begreb er et ord, du selv definerer, uden figur; du kan give det en senere.';
+      'En kombination bliver til indbyggede figurer, når en dans gemmes. En ny figur forbliver én figur med din egen formulering. Et begreb er et ord, du selv definerer, uden figur; du kan give det en senere.';
 
   @override
   String get glossaryEntryKindHelpFiguresOnly =>
-      'En kombination bliver til indbyggede figurer, når en dans gemmes. En ny figur forbliver én figur med din egen ordlyd.';
+      'En kombination bliver til indbyggede figurer, når en dans gemmes. En ny figur forbliver én figur med din egen formulering.';
 
   @override
   String get glossaryEntryKindCombination => 'Kombination';
@@ -13689,14 +13688,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get userFigureEditorFlagOff => 'Fra';
 
   @override
-  String get userFigureEditorFlagLabel => 'Ordlyd, når slået til';
+  String get userFigureEditorFlagLabel => 'Formulering, når slået til';
 
   @override
   String get userFigureEditorFlagLabelHelper =>
-      'Vises i ordlyden, når dette er slået til, f.eks. »med et ekstra flourish«.';
+      'Vises i formuleringen, når dette er slået til, f.eks. „med et flourish“.';
 
   @override
-  String get userFigureEditorWording => 'Ordlyd';
+  String get userFigureEditorWording => 'Formulering';
 
   @override
   String userFigureEditorWordingHelp(String example) {
@@ -13722,15 +13721,15 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get userFigureEditorPreviewUnavailable =>
-      'Gør ordlyden færdig for at se, hvordan den lyder.';
+      'Gør formuleringen færdig for at se, hvordan den lyder.';
 
   @override
   String get userFigureEditorBadWording =>
-      'Ordlyden er ikke færdig: tjek dens krøllede og firkantede parenteser.';
+      'Formuleringen er ikke færdig: tjek dens krøllede og firkantede parenteser.';
 
   @override
   String userFigureEditorUnknownSlot(String slot) {
-    return 'Ordlyden bruger $slot, som ikke er en af figurens parametre.';
+    return 'Formuleringen bruger $slot, som ikke er en af figurens parametre.';
   }
 
   @override
@@ -13743,11 +13742,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String userFigureEditorUnusedBody(String params) {
-    return 'Ikke i ordlyden, så et valg ændrer ingenting: $params.';
+    return 'Ikke i formuleringen, så et valg ændrer ingenting: $params.';
   }
 
   @override
-  String get glossaryCustomWording => 'Ordlyd';
+  String get glossaryCustomWording => 'Formulering';
 
   @override
   String get glossaryCustomExample => 'Eksempel';
@@ -13767,7 +13766,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get glossaryCustomDeleteDefaults =>
-      'Dine standardfigurer i Indstillinger bruger den og beholder dens nuværende ordlyd som almindelig tekst.';
+      'Dine standardfigurer i Indstillinger bruger den og beholder dens nuværende formulering som almindelig tekst.';
 
   @override
   String glossaryCustomDeleteShorthands(int count) {
@@ -13788,9 +13787,9 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count danse bruger den. Den fjernes fra din ordliste, og dansene beholder deres nuværende ordlyd som almindelig tekst.',
+          '$count danse bruger den. Den fjernes fra din ordliste, og dansene beholder deres nuværende formulering som almindelig tekst.',
       one:
-          '1 dans bruger den. Den fjernes fra din ordliste, og dansen beholder sin nuværende ordlyd som almindelig tekst.',
+          '1 dans bruger den. Den fjernes fra din ordliste, og dansen beholder sin nuværende formulering som almindelig tekst.',
       zero:
           'Ingen dans i din samling bruger den. Den fjernes fra din ordliste.',
     );
@@ -13799,7 +13798,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorUserFigureUnavailable =>
-      'Din figur er ikke tilgængelig, så denne række beholder den ordlyd, den har.';
+      'Din figur er ikke tilgængelig, så denne række beholder den formulering, den har.';
 
   @override
   String get compoundEditorDiscardBody =>
@@ -13814,7 +13813,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get compoundParamKindDancers => 'dansere';
 
   @override
-  String get compoundParamKindDancerList => 'liste af dansere';
+  String get compoundParamKindDancerList => 'liste over dansere';
 
   @override
   String get compoundParamKindDancerPair => 'par af dansere';
@@ -13841,7 +13840,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get compoundParamKindPlaces => 'pladser';
 
   @override
-  String get compoundParamKindNumber => 'antal';
+  String get compoundParamKindNumber => 'tal';
 
   @override
   String get compoundParamKindBeats => 'slag';
@@ -13867,12 +13866,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String wordingIssueUnclosedGroup(String context) {
-    return 'En “[” er ikke lukket: “$context”. Tilføj “]”, hvor den del slutter.';
+    return 'En „[“ er ikke lukket: „$context“. Tilføj „]“, hvor den del slutter.';
   }
 
   @override
   String wordingIssueStrayCloseBracket(String context) {
-    return 'Der er en “]” uden “[” foran, ved “$context”. Fjern den, eller tilføj “[”, hvor den del begynder.';
+    return 'Der er en „]“ uden „[“ foran, ved „$context“. Fjern den, eller tilføj „[“, hvor den del begynder.';
   }
 
   @override
@@ -13882,7 +13881,7 @@ class AppLocalizationsDa extends AppLocalizations {
     String context,
     String example,
   ) {
-    return '“$brace” i “$context” er ikke lukket. Tilføj “$closeBrace” efter navnet, som $example.';
+    return '„$brace“ i „$context“ er ikke lukket. Tilføj „$closeBrace“ efter navnet, som $example.';
   }
 
   @override
@@ -13891,17 +13890,17 @@ class AppLocalizationsDa extends AppLocalizations {
     String closeBrace,
     String context,
   ) {
-    return 'Der er en “$closeBrace” uden “$brace” foran, ved “$context”. Fjern den, eller tilføj “$brace” før navnet.';
+    return 'Der er en „$closeBrace“ uden „$brace“ foran, ved „$context“. Fjern den, eller tilføj „$brace“ før navnet.';
   }
 
   @override
   String wordingIssueBadSlot(String found, String fix) {
-    return '“$found” er ikke en pladsholder: sæt kun ét navn i krøllede parenteser, som $fix.';
+    return '„$found“ er ikke en pladsholder: sæt kun ét navn i krøllede parenteser, som $fix.';
   }
 
   @override
   String wordingIssueConditionInBraces(String found, String fix) {
-    return 'Krøllede parenteser rummer ét navn, ikke en betingelse: “$found”. Brug firkantede parenteser for kun at vise en formulering i nogle tilfælde: $fix';
+    return 'Krøllede parenteser rummer ét navn, ikke en betingelse: „$found“. Brug firkantede parenteser for kun at vise en formulering i nogle tilfælde: $fix';
   }
 
   @override
@@ -13911,22 +13910,22 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String wordingIssueMissingCondition(String word, String example) {
-    return 'Efter “$word” skal du skrive, hvad der skal testes, for eksempel “$example”.';
+    return 'Efter „$word“ skal du skrive, hvad der skal testes, for eksempel „$example“.';
   }
 
   @override
   String wordingIssueMissingThen(String condition) {
-    return 'Efter betingelsen “$condition” skal du skrive “then” og den formulering, der skal vises i det tilfælde.';
+    return 'Efter betingelsen „$condition“ skal du skrive „then“ og den formulering, der skal vises i det tilfælde.';
   }
 
   @override
   String wordingIssueColonForThen(String condition) {
-    return 'Skriv “then” i stedet for “:” efter “$condition”.';
+    return 'Skriv „then“ i stedet for „:“ efter „$condition“.';
   }
 
   @override
   String wordingIssueUnknownName(String found, String names) {
-    return '“$found” er ikke noget, denne formulering kan teste. Du kan teste: $names.';
+    return '„$found“ er ikke noget, denne formulering kan teste. Du kan teste: $names.';
   }
 
   @override
@@ -13935,12 +13934,12 @@ class AppLocalizationsDa extends AppLocalizations {
     String suggestion,
     String names,
   ) {
-    return '“$found” er ikke noget, denne formulering kan teste. Mente du “$suggestion”? Du kan teste: $names.';
+    return '„$found“ er ikke noget, denne formulering kan teste. Mente du „$suggestion“? Du kan teste: $names.';
   }
 
   @override
   String wordingIssueUnknownNameAfterIf(String found, String names) {
-    return 'Firkantede parenteser, der begynder med “if”, rummer en betingelse, og “$found” er ikke noget, denne formulering kan teste. Du kan teste: $names.';
+    return 'Firkantede parenteser, der begynder med „if“, rummer en betingelse, og „$found“ er ikke noget, denne formulering kan teste. Du kan teste: $names.';
   }
 
   @override
@@ -13949,32 +13948,32 @@ class AppLocalizationsDa extends AppLocalizations {
     String suggestion,
     String names,
   ) {
-    return 'Firkantede parenteser, der begynder med “if”, rummer en betingelse, og “$found” er ikke noget, denne formulering kan teste. Mente du “$suggestion”? Du kan teste: $names.';
+    return 'Firkantede parenteser, der begynder med „if“, rummer en betingelse, og „$found“ er ikke noget, denne formulering kan teste. Mente du „$suggestion“? Du kan teste: $names.';
   }
 
   @override
   String wordingIssueNameInBraces(String name, String found) {
-    return 'Skriv navnet uden krøllede parenteser i en betingelse: “$name”, ikke “$found”.';
+    return 'Skriv navnet uden krøllede parenteser i en betingelse: „$name“, ikke „$found“.';
   }
 
   @override
   String wordingIssueIsntForIsNot(String found, String fix) {
-    return 'Skriv “is not” i stedet for “$found”: “$fix”.';
+    return 'Skriv „is not“ i stedet for „$found“: „$fix“.';
   }
 
   @override
   String wordingIssueSymbolForWord(String word, String found, String fix) {
-    return 'Skriv “$word” i stedet for “$found”: “$fix”.';
+    return 'Skriv „$word“ i stedet for „$found“: „$fix“.';
   }
 
   @override
   String wordingIssueQuotedValue(String fix) {
-    return 'Udelad anførselstegnene: “$fix”.';
+    return 'Udelad anførselstegnene: „$fix“.';
   }
 
   @override
   String wordingIssueUnknownValue(String found, String name, String values) {
-    return '“$found” er ikke en af de værdier, $name kan have. $name kan være: $values.';
+    return '„$found“ er ikke en af de værdier, $name kan have. $name kan være: $values.';
   }
 
   @override
@@ -13984,7 +13983,7 @@ class AppLocalizationsDa extends AppLocalizations {
     String suggestion,
     String values,
   ) {
-    return '“$found” er ikke en af de værdier, $name kan have. Mente du “$suggestion”? $name kan være: $values.';
+    return '„$found“ er ikke en af de værdier, $name kan have. Mente du „$suggestion“? $name kan være: $values.';
   }
 
   @override
@@ -13994,81 +13993,81 @@ class AppLocalizationsDa extends AppLocalizations {
     String example,
     String values,
   ) {
-    return 'Efter “$before” skal du skrive en værdi, $name kan have, som “$example”. $name kan være: $values.';
+    return 'Efter „$before“ skal du skrive en værdi, $name kan have, som „$example“. $name kan være: $values.';
   }
 
   @override
   String wordingIssueListNeedsParens(String fix) {
-    return 'Sæt værdierne efter “is in” i parentes: “$fix”.';
+    return 'Sæt værdierne efter „is in“ i parentes: „$fix“.';
   }
 
   @override
   String wordingIssueOneOfForIsIn(String word, String found, String fix) {
-    return 'Skriv “$word” i stedet for “$found”: “$fix”.';
+    return 'Skriv „$word“ i stedet for „$found“: „$fix“.';
   }
 
   @override
   String wordingIssueEmptyList(String example) {
-    return 'Parentesen efter “is in” er tom. Angiv mindst én værdi, som “$example”.';
+    return 'Parentesen efter „is in“ er tom. Angiv mindst én værdi, som „$example“.';
   }
 
   @override
   String wordingIssueUnclosedParen(String context, String before) {
-    return 'En “(” er ikke lukket: “$context”. Tilføj “)” efter “$before”.';
+    return 'En „(“ er ikke lukket: „$context“. Tilføj „)“ efter „$before“.';
   }
 
   @override
   String wordingIssueStrayCloseParen(String context) {
-    return 'Der er en “)” uden “(” foran, ved “$context”. Fjern den, eller tilføj “(”, hvor den begynder.';
+    return 'Der er en „)“ uden „(“ foran, ved „$context“. Fjern den, eller tilføj „(“, hvor den begynder.';
   }
 
   @override
   String get wordingIssueEmptyParens =>
-      'Der er intet mellem “(” og “)”. Sæt en betingelse ind, eller fjern dem.';
+      'Der er intet mellem „(“ og „)“. Sæt en betingelse ind, eller fjern dem.';
 
   @override
   String wordingIssueExpectedConnective(String before, String found) {
-    return 'Efter “$before” skal du skrive “and”, “or” eller “then”: “$found” kan ikke stå der.';
+    return 'Efter „$before“ skal du skrive „and“, „or“ eller „then“: „$found“ kan ikke stå der.';
   }
 
   @override
   String wordingIssueExpectedConnectiveInParens(String before, String found) {
-    return 'Efter “$before” skal du skrive “and”, “or” eller “)”: “$found” kan ikke stå der.';
+    return 'Efter „$before“ skal du skrive „and“, „or“ eller „)“: „$found“ kan ikke stå der.';
   }
 
   @override
   String wordingIssueExpectedConnectiveList(String before, String fix) {
-    return 'Efter “$before” skal du skrive “and”, “or” eller “then”. List værdierne for at teste for mere end én: “$fix”.';
+    return 'Efter „$before“ skal du skrive „and“, „or“ eller „then“. List værdierne for at teste for mere end én: „$fix“.';
   }
 
   @override
   String wordingIssueExpectedListSeparator(String before, String found) {
-    return 'Sæt et komma før “$found” i listen “$before”, eller afslut listen med “)”.';
+    return 'Sæt et komma før „$found“ i listen „$before“, eller afslut listen med „)“.';
   }
 
   @override
   String wordingIssueMixedAndOr(String found, String fixA, String fixB) {
-    return '“$found” blander “and” og “or”, så det er uklart, hvad der kommer først. Tilføj parenteser: “$fixA” eller “$fixB”.';
+    return '„$found“ blander „and“ og „or“, så det er uklart, hvad der kommer først. Tilføj parenteser: „$fixA“ eller „$fixB“.';
   }
 
   @override
   String wordingIssueFlagCompare(String name) {
-    return '$name er enten til eller fra, så den sammenlignes ikke med en værdi. Skriv “if $name” for til eller “if not $name” for fra.';
+    return '$name er enten til eller fra, så den sammenlignes ikke med en værdi. Skriv „if $name“ for til eller „if not $name“ for fra.';
   }
 
   @override
   String wordingIssuePresenceOnly(String name) {
-    return '$name kan kun testes for, om den er udfyldt. Skriv “$name is empty”, “$name is not empty” eller bare “$name”.';
+    return '$name kan kun testes for, om den er udfyldt. Skriv „$name is empty“, „$name is not empty“ eller bare „$name“.';
   }
 
   @override
   String wordingIssueNotANumber(String name, String op) {
-    return '$name er ikke et tal, så den kan ikke være “$op” noget. Brug “$name is …” eller “$name is in (…)”.';
+    return '$name er ikke et tal, så den kan ikke være „$op“ noget. Brug „$name is …“ eller „$name is in (…)“.';
   }
 
   @override
   String wordingIssueExpectedNumber(String op, String example, String found) {
-    return 'Skriv et tal efter “$op”, som $example: “$found” er ikke et tal.';
+    return 'Skriv et tal efter „$op“, som $example: „$found“ er ikke et tal.';
   }
 
   @override
@@ -14093,31 +14092,31 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String wordingIssueNegatedComparison(String fix, String found) {
-    return 'Skriv “$fix” i stedet for “$found”.';
+    return 'Skriv „$fix“ i stedet for „$found“.';
   }
 
   @override
   String wordingIssueAmbiguous(String found, String readingA, String readingB) {
-    return '“$found” kan læses på to måder: “$readingA” eller “$readingB”. Skriv den, du mener.';
+    return '„$found“ kan læses på to måder: „$readingA“ eller „$readingB“. Skriv den, du mener.';
   }
 
   @override
   String get wordingIssueSecondElse =>
-      'Denne del har allerede et “else”, så et til kan ikke følge efter. Hvis “else” her er en del af formuleringen, så sæt de ord i deres egne firkantede parenteser, som “[everyone else]”.';
+      'Denne del har allerede et „else“, så et til kan ikke følge efter. Hvis „else“ her er en del af formuleringen, så sæt de ord i deres egne firkantede parenteser, som „[everyone else]“.';
 
   @override
   String wordingIssueElseAfterWord(String phrase) {
-    return '“else” begynder her formuleringen for alle andre tilfælde. Hvis du mente ordene “$phrase”, så sæt dem i deres egne firkantede parenteser: “[$phrase]”.';
+    return '„else“ begynder her formuleringen for alle andre tilfælde. Hvis du mente ordene „$phrase“, så sæt dem i deres egne firkantede parenteser: „[$phrase]“.';
   }
 
   @override
   String wordingIssueOtherwiseWord(String found) {
-    return '“$found” vises her som formulering. Skriv “else” for at give en formulering for alle andre tilfælde.';
+    return '„$found“ vises her som formulering. Skriv „else“ for at give en formulering for alle andre tilfælde.';
   }
 
   @override
   String wordingIssueEmptyMeansNoValue(String name, String fix) {
-    return '“$name is empty” tester, om $name ikke har nogen værdi, ikke for valgmuligheden “empty”. Skriv “$fix” for at teste for den valgmulighed.';
+    return '„$name is empty“ tester, om $name ikke har nogen værdi, ikke for valgmuligheden „empty“. Skriv „$fix“ for at teste for den valgmulighed.';
   }
 
   @override
@@ -14127,7 +14126,7 @@ class AppLocalizationsDa extends AppLocalizations {
     String fixA,
     String fixB,
   ) {
-    return '“$found” efter “$word” er en værdi, ikke noget, der testes. Gentag, hvad du tester, “$fixA”, eller list værdierne: “$fixB”.';
+    return '„$found“ efter „$word“ er en værdi, ikke noget, der testes. Gentag, hvad du tester, „$fixA“, eller list værdierne: „$fixB“.';
   }
 
   @override
@@ -14146,18 +14145,18 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String wordingIssueTooManyNots(String max) {
-    return 'Denne betingelse sætter for mange “not” inden i hinanden: højst $max. Fjern nogle: to “not” i træk ophæver hinanden.';
+    return 'Denne betingelse sætter for mange „not“ inden i hinanden: højst $max. Fjern nogle: to „not“ i træk ophæver hinanden.';
   }
 
   @override
-  String get settingsCallingCardsHeader => 'Kaldekort';
+  String get settingsCallingCardsHeader => 'Callingkort';
 
   @override
-  String get settingsCallingCardsEnableTitle => 'Udskriv kaldekort';
+  String get settingsCallingCardsEnableTitle => 'Udskriv callingkort';
 
   @override
   String get settingsCallingCardsEnableSubtitle =>
-      'Tilføjer Udskriv kaldekort til en dans\' eksportmenu og Udskriv kaldekort til et programs: ét lille kort pr. dans, sat op, som du vælger nedenfor.';
+      'Tilføjer Udskriv callingkort til en dans\' eksportmenu og Udskriv callingkort til et programs: ét lille kort pr. dans, sat op, som du vælger nedenfor.';
 
   @override
   String get settingsCallingCardsSizeTitle => 'Kortstørrelse';
@@ -14219,7 +14218,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Vælg, hvad der skal stå på hvert kort, og hvor.';
 
   @override
-  String get callingCardEditorTitle => 'Layout for kaldekort';
+  String get callingCardEditorTitle => 'Layout for callingkort';
 
   @override
   String get callingCardEditorFieldLabel => 'Layout';
@@ -14242,7 +14241,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get callingCardEditorReplaced => 'Layout erstattet.';
 
   @override
-  String get callingCardEditorPreviewTitle => 'Eksempel';
+  String get callingCardEditorPreviewTitle => 'Forhåndsvisning';
 
   @override
   String callingCardEditorPreviewCaption(String size) {
@@ -14267,17 +14266,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String callingCardIssueUnknownBlock(int line, String name) {
-    return 'Linje $line: \"$name\" er ikke en blok. Blokkene står under Sådan skriver du et layout.';
+    return 'Linje $line: „$name“ er ikke en blok. Blokkene står under Sådan skriver du et layout.';
   }
 
   @override
   String callingCardIssueUnknownOption(int line, String name) {
-    return 'Linje $line: denne blok har ingen \"$name\"-indstilling.';
+    return 'Linje $line: denne blok har ingen „$name“-indstilling.';
   }
 
   @override
   String callingCardIssueBadValue(int line, String option, String value) {
-    return 'Linje $line: \"$value\" virker ikke til $option.';
+    return 'Linje $line: „$value“ virker ikke til $option.';
   }
 
   @override
@@ -14287,7 +14286,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String callingCardIssueMissingText(int line) {
-    return 'Linje $line: text skal have ord i anførselstegn, fx text \"Called by me\".';
+    return 'Linje $line: text skal have ord i anførselstegn, f.eks. text \"Called by me\".';
   }
 
   @override
@@ -14336,7 +14335,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get callingCardHelpBlockFormation =>
-      'Formationen, fx Improper eller Becket.';
+      'Formationen, f.eks. Improper eller Becket.';
 
   @override
   String get callingCardHelpBlockLevel => 'Dansens niveau.';
@@ -14354,7 +14353,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Figurerne, grupperet efter frase (A1, A2, B1, B2), med deres længde: slag, eller takter for en engelsk dans.';
 
   @override
-  String get callingCardHelpBlockNotes => 'Dine kaldsnotes.';
+  String get callingCardHelpBlockNotes => 'Dine callingnoter.';
 
   @override
   String get callingCardHelpBlockWalkthrough => 'Gennemgangen.';
@@ -14366,7 +14365,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get callingCardHelpBlockTunes => 'Foreslåede melodier.';
 
   @override
-  String get callingCardHelpBlockSources => 'Publicerede kilder.';
+  String get callingCardHelpBlockSources => 'Udgivne kilder.';
 
   @override
   String get callingCardHelpBlockProgram =>
@@ -14452,10 +14451,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get callingCardSampleProgram => 'Fredagsbal';
 
   @override
-  String get exportPrintCallingCard => 'Udskriv kaldekort';
+  String get exportPrintCallingCard => 'Udskriv callingkort';
 
   @override
-  String get exportPrintCallingCards => 'Udskriv kaldekort';
+  String get exportPrintCallingCards => 'Udskriv callingkort';
 
   @override
   String exportCallingCardsCutOff(int count) {
@@ -14484,7 +14483,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Disse kort er større end papiret, så hvert kort blev udskrevet mindre, ét pr. side.';
 
   @override
-  String get callingCardsPrintPromptTitle => 'Udskriv kaldekort';
+  String get callingCardsPrintPromptTitle => 'Udskriv callingkort';
 
   @override
   String get callingCardsPrintPromptSheets => 'Flere kort pr. side';
@@ -14504,10 +14503,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get callingCardsPrintPromptConfirm => 'Udskriv';
 
   @override
-  String get collectionPrintCallingCards => 'Udskriv kaldekort';
+  String get collectionPrintCallingCards => 'Udskriv callingkort';
 
   @override
-  String get callingCardsPrintJobName => 'Kaldekort';
+  String get callingCardsPrintJobName => 'Callingkort';
 
   @override
   String get collectionPrintCallingCardsNoneLeft =>
@@ -14515,7 +14514,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get collectionPrintCallingCardsError =>
-      'Kunne ikke udskrive disse kaldekort. Dine danse er uændrede. Prøv igen.';
+      'Kunne ikke udskrive disse callingkort. Dine danse er uændrede. Prøv igen.';
 
   @override
   String get settingsProgramTemplatesTitle => 'Programskabeloner';
@@ -14626,7 +14625,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSuggestionsEnabledSubtitle =>
-      'Tilføjer Foreslået til menuen Sortér i programbyggerens danselister. Den ordner danserne efter, hvor den nye dans skal stå, og fortæller hvorfor.';
+      'Tilføjer Foreslået til menuen Sortér i programbyggerens danselister. Den ordner dansene efter, hvor den nye dans skal stå, og fortæller hvorfor.';
 
   @override
   String get settingsSuggestionsInPerformSwapTitle =>
@@ -14648,7 +14647,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get suggestionFactorMatrixVarietyHelp =>
-      'Foretræk danse med figurer, programmet ikke har brugt endnu. Undgå figurer på de samme slag som dansen før.';
+      'Foretræk danse med bevægelser, programmet ikke har brugt endnu. Undgå bevægelser på de samme slag som dansen før.';
 
   @override
   String get suggestionFactorFormationBalanceTitle => 'Balance i formationer';
@@ -14670,7 +14669,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get suggestionFactorVenueRecencyHelp =>
-      'Undgå danse, der for nylig er kaldt på programmets spillested. Et program uden spillested springer dette over.';
+      'Undgå danse, der for nylig er callet på programmets spillested. Et program uden spillested springer dette over.';
 
   @override
   String get suggestionWeightOff => 'Fra';
@@ -14714,8 +14713,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count nye figurer i aften',
-      one: 'En ny figur i aften',
+      other: '$count nye bevægelser i aften',
+      one: 'En ny bevægelse i aften',
     );
     return '$_temp0';
   }
@@ -14784,17 +14783,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String suggestionReasonCalledHereRecently(String venue, String date) {
-    return 'Kaldt på $venue den $date';
+    return 'Callet på $venue den $date';
   }
 
   @override
   String suggestionReasonNotCalledHereSince(String venue, String date) {
-    return 'Ikke kaldt på $venue siden $date';
+    return 'Ikke callet på $venue siden $date';
   }
 
   @override
   String suggestionReasonNeverCalledHere(String venue) {
-    return 'Aldrig kaldt på $venue';
+    return 'Aldrig callet på $venue';
   }
 
   @override
@@ -14929,7 +14928,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get exportCalendarNoDated =>
-      'Intet program har en dato endnu. Giv et program en dato for at føje det til en kalender.';
+      'Intet program har en begivenhedsdato endnu. Giv et program en dato for at føje det til en kalender.';
 
   @override
   String get exportCalendarPickConfirm => 'Eksportér';
@@ -15000,8 +14999,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count programudkast tilføjet fra din kalender.',
-      one: '1 programudkast tilføjet fra din kalender.',
+      other: '$count programkladder tilføjet fra din kalender.',
+      one: '1 programkladde tilføjet fra din kalender.',
     );
     return '$_temp0';
   }
@@ -15115,7 +15114,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String calendarTitleFilterValue(String filter) {
-    return '“$filter”';
+    return '„$filter“';
   }
 
   @override
@@ -15123,7 +15122,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get calendarPullNowSubtitle =>
-      'Læs kalenderen, og vælg begivenheder, der skal tilføjes som programudkast.';
+      'Læs kalenderen, og vælg begivenheder, der skal tilføjes som programkladder.';
 
   @override
   String get collectionExportCsv => 'Eksportér som CSV';
@@ -15211,13 +15210,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get csvColumnKey => 'Toneart';
 
   @override
-  String get csvColumnSources => 'Publicerede kilder';
+  String get csvColumnSources => 'Udgivne kilder';
 
   @override
   String get csvColumnHook => 'Hook';
 
   @override
-  String get csvColumnCallingNotes => 'Kaldsnoter';
+  String get csvColumnCallingNotes => 'Callingnoter';
 
   @override
   String get csvColumnWalkthrough => 'Gennemgang';
@@ -15278,7 +15277,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get exportCsvPayHiddenNotice =>
-      'Honoraret er skjult i Indstillinger, så det er udeladt. Slå »Vis honorar« til under Indstillinger ▸ Program for at tage det med.';
+      'Honoraret er skjult i Indstillinger, så det er udeladt. Slå „Vis honorar“ til under Indstillinger ▸ Program for at tage det med.';
 
   @override
   String exportProgramsCsvSummaryPrograms(int count) {
@@ -15333,7 +15332,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String performSwappedAnnounce(String title) {
-    return 'Byttede til $title';
+    return 'Byttet til $title';
   }
 
   @override
@@ -15411,7 +15410,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get performSwapKeepInPanels =>
-      'De øvrige valg at beholde ligger nu under Filtre og Avanceret.';
+      'De øvrige Behold-valg ligger nu under Filtre og Avanceret.';
 
   @override
   String get performSwapEnglishNote =>
@@ -15432,7 +15431,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsPerformSwapSubtitle =>
-      'Vælg, hvilke valg at beholde der er slået til, når du bytter en dans under fremførelse.';
+      'Vælg, hvilke Behold-valg der er slået til, når du bytter en dans i Fremfør.';
 
   @override
   String get settingsPerformSwapTypeSubtitle =>
@@ -15444,7 +15443,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsPerformSwapReadError =>
-      'Dine valg for “Byt en dans” kunne ikke læses og kan ikke ændres lige nu. Luk denne skærm, og prøv igen.';
+      'Dine valg for „Byt en dans“ kunne ikke læses og kan ikke ændres lige nu. Luk denne skærm, og prøv igen.';
 
   @override
   String get collectionRepertoireMenuItem => 'Repertoire';
@@ -15484,34 +15483,34 @@ class AppLocalizationsDa extends AppLocalizations {
   String get repertoireTypeLabel => 'Type';
 
   @override
-  String get repertoireTypeAll => 'Alle former';
+  String get repertoireTypeAll => 'Alle typer';
 
   @override
   String repertoireSummary(int calls, int called, int total) {
-    return 'Kald i denne periode: $calls. Danse kaldt: $called af $total.';
+    return 'Calls i denne periode: $calls. Danse callet: $called af $total.';
   }
 
   @override
-  String get repertoireMostCalledHeader => 'Oftest kaldt';
+  String get repertoireMostCalledHeader => 'Oftest callet';
 
   @override
   String get repertoireLeastCalledHeader =>
-      'Sjældnest kaldt (af dem, du har kaldt)';
+      'Sjældnest callet (af dem, du har callet)';
 
   @override
   String get repertoireLeastCalledAllShown =>
-      'Alle danse, du har kaldt i denne periode, står allerede under Oftest kaldt.';
+      'Alle danse, du har callet i denne periode, står allerede under Oftest callet.';
 
   @override
-  String get repertoireNoCalls => 'Ingen talte kald i denne periode.';
+  String get repertoireNoCalls => 'Ingen medregnede calls i denne periode.';
 
   @override
   String repertoireDanceCalls(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'kaldt $count gange',
-      one: 'kaldt én gang',
+      other: 'callet $count gange',
+      one: 'callet én gang',
     );
     return '$_temp0';
   }
@@ -15521,17 +15520,17 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'kaldt $count gange',
-      one: 'kaldt én gang',
+      other: 'callet $count gange',
+      one: 'callet én gang',
     );
     return '$title: $_temp0';
   }
 
   @override
-  String get repertoireNeverCalledHeader => 'Aldrig kaldt';
+  String get repertoireNeverCalledHeader => 'Aldrig callet';
 
   @override
-  String get repertoireNeverCalledLabel => 'Aldrig kaldt';
+  String get repertoireNeverCalledLabel => 'Aldrig callet';
 
   @override
   String repertoireOfDances(int count, int total) {
@@ -15540,20 +15539,20 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String repertoireNeverCalledSemantics(int count, int total) {
-    return 'Aldrig kaldt: $count af $total danse';
+    return 'Aldrig callet: $count af $total danse';
   }
 
   @override
   String repertoireNeverCalledDanceSemantics(String title) {
-    return '$title: aldrig kaldt';
+    return '$title: aldrig callet';
   }
 
   @override
-  String get repertoireNotCalledInPeriodLabel => 'Ikke kaldt i denne periode';
+  String get repertoireNotCalledInPeriodLabel => 'Ikke callet i denne periode';
 
   @override
   String repertoireNotCalledInPeriodSemantics(int count, int total) {
-    return 'Ikke kaldt i denne periode: $count af $total danse';
+    return 'Ikke callet i denne periode: $count af $total danse';
   }
 
   @override
@@ -15568,8 +15567,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       calls,
       locale: localeName,
-      other: '$calls kald',
-      one: '1 kald',
+      other: '$calls calls',
+      one: '1 call',
     );
     return 'i $dances af $total danse ($percent %) · $_temp0';
   }
@@ -15585,8 +15584,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       calls,
       locale: localeName,
-      other: '$calls kald',
-      one: '1 kald',
+      other: '$calls calls',
+      one: '1 call',
     );
     return '$move: i $dances af $total danse, $percent procent; $_temp0 i denne periode';
   }
@@ -15600,16 +15599,16 @@ class AppLocalizationsDa extends AppLocalizations {
   String get repertoireShowFewer => 'Vis færre';
 
   @override
-  String get repertoireAuthorsHeader => 'Forfattere, hvis danse du kalder';
+  String get repertoireAuthorsHeader => 'Forfattere, hvis danse du caller';
 
   @override
   String repertoireAuthorsSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count forfattere kaldt i denne periode.',
-      one: '1 forfatter kaldt i denne periode.',
-      zero: 'Ingen forfatter kaldt i denne periode.',
+      other: '$count forfattere callet i denne periode.',
+      one: '1 forfatter callet i denne periode.',
+      zero: 'Ingen forfatter callet i denne periode.',
     );
     return '$_temp0';
   }
@@ -15619,8 +15618,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       calls,
       locale: localeName,
-      other: '$calls kald',
-      one: '1 kald',
+      other: '$calls calls',
+      one: '1 call',
     );
     return '$_temp0 ($percent %)';
   }
@@ -15630,10 +15629,10 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       calls,
       locale: localeName,
-      other: '$calls kald',
-      one: '1 kald',
+      other: '$calls calls',
+      one: '1 call',
     );
-    return '$label: $_temp0, $percent procent af kaldene i denne periode';
+    return '$label: $_temp0, $percent procent af callene i denne periode';
   }
 
   @override
@@ -15644,7 +15643,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get repertoireNoRepeats =>
-      'Ingen dans blev kaldt mere end én gang på samme spillested i denne periode.';
+      'Ingen dans blev callet mere end én gang på samme spillested i denne periode.';
 
   @override
   String get repertoireVenueUnnamed => 'Unavngivet spillested';
@@ -15665,8 +15664,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count danse kaldt mere end én gang',
-      one: '1 dans kaldt mere end én gang',
+      other: '$count danse callet mere end én gang',
+      one: '1 dans callet mere end én gang',
     );
     return '$venue: $_temp0';
   }
@@ -15679,13 +15678,13 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsExperimentalShowRepertoireSubtitle =>
-      'Tilføjer Repertoire til Samlingens menu Flere handlinger: dine oftest og sjældnest kaldte danse, hvad du aldrig har kaldt, figurhyppighed, forfattere, formationer og gentagelser pr. spillested.';
+      'Tilføjer Repertoire til Samlingens menu Flere handlinger: dine oftest og sjældnest callede danse, hvad du aldrig har callet, figurhyppighed, forfattere, formationer og gentagelser pr. spillested.';
 
   @override
   String get importSourceLabelCsv => 'Dit eget regneark (CSV)';
 
   @override
-  String get importCsvPickFile => 'Vælg en CSV-fil …';
+  String get importCsvPickFile => 'Vælg en CSV-fil…';
 
   @override
   String get importSourceLabelTextDocument =>
@@ -15693,7 +15692,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importTextHint =>
-      'Vælg en .txt- eller .md-fil. Start hver dans med en overskrift (## Title) eller med dens titel efter en tom linje. Skriv detaljer på \"Label: value\"-linjer (Formation: Improper) og én figur pr. linje (A1 (8) Neighbor swing).';
+      'Vælg en .txt- eller .md-fil. Start hver dans med en overskrift (## Title) eller med dens titel efter en tom linje. Skriv detaljer på „Label: value“-linjer (Formation: Improper) og én figur pr. linje (A1 (8) Neighbor swing).';
 
   @override
   String get importTextPickFile => 'Vælg en tekst- eller Markdown-fil…';
@@ -15703,7 +15702,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importTextMapIntro =>
-      'Vælg, hvad hver betegnelse i din fil indeholder. En betegnelse, som intet felt tager, beholdes i kaldsnoterne med sit navn; vælg Ignorer for at udelade den. Intet tilføjes, før du gennemser og bekræfter.';
+      'Vælg, hvad hver betegnelse i din fil indeholder. En betegnelse, som intet felt tager, beholdes i callingnoterne med sit navn; vælg Ignorer for at udelade den. Intet tilføjes, før du gennemser og bekræfter.';
 
   @override
   String get importTextDanceStartLabel => 'Hver dans starter ved';
@@ -15717,7 +15716,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get importTextDanceStartBlankLine => 'En titel efter en tom linje';
 
   @override
-  String get importTextTargetLabelledNotes => 'Kaldsnoter, med betegnelsen';
+  String get importTextTargetLabelledNotes => 'Callingnoter, med betegnelsen';
 
   @override
   String get importTextNotUtf8 =>
@@ -15761,7 +15760,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importCsvSaveAsHint =>
-      'Vælg i dit regnearksprogram Filer ▸ Gem som (eller Download) og »CSV UTF-8«, og vælg så den fil her.';
+      'Vælg i dit regnearksprogram Filer ▸ Gem som (eller Download) og „CSV UTF-8“, og vælg så den fil her.';
 
   @override
   String get importCsvMapTitle => 'Tilknyt kolonner';
@@ -15830,7 +15829,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importCsvNotUtf8 =>
-      'Denne fil er ikke gemt som UTF-8-tekst, så bogstaver med accenter ville komme forkert ind. Gem den igen som »CSV UTF-8« i dit regnearksprogram, og vælg den fil.';
+      'Denne fil er ikke gemt som UTF-8-tekst, så bogstaver med accenter ville komme forkert ind. Gem den igen som „CSV UTF-8“ i dit regnearksprogram, og vælg den fil.';
 
   @override
   String get importCsvTooLarge =>
@@ -15949,7 +15948,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get calendarStartupModeReport => 'Meld nye begivenheder';
 
   @override
-  String get calendarStartupModeAdd => 'Tilføj dem som udkast';
+  String get calendarStartupModeAdd => 'Tilføj dem som kladder';
 
   @override
   String get calendarStartupModeReportSubtitle =>
@@ -15957,7 +15956,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get calendarStartupModeAddSubtitle =>
-      'Tilføjer nye begivenheder som programudkast, med Fortryd. Ændrede eller aflyste begivenheder bliver kun meldt.';
+      'Tilføjer nye begivenheder som programkladder, med Fortryd. Ændrede eller aflyste begivenheder bliver kun meldt.';
 
   @override
   String calendarLastResultFailed(String when) {
@@ -15969,8 +15968,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count udkast tilføjet',
-      one: '1 udkast tilføjet',
+      other: '$count kladder tilføjet',
+      one: '1 kladde tilføjet',
     );
     return 'Tjekket ved start $when: $_temp0';
   }
@@ -16040,17 +16039,17 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String savedSearchUpdate(String name) {
-    return 'Opdater \"$name\"';
+    return 'Opdater „$name“';
   }
 
   @override
   String savedSearchRename(String name) {
-    return 'Omdøb \"$name\"…';
+    return 'Omdøb „$name“…';
   }
 
   @override
   String savedSearchDelete(String name) {
-    return 'Slet \"$name\"';
+    return 'Slet „$name“';
   }
 
   @override
@@ -16080,8 +16079,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ikke kaldt inden for de seneste $count måneder',
-      one: 'Ikke kaldt inden for den seneste måned',
+      other: 'Ikke callet inden for de seneste $count måneder',
+      one: 'Ikke callet inden for den seneste måned',
     );
     return '$_temp0';
   }
@@ -16091,8 +16090,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Kaldt inden for de seneste $count måneder',
-      one: 'Kaldt inden for den seneste måned',
+      other: 'Callet inden for de seneste $count måneder',
+      one: 'Callet inden for den seneste måned',
     );
     return '$_temp0';
   }
@@ -16102,8 +16101,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Gemt periode i opkaldshistorikken: de seneste $count måneder',
-      one: 'Gemt periode i opkaldshistorikken: den seneste måned',
+      other: 'Gemt periode i callinghistorikken: de seneste $count måneder',
+      one: 'Gemt periode i callinghistorikken: den seneste måned',
     );
     return '$_temp0';
   }
@@ -16140,22 +16139,22 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String savedSearchSavedSnack(String name) {
-    return 'Gemte \"$name\"';
+    return '„$name“ gemt';
   }
 
   @override
   String savedSearchUpdatedSnack(String name) {
-    return 'Opdaterede \"$name\"';
+    return '„$name“ opdateret';
   }
 
   @override
   String savedSearchDeletedSnack(String name) {
-    return 'Slettede \"$name\"';
+    return '„$name“ slettet';
   }
 
   @override
   String savedSearchInUseTitle(String name) {
-    return 'Kan ikke slette \"$name\"';
+    return 'Kan ikke slette „$name“';
   }
 
   @override
@@ -16164,7 +16163,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String savedSearchNoticeTitle(String name) {
-    return '\"$name\" bruger ting, der ikke findes længere:';
+    return '„$name“ bruger ting, der ikke findes længere:';
   }
 
   @override
@@ -16252,7 +16251,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String savedSearchSearchFor(String text) {
-    return 'Søg efter \"$text\"';
+    return 'Søg efter „$text“';
   }
 
   @override
@@ -16275,21 +16274,21 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSavedSearchesEmpty =>
-      'Ingen gemte søgninger endnu. Gem en fra samlingen: lav en søgning, og vælg så Gem denne søgning… i menuen Flere handlinger.';
+      'Ingen gemte søgninger endnu. Gem en fra Samlingen: lav en søgning, og vælg så Gem denne søgning… i menuen Flere handlinger.';
 
   @override
   String settingsSavedSearchRenameTooltip(String name) {
-    return 'Omdøb \"$name\"';
+    return 'Omdøb „$name“';
   }
 
   @override
   String settingsSavedSearchDeleteTooltip(String name) {
-    return 'Slet \"$name\"';
+    return 'Slet „$name“';
   }
 
   @override
   String savedSearchGone(String name) {
-    return '\"$name\" er slettet, her eller på en anden enhed, så intet blev ændret.';
+    return '„$name“ er slettet, her eller på en anden enhed, så intet blev ændret.';
   }
 
   @override
@@ -16301,7 +16300,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsExperimentalEventRulesSubtitle =>
-      'Føj regler til et program, fx ingen to Becket-danse i træk, så advarer editoren dig, når programmet bryder en af dem. Advarsler forhindrer dig aldrig i at gemme eller kalde.';
+      'Føj regler til et program, f.eks. ingen to Becket-danse i træk, så advarer byggeren dig, når programmet bryder en af dem. Advarsler forhindrer dig aldrig i at gemme eller calle.';
 
   @override
   String get settingsEventRulesCheckPerformSwapTitle =>
@@ -16419,7 +16418,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get eventRulesOrderTitle => 'Rækkefølge af regler';
+  String get eventRulesOrderTitle => 'Regelrækkefølge';
 
   @override
   String get eventRulesOrderManual => 'Min rækkefølge';
@@ -16445,8 +16444,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Højst $count danse, der matcher \"$search\", i hele programmet',
-      one: 'Højst 1 dans, der matcher \"$search\", i hele programmet',
+      other: 'Højst $count danse, der matcher „$search“, i hele programmet',
+      one: 'Højst 1 dans, der matcher „$search“, i hele programmet',
     );
     return '$_temp0';
   }
@@ -16456,8 +16455,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Højst $count danse, der matcher \"$search\", før første pause',
-      one: 'Højst 1 dans, der matcher \"$search\", før første pause',
+      other: 'Højst $count danse, der matcher „$search“, før første pause',
+      one: 'Højst 1 dans, der matcher „$search“, før første pause',
     );
     return '$_temp0';
   }
@@ -16467,8 +16466,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Højst $count danse, der matcher \"$search\", efter første pause',
-      one: 'Højst 1 dans, der matcher \"$search\", efter første pause',
+      other: 'Højst $count danse, der matcher „$search“, efter første pause',
+      one: 'Højst 1 dans, der matcher „$search“, efter første pause',
     );
     return '$_temp0';
   }
@@ -16479,8 +16478,8 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Højst $count danse, der matcher \"$search\", i to vilkårlige nabodanse',
-      one: 'Højst 1 dans, der matcher \"$search\", i to vilkårlige nabodanse',
+          'Højst $count danse, der matcher „$search“, i to vilkårlige nabodanse',
+      one: 'Højst 1 dans, der matcher „$search“, i to vilkårlige nabodanse',
     );
     return '$_temp0';
   }
@@ -16490,8 +16489,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Mindst $count danse, der matcher \"$search\", i hele programmet',
-      one: 'Mindst 1 dans, der matcher \"$search\", i hele programmet',
+      other: 'Mindst $count danse, der matcher „$search“, i hele programmet',
+      one: 'Mindst 1 dans, der matcher „$search“, i hele programmet',
     );
     return '$_temp0';
   }
@@ -16501,8 +16500,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Mindst $count danse, der matcher \"$search\", før første pause',
-      one: 'Mindst 1 dans, der matcher \"$search\", før første pause',
+      other: 'Mindst $count danse, der matcher „$search“, før første pause',
+      one: 'Mindst 1 dans, der matcher „$search“, før første pause',
     );
     return '$_temp0';
   }
@@ -16512,8 +16511,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Mindst $count danse, der matcher \"$search\", efter første pause',
-      one: 'Mindst 1 dans, der matcher \"$search\", efter første pause',
+      other: 'Mindst $count danse, der matcher „$search“, efter første pause',
+      one: 'Mindst 1 dans, der matcher „$search“, efter første pause',
     );
     return '$_temp0';
   }
@@ -16524,30 +16523,30 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Mindst $count danse, der matcher \"$search\", i to vilkårlige nabodanse',
-      one: 'Mindst 1 dans, der matcher \"$search\", i to vilkårlige nabodanse',
+          'Mindst $count danse, der matcher „$search“, i to vilkårlige nabodanse',
+      one: 'Mindst 1 dans, der matcher „$search“, i to vilkårlige nabodanse',
     );
     return '$_temp0';
   }
 
   @override
   String eventRuleSentenceNoneWhole(String search) {
-    return 'Ingen dans, der matcher \"$search\", i hele programmet';
+    return 'Ingen dans, der matcher „$search“, i hele programmet';
   }
 
   @override
   String eventRuleSentenceNoneBefore(String search) {
-    return 'Ingen dans, der matcher \"$search\", før første pause';
+    return 'Ingen dans, der matcher „$search“, før første pause';
   }
 
   @override
   String eventRuleSentenceNoneAfter(String search) {
-    return 'Ingen dans, der matcher \"$search\", efter første pause';
+    return 'Ingen dans, der matcher „$search“, efter første pause';
   }
 
   @override
   String eventRuleSentenceNoneNeighbouring(String search) {
-    return 'Ingen dans, der matcher \"$search\", i to vilkårlige nabodanse';
+    return 'Ingen dans, der matcher „$search“, i to vilkårlige nabodanse';
   }
 
   @override
@@ -16597,12 +16596,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String programsRulesPickerNoMatches(String query) {
-    return 'Ingen regel matcher \"$query\".';
+    return 'Ingen regel matcher „$query“.';
   }
 
   @override
   String programsRulesPickerNewNamed(String nickname) {
-    return 'Ny regel \"$nickname\"…';
+    return 'Ny regel „$nickname“…';
   }
 
   @override
@@ -16657,7 +16656,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String programsRuleBreachIfCalled(String title) {
-    return 'Hvis du kalder $title';
+    return 'Hvis du caller $title';
   }
 
   @override
@@ -16665,7 +16664,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programsSlotRuleMarkerAlternate =>
-      'Bryder en regel, hvis den kaldes';
+      'Bryder en regel, hvis den calles';
 
   @override
   String programsSlotRuleMarkerSemantic(int count, String rules) {
@@ -16683,15 +16682,15 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Bryder $count regler, hvis den kaldes: $rules',
-      one: 'Bryder reglen, hvis den kaldes: $rules',
+      other: 'Bryder $count regler, hvis den calles: $rules',
+      one: 'Bryder reglen, hvis den calles: $rules',
     );
     return '$_temp0';
   }
 
   @override
   String get savedSearchInUseRulesOff =>
-      'Aftenregler er slået fra, men med Administrer regler kan du ændre dine regler nu. Slå »Tjek programmer mod dine regler« til under Indstillinger ▸ Eksperimentelt ▸ Aftenregler for at tjekke programmer mod dem.';
+      'Aftenregler er slået fra, men med Administrer regler kan du ændre dine regler nu. Slå „Tjek programmer mod dine regler“ til under Indstillinger ▸ Eksperimentelt ▸ Aftenregler for at tjekke programmer mod dem.';
 
   @override
   String programsRulesPickerFull(int max) {
@@ -16815,7 +16814,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String programTemplateSlotRuleSubtitle(String name) {
-    return 'Udfyldes fra den gemte søgning \"$name\"';
+    return 'Udfyldes fra den gemte søgning „$name“';
   }
 
   @override
@@ -16850,27 +16849,27 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String programsFillPlaceholderSemantics(String label) {
-    return 'Udfyld \"$label\" med en dans';
+    return 'Udfyld „$label“ med en dans';
   }
 
   @override
   String programsFillSheetTitle(String label) {
-    return 'Udfyld \"$label\"';
+    return 'Udfyld „$label“';
   }
 
   @override
   String programsFillSearchGone(String label) {
-    return 'Den gemte søgning for \"$label\" er slettet, så alle danse vises.';
+    return 'Den gemte søgning for „$label“ er slettet, så alle danse vises.';
   }
 
   @override
   String programsFillSearchUnresolvable(String label, String name) {
-    return '\"$label\" kan ikke bruge sin gemte søgning \"$name\", som bruger ting, der ikke findes længere, så alle danse vises:';
+    return '„$label“ kan ikke bruge sin gemte søgning „$name“, som bruger ting, der ikke findes længere, så alle danse vises:';
   }
 
   @override
   String savedSearchUsedBySlotRule(String rule, String template) {
-    return 'Slotreglen \"$rule\" i skabelonen $template';
+    return 'Slotreglen „$rule“ i skabelonen $template';
   }
 
   @override
@@ -16882,11 +16881,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programTemplateSlotRuleLabelBreak =>
-      '\"Break\" markerer en pause i programmet, så en slotregel kan ikke bruge det som etiket.';
+      '„Break“ markerer en pause i programmet, så en slotregel kan ikke bruge det som etiket.';
 
   @override
   String programsFillSearchUnreadable(String label) {
-    return 'Den gemte søgning for \"$label\" kan ikke åbnes: den er gemt af en nyere version af appen, eller den er beskadiget. Alle danse vises.';
+    return 'Den gemte søgning for „$label“ kan ikke åbnes: den er gemt af en nyere version af appen, eller den er beskadiget. Alle danse vises.';
   }
 
   @override
@@ -16897,7 +16896,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsExperimentalSeriesSubtitle =>
-      'Vælg »Vælg programmer« under Flere handlinger på programlisten, vælg to eller flere, og se én matrix på tværs af dem og de danse, de gentager. Intet nyt gemmes.';
+      'Vælg „Vælg programmer“ under Flere handlinger på programlisten, vælg to eller flere, og se én matrix på tværs af dem og de danse, de gentager. Intet nyt gemmes.';
 
   @override
   String get programsSelectPrograms => 'Vælg programmer';
@@ -17017,11 +17016,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceCheckWorksBody =>
-      'Hver figur kan danses derfra, hvor danserne står, og rækken progresserer, som dansen angiver.';
+      'Hver figur kan danses derfra, hvor danserne står, og sættet progresserer, som dansen angiver.';
 
   @override
   String get danceCheckWorksIfProgressionAssumedBody =>
-      'Hver figur kan danses, og rækken progresserer, hvis dansen progresserer dér, hvor tjekket antog.';
+      'Hver figur kan danses, og sættet progresserer, hvis dansen progresserer dér, hvor tjekket antog.';
 
   @override
   String get danceCheckAssumedNote =>
@@ -17088,7 +17087,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsExperimentalCheckChoreographySubtitle =>
-      'Viser i en contra-dans’ detaljer og i editoren, om dens figurer kan danses i rækkefølge og får rækken til at progressere. Det, tjekket viser, kan være en mangel i tjekket, ikke i dansen.';
+      'Viser i en contras detaljer og i editoren, om dens figurer kan danses i rækkefølge og får sættet til at progressere. Det, tjekket viser, kan være en mangel i tjekket, ikke i dansen.';
 
   @override
   String get danceCheckFigureDidNotFitUnnamedBody =>
