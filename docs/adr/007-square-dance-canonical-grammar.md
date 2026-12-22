@@ -1079,7 +1079,9 @@ filter below are new (phase 2).
   place) and a line of free text, rather than contra's figures.*
 - ECD ships its taxonomy with no glossary definition text yet. Squares plan
   own-words definitions, but they can follow the taxonomy as a separate
-  step (§9).
+  step (§9). *Note (22 December 2026): the calls registered so far (square
+  taxonomy v2) have them, in `square_figure_definitions.dart`; the program
+  label is not shown yet.*
 - Figures of your own already carry a `form`, and the glossary already lists
   them by form (§3). The compound and custom-figure editors must resolve
   through the registry before an `sq_` figure of your own can be written.
@@ -1214,7 +1216,12 @@ rather than adding a second one.
 4. **Glossary text.** Own-words definitions for the §7.1, §7.2 and §7.4
    calls. ECD
    shipped its taxonomy before its definitions, and squares can too (this
-   ADR author's call).
+   ADR author's call). *Note (22 December 2026): done for the calls
+   registered so far, §7.1's core with sweep a quarter and grand square
+   (`square_figure_definitions.dart`). A test fails when a registered call
+   has none, so the rest of §7.2 and §7.4 bring theirs as they are
+   registered. The text has not yet been reviewed by someone who calls
+   traditional squares (§11).*
 
 Out of scope, from the first draft: Plus, Advanced and Challenge calls that
 no traditional or contra source was found to use and the maintainer did not

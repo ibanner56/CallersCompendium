@@ -42,13 +42,16 @@ final Map<DanceForm, List<FigureGlossaryEntry>> _entriesByForm = {
   DanceForm.contra: shippedFigureGlossaryEntries,
 };
 
-/// The Glossary's built-in figures of [form] ([glossaryTaxonomy]). Only
-/// contra's ship definitions so far.
+/// The Glossary's built-in figures of [form] ([glossaryTaxonomy]), each with
+/// its shipped definition where the form has them
+/// ([shippedFigureDefinitionsFor]).
 List<FigureGlossaryEntry> shippedFigureGlossaryEntriesFor(DanceForm form) =>
     _entriesByForm.putIfAbsent(
       glossaryFormFor(form),
-      () =>
-          figureGlossaryEntries(glossaryTaxonomy(form), definitions: const {}),
+      () => figureGlossaryEntries(
+        glossaryTaxonomy(form),
+        definitions: shippedFigureDefinitionsFor(glossaryFormFor(form)),
+      ),
     );
 
 /// The name the built-in figure [id] is listed and headed by in the Glossary
