@@ -1,0 +1,14 @@
+{
+  "id": "pass-the-ocean-reach",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "The dance check could answer \"A figure didn't fit\" at a pass the ocean into a wave with numbered neighbors (\"Balance wave of four (N2R,WL)\"), although the dancers stood where the dance puts them. It now forms that wave with the neighbors the dance names."
+    ]
+  },
+  "rubric": {
+    "fixed": [
+      "`pass_the_ocean` naming a distance set (`sides: nextNeighbors`, `thirdNeighbors`) covers the distance once. The wave step it delegates to no longer takes the whole distance again from no progressions, which at an odd distance formed or checked the wave in the wrong hands fours and at an even one refused couples who had already arrived (Rum Raisin, Caller's Box #19752)."
+    ]
+  }
+}

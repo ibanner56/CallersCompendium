@@ -3741,6 +3741,13 @@ To be defined later with worked examples.
   rather than round the outside of it. An **unstated** `sides` or `center` that does not hold on
   the landed wave raises the **`unstatedPairing` warning** in this figure's own name, as the
   delegate does *(user-ruled 2026-11-23)*.
+- **a numbered neighbour** (`sides: nextNeighbors`, which is how "Pass the ocean" then "Balance
+  wave of four (N2R,WL)" arrives; `thirdNeighbors` for "(N3R,WL)"): the figure covers the distance
+  once, as every figure naming a distance set does (see "The distance sets are absolute" above),
+  and the delegate forms the wave in the hands fours the figure is danced in, with nothing left to
+  travel. Until 2026-12-22 the delegate took the whole distance again from no progressions: at an
+  odd distance it stepped out a second time and formed or checked the wave in the wrong hands
+  fours, and at an even one it refused the couples as still having the distance to travel.
 - **interaction scope:** the whole set.
 - **h4 contribution** (D7): 0.
 - **progression-eligible:** no.

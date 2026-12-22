@@ -396,7 +396,10 @@ as danced (no warning either), traces as refusing or mismatching where `compile`
 > call the public `.apply(...)` so the delegate's own preconditions run. See
 > `PassTheOcean`, which delegates to `FormShortWaves` exactly this way. A
 > delegate naming only partners can come back danced, and left, one band phase
-> over (step 5).
+> over (step 5). A delegate handed the outer figure's **distance set** must also
+> be told the distance is covered (`.apply(..., progressions: <the set's
+> distance>)`, as `PassTheOcean` does): the outer `apply` has already stepped
+> out for it, and a bare `.apply(...)` takes the distance a second time.
 
 ### 4.4 Sizing — `engine/sizing.dart` + `Dance.requiredHandsFour`
 
