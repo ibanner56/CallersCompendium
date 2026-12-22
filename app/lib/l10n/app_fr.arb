@@ -16022,7 +16022,7 @@
   "@danceCheckFreeTextBody": {
     "x-sourceSha256": "293d1ab2a1946b15f60f4eaf5ca55b1502bf298aefc5eed42ab9af08438b945d"
   },
-  "danceCheckFreeTextFigureBody": "Cette figure est, en tout ou en partie, du texte libre, que la vérification ne sait pas lire :",
+  "danceCheckFreeTextFigureBody": "Cette figure est, en tout ou en partie, du texte libre, que la vérification ne sait pas lire :",
   "@danceCheckFreeTextFigureBody": {
     "x-sourceSha256": "07e9513a9111a17007b591a8f6c1c52000f007e006650bdfc1f51111dcb5322f"
   },
