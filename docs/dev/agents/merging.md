@@ -123,6 +123,10 @@ branch without those changes, and CI saw `main` only as it stood when CI last
 ran, so a touching change on `main` may never have been tested or reviewed
 together with yours.
 
+This section is about a PR into `main`. Never sync a PR into a `release/X.Y`
+line with `main`: `main`'s work reaches a line only by cherry-pick
+([releasing.md → Release lines](../releasing.md#release-lines)).
+
 Right before merging (or enabling auto-merge), list what `main` gained and what
 the PR changes. Run it on the PR's head as pushed, not on a local checkout that
 may differ (`git rev-parse HEAD` must equal the PR's `headRefOid`), and in a
@@ -253,7 +257,8 @@ trial merge's preflight result.
 
 ## Merging as an agent
 
-GitHub merges when the `official` ruleset is satisfied. That ruleset requires
+GitHub merges when the `official` ruleset is satisfied (on a `release/X.Y` line,
+the `release lines` ruleset, which has the same rules). That ruleset requires
 only `Merge gate`, allows squash only, and lets nobody bypass it. `Merge gate`
 reads CI job results only (its `needs` in
 [`ci.yml`](../../../.github/workflows/ci.yml)), so nothing on GitHub waits for a
@@ -282,10 +287,10 @@ sessions take both without a prompt.
   Otherwise the PR can merge as soon as CI on the new head goes green, before
   that head has been reviewed.
 
-  **Not for a PR into `main` that changes `app/pubspec.yaml`.** The `Release
-  PR title` workflow runs on it (and checks the title when the version changed), and it
-  is not a required status and is not in
-  `Merge gate`'s `needs`, so auto-merge does not wait for it: a release PR with
+  **Not for a PR into `main` or a `release/X.Y` line that changes
+  `app/pubspec.yaml`.** The `Release PR title` workflow runs on it (and checks
+  the title when the version changed), and it is not a required status and is
+  not in `Merge gate`'s `needs`, so auto-merge does not wait for it: a release PR with
   a wrong title would merge, and a squash commit's subject cannot be changed
   afterwards. Wait for CI and take the next path, where `ci` reads every check
   on the head, that one included.
@@ -371,8 +376,12 @@ before concluding anything.
 
 ## Branch-sync PRs
 
-`main` is the only long-lived branch. The last two others are gone: `athenaeum`,
-and `rubric`, squash-merged in #2816 and kept only as the `rubric-archive` tag.
+Work lands on `main` first. From 1.0 on, each minor also has a
+`release/X.Y` line, which is kept after it retires and is never merged with
+`main`: fixes reach it by cherry-pick, and its changelog returns by a
+forward-port PR ([releasing.md → Release lines](../releasing.md#release-lines)).
+The last two long-lived topic branches are gone: `athenaeum`, and `rubric`,
+squash-merged in #2816 and kept only as the `rubric-archive` tag.
 A PR that brings another branch into `main` is squash-merged like any other
 (the `official` ruleset allows nothing else), and the gates above, auto-merge
 included, apply to it unchanged.
@@ -380,7 +389,7 @@ included, apply to it unchanged.
 A squash records no second parent, so it never advances the merge base between
 the two branches. That costs nothing for a branch that ends at the merge (merged
 branches are deleted), and a lot for one that keeps living: every later sync
-re-derives conflicts that were already resolved. If a long-lived branch comes
-back, read
+re-derives conflicts that were already resolved. If a long-lived topic
+branch comes back, read
 [#1314](incidents.md#1314-a-squashed-sync-pinned-the-merge-base) before its
 first sync. It records what that cost and how to restore the missing parent.
