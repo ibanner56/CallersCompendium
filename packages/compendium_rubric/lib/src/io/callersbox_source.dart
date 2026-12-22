@@ -427,6 +427,11 @@ List<int>? alternatingProgressionIndexes(core.Dance dance) {
 /// progressions and [bridgeCoreDance] places the third (from Hudson's
 /// positioning-sheet grids for Sail the Breakers, #14276, 2026-12-09;
 /// `docs/fundamentals.md` §10.16).
+///
+/// With no diagonal trade, the one two-place weave ([_weavesTwoPlaces]) is
+/// read the same way, carrying two progressions, and in a Triple the third
+/// is placed as it is for a trade (from Hudson's note on Weaving Together,
+/// #10865, 2026-12-21; `docs/fundamentals.md` §10.17).
 @visibleForTesting
 int? diagonalTradeProgressionIndex(core.Dance dance) {
   final rounds = _progressionRounds(dance);
@@ -438,8 +443,43 @@ int? diagonalTradeProgressionIndex(core.Dance dance) {
     for (final (index, figure) in figures.indexed)
       if (_tradesCouplesOnTheDiagonal(figure)) index,
   ];
-  return at.length == 1 ? at.single : null;
+  if (at.isNotEmpty) return at.length == 1 ? at.single : null;
+  // With no diagonal trade, a weave of two places carries couples the same
+  // distance (Hudson's note on Weaving Together, 2026-12-21; see
+  // [ZigZag]). Tried only when the dance has no diagonal trade, so it never
+  // takes this reading from one (agent's call).
+  final weaves = [
+    for (final (index, figure) in figures.indexed)
+      if (_weavesTwoPlaces(figure)) index,
+  ];
+  return weaves.length == 1 ? weaves.single : null;
 }
+
+/// Whether [figure] is a one-place-as-imported `zig_zag` whose note is a
+/// two-leg pass list, "L;R to S1; R;L to partner": the weave passes one
+/// couple and then the next, two places. The importer reads that list as
+/// `places: 2` only when it ends at a neighbour set (#2705); one ending at
+/// a partner stays a note. The bridge writes `places: 2` for it only on the
+/// reading that makes it the progression of a multiple-progression dance,
+/// and leaves the import's one place on every other reading. Reading the
+/// note here is the agent's call, for Weaving Together (Caller's Box
+/// #10865), whose double progression Hudson puts on that weave (positioning
+/// sheet, 2026-12-21).
+bool _twoLegWeaveNote(core.Figure figure) =>
+    figure.move == 'zig_zag' &&
+    !figure.params.containsKey('places') &&
+    _twoLegPassList.hasMatch(figure.note ?? '');
+
+final RegExp _twoLegPassList = RegExp(
+  r'^\s*([RL])\s*;\s*([RL])\s+to\s+[^;]+;\s*\2\s*;\s*\1\s+to\s+[^;]+$',
+  caseSensitive: false,
+);
+
+/// Whether [figure] is a `zig_zag` of two places, as imported or as
+/// [_twoLegWeaveNote] reads it.
+bool _weavesTwoPlaces(core.Figure figure) =>
+    figure.move == 'zig_zag' &&
+    (figure.params['places'] == 2 || _twoLegWeaveNote(figure));
 
 bool _tradesCouplesOnTheDiagonal(core.Figure figure) => switch (figure.move) {
   'right_left_through' => const {
@@ -607,148 +647,133 @@ DanceRun _runDance(
     );
   }
 
-  // One compile with the positional assumption. If the assumption is the only
-  // thing in the way, try the alternative the record itself names: the N2
-  // reading *(user-ruled)*, then the hey marked "~", then a role allemande
-  // with the next neighbours (below). A dance may try a reading first: its
-  // "face next" figures, one per progression; a multiple progression may
-  // also try an alternating dance's same figure each time through, a Double
-  // or Triple dance its one couples trade on the diagonal, or the N2 reading when that
-  // places every progression (below); and a dance whose role allemande with
-  // the next neighbours turns an odd number of quarters tries that one
-  // first. The retries are deliberately not a search: each
-  // reading is tried once, seven placements in all (each compiled twice at
-  // most, without and then with the whole-dance retries, below, and the N2
-  // and role-allemande ones up to twice more when tried first; the Swingline Stapler can
-  // compile them all as often again, below), each chosen
-  // by reading the figures rather than the formation, and a failed retry is
-  // reported as the positional one's.
-  //
-  // A crash is never retried. The compiler throwing is a defect here, and a
-  // second placement that happens to land would bury it.
-  //
-  // A near miss (compiled one column off, [WarningKind.endedColumnOffset],
-  // or with a couple waiting out at an end changed over,
-  // [WarningKind.endCoupleChangedOver]) is
-  // retried too, and gives way to a retry that matches exactly: an exact
-  // match on the record's own alternative is the better reading (agent's
-  // call). A compile from an allemande's short waves is a plain pass
-  // *(user-ruled 2026-11-25)*, as is one from a shoulder round's or a
-  // hey's (agent's call, 2026-12-02), and so is one through end crossing: the
-  // couples at the ends dancing with each other is expected *(user-ruled
-  // 2026-12-02)*.
-  //
-  // Every reading is first compiled without the compiler's whole-dance
-  // retries, end crossing (fundamentals §10.8) and the Ring of Power
-  // (§10.9), and only when none compiles are they compiled again with them,
-  // in the same order. The retries are the last resort: a reading that
-  // compiles without them, such as the N2 reading, is never displaced by an
-  // earlier reading that compiles only through one *(agent's call,
-  // 2026-12-02: letting each reading use them moved the progression of 190
-  // dances that already compiled, nearly all from the N2 reading to the last
-  // figure, and of 62 more through the ring)*.
-  //
-  // A multiple progression is the exception: the positional rule places only
-  // one of its progressions, so when the N2 reading places every one of them
-  // it is tried first, and kept if it compiles (agent's call, ratified by
-  // Hudson 2026-12-03, from Hudson's
-  // positioning-sheet answers of 2026-12-03 on A Dance for Rose 2 and Rory
-  // O'Most, both Double, both compiling positionally with the flag on the
-  // last figure where he placed the first progression by the N2 mention).
-  _Attempt readings() {
-    // The "face next" figures, one per progression, are the dance's
-    // progressions (Hudson's Spare Parts note, 2026-12-04, for a single
-    // progression; for a multiple one the agent's call, ratified by Hudson
-    // 2026-12-03, from his answer on Pigtown Petronella): tried before every
-    // other reading, kept if it compiles.
-    if (faceNextProgressionIndexes(dance) != null) {
-      final first = _attempt(bridgeCoreDance(dance, useFaceNextReading: true));
-      if (!triesAnotherReading(first.outcome, first.warnings) ||
-          first.outcome == DanceOutcome.crashed) {
-        return first;
-      }
-    }
-    // An alternating dance's progressions on the same figure each time
-    // through (Hudson, 2026-12-04), tried before every other reading below
-    // and kept if it compiles ([alternatingProgressionIndexes]).
-    if (alternating && alternatingProgressionIndexes(dance) != null) {
-      final first = _attempt(
-        bridgeCoreDance(dance, useAlternatingReading: true),
-      );
-      if (!triesAnotherReading(first.outcome, first.warnings) ||
-          first.outcome == DanceOutcome.crashed) {
-        return first;
-      }
-    }
-    // A Double dance's one couples trade on the diagonal carries both its
-    // progressions (Hudson, 2026-12-05), and a Triple dance's two of its
-    // three (agent's call), tried next and kept if it compiles
-    // ([diagonalTradeProgressionIndex]).
-    if (diagonalTradeProgressionIndex(dance) != null) {
-      final first = _attempt(
-        bridgeCoreDance(dance, useDiagonalTradeReading: true),
-      );
-      if (!triesAnotherReading(first.outcome, first.warnings) ||
-          first.outcome == DanceOutcome.crashed) {
-        return first;
-      }
-    }
-    // An allemande of one role with the next neighbours' of an odd number
-    // of quarter turns, danced one grouping over (fundamentals §10.14), is
-    // the progression: tried before the positional reading and kept if it
-    // compiles *(user-ruled for Mary Cay's Reel, 2026-12-01, and Half
-    // Nelson, 2026-12-06; trying it first, only for those turns, is the
-    // agent's call: an earlier build that tried it first for every such
-    // allemande lost ten dances)*.
-    if (_oddRoleAllemande(dance)) {
-      final first = _attempt(
-        bridgeCoreDance(dance, useRoleAllemandeFallback: true),
-      );
-      if (!triesAnotherReading(first.outcome, first.warnings) ||
-          first.outcome == DanceOutcome.crashed) {
-        return first;
-      }
-    }
-    final positional = bridgeCoreDance(dance);
-    final fallback = bridgeCoreDance(dance, useNextNeighborsFallback: true);
-    if (placesEveryProgression(dance, fallback)) {
-      final first = _attempt(fallback);
-      if (!triesAnotherReading(first.outcome, first.warnings) ||
-          first.outcome == DanceOutcome.crashed) {
-        return first;
-      }
-    }
-    var attempt = _attempt(positional);
-    if (triesAnotherReading(attempt.outcome, attempt.warnings)) {
-      var crashed = false;
-      if (retryPlacesDifferently(positional, fallback)) {
-        final retry = _attempt(fallback);
-        if (retryReplaces(
-          current: (attempt.outcome, attempt.warnings),
-          retry: (retry.outcome, retry.warnings),
-        )) {
-          attempt = retry;
-        }
-        crashed = retry.outcome == DanceOutcome.crashed;
-      }
-      // A third reading: a hey whose final pass Caller's Box marks partial
-      // ("~") is the progression *(user-ruled 2026-11-24)*. Tried only after
-      // both readings above, so it never displaces one that compiles exactly
-      // *(agent's call)*.
-      // A crash on any reading stops the chain, so no later reading can bury
-      // it, and a placement already tried is not compiled again.
-      final tried = {
-        positional.assumedProgressionAt,
-        fallback.assumedProgressionAt,
-      };
-      if (!crashed && triesAnotherReading(attempt.outcome, attempt.warnings)) {
-        final partialPass = bridgeCoreDance(
-          dance,
-          usePartialPassFallback: true,
+  // The readings are tried first with only an exact end accepted
+  // ([withExactEnds]), so a reading that matches exactly keeps its
+  // placement. If none passed (a near miss is not a pass) and some end was
+  // refused only for 1/2 numbers, they are all tried again with that end
+  // accepted as the pass it is (user-ruled 2026-12-22,
+  // [onlyNumbersDiffer]); otherwise the second run could not differ.
+  // The second run is the agent's call.
+  _Attempt ladder() {
+    // One compile with the positional assumption. If the assumption is the only
+    // thing in the way, try the alternative the record itself names: the N2
+    // reading *(user-ruled)*, then the hey marked "~", then a role allemande
+    // with the next neighbours (below). A dance may try a reading first: its
+    // "face next" figures, one per progression; a multiple progression may
+    // also try an alternating dance's same figure each time through, a Double
+    // or Triple dance its one couples trade on the diagonal, or the N2 reading when that
+    // places every progression (below); and a dance whose role allemande with
+    // the next neighbours turns an odd number of quarters tries that one
+    // first. The retries are deliberately not a search: each
+    // reading is tried once, seven placements in all (each compiled twice at
+    // most, without and then with the whole-dance retries, below, and the N2
+    // and role-allemande ones up to twice more when tried first; the Swingline Stapler can
+    // compile them all as often again, below, and the numbers-only run above
+    // all of that as often again), each chosen
+    // by reading the figures rather than the formation, and a failed retry is
+    // reported as the positional one's.
+    //
+    // A crash is never retried. The compiler throwing is a defect here, and a
+    // second placement that happens to land would bury it.
+    //
+    // A near miss (compiled one column off, [WarningKind.endedColumnOffset],
+    // or with a couple waiting out at an end changed over,
+    // [WarningKind.endCoupleChangedOver]) is
+    // retried too, and gives way to a retry that matches exactly: an exact
+    // match on the record's own alternative is the better reading (agent's
+    // call). A compile from an allemande's short waves is a plain pass
+    // *(user-ruled 2026-11-25)*, as is one from a shoulder round's or a
+    // hey's (agent's call, 2026-12-02), and so is one through end crossing: the
+    // couples at the ends dancing with each other is expected *(user-ruled
+    // 2026-12-02)*.
+    //
+    // Every reading is first compiled without the compiler's whole-dance
+    // retries, end crossing (fundamentals §10.8) and the Ring of Power
+    // (§10.9), and only when none compiles are they compiled again with them,
+    // in the same order. The retries are the last resort: a reading that
+    // compiles without them, such as the N2 reading, is never displaced by an
+    // earlier reading that compiles only through one *(agent's call,
+    // 2026-12-02: letting each reading use them moved the progression of 190
+    // dances that already compiled, nearly all from the N2 reading to the last
+    // figure, and of 62 more through the ring)*.
+    //
+    // A multiple progression is the exception: the positional rule places only
+    // one of its progressions, so when the N2 reading places every one of them
+    // it is tried first, and kept if it compiles (agent's call, ratified by
+    // Hudson 2026-12-03, from Hudson's
+    // positioning-sheet answers of 2026-12-03 on A Dance for Rose 2 and Rory
+    // O'Most, both Double, both compiling positionally with the flag on the
+    // last figure where he placed the first progression by the N2 mention).
+    _Attempt readings() {
+      // The "face next" figures, one per progression, are the dance's
+      // progressions (Hudson's Spare Parts note, 2026-12-04, for a single
+      // progression; for a multiple one the agent's call, ratified by Hudson
+      // 2026-12-03, from his answer on Pigtown Petronella): tried before every
+      // other reading, kept if it compiles.
+      if (faceNextProgressionIndexes(dance) != null) {
+        final first = _attempt(
+          bridgeCoreDance(dance, useFaceNextReading: true),
         );
-        final at = partialPass.assumedProgressionAt;
-        if (at != null && tried.add(at)) {
-          final retry = _attempt(partialPass);
+        if (!triesAnotherReading(first.outcome, first.warnings) ||
+            first.outcome == DanceOutcome.crashed) {
+          return first;
+        }
+      }
+      // An alternating dance's progressions on the same figure each time
+      // through (Hudson, 2026-12-04), tried before every other reading below
+      // and kept if it compiles ([alternatingProgressionIndexes]).
+      if (alternating && alternatingProgressionIndexes(dance) != null) {
+        final first = _attempt(
+          bridgeCoreDance(dance, useAlternatingReading: true),
+        );
+        if (!triesAnotherReading(first.outcome, first.warnings) ||
+            first.outcome == DanceOutcome.crashed) {
+          return first;
+        }
+      }
+      // A Double dance's one couples trade on the diagonal carries both its
+      // progressions (Hudson, 2026-12-05), and a Triple dance's two of its
+      // three (agent's call), tried next and kept if it compiles
+      // ([diagonalTradeProgressionIndex]).
+      if (diagonalTradeProgressionIndex(dance) != null) {
+        final first = _attempt(
+          bridgeCoreDance(dance, useDiagonalTradeReading: true),
+        );
+        if (!triesAnotherReading(first.outcome, first.warnings) ||
+            first.outcome == DanceOutcome.crashed) {
+          return first;
+        }
+      }
+      // An allemande of one role with the next neighbours' of an odd number
+      // of quarter turns, danced one grouping over (fundamentals §10.14), is
+      // the progression: tried before the positional reading and kept if it
+      // compiles *(user-ruled for Mary Cay's Reel, 2026-12-01, and Half
+      // Nelson, 2026-12-06; trying it first, only for those turns, is the
+      // agent's call: an earlier build that tried it first for every such
+      // allemande lost ten dances)*.
+      if (_oddRoleAllemande(dance)) {
+        final first = _attempt(
+          bridgeCoreDance(dance, useRoleAllemandeFallback: true),
+        );
+        if (!triesAnotherReading(first.outcome, first.warnings) ||
+            first.outcome == DanceOutcome.crashed) {
+          return first;
+        }
+      }
+      final positional = bridgeCoreDance(dance);
+      final fallback = bridgeCoreDance(dance, useNextNeighborsFallback: true);
+      if (placesEveryProgression(dance, fallback)) {
+        final first = _attempt(fallback);
+        if (!triesAnotherReading(first.outcome, first.warnings) ||
+            first.outcome == DanceOutcome.crashed) {
+          return first;
+        }
+      }
+      var attempt = _attempt(positional);
+      if (triesAnotherReading(attempt.outcome, attempt.warnings)) {
+        var crashed = false;
+        if (retryPlacesDifferently(positional, fallback)) {
+          final retry = _attempt(fallback);
           if (retryReplaces(
             current: (attempt.outcome, attempt.warnings),
             retry: (retry.outcome, retry.warnings),
@@ -757,50 +782,97 @@ DanceRun _runDance(
           }
           crashed = retry.outcome == DanceOutcome.crashed;
         }
-      }
-      // A fourth and last reading: an allemande of one role with the next
-      // neighbours' is the progression (user-ruled 2026-12-01, Mary Cay's
-      // Reel: "The nextRole2s allemande is the progression", and "that's not
-      // always the case but it is for this dance and likely many others").
-      // Tried last, so it never displaces a reading that compiles exactly
-      // *(agent's call: as the positional rule it moved 69 placements and
-      // gained nothing)*, unless its allemande turns an odd number of
-      // quarters, when it was tried first (above).
-      if (!crashed && triesAnotherReading(attempt.outcome, attempt.warnings)) {
-        final roleAllemande = bridgeCoreDance(
-          dance,
-          useRoleAllemandeFallback: true,
-        );
-        final at = roleAllemande.assumedProgressionAt;
-        if (at != null && tried.add(at)) {
-          final retry = _attempt(roleAllemande);
-          if (retryReplaces(
-            current: (attempt.outcome, attempt.warnings),
-            retry: (retry.outcome, retry.warnings),
-          )) {
-            attempt = retry;
+        // A third reading: a hey whose final pass Caller's Box marks partial
+        // ("~") is the progression *(user-ruled 2026-11-24)*. Tried only after
+        // both readings above, so it never displaces one that compiles exactly
+        // *(agent's call)*.
+        // A crash on any reading stops the chain, so no later reading can bury
+        // it, and a placement already tried is not compiled again.
+        final tried = {
+          positional.assumedProgressionAt,
+          fallback.assumedProgressionAt,
+        };
+        if (!crashed &&
+            triesAnotherReading(attempt.outcome, attempt.warnings)) {
+          final partialPass = bridgeCoreDance(
+            dance,
+            usePartialPassFallback: true,
+          );
+          final at = partialPass.assumedProgressionAt;
+          if (at != null && tried.add(at)) {
+            final retry = _attempt(partialPass);
+            if (retryReplaces(
+              current: (attempt.outcome, attempt.warnings),
+              retry: (retry.outcome, retry.warnings),
+            )) {
+              attempt = retry;
+            }
+            crashed = retry.outcome == DanceOutcome.crashed;
+          }
+        }
+        // A fourth and last reading: an allemande of one role with the next
+        // neighbours' is the progression (user-ruled 2026-12-01, Mary Cay's
+        // Reel: "The nextRole2s allemande is the progression", and "that's not
+        // always the case but it is for this dance and likely many others").
+        // Tried last, so it never displaces a reading that compiles exactly
+        // *(agent's call: as the positional rule it moved 69 placements and
+        // gained nothing)*, unless its allemande turns an odd number of
+        // quarters, when it was tried first (above).
+        if (!crashed &&
+            triesAnotherReading(attempt.outcome, attempt.warnings)) {
+          final roleAllemande = bridgeCoreDance(
+            dance,
+            useRoleAllemandeFallback: true,
+          );
+          final at = roleAllemande.assumedProgressionAt;
+          if (at != null && tried.add(at)) {
+            final retry = _attempt(roleAllemande);
+            if (retryReplaces(
+              current: (attempt.outcome, attempt.warnings),
+              retry: (retry.outcome, retry.warnings),
+            )) {
+              attempt = retry;
+            }
           }
         }
       }
+      return attempt;
+    }
+
+    bool settled(_Attempt attempt) =>
+        attempt.outcome == DanceOutcome.compiled ||
+        attempt.outcome == DanceOutcome.crashed;
+    var attempt = plainReadingsFirst(readings, settled: settled);
+    // The Swingline Stapler (fundamentals §10.10, user-ruled 2026-12-04): a
+    // dance that starts in a line of four and ends with a swing, read once
+    // more from where that swing leaves the line, kept only if it compiles
+    // (or crashes: a crash is reported, never hidden).
+    final staple = settled(attempt) ? null : stapleLineFacing(dance);
+    if (staple != null) {
+      final stapled = withSwinglineStapler(
+        staple,
+        () => plainReadingsFirst(readings, settled: settled),
+      );
+      if (settled(stapled)) attempt = stapled;
     }
     return attempt;
   }
 
-  bool settled(_Attempt attempt) =>
-      attempt.outcome == DanceOutcome.compiled ||
-      attempt.outcome == DanceOutcome.crashed;
-  var attempt = plainReadingsFirst(readings, settled: settled);
-  // The Swingline Stapler (fundamentals §10.10, user-ruled 2026-12-04): a
-  // dance that starts in a line of four and ends with a swing, read once
-  // more from where that swing leaves the line, kept only if it compiles
-  // (or crashes: a crash is reported, never hidden).
-  final staple = settled(attempt) ? null : stapleLineFacing(dance);
-  if (staple != null) {
-    final stapled = withSwinglineStapler(
-      staple,
-      () => plainReadingsFirst(readings, settled: settled),
-    );
-    if (settled(stapled)) attempt = stapled;
+  // A full pass or a crash ends it; a near miss from the exact run is kept
+  // only when the second run does no better.
+  bool passed(_Attempt attempt) =>
+      attempt.outcome == DanceOutcome.crashed ||
+      (attempt.outcome == DanceOutcome.compiled &&
+          !_isNearMiss(attempt.outcome, attempt.warnings));
+  final (result: exact, :refusedNumbersOnly) = withExactEnds(ladder);
+  final _Attempt attempt;
+  if (passed(exact) || !refusedNumbersOnly) {
+    attempt = exact;
+  } else {
+    final relaxed = ladder();
+    attempt = passed(relaxed) || exact.outcome != DanceOutcome.compiled
+        ? relaxed
+        : exact;
   }
   return finish(
     attempt.outcome,
@@ -1048,7 +1120,7 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// The translation is deliberately thin — four fields, because those are the
 /// four [parseDance] looks at. Its figures are [dancedFigures], so a `sequence`
 /// arrives as its children (and a flagged sequence's flag on its last child).
-/// Beyond that it does six things the source did not: it may supply the
+/// Beyond that it does seven things the source did not: it may supply the
 /// progression flag (see [assumedProgressionIndex]), it reads a slide
 /// after a balanced long wave as the Rory O'More it is (see
 /// [_slidesTheWave]), it reads a single-file circle around the major set to
@@ -1057,7 +1129,9 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// (see [_hallBackwards]), it reads a swing noted "face up" or "finish
 /// proper" as finishing facing up (see [_swingNoteFacing]), and it reads a
 /// half hey noted "face N2" as three passes stopping at the next neighbours
-/// (see [_heyStopsAtNextNeighbours]).
+/// (see [_heyStopsAtNextNeighbours]), and, on the reading that makes it the
+/// progression, it reads a weave noted with two legs of passes as weaving two
+/// places (see [_twoLegWeaveNote]).
 ///
 /// A single-file promenade around the major set, when the dance has one, is
 /// the progression on every reading, so no retry below moves it (agent's
@@ -1088,8 +1162,9 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// ([alternatingProgressionIndexes]), which [runCoreDance] tries next.
 ///
 /// Set [useDiagonalTradeReading] to place both progressions of a Double
-/// dance on its one couples trade on the diagonal
-/// ([diagonalTradeProgressionIndex]), which [runCoreDance] tries after that.
+/// dance on its one couples trade on the diagonal, or with none, on its one
+/// two-place weave ([diagonalTradeProgressionIndex]), which [runCoreDance]
+/// tries after that.
 /// A Triple dance's trade takes two, and its third is placed by the first
 /// mention of the fourth neighbours after it, or else by
 /// [lastProgressionIndex].
@@ -1162,6 +1237,9 @@ BridgedDance bridgeCoreDance(
   // from Hudson's positioning-sheet grids for Sail the Breakers, Caller's
   // Box 14276)*.
   if (diagonalAt != null && rounds == 3) {
+    final carrier = figures[diagonalAt].move == 'zig_zag'
+        ? 'the two-place weave'
+        : 'the couples trade on the diagonal';
     final byN4 = laterNeighborsProgressionIndex(dance, n: 4, after: diagonalAt);
     final last = byN4 == null
         ? lastProgressionIndex(dance, after: diagonalAt)
@@ -1169,7 +1247,7 @@ BridgedDance bridgeCoreDance(
     if (byN4 != null) {
       laterAt.add(byN4);
       laterWhy.add(
-        'the couples trade on the diagonal carries two progressions of this '
+        '$carrier carries two progressions of this '
         'Triple dance, and this is where the first mention of '
         '${_laterNeighbours[4]!.label} (${_laterNeighbours[4]!.key}) puts '
         'the third',
@@ -1177,7 +1255,7 @@ BridgedDance bridgeCoreDance(
     } else if (last != null) {
       laterAt.add(last.at);
       laterWhy.add(
-        'the couples trade on the diagonal carries two progressions of this '
+        '$carrier carries two progressions of this '
         'Triple dance, and ${last.why}',
       );
     }
@@ -1239,7 +1317,7 @@ BridgedDance bridgeCoreDance(
                       'figure so for each progression the dance makes' : ''}'
             '${alternatingAt != null ? ', because the dance goes through the tune twice and '
                       'progresses once each time, on the same figure' : ''}'
-            '${diagonalAt != null ? ', because it trades couples on the diagonal, which '
+            '${diagonalAt != null ? ', because ${figures[diagonalAt].move == 'zig_zag' ? 'it weaves two places' : 'it trades couples on the diagonal'}, which '
                       '${rounds == 3 ? 'carries two progressions of a Triple dance' : 'carries both progressions of a Double dance'}' : ''}'
             '${usePartialPassFallback && aroundAt == null ? ', because the earlier placements '
                       'did not compile and this is the last hey whose final '
@@ -1282,6 +1360,13 @@ BridgedDance bridgeCoreDance(
                     if (figures[index].move == 'zig_zag' &&
                         _noteSays(figures[index], _twoFacedLine))
                       'ender': 'allemande',
+                    if (_twoLegWeaveNote(figures[index]) &&
+                        (index == diagonalAt ||
+                            (figures[index].progression &&
+                                rounds >= 2 &&
+                                figures.where((f) => f.progression).length ==
+                                    1)))
+                      'places': 2,
                     if (_hallBackwards(figures[index])) 'facing': 'backward',
                     'endFacing':
                         ?_swingNoteFacing(figures[index]) ??
@@ -2346,7 +2431,10 @@ String? _swingNoteFacing(core.Figure figure) {
 
 /// The way the line of four a dance starts in faces, for the Swingline
 /// Stapler (`docs/fundamentals.md` §10.10), or `null` when the Stapler does
-/// not apply: the record must be improper, its formation detail must state a
+/// not apply: the record must be improper or Becket (Becket is the agent's
+/// call, 2026-12-22, from Hudson's note on The Dance Gypsy, #10371: "a dance
+/// that starts in a line of four can validly end in a line of four with next
+/// neighbours"), its formation detail must state a
 /// line of four facing up or down, and the dance's last figure must be a
 /// swing, not a same-role one, that states no other finish, as a parameter
 /// or a note clause (`face …`, `finish …`) *(user-ruled 2026-12-04, Hudson on Ups and Downs:
@@ -2358,7 +2446,11 @@ FaceDirection? stapleLineFacing(core.Dance dance) {
   if (figures == null || figures.isEmpty) return null;
   final last = figures.last;
   if (last.move != 'swing') return null;
-  if (dance.formation.shape != core.FormationShape.dupleImproper) return null;
+  if (dance.formation.shape != core.FormationShape.dupleImproper &&
+      dance.formation.shape != core.FormationShape.becketCw &&
+      dance.formation.shape != core.FormationShape.becketCcw) {
+    return null;
+  }
   // A same-role swing is not modelled (`Swing.staplerStart`).
   final who = last.params['who'];
   if (who == 'role1s' || who == 'role2s') return null;

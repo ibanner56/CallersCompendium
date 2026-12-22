@@ -883,16 +883,68 @@ void main() {
         expect(dance.figures.single.operation, isA<Petronella>());
       });
 
-      // Taxonomy v41 (#2705): ZigZag performs one place.
+      // Taxonomy v41 (#2705): ZigZag performs one place, or two as the
+      // progression (Hudson's note on Weaving Together, 2026-12-21).
+      test('a zig_zag of two places that is not the progression is deferred, '
+          'not danced as one', () {
+        final error = _parseErr(
+          _record('{"move": "zig_zag", "params": {"places": 2}}'),
+        );
+
+        expect(error.path, 'figures[0].params.places');
+        expect(error.deferred, isTrue);
+      });
+
       test(
-        'a zig_zag of more than one place is deferred, not danced as one',
+        'a zig_zag of two places as the progression is two progressions',
         () {
-          final error = _parseErr(
-            _record('{"move": "zig_zag", "params": {"places": 2}}'),
+          final dance = _parseOk(
+            _record(
+              '{"move": "zig_zag", "progression": true, '
+              '"params": {"places": 2}}',
+              progression: 'double',
+            ),
           );
 
-          expect(error.path, 'figures[0].params.places');
-          expect(error.deferred, isTrue);
+          final weave = dance.figures.single.operation as ZigZag;
+          expect(weave.places, 2);
+          expect(weave.progressionsSpent, 2);
+          expect(weave.progressionSteps, hasLength(2));
+        },
+      );
+
+      test('a zig_zag of two places in a dance that progresses once is '
+          'deferred, not a mismatch', () {
+        final error = _parseErr(
+          _record(
+            '{"move": "zig_zag", "progression": true, '
+            '"params": {"places": 2}}',
+          ),
+        );
+
+        expect(error.path, 'figures[0].params.places');
+        expect(error.deferred, isTrue);
+        expect(error.message, contains('progresses once'));
+      });
+
+      test(
+        'a zig_zag of no places or three, or two with an ender, is deferred',
+        () {
+          for (final params in [
+            '{"places": 0}',
+            '{"places": 3}',
+            '{"places": 2, "ender": "allemande"}',
+          ]) {
+            final error = _parseErr(
+              _record(
+                '{"move": "zig_zag", "progression": true, "params": $params}',
+                progression: 'double',
+              ),
+            );
+
+            expect(error.path, 'figures[0].params.places', reason: params);
+            expect(error.deferred, isTrue, reason: params);
+          }
         },
       );
 

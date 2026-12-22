@@ -876,8 +876,8 @@ Operation _buildPassThrough(_Params p) {
 
 Operation _buildZigZag(_Params p) {
   // Taxonomy v41 (#2705): a weave may travel more than one place. [ZigZag]
-  // performs one, so a longer one is deferred rather than compiled as a
-  // shorter weave. `destination` only names who the weave meets; it is read
+  // performs one, or two as the progression, so a longer one is deferred
+  // rather than compiled as a shorter weave. `destination` only names who the weave meets; it is read
   // as the progression by `callersbox_source.dart`, not here.
   //
   // Half a place (#2919), a veer, is one slide and no zag, which [ZigZag]
@@ -890,20 +890,28 @@ Operation _buildZigZag(_Params p) {
       deferred: true,
     );
   }
-  if (p.intOr(['places'], 1) != 1) {
+  final places = p.intOr(['places'], 1);
+  if (places < 1 ||
+      places > 2 ||
+      (places == 2 &&
+          p.enumOr(['ender'], ZigZagEnder.fromKey, ZigZagEnder.none) !=
+              ZigZagEnder.none)) {
     p._fail(
       'places',
-      'zig_zag of more than one place is deferred',
+      places != 2
+          ? 'zig_zag of $places places is deferred'
+          : 'zig_zag of two places with an ender is deferred',
       deferred: true,
     );
   }
-  return _zigZag(p);
+  return _zigZag(p, places: places);
 }
 
-Operation _zigZag(_Params p) => ZigZag(
+Operation _zigZag(_Params p, {int places = 1}) => ZigZag(
   who: p.enumOr(['who'], WhoSet.fromWhoKey, WhoSet.partners),
   turn: p.enumOr(['slide', 'turn'], Hand.fromKey, Hand.left),
   ender: p.enumOr(['ender'], ZigZagEnder.fromKey, ZigZagEnder.none),
+  places: places,
 );
 
 Operation _buildPoussette(_Params p) => Poussette(
@@ -1198,11 +1206,31 @@ Dance _parseDance(Map<String, Object?> record) {
   }
 
   final warnings = <Warning>[];
+  final formation = _parseFormation(record['formation'], warnings);
+  final success = _parseSuccess(record['progression']);
+  final figures = _parseFigures(record['figures']);
+  // A two-place weave is two progressions, so a dance that progresses once
+  // cannot spend one on it: deferred, as it was before the weave was built
+  // (agent's call).
+  if (success case ProgressionCriterion(count: < 2)) {
+    for (final (index, figure) in figures.indexed) {
+      if (figure.operation case ZigZag(places: 2)) {
+        throw _ParseFailure(
+          DanceParseError(
+            'zig_zag of two places is two progressions, and this dance '
+            'progresses once; deferred',
+            path: 'figures[$index].params.places',
+            deferred: true,
+          ),
+        );
+      }
+    }
+  }
   return Dance(
     name: record['title'] is String ? record['title']! as String : '',
-    formation: _parseFormation(record['formation'], warnings),
-    success: _parseSuccess(record['progression']),
-    figures: _parseFigures(record['figures']),
+    formation: formation,
+    success: success,
+    figures: figures,
     warnings: warnings,
   );
 }
@@ -1430,8 +1458,21 @@ OperationInvocation _parseFigureAt(Object? raw, String path) {
     }
   }
 
+  final operation = build(_Params(figureParams, '$path.params'));
+  // A two-place weave is built only as the progression ([ZigZag]); one that
+  // is not flagged is deferred, as a longer one is (agent's call).
+  if (operation is ZigZag && operation.places == 2 && progression != true) {
+    throw _ParseFailure(
+      DanceParseError(
+        'zig_zag of two places is built only as a top-level figure flagged as '
+        'the progression; any other is deferred',
+        path: '$path.params.places',
+        deferred: true,
+      ),
+    );
+  }
   return OperationInvocation(
-    build(_Params(figureParams, '$path.params')),
+    operation,
     progression: (progression as bool?) ?? false,
   );
 }

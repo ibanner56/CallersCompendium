@@ -52,8 +52,90 @@ final class RollAway extends Operation {
   bool get keepsShadowPhase => whom == WhoSet.shadows;
 
   @override
-  Result<Formation, OpError> perform(Formation formation) =>
-      Ok(swapPairs(formation, whoPairsInSet(formation, whom)));
+  Result<Formation, OpError> perform(Formation formation) => Ok(
+    swapPairs(
+      formation,
+      (whom == WhoSet.shadows && firstShadowsActive
+              ? firstShadowRollPairs(formation)
+              : null) ??
+          whoPairsInSet(formation, whom),
+    ),
+  );
+
+  /// The pairs a roll away with the shadows rolls under [withFirstShadows]:
+  /// the lark and robin sharing each side column of every hands four, and
+  /// the first shadows alone together in an end row, when every one of them
+  /// is a first-shadow pair, couples that started one grouping apart
+  /// ([homeGrouping], read from starting positions as the distance sets
+  /// are), or neighbours in an end hands four, where the shadow wraps round;
+  /// otherwise `null`, and the roll away pairs as it always does.
+  /// Also what the figure remembers as danced.
+  static List<DancerPair>? firstShadowRollPairs(Formation formation) {
+    final pairs = [
+      ..._columnPairs(formation),
+      ..._firstShadowsAtEnds(formation),
+    ];
+    final bands = handsFourBands(formation);
+    bool atAnEnd(DancerId id) {
+      if (bands.isEmpty) return false;
+      final row = formation.stateOf(id).row;
+      return row <= bands.first.bottomRow || row >= bands.last.topRow;
+    }
+
+    bool firstShadows(DancerPair pair) =>
+        switch ((homeGrouping(pair.a) - homeGrouping(pair.b)).abs()) {
+          1 => true,
+          // At an end the shadow wraps round to the neighbour (user-ruled
+          // 2026-11-22, `whoMatches`).
+          0 =>
+            pair.a.coupleIndex != pair.b.coupleIndex &&
+                atAnEnd(pair.a) &&
+                atAnEnd(pair.b),
+          _ => false,
+        };
+    if (pairs.isEmpty || !pairs.every(firstShadows)) return null;
+    return pairs;
+  }
+
+  /// In each hands four, the lark and robin sharing a side column: the
+  /// shadows a roll away with the first shadows (S1) rolls, read under
+  /// [withFirstShadows] *(agent's call, 2026-12-22, from Hudson's grids for
+  /// Happy Jew Queer, Caller's Box #18425: the roll is within the grouping
+  /// the N3 circle left, and an end row's S1 pair rolls across)*.
+  static List<DancerPair> _columnPairs(Formation formation) => [
+    for (final band in handsFourBands(formation))
+      for (final col in [0, kColumnCount - 1])
+        if ([
+              for (final id in formation.dancers.keys)
+                if (formation.stateOf(id).col == col &&
+                    formation.stateOf(id).row >= band.topRow &&
+                    formation.stateOf(id).row <= band.bottomRow)
+                  id,
+            ]
+            case [final x, final y] when x.role != y.role)
+          (a: x.role == Role.lark ? x : y, b: x.role == Role.lark ? y : x),
+  ];
+
+  /// The first shadows standing alone together in a row outside every hands
+  /// four: a lark and a robin whose couples started one grouping apart.
+  static List<DancerPair> _firstShadowsAtEnds(Formation formation) {
+    final banded = {
+      for (final band in handsFourBands(formation))
+        for (var row = band.topRow; row <= band.bottomRow; row++) row,
+    };
+    final pairs = <DancerPair>[];
+    for (var row = 0; row < formation.rowCount; row++) {
+      if (banded.contains(row)) continue;
+      final here = formation.dancersInRow(row).toList();
+      if (here.length != 2) continue;
+      final lark = here.where((id) => id.role == Role.lark).firstOrNull;
+      final robin = here.where((id) => id.role == Role.robin).firstOrNull;
+      if (lark == null || robin == null) continue;
+      if ((homeGrouping(lark) - homeGrouping(robin)).abs() != 1) continue;
+      pairs.add((a: lark, b: robin));
+    }
+    return pairs;
+  }
 
   @override
   bool operator ==(Object other) =>

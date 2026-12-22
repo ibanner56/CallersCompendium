@@ -167,6 +167,26 @@ T withFacedOutRings<T>(T Function() body) =>
 /// Whether faced-out ring figures are read one grouping over (§10.11).
 bool get facedOutRingsActive => Zone.current[_facedOutRingsKey] == true;
 
+final Object _firstShadowsKey = Object();
+
+/// Runs [body] with a figure naming shadows, where shadow pairs stand
+/// together in both band phases, danced in the phase holding more first
+/// shadows (S1, couples that started one grouping apart) before the shadows
+/// the dance has named decide. Caller's Box calls the first shadow S1 and
+/// the one beyond it S2; from Hudson's positioning-sheet note on Happy Jew
+/// Queer (Caller's Box #18425, 2026-12-21): "The roll away is with shadow
+/// S1, not S2". `compile` runs a dance this way only after its other last
+/// resorts, and keeps it only if the whole dance then compiles: the
+/// rulings that both phases is a guess and that remembered shadows decide
+/// (user-ruled 2026-11-22 and 2026-11-23) still hold everywhere else.
+/// Reading it as a last resort is the agent's call.
+T withFirstShadows<T>(T Function() body) =>
+    runZoned(body, zoneValues: {_firstShadowsKey: true});
+
+/// Whether shadows figures prefer the first shadows' phase
+/// ([withFirstShadows]).
+bool get firstShadowsActive => Zone.current[_firstShadowsKey] == true;
+
 final Object _neighboursHomeKey = Object();
 
 /// Runs [body] with a figure naming `neighbors`, danced while the set stands
@@ -189,9 +209,9 @@ final Object _shadowPhaseKey = Object();
 /// (`docs/fundamentals.md` §10.15): after a figure naming shadows, the
 /// retries `compile` makes from a figure's readings also try the set kept in
 /// the shadows' grouping (`shadowPhaseReadingAfter`). `compile` runs a dance
-/// with such a figure this way after every other last resort, together with
-/// the earlier end trades (§10.7), and keeps it only if the whole dance then
-/// compiles.
+/// with such a figure this way after the earlier last resorts, together
+/// with the earlier end trades (§10.7), and before the ones of §10.17, and
+/// keeps it only if the whole dance then compiles.
 T withShadowPhaseKept<T>(T Function() body) =>
     runZoned(body, zoneValues: {_shadowPhaseKey: true});
 
@@ -835,8 +855,22 @@ sealed class Operation {
     final here = _shadowsStandTogether(formation);
     final there = _shadowsStandTogether(over);
     if (here && there) {
-      // Both phases have shadow pairs: the shadows the dance has already
-      // named decide, when they pick one *(user-ruled 2026-11-23)*.
+      // Both phases have shadow pairs. Under the first-shadows last resort
+      // the phase holding more first shadows (S1) is danced
+      // ([withFirstShadows]).
+      if (firstShadowsActive) {
+        final firstHere = _firstShadowPairs(formation);
+        final firstOver = _firstShadowPairs(over);
+        if (firstHere != firstOver) {
+          final pickHere = firstHere > firstOver;
+          return _danceShadows(
+            pickHere ? formation : over,
+            handBack: !pickHere,
+          );
+        }
+      }
+      // Otherwise the shadows the dance has already named decide, when they
+      // pick one *(user-ruled 2026-11-23)*.
       final current = _identityPicksCurrent(formation, over);
       if (current != null) {
         return _danceShadows(current ? formation : over, handBack: !current);
@@ -860,6 +894,12 @@ sealed class Operation {
     }
     return _danceShadows(here ? formation : over, handBack: !here);
   }
+
+  /// How many shadow pairs this figure would dance in [formation] that are
+  /// first shadows (S1): couples that started one grouping apart.
+  int _firstShadowPairs(Formation formation) => _shadowPairsDanced(formation)
+      .where((pair) => (homeGrouping(pair.a) - homeGrouping(pair.b)).abs() == 1)
+      .length;
 
   /// Whether this figure, handed [formation], dances its shadows one band
   /// phase over and hands the set back ([_applyWithShadows]): it names
@@ -996,16 +1036,22 @@ sealed class Operation {
   List<({DancerId a, DancerId b})> _shadowPairsDanced(Formation formation) =>
       switch (this) {
         Swing() || Promenade() => _shadowPairs(formation),
-        _ => [
-          for (final band in handsFourBands(formation))
-            ...resolveWhoPairs(
-              formation,
-              WhoSet.shadows,
-              topRow: band.topRow,
-              bottomRow: band.bottomRow,
-            ),
-        ],
+        RollAway(whom: WhoSet.shadows) when firstShadowsActive =>
+          RollAway.firstShadowRollPairs(formation) ??
+              _bandShadowPairs(formation),
+        _ => _bandShadowPairs(formation),
       };
+
+  /// The shadow pairs standing in each hands four of [formation].
+  List<({DancerId a, DancerId b})> _bandShadowPairs(Formation formation) => [
+    for (final band in handsFourBands(formation))
+      ...resolveWhoPairs(
+        formation,
+        WhoSet.shadows,
+        topRow: band.topRow,
+        bottomRow: band.bottomRow,
+      ),
+  ];
 
   /// The shadow pairs standing together in [formation]'s hands fours, side
   /// columns first.

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:meta/meta.dart';
 
 import '../domain/dancer.dart';
@@ -10,6 +12,7 @@ import '../ops/operation.dart';
 import '../ops/params.dart';
 // For the §8.5.4 settler used to compare a dance that ends standing in a wave.
 import '../ops/transforms.dart';
+import '../ops/who.dart' show withNumberlessNeighbours;
 import 'allemande_waves.dart';
 import 'compile_result.dart';
 import 'end_effects.dart';
@@ -142,8 +145,13 @@ class Dance {
 /// that refuses straight after a turn of one role, danced as the nearest
 /// whole turn (§8.5.6, `extraQuarterWholeTurn`), then a
 /// dance with a figure naming shadows with the shadows' grouping kept after
-/// it (`withShadowPhaseKept`, §10.15, with the earlier end trades too), and
-/// very last the dance with every diagonal pair's quarter allemande turning
+/// it (`withShadowPhaseKept`, §10.15, with the earlier end trades too),
+/// then the dance with neighbours told apart without their numbers in a
+/// hands four that is not two 1s and two 2s (`withNumberlessNeighbours`,
+/// §10.17, with the earlier end trades too), then a dance naming shadows
+/// with a shadows figure danced where the first shadows stand
+/// (`withFirstShadows`, §10.17: alone, with the earlier end trades, and with
+/// neighbours told apart without numbers), and very last the dance with every diagonal pair's quarter allemande turning
 /// into the centre column rather than to the corners (§8.5.6,
 /// `turnIntoCentre`); each is kept only if the whole dance then compiles.
 /// Under the
@@ -168,8 +176,7 @@ CompileResult compile(Dance dance) {
     return CompileError(error: unperformed, warnings: warnings);
   }
 
-  final input = _stapled(dance, dance.instantiate());
-  CompileResult run() => _foldFrom(
+  CompileResult runFrom(Formation input) => _foldFrom(
     dance,
     input: input,
     state: input,
@@ -179,6 +186,8 @@ CompileResult compile(Dance dance) {
     inherited: warnings,
     spentRows: const {},
   );
+  final input = _stapled(dance, dance.instantiate());
+  CompileResult run() => runFrom(input);
   final (result, cornered) = watchCornerTurns(
     () => _withLastResorts(dance, run),
   );
@@ -197,6 +206,15 @@ CompileResult compile(Dance dance) {
   if (centred is Compiled) return centred;
   return result;
 }
+
+/// The neighbour sets [withNumberlessNeighbours] reads without numbers.
+const _neighbourSets = {
+  WhoSet.neighbors,
+  WhoSet.prevNeighbors,
+  WhoSet.nextNeighbors,
+  WhoSet.thirdNeighbors,
+  WhoSet.fourthNeighbors,
+};
 
 /// The plain fold [run], its whole-dance retries, and, where they are
 /// allowed and nothing has compiled, `compile`'s last resorts but the
@@ -254,6 +272,37 @@ CompileResult _withLastResorts(Dance dance, CompileResult Function() run) {
   if (dance.figures.any((f) => namesShadows(f.operation))) {
     final kept = withShadowPhaseKept(() => withEarlierEndTrades(run));
     if (kept is Compiled) return kept;
+  }
+  // Last, neighbours told apart without their numbers in a hands four that
+  // is not two 1s and two 2s (withNumberlessNeighbours, from Hudson's note
+  // on Weaving Together, 2026-12-21).
+  final namesNeighbours = dance.figures.any(
+    (f) => f.operation.dancerSets.any(_neighbourSets.contains),
+  );
+  if (namesNeighbours) {
+    final numberless = withNumberlessNeighbours(run);
+    if (numberless is Compiled) return numberless;
+    final tradedNumberless = withNumberlessNeighbours(
+      () => withEarlierEndTrades(run),
+    );
+    if (tradedNumberless is Compiled) return tradedNumberless;
+  }
+  // Then a figure naming shadows danced where the first shadows (S1) stand,
+  // when both phases hold shadow pairs (withFirstShadows, from Hudson's note
+  // on Happy Jew Queer, 2026-12-21), alone, with the earlier end trades, and
+  // with neighbours told apart without their numbers.
+  if (dance.figures.any((f) => namesShadows(f.operation))) {
+    for (final body in <CompileResult Function()>[
+      run,
+      () => withEarlierEndTrades(run),
+      if (namesNeighbours) ...[
+        () => withNumberlessNeighbours(run),
+        () => withNumberlessNeighbours(() => withEarlierEndTrades(run)),
+      ],
+    ]) {
+      final first = withFirstShadows(body);
+      if (first is Compiled) return first;
+    }
   }
   return result;
 }
@@ -1033,7 +1082,9 @@ Formation? _intoOpeningWaves(Dance dance, Formation expected) =>
 /// [WarningKind.endedColumnOffset] naming the dancers off their column. So
 /// is an end where the only difference is a couple waiting out alone at an
 /// end with its partners in each other's places ([_endCouplesAsExpected]),
-/// with an added [WarningKind.endCoupleChangedOver]. Anything else is a
+/// with an added [WarningKind.endCoupleChangedOver]. So is an end where
+/// every dancer is in place and only 1/2 numbers differ
+/// ([onlyNumbersDiffer]), with no warning added. Anything else is a
 /// [Mismatch].
 CompileResult judgeEnd(
   Formation state,
@@ -1078,7 +1129,65 @@ CompileResult judgeEnd(
       ],
     );
   }
+  // Every lettered dancer is where the oracle has them, and only 1/2
+  // numbers differ: that is a pass, not a near miss *(user-ruled
+  // 2026-12-22, see [onlyNumbersDiffer])*.
+  if (onlyNumbersDiffer(settled, expected) && !exactEndsActive) {
+    return Compiled(state, warnings: warnings);
+  }
   return Mismatch(actual: state, expected: expected, warnings: warnings);
+}
+
+final Object _exactEndsKey = Object();
+
+/// What one [withExactEnds] run saw.
+final class _ExactEndsRun {
+  bool refused = false;
+}
+
+/// Runs [body] with [judgeEnd] not accepting an end that differs only in
+/// 1/2 numbers ([onlyNumbersDiffer]), and says whether any end was refused
+/// for that alone, so a caller need run again only then.
+/// The Caller's Box bridge reads every placement this way first, so that a
+/// reading matching exactly keeps its progression placement over one that
+/// passes only on the numbers (agent's call, 2026-12-22: without it
+/// about 30 dances that compiled moved their progression to another figure).
+({T result, bool refusedNumbersOnly}) withExactEnds<T>(T Function() body) {
+  final run = _ExactEndsRun();
+  final result = runZoned(body, zoneValues: {_exactEndsKey: run});
+  return (result: result, refusedNumbersOnly: run.refused);
+}
+
+/// Whether [withExactEnds] is in force.
+bool get exactEndsActive => Zone.current[_exactEndsKey] is _ExactEndsRun;
+
+/// Whether [actual] differs from [expected] only in 1/2 numbers: every
+/// dancer stands where [expected] has them, and some number differs.
+/// Facing and waiting out are not compared, as [Formation]'s equality, the
+/// exact match, does not compare them.
+///
+/// The lettered couples are in the right places, which is a plain pass
+/// whatever their numbers *(user-ruled 2026-12-22, Hudson: "If all the
+/// lettered couples are in the right place I don't care what their numbers
+/// are. Their 1/2-ness is meant to be assistive to you in forming
+/// hands-four, not a validation rule"; from Happy Jew Queer, Caller's Box
+/// #18425. It replaces his earlier answers of the same day: a near miss,
+/// then only the two end rows)*.
+@visibleForTesting
+bool onlyNumbersDiffer(Formation actual, Formation expected) {
+  if (actual.rowCount != expected.rowCount ||
+      actual.dancers.length != expected.dancers.length) {
+    return false;
+  }
+  var differs = false;
+  for (final MapEntry(:key, :value) in actual.dancers.entries) {
+    final want = expected.dancers[key];
+    if (want == null || value.position != want.position) return false;
+    if (value.number != want.number) differs = true;
+  }
+  final hit = Zone.current[_exactEndsKey];
+  if (differs && hit is _ExactEndsRun) hit.refused = true;
+  return differs;
 }
 
 /// [actual] with each end row that holds one couple alone, the same couple
@@ -1138,7 +1247,8 @@ bool _endsInOpeningWaves(Dance dance) =>
 /// Only the column is relaxed. Here a wrong number (a couple at an end whose
 /// change-over never ran) or two dancers trading places in a row is still a
 /// mismatch; [judgeEnd] accepts the trade separately for a couple waiting
-/// out at an end.
+/// out at an end, and, as a pass, wrong numbers with every dancer in place
+/// ([onlyNumbersDiffer]).
 bool endsWithinOneColumn(Formation actual, Formation expected) {
   if (actual.rowCount != expected.rowCount) return false;
   if (actual.dancers.length != expected.dancers.length) return false;

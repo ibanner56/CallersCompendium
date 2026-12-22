@@ -1,0 +1,21 @@
+{
+  "id": "failing-core-sheet-fixes",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "The dance check accepts more dances: one whose couples all finish in the right places with some 1s and 2s the other way round now passes, and a weave of two places marked as the progression is checked instead of skipped."
+    ]
+  },
+  "rubric": {
+    "added": [
+      "A `zig_zag` of two places flagged as the progression is two progressions, danced as two passes; an unflagged one, one in a dance that progresses once, fewer than one or more than two places, or two with an ender stays deferred.",
+      "Last resorts `withNumberlessNeighbours` (neighbours told apart without numbers in a hands four that is not two 1s and two 2s) and `withFirstShadows` (a shadows figure danced where the first shadows stand, and a first-shadow roll away by side column)."
+    ],
+    "changed": [
+      "A final set with every dancer in place and only 1/2 numbers off compiles as a plain pass, with no warning.",
+      "The distance check of a figure naming a neighbour distance skips a hands four that is not two 1s and two 2s.",
+      "The Swingline Stapler also reads Becket records.",
+      "The Caller's Box bridge reads a Double dance's one two-place weave as both progressions when it has no diagonal couples trade, and reads a two-leg pass list note as a two-place weave on that reading only (and only when no other figure is flagged). It tries every reading with only an exact end accepted before accepting numbers off, so an exact reading keeps its progression placement."
+    ]
+  }
+}
