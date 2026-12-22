@@ -1,0 +1,19 @@
+{
+  "id": "four-facing-four-rubric",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A Four Facing Four dance imported from The Caller's Box whose progression reads \"Single. Swap sides\" (or \"Double. Swap sides\") now imports as a single (or double) progression, with \"Swap sides\" added to its formation detail, rather than as an \"Other\" progression."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The Caller's Box importer reads a Four Facing Four progression written `<tier>. Swap sides` as that tier and appends \"Swap sides\" to the formation detail. The same words in any other formation, and \"Men swap sides\" or \"Women swap sides\", still import as `Progression.other`."
+    ]
+  },
+  "rubric": {
+    "added": [
+      "`FormationType.fourFacingFour` (key `four_face_four`): each hands eight is danced as two Duple Improper groups of four side by side, with the centre column empty (`docs/fundamentals.md` §13). Figures for all eight, the centre four, the end four, trail buddies and the larks' or robins' star are danced across the hands eight; everything else is danced by each group of four. `OperationInvocation.group` (`EightGroup`) carries which, read from a figure's `group` key. A dance whose formation detail says \"Swap sides\" (`Dance.swapsSides`) must leave each couple on the other side of its row after an odd number of progressions; any other must leave it on its own side (`WarningKind.fourFacingFourSides`). A neighbour, plain or opposite, is the dancer sharing a column. Figures danced in place with the first or third corners (C1, C3) are danced across the hands eight (`EightGroup.firstCorners`, `thirdCorners`); a figure whose note names a corner (\"to corner C2\") is deferred. Square figures, corner C2 and the Four Facing Four starts other than improper are deferred."
+    ]
+  }
+}

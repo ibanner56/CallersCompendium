@@ -933,7 +933,8 @@ To be defined later with worked examples.
 - **h4 contribution** (D7): `across` = 0, `along` = 0, `rightDiagonal` = 1, `leftDiagonal` = 1
   (per instance) — the +1 gives a diagonal room to reach the adjacent grouping at the ends.
 - **progression-eligible:** yes.
-- **`along`:** deferred — believed to occur only in four-facing-four dances (out of scope, §2).
+- **`along`:** deferred. In a four-facing-four dance, a chain to the opposite neighbour along the
+  set is danced as the chain across with the group of four turned a quarter (fundamentals §13.3).
 
 ### `star`
 

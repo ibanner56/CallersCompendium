@@ -14,6 +14,7 @@ import 'allemande_waves.dart';
 import 'compile_result.dart';
 import 'end_effects.dart';
 import 'figure_fold.dart';
+import 'four_facing_four.dart';
 import 'invocation.dart';
 import 'result.dart';
 import 'shadow_phase.dart';
@@ -35,7 +36,15 @@ class Dance {
     required this.figures,
     this.name = '',
     this.warnings = const [],
+    this.swapsSides = false,
   });
+
+  /// Whether, in a four-facing-four dance, the trail buddies swap within
+  /// their roles as part of each progression: each couple trades sides with
+  /// the other couple in its row (`docs/fundamentals.md` §13.4, Hudson
+  /// 2026-12-21). Read from the formation detail "Swap sides". Ignored in
+  /// every other formation.
+  final bool swapsSides;
 
   /// The starting formation type.
   final FormationType formation;
@@ -158,6 +167,10 @@ class Dance {
 /// Pure: nothing here mutates [dance] or any formation, and no exception is
 /// used for control flow.
 CompileResult compile(Dance dance) {
+  // Danced as two Duple Improper lanes (`docs/fundamentals.md` §13).
+  if (dance.formation == FormationType.fourFacingFour) {
+    return compileFourFacingFour(dance);
+  }
   final warnings = <Warning>[
     ...dance.warnings,
     ..._oneSidedHallWarnings(dance),

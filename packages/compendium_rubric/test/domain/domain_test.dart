@@ -355,7 +355,7 @@ void main() {
     });
 
     test('returns null for an unknown formation', () {
-      expect(FormationType.fromKey('four_face_four'), isNull);
+      expect(FormationType.fromKey('three_face_three'), isNull);
     });
   });
 

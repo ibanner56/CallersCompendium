@@ -1647,7 +1647,8 @@ from this table because the compiler never ran against them. **Pass rate** is
 - `cross_trails` and `form_short_waves` support across only;
   `right_left_through` supports across and the diagonals, the diagonals only
   with no couples waiting out.
-- `chain dir:along` is deferred as four-facing-four choreography.
+- `chain dir:along` is deferred. In a four-facing-four dance, a chain to the opposite neighbour
+  along the set is danced as the chain across, turned a quarter (fundamentals §13.3).
 - `promenade` supports `where: across` for side-by-side pairs, and single file
   `where: along` the set to the next neighbours. Other single-file
   promenades (one along the set to anyone else, or to no one stated), other

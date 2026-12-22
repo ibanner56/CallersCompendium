@@ -268,9 +268,29 @@ class CallersBoxAdapter implements SourceAdapter {
         : 'Caller\'s Box dance $id';
 
     final issues = <ImportIssue>[];
-    final formation = _parseFormation(dance, issues);
+    final parsedFormation = _parseFormation(dance, issues);
+    // A four-facing-four "Single. Swap sides": the trail buddies swap within
+    // their roles as part of each progression. Until the progression list
+    // has a tier for it, the swap is kept as the formation detail and the
+    // tier as the progression *(Hudson, 2026-12-21)*.
+    final swapsSides =
+        parsedFormation.shape == FormationShape.fourFaceFour &&
+        _swapSidesProgression.hasMatch(
+          (_asString(dance['Progression']) ?? '').trim().toLowerCase(),
+        );
+    final formation = swapsSides
+        ? Formation(
+            parsedFormation.shape,
+            detail: joinFormationDetail(parsedFormation.detail, 'Swap sides'),
+            improper: parsedFormation.improper,
+          )
+        : parsedFormation;
     final mixer = _parseMixer(dance, formation);
-    final progression = _parseProgression(dance['Progression'], issues);
+    final progression = _parseProgression(
+      dance['Progression'],
+      issues,
+      shape: formation.shape,
+    );
     final phraseParse = _parsePhraseStructure(dance['PhraseStructure'], issues);
     final phraseStructure = phraseParse.structure;
 
@@ -3766,7 +3786,15 @@ class CallersBoxAdapter implements SourceAdapter {
         : FormationShape.becketCw;
   }
 
-  Progression _parseProgression(Object? raw, List<ImportIssue> issues) {
+  static final RegExp _swapSidesProgression = RegExp(
+    r'^(single|double|triple|quadruple)\. swap sides$',
+  );
+
+  Progression _parseProgression(
+    Object? raw,
+    List<ImportIssue> issues, {
+    required FormationShape shape,
+  }) {
     final text = _asString(raw)?.trim();
     if (text == null || text.isEmpty) return Progression.single;
     switch (text.toLowerCase()) {
@@ -3780,6 +3808,17 @@ class CallersBoxAdapter implements SourceAdapter {
         return Progression.triple;
       case 'quadruple':
         return Progression.quadruple;
+    }
+    // A four-facing-four "Single. Swap sides" is that tier, with the swap
+    // kept as the formation detail *(Hudson, 2026-12-21; see [parse])*.
+    // Only there: a "Duple Minor - Other" record writes the same words for
+    // a set that alternates between formations, which is not a plain tier
+    // *(agent's call)*.
+    final swapping = shape == FormationShape.fourFaceFour
+        ? _swapSidesProgression.firstMatch(text.toLowerCase())
+        : null;
+    if (swapping != null) {
+      return Progression.values.byName(swapping.group(1)!);
     }
     issues.add(
       ImportIssue(

@@ -713,6 +713,67 @@ void main() {
         );
       });
 
+      test('reads a four-facing-four "Single. Swap sides" as its tier, '
+          'and only there', () async {
+        final eight = await _importOne(
+          jsonEncode(
+            _dance(
+              formationBase: 'Four Facing Four',
+              progression: 'Single. Swap sides',
+            ),
+          ),
+        );
+        expect(eight.dance.progression, Progression.single);
+        expect(eight.dance.formation.detail, 'Swap sides');
+        expect(
+          eight.issues.any((i) => i.code == 'callersbox_progression_unmapped'),
+          isFalse,
+        );
+
+        final doubled = await _importOne(
+          jsonEncode(
+            _dance(
+              formationBase: 'Four Facing Four',
+              progression: 'Double. Swap sides',
+            ),
+          ),
+        );
+        expect(doubled.dance.progression, Progression.double);
+
+        final plain = await _importOne(
+          jsonEncode(
+            _dance(
+              formationBase: 'Four Facing Four',
+              formationDetail: 'Improper',
+              progression: 'Single',
+            ),
+          ),
+        );
+        expect(plain.dance.formation.detail, 'Improper');
+        final detailed = await _importOne(
+          jsonEncode(
+            _dance(
+              formationBase: 'Four Facing Four',
+              formationDetail: 'Improper',
+              progression: 'Single. Swap sides',
+            ),
+          ),
+        );
+        expect(detailed.dance.formation.detail, 'Improper; Swap sides');
+
+        // The same words in another formation, and other four-facing-four
+        // wordings, stay unmapped.
+        for (final (base, words) in [
+          ('Duple Minor - Other', 'Single. Swap sides'),
+          ('Four Facing Four', 'Single. Men swap sides'),
+        ]) {
+          final other = await _importOne(
+            jsonEncode(_dance(formationBase: base, progression: words)),
+          );
+          expect(other.dance.progression, Progression.other, reason: words);
+        }
+      });
+
       test(
         'empty PhraseStructure → default; valid preserved; bad → warn',
         () async {

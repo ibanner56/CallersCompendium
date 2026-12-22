@@ -1256,52 +1256,227 @@ BridgedDance bridgeCoreDance(
       ),
   ];
 
+  final eight = dance.formation.shape == core.FormationShape.fourFaceFour;
   return BridgedDance(
     record: {
       'title': dance.title,
       'form': dance.form.name,
-      'formation': {'shape': dance.formation.shape.name},
+      'formation': {
+        'shape': dance.formation.shape.name,
+        if (eight) 'detail': ?dance.formation.detail,
+      },
       'progression': dance.progression.name,
       'figures': [
         for (var index = 0; index < figures.length; index++)
-          {
-            'move': _slidesTheWave(figures, index)
-                ? 'rory_o_more'
-                : index == aroundAt
-                ? 'promenade'
-                : figures[index].move,
-            'params': _slidesTheWave(figures, index)
-                ? _roryParams(figures, index)
-                : index == aroundAt
-                ? _aroundTheSetParams(figures[index])
-                : {
-                    ..._recordParams(figures[index].params),
-                    'eighths': ?_circleEighths(figures[index]),
-                    if (figures[index].move == 'star_promenade')
-                      ..._starCentre(figures[index]),
-                    if (figures[index].move == 'zig_zag' &&
-                        _noteSays(figures[index], _twoFacedLine))
-                      'ender': 'allemande',
-                    if (_hallBackwards(figures[index])) 'facing': 'backward',
-                    'endFacing':
-                        ?_swingNoteFacing(figures[index]) ??
-                        _staplerEndFacing(figures, index),
-                    if (_heyStopsAtNextNeighbours(figures[index])) ...{
-                      'length': 'lessThanHalf',
-                      'meetTarget': 'nextNeighbors',
+          if (eight)
+            _inFourFacingFour({
+              'move': figures[index].move,
+              'params': {
+                ..._recordParams(figures[index].params),
+                'eighths': ?_circleEighths(figures[index]),
+                'endFacing': ?_swingNoteFacing(figures[index]),
+              },
+              if (figures[index].progression ||
+                  index == assumedAt ||
+                  laterAt.contains(index))
+                'progression': true,
+            }, figures[index])
+          else
+            {
+              'move': _slidesTheWave(figures, index)
+                  ? 'rory_o_more'
+                  : index == aroundAt
+                  ? 'promenade'
+                  : figures[index].move,
+              'params': _slidesTheWave(figures, index)
+                  ? _roryParams(figures, index)
+                  : index == aroundAt
+                  ? _aroundTheSetParams(figures[index])
+                  : {
+                      ..._recordParams(figures[index].params),
+                      'eighths': ?_circleEighths(figures[index]),
+                      if (figures[index].move == 'star_promenade')
+                        ..._starCentre(figures[index]),
+                      if (figures[index].move == 'zig_zag' &&
+                          _noteSays(figures[index], _twoFacedLine))
+                        'ender': 'allemande',
+                      if (_hallBackwards(figures[index])) 'facing': 'backward',
+                      'endFacing':
+                          ?_swingNoteFacing(figures[index]) ??
+                          _staplerEndFacing(figures, index),
+                      if (_heyStopsAtNextNeighbours(figures[index])) ...{
+                        'length': 'lessThanHalf',
+                        'meetTarget': 'nextNeighbors',
+                      },
                     },
-                  },
-            if (figures[index].progression ||
-                index == assumedAt ||
-                laterAt.contains(index))
-              'progression': true,
-          },
+              if (figures[index].progression ||
+                  index == assumedAt ||
+                  laterAt.contains(index))
+                'progression': true,
+            },
       ],
     },
     warnings: warnings,
     assumedProgressionAt: assumedAt,
     laterProgressionsAt: laterAt,
   );
+}
+
+/// The groups a Caller's Box four-facing-four figure names in brackets, as
+/// the import keeps them (the note's first clause), and the group each is
+/// danced as (`docs/fundamentals.md` §13). "Groups of four" is each group of
+/// four on its own, which a figure with no group is too.
+const Map<String, String?> _eightGroups = {
+  'Groups of four': null,
+  'All eight': 'allEight',
+  'Center four': 'centreFour',
+  'Current center four': 'centreFour',
+  'Ends': 'endFour',
+  'End four': 'endFour',
+};
+
+/// [record], a figure of a four-facing-four dance, as the compiler reads it
+/// (`docs/fundamentals.md` §13): with the group its note names, neighbours
+/// and opposite neighbours both as each group of four's neighbours (the
+/// dancer sharing a column, whom each faces at the start), and a figure by trail buddies danced by them as a couple.
+///
+/// A group this compiler does not dance (heads, sides, the ones, the outer
+/// groups of four, ...) is passed on as written, so the parse defers it
+/// rather than read it as each group of four.
+Map<String, Object?> _inFourFacingFour(
+  Map<String, Object?> record,
+  core.Figure figure,
+) {
+  final label = _groupLabel(figure);
+  var group = _eightGroups.containsKey(label) ? _eightGroups[label] : label;
+  // A figure a container holds that names its own group ("[Ends] ... ||
+  // [Center four] ...") is not danced by each group of four: the container
+  // is deferred until such parts are danced each by its own dancers.
+  if (group == null &&
+      figure.subFigures.any((child) => _groupLabel(child) != null)) {
+    group = 'parts danced by different groups';
+  }
+  // Plain neighbours are the dancers sharing a column, the same dancers as
+  // the opposite neighbours each faces (Hudson, 2026-12-21: "neighbor
+  // probably means the neighbor sharing a column with a given dancer").
+  final params = _opposingNeighbours(record['params']! as Map<String, Object?>);
+  if (params['who'] == 'trailBuddies' && group == null) {
+    params['who'] = 'partners';
+    group = 'trailBuddies';
+  }
+  final clauses = [
+    for (final clause in (figure.note ?? '').split(';')) clause.trim(),
+  ];
+  // A chain to a numbered corner crosses the hands eight to that corner,
+  // which the import keeps only in the note ("to corner C2"), so it is not
+  // danced as a chain in each group of four. Nor is a figure whose note names
+  // corners of its own ("Centers with C3, ends with C1"), which the group
+  // reading above does not take as a group. Both are deferred, in the figures a
+  // container holds too.
+  if (group == null && _notesNameCorners(figure)) {
+    group = 'corners named in the note';
+  }
+  // A figure with the first or third corners is danced in the hands eight,
+  // each dancer with that corner named as the neighbour they share a column
+  // with, in a view turned a quarter where they stand in a row (§13.6).
+  // Only figures danced with a corner in place are read so; any other keeps
+  // its corners, and is deferred.
+  if (params['who'] case 'firstCorners' || 'thirdCorners'
+      when group == null && _cornerMoves.contains(record['move'])) {
+    group = params['who']! as String;
+    params['who'] = 'neighbors';
+  }
+  // A ladies chain to the opposite neighbour goes from one line of four to
+  // the other, along the set, unless the note says otherwise.
+  if (record['move'] == 'chain' &&
+      group == null &&
+      !clauses.contains('across the set') &&
+      (clauses.contains('along the set') ||
+          clauses.contains('to opposite neighbor'))) {
+    group = 'alongTheSet';
+  }
+  // A hey along the set weaves from one line of four to the other: the
+  // Duple Improper hey across, with the group of four turned a quarter.
+  if (record['move'] == 'hey' && group == null && params['where'] == 'along') {
+    params['where'] = 'across';
+    group = 'alongTheSet';
+  }
+  // "Men star left 1/2": the four larks (or robins) of the hands eight star
+  // in the middle of it.
+  if (record['move'] == 'star' &&
+      group == null &&
+      (params['who'] == 'role1s' || params['who'] == 'role2s')) {
+    group = params.remove('who')! as String;
+  }
+  return {...record, 'params': params, 'group': ?group};
+}
+
+/// A square's numbered corner, C1 to C3, in a note.
+final RegExp _numberedCorner = RegExp(r'\bC[123]\b');
+
+/// Whether the note of [figure], or of a figure it holds, names a corner:
+/// "to corner C2", or a numbered corner anywhere in it.
+bool _notesNameCorners(core.Figure figure) =>
+    (figure.note ?? '')
+        .split(';')
+        .map((clause) => clause.trim())
+        .any(
+          (clause) =>
+              clause.startsWith('to corner') ||
+              _numberedCorner.hasMatch(clause),
+        ) ||
+    figure.subFigures.any(_notesNameCorners);
+
+/// The moves danced with the first or third corners (§13.6): each in place,
+/// as the engine's corner figures are.
+const Set<String> _cornerMoves = {
+  'swing',
+  'do_si_do',
+  'see_saw',
+  'allemande',
+  'box_the_gnat',
+  'balance',
+  'pull_by',
+  'shoulder_round',
+  'two_hand_turn',
+};
+
+/// [params] with every opposite neighbour named as a neighbour, in the
+/// figures a container holds too.
+Map<String, Object?> _opposingNeighbours(Map<String, Object?> params) => {
+  for (final MapEntry(:key, :value) in params.entries)
+    key: switch (value) {
+      'oppositeNeighbors' => 'neighbors',
+      final List<Object?> children => [
+        for (final child in children)
+          if (child case final Map<String, Object?> figure)
+            {
+              ...figure,
+              if (figure['params'] case final Map<String, Object?> inner)
+                'params': _opposingNeighbours(inner),
+            }
+          else
+            child,
+      ],
+      _ => value,
+    },
+};
+
+/// The group [figure]'s note opens with, or `null` when it names none.
+///
+/// The import keeps a line's bracketed group as the first clause of the
+/// note, but it keeps other notes there too, so this reads a first clause
+/// as a group only when it is capitalised, as the groups are, and is not
+/// one of the other clauses written that way. It can still take another
+/// capitalised note for a group ("Opp R"); such a figure is deferred, not
+/// danced by the wrong dancers.
+String? _groupLabel(core.Figure figure) {
+  final label = (figure.note ?? '').split(';').first.trim();
+  if (!RegExp(r'^[A-Z][A-Za-z +\-]*$').hasMatch(label)) return null;
+  if (const {'Face', 'Along the set', 'Across the set'}.contains(label)) {
+    return null;
+  }
+  return label;
 }
 
 /// Whether [figure] is a half hey Caller's Box writes as "Hey 1/2 (…); face

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart'
@@ -1198,14 +1199,34 @@ Dance _parseDance(Map<String, Object?> record) {
   }
 
   final warnings = <Warning>[];
+  final formation = _parseFormation(record['formation'], warnings);
   return Dance(
+    swapsSides:
+        formation == FormationType.fourFacingFour &&
+        _detailClauses(record['formation']).contains('swap sides'),
     name: record['title'] is String ? record['title']! as String : '',
-    formation: _parseFormation(record['formation'], warnings),
+    formation: formation,
     success: _parseSuccess(record['progression']),
-    figures: _parseFigures(record['figures']),
+    figures: runZoned(
+      () => _parseFigures(record['figures']),
+      zoneValues: {
+        _fourFacingFourKey: formation == FormationType.fourFacingFour,
+      },
+    ),
     warnings: warnings,
   );
 }
+
+final Object _fourFacingFourKey = Object();
+
+/// Whether the figures being parsed are a four-facing-four dance's
+/// (`docs/fundamentals.md` §13).
+bool get _inFourFacingFour => Zone.current[_fourFacingFourKey] == true;
+
+/// The moves that leave every dancer of a four-facing-four hands eight where
+/// they stand: lines of four, a ring or a square going forward and back, and
+/// long lines across *(agent's call)*.
+const Set<String> _fourFacingFourInPlace = {'forward_and_back', 'long_lines'};
 
 /// The shape assumed when a record names one this compiler does not model.
 ///
@@ -1214,6 +1235,16 @@ Dance _parseDance(Map<String, Object?> record) {
 /// an assumption of its own — a Becket fallback would silently impose a
 /// rotational offset nobody asked for. *(User-ruled.)*
 const _fallbackFormation = FormationType.dupleImproper;
+
+/// The clauses of a formation record's free-text `detail`, lower case:
+/// "Improper; Swap sides" is `improper` and `swap sides`.
+List<String> _detailClauses(Object? raw) => switch (raw) {
+  {'detail': final String detail} => [
+    for (final clause in detail.split(';'))
+      if (clause.trim().toLowerCase() case final c when c.isNotEmpty) c,
+  ],
+  _ => const [],
+};
 
 FormationType _parseFormation(Object? raw, List<Warning> warnings) {
   // The record nests the shape under a `formation` object alongside a
@@ -1228,6 +1259,24 @@ FormationType _parseFormation(Object? raw, List<Warning> warnings) {
     );
   }
   final type = FormationType.fromKey(shape);
+  if (type == FormationType.fourFacingFour) {
+    // Only the improper start is modelled (§13). A Sicilian circle, a
+    // tempest, a double contra or a start from a turned ring is another
+    // shape on the floor, so it is deferred rather than danced as it.
+    final other = _detailClauses(
+      raw,
+    ).where((clause) => clause != 'improper' && clause != 'swap sides');
+    if (other.isNotEmpty) {
+      throw _ParseFailure(
+        DanceParseError(
+          'four facing four "${other.join('; ')}" is deferred; only the '
+          'improper start is modelled',
+          path: 'formation.detail',
+          deferred: true,
+        ),
+      );
+    }
+  }
   if (type != null) return type;
 
   // Warned and read as the base formation rather than refused. The shape
@@ -1298,10 +1347,12 @@ List<OperationInvocation> _pairHallRoundTrips(
     paired[index] = OperationInvocation(
       out.pairedWith(back),
       progression: paired[index].progression,
+      group: paired[index].group,
     );
     paired[index + 1] = OperationInvocation(
       back.asReturnLeg,
       progression: paired[index + 1].progression,
+      group: paired[index + 1].group,
     );
     index++;
   }
@@ -1322,6 +1373,34 @@ OperationInvocation _parseFigureAt(Object? raw, String path) {
   if (move is! String) {
     throw _ParseFailure(
       DanceParseError('missing move name', path: '$path.move'),
+    );
+  }
+
+  final group = switch (raw['group']) {
+    null => null,
+    final String key =>
+      EightGroup.fromKey(key) ??
+          (throw _ParseFailure(
+            DanceParseError(
+              'a figure danced by "$key" in a four-facing-four hands eight is '
+              'deferred',
+              path: '$path.group',
+              deferred: true,
+            ),
+          )),
+    _ => throw _ParseFailure(
+      DanceParseError('expected a group name', path: '$path.group'),
+    ),
+  };
+  if (_inFourFacingFour && _fourFacingFourInPlace.contains(move)) {
+    final beats = switch (raw['params']) {
+      {'beats': final int beats} => beats,
+      _ => null,
+    };
+    return OperationInvocation(
+      StandStill(beats: beats ?? 8),
+      progression: raw['progression'] == true,
+      group: group,
     );
   }
 
@@ -1433,6 +1512,7 @@ OperationInvocation _parseFigureAt(Object? raw, String path) {
   return OperationInvocation(
     build(_Params(figureParams, '$path.params')),
     progression: (progression as bool?) ?? false,
+    group: group,
   );
 }
 

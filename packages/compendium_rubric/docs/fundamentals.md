@@ -67,8 +67,10 @@ work for *what the dance figure does in the real world*; keep the geometry ours.
 
 - **Triple** formations (6 dancers per group).
 - **Three-facing-three** (6).
-- **Four-facing-four** (8).
 - Any other / unrecognized formation.
+
+**Four-facing-four** (8) is in progress, and it does reuse the duple definitions: each of its groups
+of four is a Duple Improper hands four (§13).
 
 > Rationale: for nearly every operation, non-duple formations produce **different**
 > results than duple, so each will need a complete, separate set of definitions. Until
@@ -2602,3 +2604,135 @@ Still open:
   shown right on 2026-11-22: after a `circle` 3/4 a couple stands across the set, and the column
   sent one partner the wrong way (a unit test, not a corpus verdict). It now reads the line from the dancer's **number** (c4 = 1s
   line, c0 = 2s line, §10.2.2). *(§10.3.1)*
+
+---
+
+## 13. Four facing four
+
+*In progress (2026-12-21). Hudson set the layout and progression rule. Everything marked as the
+agent's call is waiting on his review, and nothing here is on `main` yet.*
+
+### 13.1 Layout
+
+Each hands eight is two rows deep, with two couples side by side in each row and the centre column
+c2 empty *(Hudson, 2026-12-21)*:
+
+```
+[R1-A, L1-A, 0, R1-B, L1-B]
+[L2-C, R2-C, 0, L2-D, R2-D]
+```
+
+The 1s (A, B) face down and the 2s (C, D) face up. Each group of four, the west one in c0–c1 and the
+east one in c3–c4, stands exactly as a Duple Improper hands four with its side columns pushed
+together. Couple `4k` is A, `4k + 1` is B, `4k + 2` is C and `4k + 3` is D, so halving a couple's
+index gives its index in the Duple Improper set of its group of four.
+
+### 13.2 Lanes and groups
+
+The set is danced as two Duple Improper **lanes**: the west groups of four and the east ones. Each
+lane is folded by the ordinary engine, so the end effects, waiting out and change-over at the ends
+all apply unchanged. A figure with no group, or "[Groups of four]", is danced by each lane on its
+own. A figure danced by more than one group of four puts the lanes back together into the hands
+eight, moves the dancers there, and splits them again by where they stand:
+
+| Group | Danced as |
+|---|---|
+| `allEight` ("[All eight]") | a circle turns the ring of eight, clockwise from the top left along the top row and back along the bottom; a balance, or going forward and back, moves no one |
+| `centreFour` ("[Center four]") | the four dancers in c1 and c3, as a Duple Improper set whose couples are the pairs in each row |
+| `endFour` ("[Ends]") | the same, for c0 and c4 |
+| `trailBuddies` (a figure by trail buddies) | both of those, with the trail buddies as the couple |
+| `role1s` / `role2s` (a star by the men or women) | that role's four dancers turn around the cells they stand in, in ring order |
+| `firstCorners` / `thirdCorners` (a figure with C1 or C3) | the end four and the centre four as for trail buddies, with each dancer's corner named as their neighbour; where the corners stand side by side in a row, that view is turned a quarter (§13.6) |
+
+Lines of four, a ring, or long lines going forward and back move no one (`stand_still`). A
+neighbour, plain or opposite, is each lane's neighbour: the dancer sharing your column, whom you
+face at the start *(Hudson, 2026-12-21: "neighbor probably means the neighbor sharing a column with
+a given dancer, but it could also mean that dancer's same-role trail buddy")*. **Along** the set is
+up and down, between the rows, and **across** is left and right within a row *(Hudson,
+2026-12-21)*, which is what along and across already mean in a lane. Every other group
+("[Heads]", "[Sides]", "[Ones]", the outer and inner groups of four, ...) is deferred. So are
+corner C2 (imported as `opposites`), a figure whose note, or a note inside it, names a corner ("to
+corner C2", "Centers with C3, ends with C1"), `grand_chain` and every other square figure, and every Four Facing Four start but
+the improper one (Sicilian circle, Tempest, double contra, a turned ring) *(agent's calls)*.
+
+A container whose parts name their own groups ("[Ends] … || [Center four] …") is deferred whole.
+
+**Known gaps** (not built yet): a group's "[with N2]" is not read, so such a figure is danced with
+the dancers' own hands eight; a figure by trail buddies or the centre four has no quarter turn, so
+a trail buddy swing from the start is refused, and its refusal, like a refused corner figure's,
+names dancers by the view's own names (couple = row) rather than their own; a "Ladies chain to partner" after a chain along the
+set is still danced across; and the failure report gives a four-facing-four dance no step trace or
+mismatch class.
+
+### 13.3 The quarter turn
+
+Two dancers side by side in a row of a group of four stand as close as two in a column do, but the
+Duple Improper figures only swing, do-si-do, allemande or box the gnat a pair standing in a column.
+When one of those refuses, it is danced with the group of four turned a quarter (dancers and
+facings together), and the group is turned back afterwards. A ladies chain to the opposite neighbour
+and a hey along the set go from one line of four to the other, so they are always danced turned:
+the Duple Improper chain and hey across, turned a quarter.
+
+A progression's change-over is never run turned. The figure is danced turned without its flag, the
+group of four is turned back, and the change-over runs after that. A swing that is the progression
+ends with each couple facing out of its group of four, towards its next opposite neighbours
+*(agent's call: The Caller's Box writes "Partner swing; face N2" for most of them)*.
+
+### 13.4 The progression check
+
+The lanes name a couple by its index halved, so the two couples in a row are the same couple to a
+lane. The end state is split into lanes again under those names, and each lane is checked against
+the Duple Improper expectation, which a couple on either side of its row passes. Partners must
+still end together: a lark and robin of the two couples in one row would pass as a couple in a
+lane, so that is checked against the hands eight, and refused.
+
+Which side is then checked on its own *(Hudson, 2026-12-21: "'Single. Swap sides' means that trail
+buddies swap within their roles as a part of the progression")*. A dance whose formation detail
+says "Swap sides" must leave every couple on the other side of its row after an odd number of
+progressions, and on its own side after an even number. Any other dance must leave every couple on
+its own side. A couple waiting out at an end is not held to either *(agent's calls: the parity,
+and the exemption at the ends)*. A couple on the wrong side is reported as
+`fourFacingFourSides`.
+
+Mid-dance, a lane can hold both trail buddies of one role (two larks from A and B). There the second
+couple takes a fresh name in that lane so the two are not read as one. At the end check this is
+refused instead.
+
+### 13.5 Import
+
+The Caller's Box writes most four-facing-four progressions as "Single. Swap sides". The importer
+reads `<tier>. Swap sides` as that tier, and adds "Swap sides" to the formation detail ("Improper;
+Swap sides") *(Hudson, 2026-12-21: "Swap sides should be pulled in as the formation detail for now
+... longer term we want to add `Single - swap sides` to the progression list for 4-facing-4
+dances")*. This applies in Four Facing Four only *(agent's call: in "Duple Minor - Other" the same
+words describe an alternating formation, which is not a plain tier)*. "Men swap sides" and "Women
+swap sides" stay `other`.
+
+### 13.6 Corners
+
+*(Hudson, 2026-12-21; C1 and C3 built, C2 not yet.)* In the hands eight:
+
+- **C1** is the dancer next to you who is not your partner. On an edge, that is the dancer in the
+  same column as you. Otherwise it is your opposite-role trail buddy.
+- **C2** is your opposite: the dancer who is neither your C1 nor the partner of your partner's C1.
+- **C3** is the dancer who remains: your partner's C1's partner.
+
+C1 and C3 are danced like trail buddies (§13.2): the end four (c0 and c4) and the centre four (c1
+and c3) each as a Duple Improper view, with the figure naming the corner as the neighbour.
+
+| Corner | End four (c0, c4) | Centre four (c1, c3) |
+|---|---|---|
+| C1 | the same column: the view's neighbours | the trail buddy: the view turned a quarter |
+| C3 | the trail buddy: the view turned a quarter | the same column: the view's neighbours |
+
+Each view names and numbers each dancer by the row they stand in (after the turn, in a turned
+view), as a Duple Improper set would, so whoever shares a column of a hands four are neighbours,
+even two 1s after a quarter ring of eight. Their own numbers and the turn are undone after the
+figure. Corners are read from where the dancers stand when the figure starts, not from the start
+of the dance, and a pair standing as corners who are partners is refused, since a corner is never
+your partner. Only figures danced with a corner in place are read with corners: swing, do-si-do,
+allemande, box the gnat, balance, pull by, shoulder round and two-hand turn. A figure that travels
+(a pass through, a promenade, a roll away) would carry the view's own along and across into the
+hands eight, so it is deferred *(agent's calls: the views, the turn, reading corners by position,
+and the figures read)*. A square ("form square", heads and sides) is still not modelled, so a corner
+swing ends as a Duple Improper swing would.

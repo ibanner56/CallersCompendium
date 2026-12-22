@@ -32,6 +32,7 @@ import '../domain/couple_number.dart';
 import '../domain/dancer.dart';
 import '../domain/facing.dart';
 import '../domain/formation.dart';
+import '../domain/formation_type.dart';
 import '../domain/position.dart';
 import '../engine/compile_result.dart';
 import '../engine/compiler.dart';
@@ -303,6 +304,20 @@ FailureDiagnosis diagnoseFailure(
     );
   }
   final compiled = parsed.value;
+  // A four-facing-four dance is folded as two lanes (`docs/fundamentals.md`
+  // §13), which the single-set trace below cannot follow: it is reported
+  // with its figures and the figure the run names, without a trace or a
+  // mismatch class, until the report learns to trace the lanes.
+  if (compiled.formation == FormationType.fourFacingFour) {
+    final at = RegExp(r'figure (\d+) ').firstMatch(run.detail ?? '');
+    return FailureDiagnosis(
+      run: run,
+      signature: signature,
+      phrases: phrases,
+      figures: figures,
+      failedAt: at == null ? null : int.parse(at.group(1)!) - 1,
+    );
+  }
 
   final trace = <TraceStep>[];
   int? failedAt;
