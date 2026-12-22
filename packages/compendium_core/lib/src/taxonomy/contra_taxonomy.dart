@@ -319,7 +319,7 @@ const _mirrorCenter = ParamSpec(
 const _gateDirectionOrUnspecified = [...gateDirections, ParamVocab.unspecified];
 
 // v22 (gate merge): ContraDB `gate_face` (the ENDING facing) plus the sentinel.
-// Same four set-relative tokens `swing.endFacing` uses.
+// Same set-relative tokens `swing.endFacing` uses.
 const _gateFacingOrUnspecified = [...gateFacings, ParamVocab.unspecified];
 
 /// The seed contra move taxonomy.
@@ -352,12 +352,11 @@ final Taxonomy contraTaxonomy = Taxonomy(
         ),
         'beats': ParamSpec(ParamKind.beats, defaultValue: 8),
         // issue #543: the body facing a swing ends in. First-class promotion of
-        // what previously went in a figure note. Reuses the four set-relative
-        // facing tokens (the ContraDB `gate` `face` domain / `gateFacings`);
-        // defaults to `in` (across), where most swings end. Named `endFacing`
-        // (not `face`) only to keep the two moves' params separately
-        // addressable; since v22 the gate's `face` is known to be the same kind
-        // of value (an ending facing), it just defaults to `unspecified` there.
+        // what previously went in a figure note. Reuses the set-relative
+        // facing tokens (`gateFacings`: the ContraDB `gate` `face` domain plus
+        // `along`); defaults to `in` (across), where most swings end. The
+        // gate's `endFacing` (`face` until v35) is the same kind of value (an
+        // ending facing); it just defaults to `unspecified` there.
         // Carries NO beat cost (absent from `paramBeats`) and is silenced in the
         // display renderer when `in` (see renderer.dart `_displayBaseRenderers`),
         // so the canonical `renderTemplate` below stays byte-stable.
@@ -828,8 +827,8 @@ final Taxonomy contraTaxonomy = Taxonomy(
         ),
         // ⚠️ THIS IS A DANCER, NOT A FACING — do not read it as `swing.endFacing`.
         // The names match; the domains do not. `swing.endFacing` (issue #543)
-        // and `gate.face` (v22) hold the four set-relative cardinals
-        // (`in`/`out`/`up`/`down`, i.e. `gateFacings`). THIS param holds a
+        // and `gate.endFacing` (v22; `face` until v35) hold the set-relative
+        // facings (`up`, `down` and so on, i.e. `gateFacings`). THIS param holds a
         // dancer relationship, because that is what the source states: all 13
         // corpus lines with an in-line ending facing write `, face N2` (x8),
         // `, face N3` (x4) or `, face N0` (x1), which `tcbPassPeople` maps to
@@ -1428,7 +1427,7 @@ final Taxonomy contraTaxonomy = Taxonomy(
       // dedupe/FTS text stable across the merge. `who` and `pair` both precede
       // the move name because they are alternative grammatical subjects (a
       // source fills one or the other, never both). The display renderer
-      // rewords `mirror` ahead of the move name and expands `face` into
+      // rewords `mirror` ahead of the move name and expands `endFacing` into
       // ContraDB's "to face …" clause (see renderer.dart
       // `_displayBaseRenderers`); canonical stays template-driven.
       renderTemplate:

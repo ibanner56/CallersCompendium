@@ -152,7 +152,8 @@ class FigureMatch {
 /// front-ends (`tcbFigureFrontEnd`, `contraDbHtmlFigureFrontEnd` and the
 /// ContraDB import's `contraDbImportFigureFrontEnd`,
 /// `callersCompanionFigureFrontEnd`) are defined next to their adapters and are
-/// independently callable, so a future free-text fan-out can select among them.
+/// independently callable, so the free-text fan-out (`figureFanOutFrontEnds`)
+/// can select among them.
 class FigureFrontEnd {
   const FigureFrontEnd({
     this.preRecognizers = const [],
@@ -2806,11 +2807,12 @@ _Match? _courtesyTurn(List<String> w) {
 ///
 /// The value is a **DANCER**, not a cardinal facing: all 13 attested lines say
 /// `face N0`/`N2`/`N3`. TCB does also write cardinal facings (`Ones courtesy
-/// turn; face down`), but always after a `;`, and the all-or-nothing
-/// `;`-compound rule keeps those lines whole-custom before they reach any
-/// recognizer. Requiring the very next word to be a dancer is what keeps it
-/// that way if that ever changes: `face down` resolves no dancer, so it is left
-/// as leftover and declines the line.
+/// turn; face down`), but always after a `;`, and The Caller's Box importer
+/// splits the line there first, so the clause never reaches this reader with
+/// the move (it becomes the figure's note where the move reads). Requiring the very next word
+/// to be a dancer keeps a cardinal out of this param without the `;` too:
+/// `face down` resolves no dancer, so it is left as leftover and declines the
+/// line.
 String? _takeFacingDancer(List<String> w, {required int after}) {
   // The scan STARTS at `after` (the index just past the anchor) rather than
   // searching the whole list and rejecting an early hit on the following line.

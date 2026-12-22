@@ -39,10 +39,10 @@ That near-miss is on the record (PR #812), and an automated reviewer has since
 asked for exactly that change on several PRs, so it is a live failure mode
 rather than a theoretical one.
 
-Detecting it mechanically is not viable: 415 locale values in this repo are
+Detecting it mechanically is not viable: several hundred locale values in this repo are
 legitimately byte-identical to their English source (``appTitle``, ``commonOk``,
-``Formation`` in Danish and German, ``September`` in three languages), so an
-identical-to-English rule would need a 415-entry allowlist on day one. Instead,
+``Formation`` in Danish, German and French, ``September`` in Danish and German),
+so an identical-to-English rule would need an allowlist that long on day one. Instead,
 the failure annotation below names the wrong fix explicitly — that annotation is
 what a contributor is reading at the moment they decide how to go green.
 

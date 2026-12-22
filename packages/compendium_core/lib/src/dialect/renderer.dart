@@ -4161,7 +4161,7 @@ class FigureRenderer {
     //     clockwise/counterclockwise read AFTER it ("gate counterclockwise").
     //   * the object dancers sit right after the move name, as ContraDB's
     //     `gateWords` does (`words(ssubject, smove, sobject, "to face", …)`).
-    //   * the ending facing is the STORED `face`, rendered in ContraDB's own
+    //   * the ending facing is the STORED `endFacing`, rendered in ContraDB's own
     //     "to face …" wording. It is no longer derived: the withdrawn
     //     `gateEndFacing` computed from a nominal `in` start orientation and so
     //     claimed "to face out of the set" for every 1/2 gate, including after
@@ -4270,7 +4270,7 @@ class FigureRenderer {
     //
     // `endFacing` renders in ContraDB's "to face …" idiom, but the value it
     // names is a DANCER (`face N2` → "to face second neighbor"), not one of the
-    // four cardinals `swing.endFacing`/`gate.face` use — see the taxonomy param
+    // cardinals `swing.endFacing`/`gate.endFacing` use — see the taxonomy param
     // comment. It therefore goes through `_displaySubject` (dialect-aware),
     // never `_gateFacingPhrase`.
     'courtesy_turn': (r, def, params, dialect, verbose, decimals) {
