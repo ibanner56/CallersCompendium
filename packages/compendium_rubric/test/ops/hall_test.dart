@@ -222,6 +222,134 @@ void main() {
     });
   });
 
+  group('a couple ahead of the other pair, facing away, keeps the middle '
+      '(agent\'s call 2026-12-22)', () {
+    // After a neighbour swing the ones stand in the lower row; "Ones swing"
+    // then leaves them there facing down, away from the twos above.
+    Formation onesSwungBelow() => applyOk(
+      const Swing(who: WhoSet.ones),
+      di(const ['L2-B . . . R2-B', 'L1-A . . . R1-A']),
+    );
+
+    test('the swing leaves the ones in the lower row facing down', () {
+      final set = onesSwungBelow();
+      expect(set.toRolesNotation(), ['L2-B . . . R2-B', 'R1-A . . . L1-A']);
+      expect(
+        {for (final id in set.dancersInRow(1)) set.stateOf(id).facing},
+        {Facing.down},
+      );
+    });
+
+    test('the twos come to the ends and the ones stay in the middle', () {
+      final after = applyOk(
+        const DownTheHall(ender: HallEnder.none),
+        onesSwungBelow(),
+      );
+      // The same line as when the ones stand above (the group before), not
+      // the swing gather's `R1-A L2-B . R2-B L1-A`.
+      expect(after.toRolesNotation(), ['L2-B R1-A . L1-A R2-B', '. . . . .']);
+      expect(after.dancers.values.map((d) => d.facing).toSet(), {Facing.down});
+    });
+
+    test('turn alone, come back and bend the line leaves the twos above '
+        'the ones, where they were', () {
+      final down = applyOk(
+        const DownTheHall(ender: HallEnder.turnAlone),
+        onesSwungBelow(),
+      );
+      final back = applyOk(const UpTheHall(ender: HallEnder.bendTheLine), down);
+      expect(back.toRolesNotation(), ['L2-B . . . R2-B', 'R1-A . . . L1-A']);
+    });
+
+    test('going up, the twos above the ones and facing up keep the '
+        'middle', () {
+      final set = di(const ['L2-B . . . R2-B', 'R1-A . . . L1-A']);
+      final twosUp = set.withUpdates({
+        for (final id in set.dancersInRow(0))
+          id: set.stateOf(id).copyWith(facing: Facing.up),
+      });
+      final after = applyOk(const UpTheHall(ender: HallEnder.none), twosUp);
+      expect(after.toRolesNotation(), ['. . . . .', 'R1-A L2-B . R2-B L1-A']);
+      expect(after.dancers.values.map((d) => d.facing).toSet(), {Facing.up});
+    });
+
+    test('a couple behind, facing the other pair, is the one that walks '
+        'when both couples face the way the line will', () {
+      final set = di(const ['R1-A . . . L1-A', 'R2-B . . . L2-B']);
+      final allDown = set.withUpdates({
+        for (final id in set.dancers.keys)
+          id: set.stateOf(id).copyWith(facing: Facing.down),
+      });
+      final after = applyOk(const DownTheHall(ender: HallEnder.none), allDown);
+      expect(after.toRolesNotation(), ['R2-B R1-A . L1-A L2-B', '. . . . .']);
+    });
+
+    test('two dancers ahead who are not partners do not take the middle', () {
+      final set = di(const ['L1-A . . . R2-B', 'R1-A . . . L2-B']);
+      final facing = set.withUpdates({
+        for (final id in set.dancersInRow(1))
+          id: set.stateOf(id).copyWith(facing: Facing.down),
+      });
+      final after = applyOk(const DownTheHall(ender: HallEnder.none), facing);
+      // The swing gather's column-pair order; in the middle they would
+      // stand `L1-A R1-A . L2-B R2-B`.
+      expect(after.toRolesNotation(), ['R1-A L1-A . R2-B L2-B', '. . . . .']);
+    });
+
+    test('nor does a couple ahead facing the other pair', () {
+      // The ones below, facing up toward the twos: nobody faces down.
+      final set = di(const ['L2-B . . . R2-B', 'R1-A . . . L1-A']);
+      final onesUp = set.withUpdates({
+        for (final id in set.dancersInRow(1))
+          id: set.stateOf(id).copyWith(facing: Facing.up),
+      });
+      final after = applyOk(const DownTheHall(ender: HallEnder.none), onesUp);
+      expect(after.toRolesNotation(), ['R1-A L2-B . R2-B L1-A', '. . . . .']);
+    });
+
+    test('nor one with only one of its dancers facing the way the line '
+        'will', () {
+      final set = di(const ['L2-B . . . R2-B', 'R1-A . . . L1-A']);
+      for (final column in const [0, 4]) {
+        final oneDown = set.withUpdates({
+          for (final id in set.dancersInRow(1))
+            if (set.stateOf(id).col == column)
+              id: set.stateOf(id).copyWith(facing: Facing.down),
+        });
+        final after = applyOk(
+          const DownTheHall(ender: HallEnder.none),
+          oneDown,
+        );
+        expect(after.toRolesNotation(), [
+          'R1-A L2-B . R2-B L1-A',
+          '. . . . .',
+        ], reason: 'only the dancer in column $column faces down');
+      }
+    });
+
+    test('nor a couple ahead whose facing is flexible', () {
+      final set = di(const ['L2-B . . . R2-B', 'R1-A . . . L1-A']);
+      expect({for (final d in set.dancers.values) d.facing}, {Facing.flexible});
+      final after = applyOk(const DownTheHall(ender: HallEnder.none), set);
+      expect(after.toRolesNotation(), ['R1-A L2-B . R2-B L1-A', '. . . . .']);
+    });
+
+    test('going down backward the line faces up, so the twos above the '
+        'ones and facing up keep the middle', () {
+      final set = di(const ['L2-B . . . R2-B', 'R1-A . . . L1-A']);
+      final twosUp = set.withUpdates({
+        for (final id in set.dancersInRow(0))
+          id: set.stateOf(id).copyWith(facing: Facing.up),
+      });
+      final after = applyOk(
+        const DownTheHall(facing: HallFacing.backward, ender: HallEnder.none),
+        twosUp,
+      );
+      expect(after.toRolesNotation(), ['. . . . .', 'R1-A L2-B . R2-B L1-A']);
+      expect(after.dancers.values.map((d) => d.facing).toSet(), {Facing.up});
+    });
+  });
+
   group('settling wave offsets', () {
     test('a row holding four dancers is a line, not a wave', () {
       final set = di(const ['R1-B . . . L1-B', 'L2-D R1-A . L1-A R2-D']);

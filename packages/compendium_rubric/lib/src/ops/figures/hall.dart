@@ -609,13 +609,14 @@ sealed class HallFigure extends Operation {
     if (returnLeg case final back?) return _performRoundTrip(formation, back);
     if (_ledByPart) return _performLead(formation);
 
-    // Phase 1 - gather. A couple already facing the other along the hall
-    // walks forward into the middle of that couple's row; every other band
-    // gathers by `swing where:sides` verbatim. The swing is self-limiting: a
-    // band already standing as a line has no side column holding two dancers,
-    // and a swing finishing up or down does not take a line's halves as its
-    // pairs (only one finishing across does), so the swing leaves it alone
-    // and the conditionality falls out.
+    // Phase 1 - gather. A couple standing in its own row and already facing
+    // the way the line will face takes the middle of the line
+    // ([_stepIntoLine]); every other band gathers by `swing where:sides`
+    // verbatim. The swing is self-limiting: a band already standing as a
+    // line has no side column holding two dancers, and a swing finishing up
+    // or down does not take a line's halves as its pairs (only one finishing
+    // across does), so the swing leaves it alone and the conditionality
+    // falls out.
     final gathered = Swing(
       who: WhoSet.everyone,
       face: _gatherFace,
@@ -657,9 +658,9 @@ sealed class HallFigure extends Operation {
     return Ok(lined.withUpdates(changes));
   }
 
-  /// The gather for a band in which one couple faces the other along the
-  /// hall, as the ones do after swinging in their own row: the facing couple
-  /// walks forward into the middle of the other couple's row, each beside the
+  /// The gather for a band in which one couple stands in its own row facing
+  /// the way the line will face, as the ones do after swinging there: that
+  /// couple takes the middle of the line and the other two its ends, each
   /// dancer on their own side, and the line faces [_gatherFace].
   ///
   /// So "Ones swing" then "in a line of four, go down the hall" lines up
@@ -668,28 +669,37 @@ sealed class HallFigure extends Operation {
   /// 2026-11-23, the maintainer's own grid)*. The same walk applies to the
   /// twos after their own-row swing *(agent's call: the mirror case)*.
   ///
+  /// The couple may stand behind the other pair, facing them, and walk
+  /// forward into the middle of their row (the ruled case), or ahead of
+  /// them, facing away, where the other pair takes its ends: the
+  /// ones swinging below their twos and facing down
+  /// *(agent's call, 2026-12-22, from the Caller's Box records that state
+  /// their line's order, such as Ray's Ribs, #17792: a neighbour swing, "ones
+  /// swing", then a line "W2-M1-W1-M2"; `docs/taxonomy.md`,
+  /// `down_the_hall`)*. The couple behind is looked for first.
+  ///
   /// A band qualifies only when one row holds a couple (partners) alone on
-  /// the two side lines, both facing the other row and the line's ending
-  /// facing ([_gatherFace], which is against the travel for `backward`), and
-  /// the other row holds a pair alone on the side lines. The pair's facing
-  /// is not checked; walkers whose facing is flexible never qualify. Every
-  /// other band is left for the swing gather.
+  /// the two side lines, both facing the line's ending facing ([_gatherFace],
+  /// which is against the travel for `backward`), and the other row holds a
+  /// pair alone on the side lines. The pair's facing is not checked; a
+  /// couple whose facing is flexible never qualifies. Every other band is
+  /// left for the swing gather.
   Formation _stepIntoLine(Formation formation) {
     final changes = <DancerId, DancerState>{};
     final facing = _gatherFace == FaceDirection.down ? Facing.down : Facing.up;
     for (final band in handsFourBands(formation)) {
-      for (final (from, to) in [
-        (band.topRow, band.bottomRow),
-        (band.bottomRow, band.topRow),
-      ]) {
-        final toward = to > from ? Facing.down : Facing.up;
-        // Only the couple already facing the way the line will face walks.
-        if (toward != facing) continue;
+      // The row behind the other, as the line will face, then the row ahead.
+      final rows = facing == Facing.down
+          ? [band.topRow, band.bottomRow]
+          : [band.bottomRow, band.topRow];
+      for (final from in rows) {
+        final to = from == band.topRow ? band.bottomRow : band.topRow;
         final walkers = _sidePair(formation, from);
         final standers = _sidePair(formation, to);
         if (walkers == null || standers == null) continue;
-        if (formation.stateOf(walkers.west).facing != toward ||
-            formation.stateOf(walkers.east).facing != toward) {
+        // Only a couple already facing the way the line will face.
+        if (formation.stateOf(walkers.west).facing != facing ||
+            formation.stateOf(walkers.east).facing != facing) {
           continue;
         }
         if (!whoMatches(
@@ -700,6 +710,8 @@ sealed class HallFigure extends Operation {
         )) {
           continue;
         }
+        // The line is set down in the other pair's row; the ender phase
+        // then stands it in the row its facing gives (fundamentals §8.1).
         changes[walkers.west] = formation
             .stateOf(walkers.west)
             .copyWith(position: Position(to, 1), facing: facing);

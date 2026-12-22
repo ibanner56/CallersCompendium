@@ -1,0 +1,14 @@
+{
+  "id": "line-of-four-couple-ahead",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "The dance check accepts more dances that go down the hall in a line of four after the ones or the twos swing: a couple standing alone in its row and facing the way the line will go keeps the middle of the line, whichever row of its hands four it is in."
+    ]
+  },
+  "rubric": {
+    "changed": [
+      "A hall figure's gather stands a couple alone in its row and facing the way the line will face in the middle of the line whichever row of the hands four it is in. Ahead of the other pair, facing away, it used to be gathered by the swing rule, which stood it on the ends."
+    ]
+  }
+}

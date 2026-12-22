@@ -1115,6 +1115,25 @@
 > Time For a Change (18672), Nothing Burger (19440) and Terpsichore
 > Celebrations (19555).
 >
+> **A couple ahead of the other pair keeps the middle of the line
+> (2026-12-22)**: a hall figure's gather stood a couple that had swung in
+> its own row in the middle of the line only when it stood behind the other
+> pair, facing them (the entry of 2026-11-23). Standing ahead of them,
+> facing away, as the ones do when they swing after a neighbour swing has
+> left them in the lower row, it now keeps the middle too, and the other
+> pair takes its ends (`taxonomy.md`, `down_the_hall`; agent's call, from
+> the Caller's Box records that state their line's order, which is still not
+> read). Measured against `main` at `14039b302`: 5,379 to 5,387 compiled of
+> 6,418 in scope (83.8% to 83.9%),
+> 8 gained and none lost: Polar Fleeced (5947), Dance of the Nightingale
+> (15416), Brother Mule Boogie (15421), David's Contra #2, #3 and #5 (17774,
+> 17775, 17777), Ray's Ribs (17792) and A Pocketful of Pumpernickel (17964).
+> June Cold Spell (15343) and its original version (12617) still compile, by
+> another reading; 12617's is one in which the twos stand behind the ones
+> and take the middle, so its stated lines still disagree there. Stepping
+> each dance through as first read, of the 586 lines down the hall whose
+> order a record states, 517 now stand as stated, where 505 did.
+>
 > **A chain's courtesy turn ends on the side of the pull-by hand
 > (2026-12-02)**: from Hudson's Summer Time Reel note (11551) of 2026-11-25.
 > A chain used to swap the chaining dancers and leave the turners where they
