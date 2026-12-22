@@ -114,7 +114,8 @@ added in `docs/dev/release-checklist.md` (§7, "Accessibility"), a **scoped
 subset** of it is release-blocking; the rest remains advisory/tracked until
 a later phase promotes it.
 
-- **Release-blocking (applies to every tagged release):**
+- **Release-blocking (every release tagged since `release-checklist.md` §7
+  landed):**
   - VoiceOver (iOS) + TalkBack (Android) screen-reader smoke test across the
     core flows (Collection browse/search, Dance detail, Program builder,
     Performance mode).
