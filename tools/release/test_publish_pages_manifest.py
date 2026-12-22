@@ -219,7 +219,75 @@ def _cases() -> None:
         assert _show(origin, f"{REMOTE_BRANCH}:stable.json") == previous_manifest
         assert _show(origin, f"{REMOTE_BRANCH}:stable.json.sig") == previous_signature
 
-    # 8. Argument validation: bad channel and missing manifest fail loudly.
+        # 8. A channel never moves backwards. A newer minor's beta is live, so a
+        #    patch on the older line (whose run refreshes both channels when
+        #    meta could not see that beta) leaves beta.json alone, and a
+        #    recovery of an older stable leaves stable.json alone. Both succeed
+        #    without a commit, and the newer manifest's signature stays with it.
+        beta_new = _write(man / "beta.json", _manifest("beta", "0.6.0-beta"))
+        r = _publish(checkout, tmp / "wt7", beta_new, "beta", "v0.6.0-beta")
+        assert r.returncode == 0, f"beta publish failed:\n{r.stderr}\n{r.stdout}"
+        live_beta = _show(origin, f"{REMOTE_BRANCH}:beta.json")
+        live_beta_sig = _show(origin, f"{REMOTE_BRANCH}:beta.json.sig")
+        commits = _commit_count(origin, REMOTE_BRANCH)
+        for channel, version, tag in (
+            ("beta", "0.5.1", "v0.5.1"),
+            ("stable", "0.4.1", "v0.4.1"),
+            ("beta", "0.5.0", "v0.5.0"),
+        ):
+            before = _show(origin, f"{REMOTE_BRANCH}:{channel}.json")
+            older = _write(man / f"{channel}.json", _manifest(channel, version))
+            r = _publish(checkout, tmp / f"wt-older-{channel}-{version}", older, channel, tag)
+            out = r.stdout + r.stderr
+            assert r.returncode == 0, (channel, version, out)
+            assert "nothing published" in out and f"newer than {version}" in out, out
+            assert _show(origin, f"{REMOTE_BRANCH}:{channel}.json") == before, (channel, version)
+            assert _commit_count(origin, REMOTE_BRANCH) == commits, "a lower version must not commit"
+        assert _show(origin, f"{REMOTE_BRANCH}:beta.json") == live_beta
+        assert _show(origin, f"{REMOTE_BRANCH}:beta.json.sig") == live_beta_sig
+
+        #    The stable promotion of that beta outranks it and advances both.
+        for channel in ("stable", "beta"):
+            promoted = _write(man / f"{channel}.json", _manifest(channel, "0.6.0"))
+            r = _publish(checkout, tmp / f"wt-promote-{channel}", promoted, channel, "v0.6.0")
+            assert r.returncode == 0, r.stdout + r.stderr
+            assert json.loads(_show(origin, f"{REMOTE_BRANCH}:{channel}.json"))["version"] == "0.6.0"
+        #    and recovering the beta it promoted then leaves the channel alone:
+        #    X.Y.Z-beta precedes X.Y.Z.
+        commits = _commit_count(origin, REMOTE_BRANCH)
+        stale_beta = _write(man / "beta.json", _manifest("beta", "0.6.0-beta"))
+        r = _publish(checkout, tmp / "wt-stale-beta", stale_beta, "beta", "v0.6.0-beta")
+        assert r.returncode == 0 and "nothing published" in r.stdout + r.stderr, r.stdout + r.stderr
+        assert json.loads(_show(origin, f"{REMOTE_BRANCH}:beta.json"))["version"] == "0.6.0"
+        assert _commit_count(origin, REMOTE_BRANCH) == commits
+
+        #    A live file whose version cannot be ordered (pre-grammar) is replaced.
+        _git(checkout, "fetch", "--quiet", "origin", REMOTE_BRANCH)
+        _git(checkout, "checkout", "--quiet", "-B", "pages-edit", "FETCH_HEAD")
+        (checkout / "beta.json").write_text(_manifest("beta", "2026-10-17"), encoding="utf-8")
+        _git(
+            checkout, "-c", "user.email=legacy@example.com", "-c", "user.name=Legacy",
+            "commit", "--quiet", "-am", "legacy manifest",
+        )
+        _git(checkout, "push", "--quiet", "origin", f"HEAD:{REMOTE_BRANCH}")
+        _git(checkout, "checkout", "--quiet", "-")
+        replacement = _write(man / "beta.json", _manifest("beta", "0.6.1"))
+        r = _publish(checkout, tmp / "wt-legacy", replacement, "beta", "v0.6.1")
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert json.loads(_show(origin, f"{REMOTE_BRANCH}:beta.json"))["version"] == "0.6.1"
+
+        #    A manifest without a release version is refused before anything else.
+        unversioned = _write(man / "stable.json", _manifest("stable", "latest"))
+        commits = _commit_count(origin, REMOTE_BRANCH)
+        r = _publish(checkout, tmp / "wt-unversioned", unversioned, "stable", "v0.7.0")
+        assert r.returncode == 2 and "cannot read" in r.stderr, r.stdout + r.stderr
+        assert _commit_count(origin, REMOTE_BRANCH) == commits
+        keyless = _write(man / "stable.json", '{"manifestSchemaVersion": 1, "channel": "stable"}\n')
+        r = _publish(checkout, tmp / "wt-keyless", keyless, "stable", "v0.7.0")
+        assert r.returncode == 2 and "cannot read an X.Y.Z" in r.stderr, r.stdout + r.stderr
+        assert _commit_count(origin, REMOTE_BRANCH) == commits
+
+    # 9. Argument validation: bad channel and missing manifest fail loudly.
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         _, checkout = _setup(tmp)

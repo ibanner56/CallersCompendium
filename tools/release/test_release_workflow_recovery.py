@@ -58,7 +58,12 @@ def _step_script(job: str, step_name: str) -> str:
     if "        run: |\n" not in step:
         return step.split("        run: ", 1)[1]
     _, body = step.split("        run: |\n", 1)
-    return "\n".join(line[10:] if line else "" for line in body.splitlines()) + "\n"
+    lines = []
+    for line in body.splitlines():
+        if line.strip() and not line.startswith(" " * 10):
+            break  # past the block: a job's last step runs into the next job's comments
+        lines.append(line[10:] if line else "")
+    return "\n".join(lines) + "\n"
 
 
 def _step_index(job: str, step_name: str) -> int:
@@ -251,8 +256,123 @@ esac
         return result, calls, actions
 
 
+def _stub_tool(root: Path, rel: str, label: str) -> None:
+    """A stand-in for a repository tool that records how it was called."""
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if rel.endswith(".py"):
+        path.write_text(
+            "import os, sys\n"
+            "with open(os.environ['TOOL_CALLS'], 'a') as log:\n"
+            f"    log.write({label!r} + ' ' + ' '.join(sys.argv[1:]) + '\\n')\n",
+            encoding="utf-8",
+        )
+    else:
+        path.write_text(
+            f'#!/usr/bin/env bash\nprintf "%s %s\\n" {label!r} "$*" >> "$TOOL_CALLS"\n',
+            encoding="utf-8",
+        )
+
+
+def _git_in(root: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=root, capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+def _run_step_with_stubs(script: str, tools: dict[str, str], env: dict[str, str]) -> list[str]:
+    """Run a step body in a one-commit repository whose tools are recording stubs."""
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        work = root / "work"
+        work.mkdir()
+        _git_in(work, "init", "--quiet")
+        for rel, label in tools.items():
+            _stub_tool(work, rel, label)
+        _git_in(work, "add", "-A")
+        _git_in(work, "-c", "user.email=t@e", "-c", "user.name=t", "commit", "--quiet", "-m", "seed")
+        calls = root / "calls"
+        calls.touch()
+        stubs = root / "bin"
+        stubs.mkdir()
+        (stubs / "gh").write_text("#!/usr/bin/env bash\nexit 1\n", encoding="utf-8")
+        (stubs / "gh").chmod(0o755)
+        run_env = bash_environ(stub_dir=stubs)
+        run_env.update(env, TOOL_CALLS=str(calls), RUNNER_TEMP=str(root))
+        result = subprocess.run(
+            [find_bash(), "-c", script], cwd=work, env=run_env, capture_output=True, text=True, check=False
+        )
+        assert result.returncode == 0, (result.stdout, result.stderr)
+        return calls.read_text(encoding="utf-8").splitlines()
+
+
+def _assert_notes_get_superseded_sections(text: str) -> None:
+    """Both notes calls pass meta's notes_also on, and pass nothing when it is empty."""
+    meta = _job_section(text, "meta")
+    publish_draft = _job_section(text, "publish_draft")
+    assert "notes_also: ${{ steps.resolve.outputs.notes_also }}" in meta
+    for job, step, source in (
+        (meta, "Require current CHANGELOG release notes", "steps.resolve.outputs.notes_also"),
+        (publish_draft, "Generate release notes from CHANGELOG", "needs.meta.outputs.notes_also"),
+    ):
+        assert f"NOTES_ALSO: ${{{{ {source} }}}}" in job, step
+        script = _step_script(job, step)
+        tools = {
+            "tools/release/gen_release_notes.py": "notes",
+            "tools/release/compile_changelog_fragments.py": "compile",
+            "tools/ci/check_changelog_promoted.py": "promoted",
+        }
+        env = {"VERSION": "1.1.1", "TAG": "v1.1.1", "CHANNEL": "stable", "GITHUB_REPOSITORY": "o/r"}
+        calls = _run_step_with_stubs(script, tools, {**env, "NOTES_ALSO": "1.1.0 1.0.9"})
+        notes = [call for call in calls if call.startswith("notes ")]
+        assert len(notes) == 1 and "--also-version 1.1.0 --also-version 1.0.9" in notes[0], (step, calls)
+        calls = _run_step_with_stubs(script, tools, {**env, "NOTES_ALSO": ""})
+        notes = [call for call in calls if call.startswith("notes ")]
+        assert len(notes) == 1 and "--also-version" not in notes[0], (step, calls)
+
+
+def _assert_pages_publishes_with_workflow_publisher(text: str) -> None:
+    """The pages job runs the publisher of the workflow's commit, not the tag's."""
+    pages_job = _job_section(text, "pages")
+    assert "WORKFLOW_SHA: ${{ github.workflow_sha }}" in pages_job
+    script = _step_script(pages_job, "Publish signed manifests to gh-pages")
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        origin = root / "origin"
+        origin.mkdir()
+        _git_in(origin, "init", "--quiet")
+        commit = ["-c", "user.email=t@e", "-c", "user.name=t", "commit", "--quiet", "-m"]
+        _stub_tool(origin, "tools/release/publish_pages_manifest.sh", "tag-publisher")
+        _git_in(origin, "add", "-A")
+        _git_in(origin, *commit, "the tag's tree")
+        tag_tree = _git_in(origin, "rev-parse", "HEAD")
+        _stub_tool(origin, "tools/release/publish_pages_manifest.sh", "workflow-publisher")
+        _git_in(origin, "add", "-A")
+        _git_in(origin, *commit, "the workflow's commit")
+        workflow = _git_in(origin, "rev-parse", "HEAD")
+        work = root / "work"
+        subprocess.run(["git", "clone", "--quiet", str(origin), str(work)], check=True)
+        _git_in(work, "checkout", "--quiet", "--detach", tag_tree)
+        calls = root / "calls"
+        calls.touch()
+        env = bash_environ()
+        env.update(
+            CHANNELS="stable beta", TAG="v1.0.0", WORKFLOW_SHA=workflow,
+            TOOL_CALLS=str(calls), RUNNER_TEMP=str(root),
+        )
+        result = subprocess.run(
+            [find_bash(), "-c", script], cwd=work, env=env, capture_output=True, text=True, check=False
+        )
+        assert result.returncode == 0, (result.stdout, result.stderr)
+        lines = calls.read_text(encoding="utf-8").splitlines()
+        assert [line.split()[0] for line in lines] == ["workflow-publisher"] * 2, lines
+        assert "--channel stable" in lines[0] and "--channel beta" in lines[1], lines
+
+
 def main() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
+    _assert_notes_get_superseded_sections(text)
+    _assert_pages_publishes_with_workflow_publisher(text)
 
     assert "release_tag:" in text, "workflow_dispatch must accept a recovery tag"
     assert "is_release: ${{ steps.resolve.outputs.is_release }}" in text
@@ -265,8 +385,13 @@ def main() -> None:
     assert "codename_required=false" in text
     assert "codename_required=true" in text
     assert '--title "$CODENAME"' in text
-    assert 'if [ "$GITHUB_REF" != "refs/heads/main" ]; then' in text
-    assert "::error::existing-tag recovery must be dispatched from main" in text
+    # A recovery is dispatched from main or from the tag's own release line;
+    # test_release_meta_lines.py runs the step to prove which refs pass.
+    resolve = _step_script(_job_section(text, "meta"), "Resolve version/channel and reconcile with pubspec")
+    assert 'line_args+=(--dispatch-ref "$GITHUB_REF")' in resolve
+    assert resolve.index('release_lines.py check "${line_args[@]}"') < resolve.index(
+        'git checkout --detach "$source_sha"'
+    ), "release-line checks run from the workflow's commit, before the tagged checkout"
 
     metadata_step = _section(
         text,
@@ -504,7 +629,7 @@ def main() -> None:
 
     provenance = _section(
         text,
-        "      # A recovery run's workflow comes from main",
+        "      # A recovery run's workflow comes from main or the tag's line",
         "      # Attest the SBOM",
     )
     assert "      - name: Check out recovery provenance helper" in provenance
@@ -528,6 +653,10 @@ def main() -> None:
     recovery = _concurrency_group(
         text, "workflow_dispatch", "refs/heads/main", "branch", "v0.1.0"
     )
+    line_recovery = _concurrency_group(
+        text, "workflow_dispatch", "refs/heads/release/0.1", "branch", "v0.1.0"
+    )
+    assert line_recovery == tag_push, (line_recovery, tag_push)
     dry_run = _concurrency_group(text, "workflow_dispatch", "refs/heads/main", "branch", "")
     branch_like_tag = _concurrency_group(
         text, "workflow_dispatch", "refs/heads/v0.1.0", "branch", ""
@@ -560,13 +689,16 @@ def main() -> None:
     assert "permissions:\n      contents: read\n" in deploy_server
     assert "persist-credentials: false" in deploy_server
     assert "StrictHostKeyChecking=yes" in deploy_server, "the host key must be pinned"
-    assert 'bash -s -- "$SOURCE_SHA" "$VERSION"' in deploy_server
+    assert 'bash -s -- "$SOURCE_SHA" "$VERSION" "$SERVER_CHANGED"' in deploy_server
     assert "SOURCE_SHA: ${{ needs.meta.outputs.source_sha }}" in deploy_server
     assert "VERSION: ${{ needs.meta.outputs.version }}" in deploy_server
+    assert "SERVER_CHANGED: ${{ needs.meta.outputs.server_changed }}" in deploy_server
+    assert "server_changed: ${{ steps.resolve.outputs.server_changed }}" in text
     assert "< tools/release/deploy_athenaeum.sh" in deploy_server
     assert deploy_server.index("refusing to deploy") < deploy_server.index("\n          ssh "), (
-        "the SHA and version must be validated before ssh joins them into a command"
+        "the SHA, version and server flag must be validated before ssh joins them into a command"
     )
+    assert '[[ ! "$SERVER_CHANGED" =~ ^(true|false)$ ]]' in deploy_server
     for name in (
         "secrets.ATHENAEUM_DEPLOY_SSH_KEY",
         "secrets.ATHENAEUM_DEPLOY_KNOWN_HOSTS",

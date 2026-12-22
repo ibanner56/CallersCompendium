@@ -26,27 +26,28 @@ This is the operator runbook for cutting a desktop release. It documents the
 > per-platform signing table.
 
 <!-- section-index -->
-> **Section index.** This document is ~114 KB — read the section you
+> **Section index.** This document is ~135 KB — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
 
 - [What the pipeline produces](#what-the-pipeline-produces) — 57 lines
 - [Safety model](#safety-model) — 25 lines
-- [Cutting a release](#cutting-a-release) — 289 lines
-- [Release cadence](#release-cadence) — 31 lines
-- [Deploying the Athenaeum server](#deploying-the-athenaeum-server) — 62 lines
-- [CHANGELOG-driven release notes](#changelog-driven-release-notes) — 46 lines
+- [Cutting a release](#cutting-a-release) — 372 lines
+- [Release lines](#release-lines) — 255 lines
+- [Release cadence](#release-cadence) — 32 lines
+- [Deploying the Athenaeum server](#deploying-the-athenaeum-server) — 67 lines
+- [CHANGELOG-driven release notes](#changelog-driven-release-notes) — 50 lines
 - [Software Bill of Materials (SBOM)](#software-bill-of-materials-sbom) — 93 lines
-- [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages) — 179 lines
+- [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages) — 186 lines
 - [Signing the update manifest (Ed25519, issue #431)](#signing-the-update-manifest-ed25519-issue-431) — 141 lines
 - [Signing the published-collection catalog (Ed25519, issue #2161)](#signing-the-published-collection-catalog-ed25519-issue-2161) — 84 lines
-- [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages) — 77 lines
-- [Dry run (no release created)](#dry-run-no-release-created) — 46 lines
+- [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages) — 80 lines
+- [Dry run (no release created)](#dry-run-no-release-created) — 48 lines
 - [Windows (Azure Trusted Signing)](#windows-azure-trusted-signing) — 71 lines
 - [macOS (Developer ID signed + notarized)](#macos-developer-id-signed--notarized) — 85 lines
 - [Android (signed APK)](#android-signed-apk) — 281 lines
-- [iOS (TestFlight via App Store Connect API)](#ios-testflight-via-app-store-connect-api) — 129 lines
+- [iOS (TestFlight via App Store Connect API)](#ios-testflight-via-app-store-connect-api) — 132 lines
 - [Packaging tooling notes](#packaging-tooling-notes) — 102 lines
 - [Pinned native dependencies](#pinned-native-dependencies) — 83 lines
 - [Transient download failures in CI and release builds](#transient-download-failures-in-ci-and-release-builds) — 45 lines
@@ -159,13 +160,20 @@ and produces no Android artifact.
      release workflow rejects `v0.1.0-beta` if tags such as
      `v0.1.0-beta.1` already exist, because strict SemVer ranks the bare beta
      below them. Choose a newer `X.Y.Z` core instead.
-   - **Never bump `schemaVersion` in a PATCH release** (ADR-002 §7).
-     `tools/ci/check_changelog_promoted.py` refuses one, `-beta` included: a
-     release on the previous published tag's `X.Y` line with `Z` above zero
-     whose schema rose fails, naming both tags and both values. Cut the change as
-     the next minor release instead: a patch release cut from `main` while
-     `main`'s schema is ahead of the last tag's is refused for this reason. A
-     minor's beta and its stable promotion (`Z` is 0) may differ in schema.
+   - **Never bump `schemaVersion` in a stable PATCH release** (ADR-002 §7).
+     `tools/ci/check_changelog_promoted.py` refuses one: a release on the
+     previous published tag's `X.Y` line with `Z` above zero whose schema rose
+     fails, naming both tags and both values. Cut the change as the next minor
+     release instead. The one exception is a re-soak beta (`vX.Y.1-beta` after
+     `vX.Y.0-beta`), which may raise the schema while `X.Y` has no stable (the
+     maintainer's decision of 2026-12-22): the script passes a `-beta` patch
+     whose previous published tag is a beta of the same `X.Y`. Its new version
+     must be the one `main` ships under that number
+     ([Release lines](#release-lines), "Re-soak"). A stable also keeps the
+     schema of the beta it promotes, `Z` of 0 included: the same script refuses
+     a `vX.Y.0` whose schema differs from `vX.Y.0-beta`'s. That rule, and the
+     one-number-per-version rule, came with the tooling for the decision rather
+     than from the maintainer.
    - **Update the static build-version hints in every issue form.** GitHub issue
      forms cannot read the latest release tag dynamically. Set every explicit
      SemVer literal in `.github/ISSUE_TEMPLATE/*.yml` and `*.yaml` to the same
@@ -175,7 +183,10 @@ and produces no Android artifact.
      version, not its release tag. `tools/ci/check_app_version.py` checks all
      literals in those files, while the release workflow requires the pubspec
      core to match the tag; together that makes the static hints match the
-     latest release after the tag lands.
+     release prepared on that branch. GitHub serves issue forms from `main`
+     only, so what reporters see follows the newest release prepared on `main`
+     (a beta); a stable or patch prepared on a `release/X.Y` line updates that
+     branch's copy, which the gate checks, and changes nothing reporters see.
 2. **Prepare the package versions, then compile the pending fragments** so the
    release has real notes
    (this is what the draft's body is generated from — see
@@ -214,7 +225,8 @@ and produces no Android artifact.
      non-shareable keys and prefixes that narrow a shareable prefix.
 
    ```sh
-   git diff <previous-tag> origin/main -- \
+   # <line> is main for a minor's first beta, release/X.Y for anything else
+   git diff <previous-tag> origin/<line> -- \
      packages/compendium_core/lib/src/sync/generated_sync_allow_list.dart
    ```
 
@@ -282,8 +294,12 @@ and produces no Android artifact.
    orders fragment IDs, prevents duplicate category headings, and `check_changelog_promoted.py`
    rejects a tagged commit with pending fragments or a duplicate app heading.
    PR CI runs that same check on this PR (`--release-prep`, in the
-   `CHANGELOG validation` job): it takes the version from `app/pubspec.yaml`
-   and judges the notes against the newest `v*` tag merged into the branch
+   `CHANGELOG validation` job): it takes the version from `app/pubspec.yaml`,
+   as the `-beta` tag when the PR title is `docs(release): prepare vX.Y.Z-beta`
+   and that beta is not tagged yet (the pubspec says `X.Y.Z` for both, and only
+   a re-soak beta may raise the schema; an edited title is judged only after
+   the next push, since neither a title edit nor a re-run picks it up), and
+   judges the notes against the newest `v*` tag merged into the branch
    whenever no fragment is pending or that version differs from the tag's,
    so notes that would fail the tag fail here instead, including a fragment
    that reached the PR from `main` after it compiled the others. It does not see whether that tag's GitHub release was
@@ -333,9 +349,9 @@ and produces no Android artifact.
      changed about recognition or canonical form, **and** describe every
      one-time pass the release runs over stored figures or text: what it
      rewrites, and whether it changes the user's data or only the search
-     index. Repairs ship this way in PATCH releases too, where the schema may
-     not move at all, so a release with no version range can still owe this
-     section.
+     index. Repairs ship this way in stable PATCH releases too, where the
+     schema may not move at all, so a release with no version range can still
+     owe this section.
 
      `tools/ci/check_changelog_promoted.py` (on the tag, and on the
      preparation PR as above) enforces the ranges, that a patch
@@ -378,9 +394,13 @@ and produces no Android artifact.
    > error names a heading one character off from the real one. It fails
    > plausibly rather than obviously, so check the prefix before believing the
    > message.
-3. **Land the compiled release preparation on `main` first, then tag `main`'s tip.** Steps 1–2 edit
-   tracked files, so they go through a PR like any other change — the release is
-   tagged from `main`, never from the release branch. Use
+3. **Land the compiled release preparation on the release's line first, then
+   tag that line's tip.** A minor's first beta's line is `main`; a stable, a
+   re-soak beta or a patch is prepared and tagged on its `release/X.Y` branch
+   ([Release lines](#release-lines)), and the `meta` job refuses a tag on the
+   wrong one. Steps 1–2 edit tracked files, so they go through a PR into that
+   line like any other change — the release is tagged from the line, never from
+   the PR's topic branch. Use
    `docs(release): prepare vX.Y.Z` for a stable release or
    `docs(release): prepare vX.Y.Z-beta` for a beta release as both the
    release-preparation commit subject and pull request title, with X.Y.Z equal to
@@ -402,13 +422,14 @@ and produces no Android artifact.
    `chore(release)` unless a maintainer explicitly overrides the convention.
    This applies even when preparation changes version literals, issue-template
    metadata, or generated changelogs. This repo squash-merges, so what you want
-   is the post-merge tip of `main` (a single-parent commit, not a two-parent
-   merge commit). After the PR merges, re-fetch — the `origin/main` you fetched
-   before opening the PR is now stale:
+   is the post-merge tip of the line (a single-parent commit, not a two-parent
+   merge commit). After the PR merges, re-fetch — the copy you fetched before
+   opening the PR is now stale:
 
    ```sh
-   git fetch origin main
-   git rev-parse origin/main        # the post-merge tip — tag this
+   line=main                        # release/X.Y for all but a minor's first beta
+   git fetch origin "$line"
+   git rev-parse "origin/$line"     # the post-merge tip — tag this
    ```
 
    Tagging a pre-merge SHA points the release at a tree with pending fragments,
@@ -423,16 +444,20 @@ and produces no Android artifact.
    tag and push. The only accepted tags are stable `vX.Y.Z` and bare beta
    `vX.Y.Z-beta`; beta creates a GitHub prerelease. **Name the commit
    explicitly** — a bare `git tag v0.2.0` tags whatever `HEAD` happens to be,
-   which is the release branch if you never switched off it:
+   which is the PR's topic branch if you never switched off it:
 
    ```sh
    release_version=X.Y.Z # the version being released
    tag="v$release_version"
    codename="Ashokan Hello"
    printf 'Release %s\n\nRelease codename: %s\n' "$tag" "$codename" |
-     git tag -a "$tag" "$(git rev-parse origin/main)" -F -
+     git tag -a "$tag" "$(git rev-parse "origin/$line")" -F -
    git push origin "$tag"
    ```
+
+   A tag message may also carry `Not carried: <sha> <reason>` lines, one per
+   older-line fix this release deliberately leaves out
+   ([Release lines](#release-lines)).
 
    To carry the prior codename, read it from the prior annotated tag with
    `git for-each-ref --format='%(contents)' refs/tags/<previous-tag> |
@@ -450,9 +475,10 @@ and produces no Android artifact.
 6. Review the draft under **Releases**: confirm its title is the selected
    codename, then confirm the desktop binaries and, when
    Android signing was configured, the additional Android APK; then confirm `SHA256SUMS`,
-   both refreshed channel manifests (stable releases attach `stable.json` and
-   `beta.json`; betas attach `beta.json`) and their `.sig` files are present and
-   named correctly, **and that the notes body matches the CHANGELOG section**.
+   the refreshed channel manifests (a stable release attaches `stable.json`, and
+   `beta.json` too unless a published beta outranks it; a beta attaches
+   `beta.json`) and their `.sig` files are present and named correctly, **and
+   that the notes body matches the CHANGELOG section**.
 7. **Confirm the `verify` job is green.** This is the provenance gate (#300): it
    re-downloads every `CallersCompendium-*` binary and runs `gh attestation
    verify` for both the build provenance and the SBOM attestation. **Do not
@@ -481,6 +507,261 @@ same tag share one concurrency group and queue rather than racing on the draft.
 (GitHub keeps only one *pending* run per group, so a third run queued behind an
 in-flight one replaces the second.)
 
+## Release lines
+
+Beta and stable move in parallel. `main` takes every merge. Each minor gets its
+own branch, `release/X.Y`, when its beta is cut: only promotion blockers are
+cherry-picked onto it, and the minor's stable release and its patches are
+tagged there. A fix for a stable release ships as a PATCH with no beta soak.
+The maintainer set this lifecycle on 2026-12-21. The checks that enforce it and
+the forward-port tool were designed in the pull request that added this
+section, which records who decided each part.
+
+### The lifecycle
+
+1. **Cut the beta on `main`.** Prepare and tag `vX.Y.0-beta` on `main` as in
+   [Cutting a release](#cutting-a-release). Once its run is past `meta`,
+   create the line at the tagged commit (a beta `meta` refuses is re-tagged on
+   `main`, and a line already cut at the old commit would no longer match):
+
+   ```sh
+   git push origin "refs/tags/vX.Y.0-beta^{commit}:refs/heads/release/X.Y"
+   ```
+
+   Create it at exactly that commit: `meta` refuses every later tag on a line
+   that leaves `main` anywhere but that commit.
+
+2. **Soak it for 7 days while `main` moves on.** Nothing merged to `main` after
+   the cut reaches the beta.
+3. **Cherry-pick a fix onto the beta only if it blocks promotion:** data loss or
+   corruption, a failed migration, a crash or launch failure, broken updates or
+   sync, a security or privacy defect, or a regression from the previous
+   stable. The maintainer decides which fixes qualify and makes the
+   cherry-picks; there is no label for it. Land the fix on `main` first, then:
+
+   ```sh
+   git switch -c pick-<topic> origin/release/X.Y
+   git cherry-pick -x <main-sha>
+   ```
+
+   and open the PR into `release/X.Y`. Keep the `(cherry picked from commit …)`
+   line in each commit's message: the repository builds a squash merge's
+   message from the PR's commit messages, so the merged commit carries every
+   pick's line, and the PR description is not used.
+
+   **Re-soak** when a cherry-pick touches a migration, the schema, the sync wire
+   format or the updater: prepare and tag the next patch beta on the line
+   (`vX.Y.1-beta` after `vX.Y.0-beta`), and the 7 days start again. `X.Y.0`
+   then never goes stable: `meta` refuses a stable ranked below a re-soak beta.
+   A fix that needs a schema bump ships from a line only in a re-soak beta, and
+   only while the minor has no stable (the maintainer's decision of
+   2026-12-22). A stable patch that raises the schema is refused (step 1 of
+   [Cutting a release](#cutting-a-release)); CI does not stop such a pick
+   merging into the line, and the release-preparation PR is where it fails.
+   What follows is how the tooling keeps that safe, designed with the change
+   that allowed it rather than decided by the maintainer. A stable whose schema
+   differs from the beta it promotes is refused the same way, so a schema pick
+   always gets a re-soak.
+   The line's new version `N` must be `main`'s `N` too: a user who takes the
+   re-soak is stamped `N` and never runs `main`'s `N` step on upgrade. Land
+   the migration on `main` first and cherry-pick it, keeping the step's data
+   work the same as well as its schema. If `main`'s unreleased vNext already
+   holds other work as `N`, the pick carries only the fix as `N`. Once the
+   re-soak ships, `main` makes its `N` exactly the line's (step, dump, schema
+   class, migration tests and ledger entry) and moves its own work to `N+1` in
+   one PR. The schema gate lets that edit to a released dump and schema class
+   through only when it lands on the shipped form, and `meta` refuses `main`'s
+   next release until the dumps agree
+   ([What `meta` enforces](#what-meta-enforces)).
+4. **Promote.** Prepare `vX.Y.Z` (the last beta's core) as a
+   `docs(release): prepare vX.Y.Z` PR into `release/X.Y`, compiling the
+   cherry-picks' fragments, then tag the line's post-merge tip and publish
+   through the usual channels. After a re-soak, this is the minor's first
+   stable, and its notes also carry the sections of the betas it superseded
+   (`X.Y.0`'s, under their own heading): `meta` names them
+   (`release_lines.py superseded`) and `gen_release_notes.py --also-version`
+   renders them. Then
+   [forward-port the changelog to `main`](#forward-port-the-changelog-to-main).
+5. **The next minor.** After the promotion, the next beta can be cut on `main`,
+   on its own new branch.
+6. **Patch a stable line.** After `X.Y`'s first stable, a change that cannot
+   wait for the next minor is cherry-picked onto `release/X.Y` the same way and
+   released as the next `vX.Y.Z` with no beta and no soak, whether or not a
+   newer beta is soaking. Prepare it with a `docs(release): prepare vX.Y.Z` PR
+   into the line and tag the line's tip. If a newer minor's beta is soaking, the
+   same fix must reach its line too, or that beta's promotion is refused (see
+   below).
+
+When `X.(Y+1)` goes stable, `release/X.Y` retires: keep the branch, and cut
+nothing more from it. Nothing enforces retirement.
+
+`status: fixed-pending-release` on an issue now means the fix is on `main`
+and ships in the next minor's beta, unless it was cherry-picked onto a line.
+
+### What `meta` enforces
+
+Before anything is built, `meta` runs `tools/release/release_lines.py` from the
+workflow's own commit (so a recovery of a tag that predates the tool still gets
+it) against `origin/main` and every `origin/release/*`:
+
+- **Placement.** A minor's first beta, `vX.Y.0-beta`, is tagged on `main`
+  (or on `release/X.Y` once it exists). Every other release, a stable, a
+  re-soak beta or a patch, must be on `release/X.Y`, and is refused while that
+  branch does not exist: tagging `main` would ship work that never soaked.
+- **Fork point.** The line must leave `main` at its first beta's commit
+  (`release/1.0` at `v1.0.0`, which predates the lines), so it does not start
+  from `main`'s later work and the minor's stable cannot skip the beta. Only
+  where it starts is checked: `main` work squash-merged into the line by a PR
+  is caught by review, not by this.
+- **No beta after stable.** A `vX.Y.Z-beta` is refused once any stable `X.Y`
+  release ranks below it: a stable line takes patches, not betas.
+- **No stable below a re-soak.** A stable `vX.Y.Z` is refused once a
+  `vX.Y.W-beta` with `W` above `Z` exists.
+- **Every older line's fixes.** A release must carry every change shipped by a
+  stable release it outranks but does not contain, such as a fix patched into
+  `1.0.x` while `1.1` soaked. A change counts as carried when every
+  `(cherry picked from commit …)` source it names is an ancestor of the tag or
+  was cherry-picked onto this side too (a squash merge of a PR with several
+  picks names them all), or when a commit here has the same patch.
+  Release-preparation commits and commits that change nothing are not
+  counted. A release-preparation commit is one whose subject starts
+  `docs(release):` and that names no cherry-pick; a one-commit PR's squash
+  takes the commit's own subject, not the PR title, so give the commit that
+  subject too. A commit made on the older line itself is carried once
+  this side has a `git cherry-pick -x` of it, even one adapted to apply. A fix
+  the release deliberately leaves out needs a line in the message of its tag, or of any release tag ranked between the older release
+  and it, so an exemption made when the next line went stable covers every
+  release after it:
+
+  ```text
+  Not carried: <7-40 hex of the older line's commit> <why>
+  ```
+
+- **One schema per version.** Every schema version that a release not in the
+  tag's history shipped must have the same drift schema dump at the tag
+  (compared as JSON, for the versions both raised since they forked, down to
+  either tag's `kMinSupportedSchemaVersion`), so no upgrade skips a migration
+  step. It compares dumps only; the data work in an `if (from < N)` step is the
+  cherry-pick's to keep the same. A re-soak whose `N` differs from `main`'s
+  unreleased `N` passes; `main`'s next release is the one refused.
+- **Recovery ref.** An existing-tag recovery must be dispatched from `main` or
+  from the tag's own `release/X.Y` line. It runs every check again, and it
+  only ever finishes an unpublished draft (`publish_draft` refuses a published
+  release), so a fix an older line shipped since the tag was pushed refuses it
+  too. Do not re-push that tag: its store build numbers may already be spent
+  ([Recovering a failed existing-tag run](#recovering-a-failed-existing-tag-run)).
+  Abandon the version instead: delete its draft release, keep the tag (a
+  line's first beta also marks where the line starts), and ship the fix in the
+  line's next version, a re-soak beta or a patch. An abandoned stable's
+  CHANGELOG section reaches no release notes, so fold it into the next draft.
+
+A tag `meta` refuses has built nothing: delete it, from `origin` too, and push
+it again once fixed. These checks count every release tag on `origin`, so a
+stray one blocks others (a stray `vX.Y.1-beta` refuses `vX.Y.0`). Run the same
+check on the local tag first:
+
+```sh
+git fetch origin
+python3 tools/release/release_lines.py check --tag vX.Y.Z \
+  --commit "$(git rev-parse 'vX.Y.Z^{commit}')"
+```
+
+It also decides three things the later jobs act on:
+
+- **Update channels.** A stable release refreshes `stable.json` and
+  `beta.json`, unless a published beta outranks it, as when an older line is
+  patched while the next minor soaks: then it refreshes `stable.json` only.
+  Whatever `meta` decides, `publish_pages_manifest.sh` never lowers a channel:
+  when the live file already names a newer version, it leaves that file alone
+  and succeeds with a notice.
+- **The server.** One Athenaeum server serves every line's clients, so it runs
+  the newest release's server. `server_changed` is whether the release's
+  `server/pubspec.yaml` version differs from the previous release on its line.
+  When a newer release's server is running, `deploy_server` leaves it serving
+  and succeeds if this release changes no server, and fails if it does: ship
+  that server change on the newest line, take it out of this release, and
+  re-prepare and re-tag before publishing the draft.
+- **Superseded notes.** For a stable release, the lower `X.Y` versions that
+  soaked as betas and never went stable (`notes_also`), whose sections its
+  notes carry.
+
+### Stores
+
+Android version codes follow the version: a patch on an older line has a lower
+code than a newer line's beta (`v1.0.1` is 2000004, `v1.1.0-beta` 2002001), and
+Android never installs a lower code over a higher one. `PLAY_TRACK` sends every
+release to the same Play track, so check that track before you roll out a patch
+while a newer beta is on it.
+
+### Forward-port the changelog to `main`
+
+A release tagged on `release/X.Y` compiles the cherry-picked fragments into its
+CHANGELOG sections there and deletes them there. `main` still has the
+fragments and lacks the sections, so its next release would list those fixes
+again. After every release tagged on a line (a patch, the promotion, a re-soak
+beta), open a PR into `main`:
+
+```sh
+git fetch origin --tags
+git switch -c forward-port-vX.Y.Z origin/main
+python3 tools/release/forward_port_changelog.py --tag vX.Y.Z          # dry run
+python3 tools/release/forward_port_changelog.py --tag vX.Y.Z --write
+python3 tools/ci/check_changelog_structure.py
+```
+
+For each CHANGELOG, it takes every section the tag changed since the line
+forked from `main`, inserting new ones in SemVer order. A section `main` holds
+from an earlier forward-port on the same line (a re-soak beta's, which its
+promotion re-dates) is replaced. It refuses, writing nothing, a section that
+`main` changed another way: edited after a forward-port, or written by two
+lines that used one package version number. It deletes each fragment the
+release compiled, and raises each package's `pubspec.yaml` version on `main` to
+the tag's where that is higher, so `main`'s next package bump starts above the
+line's. Title the PR `docs(release): forward-port vX.Y.Z changelog`.
+
+The forward-port can leave `main`'s tree with a schema version (a re-soak's
+migration), a repair marker, a taxonomy or a dance link version whose fragment
+it deleted. `check_changelog_promoted.py` does not ask `main`'s next release to
+describe what another line's release already shipped once that release's
+`## [X.Y.Z]` section is in the CHANGELOG: its own notes did, and the
+forward-port carried them over. For the schema that covers both the range and
+the step rules, so `main`'s fragment-less tree is not refused as a
+schema-bumping promotion of its beta; a schema above what the line shipped, or
+below the previous release's, is still judged. A newer line that
+forked before the patch has no such section, so its stable still owes the
+note.
+
+### Pipeline changes reach a line only by cherry-pick
+
+A tag push runs `release.yml` from the tagged commit, a recovery runs it from
+its dispatch ref, and a PR into `release/X.Y` runs that branch's CI and review
+workflows. A change to any of them on `main` does nothing for a live line until
+it is cherry-picked there.
+
+The Claude review is stricter: the action does not run at all, and its check
+still passes, when the PR's copy of `.github/workflows/claude-code-review.yml`
+differs from `main`'s. A line's copy differs as soon as `main` changes the
+file, so every PR into that line goes unreviewed until the change is
+cherry-picked there too. A green `claude-review` check is not evidence of a
+review; the review itself is.
+
+### One-time setup (maintainer)
+
+- **Protect the lines** like `main`: no deletion, no force push, changes by
+  squash-merged PR, the `Merge gate` check required. The repository ruleset
+  that protects `main` targets the default branch only. Match `release/X.Y`
+  but not a topic branch such as `release/prepare-v1.0.0`: a pattern like
+  `release/[0-9]*`, checked against both names before saving.
+- **Environments.** Add the same pattern to the deployment branches of
+  `release-signing`, `release-server` and `release-manifest`, beside `main` and
+  `v*`, or a recovery dispatched from a line is refused.
+- Cut `release/1.0` at `v1.0.0`, the first stable, which predates the lines,
+  and cherry-pick the pipeline change that introduced them onto it with
+  `git cherry-pick -x <its commit on main>`, so later releases see it as
+  carried. Until
+  `release/1.0` exists, `meta` refuses every `1.0` release but a beta,
+  a recovery of `v1.0.0` included.
+
 ## Release cadence
 
 This is policy, not behaviour the release tooling enforces. There is no beta
@@ -504,8 +785,9 @@ pool would otherwise share.
 
 - Release when there is user-visible content, roughly every 6-8 weeks, with an
   immediate patch when a fix is waiting.
-- A stable tag follows a beta that completed its 7-day soak with no new
-  problems. Only a hotfix skips the soak, and its diff stays minimal.
+- A minor's stable promotes a beta that completed its 7-day soak with no new
+  problems. Only a patch on a stable line skips the soak
+  ([Release lines](#release-lines)), and its diff stays minimal.
 - Use staged rollout on the stores (for example 20% then 100%). Pause the
   rollout on any crash or data-loss report in the first 48-72 hours. The desktop
   updater has no staged rollout, so the soak is its only guard.
@@ -520,16 +802,20 @@ Play) and `pages` (the update manifest) both `need` it, so a failed deploy stops
 the run before either starts. It runs after `verify`, behind its own
 `release-server` approval, and it also runs on an existing-tag recovery
 (rebuilding the same commit under the same image tag is idempotent while that
-tag is the newest release, and the manifest still waits on it; the script refuses
-to replace a newer running release with an older one, so recovering an old tag
-fails at this job instead of rolling the server back). A build-only `workflow_dispatch` dry run skips it.
+tag is the newest release, and the manifest still waits on it). The script never
+replaces a newer running release with an older one: an older release that
+changes no server (a patch on an older line, or a recovered old tag) leaves the
+newer server serving and the job succeeds, while one that changes the server
+fails here instead of rolling it back ([Release lines](#release-lines)). A
+build-only `workflow_dispatch` dry run skips it.
 
 It SSHes to the host and pipes
 [`tools/release/deploy_athenaeum.sh`](../../tools/release/deploy_athenaeum.sh)
-from the tagged commit into `bash -s`, passing the commit SHA and the release
-version as arguments (the step validates both before ssh, which joins them into
-one command string for the remote login shell). On the host the script first
-refuses if the running container is a newer release than this tag, then:
+from the tagged commit into `bash -s`, passing the commit SHA, the release
+version and `server_changed` as arguments (the step validates all three before
+ssh, which joins them into one command string for the remote login shell). On
+the host the script first checks whether the running container is a newer
+release than this tag (and then stops, succeeding or failing as above), then:
 
 1. fetches that exact commit into `/opt/CallersCompendium` and checks it out
    detached (the tag's commit, not whatever `main` is now);
@@ -552,10 +838,11 @@ fix forward, and re-run the failed job (or recover the tag).
 
 Create the environment under **Settings → Environments** with **Required
 reviewers** (it is the approval gate). Under **Deployment branches and tags**,
-allow exactly the tag rule `v*` (tag pushes) and the branch `main` (an
-[existing-tag recovery](#recovering-a-failed-existing-tag-run) is dispatched from
-`main`, so without it the recovery's deploy, mobile and manifest jobs are refused);
-no other branch can reach the key. Unlike the signing legs, a missing value
+allow exactly the tag rule `v*` (tag pushes), the branch `main` and the
+`release/X.Y` lines ([Release lines](#release-lines) gives the pattern): an
+[existing-tag recovery](#recovering-a-failed-existing-tag-run) is dispatched
+from one of them, so without them the recovery's deploy, mobile and manifest
+jobs are refused. No other branch can reach the key. Unlike the signing legs, a missing value
 fails the job rather than skipping it.
 
 | Kind | Name | Value |
@@ -589,6 +876,9 @@ The draft release body is produced by `tools/release/gen_release_notes.py`
 - It extracts the `## [x.y.z]` section matching the release version. A
   bare beta tag (`v0.2.0-beta`) is matched on its **core** `0.2.0`, so the
   same section serves the beta and the eventual stable release.
+- A stable that promotes a re-soak also carries, under its own heading, the
+  section of each beta it superseded (`--also-version`, from `meta`'s
+  `notes_also`; see [Release lines](#release-lines)).
 - For a bare **beta** tag it prepends a clear **Beta / pre-release** banner.
 - It always appends the safety footer: the per-platform signing posture, a
   reminder to verify against `SHA256SUMS`. The Windows and macOS lines are **each
@@ -747,7 +1037,11 @@ served verbatim.
 
 **Channel routing.** A stable `vX.Y.Z` release refreshes **both** `stable.json`
 and `beta.json` with that stable tag/version, so beta opt-ins receive the stable
-release. A bare beta `vX.Y.Z-beta` refreshes **only** `beta.json`. The script
+release, unless a published beta outranks it (an older line's patch while the
+next minor soaks), when it refreshes `stable.json` only. A bare beta
+`vX.Y.Z-beta` refreshes **only** `beta.json`. Either way the script never
+lowers a channel: when the live file names a newer version it leaves that file
+alone and succeeds with a notice ([Release lines](#release-lines)). The script
 starts from the existing `gh-pages` content and rewrites only selected files, so
 it preserves the site and all unselected channel files.
 This is why we use a persistent branch rather than `actions/deploy-pages` (the
@@ -783,9 +1077,12 @@ from that day on that it has ended (`endOfLife` is the first unsupported day). F
   opt-in automatic update check (ADR-002 §5); there is no separate request.
   Builds up to and including 0.6.0-beta cannot show it at all.
 - **It travels with a release.** No workflow re-signs a manifest outside a
-  release. A stable release refreshes `stable.json` and `beta.json`; a beta
-  release refreshes only `beta.json`, so a notice added just before a beta
-  release does not reach stable-channel users until the next stable release.
+  release. A stable release refreshes `stable.json`, and `beta.json` too
+  unless a published beta outranks it; a beta release refreshes only
+  `beta.json`, so a notice added just before a beta release does not reach
+  stable-channel users until the next stable release. The file is read from
+  the release's own tree: an entry added on `main` reaches a stable line's
+  users only through a release on that line, so cherry-pick it there.
 - **Keep entries until they no longer matter.** Each release copies the whole
   current file, and a client clears its stored notice when an authenticated
   manifest no longer covers it. Deleting an entry therefore withdraws the
@@ -809,15 +1106,15 @@ The workflow is safe to ship **before** Pages is enabled — until then the fixe
 URLs 404 and the client treats that as a silent no-op (ADR-002 §5), so no user
 ever sees an error. To make the manifest live, a maintainer enables Pages once:
 
-1. Cut at least one release (or push a throwaway bare beta tag) so the `pages`
-   job creates the `gh-pages` branch. (Pages cannot be pointed at a branch that
+1. Cut at least one release so the `pages` job creates the `gh-pages`
+   branch. (Pages cannot be pointed at a branch that
    does not exist yet.)
 2. In the repo: **Settings → Pages**.
 3. Under **Build and deployment → Source**, choose **Deploy from a branch**.
 4. Set **Branch** to `gh-pages` and the folder to **`/ (root)`**, then **Save**.
 5. After the first deploy, confirm the selected manifest resolves. A first beta
    leaves `stable.json` absent until the first stable release; a stable creates
-   or refreshes both files.
+   or refreshes both files, unless a newer beta is already live.
 
    > **Fetch it with `curl -fsSL`, and check the body — not the exit code.**
    > That host **301s** to the custom Pages domain, and `-f` only fails on
@@ -1189,7 +1486,9 @@ refresh anything the release changed:
   the next release ships, and a stale *version* is worse than no version.
 
 Commit those edits to `main` in the release prep PR; merging triggers
-`pages-site.yml` and the page redeploys. To refresh the page **without** a code
+`pages-site.yml` and the page redeploys. The site publishes from `main` only, so
+for a stable or a patch prepared on a `release/X.Y` line, make them in a
+separate PR into `main`. To refresh the page **without** a code
 change (e.g. immediately after publishing a release), run the workflow manually:
 
 ```sh
@@ -1211,35 +1510,37 @@ gh workflow run release.yml
 ```
 
 > `workflow_dispatch` only works once `release.yml` is on the default branch.
-> To validate the workflow *before* it merges, push a throwaway bare beta tag
-> whose core matches the pubspec (e.g. `v0.1.0-beta`) — a tag push runs the
-> workflow from the tagged commit and produces a **draft** (never public);
-> delete the draft release and the tag afterward.
+> A tag on an unmerged branch no longer validates a workflow change: `meta`
+> refuses any tag that is on neither `main` nor its own `release/X.Y` line
+> ([Release lines](#release-lines)), so such a run stops before it builds.
 
 ### Recovering a failed existing-tag run
 
 If a tag run fails after an irreversible side effect (for example, its iOS
 build reached TestFlight), do not move or re-push the tag and do not rerun the
-unchanged failed job. Land the workflow fix on `main`, then dispatch the fixed
-workflow with the existing tag:
+unchanged failed job. Land the workflow fix on `main` (and cherry-pick it onto
+the tag's `release/X.Y` line, if it has one), then dispatch the fixed workflow
+with the existing tag, from `main` or from the tag's line; `meta` refuses any
+other ref:
 
 ```sh
 gh workflow run release.yml --ref main -f release_tag=v0.1.1-beta
+gh workflow run release.yml --ref release/1.0 -f release_tag=v1.0.1
 ```
 
 Recovery validates that the input is an existing accepted release tag, checks
 out that immutable tag for the reusable assurance checks as well as every build
 and publishing step, and creates or refreshes the same draft release. The
 assurance checks resolve their commit from `meta` (rather than the dispatch
-ref), so a recovery launched from `main` still lints and tests the tagged
-source, not `main`. If the tag's release is already published
+ref), so a recovery launched from `main` or a line still lints and tests the
+tagged source, not the branch. If the tag's release is already published
 when the workflow checks it, the workflow fails before uploading any assets;
 recovery never intentionally overwrites a published release. It deliberately
 marks the iOS signing gate
 `skipped-recovery`, so it neither builds another `.ipa` nor uploads another
 TestFlight build. Its SLSA predicate records the tagged source SHA and the
-`main` workflow SHA as separate resolved dependencies, rather than claiming the
-recovery workflow commit was the released source. Ordinary input-free
+dispatch ref's workflow SHA as separate resolved dependencies, rather than
+claiming the recovery workflow commit was the released source. Ordinary input-free
 dispatches remain build-only.
 
 ## Windows (Azure Trusted Signing)

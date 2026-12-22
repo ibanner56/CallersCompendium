@@ -2,13 +2,13 @@
 """Version-bump policy gate: do not bump a versioned format that is already vNext.
 
 ``CONTRIBUTING.md`` ("Versioned formats: bank changes in the unreleased vNext")
-says that when the latest release tag carries an older value of a versioned
-constant than ``main`` does, ``main``'s value is the unreleased *vNext*: a change
-amends it rather than bumping again, so every unreleased change ships under one
-number. "Bump only when the tag's value matches ``main``'s."
+says that when no release tag carries ``main``'s value of a versioned constant,
+that value is the unreleased *vNext*: a change amends it rather than bumping
+again, so every unreleased change ships under one number. "Bump only once a
+release carries ``main``'s value", on ``main`` or on a ``release/X.Y`` line.
 
 For each of the constants in that table, this compares three commits --
-the latest release tag, the PR's base, and its head:
+the reference release tag, the PR's base, and its head:
 
 ====================================  ==========================================
 base == head                          pass: no bump
@@ -26,23 +26,34 @@ What this cannot see, and says so: an *amend* of vNext (the constant does not
 move) is indistinguishable from an unrelated change, so amending a ledger entry
 and its tests stays on the author. Only the second *bump* is observable.
 
-The tag is the only reference. A server deployed ahead of release does not make
-vNext shipped (``CONTRIBUTING.md``, "The wire version needs one more step"), so
-nothing here asks what is deployed.
+Releases are the only reference. A server deployed ahead of release does not
+make vNext shipped (``CONTRIBUTING.md``, "The wire version needs one more
+step"), so nothing here asks what is deployed.
+
+Which release, per constant: the one carrying the highest value, because a
+value counts as shipped once any release carried it. Beta and stable move on
+separate release lines (``docs/dev/releasing.md#release-lines``), so the newest
+tag by date can be an older line's patch, and a re-soak can ship ``main``'s
+vNext from a release branch before any tag on ``main`` carries it. A PR into
+``release/X.Y`` (``--branch``) is judged against that line instead: the tags
+merged into its base, and every ``vX.Y.*`` tag, so a base that is behind its
+own line still exits 2. Ties go to the newest tag by creation date.
 
 Usage:
-    check_version_bump_policy.py <base_ref> [head_ref] [--tag <ref>]
+    check_version_bump_policy.py <base_ref> [head_ref] [--tag <ref>] [--branch <name>]
 
-``head_ref`` defaults to ``HEAD``. ``--tag`` defaults to the newest ``v*`` tag by
-creation date, the same selection ``CONTRIBUTING.md``'s hand check uses (tags
-created in the same second tie, and git then orders them by name). Exit
-codes: 0 = policy held, 1 = a bump broke it, 2 = a usage or git error or an
-unreadable input, which must never be mistaken for "nothing to check".
+``head_ref`` defaults to ``HEAD``. ``--tag`` judges every constant against that
+one tag instead. ``--branch`` is the branch the PR targets; anything but
+``release/X.Y`` means ``main``'s rules. Exit codes: 0 = policy held, 1 = a bump
+broke it, 2 = a usage or git error or an unreadable input, which must never be
+mistaken for "nothing to check".
 """
 
 from __future__ import annotations
 
+import re
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from check_version_history import _const_int, _git, _require_commit
@@ -77,18 +88,54 @@ CONSTANTS = (
 OK, FAIL, UNANSWERABLE = 0, 1, 2
 
 
-def latest_release_tag() -> str | None:
-    """The newest ``v*`` tag by creation date, or None when there is none."""
+RELEASE_BRANCH = re.compile(r"^release/(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+
+
+def _tags(*selection: str) -> list[str] | None:
+    """``v*`` tags, newest first by creation date; None when git fails."""
     res = _git(
         "for-each-ref",
         "--sort=-creatordate",
-        "--count=1",
         "--format=%(refname:short)",
+        *selection,
         "refs/tags/v*",
     )
     if res.returncode != 0:
         return None
-    return res.stdout.strip() or None
+    return res.stdout.split()
+
+
+def reference_tags(base: str, branch: str | None) -> list[str] | None:
+    """The releases a PR into ``branch`` at ``base`` is judged against, newest first.
+
+    Every release for a PR into ``main`` (or any branch that is not a release
+    line). For a PR into ``release/X.Y``, that line's own releases: the tags
+    merged into ``base`` and every ``vX.Y.*`` tag, so a newer patch on the line
+    that ``base`` lacks still shows ``base`` to be behind. None when git fails;
+    an empty list when there are no release tags at all.
+    """
+    everything = _tags()
+    line = RELEASE_BRANCH.match(branch or "")
+    if everything is None or line is None:
+        return everything
+    merged = _tags("--merged", base)
+    if merged is None:
+        return None
+    prefix = f"v{line.group(1)}.{line.group(2)}."
+    return [t for t in everything if t in set(merged) or t.startswith(prefix)]
+
+
+def highest_release(tags: list[str], read: Callable[[str], int | None]) -> tuple[str, int] | None:
+    """The tag carrying the highest readable value; the newest on a tie.
+
+    ``tags`` must be newest first. None when no tag carries a readable value.
+    """
+    best: tuple[str, int] | None = None
+    for tag in tags:
+        value = read(tag)
+        if value is not None and (best is None or value > best[1]):
+            best = (tag, value)
+    return best
 
 
 def value_at(ref: str, constant: Constant) -> int | None:
@@ -123,7 +170,7 @@ def judge(
         return UNANSWERABLE, (
             f"{name}: base {base_ref} has {base} but release tag {tag_ref} has "
             f"{tag}; the base is behind the release, so the policy cannot be "
-            "judged. Update the branch onto current main."
+            "judged. Update the branch onto the current tip of its target."
         )
     if head < base:
         return FAIL, (
@@ -139,58 +186,69 @@ def judge(
         )
     return FAIL, (
         f"{name} {base} -> {head}, but base already carries {base} while the "
-        f"latest release {tag_ref} carries {tag if tag_note is None else 'no such constant'}: base is already the "
+        f"release {tag_ref} carries {tag if tag_note is None else 'no such constant'}: base is already the "
         f"unreleased vNext. Amend vNext ({base}) instead of bumping again, and "
         "update its ledger entry and tests. See CONTRIBUTING.md, \"Versioned "
         "formats: bank changes in the unreleased vNext\"."
     )
 
 
-def parse_args(argv: list[str]) -> tuple[str, str, str | None] | None:
-    """(base, head, tag) or None for a usage error."""
+def parse_args(argv: list[str]) -> tuple[str, str, str | None, str | None] | None:
+    """(base, head, tag, branch) or None for a usage error."""
     args = list(argv[1:])
-    tag: str | None = None
-    if "--tag" in args:
-        i = args.index("--tag")
-        if i + 1 >= len(args) or not args[i + 1].strip():
-            return None
-        tag = args[i + 1].strip()
-        del args[i : i + 2]
+    options: dict[str, str | None] = {"--tag": None, "--branch": None}
+    for flag in options:
+        if flag in args:
+            i = args.index(flag)
+            if i + 1 >= len(args) or not args[i + 1].strip():
+                return None
+            options[flag] = args[i + 1].strip()
+            del args[i : i + 2]
     if not 1 <= len(args) <= 2 or not args[0].strip():
         return None
     # A head ref that is present but blank is an unset CI variable, not a request
     # for the default; defaulting there would check a different pair of commits.
     if len(args) == 2 and not args[1].strip():
         return None
-    return args[0].strip(), args[1].strip() if len(args) == 2 else "HEAD", tag
+    return (
+        args[0].strip(),
+        args[1].strip() if len(args) == 2 else "HEAD",
+        options["--tag"],
+        options["--branch"],
+    )
 
 
 def main(argv: list[str]) -> int:
     parsed = parse_args(argv)
     if parsed is None:
-        print("::error::usage: check_version_bump_policy.py <base_ref> [head_ref] [--tag <ref>]")
+        print(
+            "::error::usage: check_version_bump_policy.py <base_ref> [head_ref] "
+            "[--tag <ref>] [--branch <name>]"
+        )
         return UNANSWERABLE
-    base, head, tag = parsed
-    if tag is None:
-        tag = latest_release_tag()
-        if tag is None:
-            print(
-                "::error::no v* release tag found. Fetch tags (checkout "
-                "fetch-depth: 0 and `git fetch --tags`); without one the "
-                "policy cannot be judged."
-            )
-            return UNANSWERABLE
-    for ref in (base, head, tag):
+    base, head, tag, branch = parsed
+    for ref in (base, head) if tag is None else (base, head, tag):
         _require_commit(ref)
+    tags = [tag] if tag is not None else reference_tags(base, branch)
+    if not tags:
+        print(
+            "::error::no v* release tag found. Fetch tags (checkout "
+            "fetch-depth: 0 and `git fetch --tags`); without one the "
+            "policy cannot be judged."
+        )
+        return UNANSWERABLE
 
     worst = OK
     for constant in CONSTANTS:
+        # A release that does not declare the constant is the "not shipped" row:
+        # judge() reads it as 0 against the newest reference tag.
+        reference = highest_release(tags, lambda t: value_at(t, constant)) or (tags[0], None)
         code, message = judge(
             constant.name,
-            value_at(tag, constant),
+            reference[1],
             value_at(base, constant),
             value_at(head, constant),
-            (tag, base, head),
+            (reference[0], base, head),
         )
         print(("OK: " if code == OK else "::error::") + message)
         # A definite violation outranks "could not tell": it is the actionable one.

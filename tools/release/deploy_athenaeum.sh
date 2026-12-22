@@ -1,20 +1,27 @@
 #!/usr/bin/env bash
 # Deploy the Athenaeum sync server for one release. This script runs ON the
 # server host: release.yml's `deploy_server` job pipes it over SSH
-# (`ssh ... bash -s -- <sha> <version> < tools/release/deploy_athenaeum.sh`), so
-# the exact commands that run are the ones in the tagged commit.
+# (`ssh ... bash -s -- <sha> <version> <server-changed> < tools/release/deploy_athenaeum.sh`),
+# so the exact commands that run are the ones in the tagged commit.
 #
 # Usage:
-#   deploy_athenaeum.sh <40-hex-commit-sha> <release-version>
+#   deploy_athenaeum.sh <40-hex-commit-sha> <release-version> [<server-changed>]
 #
 #   <sha>      the commit the release tag points at; it is checked out detached,
 #              never a branch tip, so a push to main mid-release cannot change
 #              what is built.
 #   <version>  the tag without its `v` (`0.7.0-beta`); it becomes the image tag
 #              callers-compendium-athenaeum:<version>.
+#   <server-changed>
+#              `true` when this release changes the server (its
+#              server/pubspec.yaml version differs from the previous release on
+#              its line), `false` when it does not. Absent means `true`.
 #
-# It refuses to replace a newer release with an older one (see below), so
-# recovering an old tag cannot roll the server back.
+# It never replaces a newer release with an older one (see below), so a patch on
+# an older release line, or recovering an old tag, cannot roll the server back.
+# When the older release changes no server it leaves the newer one serving and
+# succeeds; when it does change the server it fails, because that change has to
+# ship on the newest line.
 #
 # The image is built from `git archive <sha>`, not from the checkout's working
 # tree, so local edits or untracked files on the host never reach it.
@@ -34,6 +41,7 @@ set -euo pipefail
 
 sha="${1:?usage: deploy_athenaeum.sh <40-hex-commit-sha> <release-version>}"
 version="${2:?usage: deploy_athenaeum.sh <40-hex-commit-sha> <release-version>}"
+server_changed="${3-true}"
 
 # The release workflow has already validated both, but this runs as a privileged
 # user on a production host and the values reach docker and git, so check again.
@@ -44,6 +52,10 @@ fi
 core_re='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'
 if [[ ! "$version" =~ ^${core_re}(-beta)?$ ]]; then
   echo "::error::'$version' is not an X.Y.Z or X.Y.Z-beta release version" >&2
+  exit 1
+fi
+if [[ ! "$server_changed" =~ ^(true|false)$ ]]; then
+  echo "::error::'$server_changed' is not true or false" >&2
   exit 1
 fi
 
@@ -61,10 +73,13 @@ image="callers-compendium-athenaeum:${version}"
 {
 echo "Deploying Athenaeum ${version} from ${sha}"
 
-# A recovery or an out-of-order tag must not replace a newer server with an older
-# one: clients on the newer release would then be ahead of their server. Order is
-# the updater's: X.Y.Z-beta precedes X.Y.Z. A container whose image tag is not a
-# release version (the legacy date tag, say) cannot be ordered and is replaced.
+# A recovery or an older line's release must not replace a newer server with an
+# older one: clients on the newer release would then be ahead of their server.
+# Order is the updater's: X.Y.Z-beta precedes X.Y.Z. A container whose image tag
+# is not a release version (the legacy date tag, say) cannot be ordered and is
+# replaced. The newer server already serves the older line's clients (it must:
+# most users are on stable while a beta's server is live), so an older release
+# that changes no server has nothing to deploy.
 version_key() {
   local v="$1" stable=1 major minor patch
   if [[ "$v" == *-beta ]]; then stable=0; fi
@@ -76,7 +91,11 @@ if sudo -n docker container inspect "$container" >/dev/null 2>&1; then
   running_version="${running_image##*:}"
   if [[ "$running_version" =~ ^${core_re}(-beta)?$ ]] \
     && [[ "$(version_key "$running_version")" > "$(version_key "$version")" ]]; then
-    echo "::error::${container} is already running ${running_version}, newer than ${version}; refusing to downgrade the server" >&2
+    if [ "$server_changed" = "false" ]; then
+      echo "::notice::${container} is running ${running_version}, newer than ${version}, and ${version} changes no server: nothing deployed, ${running_version} keeps serving."
+      exit 0
+    fi
+    echo "::error::${container} is already running ${running_version}, newer than ${version}, and ${version} changes the server; refusing to downgrade the server. Ship the server change on the newest release line, take it out of this release, and re-tag before publishing the draft (docs/dev/releasing.md#release-lines)." >&2
     exit 1
   fi
 fi

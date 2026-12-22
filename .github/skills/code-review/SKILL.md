@@ -301,11 +301,13 @@ mechanical; a diff that violates one is a hard fail, not an opinion:
   log. (Note the redactor preserves `https` URLs, so logging an exception that
   embeds a URL can leak it into exported diagnostics.)
 - **schema-gate / version-history** — a schema or taxonomy bump must ship its
-  required entries and never ride a PATCH release; the version ledger must gain
+  required entries and never ride a stable PATCH release (a re-soak beta may
+  raise the schema); the version ledger must gain
   the matching entry (schema, contra, ECD and square taxonomy, sync wire and
   dance link version each have one). A released schema version's dump may
-  change only to semantically equal JSON, and its schema class not at all; it
-  cannot see an edit to a released `if (from < N)` step.
+  change only to semantically equal JSON, and its schema class not at all,
+  except onto the exact form a release shipped from one no release shipped
+  (realigning `main` with a line's re-soak); it cannot see an edit to a released `if (from < N)` step.
 - **changelog-gate** — pending fragments must be compiled and consumed at release.
 - **l10n / user-docs** — ARB parity/coverage; `docs/user` is the single source of
   the in-app bundle.

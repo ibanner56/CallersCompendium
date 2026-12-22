@@ -25,6 +25,11 @@ Behaviour:
 * Every selected release requires its matching CHANGELOG section. ``--check``
   and normal note emission both fail before a draft can be created when it is
   absent.
+* A stable release that promotes a re-soak (``vX.Y.1`` after ``vX.Y.1-beta``
+  replaced ``vX.Y.0-beta``) is its minor's first stable, so its users never
+  saw ``X.Y.0``'s notes. ``--also-version X.Y.W`` (repeatable; release.yml's
+  ``meta`` computes the list with ``release_lines.py superseded``) appends each
+  such section under its own heading, and ``--check`` requires it too.
 
 This module is intentionally pure-stdlib and Flutter-free (mirroring
 ``gen_release_metadata.py``) so it stays reviewable and unit-testable.
@@ -204,6 +209,39 @@ def check_section(
     return True, f"OK: CHANGELOG has a '## [{core}]' section."
 
 
+def _validate_also(core: str, channel: str, also: list[str]) -> None:
+    """Each ``--also-version`` is a lower version of a stable release's own minor."""
+    if also and channel != "stable":
+        raise ValueError("--also-version applies only to a stable release")
+    major, minor, patch = (int(part) for part in core.split("."))
+    for other in also:
+        if not _STABLE_VERSION_RE.fullmatch(other):
+            raise ValueError(f"--also-version {other!r} is not an X.Y.Z version")
+        o_major, o_minor, o_patch = (int(part) for part in other.split("."))
+        if (o_major, o_minor) != (major, minor) or o_patch >= patch:
+            raise ValueError(
+                f"--also-version {other} is not a lower {major}.{minor} version than {core}"
+            )
+
+
+def check_also_sections(
+    *, version: str, tag: str, channel: str, changelog_text: str, also: list[str]
+) -> tuple[bool, str]:
+    """Presence check for ``--also-version`` sections, alongside :func:`check_section`."""
+    try:
+        core = validate_release(version=version, tag=tag, channel=channel)
+        _validate_also(core, channel, also)
+    except ValueError as error:
+        return False, str(error)
+    absent = [other for other in also if extract_section(changelog_text, other) is None]
+    if absent:
+        return False, (
+            f"no '## [{absent[0]}]' section in app/CHANGELOG.md, which {version}'s "
+            f"notes must carry: {absent[0]} soaked as a beta and never went stable."
+        )
+    return True, f"OK: CHANGELOG has {', '.join(f'## [{o}]' for o in also) or 'no extra'} section(s)."
+
+
 def build_notes(
     *,
     version: str,
@@ -212,6 +250,7 @@ def build_notes(
     changelog_text: str,
     macos_signed: bool = False,
     windows_signed: bool = False,
+    also: list[str] | None = None,
 ) -> tuple[str, bool]:
     """Build the release-notes body.
 
@@ -222,9 +261,14 @@ def build_notes(
     present). Both default to False so the notes never over-claim provenance when
     a signing outcome is unknown.
 
+    ``also`` names the lower ``X.Y.W`` versions whose sections follow, each
+    under a heading saying which beta first shipped it (see the module doc).
+
     Returns ``(body, True)`` after validating the required CHANGELOG section.
     """
     core = validate_release(version=version, tag=tag, channel=channel)
+    also = list(also or [])
+    _validate_also(core, channel, also)
     section = extract_section(changelog_text, core)
     is_beta = channel == "beta"
 
@@ -235,6 +279,11 @@ def build_notes(
     if section is None:
         raise ValueError(f"no '## [{core}]' section in app/CHANGELOG.md")
     blocks.append(section)
+    for other in also:
+        earlier = extract_section(changelog_text, other)
+        if earlier is None:
+            raise ValueError(f"no '## [{other}]' section in app/CHANGELOG.md")
+        blocks.append(f"## Also in {core}: first released in {other}-beta\n\n{earlier}")
 
     blocks.append("---")
     blocks.append(_footer(macos_signed=macos_signed, windows_signed=windows_signed))
@@ -285,6 +334,14 @@ def main(argv: list[str] | None = None) -> int:
         "provenance. Default: missing.",
     )
     ap.add_argument(
+        "--also-version",
+        action="append",
+        default=[],
+        metavar="X.Y.Z",
+        help="stable only: also carry this lower X.Y version's section, one a "
+        "re-soak superseded before it went stable (repeatable)",
+    )
+    ap.add_argument(
         "--check",
         action="store_true",
         help="presence-check mode: require the selected release's CHANGELOG "
@@ -305,6 +362,15 @@ def main(argv: list[str] | None = None) -> int:
             channel=args.channel,
             changelog_text=changelog_text,
         )
+        if ok:
+            print(message)
+            ok, message = check_also_sections(
+                version=args.version,
+                tag=args.tag,
+                channel=args.channel,
+                changelog_text=changelog_text,
+                also=args.also_version,
+            )
         if not ok:
             print(f"::error::{message}", file=sys.stderr)
             return 1
@@ -319,6 +385,7 @@ def main(argv: list[str] | None = None) -> int:
             changelog_text=changelog_text,
             macos_signed=args.macos_signing == "configured",
             windows_signed=args.windows_signing == "configured",
+            also=args.also_version,
         )
     except ValueError as error:
         print(f"::error::{error}", file=sys.stderr)
