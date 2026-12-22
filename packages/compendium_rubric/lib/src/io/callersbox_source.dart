@@ -668,7 +668,7 @@ DanceRun _runDance(
     // reading is tried once, seven placements in all (each compiled twice at
     // most, without and then with the whole-dance retries, below, and the N2
     // and role-allemande ones up to twice more when tried first; the Swingline Stapler can
-    // compile them all as often again, below, and the end-numbers run above
+    // compile them all as often again, below, and the numbers-only run above
     // all of that as often again), each chosen
     // by reading the figures rather than the formation, and a failed retry is
     // reported as the positional one's.

@@ -2510,7 +2510,7 @@ same point and kept only if the dance compiles.
 ### 10.17 Hudson's failing-core-sheet answers (2026-12-21)
 
 From Hudson's answers on the Failing Core Dances positioning sheet and the Failures-sheet notes
-of 2026-12-21, and his end-numbers ruling of 2026-12-22. Measured on the Caller's Box corpus, none of the
+of 2026-12-21, and his 1/2-numbers ruling of 2026-12-22. Measured on the Caller's Box corpus, none of the
 readings below cost a dance that compiled without them.
 
 - **Only 1/2 numbers off is a pass** *(user-ruled 2026-12-22, Hudson: "If all the lettered
