@@ -444,7 +444,11 @@ whose line has no pending `app` entry has nothing to tell users; stop and ask.
     `gh pr merge --auto` or `--admin`.
 13. Run the merge gate and quote its output:
     `python3 tools/ci/check_pr_review_gates.py all <PR> --reviewer claude --closes`
-    (bare `--closes` asserts the pull request closes no issues). After that, if
+    (bare `--closes` asserts the pull request closes no issues). The merge gate
+    merges only a pull request this passes on its current head. If a gate
+    fails, clear it when it is yours to clear (a finding, an unresolved thread,
+    a review that predates the head); otherwise say in your gate request which
+    gate failed and why. After that, if
     no further pushes are planned, remove the label
     (`gh pr edit <PR> --remove-label "review: claude"`): the existing review
     stays valid, and each push while the label is on costs a review run. Then
@@ -626,15 +630,23 @@ or a longer message is not.
 When the maintainer authorizes a gate, that authorization is the decision. Put
 the outputs of `check_pr_review_gates.py`, `gh pr checks` and the other checks
 in your gate request so the decision is made with them in view; once
-authorized, do not refuse because a readiness script disagrees with what you
-already reported. Report only what is new since your request, and proceed
+authorized, do not refuse over something you already reported, with the one
+exception below. Report only what is new since your request, and proceed
 unless something new is wrong. If the maintainer's gate message itself says to
 stop on a red check you already reported, ask once in one line whether to
 proceed anyway.
 
+The exception is merging the release pull request. You merge it only when
+`check_pr_review_gates.py all <PR> --reviewer claude --closes` exits `0` on its
+current head, and authorization does not change that: if a gate fails or
+cannot be answered, say which and stop. Whether such a pull request merges is
+the maintainer's decision, and they merge it by hand; the merge gate then
+carries on from its merge commit.
+
 What each authorization covers, so you neither stop short nor run on:
 
-- Merge gate → merge, take the merge commit, create and verify the *local*
+- Merge gate → merge if the review gates pass, or start from the merge the
+  maintainer made by hand; take the merge commit, create and verify the *local*
   tag in the same turn, and run the line check on it (creating the local tag is
   part of this authorization; pushing it is not), then stop at the tag-push
   gate.
