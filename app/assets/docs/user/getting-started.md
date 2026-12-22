@@ -100,7 +100,8 @@ if you turn it on; see [Glossary & Custom Figures](./custom-figures.md).
 To jump straight to a dance or program by name, choose **Search** in the
 navigation rail (or at the right end of the bar across the top), or press
 **Ctrl-K** (**Cmd-K** on macOS). With the bottom navigation bar, use the
-search box at the top of **Collection** or **Programs**.
+search box at the top of **Collection**, or the search button at the top of
+**Programs**.
 See
 [Jump straight to a dance or program](./collection.md#jump-straight-to-a-dance-or-program).
 On a computer you can also use keyboard shortcuts, your mouse's **Back** button

@@ -111,7 +111,7 @@ backbone testers watch to see their report move:
 3. `status: confirmed` — reproduced and accepted as valid.
 4. `status: in-progress` — actively being worked on.
 5. `status: fixed-pending-release` — fixed on `main`, waiting for a release to ship
-   it. (During the beta this is common, since fixes queue up between builds.) When a
+   it. (This is common, since fixes queue up between releases.) When a
    merged pull request explicitly closes an issue, automation assigns this status and
    removes its prior non-terminal status.
 6. `status: wont-fix` — valid, but a decision was made not to address it. Explain
@@ -161,7 +161,7 @@ a `severity: major` edge case that hits almost no one could sit at `priority: lo
 ## A worked example
 
 A tester files a **Bug report**: on their iPad, **Perform mode** goes blank when
-they advance past the last figure of a dance mid-gig.
+they advance past the last dance of a program mid-gig.
 
 A maintainer labels it:
 

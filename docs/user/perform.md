@@ -349,8 +349,8 @@ somewhere else while Perform is open — most often when
 [Device Sync](./device-sync.md) brings in an edit from another device
 — your next change is usually saved on top of that edit rather than replacing
 it. Perform then switches to the newer program and says so: *This program had
-changed elsewhere since Perform opened. Perform now shows the latest version,
-with your change.* Undo still takes back only your own change.
+changed elsewhere since Perform mode opened. Perform mode now shows the latest
+version, with your change.* Undo still takes back only your own change.
 
 Sometimes your change can't be put on top, because it would land on the wrong
 dance. That happens when, on the other device, a slot you changed (its note,
