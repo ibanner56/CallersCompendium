@@ -409,7 +409,7 @@ final Map<String, DataClassification> fieldClassifications = {
         'export, which includes it by maintainer decision (#2332). '
         'Kept shareable rather than deviceLocal because deviceLocal data '
         'never syncs, although backups include it, and the maintainer wants '
-        'to keep; the share-file strip lives in the share bundle builders '
+        'the rating to keep syncing; the share-file strip lives in the share bundle builders '
         '(sanitizeDanceForShare), not in the archive codec. Sync can still '
         'reach another person when a store is shared (ADR-004 storeAddress), '
         'so "travels in sync" is not "stays on my devices".',

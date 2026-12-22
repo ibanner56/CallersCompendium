@@ -452,7 +452,8 @@ holds from the server, for every device at once. This can't be undone.
 Your library stays on this device and on each of your other devices, but
 anything that had only ever reached another device through syncing won't arrive
 here. This device disconnects and forgets its phrase. Your other devices find the
-store gone at their next sync and offer to set up a new phrase.
+store gone at their next sync, and offer to set up a new phrase when you open
+**Settings ▸ Device Sync** on them.
 
 Use this when you want to stop using a phrase, for example because someone you
 didn't mean to have it does. Deleting the store is the only thing that removes

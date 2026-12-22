@@ -1217,11 +1217,15 @@ other copies actually hold:
     asserted rather than traced. It is a narrow population — a record poisoned in
     the window between the schema upgrade and the first post-upgrade pass — but
     the honest statement is that a user write is what clears it.
-  - **A wholesale-wiped baseline** — restore, fresh attach, epoch reset. These
-    would be indistinguishable from "never agreed" and are not, because every one
-    of them routes through fresh attach, which repersists the baseline before
-    steady-state sync resumes. **Quarantine and repair run after that**, so a
-    wipe never presents a record to this rule in the no-entry state.
+  - **A wholesale-wiped baseline** — restore, fresh attach, epoch reset. Every
+    one of them routes through fresh attach, and there **quarantine and repair
+    run before the union**, against an empty baseline. A wiped record is
+    therefore treated as one never agreed: where its body matches no peer, it is
+    stamped one tick above the greatest in-window peer and wins the union, even
+    if this device was only out of date. That can happen only to a record whose
+    own timestamp is impossible. *(Corrected 2026-12-22: this used to say repair
+    runs after the attach, so a wipe never reaches this rule. The maintainer
+    chose the client's order; documentation audit, question 8.)*
 
   **Why the local-versus-peer comparison is sound in the first case only.**
   Rejected earlier as a general classifier, it conflated "I edited" with "I am
@@ -2235,10 +2239,12 @@ content. The retention decision is unchanged, since the count is bounded by
 currently-pending items and each entry by the existing cap, but the justification
 should not lean on a size claim that is not true.
 
-**Only dances and programs are purged.** The retention sweep clears their
-tombstones after 30 days. Tombstones of the other kinds (tags, choreographers,
-venues and the rest) are kept for good; they are small. The maintainer confirmed
-this on 22 December 2026 (documentation audit, question 15).
+**Only dances and programs have a retention sweep.** It runs after 30 days by
+default (90 days or never can be chosen). It erases a row Device Sync never
+published; a published one is blanked and its tombstone stays (sync-spec §3.2).
+Tombstones of the other kinds (tags, choreographers, venues and the rest) have no
+sweep and are kept for good; they are small. The maintainer chose to keep them on
+22 December 2026 (documentation audit, question 15).
 
 **A purge must not cascade off live records.** `DanceRepository.purgeDeleted`
 guards its hard delete with `_cleanupDanglingReferences` and a GC that never
@@ -4447,10 +4453,10 @@ accepted — a server older than its clients rejects valid uploads until it is
 updated — and it is the right way round, because the alternative failure is
 silent and permanent.
 
-#### The mapping must be generated, and proven
+#### The allow-list must be generated, and the mapping proven
 
-The allow-list is **generated from the registry**, not hand-written, with the
-SQL-name-to-wire-name mapping declared once. A hand-maintained list would drift
+The allow-list is **generated**, not hand-written, from the registry and a
+SQL-name-to-wire-name mapping declared once by hand. A hand-maintained list would drift
 from the codec exactly as the deny-list did.
 
 Two CI tests, neither of which can be satisfied by a fixture someone invented:
@@ -5041,11 +5047,11 @@ must say this plainly rather than implying sync is opaque to us.
   assert the local row survives arbitration and is handed to repair afterwards.
   Mutation-proved by letting the peer's value replace it, which discards a
   genuine local edit before any classifier runs.
-- **A wiped baseline never reaches the never-agreed rule** — restore a backup,
-  which drops the baseline and forces a fresh attach; assert the baseline is
-  repersisted and quarantine/repair run only afterwards. Mutation-proved by
-  running repair during the union, where a wiped entry is indistinguishable from
-  a new record.
+- **A fresh attach quarantines and repairs before its union** — give a device an
+  impossible timestamp and no baseline, and attach it; assert the record enters
+  the union repaired, or is left out of it while quarantined. *(Replaced
+  2026-12-22: this vector used to require repair after the baseline is written;
+  documentation audit, question 8.)*
 - **A quarantined record is not uploaded** — assert a locally quarantined record
   is absent from what the device publishes, including during a fresh attach.
   Mutation-proved by publishing it, after which "higher `updatedAt` wins" lets a
@@ -5429,7 +5435,7 @@ Recorded so the reasoning is not re-litigated.
 | Operator visibility | Opaque by design, with a **logged break-glass path** for abuse, disclosed in the privacy policy. |
 | `programs.venue` label | Stays `shareable` — a label the user typed, and a program is meaningless without it. |
 | "Sync now" | The same pass as an automatic trigger. (A separate full re-verify behind a long-press or Settings action was designed but is not built, #1432.) |
-| Metered connections | *Sync only on Wi-Fi*, default on; manual attempts route to the setting via a snackbar. |
+| Metered connections | *Sync only on Wi-Fi*, default on; a manual attempt sends nothing and names the setting. |
 | Quota exhaustion | An "almost full" warning from the store's `quota` at 80%, with the exclude-imports toggle inline; a `507` is surfaced with the toggle in its advice. (The size breakdown by category first decided here is not built.) |
 | Naming | **Athenaeum** — the earlier "Athanaeum" was a typo; DNS corrected and verified. |
 | Default state | **Off on every installation.** Opt-in only; an unconfigured app makes no sync network call at all. Device Sync gets its own top-level Settings blade. |

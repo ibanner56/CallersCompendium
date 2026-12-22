@@ -215,7 +215,8 @@ file could carry them with a tick.
 *Left:* three things, all true of a share file today. Names travel:
 choreographers (`thirdParty`, `shareable`, by the registry's stated
 reasoning about published authorship) and a program's caller, band and
-guest callers (the registry marks that classification "CONTESTED").
+guest callers (the registry marked that classification "CONTESTED" until 22
+December 2026; the maintainer had already ruled those names shareable).
 Free-text notes travel as typed, so a phone number in a venue note travels.
 And none of those people know. What is new is who can read it: the
 operator, and anyone who has the phrase, for up to 30 days.

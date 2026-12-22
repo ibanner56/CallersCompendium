@@ -4773,8 +4773,8 @@ are the proposing session's, not the maintainer's.
   v3 then, not measured: a dictionary per dance form, so that no form's
   vocabulary crowds out another's. *(Amended 2026-12-22: a second trigger, six
   ECD taxonomy changes landing, was met when 1.0.0 shipped them. The maintainer
-  dropped it without a new measurement, because a new format would stop older
-  versions of the app from opening new links.)*
+  dropped it without a new measurement. A new format would stop older versions of
+  the app from opening new links.)*
 
 ### Dance link versions
 

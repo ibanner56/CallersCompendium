@@ -23,7 +23,7 @@ GitHub doesn’t require the branch to be current in either case. Your recorded 
 
 **Answer:** (a) Yes, check against the release branch.
 
-**What followed:** The merge guide, `docs/dev/agents/merging.md`, is changed in #3234.
+**What followed:** The merge guide, `docs/dev/agents/merging.md`, is changed by #3234.
 
 ### 3. May the notes behind the App Store encryption answer list every use of cryptography?
 
@@ -93,7 +93,7 @@ The design says after; the app does it before. I found no record of anyone choos
 
 **Answer:** (a) Before: change the design to match the app.
 
-**What followed:** `sync.md` and `sync-spec.md` §6.2 now describe the app's order.
+**What followed:** `sync.md` and `sync-spec.md` §6.2 now describe the app's order. They also state an effect the sheet did not mention: a record with an impossible date, on a device that was only out of date, can win over the other devices' newer version when the device joins or rejoins a store.
 
 ### 9. May the privacy rule name one exception for device IDs?
 
@@ -115,7 +115,7 @@ The design says all are kept, and it refuses other combinations that would lose 
 
 **Answer:** (a) Warn, or refuse the combination.
 
-**What followed:** The work is in a pull request of its own.
+**What followed:** The work goes in a pull request of its own, after this record.
 
 ### 11. Is a hand-written, tested list of synced fields acceptable?
 
@@ -137,7 +137,7 @@ The design says such a venue is never erased. Nothing calls this path today.
 
 **Answer:** (a) Fix or remove the path.
 
-**What followed:** The work is in a pull request of its own.
+**What followed:** The work goes in a pull request of its own, after this record.
 
 ### 13. When sync waits because the connection is metered, should the toolbar message link to the setting?
 
@@ -170,7 +170,7 @@ Dances and programs are cleaned up after 30 days. The markers for other kinds st
 
 **Answer:** (a) Keep them, and say so in the design.
 
-**What followed:** `sync.md` now says they are kept.
+**What followed:** `sync.md` now says they are kept. It also corrects the background above: dances and programs are cleaned up after 30 days only by default, and one that Device Sync has published keeps its deletion marker.
 
 ## Privacy wording
 
@@ -418,7 +418,7 @@ It skips custom difficulty levels and event rules. It also misses one way of swi
 
 **Answer:** (a) Yes.
 
-**What followed:** The work is in a pull request of its own.
+**What followed:** The work goes in a pull request of its own, after this record.
 
 ### 37. Write tests for the nine sync behaviours the design requires but nothing tests?
 
@@ -430,7 +430,7 @@ Examples: a malformed device ID in a server address, and a tag and an author wit
 
 **Answer:** (a) Yes, in one pull request.
 
-**What followed:** The work is in a pull request of its own.
+**What followed:** The work goes in a pull request of its own, after this record.
 
 ### 38. Fix the out-of-date code comments the audit came across?
 
@@ -441,7 +441,7 @@ About a dozen, in release scripts, import code and the figure list. Comments wer
 
 **Answer:** (a) Yes, in one pull request.
 
-**What followed:** The work is in a pull request of its own.
+**What followed:** The work goes in a pull request of its own, after this record.
 
 ### 39. How should long documents show section sizes?
 

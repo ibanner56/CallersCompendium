@@ -122,8 +122,8 @@ a later phase promotes it.
   - Text-scaling / reflow check: Android font scale **2.0×**, iOS largest
     Dynamic Type accessibility size.
   - Keyboard-only navigation check on desktop.
-- **Advisory / not yet gating (still tracked here, still expected
-  eventually, but won't block a tag today):**
+- **Advisory / not yet gating (still tracked here, but won't block a
+  tag):**
   - NVDA, Narrator, and Orca full-task-coverage screen-reader passes (see
     the screen-reader support matrix above) — advisory, with no release named
     for them.

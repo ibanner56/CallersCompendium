@@ -18,7 +18,7 @@ Anyone can download Caller's Compendium, and callers are using it for real gigs
 today. The beta program is how we make sure new versions hold up everywhere
 callers work — at a noisy hall, on a tablet propped on a music stand, the night
 before a gig — before they become stable releases. It carries on after 1.0: each
-new version, such as 1.1, has a beta first. It also helps prepare the app
+new minor version, such as 1.1, has a beta first. It also helps prepare the app
 for wider store availability.
 
 Taking part doesn't mean extra work. You call dances the way you already do,

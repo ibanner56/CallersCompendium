@@ -1012,8 +1012,8 @@ someone compares spellings across two call sites. The values MUST be the
 snake_case `table.column` form the classification registry already uses
 (`'choreographers.name'`), not the Dart-side accessor names, since that is the
 form the in-scope column set is defined over — but the point is the shared
-source rather than the choice: §3.3 requires a generated mapping *"proven by
-test rather than hand-maintained"* for the same class of mismatch between
+source rather than the choice: §3.3 requires one declared mapping whose coverage
+and pairings tests prove, for the same class of mismatch between
 registry and codec spellings, and the same standard applies here. That source
 was built in #1348 as `NormalisationSkipColumn` and the
 `naturalKeyNormalisationColumns` list, declared once beside
@@ -1204,8 +1204,8 @@ coverage for this rule without being it. That test already walks
 column is identifiable rather than assumed; the two tables it has to read
 untyped through `pragma_table_info` are the derived full-text indexes, which
 are rebuilt rather than scanned and are not in scope here. The alternative is
-the hand-maintained list §3.3 forbids elsewhere, and here it does something
-worse than drift: a newly `shareable` column missing from a stale hand-list
+a hand-maintained list with no test behind it, which §3.3 rules out elsewhere,
+and here it does something worse than drift: a newly `shareable` column missing from a stale hand-list
 never enters the live set, so the comparison never differs, and the safety net
 this paragraph exists to provide is disabled by the way its own input is
 computed.
@@ -4642,11 +4642,15 @@ revival could never cancel a deferral. That left the two rules in conflict —
 re-apply the deletion afterwards — and the merge was decided in favour of
 §6.4.
 
-An inbound live dance that cites a tombstoned tag, choreographer, published
-source or difficulty level MUST NOT be applied, on a fresh attach or in steady
-state. It is left out and reported as `unresolvedReference`, and it is applied
-by a later pass once the cited record is live again. A device therefore never
-holds a dance that cites a tombstone.
+An inbound live dance MUST NOT be applied, on a fresh attach or in steady state,
+when it cites a tag, choreographer, published source, custom field definition,
+difficulty level or related dance that is tombstoned on this device or arrives as
+a tombstone in the same batch. The same holds for a live program and the dances
+it cites; a program's venue is not such a reference (§6.7). The record is left
+out and reported as `unresolvedReference`, and a later pass applies it once the
+cited record is live again. Where this device holds the deletion pending, the
+cited row is still live, so the dance applies. Sync therefore never applies a
+live dance whose body cites a tombstone.
 
 *Amended 2026-12-22: this rule used to say a fresh attach revives the cited
 record. No client ever did. The maintainer chose to keep what the app does
@@ -4853,7 +4857,7 @@ the local content cannot be safely classified and MUST remain quarantined.
 | No entry at all | Never agreed; compare local body to peers' |
 | Wire hash, no body hash | Agreed pre-upgrade; verbatim if body matches a peer, else stays quarantined |
 | Legacy full-body hash | Drop the old epoch-scoped baseline and force a fresh attach before repair; never interpret it as a comparison hash |
-| Wholesale wipe | Only the legacy compatibility transition may clear the baseline; fresh attach repersists it before steady-state repair/publication |
+| Wholesale wipe | Only the legacy compatibility transition may clear the baseline; fresh attach repairs against the empty baseline, before its union, so the "No entry at all" rule applies, and persists the new baseline once its manifest is published |
 
 On upgrade, the client cannot backfill comparison hashes. It recognizes the
 unmarked pre-upgrade full-body values, clears the old epoch-scoped baseline, and
@@ -5826,8 +5830,9 @@ period lapses, rather than being rejected.
 ### 7.2 Allow-list validation
 
 The server MUST reject (`422`) any blob carrying a key not classified
-`shareable` for its kind. The mapping MUST be **generated** from the registry
-and proven by test — a hand-maintained list drifts and is worse than useless.
+`shareable` for its kind. The allow-list MUST be **generated** from the registry
+and §3.3's name mapping, and proven by test — an untested hand-written list
+drifts and is worse than useless.
 
 This is a second line of defence. The client serialiser is the control, and
 neither is sufficient alone.
@@ -5840,7 +5845,7 @@ Unknown or duplicate envelope keys and malformed candidate content are likewise
 rejected before any blob is stored. This minimum-shape rule does not require
 the server to parse arbitrary non-record JSON or binary opaque blobs.
 
-**Deployment ordering.** Because that mapping is generated from the client's
+**Deployment ordering.** Because that allow-list is generated from the client's
 registry and lives on the server, **the server MUST be deployed before any
 client emits a new `shareable` field, settings key or key prefix, or a new
 record kind** (§6.15, "Server"). Adding any of them does not bump `v` (§4.1 bumps only for a canonicalisation change), so nothing in the

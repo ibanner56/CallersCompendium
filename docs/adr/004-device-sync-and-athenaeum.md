@@ -1420,8 +1420,11 @@ makes self-hosting materially harder, which constraint 4 forbids.
   stated as itself rather than as "there is no entry", because five paths clear
   an entry and only one carries it: a record agreed under the previous scheme has
   a wire hash and no body hash, and takes the wire-hash path or stays
-  quarantined; a wholesale-wiped baseline routes through fresh attach, which
-  repersists it before quarantine and repair run at all. A legacy full-body
+  quarantined; a wholesale-wiped baseline routes through fresh attach, where
+  quarantine and repair run before the union against an empty baseline, so a
+  wiped record is treated as never agreed (amended 2026-12-22, when the
+  maintainer chose the client's order; this used to say the baseline is
+  repersisted first). A legacy full-body
   baseline is different: its body was never retained, so it cannot be migrated
   by clearing only the body hash or inventing a replacement. The client drops
   that old epoch-scoped baseline and routes through fresh attach; W9 comparison
