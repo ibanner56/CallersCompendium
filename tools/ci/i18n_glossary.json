@@ -87,7 +87,16 @@
       "note": "In this app: a caller's curated, ordered list of dances for an event/evening. NOT a computer program/application. This is a core app noun."
     },
     "collection": {
-      "note": "In this app: the user's personal library of saved dances. App noun."
+      "note": "In this app: the user's personal library of saved dances. App noun. nl: collectie (not verzameling)."
+    },
+    "move": {
+      "note": "The named action a figure performs (swing, allemande): what the glossary lists, where a figure is one entry in a dance. nl: beweging (not 'move', and not figuur, which is the entry)."
+    },
+    "tune": {
+      "note": "A piece of music a dance is danced to. nl: melodie (not deuntje)."
+    },
+    "calling history": {
+      "note": "The record of when a dance was called. nl: callerhistorie (not bel-, oproep- or callinggeschiedenis)."
     },
     "dialect": {
       "note": "In this app: the configurable mapping from canonical move names to the words a particular caller/community uses. App feature name — see the dialect system."

@@ -163,11 +163,10 @@ full. A dance too long for any code (a long walkthrough is the usual reason)
 says so, and offers **Share dance file** on the same screen. On Linux that
 button is labeled **Save dance file…**.
 
-Codes are now packed tighter than in Caller's Compendium 0.11, so a longer
-dance fits in a code, and more dances keep the logo. A caller still on 0.11
-can't open the new codes: their app usually says the code was made by a newer
-version and asks them to update, though for a very long dance it says only
-that the code can't be read. This version still opens codes that 0.11 made.
+A caller on version 0.11.0 or 0.11.1 can't open these codes: their app usually
+says the code was made by a newer version and asks them to update, though for a
+very long dance it says only that the code can't be read. You can still open
+codes that 0.11.0 and 0.11.1 made.
 
 ## Share a program
 
@@ -301,12 +300,14 @@ you marked it **Include in sharing**).
 
 Turning a field off removes it everywhere it would otherwise appear — but
 **the plain numbered set-list line shows only the authors' names and the
-meter and key**, such as *1. Lilac Lane — by A. Author (English; Meter: 6/8 ·
-Key: G minor; 5 min)*, where the form is named only when the program mixes
-forms. The rest only appear on the richer per-dance card: the "Set list and
-figures" appendix, a single dance's own **Share dance (text)**/**Copy dance**
-card, a single dance's PDF, or a printed calling card. Figures are not part of
-this list; they stay controlled by the **Include figures?** choice above.
+meter, key and tempo** (with the beats an English dance is counted in, where
+they differ from its meter), such as *1. Lilac Lane — by A. Author (English;
+Meter: 6/8 · Key: G minor; 5 min)*, where the form is named only when the
+program mixes forms. The rest only appear on the richer per-dance card: the "Set
+list and figures" appendix, a single dance's own **Share dance (text)**/**Copy
+dance** card, a single dance's PDF, or a printed calling card. Figures are not
+part of this list; they stay controlled by the **Include figures?** choice
+above.
 
 ### Share a program with its dances
 
