@@ -19,8 +19,7 @@
   patterns from the coverage recount, ruled on 13 December 2026. §12.2 S1 is revised for figures borrowed
   between contra and English dances by
   [ADR-010](010-figures-borrowed-across-dance-forms.md), accepted
-  11 December 2026, and implemented in steps (ADR-010 §9); its figure
-  picker landed 13 December 2026.
+  11 December 2026 and implemented by 14 December 2026 (ADR-010 §9).
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: Maintainers, with community review
@@ -461,7 +460,7 @@ other points below are this ADR's proposal.
   `ecd_bars.dart` for a typed bar range). The maintainer ruled on the stated
   count's storage only (option (b), 13 December 2026); the order is the
   agent's proposal, which the maintainer has not ruled on (#2970, "What
-  changed when a stated beats per bar was added" above). It replaces the maintainer's rule of 19 November 2026, under
+  changed when a stated beats per bar was added" in Appendix C). It replaces the maintainer's rule of 19 November 2026, under
   which the meter decided. The editor sets the phrase structure's beats per
   bar to the stated count, or to the meter's with none, so the phrases and
   the figures agree. The phrase structure records
@@ -474,10 +473,7 @@ other points below are this ADR's proposal.
   (#2303; a count that is not a whole number of half bars where it falls stays
   in beats). A figure can last half a bar only
   where half a bar is a whole number of beats, so not in triple time (Q16).
-  The written meter and key are kept in their own fields (§12, F3). Whether
-  a beats per bar the source states, such as 4/4 counted in 2, should
-  outrank the meter is open in
-  [#2970](https://github.com/ibanner56/CallersCompendium/issues/2970).
+  The written meter and key are kept in their own fields (§12, F3).
 - **Bar ranges are derived.** "Bars 1–4" and phrase labels (A1, B2) come from
   the order and length of the lines, as section labels do for contra. They
   are not stored.
@@ -490,7 +486,10 @@ other points below are this ADR's proposal.
   step's own timing today and would have to allow for untimed steps: the
   editor, which keeps a sequence's total equal to its steps' sum, and search,
   which places each step of a top-level sequence in the section where it
-  starts ([search.md](../design/search.md)).
+  starts ([search.md](../design/search.md)). *Note (22 December 2026): both
+  now allow for them. The editor keeps the stated span and warns when the
+  timed steps don't fit it (`sequence_span_mismatch`), and search places the
+  untimed steps by sharing what the timed ones leave of the span.*
 
 Timing is still not a movement parameter. `fraction`, `changes`, `places`
 and `travel` describe *how far*, not *how long*. Progression results and
@@ -566,7 +565,7 @@ movements*. They are not deleted from any source.
 | --- | --- | --- |
 | `who` | The dancers performing the figure (a list, §5.2) | `["partners"]`, `["ones"]`, `["twos","threes"]` |
 | `whom` | The counterpart: the dancers acted on, set to, or turned around | `neighbors`, `partners` |
-| `who2` | A second, independently named group | |
+| `who2` | A second, independently named group. No ECD movement uses it so far; contra's `circular_hey` does (§6.3) | |
 | `pair` | The relationship a figure is danced with, when distinct from `who`/`whom` | |
 | `where` | The spatial path | `up`, `down`, `across`, `along`, `diagonally`, `in`, `out`, `forward`, `back`, `left`, `right`; and, for `forward_and_back` only, `rightDiagonal` and `leftDiagonal` (§7.5) |
 | `direction` | A side, rotation or way specific to the movement | `left`/`right` (set), `clockwise`/`counterclockwise` (poussette, two-hand turn); for `cast`, `left`/`right` (the shoulder turned over), `up`, `down` (§7.5) |
@@ -627,7 +626,7 @@ larks") as a square's do. All five were added in ECD taxonomy v2
 ([#2864](https://github.com/ibanner56/CallersCompendium/issues/2864), §9.7). The line reader also reads "head man" or
 "side lady" for all of them, and "leads" and "follows" as the roles wherever
 a dancer goes ("Head leads cross"; see "What changed when the head couples
-were added", above).
+were added", in Appendix C).
 
 For a single named dancer: `onesRole1`, `onesRole2`, `twosRole1`,
 `twosRole2`, `threesRole1`, `threesRole2`, `foursRole1`, `foursRole2`,
@@ -664,7 +663,11 @@ The draft display formulas in §7 use this notation:
 
 Formulas marked "*as contra*" reuse the contra renderer; Appendix A shows
 what those produce. Every formula can be reworded per dialect, as contra's
-can (R4).
+can (R4). *Note (22 December 2026): the ECD movements were built with
+templates of their own (`ecd_taxonomy.dart`, worded by `ecd_display.dart`),
+not on contra's renderer, so read "as contra" as where a formula was drafted
+from. Several now read differently: contra's "mad robin clockwise around
+twos" is "ones mad robin around twos clockwise".*
 
 `circular_hey` is the exception to "ECD owns its definitions" in one respect:
 contra gained its own `circular_hey` (taxonomy v36) with a different parameter
@@ -685,7 +688,9 @@ dancers set while falling back ("fall back setting"),
 the set is a modifier on the travelling figure (§5.6), and that figure
 carries the destination. `set` and `turn_alone` are the maintainer's
 calls; the rest of the list is this ADR's reading, and reviewers may
-disagree with individual entries.
+disagree with individual entries. *Note (22 December 2026): as built,
+`set_and_link`, `face` and `bend_line` don't take one either, and nor does
+`forward_and_back`, though its dancers travel.*
 
 A container (§5.6) also takes a destination, with the same values except
 `top` and `bottom`: where the **whole group** ends, such as two couples
@@ -708,8 +713,8 @@ as contra's `cast` does. No other ECD movement takes them (§9.4).
 figure that carries it. Unless a movement's own display formula places it,
 it is added at the end of that figure's own text: ", to {destination}". In
 a sequence, that is the end of the step, not of the whole line, so "partners
-cross to partner's place and fall back" reads "partners cross, to partner's
-place, and fall back", never "... fall back, to partner's place".
+cross to partner's place and fall back" reads "partner cross, to partner's
+place and fall back", never "... fall back, to partner's place".
 `place` reads "back to place". A movement may
 word it differently, as `turn_single` does, and as `star` does when it ends a
 sequence ("and back by the left"). Which movements reword it is part of
@@ -782,7 +787,8 @@ Each movement below has parameters and a draft display, and was accepted on
 when the points left open were answered (§9.1). Notes say which answer
 settled a point the draft had put to reviewers.
 Display wording can still change through the dialect system (R4) without a
-change to the stored form. Movements in which dancers travel also accept
+change to the stored form. Movements in which dancers travel, except
+`forward_and_back`, also accept
 `destination` (§6.4), and since ECD taxonomy v2 `endFacing` (§6.1,
 [#2861](https://github.com/ibanner56/CallersCompendium/issues/2861)), shown
 as "and face {endFacing}". The tables list `endFacing` only where a
@@ -856,7 +862,7 @@ transcriptions (§3). Each count is of captions, not of performances.
 | `cross` | `who`, `shoulder`, `where`, `endFacing` | `{who} cross [diagonally] passing {shoulder} shoulder [{where}] [and face {endFacing}]` | Roughly the union of contra *pass through* and *pass by*. `endFacing` was added on acceptance (Q13d). "Change places" is a separate movement (Q6). Evidence: 10 captions in 7 dances ("[Robins] cross", "Partners cross", "cross in middle left shoulder"). One gives an ending facing ("cross with partner and face right"). |
 | `right_left_through` | `who`, `whom`, `where`, `withHands` | `[{who} dance a] right and left through [{where}], {with \| without} hands, {others} courtesy turning {whom}` | In a three-couple set, the choreography says which four dancers take part, usually as two couples, and `who` names them, such as `["ones","twos"]` (the maintainer's answer, §9.1). That `{others}` and `{whom}` come from those four dancers, never from the third couple, is this ADR's reading. |
 | `fall_back` | `who`, `whom`, `where`, `distance` | `[{who}] fall back [with {whom}] [{where}] [a {distance}]` | An unstated `where` is `unspecified`, and is read as across, which is not shown. That wording is this ADR's: it keeps the reading of across from storing a value the source didn't state (§5.3). An unstated `who` is `unspecified` (§5.2). `whom` and `distance` were added on acceptance (Q13d). Evidence: 4 captions in 4 dances, all "fall back with neighbor", one "a double". "Fall back setting" is a `modifier`: `fall_back` as the core, `set` as the modifier (§6.4). |
-| `forward_and_back` | `who`, `where`, `formation`, `distance`, `goBack` | `[{who}] [{formation}] {where} [a {distance}] [and back]` | Aliases: "up a double", "down a double" (`distance = double`), "forward and back", "lines forward and back". `where` is `up`, `down`, `forward`, `rightDiagonal` or `leftDiagonal`. A diagonal is danced "forward on the right diagonal" (ECD taxonomy v2, #2968): the shared direction vocabulary's strings, added to this `choice` param, and worded by the display in this movement's own template (canonical text reads "partners forward on the right diagonal a double and back"). A diagonal that names no side ("on the diagonal", "diagonally") is not read: the line stays source text, so no side is guessed, as The Caller's Box adapter keeps an unsided diagonal. "Advance and retire" is a forward and back in the phrasings a forward and back takes. `distance` is `double` or `single` (Q10a). When the source gives no distance, `double` is stored, and the editor suggests it when someone enters the line by hand. That is the maintainer's decision (§9.1), and the one exception to R2, so `distance` never stores `unspecified`. The stored distance is always shown, so "Lines of three forward and back" reads "Lines of three forward a double and back". That display rule is this ADR's. `goBack` records "and back": the return is the same movement reversed, with nothing of its own to state, so it is a flag rather than a second step (§5.4), and it replaces `destination = place` (§6.4). A bare "Forward" is `goBack = no`. `formation` names the grouping ("lines of three"). "Line" is not a movement: it is this `formation` (Q10c). A bend of the line is a `modifier` with `bend_line` (§7.5). Contra's nearest move, also `forward_and_back` since contra taxonomy v39, has `formation` and `goBack` (Appendix A). Evidence: 6 captions in 4 dances ("Up a double, and back", "Down a double, and back", "All up a double, and back", "Lines of three forward and back", "Line of four up a double and back, bending the line", "Forward"). |
+| `forward_and_back` | `who`, `where`, `formation`, `distance`, `goBack` | `[{who}] [{formation}] {where} [a {distance}] [and back]` | Aliases: "up a double", "down a double" (`distance = double`), "forward and back", "lines forward and back". `where` is `up`, `down`, `forward`, `rightDiagonal` or `leftDiagonal`. A diagonal is danced "forward on the right diagonal" (ECD taxonomy v2, #2968): the shared direction vocabulary's strings, added to this `choice` param, and worded by the display in this movement's own template (canonical text reads "partners forward on the right diagonal a double and back"). A diagonal that names no side ("on the diagonal", "diagonally") is not read: the line stays source text, so no side is guessed, as The Caller's Box adapter keeps an unsided diagonal. "Advance and retire" is a forward and back in the phrasings a forward and back takes. `distance` is `double` or `single` (Q10a). When the source gives no distance, `double` is stored, and the editor suggests it when someone enters the line by hand. That is the maintainer's decision (§9.1), and the one exception to R2, so `distance` never stores `unspecified`. The stored distance is always shown, so "Lines of three forward and back" reads "lines of three forward and back, a double". That display rule is this ADR's. `goBack` records "and back": the return is the same movement reversed, with nothing of its own to state, so it is a flag rather than a second step (§5.4), and it replaces `destination = place` (§6.4). A bare "Forward" is `goBack = no`. `formation` names the grouping ("lines of three"). "Line" is not a movement: it is this `formation` (Q10c). A bend of the line is a `modifier` with `bend_line` (§7.5). Contra's nearest move, also `forward_and_back` since contra taxonomy v39, has `formation` and `goBack` (Appendix A). Evidence: 6 captions in 4 dances ("Up a double, and back", "Down a double, and back", "All up a double, and back", "Lines of three forward and back", "Line of four up a double and back, bending the line", "Forward"). |
 | `back_to_back` | `who`, `shoulder`, `travel`, `where` | `{who} {shoulder}-shoulder back-to-back [{where}] {travel}` | Like contra dosido, but always named by shoulder, plus `where` (across/along). Evidence: 3 captions, none stating a shoulder. `shoulder` may also be `mirror` (ECD taxonomy v2, §9.7), shown "mirror back-to-back", as contra's do-si-do takes it. |
 | `siding` | `who`, `shoulder`, `where`, `style` | `{who} {shoulder}-shoulder [{style}] siding [{where}]` | The parameters of `back_to_back` except `travel`, plus `style` (`straight` or `swirly`, Q13a). "Sharp siding" is an alias for `style = straight` and "Playford siding" for `style = swirly` (Q13a). That pairing was this ADR's understanding when it was put to the maintainer. An unstated style is `unspecified`. Captioned "Left Siding" (*Alexander's Birth Day*), and "Right/Left shoulder siding" in later passes of the *Double Jubilee* video. `shoulder` may also be `mirror` (ECD taxonomy v2, §9.7), shown "mirror siding". |
 | `pass_through` | `who`, `where`, `shoulder` | `[{who}] pass through {shoulder} shoulders {where}` | |
@@ -921,8 +927,8 @@ B2 [1-8]  sequence
 Displayed (default dialect):
 
 ```text
-A1  1st corners set forward and turn single back to place
-    1st corners two-hand turn
+A1  first corners set forward and turn single back to place
+    first corners two-hand turn
 B2  Right hands across and back by the left
 ```
 
@@ -1382,7 +1388,7 @@ recommendation; the answer is quoted.
    in: `dances.beats_per_bar`, a whole number from 1 to 12
    (`ecdMaxBeatsPerBar`), `NULL` when not stated, joining schema v43 and
    archive v9 while both were unreleased. Who decided what is set out in
-   "What changed when a stated beats per bar was added" above: the storage is
+   "What changed when a stated beats per bar was added" in Appendix C: the storage is
    the maintainer's choice, option (b), and the only part ruled on; the order
    (count, meter, phrase structure), the inputs and the display are the
    agent's proposal, which the maintainer has not ruled on. Point 9's answer
@@ -1705,7 +1711,9 @@ are not part of the ruling.
   figures, and are left as they are.
 - **Grand square** "will be borrow-able from square dancing after ADR-10".
   It isn't in the square taxonomy today (the agent's check); the
-  maintainer will see to that.
+  maintainer will see to that. *Note (22 December 2026): it is now
+  (`sq_grand_square`, ADR-007 §12.6), and an English dance can borrow it
+  (ADR-010 §9, "the flip").*
 - **Fancy allemandes** (an overhead allemande, a turn under) are probably
   notes on the figure.
 - **Phantom places** (a hey whose ends loop round empty places) are
@@ -1915,10 +1923,12 @@ an all-English evening.
 - **F3. Meter and key.** A dance gains optional meter and key text fields,
   shown on the dance and the program sheet, and searchable. Phrase
   structure still records beats per bar, but a meter that states one decides
-  a bar's length where the phrases agree (§5.5). A beats per bar that the
-  source states may come to outrank the meter ([#2970](https://github.com/ibanner56/CallersCompendium/issues/2970), open). A tempo
-  field is tracked in [#2969](https://github.com/ibanner56/CallersCompendium/issues/2969); the maintainer decided on 10 December 2026
-  to add one.
+  a bar's length where the phrases agree (§5.5). *Note (22 December 2026): a
+  beats per bar that the source states now outranks the meter
+  ([#2970](https://github.com/ibanner56/CallersCompendium/issues/2970), §9.2
+  point 11), and an English dance has a tempo field
+  ([#2969](https://github.com/ibanner56/CallersCompendium/issues/2969), §9.2
+  point 10), which the maintainer decided on 10 December 2026 to add.*
 - **F4. Dances in several parts** use one phrase structure joined with `+`,
   with section labels derived as they are today. No part grouping is added.
 - **F5. ECD dances already imported** with contra moves are left as they
@@ -1997,7 +2007,11 @@ Several ECD entries in §7 say "*as contra*". These are the contra display
 patterns in Caller's Compendium, taken from
 [`contra_taxonomy.dart`](../../packages/compendium_core/lib/src/taxonomy/contra_taxonomy.dart).
 Parameters in square brackets are shown only when set. ECD diverges where
-its notes in §7 say so.
+its notes in §7 say so, and in its own templates (§6.3). The table follows
+the acceptance of this record, with some later changes noted; the linked
+file has each move's current parameters. A pattern is the move's template,
+and contra's renderer words some of them further: "form short waves" also
+names who is in the center and who is on the sides.
 
 | Contra move | Contra parameters (default) | Contra display pattern |
 | --- | --- | --- |

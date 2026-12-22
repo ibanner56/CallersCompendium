@@ -141,5 +141,6 @@ above).
 
 - Validate WCAG2ICT mapping once the stack is chosen (some criteria shift).
 - Decide printing/PDF export accessibility (tagged PDF?) in Phase 4 design.
-- Localization interplay: dialects are user-level language; app-chrome i18n is
-  out of scope for v1 but must not be architecturally precluded.
+- Localization interplay: dialects are user-level language. App-chrome i18n
+  was out of scope when this was drafted; it has shipped since
+  ([localization.md](../dev/localization.md)).

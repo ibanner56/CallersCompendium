@@ -242,7 +242,8 @@ not.
   [ADR-010 §4.3](010-figures-borrowed-across-dance-forms.md#43-the-figure-picker),
   whose picker also offers the other's figures, and §4.5, whose warning
   counts only square calls and figures the dance's own form has a
-  counterpart for. Square dances are unchanged.*
+  counterpart for. Square dances are unchanged.* *(Since 14 December 2026
+  square dances borrow too, by the same rules: the last note in §5.1.)*
 - The second is the glossary's dance-form selector (#2278). It is a
   segmented control over every form that has a taxonomy of its own, shown
   when there is more than one, and it opens on the new-dance form (ADR-006
@@ -264,7 +265,8 @@ not.
   2026, recorded in the same point, is not to overwrite a user's dialect.
 - ECD dances imported before ECD had a taxonomy keep their contra moves, and
   a caller-run conversion maps their moves and formation to ECD ones
-  (ADR-006 F5; #2273). §8.4 follows the same pattern for squares.
+  (ADR-006 F5; #2273). §8.4 follows the same pattern for squares. *(ECD's
+  conversion was retired on 14 December 2026: see the notes in §8.4.)*
 - ECD has its own taxonomy version (`ecdTaxonomyVersion`), with its own
   heading in [figure-taxonomy.md](../design/figure-taxonomy.md), rows in the
   version-history and version-bump gates under `tools/ci/`, and a one-time
@@ -313,9 +315,9 @@ not.
   phrase of the dance until the maintainer changed it on 23 November 2026).
   That warning judges a sequence's length, not whether the calls fill each
   phrase: there is no per-phrase fill check, for ECD either. The editor adds `other_form_figures`
-  for a dance that holds another form's figures (in contra and English
-  dances, since ADR-010 §4.5, only square calls and figures the dance's own
-  form has a counterpart for), and, for ECD only,
+  for a dance that holds another form's figures (since ADR-010 §4.5 and
+  "the flip" in its §9, only figures the dance's own form has a counterpart
+  for), and, for ECD only,
   `sequence_span_mismatch`.
 
 ## 4. Evidence and sources
@@ -479,7 +481,9 @@ on display name and on the ID after the prefix, find most pairs. It still
 misses pairs whose stems differ, such as `sq_hand_turn` and contra's
 `allemande`, or a balance in the ring and contra's `balance_the_ring`. The
 report has no list of extra pairs today, so phase 1 adds one for these (this
-ADR author's proposal). Shared stems also make the twin table in §8.4 easy to
+ADR author's proposal). *(Added: `listedFigurePairs` in
+`figure_counterparts.dart` lists both, and the report reads it, ADR-010
+§4.6.)* Shared stems also make the twin table in §8.4 easy to
 read and check. Other square IDs spell "through" too; "thru" is a dialect
 spelling.
 
@@ -672,7 +676,9 @@ stored as ordinary lines with a note, not as a new structure.
 "Right and left through" or "zoom" is one line. The app does not break a call
 into parts. As in ADR-006 §5.3, a parameter the source does not state is
 stored as `unspecified`, never filled with a usual value: Fuerst's bare
-"Circle left" keeps an unspecified fraction.
+"Circle left" keeps an unspecified fraction. *Note (22 December 2026): as
+built, the shoulder of a do-si-do or a shoulder round is an exception, right
+unless the source says left, and so is a promenade's direction (§12.4).*
 
 ## 6. Shared vocabulary
 
@@ -828,7 +834,11 @@ Backtrack) take their traditional entries, with the CALLERLAB name as an alias
 where it differs. These entries also carry the "Mainstream" label, on the
 entry or on its CALLERLAB-name alias, so a program filter finds them (§8.3).
 The Plus call See Saw is the `do_si_do` alias noted in §7.1, with the label
-"Plus" on that alias in the same way.
+"Plus" on that alias in the same way. *Note (22 December 2026): as built,
+only Allemande Left and Right, U-Turn Back and Backtrack are aliases. "Pass
+Thru", "Dosado" and "Right and Left Thru" are search keywords on their
+entries, so the picker finds them, but a typed line that is just one of
+those names isn't read as the call (§12.3).*
 
 ### 7.3 Plus, Advanced and Challenge calls in traditional sources
 
@@ -1109,7 +1119,9 @@ rather than adding a second one.
   ([ADR-010 §9](010-figures-borrowed-across-dance-forms.md#9-implementation),
   "the flip"); a line whose contra reading holds a figure squares have a
   call for (`Swing partner`) stays text, where before it was contra's
-  swing.*
+  swing.* *Note (22 December 2026): it is no longer the only one. A Dance
+  Organiser database marks squares too (`danceOrganiserFormOf`, since
+  9 December 2026), and a spreadsheet's Type column can.*
 - **The Caller's Box** may have some square dances: the maintainer believes it
   does (Q7), and its notation supports that. Its glossary defines square
   corners `C1`–`C3`, and a corpus count over a local mirror found 55 declined
@@ -1161,8 +1173,15 @@ rather than adding a second one.
     stands for) is counted by the `other_form_figures` warning, now worded
     as for every form ("Square has a figure of its own for each"). No twin
     table maps contra moves to square calls yet, so none is upgraded; the
-    phase 3 migration above is still what would convert them. Both still
-    display as before, in their home form's wording (ADR-010 §4.7).*
+    phase 3 migration above is still what would convert them. Both display
+    in their home form's wording (ADR-010 §4.7), so a name the caller's
+    square dialect gives a contra move is no longer shown for them.*
+  - *Note (22 December 2026): ECD's conversion, whose steps phase 3 copies,
+    was retired on 14 December 2026 (#3018; ADR-006 §12.1, F5). An English
+    dance's borrowed contra figures are now upgraded through their twin
+    table instead, and Re-check re-reads its custom lines (ADR-010 §9). This
+    record doesn't yet say which of the two ways squares take; phase 3 has
+    to settle it.*
 
 ## 9. Delivery phases
 
@@ -1551,7 +1570,7 @@ maintainer's:
   Square" is its example, and plain "Grand Square" from a static square is
   improper. CALLERLAB counts that facing as part of the call, but the
   registry stores it as the `face` figure before it, which takes no beats, so
-  the call stays 32. That figure's `direction` has no "partner" value, so it
+  the call's own count doesn't change. That figure's `direction` has no "partner" value, so it
   is stored unstated. Rejected: a `who` that names the dancers who face,
   which would duplicate that figure and let the two disagree.
 - `fraction` is `half`, `full` or unstated, with no quarter or three
@@ -1588,7 +1607,11 @@ maintainer's:
 ## Appendix A: worked examples
 
 The source lines below are short quotations of the cited dances. The
-encodings are this ADR's.
+encodings are this ADR's, in the spellings of §6 to §8. *Note (22 December
+2026): as built (§12.1, §12.2, §12.4), `threeQuarters` is `threeQuarter`,
+`size=4` is `size=four`, a plain promenade states no `variant`, a
+promenade's `direction` is `clockwise` or `counterclockwise`, and `order` is
+`repeatOrder`. `sq_circle_to_a_line` is not registered yet.*
 
 ### A.1 Circle Three Quarters (Tony Parkes)
 
