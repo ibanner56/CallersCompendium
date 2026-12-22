@@ -456,22 +456,28 @@ def main() -> None:
             )
             assert safe_expansion in script, step_name
     assert "Build signed iOS .ipa (App Store archive)" in nounset_steps, nounset_steps
-    # The same rule for every array any step starts empty. The steps that run on
+    # The same rule for every array a step starts empty. The steps that run on
     # Ubuntu's newer bash are held to it too: this file runs some of them with
     # the local bash, which is 3.2 on a Mac.
-    guarded_arrays = []
+    guarded_arrays = set()
     for step in re.split(r"^      - ", text, flags=re.MULTILINE)[1:]:
-        if not nounset.search(step):
+        if not (inherited_nounset or shell_nounset.search(step) or nounset.search(step)):
             continue
-        for array in re.findall(r"^\s*(\w+)=\(\)\s*$", step, re.MULTILINE):
-            bare = f'"${{{array}[@]}}"'
-            safe = f"${{{array}[@]+{bare}}}"
-            assert bare not in step.replace(safe, ""), (
+        for array in re.findall(
+            r"^\s*(?:(?:declare|local)\s+(?:-\w+\s+)*)?(\w+)=\(\s*\)", step, re.MULTILINE
+        ):
+            safe = f'${{{array}[@]+"${{{array}[@]}}"}}'
+            # Any other expansion: "${a[@]}", ${a[*]}, "${a[@]:0}". ${#a[@]} is safe.
+            assert not re.search(rf"\$\{{{array}\[[@*]\]", step.replace(safe, "")), (
                 f"{step.splitlines()[0]!r} runs under set -u, starts {array} empty "
-                "and expands it bare, which bash 3.2 rejects when it stays empty"
+                f"and expands it other than as {safe}, which bash 3.2 may reject "
+                "when it stays empty"
             )
-            guarded_arrays.append(array)
-    assert guarded_arrays.count("also") == 2, guarded_arrays
+            guarded_arrays.add(array)
+    # The loop must have seen the arrays it is here for.
+    assert guarded_arrays >= {"also", "codename_define", "existing_keychains", "pre_flag"}, (
+        guarded_arrays
+    )
     assert "      CODENAME: ${{ needs.meta.outputs.codename }}" in build_job
     # Only the Google Play bundle tells the installed app it came from a store
     # (install_kind.dart); the sideload APK shares the manifest channel, so it
