@@ -1,11 +1,14 @@
 import 'package:meta/meta.dart';
 
+import '../model/enums.dart';
 import '../model/figure.dart' show customMoveId;
 import 'contra_figure_definitions.dart';
+import 'ecd_figure_definitions.dart';
 import 'move_def.dart';
 import 'taxonomy.dart';
 
 export 'contra_figure_definitions.dart' show contraFigureDefinitions;
+export 'ecd_figure_definitions.dart' show ecdFigureDefinitions;
 
 /// Shipped, read-only glossary text for one bundled figure (issue #695).
 ///
@@ -62,33 +65,50 @@ final class FigureGlossaryEntry {
   bool get isAlias => targetMoveId != id;
 }
 
+/// The shipped definitions of [form]'s own figures, keyed by move or alias
+/// id: contra's and English country dance's. A form that ships none yet has
+/// an empty map.
+Map<String, FigureDefinition> shippedFigureDefinitions(DanceForm form) =>
+    switch (form) {
+      DanceForm.contra => contraFigureDefinitions,
+      DanceForm.ecd => ecdFigureDefinitions,
+      DanceForm.square => const {},
+    };
+
 /// The shipped glossary's figure entries for [taxonomy], in taxonomy order:
 /// every move, then every alias. The free-text `custom` move is not a figure
 /// a glossary can define, so it is left out.
+///
+/// Each entry takes its definition from [definitions], which defaults to the
+/// shipped definitions of the taxonomy's own form
+/// ([shippedFigureDefinitions]).
 List<FigureGlossaryEntry> figureGlossaryEntries(
   Taxonomy taxonomy, {
-  Map<String, FigureDefinition> definitions = contraFigureDefinitions,
-}) => [
-  for (final MoveDef move in taxonomy.moves.values)
-    if (move.id != customMoveId)
+  Map<String, FigureDefinition>? definitions,
+}) {
+  final shipped = definitions ?? shippedFigureDefinitions(taxonomy.form);
+  return [
+    for (final MoveDef move in taxonomy.moves.values)
+      if (move.id != customMoveId)
+        FigureGlossaryEntry(
+          id: move.id,
+          canonicalName: move.displayName,
+          targetMoveId: move.id,
+          searchKeywords: move.searchKeywords,
+          params: move.params.keys.toList(growable: false),
+          definition: shipped[move.id],
+        ),
+    for (final MoveAlias alias in taxonomy.aliases.values)
       FigureGlossaryEntry(
-        id: move.id,
-        canonicalName: move.displayName,
-        targetMoveId: move.id,
-        searchKeywords: move.searchKeywords,
-        params: move.params.keys.toList(growable: false),
-        definition: definitions[move.id],
+        id: alias.id,
+        canonicalName: alias.displayName,
+        targetMoveId: alias.targetMove,
+        searchKeywords: alias.searchKeywords,
+        params: [
+          for (final key in taxonomy.moves[alias.targetMove]!.params.keys)
+            if (!alias.pinnedParams.containsKey(key)) key,
+        ],
+        definition: shipped[alias.id],
       ),
-  for (final MoveAlias alias in taxonomy.aliases.values)
-    FigureGlossaryEntry(
-      id: alias.id,
-      canonicalName: alias.displayName,
-      targetMoveId: alias.targetMove,
-      searchKeywords: alias.searchKeywords,
-      params: [
-        for (final key in taxonomy.moves[alias.targetMove]!.params.keys)
-          if (!alias.pinnedParams.containsKey(key)) key,
-      ],
-      definition: definitions[alias.id],
-    ),
-];
+  ];
+}

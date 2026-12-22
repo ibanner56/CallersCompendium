@@ -1808,13 +1808,20 @@ them (§11).
 **The question:** would ECDDB's maintainers be willing to write glossary
 text for these three figures?
 
-The Glossary lists each ECD figure by name, but shows no definition for any
-of them: so far only contra's figures have definitions
-(`shippedFigureGlossaryEntriesFor` in `app/lib/src/glossary/figure_titles.dart`).
-Contra's definitions of its three twins (ADR-010 §4.6), in
+When the question was raised, the Glossary listed each ECD figure by name
+but showed no definition for any of them. Since 22 December 2026 every ECD
+figure has one, these three included
+(`packages/compendium_core/lib/src/taxonomy/ecd_figure_definitions.dart`):
+text the project wrote from the public references that file lists. None of
+it has been checked against ECDDB. The question stands as the maintainer
+asked it; whether it becomes a request to correct the shipped text is the
+maintainer's to say, and has not been decided.
+
+Before that text existed, the implementer suggested this: contra's
+definitions of its three twins (ADR-010 §4.6), in
 `packages/compendium_core/lib/src/taxonomy/contra_figure_definitions.dart`,
 could be what ECDDB is asked to correct, rather than a blank page. That
-suggestion is the implementer's, not the maintainer's. Some of contra's text
+suggestion was the implementer's, not the maintainer's. Some of contra's text
 describes contra practice, though. Its courtesy turn "usually" turns
 counterclockwise, while the ECD courtesy turn states no rotation unless its
 source does. Its turn as a couple is the usual way for a line of four to
@@ -1827,8 +1834,7 @@ of figures is on ECDDB's roadmap but not built
 ([ADR-009 §1.1](009-ecd-formations-aligned-with-ecddb.md#11-ecddb)). Text
 written for the app might be of use to ECDDB too.
 
-Until text is written, these three, like every ECD figure, have no
-definition in the Glossary.
+Until ECDDB's maintainers answer, these three show the project's own text.
 
 ## 10. Out of scope
 
@@ -2064,6 +2070,16 @@ value is stored as `unspecified`.
 
 ## Appendix C: Changelog
 
+### What changed when the ECD figures got Glossary definitions (22 December 2026)
+
+Every ECD figure and alias now has a shipped definition and description
+(`packages/compendium_core/lib/src/taxonomy/ecd_figure_definitions.dart`),
+written in the project's own words from the public references that file
+lists, and describing each figure as §7 models it. A test fails when an ECD
+figure has none. The question in §9.9 is still open: the text for the three
+couple turns was not written or checked by ECDDB's maintainers. This changes
+no figure, parameter or alias.
+
 ### What changed when the text was checked against the code (22 December 2026)
 
 Nothing about the grammar changes. These places now say what was built:
@@ -2147,7 +2163,7 @@ None of these changes the taxonomy, and none is implemented by this entry.
 
 The maintainer added a question for ECDDB's maintainers: whether they would
 be willing to write glossary text for the three couple turns ECD taxonomy v2
-added (§9.9). No ECD figure has a Glossary definition yet. It is open.
+added (§9.9). No ECD figure had a Glossary definition then. It is open.
 
 ### What changed when a stated beats per bar was added (13 December 2026)
 
