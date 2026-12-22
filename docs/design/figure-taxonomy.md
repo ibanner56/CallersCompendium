@@ -4573,8 +4573,11 @@ bumps](#dance-links-and-taxonomy-bumps)).
     - **Reading.** The ECD line reader reads `end` and `middle` before a role
       word as it reads `head` and `side`: plural or singular, "leads" and
       "follows" included, and carried over "and" or a comma ("End men and
-      ladies cross"). `end` is also a verb ("turn 1¼, end men facing out"),
-      so "end men" names dancers only at the start of a line, after a word
+      ladies cross"). At the start of a step, "middle leads" and "end follows"
+      are the dancers only when a movement comes straight after ("middle leads
+      cross"): "middle leads, cast off" may be the middle couple leading, so
+      it stays text rather than losing the lead. `end` is also a verb ("turn
+      1¼, end men facing out"), so "end men" names dancers only at the start of a line, after a word
       that takes dancers ("set to end men", "the end men"), or after a comma
       or a joining word when a movement follows ("ones set, end men cross").
       Anywhere else "end men" is not read as dancers. A sentence of its own is

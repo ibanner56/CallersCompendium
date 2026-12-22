@@ -3458,6 +3458,15 @@ class _Reader {
         !_endNamesDancers(i)) {
       return null;
     }
+    if (phrase.$2 == 2 &&
+        const {'end', 'middle'}.contains(word) &&
+        const {'leads', 'follows'}.contains(at(i + 1)) &&
+        _startsStep(i) &&
+        !_movementFollows(i + 2)) {
+      // `Middle leads, cast off`: one couple is "the middle", so this is more
+      // likely the verb. Read as the dancers, their lead would be lost.
+      return null;
+    }
     final spelled = tokens.sublist(i, i + phrase.$2).join(' ');
     if (_nounTakingCodes.contains(spelled) &&
         _codeNouns[spelled[0]]!.contains(at(i + phrase.$2))) {
@@ -3518,6 +3527,15 @@ class _Reader {
       if (verbAt(j) != null || _styleWords.containsKey(tokens[j])) return true;
     }
     return false;
+  }
+
+  /// Whether the word at [i], or a `the` before it, starts the line, a
+  /// sentence or a step, where it says who moves.
+  bool _startsStep(int i) {
+    final start = i > 0 && tokens[i - 1] == 'the' ? i - 1 : i;
+    if (start == 0 || stops.contains(start)) return true;
+    final before = tokens[start - 1];
+    return before == ',' || _joiningWords.contains(before);
   }
 
   /// Whether the word at [i] takes dancers because of the movement before it

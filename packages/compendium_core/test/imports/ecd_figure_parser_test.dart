@@ -2965,6 +2965,34 @@ void main() {
         );
       });
 
+      test(
+        '"middle leads" is the dancers only where it cannot be the verb',
+        () {
+          for (final (line, param, who) in [
+            ('Middle leads cross', 'who', ['middleRole1s']),
+            ('End follows cross', 'who', ['endRole2s']),
+            (
+              'The middle leads and follows cross',
+              'who',
+              ['middleRole1s', 'middleRole2s'],
+            ),
+            ('Set to the middle leads', 'whom', 'middleRole1s'),
+          ]) {
+            expect(parseEcdFigureLine(line)?.params[param], who, reason: line);
+          }
+          // Read as dancers, the lead itself would be lost.
+          for (final line in [
+            'Middle leads, cast off',
+            'The middle leads, cast off',
+            'Middle leads, turn single',
+            'End follows, turn single',
+            'Ones cross and middle leads, cast off',
+          ]) {
+            expect(parseEcdFigureLine(line)?.isCustom, isTrue, reason: line);
+          }
+        },
+      );
+
       test('they read back wherever the head dancers do', () {
         // The display of every movement that names dancers, with the head
         // dancers and then with the end or middle ones in their place.

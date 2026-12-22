@@ -2082,8 +2082,11 @@ ECD taxonomy v3 adds four selectors (§6.2): `endRole1s`, `endRole2s`,
 middle dancers by role (§9.7). The rest is the implementer's call: the names,
 after `headRole1s`; no opposite for any of them in a custom figure, as the
 head and side dancers have none; and how the line reader reads them. It reads
-them as it reads the head and side dancers, with one difference: `end` is
-also a verb, so "end men" names dancers only at the start of a line, after a
+them as it reads the head and side dancers, with two differences. "Middle
+leads" and "end follows" at the start of a step are the dancers only when a
+movement comes straight after ("middle leads cross"); "middle leads, cast off"
+stays text, because it may be the middle couple leading. And `end` is also a
+verb, so "end men" names dancers only at the start of a line, after a
 word that takes dancers ("set to end men"), or after a comma or a joining
 word when a movement follows ("ones set, end men cross", but not "two-hand
 turn, end men facing out").
