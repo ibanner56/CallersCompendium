@@ -33,7 +33,7 @@ This is the operator runbook for cutting a desktop release. It documents the
 
 - [What the pipeline produces](#what-the-pipeline-produces) — 57 lines
 - [Safety model](#safety-model) — 25 lines
-- [Cutting a release](#cutting-a-release) — 372 lines
+- [Cutting a release](#cutting-a-release) — 380 lines
 - [Release lines](#release-lines) — 255 lines
 - [Release cadence](#release-cadence) — 33 lines
 - [Deploying the Athenaeum server](#deploying-the-athenaeum-server) — 67 lines
@@ -142,6 +142,14 @@ and produces no Android artifact.
 > every gate — version/metadata, data-safety migrations, Android signing, update
 > manifest, licensing, and a smoke test on a real build — or mark items N/A with a
 > reason. The steps below are the mechanics; the checklist is the gate.
+
+> **Having an agent session cut the release?** `/cut-release` runs these steps
+> from [agents/release-run.md](agents/release-run.md) and stops at each
+> irreversible one; `/release-gate`
+> ([agents/release-gates.md](agents/release-gates.md)) is how you move it on.
+> Both skills live in `.claude/skills/` and read those two files from `main`.
+> A change to the steps here, or under [Release lines](#release-lines), changes
+> them in the same pull request.
 
 1. Ensure `app/pubspec.yaml` `version:` and the guarded `kAppVersion` are both
    exactly `X.Y.Z`: valid no-leading-zero components, with neither build metadata
