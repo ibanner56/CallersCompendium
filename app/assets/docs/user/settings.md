@@ -415,8 +415,8 @@ for what a share file carries.
 - **Include caller and band when sharing a set list** (on) — the **Band** and
   **Caller** lines.
 - **Include date, times and venue when sharing a set list** (on) — the date,
-  start and end times, venue and beginner lesson time. **Arrive by** is never
-  shared.
+  start and end times, venue and beginner lesson time. **Arrive by** never
+  appears in the set list, but a program file you share carries it.
 
 ### Perform mode
 
@@ -550,8 +550,8 @@ as draft programs.
   [Perform mode](./perform.md). If the app closes while you are still
   performing, the message isn't shown, but **Add them as drafts** has added the
   drafts all the same.
-- After a run, a line here says what it did ("Checked at startup 22 Nov: 2 new
-  events", or that it couldn't reach the calendar). If the app can't reach the
+- After a run, a line here says what it did ("Checked at startup 11/22/2026:
+  2 new events", or that it couldn't reach the calendar). If the app can't reach the
   calendar at startup it says nothing at the time; after 3 failures in a row a
   notice appears here, with a hint to check the address or your connection. A
   successful run, or changing the address, clears it. A run that reached the
@@ -586,7 +586,8 @@ The **Theme** row shows the theme you're using (**System** to start); select it
 to open the **Theme** screen. Built-in themes are grouped under **System**
 (follows your device), **Default** (Light, Dark, Soft dark, High contrast),
 **Light** and **Dark**, with your own themes under **Custom themes**. On a phone
-the cards sit in two columns (one at larger text sizes). Selecting a theme
+the built-in themes sit in two columns (one at larger text sizes) and your own
+in one. Selecting a theme
 applies it at once. See
 [Themes, contrast, and the dark stage](./accessibility.md#themes-contrast-and-the-dark-stage)
 for which themes help most on stage.
@@ -884,6 +885,9 @@ becomes a regular feature.
   collection; a dance used in a program, or linked from another dance, is
   always included.
 
+All three belong to this device only: they don't sync, and a backup doesn't
+keep them.
+
 Under **Status**, once Device Sync is on:
 
 - **Your sync phrase** — once this device is connected; hidden until you choose
@@ -1131,11 +1135,12 @@ What you're running, and where it comes from.
 - **Themes** and **Dance data** — credits for the editor-inspired theme palettes
   and for The Caller's Box (CC BY-NC).
 - **View licenses** — the full license texts: the bundled fonts, `fmptools`
-  (MIT), which the Caller's Companion importer is ported from, the EFF long
-  wordlist (CC BY 3.0 US) that sync phrases are drawn from, ContraDB
-  (AGPL-3.0), whose figure wording the app follows, CALLERLAB's notice for the
-  square-dance timing the default beats follow, and, on Linux and Windows,
-  PDFium (BSD-3-Clause), which prints and previews PDFs there.
+  (MIT), which the Caller's Companion importer is ported from, `mdb-reader` and
+  `iconv-lite` (both MIT), whose code the Dance Organiser importer builds on,
+  the EFF long wordlist (CC BY 3.0 US) that sync phrases are drawn from,
+  ContraDB (AGPL-3.0), whose figure wording the app follows, CALLERLAB's notice
+  for the square-dance timing the default beats follow, and, on Linux and
+  Windows, PDFium (BSD-3-Clause), which prints and previews PDFs there.
 
 ## Where to go next
 
