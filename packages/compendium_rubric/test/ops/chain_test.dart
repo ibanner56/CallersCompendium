@@ -418,12 +418,24 @@ void main() {
       });
     }
 
-    test('a chain across leaves the waiting-out marks where they were', () {
-      // A waiting couple has one robin, so nobody trades with it across.
-      final before = setWithEndsOut();
+    test('across, a mark still goes with its dancer', () {
+      // The ruling is about the diagonal. Nobody trades with a waiting
+      // couple across, so an across trade meets a mark only on a dancer
+      // standing in a hands four, and it is left on her (agent's call: the
+      // smallest change the ruling asks for).
+      final ends = setWithEndsOut();
+      final marked = waitingRobin(ends, 1);
+      final before = ends.withUpdates({
+        marked: ends.stateOf(marked).copyWith(waitingOut: true),
+      });
       final after = applyOk(
         const Chain(who: WhoSet.role2s, dir: ChainDirection.across),
         before,
+      );
+      expect(
+        after.stateOf(marked).position,
+        isNot(before.stateOf(marked).position),
+        reason: 'the marked robin must be one who trades',
       );
       for (final id in before.dancers.keys) {
         expect(

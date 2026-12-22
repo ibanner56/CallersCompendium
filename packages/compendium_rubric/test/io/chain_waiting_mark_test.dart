@@ -12,18 +12,20 @@ String _record(String name) => File(
 ).readAsStringSync().replaceFirst('\uFEFF', '');
 
 void main() {
-  test('The Second Ring (#10722) compiles: after "On left diagonal, ladies '
-      'chain to shadow" the robins who chained to the couples waiting out at '
-      'the ends wait out there, and "Ladies chain to neighbor N3" is danced '
-      'in the hands fours between them', () async {
+  test('The Second Ring (#10722) compiles with its two progressions on its '
+      'two "Petronella turn; face next": the first sends the end couples out, '
+      'and after "On left diagonal, ladies chain to shadow" the robins who '
+      'chained to them wait out there, so "Ladies chain to neighbor N3" is '
+      'danced in the hands fours between', () async {
     final run = (await runCallersBoxPayload(
       _record('the_second_ring'),
       label: '10722',
     )).single;
 
     expect(run.outcome, DanceOutcome.compiled, reason: '$run');
-    // The reading, not only the outcome: the progression is assumed on the
-    // diagonal chain, as it was while the dance landed elsewhere.
-    expect(run.assumedProgressionAt, 4, reason: '$run');
+    // The reading, not only the outcome: the first progression is the first
+    // petronella, which the source ends "face next". That is the reading
+    // with couples waiting out when the diagonal chain is danced.
+    expect(run.assumedProgressionAt, 2, reason: '$run');
   });
 }

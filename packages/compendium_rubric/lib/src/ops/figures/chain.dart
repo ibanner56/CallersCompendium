@@ -272,13 +272,21 @@ final class Chain extends Operation {
 
       final from = formation.stateOf(initiator);
       final to = formation.stateOf(receiver);
+      // On a diagonal the waiting-out mark stays with the place: the dancer
+      // who chains to a couple waiting out is the one waiting out afterwards,
+      // and the one she trades with is back in the set (`docs/taxonomy.md`,
+      // the `chain` entry; user-ruled 2026-12-22). Numbers do not move with
+      // it. Across, nobody trades with a waiting couple, and a mark goes
+      // with its dancer as before.
       changes[initiator] = from.copyWith(
         position: to.position,
         facing: _facingIn(to.position.col),
+        waitingOut: dir.isDiagonal ? to.waitingOut : from.waitingOut,
       );
       changes[receiver] = to.copyWith(
         position: from.position,
         facing: _facingIn(from.position.col),
+        waitingOut: dir.isDiagonal ? from.waitingOut : to.waitingOut,
       );
       swapped
         ..add(initiator)
