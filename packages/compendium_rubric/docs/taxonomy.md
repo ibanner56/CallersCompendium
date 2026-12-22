@@ -3822,8 +3822,8 @@ To be defined later with worked examples.
   neighbour ("Ricochet hey (M ricochet;NL;…)") *(agent's call, 2026-12-02: across the Caller's Box
   corpus this clears the warning from 59 dances and raises it on 1)*.
 
-  > This corrects an earlier reading. `compendium_core`'s `hey` MoveDef comments `pass2` as "the
-  > ends pair", and that comment is wrong; core's own Caller's Box dialect fills the parameter from
+  > This corrects an earlier reading of `pass2` as "the ends pair", which `compendium_core`'s `hey`
+  > MoveDef commented it as until #3199; core's own Caller's Box dialect fills the parameter from
   > the second entry of the pass list, which is the reading above. Note also that `rico1`..`rico4`
   > number **centre meetings only**, so they do not share numbering with `pass1`/`pass2` — the
   > dialect assigns ricochet flags to odd pass-list positions for exactly that reason.

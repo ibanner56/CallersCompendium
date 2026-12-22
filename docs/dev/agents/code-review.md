@@ -351,17 +351,19 @@ Traps:
 - **Draft PRs and fork PRs are skipped.** Fork runs receive no secrets. For a
   draft, mark it ready (`ready_for_review` starts a round).
 - **The login is `claude[bot]` on both `/reviews` and `/comments`**, unlike
-  Copilot's two. Verified against this repository on #1738:
+  Copilot's two. Verified against this repository on #1738, where the other
+  login is the author replying:
 
   ```sh
   gh api repos/ibanner56/CallersCompendium/pulls/1738/reviews -q '[.[].user.login]|unique'
-  # -> ["claude[bot]"]
+  # -> ["claude[bot]","ibanner56"]
   gh api repos/ibanner56/CallersCompendium/pulls/1738/comments -q '[.[].user.login]|unique'
-  # -> ["claude[bot]"]
+  # -> ["claude[bot]","ibanner56"]
   ```
 
   GraphQL (`reviewThreads`) reports the same author as `claude`,
-  without the suffix; the gate script reads only the REST endpoints.
+  without the suffix; the gates that filter by login (`findings`, `review`) read
+  only the REST endpoints.
 
 - **`@claude` in a comment is not a review request.**
   [`claude.yml`](../../../.github/workflows/claude.yml) answers mentions as a
