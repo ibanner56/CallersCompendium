@@ -27,9 +27,10 @@ pending, so any changelog PR is judged; its failure then says that a non-release
 PR needs a fragment. It needs the tags, and exits 2 without one unless
 ``--allow-missing-tags`` (preflight in a shallow clone) makes it skip.
 
-A repair marker, taxonomy or dance link version that another release line
-already shipped owes this release no line when this CHANGELOG describes that
-release: a release tag outside ``HEAD``'s history (a patch or promotion on a
+A schema, repair marker, taxonomy or dance link version that another release
+line already shipped owes this release no line when this CHANGELOG describes
+that release (for the schema, neither the range nor the step rules, so a
+re-soak's schema forward-ported to ``main`` does not fail ``main``): a release tag outside ``HEAD``'s history (a patch or promotion on a
 ``release/X.Y`` branch) whose ``## [X.Y.Z]`` section is here carried it under
 its own gated notes, which ``tools/release/forward_port_changelog.py`` brings to
 ``main`` while deleting the fragment that described it there. A release whose
@@ -260,6 +261,14 @@ def validate(
         errors.append(
             f"could not read {SCHEMA_CONSTANT} from {database} at {previous_ref!r}."
         )
+    elif previous_schema < current_schema and any(
+        _schema_version(_show_at(tag, database)) == current_schema for tag in shipped
+    ):
+        # Another line's release shipped this schema under its own gated
+        # notes, which are in this CHANGELOG: a re-soak's migration, cherry-
+        # picked from main, then forward-ported back. Its users took the step
+        # from there.
+        pass
     else:
         errors.extend(
             _schema_step_errors(

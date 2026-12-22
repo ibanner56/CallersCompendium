@@ -26,7 +26,7 @@ This is the operator runbook for cutting a desktop release. It documents the
 > per-platform signing table.
 
 <!-- section-index -->
-> **Section index.** This document is ~135 KB — read the section you
+> **Section index.** This document is ~136 KB — read the section you
 > need rather than the whole file. Line counts indicate size, not position;
 > follow the anchor. Keep this index current when you add or retitle a
 > section.
@@ -34,7 +34,7 @@ This is the operator runbook for cutting a desktop release. It documents the
 - [What the pipeline produces](#what-the-pipeline-produces) — 57 lines
 - [Safety model](#safety-model) — 25 lines
 - [Cutting a release](#cutting-a-release) — 372 lines
-- [Release lines](#release-lines) — 251 lines
+- [Release lines](#release-lines) — 255 lines
 - [Release cadence](#release-cadence) — 33 lines
 - [Deploying the Athenaeum server](#deploying-the-athenaeum-server) — 67 lines
 - [CHANGELOG-driven release notes](#changelog-driven-release-notes) — 50 lines
@@ -719,11 +719,15 @@ release compiled, and raises each package's `pubspec.yaml` version on `main` to
 the tag's where that is higher, so `main`'s next package bump starts above the
 line's. Title the PR `docs(release): forward-port vX.Y.Z changelog`.
 
-The forward-port can leave `main`'s tree with a repair marker, a taxonomy or a
-dance link version whose fragment it deleted. `check_changelog_promoted.py`
-does not ask `main`'s next release to describe what another line's release
-already shipped once that release's `## [X.Y.Z]` section is in the CHANGELOG:
-its own notes did, and the forward-port carried them over. A newer line that
+The forward-port can leave `main`'s tree with a schema version (a re-soak's
+migration), a repair marker, a taxonomy or a dance link version whose fragment
+it deleted. `check_changelog_promoted.py` does not ask `main`'s next release to
+describe what another line's release already shipped once that release's
+`## [X.Y.Z]` section is in the CHANGELOG: its own notes did, and the
+forward-port carried them over. For the schema that covers both the range and
+the step rules, so `main`'s fragment-less tree is not refused as a
+schema-bumping promotion of its beta; a schema above what the line shipped, or
+below the previous release's, is still judged. A newer line that
 forked before the patch has no such section, so its stable still owes the
 note.
 

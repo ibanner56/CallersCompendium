@@ -320,6 +320,7 @@ def main() -> int:
     patch_release_end_to_end()
     release_prep_end_to_end()
     release_prep_resoak()
+    forward_ported_resoak()
     dance_link_end_to_end()
 
     if FAILURES:
@@ -784,6 +785,87 @@ def release_prep_resoak() -> None:
               and "promotes v0.3.1-beta" in promoted.stderr,
               promoted.stdout + promoted.stderr)
 
+
+
+def forward_ported_resoak() -> None:
+    """``main`` owes no schema range for a version a line's re-soak shipped.
+
+    A migration lands on ``main`` and is cherry-picked onto ``release/0.3``,
+    which ships it as the re-soak ``v0.3.1-beta``. The forward-port carries
+    ``## [0.3.1]`` to ``main`` and deletes ``main``'s fragment, but leaves its
+    app version at 0.3.0, so ``main``'s fragment-less tree is judged: against
+    ``v0.3.0-beta``, as its promotion. ``main``'s next minor at that schema
+    owes the step no line either: its users took it from ``## [0.3.1]``.
+    """
+    print("--release-prep, main after a re-soak that raised the schema:")
+    with tempfile.TemporaryDirectory() as temp:
+        repo = Path(temp)
+        git = lambda *args: subprocess.run(["git", *args], cwd=repo, check=True)  # noqa: E731
+
+        def tag(name: str, day: int) -> None:
+            stamp = f"{1_700_000_000 + day * 86_400} +0000"
+            subprocess.run(["git", "tag", "-a", name, "-m", name], cwd=repo, check=True,
+                           env={**os.environ, "GIT_COMMITTER_DATE": stamp})
+
+        beta_notes = "## [0.3.0] - 2026-08-07\n\n### Added\n\n- Something.\n"
+        resoak_notes = ("## [0.3.1] - 2026-08-09\n\n### Data / Migrations\n\n"
+                        "- Schema advances from version 31 to 32.\n\n")
+        git("init", "-q", "-b", "main")
+        git("config", "user.email", "test@example.invalid")
+        git("config", "user.name", "Test")
+        write(repo, Path("changelog.d/README.md"), "Fragments go here.\n")
+        write(repo, DATABASE, database(31))
+        write(repo, TAXONOMY, taxonomy(39))
+        write(repo, Path("app/pubspec.yaml"), "name: app\nversion: 0.3.0+7\n")
+        write(repo, Path("app/CHANGELOG.md"), "## [Unreleased]\n\n" + beta_notes)
+        git("add", ".")
+        git("commit", "-qm", "docs(release): prepare v0.3.0-beta")
+        tag("v0.3.0-beta", 0)
+        git("checkout", "-q", "-b", "release/0.3")
+        write(repo, DATABASE, database(32))
+        write(repo, Path("app/pubspec.yaml"), "name: app\nversion: 0.3.1+8\n")
+        write(repo, Path("app/CHANGELOG.md"), "## [Unreleased]\n\n" + resoak_notes + beta_notes)
+        git("commit", "-qam", "docs(release): prepare v0.3.1-beta")
+        tag("v0.3.1-beta", 2)
+        # main: the migration it landed first, its fragment consumed by the
+        # forward-port, which carried ## [0.3.1] and left the app at 0.3.0.
+        git("checkout", "-q", "main")
+        write(repo, DATABASE, database(32))
+        write(repo, Path("app/CHANGELOG.md"), "## [Unreleased]\n\n" + resoak_notes + beta_notes)
+        git("commit", "-qam", "chore(release): forward-port v0.3.1-beta to main")
+
+        forwarded = run("--release-prep", cwd=repo)
+        check("main after forward-porting a re-soak's schema passes",
+              forwarded.returncode == 0, forwarded.stdout + forwarded.stderr)
+        write(repo, Path("app/pubspec.yaml"), "name: app\nversion: 0.4.0+9\n")
+        write(repo, Path("app/CHANGELOG.md"),
+              "## [Unreleased]\n\n## [0.4.0] - 2026-08-20\n\n### Added\n\n- More.\n\n"
+              + resoak_notes + beta_notes)
+        git("commit", "-qam", "docs(release): prepare v0.4.0-beta")
+        minor = run("--release-prep", cwd=repo)
+        check("main's next minor at the schema the re-soak shipped owes it no range",
+              minor.returncode == 0, minor.stdout + minor.stderr)
+        at_tag = run("--version", "0.4.0-beta", "--previous-ref", "v0.3.0-beta", cwd=repo)
+        check("and so does its tag", at_tag.returncode == 0, at_tag.stdout + at_tag.stderr)
+
+        write(repo, DATABASE, database(33))
+        past = run("--version", "0.4.0-beta", "--previous-ref", "v0.3.0-beta", cwd=repo)
+        check("a schema past what the line shipped still needs its range",
+              past.returncode == 1 and "range ending at 33" in past.stderr, past.stderr)
+        write(repo, Path("app/pubspec.yaml"), "name: app\nversion: 0.3.0+7\n")
+        write(repo, Path("app/CHANGELOG.md"), "## [Unreleased]\n\n" + resoak_notes + beta_notes)
+        bumped = run("--release-prep", cwd=repo)
+        check("and main's promotion proxy still refuses a bump no line shipped",
+              bumped.returncode == 1 and "promotes v0.3.0-beta" in bumped.stderr, bumped.stderr)
+        # A previous release above the shipped schema: landing back on what
+        # the line shipped is still a lowered schema.
+        git("checkout", "-q", "-b", "higher")
+        git("commit", "-qam", "a release at 33")
+        tag("v0.3.9", 3)
+        git("checkout", "-q", "-f", "main")
+        lowered = run("--version", "0.4.0-beta", "--previous-ref", "v0.3.9", cwd=repo)
+        check("a release that lowers the schema is not excused by a shipped one",
+              lowered.returncode == 1 and "went down" in lowered.stderr, lowered.stderr)
 
 if __name__ == "__main__":
     raise SystemExit(main())
