@@ -347,7 +347,9 @@ question 7), and that a figure a twin maps fully is upgraded to it silently
 - **A listed-pair table** names two related figures of different forms with
   no mapping: contra's figure 8 and ECD's figure eight, and contra's hey and
   ECD's hey for four; and, for squares joining borrowing (shipped with
-  the flip, §9), four square pairs too (the end of §9). Both tables live with the taxonomies in
+  the flip, §9), four square pairs too (the end of §9). *(Amended
+  22 December 2026: five square pairs. #3037 added square's pass by with
+  English's pass through; see "What landed where" in §9.)* Both tables live with the taxonomies in
   `compendium_core`, and the namesake report reads them, which gives it the
   extra pairs ADR-007 §5.1 asks for.
 - **The upgrade** rewrites a borrowed figure that a twin in the dance's own
@@ -1067,7 +1069,9 @@ one pull request per step, in this order. Each step updates this section.
    version 1 already upgraded holds English figures, no longer borrowed,
    and is not repaired by the rerun. No distributed build held version 1
    (no release tag contains ffda2a86c, and releases are built only from
-   tags), so none needs a repair.
+   tags), so none needs a repair. *(Amended 22 December 2026: v1.0.0-beta
+   and v1.0.0 contain ffda2a86c, but also fc5bfedc5, which bumped the version
+   to 2, so it is still true that no distributed build held version 1.)*
    Two devices on one build that upgrade one version of a dance before
    they sync publish the same record, body and stamps, so under sync-spec
    §6.3 the pair is not a tie and they converge (checked against the

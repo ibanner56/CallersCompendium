@@ -234,8 +234,9 @@ yet. See [Share, print & export](./sharing.md).
 ## Library
 
 Everything the app keeps for you: your [collection](#collection), your
-[programs](#program) and your settings. A [backup](#backup-and-restore) and
-[Device Sync](#device-sync) copy the whole library.
+[programs](#program) and your settings. A [backup](#backup-and-restore) copies
+the whole library. [Device Sync](#device-sync) copies most of it; a few details
+and settings [stay on each device](./device-sync.md#what-stays-on-each-device).
 
 ## Matrix
 
@@ -316,8 +317,9 @@ words, filters, figure rows and sort, so you can run it again in one step. Your
 ## Sequence
 
 Two to four [figures](#figure) danced one after another and written as one line,
-such as *ones balance and swing*. Its beats are the total of its figures', and
-must fit in the phrase it starts in. A sequence is most useful as one side of a
+such as *ones balance and swing*. Its beats are the total of its figures',
+unless an English or square sequence states its own length, and must fit in the
+phrase it starts in. A sequence is most useful as one side of a
 [meanwhile](#meanwhile). See
 [Write & edit dances](./authoring.md#sequence-figures).
 
