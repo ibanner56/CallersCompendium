@@ -133,9 +133,11 @@ Under **Settings ▸ Experimental**. Each one is off until you turn it on there:
 - **Weekends and series**: see
   [Check a weekend or series](./programs.md#check-a-weekend-or-series).
 - **Calling cards**: see [Print calling cards](./sharing.md#print-calling-cards).
-- **Device Sync**: see [Device Sync](./device-sync.md).
 
 **Developer options** sits at the end of the same page, with **Reset database**.
+
+[Device Sync](./device-sync.md) is experimental too, but has a section of its
+own: turn it on under **Settings ▸ Device Sync**.
 
 ### How do I change the role names (Larks/Robins, Leads/Follows, and so on)?
 
@@ -167,7 +169,8 @@ input.
 ### How do I share a single dance or a program?
 
 Open the dance or program and use its share/export options — you can share as
-text or export a PDF. A program also offers **Share program and dances**, which
+text or export a PDF. A program also offers **Share program and dances**
+(**Save program file…** on Linux), which
 bundles the set list together with every dance it uses into one file — dances and
 all, not just a list of titles. On a Mac, iPhone, iPad, Android device, or a Windows
 computer where the app was installed with the installer, the recipient can
@@ -192,19 +195,20 @@ text, or the headings of every guide (see
 
 ### How do I get updates?
 
-If you installed from an app store (the App Store or TestFlight on iOS, or Google
+If you installed from an app store (TestFlight on iPhone and iPad, or Google
 Play on Android), the store updates the app for you and the app never offers an
 update. (With **Check automatically** on, it still warns you if your version is
 reaching its end of support.)
 
 Otherwise the app can check for a newer version itself. Open **Settings ▸
-Updates** and choose **Check for updates** any time. On desktop it can download
-and install the update for you, except on a portable copy (the Windows zip or the
-Linux tar.gz), where it sends you to the release to download the new archive. On
-an Android phone or tablet installed from the Releases page, it links you to the
-download. The app only checks on its own if you turn on **Check automatically**.
-Checks look for stable releases; turn on the **Beta channel** switch if you also
-want to try betas. See [Settings](./settings.md#updates).
+Updates** and choose **Check for updates** any time. On a computer it can
+download and check the update, then hand it to you to finish installing, except
+on a portable copy (the Windows zip or the Linux tar.gz), where it sends you to
+the release to download the new archive. On an Android phone or tablet installed
+from the Releases page, it links you to the download. The app only checks on its
+own if you turn on **Check automatically**. Checks look for stable releases;
+turn on the **Beta channel** switch if you also want to try betas. See
+[Settings](./settings.md#updates).
 
 ## Troubleshooting
 

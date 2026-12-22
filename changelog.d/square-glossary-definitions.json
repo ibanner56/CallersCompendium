@@ -1,0 +1,14 @@
+{
+  "id": "square-glossary-definitions",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "The Glossary now has a definition and a description for every square call. Each describes the call as traditional squares dance it."
+    ]
+  },
+  "core": {
+    "added": [
+      "Add `squareFigureDefinitions`, the shipped glossary text for every call and alias of the square taxonomy, and `shippedFigureDefinitionsFor`, which gives a dance form's own shipped definitions."
+    ]
+  }
+}

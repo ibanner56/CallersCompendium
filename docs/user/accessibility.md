@@ -266,8 +266,8 @@ follows the card's text size, so A− and A+ change both.
 
 **Reordering without dragging.** Program slots and figures also offer **move-up**
 and **move-down** actions, and figures additionally offer cut and paste, so you
-never *need* to drag them. The settings lists you can reorder — matrix columns,
-difficulty levels and custom-field choices — have the same **Move up** and
+never *need* to drag them. The settings lists you can reorder, such as matrix columns,
+difficulty levels and program templates, have the same **Move up** and
 **Move down** buttons beside each item, as well as drag handles. After you use
 one, a screen reader says where the item now is, such as "Intermediate moved to
 position 2 of 5".
@@ -298,7 +298,9 @@ others open their list. The exceptions are the dance editor's level, date
 as who swings, or which hand) wherever you set them: the dance editor,
 defaults in **Settings**, and the **Glossary**. On a phone or tablet these
 never bring up the keyboard, however long the list; you scroll it and choose.
-On a computer you can still type to narrow them.
+On a computer you can still type to narrow them. A few long lists only scroll on
+every device: a dance's **Formation**, the dialect editor's **Add a dancer
+term…**, and a figure's details in the **Collection**'s **Advanced** panel.
 
 **Always know where you are.** As you move through controls with the keyboard,
 the one with focus gets a solid outline drawn just outside it — in the theme's

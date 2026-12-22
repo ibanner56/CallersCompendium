@@ -1,0 +1,9 @@
+{
+  "id": "user-guide-corrections-after-1-0",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "The guides inside the app match the app more closely. You'll find corrected steps for adding figures one after another, choosing Review import for your own spreadsheet or text file, turning on Device Sync, and updating on a computer, and a clear note that a program file you share carries your Arrive by time."
+    ]
+  }
+}

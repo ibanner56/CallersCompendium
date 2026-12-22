@@ -8,10 +8,7 @@
   },
   "core": {
     "added": [
-      "Add `ecdFigureDefinitions`, a shipped definition and description for every English figure and alias, and `shippedFigureDefinitions(DanceForm)`, the definitions a form ships (none for squares)."
-    ],
-    "changed": [
-      "`figureGlossaryEntries` without `definitions` now uses the definitions of the taxonomy's own form, where it used contra's for every taxonomy."
+      "Add `ecdFigureDefinitions`, the shipped glossary text for every English figure and alias; `shippedFigureDefinitionsFor` gives it for `DanceForm.ecd`."
     ]
   }
 }

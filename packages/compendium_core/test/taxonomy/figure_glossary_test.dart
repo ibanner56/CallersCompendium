@@ -50,38 +50,66 @@ void main() {
     });
   });
 
-  test('a taxonomy takes the shipped definitions of its own form', () {
-    expect(shippedFigureDefinitions(DanceForm.contra), contraFigureDefinitions);
-    expect(shippedFigureDefinitions(DanceForm.ecd), ecdFigureDefinitions);
-    // Squares ship none yet, so a square call says it has no definition.
-    expect(shippedFigureDefinitions(DanceForm.square), isEmpty);
-    final english = figureGlossaryEntries(ecdTaxonomy);
+  // Every form whose figures ship definitions: its taxonomy, its map, the
+  // source file the map is written in, and the words that file may use
+  // because they are a figure's own name, not a dancer's ("mad robin",
+  // CALLERLAB's title for the square call lead, and the English figure lead,
+  // whose text cannot avoid its verb).
+  final shipped = [
+    (
+      name: 'contraFigureDefinitions',
+      taxonomy: contraTaxonomy,
+      definitions: contraFigureDefinitions,
+      source: 'contra_figure_definitions.dart',
+      ownNames: RegExp('mad robin'),
+    ),
+    (
+      name: 'squareFigureDefinitions',
+      taxonomy: squareTaxonomy,
+      definitions: squareFigureDefinitions,
+      source: 'square_figure_definitions.dart',
+      ownNames: RegExp(r'\blead (right|left)\b'),
+    ),
+    (
+      name: 'ecdFigureDefinitions',
+      taxonomy: ecdTaxonomy,
+      definitions: ecdFigureDefinitions,
+      source: 'ecd_figure_definitions.dart',
+      ownNames: RegExp(r'\b(leads?|leading|led)\b|mad robin'),
+    ),
+  ];
+
+  test('shippedFigureDefinitionsFor gives each form its own definitions', () {
     expect(
-      english.singleWhere((e) => e.id == 'ecd_siding').definition,
-      ecdFigureDefinitions['ecd_siding'],
-    );
-    // An alias has its own entry, not its target's.
-    expect(
-      english.singleWhere((e) => e.id == 'ecd_swat_the_flea').definition,
-      ecdFigureDefinitions['ecd_swat_the_flea'],
+      shippedFigureDefinitionsFor(DanceForm.contra),
+      same(contraFigureDefinitions),
     );
     expect(
-      figureGlossaryEntries(
-        contraTaxonomy,
-      ).singleWhere((e) => e.id == 'swing').definition,
-      contraFigureDefinitions['swing'],
+      shippedFigureDefinitionsFor(DanceForm.square),
+      same(squareFigureDefinitions),
     );
+    expect(
+      shippedFigureDefinitionsFor(DanceForm.ecd),
+      same(ecdFigureDefinitions),
+    );
+    for (final form in DanceForm.values) {
+      final own = shippedTaxonomies.ownTaxonomy(form);
+      final ids = {...?own?.moves.keys, ...?own?.aliases.keys};
+      expect(
+        ids,
+        containsAll(shippedFigureDefinitionsFor(form).keys),
+        reason: '${form.name} is given another form\'s definitions',
+      );
+    }
   });
 
-  for (final shipped in _shippedDefinitions) {
-    final taxonomy = shipped.taxonomy;
-    final definitions = shipped.definitions;
-
-    group('${shipped.name} figure definitions', () {
-      final ids = {...taxonomy.moves.keys, ...taxonomy.aliases.keys}
+  for (final form in shipped) {
+    final definitions = form.definitions;
+    group(form.name, () {
+      final ids = {...form.taxonomy.moves.keys, ...form.taxonomy.aliases.keys}
         ..remove(customMoveId);
 
-      test('define only figures the glossary lists', () {
+      test('defines only figures the glossary lists', () {
         for (final id in definitions.keys) {
           expect(ids, contains(id), reason: '"$id" is not a glossary figure');
         }
@@ -89,7 +117,7 @@ void main() {
 
       // Every listed figure ships a definition, so a figure added to the
       // taxonomy has to arrive with one.
-      test('define every figure the glossary lists', () {
+      test('defines every figure the glossary lists', () {
         expect(ids, isNotEmpty);
         for (final id in ids) {
           expect(
@@ -100,7 +128,7 @@ void main() {
         }
       });
 
-      test('keep a definition to one short sentence', () {
+      test('keeps a definition to one short sentence', () {
         for (final MapEntry(key: id, value: def) in definitions.entries) {
           final words = def.definition.trim().split(RegExp(r'\s+')).length;
           expect(words, lessThanOrEqualTo(25), reason: '"$id": $words words');
@@ -115,7 +143,7 @@ void main() {
       // Shipped text is rendered through the user's dialect, so it must carry
       // the canonical role tokens rather than any dialect's role words, and
       // must not use a term the app flags as discouraged.
-      test('use role tokens, never role words or discouraged terms', () {
+      test('uses role tokens, never role words or discouraged terms', () {
         for (final MapEntry(key: id, value: def) in definitions.entries) {
           for (final text in [def.definition, def.description]) {
             expect(text.trim(), isNotEmpty, reason: '"$id" has empty text');
@@ -132,7 +160,7 @@ void main() {
       // under every shipped dialect that names roles, no role token survives
       // rendering (a misspelt token such as "role 2s" would).
       test('every role token translates at display time', () {
-        final renderer = FigureRenderer(taxonomy);
+        final renderer = FigureRenderer(form.taxonomy);
         for (final dialect in Dialect.presets.where(
           (d) => d.roles.isNotEmpty,
         )) {
@@ -151,23 +179,22 @@ void main() {
         }
       });
 
-      // Stricter than the role-word check above, and over the whole source
-      // file, comments included: the shipped text is written for the
-      // canonical dialect, so no dialect's role words (not even "follow" as
-      // a verb, which a Leads/Follows reader would trip on), no discouraged
+      // Stricter than the check above, and over the whole source file,
+      // comments included: the shipped text is written for the canonical
+      // dialect, so no dialect's role words (not even "lead"/"follow" as
+      // verbs, which a Leads/Follows reader would trip on), no discouraged
       // term and no gendered word appear anywhere in it. A figure's own name
-      // ("mad robin") is allowed. Contra's file keeps "lead" out too;
-      // English dancing has a figure of that name, so its file may use the
-      // word for the figure and the action, but still not "leader".
+      // ("mad robin", CALLERLAB's title for the square call lead, the English
+      // figure lead) is allowed.
       test('the source names no role word, even in comments', () async {
         final root = await packageRootPath();
         final source = File(
-          p.join(root, 'lib', 'src', 'taxonomy', shipped.sourceFile),
-        ).readAsStringSync().toLowerCase().replaceAll('mad robin', ' ');
+          p.join(root, 'lib', 'src', 'taxonomy', form.source),
+        ).readAsStringSync().toLowerCase().replaceAll(form.ownNames, ' ');
+        expect(source, contains(form.name.toLowerCase()));
         final banned = RegExp(
           r"\b(gents?|gentlemen|gentlespoons?|ladies|lady|ladles?|men|women|"
-          r"man|woman|male|female|larks?|robins?|ravens?|"
-          "${shipped.hasLeadFigure ? '' : 'leads?|leading|led|'}"
+          r"man|woman|male|female|larks?|robins?|ravens?|leads?|leading|led|"
           r"leaders?|follows?|following|followed|followers?|gypsy|gyre)\b",
         );
         expect([
@@ -206,35 +233,6 @@ void main() {
   });
 }
 
-/// Each form's shipped definitions, with the taxonomy they describe and the
-/// file under `lib/src/taxonomy/` that holds them. A form that gains
-/// definitions is added here, and is then held to every rule above.
-final _shippedDefinitions =
-    <
-      ({
-        String name,
-        Taxonomy taxonomy,
-        Map<String, FigureDefinition> definitions,
-        String sourceFile,
-        bool hasLeadFigure,
-      })
-    >[
-      (
-        name: 'contra',
-        taxonomy: contraTaxonomy,
-        definitions: contraFigureDefinitions,
-        sourceFile: 'contra_figure_definitions.dart',
-        hasLeadFigure: false,
-      ),
-      (
-        name: 'English',
-        taxonomy: ecdTaxonomy,
-        definitions: ecdFigureDefinitions,
-        sourceFile: 'ecd_figure_definitions.dart',
-        hasLeadFigure: true,
-      ),
-    ];
-
 /// Words in [text] that are a dialect's role word or a discouraged term,
 /// lowercased and stripped of a possessive ending.
 ///
@@ -252,12 +250,8 @@ List<String> offendingWords(String text) {
   // A role word inside a figure's own name ("mad robin") names the figure,
   // not a dancer. Longest names first, so a long name is removed whole.
   final figureNames = [
-    for (final shipped in _shippedDefinitions) ...[
-      for (final m in shipped.taxonomy.moves.values)
-        m.displayName.toLowerCase(),
-      for (final a in shipped.taxonomy.aliases.values)
-        a.displayName.toLowerCase(),
-    ],
+    for (final m in contraTaxonomy.moves.values) m.displayName.toLowerCase(),
+    for (final a in contraTaxonomy.aliases.values) a.displayName.toLowerCase(),
   ]..sort((a, b) => b.length.compareTo(a.length));
   var prose = text.toLowerCase();
   for (final name in figureNames) {

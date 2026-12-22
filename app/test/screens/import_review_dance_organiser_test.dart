@@ -158,7 +158,7 @@ void main() {
     ],
     'nl': [
       'Er zijn aanvankelijk geen dansen geselecteerd.',
-      'Evenementen zijn geselecteerd als ze aanwezig zijn; vink ze uit als je ze al eerder hebt geïmporteerd.',
+      'Events zijn geselecteerd als ze aanwezig zijn; vink ze uit als je ze al eerder hebt geïmporteerd.',
     ],
     'ja': ['最初はダンスは選択されていません。', 'イベントがある場合は選択されています。以前に取り込んだ場合は、チェックを外してください。'],
   };

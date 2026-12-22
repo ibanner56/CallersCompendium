@@ -50,9 +50,9 @@ starts on **The Caller's Box**. Choose another source from the list:
 **a list of titles**, **ContraDB**, **a Caller's Compendium JSON file**,
 **a Caller's Companion .USR file**, **a Dance Organiser database**, **Your own
 spreadsheet (CSV)**, **Your own text or Markdown file** or **Published
-collections**. If you paste a link the
-app recognizes, or choose a file of a kind it recognizes, it switches the
-source for you.
+collections**. If you paste a link the app recognizes before you have chosen a
+source, or choose a file of a kind it recognizes, it switches the source for
+you.
 
 ## What every import promises
 
@@ -155,8 +155,9 @@ it directly:
 2. Under **Source**, choose **The Caller's Box** or **ContraDB**.
 3. In **Dance URL or id**, paste the dance's web address (for The Caller's Box,
    a `dance.php?id=…` link; for ContraDB, a `…/dances/N` link) or type its ID
-   number, such as `1`. Then choose **Fetch**. If you paste an address the app
-   recognizes, it selects the matching source for you.
+   number, such as `1`. Then choose **Fetch**. If you skipped step 2, pasting an
+   address the app recognizes selects the matching source for you; a source you
+   chose yourself is kept.
 4. Review the dance and commit it, as described in
    [Review before anything changes](#review-before-anything-changes).
 
@@ -215,7 +216,7 @@ When you give the app a web address to fetch:
   `http`.
 - **It must be a real place on the internet.** An address that points back at
   your own machine or your local network is turned away with *That URL points
-  to a network location that cannot be imported from.*
+  to a network location the app can't import from.*
 - **It must belong to the source you chose.** A Caller's Box import accepts
   links from `ibiblio.org` or `www.ibiblio.org` under that site's
   `/contradance/thecallersbox/` path; an `ibiblio.org` link outside that
@@ -294,9 +295,9 @@ A few things to know:
 
 A published collection is a curated set of dances delivered through the
 Compendium Analect catalog. Each one is signed, and the app checks it before
-offering it for import. The app records the collection's name and version on
-each dance, so you can always see where it came from. It is a quick way to
-start a collection.
+offering it for import. Each dance's page then says it came **via Published
+collections**, with its license if it has one. It is a quick way to start a
+collection.
 
 1. Open the catalog in one of these ways:
    - Open **Import dances** and, under **Source**, choose **Published
@@ -433,11 +434,11 @@ If your camera app shows the link but won't open it, copy the link, open
 text field (then choose **Review import**). That works on a computer too, if
 someone sends you the link as text. The link is read on your device; nothing
 is fetched. A scanned code corrects its own small errors, but a pasted link
-can't. A link the app makes now carries a check, so if a character of it was
+can't. A link the app makes carries a check, so if a character of it was
 changed on the way it's almost always refused as damaged. A link made by
-Caller's Compendium 0.11 has no such check: a changed character usually gets
-it refused, but sometimes opens it as a slightly different dance. Either way,
-look over the review before you import it.
+Caller's Compendium 0.11.0 or 0.11.1 has no such check: a changed character
+usually gets it refused, but sometimes opens it as a slightly different dance.
+Either way, look over the review before you import it.
 
 If the app can't read a code, it says why and nothing is imported: a code made
 by a **newer version** of Caller's Compendium asks you to update the app, and a
@@ -554,7 +555,7 @@ column of figures, some notes — you can bring them in without retyping them.
 2. Open **Import dances** (see [Where to find Import](#where-to-find-import))
    and, under **Source**, choose **Your own spreadsheet (CSV)**. Choosing a
    `.csv` file from another source switches to it for you.
-3. Choose the file with **Choose a CSV file…**, then **Continue**.
+3. Choose the file with **Choose a CSV file…**, then **Review import**.
 4. **Map the columns.** The app shows each column with its first few values.
    They come from anywhere in the file, so a column that's only filled in
    further down still shows an example; a column with nothing in it shows
@@ -739,7 +740,8 @@ Watch the chain at the top.
 2. Open **Import dances** and, under **Source**, choose **Your own text or
    Markdown file**. Choosing a `.txt` or `.md` file from another source
    switches to it for you.
-3. Choose the file with **Choose a text or Markdown file…**, then **Continue**.
+3. Choose the file with **Choose a text or Markdown file…**, then **Review
+   import**.
 4. **Map labels.** If your file has headings, **Each dance starts at** shows
    where the app found each dance: at a heading level (**A # heading**,
    **A ## heading**, …) or at **A title after a blank line**. If the dances
@@ -1359,7 +1361,9 @@ whichever source you pick:
    the **Import** button added.
 
 Want to look at one dance properly before the rest? **Import and edit** on its
-row imports that one dance straight away and opens it in the editor. If the row
+row imports that one dance straight away and opens it in the editor. Not
+every row has the button (a shared program's rows don't, for example), and it
+waits while a row is set to **Skip**. If the row
 is set to re-import or replace, it updates the matching dance as that choice
 would, and asks you first. The row then shows **Imported**. A dance brought in
 this way stays even if you leave the review, and the summary's **Undo** doesn't
@@ -1441,14 +1445,14 @@ watches for matches:
 - **Same name, different choreography.** When the title and author match
   confidently but the *figures* differ, the app shows a **Variation of "…"?**
   block that shows exactly which lines changed. It offers **Import as a
-  variation of "…"**, which keeps it as its own dance (tick **Also link back to
-  "…" as a related dance** to link the two), or **Same dance — replace**. Two dances that
-  differ only in timing or in which figure carries the progression count as the
-  same dance and never raise the prompt. Nor do figure notes: a line the
-  incoming dance adds offers **Show note** when its figure has a note, so you
-  can read it before you choose. A hey line names its second pair when the
-  hey states one (*"… - then partners pass left"*), so a change of who passes
-  second shows.
+  variation of "…"**, which keeps it as its own dance (leave **Also link back
+  to "…" as a related dance** checked to link the two), or **Same dance —
+  replace**. Two dances that differ only in timing or in which figure carries
+  the progression count as the same dance and never raise the prompt. Nor do
+  figure notes: a line the incoming dance adds offers **Show note** when its
+  figure has a note, so you can read it before you choose. A hey line names its
+  second pair when the hey states one (*"… - then partners pass left"*), so a
+  change of who passes second shows.
 
   You may have **several dances with the same title**, such as two editions of
   one dance. Each choice then also shows what tells them apart: the credit, how
@@ -1632,11 +1636,11 @@ app matches each dance to your collection, or imports it for you, as it reads
 the list. These live in the **Import program** menu on the **Programs** screen,
 because they build a program rather than only adding dances:
 
-- **From a list of titles** you already have written down: see
+- **From title list**, for a list you already have written down: see
   [Build from a list of titles](./programs.md#build-from-a-list-of-titles).
-- **From a ContraDB event**, by pasting its link or searching for it by name:
+- **From ContraDB**, for an event, by pasting its link or searching for it by name:
   see [Import a program from ContraDB](./programs.md#import-a-program-from-contradb).
-- **From your online calendar**, turning your bookings into draft programs:
+- **From calendar**, turning your online calendar's bookings into draft programs:
   see [Import programs from your calendar](./programs.md#import-programs-from-your-calendar).
 
 A program someone shares with you as a file comes in through **Import dances**
