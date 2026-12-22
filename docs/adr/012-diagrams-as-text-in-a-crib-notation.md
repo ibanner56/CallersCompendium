@@ -1,9 +1,10 @@
 # ADR-012: Diagrams on a dance, kept as text in a crib notation
 
 - **Status**: Proposed (22 December 2026). No implementation exists. The
-  maintainer set the direction (§2); everything else, including the syntax
-  in §4 and the storage in §5, is the author's proposal, and §9 lists what
-  the maintainer has to answer before any of it is built.
+  maintainer set the direction (§2) and, the same day, answered questions 1
+  to 5 of §9, which settle the scope of the first change and the storage,
+  and set the direction for the notation outside the app. The syntax in §4 is still the author's strawman, and the
+  notation's name (question 6) is open.
 - **Roadmap item**: none yet.
 - **Deciders**: @ibanner56
 - **Relates to**:
@@ -19,7 +20,8 @@
 Each decision says who made it:
 
 - **The maintainer decided** marks a direction the maintainer gave on
-  22 December 2026, in the discussion that commissioned this record.
+  22 December 2026, in the discussion that commissioned this record or in
+  answer to the questions in §9.
 - **Author's call** marks a choice the author of this record made, with the
   alternative it rejected. The maintainer reviews these in the pull request.
 - **Not established** marks something this record depends on and the author
@@ -143,7 +145,8 @@ Each is quoted from the maintainer's messages of 22 December 2026.
   when asked whether the app should also generate this text from
   structured figures.
 
-Everything below is the author's proposal for carrying those out.
+Everything below is the author's proposal for carrying those out, except
+where it cites one of the maintainer's answers in §9.
 
 ## 3. Decision
 
@@ -160,8 +163,8 @@ maintainer's reading: "Position diagrams are notes or attachments. An
 importer may skip the graphics themselves". ADR-009 D1 says an ECDDB record
 "must come into Compendium without loss" and that no import may lose
 information. Under this record a text diagram is kept, in its place. An
-embedded image still has nowhere to go. What an importer does with one is
-question 5 in §9.
+embedded image still has nowhere to go. *The maintainer decided* (question
+5 in §9) that an importer skips it and records an import gap on the dance.
 
 ### 3.2 Two places (M3)
 
@@ -191,7 +194,8 @@ would refuse the diagrams callers already have.
 
 ### 3.4 Display in two stages
 
-*Author's call.*
+*The maintainer decided* the order (question 1 in §9). The details are the
+author's calls.
 
 1. **Monospace text.** Shown as written, without wrapping, scrolling
    sideways when it is wider than the screen, at the user's text size.
@@ -200,7 +204,7 @@ would refuse the diagrams callers already have.
    boxes, dividers and symbols. Where a strain does not parse, that
    strain's lines fall back to stage 1, comments included.
 
-Stage 2 is a later decision and is not committed to here.
+Stage 2 is left to a later record and is not committed to here.
 
 **Screen readers.** A screen reader reads the characters. For a crib of
 abbreviations that is usable; for a picture it is not a description. A
@@ -241,12 +245,12 @@ choreography; the diagram text is a view the caller may then edit by hand.
 The app does not parse a diagram back into figures and does not keep the
 two in step. Rejected: reading the notation as an import format for
 figures, which would make it a second figure grammar beside ADR-006's.
-Whether the app should say that figures changed after the text was
-generated is question 4 in §9.
+*The maintainer decided* (question 4 in §9) that the app does not say when
+figures changed after the text was generated.
 
 Generation writes abbreviations into callers' libraries, so it fixes the
-syntax it uses. The author recommends shipping it after the consultation
-in question 3, not with the first change (question 1).
+syntax it uses. *The maintainer decided* (questions 1 and 3 in §9) that it
+ships after the consultation on the notation, not with the first change.
 
 ### 3.6 Import
 
@@ -265,7 +269,8 @@ in question 3, not with the first change (question 1).
 Every choice in this section is the author's, made to show that the shape
 works. The working name is "crib text". None of it is settled. It applies
 to a dance's diagram text; a diagram line is a picture and is not parsed
-(§3.2).
+(§3.2). If the notation gets a repository of its own (§4.1), the definition
+there replaces this section.
 
 ```text
 %crib-0.1
@@ -338,10 +343,35 @@ Not designed here:
   boundaries are what ADR-008 calls animation and leaves to a
   visualization plugin.
 
-## 5. Storage, sync and privacy (author's proposal)
+### 4.1 Where the notation lives
 
-These are persisted formats, so none of this is built until the maintainer
-answers question 2 in §9, which covers both subsections.
+*The maintainer decided* (question 3 in §9) that the notation likely gets a
+repository separate from this project. It defines the markup language and
+offers compilers in several common languages, Dart among them, that people
+can copy into their own projects.
+
+What follows from that is the author's proposal:
+
+- **Its own licence.** This project is AGPL-3.0-only, so a compiler copied
+  from here would bring those terms with it. For people to copy one freely,
+  the new repository needs a permissive licence, and its Dart compiler is
+  written there and copied into this app, not the other way round. Which
+  licence is the maintainer's choice, made when the repository is created.
+- **One set of examples for every compiler.** The repository holds sample
+  texts with their expected parse, and each compiler is tested against
+  them. Without that, compilers in several languages drift apart.
+- **Specification first.** The consultation needs a draft to react to, so
+  the text of the specification comes before any compiler.
+
+The first change (§9, question 1) needs none of this: it stores and shows
+text and parses nothing.
+
+## 5. Storage, sync and privacy
+
+*The maintainer decided* (question 2 in §9) the shape of both: a new text
+column and top-level key for a dance's diagram text, and a reserved
+structural move with no beats for a diagram line. The limits, the treatment
+of duplicates and the other details are the author's calls.
 
 ### 5.1 A dance's diagram text
 
@@ -367,11 +397,11 @@ and the share file.
 
 ### 5.2 A diagram line
 
-*Author's call:* a diagram line is an entry in `figures` with a reserved
-structural move, as `meanwhile`, `modifier` and `sequence` are, written
-with `beats: 0` and its text in `params`. It then keeps its place through
-every edit to the sequence with no bookkeeping. No key is added to a
-figure and no schema version changes.
+A diagram line is an entry in `figures` with a reserved structural move, as
+`meanwhile`, `modifier` and `sequence` are, written with `beats: 0` and its
+text in `params`. It then keeps its place through every edit to the sequence
+with no bookkeeping. No key is added to a figure and no schema version
+changes.
 
 **What a build without this feature does with it.** The author read these
 paths in the current code and did not run an older build. The handling of
@@ -392,7 +422,10 @@ v0.1.0-beta.2:
   or deleted (`app/lib/src/widgets/figure_list_editor.dart`).
 
 So on an older build the line survives, in place, and reads as the one
-word of its move id with no picture. The author proposes accepting that.
+word of its move id with no picture. The maintainer accepted that
+(question 2 in §9). The move id is permanent once written, so it is a plain
+word, `diagram`, and does not depend on the notation's name (author's
+call).
 
 A diagram line belongs to a dance's sequence only. A compound figure or a
 shorthand may not hold one: both validate their figures, and a build
@@ -458,8 +491,10 @@ Rejected:
 - The diagram text of a dance can disagree with its figures (§3.5), and
   generated wording stays in the dialect it was generated in (§3.2).
 - A notation is only useful to others if it is specified outside this
-  repository and has a free renderer. Neither exists. Until then this is
-  an app feature with an aspiration (question 3 in §9).
+  repository and has compilers they can use. Both are planned (§4.1) and
+  neither exists. Until then this is an app feature with an aspiration.
+- Generation waits on that work and on other people's replies. The first
+  change does not.
 - Crib abbreviations are a convention dancers have to learn. The quoted
   fallback keeps a generated crib readable to those who have not.
 - Monospace text does not reflow. At large text sizes a wide picture
@@ -476,26 +511,19 @@ Rejected:
   pictures.
 - Callers ask for images often enough to pay for a binary record kind.
 
-## 9. Questions for the maintainer
+## 9. Questions, and the maintainer's answers
 
-1. **Scope of the first change.** Ship both storage places and monospace
-   display first, generation after question 3's consultation, and leave
-   the drawn crib to a later record? The author recommends yes.
-2. **Storage.** A new text column and top-level key for a dance's diagram
-   text (§5.1), and a reserved structural move with no beats for a diagram
-   line, accepting that a build without the feature shows it as one word
-   (§5.2)? The author recommends yes to both.
-3. **The notation outside the app.** Publish the specification and a
-   reference renderer separately, and consult George Williams and the Take
-   a Dance team before generation ships? The author recommends yes;
-   whether and when to contact them is the maintainer's to decide.
-4. **Generated text going stale.** Should the app note that a dance's
-   figures changed after its diagram text was generated? That needs one
-   more stored value. The author recommends no for the first change.
-5. **An embedded image on import.** ADR-009 D1 allows no import loss, and
-   this record has nowhere to keep an image (§3.1). Skip it and record an
-   import gap on the dance, or hold the import design until images have a
-   home? The author recommends the recorded gap, and amending ADR-006's
-   reading of position diagrams to match when this is implemented.
-6. **The name.** "Crib text" is a working name. Scottish dancers also use
-   "crib" for written instructions in words.
+The maintainer answered questions 1 to 5 on 22 December 2026.
+
+| Question | Answer |
+| --- | --- |
+| 1. **Scope of the first change.** Ship both storage places and monospace display first, generation after question 3's consultation, and leave the drawn crib to a later record? | Yes. |
+| 2. **Storage.** A new text column and top-level key for a dance's diagram text (§5.1), and a reserved structural move with no beats for a diagram line, accepting that a build without the feature shows it as one word (§5.2)? | Yes. |
+| 3. **The notation outside the app.** Publish the specification and a reference renderer separately, and consult George Williams and the Take a Dance team before generation ships? | Yes: "we'll likely want this in a repo separate from this project, defining the markup language and offering compilers in several common languages" (and Dart) "that folks can copy from in their own projects." See §4.1. |
+| 4. **Generated text going stale.** Should the app note that a dance's figures changed after its diagram text was generated? | No. |
+| 5. **An embedded image on import.** Skip it and record an import gap on the dance (§3.1)? | Yes. ADR-006's reading of position diagrams is amended to match when this is implemented. |
+| 6. **The name.** "Crib text" is a working name. Scottish dancers also use "crib" for written instructions in words. | Open. |
+
+**What the name holds up.** Only the separate repository and generation,
+which writes the name into the version line. The first change uses the word
+"diagram" throughout and can ship without it.
