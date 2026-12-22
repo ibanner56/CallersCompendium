@@ -698,8 +698,8 @@ alternate of a neighboring dance counts, since you might call any of them.
 What to expect:
 
 - The picker always opens in your usual order. Suggested lasts until you choose
-  another sort or close the picker, and re-orders as you search, add dances or
-  change where the dance will go.
+  another sort, open a saved search or close the picker, and re-orders as you
+  search, add dances or change where the dance will go.
 - On a large collection, ordering takes a moment. Meanwhile the list shows in
   its plain order with a spinner by the count, and you can add dances as usual.
 - Suggestions don't cover English dances. They are listed after the ordered
