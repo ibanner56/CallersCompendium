@@ -15514,41 +15514,53 @@
   "@figureParamHeyShoulderToStart": {
     "description": "Label of a hey's shoulder parameter in the figure editor and search: the shoulder of the hey's first pass (#3120). Lower case, as the other parameter labels are."
   },
-  "figureParamHeyStartsInCenter": "starts in the center",
-  "@figureParamHeyStartsInCenter": {
-    "description": "Label of a contra hey's first-pass parameter: which dancers start the hey in the center (#3120). Lower case, as the other parameter labels are."
+  "figureParamHeyFirstPass": "first pass",
+  "@figureParamHeyFirstPass": {
+    "description": "Label of the parameter naming the dancers who pass first in a contra hey or a circular hey (#3199): the first time dancers pass each other, wherever on the floor that is. Lower case, as the other parameter labels are."
   },
-  "figureParamHeyStartsOnEnds": "starts on the ends",
-  "@figureParamHeyStartsOnEnds": {
-    "description": "Label of a contra hey's second-pass parameter: which dancers start the hey on the ends (#3120). Lower case."
+  "figureParamHeySecondPass": "second pass",
+  "@figureParamHeySecondPass": {
+    "description": "Label of the parameter naming the dancers who pass second in a contra hey or a circular hey (#3199). Lower case."
   },
   "figureParamHeyUntilMeeting": "until meeting",
   "@figureParamHeyUntilMeeting": {
     "description": "Label of a contra hey's meeting parameter: the dancers who, on meeting, end a partial hey (#3120). Lower case."
   },
-  "figureParamHeyRicochetStartersFirst": "starters ricochet, 1st time",
-  "@figureParamHeyRicochetStartersFirst": {
-    "description": "Label of a contra hey switch: the dancers who start in the center ricochet the first time they meet there (#3120). Lower case."
+  "figureParamHeyRicochetFirstTime": "{dancers} ricochet, 1st time",
+  "@figureParamHeyRicochetFirstTime": {
+    "description": "Label of a contra hey switch: these dancers ricochet (push off and go back) the first time they meet. {dancers} is the group as the figure's line names it, in the caller's own words, such as \"robins\", \"ones\" or \"others\", so word it to fit any plural group (#3199). Lower case.",
+    "placeholders": {
+      "dancers": {
+        "type": "String",
+        "example": "robins"
+      }
+    }
   },
-  "figureParamHeyRicochetOthersFirst": "others ricochet, 1st time",
-  "@figureParamHeyRicochetOthersFirst": {
-    "description": "Label of a contra hey switch: the other dancers (not those who start in the center) ricochet the first time (#3120). Lower case."
+  "figureParamHeyRicochetSecondTime": "{dancers} ricochet, 2nd time",
+  "@figureParamHeyRicochetSecondTime": {
+    "description": "Label of a contra hey switch: these dancers ricochet the second time they meet. {dancers} is as in figureParamHeyRicochetFirstTime (#3199). Lower case.",
+    "placeholders": {
+      "dancers": {
+        "type": "String",
+        "example": "robins"
+      }
+    }
   },
-  "figureParamHeyRicochetStartersSecond": "starters ricochet, 2nd time",
-  "@figureParamHeyRicochetStartersSecond": {
-    "description": "Label of a contra hey switch: the dancers who start in the center ricochet the second time (#3120). Lower case."
+  "figureParamHeyRicochetFirstPairFirstTime": "first pair ricochets, 1st time",
+  "@figureParamHeyRicochetFirstPairFirstTime": {
+    "description": "Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the pair that passes in the center first ricochets the first time its two dancers meet. A pair here is two dancers, such as the two of one role, not a dance's numbered couple (the ones or the twos), so avoid words that would read as 'couple 1'. Lower case."
   },
-  "figureParamHeyRicochetOthersSecond": "others ricochet, 2nd time",
-  "@figureParamHeyRicochetOthersSecond": {
-    "description": "Label of a contra hey switch: the other dancers ricochet the second time (#3120). Lower case."
+  "figureParamHeyRicochetFirstPairSecondTime": "first pair ricochets, 2nd time",
+  "@figureParamHeyRicochetFirstPairSecondTime": {
+    "description": "Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the pair that passes in the center first ricochets the second time its two dancers meet. A pair here is two dancers, such as the two of one role, not a dance's numbered couple (the ones or the twos), so avoid words that would read as 'couple 1'. Lower case."
   },
-  "figureParamHeyPassesFirst": "passes first",
-  "@figureParamHeyPassesFirst": {
-    "description": "Label of a circular hey's parameter: the dancers who pass first (#3120). Lower case."
+  "figureParamHeyRicochetSecondPairFirstTime": "second pair ricochets, 1st time",
+  "@figureParamHeyRicochetSecondPairFirstTime": {
+    "description": "Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the other pair, which passes in the center after it ricochets the first time its two dancers meet. A pair here is two dancers, such as the two of one role, not a dance's numbered couple (the ones or the twos), so avoid words that would read as 'couple 1'. Lower case."
   },
-  "figureParamHeyPassesSecond": "passes second",
-  "@figureParamHeyPassesSecond": {
-    "description": "Label of a circular hey's parameter: the dancers who pass second, by the other shoulder (#3120). Lower case."
+  "figureParamHeyRicochetSecondPairSecondTime": "second pair ricochets, 2nd time",
+  "@figureParamHeyRicochetSecondPairSecondTime": {
+    "description": "Label of a contra hey switch where no figure says which dancers they are, such as a search filter (#3199): the other pair, which passes in the center after it ricochets the second time its two dancers meet. A pair here is two dancers, such as the two of one role, not a dance's numbered couple (the ones or the twos), so avoid words that would read as 'couple 1'. Lower case."
   },
   "figureParamHeyStarts": "starts",
   "@figureParamHeyStarts": {

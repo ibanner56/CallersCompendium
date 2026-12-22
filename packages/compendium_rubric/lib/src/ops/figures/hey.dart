@@ -143,8 +143,8 @@ final class HeyForFour extends Operation {
   /// Not the ends pair. The passes of a hey alternate between the centre and
   /// the sides, and [pass1] takes the first — so the second is danced on the
   /// sides, by a centre dancer and the end dancer standing where that centre
-  /// dancer arrives. Core's `hey` MoveDef comments this parameter as "the ends
-  /// pair", but core's own Caller's Box dialect fills it from the *who* of the
+  /// dancer arrives. Core's `hey` MoveDef commented this parameter as "the ends
+  /// pair" until #3199, but core's own Caller's Box dialect fills it from the *who* of the
   /// second pass code (`callersbox_figure_dialect.dart`, the `position == 2`
   /// branch), and the dialect is what actually populates the records this
   /// compiler reads.
