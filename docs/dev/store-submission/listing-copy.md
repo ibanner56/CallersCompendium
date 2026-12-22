@@ -45,7 +45,7 @@ description below front-loads the important terms naturally.
 ## Full description (both stores)
 
 Apple "Description" and Play "Full description" both allow up to 4000 chars. The
-text below is ~2.5k chars and works verbatim for both. (Apple doesn't render
+text below is just under 3k chars and works verbatim for both. (Apple doesn't render
 Markdown; Play renders minimal formatting — the plain bullets below are fine for
 both.)
 
@@ -109,7 +109,7 @@ YOUR DATA STAYS YOURS
 Accessibility is a first-class goal: large type, high contrast, low-vision fonts,
 and screen-reader support throughout.
 
-Free and open source (AGPL-3.0-only). Source, issues, and the beta program:
+Free and open source (AGPL-3.0-only). Source and issues:
 https://github.com/ibanner56/CallersCompendium
 ```
 
@@ -120,9 +120,9 @@ https://github.com/ibanner56/CallersCompendium
 | Apple App Store | Productivity | Reference |
 | Google Play | Productivity | (Play uses one category; "Tools" is an acceptable alt) |
 
-## "What's new" / release notes (beta)
+## "What's new" / release notes
 
-Reuse per release; keep it tester-focused. Source of truth is
+For a beta build, reuse this per release; keep it tester-focused. Source of truth is
 [`app/CHANGELOG.md`](../../../app/CHANGELOG.md).
 
 ```
@@ -158,7 +158,7 @@ Device Sync and your device's own backup — no account, no telemetry.
   ```
 - **Feedback email:** compendium@contra.dance
 - **Marketing URL:** https://callerscompendium.com/
-- **Privacy Policy URL:** https://ibanner56.github.io/CallersCompendium/privacy/
+- **Privacy Policy URL:** https://callerscompendium.com/privacy/
 - **What to test:** Collection search, building a Program and viewing the matrix,
   Perform mode at a real dance, switching Dialect, and importing from a source.
 
@@ -246,17 +246,57 @@ for a Sync-capable build.
 Answer these truthfully in **both** questionnaires (Apple's own; Google's IARC).
 Expected outcome: **Apple 4+ / Google "Everyone."**
 
+### Apple's questionnaire
+
+Apple replaced its questionnaire in 2025 (App Store Connect → App Information →
+Age Ratings; [definitions](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/)).
+The tiers are now 4+, 9+, 13+, 16+ and 18+. The answers below follow from what
+the app does at v1.0.0, in the order Apple's page lists the questions.
+
+| Section | Question | Answer |
+|---------|----------|--------|
+| In-app controls | Parental Controls | No |
+| In-app controls | Age Assurance | No |
+| Capabilities | Unrestricted Web Access | **No** — the app only fetches specific import URLs the user explicitly provides (or a chosen source's endpoint), over HTTPS, and does not render arbitrary web pages; it is **not** a general web browser. Requests pass an SSRF guard that requires HTTPS and blocks localhost/LAN/reserved addresses. The Caller's Box and ContraDB import sources are further restricted to a fixed host allowlist (`ibiblio.org`/`www.ibiblio.org` under the `/contradance/thecallersbox/` mirror prefix for Caller's Box; `contradb.com`/`www.contradb.com` for ContraDB — #621, #667, #766); the generic Caller's-Compendium-JSON-file import source and the calendar import still accept any public DNS host the user supplies, through the same guard, by design: a user's own self-hosted JSON export, and the user's own calendar's iCal address. Outside that guard: published collections and the update check fetch fixed, signed files from the project's own hosts (`analect.callerscompendium.com`, `callerscompendium.com`), and Device Sync talks only to the sync server the user connects to (the project's default or their own), over HTTPS, or plain HTTP to exactly `localhost`/`127.0.0.1` |
+| Capabilities | User-Generated Content | **No** — Apple means the *broad distribution* of users' content. Sharing here is by file, QR code or print, and a Device Sync store is reachable by whoever has its sync phrase and readable by whoever runs the sync server; there is no public feed or directory |
+| Capabilities | Social Media | No |
+| Capabilities | Social Media Disabled for Users Under 13 | No — there is no social media to disable |
+| Capabilities | Messaging and Chat | No |
+| Capabilities | Shared Location | **No** — the app never reads the device's location. A venue a caller types into a program is an event's address, not a person's location |
+| Capabilities | Advertising | No |
+| Mature themes | Profanity or Crude Humor | None |
+| Mature themes | Horror/Fear Themes | None |
+| Mature themes | Alcohol, Tobacco, or Drug Use or References | None |
+| Mature themes | Dating and Relationships | No |
+| Medical or wellness | Medical or Treatment Information | None |
+| Medical or wellness | Health or Wellness Topics | No |
+| Sexuality or nudity | Mature or Suggestive Themes | None |
+| Sexuality or nudity | Sexual Content or Nudity | None |
+| Sexuality or nudity | Graphic Sexual Content and Nudity | None |
+| Violence | Cartoon or Fantasy Violence | None |
+| Violence | Realistic Violence | None |
+| Violence | Prolonged Graphic or Sadistic Realistic Violence | None |
+| Violence | Guns or Other Weapons | None |
+| Chance-based activities | Gambling | No |
+| Chance-based activities | Simulated Gambling | None |
+| Chance-based activities | Contests | None |
+| Chance-based activities | Loot Boxes | No |
+
+**Shared Location** and **Dating and Relationships** were added on
+2026-11-16. Apple requires both declarations by **2027-01-12**, and with any app
+update before then ([Apple's notice](https://developer.apple.com/news/?id=yxkh08us)).
+
+### Google's IARC questionnaire
+
 | Question theme | Answer |
 |----------------|--------|
-| Violence (cartoon, fantasy, realistic) | None |
-| Sexual content / nudity | None |
+| Violence, horror or fear | None |
+| Sexual content, nudity, mature or suggestive themes | None |
 | Profanity / crude humor | None |
 | Alcohol, tobacco, drugs | None |
 | Gambling / contests | None |
-| Horror / fear themes | None |
-| Mature/suggestive themes | None |
-| **Unrestricted web access / embedded browser** | **No** — the app only fetches specific import URLs the user explicitly provides (or a chosen source's endpoint), over HTTPS, and does not render arbitrary web pages; it is **not** a general web browser. Requests pass an SSRF guard that requires HTTPS and blocks localhost/LAN/reserved addresses. The Caller's Box and ContraDB import sources are further restricted to a fixed host allowlist (`ibiblio.org`/`www.ibiblio.org` under the `/contradance/thecallersbox/` mirror prefix for Caller's Box; `contradb.com`/`www.contradb.com` for ContraDB — #621, #667, #766); the generic Caller's-Compendium-JSON-file import source and the calendar import still accept any public DNS host the user supplies, through the same guard, by design: a user's own self-hosted JSON export, and the user's own calendar's iCal address. Outside that guard: published collections and the update check fetch fixed, signed files from the project's own hosts (`analect.callerscompendium.com`, `callerscompendium.com`), and Device Sync talks only to the sync server the user connects to (the project's default or their own), over HTTPS, or plain HTTP to exactly `localhost`/`127.0.0.1` |
-| User-generated content shared publicly / social features | No — sharing is by file (AirDrop / files), and a Device Sync store is reachable by whoever has its sync phrase and readable by whoever runs the sync server; there is no public feed, directory or messaging |
+| Unrestricted web access / embedded browser | No — as for Apple, above |
+| User-generated content shared publicly / social features | No — as for Apple, above; no messaging |
 | Data collection for ads / tracking | None |
 | Made primarily for children | No — a utility for adult callers |
 
@@ -321,11 +361,26 @@ country and square dance callers.
 |-------|-------|-------------|
 | App icon | 1024×1024 (no alpha) | 512×512 (32-bit PNG) |
 | Feature graphic | — | 1024×500 (required) |
-| Phone screenshots | 6.9" iPhone set | 2–8, 9:16 or 16:9 |
+| Phone screenshots | 6.3" iPhone set (required); 6.9" optional | 2–8, 9:16 or 16:9 |
 | Tablet screenshots | 13" iPad set (required, we support iPad) | 7" + 10" (recommended) |
 | Promo video | Optional (App Preview) | Optional (YouTube URL) |
 | Privacy policy URL | Required | Required |
 | Support / marketing URL | Required / optional | Required / optional |
 
-Screenshot content to capture (both stores): **Perform mode**, **Collection with
-search**, **Programs + matrix**, **Dialect editor**, **Imports review queue**.
+### Screenshot shot list
+
+Both stores and every device use the same eight shots, in this order:
+
+1. **Collection view**
+2. **Dance search** — results for a search, with a filter chip showing
+3. **Dance editor**
+4. **Program view**
+5. **Program editor** (the builder)
+6. **Program matrix**
+7. **Performance mode** — landscape on tablets
+8. **Dialect editor**
+
+Eight is Play's limit per device type, so a new shot has to replace one. Take
+them from the tagged release build being submitted, with the debug banner off,
+fictional programs and venues, no real venue contacts, and only dances we have
+the right to show.
