@@ -4742,7 +4742,6 @@ class FigureRenderer {
     'hey': (r, def, params, dialect, verbose, decimals) {
       final move = r._renderMoveName(def.id, def.displayName, params, dialect);
       final pass1 = params['pass1'];
-      final pass2 = params['pass2'];
       final sfirst = r._subjectToken(pass1, dialect, plural: true);
       final length = params['length'];
       final dir = params['where'];
