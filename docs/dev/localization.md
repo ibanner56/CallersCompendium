@@ -638,6 +638,18 @@ decision sheet, 2026-11-27); Dutch uses **je** (an agent's call, the majority
 voice when a pre-release audit found three strings using *u*); French uses
 *vous* and Danish *du*.
 
+Dutch prose quotes are `“…”` and its apostrophes straight (`programma's`),
+with a straight `"` only where a string shows syntax the user types. That is
+the December 2026 Dutch review's call, an agent's, taken from the majority of
+each in the file before it; the alternative it rejected was the typographic
+`’`. The same review settled *beweging* for a move, *melodie* for a tune,
+*collectie* for the collection and *callerhistorie* for the calling history,
+and recorded them in the glossary. The CSV export's tunes column is still
+headed *Deuntjes*, and the circle formation is still *Cirkel* though the
+community's word is *kring*: the CSV import reads a column or a value by the
+name the language gives it now, so changing either would stop a file exported
+earlier from being read back.
+
 `app/test/l10n/translation_terms_test.dart` holds the translations to those
 choices: no German string may address the user as *Sie*/*Ihr* (a *Sie* that
 opens a sentence and means "they" is listed there, key by key), no Dutch one as

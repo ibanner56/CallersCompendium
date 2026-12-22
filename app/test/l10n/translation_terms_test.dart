@@ -32,6 +32,13 @@ void main() {
     'figureTextSheetCameraOff',
   };
 
+  // A straight " in Dutch prose; [nlTypedSyntax] shows syntax the user types.
+  final nlStraightQuote = RegExp('"');
+  const nlTypedSyntax = {
+    'callingCardIssueMissingText',
+    'callingCardHelpOptionLabel',
+  };
+
   // Locale -> pattern -> the wording that replaces it. Matched,
   // case-sensitively, against every value.
   final retired = <String, Map<RegExp, String>>{
@@ -50,7 +57,18 @@ void main() {
     'nl': {
       RegExp(r'\b[Uu]w?\b'): 'je / jouw',
       // Bellen is to telephone; a caller "callt" a dance.
-      RegExp(r'gebeld|\b[Bb]el(t|len)?\b'): 'callen / gecalld',
+      RegExp(r'[Gg]ebeld|\b[Bb]el(t|len)?\b'): 'callen / gecalld',
+      RegExp(r'[Bb]elgeschiedenis'): 'callerhistorie',
+      // Oproepen is to summon and aanroepen to invoke a function. Unanchored
+      // on purpose: the app has no other use for either word.
+      RegExp(r'[Oo]proep'): 'call / callerhistorie',
+      RegExp(r'[Aa]anroep'): 'call',
+      // Quotations are “…” and apostrophes straight (programma's): the
+      // December 2026 review's call, the majority of each before it.
+      RegExp(r'[„‘’]'): '“…” and a straight apostrophe',
+      // A straight ' that opens or closes a quotation, not one inside a word.
+      RegExp(r"""(^|[\s(])'|'(?=[\s.,;:!?)]|$)"""): '“…”',
+      nlStraightQuote: '“…”',
       RegExp(r'\bgecald\b'): 'gecalld',
       RegExp(r'niet-herkend figuur'): 'niet-herkende figuur',
     },
@@ -147,6 +165,34 @@ void main() {
       ),
       _Term(RegExp(r'custom field'), RegExp(r'eigen veld'), 'aangepast veld'),
       _Term(RegExp(r'\b[Tt]ypes?\b'), RegExp(r'Danssoort'), 'type'),
+      // The English word "move" is "beweging", alone or in a compound.
+      // userFigureEditorParamNames lists reserved names typed in English.
+      _Term(
+        RegExp(r'\b[Mm]oves?\b'),
+        RegExp(r'(?<![Rr]e)[Mm]oves?\b|\b[Mm]ove[a-z]'),
+        'beweging',
+        keys: RegExp(r'^(?!userFigureEditorParamNames$)'),
+      ),
+      _Term(
+        RegExp(r'[Cc]ollections?\b'),
+        RegExp(r'[Vv]erzameling'),
+        'collectie',
+      ),
+      _Term(
+        RegExp(r'[Cc]alling history'),
+        RegExp(r'geschiedenis'),
+        'callerhistorie',
+      ),
+      // A tune is a "melodie" on the Dutch dance pages the review read;
+      // "deuntje" (a ditty) is on none of them. The CSV column keeps the old
+      // header: the import reads a column by the name the language gives it
+      // now, so renaming it would stop earlier exports from mapping.
+      _Term(
+        RegExp(r'\b[Tt]unes?\b'),
+        RegExp(r'[Dd]euntje'),
+        'melodie',
+        keys: RegExp(r'^(?!csvColumnTunes$)'),
+      ),
     ],
     'ja': [
       _Term(slot, RegExp(r'枠'), 'スロット', keys: notWordingSlot),
@@ -169,6 +215,12 @@ void main() {
     'nl': [
       'Auteurs die u bij een dans vermeldt',
       'Vaakst gebeld',
+      'Belgeschiedenis',
+      '1 oproepknop is weggelaten',
+      'Deze aanroep is niet herkend',
+      'Programma’s zoeken',
+      "Kolommen op 'Negeren' worden weggelaten",
+      'Zet "Opnemen bij delen" uit',
       'als hij wordt gecald',
       '1 niet-herkend figuur nu gelezen',
     ],
@@ -193,7 +245,17 @@ void main() {
     ],
     'da': ['Pladser', 'Danseform'],
     'fr': ['Emplacements', '1 étiquette', 'Copier dans vos figures'],
-    'nl': ['Plekken', '{beats} beats te veel', 'Nieuw eigen veld', 'Danssoort'],
+    'nl': [
+      'Plekken',
+      '{beats} beats te veel',
+      'Nieuw eigen veld',
+      'Danssoort',
+      'Herhaalde moves',
+      'standaardmoves',
+      'in je verzameling',
+      'De callinggeschiedenis kon niet worden geladen',
+      'Deuntjes wissen',
+    ],
     'ja': ['枠', 'メモ', '隊形のバランス'],
   };
 
@@ -255,6 +317,11 @@ void main() {
               frSystemSettings.contains(key) &&
               (identical(pattern, frSettingsPath) ||
                   identical(pattern, frDiagnosticsPath))) {
+            return;
+          }
+          if (locale == 'nl' &&
+              nlTypedSyntax.contains(key) &&
+              identical(pattern, nlStraightQuote)) {
             return;
           }
           for (final m in pattern.allMatches(value)) {
