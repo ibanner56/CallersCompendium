@@ -2128,7 +2128,10 @@ class DanceEditorController extends ChangeNotifier {
       // A form without the checkbox stores proper: `Dance` clears the flag
       // for it anyway, and the draft keeps it, so switching back restores it.
       improper: offersImproper && _improper,
-    );
+      // What the dance stated beyond its shape (ADR-009), dropped if the
+      // shape, the checkbox or the Becket words no longer agree with it.
+      ecdFields: _original?.formation.ecdFields,
+    ).normalizedEcd();
     final meter = meterController.text.trim();
     final musicalKey = musicalKeyController.text.trim();
     final alternateTitles = normalizeAlternateTitles(

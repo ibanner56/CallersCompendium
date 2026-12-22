@@ -224,7 +224,10 @@ const Map<String, Object?> omittedDanceDefaults = {
 
 /// The formation keys [archiveFormationToJson] leaves out when they hold their
 /// default, with that default; see [omittedDanceDefaults].
-const Map<String, Object?> omittedFormationDefaults = {'improper': false};
+const Map<String, Object?> omittedFormationDefaults = {
+  'improper': false,
+  'fields': null,
+};
 
 /// [body], a dance body, with each omitted default ([omittedDanceDefaults],
 /// [omittedFormationDefaults]) written in where it is missing.
@@ -253,6 +256,8 @@ Map<String, Object?> archiveFormationToJson(
   // Written only when set, as `meter` and `musicalKey` are and for the same
   // reason; a reader takes a missing key as `false`, proper.
   if (f.improper) 'improper': true,
+  // Likewise (ADR-009); stamped by [archiveSchemaVersionEcdFormationFields].
+  if (f.ecdFields != null) 'fields': f.ecdFields!.toJson(),
 };
 
 Map<String, Object?> archiveCustomFieldValueToJson(

@@ -1555,6 +1555,61 @@ void main() {
     });
   });
 
+  group('an English formation\'s fields (ADR-009)', () {
+    const ecd = {'form': 'ecd'};
+    const second = {
+      'shape': 'longways',
+      'setSize': 3,
+      'improperCouples': [2],
+    };
+    SyncMergeCandidate copy(
+      String id,
+      int seconds, {
+      String shape = 'threeCoupleLongways',
+      Map<String, Object?> formation = const {'improper': true},
+    }) => _danceCandidate(
+      id,
+      'Shared',
+      updatedSeconds: seconds,
+      extra: {
+        ...ecd,
+        'formation': {'shape': shape, ...formation},
+      },
+    );
+    Object? merged(List<SyncMergeCandidate> copies) =>
+        mergeDanceCandidates(copies).winner.blob.body['formation'];
+
+    test('come from the most recent copy of the merged formation', () {
+      expect(
+        merged([
+          copy('a-survivor', 1),
+          copy(
+            'm-middle',
+            2,
+            formation: const {'improper': true, 'fields': second},
+          ),
+          copy('z-newest', 3),
+        ]),
+        {'shape': 'threeCoupleLongways', 'improper': true, 'fields': second},
+      );
+    });
+
+    test('are never taken from, or left on, another formation', () {
+      expect(
+        merged([
+          copy('a-survivor', 1),
+          copy(
+            'z-newest',
+            2,
+            shape: 'fourCoupleLongways',
+            formation: const {'improper': true, 'fields': second},
+          ),
+        ]),
+        isNot(contains('fields')),
+      );
+    });
+  });
+
   test(
     'fresh attach excludes tombstones and preserves deterministic merge rules',
     () {

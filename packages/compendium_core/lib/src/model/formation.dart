@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import 'ecd_formation_fields.dart';
 import 'enums.dart';
 
 /// Canonical formation shapes, seeded from The Caller's Box vocabulary.
@@ -146,7 +147,12 @@ bool formHasImproperFlag(DanceForm form) => form == DanceForm.ecd;
 /// never losing information from unusual source formations.
 @immutable
 class Formation {
-  const Formation(this.shape, {this.detail, this.improper = false});
+  const Formation(
+    this.shape, {
+    this.detail,
+    this.improper = false,
+    this.ecdFields,
+  });
 
   final FormationShape shape;
 
@@ -165,11 +171,48 @@ class Formation {
   /// flag for any other form: a contra dance never holds it.
   final bool improper;
 
+  /// What an English formation was recorded with beyond [shape], [improper]
+  /// and [detail] (ADR-009), or null when they say it all. `Dance` keeps it
+  /// only on an English dance.
+  ///
+  /// **Read [fields] instead.** A build that does not know these can change
+  /// the shape and send them back as they were, so they can describe a
+  /// formation the dance no longer has. They are kept as received all the
+  /// same: dropping them on arrival would leave this device holding another
+  /// body than the sender's under one `updatedAt`, which Device Sync can only
+  /// put to the user as a conflict (sync-spec §6.7). An edit here drops them
+  /// ([normalizedEcd]).
+  final EcdFormationFields? ecdFields;
+
+  /// What this formation states, field by field: [ecdFields] while they agree
+  /// with the shape, else what the shape says. Meaningful only for an English
+  /// dance.
+  EcdFormationFields get fields {
+    final own = ecdFields;
+    return own != null && own.agreesWith(this)
+        ? own
+        : EcdFormationFields.ofFormation(this);
+  }
+
+  /// This formation as an edit should store it: without [ecdFields] that add
+  /// nothing to its shape, or that no longer agree with it.
+  Formation normalizedEcd() {
+    final own = ecdFields;
+    if (own == null) return this;
+    final keep =
+        own.agreesWith(this) && own != EcdFormationFields.ofFormation(this);
+    return keep ? this : withoutEcdFields();
+  }
+
+  Formation withoutEcdFields() =>
+      Formation(shape, detail: detail, improper: improper);
+
   Formation copyWith({FormationShape? shape, String? detail, bool? improper}) =>
       Formation(
         shape ?? this.shape,
         detail: detail ?? this.detail,
         improper: improper ?? this.improper,
+        ecdFields: ecdFields,
       );
 
   @override
@@ -177,13 +220,15 @@ class Formation {
       other is Formation &&
       other.shape == shape &&
       other.detail == detail &&
-      other.improper == improper;
+      other.improper == improper &&
+      other.ecdFields == ecdFields;
 
   @override
-  int get hashCode => Object.hash(shape, detail, improper);
+  int get hashCode => Object.hash(shape, detail, improper, ecdFields);
 
   @override
   String toString() =>
       'Formation(${shape.name}${detail == null ? '' : ', $detail'}'
-      '${improper ? ', improper' : ''})';
+      '${improper ? ', improper' : ''}'
+      '${ecdFields == null ? '' : ', $ecdFields'})';
 }

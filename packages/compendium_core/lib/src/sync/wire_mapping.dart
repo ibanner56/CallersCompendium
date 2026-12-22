@@ -25,6 +25,12 @@ const _danceFields = [
   SyncWireField('formation.shape', ['dances.formation_shape']),
   SyncWireField('formation.detail', ['dances.formation_detail']),
   SyncWireField('formation.improper', ['dances.formation_improper']),
+  // One leaf, kept as received even when an older build has since changed the
+  // shape (`Formation.ecdFields`). A build reads a value or key it does not
+  // know as no fields at all, so once released, additions go beside this key,
+  // where an older build keeps them for a newer one, not inside it.
+  // Only an ECD dance keeps them, as for the improper flag.
+  SyncWireField('formation.fields', ['dances.formation_fields', 'dances.form']),
   SyncWireField('progression', ['dances.progression']),
   SyncWireField('phraseStructure', ['dances.phrase_structure']),
   SyncWireField('figures', ['dances.figures_json']),

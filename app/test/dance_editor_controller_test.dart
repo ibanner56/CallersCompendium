@@ -5402,6 +5402,61 @@ void main() {
     });
   });
 
+  group('what an English formation states beyond its shape (ADR-009)', () {
+    final fields = EcdFormationFields(
+      shape: EcdSetShape.longways,
+      setSize: EcdSetSize.of(3),
+      unit: EcdSetUnit.couple,
+      minorSet: EcdMinorSet.none,
+      improperCouples: const [2],
+    );
+
+    Future<DanceEditorController> openTriplet() async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(
+          id: 'd1',
+          title: 'A Test Dance',
+          form: DanceForm.ecd,
+          formation: fields.toFormation(),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      final controller = DanceEditorController(
+        repositories: repos,
+        danceId: 'd1',
+        dialects: DialectsByForm.all(Dialect.larksRobins),
+        debounce: testDebounce,
+      );
+      addTearDown(controller.dispose);
+      await controller.load(
+        dance: await repos.dances.getById('d1'),
+        fieldDefs: const [],
+      );
+      return controller;
+    }
+
+    test('is kept by an edit of something else', () async {
+      final controller = await openTriplet();
+      controller.titleController.text = 'Another Title';
+      controller.formationDetailController.text = 'a note';
+      final saved = controller.buildDance().formation;
+      expect(saved.ecdFields, fields);
+      expect(saved.detail, 'a note');
+    });
+
+    test('goes when the shape or the checkbox is changed', () async {
+      final controller = await openTriplet();
+      controller.setImproper(false);
+      expect(controller.buildDance().formation.ecdFields, isNull);
+      controller.setImproper(true);
+      expect(controller.buildDance().formation.ecdFields, fields);
+      controller.setFormationShape(FormationShape.square);
+      expect(controller.buildDance().formation.ecdFields, isNull);
+    });
+  });
+
   group('timing by dance form (ADR-006 §5.5)', () {
     Future<DanceEditorController> openEcd(
       CompendiumRepositories repos,

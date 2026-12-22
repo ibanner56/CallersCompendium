@@ -112,6 +112,7 @@ export 'src/model/dance.dart';
 export 'src/model/difficulty_level.dart';
 export 'src/model/user_glossary.dart';
 export 'src/model/dance_link.dart';
+export 'src/model/ecd_formation_fields.dart';
 export 'src/model/enums.dart';
 export 'src/model/event_rule.dart';
 export 'src/model/figure.dart';

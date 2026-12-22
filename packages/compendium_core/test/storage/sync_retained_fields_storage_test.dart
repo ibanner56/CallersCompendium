@@ -875,6 +875,73 @@ void main() {
     });
   });
 
+  group('an English formation\'s fields (ADR-009)', () {
+    final fields = EcdFormationFields(
+      shape: EcdSetShape.longways,
+      setSize: EcdSetSize.of(3),
+      unit: EcdSetUnit.couple,
+      minorSet: EcdMinorSet.none,
+      improperCouples: const [2],
+    );
+    SyncRecordBlob sent(Formation formation, {DateTime? at}) =>
+        syncRecordBlobForEntity(
+          SyncRecordKind.dance,
+          Dance(
+            id: 'd1',
+            title: 'A Test Dance',
+            form: DanceForm.ecd,
+            formation: formation,
+            createdAt: _stamp,
+            updatedAt: at ?? _stamp,
+          ),
+          updatedAt: at ?? _stamp,
+          existenceAt: _stamp,
+        )!;
+
+    test('arrive, are shared back as sent, and are cleared by a later version '
+        'without them', () async {
+      final blob = sent(fields.toFormation());
+      expect((blob.body['formation']! as Map)['fields'], fields.toJson());
+      await apply(blob);
+      expect(
+        (await repositories.dances.getById('d1'))!.formation.ecdFields,
+        fields,
+      );
+      expect(
+        canonicalJson((await published(blob.address)).blob.body),
+        canonicalJson(blob.body),
+      );
+
+      final cleared = sent(
+        const Formation(FormationShape.threeCoupleLongways),
+        at: _stamp.add(const Duration(minutes: 1)),
+      );
+      await apply(cleared);
+      expect(
+        (await repositories.dances.getById('d1'))!.formation.ecdFields,
+        isNull,
+      );
+      expect(
+        canonicalJson((await published(cleared.address)).blob.body),
+        canonicalJson(cleared.body),
+      );
+    });
+
+    test('left behind by an older build\'s change of shape do not speak, and '
+        'do not make this device\'s copy differ', () async {
+      // 1.0.0 keeps the key it does not know and sends it back beside the
+      // shape its user chose.
+      final stale = sent(Formation(FormationShape.square, ecdFields: fields));
+      await apply(stale);
+      final formation = (await repositories.dances.getById('d1'))!.formation;
+      expect(formation.fields.shape, EcdSetShape.square);
+      expect(
+        canonicalJson((await published(stale.address)).blob.body),
+        canonicalJson(stale.body),
+      );
+    });
+  });
+
   group('after an upgrade that starts syncing a kept field', () {
     // The kept rows below are what an older build stored for the program's
     // pay, before this build knew the field (#1714). This build knows it, so

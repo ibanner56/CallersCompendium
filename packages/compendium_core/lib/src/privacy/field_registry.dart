@@ -371,6 +371,7 @@ final Map<String, DataClassification> fieldClassifications = {
   'dances.formation_shape': _choreography,
   'dances.formation_detail': _choreography,
   'dances.formation_improper': _choreography,
+  'dances.formation_fields': _choreography,
   'dances.progression': _choreography,
   'dances.phrase_structure': _choreography,
   'dances.figures_json': _choreography,

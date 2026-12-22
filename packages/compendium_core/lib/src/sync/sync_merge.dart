@@ -452,6 +452,30 @@ Map<String, Object?> _mergeDanceBodies(
     } else {
       formation.remove('improper');
     }
+    // An English formation's fields (ADR-009) describe one shape, improper
+    // flag and detail. A copy without them may be one an older build made, so
+    // the most recent copy with the merged three supplies them; fields that
+    // describe another formation are never kept.
+    bool sameFormation(Object? other) =>
+        other is Map &&
+        other['shape'] == formation['shape'] &&
+        other['detail'] == formation['detail'] &&
+        (other['improper'] == true) == (formation['improper'] == true);
+    final fields = _mostRecentDanceCandidate(
+      candidates,
+      survivorId,
+      where: (candidate) {
+        final other = candidate.blob.body['formation'];
+        return candidate.blob.body['form'] == body['form'] &&
+            sameFormation(other) &&
+            (other! as Map).containsKey('fields');
+      },
+    )?.blob.body['formation'];
+    if (fields is Map) {
+      formation['fields'] = fields['fields'];
+    } else {
+      formation.remove('fields');
+    }
     body['formation'] = formation;
   }
 

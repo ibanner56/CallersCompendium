@@ -72,7 +72,10 @@ const DeepCollectionEquality _deepEq = DeepCollectionEquality();
 ///   Also a dance's `beatsPerBar` (#2970), which joined v9 while it was
 ///   unreleased. Stamped only when a dance states one. See
 ///   [archiveSchemaVersionDanceBeatsPerBar].
-const int archiveSchemaVersion = archiveSchemaVersionDanceTempo;
+/// * **v10** — adds `formation.fields`, what an English dance's formation states
+///   beyond its shape (ADR-009). Stamped only when a dance carries them. See
+///   [archiveSchemaVersionEcdFormationFields].
+const int archiveSchemaVersion = archiveSchemaVersionEcdFormationFields;
 
 /// The original, pre-venue archive envelope version.
 const int archiveSchemaVersionBase = 1;
@@ -229,6 +232,15 @@ const int archiveSchemaVersionDanceTempo = 9;
 /// dance states a count, so that build warns rather than dropping it silently.
 const int archiveSchemaVersionDanceBeatsPerBar = 9;
 
+/// The envelope version an English formation's fields are stamped under
+/// (ADR-009, schema v44).
+///
+/// A new number rather than v9's: v9 shipped in 1.0.0, whose reader skips the
+/// unknown key, so without the bump it would import the dance with only its
+/// shape and report success. Stamped only when a dance carries fields, so
+/// every other library still writes its earlier version byte-identically.
+const int archiveSchemaVersionEcdFormationFields = 10;
+
 /// Whether [dance] carries anything only a v8 reader understands
 /// ([archiveSchemaVersionEcdDanceFields]).
 bool _hasEcdDanceFields(Dance dance) =>
@@ -279,12 +291,16 @@ int requiredSchemaVersion(
   final hasPurgeMarker = archive.programs.any(
     (p) => p.slots.any((s) => s.isPurgedDance != null),
   );
-  // Checked highest-version first, so the first match wins: a dance's tempo
+  // Checked highest-version first, so the first match wins: an English
+  // formation's fields require v10, a dance's tempo
   // or stated beats per bar requires v9, an ECD dance field or a carried figure of the user's own requires v8, a tombstoned tag
   // requires v7, an undecodable tune
   // list requires v6, and only if there is none does an undecodable
   // transcription pull the archive to v5. Keep new cases in descending version
   // order or a lower version will shadow a higher one.
+  if (archive.dances.any((d) => d.formation.ecdFields != null)) {
+    return archiveSchemaVersionEcdFormationFields;
+  }
   if (archive.dances.any((d) => d.tempo != null)) {
     return archiveSchemaVersionDanceTempo;
   }

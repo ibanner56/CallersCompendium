@@ -488,6 +488,17 @@ class $DancesTable extends Dances with TableInfo<$DancesTable, DanceRow> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _formationFieldsMeta = const VerificationMeta(
+    'formationFields',
+  );
+  @override
+  late final GeneratedColumn<String> formationFields = GeneratedColumn<String>(
+    'formation_fields',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   late final GeneratedColumnWithTypeConverter<Progression, String> progression =
       GeneratedColumn<String>(
@@ -867,6 +878,7 @@ class $DancesTable extends Dances with TableInfo<$DancesTable, DanceRow> {
     formationShape,
     formationDetail,
     formationImproper,
+    formationFields,
     progression,
     phraseStructure,
     figuresJson,
@@ -940,6 +952,15 @@ class $DancesTable extends Dances with TableInfo<$DancesTable, DanceRow> {
         formationImproper.isAcceptableOrUnknown(
           data['formation_improper']!,
           _formationImproperMeta,
+        ),
+      );
+    }
+    if (data.containsKey('formation_fields')) {
+      context.handle(
+        _formationFieldsMeta,
+        formationFields.isAcceptableOrUnknown(
+          data['formation_fields']!,
+          _formationFieldsMeta,
         ),
       );
     }
@@ -1200,6 +1221,10 @@ class $DancesTable extends Dances with TableInfo<$DancesTable, DanceRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}formation_improper'],
       )!,
+      formationFields: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}formation_fields'],
+      ),
       progression: $DancesTable.$converterprogression.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -1360,6 +1385,12 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
   /// ECD's proper/improper checkbox, `Formation.improper` (ADR-006 §12, F2).
   /// Added in schema v42; existing rows read `false`, proper.
   final bool formationImproper;
+
+  /// What an English formation states beyond its shape, `Formation.ecdFields`,
+  /// as JSON (ADR-009); NULL when the shape says it all, and always NULL for a
+  /// form other than ECD. A value this build cannot read is taken as NULL.
+  /// Added in schema v44.
+  final String? formationFields;
   final Progression progression;
 
   /// Persisted [PhraseStructure.raw] (`''` = the standard 4x16 structure).
@@ -1495,6 +1526,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
     required this.formationShape,
     this.formationDetail,
     required this.formationImproper,
+    this.formationFields,
     required this.progression,
     required this.phraseStructure,
     required this.figuresJson,
@@ -1545,6 +1577,9 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
       map['formation_detail'] = Variable<String>(formationDetail);
     }
     map['formation_improper'] = Variable<bool>(formationImproper);
+    if (!nullToAbsent || formationFields != null) {
+      map['formation_fields'] = Variable<String>(formationFields);
+    }
     {
       map['progression'] = Variable<String>(
         $DancesTable.$converterprogression.toSql(progression),
@@ -1618,6 +1653,9 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
           ? const Value.absent()
           : Value(formationDetail),
       formationImproper: Value(formationImproper),
+      formationFields: formationFields == null && nullToAbsent
+          ? const Value.absent()
+          : Value(formationFields),
       progression: Value(progression),
       phraseStructure: Value(phraseStructure),
       figuresJson: Value(figuresJson),
@@ -1689,6 +1727,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
       ),
       formationDetail: serializer.fromJson<String?>(json['formationDetail']),
       formationImproper: serializer.fromJson<bool>(json['formationImproper']),
+      formationFields: serializer.fromJson<String?>(json['formationFields']),
       progression: $DancesTable.$converterprogression.fromJson(
         serializer.fromJson<String>(json['progression']),
       ),
@@ -1741,6 +1780,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
       ),
       'formationDetail': serializer.toJson<String?>(formationDetail),
       'formationImproper': serializer.toJson<bool>(formationImproper),
+      'formationFields': serializer.toJson<String?>(formationFields),
       'progression': serializer.toJson<String>(
         $DancesTable.$converterprogression.toJson(progression),
       ),
@@ -1787,6 +1827,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
     FormationShape? formationShape,
     Value<String?> formationDetail = const Value.absent(),
     bool? formationImproper,
+    Value<String?> formationFields = const Value.absent(),
     Progression? progression,
     String? phraseStructure,
     String? figuresJson,
@@ -1828,6 +1869,9 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
         ? formationDetail.value
         : this.formationDetail,
     formationImproper: formationImproper ?? this.formationImproper,
+    formationFields: formationFields.present
+        ? formationFields.value
+        : this.formationFields,
     progression: progression ?? this.progression,
     phraseStructure: phraseStructure ?? this.phraseStructure,
     figuresJson: figuresJson ?? this.figuresJson,
@@ -1877,6 +1921,9 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
       formationImproper: data.formationImproper.present
           ? data.formationImproper.value
           : this.formationImproper,
+      formationFields: data.formationFields.present
+          ? data.formationFields.value
+          : this.formationFields,
       progression: data.progression.present
           ? data.progression.value
           : this.progression,
@@ -1957,6 +2004,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
           ..write('formationShape: $formationShape, ')
           ..write('formationDetail: $formationDetail, ')
           ..write('formationImproper: $formationImproper, ')
+          ..write('formationFields: $formationFields, ')
           ..write('progression: $progression, ')
           ..write('phraseStructure: $phraseStructure, ')
           ..write('figuresJson: $figuresJson, ')
@@ -2001,6 +2049,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
     formationShape,
     formationDetail,
     formationImproper,
+    formationFields,
     progression,
     phraseStructure,
     figuresJson,
@@ -2044,6 +2093,7 @@ class DanceRow extends DataClass implements Insertable<DanceRow> {
           other.formationShape == this.formationShape &&
           other.formationDetail == this.formationDetail &&
           other.formationImproper == this.formationImproper &&
+          other.formationFields == this.formationFields &&
           other.progression == this.progression &&
           other.phraseStructure == this.phraseStructure &&
           other.figuresJson == this.figuresJson &&
@@ -2085,6 +2135,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
   final Value<FormationShape> formationShape;
   final Value<String?> formationDetail;
   final Value<bool> formationImproper;
+  final Value<String?> formationFields;
   final Value<Progression> progression;
   final Value<String> phraseStructure;
   final Value<String> figuresJson;
@@ -2125,6 +2176,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
     this.formationShape = const Value.absent(),
     this.formationDetail = const Value.absent(),
     this.formationImproper = const Value.absent(),
+    this.formationFields = const Value.absent(),
     this.progression = const Value.absent(),
     this.phraseStructure = const Value.absent(),
     this.figuresJson = const Value.absent(),
@@ -2166,6 +2218,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
     required FormationShape formationShape,
     this.formationDetail = const Value.absent(),
     this.formationImproper = const Value.absent(),
+    this.formationFields = const Value.absent(),
     required Progression progression,
     this.phraseStructure = const Value.absent(),
     this.figuresJson = const Value.absent(),
@@ -2214,6 +2267,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
     Expression<String>? formationShape,
     Expression<String>? formationDetail,
     Expression<bool>? formationImproper,
+    Expression<String>? formationFields,
     Expression<String>? progression,
     Expression<String>? phraseStructure,
     Expression<String>? figuresJson,
@@ -2255,6 +2309,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
       if (formationShape != null) 'formation_shape': formationShape,
       if (formationDetail != null) 'formation_detail': formationDetail,
       if (formationImproper != null) 'formation_improper': formationImproper,
+      if (formationFields != null) 'formation_fields': formationFields,
       if (progression != null) 'progression': progression,
       if (phraseStructure != null) 'phrase_structure': phraseStructure,
       if (figuresJson != null) 'figures_json': figuresJson,
@@ -2298,6 +2353,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
     Value<FormationShape>? formationShape,
     Value<String?>? formationDetail,
     Value<bool>? formationImproper,
+    Value<String?>? formationFields,
     Value<Progression>? progression,
     Value<String>? phraseStructure,
     Value<String>? figuresJson,
@@ -2339,6 +2395,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
       formationShape: formationShape ?? this.formationShape,
       formationDetail: formationDetail ?? this.formationDetail,
       formationImproper: formationImproper ?? this.formationImproper,
+      formationFields: formationFields ?? this.formationFields,
       progression: progression ?? this.progression,
       phraseStructure: phraseStructure ?? this.phraseStructure,
       figuresJson: figuresJson ?? this.figuresJson,
@@ -2399,6 +2456,9 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
     }
     if (formationImproper.present) {
       map['formation_improper'] = Variable<bool>(formationImproper.value);
+    }
+    if (formationFields.present) {
+      map['formation_fields'] = Variable<String>(formationFields.value);
     }
     if (progression.present) {
       map['progression'] = Variable<String>(
@@ -2515,6 +2575,7 @@ class DancesCompanion extends UpdateCompanion<DanceRow> {
           ..write('formationShape: $formationShape, ')
           ..write('formationDetail: $formationDetail, ')
           ..write('formationImproper: $formationImproper, ')
+          ..write('formationFields: $formationFields, ')
           ..write('progression: $progression, ')
           ..write('phraseStructure: $phraseStructure, ')
           ..write('figuresJson: $figuresJson, ')
@@ -18846,6 +18907,7 @@ typedef $$DancesTableCreateCompanionBuilder =
       required FormationShape formationShape,
       Value<String?> formationDetail,
       Value<bool> formationImproper,
+      Value<String?> formationFields,
       required Progression progression,
       Value<String> phraseStructure,
       Value<String> figuresJson,
@@ -18888,6 +18950,7 @@ typedef $$DancesTableUpdateCompanionBuilder =
       Value<FormationShape> formationShape,
       Value<String?> formationDetail,
       Value<bool> formationImproper,
+      Value<String?> formationFields,
       Value<Progression> progression,
       Value<String> phraseStructure,
       Value<String> figuresJson,
@@ -19177,6 +19240,11 @@ class $$DancesTableFilterComposer
 
   ColumnFilters<bool> get formationImproper => $composableBuilder(
     column: $table.formationImproper,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get formationFields => $composableBuilder(
+    column: $table.formationFields,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -19650,6 +19718,11 @@ class $$DancesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get formationFields => $composableBuilder(
+    column: $table.formationFields,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get progression => $composableBuilder(
     column: $table.progression,
     builder: (column) => ColumnOrderings(column),
@@ -19860,6 +19933,11 @@ class $$DancesTableAnnotationComposer
 
   GeneratedColumn<bool> get formationImproper => $composableBuilder(
     column: $table.formationImproper,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get formationFields => $composableBuilder(
+    column: $table.formationFields,
     builder: (column) => column,
   );
 
@@ -20315,6 +20393,7 @@ class $$DancesTableTableManager
                 Value<FormationShape> formationShape = const Value.absent(),
                 Value<String?> formationDetail = const Value.absent(),
                 Value<bool> formationImproper = const Value.absent(),
+                Value<String?> formationFields = const Value.absent(),
                 Value<Progression> progression = const Value.absent(),
                 Value<String> phraseStructure = const Value.absent(),
                 Value<String> figuresJson = const Value.absent(),
@@ -20355,6 +20434,7 @@ class $$DancesTableTableManager
                 formationShape: formationShape,
                 formationDetail: formationDetail,
                 formationImproper: formationImproper,
+                formationFields: formationFields,
                 progression: progression,
                 phraseStructure: phraseStructure,
                 figuresJson: figuresJson,
@@ -20397,6 +20477,7 @@ class $$DancesTableTableManager
                 required FormationShape formationShape,
                 Value<String?> formationDetail = const Value.absent(),
                 Value<bool> formationImproper = const Value.absent(),
+                Value<String?> formationFields = const Value.absent(),
                 required Progression progression,
                 Value<String> phraseStructure = const Value.absent(),
                 Value<String> figuresJson = const Value.absent(),
@@ -20437,6 +20518,7 @@ class $$DancesTableTableManager
                 formationShape: formationShape,
                 formationDetail: formationDetail,
                 formationImproper: formationImproper,
+                formationFields: formationFields,
                 progression: progression,
                 phraseStructure: phraseStructure,
                 figuresJson: figuresJson,

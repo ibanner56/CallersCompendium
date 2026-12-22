@@ -399,7 +399,7 @@ void main() {
     // A column whose stored value another column decides: a dance's form
     // clears its Barnes reference, its tempo and its stated beats per bar
     // unless the form is ECD (`formHasBarnesReference`, `formHasTempo`,
-    // `formHasBeatsPerBar`), so moving the form off ECD also moves those
+    // `formHasBeatsPerBar`), and its formation's fields (ADR-009), so moving the form off ECD also moves those
     // columns. Declared, like the key aliases, so an undeclared dependency
     // still fails; both sides are asserted to share a classification.
     // Likewise a square's repeat order and new partner keep their text only
@@ -420,6 +420,7 @@ void main() {
         'dances.barnes_reference',
         'dances.tempo',
         'dances.beats_per_bar',
+        'dances.formation_fields',
       },
       'dances.repeat_order': {'dances.repeat_order_text'},
       'dances.new_partner': {'dances.new_partner_text'},
@@ -954,6 +955,10 @@ const _valuePairs = <String, List<Object?>>{
   // (`formHasImproperFlag`), so the fixture's base form must have it.
   'dances.form': ['ecd', 'contra'],
   'dances.formation_shape': ['becketCw', 'dupleProper'],
+  'dances.formation_fields': [
+    '{"shape":"longways","setSize":8,"unit":"couple","minorSet":"none"}',
+    '{"shape":"longways","setSize":9,"unit":"couple","minorSet":"none"}',
+  ],
   'dances.progression': ['single', 'triple'],
   'dances.status': ['active', 'draft'],
   'dances.phrase_structure': ['6*8*2', '4*8*2'],
@@ -1183,6 +1188,7 @@ class _Fixture {
       FormationShape.values.byName(_str('dances.formation_shape')),
       detail: _str('dances.formation_detail'),
       improper: _flag('dances.formation_improper'),
+      ecdFields: EcdFormationFields.tryDecode(_str('dances.formation_fields')),
     ),
     progression: Progression.values.byName(_str('dances.progression')),
     phraseStructure: _str('dances.phrase_structure'),
