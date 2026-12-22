@@ -122,7 +122,7 @@ implementation notes and deviations against each item — is in
   - **Delivered — per-platform installation:** the [Installation guide](user/installation.md) has a section per platform (Linux, macOS, Windows, Android, iPhone/iPad) covering first-launch steps, and the public landing page ([site/](../site/), #408) surfaces per-platform downloads. No separate install page or OS auto-detection is planned: readers know their own platform.
   - The beta-program pages (the beta guide, the signup form and the landing
     page's feedback section) are delivered under 7.3.
-- [ ] 7.3 Beta program with real callers; feedback triage
+- [x] 7.3 Beta program with real callers; feedback triage
   - **Delivered**
     - Triage label taxonomy (`.github/labels.yml` + `label-sync.yml`) and structured issue forms — general feedback, a **beta signup / "Join the beta"** form (#413), plus revised bug/feature reports — with a Discussions + private-email contact config (#221).
     - Beta docs: [beta guide](beta/beta-guide.md), [test charter](beta/test-charter.md), [triage rubric](beta/triage-rubric.md) (#227); a [beta-recruitment plan](product/beta-recruitment.md); and CONTRIBUTING/README feedback hooks.
@@ -134,8 +134,7 @@ implementation notes and deviations against each item — is in
       the [beta guide](beta/beta-guide.md), the landing page and privacy policy
       (`site/`), and the store-submission listing/privacy docs. No personal
       maintainer address remains in the repo.
-  - **In progress**
-    - Beta execution with real callers. Underway: builds ship for every platform (macOS signed + notarized, Android signed, Windows signed when configured, Linux unsigned; iPhone/iPad via an open TestFlight beta), the Getting Started guide is live, and callers are filing feedback. There were no formal exit criteria for the first stable release, v1.0.0 (21 December 2026): the target audience is fewer than a thousand callers, too few for a numeric bar to mean much, so it was the maintainer's call once the beta felt ready (maintainer decision given in the session that produced #1754, recorded in that PR's description). Each release, stable included, still passes the per-tag gates in the [release checklist](dev/release-checklist.md).
+  - **Delivered — beta execution with real callers:** beta builds shipped for every platform, and callers used them and filed feedback, up to the first stable release, v1.0.0 (21 December 2026). With the app out of beta, this item is finished (maintainer decision, 22 December 2026, recorded in the description of the PR that closed the item). Later minor versions still get a beta before their stable release (patches do not); the [beta guide](beta/beta-guide.md) covers testing them. There were no formal exit criteria for the first stable release: the target audience is fewer than a thousand callers, too few for a numeric bar to mean much, so it was the maintainer's call once the beta felt ready (maintainer decision given in the session that produced #1754, recorded in that PR's description). Each release, stable included, still passes the per-tag gates in the [release checklist](dev/release-checklist.md).
 
 ## Later milestones
 
