@@ -1416,6 +1416,7 @@ through §8.5.8's retry.
 | **Duple Improper** (our standard start) | 1s face down & normalize (Lark c4, Robin c0); 2s face up & normalize (Lark c0, Robin c4). Larks and Robins alternate down each line. | **Active** |
 | **Duple Proper** | All Larks in c0, all Robins in c4. The 2s face up and stand as in Duple Improper; the 1s face down **crossed** (Lark c0), so a swing that normalizes them leaves them improper *(user-ruled 2026-11-24: "the dance is proper. The ones do end improper after they swing")*. The 1s facing down is the *agent's call*: on the Caller's Box corpus, facing them up instead changes no outcome (end-state equality compares cells, not facing). A couple changing over to #1 at the top turns down standing crossed the same way, since nobody crosses the set at the top of a proper set. Same hands fours, numbering and travel as Duple Improper. | **Active** |
 | **Becket CW** / **Becket CCW** (two separate formations) | DI circled **left one place** — **partners share a column**, both lines facing **across (in)**. c4 = 1s line, c0 = 2s line. Direction sets progression sense (§10.6). Tracked as two formations for now (only two directions exist); easy to unify later. | **Active** |
+| **Indecent Becket CW** / **Indecent Becket CCW** (two more formations) | The Becket start with each couple's Lark and Robin **in each other's places**: every couple keeps its line, rows and facing and stands **crossed**, Robin on the Lark's left: `[[R2-B,0,0,0,L1-A],[L2-B,0,0,0,R1-A]]` *(Hudson, 2026-12-22, on Caller's Box records whose formation detail reads "Indecent becket": read it strictly)*. A swing leaves its couple normalized, as in any formation, so the dance's own figures are what bring each couple back to this start. A couple changing over at **either** end stands crossed too (§10.2; *agent's call*). Same hands fours, numbering, travel and progression sense as the plain Becket of the same direction (§10.6). The core shapes have no name for it: the Caller's Box bridge reads the word "Indecent" from a Becket's free-text formation detail (`rubricFormationKey`; reading it there is the *agent's call*), for an imported and a stored dance alike, and does **not** try the plain Becket start as well, so a record that compiles only from the plain start fails. | **Active** |
 | **Indecent** | Duple Improper with every couple on the other side: the **1s proper**, the **2s improper** *(Hudson's note on Circular Logic, 2026-11-25)*: `[[L1-A,0,0,0,R1-A],[R2-B,0,0,0,L2-B]]`. Each couple keeps its DI facing (1s face down, 2s face up) and so stands **crossed**, Lark on the right; a swing that normalizes a couple leaves it as in Duple Improper. The facings are the *agent's call*. A couple changing over at **either** end stands crossed as that number's start does (§10.2). Same hands fours, numbering and travel as Duple Improper. Caller's Box "Duple Minor - Indecent". | **Active** |
 | **Progressed Improper** | Duple Improper with the **1s below the 2s** in each hands four *(user-ruled 2026-11-24)*: `[[L2-B,0,0,0,R2-B],[R1-A,0,0,0,L1-A]]`. Each couple keeps its DI side and facing (2s face up, 1s face down), which the normalization rule gives for that matrix *(agent's call; on the Caller's Box corpus, facing every couple the other way changes no outcome)*. Same hands fours, numbering and travel as Duple Improper. | **Active** |
 | **Reverse Progression Improper** | The Duple Improper matrix with the progression sense reversed: the **1s travel up** and the **2s down**, so couple B and the next hands four's couple C are **next neighbours** *(Hudson's note on Galena, 2026-12-05: "This is marked as reverse progression improper - that means B and C are next neighbors")*. A couple changing over at either end stands **crossed**, Lark on the right, as in Indecent ("Couples wait out on the ends Indecent, with the lark on the right and the robin on the left"), and takes **#2 at the top and #1 at the bottom**, since the couple that runs off the top is a 1 and comes back down. The Duple Improper start matrix, reading "next neighbours" as the 1s travelling up, and the end numbers are the *agent's calls* from that ruling. The oracle's second round is §10.3.2's note. Same hands fours as Duple Improper. Caller's Box "Duple Minor - Reverse progression improper". | **Active** |
@@ -1468,7 +1469,10 @@ When the flagged progression executes, the **couple** currently collected into t
    the top of a proper set *(agent's call, following the 2026-11-24 ruling in §9)*. In an
    **Indecent** set the couple stands crossed at **both** ends, as both of its starts do, and so
    it does in a **Reverse Progression Improper** set *(Hudson's note on Galena, 2026-12-05)*
-   (`topEndCrossed`, `bottomEndCrossed`; agent's call, from Hudson's 2026-11-25 start).
+   (`topEndCrossed`, `bottomEndCrossed`; agent's call, from Hudson's 2026-11-25 start). So it
+   does in an **Indecent Becket** set (§9): a couple that walks round the end of its line into
+   the end row keeps the Robin on the Lark's left, as it stood in the line *(agent's call; on
+   the Caller's Box corpus, standing it normalized instead changes no outcome)*.
 
 All **interior** rows are left **unchanged** by the progression step itself.
 
@@ -1576,8 +1580,8 @@ arriving dancers happened to hold:
 | Formation | Runs off the top | Re-enters | **Top-end number** | Bottom-end number |
 |---|---|---|---|---|
 | **Duple Improper** | the 2s (they travel up) | as 1s | **#1** | #2 |
-| **Becket CW** | c0, the 2s line | c4, the 1s line | **#1** | #2 |
-| **Becket CCW** | c4, the 1s line | c0, the 2s line | **#2** | #1 |
+| **Becket CW**, **Indecent Becket CW** | c0, the 2s line | c4, the 1s line | **#1** | #2 |
+| **Becket CCW**, **Indecent Becket CCW** | c4, the 1s line | c0, the 2s line | **#2** | #1 |
 | **Reverse Progression Improper** | the 1s (they travel up) | as 2s | **#2** | #1 |
 
 **Becket CCW is the mirror, and this is easy to get wrong.** It is tempting to state the rule
@@ -1852,7 +1856,7 @@ into a hands four — with D.
 ### 10.4 End vs. middle — the mechanical difference
 
 - **Ends (row 0 & row N):** take that end's number (§10.2.2 — assigned, not flipped), turn to
-  face into the set, re-normalize (crossed at the top of a Duple Proper set and at either end of an Indecent or Reverse Progression Improper one, §10.2), and (per §10.3) drop out of the active h4 for a round —
+  face into the set, re-normalize (crossed at the top of a Duple Proper set and at either end of an Indecent, Reverse Progression Improper or Indecent Becket one, §10.2), and (per §10.3) drop out of the active h4 for a round —
   waiting at the very top / bottom.
 - **Middle:** interior couples keep their number and facing, but because the end couples
   drop out, the interior couples **re-pair with the couple from the adjacent original h4** —

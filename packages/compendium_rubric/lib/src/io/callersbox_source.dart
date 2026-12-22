@@ -18,6 +18,7 @@ import 'dart:convert';
 import 'package:compendium_core/compendium_core.dart' as core;
 import 'package:meta/meta.dart';
 
+import '../domain/formation_type.dart';
 import '../engine/compile_result.dart';
 import '../engine/compiler.dart';
 import '../engine/result.dart';
@@ -1338,7 +1339,7 @@ BridgedDance bridgeCoreDance(
     record: {
       'title': dance.title,
       'form': dance.form.name,
-      'formation': {'shape': dance.formation.shape.name},
+      'formation': {'shape': rubricFormationKey(dance.formation)},
       'progression': dance.progression.name,
       'figures': [
         for (var index = 0; index < figures.length; index++)
@@ -2472,6 +2473,29 @@ FaceDirection? stapleLineFacing(core.Dance dance) {
     if (text != 'face ${facing.key}') return null;
   }
   return facing;
+}
+
+/// The formation key the bridge writes into the record for [formation]: its
+/// shape's name, except that a Becket whose detail says it is **Indecent**
+/// (Caller's Box's "Indecent becket") is an Indecent Becket
+/// (`FormationType.startsCrossed`, `docs/fundamentals.md` §9), which the core
+/// shapes have no name for *(Hudson, 2026-12-22: read it strictly; a record
+/// that only compiles from the plain Becket start is not tried from it)*.
+/// Reading the word from the formation's free-text detail, as
+/// [stapleLineFacing] reads a line of four's facing, is the agent's call.
+@visibleForTesting
+String rubricFormationKey(core.Formation formation) {
+  final indecent = RegExp(
+    r'\bindecent\b',
+    caseSensitive: false,
+  ).hasMatch(formation.detail ?? '');
+  return switch (formation.shape) {
+    core.FormationShape.becketCw when indecent =>
+      FormationType.indecentBecketCw.key,
+    core.FormationShape.becketCcw when indecent =>
+      FormationType.indecentBecketCcw.key,
+    final shape => shape.name,
+  };
 }
 
 /// The finishing facing the Swingline Stapler (§10.10) gives the dance's last

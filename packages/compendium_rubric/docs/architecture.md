@@ -396,6 +396,9 @@ package `pubspec.yaml` and list the package path under the root `workspace:` lis
 
 The parser reads four things — `title`, `formation.shape`, `progression`, `figures` — and
 **ignores everything else**, because the record schema is owned elsewhere and grows over time.
+(A formation's free-text `detail` is among what it ignores; the one start the core shapes
+cannot name, an Indecent Becket, reaches it as a shape key of its own, which the Caller's
+Box bridge writes: `fundamentals.md` §9.)
 The same reasoning extends to values it *does* read but does not recognize: an
 **unrecognized `formation.shape`** is warned about and read as **Duple Improper** rather than
 refused (`taxonomy.md`, `unrecognizedFormation`). The declared type fixes the starting matrix

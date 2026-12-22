@@ -3,7 +3,8 @@
 /// See `docs/fundamentals.md` §9. Becket CW and Becket CCW share a starting
 /// matrix and differ only in progression sense (§10.6), but are modelled as
 /// two formations because the direction is carried by the formation rather
-/// than by the success criterion (`docs/architecture.md` §3.4).
+/// than by the success criterion (`docs/architecture.md` §3.4). So are the two
+/// Indecent Beckets, which share theirs.
 library;
 
 import 'couple_number.dart';
@@ -18,7 +19,15 @@ enum FormationType {
   dupleProper(key: 'duple_proper', label: 'Duple Proper'),
   dupleIndecent(key: 'duple_indecent', label: 'Indecent'),
   becketCw(key: 'becket_cw', label: 'Becket CW'),
-  becketCcw(key: 'becket_ccw', label: 'Becket CCW');
+  becketCcw(key: 'becket_ccw', label: 'Becket CCW'),
+
+  /// Becket CW with each couple's lark and robin in each other's places
+  /// ([startsCrossed]).
+  indecentBecketCw(key: 'indecent_becket_cw', label: 'Indecent Becket CW'),
+
+  /// Becket CCW with each couple's lark and robin in each other's places
+  /// ([startsCrossed]).
+  indecentBecketCcw(key: 'indecent_becket_ccw', label: 'Indecent Becket CCW');
 
   const FormationType({required this.key, required this.label});
 
@@ -36,7 +45,29 @@ enum FormationType {
   /// §10.3). What still differs by formation is how a couple is oriented
   /// *within* a band (§10.3.1) and which axis a progression travels along
   /// (§10.6), and this is the discriminator for both.
-  bool get couplesShareColumn => this == becketCw || this == becketCcw;
+  bool get couplesShareColumn =>
+      this == becketCw ||
+      this == becketCcw ||
+      this == indecentBecketCw ||
+      this == indecentBecketCcw;
+
+  /// Whether this is a Becket formation that progresses **clockwise**: the
+  /// east line, c4, travels down the set and the west line, c0, up it
+  /// (`docs/fundamentals.md` §10.6). False for the counterclockwise Beckets,
+  /// which mirror it, and for every formation whose couples share a row.
+  bool get progressesClockwise =>
+      this == becketCw || this == indecentBecketCw;
+
+  /// Whether every couple of this Becket formation starts **crossed**, the
+  /// robin on the lark's left, each couple in the line and facing the way its
+  /// plain Becket has it: an **Indecent Becket** *(Hudson, 2026-12-22, on
+  /// Caller's Box records whose formation detail reads "Indecent becket": read
+  /// it strictly, each couple's lark and robin in each other's places)*.
+  ///
+  /// A swing leaves its couple normalized whatever the formation, so the
+  /// dance's own figures are what bring each couple back to this start.
+  bool get startsCrossed =>
+      this == indecentBecketCw || this == indecentBecketCcw;
 
   /// The number a couple takes when it normalizes at the **top** row of the
   /// set; the bottom row takes the complement.
@@ -56,8 +87,8 @@ enum FormationType {
   /// | Formation | Runs off the top | Re-enters | Top-end number |
   /// |---|---|---|---|
   /// | Duple Improper, Progressed Improper, Duple Proper, Indecent | the 2s (they travel up) | as 1s | **#1** |
-  /// | Becket CW | c0, the 2s line | c4, the 1s line | **#1** |
-  /// | Becket CCW | c4, the 1s line | c0, the 2s line | **#2** |
+  /// | Becket CW, Indecent Becket CW | c0, the 2s line | c4, the 1s line | **#1** |
+  /// | Becket CCW, Indecent Becket CCW | c4, the 1s line | c0, the 2s line | **#2** |
   /// | Reverse Progression Improper | the 1s (they travel up) | as 2s | **#2** |
   ///
   /// Verified against §10.5 and all four of §10.6's CW/CCW × single/double
@@ -67,7 +98,8 @@ enum FormationType {
   /// ([reversesProgression]), so the couple that runs off the top is a 1,
   /// and it re-enters travelling down, as a 2 (agent's call, following from
   /// Hudson's Galena note on [reversesProgression]).
-  CoupleNumber get topEndNumber => this == becketCcw || reversesProgression
+  CoupleNumber get topEndNumber =>
+      this == becketCcw || this == indecentBecketCcw || reversesProgression
       ? CoupleNumber.two
       : CoupleNumber.one;
 
@@ -91,10 +123,15 @@ enum FormationType {
   /// either end as Indecent's do *(Hudson's note on Galena, 2026-12-05:
   /// "Couples wait out on the ends Indecent, with the lark on the right and
   /// the robin on the left")*.
+  ///
+  /// Also true for an Indecent Becket ([startsCrossed]): a couple that walks
+  /// round the end of its line into the end row keeps the robin on the lark's
+  /// left, as it stood in the line (agent's call).
   bool get topEndCrossed =>
       this == dupleProper ||
       this == dupleIndecent ||
-      this == reverseProgressionImproper;
+      this == reverseProgressionImproper ||
+      startsCrossed;
 
   /// Whether a couple facing up at the **bottom** stands crossed, lark in c4,
   /// rather than normalized: true for Indecent, whose 2s start improper that
@@ -102,9 +139,12 @@ enum FormationType {
   /// `[[L1-A,0,0,0,R1-A],[R2-B,0,0,0,L2-B]]`)*. A couple changing over to #2
   /// at the bottom of an Indecent set crosses into the 2s' start.
   ///
-  /// Also true for Reverse Progression Improper (see [topEndCrossed]).
+  /// Also true for Reverse Progression Improper and for an Indecent Becket
+  /// (see [topEndCrossed]).
   bool get bottomEndCrossed =>
-      this == dupleIndecent || this == reverseProgressionImproper;
+      this == dupleIndecent ||
+      this == reverseProgressionImproper ||
+      startsCrossed;
 
   /// The number a couple takes when it normalizes at the **bottom** row.
   CoupleNumber get bottomEndNumber => topEndNumber.flipped;
@@ -135,6 +175,9 @@ enum FormationType {
       'becketccw' ||
       'becket_counterclockwise' ||
       'becket_ccw' => FormationType.becketCcw,
+      'indecentbecketcw' ||
+      'indecent_becket' => FormationType.indecentBecketCw,
+      'indecentbecketccw' => FormationType.indecentBecketCcw,
       _ => null,
     };
   }

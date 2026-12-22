@@ -705,6 +705,11 @@ The check is still learning: what it reports is what it found, not a verdict,
 and a figure it doesn't yet read the usual way can make a dance that works
 look as if it doesn't. It runs only for contra dances.
 
+The check starts a Becket dance from the usual Becket lines. If your dance
+starts as an Indecent Becket, with the two dancers of each couple in each
+other's places, include the word **Indecent** in its **Formation detail**, and
+the check starts it that way.
+
 ### What you can do with a dance
 
 From the detail view you can:

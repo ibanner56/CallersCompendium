@@ -26,7 +26,9 @@ Formation startingFormation(FormationType type, {required int handsFour}) {
     FormationType.dupleProper => _dupleProper(handsFour),
     FormationType.dupleIndecent => _dupleIndecent(handsFour),
     FormationType.becketCw ||
-    FormationType.becketCcw => _becket(type, handsFour),
+    FormationType.becketCcw ||
+    FormationType.indecentBecketCw ||
+    FormationType.indecentBecketCcw => _becket(type, handsFour),
   };
 }
 
@@ -164,6 +166,11 @@ Formation _dupleIndecent(int handsFour) {
 ///
 /// Hands four `k` holds couple `2k` (#1) stacked in c4 and couple `2k + 1`
 /// (#2) stacked in c0, both spanning rows `2k` and `2k + 1`.
+///
+/// An **Indecent Becket** (`FormationType.startsCrossed`) is the same set with
+/// each couple's lark and robin in each other's places: every couple keeps its
+/// line, rows and facing and stands **crossed**, the robin on the lark's left
+/// *(Hudson, 2026-12-22: read Caller's Box's "Indecent becket" strictly)*.
 Formation _becket(FormationType type, int handsFour) {
   final dancers = <DancerId, DancerState>{};
   for (var block = 0; block < handsFour; block++) {
@@ -175,6 +182,7 @@ Formation _becket(FormationType type, int handsFour) {
       col: Position.westColumn,
       topRow: topRow,
       facing: Facing.acrossEast,
+      crossed: type.startsCrossed,
     );
     _placeAcross(
       dancers,
@@ -183,6 +191,7 @@ Formation _becket(FormationType type, int handsFour) {
       col: Position.eastColumn,
       topRow: topRow,
       facing: Facing.acrossWest,
+      crossed: type.startsCrossed,
     );
   }
   return Formation(
@@ -204,7 +213,8 @@ void _placeAlongHall(
   _place(dancers, coupleIndex, number, facing, placement);
 }
 
-/// Places a couple stacked in a column, normalized for an across [facing].
+/// Places a couple stacked in a column, normalized for an across [facing],
+/// or, when [crossed], with the lark and the robin in each other's places.
 void _placeAcross(
   Map<DancerId, DancerState> dancers, {
   required int coupleIndex,
@@ -212,9 +222,16 @@ void _placeAcross(
   required int col,
   required int topRow,
   required Facing facing,
+  bool crossed = false,
 }) {
-  final placement = normalizeAcross(col: col, topRow: topRow, facing: facing);
-  _place(dancers, coupleIndex, number, facing, placement);
+  final normal = normalizeAcross(col: col, topRow: topRow, facing: facing);
+  _place(
+    dancers,
+    coupleIndex,
+    number,
+    facing,
+    crossed ? (lark: normal.robin, robin: normal.lark) : normal,
+  );
 }
 
 void _place(
