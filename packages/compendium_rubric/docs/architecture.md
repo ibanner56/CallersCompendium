@@ -305,7 +305,7 @@ beside `compendium_core` later.
 | Aspect | Value |
 |---|---|
 | Flutter | single-sourced from the repository's `.fvmrc` via FVM (3.50.2 stable when last checked, 2026-12-22) |
-| Dart | the SDK that Flutter ships (3.14.2 when last checked); `environment: sdk: ^3.12.0` |
+| Dart | the SDK that Flutter ships (3.14.2 when last checked, 2026-12-22); `environment: sdk: ^3.12.0` |
 | Core purity | **ADR-001: domain core must be Flutter-free** — our package takes **no** Flutter dep; tested with **`dart test`** (not `flutter test`) |
 | Analyzer | strict workspace settings: `strict-casts`, `strict-inference`, `strict-raw-types`; `missing_required_param`/`missing_return` = error; each package layers its own lints |
 | Format | `dart format --output=none --set-exit-if-changed .` must be clean |

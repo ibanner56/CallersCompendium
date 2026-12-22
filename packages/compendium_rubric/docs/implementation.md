@@ -1166,7 +1166,7 @@ Worked most recently on `hey` (`ops/figures/hey.dart`). In order:
 | `test/io/parser_defaults_test.dart` | **every registry entry** and its defaults |
 | `test/io/core_taxonomy_alignment_test.dart` | **every move**, cross-checked against `compendium_core`'s taxonomy |
 | `test/golden/*.json` + `golden_dances_test.dart` | whole real dances, end to end |
-| `test/io/callersbox_integration_test.dart` | the `compendium_core` seam — one committed Caller's Box payload, imported and compiled |
+| `test/io/callersbox_integration_test.dart` | the `compendium_core` seam — committed Caller's Box records, imported and compiled |
 
 **Golden dances are sourced, never authored.** *(User-ruled, absolute.)* The only
 acceptable ingestion path from the legacy corpus is the CallersCompendium
@@ -1175,7 +1175,8 @@ adapter — `packages/compendium_core/lib/src/imports/callersbox_adapter.dart`.
 a custom figure can never compile, so a fixture containing one is not a test, it
 is a guaranteed failure. Never hand-translate a dance record into a fixture.
 
-**Only a handful of Caller's Box payloads are committed.** The corpus runs to
+**Only a few Caller's Box payload files are committed** (tests also inline
+individual records). The corpus runs to
 tens of thousands of files and belongs nowhere near this repository, so
 `callersbox_integration_test.dart` proves the seam on a single dance
 (`test/io/callersbox/once_more_with_feeling.json`). The other records under
@@ -1362,8 +1363,9 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   beyond `where: across` and single file along the set (whole-set promenades
   and stated destinations),
   `slice` by a single dancer or with no return, and the moves
-  taxonomy v36–v40
-  added and not yet built (`trade_the_wave`, `starburst`, `hey_for_three`),
+  taxonomy v36–v41
+  added and not yet built (`trade_the_wave`, `starburst`, `hey_for_three`,
+  `grand_chain`),
   `orbit` couple-`who` (still the swap rule; `meanwhile` is now built but
   runs each part as it already runs), hall `ender` values `cozy`/`cloverleaf`/
   `threadNeedle`/`face` (and `rightHandHigh` with no `raisedBy`), hall
@@ -1389,8 +1391,10 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   Deliberate and documented in its test; revisit if a record turns up that means
   something by it.
 - **One crash is open** on `main` at `b768cc3e7`: *Penguin Quits!* (Caller's
-  Box #2109) collides at `r0,c0` in the expected end the Swingline Stapler
-  retry works out for a Double dance (`status.md`, "Known crashes"). The
+  Box #2109), a Double dance, collides at `r0,c0` under the Swingline Stapler
+  retry: not in the end the Stapler uses, but in the progression of the
+  stapled line that `compile` works out first and discards (`status.md`,
+  "Known crashes"). The
   `crashed` outcome keeps a sweep alive through it. *Gypsy for Chris & Sara*
   (#9779), which this bullet used to name, no longer collides: its
   `form_a_long_wave` now steps in only the dancers of active hands fours
@@ -1462,6 +1466,14 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   counts them, and since an unmodelled formation is read as Duple Improper with
   an `unrecognizedFormation` warning, some triple minors and Sicilian circles
   compile.
+- **A dance written not to progress is dropped, not checked** *(user-ruled
+  2026-12-22: "just drop a dance that doesn't progress")*. Caller's Box gives
+  such a dance's progression as `None`. `parseDance` refuses the record as an
+  unrecognized progression, so the app answers that it cannot check the
+  dance. The harness does not apply the exclusion yet: it has no category for
+  a dance that is out of scope by decision rather than deferred, so the 86
+  such records on `main` at `b768cc3e7` are still counted in scope
+  (`status.md`, "What the scope leaves in, and the maintainer's exclusions").
 
 ### 15.1 What the corpus says
 
@@ -1476,7 +1488,9 @@ free text or a promenade the import could not place, and `swing` raising
 
 - **Fewer than half the files are dances.** 9,017 are empty and 3,591 contain a
   bare `NaN`, which is the Caller's Box API's answer for a dance it will not
-  serve. That leaves **11,499 real dances**.
+  serve. That leaves **11,499 real dances**. *(In the mirror as measured on
+  2026-12-22 those 3,591 files hold the text `NOT_FOUND`; whether the mirror
+  or the description changed was not established.)*
 - **Most are lost upstream, not here.** 6,490 — **56%** of the real dances —
   arrive with at least one figure left as free text, so the compiler never sees
   them. Raising the ceiling on this project is upstream recognition work far
@@ -1522,10 +1536,11 @@ free text or a promenade the import could not place, and `swing` raising
 - **`rory_o_more` appears in none of the 24,107 dances**, which is not credible
   for a figure this common — the likely explanation is that core's adapter does
   not recognise its wording. Worth confirming; it would be an upstream finding.
-  *(Confirmed and since fixed: the bridge reads a balanced long wave and a
-  slide as a Rory O'More, 2026-11-24, and on `main` at `b768cc3e7` 234
-  records name the figure, of which 183 reach the compiler and 158
-  compile.)*
+  *(No longer so: the import names the figure, and on `main` at `b768cc3e7`
+  234 records do, of which 183 reach the compiler and 158 compile.
+  Separately, since 2026-11-24 the bridge reads a balanced long wave and a
+  slide as a Rory O'More in records that do not name it. Why this sweep
+  found none is not recorded.)*
 - **Refusals, measured fresh at the current head**: `whoMismatch` 894,
   `unsupportedParam` 332, `unresolvableDancerSet` 23, `notAdjacent` 9. The
   single largest genuine gap in the compiler is **`swing` raising
