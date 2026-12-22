@@ -141,6 +141,56 @@ with `matchesGoldenFile`. `fvm flutter test --update-goldens <that test>` writes
 the image. Attach it, say in the body that it is a golden and at which surface
 size, and do not commit the test or the image.
 
+### Design skills for Claude Code
+
+The repository enables two third-party Claude Code plugins for UI design work:
+
+- `bencium-controlled-ux-designer` — UI/UX guidance for accessible interfaces
+  that asks before making design decisions.
+- `bencium-innovative-ux-designer` — developing a new visual language through ten
+  typography-led design directions. Its own description says not to use it for
+  routine UI fixes, small components or applying an existing design system.
+
+They are not copied into this repository. They come from the
+[`bencium/bencium-marketplace`](https://github.com/bencium/bencium-marketplace)
+plugin marketplace, declared with the two plugins in
+[`.claude/settings.json`](.claude/settings.json).
+
+**Setting up.** Claude Code adds a repository's marketplace only after you
+[trust the folder](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder),
+and enabling a plugin in the project file
+[doesn't install it](https://code.claude.com/docs/en/plugins/loading#enabled-in-project-settings-but-not-installed).
+Once per clone, start `claude` in it, accept the trust prompt, exit, and run:
+
+```sh
+claude plugin install bencium-controlled-ux-designer@bencium-marketplace --scope project
+claude plugin install bencium-innovative-ux-designer@bencium-marketplace --scope project
+```
+
+If that says the marketplace hasn't been added, run
+`claude plugin marketplace add bencium/bencium-marketplace` first.
+
+To opt out on your machine, set the plugin to `false` in
+`.claude/settings.local.json`.
+
+**Updates.** The marketplace entry sets `autoUpdate`, which is
+[off by default for third-party marketplaces](https://code.claude.com/docs/en/settings-reference#extraknownmarketplaces);
+[some environment variables](https://code.claude.com/docs/en/plugins/loading#when-auto-update-runs)
+turn it off again. An update arrives when the author changes a plugin's
+`version`, not on every commit:
+[the version is how Claude Code detects an update](https://code.claude.com/docs/en/plugins/loading#versions-and-updates).
+Nothing here pins or reviews a new version before it loads, so it is taken on
+trust in the author. At marketplace commit `00261c1` both plugins held only
+skill and documentation files and a manifest, but a later version could add
+more, such as hooks.
+
+**Cloud sessions.** In Anthropic's words,
+["An Anthropic-hosted cloud session doesn't add the marketplaces a repository lists under `extraKnownMarketplaces`, because that requires the workspace trust dialog, which the session doesn't show."](https://code.claude.com/docs/en/plugins/loading#plugins-shared-through-a-repository)
+To use a plugin there,
+[add it to your claude.ai account](https://code.claude.com/docs/en/plugins/install#install-a-plugin)
+at [claude.ai/customize/plugins](https://claude.ai/customize/plugins), then start
+a new session.
+
 ### Versioned formats: bank changes in the unreleased vNext
 Six version numbers mark formats other installs depend on:
 
@@ -354,12 +404,13 @@ The invariant is load-bearing: `repositories.dart` performs a deliberate hard
 `DELETE` to clear the rebuild marker and justifies that design choice in a
 comment by asserting that every raw read already filters deleted rows. A future
 unfiltered read would silently falsify that justification too — the dependency
-exists only in a comment, and the two locations are ninety lines apart.
+exists only in a comment, and the reads it depends on are spread across the
+file.
 
 The ratchet handles Dart adjacent-string concatenation, so a read split across
 two lines is also checked. The hard `DELETE` (which has no `deleted_at IS NULL`
-and is intentionally correct) is excluded by name in the script rather than by
-narrowing the detection pattern.
+and is intentionally correct) never matches, because the pattern requires
+`SELECT`; the script records it by name in `_NOTED_EXCEPTIONS`.
 
 ### Caught errors must reach the diagnostic log (or say why not)
 
@@ -655,7 +706,6 @@ fvm flutter run                 # default device (prompts if several)
 fvm flutter run -d macos        # macOS desktop
 fvm flutter run -d windows      # Windows desktop
 fvm flutter run -d linux        # Linux desktop
-fvm flutter run -d chrome       # quick web preview (not a shipping target)
 fvm flutter run -d <android-id> # Android device/emulator (see `flutter devices`)
 fvm flutter run -d <ios-id>     # iOS simulator/device (macOS host only)
 ```

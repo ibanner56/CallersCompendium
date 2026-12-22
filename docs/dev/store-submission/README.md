@@ -150,8 +150,8 @@ digital-signature/exempt provisions.
 
 > **History:** an earlier beta shipped an optional passphrase-encrypted backup
 > (Argon2id + XChaCha20-Poly1305/AES-GCM). That confidentiality feature was
-> **removed** in favor of the plain-JSON + SHA-256 checksum backup (see the
-> `[0.1.0]` CHANGELOG entry and issue #536), which returns the app to the
+> **removed** in favor of the plain-JSON + SHA-256 checksum backup (see
+> issue #536), which returns the app to the
 > export-compliance-exempt state — no encryption-usage declaration, no annual
 > BIS self-classification report, no `Info.plist` change needed.
 

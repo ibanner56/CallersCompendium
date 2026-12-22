@@ -73,7 +73,11 @@ class FigureParamEditor extends StatelessWidget {
 
   /// The figure's params, used only for a label that names a sibling's value
   /// (an English set's both-sides switch reads "and right" after a set to the
-  /// left, #2850). Null where the editor has no figure around it.
+  /// left, #2850; a hey's ricochet switches name the dancers of its passes,
+  /// #3199). A figure's are given as [Taxonomy.effectiveParams] reads them, so
+  /// a param it leaves out is the one its line shows; a pattern that matches
+  /// figures (a matrix column) gives only what it states. Null where the
+  /// editor has no figure around it.
   final Map<String, Object?>? params;
 
   /// Whether picking a fraction of `other` here reveals an amount field (the
@@ -140,6 +144,7 @@ class FigureParamEditor extends StatelessWidget {
             paramKey,
             moveId: moveId,
             params: params,
+            dialect: dialect,
           ),
           // A mixer's partner series only in a mixer, and the four-face-four
           // relationships only in a four-face-four or three-face-three
@@ -182,6 +187,7 @@ class FigureParamEditor extends StatelessWidget {
             paramKey,
             moveId: moveId,
             params: params,
+            dialect: dialect,
           ),
           value: amount,
           min: _fractionAmountMin,
@@ -213,6 +219,7 @@ class FigureParamEditor extends StatelessWidget {
             paramKey,
             moveId: moveId,
             params: params,
+            dialect: dialect,
           ),
           value: needsChoice
               ? null
@@ -246,6 +253,7 @@ class FigureParamEditor extends StatelessWidget {
               paramKey,
               moveId: moveId,
               params: params,
+              dialect: dialect,
             ),
             beats: value is int ? value! as int : null,
             onChanged: onChanged,
@@ -258,6 +266,7 @@ class FigureParamEditor extends StatelessWidget {
             paramKey,
             moveId: moveId,
             params: params,
+            dialect: dialect,
           ),
           value: value is int ? value! as int : 0,
           min: 0,
@@ -272,6 +281,7 @@ class FigureParamEditor extends StatelessWidget {
             paramKey,
             moveId: moveId,
             params: params,
+            dialect: dialect,
           ),
           value: value is int
               ? value! as int
@@ -297,6 +307,7 @@ class FigureParamEditor extends StatelessWidget {
             paramKey,
             moveId: moveId,
             params: params,
+            dialect: dialect,
           ),
           value: value is int
               ? value! as int
@@ -317,6 +328,7 @@ class FigureParamEditor extends StatelessWidget {
             paramKey,
             moveId: moveId,
             params: params,
+            dialect: dialect,
           ),
           value: value is String ? value! as String : '',
           onChanged: onChanged,
@@ -329,6 +341,7 @@ class FigureParamEditor extends StatelessWidget {
             paramKey,
             moveId: moveId,
             params: params,
+            dialect: dialect,
           ),
           value: value is bool ? value! as bool : false,
           onChanged: onChanged,
@@ -361,7 +374,13 @@ class FigureParamEditor extends StatelessWidget {
       widthFits: [if (current == null) l10n.danceEditorParamChooseValue],
       value: current,
       decoration: InputDecoration(
-        labelText: figureParamKeyLabel(l10n, paramKey, moveId: moveId),
+        labelText: figureParamKeyLabel(
+          l10n,
+          paramKey,
+          moveId: moveId,
+          params: params,
+          dialect: dialect,
+        ),
         isDense: denseControls(context),
         hintText: current == null ? l10n.danceEditorParamChooseValue : null,
         floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -495,6 +514,7 @@ class FigureParamEditor extends StatelessWidget {
           paramKey,
           moveId: moveId,
           params: params,
+          dialect: dialect,
         ),
         isDense: denseControls(context),
         // The label stays above the field so the hint is always on view, as
@@ -1101,12 +1121,16 @@ class _FlagSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Switch(key: ValueKey(fieldKey), value: value, onChanged: onChanged),
-        Text(label),
-      ],
+    // One node for a screen reader: the switch, named by its label. The label
+    // wraps where the line is too narrow for it (large text on a phone).
+    return MergeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Switch(key: ValueKey(fieldKey), value: value, onChanged: onChanged),
+          Flexible(child: Text(label)),
+        ],
+      ),
     );
   }
 }
