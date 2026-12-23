@@ -631,7 +631,9 @@ Requests arrive at the contact address in the
 [privacy policy](store-submission/privacy-policy.md#10-contact), or as a GitHub
 issue. An issue is public, and anyone who reads a sync ID there can read and
 change that store: ask the reporter to send the sync ID to the contact address,
-not to the issue. The app has no report button.
+not to the issue. If it is already in an issue or comment, delete that issue or
+comment, because an edit leaves it in the edit history. The app has no report
+button.
 
 The reporter must supply:
 
@@ -675,7 +677,7 @@ where it is not shown, and press Enter:
   request() {
     printf 'Authorization: Bearer %s\n' \
       "$(printf '%s' "$sync_id" | base64 | tr '+/' '-_' | tr -d '=\n')" |
-      curl --silent --show-error --max-time 60 --output /dev/null \
+      curl --disable --silent --show-error --max-time 60 --output /dev/null \
         --write-out "$1 %{http_code}\n" --request "$1" --header @- \
         "$server/v1/store"
   }
@@ -687,9 +689,10 @@ where it is not shown, and press Enter:
 
 The sync ID stays out of shell history and out of every process's arguments,
 because the shell reads it from the prompt and `curl` reads the header from
-standard input. Do not put it on the command line, in the ticket or in chat, and
-do not add `--verbose` or `--trace`, which print the header. It is printed
-nowhere, so the output is safe to copy into the ticket.
+standard input. `--disable` ignores any `~/.curlrc`, which could turn on tracing.
+Do not put the sync ID on the command line, in the ticket or in chat, and do not
+add `--verbose` or `--trace` or run this under `set -x`, all of which print it or
+the header. As written, the output is safe to copy into the ticket.
 
 `DELETE 204` followed by `GET 404` means the store is gone. Otherwise:
 
@@ -697,16 +700,18 @@ nowhere, so the output is safe to copy into the ticket.
 | --- | --- |
 | `DELETE 404` | No store has that sync ID on this server. It may be mistyped, already deleted, expired, or on another server. Ask the reporter to check it. Never try variations: that is searching for other people's stores. |
 | `DELETE 204`, then `GET 200` | Someone has already created the store again (see step 5). |
-| `401` or `403` | The sync ID was not sent, or is not four words joined by hyphens. Nothing was deleted. |
-| `429` | Rate-limited. Wait a minute and run it again. |
-| `000` or `5xx` | The result is unknown. Run it again. A `DELETE 404` now may mean that the first attempt worked, so record both. |
+| `DELETE 204`, then any other `GET` | The store was deleted; only the check failed. Run the block again **without** its `request DELETE` line: sending `DELETE` again could remove a store someone has created since. |
+| `DELETE 401` or `DELETE 403` | The sync ID was not sent, or is not four words joined by hyphens, or a proxy refused the request. Nothing was deleted. |
+| `DELETE 429` | Rate-limited. Nothing was deleted. Wait a minute and run the block again. |
+| `DELETE 000` or `DELETE 5xx` | The result is unknown. If `GET` printed `404`, the store is gone. Otherwise run the block again without its `request DELETE` line, and send `DELETE` again only if that prints `GET 200`. |
 
 The server removes the store's rows before it answers, and normally its blob
 files too. If removing the files fails, the answer is still `204` and the server
 retries on later requests and in the hourly sweep. Wait for the next sweep, then
-check that it raised no `sweep_failure` alert with `source` `deletion_retry`. If
-it did, fix the cause on the host and check the next sweep; do not remove the
-files yourself.
+check that it raised no `sweep_failure` alert with `source` `deletion_retry` or
+`hourly_sweep` (the sweep stopped before it reached the retries). The alert does
+not say which store it is about. If there is one, fix the cause on the host and
+check the next sweep; do not remove the files yourself.
 
 Three things outlast the deletion: ordinary diagnostic events and break-glass log
 rows for the store, which hold its derived key and expire on their usual 30-day
@@ -732,8 +737,8 @@ read made in step 2 does.
 
 - Every device that synced with the store keeps its own copy of what it had. The
   server cannot reach those copies.
-- Those devices stop syncing and say that the store is no longer there. The app
-  cannot tell deletion from expiry.
+- Those devices stop syncing, and **Settings ▸ Device Sync** on them says that the
+  store is no longer there. The app cannot tell deletion from expiry.
 - Anyone who has the sync ID can create the store again, and **Reconnect** in the
   app does so and uploads that device's whole library. The server cannot block a
   sync ID. If the store comes back, a new report starts again at step 1.
@@ -746,8 +751,9 @@ There is no supported way to find or remove the store. Do not look for it: the
 server keeps only a one-way key derived from the sync ID, and break-glass needs
 the sync ID too. Tell the reporter that:
 
-- the server cannot search or list stores by content, owner or device, so a
-  store cannot be found from a description;
+- the server has no way to search or list stores by content, owner or device,
+  and the operator does not look through stores to find one, so a description is
+  not enough;
 - if they have a device connected to the store, the sync phrase is under
   **Settings ▸ Device Sync**, with **Show sync phrase**, and they can delete the
   store there themselves with **Disconnect all devices and delete the store**.
