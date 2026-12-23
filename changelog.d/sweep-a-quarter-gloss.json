@@ -1,0 +1,14 @@
+{
+  "id": "sweep-a-quarter-gloss",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "A line that says `Sweep a quarter: With partner, shift clockwise 1/4 around group of four`, as The Caller's Box writes it (with `neighbor` or `counterclockwise` too), now reads as the square call sweep a quarter, with the words after the colon kept as its note. It reads so when you import a dance, type the line, or use Re-check unrecognized figures."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`readSquareCallName` reads the Caller's Box's glossed sweep a quarter as `sq_sweep_a_quarter`, the gloss as the note, also with the gloss in brackets after the name as the text export writes a side's note (ADR-010 §9)."
+    ]
+  }
+}

@@ -26,6 +26,13 @@ import 'typed_figure_names.dart';
 /// *(agent's call: keywords hold legacy and loose words, which contra's
 /// typed-name reader does not read either)*.
 ///
+/// One line that is more than a name is read: the Caller's Box's sweep a
+/// quarter, a heading and a gloss (`Sweep a quarter: With partner, shift
+/// clockwise 1/4 around group of four`), is `sq_sweep_a_quarter` with the
+/// gloss kept as its note, and so is the name with that gloss in brackets
+/// after it, which is how the text export writes the note of one side of a
+/// line (ADR-010 §9, "The Caller's Box's glossed sweep a quarter").
+///
 /// The squares' own taxonomy comes from [registry] (the shipped one unless a
 /// test gives another); a registry with none for squares reads nothing.
 Figure? readSquareCallName(
@@ -36,6 +43,19 @@ Figure? readSquareCallName(
 }) {
   final squares = (registry ?? shippedTaxonomies).ownTaxonomy(DanceForm.square);
   if (squares == null) return null;
+  final glossed = _sweepAQuarterGlossRe.firstMatch(text.trim());
+  if (glossed != null) {
+    final call = figureFromWholeTypedName(
+      glossed[1]!,
+      beats: beats,
+      taxonomy: squares,
+      dialect: dialect,
+    );
+    if (call != null && call.move == _sweepAQuarter) {
+      final gloss = (glossed[2] ?? glossed[3])!;
+      return call.copyWith(note: gloss.replaceAll(_spacesRe, ' '));
+    }
+  }
   return figureFromWholeTypedName(
     text,
     beats: beats,
@@ -43,3 +63,26 @@ Figure? readSquareCallName(
     dialect: dialect,
   );
 }
+
+const String _sweepAQuarter = 'sq_sweep_a_quarter';
+
+/// A name (group 1) and then the gloss The Caller's Box writes after its
+/// sweep a quarter, which says who shifts and which way: one of its four
+/// glosses, word for word, after a colon (group 2) or in brackets (group 3,
+/// as the text export writes a side's note), and nothing after it, not a
+/// full stop. Runs of spaces match as one, as an import stores an unread
+/// line single-spaced. The name ends in a letter or a digit, so no
+/// punctuation or space stands between it and the colon and no punctuation
+/// before the bracket, and only a name that reads as [_sweepAQuarter]
+/// takes the gloss ([readSquareCallName]).
+final RegExp _sweepAQuarterGlossRe = RegExp(
+  '^(.*?[\\p{L}\\p{N}])(?::\\s*($_sweepGloss)|\\s*\\(($_sweepGloss)\\))\$',
+  caseSensitive: false,
+  unicode: true,
+);
+
+const String _sweepGloss =
+    r'with\s+(?:partner|neighbor),\s+'
+    r'shift\s+(?:counter)?clockwise\s+1/4\s+around\s+group\s+of\s+four';
+
+final RegExp _spacesRe = RegExp(r'\s+');

@@ -830,8 +830,9 @@ declines the collapse.
   is shadowed in the dance. A contra dance's lenders are English then
   squares, an English dance's contra then squares, and a square dance's
   contra then English (squares joined borrowing in ADR-010 §9, "the
-  flip"); the square lender reads a square call's name. A square dance's
-  own reading is a square call's name, and of contra's reading only what
+  flip"); the square lender reads a square call's name, and the Caller's
+  Box's glossed sweep a quarter with it. A square dance's
+  own reading is that same reader's, and of contra's reading only what
   fits a square dance (contra's stand still, a line's split into unread
   sides); a line whose contra reading holds anything else goes to the
   lenders, so `California twirl` is contra's, borrowed, and `Swing partner`,
@@ -2246,6 +2247,12 @@ instead.
   holds no `,` or `;` outside parentheses and no `//`, `||` or `while`, so no
   second figure or alternative hides in the note, and the heading's only note
   is `modified`, so no other note is lost.
+- **Sweep a quarter** is not read here. `Sweep a quarter: With partner,
+  shift clockwise 1/4 around group of four` names no contra figure: it is
+  the square call `sq_sweep_a_quarter`, which the square-call name reader
+  reads with the gloss as its note (`readSquareCallName`, ADR-010 §9, "The
+  Caller's Box's glossed sweep a quarter"), so a contra dance borrows it
+  on every path.
 - **Measured** on the full-permission corpus against `main` at 83370986e: 19
   dances change and custom figures fall from 10,196 to 10,168. That is 23 of
   the 27 trade the wave lines and all 4 modified box the gnat lines. The 28th

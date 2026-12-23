@@ -57,11 +57,13 @@ const int maxReparseTextLength = 2000;
 ///   when the first that reads the whole line reads it as that form's
 ///   figures, none of them shadowed in the dance ([readBorrowedFigures]):
 ///   `siding` in a contra dance becomes ECD's siding, and `California
-///   twirl` in a square dance contra's. Squares lend a line only when it is
-///   a square call's name ([readSquareCallName], ADR-010 §9).
-/// - In a square dance, a line that is just a square call's name is upgraded
-///   to that call ([readSquareCallName], ADR-010 §9), until squares have a
-///   grammar of their own (ADR-007 §9, phase 3); of contra's grammar the
+///   twirl` in a square dance contra's. Squares lend a line only when
+///   [readSquareCallName] reads it (ADR-010 §9): a square call's name, or
+///   the one glossed line that reader reads.
+/// - In a square dance, a line [readSquareCallName] reads (a square call's
+///   name, or the one glossed line) is upgraded to that call (ADR-010 §9),
+///   until squares have a grammar of their own (ADR-007 §9, phase 3); of
+///   contra's grammar the
 ///   square dance's own reading keeps only what fits a square dance
 ///   (contra's stand still), and any other line goes to its lenders, contra
 ///   then English (ADR-010 §9, "Squares joining borrowing: the flip").
@@ -472,8 +474,8 @@ Figure? _tryUpgrade(
         case DanceForm.contra || DanceForm.ecd:
           final read = readWith(lender);
           return read == null ? null : [read];
-        // No square grammar yet (ADR-007 §9, phase 3): the line is read as a
-        // square call's name, or not at all (ADR-010 §9).
+        // No square grammar yet (ADR-007 §9, phase 3): the line is read by
+        // the square-call name reader, or not at all (ADR-010 §9).
         case DanceForm.square:
           final read = squareCall(
             registry: (counterparts ?? shippedCounterparts).registry,

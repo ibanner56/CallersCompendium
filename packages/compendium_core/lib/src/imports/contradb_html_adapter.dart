@@ -624,8 +624,8 @@ List<Figure>? readContraDbBorrowedFigures(
         fromContraDb: true,
       ),
     ],
-    // No square grammar yet (ADR-007 §9, phase 3): the row is read as a
-    // square call's name, or not at all.
+    // No square grammar yet (ADR-007 §9, phase 3): the row is read by the
+    // square-call name reader, or not at all.
     DanceForm.square => [
       ?readTypedSquareCall(
         scrubbed,

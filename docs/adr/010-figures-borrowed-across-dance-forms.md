@@ -1240,7 +1240,9 @@ active dialect's name for one, as contra's typed names are read
 (`figureFromWholeTypedName`: case, `&`, hyphens and an ending full stop
 ignored), and `readTypedSquareCall` reads it with a count typed on it
 (`allemande left (8)`); nothing else on the line is read: no dancer before
-the name, no direction, no `;` clauses. In a square dance every path reads
+the name, no direction, no `;` clauses (but for one glossed heading, "The
+Caller's Box's glossed sweep a quarter", below). In a square dance every
+path reads
 the line as a square call's name first, before contra's grammar
 (`readSquareDanceLine`; free-text entry and Re-check after the user's
 shorthands); then every path calls one rule for a line its own reading
@@ -1654,11 +1656,64 @@ words), and about 400 other lines keep a side as text that reads in
 canonical words, as they did before this change (between 362 and 424
 lines, by how a line's sides are matched between its two readings).
 
+**The Caller's Box's glossed sweep a quarter.** *The maintainer asked* (22
+December 2026, in the direction that resumed the Caller's Box import
+survey, quoted in the pull request that made this change) that a known
+gap be closed: the Caller's Box's "sweep a quarter" borrowing the square
+call `sq_sweep_a_quarter`. That direction relays a survey note of 13
+December 2026 to the same effect, which is recorded outside this
+repository. The Caller's Box writes the figure as a heading and a
+gloss, `Sweep a quarter: With partner, shift clockwise 1/4 around group of
+four`, which is more than the call's name, so the name-only reader left it
+unread. `readSquareCallName` now reads that line as the call, the gloss
+kept as the figure's note and the line's count as the call's. Every path
+reads a square call's name through it, so a contra dance's line is the
+borrowed call from every import, from free-text entry and from Re-check,
+also as one side of a meanwhile, and a square dance's line is its own
+call. The same gloss in brackets after the name (`sweep a quarter (With
+partner, shift clockwise 1/4 around group of four)`) is read too: that is
+how the text export writes the call's note when the call is one side of a
+line, so the export's words read back as the call. The name is read as
+any call's name is, so a dialect's name for the call takes the gloss too
+when it ends in a letter or a digit (a name that ends in punctuation is
+the call on its own and takes no gloss), and runs of spaces read as one,
+as an import stores an unread line.
+This widens by one line the stopgap the maintainer decided above, where
+a line that is just a square call's name reads as that call.
+*Agent's calls:* only the four glosses the Caller's Box writes are read
+(`With partner` or `With neighbor`, `shift clockwise` or `shift
+counterclockwise`, then `1/4 around group of four`), word for word; any
+other words after the colon leave the line unread, as do a full stop or
+anything else after the gloss, punctuation between the name and the
+gloss's colon or bracket, and a prefix before the heading (`[Top two
+couples] Sweep a quarter: …`, one corpus line). The
+gloss is kept as the note, not dropped and not read into parameters. The
+call has no parameter for who sweeps with whom or which way: its meaning
+is a quarter more the way the couples were already turning, and on all 33
+of the corpus's lines the sweep follows a star promenade and the gloss
+names that star's direction, so the gloss says what the call means, and
+the note keeps its words. The rejected alternatives read the gloss in the
+Caller's Box import alone, against the maintainer's ruling that the
+square-name reading is shared by every source (#2903), or dropped a gloss
+that says nothing new, which loses words an import had. The bracketed
+form is read for this gloss alone. The rejected alternatives left it
+unread, which turns a borrowed side back into text on a round trip
+through the export, or read a bracketed aside after any call's name as
+its note, which changes the shared name reading for every call and
+belongs with a square grammar (ADR-007 §9, phase 3).
+*Measured* on the full-permission Caller's Box corpus (the survey's
+copy, 11,499 dances), read by the Caller's Box import: 32 of its 33
+glossed sweep-a-quarter lines, each in a dance of its own, now read as
+the call, each note the gloss word for word and each count kept; the
+33rd, with dancers before the heading, stays text; no other line reads
+differently. Counted as the survey counts (its exclusions leave 11,208
+dances), custom lines fall from 7,946 to 7,914.
+
 ### What landed where
 
 Every step above, with its pull request and squash commit on `main`
 ([#2903](https://github.com/ibanner56/callerscompendium/issues/2903)
-tracked them):
+tracked those of 12 to 14 December 2026):
 
 | Step | What | Pull request | Commit | Merged |
 | --- | --- | --- | --- | --- |
@@ -1676,6 +1731,7 @@ tracked them):
 | Squares 2 | Counterparts for square calls; an alias follows its target | #3030 | `7d1e6715f` | 14 Dec 2026 |
 | Squares 3 | A square call's name reads as that call, from every source | #3033 | `b62528af0` | 14 Dec 2026 |
 | Squares 4 | Squares become a borrowing form (the flip) | #3035 | `c04f03b7b` | 14 Dec 2026 |
+| Sides, every import | Per-side borrowing in the ContraDB, Caller's Companion and spreadsheet imports | #3249 | `fa3f34573` | 23 Dec 2026 |
 
 Follow-ups found along the way were put to the maintainer on #2903. The
 maintainer ruled (14 December 2026) that none of them is tracked
