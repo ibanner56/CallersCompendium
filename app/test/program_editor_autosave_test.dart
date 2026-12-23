@@ -726,6 +726,27 @@ void main() {
       },
     );
 
+    testWidgets('a draft restores pay typed with a decimal comma', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(_program(id: 'p1'));
+      await repos.settings.set(
+        'program_editor_draft:p1',
+        '{"v":1,"title":"Recovered","notes":"","status":"draft",'
+            '"hideAlternates":false,"payText":"250,50","payCurrency":"EUR",'
+            '"slots":[]}',
+      );
+      await _pumpEditor(tester, repos, programId: 'p1');
+      await tester.tap(find.byKey(const ValueKey('program-draft-restore')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('save-program')));
+      await tester.pumpAndSettle();
+
+      final saved = (await repos.programs.getById('p1'))!;
+      expect((saved.payMinorUnits, saved.payCurrency), (25050, 'EUR'));
+    });
+
     testWidgets('discarding the prompt removes the draft and starts clean', (
       tester,
     ) async {

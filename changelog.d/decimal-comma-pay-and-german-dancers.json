@@ -1,0 +1,15 @@
+{
+  "id": "decimal-comma-pay-and-german-dancers",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "You can type a program's pay with a decimal comma, such as \"250,50\" or \"1.250,50\", as well as a point.",
+      "In German, dancers are now called \"Tanzende\" everywhere."
+    ]
+  },
+  "core": {
+    "added": [
+      "`parsePayMinorUnits` takes `acceptDecimalComma`, which also reads amounts such as `250,50` and `1.250,50`. Off by default."
+    ]
+  }
+}
