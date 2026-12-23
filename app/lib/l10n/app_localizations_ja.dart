@@ -1273,7 +1273,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get syncConflictNotApplied =>
-      '選択したバージョンの一つをこのデバイスに保存できなかったため、何も保存されていません。同期してから、もう一度お試しください。';
+      '選択したバージョンの一つをこのデバイスに保存できなかったため、何も保存されていません。このデバイスにないものを参照している可能性があります。';
 
   @override
   String get syncConflictSaved => '選択を保存しました。';

@@ -1841,10 +1841,10 @@ abstract class AppLocalizations {
   /// **'Some of these versions have changed, so nothing was saved. Check your choices and save again. If that fails, sync first.'**
   String get syncConflictVersionsChanged;
 
-  /// Shown on the conflict screen when saving was refused although nothing had changed, usually because a picked version refers to a record, such as an author, that this device does not have yet.
+  /// Shown on the conflict screen when saving was refused although nothing had changed, usually because a picked version refers to a record, such as an author, that this device does not have. Also shown when choosing again after Undo, so it gives no advice to sync: closing the sheet to sync would end the Undo.
   ///
   /// In en, this message translates to:
-  /// **'This device couldn\'t store one of the versions you picked, so nothing was saved. Sync, then try again.'**
+  /// **'This device couldn\'t store one of the versions you picked, so nothing was saved. It may refer to something this device doesn\'t have.'**
   String get syncConflictNotApplied;
 
   /// Snackbar after saving conflict choices; its action reopens them to choose again.

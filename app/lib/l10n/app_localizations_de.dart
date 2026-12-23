@@ -1342,7 +1342,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncConflictNotApplied =>
-      'Dieses Gerät konnte eine der gewählten Fassungen nicht speichern, daher wurde nichts gespeichert. Synchronisiere und versuche es erneut.';
+      'Dieses Gerät konnte eine der gewählten Fassungen nicht speichern, daher wurde nichts gespeichert. Möglicherweise verweist die Fassung auf etwas, das dieses Gerät nicht hat.';
 
   @override
   String get syncConflictSaved => 'Deine Auswahl ist gespeichert.';

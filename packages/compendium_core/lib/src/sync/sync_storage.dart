@@ -2309,6 +2309,8 @@ final class CompendiumSyncStorage
       now: () => clockNow,
     ).apply(candidates: writes, storage: this, expectedWireHashes: expected);
     if (result.applied.toSet().length != writes.length) {
+      // The hashes above were read in this transaction, so nothing should have
+      // changed since; checked so that a future caller cannot get it wrong.
       final changed = result.reports.any(
         (report) => report.code == SyncReportCode.concurrentLocalChange,
       );

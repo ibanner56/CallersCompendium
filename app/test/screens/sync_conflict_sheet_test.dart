@@ -4,6 +4,7 @@ import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/data/show_program_pay_scope.dart';
+import 'package:compendium_app/src/data/sync_writer_lifecycle_scope.dart';
 import 'package:compendium_app/src/data/user_figures_scope.dart';
 import 'package:compendium_app/src/screens/sync_conflict_details.dart';
 import 'package:compendium_app/src/screens/sync_conflict_sheet.dart';
@@ -51,6 +52,10 @@ Future<void> _queueTie(
   );
   await storage.refreshConflictReviews(plan.reviews);
 }
+
+const _notStored =
+    "This device couldn't store one of the versions you picked, so nothing was "
+    "saved. It may refer to something this device doesn't have.";
 
 FilledButton _applyButton(WidgetTester tester) => tester.widget<FilledButton>(
   find.byKey(const ValueKey('sync-conflict-apply')),
@@ -215,6 +220,7 @@ Future<CompendiumRepositories> _pump(
   Future<void> Function(CompendiumRepositories repos)? seed,
   DialectsByForm? dialects,
   Locale? locale,
+  SyncWriterCallback? runWrite,
 }) async {
   final repos = openTestRepositories();
   final figures = UserFiguresController(repos.userGlossary);
@@ -239,7 +245,10 @@ Future<CompendiumRepositories> _pump(
       builder: (context, child) {
         final scoped = RepositoriesScope(
           repositories: repos,
-          child: UserFiguresScope(controller: figures, child: child!),
+          child: UserFiguresScope(
+            controller: figures,
+            child: SyncWriterLifecycleScope(runWrite: runWrite, child: child!),
+          ),
         );
         if (dialects == null) return scoped;
         final notifier = ValueNotifier(dialects);
@@ -1703,13 +1712,91 @@ void main() {
     await tester.pump();
     await _apply(tester);
 
-    expect(
-      find.text(
-        "This device couldn't store one of the versions you picked, so "
-        'nothing was saved. Sync, then try again.',
-      ),
-      findsOneWidget,
+    expect(find.text(_notStored), findsOneWidget);
+  });
+
+  testWidgets('a refused save still says so when the list cannot be read '
+      'again', (tester) async {
+    late final CompendiumRepositories repos;
+    repos = await _pump(
+      tester,
+      runWrite: <T>(write) async {
+        try {
+          return await write();
+        } finally {
+          await repos.db.close();
+        }
+      },
     );
+    await tester.runAsync(
+      () => _queueTie(repos, [('theme_mode', 'dark', 'light')]),
+    );
+    await _open(tester);
+    await tester.tap(find.text('Another device'));
+    await tester.pump();
+    await tester.runAsync(
+      () => _queueTie(repos, [('theme_mode', 'dark', 'system')]),
+    );
+    await _apply(tester);
+
+    expect(find.byKey(const ValueKey('sync-conflict-error')), findsOneWidget);
+  });
+
+  testWidgets('choosing again after an undo says when this device cannot '
+      'store the version', (tester) async {
+    final repos = await _pump(tester);
+    await tester.runAsync(
+      () => _queueDanceTie(
+        repos,
+        local: const [],
+        remote: [Figure(move: 'swing')],
+      ),
+    );
+    final earlier = (await tester.runAsync(() async {
+      final storage = CompendiumSyncStorage(repos);
+      final row = (await repos.syncLocal.listReviewQueue()).single;
+      final done = await storage.resolveConflicts([
+        SyncConflictDecision(
+          kind: row.kind,
+          recordId: row.recordId,
+          keepCandidateHash: row.candidateHash,
+        ),
+      ], now: () => _tie);
+      return done.reconsiderations.single;
+    }))!;
+    final before = earlier.before!;
+    unawaited(
+      showSyncConflictSheet(
+        tester.element(find.byKey(const ValueKey('open'))),
+        reconsider: [
+          SyncConflictReconsideration(
+            kind: earlier.kind,
+            recordId: earlier.recordId,
+            before: SyncRecordBlob(
+              v: before.v,
+              kind: before.kind,
+              id: before.id,
+              updatedAt: before.updatedAt,
+              deletedAt: null,
+              existenceAt: before.existenceAt,
+              body: {
+                ...before.body,
+                'authorIds': ['not-here'],
+              },
+            ),
+            offered: earlier.offered,
+            writtenWireHash: earlier.writtenWireHash,
+            writtenAt: earlier.writtenAt,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('This device').first);
+    await tester.pump();
+    await _apply(tester);
+
+    expect(find.text(_notStored), findsOneWidget);
   });
 
   group('undo', () {

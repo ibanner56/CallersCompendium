@@ -1357,7 +1357,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncConflictNotApplied =>
-      'Cet appareil n’a pas pu enregistrer l’une des versions choisies, donc rien n’a été enregistré. Synchronisez, puis réessayez.';
+      'Cet appareil n’a pas pu enregistrer l’une des versions choisies, donc rien n’a été enregistré. Elle fait peut-être référence à un élément absent de cet appareil.';
 
   @override
   String get syncConflictSaved => 'Vos choix sont enregistrés.';

@@ -1344,7 +1344,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get syncConflictNotApplied =>
-      'Dit apparaat kon een van de gekozen versies niet opslaan, dus er is niets opgeslagen. Synchroniseer en probeer het opnieuw.';
+      'Dit apparaat kon een van de gekozen versies niet opslaan, dus er is niets opgeslagen. Die verwijst mogelijk naar iets wat dit apparaat niet heeft.';
 
   @override
   String get syncConflictSaved => 'Je keuzes zijn opgeslagen.';
