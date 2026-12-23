@@ -40,9 +40,9 @@ dependencies:
   # `--enforce-lockfile` no-op.
   crypto: ^3.0.8
   # Sole remaining use: Ed25519 detached-signature verification for the update
-  # manifest trust anchor (issue #431, ADR-002 §6). See
-  # src/update/update_signature.dart. Pure-Dart (works on every target and in
-  # tests) so it needs no native plugin. The passphrase-encrypted backup
+  # manifest trust anchor (issue #431, ADR-002 §6) and the published-collection
+  # catalog. See src/update/update_signature.dart. Pure-Dart (works on every
+  # target and in tests) so it needs no native plugin. The passphrase-encrypted backup
   # export this was originally added for (issue #461) was removed in #536.
   cryptography: ^2.9.0
   # Time source for the Perform clocks (post-audit integrity-6): `clock.now()`
