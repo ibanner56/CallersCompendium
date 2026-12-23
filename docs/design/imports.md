@@ -4884,6 +4884,23 @@ ECD dance.
     with no one drawn beside a draw), with no dancers or the same ones, stays
     custom, across commas, sentences, `;` clauses and typed rows
     (`ecdStepsRepeat`).
+- **An amount written with `&`.** `1 & 1/2`, `1 & 1/4` and `1 & 3/4`
+  after a movement that takes an amount are that amount, as `1 1/2`,
+  `1 1/4` and `1 3/4` are: `Ones arm right 1 & 1/2` is `ecd_arm_turn`
+  with `travel` 1.5. It is how The Caller's Box writes them. The reader
+  takes `&`, `+` and `and` for one word, so `1 and 1/2` and `1 + 1/2`
+  read too, as the worded `once & a half` already did. An amount it has
+  no words for is not read (`2 & 1/2`, `1 & 1/3`), nor one that comes
+  before the movement, and a movement that takes no amount leaves the
+  line custom, as for any word it does not read. A `1 and 1/2` that ends
+  one step and starts the next (`lead up through couple 1 and 1/2 figure
+  eight down`) reads as it did. Borrowing (ADR-010) reaches contra and
+  square dances too: measured on the
+  full-permission Caller's Box corpus, read by the Caller's Box import,
+  16 lines in 11 contra dances that were text are now an English arm
+  turn, and no other line reads differently; counted as the survey counts
+  (its exclusions leave 11,208 dances), custom lines fall from 7,909 to
+  7,893.
 - **The Caller's Box's numbered dancers** (#2981). `N0`–`N4`, `P0`–`P5`, `S1`,
   `S-1` and `S2` are dancers in the ECD reader as they are in contra's. The
   reader takes them from `dancerWords` (`taxonomy/dance_vocabulary.dart`),

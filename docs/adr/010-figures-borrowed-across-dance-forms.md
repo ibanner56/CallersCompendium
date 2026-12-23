@@ -1763,6 +1763,8 @@ tracked those of 12 to 14 December 2026):
 | Squares 3 | A square call's name reads as that call, from every source | #3033 | `b62528af0` | 14 Dec 2026 |
 | Squares 4 | Squares become a borrowing form (the flip) | #3035 | `c04f03b7b` | 14 Dec 2026 |
 | Sides, every import | Per-side borrowing in the ContraDB, Caller's Companion and spreadsheet imports | #3249 | `fa3f34573` | 23 Dec 2026 |
+| Sweep a quarter, glossed | The Caller's Box's glossed sweep a quarter reads as the square call | #3252 | `ac5437292` | 23 Dec 2026 |
+| Facing sides | The Caller's Box import borrows a facing side of a meanwhile | #3254 | `88f26f240` | 23 Dec 2026 |
 
 Follow-ups found along the way were put to the maintainer on #2903. The
 maintainer ruled (14 December 2026) that none of them is tracked
