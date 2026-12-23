@@ -127,7 +127,7 @@ void main() {
       expect(flagged, [6], reason: 'exactly one figure carries the flag');
     });
 
-    test('it carries the four fields the parser reads', () async {
+    test('it carries the five fields the parser reads', () async {
       final record = bridgeCoreDance((await _draft()).dance).record;
       expect(record['title'], 'Once More With Feeling');
       expect(record['form'], 'contra');
