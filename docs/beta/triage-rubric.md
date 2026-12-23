@@ -12,8 +12,8 @@ Every label named here comes from the project's single source of truth,
 by their **exact names** (for example `severity: critical`, not "critical"); do not
 invent ad-hoc labels in the GitHub UI.
 
-> **How this connects to callers:** the [beta guide](./beta-guide.md#how-to-give-feedback) says
-> which form to use; this rubric is the other side of that — how a maintainer turns
+> **How this connects to callers:** the
+> [beta guide](./beta-guide.md#how-to-give-feedback) says which form to use; this rubric is the other side of that — how a maintainer turns
 > a report into a labeled, tracked issue and moves it to resolution.
 
 ## The triage flow at a glance
@@ -150,8 +150,8 @@ a `severity: major` edge case that hits almost no one could sit at `priority: lo
 
 ## Cross-cutting markers
 
-- `beta` — apply to anything reported or raised during the beta program, so we can
-  see the whole beta picture at a glance regardless of type or area.
+- `beta` — apply to anything that came from a beta tester, so we can see the whole
+  beta picture at a glance regardless of type or area.
 - `stable` — retired on 22 December 2026, after `v1.0.0` shipped; don't apply it.
   It meant "delivered after the beta, maybe not before `v1.0.0`", and stays on
   closed issues as history. Use a priority label instead.

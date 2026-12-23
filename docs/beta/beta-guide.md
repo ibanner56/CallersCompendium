@@ -96,7 +96,7 @@ in more depth.
    members can't. The
    [Installation guide](../user/installation.md#join-the-google-play-closed-test)
    has the full steps and what to do if a link doesn't work. Prefer not to share
-   an address? Install the `.apk` directly instead.
+   an address? Install the `.apk` from a release marked **Pre-release** instead.
 4. **On Linux, macOS or Windows?** Install a release marked **Pre-release** from
    the Releases page (below); there is nothing to join.
 5. Whatever you use, you're welcome to tell us which platforms you call on with

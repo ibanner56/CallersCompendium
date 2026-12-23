@@ -6,17 +6,17 @@ It is a maintainer-facing planning doc, but everything here is meant to be share
 openly — there is nothing to hide from the community we are inviting.
 
 The app is out of beta: v1.0.0, the first stable release, came out in December
-2026. Testing continues for the versions after it, each of which has a beta when
-it is a new minor version. Testing is **open**: anyone can download a build from the
-[Releases page](https://github.com/ibanner56/CallersCompendium/releases),
-iPhone/iPad testers join straight away through the public
-[TestFlight link](https://testflight.apple.com/join/REgW311w), and Android
-testers join the Google Play closed test through the public
-[Google Group](https://groups.google.com/g/callers-compendium). So the goal is no longer to assemble a small
-cohort; it is to reach more working callers who will use the app for their real
-dances and tell us how it went, so each new version is better. The tone
-throughout is **warm, community-first, and honest about what the app is** —
-local-first, no telemetry, no accounts, free and open-source.
+2026. Testing continues: each new minor version has a beta before its stable
+release. Testing is **open**: anyone can download a build from the [Releases
+page](https://github.com/ibanner56/CallersCompendium/releases), iPhone/iPad
+testers join straight away through the public [TestFlight
+link](https://testflight.apple.com/join/REgW311w), and Android testers join the
+Google Play closed test through the public [Google
+Group](https://groups.google.com/g/callers-compendium). So the goal is no longer
+to assemble a small cohort; it is to reach more working callers who will use the
+app for their real dances and tell us how it went, so each new version is
+better. The tone throughout is **warm, community-first, and honest about what
+the app is** — local-first, no telemetry, no accounts, free and open-source.
 
 ## Who we are looking for
 

@@ -773,15 +773,16 @@ in [SECURITY.md](SECURITY.md).
 ## Feedback and testing
 
 Caller's Compendium is out of beta, and feedback from callers, on a stable
-release or a beta, is one of the most valuable ways to help — no code required. Everything here is
-**voluntary and goes through GitHub**; the app itself is local-first and has **no
-telemetry**, so nothing is ever collected automatically. You decide what to share.
+release or a beta, is one of the most valuable ways to help — no code required.
+Everything here is **voluntary and goes through GitHub**; the app itself is
+local-first and has **no telemetry**, so nothing is ever collected
+automatically. You decide what to share.
 
 - **Filing something?** The
   [new-issue chooser](https://github.com/ibanner56/CallersCompendium/issues/new/choose)
   carries **Bug report**, **Feature request**, **General feedback** (including
-  how a session with the app went), and **Join the beta** signup forms. For open-ended
-  ideas, start a
+  how a session with the app went), and **Join the beta** signup forms. For
+  open-ended ideas, start a
   [Discussion](https://github.com/ibanner56/CallersCompendium/discussions).
 - **Want to try new versions early?** Each new minor version has a beta before
   its stable release. The [Beta guide](docs/beta/beta-guide.md) explains how to

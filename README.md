@@ -30,10 +30,11 @@ tablet, or phone, with or without an internet connection.
   gig.
 - **Imports** — The Caller's Box, ContraDB, Caller's Companion, spreadsheets,
   text files and QR codes.
-- **Private by design** — Works offline, with no account, analytics or tracking.
+- **Private by design** — Works offline, with no account, analytics or tracking
+  ([privacy policy](https://callerscompendium.com/privacy/)).
 - **Yours to keep** — Back up everything to one file, or try Device Sync
   *(experimental, opt-in)* across your own devices.
-- **Accessible** — Screen-reader and keyboard support throughout.
+- **Accessible** — Screen-reader and keyboard support, large text and high contrast.
 - **Six languages** — English, German, French, Japanese, Danish and Dutch.
 
 The [User Guide](docs/user/README.md) covers all of it, and ships inside the app.
@@ -85,8 +86,8 @@ voluntary: the app collects nothing automatically.
   stable release. Join through [TestFlight](https://testflight.apple.com/join/REgW311w)
   on iPhone and iPad, or the public
   [Google Group](https://groups.google.com/g/callers-compendium) on Android
-  ([steps](docs/user/installation.md#join-the-google-play-closed-test)); on a
-  computer, download a release marked **Pre-release**. The
+  ([steps](docs/user/installation.md#join-the-google-play-closed-test)). For a
+  computer, or an Android `.apk`, download a release marked **Pre-release**. The
   [Beta guide](docs/beta/beta-guide.md) has the details.
 
 ## Contributing
