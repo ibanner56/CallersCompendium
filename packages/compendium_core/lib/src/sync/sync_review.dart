@@ -95,18 +95,25 @@ const String syncConflictDecidedAgainstReason =
 /// [combineTakingOther] is set, combine both versions of a whole-collection
 /// setting, taking the other device's version of each entry named in it and
 /// this device's for every other entry both have.
+///
+/// [dropSnippetVersions] says that the user was told the combination cannot
+/// keep every retained version of a walkthrough snippet
+/// (`SyncCollectionCombination.losesSnippetVersions`) and chose it anyway.
+/// Without it, such a combination is refused.
 class SyncConflictDecision {
   const SyncConflictDecision({
     required this.kind,
     required this.recordId,
     this.keepCandidateHash,
     this.combineTakingOther,
+    this.dropSnippetVersions = false,
   });
 
   final SyncRecordKind kind;
   final String recordId;
   final String? keepCandidateHash;
   final Set<String>? combineTakingOther;
+  final bool dropSnippetVersions;
 }
 
 /// What one conflict choice replaced and wrote, so it can be reconsidered.
@@ -151,17 +158,20 @@ class SyncConflictResolution {
 
 /// A new choice for a reconsidered record: keep the offered version whose
 /// wire hash is [keepVersionHash], this device's earlier version when it is
-/// null, or combine as in [SyncConflictDecision.combineTakingOther].
+/// null, or combine as in [SyncConflictDecision.combineTakingOther] and
+/// [SyncConflictDecision.dropSnippetVersions].
 class SyncConflictRechoice {
   const SyncConflictRechoice({
     required this.reconsideration,
     this.keepVersionHash,
     this.combineTakingOther,
+    this.dropSnippetVersions = false,
   });
 
   final SyncConflictReconsideration reconsideration;
   final String? keepVersionHash;
   final Set<String>? combineTakingOther;
+  final bool dropSnippetVersions;
 }
 
 /// The decisions supported by the persisted sync review surface.
@@ -193,9 +203,13 @@ enum SyncReviewFailureCode {
   combineUnavailable,
 
   /// The combined collection would hold more entries than its library keeps,
-  /// or more retained versions of walkthrough snippets, so loading it would
-  /// quietly drop some.
+  /// so loading it would quietly drop some.
   combineOverLimit,
+
+  /// The combination would drop retained versions of walkthrough snippets, and
+  /// the decision did not accept that
+  /// ([SyncConflictDecision.dropSnippetVersions]).
+  combineDropsSnippetVersions,
 
   /// The decision could not be stamped later than every version on offer
   /// without leaving this device's clock window (§6.9), so applying it would

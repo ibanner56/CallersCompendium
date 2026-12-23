@@ -133,12 +133,14 @@ class SyncConflictChoice extends StatefulWidget {
 
 /// What the user has picked for one record: a version (null for this
 /// device's), or to combine both — with, for each entry both devices changed,
-/// whether to take the other device's version.
+/// whether to take the other device's version. [dropVersions] is whether the
+/// option warned, when picked, that some versions of snippets would go.
 typedef _Choice = ({
   bool picked,
   String? candidateHash,
   bool combine,
   Map<String, bool> takeOther,
+  bool dropVersions,
 });
 
 /// [group]'s two versions combined, or null when Combine both is not offered:
@@ -197,14 +199,32 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
       setState(() {
         _groups = groups;
         // Dropped with its record, and a combination also once the reloaded
-        // versions can no longer be combined: its option is then disabled.
-        _choices.removeWhere((key, choice) {
+        // versions can no longer be combined, since its option is then
+        // disabled, or once it would drop versions of snippets that the
+        // option did not warn of when it was picked. A warning accepted
+        // lasts only while the option still shows it.
+        for (final entry in _choices.entries.toList()) {
+          final (key, choice) = (entry.key, entry.value);
           final group = groups
               .where((g) => (g.kind, g.recordId) == key)
               .firstOrNull;
-          if (group == null) return true;
-          return choice.combine && (_combinationOf(group)?.overLimit ?? true);
-        });
+          if (group != null && !choice.combine) continue;
+          final combination = group == null ? null : _combinationOf(group);
+          final loses = combination?.losesSnippetVersions ?? false;
+          if (combination == null ||
+              combination.overLimit ||
+              (loses && !choice.dropVersions)) {
+            _choices.remove(key);
+          } else {
+            _choices[key] = (
+              picked: choice.picked,
+              candidateHash: choice.candidateHash,
+              combine: true,
+              takeOther: choice.takeOther,
+              dropVersions: loses,
+            );
+          }
+        }
       });
     } on Object catch (error, stackTrace) {
       logCaughtError(error, stackTrace, source: 'sync_conflict_sheet._load');
@@ -218,6 +238,7 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
       candidateHash: candidateHash,
       combine: false,
       takeOther: const {},
+      dropVersions: false,
     ),
   );
 
@@ -227,6 +248,7 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
       candidateHash: null,
       combine: true,
       takeOther: const {},
+      dropVersions: _combinationOf(group)?.losesSnippetVersions ?? false,
     ),
   );
 
@@ -239,6 +261,7 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
         candidateHash: null,
         combine: true,
         takeOther: {...current.takeOther, key: takeOther},
+        dropVersions: current.dropVersions,
       ),
     );
   }
@@ -299,6 +322,7 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
                       ? null
                       : pick.value.candidateHash,
                   combineTakingOther: combineTaking(pick.value),
+                  dropSnippetVersions: pick.value.dropVersions,
                 ),
             ])
           : widget.resolver.resolveConflicts([
@@ -310,6 +334,7 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
                       ? null
                       : pick.value.candidateHash,
                   combineTakingOther: combineTaking(pick.value),
+                  dropSnippetVersions: pick.value.dropVersions,
                 ),
             ]);
       final runWrite = widget.lifecycle?.runWrite;
@@ -334,6 +359,8 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
           SyncReviewFailureCode.clockOutOfRange => l10n.syncConflictClockWrong,
           SyncReviewFailureCode.combineOverLimit =>
             l10n.syncConflictCombineOverLimitError,
+          SyncReviewFailureCode.combineDropsSnippetVersions =>
+            l10n.syncConflictCombineSnippetsChanged,
           SyncReviewFailureCode.combineUnavailable =>
             l10n.syncConflictCombineUnavailable,
           _ when reconsidering => l10n.syncConflictUndoChanged,
@@ -630,14 +657,16 @@ class _ConflictGroupTile extends StatelessWidget {
                   enabled: onCombine != null && !combination.overLimit,
                   title: Text(l10n.syncConflictCombineBoth),
                   subtitle: Text(
-                    combination.losesSnippetVersions
-                        ? l10n.syncConflictCombineSnippetVersions
-                        : combination.overLimit
+                    combination.overLimit
                         ? l10n.syncConflictCombineOverLimit(
                             combination.count,
                             combination.limit!,
                           )
-                        : l10n.syncConflictCombineSummary(combination.count),
+                        : [
+                            l10n.syncConflictCombineSummary(combination.count),
+                            if (combination.losesSnippetVersions)
+                              l10n.syncConflictCombineSnippetVersions,
+                          ].join('\n'),
                   ),
                 ),
               if (choice?.combine == true && changedEntries.isNotEmpty)

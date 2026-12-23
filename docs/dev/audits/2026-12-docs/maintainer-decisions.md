@@ -2,7 +2,7 @@
 
 The documentation audit put 39 questions to the maintainer on a decision sheet, a private page in the audit lead's session. The maintainer (ibanner56) answered every one on 22 December 2026, between 23:28 and 23:37 UTC. The findings behind the questions are in [findings.md](findings.md). To cite an answer here, write "documentation audit, question 6".
 
-Each entry gives the question, its background, the options and the recommendation as the sheet put them, word for word, except question 1, whose details are private. Those are an agent's words: "I" is the audit lead and "you" the maintainer. The maintainer's words are only the option chosen and the note, quoted where there is one. *Differs from the recommendation* marks an answer that does. The **What followed** lines are the agent's, written when this record was added. Keeping the record beside the findings follows the earlier audits.
+Each entry gives the question, its background, the options and the recommendation as the sheet put them, word for word, except question 1, whose details are private. Those are an agent's words: "I" is the audit lead and "you" the maintainer. The maintainer's words are only the option chosen and the note, quoted where there is one. *Differs from the recommendation* marks an answer that does. The **What followed** lines are the agent's, written when this record was added; those updated later give the date. Keeping the record beside the findings follows the earlier audits.
 
 ## Merging and releases
 
@@ -93,7 +93,7 @@ The design says after; the app does it before. I found no record of anyone choos
 
 **Answer:** (a) Before: change the design to match the app.
 
-**What followed:** `sync.md` and `sync-spec.md` §6.2 now describe the app's order. They also state an effect the sheet did not mention: a record with an impossible date, on a device that was only out of date, can win over the other devices' newer version when the device joins or rejoins a store.
+**What followed:** `sync.md` and `sync-spec.md` §6.2 now describe the app's order. They also state an effect the sheet did not mention: a record with an impossible date, on a device that was only out of date, can win over the other devices' newer version when the device joins or rejoins a store. Told of that effect, the maintainer confirmed on 23 December 2026 ("Yes") that the repair stays before joining.
 
 ### 9. May the privacy rule name one exception for device IDs?
 
@@ -115,7 +115,7 @@ The design says all are kept, and it refuses other combinations that would lose 
 
 **Answer:** (a) Warn, or refuse the combination.
 
-**What followed:** The work goes in a pull request of its own, after this record.
+**What followed:** #3253 made the app refuse such a combination, which was the agent's choice of the two. The agent then told the maintainer what refusing costs: the user has to keep one device's snippets and lose any that are only on the other. It asked whether to warn and allow instead. The maintainer agreed on 23 December 2026 ("Sure"), so **Combine both** now warns and can still be chosen. Sync spec §6.6 has the rule.
 
 ### 11. Is a hand-written, tested list of synced fields acceptable?
 
