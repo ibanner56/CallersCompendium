@@ -399,6 +399,39 @@ void main() {
       expect(inSheet('A2: do that thing'), findsOneWidget);
     });
 
+    testWidgets('tells a dance with no progression that the check only '
+        'handles dances that progress', (tester) async {
+      choreographyCheckRunner = (dance) async => verifyDance(dance);
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        contra().copyWith(
+          progression: Progression.none,
+          figures: [
+            // Marked as the progression all the same: the dance's own
+            // Progression field is what the check goes by.
+            Figure(
+              move: 'swing',
+              params: const {'who': 'partners', 'beats': 16},
+              progression: true,
+            ),
+          ],
+        ),
+      );
+      await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
+      await tester.tap(strip);
+      await tester.pumpAndSettle();
+      final sheet = find.byKey(const ValueKey('choreography-check-sheet'));
+      Finder inSheet(String text) =>
+          find.descendant(of: sheet, matching: find.text(text));
+      expect(inSheet(l10n.danceCheckCannotCheckYet), findsOneWidget);
+      expect(
+        inSheet(l10n.danceCheckProgressionNoneBody(l10n.commonProgressionNone)),
+        findsOneWidget,
+      );
+      expect(inSheet(l10n.danceCheckNotYetDanceBody), findsNothing);
+      expect(inSheet(l10n.danceCheckNoProgressionBody), findsNothing);
+    });
+
     testWidgets('drops the marks of free text inside a sequence too', (
       tester,
     ) async {

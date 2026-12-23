@@ -62,6 +62,7 @@ class DanceEditorController extends ChangeNotifier {
        alternateTitlesController = TextEditingController(),
        barnesReferenceController = TextEditingController(),
        tempoController = TextEditingController(),
+       finishingOrderController = TextEditingController(),
        beatsPerBarController = TextEditingController(),
        repeatOrderTextController = _lingo(dialects),
        newPartnerTextController = _lingo(dialects),
@@ -287,6 +288,11 @@ class DanceEditorController extends ChangeNotifier {
   /// back before saving.
   final TextEditingController tempoController;
 
+  /// The order an English set's couples finish in, as typed
+  /// ([core.EcdFormationFields.permutation]). Save refuses one
+  /// [core.isEcdPermutation] does not read.
+  final TextEditingController finishingOrderController;
+
   /// Editor for the beats a bar an English dance is counted in, as its
   /// source states it ([Dance.beatsPerBar], the Counted in field, #2970).
   /// The field takes digits only and its validator asks for 1 to
@@ -333,6 +339,12 @@ class DanceEditorController extends ChangeNotifier {
   // ---- Enum / scalar draft fields ----
   DanceForm _form = DanceForm.contra;
   FormationShape _formationShape = FormationShape.dupleImproper;
+
+  /// What the draft's formation was given beyond [_formationShape], as
+  /// [Formation.fieldsJson]: the stored dance's, or the More about the set
+  /// panel's. [_draftFormation] is what they come to beside the checkbox, the
+  /// detail and the finishing order as they now stand.
+  String? _formationFields;
   Progression _progression = Progression.single;
   DanceStatus _status = DanceStatus.active;
   DifficultyLevel? _level;
@@ -370,12 +382,78 @@ class DanceEditorController extends ChangeNotifier {
   /// the field still shows it and saving keeps it.
   List<FormationShape> get offeredFormationShapes {
     final offered = core.offeredFormationShapes(_form);
-    return offered.contains(_formationShape)
-        ? offered
-        : [_formationShape, ...offered];
+    final chosen = formationChoice;
+    return offered.contains(chosen) ? offered : [chosen, ...offered];
   }
 
-  FormationShape get formationShape => _formationShape;
+  /// The draft's shape, as a save would store it.
+  FormationShape get formationShape => _draftFormation.shape;
+
+  /// What the Formation field shows: [formationShape], except that an English
+  /// set of trios or single dancers shows the set it is
+  /// ([core.EcdFormationFields.namedShape]) rather than "Other".
+  FormationShape get formationChoice {
+    final formation = _draftFormation;
+    return formation.fieldsJson == null || !offersSetFields
+        ? formation.shape
+        : formation.fields.namedShape;
+  }
+
+  /// Whether the editor shows the More about the set panel: for an English
+  /// dance (ADR-009), unless it still has a shape English does not offer or
+  /// fields only a newer build can read. The panel can show neither, and
+  /// setting a field would lose it.
+  bool get offersSetFields =>
+      _form == DanceForm.ecd &&
+      ecdFormationShapes.contains(_formationShape) &&
+      (_formationFields == null ||
+          EcdFormationFields.tryDecode(_formationFields) != null);
+
+  /// What the draft's formation states, field by field.
+  EcdFormationFields get setFields => _draftFormation.fields;
+
+  /// The draft's formation: the shape, the checkbox and the detail as they
+  /// stand, with what an English one states beyond them.
+  ///
+  /// The checkbox and the detail's Becket words are read here rather than
+  /// written into [_formationFields], so turning the checkbox off and on, or
+  /// passing through "Beck" on the way to "Becket", loses nothing.
+  Formation get draftFormation => _draftFormation;
+
+  Formation get _draftFormation {
+    final detail = _formationDetailOrNull;
+    final plain = Formation(
+      _formationShape,
+      detail: detail,
+      // A form without the checkbox stores proper: `Dance` clears the flag
+      // for it anyway, and the draft keeps it, so switching back restores it.
+      improper: offersImproper && _improper,
+    );
+    if (_form != DanceForm.ecd) return plain;
+    final typedOrder = finishingOrderController.text.trim();
+    final order = isEcdPermutation(typedOrder) ? typedOrder : '';
+    final given = EcdFormationFields.tryDecode(_formationFields);
+    if (!offersSetFields || (given == null && order.isEmpty)) {
+      // Fields only a newer build can read stay while what they were stored
+      // beside does.
+      final was = _original?.formation;
+      return _formationFields != null && was?.fieldsJson == _formationFields
+          ? plain.keepingFieldsOf(was!)
+          : plain;
+    }
+    // Fields for another shape, such as before a change of form, are ignored.
+    final base = given != null && given.derivedShape == _formationShape
+        ? given.withImproper(_improper).withBecketOf(detail)
+        : EcdFormationFields.ofFormation(plain);
+    final fields = base.copyWith(permutation: order);
+    return Formation(
+      fields.derivedShape,
+      detail: detail,
+      improper: fields.improper,
+      fieldsJson: fields.encode(),
+    ).normalizedEcd();
+  }
+
   Progression get progression => _progression;
   DanceStatus get status => _status;
   DifficultyLevel? get level => _level;
@@ -1004,6 +1082,12 @@ class DanceEditorController extends ChangeNotifier {
       _stepBars = null;
       _followForm();
       _formationShape = dance.formation.shape;
+      // Not fields the formation no longer agrees with, which an older build
+      // left behind: they were being ignored, and an edit must not bring
+      // back part of them.
+      _formationFields = dance.formation.normalizedEcd().fieldsJson;
+      finishingOrderController.text =
+          EcdFormationFields.tryDecode(_formationFields)?.permutation ?? '';
       _progression = dance.progression;
       _status = dance.status;
       _level = null;
@@ -1568,6 +1652,8 @@ class DanceEditorController extends ChangeNotifier {
     freeForm: _freeForm,
     form: _form,
     formationShape: _formationShape,
+    formationFields: _formationFields,
+    finishingOrder: finishingOrderController.text,
     improper: _improper,
     progression: _progression,
     status: _status,
@@ -1664,6 +1750,9 @@ class DanceEditorController extends ChangeNotifier {
       barnesReferenceController.text = s.barnesReference;
     }
     if (tempoController.text != s.tempo) tempoController.text = s.tempo;
+    if (finishingOrderController.text != s.finishingOrder) {
+      finishingOrderController.text = s.finishingOrder;
+    }
     if (beatsPerBarController.text != s.beatsPerBar) {
       beatsPerBarController.text = s.beatsPerBar;
     }
@@ -1688,6 +1777,8 @@ class DanceEditorController extends ChangeNotifier {
     _countsLeftInBars = null;
     _stepBars = null;
     _formationShape = s.formationShape;
+    _formationFields = s.formationFields;
+    _shownSet = null;
     _improper = s.improper;
     _progression = s.progression;
     _status = s.status;
@@ -2121,19 +2212,7 @@ class DanceEditorController extends ChangeNotifier {
         phraseStructure = _phraseStructure.raw;
       }
     }
-    final formationDetail = formationDetailController.text.trim();
-    var formation = Formation(
-      _formationShape,
-      detail: formationDetail.isEmpty ? null : formationDetail,
-      // A form without the checkbox stores proper: `Dance` clears the flag
-      // for it anyway, and the draft keeps it, so switching back restores it.
-      improper: offersImproper && _improper,
-    );
-    if (_original?.formation case final was? when _form == DanceForm.ecd) {
-      // What the dance stated beyond its shape (ADR-009), unless the shape,
-      // the checkbox or the Becket words no longer agree with it.
-      formation = formation.keepingFieldsOf(was);
-    }
+    final formation = _draftFormation;
     final meter = meterController.text.trim();
     final musicalKey = musicalKeyController.text.trim();
     final alternateTitles = normalizeAlternateTitles(
@@ -2476,6 +2555,28 @@ class DanceEditorController extends ChangeNotifier {
   /// keeps its checkbox. Undo restores the old shape, detail and checkbox.
   void _fitFormationToForm({required DanceForm from, required DanceForm to}) {
     if (from == to) return;
+    _shownSet = null;
+    if (from == DanceForm.ecd && offersSetFields) {
+      // The detail's Becket words can have changed the shape a set is stored
+      // under ([_draftFormation]), and the mapping reads the shape.
+      final set = _draftFormation;
+      _formationShape = set.shape;
+      _formationFields = set.fieldsJson;
+    }
+    _mapFormationToForm(from: from, to: to);
+    if (to == DanceForm.ecd) {
+      // What was said of the set comes back with its shape, or not at all.
+      // Fields only a newer build can read are [_draftFormation]'s to check.
+      final given = EcdFormationFields.tryDecode(_formationFields);
+      final unreadable = given == null && _formationFields != null;
+      if (!unreadable && given?.derivedShape != _formationShape) {
+        _formationFields = null;
+        finishingOrderController.text = '';
+      }
+    }
+  }
+
+  void _mapFormationToForm({required DanceForm from, required DanceForm to}) {
     if (danceId != null) {
       if (from == DanceForm.contra && to == DanceForm.ecd) {
         // The shape says proper or improper for a duple contra dance, so a
@@ -2509,7 +2610,7 @@ class DanceEditorController extends ChangeNotifier {
     }
     final offered = core.offeredFormationShapes(to);
     if (offered.contains(_formationShape)) return;
-    _formationShape = offered.first;
+    _startSetOver(offered.first);
   }
 
   String? get _formationDetailOrNull {
@@ -2587,8 +2688,87 @@ class DanceEditorController extends ChangeNotifier {
     _notify();
   }
 
+  /// Starts the formation over from [value], a pick in the Formation field:
+  /// what the panel said of the set before goes, and Undo brings it back.
   void setFormationShape(FormationShape value) {
-    _formationShape = value;
+    if (value == formationChoice) return;
+    _startSetOver(value);
+    _afterFormationChange();
+  }
+
+  /// Makes the draft's shape [shape], with nothing kept of the set there was:
+  /// not its fields, its finishing order or its Becket, words included.
+  void _startSetOver(FormationShape shape) {
+    if (_form == DanceForm.ecd && setFields.becket != null) {
+      formationDetailController.text =
+          ecdDetailWithBecket(formationDetailController.text, null) ?? '';
+    }
+    _formationShape = shape;
+    _formationFields = null;
+    finishingOrderController.text = '';
+  }
+
+  /// Records [value], [setFields] with one of the panel's fields changed. The
+  /// finishing order is the text field's own.
+  void setSetFields(EcdFormationFields value) {
+    final becketChanged = value.becket != setFields.becket;
+    _formationFields = value.encode();
+    _formationShape = value.derivedShape;
+    _improper = value.improper;
+    if (becketChanged) {
+      // The words stay in the detail for a build without the fields
+      // (ADR-009 §8.2).
+      formationDetailController.text =
+          ecdDetailWithBecket(formationDetailController.text, value.becket) ??
+          '';
+    }
+    _afterFormationChange();
+  }
+
+  /// Sets how many the set holds. A set with no minor sets that becomes one
+  /// for as many as will leaves them unstated: "none" there reads as a duple
+  /// minor (ADR-009 D8), which the caller did not say.
+  void setSetSize(EcdSetSize value) {
+    final fields = setFields;
+    setSetFields(
+      fields.copyWith(
+        setSize: value,
+        minorSet:
+            value == EcdSetSize.many && fields.minorSet == EcdMinorSet.none
+            ? EcdMinorSet.unspecified
+            : null,
+      ),
+    );
+  }
+
+  /// The formation detail changed. Its Becket words are the panel's Becket
+  /// field too, so the form is rebuilt when they changed what the set is.
+  void onFormationDetailEdited() {
+    onTextEdited();
+    _notifyOfSetChange();
+  }
+
+  void onFinishingOrderEdited() {
+    onTextEdited();
+    _notifyOfSetChange();
+  }
+
+  /// What the form last showed of the set, the Becket included: on a plain
+  /// longways set only the detail says that. Null once anything else has
+  /// changed the set, so the next edit to the detail is compared afresh.
+  (Formation, EcdFormationFields)? _shownSet;
+
+  void _notifyOfSetChange() {
+    if (_form != DanceForm.ecd) return;
+    final formation = _draftFormation;
+    final shown = (formation.withoutDetail(), formation.fields);
+    if (shown == _shownSet) return;
+    _shownSet = shown;
+    _notify();
+  }
+
+  void _afterFormationChange() {
+    _shownSet = null;
     pushUndoNow();
     scheduleAutosave();
     _notify();
@@ -3925,6 +4105,7 @@ class DanceEditorController extends ChangeNotifier {
     alternateTitlesController.dispose();
     barnesReferenceController.dispose();
     tempoController.dispose();
+    finishingOrderController.dispose();
     beatsPerBarController.dispose();
     repeatOrderTextController.dispose();
     newPartnerTextController.dispose();

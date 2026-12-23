@@ -4461,6 +4461,78 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String commonFormationWithFact(String formation, String fact) {
+    return '$formation, $fact';
+  }
+
+  @override
+  String commonFormationSetOfCouples(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Paare',
+      one: '$count Paar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonFormationSetOfTrios(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Trios',
+      one: '$count Trio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonFormationSetOfPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tanzende',
+      one: '$count tanzende Person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonFormationTrios => 'Trios';
+
+  @override
+  String get commonFormationSingleDancers => 'einzelne Tanzende';
+
+  @override
+  String get commonFormationAsManyAsWill => 'für beliebig viele';
+
+  @override
+  String commonFormationMinorSets(int count) {
+    return 'Minor Sets zu $count';
+  }
+
+  @override
+  String commonFormationCouplesImproper(String couples) {
+    return '$couples improper';
+  }
+
+  @override
+  String commonFormationCouplesNumbered(int number) {
+    return '${number}s';
+  }
+
+  @override
+  String commonFormationCouplesPair(String first, String last) {
+    return '$first und $last';
+  }
+
+  @override
+  String commonFormationFinishing(String order) {
+    return 'endet $order';
+  }
+
+  @override
   String get danceEditorMeterLabel => 'Taktart';
 
   @override
@@ -10571,6 +10643,69 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get danceEditorImproperSubtitle =>
       'Ausgeschaltet lassen für einen Tanz, der proper beginnt.';
+
+  @override
+  String get danceEditorSetTitle => 'Mehr zum Set';
+
+  @override
+  String get danceEditorSetNotStated => 'Nicht angegeben';
+
+  @override
+  String get danceEditorSetSize => 'Größe des Sets';
+
+  @override
+  String get danceEditorSetSizeMany => 'Beliebig viele';
+
+  @override
+  String get danceEditorSetUnit => 'Getanzt in';
+
+  @override
+  String get danceEditorSetUnitCouples => 'Paare';
+
+  @override
+  String get danceEditorSetUnitTrios => 'Trios';
+
+  @override
+  String get danceEditorSetUnitPeople => 'Einzelne Tanzende';
+
+  @override
+  String get danceEditorMinorSet => 'Paare in einem Minor Set';
+
+  @override
+  String get danceEditorMinorSetNone => 'Keine Minor Sets';
+
+  @override
+  String get danceEditorBecket => 'Becket';
+
+  @override
+  String get danceEditorBecketNone => 'Kein Becket';
+
+  @override
+  String get danceEditorBecketClockwise => 'Im Uhrzeigersinn';
+
+  @override
+  String get danceEditorBecketCounterclockwise => 'Gegen den Uhrzeigersinn';
+
+  @override
+  String get danceEditorBecketDirectionNotStated => 'Richtung nicht angegeben';
+
+  @override
+  String get danceEditorImproperCouples => 'Paare, die improper beginnen';
+
+  @override
+  String get danceEditorImproperCouplesNotStated =>
+      'Der Tanz beginnt improper, aber es ist nicht angegeben, welche Paare.';
+
+  @override
+  String get danceEditorFinishingOrder => 'Endreihenfolge';
+
+  @override
+  String get danceEditorFinishingOrderHelper =>
+      'Die Nummern der Paare von oben im Set nach einem Durchgang.';
+
+  @override
+  String get danceEditorFinishingOrderInvalid =>
+      'Verwende die Nummer jedes Paars einmal, ab 1, z. B. 3142.';
 
   @override
   String get danceEditorComposedLabel => 'Komponiert';
@@ -17236,6 +17371,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get danceCheckNotYetDanceBody =>
       'Die Prüfung kann eine der Figuren dieses Tanzes, seine Formation oder seine Progression noch nicht verarbeiten.';
+
+  @override
+  String danceCheckProgressionNoneBody(String progression) {
+    return 'Die Progression dieses Tanzes ist „$progression“, und die Prüfung verarbeitet nur Tänze, die progressieren.';
+  }
 
   @override
   String get danceCheckUnreadableBody =>

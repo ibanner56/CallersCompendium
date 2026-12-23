@@ -70,7 +70,7 @@ Future<double> _figuresHeaderTop(
 
 void main() {
   testWidgets('a new dance, 1000 px window (panel open)', (tester) async {
-    expect(await _figuresHeaderTop(tester, 1000, existing: false), 716);
+    expect(await _figuresHeaderTop(tester, 1000, existing: false), 790);
   });
 
   testWidgets('an existing dance, 1000 px window (panel folded)', (
