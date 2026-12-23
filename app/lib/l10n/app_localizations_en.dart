@@ -241,7 +241,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String migrationBelowFloorBodyIos(String bridgeVersion) {
-    return 'Your data is still on this device. Don\'t delete the app: that deletes your data. In TestFlight, open Caller\'s Compendium and look under Previous Builds for version $bridgeVersion. If it\'s listed, install it, open the app once to let it update your data, then install the newest build again. If it isn\'t listed, choose Share a copy of your data and update it on a computer instead: see How to update it on a computer.\n\nIf you prefer to start fresh, use the options below — your current data will be lost.';
+    return 'Your data is still on this device, but this version can\'t update it here. Don\'t delete the app: that deletes your data. To keep your data, choose Share a copy of your data and save the file outside the app, for example on a computer or a cloud drive. A computer with version $bridgeVersion can update it, and this app can then restore it: see How to update it on a computer.\n\nIf you use the TestFlight beta, you may not need a computer. In TestFlight, open Caller\'s Compendium and look under Previous Builds for version $bridgeVersion. If it\'s listed, install it, open the app once to let it update your data, then install the newest build again.\n\nIf you prefer to start fresh, use the options below — your current data will be lost.';
   }
 
   @override

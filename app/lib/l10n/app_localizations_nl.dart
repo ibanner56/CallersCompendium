@@ -245,7 +245,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String migrationBelowFloorBodyIos(String bridgeVersion) {
-    return 'Je gegevens staan nog op dit apparaat. Verwijder de app niet: daarmee worden je gegevens gewist. Open in TestFlight Caller\'s Compendium en zoek onder “Vorige builds” naar versie $bridgeVersion. Staat die erbij, installeer die dan, open de app één keer zodat je gegevens worden bijgewerkt en installeer daarna weer de nieuwste build. Staat die er niet bij, kies dan “Een kopie van je gegevens delen” en werk ze in plaats daarvan bij op een computer: zie “Zo werk je ze bij op een computer”.\n\nAls je liever opnieuw begint, gebruik dan de opties hieronder — je huidige gegevens gaan verloren.';
+    return 'Je gegevens staan nog op dit apparaat, maar deze versie kan ze hier niet bijwerken. Verwijder de app niet: daarmee worden je gegevens gewist. Wil je je gegevens houden, kies dan “Een kopie van je gegevens delen” en bewaar het bestand buiten de app, bijvoorbeeld op een computer of in cloudopslag. Een computer met versie $bridgeVersion kan ze bijwerken, en daarna kan deze app ze terugzetten: zie “Zo werk je ze bij op een computer”.\n\nGebruik je de bèta in TestFlight, dan heb je misschien geen computer nodig. Open in TestFlight Caller\'s Compendium en zoek onder “Vorige builds” naar versie $bridgeVersion. Staat die erbij, installeer die dan, open de app één keer zodat je gegevens worden bijgewerkt en installeer daarna weer de nieuwste build.\n\nAls je liever opnieuw begint, gebruik dan de opties hieronder — je huidige gegevens gaan verloren.';
   }
 
   @override

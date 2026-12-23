@@ -243,7 +243,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String migrationBelowFloorBodyIos(String bridgeVersion) {
-    return 'Deine Daten sind noch auf diesem Gerät. Lösche die App nicht: Dabei werden deine Daten gelöscht. Öffne in TestFlight Caller\'s Compendium und suche unter „Frühere Builds“ nach Version $bridgeVersion. Wenn sie dort steht, installiere sie, öffne die App einmal, damit sie deine Daten aktualisiert, und installiere dann wieder den neuesten Build. Wenn sie nicht dort steht, wähle „Eine Kopie deiner Daten teilen“ und aktualisiere sie stattdessen auf einem Computer: siehe „So aktualisierst du sie auf einem Computer“.\n\nWenn du lieber neu beginnen möchtest, nutze die Optionen unten – deine aktuellen Daten gehen dabei verloren.';
+    return 'Deine Daten sind noch auf diesem Gerät, aber diese Version kann sie hier nicht aktualisieren. Lösche die App nicht: Dabei werden deine Daten gelöscht. Damit deine Daten erhalten bleiben, wähle „Eine Kopie deiner Daten teilen“ und speichere die Datei außerhalb der App, zum Beispiel auf einem Computer oder in einem Cloud-Speicher. Ein Computer mit Version $bridgeVersion kann sie aktualisieren, und diese App kann sie dann wiederherstellen: siehe „So aktualisierst du sie auf einem Computer“.\n\nWenn du die Beta in TestFlight nutzt, brauchst du vielleicht keinen Computer. Öffne in TestFlight Caller\'s Compendium und suche unter „Frühere Builds“ nach Version $bridgeVersion. Wenn sie dort steht, installiere sie, öffne die App einmal, damit sie deine Daten aktualisiert, und installiere dann wieder den neuesten Build.\n\nWenn du lieber neu beginnen möchtest, nutze die Optionen unten – deine aktuellen Daten gehen dabei verloren.';
   }
 
   @override
