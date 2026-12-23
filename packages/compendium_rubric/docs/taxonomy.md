@@ -886,7 +886,9 @@ To be defined later with worked examples.
     that the chaining dancer progresses a double (because it's a diagonal), then backwards once,
     while their partner progresses forward once to meet them. You can observe this clearly in a
     dance like The Judge." That the dancer chaining in from the waiting couple stops waiting out
-    is the agent's reading of it: the ruling speaks of the dancer who chains out to them. Until
+    is the agent's reading of it: the ruling speaks of the dancer who chains out to them. So is
+    leaving every number alone in the chain: the ruling says only that hers might not change,
+    and numbers are left to the change-over as before (`fundamentals.md` §10.3.2). Until
     then the mark went with the dancer on every chain. Across, nobody trades with a waiting
     couple, and a mark on a dancer standing in a hands four still goes with her: the agent's
     call, the smallest change the ruling asks for.)* *The Second Ring* (Caller's Box #10722)
@@ -3599,8 +3601,8 @@ To be defined later with worked examples.
   and `in:true` is well defined regardless of who was in the centre beforehand.
 - **preconditions:** with `in:true`, every rank of an active hands four must hold exactly two
   dancers, exactly one of them in `who` — otherwise `unresolvableDancerSet`, per the capacity
-  argument above. A couple standing out at an end is outside every hands four and does not step
-  in (`fundamentals.md` §10.3.2: no figure's transform takes it out of its end row).
+  argument above. A dancer standing out at an end is outside every hands four and does not step
+  in (`fundamentals.md` §10.3.2: she is left in the end row).
   Refusing rather than approximating is deliberate: guessing would strand a dancer in a line that
   is not theirs.
 - **effect:** each active rank's `who` dancer moves to `c2`. `c2` is **exact — no offset** (see

@@ -53,8 +53,12 @@ enum ChainDirection {
 ///
 /// A couple waiting out at an end takes part from whichever line its
 /// chaining dancer stands on *(user-ruled 2026-11-23)*. The dancer who
-/// chains to it is the one waiting out afterwards: on a diagonal the
-/// waiting-out mark stays with the place *(user-ruled 2026-12-22)*.
+/// chains to it is the one waiting out afterwards *(user-ruled
+/// 2026-12-22)*. That is built as the waiting-out mark staying with the
+/// place on a diagonal, so the dancer chaining in from the waiting couple
+/// stops waiting out, and with nobody's number moving in the chain *(the
+/// agent's reading of the ruling, which `docs/taxonomy.md` quotes in the
+/// `chain` entry)*.
 ///
 /// Iterating the starting dancers alone is what guarantees the taxonomy's
 /// *vital* invariant that **no dancer is swapped twice**. Where no couple
@@ -274,12 +278,13 @@ final class Chain extends Operation {
 
       final from = formation.stateOf(initiator);
       final to = formation.stateOf(receiver);
-      // On a diagonal the waiting-out mark stays with the place: the dancer
-      // who chains to a couple waiting out is the one waiting out afterwards,
-      // and the one she trades with is back in the set (`docs/taxonomy.md`,
-      // the `chain` entry; user-ruled 2026-12-22). Numbers do not move with
-      // it. Across, nobody trades with a waiting couple, and a mark goes
-      // with its dancer as before.
+      // The dancer who chains to a couple waiting out is the one waiting out
+      // afterwards (user-ruled 2026-12-22; `docs/taxonomy.md`, the `chain`
+      // entry). The rest is the agent's reading of that ruling: on a
+      // diagonal the mark stays with the place, so the dancer she trades
+      // with is back in the set, and numbers do not move with it. Across,
+      // nobody trades with a waiting couple, and a mark goes with its
+      // dancer as before (agent's call).
       changes[initiator] = from.copyWith(
         position: to.position,
         facing: _facingIn(to.position.col),

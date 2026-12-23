@@ -1899,9 +1899,13 @@ A couple standing out is outside every active hands four, so **no figure's trans
 out of its end row** (a swing naming a distance set turns it in place, `taxonomy.md` `swing`, and a
 couple sent out mid-dance trades sides in a circle ½, §10.7.1): it is still sitting
 in the end row when the next progression fires. A diagonal chain is the one figure that changes
-who is in that row: it trades one dancer of the couple with a dancer from the set, and the
-waiting-out mark stays with the place, so the row is still a waiting row (`taxonomy.md` `chain`,
-user-ruled 2026-12-22). Something has to bring
+who is in that row: it trades one dancer of the couple with a dancer from the set, and the dancer
+who chains to the couple is the one waiting out afterwards *(user-ruled 2026-12-22; `taxonomy.md`
+`chain` quotes the ruling)*. It is built as the waiting-out mark staying with the place, so the row
+is still a waiting row *(the agent's reading of that ruling)*. The row then holds dancers of two
+couples, and both couples count as having waited the round when the next progression clears them,
+since the couples that have served are read off the marks *(not ruled: it is what the change-over
+below does with the marks as they stand)*. Something has to bring
 it back in, and that something is the progression itself. §10.6 fixes the term: **wait-out lasts
 one round.** So each progression, in order:
 
@@ -2189,7 +2193,10 @@ limited *(agent's call, measured 2026-12-02 on rubric `83600a24`)*:
   version, before swaps were excluded too). A swap made without a
   progression (end crossing's swing with the couples a distance on, §10.8) counts as a
   change-over here. A couple a band-phase hand-back sends out (after a reach, or a chain or hey
-  that followed one) counts as sent out;
+  that followed one) counts as sent out. So does a dancer who takes a waiting place by a
+  diagonal chain (`taxonomy.md` `chain`), since a figure that is not a progression newly marks
+  her; the dancer of the waiting couple who stays does not, so by the next limit their row does
+  not trade *(not ruled: the bookkeeping as it stood, left alone)*;
 - to **every** waiting row at once: when any dancer waiting out is one a change-over sent out,
   or any waiting row holds other than two dancers, no row trades. The two dancers alone in a
   row trade whoever they are, as in §10.7;
@@ -2525,9 +2532,10 @@ token was read as the plain role, pairing the robins within their own hands four
   then one grouping over; a grouping holds them when every pair of the role there of different
   numbers started that many groupings apart in the direction of travel. Where neither does, the
   allemande is refused (`whoMismatch`) and a reading with the progression elsewhere is tried.
-  Where no pair within the hands four can be told apart by number (two 2s together after a
-  diagonal ladies chain, Star Light), it is danced there when the progressions have covered the
-  distance *(Hudson, 2026-12-08: "you check based on who you know nextNeighbors should be, based
+  Where no pair within the hands four can be told apart by number (two 2s together; Star Light
+  stood so after its diagonal ladies chain until that chain began leaving the waiting-out mark
+  with the place, `taxonomy.md` `chain`, and its allemande is now refused instead), it is danced
+  there when the progressions have covered the distance *(Hudson, 2026-12-08: "you check based on who you know nextNeighbors should be, based
   on starting positions", replacing the agent's earlier limit to odd quarter turns; the
   number-less case is the agent's call)*.
 - **Danced one grouping over.** The turning role turns as the set stands in the other band phase

@@ -36,7 +36,11 @@ import '../geometry/geometry.dart';
 /// `docs/taxonomy.md` `swing`, and a couple sent out mid-dance trades sides in a
 /// circle ½, `docs/fundamentals.md` §10.7.1) and it is still sitting there when the next
 /// progression fires; without the exemption it would simply be re-marked and
-/// wait out forever. Worked through on a four-row Duple Improper set:
+/// wait out forever. (A diagonal chain is the one figure that changes who is in
+/// that row: it trades one of the couple with a dancer from the set, and the
+/// dancer who chains to the couple waits out there, `docs/taxonomy.md` `chain`.
+/// The row is still a waiting row, and both couples with a dancer in it are
+/// exempt.) Worked through on a four-row Duple Improper set:
 ///
 /// | | Marked before | After the figure's transform | Result |
 /// |---|---|---|---|
@@ -50,11 +54,13 @@ import '../geometry/geometry.dart';
 /// comes from the figure's own transform, not from this step. The change-over
 /// in step 1 above *is* stateful, and must be: it is what counts the round.
 ///
-/// **[servedRound] is read from the state the figure *started* in.** For every
-/// figure but the slide, who is standing out before and after the transform is
-/// the same set, so this is invisible. `slide_along_set` (and `slice`, which
-/// dances one or two slides, and a single-file `promenade` along the set,
-/// which dances one) is the exception: it
+/// **[servedRound] is read from the state the figure *started* in.** For most
+/// figures, who is standing out before and after the transform is the same
+/// set, so this is invisible. A diagonal `chain` that trades a dancer with a
+/// waiting couple changes who is marked (`docs/taxonomy.md` `chain`), so for
+/// it the served couples are the ones waiting when it began. `slide_along_set`
+/// (and `slice`, which dances one or two slides, and a single-file `promenade`
+/// along the set, which dances one) is the case the rule is for: it
 /// re-bands the set and so decides its own waiting-out state, and taking the
 /// served list from the state it produced would immediately retire the couples
 /// it had just sent out — clearing them and then exempting them from being
@@ -70,7 +76,8 @@ import '../geometry/geometry.dart';
 ///
 /// Omitted, it is derived from [formation] itself. That is correct for any
 /// caller whose transform left waiting-out state alone, which is every figure
-/// but the slide, `slice` and the single-file promenade along the set;
+/// but the slide, `slice`, the single-file promenade along the set and a
+/// diagonal `chain` that trades a dancer with a waiting couple;
 /// [OperationInvocation.apply] passes it explicitly because it
 /// is the one path that must be right for all of them.
 ///

@@ -3,12 +3,12 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "The dance check could answer \"A figure didn't fit\" or \"The dance didn't come back around\" for a dance where a diagonal chain reaches a couple waiting out at the end of the set. The dancer who chains to that couple now waits out in their place, as on the floor."
+      "The dance check now verifies more dances in which a diagonal chain reaches a couple waiting out at the end of the set. The dancer who chains to that couple waits out in their place; the check used to keep the wrong dancer waiting, and then could not follow the figures after the chain."
     ]
   },
   "rubric": {
     "fixed": [
-      "On a diagonal `chain`, the waiting-out mark stays with the place: the dancer who chains to a couple waiting out is the one waiting out afterwards, and the dancer she trades with is back in the set (user-ruled 2026-12-22). The mark used to travel with the dancer, which left the end row half waiting and moved the hands fours for the figures after it (The Second Ring, Caller's Box #10722)."
+      "On a diagonal `chain`, the dancer who chains to a couple waiting out is the one waiting out afterwards (user-ruled 2026-12-22). It is built as the waiting-out mark staying with the place, so the dancer she trades with is back in the set and no number moves (the agent's reading of the ruling). The mark used to travel with the dancer, which left the end row half waiting and moved the hands fours for the figures after it (The Second Ring, Caller's Box #10722)."
     ]
   }
 }
