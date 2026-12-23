@@ -241,7 +241,7 @@ class DanceListTile extends StatelessWidget {
         _detail(
           formationDisplayLabel(
             l10n,
-            dance.formation,
+            dance.shownFormation,
             renderer,
             dialect,
             canonicalizeDiscouragedTerms: canonicalDiscouragedTerms,

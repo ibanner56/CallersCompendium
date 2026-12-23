@@ -40,7 +40,7 @@ DanceCardLabels resolveDanceCardLabels(
     interpreterNames: interpreterNames,
     formationLabel: formationDisplayLabel(
       l10n,
-      dance.formation,
+      dance.shownFormation,
       renderer,
       // The card's figures and notes take the same dialect, in
       // `DanceCardContent.build`.

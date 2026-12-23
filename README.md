@@ -27,7 +27,7 @@ regularly.
 | Linux (x64; glibc 2.35 or newer, such as Ubuntu 22.04 or later) | AppImage or `.tar.gz` from the [Releases page](https://github.com/ibanner56/CallersCompendium/releases) |
 | macOS (Intel and Apple silicon) | Signed and notarized `.dmg` or `.zip` from the Releases page |
 | Windows (x64) | Code-signed installer or portable `.zip` from the Releases page |
-| Android | Google Play closed test, or a signed `.apk` from the Releases page |
+| Android | Google Play closed test ([how to join](docs/user/installation.md#join-the-google-play-closed-test)), or a signed `.apk` from the Releases page |
 | iPhone and iPad | [App Store](https://apps.apple.com/app/callers-compendium/id6792240018); betas come through the open [TestFlight beta](https://testflight.apple.com/join/REgW311w) |
 
 On the Releases page, choose the release marked **Latest** and expand its
@@ -120,8 +120,12 @@ If you call dances, your feedback shapes what comes next. The
 and how to send feedback. Taking part is voluntary, feedback goes through
 GitHub, and the app collects nothing automatically.
 
-- **Become a tester** with the
-  [signup form](https://github.com/ibanner56/CallersCompendium/issues/new?template=beta_signup.yml).
+- **Become a tester** through the public
+  [Google Group](https://groups.google.com/g/callers-compendium) on Android
+  ([steps](docs/user/installation.md#join-the-google-play-closed-test)) or the [TestFlight beta](https://testflight.apple.com/join/REgW311w) on
+  iPhone and iPad. The optional
+  [signup form](https://github.com/ibanner56/CallersCompendium/issues/new?template=beta_signup.yml)
+  tells us what you're testing on.
 - **Report a problem or suggest an idea** from the
   [issue chooser](https://github.com/ibanner56/CallersCompendium/issues/new/choose),
   which offers **Bug report**, **Feature request**, and **General feedback**

@@ -36,6 +36,7 @@ import '../widgets/published_source_details_dialog.dart';
 import 'dance_editor/dance_editor_controller.dart';
 import 'dance_editor/dance_editor_form.dart';
 import 'dance_editor/name_picker.dart';
+import 'dance_editor/set_fields_tile.dart';
 import 'settings/library_manager_list.dart';
 import 'settings/settings_keys.dart';
 import '../theme/app_breakpoints.dart';
@@ -85,6 +86,9 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
 
   /// The Phrase structure panel's, inside the setup panel.
   final _phraseStructureController = ExpansibleController();
+
+  /// Likewise for the More about the set panel.
+  final _setFieldsController = ExpansibleController();
 
   /// True for the frame in which a failed save opens a folded panel to show
   /// an error inside it ([DanceEditorForm.openPanelsInstantly]).
@@ -455,6 +459,7 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       _controller.dispose();
       _setupController.dispose();
       _phraseStructureController.dispose();
+      _setFieldsController.dispose();
       _moreDetailsController.dispose();
     }
     // Unblocks a still-suspended `_load()` continuation if the widget is
@@ -563,6 +568,15 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
             null) {
       return true;
     }
+    // As is the order its set finishes in.
+    if (_controller.offersSetFields &&
+        finishingOrderFieldError(
+              AppLocalizations.of(context),
+              _controller.finishingOrderController.text,
+            ) !=
+            null) {
+      return true;
+    }
     // And its Counted in field (#2970), beside the Meter.
     if (formHasBeatsPerBar(_controller.form) &&
         danceBeatsPerBarFieldError(
@@ -647,6 +661,10 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
             _formKey,
             const ValueKey('phrase-structure-tile'),
           );
+      // So does the More about the set panel.
+      final opensSetFields =
+          !_setFieldsController.isExpanded &&
+          hasInvalidFieldUnder(_formKey, const ValueKey('set-fields-tile'));
       final opensMoreDetails =
           !_moreDetailsController.isExpanded &&
           (hasInvalidCustomFieldNumber ||
@@ -670,7 +688,10 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
         }
       }
 
-      if (!opensSetup && !opensPhraseStructure && !opensMoreDetails) {
+      if (!opensSetup &&
+          !opensPhraseStructure &&
+          !opensSetFields &&
+          !opensMoreDetails) {
         setState(() {});
         scrollToTheError();
         return;
@@ -681,6 +702,7 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
         if (!mounted) return;
         if (opensSetup) _setupController.expand();
         if (opensPhraseStructure) _phraseStructureController.expand();
+        if (opensSetFields) _setFieldsController.expand();
         if (opensMoreDetails) _moreDetailsController.expand();
         setState(() => _openPanelsInstantly = false);
         scrollToTheError();
@@ -1511,6 +1533,7 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
       figuresScrollController: _figuresScroll,
       setupController: _setupController,
       phraseStructureController: _phraseStructureController,
+      setFieldsController: _setFieldsController,
       moreDetailsController: _moreDetailsController,
       openPanelsInstantly: _openPanelsInstantly,
       taxonomy: _controller.taxonomy,

@@ -335,6 +335,81 @@ void main() {
       ),
     ];
 
+    test('words an earlier export left in the detail are not added again', () {
+      final formation = EcdFormationFields(
+        shape: EcdSetShape.longways,
+        setSize: EcdSetSize.of(8),
+      ).toFormation(detail: 'a note; 8 couples');
+      expect(
+        formationCellLabel(en, formation, detail: formation.detail),
+        'Longways — a note; 8 couples',
+      );
+    });
+
+    // The import has no fields for what an English set states beyond its
+    // shape (ADR-009), so the cell keeps the shape every version writes, and
+    // the rest as words in the detail.
+    test('a set the shape does not name keeps its shape, with the rest as '
+        'words', () async {
+      final set = EcdFormationFields(
+        shape: EcdSetShape.longways,
+        setSize: EcdSetSize.of(8),
+        unit: EcdSetUnit.couple,
+        minorSet: EcdMinorSet.two,
+        improperCouples: const [1, 3],
+      );
+      final trios = EcdFormationFields(
+        shape: EcdSetShape.circle,
+        unit: EcdSetUnit.trio,
+      );
+      for (final (formation, detail) in [
+        (
+          set.toFormation(detail: 'a note'),
+          'a note; 8 couples; minor sets of 2; 1s and 3s improper',
+        ),
+        (trios.toFormation(), 'Circle; trios'),
+      ]) {
+        final csv = buildDancesCsv(
+          [
+            Dance(
+              id: 'd',
+              title: 'A Test Dance',
+              form: DanceForm.ecd,
+              formation: formation,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          ],
+          l10n: en,
+          dialects: DialectsByForm.all(Dialect.larksRobins),
+          renderer: plainRenderer,
+          lookups: lookups,
+        );
+        final header = readCsv(csv).first;
+        final adapter = CsvAdapter();
+        final found = await adapter.discover(
+          ImportRequest(
+            payload: csv,
+            options: {
+              CsvAdapter.mappingOption: CsvImportMapping(
+                separator: ',',
+                hasHeader: true,
+                columns: autoMapCsvColumns(header, header.length, [
+                  en,
+                ], const []),
+                vocabulary: csvValueVocabulary([en]),
+              ),
+            },
+          ),
+        );
+        final back = adapter.parse(await adapter.fetch(found.single)).dance;
+        expect(back.form, DanceForm.ecd);
+        expect(back.formation.shape, formation.shape);
+        expect(back.formation.improper, formation.improper);
+        expect(back.formation.detail, detail);
+      }
+    });
+
     for (final locale in AppLocalizations.supportedLocales) {
       test('in ${locale.toLanguageTag()}', () async {
         final l10n = lookupAppLocalizations(locale);

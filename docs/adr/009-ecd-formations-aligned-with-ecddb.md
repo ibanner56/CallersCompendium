@@ -387,12 +387,14 @@ maintainer to review.
 Stage 1 is the record underneath: `EcdFormationFields`
 (`ecd_formation_fields.dart`) holds shape, set size, unit, minor set, improper
 couples, `improperUnstated`, Becket and its direction, Sicilian and
-permutation. A dance stores, backs up, shares and syncs them. Nothing on
-screen sets or shows them yet, and no import writes them.
+permutation. A dance stores, backs up, shares and syncs them.
+
+Stage 2a (23 December 2026) sets and shows them (§8.4). No import writes them,
+and search finds a formation by its derived shape only.
 
 | Later stage | What it adds |
 | --- | --- |
-| 2 | The editor's fields, their display, and search by them |
+| 2b | Search by the fields |
 | 3 | The Caller's Companion projections that say more than today's shapes do (D7) |
 
 ### 8.2 Where it differs from §2
@@ -441,3 +443,39 @@ screen sets or shows them yet, and no import writes them.
 
 D9's record of where a formation came from is needed only once there is an
 ECDDB import, and is left to that work.
+
+### 8.4 The editor and the display
+
+These are the **implementer's calls** too.
+
+- **The Formation field stays the starting point** (§4), and a folded **More
+  about the set** panel holds the rest: set size, unit, minor set, Becket,
+  the couples that start improper and the finishing order. Picking a formation
+  starts the panel over from what that formation says. Rejected: a field per
+  value on the page, which most dances, whose shape says it all, would only
+  have to scroll past.
+- **"No minor sets" is not offered for a set of as many as will**, because it
+  would read as a duple minor (D8). So the app still writes no blank.
+- **A set of trios or of single dancers is stored as `other`** (D6) and shown
+  by its set, such as "Circle, trios".
+- **A Becket is set in the panel, which writes its words into the detail**, or
+  by typing those words on a longways set, the one shape on which they speak
+  (§8.2). Picking a formation takes the words away with the Becket, and so does
+  a change to a type that does not have the set's shape.
+- **A formation is shown as its shape, then what the shape leaves out**, as in
+  "Longways, 8 couples, 1s and 3s improper". A spreadsheet cell keeps the shape
+  as every version writes it, with the rest as words in the detail, so the file
+  still imports; the import has no fields to put them in. Linked to the dance
+  it came from, such a row leaves those words in the detail beside the fields;
+  a later export does not add them again.
+- **Only an English dance is shown by its fields** (`Dance.shownFormation`):
+  1.0.0 can change a dance's type and leave them behind.
+- **Two versions that read alike in a sync conflict say which field differs**,
+  since the label leaves out "no minor sets" and a Becket's direction.
+- **Couples are not checked against the set size**, so a set made smaller can
+  still name the 5s until they are unchosen. The numbered-place checks (§4) are
+  a later stage.
+- **A dance whose shape English does not offer**, such as one an old import
+  left, does not show the panel until its formation is changed: the fields
+  cannot say such a shape, and setting one would lose it. Nor does one whose
+  fields only a newer version can read, for the same reason.

@@ -690,7 +690,9 @@ the strip to see what the check found and where. It says one of:
 - **Can't check yet** — the check can't read something in this dance yet, such
   as a figure written as free text, or the dance doesn't mark which figure is
   its progression. Select the strip to see why, and which figure when it is
-  one figure the check can't read. This says nothing about the dance.
+  one figure the check can't read. This says nothing about the dance. A
+  dance whose progression is **No progression** reads this way too: the
+  check only handles dances that progress.
 
 The check doesn't guess where a dance progresses: when the dance doesn't
 mark it, the check tries only the very last figure. Mark the progression when

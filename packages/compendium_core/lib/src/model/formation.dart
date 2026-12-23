@@ -229,6 +229,10 @@ class Formation {
         : this;
   }
 
+  /// This formation with [detail] left out, for a reader that shows it apart.
+  Formation withoutDetail() =>
+      Formation(shape, improper: improper, fieldsJson: fieldsJson);
+
   Formation withoutEcdFields() =>
       Formation(shape, detail: detail, improper: improper);
 

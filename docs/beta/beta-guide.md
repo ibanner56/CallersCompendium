@@ -52,8 +52,8 @@ Every part of the app is ready for you to rely on, including:
   come through the **TestFlight open beta** — join with a public link, no
   invitation needed — while the released version is on the
   [App Store](https://apps.apple.com/app/callers-compendium/id6792240018).
-  Android is in a **Google Play closed test** alongside the direct
-  `.apk` download. [How to install](#how-to-install) covers each platform.
+  Android is in a **Google Play closed test**, which anyone can join through a
+  public Google Group, alongside the direct `.apk` download. [How to install](#how-to-install) covers each platform.
 - **You may find bugs.** Finding them is what the beta is for — when you do,
   please tell us (see [How to give feedback](#how-to-give-feedback)).
 
@@ -85,18 +85,29 @@ in more depth.
 2. **On iPhone or iPad?** Skip the form and join straight away with the public
    TestFlight link: <https://testflight.apple.com/join/REgW311w>. No signup, no
    invitation, no personal details needed.
-3. Everyone else — or if you also want the **Android Google Play closed test** —
-   fill out the **[Join the beta](https://github.com/ibanner56/CallersCompendium/issues/new?template=beta_signup.yml)**
-   form to tell us which platforms you call on. A free GitHub account is all you
-   need. **Heads-up: the signup issue is public.** The form asks for one contact
-   detail if you want into the Android closed test: the **Google-account email**
-   on your device. That's the only personal detail to include — please leave
-   everything else out. Prefer not to post an email publicly? Email it to
-   [compendium@contra.dance](mailto:compendium@contra.dance) instead, or just say
+3. **On Android?** Skip the form and join the **Google Play closed test**
+   yourself, using the Google account you use for the Play Store. First join the
+   [Caller's Compendium Google Group](https://groups.google.com/g/callers-compendium),
+   then accept the invitation on the
+   [testing page](https://play.google.com/apps/testing/org.callerscompendium.compendiumApp),
+   then install the app from its
+   [Play Store page](https://play.google.com/store/apps/details?id=org.callerscompendium.compendiumApp).
+   The group's owner and managers can see the email address you join with; other
+   members can't. The
+   [Installation guide](../user/installation.md#join-the-google-play-closed-test)
+   has the full steps and what to do if a link doesn't work. Prefer not to share
+   an address? Install the `.apk` directly instead.
+4. **On Linux, macOS or Windows?** Install a build from the Releases page
+   (below); there is nothing to join.
+5. Whatever you use, you're welcome to tell us which platforms you call on with
+   the **[Join the beta](https://github.com/ibanner56/CallersCompendium/issues/new?template=beta_signup.yml)**
+   form. It's optional and needs a free GitHub account. **The signup issue is
+   public,** so please leave personal details out of it. You can also email
+   [compendium@contra.dance](mailto:compendium@contra.dance), or just say
    hello in
    [GitHub Discussions](https://github.com/ibanner56/CallersCompendium/discussions)
    if you'd rather start with a conversation.
-4. Install the app (below) and start using it for your real dances.
+6. Install the app (below) and start using it for your real dances.
 
 You can step back at any time, and you never have to share anything you would
 rather keep private.
@@ -109,8 +120,9 @@ Builds for Linux, macOS, Windows, and Android are on the
 macOS build is signed and notarized and the Windows build is code-signed, so
 both open like any other app.
 
-- **Android:** join the **Google Play closed test**, which installs and updates
-  like any Play app and helps prepare the app for wider release on Google Play,
+- **Android:** join the **Google Play closed test** (see
+  [How to join](#how-to-join)), which installs and updates like any Play app and
+  helps prepare the app for wider release on Google Play,
   or install the signed **`.apk`** directly. The two are signed with different
   keys, so [pick one route and stay with it](../user/installation.md#install-on-android).
 - **iPhone and iPad:** betas are delivered through **TestFlight**, and it's an

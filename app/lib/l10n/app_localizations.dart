@@ -1895,7 +1895,7 @@ abstract class AppLocalizations {
   /// **'wording: {text}'**
   String syncConflictFigureWording(String text);
 
-  /// A figure in the conflict comparison whose words are the same on both versions but whose other saved details differ.
+  /// A figure, or an English dance's formation, in the conflict comparison whose words are the same on both versions but whose other saved details differ.
   ///
   /// In en, this message translates to:
   /// **'{figure} (other details differ)'**
@@ -6619,7 +6619,7 @@ abstract class AppLocalizations {
   /// **'Square'**
   String get commonDanceFormSquare;
 
-  /// Progression value: the dance does not progress dancers to new neighbours.
+  /// Progression value: the dance does not progress dancers to new neighbours. Also quoted inside a sentence (danceCheckProgressionNoneBody), so keep it a noun phrase that can stand in quotation marks.
   ///
   /// In en, this message translates to:
   /// **'No progression'**
@@ -6870,6 +6870,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{shape}, improper'**
   String commonFormationImproperFlag(String shape);
+
+  /// Joins a formation and one more thing the set states, such as "Longways" and "8 couples", or "Longways, 8 couples" and "1s and 3s improper". {formation} is the label so far; {fact} is one of the other commonFormation phrases.
+  ///
+  /// In en, this message translates to:
+  /// **'{formation}, {fact}'**
+  String commonFormationWithFact(String formation, String fact);
+
+  /// How many couples an English country dance set holds, after the formation: "Longways, 8 couples".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} couple} other{{count} couples}}'**
+  String commonFormationSetOfCouples(int count);
+
+  /// How many trios (threes: one dancer with two partners) an English country dance set holds, after the formation: "Circle, 4 trios".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} trio} other{{count} trios}}'**
+  String commonFormationSetOfTrios(int count);
+
+  /// How many single dancers an English country dance set holds, when it is not danced in couples: "Circle, 6 dancers".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} dancer} other{{count} dancers}}'**
+  String commonFormationSetOfPeople(int count);
+
+  /// After an English formation whose number of trios (one dancer with two partners) is not set: "Sicilian circle, trios". Lower case, mid-phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'trios'**
+  String get commonFormationTrios;
+
+  /// After an English formation danced by single dancers rather than couples, with no set number: "Circle, single dancers". Lower case, mid-phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'single dancers'**
+  String get commonFormationSingleDancers;
+
+  /// After an English formation that any number of couples can join, the traditional English phrase: "Circle, for as many as will". Lower case, mid-phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'for as many as will'**
+  String get commonFormationAsManyAsWill;
+
+  /// After an English formation danced in smaller groups of this many couples: "Longways, 8 couples, minor sets of 2". {count} is 2, 3 or 4.
+  ///
+  /// In en, this message translates to:
+  /// **'minor sets of {count}'**
+  String commonFormationMinorSets(int count);
+
+  /// Which couples of an English set start improper: "1s and 3s improper". {couples} is couple numbers as callers write them, such as "1s" or "1s and 3s".
+  ///
+  /// In en, this message translates to:
+  /// **'{couples} improper'**
+  String commonFormationCouplesImproper(String couples);
+
+  /// The couples in one place of an English set, by its number, as callers write them: "1s" are the first couples (said "the ones"), "3s" the third. A chip in the dance editor, and joined into lists such as "1s and 3s improper". Keep the English form where callers of your language use it.
+  ///
+  /// In en, this message translates to:
+  /// **'{number}s'**
+  String commonFormationCouplesNumbered(int number);
+
+  /// Joins the last couple number to those before it: "1s and 3s", "1s, 2s and 4s". {first} is one couple number, or several already joined with commas.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
+  String commonFormationCouplesPair(String first, String last);
+
+  /// The order the couples of an English set finish in, as their numbers from the top: "Four-couple longways, finishing 3142".
+  ///
+  /// In en, this message translates to:
+  /// **'finishing {order}'**
+  String commonFormationFinishing(String order);
 
   /// Label for a dance's written meter (time signature) as free text, for example 3/2 or 6/8.
   ///
@@ -15141,6 +15213,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave off for a dance that starts proper.'**
   String get danceEditorImproperSubtitle;
+
+  /// Title of the dance editor panel, on an English country dance, for what its formation states beyond the Formation field: set size, trios, minor sets, which couples start improper.
+  ///
+  /// In en, this message translates to:
+  /// **'More about the set'**
+  String get danceEditorSetTitle;
+
+  /// Choice in the More about the set panel's lists (set size, danced in, minor sets) for a value nothing says.
+  ///
+  /// In en, this message translates to:
+  /// **'Not stated'**
+  String get danceEditorSetNotStated;
+
+  /// Label of the list of how many couples (or trios, or dancers) an English set holds.
+  ///
+  /// In en, this message translates to:
+  /// **'Set size'**
+  String get danceEditorSetSize;
+
+  /// Set size choice: any number can join, the traditional English phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'As many as will'**
+  String get danceEditorSetSizeMany;
+
+  /// Label of the list that says whether an English set is danced in couples, trios or as single dancers.
+  ///
+  /// In en, this message translates to:
+  /// **'Danced in'**
+  String get danceEditorSetUnit;
+
+  /// Choice of the Danced in list.
+  ///
+  /// In en, this message translates to:
+  /// **'Couples'**
+  String get danceEditorSetUnitCouples;
+
+  /// Choice of the Danced in list: threes, usually one dancer with two partners.
+  ///
+  /// In en, this message translates to:
+  /// **'Trios'**
+  String get danceEditorSetUnitTrios;
+
+  /// Choice of the Danced in list: dancers with no partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Single dancers'**
+  String get danceEditorSetUnitPeople;
+
+  /// Label of the list of how many couples dance together in each minor set (a smaller group within a longways set): none, 2, 3 or 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Couples in a minor set'**
+  String get danceEditorMinorSet;
+
+  /// Choice of the Couples in a minor set list: the whole set dances together.
+  ///
+  /// In en, this message translates to:
+  /// **'No minor sets'**
+  String get danceEditorMinorSetNone;
+
+  /// Label of the list that says whether an English set starts in Becket formation (partners side by side along the line), and which way it progresses. Becket is a name; keep it.
+  ///
+  /// In en, this message translates to:
+  /// **'Becket'**
+  String get danceEditorBecket;
+
+  /// Choice of the Becket list.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Becket'**
+  String get danceEditorBecketNone;
+
+  /// Choice of the Becket list: the set progresses clockwise.
+  ///
+  /// In en, this message translates to:
+  /// **'Clockwise'**
+  String get danceEditorBecketClockwise;
+
+  /// Choice of the Becket list: the set progresses counterclockwise.
+  ///
+  /// In en, this message translates to:
+  /// **'Counterclockwise'**
+  String get danceEditorBecketCounterclockwise;
+
+  /// Choice of the Becket list: the set is a Becket, and nothing says which way it progresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction not stated'**
+  String get danceEditorBecketDirectionNotStated;
+
+  /// Heading over chips named 1s, 2s and so on, each a couple of the set that starts improper.
+  ///
+  /// In en, this message translates to:
+  /// **'Couples that start improper'**
+  String get danceEditorImproperCouples;
+
+  /// Note under the couple chips when Starts improper is on and no couple is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'The dance starts improper, but not which couples.'**
+  String get danceEditorImproperCouplesNotStated;
+
+  /// Label of the text field for the order an English set's couples finish in, typed as couple numbers such as 3142.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing order'**
+  String get danceEditorFinishingOrder;
+
+  /// Helper text under the Finishing order field.
+  ///
+  /// In en, this message translates to:
+  /// **'The couple numbers from the top of the set after one time through.'**
+  String get danceEditorFinishingOrderHelper;
+
+  /// Error under the Finishing order field when the digits do not name each couple once.
+  ///
+  /// In en, this message translates to:
+  /// **'Use each couple\'s number once, starting from 1, such as 3142.'**
+  String get danceEditorFinishingOrderInvalid;
 
   /// Label for the partial date when the dance was composed.
   ///
@@ -24255,7 +24447,7 @@ abstract class AppLocalizations {
   /// **'A figure didn\'t fit'**
   String get danceCheckFigureDidNotFit;
 
-  /// Choreography check result: the check cannot read this dance yet. Never a failure of the dance.
+  /// Choreography check result: the check cannot read this dance yet. Never a failure of the dance. Also shown for a dance with no progression, which the check does not handle at all (danceCheckProgressionNoneBody explains).
   ///
   /// In en, this message translates to:
   /// **'Can\'t check yet'**
@@ -24333,6 +24525,12 @@ abstract class AppLocalizations {
   /// **'The check doesn\'t handle one of this dance\'s figures, its formation or its progression yet.'**
   String get danceCheckNotYetDanceBody;
 
+  /// Explanation sheet body for "Can't check yet" when the dance's Progression field holds the value shown as "No progression". {progression} is that label (commonProgressionNone), already translated; quote it as this locale quotes a label. The check does not look at such a dance, now or later, so this sentence must not say "yet". Not to be confused with danceCheckNoProgressionBody, which is for a dance that progresses but marks no figure as its progression.
+  ///
+  /// In en, this message translates to:
+  /// **'This dance\'s progression is \"{progression}\", and the check only handles dances that progress.'**
+  String danceCheckProgressionNoneBody(String progression);
+
   /// Explanation sheet body for "Can't check yet": the stored figures could not be read.
   ///
   /// In en, this message translates to:
@@ -24399,7 +24597,7 @@ abstract class AppLocalizations {
   /// **'The dance doesn\'t mark which figure is its progression, so the check can\'t tell where the set should end up.'**
   String get danceCheckNoProgressionBody;
 
-  /// Explanation sheet hint after the no-progression body, shown only where the dance can be edited.
+  /// Explanation sheet hint after danceCheckNoProgressionBody (a dance that marks no figure as its progression), shown only where the dance can be edited.
   ///
   /// In en, this message translates to:
   /// **'Mark the figure where the dance progresses when you edit the dance, and the check can run.'**

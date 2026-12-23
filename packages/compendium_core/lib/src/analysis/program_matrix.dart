@@ -943,7 +943,7 @@ _RoutedDance _routeDance(
     // Nothing to read: an undecodable transcription contributes no figures.
     UnreadableFigures() => const <Figure>[],
   },
-  formation: dance.formation,
+  formation: dance.shownFormation,
   tax: tax,
   config: config,
   userFigures: userFigures,

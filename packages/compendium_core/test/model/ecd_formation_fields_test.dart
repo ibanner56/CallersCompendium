@@ -196,6 +196,68 @@ void main() {
     });
   });
 
+  group('an edit', () {
+    test('of proper or improper names the 1s of a duple minor only', () {
+      final duple = EcdFormationFields.ofFormation(
+        const Formation(FormationShape.dupleMinor),
+      );
+      expect(duple.withImproper(true).improperCouples, [1]);
+      final three = _secondImproper.withImproper(false);
+      expect(three.improper, isFalse);
+      expect(three.withImproper(true).improperUnstated, isTrue);
+      expect(three.withImproper(true).improperCouples, isEmpty);
+      expect(_secondImproper.withImproper(true), _secondImproper);
+    });
+
+    test('of the Becket words is read where the words speak', () {
+      final eight = EcdFormationFields(
+        shape: EcdSetShape.longways,
+        setSize: EcdSetSize.of(8),
+      );
+      expect(
+        eight.withBecketOf('Becket CCW').becket,
+        EcdBecket.counterclockwise,
+      );
+      expect(eight.withBecketOf('Becket CCW').withBecketOf('x').becket, isNull);
+      // A direction the words cannot say is not taken from them.
+      final unstated = eight.copyWith(becket: () => EcdBecket.unspecified);
+      expect(unstated.withBecketOf('Becket').becket, EcdBecket.unspecified);
+      // On a numbered set's own shape they are only words.
+      expect(_secondImproper.withBecketOf('Becket').becket, isNull);
+    });
+
+    test('of the Becket replaces the words and keeps the rest', () {
+      expect(
+        ecdDetailWithBecket('a note', EcdBecket.clockwise),
+        'Becket; a note',
+      );
+      expect(
+        ecdDetailWithBecket('Becket; a note', EcdBecket.counterclockwise),
+        'Becket CCW; a note',
+      );
+      expect(ecdDetailWithBecket('Becket CCW', null), isNull);
+      expect(ecdDetailWithBecket(null, EcdBecket.unspecified), 'Becket');
+    });
+  });
+
+  test('a set of trios or single dancers is named by its set', () {
+    FormationShape named(
+      EcdSetShape shape,
+      EcdSetUnit unit, {
+      bool s = false,
+    }) => EcdFormationFields(shape: shape, unit: unit, sicilian: s).namedShape;
+    expect(named(EcdSetShape.circle, EcdSetUnit.trio), FormationShape.circle);
+    expect(
+      named(EcdSetShape.circle, EcdSetUnit.trio, s: true),
+      FormationShape.sicilianCircle,
+    );
+    expect(
+      named(EcdSetShape.longways, EcdSetUnit.person),
+      FormationShape.longways,
+    );
+    expect(_secondImproper.namedShape, FormationShape.threeCoupleLongways);
+  });
+
   group('a source that says less (D9)', () {
     final existing = _secondImproper.toFormation(detail: 'a note');
 

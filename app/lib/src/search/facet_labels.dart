@@ -235,19 +235,163 @@ String formationShapeLabel(
   FormationShape.twoCoupleSet => l10n.commonFormationTwoCoupleSet,
 };
 
-/// The shape's label, marked improper when ECD's proper/improper checkbox is
-/// set (ADR-006 §12, F2). A contra dance never sets it: its shape already says
-/// proper or improper.
-String _shapeWithImproper(AppLocalizations l10n, Formation formation) {
-  final shape = formationShapeLabel(l10n, formation.shape);
-  return formation.improper ? l10n.commonFormationImproperFlag(shape) : shape;
+/// The formation's label without its free-text detail: the shape, marked
+/// improper when ECD's proper/improper checkbox is set (ADR-006 §12, F2; a
+/// contra dance never sets it, its shape already says), then what an English
+/// formation states beyond that (ADR-009), such as "Longways, 8 couples, 1s &
+/// 3s improper". A Becket is left out: the detail's words say it.
+String formationSetLabel(AppLocalizations l10n, Formation formation) {
+  final own = _ownFields(formation);
+  final shape = formationShapeLabel(
+    l10n,
+    own == null ? formation.shape : own.namedShape,
+  );
+  final base =
+      formation.improper && (own == null || !_namesImproperCouples(own))
+      ? l10n.commonFormationImproperFlag(shape)
+      : shape;
+  if (own == null) return base;
+  return _setFacts(l10n, own).fold(base, l10n.commonFormationWithFact);
+}
+
+/// The formation as a spreadsheet cell the CSV import reads back
+/// (`_formationOf` in csv_adapter.dart): the stored shape as every version
+/// writes it, then the detail, and what [formationSetLabel] would add after
+/// it as words. The import keeps those words in the detail, having no fields
+/// to put them in, so any the detail already holds are not added again.
+String formationCellLabel(
+  AppLocalizations l10n,
+  Formation formation, {
+  required String? detail,
+}) {
+  final own = _ownFields(formation);
+  final typed = detail?.trim() ?? '';
+  final said = typed.split('; ').toSet();
+  final words = [
+    if (typed.isNotEmpty) typed,
+    if (own != null)
+      for (final fact in [
+        if (own.namedShape != formation.shape)
+          formationShapeLabel(l10n, own.namedShape),
+        ..._setFacts(l10n, own),
+      ])
+        if (!said.contains(fact)) fact,
+  ].join('; ');
+  final base = formationSetLabel(l10n, formation.withoutEcdFields());
+  return words.isEmpty ? base : l10n.commonFormationWithDetail(base, words);
+}
+
+/// What an English formation states that its shape does not, or null.
+EcdFormationFields? _ownFields(Formation formation) =>
+    formation.fieldsJson == null ? null : formation.normalizedEcd().ecdFields;
+
+bool _namesImproperCouples(EcdFormationFields fields) =>
+    fields.improperCouples.isNotEmpty &&
+    !(fields.namedShape == FormationShape.dupleMinor &&
+        fields.improperCouples.length == 1 &&
+        fields.improperCouples.single == 1);
+
+/// What [fields] say that [EcdFormationFields.namedShape]'s own label does
+/// not, each as a short phrase.
+List<String> _setFacts(AppLocalizations l10n, EcdFormationFields fields) {
+  final named = EcdFormationFields.ofFormation(Formation(fields.namedShape));
+  final count = fields.setSize.count;
+  return [
+    if (count != null &&
+        (fields.setSize != named.setSize || fields.unit != named.unit))
+      switch (fields.unit) {
+        EcdSetUnit.trio => l10n.commonFormationSetOfTrios(count),
+        EcdSetUnit.person => l10n.commonFormationSetOfPeople(count),
+        EcdSetUnit.couple ||
+        EcdSetUnit.unspecified => l10n.commonFormationSetOfCouples(count),
+      }
+    else ...[
+      if (fields.setSize == EcdSetSize.many && named.setSize != EcdSetSize.many)
+        l10n.commonFormationAsManyAsWill,
+      if (fields.unit == EcdSetUnit.trio) l10n.commonFormationTrios,
+      if (fields.unit == EcdSetUnit.person) l10n.commonFormationSingleDancers,
+    ],
+    if (fields.minorSet != named.minorSet)
+      if (int.tryParse(fields.minorSet.wireName) case final size?)
+        l10n.commonFormationMinorSets(size),
+    if (_namesImproperCouples(fields))
+      l10n.commonFormationCouplesImproper(
+        _coupleList(l10n, fields.improperCouples),
+      ),
+    if (fields.permutation.isNotEmpty)
+      l10n.commonFormationFinishing(fields.permutation),
+  ];
+}
+
+/// Everything a formation's fields state, each with its field's name in the
+/// editor, for two versions [formationLabel] words alike: it leaves out what
+/// goes without saying, such as "No minor sets", and a Becket's direction.
+List<String> formationFieldTexts(AppLocalizations l10n, Formation formation) {
+  final fields = formation.fields;
+  final notStated = l10n.danceEditorSetNotStated;
+  return [
+    for (final (name, value) in [
+      (l10n.danceEditorSetSize, setSizeLabel(l10n, fields.setSize)),
+      (l10n.danceEditorSetUnit, setUnitLabel(l10n, fields.unit)),
+      (l10n.danceEditorMinorSet, minorSetLabel(l10n, fields.minorSet)),
+      (l10n.danceEditorBecket, becketLabel(l10n, fields.becket)),
+      if (fields.improper)
+        (
+          l10n.danceEditorImproperCouples,
+          fields.improperCouples.isEmpty
+              ? notStated
+              : _coupleList(l10n, fields.improperCouples),
+        ),
+    ])
+      l10n.syncConflictFieldValue(name, value),
+  ];
+}
+
+/// The dance editor's More about the set values, as the panel lists them.
+String setSizeLabel(AppLocalizations l10n, EcdSetSize size) =>
+    size == EcdSetSize.many
+    ? l10n.danceEditorSetSizeMany
+    : size.count?.toString() ?? l10n.danceEditorSetNotStated;
+
+String setUnitLabel(AppLocalizations l10n, EcdSetUnit unit) => switch (unit) {
+  EcdSetUnit.couple => l10n.danceEditorSetUnitCouples,
+  EcdSetUnit.trio => l10n.danceEditorSetUnitTrios,
+  EcdSetUnit.person => l10n.danceEditorSetUnitPeople,
+  EcdSetUnit.unspecified => l10n.danceEditorSetNotStated,
+};
+
+String minorSetLabel(AppLocalizations l10n, EcdMinorSet minor) =>
+    switch (minor) {
+      EcdMinorSet.none => l10n.danceEditorMinorSetNone,
+      EcdMinorSet.unspecified => l10n.danceEditorSetNotStated,
+      _ => minor.wireName,
+    };
+
+String becketLabel(AppLocalizations l10n, EcdBecket? becket) =>
+    switch (becket) {
+      null => l10n.danceEditorBecketNone,
+      EcdBecket.clockwise => l10n.danceEditorBecketClockwise,
+      EcdBecket.counterclockwise => l10n.danceEditorBecketCounterclockwise,
+      EcdBecket.unspecified => l10n.danceEditorBecketDirectionNotStated,
+    };
+
+/// Couples by number as callers write them: "1s", "1s and 3s", "1s, 2s and 4s".
+String _coupleList(AppLocalizations l10n, List<int> couples) {
+  final names = [
+    for (final couple in couples) l10n.commonFormationCouplesNumbered(couple),
+  ];
+  if (names.length == 1) return names.single;
+  return l10n.commonFormationCouplesPair(
+    names.sublist(0, names.length - 1).join(l10n.commonListSeparator),
+    names.last,
+  );
 }
 
 /// Full formation label, including free-text [Formation.detail] if present.
 /// The detail is untrusted user text; it flows through a gen-l10n placeholder
 /// and is rendered as plain text by the caller.
 String formationLabel(AppLocalizations l10n, Formation formation) {
-  final base = _shapeWithImproper(l10n, formation);
+  final base = formationSetLabel(l10n, formation);
   final detail = formation.detail?.trim();
   return (detail == null || detail.isEmpty)
       ? base
@@ -262,13 +406,29 @@ String formationDisplayLabel(
   Dialect dialect, {
   required bool canonicalizeDiscouragedTerms,
 }) {
-  final base = _shapeWithImproper(l10n, formation);
+  final base = formationSetLabel(l10n, formation);
+  final detail = formationDetailText(
+    formation,
+    renderer,
+    dialect,
+    canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+  );
+  return detail == null ? base : l10n.commonFormationWithDetail(base, detail);
+}
+
+/// The formation's free-text detail in the active dialect, or null when it has
+/// none.
+String? formationDetailText(
+  Formation formation,
+  FigureRenderer renderer,
+  Dialect dialect, {
+  required bool canonicalizeDiscouragedTerms,
+}) {
   final detail = formation.detail?.trim();
-  if (detail == null || detail.isEmpty) return base;
-  final renderedDetail = canonicalizeDiscouragedTerms
+  if (detail == null || detail.isEmpty) return null;
+  return canonicalizeDiscouragedTerms
       ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(detail, dialect)
       : renderer.renderFreeText(detail, dialect);
-  return l10n.commonFormationWithDetail(base, renderedDetail);
 }
 
 /// Turns `role1s` → `role1s`, `rightDiagonal` → `right diagonal`,

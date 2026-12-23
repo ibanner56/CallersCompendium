@@ -5914,7 +5914,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       l10n.importReviewMetadataFormation(
         formationDisplayLabel(
           l10n,
-          draft.dance.formation,
+          draft.dance.shownFormation,
           FigureRenderer(shippedTaxonomies.anyForm),
           dialect,
           canonicalizeDiscouragedTerms: CanonicalDiscouragedTermsScope.of(

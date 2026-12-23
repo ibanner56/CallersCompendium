@@ -202,6 +202,8 @@ class EditorSnapshot {
     this.freeForm,
     required this.form,
     required this.formationShape,
+    this.formationFields,
+    this.finishingOrder = '',
     this.improper = false,
     required this.progression,
     required this.status,
@@ -264,6 +266,8 @@ class EditorSnapshot {
     freeForm: freeForm,
     form: form,
     formationShape: formationShape,
+    formationFields: formationFields,
+    finishingOrder: finishingOrder,
     improper: improper,
     progression: progression,
     status: status,
@@ -346,6 +350,13 @@ class EditorSnapshot {
   // ---- Enum fields ----
   final DanceForm form;
   final FormationShape formationShape;
+
+  /// What an English formation was given beyond [formationShape]
+  /// ([Formation.fieldsJson]), as the editor holds it.
+  final String? formationFields;
+
+  /// The finishing order as typed, whether or not it reads as one.
+  final String finishingOrder;
 
   /// Whether the dance starts improper ([Formation.improper]). Kept as set
   /// whatever the form, so switching to a form without the checkbox and back

@@ -1340,7 +1340,7 @@ class _Header extends StatelessWidget {
             if (showForm) danceFormLabel(l10n, dance.form),
             formationDisplayLabel(
               l10n,
-              dance.formation,
+              dance.shownFormation,
               renderer,
               dialect,
               canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
