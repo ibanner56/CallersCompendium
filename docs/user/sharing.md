@@ -881,6 +881,9 @@ thing asks you first.
   the notes (and the venue's time, when the program has a start or end time of
   its own).
 
+  A shared file from an older version of the app can still hold an address; the
+  app leaves it out when you import one.
+
   Your own copy is untouched — the address is still there in the venue record,
   and a [backup](./backup-portability.md) still contains it. This is only about
   what leaves the device. A program's free-text venue label is different: it is

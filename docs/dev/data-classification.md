@@ -112,9 +112,12 @@ pre-release audit's decision sheet, question 70, 2026-11-29), and the catalogue
 shows those fields as "shareable (not in share files)", with their count in the
 summary. `app/test/privacy/share_bundle_egress_test.dart` derives its checks
 from the flag: every flagged field must be absent from every share bundle that
-carries its record. Structural fields the archive format never writes at all
-(such as `existence_at`) are not flagged. The flag says nothing about the CSV
-exports, which have their own rulings: the dances CSV keeps the rating (#2332),
+carries its record. A share import leaves them out as well, whatever the file
+holds (#3231);
+`packages/compendium_core/test/privacy/share_import_ingress_test.dart` derives
+that check from the flag too. Structural fields the archive format never writes
+at all (such as `existence_at`) are not flagged. The flag says nothing about the
+CSV exports, which have their own rulings: the dances CSV keeps the rating (#2332),
 and the programs CSV keeps pay (ruling 2, 2026-11-22; see
 `programs.pay_minor_units`).
 

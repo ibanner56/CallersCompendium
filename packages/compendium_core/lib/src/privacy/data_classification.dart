@@ -305,6 +305,11 @@ class DataClassification {
   /// derives its checks from this flag: a flagged field without a probe, or
   /// one found in a share bundle that carries its record, fails it.
   ///
+  /// A share import leaves the field out too, whatever the file holds (maintainer
+  /// decision, 2026-12-23, #3231).
+  /// `test/privacy/share_import_ingress_test.dart` derives that check from this
+  /// flag as well.
+  ///
   /// It says nothing about Device Sync, backups or the CSV exports: the
   /// dances CSV keeps the rating and the programs CSV keeps pay.
   ///

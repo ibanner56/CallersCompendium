@@ -1429,10 +1429,10 @@ watches for matches:
   created date and history) but replaces its content with the imported version,
   including its title, calling notes, tags, hook, walkthrough, status, links
   and source citations. Custom fields the import carries replace yours; the rest
-  of your custom fields are kept. Your star rating is kept whenever the
-  incoming file carries none, as share files and The Caller's Box never do; a
-  rating the file does carry replaces yours. The same goes for who
-  interpreted the dance and when, its other titles, its meter and key, its
+  of your custom fields are kept. Your star rating is kept unless you import a
+  spreadsheet or a Caller's Companion file that carries one, which replaces
+  yours; a rating in a shared file is ignored. Also kept, unless the incoming
+  version carries its own, are who interpreted the dance and when, its other titles, its meter and key, its
   Barnes reference and tempo (which stay only when the imported dance is an
   English dance), and a square's kind, repeat order, new partner, singing call and
   free-form setting. Before you commit, the review warns how many existing
@@ -1557,6 +1557,11 @@ renames or moves a level you already have. A dance at a level you have, even
 one you renamed, arrives at yours. A level you don't have is added after your
 own, and one you had deleted comes back with the name you gave it, only when a
 dance you import needs it.
+
+Some things in a shared file are never brought in, even if an older version of
+the app put them there: a program's **Pay** and **Perform dialect**, the
+sender's star **ratings**, and a venue's street address. A venue's contact
+people do come in, because the sender chose to include them.
 
 Dances already in your collection offer **Re-import onto "…"** and **Skip** in
 the review list, and **Skip** is the default, so choose **Re-import onto** on
