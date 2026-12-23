@@ -2364,6 +2364,11 @@ Under the Stapler (`withSwinglineStapler`, set to the line's facing):
   every hands four, the ones at the ends of the set included. A couple waiting out is in no
   hands four and stays where the progression leaves it *(agent's call)*. Should the progressed set
   not take its lines, the expected end is the progressed set as it stands *(agent's call)*.
+  The stapled line itself is never handed to the criterion: the criterion is written for the plain
+  start, and a second round of progression from some stapled lines (the ones swinging in a line
+  facing down, or the twos in one facing up) puts two dancers in one cell. (It used to be
+  progressed first and the result thrown away, which crashed a Double dance whose ones swing
+  facing down, Penguin Quits!, Caller's Box #2109.)
 - **Who swings decides who stands in the centre** *(user-ruled 2026-12-04)*. The ones or the twos
   swinging end in the centre of the line whichever way it faces, the lark on the dancers' left;
   the other two stand on the ends, each on the side they started on *(agent's call)*. Any other

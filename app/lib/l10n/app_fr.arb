@@ -2992,7 +2992,7 @@
   "@settingsDefaultsAddMoveButton": {
     "x-sourceSha256": "f7efd2772ae5eefd9b12245521df59899168ba5c5e0e9920895288354ab136de"
   },
-  "settingsDefaultsRemoveMoveTooltip": "Supprimer",
+  "settingsDefaultsRemoveMoveTooltip": "Retirer",
   "@settingsDefaultsRemoveMoveTooltip": {
     "x-sourceSha256": "c3812fc4acb861d5182fc2b8155f327f736fbe5e5eb86a7bd7afcb6dc5497282"
   },
@@ -3456,7 +3456,7 @@
   "@settingsMatrixColumnsCompoundAddStep": {
     "x-sourceSha256": "839bd5e01e3a04602d29e4ff909f14ec32bb68799c3b25823c04852e8be735d7"
   },
-  "settingsMatrixColumnsCompoundRemoveStep": "Supprimer l’étape",
+  "settingsMatrixColumnsCompoundRemoveStep": "Retirer l’étape",
   "@settingsMatrixColumnsCompoundRemoveStep": {
     "x-sourceSha256": "d4c76f463480c865dae9e8296ca2d9771027b491012d6fb39a3ce4d9084ad677"
   },
@@ -4204,7 +4204,7 @@
   "@diagnosticsFullDetailTitle": {
     "x-sourceSha256": "2421ccaa83c9d22ffcdbee6e8e2a67afe9ae0a21ce9c37f7c7d89818a3673314"
   },
-  "diagnosticsFullDetailSubtitle": "Désactivé par défaut. Désactivé : l’export supprime votre contenu, chemins de fichiers, adresses e-mail et numéros de téléphone.",
+  "diagnosticsFullDetailSubtitle": "Désactivé par défaut. Désactivé : l’export retire votre contenu, chemins de fichiers, adresses e-mail et numéros de téléphone.",
   "@diagnosticsFullDetailSubtitle": {
     "x-sourceSha256": "c6015f0933a8820f29216d69cccbb4ff7ca159e62750e1ffd7f5fe293ff2a5c2"
   },
@@ -4748,7 +4748,7 @@
   "@collectionAddTags": {
     "x-sourceSha256": "9c29db454e3dd0f5a78246189ce9f5423007dd1315c82070e5f20b8520361ee5"
   },
-  "collectionRemoveTags": "Supprimer des tags",
+  "collectionRemoveTags": "Retirer des tags",
   "@collectionRemoveTags": {
     "x-sourceSha256": "a39dfa40df7dc85e4252020f175c570debf191d8fbe4a1b13d266e2dabbf2eb4"
   },
@@ -4848,7 +4848,7 @@
   "@searchCriterionLabel": {
     "x-sourceSha256": "793c9dfab7192426f04115e91f1a041e573aae059e292e7996cbb74df744b8a8"
   },
-  "searchCriterionRemove": "Supprimer {criterion}",
+  "searchCriterionRemove": "Retirer {criterion}",
   "@searchCriterionRemove": {
     "x-sourceSha256": "b8713511e53c1e37daeaaa542fb3bfb8a161bc1a10f956ed44a76ed6c613b73c"
   },
@@ -4896,7 +4896,7 @@
   "@searchCriterionNumberRange": {
     "x-sourceSha256": "81ae2079085db82f08a77c0b3c011b216d399216194e382cd24822c472364107"
   },
-  "searchCriterionRemoved": "Supprimé : {criterion}",
+  "searchCriterionRemoved": "Retiré : {criterion}",
   "@searchCriterionRemoved": {
     "x-sourceSha256": "86cf49bd6b443f40cb24492e19d77123ee0a6c7d4626892a94494910d2315c3c"
   },
@@ -4948,7 +4948,7 @@
   "@collectionBatchTagged": {
     "x-sourceSha256": "cbe7b4fcbabe5cfa8891bf463b2152602241a797975bbdc635fe98f032038ccb"
   },
-  "collectionBatchUntagged": "{count, plural, =1{Tags supprimés de {count} danse} other{Tags supprimés de {count} danses}}",
+  "collectionBatchUntagged": "{count, plural, =1{Tags retirés de {count} danse} other{Tags retirés de {count} danses}}",
   "@collectionBatchUntagged": {
     "x-sourceSha256": "b83358d097d039e55ea6cd6bf23b1d4b9478ff4babb82aabc88163fccff7fd8e"
   },
@@ -5324,7 +5324,7 @@
   "@collectionByPhraseFieldExclude": {
     "x-sourceSha256": "bec5865b18e663ce3fd2584248eeb49aab2dedeae1e7d29dcf3f96ca69cde92d"
   },
-  "collectionByPhraseRemoveMove": "Supprimer {move} de {field}",
+  "collectionByPhraseRemoveMove": "Retirer {move} de {field}",
   "@collectionByPhraseRemoveMove": {
     "x-sourceSha256": "e492d4ddd242d46f61fc4162cc4704f534c5e4f56649024cd151e9aa17c73e1f"
   },
@@ -5348,7 +5348,7 @@
   "@collectionQueryTheseConditions": {
     "x-sourceSha256": "f619350a9550ee6441c176243b82465c208790a32e02903166c84ac092db5855"
   },
-  "collectionQueryRemoveGroup": "Supprimer le groupe",
+  "collectionQueryRemoveGroup": "Retirer le groupe",
   "@collectionQueryRemoveGroup": {
     "x-sourceSha256": "a4c0a38caee81f596a62a60d44a1ff293e5c35aebf89cf9ac3f5b60a4e5d1a8e"
   },
@@ -5384,7 +5384,7 @@
   "@collectionQueryTagHint": {
     "x-sourceSha256": "562118274d75725f6291f7730cc80c08c617c9a4c65e2a3784f4d2bc26cafd32"
   },
-  "collectionQueryRemoveTag": "Supprimer le tag",
+  "collectionQueryRemoveTag": "Retirer le tag",
   "@collectionQueryRemoveTag": {
     "x-sourceSha256": "488464ba45b0e8e2bb24fac5530ec868c24851f486b82ab6e95c95e4f31ae79a"
   },
@@ -5400,7 +5400,7 @@
   "@collectionQueryAddButton": {
     "x-sourceSha256": "9fd728c66c9a256b121472dabf32a34317aed01d8427d70ec830289cf23a7cc8"
   },
-  "collectionQueryRemoveFigure": "Supprimer la figure",
+  "collectionQueryRemoveFigure": "Retirer la figure",
   "@collectionQueryRemoveFigure": {
     "x-sourceSha256": "dd95738442a3d44059f8094d63323bd7ab579c727a78b4f48c4c212214b4ffae"
   },
@@ -5416,7 +5416,7 @@
   "@collectionQueryThenNext": {
     "x-sourceSha256": "1ff57a29d7c9d11bdf61c1b80f2b289b44c1ea844824d4b94a0d52b6ba5fc858"
   },
-  "collectionQueryRemoveSequence": "Supprimer la séquence",
+  "collectionQueryRemoveSequence": "Retirer la séquence",
   "@collectionQueryRemoveSequence": {
     "x-sourceSha256": "8a3170596ebca525eb599ae089443ec3dff7e844824ed27bbec5409c52b8705a"
   },
@@ -5440,7 +5440,7 @@
   "@collectionQueryAddFigure": {
     "x-sourceSha256": "e07754295b254c7591ff4adb8acb29a69ec83195ccce0c7cb1adbd4515cd68e0"
   },
-  "collectionQueryRemoveFigureGroup": "Supprimer le groupe de figures",
+  "collectionQueryRemoveFigureGroup": "Retirer le groupe de figures",
   "@collectionQueryRemoveFigureGroup": {
     "x-sourceSha256": "52bbafd2f63f3b3d1d05c853256913204d93f81c2f0bce039ce9a51687069812"
   },
@@ -5480,7 +5480,7 @@
   "@collectionBatchTagEmptyAdd": {
     "x-sourceSha256": "2aa83d35274272814ffd3b0cb620545be550a47082b02a32a3b93a023ff8f7e6"
   },
-  "collectionBatchTagEmptyRemove": "Les danses sélectionnées n’ont pas de tags à supprimer.",
+  "collectionBatchTagEmptyRemove": "Les danses sélectionnées n’ont pas de tags à retirer.",
   "@collectionBatchTagEmptyRemove": {
     "x-sourceSha256": "9bfabcddcdb33c42c1b20d78a4088c06b2a2f373e3b535bc855045485cb1803e"
   },
@@ -5500,7 +5500,7 @@
   "@collectionBatchTagAddConfirm": {
     "x-sourceSha256": "9fd728c66c9a256b121472dabf32a34317aed01d8427d70ec830289cf23a7cc8"
   },
-  "collectionBatchTagRemoveConfirm": "Supprimer",
+  "collectionBatchTagRemoveConfirm": "Retirer",
   "@collectionBatchTagRemoveConfirm": {
     "x-sourceSha256": "c3812fc4acb861d5182fc2b8155f327f736fbe5e5eb86a7bd7afcb6dc5497282"
   },
@@ -5532,7 +5532,7 @@
   "@collectionBatchTunesEmpty": {
     "x-sourceSha256": "4e671cb73bdd5265bf92a4dbbc48724b40768c078c3dbc17d9fd07482c494aae"
   },
-  "collectionBatchTunesRemove": "Supprimer {tune} de la liste",
+  "collectionBatchTunesRemove": "Retirer {tune} de la liste",
   "@collectionBatchTunesRemove": {
     "x-sourceSha256": "bbe4cfd938354281f8e5a90611cb2a596091fad32cd437103f3e1f9f03fe8b99"
   },
@@ -5544,7 +5544,7 @@
   "@collectionBatchClearTunesConfirmTitle": {
     "x-sourceSha256": "40c8654efa304fd0798a2afa3cccb4b47ee53657e0e7ecf23f8575b32a048675"
   },
-  "collectionBatchClearTunesConfirmBody": "Cette action supprime tous les airs des danses sélectionnées. Vous pouvez l’annuler ensuite.",
+  "collectionBatchClearTunesConfirmBody": "Cette action retire tous les airs des danses sélectionnées. Vous pouvez l’annuler ensuite.",
   "@collectionBatchClearTunesConfirmBody": {
     "x-sourceSha256": "07aed2873b8393344cef1d1a604b00f5327c966c515fc2b44552e7425fe5d86e"
   },
@@ -5864,11 +5864,11 @@
   "@callingHistoryDateMeaning": {
     "x-sourceSha256": "14e8a7a4b04a665c65f82d828a4fa5869cf625702fd84f91aa79231d4bdb9030"
   },
-  "callingHistoryRequireMarksHelp": "Pour ne compter que les créneaux marqués, activez Exiger « marquer comme joué » pour l’historique d’appel. Cela change les éléments inclus ; aucune marque n’est ajoutée ni supprimée.",
+  "callingHistoryRequireMarksHelp": "Pour ne compter que les créneaux marqués, activez Exiger « marquer comme joué » pour l’historique d’appel. Cela change les éléments inclus ; aucune marque n’est ajoutée ni retirée.",
   "@callingHistoryRequireMarksHelp": {
     "x-sourceSha256": "b2038c6198a0b1d90cf8312273e434db90ad60c6c6b13c8987544a2ca22ccec5"
   },
-  "callingHistoryRequireMarksOnHelp": "Exiger « marquer comme joué » pour l’historique d’appel est activé : seuls les créneaux marqués comptent. Cela change les éléments inclus ; aucune marque n’est ajoutée ni supprimée.",
+  "callingHistoryRequireMarksOnHelp": "Exiger « marquer comme joué » pour l’historique d’appel est activé : seuls les créneaux marqués comptent. Cela change les éléments inclus ; aucune marque n’est ajoutée ni retirée.",
   "@callingHistoryRequireMarksOnHelp": {
     "x-sourceSha256": "484762e21f6ac0b923bd3aebaa5b264eb8879ecb662029883849f4bd66fc0467"
   },
@@ -6786,7 +6786,7 @@
   "@programsPerformedCleared": {
     "x-sourceSha256": "bb482638b79c0b2dab3687a49d5228ee5fd2dcff246f169afc98293c8d49b0a8"
   },
-  "programsRemovedSlot": "« {name} » supprimé.",
+  "programsRemovedSlot": "« {name} » retiré.",
   "@programsRemovedSlot": {
     "x-sourceSha256": "a1a2461156e4b83d78d6616d10f71ef9e3d805dc96b8195dbc44c696b948e279"
   },
@@ -9538,7 +9538,7 @@
   "@importReviewVariationAdded": {
     "x-sourceSha256": "6b02e0d363a4af1c95eef50364bb0202c8b250aa05a48a69e68fd7787b4b0632"
   },
-  "importReviewVariationRemoved": "Supprimées",
+  "importReviewVariationRemoved": "Retirées",
   "@importReviewVariationRemoved": {
     "x-sourceSha256": "4118fb4fed0ecec996876cae9dc97177e50fb5f8702ddd8a26eff63813cfd6aa"
   },
@@ -10286,7 +10286,7 @@
   "@danceEditorLabelOptional": {
     "x-sourceSha256": "7df60cafd57f651fb67a42bdc1b00d604f4140f78707bdc46e8270081b8f1b0a"
   },
-  "danceEditorRemoveLinkTooltip": "Supprimer le lien",
+  "danceEditorRemoveLinkTooltip": "Retirer le lien",
   "@danceEditorRemoveLinkTooltip": {
     "x-sourceSha256": "4953f897094826d39ec100db1822442a8777ad416618609c157b618b6ff206fd"
   },
@@ -10314,11 +10314,11 @@
   "@danceEditorRelatedDanceLabel": {
     "x-sourceSha256": "0e18aebf3f693d0515df20a74afb99ac6a97f68499961f6bcb98d89938f9978c"
   },
-  "danceEditorRelatedDanceUnresolved": "Choisissez une danse dans la liste, ou supprimez cette ligne",
+  "danceEditorRelatedDanceUnresolved": "Choisissez une danse dans la liste, ou retirez cette ligne",
   "@danceEditorRelatedDanceUnresolved": {
     "x-sourceSha256": "20aae352054a711731cf4e54d7d9ba70907ab947d8e96ca402c72d050f06a23c"
   },
-  "danceEditorRelatedDanceUnresolvedBanner": "Danses associées : une ligne n’a pas de danse choisie. Choisissez-en une dans la liste, ou supprimez la ligne.",
+  "danceEditorRelatedDanceUnresolvedBanner": "Danses associées : une ligne n’a pas de danse choisie. Choisissez-en une dans la liste, ou retirez la ligne.",
   "@danceEditorRelatedDanceUnresolvedBanner": {
     "x-sourceSha256": "7819d0589d938e51fed3ed1bd77836740d3eea43d1133d818de38799fafacce7"
   },
@@ -10886,7 +10886,7 @@
   "@danceEditorAddSequenceStep": {
     "x-sourceSha256": "f62452fa543439b88b8a2b835f8bed7d4a48c556ee36e3ad9c4f524b505c0332"
   },
-  "danceEditorRemoveSequenceStep": "Supprimer cette figure",
+  "danceEditorRemoveSequenceStep": "Retirer cette figure",
   "@danceEditorRemoveSequenceStep": {
     "x-sourceSha256": "5d289b7690bf8d2073f6c6f30ce4ceee0d8935b9db316bf63708f60c2a2857ec"
   },
@@ -10918,11 +10918,11 @@
   "@danceEditorModifierChildSemantic": {
     "x-sourceSha256": "e6e69c89629a50eefb521524515708a5d7b62d71c565372b086bac4d3811a524"
   },
-  "danceEditorRemoveModifierCore": "Supprimer la figure noyau",
+  "danceEditorRemoveModifierCore": "Retirer la figure noyau",
   "@danceEditorRemoveModifierCore": {
     "x-sourceSha256": "52c053f2494266fc5563c8ab384c8b966a36fe150a4ee5ca712e9bfa589743ea"
   },
-  "danceEditorRemoveModifierChild": "Supprimer la figure modificateur",
+  "danceEditorRemoveModifierChild": "Retirer la figure modificateur",
   "@danceEditorRemoveModifierChild": {
     "x-sourceSha256": "40e4cd57b4f043e19b125bf547d62b0df9c36a635212d752b0194a739defb192"
   },
@@ -10946,7 +10946,7 @@
   "@danceEditorAddMeanwhileSide": {
     "x-sourceSha256": "64546709f42c49b39c6dd7364615df1d46a44a6e8f24836d564163a6b079ffb0"
   },
-  "danceEditorRemoveMeanwhileSide": "Supprimer ce côté",
+  "danceEditorRemoveMeanwhileSide": "Retirer ce côté",
   "@danceEditorRemoveMeanwhileSide": {
     "x-sourceSha256": "7255ff43c240bb4ddec7682c9de71570023a55bcf75fe4435cfda286237393a7"
   },
@@ -11134,7 +11134,7 @@
   "@commonBack": {
     "x-sourceSha256": "76900f1bfd16c8d4dd3d25e6f46638d7165aee23883ccea6bfe071c514421769"
   },
-  "commonRemove": "Supprimer",
+  "commonRemove": "Retirer",
   "@commonRemove": {
     "x-sourceSha256": "c3812fc4acb861d5182fc2b8155f327f736fbe5e5eb86a7bd7afcb6dc5497282"
   },
@@ -11798,7 +11798,7 @@
   "@reparseErrorBody": {
     "x-sourceSha256": "ae2fcb3b40723d503b721db7200bb77e181fe84e6984e715397886ddfbe725a4"
   },
-  "customFieldsDeleteInUse": "Impossible de supprimer « {label} » : encore utilisé par {count, plural, =1{{count} danse} other{{count} danses}}. Supprimez d’abord la valeur de toutes les danses.",
+  "customFieldsDeleteInUse": "Impossible de supprimer « {label} » : encore utilisé par {count, plural, =1{{count} danse} other{{count} danses}}. Retirez d’abord la valeur de toutes les danses.",
   "@customFieldsDeleteInUse": {
     "x-sourceSha256": "3216847c71408f8c115cc0f639621a7a700926cf3c3d29fe2bcce0948156a556"
   },
@@ -11862,7 +11862,7 @@
   "@customFieldsValidatorMinChoice": {
     "x-sourceSha256": "c3e9f6f907d6be83a467a5fc690a788d1ca2a1b36051a4860b48774c6ae06919"
   },
-  "customFieldsRemoveValueError": "Impossible de supprimer « {value} » : défini sur au moins une danse.",
+  "customFieldsRemoveValueError": "Impossible de retirer « {value} » : défini sur au moins une danse.",
   "@customFieldsRemoveValueError": {
     "x-sourceSha256": "2c603eb3ca15606d8fd92570444ce11cd414d958ff887cbcab550f0694e2aae1"
   },
@@ -11934,7 +11934,7 @@
   "@customFieldsChoicesLabel": {
     "x-sourceSha256": "2f75b64ac9163e816311e5c21589498f54c449f2da1d1436cb9ab2f10c160af5"
   },
-  "customFieldsChoiceInUseTooltip": "Utilisé — ne peut pas être supprimé",
+  "customFieldsChoiceInUseTooltip": "Utilisé — ne peut pas être retiré",
   "@customFieldsChoiceInUseTooltip": {
     "x-sourceSha256": "d229c11e986f254b7c3fee963618458a2f2792c85db5930f7b73cf214edf8bca"
   },
@@ -12226,7 +12226,7 @@
   "@venueLinkOfferDone": {
     "x-sourceSha256": "431a1aa3f4e20271f7a7aece28cd1fb67ebe75cda7f2b539844ec62712c7a0bb"
   },
-  "venueManagerDeleteBlocked": "Impossible de supprimer « {name} » tant qu’il est encore lié à un programme. Changez ou supprimez d’abord le lieu sur ces programmes.",
+  "venueManagerDeleteBlocked": "Impossible de supprimer « {name} » tant qu’il est encore lié à un programme. Changez ou retirez d’abord le lieu sur ces programmes.",
   "@venueManagerDeleteBlocked": {
     "x-sourceSha256": "adffd15a2b32566e5d76fc774797be1b0647817c84ab0023e2ce82307dd552b6"
   },
@@ -12838,7 +12838,7 @@
   "@compoundEditorAddParam": {
     "x-sourceSha256": "f4e0c4d76e5c18cc8096ce26047bb33f0330be6f32a7c11a8767b0816659a28b"
   },
-  "compoundEditorRemoveParam": "Supprimer le paramètre",
+  "compoundEditorRemoveParam": "Retirer le paramètre",
   "@compoundEditorRemoveParam": {
     "x-sourceSha256": "674964c2c65eda36485cc3e8de21f4b6f817eb5a79e0d3e8b27297e305e5a8ca"
   },
@@ -13190,7 +13190,7 @@
   "@wordingIssueUnclosedGroup": {
     "x-sourceSha256": "643d622b5e33c7c5a76ea16d9bcf16fa4a8615eee95b7e7c89ba90dc3408cfa2"
   },
-  "wordingIssueStrayCloseBracket": "Il y a un « ] » sans « [ » avant lui, près de « {context} ». Supprimez-le, ou ajoutez « [ » là où cette partie commence.",
+  "wordingIssueStrayCloseBracket": "Il y a un « ] » sans « [ » avant lui, près de « {context} ». Retirez-le, ou ajoutez « [ » là où cette partie commence.",
   "@wordingIssueStrayCloseBracket": {
     "x-sourceSha256": "20c3e539dcfd5a39a03d99f6cd802050cc328c3240895804b49ae4fd0501830d"
   },
@@ -13198,7 +13198,7 @@
   "@wordingIssueUnclosedSlot": {
     "x-sourceSha256": "091e0962a88c07debbbe2c4a511ddfcbe0f2894f4c18209b1474710a1388e0a5"
   },
-  "wordingIssueStrayCloseBrace": "Il y a une « {closeBrace} » sans « {brace} » avant elle, près de « {context} ». Supprimez-la, ou ajoutez « {brace} » avant le nom.",
+  "wordingIssueStrayCloseBrace": "Il y a une « {closeBrace} » sans « {brace} » avant elle, près de « {context} ». Retirez-la, ou ajoutez « {brace} » avant le nom.",
   "@wordingIssueStrayCloseBrace": {
     "x-sourceSha256": "bf84aff4e589787e5d3011c60a205cd9c78b32e559418a74260c76afa2212368"
   },
@@ -13286,11 +13286,11 @@
   "@wordingIssueUnclosedParen": {
     "x-sourceSha256": "ac66672b7375aa32185811cdada8ca714c770cfcea5c26ec4127dc8304982196"
   },
-  "wordingIssueStrayCloseParen": "Il y a une « ) » sans « ( » avant elle, près de « {context} ». Supprimez-la, ou ajoutez la « ( » là où elle commence.",
+  "wordingIssueStrayCloseParen": "Il y a une « ) » sans « ( » avant elle, près de « {context} ». Retirez-la, ou ajoutez la « ( » là où elle commence.",
   "@wordingIssueStrayCloseParen": {
     "x-sourceSha256": "3146442e95311af46f8f48920124ce795fbc6a6f1509016e19e22e68bd5b61cb"
   },
-  "wordingIssueEmptyParens": "Il n’y a rien entre « ( » et « ) ». Mettez-y une condition, ou supprimez-les.",
+  "wordingIssueEmptyParens": "Il n’y a rien entre « ( » et « ) ». Mettez-y une condition, ou retirez-les.",
   "@wordingIssueEmptyParens": {
     "x-sourceSha256": "151ec8849bc5c5e010795a652d2bec56d20bcfdffdfbcd05538fb89fa8e717c0"
   },
@@ -15742,11 +15742,11 @@
   "@programsRulesPickerNotHere": {
     "x-sourceSha256": "d1e47d6f22bef283a52643127816c87337c04d06523be6779f7a60039fb1db49"
   },
-  "programsRulesPickerNotHereHelp": "Ajoutées sur un autre appareil et encore en chemin, ou disparues pour de bon. Supprimer les enlève de ce programme.",
+  "programsRulesPickerNotHereHelp": "Ajoutées sur un autre appareil et encore en chemin, ou disparues pour de bon. Retirer les enlève de ce programme.",
   "@programsRulesPickerNotHereHelp": {
     "x-sourceSha256": "d712197bddacd3cb51a680b3db35e0f4eb3804b7975780c6faa3eeb40d6c5cd0"
   },
-  "programTemplateRulesPickerNotHereHelp": "Ajoutées sur un autre appareil et encore en chemin, ou disparues pour de bon. Supprimer les enlève de ce modèle.",
+  "programTemplateRulesPickerNotHereHelp": "Ajoutées sur un autre appareil et encore en chemin, ou disparues pour de bon. Retirer les enlève de ce modèle.",
   "@programTemplateRulesPickerNotHereHelp": {
     "x-sourceSha256": "82acc6e74c26a3aa39171937f4021563afffba4cbe73fcdea53c7b48b1da5dcd"
   },
