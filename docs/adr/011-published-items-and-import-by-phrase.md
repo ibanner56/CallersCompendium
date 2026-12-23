@@ -5,8 +5,15 @@
   proposal seemed shaky given the numerous other share options, and the
   potential for abuse is significant. None of it was implemented. The rest
   is the proposal, kept as the record of what was weighed. Apart from the
-  notes that record this decision, it is as first written: where it says what
-  the design does or would change, nothing was built and nothing is planned.
+  notes that record this decision and the erratum below, it is as first
+  written: where it says what the design does or would change, nothing was
+  built and nothing is planned.
+- **Erratum (2026-12-23)**: Context, Decision §4 and §8 question 13 say a
+  share file can rename or move a difficulty level the recipient has, and add
+  one when every dance is skipped. That was true when this was written. It no
+  longer is: issue #3231 fixed it for shared files, on its own account and not
+  as part of this proposal (`docs/design/imports.md`, "Difficulty levels in a
+  shared file"). The text below is left as written.
 - **Roadmap item**: none. Proposed for
   [issue 1423](https://github.com/ibanner56/CallersCompendium/issues/1423)
   ("[Feature]: Publish a dance or program to Athenaeum and import one by
