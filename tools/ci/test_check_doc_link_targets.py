@@ -78,6 +78,12 @@ LINK_TABLE = [
     ("<!-- [a](x.md) --> [b](y.md)", [(1, "y.md")], "one-line comment"),
     ("<!--\n[a](x.md)\n\n[b](x.md)\n-->\n[c](y.md)", [(6, "y.md")], "comment with a blank line in it"),
     ("t <!-- [a](x.md)\n[b](x.md) --> [c](y.md)", [(2, "y.md")], "comment opened inside a paragraph"),
+    ("para\n<!--\nold\n\n[a](x.md)\n-->\n[b](y.md)", [(7, "y.md")], "comment that interrupts a paragraph"),
+    ("- item\n    <!-- x\n\n    [a](x.md) -->\n- <!-- y\n\n  [a](x.md) -->\n- [b](y.md)", [(8, "y.md")], "comment in a list item"),
+    ("\\[a](x.md) a](x.md)", [], "a link needs an unescaped opening bracket"),
+    ("\\[a] [b [c]](x.md) [d\\\\](y.md)", [(1, "x.md"), (1, "y.md")], "nested brackets, and an escaped backslash"),
+    ('[a](x.md "say \\"hi\\"") [b](a(b(c)).md)', [(1, "a(b(c)).md"), (1, "x.md")], "escaped quote in a title, nested parentheses"),
+    ("- [a]: x.md\n\n[b]:\n  y.md", [(1, "x.md"), (4, "y.md")], "definition in a list item, and one that wraps"),
     ("## See [a](x.md)", [(1, "x.md")], "link in a heading"),
     ("---\nk: '[a](x.md)'\n---\n[b](y.md)", [(4, "y.md")], "front matter"),
 ]
@@ -89,6 +95,8 @@ ANCHOR_TABLE = [
     ("#nope\n\n####### nope", set(), "not headings"),
     ("Title\n===\n\nTwo\nlines\n---", {"title", "two-lines"}, "underlined headings"),
     ("- item\n---\n\ntext\n\n---", set(), "thematic breaks are not underlines"),
+    ("> Note\n---", set(), "a rule after a quote does not underline it"),
+    ("> Note\n> ---", {"note"}, "underlined heading in a quote"),
     ("> ## Quoted", {"quoted"}, "block-quoted heading"),
     ("```\n# no\n```\n<!--\n# no\n\n# no\n-->\n# yes", {"yes"}, "headings in code and comments"),
     ("---\nname: x\n---\n# T", {"t"}, "front matter is not an underlined heading"),
@@ -114,6 +122,8 @@ CHECK_TABLE = [
     ("../README.md#root", None),
     ("sub/b%20c.md#b", None),
     ("a.md?plain=1", None),
+    ("a.md?plain=1#L3-L5", None),
+    ("sub\\/b c.md", None),
     ("sub", None),
     ("sub/", None),
     ("/docs/a.md#part-one", None),
@@ -134,6 +144,7 @@ CHECK_TABLE = [
     ("/a.md", "points at a.md, which does not exist"),
     ("../src/gone.dart", "points at src/gone.dart, which does not exist"),
     ("../../README.md", "points outside the repository"),
+    ("a.md#L3", ": docs/a.md has no heading or anchor `#L3`"),
     ("a.md#part-two", ": docs/a.md has no heading or anchor `#part-two`"),
     ("a.md#part-one-2", ": docs/a.md has no heading or anchor `#part-one-2`"),
     ("a.md#Part-one", ": docs/a.md has no heading or anchor `#Part-one`"),
@@ -183,7 +194,7 @@ def main() -> int:
         write(".gitignore", "build/\n")
         write("build/out.md", "# Out\n")
         write("packages/p/README.md", "[ok](../../docs/a.md#a)\n")
-        write("docs/a.md", "# A\n")
+        write("docs/a.md", "\ufeff# A\n")  # a byte order mark does not hide the heading
         res = run(root)
         check("e2e: a clean tree is exit 0", res.returncode == 0 and "1 relative links in 2 files" in res.stdout, res.stdout + res.stderr)
         write("packages/p/README.md", "[ok](../../docs/a.md#a)\n[out](../../build/out.md)\n[short](../docs/a.md)\n")
@@ -200,7 +211,7 @@ def main() -> int:
     res = run(REPO)
     check("control: the repository passes", res.returncode == 0, res.stdout + res.stderr)
     files = gate.listed_files(REPO)
-    documents = {n: (REPO / n).read_text(encoding="utf-8") for n in files if n.endswith(".md")}
+    documents = {n: (REPO / n).read_text(encoding="utf-8-sig") for n in files if n.endswith(".md")}
     _findings, count = gate.check(documents, files)
     check("control: the repository has many links (a scan that reads nothing would pass too)", count >= 1000, str(count))
 

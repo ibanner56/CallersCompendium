@@ -11,7 +11,8 @@ Markdown file git lists and checks, for each relative link:
 2. a ``#fragment`` on a Markdown target (or on the document itself) names a
    heading there under GitHub's rules, or an ``<a id="...">`` / ``<a name="...">``.
    On a directory it is looked up in that directory's ``README.md``, which is
-   what GitHub shows. On any other file (``x.dart#L10``) it is not checked.
+   what GitHub shows. On any other file (``x.dart#L10``) it is not checked,
+   and neither is a line number on a Markdown file's source (``x.md?plain=1#L10``).
 
 **What is a link:** ``[text](target)`` and ``![alt](target)``, with an optional
 ``<...>`` around the target and an optional title, and a reference definition
@@ -21,8 +22,13 @@ repository root, as GitHub does. A target that leaves the repository is a findin
 **What is not read:** URLs with a scheme (``https:``, ``mailto:``) or a leading
 ``//``; anything inside a fenced code block (indented, tilde and block-quoted
 fences included), an inline code span or an HTML comment; raw HTML ``href`` and
-``src``. An indented code block with no fence *is* read, because its indentation
-cannot be told from a list item's without parsing the lists.
+``src``.
+
+**Where this is not GitHub's parser**, because it does not track list items or raw
+HTML blocks: an indented code block with no fence is read, and so is a Markdown
+link inside a raw HTML block, which GitHub shows as literal text; an unclosed
+fence in a list item runs to the end of the file, not of the item; and an
+underlined heading inside a list item is not seen.
 
 **Which files are not read:** a file whose first line is a
 ``<!-- generated-by: ... -->`` marker (its source is the thing to fix), and
@@ -66,18 +72,22 @@ _ATX = re.compile(r"^ {0,3}#{1,6}(?:[ \t]+(.*?))??(?:[ \t]+#+)?[ \t]*$")
 _SETEXT = re.compile(r"^ {0,3}(?:=+|-+)[ \t]*$")
 # A line that starts a block of its own, so that no code span crosses into it.
 _BLOCK_START = re.compile(r"^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]|\|)")
-_COMMENT_START = re.compile(r"^ {0,3}<!--")
+_COMMENT_START = re.compile(r"^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)*<!--")
 _COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 # A run of N backticks, then the shortest text up to a run of exactly N.
 _SPAN = re.compile(r"(?<![`\\])(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.DOTALL)
-_TITLE = r"""(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?"""
+_TITLE = r"""(?:\s+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"""
+_CHAR = r"\\\S|[^\s()<>\\]"
 _LINK = re.compile(
-    r"(?<!\\)\]\(\s*(?:<(?P<angle>[^<>\n]*)>|(?P<bare>(?:[^\s()<>]|\([^\s()]*\))+))" + _TITLE + r"\s*\)"
+    rf"\]\(\s*(?:<(?P<angle>[^<>\n]*)>|(?P<bare>(?:{_CHAR}|\((?:{_CHAR}|\((?:{_CHAR})*\))*\))+))" + _TITLE + r"\s*\)"
 )
 _DEFINITION = re.compile(
-    r"^ {0,3}\[(?!\^)[^\[\]]+\]:[ \t]*(?:<(?P<angle>[^<>\n]*)>|(?P<bare>\S+))" + _TITLE + r"[ \t]*$",
+    r"^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)*\[(?!\^)[^\[\]]+\]:[ \t]*\n?[ \t]*"
+    r"(?:<(?P<angle>[^<>\n]*)>|(?P<bare>[^\s<]\S*))" + _TITLE + r"[ \t]*$",
     re.MULTILINE,
 )
+_ESCAPE = re.compile(r"\\([!-/:-@\[-`{-~])")
+_SOURCE_LINE = re.compile(r"L\d+(?:-L\d+)?")
 _SCHEME = re.compile(r"^(?:[A-Za-z][A-Za-z0-9+.-]*:|//)")
 _NAMED_ANCHOR = re.compile(r"""<a\s[^>]*?\b(?:id|name)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.IGNORECASE)
 
@@ -92,6 +102,27 @@ def _blank(match: re.Match[str]) -> str:
     return re.sub(r"[^\n]", " ", match.group(0))
 
 
+def _has_opener(body: str, close: int) -> bool:
+    """Whether the ``]`` at ``close`` ends a link's text: neither is escaped."""
+
+    def escaped(at: int) -> bool:
+        before = body[:at]
+        return (len(before) - len(before.rstrip("\\"))) % 2 == 1
+
+    if escaped(close):
+        return False
+    depth = 0
+    for at in range(close - 1, -1, -1):
+        if body[at] in "[]" and not escaped(at):
+            if body[at] == "]":
+                depth += 1
+            elif depth == 0:
+                return True
+            else:
+                depth -= 1
+    return False
+
+
 def _heading_text(source: str) -> str:
     """The text a heading renders to, from its Markdown source."""
     kept: list[str] = []
@@ -102,7 +133,7 @@ def _heading_text(source: str) -> str:
         return f"\ue000{len(kept) - 1}\ue001"
 
     text = _SPAN.sub(lambda m: keep(m.group(2)), source)
-    text = re.sub(r"\\([!-/:-@\[-`{-~])", lambda m: keep(m.group(1)), text)
+    text = _ESCAPE.sub(lambda m: keep(m.group(1)), text)
     text = re.sub(r"<!--.*?-->|</?[A-Za-z][^<>]*>", "", text)
     text = re.sub(r"!\[[^\[\]]*\]\([^()]*\)", "", text)
     text = re.sub(r"\[([^\[\]]*)\](?:\([^()]*\)|\[[^\[\]]*\])", r"\1", text)
@@ -130,6 +161,7 @@ def parse(text: str) -> Document:
     lines = text.splitlines()
     paragraph: list[str] = []
     start = 0  # 0-based line the paragraph begins on
+    paragraph_quoted = False
 
     def heading(source: str) -> None:
         name = slug(source)
@@ -143,6 +175,8 @@ def parse(text: str) -> Document:
         body = _COMMENT.sub(_blank, _SPAN.sub(_blank, "\n".join(paragraph)))
         for pattern in (_LINK, _DEFINITION):
             for match in pattern.finditer(body):
+                if pattern is _LINK and not _has_opener(body, match.start()):
+                    continue
                 group = "bare" if match.group("angle") is None else "angle"
                 line = start + 1 + body.count("\n", 0, match.start(group))
                 links.append((line, match.group(group)))
@@ -181,12 +215,13 @@ def parse(text: str) -> Document:
                 start = index
                 paragraph.append(line)
                 flush()
-            elif _SETEXT.match(line) and paragraph and not _BLOCK_START.match(paragraph[0]):
+            elif _SETEXT.match(line) and paragraph and quoted == paragraph_quoted and not _BLOCK_START.match(paragraph[0]):
                 heading(" ".join(part.strip() for part in paragraph))
                 flush()
             elif not line.strip():
                 flush()
-            elif not paragraph and _COMMENT_START.match(line):
+            elif _COMMENT_START.match(line):  # ends a paragraph, as in CommonMark
+                flush()
                 in_comment = "-->" not in line
                 if not in_comment:
                     start = index
@@ -197,6 +232,7 @@ def parse(text: str) -> Document:
                     flush()
                 if not paragraph:
                     start = index
+                    paragraph_quoted = quoted
                 paragraph.append(line)
         index += 1
     flush()
@@ -236,12 +272,13 @@ def check(documents: dict[str, str], files: set[str]) -> tuple[list[str], int]:
         if not is_read(doc, documents[doc]):
             continue
         for line, link in parsed[doc].links:
-            target = html.unescape(link)
+            target = _ESCAPE.sub(r"\1", html.unescape(link))
             if not target or _SCHEME.match(target):
                 continue
             checked += 1
             path, _, fragment = target.partition("#")
-            path = unquote(path.partition("?")[0])
+            path, _, query = path.partition("?")
+            path = unquote(path)
             fragment = unquote(fragment)
             where = f"{doc}:{line}: link `{link}`"
             if path.startswith("/"):
@@ -260,6 +297,8 @@ def check(documents: dict[str, str], files: set[str]) -> tuple[list[str], int]:
                 resolved = posixpath.normpath(posixpath.join(resolved, "README.md"))
             if not fragment or resolved not in parsed:
                 continue
+            if "plain=1" in query and _SOURCE_LINE.fullmatch(fragment):
+                continue
             if fragment not in parsed[resolved].anchors:
                 findings.append(f"{where}: {resolved} has no heading or anchor `#{fragment}`")
     return findings, checked
@@ -272,7 +311,7 @@ def main(argv: list[str]) -> int:
     root = Path(argv[1]).resolve() if len(argv) > 1 else REPO_ROOT
     try:
         files = listed_files(root)
-        documents = {n: (root / n).read_text(encoding="utf-8") for n in files if n.endswith(".md")}
+        documents = {n: (root / n).read_text(encoding="utf-8-sig") for n in files if n.endswith(".md")}
     except (OSError, subprocess.CalledProcessError, UnicodeDecodeError) as error:
         print(f"::error::cannot read the Markdown files: {error}")
         return 2
