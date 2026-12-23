@@ -1,6 +1,6 @@
 # Issue chooser configuration for Caller's Compendium.
 # Blank issues are disabled so every report flows through a structured form,
-# which keeps beta triage consistent (see .github/labels.yml for the taxonomy).
+# which keeps triage consistent (see .github/labels.yml for the taxonomy).
 blank_issues_enabled: false
 contact_links:
   - name: 💬 Discussions (questions, ideas & general chat)
