@@ -1531,6 +1531,42 @@ void main() {
     });
   });
 
+  testWidgets("a picked version of another device's that is replaced is not "
+      'saved, and is no longer picked', (tester) async {
+    final repos = await _pump(tester);
+    await tester.runAsync(
+      () => _queueTie(repos, [('theme_mode', 'dark', 'light')]),
+    );
+    await _open(tester);
+    await tester.tap(find.text('Another device'));
+    await tester.pump();
+
+    await tester.runAsync(
+      () => _queueTie(repos, [('theme_mode', 'dark', 'system')]),
+    );
+    await _apply(tester);
+
+    expect(
+      find.text(
+        'Some of these versions have changed, so nothing was saved. Check '
+        'your choices and save again. If that fails, sync first.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      await tester.runAsync(() => repos.settings.get('theme_mode')),
+      'dark',
+    );
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.byKey(const ValueKey('sync-conflict-apply')),
+          )
+          .onPressed,
+      isNull,
+    );
+  });
+
   group('undo', () {
     Future<void> saveOtherDevicesTheme(
       WidgetTester tester,
