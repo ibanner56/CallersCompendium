@@ -183,7 +183,7 @@ One calls performer names contested although you ruled on them, one names the wr
 
 **Answer:** (a) Yes, correct all three.
 
-**What followed:** Corrected in `field_registry.dart`, and the generated catalogue with it. No classification changed.
+**What followed:** Corrected in `field_registry.dart`, and the generated catalogue with it. The note on `programs.pay_minor_units` and `.github/instructions/privacy-registry.instructions.md` made the same false claim about device-only data. The question did not name them; correcting them too was the agent's call. No classification changed.
 
 ### 17. Should the privacy catalogue gain a column for app-store privacy answers?
 

@@ -408,7 +408,7 @@ final Map<String, DataClassification> fieldClassifications = {
         'The one output the user sends on that carries it is the dances CSV '
         'export, which includes it by maintainer decision (#2332). '
         'Kept shareable rather than deviceLocal because deviceLocal data '
-        'never syncs, although backups include it, and the maintainer wants '
+        'never syncs, although backups may include it, and the maintainer wants '
         'the rating to keep syncing; the share-file strip lives in the share bundle builders '
         '(sanitizeDanceForShare), not in the archive codec. Sync can still '
         'reach another person when a store is shared (ADR-004 storeAddress), '
@@ -682,8 +682,8 @@ final Map<String, DataClassification> fieldClassifications = {
         'the programs CSV export (#2333; sanitizeProgramForCsv), by ruling 2 '
         '(maintainer, feature triage, 2026-11-22), and only while the caller '
         'shows pay (show_program_pay, #2355). Kept shareable rather than '
-        'deviceLocal because '
-        'deviceLocal means never serialised and would stop sync. Sync can '
+        'deviceLocal because deviceLocal data never syncs, although backups '
+        'may include it, and the pay must keep syncing. Sync can '
         'still reach another person when a store is shared (ADR-004 '
         'storeAddress), so "travels in sync" is not "stays on my devices".',
   ),
