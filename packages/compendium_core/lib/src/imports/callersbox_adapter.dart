@@ -70,8 +70,9 @@ import '../taxonomy/param_types.dart'
 /// merge left them whole ([CallersBoxAdapter._groupNamedCompounds]); anything
 /// else falls back to one [customFigure] with the parent text and the
 /// children in its note, unless the parent reads as figures borrowed from
-/// English dances. See `docs/design/imports.md` §1 and
-/// §"Shared free-text figure parser".
+/// English dances, or the children all read once the dance's lenders read
+/// the ones that are still text (ADR-010 §4.4). See `docs/design/imports.md`
+/// §1 and §"Shared free-text figure parser".
 ///
 /// ## Dialect scrubbing (the headline ask)
 /// Each figure line's text is routed through the CORE canonicalization
@@ -720,7 +721,13 @@ class CallersBoxAdapter implements SourceAdapter {
   ///   child fails to structure, so a block is never half-structured. A
   ///   parent that reads as figures borrowed from English dances
   ///   ([readTcbBorrowedFigures], ADR-010 §4.4) is those figures instead, the
-  ///   children in the first one's note, as for a known parent.
+  ///   children in the first one's note, as for a known parent. Failing
+  ///   that, a block whose children all read once the dance's lenders read
+  ///   the ones still unread is those children, as an unknown parent whose
+  ///   children all structure is. The lenders come last, so a block that
+  ///   had a reading without them keeps it; in a block read as its
+  ///   children, an unread side of a child that is a meanwhile may now be
+  ///   a lender's figure.
   ///
   /// Returns `null` when [start] is not a compound parent, so the caller parses
   /// the line normally. Tolerant of untrusted input: a missing/non-numeric beat,
@@ -827,20 +834,7 @@ class CallersBoxAdapter implements SourceAdapter {
         // custom figure whose definition is stranded in a note.
         final children = _structuredCompoundChildren(childTexts, childBeats);
         if (children != null) {
-          final emitted = _withParentShorthandNote(children, parsed);
-          final name = (parsed.params['text'] as String? ?? '').trim();
-          return _Compound(
-            emitted,
-            i,
-            named: name.isEmpty
-                ? null
-                : _NamedCompound(
-                    name: name,
-                    beats: parentBeats,
-                    emitted: emitted,
-                    children: children,
-                  ),
-          );
+          return _childrenCompound(children, parsed, parentBeats, i);
         }
         // A parent the Caller's Box reading leaves unrecognized may read as
         // figures borrowed from English dances (ADR-010 §4.4), which carry
@@ -855,6 +849,17 @@ class CallersBoxAdapter implements SourceAdapter {
             _withDecompositionNote(borrowed.first, childTexts),
             ...borrowed.skip(1),
           ], i);
+        }
+        // Last, the children with the lenders reading the ones still
+        // unread: tried after every reading the block had before, so none of
+        // those changes.
+        final lent = _structuredCompoundChildren(
+          childTexts,
+          childBeats,
+          borrow: true,
+        );
+        if (lent != null) {
+          return _childrenCompound(lent, parsed, parentBeats, i);
         }
         base = parsed; // unknown parent → already-scrubbed custom fallback
       } else {
@@ -1109,21 +1114,33 @@ class CallersBoxAdapter implements SourceAdapter {
   /// same [parseFigureLines] every other TCB line uses — so a child that is
   /// itself a `;`-compound splits with the source total preserved on its first
   /// clause, exactly as it would as a top-level line.
+  ///
+  /// With [borrow], which the caller sets once the block has no other
+  /// reading, a child that reading leaves as text goes whole to the dance's
+  /// lenders, as a line of its own does ([_lentStep], ADR-010 §4.4). A child
+  /// that is a meanwhile with an unread side counts as structured either
+  /// way; [_childrenCompound] has the lenders read that side.
   List<Figure>? _structuredCompoundChildren(
     List<String> childTexts,
-    List<int> childBeats,
-  ) {
+    List<int> childBeats, {
+    bool borrow = false,
+  }) {
     final out = <Figure>[];
     for (var i = 0; i < childTexts.length; i++) {
       final text = _beatsPrefix.firstMatch(childTexts[i])?.group(3) ?? '';
       if (text.trim().isEmpty) return null;
-      final parsed = parseFigureLines(
+      final own = parseFigureLines(
         text.trim(),
         beats: childBeats[i],
         frontEnd: tcbFigureFrontEnd,
         laterClausesShareLineCount: true,
       );
-      if (parsed.isEmpty || parsed.any((f) => f.isCustom)) return null;
+      final parsed = own.any((f) => f.isCustom) && borrow
+          ? _lentStep(text.trim(), childBeats[i])
+          : own;
+      if (parsed == null || parsed.isEmpty || parsed.any((f) => f.isCustom)) {
+        return null;
+      }
       for (final figure in parsed) {
         if (!isPassListSequence(figure)) {
           out.add(figure);
@@ -1142,6 +1159,78 @@ class CallersBoxAdapter implements SourceAdapter {
       }
     }
     return out.isEmpty ? null : out;
+  }
+
+  /// [text], a compound's child of [beats] beats that contra's grammar leaves
+  /// as text, read whole by the dance's lenders as a line of its own is
+  /// ([readTcbBorrowedFigures]), or null when they do not read it.
+  ///
+  /// Null too when the figures they read do not count what the child counts.
+  /// The exact-sum guard proved the block's source counts, and a lender's
+  /// reading can carry others: English reads `(0) Twos arch, ones lead up`
+  /// as a sequence with its own default count, and a second step after a
+  /// `;` with a count of its own. Such a child stays unread, so its block
+  /// keeps the custom fallback and the section total it had.
+  List<Figure>? _lentStep(String text, int beats) {
+    final read = readTcbBorrowedFigures(
+      text,
+      beats: beats,
+      danceForm: danceForm,
+    );
+    if (read == null) return null;
+    var counted = 0;
+    for (final figure in read) {
+      counted += figure.beats;
+    }
+    return counted == beats ? read : null;
+  }
+
+  /// A block read as its [children] (every one structured) under [parsed],
+  /// its unread title, of [parentBeats] beats, ending before line
+  /// [nextIndex].
+  ///
+  /// Each unread side of a child that is a meanwhile is read by the dance's
+  /// lenders, as a `||` line of its own has its sides read
+  /// ([_withBorrowedSides], ADR-010 §4.4). The figures the block puts in the
+  /// phrase take every such reading. The children kept for the titled
+  /// sequence the block may become ([_groupNamedCompounds]) take a side only
+  /// where it reads as one figure: a side that reads as a sequence (`Women
+  /// set and turn single`) would sit below a meanwhile below that titled
+  /// sequence, which is deeper than the model holds, so the block would lose
+  /// its title's grouping. There the side stays text, as Re-check leaves it
+  /// in the stored sequence.
+  _Compound _childrenCompound(
+    List<Figure> children,
+    Figure parsed,
+    int parentBeats,
+    int nextIndex,
+  ) {
+    final emitted = _withParentShorthandNote(
+      _withBorrowedSides(children, danceForm),
+      parsed,
+    );
+    final name = (parsed.params['text'] as String? ?? '').trim();
+    return _Compound(
+      emitted,
+      nextIndex,
+      named: name.isEmpty
+          ? null
+          : _NamedCompound(
+              name: name,
+              beats: parentBeats,
+              emitted: emitted,
+              children: withBorrowedSides(children, (text, beats) {
+                final read = _readTcbBorrowedFigures(
+                  text,
+                  beats: beats,
+                  danceForm: danceForm,
+                );
+                return read == null || read.any((f) => f.isContainer)
+                    ? null
+                    : read;
+              }),
+            ),
+    );
   }
 
   /// Preserves the parent shorthand's name (the scrubbed parent text carried by
@@ -4291,7 +4380,10 @@ class _Compound {
 ///
 /// [emitted] are the exact figure objects the block put in the phrase (the
 /// first carrying [name] as its note); [children] are the same figures with
-/// the first's own note, for the sequence. [beats] is the parent line's count.
+/// the first's own note, for the sequence, and with a side of a meanwhile
+/// left as text where the lenders read it as a sequence
+/// ([CallersBoxAdapter._childrenCompound]). [beats] is the parent line's
+/// count.
 class _NamedCompound {
   const _NamedCompound({
     required this.name,

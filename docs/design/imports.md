@@ -760,6 +760,37 @@ such a unit and reads it in one of three ways, in order:
   `(4) Right-hand star left` child, which contradicts itself, stays
   whole-custom).
 
+**The dance's lenders (ADR-010) are asked last.** Before the whole-custom
+fallback, a parent that reads as another form's figures is those figures,
+the decomposition in the first one's note as for a known parent (`Women
+chevron:` is ECD's chevron). Failing that, the children are read again
+with the lenders reading whole each one contra's grammar leaves as text,
+as a line of its own is read (`readTcbBorrowedFigures`): if they all read
+now, the block is its children under its name, as an unknown parent whose
+children all structure is. `(8) Hey 1/2 with phantoms:` over `(4) Partner
+pass right` and `(4) Turn single left` is a sequence titled with the name,
+of contra's pass by and ECD's turn single. A lender's reading of a child
+is taken only when its figures count what the child counts, so the
+block's total stays the source's: English reads `(0) Twos arch, ones lead
+up to place` with a count of its own, and a block with that child keeps
+the fallback. Because the lenders come last, a block that read without
+them keeps that reading *(agent's calls, recorded in ADR-010 §9, "Steps
+under a title in the Caller's Box import")*: a title contra reads
+(`Modified ladies chain:`) keeps contra's figure.
+
+**An unread side of a child.** In a block read as its children, whether
+contra reads them all or the lenders read some, a child that is a
+meanwhile has each unread side read by the lenders, as a `||` line of its
+own has (`withBorrowedSides`): under `Twos figure eight down while ones
+shuttle:`, `(4) Twos cross down || Ones go up outside` is ECD's cross
+beside contra's walk up the hall. Where the block becomes one titled
+sequence, a side is taken only where it reads as one figure. A side that
+reads as a sequence (`Women set and turn single`) would sit deeper than
+the model holds and cost the block its title, so it stays text there, as
+Re-check leaves it; a block that stays flat takes it. The lenders read
+no child under a title that reads, nor in a block kept as one custom
+figure: there the children are the figure's note.
+
 **A parent that reads only by a T6 batch D note** (`Modified right and left
 through with partner:`, `As threesomes, right and left through with
 partners:`) is a known parent only when its children do not all structure:

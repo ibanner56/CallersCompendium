@@ -64,7 +64,7 @@ void main() {
   );
 
   // The figures of a Caller's Box dance whose one phrase holds [lines].
-  List<Figure> tcbImported(List<String> lines) {
+  Dance tcbImportedDance(List<String> lines) {
     final draft = CallersBoxAdapter().parse(
       RawRecord(
         source: ProvenanceSource.callersbox,
@@ -82,8 +82,11 @@ void main() {
       ),
     );
     expect(draft.dance.form, DanceForm.contra);
-    return (draft.dance.figuresSource as DecodedFigures).figures;
+    return draft.dance;
   }
+
+  List<Figure> tcbImported(List<String> lines) =>
+      (tcbImportedDance(lines).figuresSource as DecodedFigures).figures;
 
   // A Caller's Companion dance of [type] whose one section holds [lines].
   Dance ccImported(
@@ -1856,6 +1859,368 @@ void main() {
         final out = reparseImportGapFigures(figures, taxonomy: contra);
         expect(out.upgradedCount, 0);
         expect(moves(out.figures), moves(figures));
+      });
+    });
+
+    group("a titled block's steps", () {
+      // A title line ending in a colon, then its counted steps, indented.
+      List<String> block(String title, List<String> steps) => [
+        title,
+        for (final step in steps) '     $step',
+      ];
+
+      // Re-check unrecognized figures, given what the app gives it of the
+      // dance [lines] import as, finds nothing more in that dance's figures,
+      // which must be [figures].
+      void recheckFindsNothing(List<String> lines, List<Figure> figures) {
+        final dance = tcbImportedDance(lines);
+        expect((dance.figuresSource as DecodedFigures).figures, figures);
+        final out = reparseImportGapFigures(
+          figures,
+          taxonomy: contra,
+          meter: dance.meter,
+          phraseStructure: dance.phraseStructure,
+          beatsPerBar: dance.beatsPerBar,
+          source: dance.provenance?.source,
+          formation: dance.formation.shape,
+        );
+        expect(out.upgradedCount, 0);
+        expect(out.figures, figures);
+      }
+
+      test('a block whose steps all read once a lender reads one is its '
+          'steps under its title', () {
+        // Caller's Box dance 16876. Control: the Caller's Box reading leaves
+        // the second step unread, which kept the block one custom figure.
+        expect(moves(tcbRead('Turn single left')), ['custom']);
+
+        final lines = [
+          ...block('(8) Hey 1/2 with phantoms:', [
+            '(4) Partner pass right',
+            '(4) Turn single left',
+          ]),
+          '(8) Partner swing',
+        ];
+        final figures = imported(lines);
+        expect(moves(figures), ['sequence(pass_by, ecd_turn_single)', 'swing']);
+        final hey = figures.first;
+        expect(hey.containerTitle, 'Hey 1/2 with phantoms');
+        expect(hey.beats, 8);
+        final turn = hey.subFigures.last;
+        expect(turn.params['shoulder'], 'left');
+        expect(turn.beats, 4);
+        recheckFindsNothing(lines, figures);
+      });
+
+      test("a step's unread side is read by the lenders, and Re-check finds "
+          'nothing more', () {
+        // Caller's Box dance 18211. Control: contra reads every step as a
+        // meanwhile, one side of two left unread, so the block was already
+        // its steps.
+        expect(moves(tcbRead('Twos cross down || Ones go up outside')), [
+          'meanwhile(custom, up_the_hall)',
+        ]);
+
+        final lines = block('(16) Twos figure eight down while ones shuttle:', [
+          '(4) Twos cross down || Ones go up outside',
+          '(4) Twos cast up || Ones lead down',
+          '(4) Twos cross down || Ones go up outside',
+          '(4) Twos cast up || Ones lead down',
+        ]);
+        final figures = imported(lines);
+        expect(moves(figures), [
+          'sequence(meanwhile(ecd_cross, up_the_hall), '
+              'meanwhile(cast, down_the_hall), '
+              'meanwhile(ecd_cross, up_the_hall), '
+              'meanwhile(cast, down_the_hall))',
+        ]);
+        final cross = figures.single.subFigures.first.subFigures.first;
+        expect(cross.params['who'], ['twos']);
+        recheckFindsNothing(lines, figures);
+      });
+
+      test('a step reads as the same line of its own does', () {
+        for (final line in [
+          // A lender reads the line whole: English, then a square call.
+          'Turn single left',
+          crossLine,
+          'Sweep a quarter',
+          // A lender reads one side; the other stays text, or is contra's.
+          'Men zork || Women turn single right',
+          'Men trade || Women turn single right',
+          // A side that only says which way its dancers face, which a side
+          // borrows and a line of its own does not.
+          'Men allemande left 1/2 || Women face out',
+          // English reads two steps.
+          'Women set; turn single',
+        ]) {
+          final alone = imported(['(4) $line']);
+          // Control: the lenders read something in the line.
+          expect(
+            alone.expand((f) => f.isContainer ? f.subFigures : [f]),
+            contains(
+              predicate<Figure>(
+                (f) => f.move.startsWith('ecd_') || f.move.startsWith('sq_'),
+              ),
+            ),
+            reason: line,
+          );
+          final lines = block('(8) Fancy thing:', [
+            '(4) $line',
+            '(4) Neighbor swing',
+          ]);
+          final figures = imported(lines);
+          final steps = figures.single.subFigures;
+          expect(figures.single.containerTitle, 'Fancy thing', reason: line);
+          expect(steps.sublist(0, steps.length - 1), alone, reason: line);
+          expect(steps.last.move, 'swing', reason: line);
+          recheckFindsNothing(lines, figures);
+        }
+      });
+
+      test('a step contra reads keeps contra\'s reading in a block the '
+          'lenders complete', () {
+        // Not corpus wording. Controls: contra reads the second step, and
+        // English would read it as a figure of its own.
+        expect(moves(imported(['(4) Twos lead up'])), ['up_the_hall']);
+        expect(moves(readEcdLineFigures('Twos lead up', beats: 4)), [
+          'ecd_lead',
+        ]);
+        expect(moves(imported(['(4) Honor partner'])), ['ecd_honor']);
+
+        final lines = block('(8) Fancy thing:', [
+          '(4) Honor partner',
+          '(4) Twos lead up',
+        ]);
+        final figures = imported(lines);
+        expect(moves(figures), ['sequence(ecd_honor, up_the_hall)']);
+        expect(figures.single.containerTitle, 'Fancy thing');
+        recheckFindsNothing(lines, figures);
+      });
+
+      test('a block with a text step and a step with an unread side reads '
+          'both', () {
+        // Not corpus wording. Control: neither step reads whole by contra,
+        // so the block had no reading and the lenders are asked last.
+        expect(moves(tcbRead('Men zork || Women turn single right')), [
+          'meanwhile(custom, custom)',
+        ]);
+        final lines = block('(8) Fancy thing:', [
+          '(4) Men zork || Women turn single right',
+          '(4) Turn single left',
+        ]);
+        final figures = imported(lines);
+        expect(moves(figures), [
+          'sequence(meanwhile(custom, ecd_turn_single), ecd_turn_single)',
+        ]);
+        expect(figures.single.containerTitle, 'Fancy thing');
+        recheckFindsNothing(lines, figures);
+      });
+
+      test('a side that reads only as a sequence stays text in a step, so '
+          'the block keeps its title', () {
+        // Not corpus wording. Control: as a line of its own the side is a
+        // sequence inside the meanwhile, which a titled block's own
+        // sequence cannot hold.
+        const step = 'Men allemande left 1/2 || Women set and turn single';
+        expect(moves(imported(['(4) $step'])), [
+          'meanwhile(allemande, sequence(ecd_set, ecd_turn_single))',
+        ]);
+
+        final lines = block('(8) Fancy thing:', [
+          '(4) $step',
+          '(4) Neighbor swing',
+        ]);
+        final figures = imported(lines);
+        expect(moves(figures), [
+          'sequence(meanwhile(allemande, custom), swing)',
+        ]);
+        expect(figures.single.containerTitle, 'Fancy thing');
+        final side = figures.single.subFigures.first.subFigures.last;
+        expect(side.params['text'], 'role2s set and turn single');
+        recheckFindsNothing(lines, figures);
+      });
+
+      test('a block that stays flat takes that side as a line of its own '
+          'does', () {
+        // Not corpus wording. One step is no sequence, so the block is its
+        // step with the title as a note, and nothing is too deep.
+        const step = 'Men allemande left 1/2 || Women set and turn single';
+        final lines = block('(4) Fancy thing:', ['(4) $step']);
+        final figures = imported(lines);
+        expect(moves(figures), [
+          'meanwhile(allemande, sequence(ecd_set, ecd_turn_single))',
+        ]);
+        expect(figures.single.note, 'Fancy thing');
+        expect(
+          figures.single.subFigures,
+          imported(['(4) $step']).single.subFigures,
+        );
+        recheckFindsNothing(lines, figures);
+
+        // And a side that only says which way its dancers face, as a `||`
+        // line of its own takes it.
+        const facing = 'Men allemande left 1/2 || Women face out';
+        final facingLines = block('(4) Fancy thing:', ['(4) $facing']);
+        final faced = imported(facingLines);
+        expect(moves(faced), ['meanwhile(allemande, ecd_face)']);
+        expect(faced.single.note, 'Fancy thing');
+        recheckFindsNothing(facingLines, faced);
+      });
+
+      test('a step the lenders read with another count than its own keeps '
+          'the block custom, and the count it had', () {
+        // Not corpus wording. Controls: English reads the first line as a
+        // sequence with its own count, more than the line's 0; and the
+        // second as two figures of 4 where the line counts 4 in all.
+        const zeroCount = 'Twos arch, ones lead up to place';
+        final sequence = imported(['(0) $zeroCount']).single;
+        expect(moves([sequence]), ['sequence(ecd_arch, ecd_lead)']);
+        expect(sequence.beats, isNot(0));
+        const twoCounts = 'Fall back; men turn single left while women set';
+        final two = imported(['(4) $twoCounts']);
+        expect(moves(two), [
+          'ecd_fall_back',
+          'meanwhile(ecd_turn_single, ecd_set)',
+        ]);
+        expect(two.map((f) => f.beats), [4, 4]);
+        // And a line that states its bars is counted by them, here fewer
+        // than the line's 8.
+        const fewer = '1-2 Turn single left';
+        final barred = imported(['(8) $fewer']).single;
+        expect(barred.move, 'ecd_turn_single');
+        expect(barred.beats, 4);
+
+        for (final (count, steps) in [
+          (8, ['(8) Neighbor swing', '(0) $zeroCount']),
+          (8, ['(4) Neighbor swing', '(4) $twoCounts']),
+          (12, ['(4) Neighbor swing', '(8) $fewer']),
+        ]) {
+          final figure = imported(block('($count) Fancy thing:', steps)).single;
+          expect(figure.isCustom, isTrue, reason: '$steps');
+          expect(figure.params['text'], 'Fancy thing', reason: '$steps');
+          expect(figure.beats, count, reason: '$steps');
+          expect(figure.note, startsWith(steps.first), reason: '$steps');
+        }
+      });
+
+      test('a block stays flat, its name on the first step, where a step '
+          'reads as a sequence', () {
+        // Caller's Box dance 15823. Control: English reads the step as a
+        // sequence, and a sequence holds no sequence.
+        const step = 'Ones arch, men trade by right';
+        expect(moves(imported(['(4) $step'])), [
+          'sequence(ecd_arch, ecd_change_places)',
+        ]);
+
+        final figures = imported(
+          block('(8) Modified corner trade 4 (Colonnade):', [
+            '(4) $step',
+            '(4) Ones arch, women trade by right',
+          ]),
+        );
+        expect(moves(figures), [
+          'sequence(ecd_arch, ecd_change_places)',
+          'sequence(ecd_arch, ecd_change_places)',
+        ]);
+        expect(figures.first.note, 'Modified corner trade 4 (Colonnade)');
+        expect(figures.last.note, isNull);
+        expect(figures.map((f) => f.beats), [4, 4]);
+      });
+
+      test('a reading the block had is kept: a title contra reads, a title '
+          "a lender reads, and steps contra's own reading takes", () {
+        // Caller's Box dance 17009: contra reads the title as its chain,
+        // marked modified, with the steps in the note.
+        final chain = imported(
+          block('(8) Modified ladies chain:', [
+            '(4) Partner pull by right',
+            '(4) Turn single left',
+          ]),
+        ).single;
+        expect(chain.move, 'chain');
+        expect(chain.beats, 8);
+        expect(
+          chain.note,
+          'modified — (4) Partner pull by right; (4) Turn single left',
+        );
+
+        // Caller's Box dance 8220: English reads the title as its chevron,
+        // and English also reads each step.
+        const fallBack = "Women fall back into neighbor's position";
+        expect(moves(imported(['(4) $fallBack'])), ['ecd_fall_back']);
+        final chevron = imported(
+          block('(8) Women chevron:', [
+            '(4) Women trade by right; face out',
+            '(4) $fallBack',
+          ]),
+        ).single;
+        expect(chevron.move, 'ecd_chevron');
+        expect(chevron.beats, 8);
+        expect(chevron.note, contains('(4) role2s fall back'));
+
+        // Steps contra reads are the block, as before.
+        expect(
+          moves(
+            imported(
+              block('(8) Fancy thing:', [
+                '(4) Partner pass right',
+                '(4) Neighbor swing',
+              ]),
+            ),
+          ),
+          ['sequence(pass_by, swing)'],
+        );
+      });
+
+      test('a block with a step no lender takes stays one custom figure, '
+          'its steps in the note', () {
+        // Controls: no form reads the first step; English reads the second
+        // with a swing contra's shadows; the third only says which way to
+        // face, which a line of its own does not borrow.
+        expect(moves(imported(['(4) Robins zork'])), ['custom']);
+        expect(moves(imported(['(4) $shadowedLine'])), ['custom']);
+        expect(
+          readTcbBorrowedFigures(
+            'Face partner',
+            beats: 4,
+            danceForm: DanceForm.contra,
+          ),
+          isNull,
+        );
+        expect(moves(readEcdLineFigures('Face partner', beats: 4)), [
+          'ecd_face',
+        ]);
+
+        for (final step in ['Robins zork', shadowedLine, 'Face partner']) {
+          final figure = imported(
+            block('(8) Fancy thing:', ['(4) Turn single left', '(4) $step']),
+          ).single;
+          expect(figure.isCustom, isTrue, reason: step);
+          expect(figure.params['text'], 'Fancy thing', reason: step);
+          expect(figure.beats, 8, reason: step);
+          expect(figure.note, startsWith('(4) Turn single left; (4) '));
+          expect(
+            figure.note,
+            endsWith(step == 'Robins zork' ? 'role2s zork' : step),
+            reason: step,
+          );
+        }
+
+        // Nor is a block with a weave the ring step read as its steps once
+        // a lender reads another step: such a step keeps a block custom
+        // whoever reads the rest.
+        const weave = 'Weave the ring (P1R;N2L;P3R;N4L)';
+        expect(moves(imported(['(8) $weave'])), [
+          'sequence(pass_by, pass_by, pass_by, pass_by)',
+        ]);
+        final woven = imported(
+          block('(12) Fancy thing:', ['(8) $weave', '(4) Turn single left']),
+        ).single;
+        expect(woven.isCustom, isTrue);
+        expect(woven.params['text'], 'Fancy thing');
+        expect(woven.beats, 12);
+        expect(woven.note, '(8) $weave; (4) Turn single left');
       });
     });
 
