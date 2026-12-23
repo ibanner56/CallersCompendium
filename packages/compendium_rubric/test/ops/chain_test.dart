@@ -418,6 +418,52 @@ void main() {
       });
     }
 
+    test('in a Becket set, on a left diagonal, the robin who chains to an '
+        'end pair waits out there and keeps her own number, which is not the '
+        'number of the robin she trades with', () {
+      // The shape The Second Ring has (Caller's Box #10722): an end row of a
+      // Becket set holds one dancer of each line, so on the left diagonal
+      // the robin waiting there and the robin who chains to her are of
+      // different numbers, at both ends. A trade that carried the number
+      // with the mark would show here; in the improper set above the left
+      // diagonal trades two robins of one number.
+      final before = markWaitingOut(
+        startingFormation(FormationType.becketCcw, handsFour: 3),
+        rows: [0, 5],
+      );
+      final after = applyOk(
+        const Chain(who: WhoSet.role2s, dir: ChainDirection.leftDiagonal),
+        before,
+      );
+      for (final row in const [0, 5]) {
+        final out = waitingRobin(before, row);
+        final chainedOut = after
+            .dancersInRow(row)
+            .where((id) => id.role == Role.robin)
+            .single;
+        expect(chainedOut, isNot(out), reason: 'row $row must trade');
+        expect(
+          before.stateOf(chainedOut).number,
+          isNot(before.stateOf(out).number),
+          reason: 'row $row must trade robins of different numbers',
+        );
+        expect(
+          after.stateOf(chainedOut).waitingOut,
+          isTrue,
+          reason: 'row $row',
+        );
+        expect(after.stateOf(out).waitingOut, isFalse, reason: 'row $row');
+      }
+      expect(waitingOutRows(after), [0, 5]);
+      for (final id in before.dancers.keys) {
+        expect(
+          after.stateOf(id).number,
+          before.stateOf(id).number,
+          reason: '$id',
+        );
+      }
+    });
+
     test('across, a mark still goes with its dancer', () {
       // The ruling is about the diagonal. Nobody trades with a waiting
       // couple across, so an across trade meets a mark only on a dancer
