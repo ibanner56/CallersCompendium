@@ -5391,7 +5391,7 @@
   },
   "commonProgressionNone": "No progression",
   "@commonProgressionNone": {
-    "description": "Progression value: the dance does not progress dancers to new neighbours."
+    "description": "Progression value: the dance does not progress dancers to new neighbours. Also quoted inside a sentence (danceCheckProgressionNoneBody), so keep it a noun phrase that can stand in quotation marks."
   },
   "commonProgressionSingle": "Single",
   "@commonProgressionSingle": {
@@ -23038,7 +23038,7 @@
   },
   "danceCheckCannotCheckYet": "Can't check yet",
   "@danceCheckCannotCheckYet": {
-    "description": "Choreography check result: the check cannot read this dance yet. Never a failure of the dance."
+    "description": "Choreography check result: the check cannot read this dance yet. Never a failure of the dance. Also shown for a dance with no progression, which the check does not handle at all (danceCheckProgressionNoneBody explains)."
   },
   "danceCheckWorksBody": "Every figure can be danced from where the dancers stand, and the set progresses as the dance marks it.",
   "@danceCheckWorksBody": {
@@ -23087,6 +23087,16 @@
   "danceCheckNotYetDanceBody": "The check doesn't handle one of this dance's figures, its formation or its progression yet.",
   "@danceCheckNotYetDanceBody": {
     "description": "Explanation sheet body for \"Can't check yet\" when the check names no figure."
+  },
+  "danceCheckProgressionNoneBody": "This dance's progression is \"{progression}\", and the check only handles dances that progress.",
+  "@danceCheckProgressionNoneBody": {
+    "description": "Explanation sheet body for \"Can't check yet\" when the dance's Progression field holds the value shown as \"No progression\". {progression} is that label (commonProgressionNone), already translated; quote it as this locale quotes a label. The check does not look at such a dance, now or later, so this sentence must not say \"yet\". Not to be confused with danceCheckNoProgressionBody, which is for a dance that progresses but marks no figure as its progression.",
+    "placeholders": {
+      "progression": {
+        "type": "String",
+        "example": "No progression"
+      }
+    }
   },
   "danceCheckUnreadableBody": "The figures couldn't be read.",
   "@danceCheckUnreadableBody": {
@@ -23154,6 +23164,6 @@
   },
   "danceCheckNoProgressionHint": "Mark the figure where the dance progresses when you edit the dance, and the check can run.",
   "@danceCheckNoProgressionHint": {
-    "description": "Explanation sheet hint after the no-progression body, shown only where the dance can be edited."
+    "description": "Explanation sheet hint after danceCheckNoProgressionBody (a dance that marks no figure as its progression), shown only where the dance can be edited."
   }
 }

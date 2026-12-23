@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:compendium_core/compendium_core.dart'
-    show Dance, Dialect, ParseQuality;
+    show Dance, Dialect, ParseQuality, Progression;
 import 'package:compendium_rubric/compendium_rubric.dart'
     show
         CannotCheckReason,
@@ -19,6 +19,7 @@ import '../data/capitalize_figures_scope.dart';
 import '../data/choreography_check.dart';
 import '../data/figure_summary.dart';
 import '../data/user_figures_scope.dart';
+import '../search/facet_labels.dart' show progressionLabel;
 import '../theme/app_motion.dart';
 import '../theme/app_theme_extension.dart';
 import '../theme/app_spacing.dart';
@@ -435,8 +436,9 @@ String choreographyCheckText(AppLocalizations l10n, Verification? result) =>
 ///   takes `statusBroken`, the theme's error colour (or the coral a palette
 ///   keeps by hand, `GalleryPalettes.statusBrokenFor`);
 /// - [CannotCheckYet], where the check declined the dance (a free-text or
-///   custom figure, one Rubric can't read yet, or a progression the dance
-///   doesn't mark), takes `statusDeprecated`, the neutral grey between the
+///   custom figure, one Rubric can't read yet, a progression the dance
+///   doesn't mark, or a dance with no progression, which Rubric does not
+///   check at all), takes `statusDeprecated`, the neutral grey between the
 ///   two.
 ///
 /// Colour never carries the meaning alone: each result has its own label and
@@ -606,6 +608,18 @@ class ChoreographyCheckSheet extends StatelessWidget {
         say(l10n.danceCheckUnreadableBody);
       case CannotCheckReason.internalError:
         say(l10n.danceCheckInternalErrorBody);
+      case CannotCheckReason.noProgression:
+        // Not "yet": the check does not look at a dance without a
+        // progression, and that is not something it is waiting to learn.
+        // The sentence names the field's value by its own label, since such
+        // a dance can still mark a figure as its progression.
+        // (`danceCheckNoProgressionBody`, for all its name, is the sentence
+        // of `progressionNotMarked` below.)
+        say(
+          l10n.danceCheckProgressionNoneBody(
+            progressionLabel(l10n, Progression.none),
+          ),
+        );
       case CannotCheckReason.deferred || CannotCheckReason.unsupported:
         if (index != null && describeFigure(index) != null) {
           say(l10n.danceCheckNotYetFigureBody);

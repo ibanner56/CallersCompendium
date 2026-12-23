@@ -17238,6 +17238,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Prüfung kann eine der Figuren dieses Tanzes, seine Formation oder seine Progression noch nicht verarbeiten.';
 
   @override
+  String danceCheckProgressionNoneBody(String progression) {
+    return 'Die Progression dieses Tanzes ist „$progression“, und die Prüfung verarbeitet nur Tänze, die progressieren.';
+  }
+
+  @override
   String get danceCheckUnreadableBody =>
       'Die Figuren konnten nicht gelesen werden.';
 

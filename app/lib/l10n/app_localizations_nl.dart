@@ -17201,6 +17201,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'De controle kan een van de figuren van deze dans, de formatie of de progressie nog niet verwerken.';
 
   @override
+  String danceCheckProgressionNoneBody(String progression) {
+    return 'De progressie van deze dans is “$progression”, en de controle verwerkt alleen dansen die progresseren.';
+  }
+
+  @override
   String get danceCheckUnreadableBody =>
       'De figuren konden niet worden gelezen.';
 

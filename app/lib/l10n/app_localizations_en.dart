@@ -17034,6 +17034,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'The check doesn\'t handle one of this dance\'s figures, its formation or its progression yet.';
 
   @override
+  String danceCheckProgressionNoneBody(String progression) {
+    return 'This dance\'s progression is \"$progression\", and the check only handles dances that progress.';
+  }
+
+  @override
   String get danceCheckUnreadableBody => 'The figures couldn\'t be read.';
 
   @override

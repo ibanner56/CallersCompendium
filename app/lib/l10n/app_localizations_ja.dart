@@ -16397,6 +16397,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'このダンスのフィギュアの一部、フォーメーション、またはプログレッションには、チェックがまだ対応していません。';
 
   @override
+  String danceCheckProgressionNoneBody(String progression) {
+    return 'このダンスのプログレッションは「$progression」で、チェックが対応しているのはプログレッションするダンスだけです。';
+  }
+
+  @override
   String get danceCheckUnreadableBody => 'フィギュアを読み取れませんでした。';
 
   @override
