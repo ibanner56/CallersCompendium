@@ -236,9 +236,9 @@
   "@migrationBelowFloorBodyAndroid": {
     "x-sourceSha256": "8e961b255e303fcb519305e8dc89c42e53c004b130b9eaa9b2efbb060c1dbe89"
   },
-  "migrationBelowFloorBodyIos": "Je gegevens staan nog op dit apparaat. Verwijder de app niet: daarmee worden je gegevens gewist. Open in TestFlight Caller's Compendium en zoek onder “Vorige builds” naar versie {bridgeVersion}. Staat die erbij, installeer die dan, open de app één keer zodat je gegevens worden bijgewerkt en installeer daarna weer de nieuwste build. Staat die er niet bij, kies dan “Een kopie van je gegevens delen” en werk ze in plaats daarvan bij op een computer: zie “Zo werk je ze bij op een computer”.\n\nAls je liever opnieuw begint, gebruik dan de opties hieronder — je huidige gegevens gaan verloren.",
+  "migrationBelowFloorBodyIos": "Je gegevens staan nog op dit apparaat, maar deze versie kan ze hier niet bijwerken. Verwijder de app niet: daarmee worden je gegevens gewist. Wil je je gegevens houden, kies dan “Een kopie van je gegevens delen” en bewaar het bestand buiten de app, bijvoorbeeld op een computer of in cloudopslag. Een computer met versie {bridgeVersion} kan ze bijwerken, en daarna kan deze app ze terugzetten: zie “Zo werk je ze bij op een computer”.\n\nGebruik je de bèta in TestFlight, dan heb je misschien geen computer nodig. Open in TestFlight Caller's Compendium en zoek onder “Vorige builds” naar versie {bridgeVersion}. Staat die erbij, installeer die dan, open de app één keer zodat je gegevens worden bijgewerkt en installeer daarna weer de nieuwste build.\n\nAls je liever opnieuw begint, gebruik dan de opties hieronder — je huidige gegevens gaan verloren.",
   "@migrationBelowFloorBodyIos": {
-    "x-sourceSha256": "bed41858683d7fdf0ef8dcf24b2f20910a8a349e98a575f57c98e4838cce53f8"
+    "x-sourceSha256": "25d02afe336b463012db0c593a8cbac37c9cd3ead68a7ab146029f78f0ee736e"
   },
   "migrationBelowFloorShareCopy": "Een kopie van je gegevens delen",
   "@migrationBelowFloorShareCopy": {
