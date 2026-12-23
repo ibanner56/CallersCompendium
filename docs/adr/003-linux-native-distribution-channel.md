@@ -1,9 +1,58 @@
 # ADR-003: Native Linux distribution channel (Flathub-first)
 
-- **Status**: Accepted (2026-07-22) — evaluation decision; implementation deferred to a post-beta follow-up
-- **Roadmap item**: 7.1 (post-beta follow-up)
+- **Status**: Accepted (2026-07-22), then **withdrawn (23 December 2026)**:
+  the maintainer decided not to pursue Flathub. None of it was implemented.
+  Linux stays on the GitHub Releases AppImage and `tar.gz`, and no other
+  native channel is planned. See
+  [Why Flathub is not pursued](#why-flathub-is-not-pursued-23-december-2026).
+  Below that section, the record is as first written, except that notes mark
+  what no longer holds.
+- **Roadmap item**: 7.1
 - **Deciders**: @ibanner56
 - **Relates to**: extends [ADR-002](002-distribution-and-update-channels.md) §4 (update mechanism) and §6 (per-platform distribution)
+
+## Why Flathub is not pursued (23 December 2026)
+
+The follow-up issue
+([#491](https://github.com/ibanner56/CallersCompendium/issues/491)) waited for
+the beta to end. After v1.0.0 shipped, Flathub's
+[submission requirements](https://docs.flathub.org/docs/for-app-authors/requirements)
+were checked on 23 December 2026, and the app is unlikely to be accepted:
+
+- **Generative AI policy.** AI-generated code in an app must be disclosed, and
+  reviewers may reject a submission, "including without further review", over
+  the extent of it. This project is developed almost entirely with AI agents.
+  Separately, the Flathub manifest may not contain AI-assisted content, and
+  agents may not open the submission pull request or write its replies, so
+  packaging would be work the maintainer has to do by hand.
+- **Track record.** Apps that have existed "for a very short period of time"
+  are generally not accepted (exceptions are case by case), and evidence of
+  real-world use is expected. This repository's first commit is from July 2026.
+- **Translations.** "Machine-generated" translations "cannot be used". The rule
+  sits in a section about complete English, so how far it reaches is unclear,
+  but the shipped translations are machine-generated.
+
+That an application would fail is a judgement; none was made. The maintainer
+judged the first and third points alone likely to rule it out, and chose to
+stop.
+
+The plan below would also have needed rework, for reasons it did not foresee:
+
+- Flathub requires source-available apps to be built entirely from source with
+  no network access, with exceptions only for well-known vendors, so the
+  prebuilt `tar.gz` in the implementation sketch would not qualify. The build
+  also downloads a prebuilt pdfium and SQLite.
+- The app id `org.callerscompendium.compendiumApp` requires control of
+  `callerscompendium.org`. The project's domain is `callerscompendium.com`, and
+  the `.org` name had no DNS record when checked.
+- The sketch's 24.08 runtime reached end of life in September 2026.
+- The `printing` plugin opens GTK's `GtkPrintUnixDialog`, whose GTK 3 source
+  has no portal path (`GtkPrintOperation` has one), so printing through portals
+  alone was unproven.
+
+The alternatives stay unplanned. Nothing in the app detects Flatpak, and
+Decision §3 is not owed. [Revisit triggers](#revisit-triggers) says when to look
+again.
 
 ## Context
 
@@ -49,6 +98,9 @@ This ADR resolves the **evaluation** requested in #306. It records a *direction*
 decision; it is **not** a commitment to ship a specific pipeline in the beta.
 
 ## Decision
+
+> **Withdrawn (23 December 2026)**, except that the `.AppImage` and `.tar.gz` stay
+> the baseline.
 
 Adopt **Flathub (Flatpak)** as the **first native Linux distribution channel to
 pursue post-beta.** Keep `.AppImage` + `.tar.gz` on GitHub Releases as the
@@ -125,6 +177,9 @@ Concretely:
 
 ## Implementation sketch (for the follow-up issue — not wired in by this ADR)
 
+> **Not planned (23 December 2026)**, and it would not meet Flathub's rules as
+> written: see [Why Flathub is not pursued](#why-flathub-is-not-pursued-23-december-2026).
+
 Illustrative only; exact runtime version, install wrapper, AppStream metainfo,
 and `.desktop`/icon assets are defined during implementation. A manifest can
 source the **already-published, checksum-verified `tar.gz` release asset**, so
@@ -167,6 +222,13 @@ modules:
 3. Add the Flatpak-aware update-banner suppression (Decision §3) in the app.
 
 ## Revisit triggers
+
+Since the withdrawal (23 December 2026), the first item below still stands, and
+there is one more: Flathub's generative AI policy changes, or its reviewers say
+a disclosed, mostly AI-written app would be considered. The other items assume a
+Flatpak and no longer apply. If users ask for a store rather than `apt`,
+evaluate Snap first: that is the authoring agent's suggestion, not a maintainer
+decision, because Snap is the next store in the original ranking.
 
 - Real Linux users ask for `apt install` / a specific channel → reassess a
   Launchpad PPA vs. a self-hosted `.deb` repo.

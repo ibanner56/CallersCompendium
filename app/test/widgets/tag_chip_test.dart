@@ -64,10 +64,11 @@ Future<void> _pumpTile(WidgetTester tester, DanceListEntry entry) async {
   );
 }
 
-/// The colour actually painted behind the chip labelled [label].
+/// The colour actually painted behind the chip labelled [label], a plain chip or a
+/// button one.
 Color? _chipBackground(WidgetTester tester, String label) {
-  final chip = tester.widget<Chip>(
-    find.ancestor(of: find.text(label), matching: find.byType(Chip)).first,
+  final chip = tester.widget<RawChip>(
+    find.ancestor(of: find.text(label), matching: find.byType(RawChip)).first,
   );
   return chip.backgroundColor;
 }

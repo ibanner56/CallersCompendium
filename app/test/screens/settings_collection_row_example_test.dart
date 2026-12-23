@@ -233,7 +233,7 @@ void main() {
 
     // Nothing in it receives a pointer: not the row, a chip, or "+N more".
     expect(_inExample(find.byType(ListTile)).hitTestable(), findsNothing);
-    expect(_inExample(find.byType(Chip)).hitTestable(), findsNothing);
+    expect(_inExample(find.byType(RawChip)).hitTestable(), findsNothing);
     expect(_inExample(find.byType(InkWell)).hitTestable(), findsNothing);
 
     // The keyboard passes over it: Tab from the top of the pane through the

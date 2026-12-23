@@ -164,8 +164,8 @@ a `severity: major` edge case that hits almost no one could sit at `priority: lo
 
 ## Cross-cutting markers
 
-- `beta` — apply to anything that came from a beta tester, so we can see the whole
-  beta picture at a glance regardless of type or area.
+- `beta` — apply to anything from a beta tester, and to beta signups, so we can see
+  the whole beta picture at a glance regardless of type or area.
 - `stable` — retired on 22 December 2026, after `v1.0.0` shipped; don't apply it.
   It meant "delivered after the beta, maybe not before `v1.0.0`", and stays on
   closed issues as history. Use a priority label instead.

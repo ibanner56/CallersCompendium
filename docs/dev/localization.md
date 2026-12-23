@@ -4,8 +4,9 @@ Caller's Compendium is internationalized with Flutter's first-party stack:
 [`flutter_localizations`](https://docs.flutter.dev/ui/accessibility-and-internationalization/internationalization)
 plus `flutter gen-l10n`. **English is the source locale** — every user-visible
 string starts life in the English template and is referenced from code through a
-generated, type-safe `AppLocalizations` API. Translations into other languages
-are **community-driven** and require no code change to appear (see
+generated, type-safe `AppLocalizations` API. The translations that ship today
+are **machine-generated**. Corrections and new languages from people who speak
+them are welcome, and neither needs a code change to appear (see
 [Contributing a translation](#contributing-a-translation)).
 
 This document is the contract for the string-extraction work: the framework and
@@ -77,8 +78,8 @@ that are never shown, so they carry an inline `// i18n-ignore` and the file left
 the allow-list. As a result the allow-list is now **empty** — only the
 diagnostics-log export body remains English by design, and it is not guard-flagged.
 
-Translations into other languages remain community-driven and require no code
-change to appear; adding a locale is purely additive (see
+A new or corrected translation requires no code change to appear; adding a
+locale is purely additive (see
 [Contributing a translation](#contributing-a-translation)).
 
 **Translation coverage is complete, and enforced.** All five shipped locales

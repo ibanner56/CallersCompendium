@@ -376,7 +376,8 @@ picker.*
   while picking lasts until you close the picker. Rows read as they do in the
   [Collection](./collection.md#browse-and-sort-your-dances), with the details
   you chose under [Collection card fields](./settings.md#collection-card-fields);
-  selecting **+N more** on a row shows its folded chips and doesn't add the
+  selecting **+N more** on a row shows its folded chips, and selecting **×N**
+  explains the count; neither adds the
   dance. The preview and add buttons stay at the end of each row.
 
 To build the evening:

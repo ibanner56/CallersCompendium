@@ -185,6 +185,7 @@ _pumpSettings(
   Locale? locale,
   double textScale = 1,
   bool historyHelpEntry = false,
+  ValueNotifier<bool>? historyHelpShown,
 }) async {
   final repos = interceptor == null
       ? openTestRepositories()
@@ -360,14 +361,23 @@ _pumpSettings(
         home: historyHelpEntry
             ? Builder(
                 builder: (context) => Scaffold(
-                  body: TextButton(
-                    onPressed: () => showCallingHistoryExplanation(
-                      context,
-                      performedOnly: initialRequirePerformed,
-                      requireEventDate: false,
-                      trackAllCallers: initialTrackHistoryForAllCallers,
-                    ),
-                    child: const Text('History help'),
+                  body: ValueListenableBuilder(
+                    valueListenable:
+                        historyHelpShown ?? const AlwaysStoppedAnimation(true),
+                    builder: (context, shown, _) => shown
+                        ? Builder(
+                            builder: (context) => TextButton(
+                              onPressed: () => showCallingHistoryExplanation(
+                                context,
+                                performedOnly: initialRequirePerformed,
+                                requireEventDate: false,
+                                trackAllCallers:
+                                    initialTrackHistoryForAllCallers,
+                              ),
+                              child: const Text('History help'),
+                            ),
+                          )
+                        : const SizedBox(),
                   ),
                 ),
               )
@@ -463,6 +473,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('Calling history settings still opens when what opened the '
+      'explanation has gone, as a list row can (#3101)', (tester) async {
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    await _pumpSettings(
+      tester,
+      historyHelpEntry: true,
+      historyHelpShown: shown,
+    );
+    await tester.tap(find.text('History help'));
+    await tester.pumpAndSettle();
+    shown.value = false;
+    await tester.pumpAndSettle();
+    expect(find.text('History help'), findsNothing);
+    await tester.tap(find.text('Calling history settings'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsScreen), findsOneWidget);
+  });
 
   group('SettingsScreen — General & Program settings (G.2)', () {
     // Section content only shows once its sidebar entry is picked (side-by-side

@@ -452,7 +452,8 @@ leaves out; **Calling history: controls on a program** changes what you can do
 on a program's own view. See
 [Track what you have called](./programs.md#track-what-you-have-called).
 
-From a dance's detail view, **About calling history** explains its count and
+From a dance's detail view, or by selecting the **×N** chip on a dance's row,
+**About calling history** explains its count and
 date evidence; **Calling history settings** in that explanation opens these
 controls. **Require "mark performed" for calling history** limits inclusion
 to marked slots without adding or removing marks. Date-source and mark-state
