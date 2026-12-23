@@ -4169,6 +4169,15 @@ repository `upsert` path, which writes every column:
 2. overlay only the fields the blob carries;
 3. write the merged result.
 
+Step 2 goes key by key only through a container of the wire mapping
+(`formation`, `provenance`). Any other field is one value, and an object there
+(a setting's `value`) replaces the stored one whole (`overlaySyncBody`), or a
+key the sender removed would stay. 1.0.0 overlays a setting's object key by
+key, so an entry removed on another device (a walkthrough snippet, a formation
+color, a saved search's filter) stays there. Its merged copy then ties with the
+sender's at one `updatedAt`, a conflict on both devices, and choosing the
+removal does not hold until the 1.0.0 device is updated.
+
 In this implementation every kind has a `writeFromSync` entry point and the
 `sync-interactive-upsert` ratchet (`tools/ci/check_sync_invariants.py`) fails
 the build on any `upsert*` call or tear-off inside the inbound write path (the
