@@ -91,6 +91,9 @@ evidence about the world. See
 
 ## Requesting a Claude review
 
+(This is about pull requests. On an issue, the same label asks for a
+[proposed triage](triage.md#ask-claude-for-a-proposal).)
+
 Apply the label. The label is the request, and whoever applies it needs write
 access to the repository: the action rejects any other actor, so triage access,
 which is enough to label a PR, is not enough to start a round:
@@ -333,14 +336,14 @@ Traps:
   Claude refuses to review such a PR, so CI's `Claude workflow isolation` job,
   which `Merge gate` requires, fails if any other file is in it. That keeps the
   unreviewable part of a change to the workflow file itself. Put everything
-  else in a separate PR. `claude.yml` is not covered: the action checks only
-  the workflow that invoked it, so a PR that edits `claude.yml` is still
-  reviewed
+  else in a separate PR. `claude.yml` and `claude-issue-triage.yml` are not
+  covered: the action checks only the workflow that invoked it, so a PR that
+  edits either is still reviewed
   ([`check_claude_workflow_isolation.py`](../../../tools/ci/check_claude_workflow_isolation.py)).
-  The one exception is a bump of `anthropics/claude-code-action`, which both
-  workflows pin: when the review workflow's whole change moves that pin to one
-  commit, `claude.yml` may ride along if its only change moves its own pin to
-  the same commit. Dependabot opens
+  The one exception is a bump of `anthropics/claude-code-action`, which all
+  three workflows pin: when the review workflow's whole change moves that pin to
+  one commit, each of the other two may ride along if its only change moves its
+  own pin to the same commit. Dependabot opens
   such a bump as a PR of its own (`exclude-patterns` in
   [`dependabot.yml`](../../../.github/dependabot.yml)), so it passes the gate;
   like any change to the review workflow it gets no Claude review, so read it

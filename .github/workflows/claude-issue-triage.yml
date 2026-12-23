@@ -1,0 +1,134 @@
+# Claude issue triage, requested per issue with the `review: claude` label: the
+# issue counterpart of claude-code-review.yml, which the same label starts on a
+# pull request. How to use it: docs/dev/agents/triage.md.
+#
+# Applying the label gets a proposal, posted as one comment: labels, title, the
+# comment to post, and the questions only the maintainer can answer. Nothing
+# else on the issue changes until someone with write access replies
+# `/triage apply` (or answers first, with `/triage 1 a, 2 b`). Applying removes
+# the label, so an issue that still has it has a triage waiting.
+#
+# Who can start a run: only a person with write or admin access, as for a PR
+# review. The action checks that itself, but `/triage apply` runs no model and
+# so no action, so the `prepare` step checks it first for every run. A `/triage`
+# from anyone who is not an owner, member or collaborator schedules nothing.
+#
+# The issue may be written by anyone, and its text reaches the model. So:
+#   * The `triage` job's token can only read. `github_token` hands the action
+#     that token; without it the action would fetch one that can write.
+#   * The session has `Read`, `Grep` and `Glob` and nothing else (`--tools`),
+#     loads no project settings, and `dontAsk` denies any call that would need
+#     approval, which includes reading outside the checkout. What it may read
+#     about the tracker is fetched beforehand into triage-context/.
+#   * It returns JSON held to a schema. The `publish` job, which can write to
+#     issues and runs no model, checks it and does the writing
+#     (tools/ci/claude_issue_triage.py).
+#
+# Both events run this file from the default branch, so a change to it takes
+# effect only once merged.
+name: Claude Issue Triage
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+concurrency:
+  # One run at a time per issue; a second waits. An event the job below skips
+  # gets a group of its own, or it could drop a waiting run.
+  group: >-
+    claude-issue-triage-${{ github.event.issue.number }}-${{
+    (github.event.label.name == 'review: claude' ||
+     (github.event_name == 'issue_comment' &&
+      startsWith(github.event.comment.body, '/triage') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
+    && 'round' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    if: >-
+      github.repository == 'ibanner56/CallersCompendium' &&
+      !github.event.issue.pull_request &&
+      ((github.event_name == 'issues' && github.event.label.name == 'review: claude') ||
+       (github.event_name == 'issue_comment' &&
+        startsWith(github.event.comment.body, '/triage') &&
+        contains(github.event.issue.labels.*.name, 'review: claude') &&
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      mode: ${{ steps.prepare.outputs.mode }}
+      apply_after: ${{ steps.prepare.outputs.apply_after }}
+      through: ${{ steps.prepare.outputs.through }}
+      result: ${{ steps.claude.outputs.structured_output }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history and tags: which release first shipped a commit.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check who asked and gather the context
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: python3 -I tools/ci/claude_issue_triage.py prepare
+
+      - name: Run Claude
+        id: claude
+        if: steps.prepare.outputs.mode != 'apply'
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Triage issue #${{ github.event.issue.number }} of ${{ github.repository }}.
+            Mode: ${{ steps.prepare.outputs.mode }}.
+
+            Read `.github/skills/issue-triage/SKILL.md` first and follow it. You are
+            the "CI session" it describes: your inputs are in `triage-context/`, and
+            your answer is the structured output, not a message or a file.
+          claude_args: >-
+            --model sonnet
+            --max-turns 120
+            --permission-mode dontAsk
+            --setting-sources user
+            --strict-mcp-config
+            --tools "Read,Grep,Glob"
+            --disallowedTools "mcp__*,Read(./.git/**)"
+            --json-schema '${{ steps.prepare.outputs.schema }}'
+
+  publish:
+    needs: triage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Post the proposal, or apply the approved one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          MODE: ${{ needs.triage.outputs.mode }}
+          APPLY_AFTER: ${{ needs.triage.outputs.apply_after }}
+          ANSWERED_THROUGH: ${{ needs.triage.outputs.through }}
+          RESULT: ${{ needs.triage.outputs.result }}
+        run: python3 -I tools/ci/claude_issue_triage.py publish

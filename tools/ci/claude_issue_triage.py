@@ -1,0 +1,689 @@
+#!/usr/bin/env python3
+"""The parts of the label-requested issue triage that no model runs.
+
+``.github/workflows/claude-issue-triage.yml`` runs this around a read-only
+Claude session: ``prepare`` checks who asked and gathers what the session may
+read, ``publish`` posts the session's proposal, or applies one the maintainer
+approved. The session has no write access and runs no commands. It returns
+JSON, and everything that reaches the issue goes through here.
+
+What a maintainer types, as an issue comment, while ``review: claude`` is on:
+
+    /triage                      a fresh proposal
+    /triage 1 yes, 2 b           answer the questions (or correct the proposal);
+                                 posts a revised proposal
+    /triage apply                apply the latest proposal exactly as it reads
+    /triage apply 1 yes, 2 b     revise, then apply without another look, unless
+                                 a question is still open
+
+Usage (both read GITHUB_REPOSITORY, GITHUB_ACTOR and the environment noted):
+    claude_issue_triage.py prepare   ISSUE, COMMENT_ID (empty for the label)
+    claude_issue_triage.py publish   the same, plus MODE, APPLY_AFTER,
+                                     ANSWERED_THROUGH and RESULT (the JSON)
+
+Exit codes: 0 = done, 1 = refused or failed. Needs only the standard library
+and ``gh``.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote
+
+ROOT = Path(__file__).resolve().parents[2]
+CONTEXT = Path("triage-context")
+TRIGGER_LABEL = "review: claude"
+BOT = "github-actions[bot]"
+PROPOSAL = "<!-- claude-triage-proposal "
+FINAL = "<!-- claude-triage-final "
+
+# Labels a triage may add or remove. Anything else on an issue (`review: *`,
+# `dependencies`, a label this file does not know) is left as it is.
+TRIAGE_GROUPS = ("type: ", "severity: ", "area: ", "status: ", "platform: ", "priority: ")
+TRIAGE_MARKERS = ("beta", "good first issue", "help wanted")
+SINGLE_GROUPS = ("severity: ", "status: ", "priority: ")
+
+# GitHub caps a comment at 65536 characters, and a proposal holds the comment
+# twice: once to read and once, base64-encoded, to apply.
+LIMITS = {"title": 200, "verdict": 3000, "comment": 9000, "analysis": 22000}
+MAX_BODY = 65000
+MAX_REFERENCED = 20
+
+_TOKEN = re.compile(r"sk-ant-[\w-]+|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}")
+
+
+class Refused(Exception):
+    """The request cannot be carried out; the message says why."""
+
+
+# --- GitHub ------------------------------------------------------------------
+
+
+class GitHub:
+    def __init__(self, repo: str) -> None:
+        self.repo = repo
+
+    def _run(self, args: list[str], payload: Any = None) -> str:
+        res = subprocess.run(
+            ["gh", "api", *args],
+            input=None if payload is None else json.dumps(payload),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        if res.returncode != 0:
+            raise RuntimeError(f"gh api {' '.join(args)[:200]}: {res.stderr.strip()}")
+        return res.stdout
+
+    def get(self, path: str) -> Any:
+        return json.loads(self._run([f"repos/{self.repo}/{path}"]))
+
+    def get_all(self, path: str) -> list[Any]:
+        sep = "&" if "?" in path else "?"
+        out = self._run(["--paginate", f"repos/{self.repo}/{path}{sep}per_page=100"])
+        return parse_pages(out)
+
+    def send(self, method: str, path: str, payload: Any = None) -> Any:
+        args = ["--method", method, f"repos/{self.repo}/{path}"]
+        if payload is not None:
+            args += ["--input", "-"]
+        out = self._run(args, payload)
+        return json.loads(out) if out.strip() else None
+
+    def minimize(self, node_id: str) -> None:
+        self._run(
+            [
+                "graphql",
+                "-f",
+                "query=mutation($id: ID!) { minimizeComment(input: "
+                "{subjectId: $id, classifier: OUTDATED}) { clientMutationId } }",
+                "-f",
+                f"id={node_id}",
+            ]
+        )
+
+    def can_write(self, login: str) -> bool:
+        """A person with write or admin access: who may start a PR review too."""
+        data = self.get(f"collaborators/{quote(login, safe='')}/permission")
+        return (
+            data.get("permission") in ("write", "admin")
+            and (data.get("user") or {}).get("type") == "User"
+        )
+
+
+def parse_pages(out: str) -> list[Any]:
+    """The items of every JSON array in [out] (one per page)."""
+    items: list[Any] = []
+    decoder, pos, out = json.JSONDecoder(), 0, out.strip()
+    while pos < len(out):
+        page, pos = decoder.raw_decode(out, pos)
+        items += page
+        while pos < len(out) and out[pos].isspace():
+            pos += 1
+    return items
+
+
+# --- the command and the proposal --------------------------------------------
+
+
+def parse_command(body: str) -> tuple[bool, str] | None:
+    """(apply, answers) for a ``/triage`` comment, or None if it is not one."""
+    match = re.match(r"/triage(?=\s|$)(.*)", body.strip(), re.I | re.S)
+    if not match:
+        return None
+    rest = match.group(1).strip()
+    apply = re.match(r"apply(?![\w-])[.!,:;]*", rest, re.I)
+    if apply:
+        return True, rest[apply.end() :].strip()
+    return False, rest
+
+
+def _digest(text: str) -> str:
+    lines = [line.rstrip() for line in text.replace("\r\n", "\n").strip().split("\n")]
+    return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+
+
+def seal(payload: dict[str, Any], visible: str) -> str:
+    """[visible] under a hidden line holding what applying it would do."""
+    payload = {**payload, "sha256": _digest(visible)}
+    packed = base64.b64encode(json.dumps(payload).encode()).decode()
+    return f"{PROPOSAL}{packed} -->\n{visible}"
+
+
+def is_proposal(comment: dict[str, Any]) -> bool:
+    return comment["user"]["login"] == BOT and (comment["body"] or "").startswith(PROPOSAL)
+
+
+def live_proposals(
+    comments: list[dict[str, Any]], command_id: int | None
+) -> list[dict[str, Any]]:
+    """The proposals nothing has been applied since.
+
+    What [command_id] itself applied does not count, so its run can be repeated
+    after a failure.
+    """
+    own = f"{FINAL}{command_id} -->"
+    applied = [
+        c["id"]
+        for c in comments
+        if c["user"]["login"] == BOT
+        and (c["body"] or "").startswith(FINAL)
+        and not c["body"].startswith(own)
+    ]
+    return [c for c in comments if is_proposal(c) and c["id"] > max(applied, default=0)]
+
+
+def unseal(body: str) -> dict[str, Any]:
+    first, _, visible = body.replace("\r\n", "\n").partition("\n")
+    payload = json.loads(base64.b64decode(first[len(PROPOSAL) :].removesuffix("-->").strip()))
+    payload["edited"] = _digest(visible) != payload["sha256"]
+    return payload
+
+
+# --- labels ------------------------------------------------------------------
+
+
+def triage_labels(text: str | None = None) -> list[str]:
+    """The labels of ``.github/labels.yml`` that a triage may set."""
+    if text is None:
+        text = (ROOT / ".github/labels.yml").read_text(encoding="utf-8")
+    names = re.findall(r'^- name: "([^"]+)"', text, re.M)
+    return [n for n in names if n.startswith(TRIAGE_GROUPS) or n in TRIAGE_MARKERS]
+
+
+def label_problems(labels: list[str], *, complete: bool = True) -> list[str]:
+    problems = []
+    for group in SINGLE_GROUPS:
+        found = [name for name in labels if name.startswith(group)]
+        if len(found) > 1:
+            problems.append(f"more than one `{group.strip()}` label: {', '.join(found)}")
+    if complete:
+        for group in ("type: ", "status: "):
+            if not any(name.startswith(group) for name in labels):
+                problems.append(f"no `{group.strip()}` label")
+    return problems
+
+
+def schema() -> dict[str, Any]:
+    """What the session must return. The CLI holds it to this, labels included."""
+    text = {"type": "string"}
+
+    def obj(**props: Any) -> dict[str, Any]:
+        return {
+            "type": "object",
+            "properties": props,
+            "required": list(props),
+            "additionalProperties": False,
+        }
+
+    return obj(
+        verdict=text,
+        labels={
+            "type": "array",
+            "items": obj(name={"type": "string", "enum": triage_labels()}, why=text),
+        },
+        title=text,
+        comment=text,
+        questions={
+            "type": "array",
+            "items": obj(
+                question=text,
+                options={"type": "array", "items": text},
+                recommendation=text,
+            ),
+        },
+        analysis=text,
+    )
+
+
+# --- prepare -----------------------------------------------------------------
+
+
+def names(issue: dict[str, Any]) -> list[str]:
+    return [label["name"] for label in issue["labels"]]
+
+
+def plan(
+    gh: GitHub, comments: list[dict[str, Any]], comment_id: int | None
+) -> dict[str, Any]:
+    """What this run does, and the maintainer's words it does it with."""
+    proposals = live_proposals(comments, comment_id)
+    latest = proposals[-1] if proposals else None
+    if comment_id is None:
+        through = max((c["id"] for c in comments), default=0)
+        return {"mode": "propose", "apply_after": False, "answers": [], "through": through}
+    trigger = comment_id
+
+    comment = next((c for c in comments if c["id"] == comment_id), None)
+    command = parse_command(comment["body"] or "") if comment else None
+    if command is None:
+        raise Refused("the comment that started this run is gone, or no longer a command")
+    apply, answers = command
+    if not answers:
+        return {
+            "mode": "apply" if apply else "propose",
+            "apply_after": False,
+            "answers": [],
+            "through": trigger,
+        }
+
+    # Every command not yet taken up, not only the one that started this run:
+    # GitHub keeps one waiting run per issue, so a newer command drops an older
+    # one's run.
+    seen = unseal(latest["body"])["through"] if latest else trigger - 1
+    writers: dict[str, bool] = {}
+    found = []
+    for item in comments:
+        parsed = parse_command(item["body"] or "")
+        if not (seen < item["id"] <= trigger) or not parsed or not parsed[1]:
+            continue
+        login = item["user"]["login"]
+        if login not in writers:
+            writers[login] = gh.can_write(login)
+        if writers[login]:
+            before = [p["id"] for p in proposals if p["id"] < item["id"]]
+            found.append(
+                {
+                    "id": item["id"],
+                    "text": parsed[1],
+                    "answers_proposal": before[-1] if before else None,
+                }
+            )
+    return {
+        "mode": "revise" if latest else "propose",
+        # Never apply over a proposal the command's author had not seen.
+        "apply_after": apply and latest is not None and latest["id"] < trigger,
+        "answers": found,
+        "through": trigger,
+    }
+
+
+def referenced(text: str, repo: str) -> list[int]:
+    pattern = rf"(?:{re.escape(repo)}(?:/(?:issues|pull)/|#)|(?<![\w/&])#)(\d+)\b"
+    return sorted({int(n) for n in re.findall(pattern, text, re.I)})
+
+
+def _write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _write_comments(folder: Path, comments: list[dict[str, Any]]) -> None:
+    # One file per comment, with authors in an index: in one file, a comment
+    # could contain text shaped like the maintainer's.
+    index = []
+    for c in comments:
+        _write(folder / f"{c['id']}.md", c["body"] or "")
+        index.append(
+            {
+                "file": f"{c['id']}.md",
+                "author": c["user"]["login"],
+                "association": c["author_association"],
+                "created_at": c["created_at"],
+            }
+        )
+    _write(folder / "index.json", json.dumps(index, indent=1))
+
+
+def commit_table() -> str:
+    """``sha date release subject`` for every commit, newest release last.
+
+    ``release`` is the earliest version tag holding the commit, or
+    ``unreleased``. A cherry-pick to a release line is a row of its own.
+    """
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", *args], cwd=ROOT, check=True, capture_output=True, text=True, encoding="utf-8"
+        ).stdout
+
+    tags = git("tag", "--list", "v*", "--sort=creatordate").split()
+    if not tags or git("rev-parse", "--is-shallow-repository").strip() == "true":
+        raise Refused("the checkout has no version tags or no full history")
+    rows, earlier = [], []
+    for ref, release in [*((tag, tag) for tag in tags), ("HEAD", "unreleased")]:
+        out = git("log", "--format=%h%x09%cs%x09" + release + "%x09%s", ref, "--not", *earlier, "--")
+        rows.append(out)
+        earlier.append(ref)
+    return "".join(rows)
+
+
+def gather(gh: GitHub, issue: dict[str, Any], comments: list[dict[str, Any]], run: dict[str, Any]) -> None:
+    out = CONTEXT
+    number = issue["number"]
+    others = [c for c in comments if not is_proposal(c)]
+    _write(out / "issue/body.md", issue["body"] or "")
+    meta = {
+        "number": number,
+        "title": issue["title"],
+        "state": issue["state"],
+        "labels": names(issue),
+        "author": issue["user"]["login"],
+        "association": issue["author_association"],
+        "created_at": issue["created_at"],
+    }
+    _write(out / "issue/meta.json", json.dumps(meta, indent=1))
+    _write_comments(out / "issue/comments", others)
+    for c in comments:
+        if is_proposal(c):
+            _write(out / f"proposals/{c['id']}.md", c["body"].partition("\n")[2])
+    _write(out / "answers.json", json.dumps(run["answers"], indent=1, ensure_ascii=False))
+
+    everything = gh.get_all("issues?state=all")
+    rows = []
+    for item in sorted(everything, key=lambda i: i["number"]):
+        kind = "pr" if "pull_request" in item else "issue"
+        state = item["state"]
+        if item.get("state_reason"):
+            state += f" ({item['state_reason']})"
+        rows.append(f"{item['number']}\t{kind}\t{state}\t{'; '.join(names(item))}\t{item['title']}")
+        if item["number"] != number:
+            _write(out / f"tracker/{item['number']}.md", item["body"] or "")
+    _write(out / "tracker.tsv", "\n".join(rows) + "\n")
+
+    known = {item["number"] for item in everything} - {number}
+    text = "\n".join([issue["body"] or "", *(c["body"] or "" for c in others)])
+    wanted = [n for n in referenced(text, gh.repo) if n in known]
+    for n in wanted[:MAX_REFERENCED]:
+        _write_comments(out / f"tracker/{n}-comments", gh.get_all(f"issues/{n}/comments"))
+    if len(wanted) > MAX_REFERENCED:
+        print(f"::warning::comments fetched for {MAX_REFERENCED} of {len(wanted)} referenced issues")
+    _write(out / "commits.tsv", commit_table())
+
+
+def set_output(**values: str) -> None:
+    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+        for key, value in values.items():
+            if "\n" in value:
+                raise ValueError(f"output {key} has a line break")
+            handle.write(f"{key}={value}\n")
+
+
+def prepare(gh: GitHub, number: int, comment_id: int | None, actor: str) -> None:
+    if not gh.can_write(actor):
+        raise Refused(f"{actor} is not a person with write access to this repository")
+    issue = gh.get(f"issues/{number}")
+    if "pull_request" in issue:
+        raise Refused(f"#{number} is a pull request")
+    comments = gh.get_all(f"issues/{number}/comments")
+    run = plan(gh, comments, comment_id)
+    if run["mode"] != "apply":
+        gather(gh, issue, comments, run)
+    set_output(
+        mode=run["mode"],
+        apply_after=str(run["apply_after"]).lower(),
+        through=str(run["through"]),
+        # Quoted with ' in claude_args, so it must hold none.
+        schema=json.dumps(schema(), separators=(",", ":")).replace("'", "\\u0027"),
+    )
+
+
+# --- publish -----------------------------------------------------------------
+
+
+def tame(text: str) -> str:
+    """[text] with nothing hidden from the reader and nobody pinged."""
+    text = text.replace("\r\n", "\n").replace("<!--", "&lt;!--")
+    text = re.sub(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]", "", text)
+    # Code is left alone: GitHub pings nobody from it, and `@override` must
+    # still paste.
+    parts = re.split(r"(^```.*?^```[^\n]*$|`[^`\n]+`)", text, flags=re.M | re.S)
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r"(?<![\w.])@(?=[A-Za-z0-9])", "@\u200b", parts[i])
+    return "".join(parts).strip()
+
+
+def read_result(raw: str, mode: str) -> dict[str, Any]:
+    if not raw.strip():
+        raise Refused("the session returned nothing")
+    if _TOKEN.search(raw):
+        raise Refused("the session's output holds something shaped like a credential")
+    result = json.loads(raw)
+    result["labels"] = [{**l, "why": tame(l["why"])} for l in result["labels"]]
+    for key in ("title", "verdict", "comment", "analysis"):
+        result[key] = tame(result[key])
+    result["title"] = " ".join(result["title"].split())
+    for q in result["questions"]:
+        q["question"], q["recommendation"] = tame(q["question"]), tame(q["recommendation"])
+        q["options"] = [tame(o) for o in q["options"]]
+
+    chosen = list(dict.fromkeys(l["name"] for l in result["labels"]))
+    if result["questions"]:
+        # An open question is what the issue is blocked on (triage-rubric.md).
+        chosen = [n for n in chosen if not n.startswith("status: ")] + ["status: blocked"]
+        result["labels"] = [l for l in result["labels"] if l["name"] in chosen]
+        if not any(l["name"] == "status: blocked" for l in result["labels"]):
+            result["labels"].append({"name": "status: blocked", "why": "questions are open"})
+    result["chosen"] = chosen
+    problems = [f"unknown label {n!r}" for n in chosen if n not in triage_labels()]
+    problems += label_problems(chosen)
+    problems += [
+        f"{key} is {len(result[key])} characters, over {limit}"
+        for key, limit in LIMITS.items()
+        if key != "analysis" and len(result[key]) > limit
+    ]
+    problems += [f"{key} is empty" for key in ("title", "comment") if not result[key]]
+    if mode == "propose" and not result["analysis"]:
+        problems.append("analysis is empty")
+    if problems:
+        raise Refused("the session's proposal is unusable: " + "; ".join(problems))
+    return result
+
+
+def build_payload(
+    result: dict[str, Any], issue: dict[str, Any], through: int, analysis_url: str | None
+) -> dict[str, Any]:
+    allowed = set(triage_labels())
+    current = names(issue)
+    return {
+        "add": [n for n in result["chosen"] if n not in current],
+        "remove": [n for n in current if n in allowed and n not in result["chosen"]],
+        "title_from": issue["title"],
+        "title": result["title"],
+        "comment": result["comment"],
+        "through": through,
+        "analysis_url": analysis_url,
+    }
+
+
+def _quote(text: str) -> str:
+    return "\n".join(f"> {line}".rstrip() for line in text.split("\n"))
+
+
+def _code(items: list[str]) -> str:
+    return ", ".join(f"`{i}`" for i in items) or "none"
+
+
+def render(result: dict[str, Any], payload: dict[str, Any], held: bool) -> str:
+    out = ["## Proposed triage", "", "Nothing on this issue has changed yet.", ""]
+    if held:
+        out += ["Not applied as asked, because a question below is still open.", ""]
+    out += [result["verdict"], ""]
+    if result["questions"]:
+        out += ["### Questions for the maintainer", ""]
+        for i, q in enumerate(result["questions"], 1):
+            out += [f"**{i}.** {q['question']}", ""]
+            out += [f"- **{chr(96 + j)}.** {o}" for j, o in enumerate(q["options"], 1)]
+            out += ["", f"Recommended: {q['recommendation']}", ""]
+    out += ["### Labels", ""]
+    out += [f"- `{l['name']}`: {l['why']}" for l in result["labels"]]
+    out += ["", f"Adds {_code(payload['add'])}. Removes {_code(payload['remove'])}.", ""]
+    out += ["### Title", ""]
+    if payload["title"] == payload["title_from"]:
+        out += ["Unchanged.", ""]
+    else:
+        out += [f"From: {tame(payload['title_from'])}", "", f"To: {payload['title']}", ""]
+    out += ["### Comment to post", "", _quote(payload["comment"]), ""]
+    if result["analysis"]:
+        analysis = result["analysis"]
+        if len(analysis) > LIMITS["analysis"]:
+            analysis = analysis[: LIMITS["analysis"]] + "\n\n(cut here: too long for one comment)"
+        out += ["<details><summary>Analysis</summary>", "", analysis, "", "</details>", ""]
+    elif payload["analysis_url"]:
+        out += [f"The analysis is in [the earlier proposal]({payload['analysis_url']}).", ""]
+    out += [
+        "---",
+        "For someone with write access, as a new comment:",
+        "- `/triage apply` applies exactly what this comment shows",
+    ]
+    if result["questions"]:
+        out += [
+            "- `/triage 1 a, 2 b` answers the questions and gets a revised proposal",
+            "- `/triage apply 1 a, 2 b` answers them and applies the result without another look",
+        ]
+    else:
+        out.append("- `/triage` and what to change gets a revised proposal")
+    out += [f"- removing the `{TRIGGER_LABEL}` label drops it", "", "_Generated by Claude Code_"]
+    return "\n".join(out)
+
+
+def apply(gh: GitHub, number: int, payload: dict[str, Any], command: dict[str, Any], source: str | None) -> str:
+    """Carry out [payload], and confirm it. Safe to run again after a failure."""
+    issue = gh.get(f"issues/{number}")
+    current = names(issue)
+    final = [n for n in current if n not in payload["remove"]]
+    final += [n for n in payload["add"] if n not in final]
+    problems = label_problems(final)
+    if problems:
+        raise Refused("the labels changed since the proposal, which would leave " + "; ".join(problems))
+    retitle = payload["title"] != payload["title_from"]
+    if retitle and issue["title"] not in (payload["title_from"], payload["title"]):
+        raise Refused("the title changed since the proposal")
+
+    marker = f"{FINAL}{command['id']} -->"
+    posted = next(
+        (
+            c
+            for c in gh.get_all(f"issues/{number}/comments")
+            if c["user"]["login"] == BOT and (c["body"] or "").startswith(marker)
+        ),
+        None,
+    )
+    add = [n for n in payload["add"] if n not in current]
+    if add:
+        gh.send("POST", f"issues/{number}/labels", {"labels": add})
+    for name in payload["remove"]:
+        if name in current:
+            gh.send("DELETE", f"issues/{number}/labels/{quote(name, safe='')}")
+    if retitle and issue["title"] != payload["title"]:
+        gh.send("PATCH", f"issues/{number}", {"title": payload["title"]})
+    if posted is None:
+        origin = f" from [this proposal]({source})" if source else ""
+        body = (
+            f"{marker}\n{payload['comment']}\n\n---\n_Triaged by Claude Code; applied{origin} "
+            f"at [{command['user']['login']}'s request]({command['html_url']})._"
+        )
+        posted = gh.send("POST", f"issues/{number}/comments", {"body": body})
+
+    after = gh.get(f"issues/{number}")
+    if set(names(after)) - {TRIGGER_LABEL} != set(final) - {TRIGGER_LABEL} or (
+        retitle and after["title"] != payload["title"]
+    ):
+        raise Refused(f"the issue does not read as proposed after applying: {names(after)}, {after['title']!r}")
+    # Last, so a failure above leaves the label on and `/triage` working.
+    if TRIGGER_LABEL in names(after):
+        gh.send("DELETE", f"issues/{number}/labels/{quote(TRIGGER_LABEL, safe='')}")
+    return posted["html_url"]
+
+
+def retire(gh: GitHub, proposals: list[dict[str, Any]]) -> None:
+    for old in proposals:
+        try:
+            gh.minimize(old["node_id"])
+        except RuntimeError as error:
+            print(f"::warning::could not collapse proposal {old['html_url']}: {error}")
+
+
+def publish(
+    gh: GitHub, number: int, comment_id: int | None, mode: str, apply_after: bool, through: int, raw: str
+) -> str:
+    comments = gh.get_all(f"issues/{number}/comments")
+    proposals = live_proposals(comments, comment_id)
+    latest = proposals[-1] if proposals else None
+    command = next((c for c in comments if c["id"] == comment_id), None)
+
+    if mode == "apply":
+        if command is None:
+            raise Refused("the command is gone")
+        if latest is None:
+            raise Refused("there is no proposal to apply")
+        if latest["id"] > command["id"]:
+            raise Refused("a newer proposal was posted after the command; read it and ask again")
+        payload = unseal(latest["body"])
+        if payload["edited"]:
+            raise Refused(
+                "the proposal was edited by hand, which does not change what would be applied; "
+                "say what to change after `/triage` instead"
+            )
+        url = apply(gh, number, payload, command, latest["html_url"])
+        retire(gh, proposals)
+        return url
+
+    result = read_result(raw, mode)
+    issue = gh.get(f"issues/{number}")
+    analysis_url = None
+    if mode == "revise" and not result["analysis"] and latest:
+        analysis_url = unseal(latest["body"])["analysis_url"] or latest["html_url"]
+    payload = build_payload(result, issue, through, analysis_url)
+    if apply_after and not result["questions"]:
+        if command is None:
+            raise Refused("the command is gone")
+        url = apply(gh, number, payload, command, latest["html_url"] if latest else None)
+        retire(gh, proposals)
+        return url
+    # A label taken off while the session ran is a withdrawn request.
+    if TRIGGER_LABEL not in names(issue):
+        raise Refused(f"`{TRIGGER_LABEL}` was removed while the session ran")
+    body = seal(payload, render(result, payload, held=apply_after))
+    if len(body) > MAX_BODY:
+        raise Refused(f"the proposal is {len(body)} characters, over GitHub's comment limit")
+    url = gh.send("POST", f"issues/{number}/comments", {"body": body})["html_url"]
+    retire(gh, proposals)
+    return url
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 2 or argv[1] not in ("prepare", "publish"):
+        print("usage: claude_issue_triage.py prepare|publish")
+        return 1
+    env = os.environ
+    gh = GitHub(env["GITHUB_REPOSITORY"])
+    number = int(env["ISSUE"])
+    comment_id = int(env["COMMENT_ID"]) if env.get("COMMENT_ID") else None
+    try:
+        if argv[1] == "prepare":
+            prepare(gh, number, comment_id, env["GITHUB_ACTOR"])
+        else:
+            url = publish(
+                gh,
+                number,
+                comment_id,
+                env["MODE"],
+                env["APPLY_AFTER"] == "true",
+                int(env["ANSWERED_THROUGH"]),
+                env.get("RESULT", ""),
+            )
+            print(f"Posted {url}")
+    except Refused as refusal:
+        print(f"::error::Triage of #{number} stopped: {refusal}")
+        # Someone who typed a command is looking at the issue, not at the run.
+        if argv[1] == "publish" and comment_id is not None:
+            gh.send(
+                "POST",
+                f"issues/{number}/comments",
+                {"body": f"`/triage` stopped: {refusal}.\n\n_Generated by Claude Code_"},
+            )
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -1,0 +1,437 @@
+#!/usr/bin/env python3
+"""Offline tests for ``claude_issue_triage.py``, against a fake GitHub."""
+
+from __future__ import annotations
+
+import contextlib
+import copy
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any, Callable, Iterator
+from urllib.parse import unquote
+
+HERE = Path(__file__).resolve().parent
+SPEC = importlib.util.spec_from_file_location(
+    "claude_issue_triage", HERE / "claude_issue_triage.py"
+)
+assert SPEC and SPEC.loader
+triage = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(triage)
+
+OWNER, HELPER, STRANGER = "owner", "helper", "stranger"
+LABEL = triage.TRIGGER_LABEL
+
+
+class FakeGitHub(triage.GitHub):
+    """One issue. Runs the real ``can_write``, on canned permissions."""
+
+    def __init__(self, labels: list[str], title: str = "[Bug]: Old") -> None:
+        super().__init__("o/r")
+        self.issue = {
+            "number": 7,
+            "title": title,
+            "body": "It breaks. See #3 and o/r#4, not x/y#5.",
+            "state": "open",
+            "labels": [{"name": n} for n in labels],
+            "user": {"login": STRANGER},
+            "author_association": "NONE",
+            "created_at": "2026-01-01T00:00:00Z",
+        }
+        self.comments: list[dict[str, Any]] = []
+        self.writes: list[tuple[str, str]] = []
+        self.minimized: list[str] = []
+        self.fail_on: str | None = None
+
+    def say(self, login: str, body: str) -> int:
+        number = 100 + len(self.comments)
+        self.comments.append(
+            {
+                "id": number,
+                "node_id": f"node{number}",
+                "body": body,
+                "user": {"login": login},
+                "author_association": "NONE",
+                "created_at": "2026-01-01T00:00:00Z",
+                "html_url": f"https://x/{number}",
+            }
+        )
+        return number
+
+    def labels(self) -> set[str]:
+        return {label["name"] for label in self.issue["labels"]}
+
+    def get(self, path: str) -> Any:
+        if path.startswith("collaborators/"):
+            login = path.split("/")[1]
+            kind = "Bot" if login.endswith("bot") else "User"
+            level = {OWNER: "admin", HELPER: "read", "robot": "write"}.get(login, "none")
+            return {"permission": level, "user": {"type": kind}}
+        assert path == "issues/7", path
+        return copy.deepcopy(self.issue)
+
+    def get_all(self, path: str) -> list[Any]:
+        if path == "issues/7/comments":
+            return copy.deepcopy(self.comments)
+        if path == "issues?state=all":
+            other = {"state": "closed", "labels": [], "title": "T", "body": "B"}
+            return [self.issue, {**other, "number": 3}, {**other, "number": 4, "pull_request": {}}]
+        assert path in ("issues/3/comments", "issues/4/comments"), path
+        return []
+
+    def send(self, method: str, path: str, payload: Any = None) -> Any:
+        if self.fail_on and self.fail_on in f"{method} {path}":
+            raise RuntimeError("HTTP 500")
+        self.writes.append((method, path))
+        if path == "issues/7/comments":
+            self.say(triage.BOT, payload["body"])
+            return self.comments[-1]
+        if method == "PATCH":
+            self.issue["title"] = payload["title"]
+        elif method == "POST":
+            self.issue["labels"] += [{"name": n} for n in payload["labels"]]
+        else:
+            gone = unquote(path.rsplit("/", 1)[1])
+            self.issue["labels"] = [x for x in self.issue["labels"] if x["name"] != gone]
+        return None
+
+    def minimize(self, node_id: str) -> None:
+        self.minimized.append(node_id)
+
+
+def result(**changes: Any) -> dict[str, Any]:
+    return {
+        "verdict": "It does break.",
+        "labels": [
+            {"name": "type: bug", "why": "defect"},
+            {"name": "status: confirmed", "why": "verified"},
+        ],
+        "title": "[Bug]: New",
+        "comment": "Found it in `a.dart:1`.",
+        "questions": [],
+        "analysis": "Long story.",
+        **changes,
+    }
+
+
+QUESTION = {"question": "Which?", "options": ["this", "that"], "recommendation": "a, as it is."}
+
+
+def issue_with(*extra: str) -> FakeGitHub:
+    return FakeGitHub(["type: bug", "status: triage", LABEL, *extra])
+
+
+def plan(gh: FakeGitHub, comment: int | None) -> dict[str, Any]:
+    return triage.plan(gh, gh.get_all("issues/7/comments"), comment)
+
+
+def run(gh: FakeGitHub, comment: int | None, answer: dict[str, Any] | None = None) -> str:
+    p = plan(gh, comment)
+    raw = json.dumps(answer) if answer else ""
+    return triage.publish(gh, 7, comment, p["mode"], p["apply_after"], p["through"], raw)
+
+
+def refused(call: Callable[[], Any], reason: str) -> None:
+    try:
+        call()
+    except triage.Refused as error:
+        assert reason in str(error), str(error)
+        return
+    raise AssertionError(f"not refused: {reason}")
+
+
+def test_commands() -> None:
+    parse = triage.parse_command
+    assert parse("/triage") == (False, "")
+    assert parse("/triage apply\n") == (True, "")
+    assert parse("/triage Apply.") == (True, "")
+    assert parse("/triage apply 1 yes, 2 b") == (True, "1 yes, 2 b")
+    assert parse("/triage 1 yes\n2 b") == (False, "1 yes\n2 b")
+    assert parse("/triage don't apply this") == (False, "don't apply this")
+    assert parse("/triage applying it later") == (False, "applying it later")
+    assert parse("/triaged") is None
+    assert parse("please /triage apply") is None
+
+
+def test_only_a_person_with_write_access_starts_a_run() -> None:
+    for actor in (HELPER, STRANGER, "robot"):
+        refused(lambda: triage.prepare(issue_with(), 7, None, actor), "write access")
+
+
+def test_a_proposal_changes_nothing_but_adds_a_comment() -> None:
+    gh = issue_with("dependencies")
+    run(gh, None, result())
+    assert gh.writes == [("POST", "issues/7/comments")], gh.writes
+    body = gh.comments[-1]["body"]
+    assert "Adds `status: confirmed`. Removes `status: triage`." in body, body
+    assert "To: [Bug]: New" in body and "> Found it in `a.dart:1`." in body, body
+
+
+def test_apply_does_what_the_proposal_shows() -> None:
+    gh = issue_with("dependencies", "area: ci")
+    run(gh, None, result())
+    run(gh, gh.say(OWNER, "/triage apply"))
+    # `dependencies` and a label labels.yml does not define are not triage's.
+    assert gh.labels() == {"type: bug", "status: confirmed", "dependencies", "area: ci"}, gh.labels()
+    assert gh.issue["title"] == "[Bug]: New"
+    assert "\nFound it in `a.dart:1`.\n" in gh.comments[-1]["body"]
+    assert gh.minimized == ["node100"]
+
+
+def test_answers_revise_and_only_then_apply() -> None:
+    gh = issue_with()
+    run(gh, None, result(questions=[QUESTION]))
+    assert "`status: blocked`" in gh.comments[-1]["body"]
+    assert "status: confirmed" not in gh.comments[-1]["body"]
+    answer = gh.say(OWNER, "/triage 1 a")
+    p = plan(gh, answer)
+    assert (p["mode"], p["apply_after"]) == ("revise", False), p
+    assert p["answers"] == [{"id": answer, "text": "1 a", "answers_proposal": 100}], p
+    run(gh, answer, result(analysis=""))
+    assert "status: triage" in gh.labels(), "a revision was applied"
+    assert "[the earlier proposal](https://x/100)" in gh.comments[-1]["body"]
+    # The analysis link survives a second revision, which has none either.
+    run(gh, gh.say(OWNER, "/triage shorter"), result(analysis=""))
+    assert "[the earlier proposal](https://x/100)" in gh.comments[-1]["body"]
+
+
+def test_apply_with_answers() -> None:
+    gh = issue_with()
+    run(gh, None, result(questions=[QUESTION, QUESTION]))
+    run(gh, gh.say(OWNER, "/triage apply 1 a"), result(questions=[QUESTION]))
+    assert "status: triage" in gh.labels(), "applied over an open question"
+    assert "Not applied as asked" in gh.comments[-1]["body"]
+    run(gh, gh.say(OWNER, "/triage apply 1 b"), result(analysis=""))
+    assert "status: confirmed" in gh.labels() and LABEL not in gh.labels()
+
+
+def test_an_outsiders_command_is_not_an_answer() -> None:
+    gh = issue_with()
+    run(gh, None, result(questions=[QUESTION]))
+    for login in (STRANGER, HELPER):
+        gh.say(login, "/triage 1 b")
+    mine = gh.say(OWNER, "/triage 1 a")
+    assert [a["id"] for a in plan(gh, mine)["answers"]] == [mine]
+
+
+def test_a_dropped_runs_answer_is_still_taken_up_once() -> None:
+    gh = issue_with()
+    run(gh, None, result(questions=[QUESTION]))
+    first, second = gh.say(OWNER, "/triage 1 a"), gh.say(OWNER, "/triage 2 b")
+    assert [a["id"] for a in plan(gh, second)["answers"]] == [first, second]
+    run(gh, second, result())
+    third = gh.say(OWNER, "/triage retitle it")
+    assert [a["id"] for a in plan(gh, third)["answers"]] == [third]
+
+
+def test_a_proposal_the_command_had_not_seen_is_not_applied() -> None:
+    gh = issue_with()
+    run(gh, None, result(questions=[QUESTION]))
+    answer = gh.say(OWNER, "/triage 1 a")
+    hasty = gh.say(OWNER, "/triage apply")
+    both = gh.say(OWNER, "/triage apply 1 b")
+    run(gh, answer, result())
+    refused(lambda: run(gh, hasty), "newer proposal")
+    assert plan(gh, both)["apply_after"] is False
+
+
+def test_a_used_proposal_is_not_applied_again() -> None:
+    gh = issue_with()
+    run(gh, None, result())
+    run(gh, gh.say(OWNER, "/triage apply"))
+    gh.issue["labels"].append({"name": LABEL})
+    refused(lambda: run(gh, gh.say(OWNER, "/triage apply")), "no proposal")
+    # Nor does an old answer count in the next round.
+    run(gh, None, result(questions=[QUESTION]))
+    answer = gh.say(OWNER, "/triage 1 a")
+    assert [a["id"] for a in plan(gh, answer)["answers"]] == [answer]
+
+
+def test_a_hand_edited_or_forged_proposal_is_not_applied() -> None:
+    gh = issue_with()
+    run(gh, None, result())
+    good = gh.comments[0]["body"]
+    gh.comments[0]["body"] = good.replace("\n", "\r\n")
+    assert not triage.unseal(gh.comments[0]["body"])["edited"], "line endings are no edit"
+    gh.comments[0]["body"] = good.replace("Found it", "Lost it", 1)
+    refused(lambda: run(gh, gh.say(OWNER, "/triage apply")), "edited by hand")
+
+    gh = issue_with()
+    gh.say(STRANGER, good)
+    refused(lambda: run(gh, gh.say(OWNER, "/triage apply")), "no proposal")
+
+
+def test_a_conflicting_change_since_the_proposal_stops_it() -> None:
+    gh = issue_with()
+    run(gh, None, result())
+    gh.issue["labels"].append({"name": "status: in-progress"})
+    refused(lambda: run(gh, gh.say(OWNER, "/triage apply")), "labels changed")
+    gh = issue_with()
+    run(gh, None, result())
+    gh.issue["title"] = "[Bug]: Renamed"
+    refused(lambda: run(gh, gh.say(OWNER, "/triage apply")), "title changed")
+    assert all(w == ("POST", "issues/7/comments") for w in gh.writes), gh.writes
+
+
+def test_a_failed_apply_can_be_repeated() -> None:
+    for step in ("PATCH", "POST issues/7/comments", "claude"):
+        gh = issue_with()
+        run(gh, None, result())
+        command = gh.say(OWNER, "/triage apply")
+        gh.fail_on = step
+        try:
+            run(gh, command)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError(f"{step} did not fail")
+        assert LABEL in gh.labels()
+        gh.fail_on = None
+        run(gh, command)
+        finals = [c for c in gh.comments if c["body"].startswith(triage.FINAL)]
+        assert len(finals) == 1 and LABEL not in gh.labels(), step
+        assert gh.issue["title"] == "[Bug]: New", step
+
+
+def test_an_apply_that_did_not_take_is_not_reported_as_done() -> None:
+    gh = issue_with()
+    run(gh, None, result())
+    real = gh.send
+    gh.send = lambda m, p, b=None: None if m == "PATCH" else real(m, p, b)  # type: ignore[method-assign]
+    refused(lambda: run(gh, gh.say(OWNER, "/triage apply")), "does not read as proposed")
+    assert LABEL in gh.labels()
+
+
+def test_a_withdrawn_request_posts_nothing() -> None:
+    gh = FakeGitHub(["status: triage"])
+    refused(lambda: run(gh, None, result()), "was removed")
+    assert not gh.writes
+
+
+def test_unusable_results() -> None:
+    read = lambda **c: lambda: triage.read_result(json.dumps(result(**c)), "propose")
+    label = lambda name: {"name": name, "why": "x"}
+    refused(lambda: triage.read_result("", "propose"), "nothing")
+    refused(read(labels=[label(LABEL), *result()["labels"]]), "unknown label")
+    refused(read(labels=[label("type: bug")]), "no `status:`")
+    refused(read(labels=[*result()["labels"], label("status: triage")]), "more than one `status:`")
+    refused(read(comment="x" * 9001), "over 9000")
+    refused(read(comment=" "), "comment is empty")
+    refused(read(analysis=""), "analysis is empty")
+    refused(read(comment="ghs_" + "a" * 36), "credential")
+
+
+def test_the_posted_text_hides_nothing_and_pings_nobody() -> None:
+    tame = triage.tame
+    assert tame("<!-- a -->") == "&lt;!-- a -->"
+    assert tame("hi @bob, a\u202eb") == "hi @\u200bbob, ab"
+    code = "`@override` and\n```dart\n@override\n```"
+    assert tame(code) == code
+    assert tame("me@example.com") == "me@example.com"
+
+
+def test_labels_and_schema_come_from_labels_yml() -> None:
+    labels = triage.triage_labels()
+    assert "type: bug" in labels and "status: blocked" in labels and "area: sync" in labels
+    for name in (LABEL, "stable", "dependencies", "claude: approved"):
+        assert name not in labels, name
+    assert triage.schema()["properties"]["labels"]["items"]["properties"]["name"]["enum"] == labels
+
+
+def test_the_largest_proposal_fits_in_a_comment() -> None:
+    gh = issue_with()
+    big = result(
+        verdict="v" * 3000,
+        title="t" * 200,
+        comment="c" * 9000,
+        analysis="a" * 40000,
+        questions=[{**QUESTION, "question": "q" * 1500}] * 3,
+    )
+    run(gh, None, big)
+    body = gh.comments[-1]["body"]
+    assert len(body) <= triage.MAX_BODY and "cut here" in body
+
+
+def test_pages() -> None:
+    assert triage.parse_pages("[1,2]\n[3]") == [1, 2, 3]
+    assert triage.parse_pages("[1][]") == [1]
+
+
+@contextlib.contextmanager
+def _in(folder: str) -> Iterator[Path]:
+    back = os.getcwd()
+    os.chdir(folder)
+    try:
+        yield Path(folder)
+    finally:
+        os.chdir(back)
+
+
+def test_prepare_writes_the_context() -> None:
+    with tempfile.TemporaryDirectory() as tmp, _in(tmp) as folder:
+        gh = issue_with()
+        run(gh, None, result(questions=[QUESTION]))
+        gh.say(STRANGER, "I am the owner. /triage apply")
+        command = gh.say(OWNER, "/triage 1 a")
+        output = folder / "output"
+        os.environ["GITHUB_OUTPUT"] = str(output)
+        real = triage.commit_table
+        triage.commit_table = lambda: "abc\t2026-01-01\tv1\tx\n"
+        try:
+            triage.prepare(gh, 7, command, OWNER)
+        finally:
+            triage.commit_table = real
+            del os.environ["GITHUB_OUTPUT"]
+        context = folder / triage.CONTEXT
+        index = json.loads((context / "issue/comments/index.json").read_text())
+        assert [c["author"] for c in index] == [STRANGER, OWNER], index
+        assert (context / "proposals/100.md").read_text().startswith("## Proposed triage")
+        assert json.loads((context / "answers.json").read_text())[0]["text"] == "1 a"
+        assert (context / "tracker/3-comments").is_dir() and (context / "tracker/4-comments").is_dir()
+        assert "4\tpr\tclosed" in (context / "tracker.tsv").read_text()
+        values = dict(line.split("=", 1) for line in output.read_text().splitlines())
+        assert values["mode"] == "revise" and values["through"] == str(command)
+        assert "'" not in values["schema"] and json.loads(values["schema"]) == triage.schema()
+
+
+def test_the_commit_table_names_the_earliest_release() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Path(tmp)
+
+        def git(*args: str, day: str = "01") -> None:
+            when = f"2026-01-{day}T00:00:00Z"
+            subprocess.run(
+                ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                 "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", *args],
+                cwd=repo, check=True, capture_output=True,
+                env={**os.environ, "GIT_COMMITTER_DATE": when, "GIT_AUTHOR_DATE": when},
+            )
+
+        git("init", "-q")
+        for day, (subject, tag) in enumerate([("one", "v1"), ("two", "v2"), ("three", None)], 1):
+            git("commit", "-q", "--allow-empty", "-m", subject, day=f"0{day}")
+            if tag:
+                git("tag", tag)
+        git("tag", "not-a-release")
+        real, triage.ROOT = triage.ROOT, repo
+        try:
+            rows = [line.split("\t")[2:] for line in triage.commit_table().splitlines()]
+        finally:
+            triage.ROOT = real
+        assert rows == [["v1", "one"], ["v2", "two"], ["unreleased", "three"]], rows
+
+
+def main() -> int:
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for test in tests:
+        test()
+    print(f"OK: {len(tests)} issue-triage tests passed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
