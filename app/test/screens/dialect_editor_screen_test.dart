@@ -793,6 +793,115 @@ void main() {
     expect(previewText(tester), contains('twirl'));
   });
 
+  // #2996: text the caller never touched is not the caller's wording.
+  group('a wording saved as it was started', () {
+    Future<Dialect?> save(
+      WidgetTester tester, {
+      required DanceForm form,
+      required Dialect initial,
+      List<String> add = const [],
+      Map<String, String> type = const {},
+    }) async {
+      tester.view.physicalSize = const Size(1200, 4000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Dialect? saved;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async =>
+                  saved = await Navigator.of(context).push<Dialect>(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          DialectEditorScreen(form: form, initial: initial),
+                    ),
+                  ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('dialect-wordings-toggle')));
+      await tester.pumpAndSettle();
+      for (final id in add) {
+        tester
+            .widget<AppDropdownField<String?>>(
+              find.byKey(const ValueKey('dialect-add-move-wording')),
+            )
+            .onChanged!(id);
+        await tester.pumpAndSettle();
+      }
+      for (final MapEntry(:key, :value) in type.entries) {
+        final field = find.byKey(ValueKey('dialect-wording-$key'));
+        await tester.ensureVisible(field);
+        await tester.enterText(field, value);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byKey(const ValueKey('dialect-editor-save')));
+      await tester.pumpAndSettle();
+      expect(find.byType(DialectEditorScreen), findsNothing);
+      return saved;
+    }
+
+    testWidgets('is not stored, while an edited one is', (tester) async {
+      final saved = await save(
+        tester,
+        form: DanceForm.contra,
+        initial: Dialect(name: 'Mine'),
+        add: ['petronella', 'box_the_gnat', 'promenade'],
+        type: {'box_the_gnat': '{who} {move} smartly {hand}'},
+      );
+      expect(saved!.moveWordings.keys, ['box_the_gnat']);
+      expect(saved.moveWordingBranches, isEmpty);
+    });
+
+    testWidgets('is not stored when it holds a condition', (tester) async {
+      final saved = await save(
+        tester,
+        form: DanceForm.ecd,
+        initial: Dialect(name: 'Mine'),
+        add: ['ecd_mad_robin'],
+      );
+      expect(saved!.moveWordings, isEmpty);
+    });
+
+    testWidgets('is dropped when an older dialect stored it', (tester) async {
+      final seed = FigureRenderer(
+        shippedTaxonomies.forForm(DanceForm.contra),
+      ).moveWordingTemplate('petronella')!;
+      final saved = await save(
+        tester,
+        form: DanceForm.contra,
+        initial: Dialect(name: 'Mine', moveWordings: {'petronella': seed}),
+      );
+      expect(saved!.moveWordings, isEmpty);
+    });
+
+    testWidgets('stays for the cases beside one that was edited', (
+      tester,
+    ) async {
+      final saved = await save(
+        tester,
+        form: DanceForm.contra,
+        initial: Dialect(name: 'Mine'),
+        add: ['promenade'],
+        type: {
+          'promenade-ordinary':
+              '{who} {move} {direction} {where} {destination} grandly',
+        },
+      );
+      expect(saved!.moveWordingBranches['promenade']!.keys, [
+        'ordinary',
+        'singleFile',
+      ]);
+    });
+  });
+
   testWidgets('conditional wording groups are opt-in', (tester) async {
     tester.view.physicalSize = const Size(1200, 4000);
     tester.view.devicePixelRatio = 1;
