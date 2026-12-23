@@ -669,6 +669,7 @@ echoing it:
 
 ```bash
 (
+  set +x
   server='https://sync.example.invalid'
   printf 'Sync ID: ' >&2
   IFS= read -rs sync_id
@@ -688,8 +689,9 @@ echoing it:
 
 The sync ID stays out of shell history and out of every process's arguments,
 because the shell reads it from the prompt and `curl` reads the header from
-standard input. `--disable` ignores any `~/.curlrc`, which could turn on tracing.
-The output does not contain the sync ID, so it can go in the ticket.
+standard input. `set +x` and `--disable`, which skips any `~/.curlrc`, keep tracing
+off. As written, the output does not contain the sync ID, so it can go in the
+ticket.
 
 `DELETE 204` followed by `GET 404` means the store is gone. Otherwise:
 
