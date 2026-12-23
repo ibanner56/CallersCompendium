@@ -8606,6 +8606,26 @@
   "@importDanceCodePicture": {
     "x-sourceSha256": "be81c72bb0d507302ebe60ba264cb2761e661821bb7d098ec7c323bbbaca4e3c"
   },
+  "importPhotoText": "Aus einem Foto von Text…",
+  "@importPhotoText": {
+    "x-sourceSha256": "9d68861cb57ce5ef42326f4243d95502a83e7c19fe11ce89a589b690c42fad9d"
+  },
+  "importPhotoTextTitle": "Aus einem Foto von Text importieren",
+  "@importPhotoTextTitle": {
+    "x-sourceSha256": "bcc6d657ef268fbeb35181af18c4a906cfbb6888c6e3fa99b27c27aaaf76631f"
+  },
+  "importPhotoTextHelp": "Lies einen geschriebenen oder gedruckten Tanz aus einem Bild und korrigiere den Text dann hier. Schreibe den Titel in die erste Zeile, dann Angaben wie „Formation: Improper“ und danach eine Figur pro Zeile, die jeweils mit einer Phrase oder einer Anzahl Schläge beginnt, z. B. „A1 (8) neighbor swing“. Der Text eines weiteren Bildes wird am Ende angefügt. Lass nur vor dem Titel eines weiteren Tanzes eine Zeile leer. Es wird nichts hinzugefügt, bis du alles geprüft und bestätigt hast.",
+  "@importPhotoTextHelp": {
+    "x-sourceSha256": "24bc45ff40eb04ea3714f201572e33a83a176c7e5d19f5eeca64adb293517859"
+  },
+  "importPhotoTextFieldLabel": "Text des Tanzes",
+  "@importPhotoTextFieldLabel": {
+    "x-sourceSha256": "eb09fd94e7a24c2298b192186fa2d79cc0dcaf1d43554c845d8beb27a1ba5b6d"
+  },
+  "importPhotoTextChosen": "Text aus einem Foto",
+  "@importPhotoTextChosen": {
+    "x-sourceSha256": "0941849d90e6e2bc90c75f3741ff516dfb3324c3b369c3ebaca07da1fde094d7"
+  },
   "importScanTooLarge": "Dieses Bild ist größer als {limit} MB und wurde daher nicht gelesen. Wähle ein kleineres.",
   "@importScanTooLarge": {
     "x-sourceSha256": "1bb69766d216ed5cb9684a05e78700f2dbb36387e7357e871b9d03fec1dcb7ab"
@@ -15026,9 +15046,9 @@
   "@importTextMapTitle": {
     "x-sourceSha256": "51d6189c02562c2748d7e81b93a37a6c83fc22cd6b38375a3074171e93c79acd"
   },
-  "importTextMapIntro": "Wähle, was jede Bezeichnung in deiner Datei enthält. Eine Bezeichnung, die kein Feld übernimmt, bleibt mit ihrem Namen in den Calling-Notizen; wähle Ignorieren, um sie wegzulassen. Nichts wird hinzugefügt, bevor du prüfst und bestätigst.",
+  "importTextMapIntro": "Wähle, was jede Bezeichnung im Text enthält. Eine Bezeichnung, die kein Feld übernimmt, bleibt mit ihrem Namen in den Calling-Notizen; wähle Ignorieren, um sie wegzulassen. Nichts wird hinzugefügt, bevor du prüfst und bestätigst.",
   "@importTextMapIntro": {
-    "x-sourceSha256": "c164ccec57083360c7aeee87a0ad5beaeae0dc2c31076d3609876c69f715f269"
+    "x-sourceSha256": "c299043eebbde80a8e253f0f3a651ab7e8ed73912110094866957f7b34c44431"
   },
   "importTextDanceStartLabel": "Wo jeder Tanz beginnt",
   "@importTextDanceStartLabel": {

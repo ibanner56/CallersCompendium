@@ -8993,6 +8993,22 @@ class AppLocalizationsNl extends AppLocalizations {
   String get importDanceCodePicture => 'Danscode uit een afbeelding…';
 
   @override
+  String get importPhotoText => 'Uit een foto van tekst…';
+
+  @override
+  String get importPhotoTextTitle => 'Importeren uit een foto van tekst';
+
+  @override
+  String get importPhotoTextHelp =>
+      'Lees een geschreven of gedrukte dans uit een afbeelding en verbeter de tekst daarna hier. Zet de titel op de eerste regel, dan details zoals “Formation: Improper” en daarna één figuur per regel, waarbij elke regel begint met een frase of een aantal tellen, bijvoorbeeld “A1 (8) neighbor swing”. De tekst van een volgende afbeelding komt achteraan. Laat alleen vóór de titel van een andere dans een regel leeg. Er wordt niets toegevoegd totdat je controleert en bevestigt.';
+
+  @override
+  String get importPhotoTextFieldLabel => 'Tekst van de dans';
+
+  @override
+  String get importPhotoTextChosen => 'Tekst uit een foto';
+
+  @override
   String importScanTooLarge(int limit) {
     return 'Deze afbeelding is groter dan $limit MB en is dus niet gelezen. Kies een kleinere.';
   }
@@ -15969,7 +15985,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get importTextMapIntro =>
-      'Kies wat elk label in je bestand bevat. Een label dat bij geen enkel veld hoort, blijft met zijn naam in de callnotities staan; kies Negeren om het weg te laten. Er wordt niets toegevoegd voordat je hebt nagekeken en bevestigd.';
+      'Kies wat elk label in de tekst bevat. Een label dat bij geen enkel veld hoort, blijft met zijn naam in de callnotities staan; kies Negeren om het weg te laten. Er wordt niets toegevoegd voordat je hebt nagekeken en bevestigd.';
 
   @override
   String get importTextDanceStartLabel => 'Elke dans begint bij';

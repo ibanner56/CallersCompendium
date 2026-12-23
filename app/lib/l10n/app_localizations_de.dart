@@ -9018,6 +9018,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importDanceCodePicture => 'Tanzcode aus einem Bild…';
 
   @override
+  String get importPhotoText => 'Aus einem Foto von Text…';
+
+  @override
+  String get importPhotoTextTitle => 'Aus einem Foto von Text importieren';
+
+  @override
+  String get importPhotoTextHelp =>
+      'Lies einen geschriebenen oder gedruckten Tanz aus einem Bild und korrigiere den Text dann hier. Schreibe den Titel in die erste Zeile, dann Angaben wie „Formation: Improper“ und danach eine Figur pro Zeile, die jeweils mit einer Phrase oder einer Anzahl Schläge beginnt, z. B. „A1 (8) neighbor swing“. Der Text eines weiteren Bildes wird am Ende angefügt. Lass nur vor dem Titel eines weiteren Tanzes eine Zeile leer. Es wird nichts hinzugefügt, bis du alles geprüft und bestätigt hast.';
+
+  @override
+  String get importPhotoTextFieldLabel => 'Text des Tanzes';
+
+  @override
+  String get importPhotoTextChosen => 'Text aus einem Foto';
+
+  @override
   String importScanTooLarge(int limit) {
     return 'Dieses Bild ist größer als $limit MB und wurde daher nicht gelesen. Wähle ein kleineres.';
   }
@@ -16005,7 +16021,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importTextMapIntro =>
-      'Wähle, was jede Bezeichnung in deiner Datei enthält. Eine Bezeichnung, die kein Feld übernimmt, bleibt mit ihrem Namen in den Calling-Notizen; wähle Ignorieren, um sie wegzulassen. Nichts wird hinzugefügt, bevor du prüfst und bestätigst.';
+      'Wähle, was jede Bezeichnung im Text enthält. Eine Bezeichnung, die kein Feld übernimmt, bleibt mit ihrem Namen in den Calling-Notizen; wähle Ignorieren, um sie wegzulassen. Nichts wird hinzugefügt, bevor du prüfst und bestätigst.';
 
   @override
   String get importTextDanceStartLabel => 'Wo jeder Tanz beginnt';

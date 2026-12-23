@@ -9,8 +9,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 /// Taking a photo with the system camera (#2328), shared by every feature
-/// that reads one: **Take a photo** in the figure-text sheet, and the QR
-/// scanner (#2336). The photo is read once and its file deleted at once, so
+/// that reads one: **Take a photo** in the figure-text and photo-of-text
+/// sheets, and the QR scanner (#2336). The photo is read once and its file deleted at once, so
 /// no photo outlives the call. On iPhone and iPad the same plugin's photo
 /// picker ([pickLibraryPhoto]) also supplies the picture for **From an
 /// image…** and **Dance code from a picture…**, and its copy is deleted the

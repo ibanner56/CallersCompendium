@@ -28,6 +28,7 @@ Find what you have in the left column, then follow the link.
 | A dance code (QR code) on someone's screen or in a picture | [Open a dance someone shows you as a code](#open-a-dance-someone-shows-you-as-a-code) |
 | A spreadsheet of your dances | [Bring in your own spreadsheet](#bring-in-your-own-spreadsheet) |
 | Dances typed up in a text or Markdown file | [Bring in dances you typed up](#bring-in-dances-you-typed-up) |
+| A dance on paper: an index card, a book page | [Bring in a dance from a photo](#bring-in-a-dance-from-a-photo) |
 | A Caller's Companion `.USR` library | [Bring your library across from Caller's Companion](#bring-your-library-across-from-callers-companion) |
 | A Dance Organiser database (`DanceOrg.mdb`) | [Bring your dances across from Dance Organiser](#bring-your-dances-across-from-dance-organiser) |
 | A set list you want as a program, or a ContraDB event | [Importing whole programs](#importing-whole-programs) |
@@ -821,6 +822,36 @@ is longer than 65,536 characters.
 A full backup saved with a `.csv`, `.txt` or `.md` name is sent to **Restore from a
 backup**, as a backup with any other name is, up to 50 MB. A larger one is too large
 for Restore.
+
+### Bring in a dance from a photo
+
+On iPhone, iPad, Mac and Windows you can import a dance from a photo of a
+card or a book page:
+
+1. Open **Import dances** and choose **From a photo of text…**. It is there when
+   **Source** is **The Caller's Box**, **ContraDB**, **a Caller's Compendium
+   JSON file** or **your own text or Markdown file**.
+2. Choose **From an image…** for a picture you already have or, on iPhone and
+   iPad, **Take a photo**. The text is read on your device and put in the box.
+   A second picture's text, such as the back of the card, goes after what is
+   there.
+3. Correct the text. The box is read as a text file is (above), so put the title
+   on the first line, details such as `by Pat Example` and `Formation: Improper`
+   under it, and then one figure per line. Start each figure's line with its
+   phrase or count (`A1`, `(8)`), and leave a blank line only before the title of
+   another dance.
+4. Choose **Review import**, then carry on from **Map labels**, step 4 above.
+
+To correct the text again, choose **Back** at the bottom of **Map labels**, then
+**From a photo of text…** once more: it opens with your text still in it. If you
+go back out of the import screen or close it instead, or tap outside the sheet,
+while it holds text you could lose, the app asks **Discard changes?** first.
+
+The picture is read once and not kept. Which pictures and languages can be read,
+and how the camera and your photos are used, is the same as for
+[reading figures from a picture](./authoring.md#read-the-figures-from-a-picture)
+in the dance editor. Use that instead to add figures to a dance you already have.
+Neither is offered on Android or Linux.
 
 ## Bring your library across from Caller's Companion
 

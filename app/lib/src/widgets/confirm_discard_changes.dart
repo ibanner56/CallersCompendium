@@ -24,8 +24,9 @@ enum DiscardChangesChoice {
 /// the wording they had before this helper existed, and (through
 /// [DiscardChangesGuard], with the generic `common*` strings) by the shorthand,
 /// compound-shorthand, theme and event-rule editors, the venue, custom-field
-/// and Add figures from text sheets, the two program import screens and the
-/// sync pairing screen.
+/// and Add figures from text sheets, Import's photo-of-text sheet, the two
+/// program import screens and the sync pairing screen. The import review screen
+/// calls it directly.
 ///
 /// Passing [saveLabel] adds a third action that saves and leaves, as the
 /// dialect editor offers. The caller does the saving: this only reports the

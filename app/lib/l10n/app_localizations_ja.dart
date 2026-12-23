@@ -8577,6 +8577,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importDanceCodePicture => '画像からダンスのコード…';
 
   @override
+  String get importPhotoText => '文字の写真から…';
+
+  @override
+  String get importPhotoTextTitle => '文字の写真からインポート';
+
+  @override
+  String get importPhotoTextHelp =>
+      '手書きまたは印刷されたダンスを画像から読み取り、ここで文字を修正してください。1行目にタイトル、次に「Formation: Improper」のような詳細、その後にフィギュアを1行に1つ書きます。各フィギュアの行は「A1 (8) neighbor swing」のように、フレーズまたは拍数で始めます。別の画像の文字は最後に追加されます。空行は、別のダンスのタイトルの前にだけ入れてください。確認して承認するまで何も追加されません。';
+
+  @override
+  String get importPhotoTextFieldLabel => 'ダンスのテキスト';
+
+  @override
+  String get importPhotoTextChosen => '写真の文字';
+
+  @override
   String importScanTooLarge(int limit) {
     return 'この画像は$limit MBを超えているため、読み取りませんでした。小さい画像を選んでください。';
   }
@@ -15249,7 +15265,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importTextMapIntro =>
-      'ファイル内の各ラベルが何を表すかを選んでください。どの項目にも割り当てられないラベルは、名前付きでコーリングノートに残ります。除外するには「無視」を選びます。確認して確定するまで何も追加されません。';
+      'テキスト内の各ラベルが何を表すかを選んでください。どの項目にも割り当てられないラベルは、名前付きでコーリングノートに残ります。除外するには「無視」を選びます。確認して確定するまで何も追加されません。';
 
   @override
   String get importTextDanceStartLabel => '各ダンスの始まり';

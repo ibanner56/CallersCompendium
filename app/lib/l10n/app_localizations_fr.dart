@@ -9047,6 +9047,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get importDanceCodePicture => 'Code de danse depuis une image…';
 
   @override
+  String get importPhotoText => 'À partir d’une photo de texte…';
+
+  @override
+  String get importPhotoTextTitle => 'Importer à partir d’une photo de texte';
+
+  @override
+  String get importPhotoTextHelp =>
+      'Lisez une danse écrite ou imprimée à partir d’une image, puis corrigez le texte ici. Mettez le titre sur la première ligne, puis les détails comme « Formation: Improper », puis une figure par ligne, chacune commençant par une phrase ou un nombre de temps, par exemple « A1 (8) neighbor swing ». Le texte d’une autre image est ajouté à la fin. Ne laissez une ligne vide qu’avant le titre d’une autre danse. Rien n’est ajouté tant que vous n’avez pas vérifié et confirmé.';
+
+  @override
+  String get importPhotoTextFieldLabel => 'Texte de la danse';
+
+  @override
+  String get importPhotoTextChosen => 'Texte d’une photo';
+
+  @override
   String importScanTooLarge(int limit) {
     return 'Cette image dépasse $limit Mo ; elle n’a pas été lue. Choisissez-en une plus petite.';
   }
@@ -16065,7 +16081,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importTextMapIntro =>
-      'Choisissez ce que contient chaque étiquette de votre fichier. Une étiquette qu’aucun champ ne prend est conservée dans les notes d’appel avec son nom ; choisissez Ignorer pour la laisser de côté. Rien n’est ajouté tant que vous n’avez pas vérifié et confirmé.';
+      'Choisissez ce que contient chaque étiquette du texte. Une étiquette qu’aucun champ ne prend est conservée dans les notes d’appel avec son nom ; choisissez Ignorer pour la laisser de côté. Rien n’est ajouté tant que vous n’avez pas vérifié et confirmé.';
 
   @override
   String get importTextDanceStartLabel => 'Chaque danse commence à';
