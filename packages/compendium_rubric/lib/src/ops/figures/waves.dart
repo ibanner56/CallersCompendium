@@ -955,7 +955,19 @@ final class PassTheOcean extends Operation {
     // Delegated through the public entry point rather than the protected
     // transform, so the wave's own preconditions and cross-checks run against
     // the state the pass actually produced.
-    return _wave.apply(turned);
+    //
+    // When this figure names a distance set, [Operation.apply] has already
+    // stepped out to the hands fours it is danced in, so the wave step has
+    // nothing left to travel. It is handed the set with that whole distance
+    // counted as covered (the set's distance in the place of a count of
+    // progressions), which is the effective distance 0 of
+    // `docs/taxonomy.md` ("The distance sets are absolute"): danced in place,
+    // with no phase shift and no second cross-hands-four check. Without it
+    // the wave step took the whole distance again from zero progressions: at
+    // an odd distance it stepped out a second time, into the wrong hands
+    // fours, and at an even one it refused the couples as not yet arrived.
+    final covered = _reachingSets().firstOrNull?.distance ?? 0;
+    return _wave.apply(turned, progressions: covered);
   }
 
   @override
