@@ -65,7 +65,7 @@ dependencies:
   # imports it (approved by the maintainer for the version 2 link). The
   # range's floor is the version already in the root lock.
   qr: ^3.0.3
-  printing: ^5.15.1
+  printing: ^6.0.0
   # window_manager 0.6+ and screen_retriever 0.3+ are rewrites on the
   # nativeapi C++ core, which compiles keyboard-capture, accessibility and
   # other features the app never uses into every build (mobile too, unless the
