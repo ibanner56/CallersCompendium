@@ -447,9 +447,9 @@ _LANGUAGE = re.compile(r"(?!(?:mermaid|math|geojson|topojson|stl)\b)[\w+#.-]{1,2
 _OTHER_FENCE = re.compile(r"^(?:[\s>*+\-\d.)]+(?=`{3}|~{3})|(?=~{3}))")
 
 
-def _inert(line: str) -> str:
-    """[line] with no tag, comment, entity, mention, link definition or fence
-    in it.
+def _inert(line: str, math: bool) -> str:
+    """[line] with no tag, comment, entity, mention, fence or named link in it. (A
+    link's title and an image's description do not show; a bare URL still links.)
 
     Each is broken up with a zero-width space, which reads the same and needs no
     guess about where GitHub sees inline code: a wrong guess is a way through.
@@ -460,7 +460,10 @@ def _inert(line: str) -> str:
     line = re.sub(r"&(?=[A-Za-z#])", "&\u200b", line)
     line = re.sub(r"\\(?=[A-Za-z])", "\\\\\u200b", line)  # TeX in $...$, \phantom say
     line = re.sub(r"@(?=[A-Za-z0-9])", "@\u200b", line)
-    return line.replace("]:", "]\u200b:")
+    if math:
+        # Between dollar signs, a % would hide the rest of the line.
+        line = line.replace("%", "\uff05")
+    return re.sub(r"\](?=[:(])", "]\u200b", line)
 
 
 def tame(text: str) -> str:
@@ -487,13 +490,13 @@ def tame(text: str) -> str:
             else:
                 lines += [fence, info]
         else:
-            lines.append(_inert(line))
+            lines.append(_inert(line, "$" in text))
     return "\n".join(lines + ([fence] if fence else []))
 
 
 def one_line(text: str) -> str:
     """[text] tamed, with no line break: no heading, list or fence of its own."""
-    return _inert(" ".join(_INVISIBLE.sub("", text).split()))
+    return _inert(" ".join(_INVISIBLE.sub("", text).split()), "$" in text)
 
 
 def code_span(text: str) -> str:

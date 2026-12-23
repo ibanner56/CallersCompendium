@@ -345,7 +345,8 @@ def outside_fences(text: str) -> str:
 
 def test_the_posted_text_hides_nothing_and_pings_nobody() -> None:
     seen = triage.tame
-    for live in ("<!-- a", "<details>", "</details>", "@bob", ".@bob", "&#64;bob", "&commat;bob", "\\phantom{x}", "[//]: # (x)"):
+    for live in ("<!-- a", "<details>", "</details>", "@bob", ".@bob", "&#64;bob", "&commat;bob", "\\phantom{x}", "[//]: # (x)",
+                 "[](https://x 'y')", "![y](https://x)", "$x%y$"):
         for text in (
             live,
             f"`{live}`",
@@ -361,6 +362,7 @@ def test_the_posted_text_hides_nothing_and_pings_nobody() -> None:
             f"A\n\n   ```\n```\n{live}",
         ):
             assert live not in outside_fences(seen(text)), (live, text)
+    assert seen("50% done") == "50% done"
     assert seen("a\rb\r\nc") == "a\nb\nc", "GitHub breaks a line at a lone CR"
     assert seen("a\u202eb\U000e0041") == "ab"
     code = "```dart\n@override\nList<String> x; // <!-- y -->\n```"
