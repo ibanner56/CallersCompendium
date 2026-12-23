@@ -42,20 +42,11 @@ class ArchiveProgramsResult {
   final List<ImportIssue> issues;
 }
 
+/// The difficulty levels a commit has written so far: those it created, and
+/// the receiver's own deleted ones it restored.
 class _DifficultyLevelImportLedger {
   final insertedIds = <String>[];
-  final priorStates = <({DifficultyLevel level, bool deleted})>[];
-  final _capturedIds = <String>{};
-}
-
-class _DifficultyLevelImportPlan {
-  const _DifficultyLevelImportPlan({
-    required this.levels,
-    required this.idRemap,
-  });
-
-  final List<DifficultyLevel> levels;
-  final Map<String, String> idRemap;
+  final restoredIds = <String>[];
 }
 
 /// Rebuilds the [archive]'s [Program]s for insertion into the live collection,
@@ -261,8 +252,7 @@ class CompendiumArchiveImportResult {
     List<String> insertedVenueIds = const [],
     List<String> restoredVenueIds = const [],
     List<String> insertedDifficultyLevelIds = const [],
-    List<({DifficultyLevel level, bool deleted})> difficultyLevelPriorStates =
-        const [],
+    List<String> restoredDifficultyLevelIds = const [],
   }) : programs = List.unmodifiable(programs),
        programIssues = List.unmodifiable(programIssues),
        insertedProgramIds = List.unmodifiable(insertedProgramIds),
@@ -271,8 +261,8 @@ class CompendiumArchiveImportResult {
        insertedDifficultyLevelIds = List.unmodifiable(
          insertedDifficultyLevelIds,
        ),
-       difficultyLevelPriorStates = List.unmodifiable(
-         difficultyLevelPriorStates,
+       restoredDifficultyLevelIds = List.unmodifiable(
+         restoredDifficultyLevelIds,
        );
 
   /// The dance-side session (inserted dance ids, updated-dance prior states,
@@ -301,14 +291,14 @@ class CompendiumArchiveImportResult {
   /// again on [undo] unless a surviving program references one.
   final List<String> restoredVenueIds;
 
-  /// Difficulty-level ids inserted by this import; hard-deleted on [undo]
-  /// after dependent dances have been reverted.
+  /// Ids of the difficulty levels this import added. Removed on [undo], after
+  /// the dances that use them, unless a surviving dance uses one.
   final List<String> insertedDifficultyLevelIds;
 
-  /// Difficulty-level rows overwritten or revived by this import, including
-  /// whether each row was tombstoned before the import.
-  final List<({DifficultyLevel level, bool deleted})>
-  difficultyLevelPriorStates;
+  /// Ids of the receiver's own deleted difficulty levels this import brought
+  /// back, under the receiver's label and position. Deleted again on [undo]
+  /// unless a surviving dance uses one.
+  final List<String> restoredDifficultyLevelIds;
 
   /// Non-fatal issues raised while rebuilding the programs (unresolved dance
   /// references, skipped empty slots) — never fatal.
@@ -438,18 +428,22 @@ class CompendiumArchiveImporter {
     ShareMetadataImportResult? metadata;
     ImportSession? danceSession;
     try {
-      final difficultyPlan = await _planDifficultyLevels(archive);
-      await _commitDifficultyLevels(
-        difficultyPlan.levels,
+      final levelIdByArchiveId = await _commitDifficultyLevels(
+        archive,
+        only: {
+          for (final dance in _dancesToWrite(batch, resolutions))
+            ?dance.difficultyLevelId,
+        },
         ledger: difficultyLevels,
+        now: now,
       );
       metadata = await _commitMetadata(
         archive,
         now: now,
         newId: mintId,
-        only: _metadataNeededBy(batch, resolutions),
+        only: _metadataOf(_dancesToWrite(batch, resolutions)),
       );
-      var commitBatch = _remapDifficultyLevels(batch, difficultyPlan.idRemap);
+      var commitBatch = _remapDifficultyLevels(batch, levelIdByArchiveId);
       if (metadata != null) {
         commitBatch = _remapBatch(commitBatch, metadata);
       }
@@ -661,22 +655,33 @@ class CompendiumArchiveImporter {
         persisted[target.id] = target;
       }
 
-      // Metadata was committed only for the rows that write a dance (see
-      // [_metadataNeededBy]); what a row that then failed needed is taken
-      // back, as the `.USR` importer drops its unused definitions. Inside this
-      // try: a failure part-way is compensated with the rest, from a ledger
-      // that names only what is still there.
+      // Metadata and difficulty levels were committed only for the rows that
+      // write a dance (see [_dancesToWrite]); what a row that then failed
+      // needed is taken back, as the `.USR` importer drops its unused
+      // definitions. Inside this try: a failure part-way is compensated with
+      // the rest, from a ledger that names only what is still there.
       if (metadata != null) {
         await _metadata!.dropUnused(
           metadata,
-          used: _metadataUsedBy(
-            commitBatch,
-            committedDanceSession,
-            defaultTagIds: defaultTagIds,
+          used: _metadataOf(
+            _dancesWritten(commitBatch, committedDanceSession),
+            // A created dance also gets the default import tags.
+            extraTagIds: defaultTagIds,
           ),
           now: now,
         );
       }
+      await _dropUnusedDifficultyLevels(
+        difficultyLevels,
+        used: {
+          for (final dance in _dancesWritten(
+            commitBatch,
+            committedDanceSession,
+          ))
+            ?dance.difficultyLevelId,
+        },
+        now: now,
+      );
 
       // This writer is merge-like: it changes only the records carried by the
       // bundle, so pending deletions for unrelated local records remain valid.
@@ -709,7 +714,7 @@ class CompendiumArchiveImporter {
         insertedVenueIds: insertedVenueIds,
         restoredVenueIds: restoredVenueIds,
         insertedDifficultyLevelIds: difficultyLevels.insertedIds,
-        difficultyLevelPriorStates: difficultyLevels.priorStates,
+        restoredDifficultyLevelIds: difficultyLevels.restoredIds,
       );
     } catch (_) {
       // Compensate in reverse-dependency order: remove inserted programs first
@@ -733,95 +738,109 @@ class CompendiumArchiveImporter {
     }
   }
 
-  Future<_DifficultyLevelImportPlan> _planDifficultyLevels(
-    CompendiumArchive archive,
-  ) async {
-    if (archive.difficultyLevels.isEmpty) {
-      return const _DifficultyLevelImportPlan(levels: [], idRemap: {});
-    }
+  /// Resolves the [archive] levels named in [only] to levels of the receiver's,
+  /// adding or restoring what is missing, and returns each one's archive id
+  /// mapped to the receiver's.
+  ///
+  /// The receiver's definition always wins (maintainer decision, 2026-12-23,
+  /// #3231): a level is matched by id, then by label, and a match is used as
+  /// it is. Its label and position never change, and a deleted match is
+  /// restored under them, as the `.USR` importer restores one. The id comes
+  /// first because it, not the label, is a level's identity (ADR-005), so a
+  /// stock level the sender renamed lands on the receiver's stock level.
+  ///
+  /// A level with no match is added under its archive id, after the receiver's
+  /// levels: a label from outside has no trustworthy place on their scale
+  /// (ADR-005, "Rationale").
+  ///
+  /// [only] holds what the dances about to be written use (see
+  /// [_dancesToWrite]), so a level that only a skipped or re-imported row
+  /// carries is neither added nor restored.
+  Future<Map<String, String>> _commitDifficultyLevels(
+    CompendiumArchive archive, {
+    required Set<String> only,
+    required _DifficultyLevelImportLedger ledger,
+    required DateTime now,
+  }) async {
+    if (archive.difficultyLevels.isEmpty) return const {};
     final repository = _difficultyLevels;
     if (repository == null) {
       throw StateError(
         'difficulty-level repository is required to import a shared archive',
       );
     }
-    final existing = await repository.listAllWithDeleted();
-    final existingById = {for (final item in existing) item.level.id: item};
-    final existingByLabel = <String, DifficultyLevel>{
-      for (final item in existing)
-        _normalizeDifficultyLabel(item.level.label): item.level,
-    };
     final archiveLabels = <String, String>{};
     for (final level in archive.difficultyLevels) {
-      final normalizedLabel = _normalizeDifficultyLabel(level.label);
-      final priorId = archiveLabels[normalizedLabel];
-      if (priorId != null && priorId != level.id) {
+      final prior = archiveLabels.putIfAbsent(
+        _normalizeDifficultyLabel(level.label),
+        () => level.id,
+      );
+      if (prior != level.id) {
         throw StateError(
           'difficulty level labels must be unique in a shared archive: '
           '"${level.label}"',
         );
       }
-      archiveLabels[normalizedLabel] = level.id;
     }
 
-    final idRemap = <String, String>{};
-    final levels = <DifficultyLevel>[];
-    final archiveIds = {for (final level in archive.difficultyLevels) level.id};
-    final planned = <DifficultyLevel>[];
-    for (final level in archive.difficultyLevels) {
-      final existingByIdEntry = existingById[level.id];
-      final existingByLabelEntry =
-          existingByLabel[_normalizeDifficultyLabel(level.label)];
-      final targetId =
-          existingByLabelEntry != null &&
-              existingByLabelEntry.id != level.id &&
-              existingByIdEntry == null &&
-              !archiveIds.contains(existingByLabelEntry.id)
-          ? existingByLabelEntry.id
-          : level.id;
-      idRemap[level.id] = targetId;
-      planned.add(
-        targetId == level.id
-            ? level
-            : DifficultyLevel(
-                id: targetId,
-                label: level.label,
-                position: level.position,
-              ),
-      );
+    final byId = <String, ({DifficultyLevel level, bool deleted})>{};
+    final byLabel = <String, ({DifficultyLevel level, bool deleted})>{};
+    var nextPosition = 0;
+    for (final item in await repository.listAllWithDeleted()) {
+      byId[item.level.id] = item;
+      // Two rows can share a normalised label (sync-spec §4.1's carve-out);
+      // a live one is preferred.
+      final key = _normalizeDifficultyLabel(item.level.label);
+      final held = byLabel[key];
+      if (held == null || (held.deleted && !item.deleted)) byLabel[key] = item;
+      if (!item.deleted && item.level.position >= nextPosition) {
+        nextPosition = item.level.position + 1;
+      }
     }
-    // Apply definitions that already have a receiver identity first. This
-    // frees their old label before a different archive ID is remapped onto it.
-    levels.addAll(planned.where((level) => existingById.containsKey(level.id)));
-    levels.addAll(
-      planned.where((level) => !existingById.containsKey(level.id)),
-    );
-    return _DifficultyLevelImportPlan(levels: levels, idRemap: idRemap);
+
+    final idByArchiveId = <String, String>{};
+    for (final level in archive.difficultyLevels) {
+      if (!only.contains(level.id)) continue;
+      final match =
+          byId[level.id] ?? byLabel[_normalizeDifficultyLabel(level.label)];
+      if (match == null) {
+        await repository.upsert(
+          level.copyWith(position: nextPosition++),
+          at: now,
+        );
+        ledger.insertedIds.add(level.id);
+        idByArchiveId[level.id] = level.id;
+        continue;
+      }
+      final id = match.level.id;
+      idByArchiveId[level.id] = id;
+      if (match.deleted && !ledger.restoredIds.contains(id)) {
+        await repository.restore(id, at: now);
+        ledger.restoredIds.add(id);
+      }
+    }
+    return idByArchiveId;
   }
 
-  Future<void> _commitDifficultyLevels(
-    List<DifficultyLevel> levels, {
-    required _DifficultyLevelImportLedger ledger,
+  /// Takes back the levels in [ledger] that no written dance uses ([used]):
+  /// those only a row that then failed needed. Each leaves the ledger as it
+  /// goes, so a failure part-way leaves it naming what is still there.
+  Future<void> _dropUnusedDifficultyLevels(
+    _DifficultyLevelImportLedger ledger, {
+    required Set<String> used,
+    required DateTime now,
   }) async {
-    if (levels.isEmpty) return;
     final repository = _difficultyLevels;
-    if (repository == null) {
-      throw StateError(
-        'difficulty-level repository is required to import a shared archive',
-      );
+    if (repository == null) return;
+    for (final id in List.of(ledger.insertedIds)) {
+      if (used.contains(id) || await repository.isInUse(id)) continue;
+      await repository.hardDelete([id]);
+      ledger.insertedIds.remove(id);
     }
-    final existing = {
-      for (final item in await repository.listAllWithDeleted())
-        item.level.id: item,
-    };
-    for (final level in levels) {
-      final previous = existing[level.id];
-      if (previous == null) {
-        ledger.insertedIds.add(level.id);
-      } else if (ledger._capturedIds.add(level.id)) {
-        ledger.priorStates.add(previous);
-      }
-      await repository.upsert(level);
+    for (final id in List.of(ledger.restoredIds)) {
+      if (used.contains(id) || await repository.isInUse(id)) continue;
+      await repository.delete(id, at: now);
+      ledger.restoredIds.remove(id);
     }
   }
 
@@ -864,35 +883,59 @@ class CompendiumArchiveImporter {
       if (await repository.isInUse(id)) continue;
       await repository.hardDelete([id]);
     }
-    for (final prior in ledger.priorStates.reversed) {
-      if (prior.deleted && await repository.isInUse(prior.level.id)) continue;
-      await repository.upsert(prior.level, at: at);
-      if (prior.deleted) {
-        await repository.delete(prior.level.id, at: at);
-      }
+    for (final id in ledger.restoredIds) {
+      if (await repository.isInUse(id)) continue;
+      await repository.delete(id, at: at);
     }
   }
 
-  /// The archive tag, custom-field and source ids carried by the records of
-  /// [batch] that will write a dance (create, duplicate, variation or link, as
-  /// [resolveCommitAction] reads each with its [resolutions] entry). A
-  /// re-import writes none of a draft's tags, fields or citations (INTAKE-7),
-  /// and a skip writes nothing, so neither needs its metadata committed.
-  ({Set<String> tags, Set<String> fields, Set<String> sources})
-  _metadataNeededBy(
+  /// The draft dances of [batch] whose records will write a dance (create,
+  /// duplicate, variation or link, as [resolveCommitAction] reads each with
+  /// its [resolutions] entry). A re-import writes none of a draft's tags,
+  /// fields, citations or level (INTAKE-7), and a skip writes nothing, so
+  /// neither needs what its draft names committed.
+  Iterable<Dance> _dancesToWrite(
     ImportBatchResult batch,
     Map<int, DedupeResolution> resolutions,
-  ) {
-    final tags = <String>{};
-    final fields = <String>{};
-    final sources = <String>{};
+  ) sync* {
     for (var i = 0; i < batch.records.length; i++) {
       final record = batch.records[i];
       final (action, _) = resolveCommitAction(record.verdict, resolutions[i]);
       if (action == CommitAction.skip || action == CommitAction.reimport) {
         continue;
       }
-      final dance = record.draft.dance;
+      yield record.draft.dance;
+    }
+  }
+
+  /// The draft dances [session] wrote from [batch] (created, or replaced by a
+  /// link), leaving out what [_dancesToWrite] leaves out and any record that
+  /// failed. [ImportPipeline.commit] reports one record per record of [batch],
+  /// in order.
+  Iterable<Dance> _dancesWritten(
+    ImportBatchResult batch,
+    ImportSession session,
+  ) sync* {
+    for (var i = 0; i < session.records.length; i++) {
+      final record = session.records[i];
+      if (!record.succeeded ||
+          record.action == CommitAction.skip ||
+          record.action == CommitAction.reimport) {
+        continue;
+      }
+      yield batch.records[i].draft.dance;
+    }
+  }
+
+  /// The archive tag, custom-field and source ids [dances] carry.
+  ({Set<String> tags, Set<String> fields, Set<String> sources}) _metadataOf(
+    Iterable<Dance> dances, {
+    List<String> extraTagIds = const [],
+  }) {
+    final tags = <String>{...extraTagIds};
+    final fields = <String>{};
+    final sources = <String>{};
+    for (final dance in dances) {
       tags.addAll(dance.tagIds);
       fields.addAll([for (final value in dance.customFields) value.fieldId]);
       sources.addAll([
@@ -920,37 +963,6 @@ class CompendiumArchiveImporter {
       );
     }
     return importer.commit(archive, now: now, newId: newId, only: only);
-  }
-
-  /// The tag, custom-field and source ids carried by the dances [session]
-  /// wrote from [batch] (created, or replaced by a link), plus
-  /// [defaultTagIds], which a created dance also gets. A re-import writes none
-  /// of a draft's tags, fields or citations (INTAKE-7), so its draft counts
-  /// for nothing; nor does a skipped or failed record. [ImportPipeline.commit]
-  /// reports one record per record of [batch], in order.
-  ({Set<String> tags, Set<String> fields, Set<String> sources}) _metadataUsedBy(
-    ImportBatchResult batch,
-    ImportSession session, {
-    required List<String> defaultTagIds,
-  }) {
-    final tags = <String>{...defaultTagIds};
-    final fields = <String>{};
-    final sources = <String>{};
-    for (var i = 0; i < session.records.length; i++) {
-      final record = session.records[i];
-      if (!record.succeeded ||
-          record.action == CommitAction.skip ||
-          record.action == CommitAction.reimport) {
-        continue;
-      }
-      final dance = batch.records[i].draft.dance;
-      tags.addAll(dance.tagIds);
-      fields.addAll([for (final value in dance.customFields) value.fieldId]);
-      sources.addAll([
-        for (final citation in dance.sourceCitations) citation.sourceId,
-      ]);
-    }
-    return (tags: tags, fields: fields, sources: sources);
   }
 
   ImportBatchResult _remapBatch(
@@ -1091,7 +1103,7 @@ class CompendiumArchiveImporter {
     await _undoDifficultyLevels(
       _DifficultyLevelImportLedger()
         ..insertedIds.addAll(result.insertedDifficultyLevelIds)
-        ..priorStates.addAll(result.difficultyLevelPriorStates),
+        ..restoredIds.addAll(result.restoredDifficultyLevelIds),
       at: undoAt,
     );
     result._undone = true;
