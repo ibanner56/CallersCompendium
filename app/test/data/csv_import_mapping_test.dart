@@ -131,6 +131,15 @@ void main() {
     // The export's beat label, singular and plural (German `Schlag`).
     expect(vocab.beatWords, contains(csvFold('Schlag')));
     expect(vocab.beatWords, contains(csvFold('Schläge')));
+    // Danish says "taktslag" for a beat elsewhere, but exports already write
+    // "(8 slag)" and "Slag pr. takt": without these an older Danish CSV loses
+    // its figure lengths.
+    final da = lookupAppLocalizations(const Locale('da'));
+    expect(csvValueVocabulary([da]).beatWords, contains(csvFold('slag')));
+    expect(
+      csvTargetHeaderNames(da)[CsvColumnTarget.beatsPerBar],
+      contains('Slag pr. takt'),
+    );
     for (final l10n in languages) {
       for (final halfBars in const [0, 1]) {
         final words = csvFold(
