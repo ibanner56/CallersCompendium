@@ -3109,7 +3109,8 @@ bare hash.
 This is **server-side only**. The client sends the sync ID over TLS and computes
 no MAC; it neither needs nor should hold the pepper, since the entire value of
 the scheme is that the key lives somewhere a stolen database does not. The
-client's cryptography is therefore unchanged from what the app ships today.
+scheme therefore adds no cryptography to the client. (Separately, the client
+keeps a PBKDF2 verifier of each sync ID it has used.)
 
 ### Endpoints
 
@@ -5441,7 +5442,7 @@ Recorded so the reasoning is not re-litigated.
 | Naming | **Athenaeum** — the earlier "Athanaeum" was a typo; DNS corrected and verified. |
 | Default state | **Off on every installation.** Opt-in only; an unconfigured app makes no sync network call at all. Device Sync gets its own top-level Settings blade. |
 | Access log | **Separate database**, holding a derived sync-ID key and a timestamp. Separate so reaping a store cannot destroy evidence of access to it. |
-| Identifier derivation | **`HMAC-SHA256(pepper, syncID)`**, server-side only — a bare hash is brute-forceable at ~2⁴⁰, and a chosen ID may sit below it. No client-side change; the app's cryptography is unchanged. |
+| Identifier derivation | **`HMAC-SHA256(pepper, syncID)`**, server-side only — a bare hash is brute-forceable at ~2⁴⁰, and a chosen ID may sit below it. It needs no client-side change. |
 | Access-log retention | Derived storage path **nulled at 30 days**, timestamp retained — the store-linked part expires, the aggregate survives. |
 
 ### The settings migration has a one-time ordering effect
