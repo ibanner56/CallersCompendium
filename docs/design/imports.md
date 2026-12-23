@@ -2573,12 +2573,16 @@ beats change. The issue's own census, from the maintainer's mirror, counts
   level. Rejected: asking in the review, which needs new UI for a rare case. A
   level with no match is added after the receiver's levels, not at the sender's
   position (implementer's call: ADR-005 gives an outside label no trustworthy
-  place on the receiver's scale). Two levels of the file with one label share
-  the first. Only the levels of dances the commit writes are considered: like
-  the tags, fields and sources, one that only a skipped, re-imported or failed
-  row carries is neither added nor restored, nor is one that a later row linked
-  to the same dance replaces. Undo removes the levels it added and deletes again
-  those it restored, unless a surviving dance uses one.
+  place on the receiver's scale). If the receiver has a level at the highest
+  position an integer holds, the new one ties with it. When two levels of the
+  file have one label and the receiver has neither's id nor that label, the
+  second uses the one added for the first. Only the levels of dances the commit
+  writes are considered: like the tags, fields and sources, one that only a
+  skipped, re-imported or failed row carries is neither added nor restored, nor
+  is one that a later row linked to the same dance replaces. Undo removes the
+  levels it added and deletes again those it restored, unless a surviving dance
+  uses one; a level restored and then deleted again carries a new deletion time,
+  as in the `.USR` importer.
 - Receive key. A received dance is stored under `(json, externalId)`, where the
   external id is the dance's **upstream** provenance namespaced by its source —
   `contradb:457` — because upstream sources hand out overlapping small integer

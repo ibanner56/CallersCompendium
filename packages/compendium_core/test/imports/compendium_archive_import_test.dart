@@ -1001,6 +1001,56 @@ void main() {
         ),
       );
       expect(await levelOf('Dance a'), 'club');
+      // Nothing comes after it, so the two tie rather than the new one going
+      // before.
+      expect(
+        (await difficultyLevels.getById('club'))!.position,
+        0x7fffffffffffffff,
+      );
+    });
+
+    test('a label both a live and a deleted level hold means the live '
+        'one', () async {
+      // The repository refuses the second of two such labels, but rows from
+      // before labels were normalised can hold both spellings.
+      for (final (id, label, position) in [
+        ('gone-before', 'CAF\u00c9', 0),
+        ('live', 'Caf\u00e9', 3),
+        ('gone-after', 'Cafe\u0301', 9),
+      ]) {
+        await db.customStatement(
+          'INSERT INTO difficulty_levels (id, label, position) VALUES (?, ?, ?)',
+          [id, label, position],
+        );
+      }
+      await difficultyLevels.delete('gone-before', at: now);
+      await difficultyLevels.delete('gone-after', at: now);
+      final before = await rows();
+      await receive(
+        leveled(
+          [DifficultyLevel(id: 'theirs', label: 'caf\u00e9', position: 0)],
+          {'a': 'theirs'},
+        ),
+      );
+      expect(await rows(), before);
+      expect(await levelOf('Dance a'), 'live');
+    });
+
+    test('two levels of the file that mean one deleted level restore it '
+        'once', () async {
+      await difficultyLevels.delete(DifficultyLevel.advancedId, at: now);
+      final result = await receive(
+        leveled(
+          [
+            DifficultyLevel.advanced.copyWith(label: 'Hard'),
+            DifficultyLevel(id: 'theirs', label: 'Advanced', position: 3),
+          ],
+          {'a': DifficultyLevel.advancedId, 'b': 'theirs'},
+        ),
+      );
+      expect(await levelOf('Dance a'), DifficultyLevel.advancedId);
+      expect(await levelOf('Dance b'), DifficultyLevel.advancedId);
+      expect(result.restoredDifficultyLevelIds, [DifficultyLevel.advancedId]);
     });
 
     test(
