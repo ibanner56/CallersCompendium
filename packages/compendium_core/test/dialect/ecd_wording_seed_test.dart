@@ -26,11 +26,11 @@ void main() {
   });
 
   // Each value of each parameter alone, and each pair of them: the seed with
-  // a word added reads as the default line with that word (the seed itself is
-  // no wording at all, so saving it could not show a wrong template, #2996), through switch groups, the
-  // ECD slot words ("back to place"), the template's own choices (a run of
+  // a word added reads as the default line with that word, through switch
+  // groups, the ECD slot words ("back to place"), the template's own choices (a run of
   // changes with no count, a forward and back with no direction, a hey with
-  // no `who`) and its punctuation.
+  // no `who`) and its punctuation. The seed itself is no wording (#2996), so
+  // saving it alone would pass whatever the template said.
   test('a seed with a word added reads as the default line and the word', () {
     final mismatches = <String>[];
     var compared = 0;

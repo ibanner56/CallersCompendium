@@ -115,6 +115,8 @@ template says what the default line says.
   words a summary adds and the form a modifier's child takes, and saving a
   dialect in the editor leaves it out (`withoutStartingMoveWordings`). A
   dialect stored earlier keeps such an entry until it is next saved there.
+  Only the text the running build starts from is recognised: changing a move's
+  template leaves untouched copies of the old text reading as the caller's.
   An untouched branch of `moveWordingBranches` already reads as the default
   line; the editor leaves a move's branches out when none was changed, and
   keeps the untouched ones beside an edited one, so it still shows them filled

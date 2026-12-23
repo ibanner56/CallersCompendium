@@ -2533,26 +2533,32 @@ class FigureRenderer {
   ///
   /// Such a wording holds nothing of the caller's own, so every line reads as
   /// if there were none (the maintainer's ruling of 23 December 2026, #2996).
-  /// It is not the same as the default line: a wording replaces the words a
-  /// summary adds ("balance &", an ender), and takes "-ing" as a modifier
-  /// ("mad robining") in place of the movement's own form.
+  /// For a whole move that takes setting it aside ([_resolvedMoveWording]): a
+  /// wording replaces the words a summary adds ("balance &", an ender), and
+  /// takes "-ing" as a modifier ("mad robining") in place of the movement's
+  /// own form. An untouched branch already says what the default line does.
   bool isStartingMoveWording(String moveId, String wording, {String? branch}) =>
-      _startingWordings.putIfAbsent((moveId, branch), () {
-        final template = branch == null
-            ? moveWordingTemplate(moveId)
-            : moveWordingBranchTemplate(moveId, branch);
-        if (template == null) return null;
-        // Stored, a condition is held by meaning, whatever the dialect.
-        return checkWording(
-          template,
-          moveWordingVocabulary(moveId, Dialect.canonical),
-        ).stored;
-      }) ==
+      (_startingWordingsMemo[taxonomy] ??= {}).putIfAbsent(
+        (moveId, branch),
+        () {
+          final template = branch == null
+              ? moveWordingTemplate(moveId)
+              : moveWordingBranchTemplate(moveId, branch);
+          if (template == null) return null;
+          // Stored, a condition is held by meaning, whatever the dialect.
+          return checkWording(
+            template,
+            moveWordingVocabulary(moveId, Dialect.canonical),
+          ).stored;
+        },
+      ) ==
       wording.trim();
 
   /// The stored form of each starting text [isStartingMoveWording] has read,
-  /// by move and branch; null for a move with none.
-  final Map<(String, String?), String?> _startingWordings = {};
+  /// by move and branch; null for a move with none. Kept per taxonomy, all it
+  /// depends on, because the app makes a new renderer for many builds.
+  static final Expando<Map<(String, String?), String?>> _startingWordingsMemo =
+      Expando();
 
   /// [dialect] without the move wordings still as the editor started them
   /// ([isStartingMoveWording]), which change no line, so saving one only
