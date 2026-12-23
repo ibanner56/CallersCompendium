@@ -1,5 +1,5 @@
 name: 🙋 Join the beta
-description: Sign up to become a Caller's Compendium beta tester.
+description: "Optional: tell us which devices you're testing on. You don't need this form to get a build."
 title: "[Beta signup]: "
 labels: ["beta", "status: triage"]
 body:
@@ -15,8 +15,7 @@ body:
         [these steps](https://callerscompendium.com/guide/installation.html#join-the-google-play-closed-test).
         **Linux, macOS and Windows:** download from the
         [Releases page](https://github.com/ibanner56/CallersCompendium/releases).
-        Already signed up
-        and want to share how a build held up? Use **General feedback** or a
+        Want to share how a build held up? Use **General feedback** or a
         **Bug report** instead.
   - type: markdown
     attributes:

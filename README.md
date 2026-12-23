@@ -121,8 +121,8 @@ and how to send feedback. Taking part is voluntary, feedback goes through
 GitHub, and the app collects nothing automatically.
 
 - **Become a tester** through the public
-  [Google Group](docs/user/installation.md#join-the-google-play-closed-test) on
-  Android or the [TestFlight beta](https://testflight.apple.com/join/REgW311w) on
+  [Google Group](https://groups.google.com/g/callers-compendium) on Android
+  ([steps](docs/user/installation.md#join-the-google-play-closed-test)) or the [TestFlight beta](https://testflight.apple.com/join/REgW311w) on
   iPhone and iPad. The optional
   [signup form](https://github.com/ibanner56/CallersCompendium/issues/new?template=beta_signup.yml)
   tells us what you're testing on.

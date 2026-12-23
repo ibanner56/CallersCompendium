@@ -173,9 +173,9 @@ There are two ways to get Caller's Compendium on Android. You only need one.
   Google Play Store. It installs and updates like any Play app, so it's the
   most convenient option, and each tester helps prepare the app for wider
   release on Google Play. Anyone can take part by joining our public Google
-  Group. **That group is tied to your Google account, so its owner and managers
-  can see the email address you join with** (see below). If you'd rather not
-  share it, the direct download works just as well.
+  Group. **Your membership is tied to your Google account, so the group's owner
+  and managers can see the email address you join with** (see below). If you'd
+  rather not share it, the direct download works just as well.
 - **Direct download** (`...-android-universal.apk`). One file works on all
   supported phones and tablets. You install it yourself (sometimes called
   *sideloading*), and you don't need a Google account or a place in the

@@ -87,9 +87,11 @@ in more depth.
    invitation, no personal details needed.
 3. **On Android?** Skip the form and join the **Google Play closed test**
    yourself, using the Google account you use for the Play Store. First join the
-   [Caller's Compendium Google Group](https://groups.google.com/g/callers-compendium), then
-   accept the invitation on the
-   [testing page](https://play.google.com/apps/testing/org.callerscompendium.compendiumApp).
+   [Caller's Compendium Google Group](https://groups.google.com/g/callers-compendium),
+   then accept the invitation on the
+   [testing page](https://play.google.com/apps/testing/org.callerscompendium.compendiumApp),
+   then install the app from its
+   [Play Store page](https://play.google.com/store/apps/details?id=org.callerscompendium.compendiumApp).
    The group's owner and managers can see the email address you join with; other
    members can't. The
    [Installation guide](../user/installation.md#join-the-google-play-closed-test)

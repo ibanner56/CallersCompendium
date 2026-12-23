@@ -126,11 +126,15 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 > mobile testers can go through the stores instead: **iPhone/iPad is open
 > beta** — join straight from the public TestFlight link, no invite needed:
 > https://testflight.apple.com/join/REgW311w — and **Android via a Google Play
-> closed test** — join the Google Group at
+> closed test** — with the Google account you use for the Play Store, join the
+> Google Group at
 > https://groups.google.com/g/callers-compendium and then accept the invitation at
 > https://play.google.com/apps/testing/org.callerscompendium.compendiumApp
-> (or you can install the Android app directly if you'd rather). I'll happily
-> walk you through install either way.
+> and install the app from
+> https://play.google.com/store/apps/details?id=org.callerscompendium.compendiumApp
+> (I can see the email address you join the group with, but other members can't;
+> you can install the Android app directly if you'd rather). I'll happily walk
+> you through install either way.
 >
 > Interested? Start here: https://github.com/ibanner56/CallersCompendium/blob/main/docs/beta/beta-guide.md
 > and say hello in Discussions: https://github.com/ibanner56/CallersCompendium/discussions

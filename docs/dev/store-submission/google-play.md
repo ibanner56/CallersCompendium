@@ -232,7 +232,11 @@ flowchart LR
 - [ ] Publish the opt-in URL in the beta guide, project site, and Discussions, and
   update [`docs/beta/beta-guide.md`](../../beta/beta-guide.md) and the README's
   Android row (which currently names the Google Play closed test and the
-  signed `.apk`).
+  signed `.apk`). The closed-test and Google Group steps are also in the
+  [installation guide](../../user/installation.md#join-the-google-play-closed-test),
+  the [FAQ](../../user/faq.md), the README's feedback section, `site/index.html`,
+  the beta signup form and the
+  [recruitment templates](../../product/beta-recruitment.md); replace them there too.
 
 ## 6. Production (public Play Store) — [later]
 
