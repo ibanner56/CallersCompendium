@@ -4609,6 +4609,40 @@ bumps](#dance-links-and-taxonomy-bumps)).
     five once the user re-checks their imported figures. **Older devices
     (v1)** show a synced `ecd_hey_for_five` as an unknown move, its bare ID,
     and keep it as it is (ADR-006 §5.1).
+- v3: the end and middle dancers by role (ADR-006 §6.2, §9.7). `ecdSelectors`
+    gains `endRole1s`, `endRole2s`, `middleRole1s` and `middleRole2s`, after
+    `ends` and `middles`. The maintainer approved adding them on 22 December
+    2026. The rest is the implementer's call:
+    - **Names and words** follow `headRole1s`: `squareRoleSelectorWords`
+      words them by the dialect ("end larks cross"), and canonical text keeps
+      the role token (`end role1s cross`).
+    - **No opposite.** `ends` and `middles` are a pair in `ParamOpposites`;
+      these are not, as the head and side dancers are not.
+    - **Reading.** The ECD line reader reads `end` and `middle` before a role
+      word as it reads `head` and `side`: plural or singular, "leads" and
+      "follows" included, and carried over "and" or a comma ("End men and
+      ladies cross"). At the start of a step, "middle leads" and "end follows"
+      are the dancers only when a movement comes straight after ("middle leads
+      cross"): "middle leads, cast off" may be the middle couple leading, so
+      it stays text rather than losing the lead. `end` is also a verb ("turn
+      1¼, end men facing out"), so "end men" names dancers only at the start of a line, after a word
+      that takes dancers ("set to end men", "the end men"), or after a comma
+      or a joining word when a movement follows ("ones set, end men cross").
+      Anywhere else "end men" is not read as dancers. A sentence of its own is
+      read from its start, so in "Two-hand turn. End men cross" they are.
+      Rejected: reading it anywhere, which would turn "Two-hand turn, end men"
+      into a turn with the end men.
+    - **The place carried over "and"** is now always that of the dancer just
+      before: "Head ladies, side men and ladies" is the side ladies, where it
+      was every lady.
+    - **Migration:** none. No stored figure changes, and v2's renderer gives
+      the new tokens the same canonical text with one exception: a bare role
+      after one of them is "and the role2s" here and "and role2s" in v2. A v2
+      device that syncs such a figure keeps the text without "the" in its
+      search index after updating, until the dance is next saved. No rebuild
+      is run for one "the".
+      **Older devices (v2)** keep such a figure as it is, and show the token's
+      own words ("end role1s cross") rather than the dialect's.
 
 ### Square taxonomy versions
 

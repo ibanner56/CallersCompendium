@@ -1043,6 +1043,24 @@ void main() {
       );
     });
 
+    testWidgets('an amount typed with a decimal comma saves', (tester) async {
+      final repos = openTestRepositories();
+      await repos.programs.create(_program(id: 'p1', title: 'Night'));
+      await _pump(tester, repos, programId: 'p1', onSaved: (_) {});
+
+      await _expandMoreDetails(tester);
+      await tester.enterText(
+        find.byKey(const ValueKey('program-pay')),
+        '1.250,50',
+      );
+      await tester.pump();
+      expect(find.textContaining('Enter an amount like'), findsNothing);
+      await saveAndRead(tester);
+
+      final saved = await repos.programs.getById('p1');
+      expect(saved!.payMinorUnits, 125050);
+    });
+
     testWidgets('clearing the amount clears the stored pay', (tester) async {
       final repos = openTestRepositories();
       await repos.programs.create(
