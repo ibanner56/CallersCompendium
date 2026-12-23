@@ -135,7 +135,8 @@ enum CannotCheckReason {
 
   /// Something else Rubric does not read: a form it does not model, a
   /// progression tier it does not support, a Caller's Box promenade whose path
-  /// the import could not name (around the major set, say).
+  /// the import could not name (around the major set, say). Also a dance
+  /// whose record says it does not progress, which Rubric does not check.
   unsupported,
 
   /// The figures could not be read at all.
@@ -243,6 +244,14 @@ Verification verificationOf(
           ? CannotCheckReason.deferred
           : CannotCheckReason.unsupported,
       figure: line(run.stoppedAt),
+    ),
+    // A stored dance that says it does not progress gets the answer it got
+    // when its progression was refused as one this compiler does not read
+    // (agent's call): the maintainer was asked whether such a dance is
+    // checked and whether the harness counts it, not what the app tells a
+    // caller.
+    DanceOutcome.noProgression => const CannotCheckYet(
+      CannotCheckReason.unsupported,
     ),
     // The corpus counts a promenade the import could not name with the
     // free-text dances, but it is a structured figure, so calling it free

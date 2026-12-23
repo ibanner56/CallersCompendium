@@ -8,7 +8,8 @@
 /// A directory argument expands to the `.json` files directly inside it. The
 /// point of the tool is the summary. Its headline is the **in-scope rate**:
 /// how many dances compile out of the ones this compiler is actually aiming
-/// at — everything that parsed, minus what a deferred figure blocked. The
+/// at — everything that parsed, minus what a deferred figure blocked and the
+/// dances whose record says they do not progress. The
 /// all-attempted rate follows as a secondary number, and the unimplemented
 /// moves the corpus names are listed after it. That list is the backlog, read
 /// off real choreography rather than guessed at.
@@ -173,7 +174,8 @@ void _writeSummary(CorpusReport report) {
   );
   stdout.writeln(
     '  dances the import structured fully, parsed, nothing deferred; '
-    '${report.deferred} excluded as deferred',
+    '${report.deferred} excluded as deferred, '
+    '${report.notProgressing} as not progressing',
   );
   stdout.writeln(
     'all attempted: ${report.compiled}/${report.attempted} '
@@ -270,7 +272,8 @@ A directory expands to the .json files directly inside it.
 
 The headline is the in-scope rate: how many compiled out of the dances this
 compiler is aiming at, which is everything that imported cleanly and parsed,
-minus the ones a deferred figure blocked. The all-attempted rate follows it.
+minus the ones a deferred figure blocked and the ones whose record says they
+do not progress. The all-attempted rate follows it.
 
 Options:
   -q, --quiet    summary only

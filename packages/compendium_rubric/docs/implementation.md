@@ -809,7 +809,12 @@ it is the first *(agent's call)*.
   it as a compiler failure would be a lie)*, then rejects a Caller's Box
   promenade that imported with no `where` the same way, as `unstructured`
   *(user-ruled: a line that does not import cleanly is the import pipeline's
-  problem)*, then bridges, parses, and compiles.
+  problem)*, then defers a Caller's Box record with a "slight diagonal" note
+  (the comment at that stop in `_runDance` says whose call that is), then
+  drops a dance whose record says it does not progress, as `noProgression`
+  *(dropping it is user-ruled 2026-12-22; the outcome of its own and its
+  place after the stops before it are the agent's calls, §15)*, then bridges,
+  parses, and compiles.
   The `compile` call sits in a `try`/`catch`: a figure that throws lands in
   `crashed` rather than taking a 24,000-file sweep down with it.
 - **`dancedFigures`** is the figure list every later stage reads: the decoded
@@ -865,19 +870,24 @@ it is the first *(agent's call)*.
   wave's neighbour set is the agent's call, which on the corpus compiled four
   dances that dropping it did not and lost none)*. A slide inside a container
   is not rewritten.
-- **`DanceOutcome`** keeps eight buckets deliberately separate, because they name
-  eight different problems with eight different owners. `unstructured` is
-  upstream's (the import pipeline's); `unsupported`, `mismatch`,
-  `figureRefused` and `crashed` are ours; `empty` and `adapterFailed` are the
-  corpus's.
+- **`DanceOutcome`** keeps nine buckets deliberately separate, because the
+  ones that are problems have different owners. `compiled` is the one that
+  is not a problem. `unstructured` is upstream's (the import pipeline's);
+  `unsupported`, `mismatch`, `figureRefused` and `crashed` are ours; `empty`
+  and `adapterFailed` are the corpus's. `noProgression` is nobody's: a dance
+  whose record says it does not progress, which is dropped, not checked
+  *(dropping it is user-ruled 2026-12-22; giving it an outcome of its own is
+  the agent's call, §15)*.
 - **`CorpusReport`** makes every rate name its own denominator. A "compile rate"
   over all files and one over dances the compiler actually attempted differ by a
   factor of three, and an unlabelled percentage invites the wrong one. The
   headline rate is `inScopeRate`, whose denominator additionally drops the
   dances a deferred figure blocked (`DanceRun.blockedByDeferral`), so the
   number measures the compiler against what it is aiming at rather than against
-  its own backlog. See §15.1 for exactly what counts as deferred and why an
-  unmodelled progression tier deliberately does not.
+  its own backlog, and the dances whose records say they do not progress
+  (`DanceOutcome.noProgression`), which are not its to compile. See §15.1 for
+  exactly what counts as deferred and why an unmodelled progression tier
+  deliberately does not.
 
 > **The assumed-progression rule** *(user-ruled).* `CallersBoxAdapter` never sets
 > `Figure.progression` — the Caller's Box records do not carry it. Rather than
@@ -1491,14 +1501,32 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   counts them, and since an unmodelled formation is read as Duple Improper with
   an `unrecognizedFormation` warning, some triple minors and Sicilian circles
   compile.
-- **A dance written not to progress is dropped, not checked** *(user-ruled
+- **A dance that does not progress is dropped, not checked** *(user-ruled
   2026-12-22: "just drop a dance that doesn't progress")*. Caller's Box gives
-  such a dance's progression as `None`. `parseDance` refuses the record as an
-  unrecognized progression, so the app answers that it cannot check the
-  dance. The harness does not apply the exclusion yet: it has no category for
-  a dance that is out of scope by decision rather than deferred, so the 86
-  such records on `main` at `b768cc3e7` are still counted in scope
-  (`status.md`, "What the scope leaves in, and the maintainer's exclusions").
+  such a dance's progression as `None`. The harness leaves it out of the
+  scope *(user-ruled 2026-12-22: of the options put to the maintainer,
+  "Change the harness so they are out of scope")*. The rest is the agent's
+  call:
+  - It has an outcome of its own, `noProgression`, which is not a deferral.
+    The alternative was a flag on an `unsupported` run, which the failure
+    report would have listed among the deferrals.
+  - A record stopped before it is parsed keeps the outcome it had: one with
+    no figures or with a figure left as free text, and a Caller's Box record
+    with a promenade the import could not place or on a slight diagonal. Any
+    other record that says it does not progress is counted as
+    `noProgression`, before it is parsed, which is where it used to be
+    refused. That includes a record naming a move this compiler
+    defers, since building the move would not bring the dance into scope.
+    The alternative, counting it ahead of the slight-diagonal deferral,
+    would have changed what the app says of a stored Caller's Box dance
+    with both.
+  - The app's answer is unchanged: it still says it cannot check such a
+    dance. The maintainer was asked whether such a dance is checked and
+    whether the harness counts it, not what the app tells a caller.
+
+  The measurement on `main` at `b768cc3e7` predates this and counts the 86
+  such records in scope (`status.md`, "What the scope leaves in, and the
+  maintainer's exclusions").
 
 ### 15.1 What the corpus says
 

@@ -31,12 +31,14 @@ import 'dance_json.dart';
 
 /// What became of one dance, from payload to verdict.
 ///
-/// The three failing outcomes before [figureRefused] are all "the compiler
-/// never ran", and they are kept apart because they blame different things:
+/// In [adapterFailed], [empty], [unstructured] and [unsupported] the compiler
+/// never ran, and they are kept apart because they blame different things:
 /// [adapterFailed] blames the payload, [empty] and [unstructured] blame the
 /// source's coverage of the dance, and [unsupported] blames this compiler.
 /// Collapsing them would make a coverage number unreadable — a corpus that is
 /// 30% unstructured and one that is 30% unsupported call for opposite work.
+/// In [noProgression] it never ran either, and that blames nothing: the dance
+/// is left out by decision.
 enum DanceOutcome {
   /// Ran, and landed where the dance claimed it would.
   compiled,
@@ -60,6 +62,28 @@ enum DanceOutcome {
   /// The record could not be read: a move this compiler does not implement, a
   /// progression tier it does not model, a non-contra form.
   unsupported,
+
+  /// The record says the dance does not progress (Caller's Box writes its
+  /// progression as `None`).
+  ///
+  /// Dropped, not checked *(user-ruled 2026-12-22: "just drop a dance that
+  /// doesn't progress")*: what the compiler checks is that a dance ends
+  /// progressed, and this one's record says it does not. That puts it outside
+  /// [DanceRun.inScope] *(user-ruled the same day: of the options put,
+  /// "Change the harness so they are out of scope")*.
+  ///
+  /// Giving it an outcome of its own, not a deferral, is the agent's call:
+  /// nothing about it is waiting to be built. So is where it is counted. A
+  /// record stopped before it is parsed keeps the outcome it had: one with
+  /// no figures is still [empty], one with a figure left as free text or a
+  /// promenade the import could not place is still [unstructured], and a
+  /// Caller's Box record on a slight diagonal is still deferred there. Any
+  /// other record that says it does not progress is counted here, before it
+  /// is parsed, where it used to be refused (for its progression, or first
+  /// for its form if it is not a contra dance); that includes one naming a
+  /// move this compiler defers, which building the move would not bring into
+  /// scope.
+  noProgression,
 
   /// The adapter left at least one figure as free text, or structured one
   /// with less than the line said.
@@ -178,7 +202,9 @@ class DanceRun {
 
   /// Whether this dance is inside the set the compiler is currently *aiming*
   /// at: it parsed with no figure left as free text, and nothing in it is
-  /// deferred for later implementation. *(User-ruled scope.)*
+  /// deferred for later implementation. *(User-ruled scope.)* A dance whose
+  /// record says it does not progress is outside it too
+  /// ([DanceOutcome.noProgression]; user-ruled 2026-12-22).
   ///
   /// This is the honest denominator for a "how are we doing" number. It is not
   /// the honest denominator for "how much of the corpus can we read", which is
@@ -191,6 +217,7 @@ class DanceRun {
   /// the rate below is a floor, never a flattered number.
   bool get inScope =>
       !blockedByDeferral &&
+      outcome != DanceOutcome.noProgression &&
       outcome != DanceOutcome.unstructured &&
       outcome != DanceOutcome.empty &&
       outcome != DanceOutcome.adapterFailed;
@@ -226,11 +253,16 @@ class CorpusReport {
   double get compileRate => attempted == 0 ? 0.0 : compiled / attempted;
 
   /// Dances in the set this compiler is currently aiming at: parsed, no free
-  /// text, nothing deferred. See [DanceRun.inScope].
+  /// text, nothing deferred, and no record saying the dance does not
+  /// progress. See [DanceRun.inScope].
   int get inScope => runs.where((run) => run.inScope).length;
 
   /// Dances excluded from [inScope] because something in them is deferred.
   int get deferred => runs.where((run) => run.blockedByDeferral).length;
+
+  /// Dances excluded from [inScope] because their record says they do not
+  /// progress ([DanceOutcome.noProgression]).
+  int get notProgressing => count(DanceOutcome.noProgression);
 
   /// The headline rate: compiles as a fraction of the dances this compiler is
   /// currently *trying* to handle. *(User-ruled scope.)*
@@ -660,6 +692,17 @@ DanceRun _runDance(
           '"slight" only as a note on a full diagonal where',
       stoppedAt: slightDiagonal,
       deferred: true,
+    );
+  }
+
+  if (dance.progression == core.Progression.none) {
+    // After every stop above, so each still says what it said of such a
+    // record, and before the record is parsed, where it used to be refused:
+    // see [DanceOutcome.noProgression].
+    return finish(
+      DanceOutcome.noProgression,
+      detail:
+          'the record says the dance does not progress, so it is not checked',
     );
   }
 
