@@ -16359,6 +16359,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceCheckFreeTextBody => '自由記述のフィギュアがあり、チェックでは読み取れません。';
 
   @override
+  String get danceCheckFreeTextFigureBody =>
+      'このフィギュアは全部または一部が自由記述のため、チェックでは読み取れません：';
+
+  @override
   String get danceCheckNoFiguresBody => 'このダンスにはチェックするフィギュアがありません。';
 
   @override

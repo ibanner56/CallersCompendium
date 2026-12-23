@@ -17054,6 +17054,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'En figur er skrevet som fritekst, som tjekket ikke kan læse.';
 
   @override
+  String get danceCheckFreeTextFigureBody =>
+      'Denne figur er helt eller delvist fritekst, som tjekket ikke kan læse:';
+
+  @override
   String get danceCheckNoFiguresBody =>
       'Denne dans har ingen figurer at tjekke.';
 
