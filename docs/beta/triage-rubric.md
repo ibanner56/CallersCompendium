@@ -6,7 +6,7 @@ betas alike, is sorted, labeled, and tracked so nothing gets lost and reporters
 can see where their reports stand.
 
 Every label named here comes from the project's single source of truth,
-[`.github/labels.yml`](../../.github/labels.yml) — the 49-label triage taxonomy, plus the
+[`.github/labels.yml`](../../.github/labels.yml) — the triage taxonomy, plus the
 `review: claude` label (which asks Claude to review a PR, or to propose an issue's
 triage) and the four `claude: *` review-status labels (set by
 `claude-review-status.yml`, never by hand), none of which is a triage label. Use labels
@@ -65,11 +65,13 @@ Apply one **type** label so reports route to the right mindset:
   sources.
 - `type: docs` — documentation, help text, or in-app guidance.
 - `type: question` — a question or request for clarification.
+- `type: chore` — upkeep a caller would not notice: tests, refactors, dependency
+  upgrades.
 
 ## Area: which part of the app?
 
 Apply one or more **area** labels so reports reach the right part of the codebase.
-These mirror the parts of the app testers use:
+All but the last mirror the parts of the app testers use:
 
 - `area: collection` — the dance collection / library.
 - `area: programs` — building and managing programs.
@@ -86,6 +88,7 @@ These mirror the parts of the app testers use:
 - `area: docs` — documentation and help content.
 - `area: sync` — Device Sync (pairing, merge, sync settings) and the Athenaeum
   sync server.
+- `area: ci` — CI workflows, repository checks, and developer tooling.
 
 Multiple areas are fine — a search-in-Perform-mode problem might get both
 `area: perform` and `area: search`.

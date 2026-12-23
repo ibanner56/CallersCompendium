@@ -44,6 +44,9 @@
 - name: "type: question"
   color: "7BAEF7"
   description: "A question or request for clarification"
+- name: "type: chore"
+  color: "0A4A94"
+  description: "Upkeep a caller would not notice: tests, refactors, dependency upgrades"
 
 # --- severity: how bad the impact is (red/orange, hotter = worse) ------------
 - name: "severity: critical"
@@ -99,6 +102,9 @@
 - name: "area: sync"
   color: "1A7F37"
   description: "Device Sync and the Athenaeum sync server"
+- name: "area: ci"
+  color: "116329"
+  description: "CI workflows, repository checks, and developer tooling"
 
 # --- status: where the issue is in its lifecycle (purple) --------------------
 - name: "status: triage"

@@ -180,11 +180,11 @@ def test_a_proposal_changes_nothing_but_adds_a_comment() -> None:
 
 
 def test_apply_does_what_the_proposal_shows() -> None:
-    gh = issue_with("dependencies", "area: ci")
+    gh = issue_with("dependencies", "area: unlisted")
     run(gh, None, result())
     run(gh, gh.say(OWNER, "/triage apply"))
     # `dependencies` and a label labels.yml does not define are not triage's.
-    assert gh.labels() == {"type: bug", "status: confirmed", "dependencies", "area: ci"}, gh.labels()
+    assert gh.labels() == {"type: bug", "status: confirmed", "dependencies", "area: unlisted"}, gh.labels()
     assert gh.issue["title"] == "[Bug]: New"
     assert "\nFound it in `a.dart:1`.\n" in gh.comments[-1]["body"]
     assert len(gh.comments) == 1, "the exchange was left behind"
