@@ -39,7 +39,8 @@ String retirementNoticeMessage(
       : l10n.retirementNoticeUpcoming(kAppName, version, date);
 }
 
-/// Opens the store listing on a store copy (the store is where it updates);
+/// Opens the store page on a store copy, where it updates (TestFlight for an iOS
+/// beta);
 /// otherwise the newer release found by this session's check, or the release
 /// list when none was found (a check may not have run, or the user's channel
 /// may have nothing newer than a retired beta).

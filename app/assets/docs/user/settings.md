@@ -941,7 +941,7 @@ What Updates offers depends on how you installed the app:
 - **From an app store** (iOS, or Android through Google Play): the store
   updates the app. Updates says so and has no **Check for updates** or **Beta
   channel**. **Check automatically** still looks for an end-of-support date,
-  and **Get update** opens the store.
+  and **Get update** opens the store, or TestFlight for an iPhone or iPad beta.
 - **A portable copy** (the Windows .zip or the Linux .tar.gz): the app tells you
   to download the new archive from the release and unpack it yourself.
 - **Everything else** (the Windows installer, the Linux AppImage, macOS, and the

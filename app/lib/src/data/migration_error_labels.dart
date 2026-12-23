@@ -40,8 +40,8 @@ enum BelowFloorRoute {
   /// copy to update on a computer instead (`recovery_copy.dart`).
   android,
 
-  /// iPhone and iPad: the app comes only from TestFlight, and the release page
-  /// has no iOS download, so the screen points to TestFlight's earlier builds,
+  /// iPhone and iPad: the App Store offers no earlier version, and the release
+  /// page has no iOS download, so the screen points to TestFlight's earlier builds,
   /// and offers the same copy as Android for when the bridge is not listed.
   ios,
 }

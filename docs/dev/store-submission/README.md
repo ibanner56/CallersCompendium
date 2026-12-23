@@ -16,7 +16,7 @@ If you just want the release *mechanics* (tagging, CI, signing), that lives in
 
 | Document | What it's for |
 |----------|---------------|
-| [`app-store.md`](app-store.md) | Apple: Developer Program, App Store Connect, TestFlight **external (open) beta**, and the path to a public App Store release. |
+| [`app-store.md`](app-store.md) | Apple: Developer Program, App Store Connect, TestFlight **external (open) beta**, and the public App Store release. |
 | [`google-play.md`](google-play.md) | Google Play: Play Console account, identity verification, the **closed → open testing** gate, Data safety, content rating, and production. |
 | [`listing-copy.md`](listing-copy.md) | Ready-to-paste **store listing text** for both stores, plus the exact answers to the App Privacy / Data safety / content-rating forms and the reviewer notes. |
 | [`privacy-policy.md`](privacy-policy.md) | A drafted **privacy policy** to publish and link — both stores require a working privacy-policy URL. |
@@ -44,6 +44,8 @@ targets:
   **Beta App Review** and the **public join link** is up at
   <https://testflight.apple.com/join/REgW311w> — see
   [`app-store.md`](app-store.md#4-open-beta--testflight-external-testing--done).
+  **The public App Store listing is live** as of 1.0.0 (2026-12-22):
+  <https://apps.apple.com/app/callers-compendium/id6792240018>.
 - **Android** — CI builds a **signed universal APK** for sideloading and, for
   Google Play, a **signed `.aab` (Android App Bundle)** on every `v*` tag, which
   it uploads to Play once the Play service-account secret is set (see the Play
@@ -181,7 +183,7 @@ flowchart TD
     B3 --> B4[TestFlight internal - already live]
     B4 --> B5[Create external group + Beta App Review - done]
     B5 --> B6[Enable public link = OPEN BETA - live]
-    B6 --> B7[Later: submit for full App Review -> public App Store]
+    B6 --> B7[Full App Review -> public App Store - live]
 
     C --> C1[Create + verify Play Console account - done]
     C1 --> C2[Build signed .aab - CI does this]

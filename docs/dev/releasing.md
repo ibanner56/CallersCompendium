@@ -1998,7 +1998,7 @@ downloaded APK. Verify the download against `SHA256SUMS` as with every artifact.
 iOS has **no sideload/unsigned path** — Apple is the only distribution channel.
 So unlike the desktop legs (which have an unsigned fallback) the iOS leg is either
 a **fully signed App Store build uploaded to TestFlight**, or — when the Apple
-secrets are absent — a **clean no-op**. The first target is **TestFlight**
+secrets are absent — a **clean no-op**. CI's target is **TestFlight**
 (internal testers, no App Review wait), **not** public App Store submission. iOS
 is store-delivered (ADR-002 §6), so its `.ipa` is **never** a GitHub Release asset
 and never appears in `SHA256SUMS` / the channel manifest / the SLSA subject glob;
@@ -2069,7 +2069,10 @@ run therefore never uploads to TestFlight. An existing-tag recovery skips the
 entire iOS leg so it cannot duplicate an upload that succeeded before another
 platform failed. The upload makes the build available to **internal** TestFlight
 testers automatically; it does **not** submit to Beta App Review or the public
-App Store.
+App Store. A version reaches the
+[App Store listing](https://apps.apple.com/app/callers-compendium/id6792240018)
+only when the maintainer submits its build for App Review and releases it in App
+Store Connect.
 
 > **Note.** The full sign + upload path only fully exercises on a tag (or a
 > `workflow_dispatch` for build/sign validation). A PR's own CI does **not** run

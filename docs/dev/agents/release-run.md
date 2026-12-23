@@ -852,7 +852,8 @@ Authorized separately; `gh release edit <tag> --draft=false`.
 - Do not announce the release, open other follow-up pull requests, or start
   another release.
 - The maintainer usually follows up by asking for store notes (Google Play
-  "What's new" and TestFlight "What to Test"); their message carries the format
+  "What's new", TestFlight "What to Test" and, for a stable, App Store "What's
+  New"); their message carries the format
   and the baseline. The baseline is a tag; map it to its bare `## [X.Y.Z]`
   heading and cover the sections after it, through this release. If no baseline
   is given, ask.
@@ -861,7 +862,8 @@ Authorized separately; `gh release edit <tag> --draft=false`.
   in this brief that was wrong or that you had to work around, so the next
   revision can fix it. Name each item of
   [release-checklist.md](../release-checklist.md) §10 that this release
-  triggers and that you did not do: the previous line retiring when a minor's
+  triggers and that you did not do: a stable's App Store submission, which is the
+  maintainer's, the previous line retiring when a minor's
   first stable ships, `main` realigning its schema after a re-soak raised it, a
   line's `claude-code-review.yml` drifting from `main`'s, open pull requests
   that now amend a shipped version. Then move your checkout off the merged

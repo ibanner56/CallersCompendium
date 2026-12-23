@@ -1,0 +1,9 @@
+{
+  "id": "app-store-listing-link",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Caller's Compendium is on the App Store for iPhone and iPad. If your version reaches its end of support, Get update now opens the App Store page, or TestFlight if you're on a beta."
+    ]
+  }
+}
