@@ -244,11 +244,12 @@ class FigureRenderer {
   /// CallersBox-origin ender not present in ContraDB — which uses CallersBox's
   /// own "bend the line" phrasing (see `docs/research/callersbox.md`), the
   /// `face` ender (taxonomy v41, #2911), "and turn to face" plus whom in
-  /// [dialect]'s words, and a
+  /// [dialect]'s words, the `rightHandHighRole2` ender (taxonomy v42), which
+  /// puts who raises the hand before ContraDB's words, and a
   /// Rory O'More's `twoPlaces` (taxonomy v40), which ContraDB does not have.
   /// The modifier phrases are fixed structural vocabulary, so they are
-  /// dialect-independent, except `twoPlaces` and a `face` ender's dancer,
-  /// which name dancers in
+  /// dialect-independent, except `twoPlaces`, a `face` ender's dancer and
+  /// `rightHandHighRole2`, which name dancers in
   /// [dialect]'s words; the rest of the dialect-aware part is the [_render]
   /// base, which already maps roles and move names under [dialect].
   String renderSummary(
@@ -3549,7 +3550,7 @@ class FigureRenderer {
         _humanize(value.toString());
   }
 
-  /// The words of a square token that names a role ("head larks" or
+  /// The words of a token in [squareRoleSelectorWords], one that names a role ("head larks" or
   /// "lark's place" with larks and robins; ADR-007 §5.5), with the dialect's
   /// role terms, or null
   /// for any other token. Under the canonical dialect the role token stays.

@@ -83,7 +83,8 @@ searchKeywords: []         # other names a search finds it by
   a swing's partner, an allemande's corner). Its templates are contra-style.
   A selector that names a role (`headRole1s`, `rightHandRole2`) shows the
   dialect's role term (`squareRoleSelectorWords`, which also holds contra's
-  `prevRole1s` … `nextRole2s`, v40). `squareCallPrograms`
+  `prevRole1s` … `nextRole2s`, v40, and `rightHandHighRole2`, v42, and
+  English's `endRole1s` … `middleRole2s`). `squareCallPrograms`
   records which calls CALLERLAB also lists, for a glossary label (ADR-007
   §5.2) that nothing shows yet.
 - **Aliases** are entries that resolve to a canonical move with pinned params

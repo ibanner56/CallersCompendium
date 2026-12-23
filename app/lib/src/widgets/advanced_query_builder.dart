@@ -1277,8 +1277,8 @@ class _ParamDropdown extends StatelessWidget {
   final String paramKey;
 
   /// The parameter's spec. Needed to label its values the way the dance editor
-  /// labels them: dancer kinds route through the dialect, everything else is
-  /// humanized.
+  /// labels them: dancer kinds, and a value that names a role, route through
+  /// the dialect; everything else is humanized.
   final ParamSpec spec;
 
   /// The values [advancedFigureParamChoices] lists: the parameter's DOMAIN as

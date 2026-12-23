@@ -25,8 +25,18 @@ void main() {
     });
   }
 
+  // A role term may be the same in singular and plural (`Dialect.validate`).
+  final sameInPlural = Dialect(
+    name: 'Goats/Sheep',
+    roles: const {
+      'role1': RoleTerm('goat'),
+      'role2': RoleTerm('sheep', plural: 'sheep'),
+    },
+  );
+
   group('display', () {
     for (final (dialect, term) in [
+      (sameInPlural, 'sheep'),
       (Dialect.canonical, 'role2'),
       (Dialect.larksRobins, 'robin'),
       (Dialect.leadsFollows, 'follow'),
