@@ -292,6 +292,7 @@ section { padding: 84px 0; }
 .dl-loading, .dl-error { color: var(--ink-faint); }
 .dl-error a { font-weight: 700; }
 .ios-note { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; }
+.ios-note + .ios-note { margin-top: 18px; }
 .ios-note h3 { margin: 0; }
 .ios-note p { flex: 1 1 420px; }
 
