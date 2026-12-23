@@ -2142,7 +2142,7 @@ lives without stating what it must be leaves that ruling resting on a value a
 conforming server is free to hardcode.
 
 **Content types.** Every request and response body in §5.2 is JSON except a blob
-body, which is opaque octets. A client MUST send `application/json` on a JSON
+body, which is sent as octets and hashed as sent. A client MUST send `application/json` on a JSON
 request body and `application/octet-stream` on a blob `PUT`. A server MUST
 accept a `Content-Type` carrying parameters — `application/json; charset=utf-8`
 is the same media type — and MUST NOT reject on the parameter. A server MAY
@@ -2471,7 +2471,7 @@ malformed hash, and one that serves only the batch read answers `405`.
 | `409` | Conflict: a stale epoch on a manifest `PUT`, or a `POST /v1/store` against an `id_key` that already has one. |
 | `413` | Payload exceeds a cap. A `POST /v1/blobs/batch` naming more than 200 hashes is `413`; a *response* reaching its byte cap is not an error, and lists the rest as not sent (§5.2). A `PUT /v1/blobs/batch` carrying more than 50 blobs, or a blob over the blob cap, is `413`. |
 | `415` | Body media type is not the one the endpoint expects (optional; see §5.1). |
-| `422` | Payload rejected by the allow-list. In a `PUT /v1/blobs/batch` this and every other refusal of one blob is a result inside a `200` (§5.2). |
+| `422` | Payload is not a whole record, or was rejected by the allow-list (§7.2). In a `PUT /v1/blobs/batch` this and every other refusal of one blob is a result inside a `200` (§5.2). |
 | `429` | Rate limited. `Retry-After` set. Also a client holding its share of large-body requests in flight (§5.4). |
 | `503` | The server is handling as many large-body requests as it allows at once (§5.4). `Retry-After` set; transient. |
 | `507` | Store quota exhausted, or the server's storage below its free-space floor (§5.4). |
@@ -5880,32 +5880,47 @@ drifts and is worse than useless.
 This is a second line of defence. The client serialiser is the control, and
 neither is sufficient alone.
 
-**Record-like envelope detection.** A JSON object whose top-level keys include
-`kind`, `id`, and `body` is a record-envelope candidate even when `v` or
-another required envelope key is absent. The server MUST reject (`422`) that
-candidate as an invalid record envelope rather than treating it as opaque.
-Unknown or duplicate envelope keys and malformed candidate content are likewise
-rejected before any blob is stored. This minimum-shape rule does not require
-the server to parse arbitrary non-record JSON or binary opaque blobs.
+**Only whole records are stored (amended 2026-12-23).** The server MUST reject
+(`422`), on both upload routes, any blob that is not one whole record. A record
+is a JSON object with exactly the envelope keys of §4.3, where:
+
+- `v` is an integer of 1 or more, `kind` is one the server knows, and `id` is
+  non-empty text;
+- `updatedAt` and `existenceAt`, and `deletedAt` unless null, are UTC times to
+  the second;
+- `body` is an object whose `id` is the envelope's or, for a setting, one with
+  a `value`;
+- every value in `body` is null or of the JSON type its path is declared with
+  in the wire mapping (`SyncWireType` in `wire_mapping.dart`).
+
+Before this, a blob that did not look like a record was stored unread, so a
+store could hold any file. The maintainer asked for the change to keep unlawful
+or malicious content off the server. What it does not do is judge text: a free
+text field still holds whatever its author typed, encoded data included, up to
+the blob cap (§5.4). Nor are types checked inside a dance's `figures`,
+`formation.fields` or a setting's `value`, whose shape the mapping does not
+describe. A blob stored before the server enforced this is still served and is
+collected under §7.3 like any other.
 
 **Deployment ordering.** Because that allow-list is generated from the client's
 registry and lives on the server, **the server MUST be deployed before any
 client emits a new `shareable` field, settings key or key prefix, or a new
-record kind** (§6.15, "Server"). Adding any of them does not bump `v` (§4.1 bumps only for a canonicalisation change), so nothing in the
+record kind, or writes an existing field as another JSON type** (§6.15,
+"Server"). Adding any of them does not bump `v` (§4.1 bumps only for a canonicalisation change), so nothing in the
 wire format signals the difference: a client shipping ahead of the server gets
 `422` on every affected blob, and `422` MUST be surfaced to the user and MUST
 NOT be retried (§5.3). This ordering constraint is load-bearing for every
 future vocabulary change and is the one part of the design a client-side
 revision cannot absorb on its own.
 
-**Unknown envelope `v`.** The server MUST apply the key check regardless of the
-value of `v`, and MUST NOT reject a blob solely because `v` is unknown to it —
+**Unknown envelope `v`.** The server MUST apply the checks above regardless of
+the value of `v`, and MUST NOT reject a blob solely because `v` is unknown to it —
 `v` is for the client, which refuses an unknown value rather than guessing
 (§4.3). Rejecting it server-side would force a server-first rollout for every
 wire bump, including bumps that do not touch the key vocabulary. A future `v`
-that changes body *structure* enough that the key check no longer applies is
-the exception, and MUST be deployed server-first for the same reason a new
-field is.
+that changes the envelope or body *structure* enough that those checks no longer
+apply is the exception, and MUST be deployed server-first for the same reason a
+new field is.
 
 **Manifests are the exception, and a manifest change is always server-first.**
 The blob tolerance above MUST NOT be extended to manifests. The server MUST
@@ -7393,10 +7408,18 @@ then costs what a single `GET` does; skip the per-store row; trim instead of
 refusing); a batch for a store that does not resolve costs only its request
 token (mutation: charge before the lookup).
 
+**Server, only whole records.** A blob that is not JSON, is JSON but not a
+record, lacks any envelope key, or carries a mistyped envelope or body value is
+`422` and is not stored, on both upload routes; the same record without the
+fault is `201`, at a known and at an unknown `v` (mutations: return early for a
+blob without `kind`, `id` and `body`; skip the type check; run it only for a
+known `v`). Every wire path admits the JSON type the codec writes there and
+refuses the others (mutation: declare a number field as text).
+
 **Server, `PUT /v1/blobs/batch`.** Each blob is answered in request order with
 the status its own `PUT` would get — `201`, `200` for a held hash, `422` for the
 allow-list and `400` for a body that does not hash to its frame (mutations:
-skip the hash check, or the allow-list — the batch then stores what a single
+skip the hash check, or the record check of §7.2 — the batch then stores what a single
 `PUT` refuses), and a held hash whose file was lost is written back. Once a new
 blob would pass the quota, it and every later new blob is `507` and the earlier
 ones are stored and charged (mutations: let a later, smaller blob in; stop

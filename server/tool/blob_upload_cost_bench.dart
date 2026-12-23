@@ -84,7 +84,7 @@ Future<void> main(List<String> arguments) async {
       for (var round = 0; round < 20; round++) {
         final body = BytesBuilder(copy: false);
         for (var i = 0; i < size; i++) {
-          final blob = utf8.encode('{"round":$round,"size":$size,"i":$i}');
+          final blob = _benchRecord('$round-$size-$i');
           body
             ..add(
               encodeSyncBlobBatchFrameHead(
@@ -187,3 +187,16 @@ List<BenchBlob> _readCorpus(String path) => [
       in (jsonDecode(File(path).readAsStringSync()) as Map)['records'] as List)
     BenchBlob(base64.decode((record as Map)['blob'] as String)),
 ];
+
+/// A small record blob distinct for each [id]: the server refuses an upload
+/// that is not a whole Device Sync record.
+Uint8List _benchRecord(String id) => encodeSyncRecordBlobUtf8(
+  SyncRecordBlob(
+    kind: SyncRecordKind.tag,
+    id: id,
+    updatedAt: DateTime.utc(2026, 9, 3),
+    deletedAt: null,
+    existenceAt: DateTime.utc(2026, 9, 3),
+    body: {'id': id, 'name': id, 'color': null},
+  ),
+);

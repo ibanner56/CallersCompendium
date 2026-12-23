@@ -3232,7 +3232,7 @@ buys nothing and creates one more way for a conforming client to be turned away.
 | `409` | **Epoch mismatch** on a manifest `PUT`, *or* `POST /v1/store` against an ID that already has one. The first is always a fresh-attach trigger; the second is one only on the replacement path (§6.3 step 1), where the store can only be this device's own sync ID recreated — from pairing it is reported, never joined. |
 | `413` | Payload exceeds a cap. |
 | `415` | Unsupported `Content-Type` (optional; see below). |
-| `422` | **Payload rejected by the allow-list** — a key not classified `shareable` for that kind was present. |
+| `422` | **Payload rejected by the allow-list** — a key not classified `shareable` for that kind was present — or, since 2026-12-23, not a whole, correctly typed record (sync-spec §7.2). |
 | `429` | Rate limited — or, since 2026-11-11, a client holding its share of large-body requests in flight (sync-spec §5.4). `Retry-After` set. |
 | `503` | Since 2026-11-11, the server is handling as many large-body requests as it allows at once (sync-spec §5.4). `Retry-After` set; transient. |
 | `507` | Store quota exhausted — or, since 2026-11-11, the server's free-space floor (sync-spec §5.4). |
@@ -4423,7 +4423,9 @@ On `PUT /v1/blobs/{hash}` the server:
 5. parses as JSON with a depth cap (a server-side bound — the codec's
    `kMaxContainerDepth` (2) guards structural figure nesting, not parse depth);
 6. **validates every key against a per-kind allow-list, rejecting anything not
-   on it** with `422`.
+   on it** with `422`. Since 2026-12-23 the same step refuses anything that is
+   not a whole record, or that holds a value of the wrong JSON type (sync-spec
+   §7.2).
 
 `PUT /v1/blobs/batch` applies steps 4–6 to each blob once the whole batch has
 been read within its caps, and answers each blob with the status these steps

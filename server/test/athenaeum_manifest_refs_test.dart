@@ -9,6 +9,8 @@ import 'package:shelf/shelf.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
+import 'support/test_record.dart';
+
 /// Guards for #1910: garbage collection reads blob reachability from the
 /// `manifest_refs` index written at manifest `PUT`, not from manifest bodies.
 ///
@@ -87,7 +89,7 @@ void main() {
   }
 
   Future<String> uploadBlob(int seed, {String sync = syncId}) async {
-    final bytes = Uint8List.fromList(List<int>.generate(97, (i) => i ^ seed));
+    final bytes = testRecord('$seed');
     final hash = sha256.convert(bytes).toString();
     final response = await send(
       'PUT',

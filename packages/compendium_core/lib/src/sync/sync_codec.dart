@@ -717,6 +717,17 @@ void _validateBlobBody(
   }
 }
 
+/// Whether [value] is a timestamp as an envelope carries one: text naming a UTC
+/// time to the second. The server checks a blob's envelope with it.
+bool isSyncWireTimestamp(Object? value) {
+  try {
+    _parseTimestamp(value, 'timestamp');
+    return true;
+  } on FormatException {
+    return false;
+  }
+}
+
 DateTime _parseTimestamp(Object? value, String field) {
   if (value is! String || !value.endsWith('Z')) {
     throw FormatException('$field must be a UTC timestamp');
