@@ -220,9 +220,8 @@ void main() {
       tester,
     ) async {
       final repos = openTestRepositories();
-      await repos.venues.upsert(Venue(id: 'v1', name: 'Grange Hall'));
-      await repos.venues.delete('v1');
-      await repos.programs.create(program(venueId: 'v1'));
+      // Sync can deliver a program before the venue it links (#2076).
+      await repos.programs.writeFromSync(program(venueId: 'v1'));
 
       await pump(
         tester,
