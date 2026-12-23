@@ -49,7 +49,7 @@ device at any time with one backup file; see
 
 Caller's Compendium is available for Linux, macOS, Windows and Android from the
 project's Releases page, for Android through a Google Play closed test, and for
-iPhone and iPad through an open TestFlight beta. The
+iPhone and iPad from the App Store. The
 [Installation guide](./installation.md) explains which download to choose, what
 to do about a security prompt the first time you open the app, and how to keep
 the app up to date.

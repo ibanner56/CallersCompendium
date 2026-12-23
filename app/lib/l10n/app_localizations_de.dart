@@ -645,7 +645,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String userFigureSwitchConfirmKeepsWording(String name) {
-    return 'Jede Verwendung einer Tänzergruppe, die $name nicht hat, behält stattdessen ihren Wortlaut.';
+    return 'Jede Verwendung einer Gruppe von Tanzenden, die $name nicht hat, behält stattdessen ihren Wortlaut.';
   }
 
   @override
@@ -6036,7 +6036,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get danceProvenanceSourceManual => 'Manuelle Eingabe';
+  String get danceProvenanceSourceManual => 'manuelle Eingabe';
+
+  @override
+  String get danceProvenanceFromManual => 'manueller Eingabe';
+
+  @override
+  String get danceProvenanceViaPublishedCollection =>
+      'eine veröffentlichte Sammlung';
 
   @override
   String get danceProvenanceSourceJson => 'JSON-Import';
@@ -6540,6 +6547,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get programsVenueLinkedHintNoName =>
+      'Auch mit einem gespeicherten Veranstaltungsort verknüpft. Aktiviere wiederverwendbare Veranstaltungsorte in den Einstellungen, um ihn anzuzeigen oder zu ändern.';
+
+  @override
   String get programsVenueLinkedHintFallbackName =>
       'einem gespeicherten Veranstaltungsort';
 
@@ -6561,7 +6572,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get programsCallerHint => 'Haupt-Caller für die Veranstaltung';
 
   @override
-  String get programsDancerLevelLabel => 'Tänzerniveau';
+  String get programsDancerLevelLabel => 'Niveau der Tanzenden';
 
   @override
   String get programsDancerLevelHint => 'z. B. Alle willkommen, Erfahren';
@@ -6573,14 +6584,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get programsPayLabel => 'Gage';
 
   @override
-  String get programsPayHint => 'z. B. 250.00';
+  String get programsPayHint => 'z. B. 250,00';
 
   @override
   String get programsPayCurrencyLabel => 'Währung';
 
   @override
   String get programsPayInvalid =>
-      'Gib einen Betrag wie 250 oder 250.50 in dieser Währung ein.';
+      'Gib einen Betrag wie 250 oder 250,50 in dieser Währung ein.';
 
   @override
   String get programsAutoSavePausedNoTitle =>
@@ -7101,12 +7112,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String programsMatrixSemanticLabel(int danceCount, int moveCount) {
     String _temp0 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount Tänze',
+      one: '1 Tanz',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
       moveCount,
       locale: localeName,
       other: '$moveCount Bewegungen',
       one: '1 Bewegung',
     );
-    return 'Programmiermatrix: $danceCount Tänze mal $_temp0';
+    return 'Programmiermatrix: $_temp0 mal $_temp1';
   }
 
   @override
@@ -10457,7 +10474,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get danceEditorMixerSubtitle =>
-      'Tänzer wechseln bei jedem Durchgang den Partner';
+      'Tanzende wechseln bei jedem Durchgang den Partner';
 
   @override
   String danceDetailSquareField(String field, String value) {
@@ -12833,7 +12850,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dialectEditorSectionMoveSubs => 'Bewegungsersetzungen';
 
   @override
-  String get dialectEditorSectionDancerSubs => 'Tänzerersetzungen';
+  String get dialectEditorSectionDancerSubs => 'Ersetzungen für Tanzende';
 
   @override
   String get dialectEditorSectionDiscouraged => 'Unerwünschte Begriffe';
@@ -12868,7 +12885,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dialectEditorDancerSubHint => 'Ersetzung';
 
   @override
-  String get dialectEditorAddDancerTerm => 'Tänzerbegriff hinzufügen…';
+  String get dialectEditorAddDancerTerm => 'Begriff für Tanzende hinzufügen…';
 
   @override
   String get dialectEditorDiscouragedHelp =>
@@ -13263,7 +13280,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get publishedCollectionsTitle => 'Veröffentlichte Sammlungen';
 
   @override
-  String get importSourceLabelPublishedCollection => 'Veröffentlichte Sammlung';
+  String get importSourceLabelPublishedCollection =>
+      'einer veröffentlichten Sammlung';
 
   @override
   String get publishedCollectionsDescription =>
@@ -13934,13 +13952,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get compoundParamKindDancers => 'Tänzer';
+  String get compoundParamKindDancers => 'Tanzende';
 
   @override
-  String get compoundParamKindDancerList => 'Tänzerliste';
+  String get compoundParamKindDancerList => 'Liste von Tanzenden';
 
   @override
-  String get compoundParamKindDancerPair => 'Tänzerpaar';
+  String get compoundParamKindDancerPair => 'Paar von Tanzenden';
 
   @override
   String get compoundParamKindHand => 'Hand';
@@ -15031,7 +15049,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get figureParamSearchDancersHint => 'Tänzer suchen';
+  String get figureParamSearchDancersHint => 'Tanzende suchen';
 
   @override
   String get exportAddToCalendar => 'Zum Kalender hinzufügen (.ics)';
@@ -15387,7 +15405,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get csvColumnBand => 'Band';
 
   @override
-  String get csvColumnDancerLevel => 'Tänzerniveau';
+  String get csvColumnDancerLevel => 'Niveau der Tanzenden';
 
   @override
   String get csvColumnPayAmount => 'Gage';
@@ -17194,6 +17212,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get danceCheckFreeTextBody =>
       'Eine Figur ist als Freitext geschrieben, den die Prüfung nicht lesen kann.';
+
+  @override
+  String get danceCheckFreeTextFigureBody =>
+      'Diese Figur besteht ganz oder teilweise aus Freitext, den die Prüfung nicht lesen kann:';
 
   @override
   String get danceCheckNoFiguresBody =>

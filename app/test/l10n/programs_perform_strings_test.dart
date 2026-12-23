@@ -51,6 +51,10 @@ void main() {
       l10n.programsMatrixSemanticLabel(2, 1),
       'Programming matrix: 2 dances by 1 move',
     );
+    expect(
+      l10n.programsMatrixSemanticLabel(1, 2),
+      'Programming matrix: 1 dance by 2 moves',
+    );
 
     // Unpluralised matrix "used in" label: stays "dances" even at total == 1
     // (byte-identical to the pre-l10n code — regression guard against the
@@ -221,8 +225,14 @@ void main() {
     expect(enBars('½', 1), '½ bar');
     expect(enBars('1', 2), '1 bar');
     expect(enBars('1½', 3), '1½ bars');
-    expect(fr.danceEditorBarTotal('8', '1½', 3, 1), 'Total : 8 / 1½ mesure');
-    expect(fr.danceEditorBarTotal('8', '32', 64, 32), 'Total : 8 / 32 mesures');
+    expect(
+      fr.danceEditorBarTotal('8', '1½', 3, 1),
+      'Total\u00a0: 8 / 1½ mesure',
+    );
+    expect(
+      fr.danceEditorBarTotal('8', '32', 64, 32),
+      'Total\u00a0: 8 / 32 mesures',
+    );
     expect(en.danceEditorBarTotal('8', '1½', 3, 1), 'Total: 8 / 1½ bars');
   });
 }

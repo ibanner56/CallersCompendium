@@ -31,12 +31,14 @@ import 'dance_json.dart';
 
 /// What became of one dance, from payload to verdict.
 ///
-/// The three failing outcomes before [figureRefused] are all "the compiler
-/// never ran", and they are kept apart because they blame different things:
+/// In [adapterFailed], [empty], [unstructured] and [unsupported] the compiler
+/// never ran, and they are kept apart because they blame different things:
 /// [adapterFailed] blames the payload, [empty] and [unstructured] blame the
 /// source's coverage of the dance, and [unsupported] blames this compiler.
 /// Collapsing them would make a coverage number unreadable — a corpus that is
 /// 30% unstructured and one that is 30% unsupported call for opposite work.
+/// In [noProgression] it never ran either, and that blames nothing: the dance
+/// is left out by decision.
 enum DanceOutcome {
   /// Ran, and landed where the dance claimed it would.
   compiled,
@@ -60,6 +62,28 @@ enum DanceOutcome {
   /// The record could not be read: a move this compiler does not implement, a
   /// progression tier it does not model, a non-contra form.
   unsupported,
+
+  /// The record says the dance does not progress (Caller's Box writes its
+  /// progression as `None`).
+  ///
+  /// Dropped, not checked *(user-ruled 2026-12-22: "just drop a dance that
+  /// doesn't progress")*: what the compiler checks is that a dance ends
+  /// progressed, and this one's record says it does not. That puts it outside
+  /// [DanceRun.inScope] *(user-ruled the same day: of the options put,
+  /// "Change the harness so they are out of scope")*.
+  ///
+  /// Giving it an outcome of its own, not a deferral, is the agent's call:
+  /// nothing about it is waiting to be built. So is where it is counted. A
+  /// record stopped before it is parsed keeps the outcome it had: one with
+  /// no figures is still [empty], one with a figure left as free text or a
+  /// promenade the import could not place is still [unstructured], and a
+  /// Caller's Box record on a slight diagonal is still deferred there. Any
+  /// other record that says it does not progress is counted here, before it
+  /// is parsed, where it used to be refused (for its progression, or first
+  /// for its form if it is not a contra dance); that includes one naming a
+  /// move this compiler defers, which building the move would not bring into
+  /// scope.
+  noProgression,
 
   /// The adapter left at least one figure as free text, or structured one
   /// with less than the line said.
@@ -154,9 +178,12 @@ class DanceRun {
   final int? assumedProgressionAt;
 
   /// The figure the run stopped at, when the reason names one: the refusing
-  /// figure of a [DanceOutcome.figureRefused] run, or the figure a
-  /// [DanceOutcome.unsupported] run could not read or defers. A position in
-  /// [dancedFigures], like [assumedProgressionAt]. Null otherwise, including
+  /// figure of a [DanceOutcome.figureRefused] run, the figure a
+  /// [DanceOutcome.unsupported] run could not read or defers, or the first
+  /// figure that makes a run [DanceOutcome.unstructured]: a free-text one, or
+  /// if there is none ([customFigures] is 0) a Caller's Box promenade with no
+  /// `where`. A position in [dancedFigures], like [assumedProgressionAt]. Null
+  /// otherwise, including
   /// the dance-level refusal (`unperformedProgression`), which names no
   /// figure.
   final int? stoppedAt;
@@ -175,7 +202,9 @@ class DanceRun {
 
   /// Whether this dance is inside the set the compiler is currently *aiming*
   /// at: it parsed with no figure left as free text, and nothing in it is
-  /// deferred for later implementation. *(User-ruled scope.)*
+  /// deferred for later implementation. *(User-ruled scope.)* A dance whose
+  /// record says it does not progress is outside it too
+  /// ([DanceOutcome.noProgression]; user-ruled 2026-12-22).
   ///
   /// This is the honest denominator for a "how are we doing" number. It is not
   /// the honest denominator for "how much of the corpus can we read", which is
@@ -188,6 +217,7 @@ class DanceRun {
   /// the rate below is a floor, never a flattered number.
   bool get inScope =>
       !blockedByDeferral &&
+      outcome != DanceOutcome.noProgression &&
       outcome != DanceOutcome.unstructured &&
       outcome != DanceOutcome.empty &&
       outcome != DanceOutcome.adapterFailed;
@@ -223,11 +253,16 @@ class CorpusReport {
   double get compileRate => attempted == 0 ? 0.0 : compiled / attempted;
 
   /// Dances in the set this compiler is currently aiming at: parsed, no free
-  /// text, nothing deferred. See [DanceRun.inScope].
+  /// text, nothing deferred, and no record saying the dance does not
+  /// progress. See [DanceRun.inScope].
   int get inScope => runs.where((run) => run.inScope).length;
 
   /// Dances excluded from [inScope] because something in them is deferred.
   int get deferred => runs.where((run) => run.blockedByDeferral).length;
+
+  /// Dances excluded from [inScope] because their record says they do not
+  /// progress ([DanceOutcome.noProgression]).
+  int get notProgressing => count(DanceOutcome.noProgression);
 
   /// The headline rate: compiles as a fraction of the dances this compiler is
   /// currently *trying* to handle. *(User-ruled scope.)*
@@ -620,6 +655,7 @@ DanceRun _runDance(
       detail:
           '${quality.customFigures} of ${quality.totalFigures} '
           'figures stayed free text',
+      stoppedAt: _firstFreeText(figures),
     );
   }
 
@@ -635,6 +671,7 @@ DanceRun _runDance(
           'figure ${unreadPromenade + 1} (promenade) imported with no where; '
           'in a Caller\'s Box record that is a whole-set, counter-rotating, '
           'around-a-dancer or mixer promenade the import could not name',
+      stoppedAt: unreadPromenade,
     );
   }
 
@@ -655,6 +692,17 @@ DanceRun _runDance(
           '"slight" only as a note on a full diagonal where',
       stoppedAt: slightDiagonal,
       deferred: true,
+    );
+  }
+
+  if (dance.progression == core.Progression.none) {
+    // After every stop above, so each still says what it said of such a
+    // record, and before the record is parsed, where it used to be refused:
+    // see [DanceOutcome.noProgression].
+    return finish(
+      DanceOutcome.noProgression,
+      detail:
+          'the record says the dance does not progress, so it is not checked',
     );
   }
 
@@ -1180,11 +1228,12 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 
 /// Translates a [core.Dance] into the dance-record shape [parseDance] reads.
 ///
-/// The translation is deliberately thin — four fields, because those are the
-/// four [parseDance] looks at. Its figures are [dancedFigures], so a `sequence`
+/// The translation is deliberately thin: the five fields [parseDance] reads
+/// (title, form, formation, progression and figures). Its figures are
+/// [dancedFigures], so a `sequence`
 /// arrives as its children (and a flagged sequence's flag on its last child).
-/// Beyond that it does seven things the source did not: it may supply the
-/// progression flag (see [assumedProgressionIndex]), it reads a slide
+/// Beyond that it does things the source did not, these among them: it may
+/// supply the progression flag (see [assumedProgressionIndex]), it reads a slide
 /// after a balanced long wave as the Rory O'More it is (see
 /// [_slidesTheWave]), it reads a single-file circle around the major set to
 /// N2 as the promenade along the set it is (see [_promenadesAroundTheSet]),
@@ -1194,7 +1243,9 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// half hey noted "face N2" as three passes stopping at the next neighbours
 /// (see [_heyStopsAtNextNeighbours]), and, on the reading that makes it the
 /// progression, it reads a weave noted with two legs of passes as weaving two
-/// places (see [_twoLegWeaveNote]).
+/// places (see [_twoLegWeaveNote]). It also marks a roll away where the
+/// guiding dancer stays put, which a figure in memory tells by its flag alone
+/// and a record by a marker (see [_staysPutMarker]).
 ///
 /// A single-file promenade around the major set, when the dance has one, is
 /// the progression on every reading, so no retry below moves it (agent's
@@ -1417,6 +1468,7 @@ BridgedDance bridgeCoreDance(
                 ? _aroundTheSetParams(figures[index])
                 : {
                     ..._recordParams(figures[index].params),
+                    ..._staysPutMarker(figures[index]),
                     'eighths': ?_circleEighths(figures[index]),
                     if (figures[index].move == 'star_promenade')
                       ..._starCentre(figures[index]),
@@ -1622,6 +1674,7 @@ Map<String, Object?> _recordParams(Map<String, Object?> params) => {
                   'move': child.move,
                   'params': {
                     ..._recordParams(child.params),
+                    ..._staysPutMarker(child),
                     if (_hallBackwards(child)) 'facing': 'backward',
                     'endFacing': ?_swingNoteFacing(child),
                     'raisedBy': ?_handRaisedBy(child),
@@ -1633,6 +1686,19 @@ Map<String, Object?> _recordParams(Map<String, Object?> params) => {
           ]
         : entry.value,
 };
+
+/// The marker a stay-put roll away carries in a record, for a [figure] that
+/// is one. In a [core.Figure], `halfSashay: false` on a `roll_away` says the
+/// guiding dancer stays put (taxonomy v41, #2736). A record can also hold
+/// that `false` from a build before v41, where it was the plain default, and
+/// [parseDance] tells the two apart by the marker core's figure codec stores
+/// beside a stay put ([core.rollAwayStaysPutMarker]), which a figure in
+/// memory never holds. Without it the parser read every stay-put roll away
+/// the import produced as an ordinary one and danced it as a trade.
+Map<String, Object?> _staysPutMarker(core.Figure figure) =>
+    figure.move == 'roll_away' && figure.params['halfSashay'] == false
+    ? const {core.rollAwayStaysPutMarker: true}
+    : const {};
 
 /// The figure that stands for [figure] when the importer asks what move a line
 /// is: a `modifier`'s main figure, its first child, which the later ones only
@@ -2326,6 +2392,16 @@ int? _promenadeWithNoWhere(List<core.Figure> figures) {
     if (_hasPromenadeWithNoWhere(figures[index])) return index;
   }
   return null;
+}
+
+/// The position in [figures] of the first that is free text or, as
+/// [core.ParseQuality.ofFigures] counts one, contains some; `null` when none
+/// does.
+int? _firstFreeText(List<core.Figure> figures) {
+  final index = figures.indexWhere(
+    (figure) => core.ParseQuality.ofFigures([figure]).customFigures > 0,
+  );
+  return index < 0 ? null : index;
 }
 
 // `compendium_core` has neither a legacy `dir` spelling nor an `unspecified`

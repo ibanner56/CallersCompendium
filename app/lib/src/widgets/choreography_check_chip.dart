@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:compendium_core/compendium_core.dart' show Dance, Dialect;
+import 'package:compendium_core/compendium_core.dart'
+    show Dance, Dialect, ParseQuality;
 import 'package:compendium_rubric/compendium_rubric.dart'
     show
         CannotCheckReason,
@@ -13,6 +14,7 @@ import 'package:compendium_rubric/compendium_rubric.dart'
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../data/canonical_discouraged_terms_scope.dart';
 import '../data/capitalize_figures_scope.dart';
 import '../data/choreography_check.dart';
 import '../data/figure_summary.dart';
@@ -20,6 +22,7 @@ import '../data/user_figures_scope.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_theme_extension.dart';
 import '../theme/app_spacing.dart';
+import 'emphasis_text.dart';
 
 /// Names one of a dance's top-level figures (counted from 0) for the
 /// explanation sheet, or null when there is no such figure.
@@ -28,8 +31,9 @@ typedef FigureDescriber = String? Function(int figure);
 /// Names top-level figure [index] (counted from 0) of [dance] for the
 /// check's sheet, in the words the figure table uses for it (the dialect,
 /// discouraged terms, decimal turns and capitals settings), under its phrase
-/// part (A2), or by its number when the dance has no parts. Null when
-/// [dance] has no such figure.
+/// part (A2), or by its number when the dance has no parts, with its note on a
+/// line below, as the table has it: the note can hold the very words the check
+/// can't read ("around the major set"). Null when [dance] has no such figure.
 String? describeCheckedFigure(
   BuildContext context,
   Dance dance,
@@ -41,18 +45,34 @@ String? describeCheckedFigure(
       .firstOrNull;
   if (section == null) return null;
   final l10n = AppLocalizations.of(context);
+  final renderer = UserFiguresScope.rendererOf(context);
+  final summary = renderFigureSummary(
+    context,
+    renderer,
+    section.figure,
+    dialect,
+  );
   final text = capitalizeFirstLetter(
-    renderFigureSummary(
-      context,
-      UserFiguresScope.rendererOf(context),
-      section.figure,
-      dialect,
-    ),
+    // Free text, a line's own or a part's, may carry bold and underline
+    // marks; the sheet draws none.
+    ParseQuality.ofFigures([section.figure]).customFigures > 0
+        ? emphasisPlainText(substitutedEmphasisSpans(summary, (words) => words))
+        : summary,
     capitalize: CapitalizeFiguresScope.of(context),
   );
-  return section.label.isEmpty
+  final named = section.label.isEmpty
       ? l10n.danceCheckFigureNumbered(index + 1, text)
       : l10n.danceCheckFigureInPart(section.label, text);
+  final canonicalTerms = CanonicalDiscouragedTermsScope.of(context);
+  final note = emphasisPlainText(
+    substitutedEmphasisSpans(
+      section.figure.note?.trim() ?? '',
+      (words) => canonicalTerms
+          ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(words, dialect)
+          : renderer.renderFreeText(words, dialect),
+    ),
+  ).trim();
+  return note.isEmpty ? named : '$named\n$note';
 }
 
 /// Called by [ChoreographyCheckBuilder] with the check's [result], null while
@@ -574,7 +594,12 @@ class ChoreographyCheckSheet extends StatelessWidget {
         say(l10n.danceCheckNoProgressionBody);
         if (canEdit) say(l10n.danceCheckNoProgressionHint);
       case CannotCheckReason.freeText:
-        say(l10n.danceCheckFreeTextBody);
+        if (index != null && describeFigure(index) != null) {
+          say(l10n.danceCheckFreeTextFigureBody);
+          figure(index);
+        } else {
+          say(l10n.danceCheckFreeTextBody);
+        }
       case CannotCheckReason.noFigures:
         say(l10n.danceCheckNoFiguresBody);
       case CannotCheckReason.unreadable:

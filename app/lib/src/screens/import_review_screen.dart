@@ -5930,7 +5930,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
         // #2806); its in-memory source label would misname it, so name the
         // source the file was chosen under instead.
         draft.raw.recordsProvenance
-            ? provenanceSourceLabel(l10n, draft.raw.source)
+            ? provenanceFromLabel(l10n, draft.raw.source)
             : importSourceLabel(l10n, _selected.kind),
       ),
     );

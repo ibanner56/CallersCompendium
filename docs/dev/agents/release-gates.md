@@ -77,7 +77,8 @@ from the tag.
                               uploaded to a store.
 /release-gate store-notes [baseline]
                               Google Play + TestFlight notes since [baseline], e.g.
-                              v0.7.0-beta. Asks for the baseline if omitted.
+                              v0.7.0-beta, plus App Store notes for a stable.
+                              Asks for the baseline if omitted.
 
 Environment approvals (release-signing, release-server, release-publication,
 release-manifest) are always yours to click in GitHub. No gate approves them.
@@ -445,6 +446,11 @@ the stores is the one I named (if I named none, ask me; do not assume the
 previous tag). Map the baseline tag to its bare `## [X.Y.Z]` heading; cover
 only the published app CHANGELOG sections after it, through this release, as
 they are on this release's line. A shared beta/stable section counts once.
+
+For a stable release, include the App Store section; for a beta, leave it out. It
+covers everything since the last version released on the App Store, which betas
+never reach. If the baseline I named is a beta, ask me for that version too.
+
 Format exactly like this:
 
 ````
@@ -454,6 +460,12 @@ I treated `<baseline>` as the baseline, so these cover the changes in `<versions
 
 ```text
 <one paragraph, plain text, under 500 characters>
+```
+
+**App Store — What's New** (stable only)
+
+```text
+<plain text for people using the app, under 4000 characters>
 ```
 
 **App Store Connect / TestFlight — What to Test**

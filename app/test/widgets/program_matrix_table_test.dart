@@ -610,9 +610,7 @@ void main() {
     expect(find.text('Primary'), findsOneWidget);
     expect(find.text('Alternate'), findsNothing);
     expect(
-      find.bySemanticsLabel(
-        RegExp(r'^Programming matrix: 1 dances by 3 moves'),
-      ),
+      find.bySemanticsLabel(RegExp(r'^Programming matrix: 1 dance by 3 moves')),
       findsOneWidget,
     );
   });
@@ -1072,7 +1070,7 @@ void main() {
         );
 
         expect(
-          find.bySemanticsLabel('Programming matrix: 1 dances by 1 move'),
+          find.bySemanticsLabel('Programming matrix: 1 dance by 1 move'),
           findsOneWidget,
         );
       },

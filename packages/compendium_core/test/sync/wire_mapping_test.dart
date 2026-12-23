@@ -673,6 +673,20 @@ void main() {
         'provenance': {'source': 'cb', 'license': 'mine'},
       },
     );
+    expect(
+      overlaySyncBody(
+        SyncRecordKind.setting,
+        const {
+          'value': {'square': 1, 'circleMixer': 2},
+        },
+        const {
+          'value': {'square': 1},
+        },
+      ),
+      {
+        'value': {'square': 1},
+      },
+    );
   });
 
   test('does not treat dotted keys as nested wire paths', () {

@@ -43,8 +43,7 @@ final Map<DanceForm, List<FigureGlossaryEntry>> _entriesByForm = {
 };
 
 /// The Glossary's built-in figures of [form] ([glossaryTaxonomy]), each with
-/// its shipped definition where the form has them
-/// ([shippedFigureDefinitionsFor]).
+/// its form's shipped definition ([shippedFigureDefinitionsFor]).
 List<FigureGlossaryEntry> shippedFigureGlossaryEntriesFor(DanceForm form) =>
     _entriesByForm.putIfAbsent(
       glossaryFormFor(form),

@@ -2,7 +2,7 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../l10n/app_localizations.dart';
-import 'import_error_labels.dart' show provenanceSourceLabel;
+import 'import_error_labels.dart' show provenanceFromLabel;
 
 // What tells apart two existing dances an import offers as targets under the
 // same title (#3119 F26): their credit, figure count and source. Shared by the
@@ -80,7 +80,7 @@ String? importTargetDetails(AppLocalizations l10n, ImportTargetFacts? facts) {
     if (facts.figureCount case final count?)
       l10n.importReviewCandidateFigures(count),
     if (facts.source case final source?)
-      l10n.importReviewMetadataSource(provenanceSourceLabel(l10n, source)),
+      l10n.importReviewMetadataSource(provenanceFromLabel(l10n, source)),
   ];
   return details.isEmpty ? null : details.join(' · ');
 }

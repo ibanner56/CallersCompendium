@@ -216,6 +216,33 @@ void main() {
       );
     });
 
+    testWidgets('a linked venue with no name to show is not named twice', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      // Sync can deliver a program before the venue it links (#2076).
+      await repos.programs.writeFromSync(program(venueId: 'v1'));
+
+      await pump(
+        tester,
+        repos,
+        const ProgramEditorScreen(programId: 'p1'),
+        enrichedVenues: false,
+      );
+      await tester.tap(find.byKey(const ValueKey('program-more-details-tile')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('program-venue-linked-hint')),
+          matching: find.text(
+            'Also linked to a saved venue. Turn on reusable venues in '
+            'Settings to view or change it.',
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('calling history re-renders a venue renamed elsewhere', (
       tester,
     ) async {

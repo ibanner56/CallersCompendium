@@ -1,0 +1,9 @@
+{
+  "id": "french-remove-wording",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "French: buttons and messages about taking something out of a list, a search, a dance or a program now say « Retirer ». « Supprimer » is kept for deleting."
+    ]
+  }
+}

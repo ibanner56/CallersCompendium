@@ -1324,7 +1324,7 @@ class SyncConflictComparison extends StatelessWidget {
           final license = map['license'];
           return [
             l10n.danceProvenanceVia(
-              provenanceSourceLabel(
+              provenanceViaLabel(
                 l10n,
                 ProvenanceSource.values.byName(map['source'] as String),
               ),

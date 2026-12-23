@@ -150,7 +150,7 @@ void main() {
       expect(saved.payCurrency, 'EUR');
     });
 
-    for (final typed in ['250', '250.00']) {
+    for (final typed in ['250', '250.00', '250,00']) {
       testWidgets('after auto-saving pay typed as "$typed", hiding pay keeps '
           'the next auto-save from overwriting pay changed elsewhere', (
         tester,

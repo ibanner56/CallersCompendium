@@ -77,13 +77,18 @@ const List<String> squareSelectors = [
 /// `role1s` itself.
 ///
 /// Not only a square's: contra's `prevRole1s`, `prevRole2s`, `nextRole1s` and
-/// `nextRole2s` (taxonomy v40) are here too, because the renderer reads this
-/// one map for any figure.
+/// `nextRole2s` (taxonomy v40) are here too, and English's `endRole1s`,
+/// `endRole2s`, `middleRole1s` and `middleRole2s` (ECD taxonomy v3), because
+/// the renderer reads this one map for any figure.
 const Map<String, String> squareRoleSelectorWords = {
   'headRole1s': 'head {role1s}',
   'headRole2s': 'head {role2s}',
   'sideRole1s': 'side {role1s}',
   'sideRole2s': 'side {role2s}',
+  'endRole1s': 'end {role1s}',
+  'endRole2s': 'end {role2s}',
+  'middleRole1s': 'middle {role1s}',
+  'middleRole2s': 'middle {role2s}',
   'prevRole1s': 'prev {role1s}',
   'prevRole2s': 'prev {role2s}',
   'nextRole1s': 'next {role1s}',
@@ -112,7 +117,7 @@ String? squareRoleTokenWords(String token, String Function(String) roleTerm) {
 enum CallerlabProgram { mainstream, plus, advanced }
 
 /// The CALLERLAB program of each square move or alias that CALLERLAB lists
-/// (ADR-007 §7.2's closing note), keyed by ID. A traditional call CALLERLAB
+/// (ADR-007 §7.2), keyed by ID. A traditional call CALLERLAB
 /// does not list (a hey, a shoulder round) has no entry. The label is the 2026 program;
 /// it is not versioned by edition.
 const Map<String, CallerlabProgram> squareCallPrograms = {
@@ -127,7 +132,9 @@ const Map<String, CallerlabProgram> squareCallPrograms = {
   '${_p}star': CallerlabProgram.mainstream,
   '${_p}balance': CallerlabProgram.mainstream,
   '${_p}do_si_do': CallerlabProgram.mainstream,
-  '${_p}see_saw': CallerlabProgram.plus,
+  // The alias is a dosido by the left shoulder, which CALLERLAB covers under
+  // Mainstream's Dosado. Plus's See Saw is another action (ADR-007 §7.2).
+  '${_p}see_saw': CallerlabProgram.mainstream,
   '${_p}separate': CallerlabProgram.mainstream,
   '${_p}right_left_through': CallerlabProgram.mainstream,
   '${_p}lead': CallerlabProgram.mainstream,

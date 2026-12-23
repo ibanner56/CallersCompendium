@@ -476,7 +476,10 @@ sealed class Operation {
   /// [progressions] is how many progressions the dance has already performed
   /// when this figure runs. It matters only to the distance-named dancer sets,
   /// which are anchored at the start of the dance rather than to the current
-  /// hands four — see [reachAfter].
+  /// hands four — see [reachAfter]. A figure that hands the set to a delegate
+  /// naming its own distance set, after this method has stepped out for it,
+  /// passes that set's distance here so that the delegate has none left to
+  /// travel ([PassTheOcean]).
   ///
   /// A figure naming a **cross-hands-four** dancer set runs against the
   /// re-banded set rather than the one it was handed; see [_applyReaching].

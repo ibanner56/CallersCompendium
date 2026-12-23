@@ -1,0 +1,14 @@
+{
+  "id": "stay-put-roll-away",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "The dance check no longer reads a roll away set so that one dancer stays put as an ordinary one, in which the two trade places. It says it cannot check that figure yet; before, it could report such a dance as working."
+    ]
+  },
+  "rubric": {
+    "fixed": [
+      "The bridge from a `compendium_core` dance now carries the stay-put marker on a `roll_away` whose `halfSashay` is false, so the parser defers the figure instead of reading the `false` as the pre-v41 default and dancing a trade. Pumpkin Spice Madness (Caller's Box #15045), which compiled that way, is now deferred."
+    ]
+  }
+}

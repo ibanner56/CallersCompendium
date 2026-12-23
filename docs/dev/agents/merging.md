@@ -106,8 +106,9 @@ reasoning below when a gate fails, or when you are checking by hand.
   neither endpoint answers the question alone.
 
 - **The PR closes only the issues you intend** (below).
-- **`main`'s changes since your base do not touch your change**, or you have
-  synced and cleared the gates again on the new head (below). No script checks
+- **The base branch's changes since your base do not touch your change**, or
+  you have synced and cleared the gates again on the new head (below). The base
+  branch is `main`, or the `release/X.Y` line a PR goes into. No script checks
   this one.
 - **State verified from the remote**, not from memory or a stale local checkout.
 
@@ -123,6 +124,16 @@ branch without those changes, and CI saw `main` only as it stood when CI last
 ran, so a touching change on `main` may never have been tested or reviewed
 together with yours.
 
+A PR into a `release/X.Y` line gets the same check against that line, not
+`main` (the maintainer's decision, 2026-12-22, question 2 of the December 2026
+documentation audit's sheet: "Yes, check against the release branch"). For such a
+PR, read "the line" for `main` in the rest of this section and its subsection,
+except inside quotations, and set `line=release/X.Y` in the commands. Applying
+the maintainer's two rulings quoted below, which speak of `main`, to a line as
+well is the authoring session's reading. Never sync a line's PR with `main`:
+`main`'s work reaches a line only by cherry-pick
+([releasing.md → Release lines](../releasing.md#release-lines)).
+
 Right before merging (or enabling auto-merge), list what `main` gained and what
 the PR changes. Run it on the PR's head as pushed, not on a local checkout that
 may differ (`git rev-parse HEAD` must equal the PR's `headRefOid`), and in a
@@ -131,10 +142,11 @@ clone deep enough to hold the branch point: in a shallow clone, run
 letting an empty base turn both lists into something else.
 
 ```sh
-git fetch origin main
-base=$(git merge-base origin/main HEAD) || { echo "no merge base: fetch --unshallow"; exit 1; }
-git diff --name-only --no-renames "$base" origin/main   # main's side
-git diff --name-only --no-renames "$base" HEAD          # your side
+line=main   # or release/X.Y, the branch the PR goes into
+git fetch origin "$line"
+base=$(git merge-base "origin/$line" HEAD) || { echo "no merge base: fetch --unshallow"; exit 1; }
+git diff --name-only --no-renames "$base" "origin/$line"   # the base branch's side
+git diff --name-only --no-renames "$base" HEAD             # your side
 ```
 
 `--no-renames` lists both paths of a renamed file, so a file `main` renamed
@@ -234,13 +246,15 @@ The shared file does not count as a touch when all of these hold:
 - **A trial merge is clean and passes the Python gates.** Two sides that each
   stay under a file's byte budget (`agent-context`, on `AGENTS.md` and the
   instruction files) can exceed it together, and the gates run on `main` only
-  after the merge. On the PR's head as pushed:
+  after the merge (and never on a push to a `release/X.Y` line, where this trial
+  merge is the only check of the combined tree). On the PR's head as pushed:
 
   ```sh
-  git fetch origin main
+  line=main   # or release/X.Y, the branch the PR goes into
+  git fetch origin "$line"
   d=$(mktemp -d)/trial-merge
   git worktree add --detach "$d" HEAD &&
-    git -C "$d" merge --no-commit origin/main &&
+    git -C "$d" merge --no-commit "origin/$line" &&
     (cd "$d" && python3 tools/preflight.py --fast)
   git worktree remove --force "$d"
   ```
@@ -253,7 +267,8 @@ trial merge's preflight result.
 
 ## Merging as an agent
 
-GitHub merges when the `official` ruleset is satisfied. That ruleset requires
+GitHub merges when the branch's ruleset is satisfied: `official` on `main`,
+`release lines` on a `release/X.Y` line. The `official` ruleset requires
 only `Merge gate`, allows squash only, and lets nobody bypass it. `Merge gate`
 reads CI job results only (its `needs` in
 [`ci.yml`](../../../.github/workflows/ci.yml)), so nothing on GitHub waits for a
@@ -265,7 +280,7 @@ sessions take both without a prompt.
 - **CI still running: enable auto-merge.** Enable it only once the Claude
   review of the current head has posted, every gate except `ci` passes, and
   [the sync check](#sync-with-main-when-its-changes-touch-yours) finds nothing
-  on `main` touching your change (or you have synced). Not for a PR that
+  on the base branch touching your change (or you have synced). Not for a PR that
   relies on [the shared-doc exception](#a-shared-doc-edited-elsewhere): wait
   for CI and merge directly, so a later PR landing on that doc is checked:
 
@@ -282,10 +297,12 @@ sessions take both without a prompt.
   Otherwise the PR can merge as soon as CI on the new head goes green, before
   that head has been reviewed.
 
-  **Not for a PR into `main` that changes `app/pubspec.yaml`.** The `Release
-  PR title` workflow runs on it (and checks the title when the version changed), and it
-  is not a required status and is not in
-  `Merge gate`'s `needs`, so auto-merge does not wait for it: a release PR with
+  **Not for a release-preparation PR
+  ([releasing.md](../releasing.md#cutting-a-release), step 3), nor for any other
+  PR into `main` or a `release/X.Y` line that changes `app/pubspec.yaml`.** The
+  `Release PR title` workflow runs on a PR that changes that file (and checks
+  the title when the version changed), and it is not a required status and is
+  not in `Merge gate`'s `needs`, so auto-merge does not wait for it: a release PR with
   a wrong title would merge, and a squash commit's subject cannot be changed
   afterwards. Wait for CI and take the next path, where `ci` reads every check
   on the head, that one included.
@@ -371,8 +388,13 @@ before concluding anything.
 
 ## Branch-sync PRs
 
-`main` is the only long-lived branch. The last two others are gone: `athenaeum`,
-and `rubric`, squash-merged in #2816 and kept only as the `rubric-archive` tag.
+Features and fixes land on `main` first. From 1.0 on, each minor also gets a
+`release/X.Y` line when its first beta is cut (1.0's was cut at `v1.0.0`). The
+line is kept after it retires and is never merged with `main`. Fixes reach it by
+cherry-pick, its own release-preparation PRs go straight into it, and its
+changelog returns to `main` by a forward-port PR ([releasing.md → Release lines](../releasing.md#release-lines)).
+The last two long-lived topic branches are gone: `athenaeum`, and `rubric`,
+squash-merged in #2816 and kept only as the `rubric-archive` tag.
 A PR that brings another branch into `main` is squash-merged like any other
 (the `official` ruleset allows nothing else), and the gates above, auto-merge
 included, apply to it unchanged.
@@ -380,7 +402,7 @@ included, apply to it unchanged.
 A squash records no second parent, so it never advances the merge base between
 the two branches. That costs nothing for a branch that ends at the merge (merged
 branches are deleted), and a lot for one that keeps living: every later sync
-re-derives conflicts that were already resolved. If a long-lived branch comes
-back, read
+re-derives conflicts that were already resolved. If a long-lived topic
+branch comes back, read
 [#1314](incidents.md#1314-a-squashed-sync-pinned-the-merge-base) before its
 first sync. It records what that cost and how to restore the missing parent.

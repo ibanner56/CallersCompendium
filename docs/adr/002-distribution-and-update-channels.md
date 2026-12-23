@@ -24,7 +24,7 @@
   update banner, and nothing it fetches can produce one. It does still read the
   release information, under the same opt-in **Check automatically** as every
   other copy, for an end-of-support date only; that notice's "Get update" opens
-  the store listing. A
+  the store listing, or TestFlight for an iOS beta. A
   portable copy (the Windows zip, the Linux tar.gz) still checks but is told to
   download the new archive from the release instead of being handed an
   installer, which would install a second copy. Detection is local and read-only
@@ -88,7 +88,8 @@
     internal testers, with no App Review wait. iOS ships as a public TestFlight
     open beta that anyone joins by link (`README.md`,
     `docs/user/installation.md`), which is external testing and so goes
-    through Apple's beta review.
+    through Apple's beta review. Since 1.0.0 (2026-12-22) it is also on the
+    public App Store: <https://apps.apple.com/app/callers-compendium/id6792240018>.
   - **Store uploads are a separate, approved job.** §6 says the iOS build leg
     uploads to TestFlight. The build leg only exports the signed `.ipa`; a
     separate `publish_mobile` job, behind the `release-publication`

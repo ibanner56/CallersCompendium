@@ -16,7 +16,7 @@
   "register": {
     "de": "Informal: du / dich / dir / dein, and du-imperatives ('Wähle', 'Gib … ein', 'Versuche es erneut'). Never Sie / Ihnen / Ihr. The maintainer's answer to question 22 of the pre-release audit's decision sheet, 2026-11-27.",
     "nl": "Informal: je / jouw, never u / uw (an agent's call in the pre-release audit, 2026-11: the majority voice when it found three 'u' strings).",
-    "fr": "Formal: vous / votre throughout.",
+    "fr": "Formal: vous / votre throughout. A no-break space (U+00A0, never U+202F or an ordinary space) goes before ; : ? ! and inside « ».",
     "da": "Informal: du / dig / din throughout."
   },
   "terms": {
@@ -24,7 +24,10 @@
       "note": "The person who teaches and prompts a social dance in real time. NOT a telephone caller. Many languages keep the English 'caller' as a loanword in the folk-dance community — prefer the established local term only if one genuinely exists."
     },
     "call": {
-      "note": "The spoken prompt a caller gives dancers (verb: to call a dance). Dance-instruction sense, not a phone call or opening something. de: callen (du callst, gecallt), not aufrufen or ansagen; nl: callen (je callt, gecalld), not bellen."
+      "note": "The spoken prompt a caller gives dancers (verb: to call a dance). Dance-instruction sense, not a phone call or opening something. de: callen (du callst, gecallt), not aufrufen or ansagen; nl: callen (je callt, gecalld), not bellen; da: calle (du caller, callede, callet) and calling, not kalde."
+    },
+    "dancer": {
+      "note": "A person dancing; often plural, for a group a figure names. de: Tanzende (the maintainer's choice, gender-neutral), not Tänzer."
     },
     "set": {
       "note": "The formation of dancers on the floor (e.g. a longways set), or the act of 'setting' as a step. NOT a collection, a settings screen, or 'to set a value'."
@@ -57,10 +60,10 @@
       "note": "A dance figure: step and balance toward/away from a partner. The step sense, not financial/equilibrium 'balance'."
     },
     "beat": {
-      "note": "One count of the music, the unit a figure's length is counted in (an 8-beat swing). Not a bar: a bar is a group of beats (see 'bar'). de: Schlag/Schläge (not Takt/Takte, which means bar); nl: tel/tellen (not 'beats')."
+      "note": "One count of the music, the unit a figure's length is counted in (an 8-beat swing). Not a bar: a bar is a group of beats (see 'bar'). de: Schlag/Schläge (not Takt/Takte, which means bar); nl: tel/tellen (not 'beats'); da: taktslag (not slag)."
     },
     "beats": {
-      "note": "One count of the music, the unit a figure's length is counted in (an 8-beat swing). Not a bar: a bar is a group of beats (see 'bar'). de: Schlag/Schläge (not Takt/Takte, which means bar); nl: tel/tellen (not 'beats')."
+      "note": "One count of the music, the unit a figure's length is counted in (an 8-beat swing). Not a bar: a bar is a group of beats (see 'bar'). de: Schlag/Schläge (not Takt/Takte, which means bar); nl: tel/tellen (not 'beats'); da: taktslag (not slag)."
     },
     "swing": {
       "note": "A buoyant rotating figure danced with a partner. The dance figure, not a playground swing or musical swing."
@@ -96,7 +99,7 @@
       "note": "A piece of music a dance is danced to. nl: melodie (not deuntje)."
     },
     "calling history": {
-      "note": "The record of when a dance was called. nl: callerhistorie (not bel-, oproep- or callinggeschiedenis)."
+      "note": "The record of when a dance was called. nl: callerhistorie (not bel-, oproep- or callinggeschiedenis); da: callinghistorik."
     },
     "dialect": {
       "note": "In this app: the configurable mapping from canonical move names to the words a particular caller/community uses. App feature name — see the dialect system."
@@ -151,6 +154,9 @@
     },
     "tag": {
       "note": "A short label the user attaches to a dance. fr: tag (étiquette means a label, a different thing)."
+    },
+    "remove": {
+      "note": "To take something out of a list, a search, a dance or a program. Not delete, which destroys the thing itself. fr: retirer (supprimer is delete)."
     }
   }
 }

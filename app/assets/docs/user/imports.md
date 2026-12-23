@@ -48,8 +48,8 @@ Most imports start on one screen, **Import dances**. You can open it three ways:
 At the top of the screen, **Source** says what you are importing from. It
 starts on **The Caller's Box**. Choose another source from the list:
 **a list of titles**, **ContraDB**, **a Caller's Compendium JSON file**,
-**a Caller's Companion .USR file**, **a Dance Organiser database**, **Your own
-spreadsheet (CSV)**, **Your own text or Markdown file** or **Published
+**a Caller's Companion .USR file**, **a Dance Organiser database**, **your own
+spreadsheet (CSV)**, **your own text or Markdown file** or **Published
 collections**. If you paste a link the app recognizes before you have chosen a
 source, or choose a file of a kind it recognizes, it switches the source for
 you.
@@ -168,11 +168,14 @@ notes). That is how you can bring in a Caller's Box dance whose figures the Box
 won't share, even though online search leaves those out.
 
 Dances from The Caller's Box and ContraDB come in as contra dances. A figure
-line contra's figures can't read is tried as English figures, as a line you
-type is (see [Free-text entry](./authoring.md#free-text-entry)): `Robins cross
-right shoulder` becomes the English cross. It is taken only when the whole
-line reads as English figures and contra has no figure like any of them;
-otherwise the line is kept as text, as before.
+line contra's figures can't read is tried as English figures and then as a
+square call's name, as a line you type is (see
+[Free-text entry](./authoring.md#free-text-entry)): `Robins cross right
+shoulder` becomes the English cross. It is taken only when the whole line
+reads as that type's figures and contra has no figure like any of them. A
+line where two things happen at once (`A || B` in a Caller's Box dance, `A
+while B` in a ContraDB one) that is not taken whole has each side tried on
+its own the same way. Whatever is not taken is kept as text, as before.
 
 To have every dance you import tagged automatically, with a "no card" tag for
 example, choose the tags under **Settings ▸ Defaults ▸ Import defaults**. See
@@ -295,8 +298,8 @@ A few things to know:
 
 A published collection is a curated set of dances delivered through the
 Compendium Analect catalog. Each one is signed, and the app checks it before
-offering it for import. Each dance's page then says it came **via Published
-collections**, with its license if it has one. It is a quick way to start a
+offering it for import. Each dance's page then says it came **via a published
+collection**, with its license if it has one. It is a quick way to start a
 collection.
 
 1. Open the catalog in one of these ways:
@@ -553,7 +556,7 @@ column of figures, some notes — you can bring them in without retyping them.
    [CSV file](./glossary.md#csv-file): choose **File ▸ Save As** (or
    **Download**) and pick **CSV UTF-8**.
 2. Open **Import dances** (see [Where to find Import](#where-to-find-import))
-   and, under **Source**, choose **Your own spreadsheet (CSV)**. Choosing a
+   and, under **Source**, choose **your own spreadsheet (CSV)**. Choosing a
    `.csv` file from another source switches to it for you.
 3. Choose the file with **Choose a CSV file…**, then **Review import**.
 4. **Map the columns.** The app shows each column with its first few values.
@@ -610,7 +613,9 @@ How the values come in:
   editor reads them. A line its own type can't read is tried as another
   type's figures, as a typed line is (see
   [Free-text entry](./authoring.md#free-text-entry)): `siding` in a contra
-  dance is the English siding. In a square dance, a line that is just a
+  dance is the English siding. In a contra dance, a line where two things
+  happen at once (`A || B` or `A while B`) that is not taken whole has each
+  side tried on its own the same way. In a square dance, a line that is just a
   square call's name, such as `grand square (16 beats)` or `allemande left`,
   is that square call, as a typed line is; its other lines are tried as
   contra and then English figures, and stay as written when what they read
@@ -737,7 +742,7 @@ Watch the chain at the top.
 
 1. Save the notes as a `.txt` or `.md` file, as UTF-8 text (most editors do
    this already).
-2. Open **Import dances** and, under **Source**, choose **Your own text or
+2. Open **Import dances** and, under **Source**, choose **your own text or
    Markdown file**. Choosing a `.txt` or `.md` file from another source
    switches to it for you.
 3. Choose the file with **Choose a text or Markdown file…**, then **Review
@@ -890,8 +895,10 @@ those figures, sharing the line's beats. A line its own type can't read is
 tried as another type's figures, as a typed line is (see
 [Free-text entry](./authoring.md#free-text-entry)): "Robins cross Right
 shoulder" in a contra dance is the English cross, and "Box circulate" in an
-English dance is the contra box circulate. In a square dance, a line that is
-just a square call's name, such as "(16) Grand square" or "(8) Allemande
+English dance is the contra box circulate. In a contra dance, a line where
+two things happen at once ("A || B" or "A while B") that is not taken whole
+has each side tried on its own the same way. In a square dance, a line that
+is just a square call's name, such as "(16) Grand square" or "(8) Allemande
 left", comes across as that square call, as a typed line does; the square's
 other lines are tried as contra and then English figures, so "(8) California
 twirl" is the contra figure, and stay as written when what they read is a

@@ -107,7 +107,9 @@ void main() {
           reason: id,
         );
       }
-      expect(squareCallPrograms['sq_see_saw'], CallerlabProgram.plus);
+      // A left dosido, which Mainstream's Dosado covers; Plus's See Saw is
+      // another action (ADR-007 §7.2).
+      expect(squareCallPrograms['sq_see_saw'], CallerlabProgram.mainstream);
       expect(squareCallPrograms, isNot(contains('sq_hey')));
     });
 

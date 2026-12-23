@@ -880,7 +880,7 @@ server to run against" as the point of it rather than a side effect.
   an explicit offer to export a backup before first connection, with no
   automatic export on either acceptance or refusal;
   *Sync only on Wi-Fi* defaulting to on, with a manual attempt on a metered
-  connection routing to the setting; the status surface;
+  connection naming the setting; the status surface;
   **`sync_exclude_imports`** and the publish-set filter it drives, including the
   §6.9 citation closure that keeps a cited imported dance published and the
   upload-only scope that keeps it convergent; and the **partial-venue hint** of
@@ -1377,13 +1377,13 @@ and it merges records **silently**.
 #### W11 · Server-side allow-list validation
 
 - **Serves** §7.2 (enforcement).
-- **Inherits** W2 (the same generated mapping the client uses), W10.
+- **Inherits** W2 (the same generated allow-list the client uses), W10.
 - **Produces** `422` for any blob carrying a key not classified `shareable` for
   its kind; and the unknown-`v` rule — the key check applies regardless of `v`,
   and a blob is **not** rejected merely for carrying a `v` the server does not
   know.
 - **Unblocks** nothing.
-- **Done when** the generated mapping is proven by test and the unknown-`v`
+- **Done when** the generated allow-list is proven by test and the unknown-`v`
   case is pinned.
 
 This is a second line of defence. The client serialiser is the control; neither

@@ -1,6 +1,7 @@
 /// Integration: The Caller's Box → `compendium_core`'s adapter → this compiler.
 ///
-/// The committed corpus is deliberately **one dance**. What this test proves is
+/// The fixture file this test's seam check reads is deliberately **one
+/// dance**. What this test proves is
 /// that the seam between the two packages holds — a foreign payload becomes a
 /// [core.Dance], a [core.Dance] becomes a record, and a record compiles — and
 /// that is a property of the seam, not of the sample. Sample size is what
@@ -126,7 +127,7 @@ void main() {
       expect(flagged, [6], reason: 'exactly one figure carries the flag');
     });
 
-    test('it carries the four fields the parser reads', () async {
+    test('it carries the five fields the parser reads', () async {
       final record = bridgeCoreDance((await _draft()).dance).record;
       expect(record['title'], 'Once More With Feeling');
       expect(record['form'], 'contra');
@@ -870,6 +871,11 @@ void main() {
         run.detail,
         startsWith('figure 4 (promenade) imported with no where'),
       );
+      expect(
+        run.stoppedAt,
+        3,
+        reason: 'the danced position, as every index here',
+      );
     });
 
     test('one inside a meanwhile is found in its slot', () async {
@@ -883,6 +889,7 @@ void main() {
         run.detail,
         startsWith('figure 3 (promenade) imported with no where'),
       );
+      expect(run.stoppedAt, 2);
       expect(run.moves, containsAll(<String>['meanwhile', 'promenade']));
     });
 

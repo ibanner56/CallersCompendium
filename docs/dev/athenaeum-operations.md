@@ -125,7 +125,9 @@ the loopback-only forwarded-address trust boundary.
      callers-compendium-athenaeum:0.1
    ```
 
-   Use a Docker/host secret manager instead of the env file in production; do
+   Keep the pepper in `/root/athenaeum.env`, readable only by root: the release
+   deploy recreates the container with that file, so a value held anywhere else
+   is lost at the next deploy (the maintainer's decision, 22 December 2026). Do
    not put the pepper in command history or an image layer. The service runs as
    the unprivileged `nobody` user.
    Verify the reservation before every first start with the range-aware

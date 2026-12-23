@@ -5949,6 +5949,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get danceProvenanceSourceManual => 'manual entry';
 
   @override
+  String get danceProvenanceFromManual => 'manual entry';
+
+  @override
+  String get danceProvenanceViaPublishedCollection => 'a published collection';
+
+  @override
   String get danceProvenanceSourceJson => 'JSON import';
 
   @override
@@ -6442,6 +6448,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String programsVenueLinkedHint(String venueName) {
     return 'Also linked to saved venue: $venueName. Turn on reusable venues in Settings to view or change it.';
   }
+
+  @override
+  String get programsVenueLinkedHintNoName =>
+      'Also linked to a saved venue. Turn on reusable venues in Settings to view or change it.';
 
   @override
   String get programsVenueLinkedHintFallbackName => 'a saved venue';
@@ -7003,12 +7013,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String programsMatrixSemanticLabel(int danceCount, int moveCount) {
     String _temp0 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount dances',
+      one: '1 dance',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
       moveCount,
       locale: localeName,
       other: '$moveCount moves',
       one: '1 move',
     );
-    return 'Programming matrix: $danceCount dances by $_temp0';
+    return 'Programming matrix: $_temp0 by $_temp1';
   }
 
   @override
@@ -13090,7 +13106,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publishedCollectionsTitle => 'Published collections';
 
   @override
-  String get importSourceLabelPublishedCollection => 'Published collection';
+  String get importSourceLabelPublishedCollection => 'a published collection';
 
   @override
   String get publishedCollectionsDescription =>
@@ -15627,13 +15643,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adds Repertoire to Collection\'s More actions menu: your most and least called dances, what you\'ve never called, figure frequency, authors, formations and repeats per venue.';
 
   @override
-  String get importSourceLabelCsv => 'Your own spreadsheet (CSV)';
+  String get importSourceLabelCsv => 'your own spreadsheet (CSV)';
 
   @override
   String get importCsvPickFile => 'Choose a CSV file…';
 
   @override
-  String get importSourceLabelTextDocument => 'Your own text or Markdown file';
+  String get importSourceLabelTextDocument => 'your own text or Markdown file';
 
   @override
   String get importTextHint =>
@@ -16993,6 +17009,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get danceCheckFreeTextBody =>
       'A figure is written as free text, which the check can\'t read.';
+
+  @override
+  String get danceCheckFreeTextFigureBody =>
+      'This figure is all or partly free text, which the check can\'t read:';
 
   @override
   String get danceCheckNoFiguresBody => 'This dance has no figures to check.';

@@ -18,11 +18,13 @@ rendering.
 | What did the November 2026 pre-release audit find, and what became of each finding? | [`audits/2026-11-pre-release/findings.md`](audits/2026-11-pre-release/findings.md) — one heading per finding, so "pre-release audit finding X" resolves there |
 | What did the maintainer decide on the December 2026 pre-stable audit's items, on its sheet and in the chat after it? | [`audits/2026-12-pre-stable/maintainer-decisions.md`](audits/2026-12-pre-stable/maintainer-decisions.md) — one heading per item, F-01 to F-20, so "pre-stable audit item F-10" resolves there, and one per chat round; these IDs are not the November audit's |
 | What did the December 2026 pre-stable audit find, and how was each finding checked? | [`audits/2026-12-pre-stable/findings.md`](audits/2026-12-pre-stable/findings.md) — one heading per item, under the same IDs, and the audit's coverage |
+| What did the December 2026 documentation audit find, and what became of each finding? | [`audits/2026-12-docs/findings.md`](audits/2026-12-docs/findings.md) — one heading per finding, S01-1 to S35-17, so "documentation audit finding S10-1" resolves there, and the audit's coverage |
+| What did the maintainer decide on the December 2026 documentation audit's questions? | [`audits/2026-12-docs/maintainer-decisions.md`](audits/2026-12-docs/maintainer-decisions.md) — one numbered heading per question, so "documentation audit, question 6" resolves there |
 | How do I contribute / set up the toolchain? | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) |
 | Which Claude Code design plugins does the repo use, and how do they update? | [`CONTRIBUTING.md` § Design skills for Claude Code](../../CONTRIBUTING.md#design-skills-for-claude-code) |
 | How do I show I am working on an issue, or that I stopped? | [`CONTRIBUTING.md` § Issue status](../../CONTRIBUTING.md#issue-status) |
 | What is planned, and what is done? | [`docs/ROADMAP.md`](../ROADMAP.md) (open work), [`docs/ROADMAP-archive.md`](../ROADMAP-archive.md) (completed phases) |
-| Why is the stack what it is? | [`docs/adr/`](../adr/) — 001 stack, 002 distribution/update channels, 003 Linux packaging, 004 Device Sync and the Athenaeum server, 005 difficulty vocabulary, 006 English country dance grammar, 007 square dance grammar, 008 Rubric choreography checking and assistance, 009 English formations aligned with ECDDB, 010 figures borrowed across dance forms |
+| Why is the stack what it is? | [`docs/adr/`](../adr/) — 001 stack, 002 distribution/update channels, 003 Linux packaging, 004 Device Sync and the Athenaeum server, 005 difficulty vocabulary, 006 English country dance grammar, 007 square dance grammar, 008 Rubric choreography checking and assistance, 009 English formations aligned with ECDDB, 010 figures borrowed across dance forms, 011 published items and import by phrase (rejected) |
 | How does Device Sync work? | [`docs/design/sync.md`](../design/sync.md), [`sync-spec.md`](../design/sync-spec.md) (the wire contract), [`sync-implementation.md`](../design/sync-implementation.md); the server is [`server/README.md`](../../server/README.md) |
 | What does the data model look like? | [`docs/design/domain-model.md`](../design/domain-model.md), [`docs/design/storage.md`](../design/storage.md) |
 | How do imports work? | [`docs/design/imports.md`](../design/imports.md) (large; read the section index at its head) |
@@ -114,6 +116,12 @@ whose only record is on a branch loses its provenance with it. So:
   are not the November audit's finding IDs of the same shape. No gate checks
   these citations; the decision-sheet check below reads only the November
   record.
+- The December 2026 documentation audit's findings are recorded in
+  [`audits/2026-12-docs/findings.md`](audits/2026-12-docs/findings.md), one
+  heading per finding, and the maintainer's answers in
+  [`audits/2026-12-docs/maintainer-decisions.md`](audits/2026-12-docs/maintainer-decisions.md),
+  one heading per question. Cite them as "documentation audit finding S10-1" and
+  "documentation audit, question 6". No gate checks these citations.
 
 `python3 tools/ci/check_branch_citations.py` enforces the common shapes of this
 in every Markdown file, the text files under `docs/`, and the comments of

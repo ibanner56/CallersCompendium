@@ -152,7 +152,7 @@
   description: "Reported or raised during the beta program"
 - name: "stable"
   color: "D4A373"
-  description: "Delivered post-beta; implementation not guaranteed before v1.0.0"
+  description: "Retired after v1.0.0; do not apply. Kept on closed issues as history"
 - name: "priority: high"
   color: "EA4AAA"
   description: "High priority; schedule soon"
