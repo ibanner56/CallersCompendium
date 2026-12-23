@@ -35,7 +35,7 @@ They leave out checking signatures on published collections, and one-way hashing
 
 **Answer:** (c) Get advice first. *Differs from the recommendation.* Note: "These are cryptographic operations but not encryption".
 
-**What followed:** The wording in `docs/dev/releasing.md` and the store documents is unchanged until the maintainer has had advice.
+**What followed:** The agent looked for advice. US export guidance ([Cryptography for data confidentiality](https://www.bis.gov/learn-support/encryption-controls/cryptography-for-data-confidentiality)) treats checking signatures, authentication and integrity as something other than encryption for confidentiality, which agrees with the note. It found nothing from Apple about hashing or signatures. Asked again on 23 December 2026, the maintainer agreed to complete the list ("Sure"). Making the list turned up two uses the agent had not mentioned, and both are encryption: HTTPS uses the TLS library built into Flutter, not the operating system's as ADR-004 said, and importing a Dance Organiser file decrypts its header with RC4 and a published key. Told of both the same day, the maintainer agreed to publish the full list and correct ADR-004, leaving the answer to Apple unchanged while getting advice on it. The list is in `docs/dev/store-submission/README.md`, and `releasing.md` and `app-store.md` point to it.
 
 ### 4. Where should the sync server’s secret key live?
 
