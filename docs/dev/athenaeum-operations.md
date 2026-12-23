@@ -611,6 +611,152 @@ forwarder sends this kind too.
 - **Lost ID:** a lost sync ID cannot be recovered by design. Verify ownership
   through the normal support process, explain that the server stores only a
   one-way derived key, and direct the user to create a new store.
+- **Removal request:** to act on a report of abusive or unwanted content, follow
+  *Removing a store* below.
+
+## Removing a store
+
+Use this when someone reports abusive or unwanted content in a store. It sends
+the same `DELETE /v1/store` that any holder of the sync ID can send, through the
+running server. There is no operator command for it. Never delete rows or files
+on the host by hand: the server owns both, and its cleanup records are what
+finish a deletion that fails part way.
+
+Deleting cannot be undone, and it takes the whole store, for every device that
+uses it. The server cannot remove one record from a store.
+
+### 1. Take the report
+
+Requests arrive at the contact address in the
+[privacy policy](store-submission/privacy-policy.md#10-contact), or as a GitHub
+issue. An issue is public, and anyone who reads a sync ID there can read and
+change that store: ask the reporter to send the sync ID to the contact address,
+not to the issue. The app has no report button.
+
+The reporter must supply:
+
+- **the sync ID**, which the app calls the *sync phrase*: four words joined by
+  hyphens. Without it, go to
+  [When the reporter does not have the sync ID](#when-the-reporter-does-not-have-the-sync-id);
+- **the server address**, if they use anything but the app's default. A store on
+  someone else's server is for that server's operator;
+- **what is wrong with the content**, in enough detail to approve or refuse.
+
+Do not ask a reporter to connect a device to look at the store or to delete it
+from the app. Connecting copies the store's content into their library and their
+library into the store.
+
+### 2. Get approval
+
+Open an incident ticket and get approval in it before sending anything, as for a
+break-glass read. Settle two things there:
+
+- **Does anyone need to see the content first?** Reading it is a break-glass
+  read, with its own approval, audit and access record (see *Break-glass* under
+  *Operations*). Do not read a store only to delete it.
+- **Must anything be kept, or reported elsewhere, first?** Nothing can be
+  recovered from the server afterwards.
+
+Holding the sync ID is not proof that the store is the reporter's. Someone else
+may depend on it, and the server cannot tell you who.
+
+### 3. Delete and confirm
+
+Run this in Bash, on any computer you trust. Replace `sync.example.invalid` with
+the deployment hostname first, and keep `https`. Paste the sync ID at the prompt,
+where it is not shown, and press Enter:
+
+```bash
+(
+  server='https://sync.example.invalid'
+  printf 'Sync ID: ' >&2
+  IFS= read -rs sync_id
+  printf '\n' >&2
+  request() {
+    printf 'Authorization: Bearer %s\n' \
+      "$(printf '%s' "$sync_id" | base64 | tr '+/' '-_' | tr -d '=\n')" |
+      curl --silent --show-error --max-time 60 --output /dev/null \
+        --write-out "$1 %{http_code}\n" --request "$1" --header @- \
+        "$server/v1/store"
+  }
+  date -u +%Y-%m-%dT%H:%M:%SZ
+  request DELETE
+  request GET
+)
+```
+
+The sync ID stays out of shell history and out of every process's arguments,
+because the shell reads it from the prompt and `curl` reads the header from
+standard input. Do not put it on the command line, in the ticket or in chat, and
+do not add `--verbose` or `--trace`, which print the header. It is printed
+nowhere, so the output is safe to copy into the ticket.
+
+`DELETE 204` followed by `GET 404` means the store is gone. Otherwise:
+
+| Output | Meaning |
+| --- | --- |
+| `DELETE 404` | No store has that sync ID on this server. It may be mistyped, already deleted, expired, or on another server. Ask the reporter to check it. Never try variations: that is searching for other people's stores. |
+| `DELETE 204`, then `GET 200` | Someone has already created the store again (see step 5). |
+| `401` or `403` | The sync ID was not sent, or is not four words joined by hyphens. Nothing was deleted. |
+| `429` | Rate-limited. Wait a minute and run it again. |
+| `000` or `5xx` | The result is unknown. Run it again. A `DELETE 404` now may mean that the first attempt worked, so record both. |
+
+The server removes the store's rows before it answers, and normally its blob
+files too. If removing the files fails, the answer is still `204` and the server
+retries on later requests and in the hourly sweep. Wait for the next sweep, then
+check that it raised no `sweep_failure` alert with `source` `deletion_retry`. If
+it did, fix the cause on the host and check the next sweep; do not remove the
+files yourself.
+
+Three things outlast the deletion: ordinary diagnostic events and break-glass log
+rows for the store, which hold its derived key and expire on their usual 30-day
+schedule; any backup or disk snapshot of `/var/lib/athenaeum` that the host
+takes; and freed pages inside `athenaeum.sqlite`, which SQLite reuses rather than
+overwrites. The server never serves any of them.
+
+### 4. Record it
+
+The server keeps no record of who deleted a store, and its access log cannot
+tell this request from a device's, so the ticket is the only record. Put in it:
+
+- the operator, the reason, and the approval reference;
+- the UTC time and status codes the command printed, and the server's hostname;
+- the result of the `sweep_failure` check.
+
+Never record the sync ID, plain or encoded, or the content. A deletion reads
+nothing, so it needs no entry in the
+[break-glass access record](../user/breakglass-access-record.md); a break-glass
+read made in step 2 does.
+
+### 5. Tell the reporter what happens next
+
+- Every device that synced with the store keeps its own copy of what it had. The
+  server cannot reach those copies.
+- Those devices stop syncing and say that the store is no longer there. The app
+  cannot tell deletion from expiry.
+- Anyone who has the sync ID can create the store again, and **Reconnect** in the
+  app does so and uploads that device's whole library. The server cannot block a
+  sync ID. If the store comes back, a new report starts again at step 1.
+- If the store was the reporter's own, they should choose **Set up with a new
+  phrase** on each of their devices, not **Reconnect**.
+
+### When the reporter does not have the sync ID
+
+There is no supported way to find or remove the store. Do not look for it: the
+server keeps only a one-way key derived from the sync ID, and break-glass needs
+the sync ID too. Tell the reporter that:
+
+- the server cannot search or list stores by content, owner or device, so a
+  store cannot be found from a description;
+- if they have a device connected to the store, the sync phrase is under
+  **Settings ▸ Device Sync**, with **Show sync phrase**, and they can delete the
+  store there themselves with **Disconnect all devices and delete the store**.
+  If someone sent them the phrase, it is in that message;
+- otherwise, anyone who has the phrase can delete the store or report it;
+- a store is removed after 30 days without use. Do not promise a date: any
+  request for the store, a read included, restarts the 30 days.
+
+Record the report and this answer in the ticket, and close it.
 
 ## Upgrade, rollback, and release order
 
