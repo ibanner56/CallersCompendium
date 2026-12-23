@@ -472,6 +472,10 @@ void main() {
         _run(DanceOutcome.unsupported),
         const CannotCheckYet(CannotCheckReason.unsupported),
       ),
+      'its record says it does not progress': (
+        _run(DanceOutcome.noProgression),
+        const CannotCheckYet(CannotCheckReason.unsupported),
+      ),
       'unstructured, free text': (
         _run(DanceOutcome.unstructured, stoppedAt: 3, customFigures: 2),
         const CannotCheckYet(CannotCheckReason.freeText, figure: 3),
