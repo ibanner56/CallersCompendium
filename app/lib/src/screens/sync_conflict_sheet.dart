@@ -201,18 +201,30 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
         // Dropped with its record, and a combination also once the reloaded
         // versions can no longer be combined, since its option is then
         // disabled, or once it would drop versions of snippets that the
-        // option did not warn of when it was picked.
-        _choices.removeWhere((key, choice) {
+        // option did not warn of when it was picked. A warning accepted
+        // lasts only while the option still shows it.
+        for (final entry in _choices.entries.toList()) {
+          final (key, choice) = (entry.key, entry.value);
           final group = groups
               .where((g) => (g.kind, g.recordId) == key)
               .firstOrNull;
-          if (group == null) return true;
-          if (!choice.combine) return false;
-          final combination = _combinationOf(group);
-          return combination == null ||
+          if (group != null && !choice.combine) continue;
+          final combination = group == null ? null : _combinationOf(group);
+          final loses = combination?.losesSnippetVersions ?? false;
+          if (combination == null ||
               combination.overLimit ||
-              (combination.losesSnippetVersions && !choice.dropVersions);
-        });
+              (loses && !choice.dropVersions)) {
+            _choices.remove(key);
+          } else {
+            _choices[key] = (
+              picked: choice.picked,
+              candidateHash: choice.candidateHash,
+              combine: true,
+              takeOther: choice.takeOther,
+              dropVersions: loses,
+            );
+          }
+        }
       });
     } on Object catch (error, stackTrace) {
       logCaughtError(error, stackTrace, source: 'sync_conflict_sheet._load');
@@ -347,6 +359,8 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
           SyncReviewFailureCode.clockOutOfRange => l10n.syncConflictClockWrong,
           SyncReviewFailureCode.combineOverLimit =>
             l10n.syncConflictCombineOverLimitError,
+          SyncReviewFailureCode.combineDropsSnippetVersions =>
+            l10n.syncConflictCombineSnippetsChanged,
           SyncReviewFailureCode.combineUnavailable =>
             l10n.syncConflictCombineUnavailable,
           _ when reconsidering => l10n.syncConflictUndoChanged,

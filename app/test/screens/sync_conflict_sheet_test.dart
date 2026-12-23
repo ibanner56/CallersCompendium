@@ -1132,16 +1132,54 @@ void main() {
       final full = [
         for (var i = 0; i < kMaxSnippetConflictValues; i++) 'version $i',
       ];
-      Future<void> queue(CompendiumRepositories repos, List<String> mine) {
-        Map<String, Object?> library(List<String> versions) =>
-            WalkthroughSnippetLibrary(
-              {signature: 'Swing.'},
-              conflicts: {signature: versions},
-            ).toJson();
-        return _queueTie(repos, [
-          ('walkthrough_snippets', library(mine), library(['another version'])),
-        ]);
-      }
+      Map<String, Object?> library(
+        List<String> versions, {
+        String text = 'Swing.',
+      }) => WalkthroughSnippetLibrary(
+        {signature: text},
+        conflicts: {signature: versions},
+      ).toJson();
+      Future<void> queue(
+        CompendiumRepositories repos,
+        List<String> mine, {
+        String theirText = 'Swing.',
+        int? myDialects,
+      }) => _queueTie(repos, [
+        (
+          'walkthrough_snippets',
+          library(mine),
+          library(['another version'], text: theirText),
+        ),
+        if (myDialects != null)
+          (
+            'custom_dialects',
+            [
+              for (var i = 0; i < myDialects; i++) {'name': 'm$i'},
+            ],
+            [
+              {'name': 'theirs'},
+            ],
+          ),
+      ]);
+      Future<WalkthroughSnippetLibrary> stored(
+        WidgetTester tester,
+        CompendiumRepositories repos,
+      ) async => WalkthroughSnippetLibrary.fromJson(
+        ((await tester.runAsync(
+                  () => repos.settings.get('walkthrough_snippets'),
+                ))!
+                as Map)
+            .cast<String, Object?>(),
+      );
+      // Sorted first, so the combination keeps it and drops 'version 9'; no
+      // single device's version looks like this.
+      final combined = ['another version', ...full]..sort();
+      final kept = combined.take(kMaxSnippetConflictValues).toList();
+      Finder combineOption(String key) =>
+          find.byKey(ValueKey('sync-conflict-option-$key-combine'));
+      const changedMessage =
+          'Your snippets changed while you were choosing, so nothing was '
+          'saved. Check the warning, then choose again.';
 
       FilledButton apply(WidgetTester tester) => tester.widget<FilledButton>(
         find.byKey(const ValueKey('sync-conflict-apply')),
@@ -1167,12 +1205,7 @@ void main() {
         await tester.pump();
         await _apply(tester);
 
-        final conflicts = await tester.runAsync(
-          () => SyncReviewQueueResolver(
-            CompendiumSyncStorage(repos),
-          ).conflictCount(),
-        );
-        expect(conflicts, 0, reason: 'the combination was written');
+        expect((await stored(tester, repos)).conflicts[signature], kept);
       });
 
       testWidgets('is not saved without the warning when the versions arrive '
@@ -1188,13 +1221,7 @@ void main() {
         await tester.runAsync(() => queue(repos, full));
         await _apply(tester);
 
-        expect(
-          find.text(
-            'Together these would be more than the app can keep, so nothing '
-            'was changed.',
-          ),
-          findsOneWidget,
-        );
+        expect(find.text(changedMessage), findsOneWidget);
         expect(find.textContaining(warning), findsOneWidget);
         expect(
           apply(tester).onPressed,
@@ -1202,6 +1229,96 @@ void main() {
           reason: 'picked before the option warned, so it is asked again',
         );
       });
+
+      testWidgets('is saved with the version picked for a snippet both '
+          'changed', (tester) async {
+        final repos = await _pump(tester, size: const Size(400, 1400));
+        await tester.runAsync(
+          () => queue(repos, full, theirText: 'Their swing.'),
+        );
+        await _open(tester);
+        await tester.tap(find.text('Combine both'));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(const ValueKey('sync-conflict-entry-$signature')),
+            matching: find.text('Another device'),
+          ),
+        );
+        await tester.pump();
+        await _apply(tester);
+
+        final library = await stored(tester, repos);
+        expect(library.snippets, {signature: 'Their swing.'});
+        expect(library.conflicts[signature], kept);
+      });
+
+      testWidgets('can be chosen after an undo', (tester) async {
+        final repos = await _pump(tester, size: const Size(400, 1400));
+        await tester.runAsync(() => queue(repos, full));
+        await _open(tester);
+        await tester.tap(find.text('This device'));
+        await tester.pump();
+        await _apply(tester);
+        expect(
+          (await stored(tester, repos)).conflicts[signature],
+          hasLength(kMaxSnippetConflictValues),
+        );
+        expect((await stored(tester, repos)).conflicts[signature], isNot(kept));
+
+        await tester.tap(find.byKey(const ValueKey('sync-conflict-undo')));
+        await tester.pumpAndSettle();
+        expect(find.textContaining(warning), findsOneWidget);
+        await tester.tap(find.text('Combine both'));
+        await tester.pump();
+        await _apply(tester);
+
+        expect((await stored(tester, repos)).conflicts[signature], kept);
+      });
+
+      for (final stillLoses in [true, false]) {
+        testWidgets('stays picked when another choice is refused, and the '
+            'warning is ${stillLoses ? 'still' : 'no longer'} accepted', (
+          tester,
+        ) async {
+          final repos = await _pump(tester, size: const Size(400, 2400));
+          await tester.runAsync(() => queue(repos, full, myDialects: 1));
+          await _open(tester);
+          for (final key in ['walkthrough_snippets', 'custom_dialects']) {
+            await tester.tap(combineOption(key));
+            await tester.pump();
+          }
+
+          // The dialects outgrow their list, so the save is refused.
+          await tester.runAsync(
+            () => queue(
+              repos,
+              stillLoses ? full : ['one version'],
+              myDialects: syncMaxCustomDialects,
+            ),
+          );
+          await _apply(tester);
+          expect(
+            find.textContaining(warning),
+            stillLoses ? findsOneWidget : findsNothing,
+          );
+          expect(apply(tester).onPressed, isNotNull);
+
+          // The snippets are too many again. Only a warning still on screen
+          // covers that.
+          await tester.runAsync(() => queue(repos, full));
+          await _apply(tester);
+          if (stillLoses) {
+            expect((await stored(tester, repos)).conflicts[signature], kept);
+          } else {
+            expect(find.text(changedMessage), findsOneWidget);
+            expect(
+              (await stored(tester, repos)).conflicts[signature],
+              isNot(kept),
+            );
+          }
+        });
+      }
     });
 
     testWidgets('is no longer picked once a refused save finds the result '

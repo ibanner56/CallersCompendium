@@ -1136,7 +1136,7 @@
   "@syncConflictCombineOverLimit": {
     "x-sourceSha256": "8fe3d554da71b26402ff9d3913a93ad8a8ee092586fafb6ef027a6cccafe79b0"
   },
-  "syncConflictCombineSnippetVersions": "スニペットの古い文面の一部は失われます。合わせると、アプリで保持できる数を超えるためです。",
+  "syncConflictCombineSnippetVersions": "スニペットの古い文言の一部は失われます。合わせると、アプリで保持できる数を超えるためです。",
   "@syncConflictCombineSnippetVersions": {
     "x-sourceSha256": "d4e3de78060fe450ef5a5877be856d4e8a6ab4e19ec407e249bed050bfadf513"
   },
@@ -1151,6 +1151,10 @@
   "syncConflictCombineOverLimitError": "合わせるとアプリで保持できる上限を超えるため、何も変更されていません。",
   "@syncConflictCombineOverLimitError": {
     "x-sourceSha256": "7b777da0a8a09aa2193881f20d2a21590f4d2d3afbdbabf946374a420e5af2a3"
+  },
+  "syncConflictCombineSnippetsChanged": "選択している間にスニペットが変更されたため、何も保存されていません。警告を確認して、もう一度選択してください。",
+  "@syncConflictCombineSnippetsChanged": {
+    "x-sourceSha256": "c5ea22e7fa7e5a070809214f108e856874bc37e868d6581511fbfbbffba592f1"
   },
   "syncConflictSaved": "選択を保存しました。",
   "@syncConflictSaved": {

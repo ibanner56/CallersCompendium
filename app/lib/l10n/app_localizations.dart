@@ -1829,11 +1829,17 @@ abstract class AppLocalizations {
   /// **'These can\'t be combined, so nothing was changed.'**
   String get syncConflictCombineUnavailable;
 
-  /// Shown when saving a combination failed because the app could not keep all of it: too many entries in the list, or too many older wordings of walkthrough snippets, found only when saving.
+  /// Shown when saving a combination failed because the app could not keep all of it: too many entries in the list.
   ///
   /// In en, this message translates to:
   /// **'Together these would be more than the app can keep, so nothing was changed.'**
   String get syncConflictCombineOverLimitError;
+
+  /// Shown when saving a Combine both of walkthrough snippets was refused: when it was picked no older wordings would be lost, but the snippets have changed since and now some would. The option now shows the warning syncConflictCombineSnippetVersions, and the user has to pick it again.
+  ///
+  /// In en, this message translates to:
+  /// **'Your snippets changed while you were choosing, so nothing was saved. Check the warning, then choose again.'**
+  String get syncConflictCombineSnippetsChanged;
 
   /// Snackbar after saving conflict choices; its action reopens them to choose again.
   ///

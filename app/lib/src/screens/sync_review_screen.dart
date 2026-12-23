@@ -204,6 +204,7 @@ class _SyncReviewScreenState extends State<SyncReviewScreen> {
     SyncReviewFailureCode.clockOutOfRange => l10n.syncConflictClockWrong,
     SyncReviewFailureCode.combineUnavailable =>
       l10n.syncConflictCombineUnavailable,
+    SyncReviewFailureCode.combineDropsSnippetVersions ||
     SyncReviewFailureCode.combineOverLimit =>
       l10n.syncConflictCombineOverLimitError,
   };

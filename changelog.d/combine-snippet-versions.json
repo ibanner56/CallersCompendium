@@ -8,7 +8,7 @@
   },
   "core": {
     "fixed": [
-      "combineSyncCollection reports a walkthrough-snippet combination that would drop retained alternatives (SyncCollectionCombination.losesSnippetVersions). CompendiumSyncStorage.resolveConflicts and reconsiderConflicts refuse it with SyncReviewFailureCode.combineOverLimit unless the choice sets dropSnippetVersions."
+      "combineSyncCollection reports a walkthrough-snippet combination that would drop retained alternatives (SyncCollectionCombination.losesSnippetVersions). CompendiumSyncStorage.resolveConflicts and reconsiderConflicts refuse it with SyncReviewFailureCode.combineDropsSnippetVersions unless the choice sets dropSnippetVersions."
     ]
   }
 }

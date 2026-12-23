@@ -825,7 +825,7 @@ void main() {
         isA<SyncReviewException>().having(
           (e) => e.code,
           'code',
-          SyncReviewFailureCode.combineOverLimit,
+          SyncReviewFailureCode.combineDropsSnippetVersions,
         ),
       );
       Future<WalkthroughSnippetLibrary> stored() async =>

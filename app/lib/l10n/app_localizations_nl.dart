@@ -1339,6 +1339,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Samen zou dit meer zijn dan de app kan bewaren, dus er is niets gewijzigd.';
 
   @override
+  String get syncConflictCombineSnippetsChanged =>
+      'Je fragmenten zijn gewijzigd terwijl je koos, dus er is niets opgeslagen. Lees de waarschuwing en kies opnieuw.';
+
+  @override
   String get syncConflictSaved => 'Je keuzes zijn opgeslagen.';
 
   @override

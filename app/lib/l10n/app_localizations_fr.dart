@@ -1352,6 +1352,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ensemble, cela dépasserait ce que l’application peut conserver ; rien n’a été modifié.';
 
   @override
+  String get syncConflictCombineSnippetsChanged =>
+      'Vos extraits ont changé pendant votre choix ; rien n’a été enregistré. Lisez l’avertissement, puis choisissez à nouveau.';
+
+  @override
   String get syncConflictSaved => 'Vos choix sont enregistrés.';
 
   @override

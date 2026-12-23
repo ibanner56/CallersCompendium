@@ -203,9 +203,13 @@ enum SyncReviewFailureCode {
   combineUnavailable,
 
   /// The combined collection would hold more entries than its library keeps,
-  /// so loading it would quietly drop some; or it would drop retained
-  /// versions of walkthrough snippets, and the decision did not accept that.
+  /// so loading it would quietly drop some.
   combineOverLimit,
+
+  /// The combination would drop retained versions of walkthrough snippets, and
+  /// the decision did not accept that
+  /// ([SyncConflictDecision.dropSnippetVersions]).
+  combineDropsSnippetVersions,
 
   /// The decision could not be stamped later than every version on offer
   /// without leaving this device's clock window (§6.9), so applying it would

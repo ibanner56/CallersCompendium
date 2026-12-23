@@ -2225,10 +2225,14 @@ final class CompendiumSyncStorage
             SyncReviewFailureCode.candidateInvalid,
           );
         }
-        if (combination.overLimit ||
-            (combination.losesSnippetVersions && !plan.dropSnippetVersions)) {
+        if (combination.overLimit) {
           throw const SyncReviewException(
             SyncReviewFailureCode.combineOverLimit,
+          );
+        }
+        if (combination.losesSnippetVersions && !plan.dropSnippetVersions) {
+          throw const SyncReviewException(
+            SyncReviewFailureCode.combineDropsSnippetVersions,
           );
         }
         kept = (

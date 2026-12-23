@@ -589,7 +589,7 @@ class SyncCollectionCombination {
   /// between them: more than `kMaxSnippetConflictValues` for one signature, or
   /// versions for more than `kMaxSnippetLibraryEntries` signatures.
   ///
-  /// Unlike [overLimit] this is no refusal: every snippet itself is kept. The
+  /// Unlike [overLimit] this is no refusal: no figure loses its snippet. The
   /// user must be told first, though, so a decision has to accept it
   /// (`SyncConflictDecision.dropSnippetVersions`).
   final bool losesSnippetVersions;
@@ -636,9 +636,12 @@ SyncCollectionCombination? combineSyncCollection(
     // Both libraries' retained alternatives are kept, signature by
     // signature; the library dedupes and sorts them, and writes the current
     // signature version, since every key here is already current. It also
-    // caps them, so a union the cap cut is reported, for the user to accept.
+    // caps them, so any the cap cut are reported, for the user to accept:
+    // from the union, or already from one library as it was read, since
+    // migrating two old signatures to one can put more under it than it keeps.
     final conflicts = <String, Set<String>>{};
     for (final library in [_snippetLibrary(local), _snippetLibrary(other)]) {
+      losesSnippetVersions |= library?.dropsConflicts ?? false;
       for (final entry in (library?.conflicts ?? const {}).entries) {
         conflicts.putIfAbsent(entry.key, () => {}).addAll(entry.value);
       }
@@ -649,10 +652,7 @@ SyncCollectionCombination? combineSyncCollection(
         for (final entry in conflicts.entries) entry.key: entry.value.toList(),
       },
     );
-    losesSnippetVersions = conflicts.entries.any(
-      (entry) =>
-          (library.conflicts[entry.key]?.length ?? 0) < entry.value.length,
-    );
+    losesSnippetVersions |= library.dropsConflicts;
     value = library.toJson();
   } else {
     value = [for (final entry in combined) entry.value];

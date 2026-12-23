@@ -346,12 +346,13 @@ the same dialect, the app asks which version of that entry to keep. **Combine
 both** isn't offered when the result would be longer than the app keeps: 128
 dialects, 500 in any one set of shorthands, or 2,000 snippets.
 
-Walkthrough snippets can also lose some older wordings. When an update changed how the app
-names figures, two of your snippets could end up belonging to the same figure.
-The app uses one of them and keeps the older wordings as well, but it doesn't
-show them or let you remove them. If your two devices hold more of these older
-wordings than the app can keep, **Combine both** warns you that some will be
-lost. You can still choose it, and it keeps every snippet from both devices.
+Walkthrough snippets can also lose some older wordings. When an update changed
+how the app names figures, two of your snippets could end up belonging to the
+same figure. The app uses one of them and keeps the older wordings as well, but
+it doesn't show them or let you remove them. If your two devices hold more of
+these older wordings than the app can keep, **Combine both** warns you that some
+will be lost. You can still choose it: every figure keeps its snippet, with the
+version you pick where the two devices differ.
 
 When **Combine both** isn't offered, you can only keep one device's set, and the
 other one is dropped. For snippets, that means all of the other device's
