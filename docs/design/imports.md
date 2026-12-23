@@ -570,7 +570,12 @@ is.
   read again: this import's own facing rulings place it (a note, the figure
   before it's `endFacing`, a hall walk's `face` ender, or custom text), ahead
   of ECD's `face` step. A facing joined to a move (`Face neighbor and fall
-  back`) is not such a line, and may be borrowed.
+  back`) is not such a line, and may be borrowed. One side of a meanwhile
+  that only says which way its dancers face goes to the lenders as any
+  unread side does (`Men face down || Women face up` is ECD's face
+  twice): those rulings place a line, and a `||` line comes in as a
+  meanwhile with each side a figure of its own (ADR-010 §9, "A facing
+  side in the Caller's Box import").
   Long-tail/complex notation that no reader covers (a hey pass list with a code
   that names no modelled dancer, say) falls to unrecognized figures —
   refined iteratively; parser coverage is measured against the full corpus and
@@ -1987,6 +1992,14 @@ form short waves. The others can be notes".
   one figure (`lineWithTrailingFacings`); a side that would be two figures
   (`Men orbit clockwise 1/4; form wave of four`) stays custom, since a side
   holds one figure *(agent's calls)*.
+- **A side that is only a facing** (`Men face down || Women face up`)
+  is not a line, so nothing above places it: the import reads it as any
+  unread side, by the dance's lenders (ADR-010 §9, "A facing side in the
+  Caller's Box import"). Where English reads the words it is ECD's `face`
+  (`face up`, `face out`, `face partner`, with dancers or without). A
+  facing English does not read (`Face across`, `Others face up`) stays
+  custom, and so does a side that only names a shape (`Form a ring`): no
+  lender reads one.
 - **Parity.** Typed entry and CSV import read these lines through
   `parseFigureLines`, as the import does. Re-check's single-line reader does
   not split at `;`, so Re-check tries `lineWithTrailingFacings` first on

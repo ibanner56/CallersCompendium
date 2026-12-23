@@ -4344,13 +4344,19 @@ bool balanceStatesShape(Figure balance) {
 }
 
 /// [figures] with each unread side of a meanwhile read on its own as
-/// figures borrowed from English dances ([withBorrowedSides],
-/// [readTcbBorrowedFigures]).
+/// figures borrowed from another form ([withBorrowedSides]), as
+/// [readTcbBorrowedFigures] reads a line. A side that only says which way
+/// its dancers face goes to the lenders too, which a line does not: `Men
+/// face down || Women face up` is ECD's face twice. The rulings that keep a
+/// facing line out of borrowing place a line with no `||` by the figure
+/// before it, as that figure's note or `endFacing`; a `||` line comes in as
+/// a meanwhile, each side a figure of its own, and Re-check, which reads
+/// each stored side on its own, borrows such a side.
 List<Figure> _withBorrowedSides(List<Figure> figures, DanceForm? danceForm) =>
     withBorrowedSides(
       figures,
       (text, beats) =>
-          readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm),
+          _readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm),
     );
 
 /// The figures [text], a Caller's Box line of [beats] beats (its `(beats)`

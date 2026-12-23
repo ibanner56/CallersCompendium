@@ -1292,8 +1292,8 @@ void main() {
       // asides is cut; a bar range that opens the side, with its phrase
       // label, is its count; steps joined into one sequence share one
       // note, which the second step's `4` repeats. The square reader takes
-      // a count for the call's. (A facing side is not among them: a later
-      // test.)
+      // a count for the call's. (A facing side has a test of its own,
+      // later.)
       final repeated = 'Women turn single right ${'(and so on) ' * 3}'.trim();
       final long =
           'Women turn single right (${'alpha ' * 40}) (${'bravo ' * 40})';
@@ -1398,20 +1398,21 @@ void main() {
       }
     });
 
-    test("a facing side is English's face from these imports, as such a "
-        "line is, where the Caller's Box import keeps it text", () async {
+    test("a facing side is English's face from every import, where the "
+        "Caller's Box import keeps a facing line of its own text", () async {
       // Not corpus wording. These imports borrow a line that only says
-      // which way dancers face; the Caller's Box import keeps facing
-      // statements out of borrowing, whole or as a side.
+      // which way dancers face. The Caller's Box import keeps such a line
+      // out of borrowing, as its own rulings place it by the figure before
+      // it, and borrows it as a side, which those rulings do not place.
       const side = 'Men face down';
       const line = '(8) Women zork || $side';
       expect(moves(await imported(DanceForm.contra, 'A1  (8) $side')), [
         'ecd_face',
       ]);
       expect(moves(tcbImported(['(8) $side'])), ['custom']);
-      expect(moves(tcbImported([line])), ['meanwhile(custom, custom)']);
       final read = await imported(DanceForm.contra, 'A1  $line');
       expect(moves(read), ['meanwhile(custom, ecd_face)']);
+      expect(tcbImported([line]), read);
       expect(
         (ccImported('Contra', [line]).figuresSource as DecodedFigures).figures,
         read,
@@ -1602,15 +1603,168 @@ void main() {
         );
       });
 
-      test("a facing side is not read as English's face", () {
-        // Not corpus wording. Control: English reads the side alone; the
-        // Caller's Box import's own facing rulings keep it out of
-        // borrowing, per side as for a whole line.
-        const side = 'Women face out';
-        expect(moves(readEcdLineFigures(side, beats: 0)), ['ecd_face']);
-        expect(moves(imported(['(4) Men allemande left 1/2 || $side'])), [
-          'meanwhile(allemande, custom)',
+      test("a facing side is read as English's face, as Re-check reads the "
+          'stored side', () {
+        // Caller's Box dances 18327 and 16206. The rulings that make a
+        // facing line the note or `endFacing` of the figure before it place
+        // a line with no `||`: a `||` line comes in as a meanwhile.
+        const both = '(0) Men face down || Women face up';
+        final faced = imported([both]);
+        expect(moves(faced), ['meanwhile(ecd_face, ecd_face)']);
+        expect(faced.single.subFigures.first.params, {
+          'who': ['role1s'],
+          'endFacing': 'down',
+        });
+        expect(faced.single.subFigures.last.params, {
+          'who': ['role2s'],
+          'endFacing': 'up',
+        });
+        // A side its own reading reads keeps that reading, its `; face up`
+        // the shoulder round's note as before.
+        final beside = imported([
+          '(8) Women left shoulder round 1 & 1/2; face up || Men face down',
         ]);
+        expect(moves(beside), ['meanwhile(shoulder_round, ecd_face)']);
+        expect(beside.single.beats, 8);
+        expect(beside.single.subFigures.first.note, 'face up');
+        expect(beside.single.subFigures.last.params['endFacing'], 'down');
+
+        // The reading Re-check gives the side the import used to store.
+        final stored = Figure.meanwhile(
+          figures: [
+            customFigure('role1s face down', origin: CustomOrigin.importGap),
+            customFigure('role2s face up', origin: CustomOrigin.importGap),
+          ],
+          beats: 0,
+        );
+        expect(
+          reparseImportGapFigures(
+            [stored],
+            taxonomy: contra,
+            source: ProvenanceSource.callersbox,
+          ).figures,
+          faced,
+        );
+        // And Re-check finds nothing more in what the import now gives.
+        for (final figures in [faced, beside]) {
+          expect(
+            reparseImportGapFigures(
+              figures,
+              taxonomy: contra,
+              source: ProvenanceSource.callersbox,
+            ).figures,
+            figures,
+          );
+        }
+      });
+
+      test('any facing English reads is borrowed as a side: with dancers or '
+          'without, another dancer faced, a list', () {
+        // Not corpus wording. Each side is what the Caller's Companion
+        // import reads the same side as, and Re-check finds nothing more.
+        for (final (side, read, params) in [
+          (
+            'Women face out',
+            'ecd_face',
+            {
+              'who': ['role2s'],
+              'endFacing': 'out',
+            },
+          ),
+          (
+            'Men face partner',
+            'ecd_face',
+            {
+              'who': ['role1s'],
+              'endFacing': 'facingDancer',
+              'endFacingWhom': 'partners',
+            },
+          ),
+          (
+            'Face partner',
+            'ecd_face',
+            {'endFacing': 'facingDancer', 'endFacingWhom': 'partners'},
+          ),
+          (
+            'Men face down, women face up',
+            'sequence(ecd_face, ecd_face)',
+            null,
+          ),
+        ]) {
+          final line = '(4) Men allemande left 1/2 || $side';
+          final figures = imported([line]);
+          expect(moves(figures), ['meanwhile(allemande, $read)'], reason: side);
+          if (params != null) {
+            expect(figures.single.subFigures.last.params, params, reason: side);
+          }
+          expect(
+            figures,
+            (ccImported('Contra', [line]).figuresSource as DecodedFigures)
+                .figures,
+            reason: side,
+          );
+          expect(
+            reparseImportGapFigures(
+              figures,
+              taxonomy: contra,
+              source: ProvenanceSource.callersbox,
+            ).figures,
+            figures,
+            reason: side,
+          );
+        }
+      });
+
+      test('a facing line of its own is still not borrowed, and a side that '
+          'says what shape dancers form stays custom', () {
+        // The facing line is the figure before it's `endFacing` or note, or
+        // custom text (the maintainer's rulings of 11 and 12 December 2026).
+        // Control: English reads the line alone.
+        expect(moves(readEcdLineFigures('Face neighbor', beats: 2)), [
+          'ecd_face',
+        ]);
+        expect(moves(imported(['(2) Face neighbor'])), ['custom']);
+        expect(
+          readTcbBorrowedFigures(
+            'Face neighbor',
+            beats: 2,
+            danceForm: DanceForm.contra,
+          ),
+          isNull,
+        );
+        final after = imported(['(8) Neighbor swing', '(0) Face partner']);
+        expect(moves(after), ['swing']);
+        // Not corpus wording. A side goes to the lenders whatever it says,
+        // and stays custom where none reads it: no lender reads a shape,
+        // and English reads no facing in these words.
+        for (final side in [
+          'Form a ring',
+          'Form square',
+          'Form facing star',
+          'Women form a ring',
+          'Face across',
+          'Others face up',
+          'Men face left',
+        ]) {
+          expect(moves(imported(['(4) Men allemande left 1/2 || $side'])), [
+            'meanwhile(allemande, custom)',
+          ], reason: side);
+        }
+        // Controls: these are statements the whole-line guard names, so
+        // it is the lenders that leave them as sides.
+        for (final statement in [
+          'Form a ring',
+          'Form square',
+          'Face across',
+          'Others face up',
+          'role1s face left',
+        ]) {
+          expect(
+            isTcbFacingOrFormingStatement(statement),
+            isTrue,
+            reason: statement,
+          );
+        }
       });
 
       test('a side read as a container that would nest too deep stays '
