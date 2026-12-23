@@ -1828,6 +1828,7 @@ tracked those of 12 to 14 December 2026):
 | Sides, every import | Per-side borrowing in the ContraDB, Caller's Companion and spreadsheet imports | #3249 | `fa3f34573` | 23 Dec 2026 |
 | Sweep a quarter, glossed | The Caller's Box's glossed sweep a quarter reads as the square call | #3252 | `ac5437292` | 23 Dec 2026 |
 | Facing sides | The Caller's Box import borrows a facing side of a meanwhile | #3254 | `88f26f240` | 23 Dec 2026 |
+| Steps under a title | The Caller's Box import sends a titled block's text steps, and the unread sides of its steps, to the lenders | #3257 | `1908eda86` | 23 Dec 2026 |
 
 Follow-ups found along the way were put to the maintainer on #2903. The
 maintainer ruled (14 December 2026) that none of them is tracked
