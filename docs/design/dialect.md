@@ -115,10 +115,10 @@ template says what the default line says.
   words a summary adds and the form a modifier's child takes, and saving a
   dialect in the editor leaves it out (`withoutStartingMoveWordings`). A
   dialect stored earlier keeps such an entry until it is next saved there.
-  The agent's calls: the same holds for a branch of `moveWordingBranches`,
-  which reads as the app's own line and not as an older whole-move wording;
-  and a move's untouched branches stay stored beside an edited one, so the
-  editor shows them filled in. A copy of a figure of your own's template is
+  An untouched branch of `moveWordingBranches` already reads as the default
+  line; the editor leaves a move's branches out when none was changed, and
+  keeps the untouched ones beside an edited one, so it still shows them filled
+  in (the agent's call). A copy of a figure of your own's template is
   left out on saving too, as it was before. Imported
   templates are sanitized, capped at 512 UTF-16 code units
   each as stored, conditions included, and limited to 256 entries per dialect.

@@ -2269,11 +2269,8 @@ class FigureRenderer {
       final branchWording = dialect.moveWordingBranches[moveId]?[branch];
       if (_isCompleteBranchWording(moveId, branch, branchWording) &&
           _wordingFitsMove(moveId, branchWording!)) {
-        // An untouched branch reads as the app's own line, never as an older
-        // wording of the whole move, which this branch already replaced.
-        return isStartingMoveWording(moveId, branchWording, branch: branch)
-            ? null
-            : branchWording;
+        // One still as the editor started it says what the default line does.
+        return branchWording;
       }
       if (branch != _moveWordingDefaultBranches[moveId]) return null;
     }
