@@ -507,6 +507,82 @@ void main() {
     }
   });
 
+  // The server refuses a body with a mistyped path (sync-spec §7.2), so a path
+  // declared with the wrong type stops the device sharing that record.
+  test('every wire path is declared with the JSON type the codec writes', () {
+    for (final kind in _entityKinds) {
+      for (final field in syncWireFields[kind]!) {
+        final reason = '${kind.name}.${field.path}';
+        // The base fixture, then the ones that vary this path's own columns: a
+        // codec may leave a value out until it differs from its default.
+        final values = <Object?>[];
+        for (final varied in [null, ...field.sourceFields]) {
+          final body = _bodies(varied, projected: false)[kind]!;
+          expect(firstMistypedWirePath(kind, body), isNull, reason: reason);
+          values.addAll(_valuesAt(body, field.path.split('.')));
+        }
+        // A null, absent or empty value would pass whatever was declared.
+        expect(
+          values.where((value) => value != null && !_isEmptyList(value)),
+          isNotEmpty,
+          reason: '$reason has no value in any fixture, so nothing tests it',
+        );
+      }
+    }
+  });
+
+  test('a value of another JSON type is refused at every wire path', () {
+    // One of each JSON type but null, which every path admits.
+    const samples = <Object>[
+      'text',
+      1,
+      true,
+      ['text'],
+      {'x': 'text'},
+      [
+        {'x': 'text'},
+      ],
+    ];
+    const admitted = <SyncWireType, Set<int>>{
+      SyncWireType.text: {0},
+      SyncWireType.number: {1},
+      SyncWireType.boolean: {2},
+      SyncWireType.scalar: {0, 1, 2},
+      SyncWireType.textList: {3},
+      SyncWireType.object: {4},
+      SyncWireType.objectList: {5},
+      SyncWireType.any: {0, 1, 2, 3, 4, 5},
+    };
+    final seen = <SyncWireType>{};
+    for (final kind in SyncRecordKind.values) {
+      final containers = {
+        for (final field in syncWireFields[kind]!)
+          if (field.sourceFields.isEmpty) field.path: field.type,
+      };
+      for (final field in syncWireFields[kind]!) {
+        seen.add(field.type);
+        final parts = field.path.split('.');
+        for (final (index, sample) in samples.indexed) {
+          Object body = {parts.last: sample};
+          for (var depth = parts.length - 1; depth > 0; depth--) {
+            final container = parts.sublist(0, depth).join('.');
+            body = {
+              parts[depth - 1]: containers[container] == SyncWireType.objectList
+                  ? [<String, Object?>{}, body]
+                  : body,
+            };
+          }
+          expect(
+            firstMistypedWirePath(kind, body as Map<String, Object?>),
+            admitted[field.type]!.contains(index) ? isNull : field.path,
+            reason: '${kind.name}.${field.path} given $sample',
+          );
+        }
+      }
+    }
+    expect(seen, SyncWireType.values.toSet());
+  });
+
   test('withholds a non-shareable custom field definition entirely', () {
     final private = CustomFieldDef(
       id: 'private',
@@ -730,6 +806,18 @@ Set<_Target> _changedPaths(String column, {required bool projected}) {
   }
   return changed;
 }
+
+/// Every value in [node] at the wire path [segments], through lists.
+List<Object?> _valuesAt(Object? node, List<String> segments) {
+  if (segments.isEmpty) return [node];
+  if (node is List) {
+    return [for (final item in node) ..._valuesAt(item, segments)];
+  }
+  if (node is! Map || !node.containsKey(segments.first)) return const [];
+  return _valuesAt(node[segments.first], segments.sublist(1));
+}
+
+bool _isEmptyList(Object? value) => value is List && value.isEmpty;
 
 Map<SyncRecordKind, Map<String, Object?>> _bodies(
   String? varied, {

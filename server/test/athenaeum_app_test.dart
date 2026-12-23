@@ -11,6 +11,8 @@ import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
+import 'support/test_record.dart';
+
 void main() {
   late Directory dataDirectory;
   late AthenaeumApp app;
@@ -159,7 +161,7 @@ void main() {
     );
     expect(unchanged.statusCode, 304);
 
-    final blobBytes = Uint8List.fromList(List<int>.generate(257, (i) => i));
+    final blobBytes = testRecord('round trip');
     final hash = sha256.convert(blobBytes).toString();
     final blobPut = await _send(
       'PUT',
@@ -484,24 +486,6 @@ void main() {
       expect(unknownKindFetch.statusCode, 404);
       await unknownKindFetch.drain<void>();
 
-      final opaque = Uint8List.fromList([0, 1, 2, 255]);
-      final opaqueHash = sha256.convert(opaque).toString();
-      final opaquePut = await _send(
-        'PUT',
-        '/v1/blobs/$opaqueHash',
-        syncId: syncId,
-        body: opaque,
-        contentType: 'application/octet-stream',
-      );
-      expect(opaquePut.statusCode, 201);
-      final opaqueGet = await _send(
-        'GET',
-        '/v1/blobs/$opaqueHash',
-        syncId: syncId,
-      );
-      expect(opaqueGet.statusCode, 200);
-      expect(await opaqueGet.bodyBytes(), equals(opaque));
-
       final incompleteEnvelope = Uint8List.fromList(
         utf8.encode(
           jsonEncode({
@@ -535,28 +519,6 @@ void main() {
       expect(incompleteEnvelopeGet.statusCode, 404);
       await incompleteEnvelopeGet.drain<void>();
 
-      final deepOpaque = Uint8List.fromList(
-        utf8.encode(
-          '{"payload":${'[' * (maxJsonDepth + 1)}0${']' * (maxJsonDepth + 1)}}',
-        ),
-      );
-      final deepOpaqueHash = sha256.convert(deepOpaque).toString();
-      final deepOpaquePut = await _send(
-        'PUT',
-        '/v1/blobs/$deepOpaqueHash',
-        syncId: syncId,
-        body: deepOpaque,
-        contentType: 'application/octet-stream',
-      );
-      expect(deepOpaquePut.statusCode, 201);
-      final deepOpaqueGet = await _send(
-        'GET',
-        '/v1/blobs/$deepOpaqueHash',
-        syncId: syncId,
-      );
-      expect(deepOpaqueGet.statusCode, 200);
-      expect(await deepOpaqueGet.bodyBytes(), equals(deepOpaque));
-
       final deepRecord = Uint8List.fromList(
         utf8.encode(
           '{"v":1,"kind":"choreographer","id":"deep","body":'
@@ -583,6 +545,139 @@ void main() {
       await deepRecordGet.drain<void>();
     },
   );
+
+  test('a blob that is not a whole record is refused and not stored '
+      '(spec §7.2)', () async {
+    expect((await _send('POST', '/v1/store', syncId: syncId)).statusCode, 201);
+    // Every refused case below is this record with one thing wrong, so the
+    // refusal can only be about that thing.
+    final valid = <String, Object?>{
+      'v': 1,
+      'kind': 'dance',
+      'id': 'd1',
+      'updatedAt': '2026-09-03T00:00:00.000Z',
+      'deletedAt': null,
+      'existenceAt': '2026-09-03T00:00:00.000Z',
+      'body': {
+        'id': 'd1',
+        'title': 'A Dance',
+        'rating': 4,
+        'mixer': false,
+        'tagIds': ['t1'],
+        'figures': <Object?>[],
+        'provenance': null,
+        'links': [
+          {'id': 'l1', 'label': 'Video'},
+        ],
+      },
+    };
+    List<int> encoded(Map<String, Object?> changes) =>
+        utf8.encode(jsonEncode({...valid, ...changes}));
+    List<int> withBody(Map<String, Object?> changes) => encoded({
+      'body': {...valid['body']! as Map<String, Object?>, ...changes},
+    });
+    List<int> without(String key) =>
+        utf8.encode(jsonEncode({...valid}..remove(key)));
+
+    final cases = <String, (int, List<int>)>{
+      'the record itself': (201, encoded(const {})),
+      'the record at a newer v': (201, encoded(const {'v': 99})),
+      'a tombstone': (
+        201,
+        encoded(const {'deletedAt': '2026-09-04T00:00:00.000Z'}),
+      ),
+
+      'an image': (422, [0xff, 0xd8, 0xff, 0xe0, 0, 1, 2, 255]),
+      'plain text': (422, utf8.encode('hello')),
+      'nothing': (422, const []),
+      'JSON that is not a record': (422, utf8.encode('{"photo":"AAAA"}')),
+      'deeply nested JSON that is not a record': (
+        422,
+        utf8.encode(
+          '{"payload":${'[' * (maxJsonDepth + 1)}0${']' * (maxJsonDepth + 1)}}',
+        ),
+      ),
+      'a list holding a record': (422, utf8.encode('[${jsonEncode(valid)}]')),
+      'a record followed by other bytes': (422, [...encoded(const {}), 1, 2]),
+      for (final key in valid.keys) 'no $key': (422, without(key)),
+
+      'v as text': (422, encoded(const {'v': 'AAAA'})),
+      'v below 1': (422, encoded(const {'v': 0})),
+      'an empty id': (422, encoded(const {'id': ''})),
+      'updatedAt as free text': (422, encoded(const {'updatedAt': 'AAAA'})),
+      'updatedAt with data in its fraction': (
+        422,
+        encoded({'updatedAt': '2026-09-03T00:00:00.000000${'7' * 5000}Z'}),
+      ),
+      'deletedAt as free text': (422, encoded(const {'deletedAt': 'AAAA'})),
+      'existenceAt as free text': (422, encoded(const {'existenceAt': 'AAAA'})),
+      'a body for another id': (422, withBody(const {'id': 'd2'})),
+      'a setting with no value': (
+        422,
+        encoded(const {
+          'kind': 'setting',
+          'id': 'theme_mode',
+          'body': <String, Object?>{},
+        }),
+      ),
+
+      'text in a number field': (422, withBody(const {'rating': 'AAAA'})),
+      'text in a yes/no field': (422, withBody(const {'mixer': 'AAAA'})),
+      'an object in a text field': (
+        422,
+        withBody(const {
+          'title': {'x': 'AAAA'},
+        }),
+      ),
+      'an object in a list of ids': (
+        422,
+        withBody(const {
+          'tagIds': [
+            {'x': 'AAAA'},
+          ],
+        }),
+      ),
+      'text for the figures': (422, withBody(const {'figures': 'AAAA'})),
+      'text for an object': (422, withBody(const {'provenance': 'AAAA'})),
+      'an object inside a list item\'s text field': (
+        422,
+        withBody(const {
+          'links': [
+            {
+              'id': 'l1',
+              'label': {'x': 'AAAA'},
+            },
+          ],
+        }),
+      ),
+      'a mistyped field at a newer v': (
+        422,
+        encoded({
+          'v': 99,
+          'body': {...valid['body']! as Map<String, Object?>, 'rating': 'AAAA'},
+        }),
+      ),
+    };
+    final idKey = deriveIncomingSyncIdKey(syncId, app.config.pepper);
+    final epoch = app.store.lookup(idKey)!.epoch;
+    for (final MapEntry(key: name, value: (status, bytes)) in cases.entries) {
+      final hash = sha256.convert(bytes).toString();
+      final response = await _send(
+        'PUT',
+        '/v1/blobs/$hash',
+        syncId: syncId,
+        body: Uint8List.fromList(bytes),
+        contentType: 'application/octet-stream',
+      );
+      expect(response.statusCode, status, reason: name);
+      await response.drain<void>();
+      expect(
+        app.store.blobRef(idKey, epoch, hash),
+        status == 201 ? isNotNull : isNull,
+        reason: name,
+      );
+    }
+  });
 
   test(
     'blob allow-list resolves settings keys through the shared registry',
@@ -852,7 +947,7 @@ void main() {
     expect(staleResponse.statusCode, 409);
     expect(firstBody['epoch'], isNot('b' * 32));
 
-    final bytes = Uint8List.fromList([1, 2, 3]);
+    final bytes = testRecord('one');
     final hash = sha256.convert(bytes).toString();
     final upload = await _send(
       'PUT',
@@ -1106,7 +1201,7 @@ void main() {
       for (final id in [syncId, otherSyncId]) {
         expect((await _send('POST', '/v1/store', syncId: id)).statusCode, 201);
       }
-      final bytes = Uint8List.fromList([1, 2, 3]);
+      final bytes = testRecord('one');
       final hash = sha256.convert(bytes).toString();
       final upload = await _send(
         'PUT',
@@ -1221,7 +1316,7 @@ void main() {
 
   test('blob uploads reject a body whose hash differs from the path', () async {
     expect((await _send('POST', '/v1/store', syncId: syncId)).statusCode, 201);
-    final bytes = Uint8List.fromList([1, 2, 3]);
+    final bytes = testRecord('one');
     final wrongHash = 'a' * 64;
     final response = await _send(
       'PUT',
@@ -1838,7 +1933,7 @@ void main() {
         )).statusCode,
         201,
       );
-      final bytes = Uint8List.fromList([1]);
+      final bytes = testRecord('one');
       final hash = sha256.convert(bytes).toString();
       final response = await customApp.call(
         Request(
@@ -2437,7 +2532,7 @@ void main() {
 
   test('concurrent identical blob uploads are idempotent', () async {
     expect((await _send('POST', '/v1/store', syncId: syncId)).statusCode, 201);
-    final bytes = Uint8List.fromList(List<int>.generate(128, (i) => i));
+    final bytes = testRecord('one');
     final hash = sha256.convert(bytes).toString();
     // Each upload comes from its own address: one address may hold only
     // [defaultMaxLargeBodiesInFlightPerIp] uploads at once, and whether eight
@@ -2881,7 +2976,7 @@ void main() {
       final created = await _send('POST', '/v1/store', syncId: syncId);
       expect(created.statusCode, 201);
       final idKey = deriveIncomingSyncIdKey(syncId, app.config.pepper);
-      final bytes = Uint8List.fromList([1, 2, 3]);
+      final bytes = testRecord('one');
       final hash = sha256.convert(bytes).toString();
       final response = await app.call(
         Request(
@@ -2952,7 +3047,7 @@ void main() {
     final createdBody =
         jsonDecode(await created.body()) as Map<String, Object?>;
     final epoch = createdBody['epoch']! as String;
-    final bytes = Uint8List.fromList([9, 8, 7]);
+    final bytes = testRecord('one');
     final hash = sha256.convert(bytes).toString();
     expect(
       (await _send(
@@ -3122,7 +3217,7 @@ void main() {
 
   test('DELETE /v1/store removes a grace-protected blob immediately', () async {
     expect((await _send('POST', '/v1/store', syncId: syncId)).statusCode, 201);
-    final bytes = Uint8List.fromList([4, 5, 6]);
+    final bytes = testRecord('one');
     final hash = sha256.convert(bytes).toString();
     expect(
       (await _send(
@@ -3158,7 +3253,7 @@ void main() {
         'UPDATE stores SET bytes_used = ? WHERE id_key = ?',
         [maxStoreBytes, idKey],
       );
-      final bytes = Uint8List.fromList([1, 2, 3]);
+      final bytes = testRecord('one');
       final hash = sha256.convert(bytes).toString();
       final response = await _send(
         'PUT',
@@ -3341,7 +3436,7 @@ void main() {
         );
 
     expect((await request('POST', '/v1/store')).statusCode, 201);
-    final firstBody = Uint8List.fromList([1]);
+    final firstBody = testRecord('one');
     final firstHash = sha256.convert(firstBody).toString();
     expect(
       (await request(
@@ -3351,7 +3446,7 @@ void main() {
       )).statusCode,
       201,
     );
-    final secondBody = Uint8List.fromList([2]);
+    final secondBody = testRecord('two');
     final secondHash = sha256.convert(secondBody).toString();
     expect(
       (await request(
@@ -3545,6 +3640,9 @@ void main() {
   });
 
   test('gzip blob quota uses decompressed size', () async {
+    // Stored uncompressed, so the encoded body is larger than the quota and
+    // only counting the decoded size admits it.
+    final body = testRecord('one');
     final directory = await Directory.systemTemp.createTemp(
       'athenaeum-gzip-quota-',
     );
@@ -3556,7 +3654,7 @@ void main() {
       database: sqlite3.openInMemory(),
       breakGlassDatabase: sqlite3.openInMemory(),
       diagnosticDatabase: sqlite3.openInMemory(),
-      quotaLimits: const AthenaeumQuotaLimits(maxBytes: 1),
+      quotaLimits: AthenaeumQuotaLimits(maxBytes: body.length),
     );
     final customApp = AthenaeumApp(
       config: customStore.config,
@@ -3577,8 +3675,8 @@ void main() {
       )).statusCode,
       201,
     );
-    final body = Uint8List.fromList([42]);
-    final compressed = Uint8List.fromList(gzip.encode(body));
+
+    final compressed = Uint8List.fromList(GZipCodec(level: 0).encode(body));
     final hash = sha256.convert(body).toString();
     final response = await customApp.call(
       Request(

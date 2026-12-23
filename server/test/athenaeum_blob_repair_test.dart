@@ -7,6 +7,8 @@ import 'package:shelf/shelf.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
+import 'support/test_record.dart';
+
 AthenaeumConfig _config(Directory directory) => AthenaeumConfig(
   dataDirectory: directory.path,
   pepper: List<int>.filled(32, 0x42),
@@ -156,7 +158,7 @@ void main() {
         ),
       );
       expect((await send('POST', '/v1/store')).statusCode, 201);
-      final bytes = Uint8List.fromList([5, 6, 7]);
+      final bytes = testRecord('one');
       final hash = rawBodyHash(bytes);
       Future<Response> put() => send(
         'PUT',

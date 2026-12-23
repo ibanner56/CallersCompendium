@@ -717,6 +717,19 @@ void _validateBlobBody(
   }
 }
 
+/// Whether [value] is a timestamp spelled exactly as [SyncRecordBlob.toJson]
+/// writes one. The server checks a blob's envelope with it.
+///
+/// Stricter than decoding one: [DateTime.tryParse] ignores every fraction digit
+/// past the sixth, so text of any length would otherwise pass as a time.
+bool isSyncWireTimestamp(Object? value) {
+  try {
+    return _timestampString(_parseTimestamp(value, 'timestamp')) == value;
+  } on FormatException {
+    return false;
+  }
+}
+
 DateTime _parseTimestamp(Object? value, String field) {
   if (value is! String || !value.endsWith('Z')) {
     throw FormatException('$field must be a UTC timestamp');
