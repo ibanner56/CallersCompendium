@@ -207,7 +207,8 @@ void main() {
       expect((await dances.listAll()).single.difficultyLevelId, isNull);
     });
 
-    test('pipeline preserves every archive dance content field', () async {
+    test('pipeline preserves every archive dance content field but the '
+        'rating', () async {
       final source = Dance(
         id: 'parity',
         title: 'Parity Dance',
@@ -255,7 +256,12 @@ void main() {
 
       final imported = await dances.getById(session.insertedDanceIds.single);
       expect(imported, isNotNull);
-      expect(_danceContentJson(imported!), _danceContentJson(source));
+      // A share file leaves the sender's rating out (#3231).
+      expect(imported!.rating, isNull);
+      expect(
+        _danceContentJson(imported),
+        _danceContentJson(source.copyWith(clearRating: true)),
+      );
       expect(imported.links.single.id, isNot('link-1'));
     });
 

@@ -69,8 +69,11 @@ class _DifficultyLevelImportLedger {
 /// the marks a Performed status stamped on its own), and the event date is
 /// cleared. Everything else — title, venue, band, host caller, notes, slot
 /// order, note-only slots ([ProgramSlot.text] with no dance), alternates,
-/// guest callers and planned minutes — is preserved as authored. Nothing is
-/// fabricated.
+/// guest callers and planned minutes — is preserved as authored, except what
+/// a share file leaves out (the registry's `notInShareFiles`): pay, its
+/// currency and the Perform dialect are dropped from a file that carries them
+/// anyway, as one from an older build can (maintainer decision, 2026-12-23,
+/// #3231). Nothing is fabricated.
 ///
 /// **Parse-never-fails:** a slot whose referenced dance has no entry in
 /// [danceIdByOriginalId] (a skipped row with no local dance, a failed record,
@@ -168,9 +171,6 @@ ArchiveProgramsResult buildArchivePrograms(
         notes: program.notes,
         status: ProgramStatus.draft,
         hideAlternates: program.hideAlternates,
-        dialectName: program.dialectName,
-        payMinorUnits: program.payMinorUnits,
-        payCurrency: program.payCurrency,
         // The times are kept, Arrive by included: the date changes between
         // events but the schedule usually does not, and a guest caller
         // receiving the program needs to know when to arrive (#2350).
@@ -555,6 +555,11 @@ class CompendiumArchiveImporter {
       final venueIndex = canDedupe
           ? VenueFingerprintIndex(await _venues.listAll())
           : VenueFingerprintIndex();
+      // The receiver's venues this commit matched by provenance, under the
+      // address the *file* gives them. The stored row has none (an import does
+      // not store one), so without this a second id in the file for the same
+      // hall would mint a duplicate on every re-import.
+      final matchedInFile = VenueFingerprintIndex();
       for (final venue in archive.venues) {
         final existingMapped = venueIdByOriginalId[venue.id];
         if (existingMapped != null) {
@@ -576,6 +581,7 @@ class CompendiumArchiveImporter {
         final provenanceMatchId = resolvedVenueByExternalId[venue.id];
         if (provenanceMatchId != null) {
           venueIdByOriginalId[venue.id] = provenanceMatchId;
+          matchedInFile.add(provenanceMatchId, venue);
           continue;
         }
         final deletedProvenanceMatchId = deletedVenueByExternalId[venue.id];
@@ -591,12 +597,15 @@ class CompendiumArchiveImporter {
           if (restoredVenue != null) {
             venueIndex.add(deletedProvenanceMatchId, restoredVenue);
           }
+          matchedInFile.add(deletedProvenanceMatchId, venue);
           continue;
         }
 
         // 2. Content-fingerprint match: new venue, but looks like one the
         //    receiver already holds (e.g. same address from a .USR import).
-        final matchedVenueId = venueIndex.matchFor(venue);
+        //    Matched on the file's address, which is then not stored.
+        final matchedVenueId =
+            venueIndex.matchFor(venue) ?? matchedInFile.matchFor(venue);
         if (matchedVenueId != null) {
           // Dedupe: repoint the program to the existing venue. No insert, no
           // upsert, no mutation of the matched record, and — critically — not
@@ -1190,6 +1199,11 @@ class CompendiumArchiveImporter {
   /// intentionally cannot change the identity, so every field is copied here —
   /// mirroring [_rebuildProgramWithId]. Keep in sync with the [Venue] fields.
   ///
+  /// All but the seven address fields: a share file leaves them out, so one an
+  /// older build put in a file is not stored (maintainer decision, 2026-12-23,
+  /// #3231). The contact people are kept, since a sender includes them only on
+  /// purpose (the same decision).
+  ///
   /// Stamps import provenance keyed on [src]'s *original* bundle id (`src.id`
   /// before the remap), so re-importing the same bundle next time finds this
   /// venue by exact `(source, externalId)` match rather than minting a
@@ -1197,13 +1211,6 @@ class CompendiumArchiveImporter {
   Venue _venueWithId(Venue src, String id, {required DateTime now}) => Venue(
     id: id,
     name: src.name,
-    address1: src.address1,
-    address2: src.address2,
-    city: src.city,
-    stateProv: src.stateProv,
-    country: src.country,
-    postalCode: src.postalCode,
-    plus4: src.plus4,
     website: src.website,
     sponsor: src.sponsor,
     eventName: src.eventName,

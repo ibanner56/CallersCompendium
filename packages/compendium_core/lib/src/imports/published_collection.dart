@@ -370,7 +370,8 @@ class _PublishedGenericJsonAdapter implements SourceAdapter {
       }
     }
     return StructuredDraft(
-      dance: dance,
+      // A rating in the file is not the receiver's, as for a share file.
+      dance: dance.rating == null ? dance : dance.copyWith(clearRating: true),
       raw: raw,
       authorNames: names,
       interpreterNames: interpreterNames,
