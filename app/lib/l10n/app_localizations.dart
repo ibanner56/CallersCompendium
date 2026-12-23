@@ -22527,7 +22527,7 @@ abstract class AppLocalizations {
   /// **'Adds Repertoire to Collection\'s More actions menu: your most and least called dances, what you\'ve never called, figure frequency, authors, formations and repeats per venue.'**
   String get settingsExperimentalShowRepertoireSubtitle;
 
-  /// Import source label: a CSV file the person saved from their own spreadsheet (Excel, Numbers, LibreOffice or Google Sheets). Lowercase: it stands in the import-source dropdown and inside the 'Import dances from {source}.' and 'From {source}' lines.
+  /// Import source label: a CSV file the person saved from their own spreadsheet (Excel, Numbers, LibreOffice or Google Sheets). Lowercase: it stands in the import-source dropdown and inside the 'Import from {source}.' and 'From {source}' lines.
   ///
   /// In en, this message translates to:
   /// **'your own spreadsheet (CSV)'**
@@ -22539,7 +22539,7 @@ abstract class AppLocalizations {
   /// **'Choose a CSV file…'**
   String get importCsvPickFile;
 
-  /// Import source label for a plain-text (.txt) or Markdown (.md) file of dances the caller wrote themselves. Lowercase: it stands in the import-source dropdown and inside the 'Import dances from {source}.' and 'From {source}' lines.
+  /// Import source label for a plain-text (.txt) or Markdown (.md) file of dances the caller wrote themselves. Lowercase: it stands in the import-source dropdown and inside the 'Import from {source}.' and 'From {source}' lines.
   ///
   /// In en, this message translates to:
   /// **'your own text or Markdown file'**

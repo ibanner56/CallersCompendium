@@ -5160,8 +5160,8 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       programId: _existing?.id ?? widget.programId,
       venueId: venueId,
       venue: typed.isEmpty ? null : typed,
-      // As the venue hint names it; with no name to show, the picker falls
-      // back to the hint's own words.
+      // As the venue hint names it; with no name to show, the picker says
+      // "a saved venue".
       venueLabel: venueId != null
           ? (_linkedVenue?.displayName ?? (typed.isEmpty ? null : typed))
           : (typed.isEmpty ? null : typed),

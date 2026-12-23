@@ -5940,7 +5940,7 @@
   "@danceProvenanceVia": {
     "x-sourceSha256": "12a4656bfd2a6fa246194d6119799d2c3299236d0662d525181e8c2e7b9638a6"
   },
-  "danceProvenanceSourceManual": "saisie manuelle",
+  "danceProvenanceSourceManual": "une saisie manuelle",
   "@danceProvenanceSourceManual": {
     "x-sourceSha256": "699838038def582701451192238a841bc0716bb7591750567715c558383147f9"
   },

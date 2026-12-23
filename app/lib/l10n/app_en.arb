@@ -21178,7 +21178,7 @@
   },
   "importSourceLabelCsv": "your own spreadsheet (CSV)",
   "@importSourceLabelCsv": {
-    "description": "Import source label: a CSV file the person saved from their own spreadsheet (Excel, Numbers, LibreOffice or Google Sheets). Lowercase: it stands in the import-source dropdown and inside the 'Import dances from {source}.' and 'From {source}' lines."
+    "description": "Import source label: a CSV file the person saved from their own spreadsheet (Excel, Numbers, LibreOffice or Google Sheets). Lowercase: it stands in the import-source dropdown and inside the 'Import from {source}.' and 'From {source}' lines."
   },
   "importCsvPickFile": "Choose a CSV file…",
   "@importCsvPickFile": {
@@ -21186,7 +21186,7 @@
   },
   "importSourceLabelTextDocument": "your own text or Markdown file",
   "@importSourceLabelTextDocument": {
-    "description": "Import source label for a plain-text (.txt) or Markdown (.md) file of dances the caller wrote themselves. Lowercase: it stands in the import-source dropdown and inside the 'Import dances from {source}.' and 'From {source}' lines."
+    "description": "Import source label for a plain-text (.txt) or Markdown (.md) file of dances the caller wrote themselves. Lowercase: it stands in the import-source dropdown and inside the 'Import from {source}.' and 'From {source}' lines."
   },
   "importTextHint": "Choose a .txt or .md file. Start each dance with a heading (## Title), or with its title after a blank line. Put details on \"Label: value\" lines (Formation: Improper) and one figure per line (A1 (8) Neighbor swing).",
   "@importTextHint": {

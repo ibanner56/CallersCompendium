@@ -6063,7 +6063,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get danceProvenanceSourceManual => 'saisie manuelle';
+  String get danceProvenanceSourceManual => 'une saisie manuelle';
 
   @override
   String get danceProvenanceFromManual => 'une saisie manuelle';

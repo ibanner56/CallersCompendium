@@ -185,7 +185,7 @@ results. The UI shows no numbers.
   venue skips the factor and every dance carries the note "skipped, because the
   program has no venue". The reasons name the venue as the builder shows it;
   a linked venue with no name to show (not loaded yet, or deleted, with
-  nothing typed) reads "a saved venue", the builder's own fallback.
+  nothing typed) reads "a saved venue".
 
 **Already in this program.** A candidate the program already holds (in any
 slot, before or after the position) is kept, never removed, but not scored.
