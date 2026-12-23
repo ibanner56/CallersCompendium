@@ -9,9 +9,9 @@ v1.0.0, the first stable release, is out, and testing continues for the versions
 after it. Testing is **open**: anyone can download a build from the
 [Releases page](https://github.com/ibanner56/CallersCompendium/releases),
 iPhone/iPad testers join straight away through the public
-[TestFlight link](https://testflight.apple.com/join/REgW311w), and an
-invitation to the Android Google Play closed test is requested through the
-**Join the beta** form. So the goal is no longer to assemble a small
+[TestFlight link](https://testflight.apple.com/join/REgW311w), and Android
+testers join the Google Play closed test through the public
+[Google Group](https://groups.google.com/g/callers-compendium). So the goal is no longer to assemble a small
 cohort; it is to reach more working callers who will use the app for their real
 dances and tell us how it went, so each new version is better. The tone
 throughout is **warm, community-first, and honest about what the app is** —
@@ -46,9 +46,9 @@ Being upfront about the deal keeps expectations healthy:
 - Send voluntary feedback through GitHub (the
   [feedback channels](../beta/beta-guide.md#how-to-give-feedback)).
 - Use the [public TestFlight link](https://testflight.apple.com/join/REgW311w)
-  for iPhone/iPad, or the **Join the beta** form (see
-  [How to join](../beta/beta-guide.md#how-to-join)) if they want a Google Play
-  invitation.
+  for iPhone/iPad, or the public
+  [Google Group](https://groups.google.com/g/callers-compendium) for the Google Play
+  closed test on Android (see [How to join](../beta/beta-guide.md#how-to-join)).
 - Understand that test builds come before a stable release, so some rough edges
   are expected.
 
@@ -126,9 +126,11 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 > mobile testers can go through the stores instead: **iPhone/iPad is open
 > beta** — join straight from the public TestFlight link, no invite needed:
 > https://testflight.apple.com/join/REgW311w — and **Android via a Google Play
-> closed test** (I need the Google-account email on your device to add you — or
-> you can install the Android app directly if you'd rather). I'll happily walk
-> you through install either way.
+> closed test** — join the Google Group at
+> https://groups.google.com/g/callers-compendium and then accept the invitation at
+> https://play.google.com/apps/testing/org.callerscompendium.compendiumApp
+> (or you can install the Android app directly if you'd rather). I'll happily
+> walk you through install either way.
 >
 > Interested? Start here: https://github.com/ibanner56/CallersCompendium/blob/main/docs/beta/beta-guide.md
 > and say hello in Discussions: https://github.com/ibanner56/CallersCompendium/discussions
@@ -189,7 +191,8 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 > Since many of us call the same series, this is a great chance to try it at a real
 > [region] dance and tell me what works on your device. Builds are ready to
 > install on Linux, macOS, Windows, and Android, and iPhone/iPad testers can join
-> the open TestFlight beta straight away — I'm glad to help you get set up.
+> the open TestFlight beta straight away. Android testers can also join the Google
+> Play closed test through our Google Group — I'm glad to help you get set up.
 >
 > Interested? Details are here:
 > https://github.com/ibanner56/CallersCompendium/blob/main/docs/beta/beta-guide.md

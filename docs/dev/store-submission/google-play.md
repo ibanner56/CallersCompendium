@@ -207,8 +207,11 @@ flowchart LR
 
 - [x] **[Gate]** Create a **Closed testing** track and release.
 - [x] **[Gate]** Recruit **≥12 testers** (real Google accounts, real devices) —
-  e.g. from the beta guide, Discussions, and the caller community. Add them via an
-  email list or a Google Group.
+  e.g. from the beta guide, Discussions, and the caller community. Testers join
+  through the public [Google Group](https://groups.google.com/g/callers-compendium),
+  which the maintainer chose in place of an email list so that nobody has to be
+  added by hand. A tester must join the group **before** accepting on the
+  [opt-in page](https://play.google.com/apps/testing/org.callerscompendium.compendiumApp).
   - **12 testers** are recruited.
 - [ ] **[Gate]** All 12+ must **opt in and keep the app installed for 14
   continuous days**. If the count drops below 12, replace testers promptly — the

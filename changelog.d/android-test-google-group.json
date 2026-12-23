@@ -1,0 +1,9 @@
+{
+  "id": "android-test-google-group",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "You can join the Google Play test on Android yourself, through our public Google Group, instead of sending us your email address. The Installation guide has the steps."
+    ]
+  }
+}
