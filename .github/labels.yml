@@ -183,12 +183,14 @@
   description: "GitHub Actions workflow updates"
 
 # --- review: reviewers (terracotta) ------------------------------------------
-# A PR label, not a triage label. Claude is the default reviewer; this label is
-# how a PR asks .github/workflows/claude-code-review.yml for a Claude review of
-# every push by a human while it is applied (docs/dev/agents/code-review.md).
+# A request, not a triage label. Claude is the default reviewer; on a PR, this
+# label asks .github/workflows/claude-code-review.yml for a Claude review of
+# every push by a human while it is applied (docs/dev/agents/code-review.md). On
+# an issue it asks .github/workflows/claude-issue-triage.yml for a proposed
+# triage, and stays on until that is applied (docs/dev/agents/triage.md).
 - name: "review: claude"
   color: "D97757"
-  description: "Requests the default Claude review of each human push while the label is on"
+  description: "On a PR: Claude reviews each human push. On an issue: Claude proposes a triage"
 
 # --- claude: Claude review status on a PR (traffic light) --------------------
 # Set by .github/workflows/claude-review-status.yml, exactly one at a time, while
