@@ -17096,6 +17096,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'Tjekket kan endnu ikke håndtere en af dansens figurer, dens formation eller dens progression.';
 
   @override
+  String danceCheckProgressionNoneBody(String progression) {
+    return 'Dansens progression er „$progression“, og tjekket håndterer kun danse, der progresserer.';
+  }
+
+  @override
   String get danceCheckUnreadableBody => 'Figurerne kunne ikke læses.';
 
   @override

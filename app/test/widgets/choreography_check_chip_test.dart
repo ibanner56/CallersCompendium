@@ -299,7 +299,15 @@ void main() {
       const CannotCheckYet(CannotCheckReason.unsupported, figure: 9): [
         _l10n.danceCheckNotYetDanceBody,
       ],
+      const CannotCheckYet(CannotCheckReason.noProgression): [
+        _l10n.danceCheckProgressionNoneBody(_l10n.commonProgressionNone),
+      ],
     };
+    test('every reason has a case', () {
+      expect({
+        for (final result in cases.keys) result.reason,
+      }, CannotCheckReason.values.toSet());
+    });
     for (final MapEntry(key: result, value: body) in cases.entries) {
       testWidgets('$result', (tester) async {
         answer(result);

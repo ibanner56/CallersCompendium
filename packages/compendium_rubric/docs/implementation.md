@@ -1528,9 +1528,15 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
     The alternative, counting it ahead of the slight-diagonal deferral,
     would have changed what the app says of a stored Caller's Box dance
     with both.
-  - The app's answer is unchanged: it still says it cannot check such a
-    dance. The maintainer was asked whether such a dance is checked and
-    whether the harness counts it, not what the app tells a caller.
+
+  The app gives such a dance a sentence of its own, and still files it
+  under "Can't check yet" *(the maintainer chose both on 2026-12-23, each
+  of two answers put to him; ADR 008 §3.1 says where)*. `verifyDance` now
+  gives the dance a reason of its own, `CannotCheckReason.noProgression`,
+  so that the app can say the dance's progression is "No progression"
+  where its general sentence says the check does not handle something
+  "yet" *(agent's calls: the sentence's wording, for which ADR 008 §3.1's
+  note gives the reason, and the separate reason and its name)*.
 
   The measurement on `main` at `b768cc3e7` predates this and counts the 86
   such records in scope (`status.md`, "What the scope leaves in, and the

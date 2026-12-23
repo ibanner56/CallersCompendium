@@ -20,6 +20,8 @@
   its first version shows and how the app labels and colours its states.
 - **Amended (2026-12-22)**: notes in §1.1, §3.3, §3.5, §4.3, §5.1 and §5.2 say
   where Rubric, as built since, differs from this text.
+- **Amended (2026-12-23)**: §3.1 and §3.5 say what Rubric and the app do
+  with a dance whose record says it does not progress.
 
 ## How to read this record
 
@@ -182,6 +184,41 @@ the figure for **A figure didn't fit** and **Can't check yet**, and every
 figure assumed to progress, but not where the dancers end up, who Rubric
 expected or who was there: `verifyDance` does not return those yet. They
 remain the aim of this table; §3.2's formations are what would carry them.
+
+*Amended (2026-12-23).* **Can't check yet** is also what a dance whose
+record says it does not progress reads, though Rubric does not mean to check
+such a dance later (§3.5). *The maintainer decided* on 23 December 2026 that
+the app gives it a sentence of its own. He was asked by an agent session
+measuring the corpus, not on GitHub. The question said that the general
+sentence, that the check does not handle something "yet", promises what his
+ruling says will not come, and put two answers to him. He chose the first:
+"Give it its own sentence, for example that the dance does not progress so
+there is no progression to check. A small PR: one new string in six
+languages." The other was "Leave the sentence as it is."
+
+*The maintainer also decided* that day that the strip and the sheet's
+title keep reading "Can't check yet" for such a dance, so only the
+sentence under them differs. He was asked that separately, once the
+sentence was written, with two answers. He chose the first: "Leave the
+label. The sentence explains it once the strip is opened." The other was
+to give such a dance a label of its own, without "yet". A sixth state was
+not put to him; the author rejected it. The pull request that added this
+note quotes both questions in full.
+
+*Author's calls*, open to change:
+
+- **The wording.** The sentence says that the dance's progression is "No
+  progression", in the words the app shows for that value, and that the
+  check only handles dances that progress. It is not the example he was
+  offered: a dance can hold that value and still mark a figure as its
+  progression, so the sentence states only what the field holds, and
+  "Doesn't progress" is already the app's label for a dance that fails
+  its check.
+- **The sentence is given only where nothing else stopped the dance
+  first.** A dance with a free-text figure or no figures, or one imported
+  from The Caller's Box with a promenade the import could not place or a
+  figure on a slight diagonal, is told that instead, in the words that
+  reason already had. For the last two those words still say "yet".
 
 *Amended (2026-12-13).* *The maintainer decided* that the app labels
 **Works** as **Verified** (and **Works if the progression is where we
@@ -393,6 +430,18 @@ which *the maintainer decided* in review.
   and compiling them would be a decision of its own. *Amended
   (2026-12-22).* Rubric also models proper and indecent contra starts
   (`FormationType`). The three forms named above are still missing.
+- **Dances that do not progress.** *Amended (2026-12-23).* *The maintainer
+  decided* on 22 December 2026 that Rubric does not check a dance whose
+  record says it does not progress ("just drop a dance that doesn't
+  progress"), and that the corpus harness leaves such a dance out of its
+  scope (of the options put to him: "Change the harness so they are out of
+  scope"). Both were answers to questions an agent session measuring the
+  corpus put to him, not on GitHub; pull request #3247 records them.
+  *Author's reading:* §6.2's bar counts in-scope core-set dances, so it
+  does not count such a dance. None of the 86 records the change took out
+  of scope was in the core set as it was measured then (`status.md`, the
+  log entry "A dance whose record says it does not progress is out of the
+  scope", measured against `main` at `0e9577853`).
 
 ## 4. Rationale
 

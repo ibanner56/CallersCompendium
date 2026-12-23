@@ -6619,7 +6619,7 @@ abstract class AppLocalizations {
   /// **'Square'**
   String get commonDanceFormSquare;
 
-  /// Progression value: the dance does not progress dancers to new neighbours.
+  /// Progression value: the dance does not progress dancers to new neighbours. Also quoted inside a sentence (danceCheckProgressionNoneBody), so keep it a noun phrase that can stand in quotation marks.
   ///
   /// In en, this message translates to:
   /// **'No progression'**
@@ -24255,7 +24255,7 @@ abstract class AppLocalizations {
   /// **'A figure didn\'t fit'**
   String get danceCheckFigureDidNotFit;
 
-  /// Choreography check result: the check cannot read this dance yet. Never a failure of the dance.
+  /// Choreography check result: the check cannot read this dance yet. Never a failure of the dance. Also shown for a dance with no progression, which the check does not handle at all (danceCheckProgressionNoneBody explains).
   ///
   /// In en, this message translates to:
   /// **'Can\'t check yet'**
@@ -24333,6 +24333,12 @@ abstract class AppLocalizations {
   /// **'The check doesn\'t handle one of this dance\'s figures, its formation or its progression yet.'**
   String get danceCheckNotYetDanceBody;
 
+  /// Explanation sheet body for "Can't check yet" when the dance's Progression field holds the value shown as "No progression". {progression} is that label (commonProgressionNone), already translated; quote it as this locale quotes a label. The check does not look at such a dance, now or later, so this sentence must not say "yet". Not to be confused with danceCheckNoProgressionBody, which is for a dance that progresses but marks no figure as its progression.
+  ///
+  /// In en, this message translates to:
+  /// **'This dance\'s progression is \"{progression}\", and the check only handles dances that progress.'**
+  String danceCheckProgressionNoneBody(String progression);
+
   /// Explanation sheet body for "Can't check yet": the stored figures could not be read.
   ///
   /// In en, this message translates to:
@@ -24399,7 +24405,7 @@ abstract class AppLocalizations {
   /// **'The dance doesn\'t mark which figure is its progression, so the check can\'t tell where the set should end up.'**
   String get danceCheckNoProgressionBody;
 
-  /// Explanation sheet hint after the no-progression body, shown only where the dance can be edited.
+  /// Explanation sheet hint after danceCheckNoProgressionBody (a dance that marks no figure as its progression), shown only where the dance can be edited.
   ///
   /// In en, this message translates to:
   /// **'Mark the figure where the dance progresses when you edit the dance, and the check can run.'**

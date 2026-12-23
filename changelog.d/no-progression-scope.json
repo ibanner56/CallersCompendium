@@ -6,7 +6,7 @@
       "`DanceOutcome.noProgression`, for a dance whose record says it does not progress, and `CorpusReport.notProgressing`, which counts such runs."
     ],
     "changed": [
-      "The Caller's Box harness leaves a dance whose record says it does not progress out of the in-scope count (user-ruled 2026-12-22). A record that used to be refused there as an unread progression now has the outcome `noProgression`, which `runStoredDance` returns too. A record with no figures, a figure the import could not structure, or a slight diagonal keeps the outcome it had. What the app's check says of such a dance is unchanged."
+      "The Caller's Box harness leaves a dance whose record says it does not progress out of the in-scope count (user-ruled 2026-12-22). A record that used to be refused there as an unread progression now has the outcome `noProgression`, which `runStoredDance` returns too. A record with no figures, a figure the import could not structure, or a slight diagonal keeps the outcome it had."
     ]
   }
 }

@@ -1,0 +1,17 @@
+{
+  "id": "check-no-progression-sentence",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "With the experimental choreography check on, opening the check on a dance whose progression is \"No progression\" now explains that the check only handles dances that progress. It used to say that the check doesn't handle one of the dance's figures, its formation or its progression yet. A dance the check stops at for another reason first, such as a figure written as free text, still gives that reason."
+    ]
+  },
+  "rubric": {
+    "added": [
+      "`CannotCheckReason.noProgression`."
+    ],
+    "changed": [
+      "`verifyDance` gives a dance whose record says it does not progress the reason `noProgression`, unless something else stops the dance first. It used to give `unsupported`."
+    ]
+  }
+}
