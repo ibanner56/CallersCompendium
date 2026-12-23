@@ -163,7 +163,16 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     'general.translationFeedback',
     SettingsSection.general,
     (l) => l.settingsTranslationFeedbackTitle,
-    keywords: ['language', 'translation', 'feedback', 'wording', 'correction'],
+    // 'email' finds the row under it, which is not indexed itself.
+    keywords: [
+      'language',
+      'translation',
+      'translate',
+      'feedback',
+      'wording',
+      'correction',
+      'email',
+    ],
   ),
   SettingsSearchEntry(
     'general.dateFormat',

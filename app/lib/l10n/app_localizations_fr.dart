@@ -1981,7 +1981,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsTranslationFeedbackSubtitle =>
-      'Les traductions sont générées par une machine ; certaines formulations peuvent donc être incorrectes. Ouvre un formulaire sur GitHub.';
+      'Les traductions sont générées automatiquement ; certaines formulations peuvent donc être incorrectes. Ouvre un formulaire sur GitHub.';
 
   @override
   String get settingsAboutHelpHeader => 'Aide';

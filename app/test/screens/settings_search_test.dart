@@ -123,6 +123,16 @@ void main() {
     });
   });
 
+  test('"translate" and "email" find Correct a translation', () {
+    for (final query in ['translate', 'email']) {
+      expect(
+        searchSettings(l10n, query: query).map((e) => e.id),
+        contains('general.translationFeedback'),
+        reason: query,
+      );
+    }
+  });
+
   group('resultSubtitle', () {
     SettingsSearchEntry entry(String id) =>
         settingsSearchIndex.singleWhere((e) => e.id == id);
