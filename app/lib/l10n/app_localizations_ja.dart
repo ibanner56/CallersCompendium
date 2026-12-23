@@ -1253,6 +1253,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get syncConflictCombineSnippetVersions =>
+      '統合できません：合わせると、ウォークスルースニペットの保存済みバージョンの数が、アプリで保持できる上限を超えます。';
+
+  @override
   String get syncConflictCombinePickEach =>
       '両方のデバイスでこれらが変更されています。それぞれ残すものを選んでください：';
 
@@ -1261,7 +1265,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get syncConflictCombineOverLimitError =>
-      '合計するとこのリストに保存できる件数を超えるため、何も変更されていません。';
+      '合わせるとアプリで保持できる上限を超えるため、何も変更されていません。';
 
   @override
   String get syncConflictSaved => '選択を保存しました。';

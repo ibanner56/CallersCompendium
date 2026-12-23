@@ -1811,6 +1811,12 @@ abstract class AppLocalizations {
   /// **'Can\'t combine: together these would be {count}, and this list holds at most {limit}.'**
   String syncConflictCombineOverLimit(int count, int limit);
 
+  /// Subtitle of a disabled Combine both for walkthrough snippets: the app can keep several versions of the text for one figure, and the two devices' versions together are more than it keeps, so some would be lost. No numbers, since the limit is not the number of snippets.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t combine: together these hold more saved versions of your walkthrough snippets than the app can keep.'**
+  String get syncConflictCombineSnippetVersions;
+
   /// Shown under Combine both when some entries exist on both devices with different contents; the user picks a version of each before saving.
   ///
   /// In en, this message translates to:
@@ -1823,10 +1829,10 @@ abstract class AppLocalizations {
   /// **'These can\'t be combined, so nothing was changed.'**
   String get syncConflictCombineUnavailable;
 
-  /// Shown when saving a combination failed because it would exceed the list's limit.
+  /// Shown when saving a combination failed because the app could not keep all of it: too many entries in the list, or too many saved versions of walkthrough snippets.
   ///
   /// In en, this message translates to:
-  /// **'Together these would be more than this list can hold, so nothing was changed.'**
+  /// **'Together these would be more than the app can keep, so nothing was changed.'**
   String get syncConflictCombineOverLimitError;
 
   /// Snackbar after saving conflict choices; its action reopens them to choose again.

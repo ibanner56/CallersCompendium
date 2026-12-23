@@ -168,6 +168,19 @@ void main() {
     );
   });
 
+  test('delete has no permanent option, so hardDelete is the only erasure', () {
+    // `delete` counts live programs only, so a permanent delete through it
+    // erased a venue a program in Recently deleted still named. `hardDelete`
+    // applies the retention rule (sync-spec §3.1).
+    expect(
+      repo.delete,
+      isNot(
+        isA<Future<void> Function(String, {DateTime? at, bool permanent})>(),
+      ),
+    );
+    expect(repo.delete, isA<Future<void> Function(String, {DateTime? at})>());
+  });
+
   group('hardDelete', () {
     test('removes the named venues, ignoring unknown ids', () async {
       await repo.upsert(Venue(id: 'v1', name: 'Old Hall'));

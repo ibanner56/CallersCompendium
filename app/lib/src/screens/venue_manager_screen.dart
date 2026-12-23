@@ -25,9 +25,8 @@ import '../widgets/adaptive_fab.dart';
 /// (the user must unlink the venue from those programs first), and no Undo is
 /// offered for a delete that did not happen.
 ///
-/// `VenueRepository.delete` tombstones via `stampExistenceTransition` unless
-/// `permanent: true`, which this screen never passes, and Undo calls
-/// `VenueRepository.restore` on the same row. Venues have no entry in the
+/// `VenueRepository.delete` tombstones via `stampExistenceTransition`, and Undo
+/// calls `VenueRepository.restore` on the same row. Venues have no entry in the
 /// recently-deleted screen, so the prompt is marked `onlyWayBack`: a later
 /// Undo prompt carries this Undo rather than replacing it (see
 /// `showUndoSnackBar`). Once no prompt holds it any more, nothing in the app

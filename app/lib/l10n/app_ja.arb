@@ -1136,6 +1136,10 @@
   "@syncConflictCombineOverLimit": {
     "x-sourceSha256": "8fe3d554da71b26402ff9d3913a93ad8a8ee092586fafb6ef027a6cccafe79b0"
   },
+  "syncConflictCombineSnippetVersions": "統合できません：合わせると、ウォークスルースニペットの保存済みバージョンの数が、アプリで保持できる上限を超えます。",
+  "@syncConflictCombineSnippetVersions": {
+    "x-sourceSha256": "f84d43abb2dfec1bd9528b8a92fcc019d0013208d6cb7e50f6a30814699d287d"
+  },
   "syncConflictCombinePickEach": "両方のデバイスでこれらが変更されています。それぞれ残すものを選んでください：",
   "@syncConflictCombinePickEach": {
     "x-sourceSha256": "2f2aabf8a65c0af3f835767a0f4234ec51a15e0584413fe746ba87e9a605d299"
@@ -1144,9 +1148,9 @@
   "@syncConflictCombineUnavailable": {
     "x-sourceSha256": "c9b1bf15e8e01d03075aafa3dfc84559be3d097991f9333c2d6b3c1ca52fde34"
   },
-  "syncConflictCombineOverLimitError": "合計するとこのリストに保存できる件数を超えるため、何も変更されていません。",
+  "syncConflictCombineOverLimitError": "合わせるとアプリで保持できる上限を超えるため、何も変更されていません。",
   "@syncConflictCombineOverLimitError": {
-    "x-sourceSha256": "db88271a77fc1dec70c5d8beb99cb99710a3b132bf1af43a077784175716650e"
+    "x-sourceSha256": "7b777da0a8a09aa2193881f20d2a21590f4d2d3afbdbabf946374a420e5af2a3"
   },
   "syncConflictSaved": "選択を保存しました。",
   "@syncConflictSaved": {

@@ -193,7 +193,8 @@ enum SyncReviewFailureCode {
   combineUnavailable,
 
   /// The combined collection would hold more entries than its library keeps,
-  /// so loading it would quietly drop some.
+  /// or more retained versions of walkthrough snippets, so loading it would
+  /// quietly drop some.
   combineOverLimit,
 
   /// The decision could not be stamped later than every version on offer

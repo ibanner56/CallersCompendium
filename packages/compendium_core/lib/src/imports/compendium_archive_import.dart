@@ -1058,9 +1058,8 @@ class CompendiumArchiveImporter {
   /// retains a venue **any** surviving program row still names, tombstoned
   /// programs included, and tombstones an already-published one. Inserted
   /// programs are removed first, so a venue referenced solely by this import is
-  /// reclaimed. `delete(permanent: true)` is deliberately *not* used: its guard
-  /// counts live programs only (issue #1328), so it erased a venue a tombstoned
-  /// program still named — issue #1357.
+  /// reclaimed. `VenueRepository.delete` is deliberately *not* used: it only
+  /// tombstones, and its guard counts live programs only (issue #1328).
   ///
   /// [now] is an optional clock seam for deterministic callers; production
   /// undo timestamps default to the current UTC time.

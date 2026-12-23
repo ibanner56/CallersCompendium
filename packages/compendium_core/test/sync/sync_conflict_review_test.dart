@@ -667,20 +667,19 @@ void main() {
   });
 
   group('combine both (whole-collection settings)', () {
-    Future<void> seedDialects(
-      List<Map<String, Object?>> mine,
-      List<Map<String, Object?>> theirs,
-    ) async {
-      await repositories.settings.set('custom_dialects', mine, at: tie);
-      const address = (
-        kind: SyncRecordKind.setting,
-        recordId: 'custom_dialects',
-      );
+    Future<void> seedCollection(String key, Object mine, Object theirs) async {
+      await repositories.settings.set(key, mine, at: tie);
+      final address = (kind: SyncRecordKind.setting, recordId: key);
       final local = await localCandidate(address);
       await mergeAndQueue(address, [
         peerVersion(local, {'value': theirs}),
       ]);
     }
+
+    Future<void> seedDialects(
+      List<Map<String, Object?>> mine,
+      List<Map<String, Object?>> theirs,
+    ) => seedCollection('custom_dialects', mine, theirs);
 
     test("keeps every entry from both, taking the other device's version "
         "only where asked", () async {
@@ -796,6 +795,48 @@ void main() {
         (await repositories.settings.get('custom_dialects') as List).length,
         syncMaxCustomDialects,
       );
+    });
+
+    test('is refused, writing nothing, when the combination would drop some '
+        'versions of a snippet', () async {
+      const signature = 'swing(who=partner)';
+      final mine = WalkthroughSnippetLibrary(
+        {signature: 'Swing'},
+        conflicts: {
+          signature: [
+            for (var i = 0; i < kMaxSnippetConflictValues; i++) 'version $i',
+          ],
+        },
+      ).toJson();
+      await seedCollection(
+        'walkthrough_snippets',
+        mine,
+        WalkthroughSnippetLibrary(
+          {signature: 'Swing'},
+          conflicts: {
+            signature: ['another version'],
+          },
+        ).toJson(),
+      );
+
+      await expectLater(
+        storage.resolveConflicts([
+          const SyncConflictDecision(
+            kind: SyncRecordKind.setting,
+            recordId: 'walkthrough_snippets',
+            combineTakingOther: {},
+          ),
+        ], now: () => tie),
+        throwsA(
+          isA<SyncReviewException>().having(
+            (e) => e.code,
+            'code',
+            SyncReviewFailureCode.combineOverLimit,
+          ),
+        ),
+      );
+      expect(await repositories.settings.get('walkthrough_snippets'), mine);
+      expect(await queued(), hasLength(1));
     });
   });
 
