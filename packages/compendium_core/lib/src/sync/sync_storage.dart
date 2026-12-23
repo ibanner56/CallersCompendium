@@ -2119,6 +2119,7 @@ final class CompendiumSyncStorage
           offered: offered,
           keepHash: decision.keepCandidateHash,
           combineTakingOther: decision.combineTakingOther,
+          dropSnippetVersions: decision.dropSnippetVersions,
           copies: {
             for (final row in copyRows)
               if (row.kind == decision.kind &&
@@ -2179,6 +2180,7 @@ final class CompendiumSyncStorage
           offered: earlier.offered,
           keepHash: rechoice.keepVersionHash,
           combineTakingOther: rechoice.combineTakingOther,
+          dropSnippetVersions: rechoice.dropSnippetVersions,
           floor: earlier.writtenAt,
         ),
       );
@@ -2223,7 +2225,8 @@ final class CompendiumSyncStorage
             SyncReviewFailureCode.candidateInvalid,
           );
         }
-        if (combination.overLimit) {
+        if (combination.overLimit ||
+            (combination.losesSnippetVersions && !plan.dropSnippetVersions)) {
           throw const SyncReviewException(
             SyncReviewFailureCode.combineOverLimit,
           );
@@ -7536,6 +7539,7 @@ class _ConflictChoicePlan {
     required this.offered,
     required this.keepHash,
     required this.combineTakingOther,
+    required this.dropSnippetVersions,
     this.floor,
     this.copies = const {},
   });
@@ -7546,6 +7550,7 @@ class _ConflictChoicePlan {
   final List<SyncRecordBlob> offered;
   final String? keepHash;
   final Set<String>? combineTakingOther;
+  final bool dropSnippetVersions;
 
   /// A time the written version must also follow — the earlier choice's
   /// stamp, when reconsidering.

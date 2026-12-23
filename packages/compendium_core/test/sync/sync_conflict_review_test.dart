@@ -797,8 +797,7 @@ void main() {
       );
     });
 
-    test('is refused, writing nothing, when the combination would drop some '
-        'versions of a snippet', () async {
+    group('whose combination would drop some versions of a snippet', () {
       const signature = 'swing(who=partner)';
       final mine = WalkthroughSnippetLibrary(
         {signature: 'Swing'},
@@ -808,35 +807,92 @@ void main() {
           ],
         },
       ).toJson();
-      await seedCollection(
-        'walkthrough_snippets',
-        mine,
-        WalkthroughSnippetLibrary(
-          {signature: 'Swing'},
-          conflicts: {
-            signature: ['another version'],
-          },
-        ).toJson(),
-      );
+      final theirs = WalkthroughSnippetLibrary(
+        {signature: 'Swing', 'do_si_do(who=partner)': 'Only on the other'},
+        conflicts: {
+          signature: ['another version'],
+        },
+      ).toJson();
 
-      await expectLater(
-        storage.resolveConflicts([
+      SyncConflictDecision combine({required bool dropSnippetVersions}) =>
+          SyncConflictDecision(
+            kind: SyncRecordKind.setting,
+            recordId: 'walkthrough_snippets',
+            combineTakingOther: const {},
+            dropSnippetVersions: dropSnippetVersions,
+          );
+      final refused = throwsA(
+        isA<SyncReviewException>().having(
+          (e) => e.code,
+          'code',
+          SyncReviewFailureCode.combineOverLimit,
+        ),
+      );
+      Future<WalkthroughSnippetLibrary> stored() async =>
+          WalkthroughSnippetLibrary.fromJson(
+            (await repositories.settings.get('walkthrough_snippets') as Map)
+                .cast<String, Object?>(),
+          );
+
+      setUp(() => seedCollection('walkthrough_snippets', mine, theirs));
+
+      test('is refused, writing nothing, unless the decision accepts '
+          'that', () async {
+        await expectLater(
+          storage.resolveConflicts([
+            combine(dropSnippetVersions: false),
+          ], now: () => tie),
+          refused,
+        );
+        expect(await repositories.settings.get('walkthrough_snippets'), mine);
+        expect(await queued(), hasLength(1));
+      });
+
+      test('is written when the decision accepts that, with every snippet and '
+          'as many versions as fit', () async {
+        await storage.resolveConflicts([
+          combine(dropSnippetVersions: true),
+        ], now: () => tie);
+
+        final library = await stored();
+        expect(library.snippets, {
+          signature: 'Swing',
+          'do_si_do(who=partner)': 'Only on the other',
+        });
+        expect(
+          library.conflicts[signature],
+          hasLength(kMaxSnippetConflictValues),
+        );
+        expect(await queued(), isEmpty);
+      });
+
+      test('is asked about again when a choice is reconsidered', () async {
+        final first = await storage.resolveConflicts([
           const SyncConflictDecision(
             kind: SyncRecordKind.setting,
             recordId: 'walkthrough_snippets',
-            combineTakingOther: {},
           ),
-        ], now: () => tie),
-        throwsA(
-          isA<SyncReviewException>().having(
-            (e) => e.code,
-            'code',
-            SyncReviewFailureCode.combineOverLimit,
+        ], now: () => tie);
+        final earlier = first.reconsiderations.single;
+
+        await expectLater(
+          storage.reconsiderConflicts([
+            SyncConflictRechoice(
+              reconsideration: earlier,
+              combineTakingOther: const {},
+            ),
+          ], now: () => tie),
+          refused,
+        );
+        await storage.reconsiderConflicts([
+          SyncConflictRechoice(
+            reconsideration: earlier,
+            combineTakingOther: const {},
+            dropSnippetVersions: true,
           ),
-        ),
-      );
-      expect(await repositories.settings.get('walkthrough_snippets'), mine);
-      expect(await queued(), hasLength(1));
+        ], now: () => tie);
+        expect((await stored()).snippets, hasLength(2));
+      });
     });
   });
 

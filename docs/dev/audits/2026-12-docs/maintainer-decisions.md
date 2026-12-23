@@ -115,7 +115,7 @@ The design says all are kept, and it refuses other combinations that would lose 
 
 **Answer:** (a) Warn, or refuse the combination.
 
-**What followed:** The work goes in a pull request of its own, after this record.
+**What followed:** #3253 made the app refuse such a combination, which was the agent's choice of the two. The agent then told the maintainer what refusing costs: the user has to keep one device's snippets and lose any that are only on the other. It asked whether to warn and allow instead. The maintainer agreed on 23 December 2026 ("Sure"), so **Combine both** now warns and can still be chosen. Sync spec §6.6 has the rule.
 
 ### 11. Is a hand-written, tested list of synced fields acceptable?
 

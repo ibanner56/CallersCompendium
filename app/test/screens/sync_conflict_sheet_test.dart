@@ -1123,52 +1123,85 @@ void main() {
       );
     });
 
-    testWidgets('is unavailable for walkthrough snippets with more versions '
-        'between them than the app keeps, and gives that as the reason', (
-      tester,
-    ) async {
+    group('for walkthrough snippets with more versions between them than the '
+        'app keeps', () {
       const signature = 'swing(who=partner)';
-      Map<String, Object?> library(List<String> versions) =>
-          WalkthroughSnippetLibrary(
-            {signature: 'Swing.'},
-            conflicts: {signature: versions},
-          ).toJson();
-      final repos = await _pump(tester, size: const Size(400, 1400));
-      await tester.runAsync(
-        () => _queueTie(repos, [
-          (
-            'walkthrough_snippets',
-            library([
-              for (var i = 0; i < kMaxSnippetConflictValues; i++) 'version $i',
-            ]),
-            library(['another version']),
-          ),
-        ]),
-      );
-      await _open(tester);
+      const warning =
+          'Some older wordings of your snippets will be lost: together there '
+          'are more than the app can keep.';
+      final full = [
+        for (var i = 0; i < kMaxSnippetConflictValues; i++) 'version $i',
+      ];
+      Future<void> queue(CompendiumRepositories repos, List<String> mine) {
+        Map<String, Object?> library(List<String> versions) =>
+            WalkthroughSnippetLibrary(
+              {signature: 'Swing.'},
+              conflicts: {signature: versions},
+            ).toJson();
+        return _queueTie(repos, [
+          ('walkthrough_snippets', library(mine), library(['another version'])),
+        ]);
+      }
 
-      final combine = tester.widget<RadioListTile<String>>(
-        find.byKey(
-          const ValueKey('sync-conflict-option-walkthrough_snippets-combine'),
-        ),
+      FilledButton apply(WidgetTester tester) => tester.widget<FilledButton>(
+        find.byKey(const ValueKey('sync-conflict-apply')),
       );
-      expect(combine.enabled, isFalse);
-      expect(
-        find.text(
-          "Can't combine: together these hold more saved versions of your "
-          'walkthrough snippets than the app can keep.',
-        ),
-        findsOneWidget,
-      );
-      // The snippets themselves match, so the comparison says that what
-      // differs is not shown, rather than only counting what is the same.
-      expect(
-        find.text(
-          "These versions differ only in details this view doesn't show.",
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('the same on both'), findsNothing);
+
+      testWidgets('warns, and can still be chosen', (tester) async {
+        final repos = await _pump(tester, size: const Size(400, 1400));
+        await tester.runAsync(() => queue(repos, full));
+        await _open(tester);
+
+        expect(find.textContaining(warning), findsOneWidget);
+        // The snippets themselves match, so the comparison says that what
+        // differs is not shown, rather than only counting what is the same.
+        expect(
+          find.text(
+            "These versions differ only in details this view doesn't show.",
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('the same on both'), findsNothing);
+
+        await tester.tap(find.text('Combine both'));
+        await tester.pump();
+        await _apply(tester);
+
+        final conflicts = await tester.runAsync(
+          () => SyncReviewQueueResolver(
+            CompendiumSyncStorage(repos),
+          ).conflictCount(),
+        );
+        expect(conflicts, 0, reason: 'the combination was written');
+      });
+
+      testWidgets('is not saved without the warning when the versions arrive '
+          'after it was picked', (tester) async {
+        final repos = await _pump(tester, size: const Size(400, 1400));
+        await tester.runAsync(() => queue(repos, ['one version']));
+        await _open(tester);
+        expect(find.textContaining(warning), findsNothing);
+        await tester.tap(find.text('Combine both'));
+        await tester.pump();
+        expect(apply(tester).onPressed, isNotNull);
+
+        await tester.runAsync(() => queue(repos, full));
+        await _apply(tester);
+
+        expect(
+          find.text(
+            'Together these would be more than the app can keep, so nothing '
+            'was changed.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining(warning), findsOneWidget);
+        expect(
+          apply(tester).onPressed,
+          isNull,
+          reason: 'picked before the option warned, so it is asked again',
+        );
+      });
     });
 
     testWidgets('is no longer picked once a refused save finds the result '

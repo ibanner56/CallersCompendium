@@ -1136,9 +1136,9 @@
   "@syncConflictCombineOverLimit": {
     "x-sourceSha256": "8fe3d554da71b26402ff9d3913a93ad8a8ee092586fafb6ef027a6cccafe79b0"
   },
-  "syncConflictCombineSnippetVersions": "Combinaison impossible : ensemble, ils contiennent plus de versions enregistrées de vos extraits de déroulé que l’application ne peut en conserver.",
+  "syncConflictCombineSnippetVersions": "Certaines anciennes formulations de vos extraits seront perdues : ensemble, elles sont plus nombreuses que ce que l’application peut conserver.",
   "@syncConflictCombineSnippetVersions": {
-    "x-sourceSha256": "f84d43abb2dfec1bd9528b8a92fcc019d0013208d6cb7e50f6a30814699d287d"
+    "x-sourceSha256": "d4e3de78060fe450ef5a5877be856d4e8a6ab4e19ec407e249bed050bfadf513"
   },
   "syncConflictCombinePickEach": "Les deux appareils ont modifié ceux-ci. Pour chacun, choisissez la version à conserver :",
   "@syncConflictCombinePickEach": {

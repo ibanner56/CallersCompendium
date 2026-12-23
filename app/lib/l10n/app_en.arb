@@ -1677,9 +1677,9 @@
       }
     }
   },
-  "syncConflictCombineSnippetVersions": "Can't combine: together these hold more saved versions of your walkthrough snippets than the app can keep.",
+  "syncConflictCombineSnippetVersions": "Some older wordings of your snippets will be lost: together there are more than the app can keep.",
   "@syncConflictCombineSnippetVersions": {
-    "description": "Subtitle of a disabled Combine both for walkthrough snippets: the app can keep several versions of the text for one figure, and the two devices' versions together are more than it keeps, so some would be lost. No numbers, since the limit is not the number of snippets."
+    "description": "Warning under Combine both for walkthrough snippets, on its own line after syncConflictCombineSummary. The option can still be chosen. Every snippet is kept, but the app also keeps older wordings of a snippet's text, and the two devices' older wordings together are more than it keeps, so some are lost. No numbers, since the limit is not the number of snippets."
   },
   "syncConflictCombinePickEach": "Both devices changed these. For each, choose which to keep:",
   "@syncConflictCombinePickEach": {
@@ -1691,7 +1691,7 @@
   },
   "syncConflictCombineOverLimitError": "Together these would be more than the app can keep, so nothing was changed.",
   "@syncConflictCombineOverLimitError": {
-    "description": "Shown when saving a combination failed because the app could not keep all of it: too many entries in the list, or too many saved versions of walkthrough snippets."
+    "description": "Shown when saving a combination failed because the app could not keep all of it: too many entries in the list, or too many older wordings of walkthrough snippets, found only when saving."
   },
   "syncConflictSaved": "Your choices are saved.",
   "@syncConflictSaved": {

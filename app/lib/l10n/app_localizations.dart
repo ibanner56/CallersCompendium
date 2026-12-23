@@ -1811,10 +1811,10 @@ abstract class AppLocalizations {
   /// **'Can\'t combine: together these would be {count}, and this list holds at most {limit}.'**
   String syncConflictCombineOverLimit(int count, int limit);
 
-  /// Subtitle of a disabled Combine both for walkthrough snippets: the app can keep several versions of the text for one figure, and the two devices' versions together are more than it keeps, so some would be lost. No numbers, since the limit is not the number of snippets.
+  /// Warning under Combine both for walkthrough snippets, on its own line after syncConflictCombineSummary. The option can still be chosen. Every snippet is kept, but the app also keeps older wordings of a snippet's text, and the two devices' older wordings together are more than it keeps, so some are lost. No numbers, since the limit is not the number of snippets.
   ///
   /// In en, this message translates to:
-  /// **'Can\'t combine: together these hold more saved versions of your walkthrough snippets than the app can keep.'**
+  /// **'Some older wordings of your snippets will be lost: together there are more than the app can keep.'**
   String get syncConflictCombineSnippetVersions;
 
   /// Shown under Combine both when some entries exist on both devices with different contents; the user picks a version of each before saving.
@@ -1829,7 +1829,7 @@ abstract class AppLocalizations {
   /// **'These can\'t be combined, so nothing was changed.'**
   String get syncConflictCombineUnavailable;
 
-  /// Shown when saving a combination failed because the app could not keep all of it: too many entries in the list, or too many saved versions of walkthrough snippets.
+  /// Shown when saving a combination failed because the app could not keep all of it: too many entries in the list, or too many older wordings of walkthrough snippets, found only when saving.
   ///
   /// In en, this message translates to:
   /// **'Together these would be more than the app can keep, so nothing was changed.'**

@@ -362,7 +362,7 @@ void main() {
       'conflicts': conflicts,
     };
 
-    test('refuses a combination that would keep only some of the versions of '
+    test('reports a combination that would keep only some of the versions of '
         'one snippet', () {
       const signature = 'swing(who=partner)';
       final mine = [
@@ -391,10 +391,10 @@ void main() {
       )!;
       expect(over.count, 1, reason: 'the snippet count is not the limit hit');
       expect(over.losesSnippetVersions, isTrue);
-      expect(over.overLimit, isTrue);
+      expect(over.overLimit, isFalse, reason: 'a warning, not a refusal');
     });
 
-    test('refuses a combination that would keep the versions of only some '
+    test('reports a combination that would keep the versions of only some '
         'snippets', () {
       final over = combineSyncCollection(
         'walkthrough_snippets',
@@ -406,7 +406,7 @@ void main() {
         }),
       )!;
       expect(over.losesSnippetVersions, isTrue);
-      expect(over.overLimit, isTrue);
+      expect(over.overLimit, isFalse, reason: 'a warning, not a refusal');
     });
 
     test('themes have no limit', () {

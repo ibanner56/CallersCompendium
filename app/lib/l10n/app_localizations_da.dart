@@ -1315,7 +1315,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get syncConflictCombineSnippetVersions =>
-      'Kan ikke kombineres: tilsammen har de flere gemte versioner af dine gennemgangsuddrag, end appen kan beholde.';
+      'Nogle ældre formuleringer af dine uddrag går tabt: tilsammen er der flere, end appen kan beholde.';
 
   @override
   String get syncConflictCombinePickEach =>

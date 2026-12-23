@@ -1324,7 +1324,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get syncConflictCombineSnippetVersions =>
-      'Combineren kan niet: samen bevatten ze meer opgeslagen versies van je doorloopfragmenten dan de app kan bewaren.';
+      'Sommige oudere formuleringen van je fragmenten gaan verloren: samen zijn het er meer dan de app kan bewaren.';
 
   @override
   String get syncConflictCombinePickEach =>

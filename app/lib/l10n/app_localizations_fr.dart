@@ -1337,7 +1337,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncConflictCombineSnippetVersions =>
-      'Combinaison impossible : ensemble, ils contiennent plus de versions enregistrées de vos extraits de déroulé que l’application ne peut en conserver.';
+      'Certaines anciennes formulations de vos extraits seront perdues : ensemble, elles sont plus nombreuses que ce que l’application peut conserver.';
 
   @override
   String get syncConflictCombinePickEach =>
