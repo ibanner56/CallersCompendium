@@ -5457,6 +5457,246 @@ void main() {
     });
   });
 
+  group('the More about the set panel (ADR-009)', () {
+    Future<DanceEditorController> open(
+      Formation formation, {
+      DanceForm form = DanceForm.ecd,
+    }) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        Dance(
+          id: 'd1',
+          title: 'A Test Dance',
+          form: form,
+          formation: formation,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      final controller = DanceEditorController(
+        repositories: repos,
+        danceId: 'd1',
+        dialects: DialectsByForm.all(Dialect.larksRobins),
+        debounce: testDebounce,
+      );
+      addTearDown(controller.dispose);
+      await controller.load(
+        dance: await repos.dances.getById('d1'),
+        fieldDefs: const [],
+      );
+      return controller;
+    }
+
+    final eightBecket = EcdFormationFields(
+      shape: EcdSetShape.longways,
+      setSize: EcdSetSize.of(4),
+      unit: EcdSetUnit.couple,
+      minorSet: EcdMinorSet.none,
+      becket: EcdBecket.counterclockwise,
+    );
+
+    test('opening and saving any formation changes nothing', () async {
+      for (final formation in [
+        for (final shape in FormationShape.values)
+          for (final improper in [false, true])
+            Formation(shape, improper: improper, detail: 'Becket; a note'),
+        eightBecket.toFormation(detail: 'a note'),
+        const Formation(
+          FormationShape.circle,
+          fieldsJson: '{"shape":"newer","addedLater":1}',
+        ),
+      ]) {
+        final controller = await open(formation);
+        expect(controller.buildDance().formation, formation);
+      }
+    });
+
+    test('fields an older build left behind are not brought back', () async {
+      // 1.0.0 turned the checkbox off and sent the fields back as they were.
+      final stale = Formation(
+        FormationShape.longways,
+        fieldsJson: EcdFormationFields(
+          shape: EcdSetShape.longways,
+          setSize: EcdSetSize.of(8),
+          improperCouples: const [1, 3],
+        ).encode(),
+      );
+      final controller = await open(stale);
+      expect(controller.setFields, stale.fields);
+      expect(controller.setFields.setSize, EcdSetSize.many);
+      expect(
+        controller.buildDance().formation,
+        const Formation(FormationShape.longways),
+      );
+    });
+
+    test('a set size moves the shape with it, and a duple minor keeps its '
+        'minor set', () async {
+      final controller = await open(const Formation(FormationShape.dupleMinor));
+      controller.setSetSize(EcdSetSize.of(8));
+      expect(controller.formationShape, FormationShape.longways);
+      final saved = controller.buildDance().formation;
+      expect(saved.fields.setSize, EcdSetSize.of(8));
+      expect(saved.fields.minorSet, EcdMinorSet.two);
+
+      controller.setSetSize(EcdSetSize.many);
+      expect(
+        controller.buildDance().formation,
+        const Formation(FormationShape.dupleMinor),
+      );
+    });
+
+    test('a numbered set made one for as many as will is not made a duple '
+        'minor', () async {
+      final controller = await open(
+        const Formation(FormationShape.fourCoupleLongways),
+      );
+      controller.setSetSize(EcdSetSize.many);
+      expect(
+        controller.buildDance().formation,
+        const Formation(FormationShape.longways),
+      );
+    });
+
+    test('choosing couples turns Starts improper on, and unchoosing the last '
+        'turns it off', () async {
+      final controller = await open(
+        const Formation(FormationShape.threeCoupleLongways),
+      );
+      controller.setSetFields(
+        controller.setFields.copyWith(improperCouples: const [2]),
+      );
+      expect(controller.improper, isTrue);
+      expect(controller.buildDance().formation.fields.improperCouples, [2]);
+      controller.setSetFields(
+        controller.setFields.copyWith(improperCouples: const []),
+      );
+      expect(controller.improper, isFalse);
+      expect(
+        controller.buildDance().formation,
+        const Formation(FormationShape.threeCoupleLongways),
+      );
+    });
+
+    test('turning Starts improper off keeps the rest of the set', () async {
+      final controller = await open(
+        EcdFormationFields(
+          shape: EcdSetShape.longways,
+          setSize: EcdSetSize.of(8),
+          improperCouples: const [1, 3],
+        ).toFormation(),
+      );
+      controller.setImproper(false);
+      final off = controller.buildDance().formation;
+      expect(off.improper, isFalse);
+      expect(off.fields.setSize, EcdSetSize.of(8));
+      controller.setImproper(true);
+      expect(controller.buildDance().formation.fields.improperCouples, [1, 3]);
+    });
+
+    test('the Becket field and the words in the detail are one', () async {
+      final controller = await open(
+        const Formation(FormationShape.fourCoupleLongways, detail: 'a note'),
+      );
+      controller.setSetFields(
+        controller.setFields.copyWith(becket: () => EcdBecket.counterclockwise),
+      );
+      expect(controller.formationDetailController.text, 'Becket CCW; a note');
+      expect(
+        controller.buildDance().formation,
+        eightBecket.toFormation(detail: 'a note'),
+      );
+
+      // Passing through other words on the way loses nothing.
+      controller.formationDetailController.text = 'Becket CC; a note';
+      expect(controller.setFields.becket, isNull);
+      expect(controller.formationShape, FormationShape.fourCoupleLongways);
+      controller.formationDetailController.text = 'Becket; a note';
+      expect(controller.setFields.becket, EcdBecket.clockwise);
+      expect(controller.setFields.setSize, EcdSetSize.of(4));
+
+      controller.setSetFields(
+        controller.setFields.copyWith(becket: () => null),
+      );
+      expect(controller.formationDetailController.text, 'a note');
+      expect(
+        controller.buildDance().formation,
+        const Formation(FormationShape.fourCoupleLongways, detail: 'a note'),
+      );
+    });
+
+    test(
+      'a circle of trios is stored as other and shown as a circle',
+      () async {
+        final controller = await open(const Formation(FormationShape.circle));
+        controller.setSetFields(
+          controller.setFields.copyWith(unit: EcdSetUnit.trio),
+        );
+        expect(controller.formationChoice, FormationShape.circle);
+        final saved = controller.buildDance().formation;
+        expect(saved.shape, FormationShape.other);
+        expect(saved.ecdFields!.unit, EcdSetUnit.trio);
+        expect(saved.ecdFields!.shape, EcdSetShape.circle);
+      },
+    );
+
+    test('a finishing order is saved, and only a whole one', () async {
+      final controller = await open(
+        const Formation(FormationShape.fourCoupleLongways),
+      );
+      controller.finishingOrderController.text = '314';
+      expect(controller.buildDance().formation.ecdFields, isNull);
+      controller.finishingOrderController.text = '3142';
+      expect(controller.buildDance().formation.fields.permutation, '3142');
+      controller.finishingOrderController.text = '';
+      expect(controller.buildDance().formation.ecdFields, isNull);
+    });
+
+    test('Undo and a restored draft bring the set back', () async {
+      final controller = await open(eightBecket.toFormation());
+      controller.finishingOrderController.text = '3142';
+      controller.setSetFields(
+        controller.setFields.copyWith(improperCouples: const [2]),
+      );
+      final before = controller.buildDance().formation;
+      expect(before.fields.permutation, '3142');
+      final draft = decodeDraft(encodeDraft(controller.captureSnapshot()));
+
+      controller.setFormationShape(FormationShape.square);
+      expect(controller.buildDance().formation.ecdFields, isNull);
+      expect(controller.finishingOrderController.text, isEmpty);
+      controller.undo();
+      expect(controller.buildDance().formation, before);
+
+      controller.setFormationShape(FormationShape.square);
+      controller.applySnapshot(draft);
+      expect(controller.buildDance().formation, before);
+    });
+
+    test('is not offered where English does not have the shape', () async {
+      final contraShaped = await open(
+        const Formation(FormationShape.progressedImproper),
+      );
+      expect(contraShaped.offersSetFields, isFalse);
+      final contra = await open(
+        const Formation(FormationShape.longways),
+        form: DanceForm.contra,
+      );
+      expect(contra.offersSetFields, isFalse);
+    });
+
+    test('changing the type to contra and back keeps the set', () async {
+      final controller = await open(eightBecket.toFormation(detail: 'a note'));
+      final before = controller.buildDance().formation;
+      controller.setForm(DanceForm.contra);
+      final contra = controller.buildDance().formation;
+      expect(contra.shape, FormationShape.becketCcw);
+      expect(contra.fieldsJson, isNull);
+      controller.setForm(DanceForm.ecd);
+      expect(controller.buildDance().formation, before);
+    });
+  });
+
   group('timing by dance form (ADR-006 §5.5)', () {
     Future<DanceEditorController> openEcd(
       CompendiumRepositories repos,

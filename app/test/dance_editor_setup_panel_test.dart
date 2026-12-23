@@ -114,6 +114,9 @@ void main() {
       expect(node.canRequestFocus, isFalse);
     }
     await openDanceEditorSetup(tester);
+    // The More about the set panel folds inside it, as Phrase structure does.
+    await tester.tap(find.byKey(const ValueKey('set-fields-summary')));
+    await tester.pumpAndSettle();
     for (final node in nodes()) {
       expect(node.canRequestFocus, isTrue);
     }

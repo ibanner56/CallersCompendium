@@ -1214,6 +1214,7 @@ class SyncConflictComparison extends StatelessWidget {
               FormationShape.values.byName(map['shape'] as String),
               detail: map['detail'] as String?,
               improper: map['improper'] == true,
+              fieldsJson: storedEcdFields(map['fields']),
             ),
           );
         case 'customFields':

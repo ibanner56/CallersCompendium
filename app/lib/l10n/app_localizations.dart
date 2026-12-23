@@ -6865,6 +6865,72 @@ abstract class AppLocalizations {
   /// **'{shape}, improper'**
   String commonFormationImproperFlag(String shape);
 
+  /// Joins a formation and one more thing the set states, such as "Longways" and "8 couples", or "Longways, 8 couples" and "1s & 3s improper". {formation} is the label so far; {fact} is one of the other commonFormation phrases.
+  ///
+  /// In en, this message translates to:
+  /// **'{formation}, {fact}'**
+  String commonFormationWithFact(String formation, String fact);
+
+  /// How many couples an English country dance set holds, after the formation: "Longways, 8 couples".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} couple} other{{count} couples}}'**
+  String commonFormationSetOfCouples(int count);
+
+  /// How many trios (threes: one dancer with two partners) an English country dance set holds, after the formation: "Circle, 4 trios".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} trio} other{{count} trios}}'**
+  String commonFormationSetOfTrios(int count);
+
+  /// How many single dancers an English country dance set holds, when it is not danced in couples: "Circle, 6 dancers".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} dancer} other{{count} dancers}}'**
+  String commonFormationSetOfPeople(int count);
+
+  /// After an English formation whose number of trios (one dancer with two partners) is not set: "Sicilian circle, trios". Lower case, mid-phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'trios'**
+  String get commonFormationTrios;
+
+  /// After an English formation danced by single dancers rather than couples, with no set number: "Circle, single dancers". Lower case, mid-phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'single dancers'**
+  String get commonFormationSingleDancers;
+
+  /// After an English formation that any number of couples can join, the traditional English phrase: "Circle, for as many as will". Lower case, mid-phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'for as many as will'**
+  String get commonFormationAsManyAsWill;
+
+  /// After an English formation danced in smaller groups of this many couples: "Longways, 8 couples, minor sets of 2". {count} is 2, 3 or 4.
+  ///
+  /// In en, this message translates to:
+  /// **'minor sets of {count}'**
+  String commonFormationMinorSets(int count);
+
+  /// Which couples of an English set start improper: "1s & 3s improper". {couples} is couple numbers as callers write them, such as "1s" or "1s & 3s".
+  ///
+  /// In en, this message translates to:
+  /// **'{couples} improper'**
+  String commonFormationCouplesImproper(String couples);
+
+  /// Joins the last couple number to those before it: "1s & 3s", "1s, 2s & 4s". {first} is one couple number, or several already joined with commas.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} & {last}'**
+  String commonFormationCouplesPair(String first, String last);
+
+  /// The order the couples of an English set finish in, as their numbers from the top: "Four-couple longways, finishing 3142".
+  ///
+  /// In en, this message translates to:
+  /// **'finishing {order}'**
+  String commonFormationFinishing(String order);
+
   /// Label for a dance's written meter (time signature) as free text, for example 3/2 or 6/8.
   ///
   /// In en, this message translates to:
@@ -15135,6 +15201,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave off for a dance that starts proper.'**
   String get danceEditorImproperSubtitle;
+
+  /// Title of the dance editor panel, on an English country dance, for what its formation states beyond the Formation field: set size, trios, minor sets, which couples start improper.
+  ///
+  /// In en, this message translates to:
+  /// **'More about the set'**
+  String get danceEditorSetTitle;
+
+  /// Choice in the More about the set panel's lists (set size, danced in, minor sets) for a value nothing says.
+  ///
+  /// In en, this message translates to:
+  /// **'Not stated'**
+  String get danceEditorSetNotStated;
+
+  /// Label of the list of how many couples (or trios, or dancers) an English set holds.
+  ///
+  /// In en, this message translates to:
+  /// **'Set size'**
+  String get danceEditorSetSize;
+
+  /// Set size choice: any number can join, the traditional English phrase.
+  ///
+  /// In en, this message translates to:
+  /// **'As many as will'**
+  String get danceEditorSetSizeMany;
+
+  /// Label of the list that says whether an English set is danced in couples, trios or as single dancers.
+  ///
+  /// In en, this message translates to:
+  /// **'Danced in'**
+  String get danceEditorSetUnit;
+
+  /// Choice of the Danced in list.
+  ///
+  /// In en, this message translates to:
+  /// **'Couples'**
+  String get danceEditorSetUnitCouples;
+
+  /// Choice of the Danced in list: threes, usually one dancer with two partners.
+  ///
+  /// In en, this message translates to:
+  /// **'Trios'**
+  String get danceEditorSetUnitTrios;
+
+  /// Choice of the Danced in list: dancers with no partner.
+  ///
+  /// In en, this message translates to:
+  /// **'Single dancers'**
+  String get danceEditorSetUnitPeople;
+
+  /// Label of the list of how many couples dance together in each minor set (a smaller group within a longways set): none, 2, 3 or 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Couples in a minor set'**
+  String get danceEditorMinorSet;
+
+  /// Choice of the Couples in a minor set list: the whole set dances together.
+  ///
+  /// In en, this message translates to:
+  /// **'No minor sets'**
+  String get danceEditorMinorSetNone;
+
+  /// Label of the list that says whether an English set starts in Becket formation (partners side by side along the line), and which way it progresses. Becket is a name; keep it.
+  ///
+  /// In en, this message translates to:
+  /// **'Becket'**
+  String get danceEditorBecket;
+
+  /// Choice of the Becket list.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Becket'**
+  String get danceEditorBecketNone;
+
+  /// Choice of the Becket list: the set progresses clockwise.
+  ///
+  /// In en, this message translates to:
+  /// **'Clockwise'**
+  String get danceEditorBecketClockwise;
+
+  /// Choice of the Becket list: the set progresses counterclockwise.
+  ///
+  /// In en, this message translates to:
+  /// **'Counterclockwise'**
+  String get danceEditorBecketCounterclockwise;
+
+  /// Choice of the Becket list: the set is a Becket, and nothing says which way it progresses.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction not stated'**
+  String get danceEditorBecketDirectionNotStated;
+
+  /// Heading over chips named 1s, 2s and so on, each a couple of the set that starts improper.
+  ///
+  /// In en, this message translates to:
+  /// **'Couples that start improper'**
+  String get danceEditorImproperCouples;
+
+  /// Note under the couple chips when Starts improper is on and no couple is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'The dance starts improper, but not which couples.'**
+  String get danceEditorImproperCouplesNotStated;
+
+  /// Label of the text field for the order an English set's couples finish in, typed as couple numbers such as 3142.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing order'**
+  String get danceEditorFinishingOrder;
+
+  /// Helper text under the Finishing order field.
+  ///
+  /// In en, this message translates to:
+  /// **'The couple numbers from the top of the set after one time through.'**
+  String get danceEditorFinishingOrderHelper;
+
+  /// Error under the Finishing order field when the digits do not name each couple once.
+  ///
+  /// In en, this message translates to:
+  /// **'Use each couple\'s number once, starting from 1, such as 3142.'**
+  String get danceEditorFinishingOrderInvalid;
 
   /// Label for the partial date when the dance was composed.
   ///

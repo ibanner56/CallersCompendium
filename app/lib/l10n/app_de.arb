@@ -4500,6 +4500,50 @@
   "@commonFormationImproperFlag": {
     "x-sourceSha256": "8443520175c0e36958b3b0f7bbd2bfe374413c858a8a764014039e233c897bc0"
   },
+  "commonFormationWithFact": "{formation}, {fact}",
+  "@commonFormationWithFact": {
+    "x-sourceSha256": "b6d87f96669c2a21f2b20c15ed484f9152fbf393dfe5ba7f8f73836764e750cf"
+  },
+  "commonFormationSetOfCouples": "{count, plural, =1{{count} Paar} other{{count} Paare}}",
+  "@commonFormationSetOfCouples": {
+    "x-sourceSha256": "2ed0baa1870fc67de36648e47f0eaf9c05065e1c2589fd90707d93bee30863ae"
+  },
+  "commonFormationSetOfTrios": "{count, plural, =1{{count} Trio} other{{count} Trios}}",
+  "@commonFormationSetOfTrios": {
+    "x-sourceSha256": "d233fec1da571653dece152640bc0d143f41ab46a93cee859e3e522be7c7aecd"
+  },
+  "commonFormationSetOfPeople": "{count, plural, =1{{count} tanzende Person} other{{count} Tanzende}}",
+  "@commonFormationSetOfPeople": {
+    "x-sourceSha256": "cb4d63069799f7381e16abc3656f677dca675eea2c57e7cc4e326bb240811a9b"
+  },
+  "commonFormationTrios": "Trios",
+  "@commonFormationTrios": {
+    "x-sourceSha256": "f05420ba0473b2ad02a5e37ffc5510a96ced844b327f19af07799251c6af9a95"
+  },
+  "commonFormationSingleDancers": "einzelne Tanzende",
+  "@commonFormationSingleDancers": {
+    "x-sourceSha256": "9c6a5065bdad103ec82a655184a6da63db843b9d61e67ba3d281abe8ce4d279c"
+  },
+  "commonFormationAsManyAsWill": "für beliebig viele",
+  "@commonFormationAsManyAsWill": {
+    "x-sourceSha256": "9d8600987de47051fa90b0e4bc7dd329a679e021254d6a3cc3d66bfaf0ce0094"
+  },
+  "commonFormationMinorSets": "Minor Sets zu {count}",
+  "@commonFormationMinorSets": {
+    "x-sourceSha256": "085a85984ebf33e8d7bff063569d84d2920186b0f7d588d09c656b2a7cfb3f88"
+  },
+  "commonFormationCouplesImproper": "{couples} improper",
+  "@commonFormationCouplesImproper": {
+    "x-sourceSha256": "295d0857e0e378a913f5447f86b42c095d2214d6a876e98b3edc161c9a7ca1ea"
+  },
+  "commonFormationCouplesPair": "{first} & {last}",
+  "@commonFormationCouplesPair": {
+    "x-sourceSha256": "d91ba64208d34d86f8504fadc719da84972f4bb51215932b0b4ebcd499c67b35"
+  },
+  "commonFormationFinishing": "endet {order}",
+  "@commonFormationFinishing": {
+    "x-sourceSha256": "337c82c320c879fd9d8584b9cba99d3717fb413ee80fe75ab1237422b5cad036"
+  },
   "danceEditorMeterLabel": "Taktart",
   "@danceEditorMeterLabel": {
     "x-sourceSha256": "2293b30e539a68427851a623737eb92b4dd7ecdc432f67e62dc2f550dd33a907"
@@ -9981,6 +10025,86 @@
   "danceEditorImproperSubtitle": "Ausgeschaltet lassen für einen Tanz, der proper beginnt.",
   "@danceEditorImproperSubtitle": {
     "x-sourceSha256": "491b162a317fef1c7a15931783093dcf4dbfccd1e732bce375220f9368ddfee8"
+  },
+  "danceEditorSetTitle": "Mehr zum Set",
+  "@danceEditorSetTitle": {
+    "x-sourceSha256": "09cc2eb3102f5dfd2e0d076bd248c32e19e5fa8b8f8f2e42e2c00b171f79ec6d"
+  },
+  "danceEditorSetNotStated": "Nicht angegeben",
+  "@danceEditorSetNotStated": {
+    "x-sourceSha256": "068109fd3f73fbbbb2d2cb3098fff4a0c65f549e103864b31f1987522d3c1fd5"
+  },
+  "danceEditorSetSize": "Größe des Sets",
+  "@danceEditorSetSize": {
+    "x-sourceSha256": "079a0d1f4cde16e15bfb306a7dbfa2505dc526f3806b6d8a5b0ef0bf7a1626cb"
+  },
+  "danceEditorSetSizeMany": "Beliebig viele",
+  "@danceEditorSetSizeMany": {
+    "x-sourceSha256": "5616e3cda5ffc4de6b9be7a9e87dfdf1775a8a92a47643b80bcac63f48358c13"
+  },
+  "danceEditorSetUnit": "Getanzt in",
+  "@danceEditorSetUnit": {
+    "x-sourceSha256": "e60370817f2a9475b30d6457fc6a0c0073b49a1960d72b7d2c5343fb9d1b4148"
+  },
+  "danceEditorSetUnitCouples": "Paare",
+  "@danceEditorSetUnitCouples": {
+    "x-sourceSha256": "75e8574f450e71eca4dd8b1f69d9581eaf69ab1596d8a243f1383f551d47d7db"
+  },
+  "danceEditorSetUnitTrios": "Trios",
+  "@danceEditorSetUnitTrios": {
+    "x-sourceSha256": "96543b404e1a06c15f637bd43badbfbb02731e6942dcf5314e3794d07231c336"
+  },
+  "danceEditorSetUnitPeople": "Einzelne Tanzende",
+  "@danceEditorSetUnitPeople": {
+    "x-sourceSha256": "ceba3809ff6d52a6ae4fff540edc1e805e9b84742b31d7135312de2aacec0056"
+  },
+  "danceEditorMinorSet": "Paare in einem Minor Set",
+  "@danceEditorMinorSet": {
+    "x-sourceSha256": "a8cd2dfdd8c8b9962955987617fea8c1ae0c0072bb17ab4f984861c94d4611ff"
+  },
+  "danceEditorMinorSetNone": "Keine Minor Sets",
+  "@danceEditorMinorSetNone": {
+    "x-sourceSha256": "229db468c6a7c4f6cf0d0bb79b29eb91b8ff9575c916fc805987578b14918306"
+  },
+  "danceEditorBecket": "Becket",
+  "@danceEditorBecket": {
+    "x-sourceSha256": "6b6574d6051c743ac167344caa97d2eccfcd9c58def4ee0efb03795f9642ac6e"
+  },
+  "danceEditorBecketNone": "Kein Becket",
+  "@danceEditorBecketNone": {
+    "x-sourceSha256": "c31f588d21512390fa97ea2757e6bbdd0725f7b90b191854a19fd8eb161d8690"
+  },
+  "danceEditorBecketClockwise": "Im Uhrzeigersinn",
+  "@danceEditorBecketClockwise": {
+    "x-sourceSha256": "6ccfb22bd4cfa93c6f997223840fa40ed31992035a7d62a341b23bda44f9ff05"
+  },
+  "danceEditorBecketCounterclockwise": "Gegen den Uhrzeigersinn",
+  "@danceEditorBecketCounterclockwise": {
+    "x-sourceSha256": "bbee1cae4247330a545307d1e6620f16bc8446d0ecfa2b4645be4d944d85f86b"
+  },
+  "danceEditorBecketDirectionNotStated": "Richtung nicht angegeben",
+  "@danceEditorBecketDirectionNotStated": {
+    "x-sourceSha256": "82168e09238ee0b8b8146425641f89196e6b48cf52bfccc37d4cb297de4eef79"
+  },
+  "danceEditorImproperCouples": "Paare, die improper beginnen",
+  "@danceEditorImproperCouples": {
+    "x-sourceSha256": "5b5d0f0a37a5a7f7659e9a22911129cd4486f7d88fd0c903aa7c01c80357959a"
+  },
+  "danceEditorImproperCouplesNotStated": "Der Tanz beginnt improper, aber es ist nicht angegeben, welche Paare.",
+  "@danceEditorImproperCouplesNotStated": {
+    "x-sourceSha256": "092c7790e00761880fee96e5bd17bc5c17aee2a296d985232d0c29ce5b0e8039"
+  },
+  "danceEditorFinishingOrder": "Endreihenfolge",
+  "@danceEditorFinishingOrder": {
+    "x-sourceSha256": "01ad4932b54726372a03b9237fc5cb589eabc9917e5aa3b957f11311f1f1077b"
+  },
+  "danceEditorFinishingOrderHelper": "Die Nummern der Paare von oben im Set nach einem Durchgang.",
+  "@danceEditorFinishingOrderHelper": {
+    "x-sourceSha256": "1c276fac53af3357c87691931833858824f7fc7e3ab1bb30535de8ffcc2e0893"
+  },
+  "danceEditorFinishingOrderInvalid": "Verwende die Nummer jedes Paars einmal, ab 1, z. B. 3142.",
+  "@danceEditorFinishingOrderInvalid": {
+    "x-sourceSha256": "e0927f7c8dfa0d92fc9b801d9a4114b5597fc9fd5b75cd247f01f848c7cd5d73"
   },
   "danceEditorComposedLabel": "Komponiert",
   "@danceEditorComposedLabel": {

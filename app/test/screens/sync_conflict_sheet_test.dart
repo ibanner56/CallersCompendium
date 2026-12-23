@@ -932,6 +932,51 @@ void main() {
       expect(find.text('A1'), findsNothing);
     });
 
+    testWidgets('a formation that differs only in what the shape leaves out '
+        'says how (ADR-009)', (tester) async {
+      final repos = await _pump(tester, size: const Size(400, 1400));
+      Map<String, Object?> formation(int couple) => {
+        'shape': 'threeCoupleLongways',
+        'improper': true,
+        'fields': {
+          'shape': 'longways',
+          'setSize': 3,
+          'unit': 'couple',
+          'minorSet': 'none',
+          'improperCouples': [couple],
+        },
+      };
+      await tester.runAsync(() async {
+        await repos.dances.create(
+          Dance(
+            id: 'd1',
+            title: 'A Test Dance',
+            form: DanceForm.ecd,
+            formation: EcdFormationFields.tryFromJson(
+              formation(1)['fields'],
+            )!.toFormation(),
+            createdAt: _tie,
+            updatedAt: _tie,
+          ),
+        );
+        await _queueRecordTie(
+          repos,
+          SyncRecordKind.dance,
+          'd1',
+          (body) => {...body, 'formation': formation(2)},
+        );
+      });
+      await _open(tester);
+      expect(
+        find.textContaining('Three-couple longways, 1s improper'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Three-couple longways, 2s improper'),
+        findsOneWidget,
+      );
+    });
+
     // Decision sheet question 66's note: an imported dancer word kept as a
     // note is stored as its canonical token and shown in the reader's
     // dialect, here too.

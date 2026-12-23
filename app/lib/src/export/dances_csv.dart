@@ -304,12 +304,15 @@ class _DancesCsvSheet {
       joinNameList(namesOf(dance.interpreterIds)),
       dance.interpretedOn?.serialize() ?? '',
       danceFormLabel(l10n, dance.form),
-      formationDisplayLabel(
+      formationCellLabel(
         l10n,
         dance.formation,
-        renderer,
-        cardDialect,
-        canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        detail: formationDetailText(
+          dance.formation,
+          renderer,
+          cardDialect,
+          canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        ),
       ),
       progressionLabel(l10n, dance.progression),
       level == null ? '' : danceLevelLabel(l10n, level),
