@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:meta/meta.dart';
 
 import '../model/custom_field.dart';
@@ -676,13 +678,7 @@ class CompendiumArchiveImporter {
       }
       await _dropUnusedDifficultyLevels(
         difficultyLevels,
-        used: {
-          for (final dance in _dancesWritten(
-            commitBatch,
-            committedDanceSession,
-          ))
-            ?dance.difficultyLevelId,
-        },
+        used: _levelsWritten(commitBatch, committedDanceSession),
         now: now,
       );
 
@@ -772,22 +768,10 @@ class CompendiumArchiveImporter {
         'difficulty-level repository is required to import a shared archive',
       );
     }
-    final archiveLabels = <String, String>{};
-    for (final level in archive.difficultyLevels) {
-      final prior = archiveLabels.putIfAbsent(
-        _normalizeDifficultyLabel(level.label),
-        () => level.id,
-      );
-      if (prior != level.id) {
-        throw StateError(
-          'difficulty level labels must be unique in a shared archive: '
-          '"${level.label}"',
-        );
-      }
-    }
-
     final byId = <String, ({DifficultyLevel level, bool deleted})>{};
     final byLabel = <String, ({DifficultyLevel level, bool deleted})>{};
+    // The highest position there is has none after it; the two then tie.
+    int after(int position) => max(position, position + 1);
     var nextPosition = 0;
     for (final item in await repository.listAllWithDeleted()) {
       byId[item.level.id] = item;
@@ -796,9 +780,8 @@ class CompendiumArchiveImporter {
       final key = _normalizeDifficultyLabel(item.level.label);
       final held = byLabel[key];
       if (held == null || (held.deleted && !item.deleted)) byLabel[key] = item;
-      if (!item.deleted && item.level.position >= nextPosition) {
-        nextPosition = item.level.position + 1;
-      }
+      // Deleted levels count too: this import may restore one.
+      nextPosition = max(nextPosition, after(item.level.position));
     }
 
     final idByArchiveId = <String, String>{};
@@ -807,12 +790,16 @@ class CompendiumArchiveImporter {
       final match =
           byId[level.id] ?? byLabel[_normalizeDifficultyLabel(level.label)];
       if (match == null) {
-        await repository.upsert(
-          level.copyWith(position: nextPosition++),
-          at: now,
+        final added = level.copyWith(position: nextPosition);
+        await repository.upsert(added, at: now);
+        ledger.insertedIds.add(added.id);
+        nextPosition = after(nextPosition);
+        idByArchiveId[level.id] = added.id;
+        // A later level of the file with the same label uses this one.
+        byLabel[_normalizeDifficultyLabel(added.label)] = (
+          level: added,
+          deleted: false,
         );
-        ledger.insertedIds.add(level.id);
-        idByArchiveId[level.id] = level.id;
         continue;
       }
       final id = match.level.id;
@@ -826,7 +813,8 @@ class CompendiumArchiveImporter {
   }
 
   /// Takes back the levels in [ledger] that no written dance uses ([used]):
-  /// those only a row that then failed needed. Each leaves the ledger as it
+  /// those only a row that then failed, or whose level a later row linked to
+  /// the same dance replaced, needed. Each leaves the ledger as it
   /// goes, so a failure part-way leaves it naming what is still there.
   Future<void> _dropUnusedDifficultyLevels(
     _DifficultyLevelImportLedger ledger, {
@@ -920,14 +908,28 @@ class CompendiumArchiveImporter {
     ImportSession session,
   ) sync* {
     for (var i = 0; i < session.records.length; i++) {
-      final record = session.records[i];
-      if (!record.succeeded ||
-          record.action == CommitAction.skip ||
-          record.action == CommitAction.reimport) {
-        continue;
-      }
-      yield batch.records[i].draft.dance;
+      if (_wroteDance(session.records[i])) yield batch.records[i].draft.dance;
     }
+  }
+
+  /// Whether [record] wrote its draft's tags, fields, citations and level.
+  bool _wroteDance(CommittedRecord record) =>
+      record.succeeded &&
+      record.action != CommitAction.skip &&
+      record.action != CommitAction.reimport;
+
+  /// The levels the dances [session] wrote from [batch] end at. Two rows can
+  /// link to one dance, which then has the later row's level.
+  Set<String> _levelsWritten(ImportBatchResult batch, ImportSession session) {
+    final levelIdByDanceId = <String, String?>{};
+    for (var i = 0; i < session.records.length; i++) {
+      final record = session.records[i];
+      final danceId = record.danceId;
+      if (danceId == null || !_wroteDance(record)) continue;
+      levelIdByDanceId[danceId] =
+          batch.records[i].draft.dance.difficultyLevelId;
+    }
+    return {...levelIdByDanceId.values.nonNulls};
   }
 
   /// The archive tag, custom-field and source ids [dances] carry.

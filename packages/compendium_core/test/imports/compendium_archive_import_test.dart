@@ -799,36 +799,44 @@ void main() {
     test(
       'a level no written dance uses is not added or brought back',
       () async {
-        // A dance the receiver already has, so the second file re-imports it.
-        await receive(leveled(const [], {'known': null}), ids: 'first');
+        // Two dances the receiver already has, so the second file re-imports
+        // them, and one of their own that makes a row ambiguous.
+        await receive(
+          leveled(const [], {'known': null, 'known-2': null}),
+          ids: 'first',
+        );
+        await dances.create(_dance('mine', 'Dance other'));
         await difficultyLevels.delete(DifficultyLevel.advancedId, at: now);
+        await difficultyLevels.delete(DifficultyLevel.intermediateId, at: now);
         final before = await rows();
 
         final archive = leveled(
           [
             DifficultyLevel.advanced,
+            DifficultyLevel.intermediate,
             DifficultyLevel(id: 'unused', label: 'Unused', position: 4),
             DifficultyLevel(id: 'reimported', label: 'Reimported', position: 5),
-            DifficultyLevel(id: 'skipped', label: 'Skipped', position: 6),
           ],
-          {'known': 'reimported', 'other': 'skipped'},
+          {
+            'known': 'reimported',
+            'known-2': DifficultyLevel.advancedId,
+            'other': DifficultyLevel.intermediateId,
+          },
         );
         final plan = await importer.plan(encodeArchive(archive));
-        // The review leaves a skipped row out of the batch it commits; the
-        // other row is the re-import.
-        await importer.commit(
-          ImportBatchResult(
-            records: [
-              for (final record in plan.records)
-                if (record.draft.dance.title == 'Dance known') record,
-            ],
-          ),
+        final session = await importer.commit(
+          plan,
           archive,
           now: now,
           newId: sequentialIds('second'),
+          resolutions: {2: DedupeResolution.skip()},
         );
 
-        expect(await dances.listAll(), hasLength(1));
+        expect(
+          [for (final record in session.danceSession.records) record.action],
+          [CommitAction.reimport, CommitAction.reimport, CommitAction.skip],
+        );
+        expect(await dances.listAll(), hasLength(3));
         expect(await rows(), before);
       },
     );
@@ -906,6 +914,95 @@ void main() {
       expect(row, (level: mine, deleted: true));
     });
 
+    test('a new level goes after a level the same file restores', () async {
+      final last = DifficultyLevel(id: 'mine', label: 'Mine', position: 9);
+      await difficultyLevels.upsert(last);
+      await difficultyLevels.delete(last.id, at: now);
+      await receive(
+        leveled(
+          [DifficultyLevel(id: 'club', label: 'Club', position: 0), last],
+          {'a': 'club', 'b': last.id},
+        ),
+      );
+      final after = await difficultyLevels.listAll();
+      expect([for (final level in after.skip(3)) level.id], ['mine', 'club']);
+      expect(after.last.position, greaterThan(last.position));
+    });
+
+    test('of two rows linked to one dance, only the level it ends at is '
+        'kept', () async {
+      await dances.create(_dance('mine', 'Dance mine'));
+      await difficultyLevels.delete(DifficultyLevel.advancedId, at: now);
+      final archive = CompendiumArchive(
+        exportedAt: now,
+        difficultyLevels: [
+          DifficultyLevel(id: 'l1', label: 'One', position: 3),
+          DifficultyLevel.advanced,
+          DifficultyLevel(id: 'l2', label: 'Two', position: 4),
+        ],
+        dances: [
+          for (final level in ['l1', DifficultyLevel.advancedId, 'l2'])
+            _dance(
+              'at-$level',
+              'Dance mine',
+            ).copyWith(difficultyLevelId: level),
+        ],
+      );
+      final plan = await importer.plan(encodeArchive(archive));
+      final result = await importer.commit(
+        plan,
+        archive,
+        now: now,
+        newId: sequentialIds('new'),
+        resolutions: {
+          for (var i = 0; i < 3; i++) i: DedupeResolution.link('mine'),
+        },
+      );
+      expect(await dances.listAll(), hasLength(1));
+      expect(await levelOf('Dance mine'), 'l2');
+      expect(await difficultyLevels.getById('l1'), isNull);
+      expect(
+        await difficultyLevels.getById(DifficultyLevel.advancedId),
+        isNull,
+      );
+      expect(result.insertedDifficultyLevelIds, ['l2']);
+      expect(result.restoredDifficultyLevelIds, isEmpty);
+    });
+
+    test(
+      'levels that repeat a label within the file share one level',
+      () async {
+        final result = await receive(
+          leveled(
+            [
+              DifficultyLevel(id: 'nfc', label: 'Caf\u00e9', position: 0),
+              DifficultyLevel(id: 'nfd', label: 'Cafe\u0301', position: 1),
+              DifficultyLevel(id: 'x1', label: 'X', position: 2),
+              DifficultyLevel(id: 'x2', label: 'x', position: 3),
+            ],
+            {'a': 'nfc', 'b': 'nfd'},
+          ),
+        );
+        expect(await levelOf('Dance a'), 'nfc');
+        expect(await levelOf('Dance b'), 'nfc');
+        expect(result.insertedDifficultyLevelIds, ['nfc']);
+      },
+    );
+
+    test('a level at the highest position there is does not fail the '
+        'import', () async {
+      await difficultyLevels.upsert(
+        DifficultyLevel(id: 'max', label: 'Max', position: 0x7fffffffffffffff),
+      );
+      await receive(
+        leveled(
+          [DifficultyLevel(id: 'club', label: 'Club', position: 0)],
+          {'a': 'club'},
+        ),
+      );
+      expect(await levelOf('Dance a'), 'club');
+    });
+
     test(
       'undo keeps an added or restored level a dance has since taken up',
       () async {
@@ -974,29 +1071,6 @@ void main() {
       expect(await dances.listAll(), isEmpty);
       expect(await difficultyLevels.listAllWithDeleted(), before);
     });
-  });
-
-  test('a file whose levels repeat a label is refused before anything is '
-      'written', () async {
-    final before = await difficultyLevels.listAll();
-    final archive = CompendiumArchive(
-      exportedAt: now,
-      difficultyLevels: [
-        DifficultyLevel(id: 'first-level', label: 'Duplicate', position: 0),
-        DifficultyLevel(id: 'second-level', label: 'Duplicate', position: 1),
-      ],
-    );
-
-    await expectLater(
-      importer.commit(
-        ImportBatchResult(records: const []),
-        archive,
-        now: now,
-        newId: sequentialIds('new'),
-      ),
-      throwsStateError,
-    );
-    expect(await difficultyLevels.listAll(), before);
   });
 
   test(
