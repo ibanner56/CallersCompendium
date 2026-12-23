@@ -1534,12 +1534,11 @@ single right (4)` keeps one `4` from these imports, as it does from the
 Caller's Box import, where Re-check leaves a stored side of those words
 as text. A whole line of those words reads so from each of the four
 imports on `main`, and this step does not change the English reader. Two
-things differ by import. The Caller's Box import keeps a statement of
-which way dancers face out of borrowing, whole or as a side
-(`isTcbFacingOrFormingStatement`),
-where these three imports borrow `Men face down` as ECD's face as a line
-and now as a side too, as Re-check reads the Caller's Box import's stored
-one. And the ContraDB import's own grammar is ContraDB's reader, for a
+things differ by import. The Caller's Box import keeps a line that only
+says which way dancers face out of borrowing
+(`isTcbFacingOrFormingStatement`), where these three imports borrow `Men
+face down` as ECD's face; as a side every import borrows it ("A facing
+side in the Caller's Box import", below). And the ContraDB import's own grammar is ContraDB's reader, for a
 side as for a row: words it does not read go to the lenders, though
 contra's typed grammar has a figure for them. `Ones lead up (past
 threes)` beside a `while` is ECD's lead from that import, as the row
@@ -1708,6 +1707,38 @@ the call, each note the gloss word for word and each count kept; the
 33rd, with dancers before the heading, stays text; no other line reads
 differently. Counted as the survey counts (its exclusions leave 11,208
 dances), custom lines fall from 7,946 to 7,914.
+
+**A facing side in the Caller's Box import.** *The maintainer asked* (22
+December 2026, in the direction that resumed the Caller's Box import
+survey, quoted in the pull request that made this change) that a known
+gap be closed: the facing side that Re-check borrows and the import
+kept as text. An unread side of a meanwhile now goes to the dance's
+lenders in the Caller's Box import whatever it says, a statement of
+which way its dancers face included: `Men face down || Women face up`
+is ECD's face twice, as the other imports and Re-check already read it.
+A side no lender reads stays text, as before: English reads no facing
+in `Face across` or `Others face up`, and no lender reads a shape
+(`Form a ring`). A facing line of its own is still not borrowed there.
+The maintainer's rulings of 11 and 12 December 2026 place such a line
+by the figure before it (that figure's note or `endFacing`, a hall
+walk's `face` ender, or custom text). The fold that carries them out
+takes a line with no `||`; a `||` line has always come in as a
+meanwhile, each side a figure of its own, so the rulings place no side.
+*Agent's call*, which reverses for a side the agent's call of 13
+December 2026 that kept facing statements out of borrowing whole or as
+a side. The rejected alternative made Re-check stop borrowing a stored
+facing side, which takes away a reading Re-check gives and leaves the
+other three imports borrowing it. Left open: whether a 0-count line
+whose every side is a facing (`(0) Men face down || Women face up`)
+should be the note of the figure before it, as the same words joined by
+a comma are. Four of the corpus's five sides are in two such lines,
+each the first line of its dance, where no figure comes before.
+*Measured* on the full-permission Caller's Box corpus (the survey's
+copy, 11,499 dances), read by the Caller's Box import: three dances
+change (16206, 18327 and 18328), five sides in all that were text and
+are now ECD's face, each with its dancers and the way they face; no
+other dance reads differently. Counted as the survey counts (its
+exclusions leave 11,208 dances), custom lines fall from 7,914 to 7,909.
 
 ### What landed where
 
