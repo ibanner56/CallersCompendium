@@ -8,7 +8,8 @@
   24 November 2026 (ADR-007 §12.3), which was made about squares and which
   this record reads as covering every form (§7, question 1).
   Implemented (14 December 2026): every step of §9 has landed, squares
-  joining borrowing included (§4.8, as revised); the pull requests are
+  joining borrowing included (§4.8, as revised). Four further steps on
+  reading text (§4.4) landed on 23 December 2026. The pull requests are
   listed in §9, "What landed where".
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
@@ -555,8 +556,11 @@ follow-up the same day.
 
 ## 9. Implementation
 
-Tracked in [#2903](https://github.com/ibanner56/callerscompendium/issues/2903),
-one pull request per step, in this order. Each step updates this section.
+The steps of 12 to 14 December 2026 were tracked in
+[#2903](https://github.com/ibanner56/callerscompendium/issues/2903),
+one pull request per step, in this order. The four steps of 23 December
+2026 were not tracked there; each has its own pull request, listed in
+"What landed where". Each step updates this section.
 
 1. **Twin and listed-pair tables** (§4.6): landed. `_twins` moved out of
    `ecd_migration.dart` into `contraToEcdTwins` in `figure_counterparts.dart`,
@@ -1209,8 +1213,8 @@ only the picker's leaving out of a later lender's figure (`standsIn` in
 that same unshipped case; it was left out as going beyond the
 maintainer's rule, which runs from an alias to its target.
 
-*The maintainer decided* (14 December 2026, #2903, the last change of
-this work) a fifth listed pair, square's pass by and ECD's pass through.
+*The maintainer decided* (14 December 2026, #2903, the last change that
+issue tracked) a fifth listed pair, square's pass by and ECD's pass through.
 Contra's pass by, an alias of its pass through, already stood for both
 square calls, but nothing tied square's pass by to English's pass
 through, so an English dance's picker offered "pass by · Square" though
@@ -1828,10 +1832,11 @@ tracked those of 12 to 14 December 2026):
 | Sides, every import | Per-side borrowing in the ContraDB, Caller's Companion and spreadsheet imports | #3249 | `fa3f34573` | 23 Dec 2026 |
 | Sweep a quarter, glossed | The Caller's Box's glossed sweep a quarter reads as the square call | #3252 | `ac5437292` | 23 Dec 2026 |
 | Facing sides | The Caller's Box import borrows a facing side of a meanwhile | #3254 | `88f26f240` | 23 Dec 2026 |
+| Steps under a title | The Caller's Box import sends a titled block's text steps, and the unread sides of its steps, to the lenders | #3257 | `1908eda86` | 23 Dec 2026 |
 
-Follow-ups found along the way were put to the maintainer on #2903. The
-maintainer ruled (14 December 2026) that none of them is tracked
-separately, except one fixed as this work's last change (#3037): square's
+Follow-ups found during the work #2903 tracked were put to the maintainer
+there. The maintainer ruled (14 December 2026) that none of them is tracked
+separately, except one fixed as that work's last change (#3037): square's
 pass by, which no counterpart tied to English's pass through, was offered
 in an English dance; a fifth listed pair now ties them (§9, "counterparts
 for square calls").
