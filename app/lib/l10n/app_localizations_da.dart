@@ -5990,6 +5990,12 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceProvenanceSourceManual => 'manuel indtastning';
 
   @override
+  String get danceProvenanceFromManual => 'manuel indtastning';
+
+  @override
+  String get danceProvenanceViaPublishedCollection => 'en udgiven samling';
+
+  @override
   String get danceProvenanceSourceJson => 'JSON-import';
 
   @override
@@ -6486,6 +6492,10 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get programsVenueLinkedHintNoName =>
+      'Også knyttet til et gemt spillested. Slå genanvendelige spillesteder til i Indstillinger for at se eller ændre det.';
+
+  @override
   String get programsVenueLinkedHintFallbackName => 'et gemt spillested';
 
   @override
@@ -6518,14 +6528,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get programsPayLabel => 'Honorar';
 
   @override
-  String get programsPayHint => 'f.eks. 250.00';
+  String get programsPayHint => 'f.eks. 250,00';
 
   @override
   String get programsPayCurrencyLabel => 'Valuta';
 
   @override
   String get programsPayInvalid =>
-      'Angiv et beløb som 250 eller 250.50 i denne valuta.';
+      'Angiv et beløb som 250 eller 250,50 i denne valuta.';
 
   @override
   String get programsAutoSavePausedNoTitle =>
@@ -7046,12 +7056,18 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String programsMatrixSemanticLabel(int danceCount, int moveCount) {
     String _temp0 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount danse',
+      one: '1 dans',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
       moveCount,
       locale: localeName,
       other: '$moveCount bevægelser',
       one: '1 bevægelse',
     );
-    return 'Programmeringsmatrix: $danceCount danse med $_temp0';
+    return 'Programmeringsmatrix: $_temp0 med $_temp1';
   }
 
   @override
@@ -13141,7 +13157,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get publishedCollectionsTitle => 'Udgivne samlinger';
 
   @override
-  String get importSourceLabelPublishedCollection => 'Udgiven samling';
+  String get importSourceLabelPublishedCollection => 'en udgiven samling';
 
   @override
   String get publishedCollectionsDescription =>
@@ -15688,14 +15704,14 @@ class AppLocalizationsDa extends AppLocalizations {
       'Tilføjer Repertoire til Samlingens menu Flere handlinger: dine oftest og sjældnest callede danse, hvad du aldrig har callet, figurhyppighed, forfattere, formationer og gentagelser pr. spillested.';
 
   @override
-  String get importSourceLabelCsv => 'Dit eget regneark (CSV)';
+  String get importSourceLabelCsv => 'dit eget regneark (CSV)';
 
   @override
   String get importCsvPickFile => 'Vælg en CSV-fil…';
 
   @override
   String get importSourceLabelTextDocument =>
-      'Din egen tekst- eller Markdown-fil';
+      'din egen tekst- eller Markdown-fil';
 
   @override
   String get importTextHint =>

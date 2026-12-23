@@ -7821,7 +7821,15 @@
   },
   "danceProvenanceSourceManual": "manual entry",
   "@danceProvenanceSourceManual": {
-    "description": "Provenance source label for a manually entered dance."
+    "description": "Provenance source label for a manually entered dance, after 'via' (danceProvenanceVia). danceProvenanceFromManual follows 'From'."
+  },
+  "danceProvenanceFromManual": "manual entry",
+  "@danceProvenanceFromManual": {
+    "description": "Source of a manually entered dance after 'From' (importReviewMetadataSource). Separate from danceProvenanceSourceManual, which follows 'via', because some languages need another case."
+  },
+  "danceProvenanceViaPublishedCollection": "a published collection",
+  "@danceProvenanceViaPublishedCollection": {
+    "description": "Source of a dance imported from a published collection, after 'via' (danceProvenanceVia). Separate from importSourceLabelPublishedCollection, which follows 'from', because some languages need another case."
   },
   "danceProvenanceSourceJson": "JSON import",
   "@danceProvenanceSourceJson": {
@@ -8561,9 +8569,13 @@
       }
     }
   },
+  "programsVenueLinkedHintNoName": "Also linked to a saved venue. Turn on reusable venues in Settings to view or change it.",
+  "@programsVenueLinkedHintNoName": {
+    "description": "programsVenueLinkedHint for a linked venue whose name is unavailable."
+  },
   "programsVenueLinkedHintFallbackName": "a saved venue",
   "@programsVenueLinkedHintFallbackName": {
-    "description": "Fallback name used in programsVenueLinkedHint when the linked venue's display name is unavailable."
+    "description": "Stands in for a linked venue whose name is unavailable, inside suggestion reasons such as 'Never called at {venue}'. The editor's linked-venue hint uses programsVenueLinkedHintNoName."
   },
   "programsVenueLegacyTextHint": "Previously entered venue: \"{venueText}\". Link a saved venue below to use reusable details — your typed venue is kept.",
   "@programsVenueLegacyTextHint": {
@@ -9380,9 +9392,9 @@
   "@commonDone": {
     "description": "Generic confirmation button label for finishing an edit dialog."
   },
-  "programsMatrixSemanticLabel": "Programming matrix: {danceCount} dances by {moveCount, plural, =1{1 move} other{{moveCount} moves}}",
+  "programsMatrixSemanticLabel": "Programming matrix: {danceCount, plural, =1{1 dance} other{{danceCount} dances}} by {moveCount, plural, =1{1 move} other{{moveCount} moves}}",
   "@programsMatrixSemanticLabel": {
-    "description": "Container semantics label for the programming matrix, announcing its size (dances by moves). moveCount is plural-aware since hiding columns (#669) can bring it down to 1.",
+    "description": "Container semantics label for the programming matrix, announcing its size (dances by moves). Both counts are plural-aware: a program can hold one dance, and hiding columns (#669) can bring moveCount down to 1.",
     "placeholders": {
       "danceCount": {
         "type": "int",
@@ -17434,9 +17446,9 @@
   "@publishedCollectionsTitle": {
     "description": "Title for the signed published-collection catalog."
   },
-  "importSourceLabelPublishedCollection": "Published collection",
+  "importSourceLabelPublishedCollection": "a published collection",
   "@importSourceLabelPublishedCollection": {
-    "description": "Import source label for a verified signed collection."
+    "description": "Import source label for a verified signed collection. Lowercase: used only inside the 'Import dances from {source}.' and 'From {source}' lines. danceProvenanceViaPublishedCollection follows 'via'."
   },
   "publishedCollectionsDescription": "Import signed, immutable dance collections from Compendium Analect.",
   "@publishedCollectionsDescription": {
@@ -21164,17 +21176,17 @@
   "@settingsExperimentalShowRepertoireSubtitle": {
     "description": "Subtitle of the Repertoire switch."
   },
-  "importSourceLabelCsv": "Your own spreadsheet (CSV)",
+  "importSourceLabelCsv": "your own spreadsheet (CSV)",
   "@importSourceLabelCsv": {
-    "description": "Import source label: a CSV file the person saved from their own spreadsheet (Excel, Numbers, LibreOffice or Google Sheets)."
+    "description": "Import source label: a CSV file the person saved from their own spreadsheet (Excel, Numbers, LibreOffice or Google Sheets). Lowercase: it stands in the import-source dropdown and inside the 'Import dances from {source}.' and 'From {source}' lines."
   },
   "importCsvPickFile": "Choose a CSV file…",
   "@importCsvPickFile": {
     "description": "Button on the import screen that opens the file picker for a CSV spreadsheet file."
   },
-  "importSourceLabelTextDocument": "Your own text or Markdown file",
+  "importSourceLabelTextDocument": "your own text or Markdown file",
   "@importSourceLabelTextDocument": {
-    "description": "Import source label for a plain-text (.txt) or Markdown (.md) file of dances the caller wrote themselves."
+    "description": "Import source label for a plain-text (.txt) or Markdown (.md) file of dances the caller wrote themselves. Lowercase: it stands in the import-source dropdown and inside the 'Import dances from {source}.' and 'From {source}' lines."
   },
   "importTextHint": "Choose a .txt or .md file. Start each dance with a heading (## Title), or with its title after a blank line. Put details on \"Label: value\" lines (Formation: Improper) and one figure per line (A1 (8) Neighbor swing).",
   "@importTextHint": {

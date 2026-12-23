@@ -2275,7 +2275,10 @@ void main() {
 
     await _pumpDetail(tester, repos, 'd1');
 
-    expect(find.text('via Published collections · No license'), findsOneWidget);
+    expect(
+      find.text('via a published collection · No license'),
+      findsOneWidget,
+    );
     expect(find.textContaining('NONE'), findsNothing);
   });
 

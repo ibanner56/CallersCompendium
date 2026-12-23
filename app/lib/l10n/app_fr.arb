@@ -5944,7 +5944,15 @@
   "@danceProvenanceSourceManual": {
     "x-sourceSha256": "699838038def582701451192238a841bc0716bb7591750567715c558383147f9"
   },
-  "danceProvenanceSourceJson": "import JSON",
+  "danceProvenanceFromManual": "une saisie manuelle",
+  "@danceProvenanceFromManual": {
+    "x-sourceSha256": "699838038def582701451192238a841bc0716bb7591750567715c558383147f9"
+  },
+  "danceProvenanceViaPublishedCollection": "une collection publiée",
+  "@danceProvenanceViaPublishedCollection": {
+    "x-sourceSha256": "49f8170910570a639112410b708e6f578896bbe779037c19db6d0c1216fcecfd"
+  },
+  "danceProvenanceSourceJson": "un import JSON",
   "@danceProvenanceSourceJson": {
     "x-sourceSha256": "bc2fd1db820d5191e3e7d6cc697198689c6c8d9a8d83e52307f654903d00d171"
   },
@@ -6440,6 +6448,10 @@
   "@programsVenueLinkedHint": {
     "x-sourceSha256": "f8ffda9be56a8a7b6b8045ca0007eeebdad592f909986f18971ac75af17b9d94"
   },
+  "programsVenueLinkedHintNoName": "Également lié à un lieu enregistré. Activez les lieux réutilisables dans les Paramètres pour le consulter ou le modifier.",
+  "@programsVenueLinkedHintNoName": {
+    "x-sourceSha256": "71c22e457ed8065dfd6dc565a7f045d5a8ec521c632cea1ee1fc88ef69631e7c"
+  },
   "programsVenueLinkedHintFallbackName": "un lieu enregistré",
   "@programsVenueLinkedHintFallbackName": {
     "x-sourceSha256": "fed004229391efe203c1899573117cfb72338c75091b166b565afc0ba3e9d048"
@@ -6480,7 +6492,7 @@
   "@programsPayLabel": {
     "x-sourceSha256": "723afa394daeea97f5db0ca8be09fd8e43e1c22fcc209057b89d2a1fd12114f6"
   },
-  "programsPayHint": "ex. 250.00",
+  "programsPayHint": "ex. 250,00",
   "@programsPayHint": {
     "x-sourceSha256": "9dac3fb83261e1b192b908e299d52cdb9ac19ad163546d4b1cb3516a7a715285"
   },
@@ -6488,7 +6500,7 @@
   "@programsPayCurrencyLabel": {
     "x-sourceSha256": "3ac1a9ec4fa7a9fa612a30803f3d88fa479a45431f644190ebcc18d3eaafdb3a"
   },
-  "programsPayInvalid": "Saisissez un montant comme 250 ou 250.50 dans cette devise.",
+  "programsPayInvalid": "Saisissez un montant comme 250 ou 250,50 dans cette devise.",
   "@programsPayInvalid": {
     "x-sourceSha256": "f7e744867967bec656bbfe43ffe944c899acdeb54bd5a0ed819baddafc1cb0bf"
   },
@@ -6970,9 +6982,9 @@
   "@commonDone": {
     "x-sourceSha256": "11a6767d5674c7e45f7e00dc525762275b3a48491ad6045427d2609cc496c516"
   },
-  "programsMatrixSemanticLabel": "Matrice de programmation : {danceCount} danses par {moveCount, plural, =1{{moveCount} mouvement} other{{moveCount} mouvements}}",
+  "programsMatrixSemanticLabel": "Matrice de programmation : {danceCount, plural, =1{{danceCount} danse} other{{danceCount} danses}} par {moveCount, plural, =1{{moveCount} mouvement} other{{moveCount} mouvements}}",
   "@programsMatrixSemanticLabel": {
-    "x-sourceSha256": "796444e814dc03ab3c43c8c7c94eda4964bb7fd87e7c1e990ab53899efb712b0"
+    "x-sourceSha256": "15b82c9068f7a0096b240e01e179b8f7fba09c0a0793a6562b2c4af7d93a13d3"
   },
   "programsMatrixOmittedCaption": "{count, plural, =1{{count} créneau texte libre} other{{count} créneaux texte libre}} (pauses, notes) omis — la matrice affiche uniquement les danses.",
   "@programsMatrixOmittedCaption": {
@@ -8406,7 +8418,7 @@
   "@importReviewMetadataFormation": {
     "x-sourceSha256": "2cf85de09de252ffc700591fcb6a1a61a84a7ff392d4d99f59cf599647bee48f"
   },
-  "importReviewMetadataSource": "De {source}",
+  "importReviewMetadataSource": "Depuis {source}",
   "@importReviewMetadataSource": {
     "x-sourceSha256": "f8cd93f784e1604a9602292564fd69fc104ba62b0a0c595a327d6ecaa7e570e0"
   },
@@ -12438,9 +12450,9 @@
   "@publishedCollectionsTitle": {
     "x-sourceSha256": "950ff774d5f3db217773cf01ce4ae60c38f9bfed26f61dd9fc93d95418ba25c0"
   },
-  "importSourceLabelPublishedCollection": "Collection publiée",
+  "importSourceLabelPublishedCollection": "une collection publiée",
   "@importSourceLabelPublishedCollection": {
-    "x-sourceSha256": "cbe9f82b949f72c2ccc2b1c43faa476f5a2bcfc029acec8a9f9134bcbdb31519"
+    "x-sourceSha256": "49f8170910570a639112410b708e6f578896bbe779037c19db6d0c1216fcecfd"
   },
   "publishedCollectionsDescription": "Importez des collections de danses signées et immuables depuis Compendium Analect.",
   "@publishedCollectionsDescription": {
@@ -14842,17 +14854,17 @@
   "@settingsExperimentalShowRepertoireSubtitle": {
     "x-sourceSha256": "f537bb665c51db4ea2f7bebe359ced80907a25a71ab9fee34cf7c48159b6e946"
   },
-  "importSourceLabelCsv": "Votre propre tableur (CSV)",
+  "importSourceLabelCsv": "votre propre tableur (CSV)",
   "@importSourceLabelCsv": {
-    "x-sourceSha256": "9da38651a5a702664efb34eceb35b14d12b6934834c6b3d30162dcc1a8c20a96"
+    "x-sourceSha256": "b6b0012801d887cd18111e2abea66cc248a5451e5d6997e31fcba39c96cec36d"
   },
   "importCsvPickFile": "Choisir un fichier CSV…",
   "@importCsvPickFile": {
     "x-sourceSha256": "3bb43e45815cd926a5fdc5fc234a382e7ca35f88ece0d4f9d4ea4abf1a867690"
   },
-  "importSourceLabelTextDocument": "Votre propre fichier texte ou Markdown",
+  "importSourceLabelTextDocument": "votre propre fichier texte ou Markdown",
   "@importSourceLabelTextDocument": {
-    "x-sourceSha256": "b82e1c3bc4a3756645ff8d0db9a4fc78dc203aee7daa42b21ef3de1476a7a06a"
+    "x-sourceSha256": "0df519662f6e192d3cc7c4d63331ac977c26466d9b707af26d216ff0f5a716e9"
   },
   "importTextHint": "Choisissez un fichier .txt ou .md. Commencez chaque danse par un intertitre (## Title), ou par son titre après une ligne vide. Mettez les détails sur des lignes « Label: value » (Formation: Improper) et une figure par ligne (A1 (8) Neighbor swing).",
   "@importTextHint": {

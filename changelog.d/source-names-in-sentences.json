@@ -1,0 +1,15 @@
+{
+  "id": "source-names-in-sentences",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "In Danish, Dutch and French, the example pay amounts show a decimal comma."
+    ],
+    "fixed": [
+      "Import headings and dance sources read as sentences: \"Import dances from your own spreadsheet (CSV).\" and \"via a published collection\".",
+      "When a program's linked venue has no name to show, the editor says \"Also linked to a saved venue.\" instead of naming it twice.",
+      "Screen readers say \"1 dance\", not \"1 dances\", for a programming matrix of one dance.",
+      "Dance sources take the right grammatical case in German, and the right article in French."
+    ]
+  }
+}

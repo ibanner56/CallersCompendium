@@ -5589,13 +5589,10 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
                   Icon(Icons.link, size: 16, color: theme.colorScheme.primary),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      l10n.programsVenueLinkedHint(
-                        _linkedVenue?.displayName ??
-                            l10n.programsVenueLinkedHintFallbackName,
-                      ),
-                      style: theme.textTheme.bodySmall,
-                    ),
+                    child: Text(switch (_linkedVenue?.displayName) {
+                      final name? => l10n.programsVenueLinkedHint(name),
+                      null => l10n.programsVenueLinkedHintNoName,
+                    }, style: theme.textTheme.bodySmall),
                   ),
                 ],
               ),

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../l10n/app_localizations.dart';
 import '../data/program_forms.dart';
 import '../data/reduce_motion_scope.dart';
+import '../data/import_error_labels.dart' show provenanceFromLabel;
 import '../data/repositories_scope.dart';
 import '../data/sort_ignore_articles_scope.dart';
 import '../diagnostics/error_log.dart';
@@ -13,7 +14,6 @@ import '../search/facet_labels.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import 'dance_form_icon.dart';
-import 'provenance_labels.dart';
 import 'skeleton.dart';
 
 /// The kind of entity a [CommandResult] points at, so the shell knows which
@@ -259,7 +259,7 @@ class _CommandPaletteState extends State<CommandPalette> {
       if (facts.figureCount case final count?)
         l10n.commandPaletteDanceFigureCount(count),
       if (facts.source case final source?)
-        l10n.importReviewMetadataSource(provenanceSourceLabel(l10n, source)),
+        l10n.importReviewMetadataSource(provenanceFromLabel(l10n, source)),
     ];
     return parts.isEmpty ? null : parts.join(' · ');
   }

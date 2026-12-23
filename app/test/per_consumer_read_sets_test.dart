@@ -216,6 +216,34 @@ void main() {
       );
     });
 
+    testWidgets('a linked venue with no name to show is not named twice', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.venues.upsert(Venue(id: 'v1', name: 'Grange Hall'));
+      await repos.programs.create(program(venueId: 'v1'));
+      await repos.venues.delete('v1');
+
+      await pump(
+        tester,
+        repos,
+        const ProgramEditorScreen(programId: 'p1'),
+        enrichedVenues: false,
+      );
+      await tester.tap(find.byKey(const ValueKey('program-more-details-tile')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('program-venue-linked-hint')),
+          matching: find.text(
+            'Also linked to a saved venue. Turn on reusable venues in '
+            'Settings to view or change it.',
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('calling history re-renders a venue renamed elsewhere', (
       tester,
     ) async {
