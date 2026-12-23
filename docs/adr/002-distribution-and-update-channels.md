@@ -4,6 +4,11 @@
   where what shipped differs from the text. The maintainer decided to record
   the differences as errata and accept it (decision sheet question 68,
   `docs/dev/audits/2026-11-pre-release/maintainer-decisions.md`).
+- **Erratum (23 December 2026)**: §4 and §6 below and the Rationale name Flathub
+  and Snap as Linux channels. Neither was built and neither is planned: the
+  maintainer decided not to pursue Flathub
+  ([ADR-003](003-linux-native-distribution-channel.md#why-flathub-is-not-pursued-23-december-2026)).
+  Linux ships as the AppImage and `tar.gz` only.
 - **Erratum (2026-10-29)**: §5 below says the check "fails silently offline —
   a missing network is a no-op, never an error dialog". That stands for the
   **automatic** check. A **manual** "Check for updates" is a user-initiated
@@ -507,7 +512,8 @@ the public App Store. The unified Apple bundle id is
 All three are free, and Linux has no OS-trust-warning model to satisfy. (Flutter:
 *Build and release a Linux app*.) The post-beta evaluation of which native Linux
 channel to actually pursue — **Flathub-first**, with Snap/PPA secondary — is
-recorded in [ADR-003](003-linux-native-distribution-channel.md).
+recorded in [ADR-003](003-linux-native-distribution-channel.md). (Update,
+23 December 2026: that decision is withdrawn; see the erratum at the top.)
 
 Independent of OS-trust signing, a **free integrity layer applies to ALL
 platforms**, even where signing is absent: a per-release **`SHA256SUMS`**,
