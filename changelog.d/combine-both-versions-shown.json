@@ -1,0 +1,16 @@
+{
+  "id": "combine-both-versions-shown",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "In Device Sync, if either device's version changes while you are choosing Combine both, the app now saves nothing and asks you to check your choices. Before, an entry both devices had changed could lose the other device's text without asking.",
+      "In Device Sync, if this device can't store a version you picked, the app now says so. Before, it said that the other device's change was no longer current."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "SyncConflictDecision.combineOf names the two versions a combination was made from. CompendiumSyncStorage.resolveConflicts refuses a combination without it, or whose versions are no longer the ones queued, with SyncReviewFailureCode.candidateChanged.",
+      "CompendiumSyncStorage.resolveConflicts and reconsiderConflicts report a version this device cannot store as SyncReviewFailureCode.notApplied, no longer as candidateChanged."
+    ]
+  }
+}
