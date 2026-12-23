@@ -1747,12 +1747,13 @@ hands four whose two takers stand on the same side of the set; see
 
 Each dance is counted once for every canonical figure it contains, an alias
 under the figure it resolves to (`pass_by` under `pass_through`, and so on).
-Two rows carry an alias's name. `balance_the_ring` keeps its own row, since
-this compiler builds it as its own figure. The `long_lines` row is
-`forward_and_back`, which that alias resolves to: every one of the 2,292
-dances it counts names `long_lines`, because a `forward_and_back` in any
-other formation is deferred before compilation and such a dance is not in
-this table. **Pass** means the
+Two rows carry an alias's name. `balance_the_ring`, core's alias of `balance`
+since taxonomy v41, keeps its own row, since this compiler builds it as its
+own figure. The `long_lines` row is `forward_and_back`, which that alias
+resolves to. Each of the 2,292 dances in its four outcome columns names
+`long_lines`: core keeps a forward and back in long lines under that alias,
+and one in any other formation is deferred when the record is read, so no
+dance naming `forward_and_back` is in this table. **Pass** means the
 complete dance compiled to its claimed progression. **Mismatch**,
 **refused**, and **crash** are also whole-dance outcomes, so those columns
 show correlation rather than necessarily blaming the listed figure.
@@ -2045,7 +2046,7 @@ the deferral and a ceiling on the dances building it would make compile.
 | Hall ender `face` | 44 |
 | `zig_zag` of two places not as the progression, of more, or of half a place | 30 |
 | A turn that lands in a wave where that is not built: the across-the-set quarter (`do_si_do` 9, `shoulder_round` 5, `allemande` 4), and other than a whole or half turn of `two_hand_turn` (4), `star_promenade` (2) and `orbit` (2) | 26 |
-| Other unmodelled dancer sets (`fifthNeighbors` 6, `oppositeNeighbors` 5, `nextPartners` 3, `threes` 3, `prevPartners` 2, `centers` 2, `onesRole1` and `onesRole2` 2, `firstCorners` 1, `thirdCorners` 1) | 25 |
+| Other unmodelled dancer sets (`fifthNeighbors` 6, `oppositeNeighbors` 5, `nextPartners` 3, `threes` 3, `prevPartners` 2, `centers` 2, `onesRole1` and `onesRole2` 1 each, `firstCorners` 1, `thirdCorners` 1) | 25 |
 | The `secondShadows` dancer set | 22 |
 | Hall figure led by partners, or a role lead ending `turnCouple` | 16 |
 | `starburst` | 15 |

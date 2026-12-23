@@ -719,13 +719,19 @@ typed.
   really in their file.
 - **`_parseFormation(raw, warnings)`** warns and falls back to `dupleImproper` on
   an unknown shape *(user-ruled)*, rather than refusing.
-- **Aliases are resolved, not reimplemented.** `compendium_core` names seven
+- **Aliases are resolved, not reimplemented.** `compendium_core` names nine
   moves as aliases of others, most with parameters pinned — `see_saw` →
   `do_si_do` `{shoulder: left}`, `swat_the_flea` → `box_the_gnat` `{hand: left}`,
   `meltdown_swing` → `swing` `{prefix: meltdown}`, `long_lines` →
-  `forward_and_back` `{formation: longLines}`, `hand_cast` → `gate` (no pins),
-  and the two v35 pull-by migration aliases. `_parseFigure` reads
+  `forward_and_back` `{formation: longLines}`, `pass_by` → `pass_through`
+  `{passType: by}`, `hand_cast` → `gate` (no pins), `balance_the_ring` →
+  `balance` (by everyone, in a ring, with no hand stated), and the two v35
+  pull-by migration aliases. `_parseFigure` reads
   `contraTaxonomy.aliases` directly rather than keeping a table of its own.
+  Eight are built as their target. `balance_the_ring` has an operation of its
+  own here: the parser builds it while the figure holds every pin, and for a
+  `balance` that holds every pin too (stated, or left at a default equal to
+  it), as core's `resolvedMoveId` routes one.
   A pin fills only a param the record leaves unstated, as
   `Taxonomy.effectiveParams` does upstream: a stated value that contradicts the
   pin is read as the target move with that value (core's `resolvedMoveId`
