@@ -25,7 +25,7 @@ New versions come out regularly;
 | macOS (Intel and Apple silicon) | The Releases page | A `.dmg` disk image or a `.zip` archive |
 | Windows (x64) | The Releases page | An installer (`.exe`) or a portable `.zip` |
 | Android | Google Play (closed test), or the Releases page | Play installs it for you, or a `.apk` you install yourself |
-| iPhone and iPad | TestFlight (open beta) | TestFlight installs it for you |
+| iPhone and iPad | The App Store, or TestFlight (open beta) | The store installs it for you |
 
 Two things are worth knowing before you begin:
 
@@ -225,23 +225,33 @@ There are two ways to get Caller's Compendium on Android. You only need one.
 
 ## Install on iPhone and iPad
 
-The iPhone and iPad app comes through **TestFlight**, Apple's app for beta
-testing, rather than the Releases page. It's an **open beta**: anyone can join,
-no invitation needed. It isn't listed on the App Store.
+The iPhone and iPad app is on the **App Store**, rather than the Releases page,
+and it's free. It runs on iOS or iPadOS 15 or later.
+
+1. Open [Caller's Compendium on the App Store](https://apps.apple.com/app/callers-compendium/id6792240018)
+   on your device.
+2. Download it as you would any other app.
+
+### Try betas through TestFlight
+
+To try new versions early, join the **open beta** in **TestFlight**, Apple's app
+for beta testing. Anyone can join, no invitation needed.
 
 1. Install **TestFlight** from the App Store if you don't have it.
 2. Open the public join link on your device:
    <https://testflight.apple.com/join/REgW311w>
 3. Accept in TestFlight and install Caller's Compendium from there.
 
-The app runs on iPhone and iPad with iOS or iPadOS 15 or later. TestFlight
-keeps it up to date for you.
+A device holds one copy of the app, from either the App Store or TestFlight.
+Export a backup before you switch from one to the other. If you're leaving the
+beta, wait until the App Store has the version you're using or a newer one: an
+older version may not be able to open your library.
 
 ## The first-time security warning, explained
 
 Most people won't see a warning at all: the **macOS** build is signed and
 notarized, the **Windows** build is code-signed, and iPhone and iPad copies
-come through TestFlight. If a prompt does appear, nothing is wrong with the
+come from the App Store or TestFlight. If a prompt does appear, nothing is wrong with the
 download.
 
 - **Windows.** Windows SmartScreen can still show a blue **Windows protected
@@ -277,7 +287,7 @@ How you installed the app decides how it updates:
 
 | How you installed it | How it updates |
 | --- | --- |
-| Google Play, or TestFlight on iPhone and iPad | The store updates it for you |
+| Google Play, or the App Store or TestFlight on iPhone and iPad | The store updates it for you |
 | Windows installer, Linux AppImage, or macOS `.dmg` or `.zip` | The app can download and verify the update, then open it (on Linux, show it in your file manager) for you to finish |
 | Android `.apk` from the Releases page | The app tells you about the update and links to the release |
 | Windows `.zip` or Linux `.tar.gz` (a portable copy) | The app tells you about the update and links to the new archive |
@@ -329,7 +339,7 @@ says why, such as your connection or a full disk; fix that and try again.
 
 ### Update a phone, tablet or portable copy
 
-- **Google Play, TestFlight:** the store updates the app, so **Settings ▸
+- **App Store, TestFlight, Google Play:** the store updates the app, so **Settings ▸
   Updates** says **Updates come from your app store** and has no **Check for
   updates** or **Beta channel**.
 - **Android `.apk`:** the banner's **View release** opens the release. Download

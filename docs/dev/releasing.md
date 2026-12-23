@@ -2069,7 +2069,10 @@ run therefore never uploads to TestFlight. An existing-tag recovery skips the
 entire iOS leg so it cannot duplicate an upload that succeeded before another
 platform failed. The upload makes the build available to **internal** TestFlight
 testers automatically; it does **not** submit to Beta App Review or the public
-App Store.
+App Store. A version reaches the
+[App Store listing](https://apps.apple.com/app/callers-compendium/id6792240018)
+only when the maintainer submits its build for App Review and releases it in App
+Store Connect.
 
 > **Note.** The full sign + upload path only fully exercises on a tag (or a
 > `workflow_dispatch` for build/sign validation). A PR's own CI does **not** run

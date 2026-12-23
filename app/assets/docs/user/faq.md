@@ -93,8 +93,10 @@ Desktop (Linux, macOS, Windows) and mobile (Android, iOS/iPadOS). On Linux it
 needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 or later). Desktop and
 Android builds are on the [Releases page](https://github.com/ibanner56/CallersCompendium/releases),
 and Android is also available through a Google Play closed test. iPhone and iPad
-builds are delivered through TestFlight, and it's an open beta — join straight
-from the [public TestFlight link](https://testflight.apple.com/join/REgW311w),
+users can get the app from the
+[App Store](https://apps.apple.com/app/callers-compendium/id6792240018),
+or try betas through the
+[public TestFlight link](https://testflight.apple.com/join/REgW311w),
 no invitation needed. See the
 [Installation guide](./installation.md) for step-by-step instructions.
 
@@ -195,8 +197,8 @@ text, or the headings of every guide (see
 
 ### How do I get updates?
 
-If you installed from an app store (TestFlight on iPhone and iPad, or Google
-Play on Android), the store updates the app for you and the app never offers an
+If you installed from an app store (the App Store or TestFlight on iPhone and
+iPad, or Google Play on Android), the store updates the app for you and the app never offers an
 update. (With **Check automatically** on, it still warns you if your version is
 reaching its end of support.)
 
@@ -279,11 +281,12 @@ phone or tablet you usually can't, so you take a copy to a computer instead.
 your data. Android also won't install an older release over a newer one, nor
 the GitHub `.apk` over the Play Store build.
 
-On iPhone and iPad, try TestFlight first. Open Caller's Compendium in
+On iPhone and iPad, if you use the TestFlight beta, try TestFlight first. Open Caller's Compendium in
 TestFlight and look under **Previous Builds** for the version the screen names.
 If it's listed, install it, open the app once to let it update your data, then
 install the newest build again. TestFlight offers earlier builds only for a
-limited time, so it may not be there; if it isn't, follow the steps below.
+limited time, so it may not be there. If it isn't, or you got the app from the App Store,
+which has no earlier versions to choose from, follow the steps below.
 
 To update your data on a computer:
 

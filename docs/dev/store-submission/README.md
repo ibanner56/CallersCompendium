@@ -44,6 +44,8 @@ targets:
   **Beta App Review** and the **public join link** is up at
   <https://testflight.apple.com/join/REgW311w> — see
   [`app-store.md`](app-store.md#4-open-beta--testflight-external-testing--done).
+  **The public App Store listing is live** as of 1.0.0 (2026-12-22):
+  <https://apps.apple.com/app/callers-compendium/id6792240018>.
 - **Android** — CI builds a **signed universal APK** for sideloading and, for
   Google Play, a **signed `.aab` (Android App Bundle)** on every `v*` tag, which
   it uploads to Play once the Play service-account secret is set (see the Play
@@ -181,7 +183,7 @@ flowchart TD
     B3 --> B4[TestFlight internal - already live]
     B4 --> B5[Create external group + Beta App Review - done]
     B5 --> B6[Enable public link = OPEN BETA - live]
-    B6 --> B7[Later: submit for full App Review -> public App Store]
+    B6 --> B7[Full App Review -> public App Store - live]
 
     C --> C1[Create + verify Play Console account - done]
     C1 --> C2[Build signed .aab - CI does this]

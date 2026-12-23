@@ -1,8 +1,8 @@
 # Apple App Store & TestFlight — submission checklist
 
 Goal: take **Caller's Compendium** into **open beta on iOS/iPadOS** — which on
-Apple means **TestFlight external testing with a public join link** — and lay the
-groundwork for a later public App Store release.
+Apple means **TestFlight external testing with a public join link** — and onto
+the public App Store. Both are live.
 
 Read [`README.md`](README.md) first for the shared prerequisites and the two
 policy landmines (AGPL-vs-App-Store, export compliance). Paste-ready listing text
@@ -16,8 +16,9 @@ and form answers are in [`listing-copy.md`](listing-copy.md).
 > So a lot of Section 0–2 below is **confirm, not do**. **Section 4 (external
 > testing + Beta App Review) is also done** — TestFlight external testing passed
 > Beta App Review and the public link is live:
-> <https://testflight.apple.com/join/REgW311w>. Section 5 (the path to a public
-> App Store listing) is the remaining new work.
+> <https://testflight.apple.com/join/REgW311w>. Section 5 (the public App Store
+> listing) is done too: 1.0.0 went live on 2026-12-22 at
+> <https://apps.apple.com/app/callers-compendium/id6792240018>.
 
 Legend: **[Gate]** = must pass before you can move on. **[Confirm]** = likely
 already true, verify it. **[One-time]** = account/setup step you do once.
@@ -195,21 +196,22 @@ Internal testing (≤100 teammates, instant) is already live. "Open beta" is
   drops out of its target's Resources phase. Plugins declare their own use in
   their own manifests; this one covers only the app's code.
 
-## 5. Path to the public App Store (after beta) — [later]
+## 5. Path to the public App Store (after beta) — [done]
 
-Open beta does not require full App Review; the public store does. When ready:
+Open beta does not require full App Review; the public store does. Done for
+1.0.0; each later version goes through review again:
 
 - [x] Resolve the **AGPL-vs-App-Store licensing** decision (README landmine #1) —
   done: the store-distribution exception is in
   [`LICENSE-EXCEPTION.md`](../../../LICENSE-EXCEPTION.md) (#534).
-- [ ] In the version's **App Store** tab, set **"Version Release"** (manual or
+- [x] In the version's **App Store** tab, set **"Version Release"** (manual or
   automatic) and complete any remaining metadata.
-- [ ] Answer **"Sign-in required?" = No**, **"Uses IDFA / advertising?" = No**.
-- [ ] Complete the **App Review Information** (contact, notes, no demo account
+- [x] Answer **"Sign-in required?" = No**, **"Uses IDFA / advertising?" = No**.
+- [x] Complete the **App Review Information** (contact, notes, no demo account
   needed).
-- [ ] Click **Add for Review → Submit**. Full App Review typically takes 1–3 days.
-- [ ] Watch for review messages in ASC; respond in Resolution Center if asked.
-- [ ] On approval, choose your **release** (immediate, scheduled, or manual).
+- [x] Click **Add for Review → Submit**. Full App Review typically takes 1–3 days.
+- [x] Watch for review messages in ASC; respond in Resolution Center if asked.
+- [x] On approval, choose your **release** (immediate, scheduled, or manual).
 
 ## 6. Post-submission monitoring — [ongoing]
 
@@ -237,6 +239,7 @@ Open beta does not require full App Review; the public store does. When ready:
 | Signing | Manual export with the Apple Distribution certificate and app/Share Extension provisioning profiles; the App Store Connect API key (App Manager role) is used only by the TestFlight upload |
 | Export compliance | `ITSAppUsesNonExemptEncryption=false` — exempt (signatures + SHA-256 checksum only, no confidentiality crypto) |
 | Open beta = | TestFlight **external** testing + **public link** — **live**: <https://testflight.apple.com/join/REgW311w> |
+| App Store listing | **live** since 1.0.0: <https://apps.apple.com/app/callers-compendium/id6792240018> (Apple ID `6792240018`) |
 | Internal testers | ≤100, no review (already live) |
 | External testers | ≤10,000, Beta App Review, public link |
 | Build validity | 90 days per build for testing |

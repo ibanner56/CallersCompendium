@@ -84,17 +84,18 @@ InstallKind detectInstallKind({
 }
 
 /// Where a store copy's end-of-support "Get update" goes (maintainer decision,
-/// 2026-10-30). iOS has only the TestFlight public link (no App Store listing
-/// exists yet, `docs/dev/store-submission/app-store.md`); Android is the Play
-/// listing for the app's package id (`app/android/app/build.gradle.kts`).
-/// Swap these when a public listing exists.
-const String kTestFlightUrl = 'https://testflight.apple.com/join/REgW311w';
+/// 2026-10-30). iOS is the public App Store listing, live since 1.0.0
+/// (`docs/dev/store-submission/app-store.md`), with no country in the link so
+/// each reader gets their own store. Android is the Play listing for the app's
+/// package id (`app/android/app/build.gradle.kts`), which is not public yet.
+const String kAppStoreUrl =
+    'https://apps.apple.com/app/callers-compendium/id6792240018';
 const String kPlayStoreUrl =
     'https://play.google.com/store/apps/details?id=org.callerscompendium.compendiumApp';
 
 /// The store listing for [platform], or `null` where there is no store build.
 String? storeListingUrlFor(UpdatePlatform platform) => switch (platform) {
-  UpdatePlatform.ios => kTestFlightUrl,
+  UpdatePlatform.ios => kAppStoreUrl,
   UpdatePlatform.android => kPlayStoreUrl,
   _ => null,
 };

@@ -131,7 +131,7 @@ void main() {
           InstallKind.store,
           platform: UpdatePlatform.ios,
         ).controller.storeListingUrl,
-        kTestFlightUrl,
+        'https://apps.apple.com/app/callers-compendium/id6792240018',
       );
       expect(
         _make(
