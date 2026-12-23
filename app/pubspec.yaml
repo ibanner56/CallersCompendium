@@ -30,7 +30,7 @@ dependencies:
   # Material and Cupertino widgets (#2702). Flutter 3.50 deprecates the SDK's
   # package:flutter/material.dart and cupertino.dart in favour of these
   # standalone packages; the app imports them instead.
-  material_ui: ^1.13.0
+  material_ui: ^1.14.0
   cupertino_ui: ^1.1.8
   # Assisted-download (A11b): sha256 integrity verification of a downloaded
   # update artifact against the manifest's `sha256` (ADR-002 §2/§6, "Stage 1.5").
@@ -52,12 +52,12 @@ dependencies:
   # transitively (flutter_test); promoted to direct because app/lib imports it.
   # Pinned to the version already in the root lock.
   clock: ^1.1.3
-  drift: ^2.35.4
+  drift: ^2.36.0
   drift_flutter: ^0.3.1
   path: ^1.9.1
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   sqlite3: ^3.9.2
-  pdf: ^3.13.1
+  pdf: ^3.14.0
   # QR encoder for "Show code" (#2334): `lib/src/export/dance_code.dart` draws a
   # dance link as a QR code with a byte segment for its prefix and a numeric
   # segment for its digits, which `barcode` (byte mode only) cannot. Already
@@ -86,18 +86,18 @@ dependencies:
   # app-store exception. The MIT notices of the code it ports are bundled
   # under assets/licenses/ (licenses.dart).
   mdb_reader: ^0.1.1
-  flutter_file_dialog: ^3.3.6
-  http: ^1.6.0
+  flutter_file_dialog: ^3.3.8
+  http: ^1.7.0
   # In-app User Guide: render the bundled Markdown guides (headings, lists,
   # tables, fenced code, links). `flutter_markdown_plus` is the maintained
   # successor to the discontinued `flutter_markdown` and exposes the
   # `onTapLink`/`imageBuilder` seams the guide's in-app navigation relies on.
-  flutter_markdown_plus: ^1.0.12
+  flutter_markdown_plus: ^1.1.0
   # `flutter_markdown_plus` builds on the `markdown` package and exposes its AST
   # in the `MarkdownElementBuilder` API. The guide implements one of those
   # builders (to tag headings with anchors so `#fragment` links can scroll to
   # them), so it needs `md.Element` directly rather than transitively.
-  markdown: ^7.3.1
+  markdown: ^7.4.0
   # Swipe-to-reveal row actions (issue #352): the dance/programs lists swipe left
   # to reveal a Delete button (tapping it is the confirmation), replacing the
   # old swipe-to-dismiss. Flutter's Dismissible deletes on drag and can't reveal
@@ -109,7 +109,7 @@ dependencies:
   # SVGs in app/assets/brand/ so it stays pixel-identical to the launcher icons.
   # The illustration is multi-path vector art, so — unlike the previous
   # geometry-only mark — it needs an SVG runtime rather than a bespoke painter.
-  flutter_svg: ^2.5.1
+  flutter_svg: ^2.6.0
   connectivity_plus: ^7.3.2
   # Take a photo (#2328): opens the system camera for one still photo, read on
   # the device and deleted (app/lib/src/data/photo_capture.dart, shared with
