@@ -742,8 +742,10 @@ one pull request per step, in this order. Each step updates this section.
    The Caller's Box, ContraDB and Caller's Companion importers call it too,
    at the point where a line their own reading leaves unrecognized would
    become an unrecognized figure, after their source's scrubbing and
-   dialect: the Caller's Box on each `(beats)` line and on a compound's
-   heading that does not read as its steps (`readTcbBorrowedFigures`),
+   dialect: the Caller's Box on each `(beats)` line, on a compound's
+   heading that does not read as its steps (`readTcbBorrowedFigures`) and,
+   since "Steps under a title in the Caller's Box import" below, on each
+   text step of a compound that has no other reading,
    ContraDB on each row (`readContraDbBorrowedFigures`), and Caller's
    Companion on each body line, with its contra reading or its English one
    (`mapCallersCompanionDance`). Each of them, like free-text entry, the
@@ -1739,6 +1741,67 @@ change (16206, 18327 and 18328), five sides in all that were text and
 are now ECD's face, each with its dancers and the way they face; no
 other dance reads differently. Counted as the survey counts (its
 exclusions leave 11,208 dances), custom lines fall from 7,914 to 7,909.
+
+**Steps under a title in the Caller's Box import.** *The maintainer
+asked* (22 December 2026, in the direction that resumed the Caller's Box
+import survey, quoted in the pull request that made this change) that
+each import be checked for what it does with a line that reads as
+another form's figure, whole and per side, and the gaps closed. The
+Caller's Box writes some figures as a title and its counted steps
+(`(8) Hey 1/2 with phantoms:` over `(4) Partner pass right` and
+`(4) Turn single left`). The import read a step with contra's grammar
+alone. So one step only a lender reads kept the whole block a single
+custom figure, its steps in the note, and an unread side of a step that
+is a meanwhile stayed text, which Re-check then read. A step that is
+text now goes whole to the dance's lenders, as a line of its own does,
+and a block whose steps all read that way is its steps, as a block
+whose steps contra reads is: one sequence under its title where the
+model holds that, and otherwise flat with the title as the first
+step's note. In a block read as its steps, by contra alone or with the
+lenders, each unread side of a step that is a meanwhile goes to the
+lenders as a `||` line's side does. The lenders read no step under a
+title that reads, nor in a block kept as one custom figure: there the
+steps are the figure's note.
+*Agent's call:* the lenders read a step that is text only after every
+reading the block had before has been tried, so none of those changes.
+A title contra reads keeps contra's figure (`Modified ladies chain:`
+stays the chain marked modified, its steps in the note), a title a
+lender reads keeps the lender's (`Women chevron:` stays ECD's chevron),
+and steps contra's grammar reads are the block as they were. The
+rejected alternative let the lenders read steps before those readings
+were tried; measured on the corpus it turns 19 chains marked modified
+and two chevrons into their steps, which changes readings that exist. A
+step that only says which way its dancers face is not borrowed whole,
+as a line of its own is not, and a block with a step no lender takes
+stays one custom figure with its steps in the note.
+*Agent's call:* a lender's reading of a step is taken only when its
+figures count what the step counts. A block's steps sum to its title's
+count in the source, and an English reading can carry another: `(0)
+Twos arch, ones lead up to place` reads with English's own count. Such
+a block stays one custom figure. The rejected alternative took the
+reading with its count, which changes the phrase's total. No block in
+the corpus has such a step.
+*Agent's call:* where a block becomes one sequence under its title, a
+side is taken only where it reads as one figure. A side that reads as a
+sequence (`Women set and turn single`) would sit below a meanwhile
+below that sequence, deeper than the model holds, so it stays text, as
+Re-check leaves it there; a block that stays flat takes it, as a line
+of its own does. The rejected alternative took it everywhere, which
+made a titled sequence the import already gave flat. No block in the
+corpus has such a side.
+*Measured* on the full-permission Caller's Box corpus (the survey's
+copy, 11,499 dances), read by the Caller's Box import: 57 dances
+change. In 52 of them, 59 blocks that were one custom figure are now
+their steps, 53 as a sequence under the title and six flat; 50 of the
+59 are `Hey with phantoms` or `Hey 1/2 with phantoms`, a pass or a
+pull by and then a turn single, once or twice. In one of the 52
+(16661) the line after the block, `(0) Form wave of two`, which was
+text, is now the last step's note, as it is after any figure that
+reads. In the other five (5239, 18211, 18688, 18689 and 18807), six
+sides of steps that were text are a lender's figure, as Re-check
+already read them. No other dance reads differently. The survey's exclusions (11,208 dances are left) take out
+the phantom dances; counted that way, custom lines fall from 7,893 to
+7,883: four blocks and the six sides.
 
 ### What landed where
 
