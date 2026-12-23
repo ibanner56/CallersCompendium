@@ -1,6 +1,6 @@
-# Triage label taxonomy — SOURCE OF TRUTH for the Caller's Compendium beta program.
+# Triage label taxonomy — SOURCE OF TRUTH for Caller's Compendium issues.
 #
-# This file defines every triage label used to sort, prioritize, and route beta
+# This file defines every triage label used to sort, prioritize, and route
 # feedback and issues, including labels created ad hoc before they were recorded
 # here. Edit labels here (name, color, description) so the taxonomy stays
 # consistent and reviewable.
@@ -31,7 +31,7 @@
   description: "Experimental behavior under evaluation; may change or be removed"
 - name: "type: feedback"
   color: "3D8BF0"
-  description: "General beta-tester feedback or impressions"
+  description: "General feedback or impressions from callers"
 - name: "type: usability"
   color: "5AA0F5"
   description: "Confusing, awkward, or inefficient user experience"
@@ -155,7 +155,7 @@
 # --- cross-cutting: program-wide markers (distinct colors) -------------------
 - name: "beta"
   color: "FBCA04"
-  description: "Reported or raised during the beta program"
+  description: "Came from someone testing a beta"
 - name: "stable"
   color: "D4A373"
   description: "Retired after v1.0.0; do not apply. Kept on closed issues as history"
