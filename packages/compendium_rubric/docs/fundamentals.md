@@ -1643,7 +1643,8 @@ is one already waiting out, which the change-over brings back in. A pair only on
 couples has just served a round is neither, and holds as before. Hudson: *"After this petronella is the first
 progression. Dancers turn away from the first ring and face the next."*
 
-The pair comes back in at the next change-over. When that change-over is a flagged
+The pair comes back in at the next change-over. (A diagonal chain danced before it can have
+traded one of the pair's dancers with a dancer from the set, §10.3.2.) When that change-over is a flagged
 `petronella`'s too, it first **trades the pair across the set**, if both of its couples were
 waiting out, so each dancer stands beside their partner at the end, and each of the two
 couples takes the number of the dancer two rows further along the column it now stands in,
@@ -1898,14 +1899,16 @@ row is simply the best way to do it.
 A couple standing out is outside every active hands four, so **no figure's transform takes it
 out of its end row** (a swing naming a distance set turns it in place, `taxonomy.md` `swing`, and a
 couple sent out mid-dance trades sides in a circle ½, §10.7.1): it is still sitting
-in the end row when the next progression fires. A diagonal chain is the one figure that changes
-who is in that row: it trades one dancer of the couple with a dancer from the set, and the dancer
-who chains to the couple is the one waiting out afterwards *(user-ruled 2026-12-22; `taxonomy.md`
+in the end row when the next progression fires. A diagonal chain does change who is in that row
+while it goes on waiting: it trades one dancer of the couple with a dancer from the set, and the
+dancer who chains to the couple is waiting out afterwards *(user-ruled 2026-12-22; `taxonomy.md`
 `chain` quotes the ruling)*. It is built as the waiting-out mark staying with the place, so the row
 is still a waiting row *(the agent's reading of that ruling)*. The row then holds dancers of two
-couples, and both couples count as having waited the round when the next progression clears them,
-since the couples that have served are read off the marks *(not ruled: it is what the change-over
-below does with the marks as they stand)*. Something has to bring
+couples. The couples that have served are read off the marks when the figure that runs the
+change-over begins. So a change-over that a later figure runs, or finishes for a chain that was
+held (§10.2.1), counts both couples as having waited the round, apart from a couple a slide sent
+out (below); one the chain runs itself, flagged and not held, counts the couples waiting when it
+began *(not ruled: it is what the change-over below does with the marks as they stand)*. Something has to bring
 it back in, and that something is the progression itself. §10.6 fixes the term: **wait-out lasts
 one round.** So each progression, in order:
 
@@ -2194,9 +2197,10 @@ limited *(agent's call, measured 2026-12-02 on rubric `83600a24`)*:
   progression (end crossing's swing with the couples a distance on, §10.8) counts as a
   change-over here. A couple a band-phase hand-back sends out (after a reach, or a chain or hey
   that followed one) counts as sent out. So does a dancer who takes a waiting place by a
-  diagonal chain (`taxonomy.md` `chain`), since a figure that is not a progression newly marks
-  her; the dancer of the waiting couple who stays does not, so by the next limit their row does
-  not trade *(not ruled: the bookkeeping as it stood, left alone)*;
+  diagonal chain that is not flagged (`taxonomy.md` `chain`), since a figure that is not a
+  progression newly marks her; the dancer of the waiting couple who stays counts as she did
+  before the chain. Where a change-over sent that couple out, their row therefore does not
+  trade, by the next limit *(not ruled: the bookkeeping as it stood, left alone)*;
 - to **every** waiting row at once: when any dancer waiting out is one a change-over sent out,
   or any waiting row holds other than two dancers, no row trades. The two dancers alone in a
   row trade whoever they are, as in §10.7;

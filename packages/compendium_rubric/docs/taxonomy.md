@@ -876,23 +876,24 @@ To be defined later with worked examples.
     one neighbouring grouping, it starts or receives at most one trade.
     A waiting row with two `who`-dancers, or with one off the side lines, is read by line like
     any other grouping *(agent's call)*.
-  - Role, number, and couple-identity travel with each dancer. On a diagonal the **waiting-out
-    mark does not: it stays with the place.** The dancer who chains to a couple waiting out is the
-    one waiting out afterwards, and the dancer she trades with is back in the set, so the end row
-    still waits out and the hands fours stand where they stood. Nobody's number changes in the
-    chain. *(User-ruled 2026-12-22, asked whether the mark stays with the dancer or with the
-    place: "the dancer who chained to the couple waiting out is now waiting out BUT this might
+  - Role, number, and couple-identity travel with each dancer. On a diagonal, the dancer who
+    chains to a couple waiting out is waiting out afterwards *(user-ruled 2026-12-22, asked
+    "After the trade, who is waiting out: the dancer who was, or whoever now stands in the end
+    place?": "the dancer who chained to the couple waiting out is now waiting out BUT this might
     not mean that their number changes - typically for dances with a diagonal chain it works out
     that the chaining dancer progresses a double (because it's a diagonal), then backwards once,
     while their partner progresses forward once to meet them. You can observe this clearly in a
-    dance like The Judge." That the dancer chaining in from the waiting couple stops waiting out
-    is the agent's reading of it: the ruling speaks of the dancer who chains out to them. So is
-    leaving every number alone in the chain: the ruling says only that hers might not change,
-    and numbers are left to the change-over as before (`fundamentals.md` §10.3.2). Until
-    then the mark went with the dancer on every chain. Across, nobody trades with a waiting
-    couple, and a mark on a dancer standing in a hands four still goes with her: the agent's
-    call, the smallest change the ruling asks for.)* *The Second Ring* (Caller's Box #10722)
-    pins it. A dancer chains with nobody, and
+    dance like The Judge.")*. It is built as the **waiting-out mark staying with the place** on
+    a diagonal: the dancer she trades with is back in the set, so the end row still waits out
+    and the hands fours stand where they stood, and nobody's number changes in the chain *(the
+    agent's reading: the ruling speaks only of the dancer who chains to the couple, and says
+    only that her number might not change; numbers are left to the change-over as before,
+    `fundamentals.md` §10.3.2)*. Until then the mark went with the dancer on every chain.
+    Across, nobody trades with a waiting couple, and a mark on a dancer standing in a hands four
+    still goes with her *(agent's call, the smallest change the ruling asks for)*.
+    `test/ops/chain_test.dart` pins who is marked and that no number moves. *The Second Ring*
+    (Caller's Box #10722) is the corpus guard: it stops compiling if the mark goes into the set
+    with the dancer. A dancer chains with nobody, and
     **stays put**, when no couple stands on the diagonal — the top grouping has nothing above
     (`leftDiagonal`), the bottom nothing below (`rightDiagonal`) — or the couple there has no
     `who`-dancer. Non-`who` dancers and un-paired `who`-dancers stay in place, except that on a

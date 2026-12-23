@@ -355,7 +355,10 @@ void main() {
     });
 
     // docs/taxonomy.md, the `chain` entry: the dancer who chains to a couple
-    // waiting out is the one waiting out afterwards (user-ruled 2026-12-22).
+    // waiting out is waiting out afterwards (user-ruled 2026-12-22). That the
+    // dancer she trades with is not, and that no number moves, is the
+    // agent's reading of the ruling, built as the mark staying with the
+    // place.
     // The robins who trade on each diagonal, by where they stand in
     // `setWithEndsOut`: the top waiting robin is on the west line and the
     // bottom one on the east line.
@@ -405,9 +408,41 @@ void main() {
       test('a ${dir.name} chain with a waiting couple changes nobody\'s '
           'number', () {
         // The same ruling: being the one now waiting out "might not mean
-        // that their number changes".
-        final before = setWithEndsOut();
+        // that their number changes". It can only show where the robins
+        // who trade are of different numbers and the one waiting carries
+        // her end's number, so each diagonal is danced in the numbering
+        // that gives it that: the right diagonal in `setWithEndsOut`, and
+        // the left in the same set numbered as a progression leaves it, with
+        // the #1 couple at the top of each hands four.
+        final plain = setWithEndsOut();
+        final before = dir == ChainDirection.rightDiagonal
+            ? plain
+            : plain.withUpdates({
+                for (final MapEntry(key: id, value: state)
+                    in plain.dancers.entries)
+                  if (!state.waitingOut)
+                    id: state.copyWith(number: state.number.flipped),
+              });
+        final type = before.type;
+        for (final (row, inFrom, endNumber) in [
+          (0, inFromTop, type.topEndNumber),
+          (5, inFromBottom, type.bottomEndNumber),
+        ]) {
+          final out = waitingRobin(before, row);
+          final chainsIn = waitingRobin(before, inFrom);
+          expect(before.stateOf(out).number, endNumber, reason: 'row $row');
+          expect(
+            before.stateOf(chainsIn).number,
+            isNot(endNumber),
+            reason: 'row $row must trade robins of different numbers',
+          );
+        }
         final after = applyOk(Chain(who: WhoSet.role2s, dir: dir), before);
+        expect(after.stateOf(waitingRobin(before, inFromTop)).position.row, 0);
+        expect(
+          after.stateOf(waitingRobin(before, inFromBottom)).position.row,
+          5,
+        );
         for (final id in before.dancers.keys) {
           expect(
             after.stateOf(id).number,
@@ -415,6 +450,81 @@ void main() {
             reason: '$id',
           );
         }
+      });
+    }
+
+    // The rule is not the robins' alone, nor the right hand's: the code
+    // reads neither, and this is what says so.
+    for (final dir in const [
+      ChainDirection.leftDiagonal,
+      ChainDirection.rightDiagonal,
+    ]) {
+      test('larks chaining by the left hand on a ${dir.name}: the lark who '
+          'chains to a waiting couple is waiting out, and the one he trades '
+          'with is not', () {
+        final before = setWithEndsOut();
+        final after = applyOk(
+          Chain(who: WhoSet.role1s, hand: Hand.left, dir: dir),
+          before,
+        );
+        DancerId lark(Formation set, int row) =>
+            set.dancersInRow(row).singleWhere((id) => id.role == Role.lark);
+        for (final row in const [0, 5]) {
+          final out = lark(before, row);
+          final chainedOut = lark(after, row);
+          expect(chainedOut, isNot(out), reason: 'row $row must trade');
+          expect(
+            after.stateOf(chainedOut).waitingOut,
+            isTrue,
+            reason: 'row $row',
+          );
+          expect(after.stateOf(out).waitingOut, isFalse, reason: 'row $row');
+        }
+        expect(waitingOutRows(after), [0, 5]);
+        for (final id in before.dancers.keys) {
+          expect(
+            after.stateOf(id).number,
+            before.stateOf(id).number,
+            reason: '$id',
+          );
+        }
+      });
+    }
+
+    // docs/fundamentals.md §10.3.2: the couples that have served are read
+    // off the marks when the figure that runs the change-over begins. A
+    // flagged diagonal chain that trades at both ends leaves no whole couple
+    // at an end, so it is held, and the figure that finishes it finds the
+    // marks as the chain left them (not ruled: what reading the marks gives).
+    for (final dir in const [
+      ChainDirection.leftDiagonal,
+      ChainDirection.rightDiagonal,
+    ]) {
+      test('a flagged ${dir.name} chain to waiting couples is held, and the '
+          'couples then read as waiting are those of the dancers who stayed '
+          'and of the dancers who chained in', () {
+        final before = setWithEndsOut();
+        final fold = FigureFold();
+        final after =
+            (fold.step(
+                      OperationInvocation(
+                        Chain(who: WhoSet.role2s, dir: dir),
+                        progression: true,
+                      ),
+                      before,
+                      index: 0,
+                    )
+                    as Ok<Formation, OpError>)
+                .value;
+        expect(fold.unfinished, [0]);
+        expect(waitingOutRows(after), [0, 5]);
+        final atTheEnds = {
+          for (final row in const [0, 5])
+            for (final id in after.dancersInRow(row)) id.coupleIndex,
+        };
+        expect(atTheEnds, hasLength(4));
+        expect(waitingCouples(before), hasLength(2));
+        expect(waitingCouples(after), atTheEnds);
       });
     }
 

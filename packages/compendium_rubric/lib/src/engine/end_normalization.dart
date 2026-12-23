@@ -36,11 +36,12 @@ import '../geometry/geometry.dart';
 /// `docs/taxonomy.md` `swing`, and a couple sent out mid-dance trades sides in a
 /// circle ½, `docs/fundamentals.md` §10.7.1) and it is still sitting there when the next
 /// progression fires; without the exemption it would simply be re-marked and
-/// wait out forever. (A diagonal chain is the one figure that changes who is in
-/// that row: it trades one of the couple with a dancer from the set, and the
+/// wait out forever. (A diagonal chain changes who is in that row while it goes
+/// on waiting: it trades one of the couple with a dancer from the set, and the
 /// dancer who chains to the couple waits out there, `docs/taxonomy.md` `chain`.
-/// The row is still a waiting row, and both couples with a dancer in it are
-/// exempt.) Worked through on a four-row Duple Improper set:
+/// The row then holds dancers of two couples; which of them a change-over
+/// exempts is under [servedRound] below.) Worked through on a four-row Duple
+/// Improper set:
 ///
 /// | | Marked before | After the figure's transform | Result |
 /// |---|---|---|---|
@@ -57,8 +58,13 @@ import '../geometry/geometry.dart';
 /// **[servedRound] is read from the state the figure *started* in.** For most
 /// figures, who is standing out before and after the transform is the same
 /// set, so this is invisible. A diagonal `chain` that trades a dancer with a
-/// waiting couple changes who is marked (`docs/taxonomy.md` `chain`), so for
-/// it the served couples are the ones waiting when it began. `slide_along_set`
+/// waiting couple changes who is marked (`docs/taxonomy.md` `chain`). A
+/// change-over the chain runs itself, when it is flagged and not held, reads
+/// the couples waiting when it began. One that a later figure runs, or
+/// finishes for a held chain, reads them as that figure found them, which is
+/// as the chain left them: the couple of the dancer who chained in as well as
+/// the couple of the dancer who stayed *(not ruled: it is what reading the
+/// marks gives)*. `slide_along_set`
 /// (and `slice`, which dances one or two slides, and a single-file `promenade`
 /// along the set, which dances one) is the case the rule is for: it
 /// re-bands the set and so decides its own waiting-out state, and taking the

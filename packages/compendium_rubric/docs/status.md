@@ -1261,19 +1261,21 @@
 > misreading. The fourteenth is Carried Away (214), a Becket diagonal chain
 > to the shadow, now refused at a later next-neighbours swing.
 >
-> **The dancer who chains to a waiting couple is the one waiting out
+> **The dancer who chains to a waiting couple waits out there
 > (2026-12-22)**: on a diagonal chain a couple waiting out at an end takes
 > part (user-ruled 2026-11-23), and its chaining dancer trades with one
 > from the set. The waiting-out mark went into the set with her, so the end
 > row stopped being a waiting row and the figures after it were danced in
 > hands fours one row out. The maintainer ruled that the dancer who chains
-> to the waiting couple is the one waiting out afterwards *(user-ruled
-> 2026-12-22; `taxonomy.md`, the `chain` entry, quotes the ruling)*. It is
-> built as the mark staying with the place on a diagonal: she waits out
-> there, the one she trades with is back in the set, and nobody's number
-> changes in the chain *(the last two are the agent's reading of the
-> ruling)*. Measured against `main` at `WM_BASE`: 5,428 to 5,436 compiled
-> of 6,459 in scope, none lost. Now compiling: The Second Ring (10722) and
+> to the waiting couple is waiting out afterwards *(user-ruled 2026-12-22;
+> `taxonomy.md`, the `chain` entry, quotes the question and the ruling)*.
+> It is built as the mark staying with the place on a diagonal, so the one
+> she trades with is back in the set and nobody's number changes in the
+> chain *(the agent's reading of the ruling)*. The corpus does not test
+> that reading: a build that leaves the dancer she trades with marked gives
+> the same result for every record. Measured against `main` at
+> `bfc68055e`: 5,428 to 5,436 compiled of 6,459 in scope, none lost. Now
+> compiling: The Second Ring (10722) and
 > its blues variant (10929), Chain the Triangle (10948), Chain the Right
 > Triangle (10949), The Vicar's Machine Gun (12225), Swing Fever {alternate
 > B2} (18910), Carried Away (214) and Daisy Chain (222). The first two and
@@ -1292,7 +1294,8 @@
 > run differs in outcome, detail, deferral, assumed progression or
 > warnings. The Judge (1789), which the ruling names, compiles as it did:
 > as this compiler reads it, nobody is waiting out when its diagonal chain
-> is danced. The tables below do not count this yet.
+> is danced. The core set's counts do not change. The tables below do not
+> count this yet.
 >
 > **Shadows pair alike at both ends of the set (2026-12-03)**: a figure
 > naming shadows now pairs as many dancers as it can, and among those

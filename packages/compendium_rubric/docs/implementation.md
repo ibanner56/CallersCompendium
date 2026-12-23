@@ -370,8 +370,9 @@ as danced (no warning either), traces as refusing or mismatching where `compile`
   it sets its own waiting-out state, and reading the served list afterwards
   would retire the couples it had just sent out. A diagonal `chain` that
   trades a dancer with a waiting couple changes who is marked too
-  (`taxonomy.md`, `chain`); for it the served couples are the ones waiting
-  when it began.
+  (`taxonomy.md`, `chain`): a change-over it runs itself reads the couples
+  waiting when it began, and one a later figure runs, or finishes for a held
+  chain, reads them as the chain left them.
 - **A reaching figure that is also flagged advances twice.** Stepping out to the
   next neighbours is itself movement along the set; the flag names more.
   `slide_along_set`, `slice` and a diagonal `right_left_through` are exempt
