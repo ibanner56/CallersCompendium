@@ -7,6 +7,7 @@ import '../data/active_dialect_scope.dart';
 import '../data/canonical_discouraged_terms_scope.dart';
 import '../data/require_event_date_for_history_scope.dart';
 import '../data/require_performed_for_history_scope.dart';
+import '../data/track_history_for_all_callers_scope.dart';
 import '../data/formation_colors_scope.dart';
 import '../models/dance_list_entry.dart';
 import '../search/facet_labels.dart';
@@ -27,10 +28,14 @@ export 'dance_row_chip_line.dart' show DanceRowExpansion;
 /// line of the details you only read as plain text (authors, formation,
 /// level, mixed level, mixer, rating), and one line of the chips you act on
 /// (×N, tags, `showInList` custom fields) that folds what does not fit into
-/// "+N more". Each value follows its [visibleFields] group. The tile is
-/// navigation-agnostic: the caller's [onTap] decides what a tap does (the
-/// Collection pushes the detail route, the program picker adds the dance,
-/// selection mode toggles the row).
+/// "+N more". Each value follows its [visibleFields] group.
+///
+/// A tap on a chip that is a button does that chip's job; a tap anywhere else
+/// on the row does [onTap] (#3101, maintainer decision). The caller decides
+/// what that is: the Collection pushes the detail route, the program picker
+/// adds the dance, selection mode toggles the row. ×N is such a button
+/// wherever the row is not in [selectionMode]: it opens "About calling
+/// history", the one place the tile itself opens anything.
 ///
 /// When [selectionMode] is true (Collection batch-tag multi-select,
 /// `docs/design/ux.md` §1) the leading avatar is replaced by a [Checkbox]
@@ -66,10 +71,13 @@ class DanceListTile extends StatelessWidget {
 
   final DanceListEntry entry;
 
-  /// What tapping the row does. Required: the tile owns no navigation.
+  /// What tapping the row does, anywhere but on a button chip. Required: the
+  /// tile never opens the dance itself.
   final VoidCallback onTap;
 
-  /// Optional long-press handler (e.g. to enter batch-selection mode).
+  /// Optional long-press handler (e.g. to enter batch-selection mode). When
+  /// set, a long press on the dance-form circle or the ×N chip reaches it too:
+  /// neither shows its tooltip instead (#3101).
   final VoidCallback? onLongPress;
 
   /// Whether this tile is the currently selected row (e.g. in split-pane mode,
@@ -146,17 +154,12 @@ class DanceListTile extends StatelessWidget {
     // so the card and the detail history never disagree. Reading the scopes
     // here (rather than at load time) keeps the chip live as either setting
     // toggles, without reloading the list.
+    final performedOnly = RequirePerformedForHistoryScope.of(context);
+    final requireEventDate = RequireEventDateForHistoryScope.of(context);
+    final trackAllCallers = TrackHistoryForAllCallersScope.of(context);
     final calledCount = entry.callCounts.countFor(
-      RequirePerformedForHistoryScope.of(context),
-      requireEventDate: RequireEventDateForHistoryScope.of(context),
-    );
-    final calledExplanation = l10n.callingHistoryBadgeExplanation(
-      l10n.collectionCalledBadgeSemantic(calledCount),
-      callingHistoryPolicyLabel(
-        context,
-        performedOnly: RequirePerformedForHistoryScope.of(context),
-        requireEventDate: RequireEventDateForHistoryScope.of(context),
-      ),
+      performedOnly,
+      requireEventDate: requireEventDate,
     );
     // Which fields the user wants shown on this row (issue #767).
     // Null means show everything — the call site didn't opt in.
@@ -270,20 +273,26 @@ class DanceListTile extends StatelessWidget {
           label: l10n.collectionCalledBadge(calledCount),
           spoken: l10n.collectionCalledBadgeSemantic(calledCount),
           hasAvatar: true,
-          chip: Tooltip(
-            excludeFromSemantics: true,
-            message: calledExplanation,
-            triggerMode: onLongPress == null ? null : TooltipTriggerMode.manual,
-            child: Chip(
-              key: ValueKey('called-count-${dance.id}'),
-              avatar: const Icon(Icons.campaign_outlined, size: 16),
-              label: Text(
-                l10n.collectionCalledBadge(calledCount),
-                semanticsLabel: calledExplanation,
+          chip: _calledChip(
+            l10n,
+            count: calledCount,
+            explanation: l10n.callingHistoryBadgeExplanation(
+              l10n.collectionCalledBadgeSemantic(calledCount),
+              callingHistoryPolicyLabel(
+                context,
+                performedOnly: performedOnly,
+                requireEventDate: requireEventDate,
+                trackAllCallers: trackAllCallers,
               ),
-              visualDensity: VisualDensity.compact,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
+            onPressed: selectionMode
+                ? null
+                : () => showCallingHistoryExplanation(
+                    context,
+                    performedOnly: performedOnly,
+                    requireEventDate: requireEventDate,
+                    trackAllCallers: trackAllCallers,
+                  ),
           ),
         ),
       if (effectiveFields.contains(CollectionTileField.tags))
@@ -358,6 +367,11 @@ class DanceListTile extends StatelessWidget {
             )
           : Tooltip(
               message: danceFormLabel(l10n, dance.form),
+              // A long press here belongs to the row when it has a use for it
+              // (#3101, maintainer decision); hovering still names the form.
+              triggerMode: onLongPress == null
+                  ? null
+                  : TooltipTriggerMode.manual,
               child: DanceFormAvatar(
                 form: dance.form,
                 fill: formationCue.avatarFill,
@@ -388,6 +402,50 @@ class DanceListTile extends StatelessWidget {
     );
     // A right-click on the row opens the ⋮ menu ([_actionsMenu]).
     return RightClickMenu(menuKey: _actionsMenuKey, child: tile);
+  }
+
+  /// The ×N chip. A button that opens "About calling history" when
+  /// [onPressed] is given, at the tag chips' size; a plain chip otherwise.
+  ///
+  /// [explanation] is its hover tooltip. As a button it never answers a long
+  /// press, which is the row's: multi-select in the Collection, the preview
+  /// hold in the program picker. A plain chip has no other way to show it to
+  /// touch, so there a long press does, unless the row wants it. A screen
+  /// reader hears only the count, once: the rule is in the dialog.
+  Widget _calledChip(
+    AppLocalizations l10n, {
+    required int count,
+    required String explanation,
+    required VoidCallback? onPressed,
+  }) {
+    final key = ValueKey('called-count-${entry.dance.id}');
+    const avatar = Icon(Icons.campaign_outlined, size: 16);
+    final label = Text(
+      l10n.collectionCalledBadge(count),
+      semanticsLabel: l10n.collectionCalledBadgeSemantic(count),
+    );
+    return Tooltip(
+      excludeFromSemantics: true,
+      message: explanation,
+      triggerMode: onPressed == null && onLongPress == null
+          ? null
+          : TooltipTriggerMode.manual,
+      child: onPressed == null
+          ? Chip(
+              key: key,
+              avatar: avatar,
+              label: label,
+              visualDensity: VisualDensity.compact,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            )
+          : ActionChip(
+              key: key,
+              avatar: avatar,
+              // The hint joins the chip's own node, so it is still one stop.
+              label: Semantics(hint: l10n.callingHistoryAbout, child: label),
+              onPressed: onPressed,
+            ),
+    );
   }
 
   static _Detail _detail(

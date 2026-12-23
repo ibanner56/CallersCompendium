@@ -114,9 +114,15 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   Status chip, the "can't be read" warning), one detail line of plain text
   joined by " · " (authors, formation, level, mixed level, mixer, ★ rating;
   it wraps, never ellipsizes), and one chip line of what you act on: ×N first
-  (its tooltip and screen-reader label say what was counted; it is not a
-  button), then tags (filters), then
-  list-enabled custom fields. The chip line folds by measured width onto one
+  (it opens "About calling history"), then tags (filters), then
+  list-enabled custom fields. In a row, a tap on a chip that is a button does
+  that chip's job, and a tap anywhere else does what the row does: opens the
+  dance, or adds it in the picker. ×N is a button in both; in batch selection
+  it and the tags are plain chips and the tap ticks the row. A long press on
+  ×N or on the dance-form circle starts multi-select; on a tag, "+N more" or
+  the ⋮ button it shows that part's tooltip (maintainer decisions, #3101; a
+  screen reader hears only the count and "About calling history", the rule
+  itself being in the dialog and the hover tooltip). The chip line folds by measured width onto one
   line at default text size into "+N more", which says what it hides, opens
   in place and folds back with "Show less"; each screen keeps which rows are
   open by dance ID, in memory only. Every value follows its card-field group;

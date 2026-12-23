@@ -50,11 +50,14 @@ them again. With a screen reader, **+N more** says how many it hides and what
 they are. A row you open stays open while you scroll, re-sort or search, until
 you leave the Collection.
 
-The **×N** badge's tooltip explains the active counting rule; it is not a count
-of confirmed performances. Repeated slots in one program can count separately.
-Open the dance and choose **About calling history** for more detail and a route
-to the existing settings. The badge remains informational; tapping the row
-still opens the dance.
+Select the **×N** chip to open **About calling history**, which explains what is
+counted and leads to the settings that change it. It is not a count of confirmed
+performances, and repeated slots in one program can count separately. With a
+mouse, pointing at the chip shows the counting rule. The chip does the same in
+a program's dance picker. While you are
+[selecting several dances](#change-many-dances-at-once), selecting the chip
+ticks the row instead. Selecting a row anywhere but on a button, such as this
+chip or a tag, opens the dance.
 
 Select a tag chip on a row to add that tag to the **Tags** filter. The rest of
 your search stays as it was: the words in the search bar, your other filters,
