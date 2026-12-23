@@ -350,6 +350,39 @@ def test_a_second_apply_that_waited_leaves_nothing() -> None:
     assert len(gh.comments) == 1
 
 
+def test_words_that_waited_behind_an_apply_are_kept_and_refused() -> None:
+    for text in ("/triage 1 a", "/triage", "/triage apply 1 a"):
+        gh = issue_with()
+        run(gh, None, result())
+        first, second = gh.say(OWNER, "/triage apply"), gh.say(OWNER, text)
+        waiting = plan(gh, second)
+        run(gh, first)
+        writes = len(gh.writes)
+        refused(
+            lambda: triage.publish(
+                gh, 7, second, waiting["mode"], waiting["apply_after"], waiting["through"],
+                json.dumps(result()),
+            ),
+            "applied before this was read",
+        )
+        refused(lambda: triage.prepare(gh, 7, second, OWNER), "applied before this was read")
+        assert len(gh.writes) == writes, gh.writes[writes:]
+        assert second in [c["id"] for c in gh.comments], "the reply was deleted"
+
+
+def test_an_earlier_triage_does_not_stand_in_for_this_one() -> None:
+    gh = issue_with()
+    run(gh, None, result())
+    run(gh, gh.say(OWNER, "/triage apply"))
+    gh.issue["labels"].append({"name": LABEL})
+    run(gh, None, result())
+    command = gh.say(OWNER, "/triage apply")
+    gh.issue["labels"] = [x for x in gh.issue["labels"] if x["name"] != LABEL]
+    writes = len(gh.writes)
+    refused(lambda: run(gh, command), "was removed")
+    assert len(gh.writes) == writes, gh.writes[writes:]
+
+
 def test_repeating_an_old_run_spares_a_later_proposal() -> None:
     gh = issue_with()
     run(gh, None, result())

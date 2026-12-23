@@ -281,6 +281,37 @@ def answers_between(
     return found
 
 
+def applied_since(
+    issue: dict[str, Any], comments: list[dict[str, Any]], comment_id: int
+) -> dict[str, Any] | None:
+    """The comment of a triage applied after the command [comment_id] was sent,
+    if all that is left of that command is to delete it: its own run applied the
+    triage and then failed to clean up, or it is a bare ``/triage apply`` that
+    waited for the run that did.
+
+    Any other command that waited said something nobody has read, so it is
+    refused, which leaves it on the issue with a notice.
+    """
+    done = [
+        c
+        for c in comments
+        if c["id"] > comment_id
+        and c["user"]["login"] == BOT
+        and (c["body"] or "").startswith(FINAL)
+    ]
+    if not done or TRIGGER_LABEL in names(issue):
+        return None
+    if own := [c for c in done if c["body"].startswith(f"{FINAL}{comment_id} -->")]:
+        return own[0]
+    command = next((c for c in comments if c["id"] == comment_id), None)
+    if command and parse_command(command["body"] or "") == (True, ""):
+        return done[0]
+    raise Refused(
+        "a triage was applied before this was read, so it changed nothing; to use it, "
+        f"add `{TRIGGER_LABEL}` again and repeat it once there is a new proposal"
+    )
+
+
 def plan(
     gh: GitHub, comments: list[dict[str, Any]], comment_id: int | None
 ) -> dict[str, Any]:
@@ -426,6 +457,8 @@ def prepare(gh: GitHub, number: int, comment_id: int | None, actor: str) -> None
     if "pull_request" in issue:
         raise Refused(f"#{number} is a pull request")
     comments = gh.get_all(f"issues/{number}/comments")
+    if comment_id is not None:
+        applied_since(issue, comments, comment_id)  # refuse before a session is spent
     run = plan(gh, comments, comment_id)
     if run["mode"] != "apply":
         gather(gh, issue, comments, run)
@@ -744,19 +777,7 @@ def publish(
     command = next((c for c in comments if c["id"] == comment_id), None)
     issue = gh.get(f"issues/{number}")
 
-    done = next(
-        (
-            c
-            for c in comments
-            if c["id"] > (comment_id or 0)
-            and c["user"]["login"] == BOT
-            and (c["body"] or "").startswith(FINAL)
-        ),
-        None,
-    )
-    if comment_id is not None and done and TRIGGER_LABEL not in names(issue):
-        # Applied since this was asked: by this run, which then failed to clean
-        # up, or by the one it waited for. Only the asking is left to remove.
+    if comment_id is not None and (done := applied_since(issue, comments, comment_id)):
         clean_up(gh, number, comment_id)
         return done["html_url"]
 
