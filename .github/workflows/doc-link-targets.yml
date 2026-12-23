@@ -1,0 +1,37 @@
+# Every relative link in a Markdown file points at a file, and a heading, that
+# exists.
+#
+# See tools/ci/check_doc_link_targets.py for what counts as a link and which
+# files are not read.
+#
+# This lives in its own workflow, like conflict-markers.yml, because ci.yml
+# skips _checks.yml for a Markdown-only change. Like that one it has no path
+# filter: renaming or deleting any file, not only a Markdown one, can break a
+# link to it. It runs on every pull request whatever its base, so on those into
+# a release line too.
+#
+# It is intentionally cheap (plain python3, no toolchain setup) and is not
+# marked a required status, so it never leaves a required check pending.
+name: Doc link targets
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: this check only reads the checked-out code.
+permissions:
+  contents: read
+
+jobs:
+  doc-link-targets:
+    name: Relative doc links resolve
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The gate's own suite runs first, so a gate that has only ever been
+      # seen green is not mistaken for one that works.
+      - name: Test the doc-link gate
+        run: python3 tools/ci/test_check_doc_link_targets.py
+      - name: Guard relative links in Markdown files
+        run: python3 tools/ci/check_doc_link_targets.py
