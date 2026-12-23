@@ -17,6 +17,9 @@ import 'package:compendium_app/src/screens/perform_swap_sheet.dart';
 import 'package:compendium_app/src/screens/settings/perform_swap_defaults_screen.dart';
 import 'package:compendium_app/src/search/collection_data.dart';
 import 'package:compendium_app/src/theme/app_spacing.dart';
+import 'package:compendium_app/src/utils/perform_route_observer.dart';
+import 'package:compendium_app/src/widgets/command_palette.dart'
+    show performRouteName;
 
 import 'support/test_repositories.dart';
 import 'support/fake_wakelock.dart';
@@ -150,6 +153,7 @@ Future<_Harness> _pump(
   Future<PerformAdjustmentResult?> Function(Program before, Program updated)?
   onProgramChanged,
   bool pushed = false,
+  Program? history,
   Size size = const Size(1400, 2400),
   double textScale = 1,
   Locale? locale,
@@ -169,6 +173,7 @@ Future<_Harness> _pump(
   ]) {
     await repos.dances.create(d);
   }
+  if (history != null) await repos.programs.create(history);
   if (storedDefaults != null) {
     await repos.settings.set(kPerformSwapDefaultsKey, storedDefaults);
   }
@@ -194,6 +199,7 @@ Future<_Harness> _pump(
   );
   await tester.pumpWidget(
     MaterialApp(
+      navigatorObservers: [PerformRouteObserver()],
       locale: locale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
@@ -216,9 +222,12 @@ Future<_Harness> _pump(
               builder: (context) => Scaffold(
                 body: TextButton(
                   key: const ValueKey('open-perform'),
-                  onPressed: () => Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute<void>(builder: (_) => perform)),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      settings: const RouteSettings(name: performRouteName),
+                      builder: (_) => perform,
+                    ),
+                  ),
                   child: const Text('open'),
                 ),
               ),
@@ -270,6 +279,32 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(installFakeWakelock);
+
+  testWidgets('a result\'s ×N chip explains the count, swaps nothing in and '
+      'offers no way to Settings over Perform (#3101)', (tester) async {
+    final harness = await _pump(
+      tester,
+      pushed: true,
+      history: Program(
+        id: 'past',
+        title: 'Past',
+        slots: [ProgramSlot(id: 'past-s', position: 0, danceId: 'match')],
+        createdAt: _now,
+        updatedAt: _now,
+      ),
+    );
+    await _openAdjust(tester);
+    await _tap(tester, find.byKey(const ValueKey('adjust-swap-current')));
+    await _tap(
+      tester,
+      _inSwap(find.byKey(const ValueKey('called-count-match'))),
+    );
+    expect(find.text('About calling history'), findsOneWidget);
+    expect(find.text('Calling history settings'), findsNothing);
+    await _tap(tester, find.text('Close'));
+    expect(find.byKey(const ValueKey('adjust-swap-sheet')), findsOneWidget);
+    expect(harness.persisted, isEmpty);
+  });
 
   group('where Swap is offered', () {
     testWidgets('on the current dance and every upcoming dance not marked '

@@ -54,7 +54,8 @@ Select the **×N** chip to open **About calling history**, which explains what i
 counted and leads to the settings that change it. It is not a count of confirmed
 performances, and repeated slots in one program can count separately. With a
 mouse, pointing at the chip shows the counting rule. The chip does the same in
-a program's dance picker. While you are
+a program's dance picker; while you are performing, the explanation doesn't offer
+the settings. While you are
 [selecting several dances](#change-many-dances-at-once), selecting the chip
 ticks the row instead. Selecting a row anywhere but on a button, such as this
 chip or a tag, opens the dance.

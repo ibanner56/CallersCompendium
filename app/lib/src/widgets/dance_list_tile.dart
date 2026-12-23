@@ -35,7 +35,7 @@ export 'dance_row_chip_line.dart' show DanceRowExpansion;
 /// what that is: the Collection pushes the detail route, the program picker
 /// adds the dance, selection mode toggles the row. ×N is such a button
 /// wherever the row is not in [selectionMode]: it opens "About calling
-/// history", the one place the tile itself opens anything.
+/// history".
 ///
 /// When [selectionMode] is true (Collection batch-tag multi-select,
 /// `docs/design/ux.md` §1) the leading avatar is replaced by a [Checkbox]
@@ -407,9 +407,9 @@ class DanceListTile extends StatelessWidget {
   /// The ×N chip. A button that opens "About calling history" when
   /// [onPressed] is given, at the tag chips' size; a plain chip otherwise.
   ///
-  /// [explanation] is its hover tooltip. As a button it never answers a long
-  /// press, which is the row's: multi-select in the Collection, the preview
-  /// hold in the program picker. A plain chip has no other way to show it to
+  /// [explanation] is its hover tooltip. As a button it never shows that on a
+  /// long press, which belongs to what is around it: multi-select in the
+  /// Collection, the preview hold in a picker that has one. A plain chip has no other way to show it to
   /// touch, so there a long press does, unless the row wants it. A screen
   /// reader hears only the count, once: the rule is in the dialog.
   Widget _calledChip(

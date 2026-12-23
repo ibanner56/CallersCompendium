@@ -117,12 +117,16 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   (it opens "About calling history"), then tags (filters), then
   list-enabled custom fields. In a row, a tap on a chip that is a button does
   that chip's job, and a tap anywhere else does what the row does: opens the
-  dance, or adds it in the picker. ×N is a button in both; in batch selection
-  it and the tags are plain chips and the tap ticks the row. A long press on
-  ×N or on the dance-form circle starts multi-select; on a tag, "+N more" or
+  dance, or adds it in the picker. ×N is a button in both, tags only in the
+  Collection; in batch selection
+  it and the tags are plain chips and the tap ticks the row. In the Collection
+  a long press on ×N or on the dance-form circle starts multi-select; on a
+  tag, "+N more" or
   the ⋮ button it shows that part's tooltip (maintainer decisions, #3101; a
   screen reader hears only the count and "About calling history", the rule
-  itself being in the dialog and the hover tooltip). The chip line folds by measured width onto one
+  itself being in the dialog and the hover tooltip). During Perform the dialog
+  has no **Calling history settings** button, so Settings never opens over a
+  performance (the implementing session's call). The chip line folds by measured width onto one
   line at default text size into "+N more", which says what it hides, opens
   in place and folds back with "Show less"; each screen keeps which rows are
   open by dance ID, in memory only. Every value follows its card-field group;

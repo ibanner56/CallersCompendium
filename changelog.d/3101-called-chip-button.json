@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "Selecting the ×N chip on a dance's row now opens About calling history, which explains what the number counts, in the Collection and in a program's dance picker. Before, it opened or added the dance, and on a touchscreen there was no way to read the explanation from the row. Screen readers now hear only the count on each row."
+      "Selecting the ×N chip on a dance's row now opens About calling history, which explains what the number counts, in the Collection and in a program's dance picker. Before, it opened or added the dance, and on a touchscreen there was no dependable way to read the explanation from the row. Screen readers now hear only the count on each row."
     ],
     "fixed": [
       "Pressing and holding the circle at the start of a Collection row now selects the dance, like pressing the rest of the row, instead of naming the dance's type."
