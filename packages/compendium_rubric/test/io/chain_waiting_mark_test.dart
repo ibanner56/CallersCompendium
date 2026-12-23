@@ -27,5 +27,12 @@ void main() {
     // petronella, which the source ends "face next". That is the reading
     // with couples waiting out when the diagonal chain is danced.
     expect(run.assumedProgressionAt, 2, reason: '$run');
+    // And it compiled as danced: nothing but the two assumed progressions,
+    // so no retry and no repair at the ends stands in for the mark.
+    expect(
+      [for (final warning in run.warnings) warning.kind],
+      [WarningKind.assumedProgression, WarningKind.assumedProgression],
+      reason: '$run',
+    );
   });
 }
