@@ -443,10 +443,10 @@ same way (see **Phrase structure** below).
   - **Danced in**: **Couples**, **Trios** or **Single dancers**.
   - **Couples in a minor set**: 2, 3, 4, or **No minor sets** (not offered for
     a set of as many as will).
-  - **Becket**, and which way it progresses. Choosing one makes the formation
-    **Longways** and starts **Formation detail** with the word *Becket*. On a
-    **Longways** set you can type the word there instead; on any other
-    formation it is only a note.
+  - **Becket**, and which way it progresses. Choosing one starts **Formation
+    detail** with the word *Becket*, and makes any set of couples in lines,
+    such as a duple minor or a four-couple set, **Longways**. On a **Longways** set you can type the word there
+    instead; on any other formation, typing it only adds a note.
   - **Couples that start improper**: tap **1s**, **2s** and so on. Choosing one
     turns **Starts improper** on. If the source says only "improper", choose
     none and leave the chip on.
@@ -457,8 +457,8 @@ same way (see **Phrase structure** below).
   longways**, and one of eight is **Longways**. Wherever the app shows the
   formation it adds what the name leaves out, as in *Longways, 8 couples, 1s &
   3s improper*. Picking another **Formation** starts the panel over; Undo brings
-  it back. The **Formation** filter doesn't look at these: it finds a set of
-  eight under **Longways**, and a set of trios or single dancers under
+  it back. The **Formation** filter doesn't look at these: it finds a
+  longways set of eight couples under **Longways**, and a set of trios or single dancers under
   **Other**.
 - **Progression** — how the dance progresses, such as **Single**. It sits
   beside **Type** and **Formation** where there is room.

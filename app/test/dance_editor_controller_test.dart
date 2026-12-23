@@ -5770,6 +5770,69 @@ void main() {
       expect(controller.buildDance().formation, set);
     });
 
+    test(
+      'fields only a newer build reads survive a change of type and back',
+      () async {
+        const formation = Formation(
+          FormationShape.circle,
+          fieldsJson: '{"addedLater":1,"shape":"newer"}',
+        );
+        final controller = await open(formation);
+        controller.setForm(DanceForm.contra);
+        controller.setForm(DanceForm.ecd);
+        expect(controller.buildDance().formation, formation);
+      },
+    );
+
+    test(
+      'a type that lacks the set starts it over, Becket words and all',
+      () async {
+        final controller = await open(
+          const Formation(FormationShape.dupleMinor, detail: 'a note'),
+        );
+        controller.finishingOrderController.text = '21';
+        controller.setSetFields(
+          controller.setFields.copyWith(
+            becket: () => EcdBecket.counterclockwise,
+          ),
+        );
+        final before = controller.buildDance().formation;
+        controller.setForm(DanceForm.square);
+        expect(controller.formationDetailController.text, 'a note');
+        controller.setForm(DanceForm.ecd);
+        controller.setFormationShape(FormationShape.longways);
+        expect(controller.setFields.becket, isNull);
+        controller.undo();
+        controller.undo();
+        controller.undo();
+        expect(controller.buildDance().formation, before);
+      },
+    );
+
+    test('nor does the set come back by way of a third type', () async {
+      final controller = await open(const Formation(FormationShape.dupleMinor));
+      controller.finishingOrderController.text = '21';
+      controller.setForm(DanceForm.square);
+      controller.setForm(DanceForm.contra);
+      controller.setForm(DanceForm.ecd);
+      expect(controller.buildDance().formation.ecdFields, isNull);
+    });
+
+    test('the form is rebuilt when the detail goes back to what it was before '
+        'the panel changed it', () async {
+      final controller = await open(const Formation(FormationShape.longways));
+      controller.formationDetailController.text = 'x';
+      controller.onFormationDetailEdited();
+      controller.setSetFields(
+        controller.setFields.copyWith(becket: () => EcdBecket.clockwise),
+      );
+      var rebuilt = 0;
+      controller.addListener(() => rebuilt++);
+      controller.formationDetailController.text = 'x';
+      controller.onFormationDetailEdited();
+      expect(rebuilt, greaterThan(0));
+    });
+
     test('the form is rebuilt as soon as the detail says Becket', () async {
       final controller = await open(const Formation(FormationShape.longways));
       controller.formationDetailController.text = 'Becke';

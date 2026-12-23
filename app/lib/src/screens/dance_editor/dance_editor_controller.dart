@@ -1774,6 +1774,7 @@ class DanceEditorController extends ChangeNotifier {
     _stepBars = null;
     _formationShape = s.formationShape;
     _formationFields = s.formationFields;
+    _shownSet = null;
     _improper = s.improper;
     _progression = s.progression;
     _status = s.status;
@@ -2550,6 +2551,7 @@ class DanceEditorController extends ChangeNotifier {
   /// keeps its checkbox. Undo restores the old shape, detail and checkbox.
   void _fitFormationToForm({required DanceForm from, required DanceForm to}) {
     if (from == to) return;
+    _shownSet = null;
     if (from == DanceForm.ecd && offersSetFields) {
       // The detail's Becket words can have changed the shape a set is stored
       // under ([_draftFormation]), and the mapping reads the shape.
@@ -2560,8 +2562,10 @@ class DanceEditorController extends ChangeNotifier {
     _mapFormationToForm(from: from, to: to);
     if (to == DanceForm.ecd) {
       // What was said of the set comes back with its shape, or not at all.
+      // Fields only a newer build can read are [_draftFormation]'s to check.
       final given = EcdFormationFields.tryDecode(_formationFields);
-      if (given?.derivedShape != _formationShape) {
+      final unreadable = given == null && _formationFields != null;
+      if (!unreadable && given?.derivedShape != _formationShape) {
         _formationFields = null;
         finishingOrderController.text = '';
       }
@@ -2602,7 +2606,7 @@ class DanceEditorController extends ChangeNotifier {
     }
     final offered = core.offeredFormationShapes(to);
     if (offered.contains(_formationShape)) return;
-    _formationShape = offered.first;
+    _startSetOver(offered.first);
   }
 
   String? get _formationDetailOrNull {
@@ -2684,14 +2688,20 @@ class DanceEditorController extends ChangeNotifier {
   /// what the panel said of the set before goes, and Undo brings it back.
   void setFormationShape(FormationShape value) {
     if (value == formationChoice) return;
+    _startSetOver(value);
+    _afterFormationChange();
+  }
+
+  /// Makes the draft's shape [shape], with nothing kept of the set there was:
+  /// not its fields, its finishing order or its Becket, words included.
+  void _startSetOver(FormationShape shape) {
     if (_form == DanceForm.ecd && setFields.becket != null) {
       formationDetailController.text =
           ecdDetailWithBecket(formationDetailController.text, null) ?? '';
     }
-    _formationShape = value;
+    _formationShape = shape;
     _formationFields = null;
     finishingOrderController.text = '';
-    _afterFormationChange();
   }
 
   /// Records [value], [setFields] with one of the panel's fields changed. The
@@ -2740,7 +2750,8 @@ class DanceEditorController extends ChangeNotifier {
   }
 
   /// What the form last showed of the set, the Becket included: on a plain
-  /// longways set only the detail says that.
+  /// longways set only the detail says that. Null once anything else has
+  /// changed the set, so the next edit to the detail is compared afresh.
   (Formation, EcdFormationFields)? _shownSet;
 
   void _notifyOfSetChange() {
@@ -2753,6 +2764,7 @@ class DanceEditorController extends ChangeNotifier {
   }
 
   void _afterFormationChange() {
+    _shownSet = null;
     pushUndoNow();
     scheduleAutosave();
     _notify();

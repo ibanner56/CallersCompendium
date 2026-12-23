@@ -1126,7 +1126,7 @@ class SyncConflictComparison extends StatelessWidget {
     ];
   }
 
-  /// One field's value, in words, for the version [body].
+  /// Both versions of a dance's formation ([_formations]).
   Widget _formationVersions(
     BuildContext context,
     AppLocalizations l10n,
@@ -1184,12 +1184,14 @@ class SyncConflictComparison extends StatelessWidget {
         final told = (only(mineSays, theirsSay), only(theirsSay, mineSays));
         if (told.$1 != told.$2) return told;
       } on Object {
-        // A shape this build does not know: [_value] showed what it could.
+        // diagnostics: silent — a shape this build does not know; [_value]
+        // showed what it could.
       }
     }
     return (texts.$1, l10n.syncConflictFigureDetailsDiffer(texts.$2));
   }
 
+  /// One field's value, in words, for the version [body].
   String _value(
     BuildContext context,
     AppLocalizations l10n,

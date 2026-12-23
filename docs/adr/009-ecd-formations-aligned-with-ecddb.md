@@ -460,7 +460,8 @@ These are the **implementer's calls** too.
   by its set, such as "Circle, trios".
 - **A Becket is set in the panel, which writes its words into the detail**, or
   by typing those words on a longways set, the one shape on which they speak
-  (§8.2). Picking a formation takes the words away with the Becket.
+  (§8.2). Picking a formation takes the words away with the Becket, and so does
+  a change to a type that does not have the set's shape.
 - **A formation is shown as its shape, then what the shape leaves out**, as in
   "Longways, 8 couples, 1s & 3s improper". A spreadsheet cell keeps the shape
   as every version writes it, with the rest as words in the detail, so the file
