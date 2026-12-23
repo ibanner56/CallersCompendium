@@ -1958,6 +1958,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kies de taal van de app-interface.';
 
   @override
+  String get settingsTranslationFeedbackTitle => 'Een vertaling verbeteren';
+
+  @override
+  String settingsTranslationFeedbackSubtitle(String email) {
+    return 'De vertalingen zijn automatisch gegenereerd, dus sommige formuleringen kunnen onjuist zijn. Laat het ons weten via een formulier op GitHub of mail naar $email.';
+  }
+
+  @override
   String get settingsAboutHelpHeader => 'Help';
 
   @override

@@ -1,6 +1,8 @@
 // Part of the Settings screen: the General section's Language and Formats groups.
 import 'package:material_ui/material_ui.dart';
 
+import '../../app_metadata.dart'
+    show kProjectEmail, kTranslationFeedbackFormUrl;
 import '../../data/date_format_scope.dart';
 import '../../data/custom_date_pattern.dart';
 import '../../data/first_day_of_week_scope.dart';
@@ -10,6 +12,7 @@ import '../../data/persisted_preference.dart';
 import '../../data/repositories_scope.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../theme/app_spacing.dart';
+import '../../utils/launch_external_url.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/settings_dropdown_row.dart';
 import '../../widgets/app_dropdown_field.dart';
@@ -243,6 +246,18 @@ class _RegionalView extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+        // Shown in every language, English included: someone who switched back
+        // to English because their own language read badly should still see it.
+        ListTile(
+          key: const ValueKey('regional-translation-feedback'),
+          title: Text(l10n.settingsTranslationFeedbackTitle),
+          subtitle: Text(
+            l10n.settingsTranslationFeedbackSubtitle(kProjectEmail),
+          ),
+          trailing: const Icon(Icons.open_in_new),
+          isThreeLine: true,
+          onTap: () => launchExternalUrl(context, kTranslationFeedbackFormUrl),
         ),
         SectionHeader(title: l10n.settingsRegionalFormatsHeader),
         SettingsDropdownRow(

@@ -1932,6 +1932,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose the language of the app\'s interface.';
 
   @override
+  String get settingsTranslationFeedbackTitle => 'Correct a translation';
+
+  @override
+  String settingsTranslationFeedbackSubtitle(String email) {
+    return 'Translations are machine-generated, so some wording may be wrong. Tell us through a form on GitHub, or email $email.';
+  }
+
+  @override
   String get settingsAboutHelpHeader => 'Help';
 
   @override

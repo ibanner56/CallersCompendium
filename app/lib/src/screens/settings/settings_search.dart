@@ -160,6 +160,12 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     keywords: ['language', 'locale', 'translation', 'region', 'regional'],
   ),
   SettingsSearchEntry(
+    'general.translationFeedback',
+    SettingsSection.general,
+    (l) => l.settingsTranslationFeedbackTitle,
+    keywords: ['language', 'translation', 'feedback', 'wording', 'correction'],
+  ),
+  SettingsSearchEntry(
     'general.dateFormat',
     SettingsSection.general,
     (l) => l.settingsDateFormatTitle,

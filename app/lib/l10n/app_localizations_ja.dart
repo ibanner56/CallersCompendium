@@ -1853,6 +1853,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsAppLanguageSubtitle => 'アプリのインターフェース言語を選択してください。';
 
   @override
+  String get settingsTranslationFeedbackTitle => '翻訳の誤りを知らせる';
+
+  @override
+  String settingsTranslationFeedbackSubtitle(String email) {
+    return '翻訳は機械で生成されているため、表現に誤りがある場合があります。GitHubのフォームまたはメール（$email）でお知らせください。';
+  }
+
+  @override
   String get settingsAboutHelpHeader => 'ヘルプ';
 
   @override

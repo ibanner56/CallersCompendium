@@ -2759,6 +2759,18 @@ abstract class AppLocalizations {
   /// **'Choose the language of the app\'s interface.'**
   String get settingsAppLanguageSubtitle;
 
+  /// Title of the row under App language that opens a form for reporting wrong or awkward wording in the app's translations. An action: the user is telling the project about it, not editing the text in the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct a translation'**
+  String get settingsTranslationFeedbackTitle;
+
+  /// Subtitle of the Correct a translation row. Tapping the row opens the GitHub form; the email address is shown for someone who would rather not use GitHub. {email} is the project's address and is never translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations are machine-generated, so some wording may be wrong. Tell us through a form on GitHub, or email {email}.'**
+  String settingsTranslationFeedbackSubtitle(String email);
+
   /// About section header for the help/user-guide group.
   ///
   /// In en, this message translates to:

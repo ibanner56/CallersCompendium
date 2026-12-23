@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/l10n/app_localizations.dart';
+import 'package:compendium_app/src/app_metadata.dart'
+    show kProjectEmail, kTranslationFeedbackFormUrl;
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/custom_date_pattern.dart';
@@ -18,6 +22,7 @@ import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
 
+import 'support/fake_url_launcher.dart';
 import 'support/test_repositories.dart';
 import 'support/l10n_harness.dart';
 import 'support/screen_size.dart';
@@ -177,6 +182,63 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'Correct a translation says the translations are machine-generated, '
+    'names the email address and opens the feedback form',
+    (tester) async {
+      final launcher = installFakeUrlLauncher();
+      final semantics = tester.ensureSemantics();
+      final repos = openTestRepositories();
+      await _pumpRegional(
+        tester,
+        repos,
+        surface: const Size(360, 640),
+        textScale: 2,
+      );
+
+      final row = find.byKey(const ValueKey('regional-translation-feedback'));
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(of: row, matching: find.textContaining(kProjectEmail)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: row,
+          matching: find.textContaining('machine-generated'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.getSemantics(row),
+        isSemantics(hasTapAction: true, isFocusable: true),
+      );
+
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(launcher.launchedUrls, [kTranslationFeedbackFormUrl]);
+      semantics.dispose();
+    },
+  );
+
+  test('the translation feedback link names a form the repository has, and the '
+      'website links to the same one', () {
+    final template = Uri.parse(
+      kTranslationFeedbackFormUrl,
+    ).queryParameters['template'];
+    expect(
+      File('../.github/ISSUE_TEMPLATE/$template').existsSync(),
+      isTrue,
+      reason: '$template',
+    );
+    expect(
+      File('../site/index.html').readAsStringSync(),
+      contains(kTranslationFeedbackFormUrl.replaceAll('&', '&amp;')),
+    );
+  });
 
   testWidgets('the date-format dropdown shows the persisted value', (
     tester,
