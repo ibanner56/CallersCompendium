@@ -249,8 +249,9 @@ class VenueRepository {
   /// join to the `programs.venue_id` column), tightened to be transactional
   /// because `venueId` is an app-layer-enforced soft reference, not a DB FK.
   ///
-  /// Tombstones by default (schema v25, issue #898); the guard is kept. See
-  /// `ChoreographerRepository.delete` for [permanent].
+  /// Always tombstones (schema v25, issue #898); the guard is kept. Unlike its
+  /// siblings' `delete`, this has no `permanent` option: [hardDelete] is the
+  /// only erasure of a venue.
   ///
   /// The reference count filters `programs.deleted_at`, so it counts **live
   /// programs only**. A tombstoned program does not block an ordinary delete:
@@ -262,11 +263,11 @@ class VenueRepository {
   /// own delete. Erasure is the case that
   /// cannot be undone, and the retention rule for it lives in [hardDelete],
   /// which counts *every* surviving program row. Import rollback therefore
-  /// calls [hardDelete] rather than passing [permanent] here (issue #1357); an
+  /// calls [hardDelete] (issue #1357); an
   /// earlier version of this comment claimed the count "deliberately does not
   /// filter `programs.deleted_at`", which stopped being true when #1328
   /// narrowed the guard to live programs.
-  Future<void> delete(String id, {DateTime? at, bool permanent = false}) {
+  Future<void> delete(String id, {DateTime? at}) {
     final now = resolveStamp(at);
     return _db.transaction(() async {
       // A venue is explicitly reusable across many programs, so read only a
@@ -291,25 +292,6 @@ class VenueRepository {
         throw StateError(
           'cannot delete venue "$id": still referenced by $count program(s)',
         );
-      }
-      if (permanent) {
-        if (await isPublishedSyncRecord(
-          _db,
-          kind: SyncRecordKind.venue,
-          recordId: id,
-        )) {
-          await stampExistenceTransition(
-            _db,
-            table: _db.venues,
-            keyColumn: 'id',
-            key: id,
-            at: now,
-            deleted: true,
-          );
-          return;
-        }
-        await (_db.delete(_db.venues)..where((t) => t.id.equals(id))).go();
-        return;
       }
       await stampExistenceTransition(
         _db,

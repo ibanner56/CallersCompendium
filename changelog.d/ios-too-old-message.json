@@ -1,0 +1,9 @@
+{
+  "id": "ios-too-old-message",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "On iPhone and iPad, the screen shown when your data is too old to open now starts with the way that works for every copy of the app: share a copy of your data and update it on a computer. Looking for an earlier build in TestFlight comes second, for when you use the beta."
+    ]
+  }
+}

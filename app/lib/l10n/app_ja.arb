@@ -236,9 +236,9 @@
   "@migrationBelowFloorBodyAndroid": {
     "x-sourceSha256": "8e961b255e303fcb519305e8dc89c42e53c004b130b9eaa9b2efbb060c1dbe89"
   },
-  "migrationBelowFloorBodyIos": "データはまだこのデバイスにあります。アプリを削除しないでください。削除するとデータも削除されます。TestFlightでCaller's Compendiumを開き、「以前のビルド」でバージョン{bridgeVersion}を探してください。表示されている場合は、それをインストールし、データを更新するためにアプリを一度開いてから、最新のビルドを再度インストールしてください。表示されていない場合は、「データのコピーを共有」を選んで、代わりにコンピューターで更新してください。詳しくは「コンピューターで更新する方法」をご覧ください。\n\n新しく始めたい場合は、下のオプションを使用してください。現在のデータは失われます。",
+  "migrationBelowFloorBodyIos": "データはまだこのデバイスにありますが、このバージョンではここで更新できません。アプリを削除しないでください。削除するとデータも削除されます。データを残すには、「データのコピーを共有」を選んで、ファイルをアプリの外（コンピューターやクラウドストレージなど）に保存してください。バージョン{bridgeVersion}を入れたコンピューターでデータを更新でき、その後このアプリで復元できます。詳しくは「コンピューターで更新する方法」をご覧ください。\n\nTestFlightのベータ版をお使いの場合は、コンピューターが不要なこともあります。TestFlightでCaller's Compendiumを開き、「以前のビルド」でバージョン{bridgeVersion}を探してください。表示されている場合は、それをインストールし、データを更新するためにアプリを一度開いてから、最新のビルドを再度インストールしてください。\n\n新しく始めたい場合は、下のオプションを使用してください。現在のデータは失われます。",
   "@migrationBelowFloorBodyIos": {
-    "x-sourceSha256": "bed41858683d7fdf0ef8dcf24b2f20910a8a349e98a575f57c98e4838cce53f8"
+    "x-sourceSha256": "25d02afe336b463012db0c593a8cbac37c9cd3ead68a7ab146029f78f0ee736e"
   },
   "migrationBelowFloorShareCopy": "データのコピーを共有",
   "@migrationBelowFloorShareCopy": {
@@ -1136,6 +1136,10 @@
   "@syncConflictCombineOverLimit": {
     "x-sourceSha256": "8fe3d554da71b26402ff9d3913a93ad8a8ee092586fafb6ef027a6cccafe79b0"
   },
+  "syncConflictCombineSnippetVersions": "スニペットの古い文言の一部は失われます。合わせると、アプリで保持できる数を超えるためです。",
+  "@syncConflictCombineSnippetVersions": {
+    "x-sourceSha256": "d4e3de78060fe450ef5a5877be856d4e8a6ab4e19ec407e249bed050bfadf513"
+  },
   "syncConflictCombinePickEach": "両方のデバイスでこれらが変更されています。それぞれ残すものを選んでください：",
   "@syncConflictCombinePickEach": {
     "x-sourceSha256": "2f2aabf8a65c0af3f835767a0f4234ec51a15e0584413fe746ba87e9a605d299"
@@ -1144,9 +1148,13 @@
   "@syncConflictCombineUnavailable": {
     "x-sourceSha256": "c9b1bf15e8e01d03075aafa3dfc84559be3d097991f9333c2d6b3c1ca52fde34"
   },
-  "syncConflictCombineOverLimitError": "合計するとこのリストに保存できる件数を超えるため、何も変更されていません。",
+  "syncConflictCombineOverLimitError": "合わせるとアプリで保持できる上限を超えるため、何も変更されていません。",
   "@syncConflictCombineOverLimitError": {
-    "x-sourceSha256": "db88271a77fc1dec70c5d8beb99cb99710a3b132bf1af43a077784175716650e"
+    "x-sourceSha256": "7b777da0a8a09aa2193881f20d2a21590f4d2d3afbdbabf946374a420e5af2a3"
+  },
+  "syncConflictCombineSnippetsChanged": "選択している間にスニペットが変更されたため、何も保存されていません。警告を確認して、もう一度選択してください。",
+  "@syncConflictCombineSnippetsChanged": {
+    "x-sourceSha256": "c5ea22e7fa7e5a070809214f108e856874bc37e868d6581511fbfbbffba592f1"
   },
   "syncConflictSaved": "選択を保存しました。",
   "@syncConflictSaved": {
@@ -5944,6 +5952,14 @@
   "@danceProvenanceSourceManual": {
     "x-sourceSha256": "699838038def582701451192238a841bc0716bb7591750567715c558383147f9"
   },
+  "danceProvenanceFromManual": "手動入力",
+  "@danceProvenanceFromManual": {
+    "x-sourceSha256": "699838038def582701451192238a841bc0716bb7591750567715c558383147f9"
+  },
+  "danceProvenanceViaPublishedCollection": "公開コレクション",
+  "@danceProvenanceViaPublishedCollection": {
+    "x-sourceSha256": "49f8170910570a639112410b708e6f578896bbe779037c19db6d0c1216fcecfd"
+  },
   "danceProvenanceSourceJson": "JSONインポート",
   "@danceProvenanceSourceJson": {
     "x-sourceSha256": "bc2fd1db820d5191e3e7d6cc697198689c6c8d9a8d83e52307f654903d00d171"
@@ -6439,6 +6455,10 @@
   "programsVenueLinkedHint": "保存済み会場「{venueName}」にもリンクされています。設定で再利用可能な会場をオンにすると表示・変更できます。",
   "@programsVenueLinkedHint": {
     "x-sourceSha256": "f8ffda9be56a8a7b6b8045ca0007eeebdad592f909986f18971ac75af17b9d94"
+  },
+  "programsVenueLinkedHintNoName": "保存済み会場にもリンクされています。設定で再利用可能な会場をオンにすると表示・変更できます。",
+  "@programsVenueLinkedHintNoName": {
+    "x-sourceSha256": "71c22e457ed8065dfd6dc565a7f045d5a8ec521c632cea1ee1fc88ef69631e7c"
   },
   "programsVenueLinkedHintFallbackName": "保存済み会場",
   "@programsVenueLinkedHintFallbackName": {
@@ -6970,9 +6990,9 @@
   "@commonDone": {
     "x-sourceSha256": "11a6767d5674c7e45f7e00dc525762275b3a48491ad6045427d2609cc496c516"
   },
-  "programsMatrixSemanticLabel": "プログラミングマトリックス：{danceCount}件のダンス × {moveCount, plural, other{{moveCount}件のムーブ}}",
+  "programsMatrixSemanticLabel": "プログラミングマトリックス：{danceCount, plural, other{{danceCount}件のダンス}} × {moveCount, plural, other{{moveCount}件のムーブ}}",
   "@programsMatrixSemanticLabel": {
-    "x-sourceSha256": "796444e814dc03ab3c43c8c7c94eda4964bb7fd87e7c1e990ab53899efb712b0"
+    "x-sourceSha256": "15b82c9068f7a0096b240e01e179b8f7fba09c0a0793a6562b2c4af7d93a13d3"
   },
   "programsMatrixOmittedCaption": "{count, plural, other{{count}件のフリーテキストスロット（ブレイク、ノート）を省略しています。マトリックスにはダンスのみ表示されます。}}",
   "@programsMatrixOmittedCaption": {
@@ -12440,7 +12460,7 @@
   },
   "importSourceLabelPublishedCollection": "公開コレクション",
   "@importSourceLabelPublishedCollection": {
-    "x-sourceSha256": "cbe9f82b949f72c2ccc2b1c43faa476f5a2bcfc029acec8a9f9134bcbdb31519"
+    "x-sourceSha256": "49f8170910570a639112410b708e6f578896bbe779037c19db6d0c1216fcecfd"
   },
   "publishedCollectionsDescription": "Compendium Analectから署名済みの不変なダンスコレクションをインポートします。",
   "@publishedCollectionsDescription": {
@@ -14844,7 +14864,7 @@
   },
   "importSourceLabelCsv": "自分の表計算ファイル（CSV）",
   "@importSourceLabelCsv": {
-    "x-sourceSha256": "9da38651a5a702664efb34eceb35b14d12b6934834c6b3d30162dcc1a8c20a96"
+    "x-sourceSha256": "b6b0012801d887cd18111e2abea66cc248a5451e5d6997e31fcba39c96cec36d"
   },
   "importCsvPickFile": "CSVファイルを選択…",
   "@importCsvPickFile": {
@@ -14852,7 +14872,7 @@
   },
   "importSourceLabelTextDocument": "自分のテキストまたはMarkdownファイル",
   "@importSourceLabelTextDocument": {
-    "x-sourceSha256": "b82e1c3bc4a3756645ff8d0db9a4fc78dc203aee7daa42b21ef3de1476a7a06a"
+    "x-sourceSha256": "0df519662f6e192d3cc7c4d63331ac977c26466d9b707af26d216ff0f5a716e9"
   },
   "importTextHint": ".txtまたは.mdファイルを選んでください。各ダンスは見出し（## Title）か、空行の後のタイトルで始めます。詳細は「Label: value」の行（Formation: Improper）に、フィギュアは1行に1つ（A1 (8) Neighbor swing）書きます。",
   "@importTextHint": {
@@ -16021,6 +16041,10 @@
   "danceCheckFreeTextBody": "自由記述のフィギュアがあり、チェックでは読み取れません。",
   "@danceCheckFreeTextBody": {
     "x-sourceSha256": "293d1ab2a1946b15f60f4eaf5ca55b1502bf298aefc5eed42ab9af08438b945d"
+  },
+  "danceCheckFreeTextFigureBody": "このフィギュアは全部または一部が自由記述のため、チェックでは読み取れません：",
+  "@danceCheckFreeTextFigureBody": {
+    "x-sourceSha256": "07e9513a9111a17007b591a8f6c1c52000f007e006650bdfc1f51111dcb5322f"
   },
   "danceCheckNoFiguresBody": "このダンスにはチェックするフィギュアがありません。",
   "@danceCheckNoFiguresBody": {

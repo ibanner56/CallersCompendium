@@ -81,8 +81,9 @@ void main() {
       // Schema 42 adds ECD's meter, key and proper/improper columns to
       // `dances` (ADR-006) and the nullable programs.archived_at, with no
       // taxonomy change either. Schema 43 (#2969) adds the nullable
-      // dances.tempo, taxonomy untouched.
-      expect(kCompendiumSchemaVersion, 43);
+      // dances.tempo, taxonomy untouched. Schema 44 (ADR-009) adds the
+      // nullable dances.formation_fields_json, likewise.
+      expect(kCompendiumSchemaVersion, 44);
     });
 
     test('registers with the maintainer-ruled param set', () {
@@ -125,7 +126,7 @@ void main() {
       ]) {
         expect(spec.validate(token), isTrue, reason: token);
       }
-      // The four set-relative cardinals `swing.endFacing` / `gate.face` use are
+      // The set-relative cardinals `swing.endFacing` / `gate.endFacing` use are
       // NOT in this domain.
       for (final cardinal in gateFacings) {
         expect(spec.validate(cardinal), isFalse, reason: cardinal);

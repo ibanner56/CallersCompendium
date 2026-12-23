@@ -234,7 +234,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String migrationBelowFloorBodyIos(String bridgeVersion) {
-    return 'データはまだこのデバイスにあります。アプリを削除しないでください。削除するとデータも削除されます。TestFlightでCaller\'s Compendiumを開き、「以前のビルド」でバージョン$bridgeVersionを探してください。表示されている場合は、それをインストールし、データを更新するためにアプリを一度開いてから、最新のビルドを再度インストールしてください。表示されていない場合は、「データのコピーを共有」を選んで、代わりにコンピューターで更新してください。詳しくは「コンピューターで更新する方法」をご覧ください。\n\n新しく始めたい場合は、下のオプションを使用してください。現在のデータは失われます。';
+    return 'データはまだこのデバイスにありますが、このバージョンではここで更新できません。アプリを削除しないでください。削除するとデータも削除されます。データを残すには、「データのコピーを共有」を選んで、ファイルをアプリの外（コンピューターやクラウドストレージなど）に保存してください。バージョン$bridgeVersionを入れたコンピューターでデータを更新でき、その後このアプリで復元できます。詳しくは「コンピューターで更新する方法」をご覧ください。\n\nTestFlightのベータ版をお使いの場合は、コンピューターが不要なこともあります。TestFlightでCaller\'s Compendiumを開き、「以前のビルド」でバージョン$bridgeVersionを探してください。表示されている場合は、それをインストールし、データを更新するためにアプリを一度開いてから、最新のビルドを再度インストールしてください。\n\n新しく始めたい場合は、下のオプションを使用してください。現在のデータは失われます。';
   }
 
   @override
@@ -1253,6 +1253,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get syncConflictCombineSnippetVersions =>
+      'スニペットの古い文言の一部は失われます。合わせると、アプリで保持できる数を超えるためです。';
+
+  @override
   String get syncConflictCombinePickEach =>
       '両方のデバイスでこれらが変更されています。それぞれ残すものを選んでください：';
 
@@ -1261,7 +1265,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get syncConflictCombineOverLimitError =>
-      '合計するとこのリストに保存できる件数を超えるため、何も変更されていません。';
+      '合わせるとアプリで保持できる上限を超えるため、何も変更されていません。';
+
+  @override
+  String get syncConflictCombineSnippetsChanged =>
+      '選択している間にスニペットが変更されたため、何も保存されていません。警告を確認して、もう一度選択してください。';
 
   @override
   String get syncConflictSaved => '選択を保存しました。';
@@ -5722,6 +5730,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceProvenanceSourceManual => '手動入力';
 
   @override
+  String get danceProvenanceFromManual => '手動入力';
+
+  @override
+  String get danceProvenanceViaPublishedCollection => '公開コレクション';
+
+  @override
   String get danceProvenanceSourceJson => 'JSONインポート';
 
   @override
@@ -6206,6 +6220,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String programsVenueLinkedHint(String venueName) {
     return '保存済み会場「$venueName」にもリンクされています。設定で再利用可能な会場をオンにすると表示・変更できます。';
   }
+
+  @override
+  String get programsVenueLinkedHintNoName =>
+      '保存済み会場にもリンクされています。設定で再利用可能な会場をオンにすると表示・変更できます。';
 
   @override
   String get programsVenueLinkedHintFallbackName => '保存済み会場';
@@ -6748,11 +6766,16 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String programsMatrixSemanticLabel(int danceCount, int moveCount) {
     String _temp0 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount件のダンス',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
       moveCount,
       locale: localeName,
       other: '$moveCount件のムーブ',
     );
-    return 'プログラミングマトリックス：$danceCount件のダンス × $_temp0';
+    return 'プログラミングマトリックス：$_temp0 × $_temp1';
   }
 
   @override
@@ -16357,6 +16380,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get danceCheckFreeTextBody => '自由記述のフィギュアがあり、チェックでは読み取れません。';
+
+  @override
+  String get danceCheckFreeTextFigureBody =>
+      'このフィギュアは全部または一部が自由記述のため、チェックでは読み取れません：';
 
   @override
   String get danceCheckNoFiguresBody => 'このダンスにはチェックするフィギュアがありません。';

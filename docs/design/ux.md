@@ -586,9 +586,8 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 
 ### 5. Performance mode
 - Full-screen card: current dance, huge type (user-set size, no upper bound;
-  font, weight and line spacing, which
-  [accessibility-baseline.md](../research/accessibility-baseline.md) also asks
-  to be adjustable, cannot be adjusted yet), 7:1 contrast themes (dark-stage default), wake-lock on.
+  bold follows the device setting, and font and line spacing are fixed, as
+  [accessibility-baseline.md](../research/accessibility-baseline.md) allows), 7:1 contrast themes (dark-stage default), wake-lock on.
   The header adds the composed year to the authors line, the interpreters and
   interpreted year on their own line, the dance's meter (with "Counted in N"
   where it states a beats per bar the meter does not and its phrases agree

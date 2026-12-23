@@ -57,11 +57,13 @@ const int maxReparseTextLength = 2000;
 ///   when the first that reads the whole line reads it as that form's
 ///   figures, none of them shadowed in the dance ([readBorrowedFigures]):
 ///   `siding` in a contra dance becomes ECD's siding, and `California
-///   twirl` in a square dance contra's. Squares lend a line only when it is
-///   a square call's name ([readSquareCallName], ADR-010 §9).
-/// - In a square dance, a line that is just a square call's name is upgraded
-///   to that call ([readSquareCallName], ADR-010 §9), until squares have a
-///   grammar of their own (ADR-007 §9, phase 3); of contra's grammar the
+///   twirl` in a square dance contra's. Squares lend a line only when
+///   [readSquareCallName] reads it (ADR-010 §9): a square call's name, or
+///   the one glossed line that reader reads.
+/// - In a square dance, a line [readSquareCallName] reads (a square call's
+///   name, or the one glossed line) is upgraded to that call (ADR-010 §9),
+///   until squares have a grammar of their own (ADR-007 §9, phase 3); of
+///   contra's grammar the
 ///   square dance's own reading keeps only what fits a square dance
 ///   (contra's stand still), and any other line goes to its lenders, contra
 ///   then English (ADR-010 §9, "Squares joining borrowing: the flip").
@@ -87,18 +89,18 @@ const int maxReparseTextLength = 2000;
 ///   as `who`; any other source, or none, leaves it custom.
 /// - A trail buddy is read by the dance's [formation] (taxonomy v41, #2907;
 ///   [trailBuddyDancerSet]) in a Caller's Box dance alone: `trailBuddies` in
-///   a four- or three-face-four, `shadows` in any other formation but
-///   `other`, where it stays custom. In any other dance, or with no
+///   a four-face-four or three-face-three, `shadows` in any other formation
+///   but `other`, where it stays custom. In any other dance, or with no
 ///   [formation], it stays custom: a Dance Organiser import reads it by
 ///   formation too, but records the same `manual` source as a dance made in
 ///   the app, so Re-check cannot tell its lines from typed ones. A line typed
 ///   into a Caller's Box dance before v41 and kept as an import gap is read
-///   by the source's rule, since the stored text does not say it was typed. The formation is
-///   the one the dance records now *(implementer's call; rejected: reading
-///   only a four- or three-face-four, which would leave every pre-v41 duple
-///   import's trail buddy custom to spare the rare dance whose source stated
-///   no formation, which import records as duple improper and reads as
-///   none)*.
+///   by the source's rule, since the stored text does not say it was typed. The
+///   formation is the one the dance records now *(implementer's call;
+///   rejected: reading only a four-face-four or three-face-three, which would
+///   leave every pre-v41 duple import's trail buddy custom to spare the rare
+///   dance whose source stated no formation, which import records as duple
+///   improper and reads as none)*.
 /// - When nothing changes the input list is returned unchanged (identity
 ///   preserved) so repository callers can cheaply skip the write.
 ///
@@ -280,12 +282,13 @@ FigureReparseOutcome _reparseImportGapFigures(
             startBeat: childStart,
           );
     final replacement = result?.figure;
-    // A side of a meanwhile or a part of a modifier is read on import one
-    // figure at a time, never as a sequence, so a grand right and left or
-    // weave the ring there stays custom (dance 1834, `Square through 4 (…) ||
-    // Grand right and left (…)`). Re-check keeps it so too, rather than give
-    // it a sequence of the side's 0 beats that no even split checked. Other
-    // sequences (an ECD line's bars) are not affected.
+    // A side of a meanwhile or a part of a modifier is not read on import
+    // as a sequence of passes: a grand right and left or weave the ring
+    // there stays custom (dance 1834, `Square through 4 (…) || Grand right
+    // and left (…)`). Re-check keeps it so too, rather than give it a
+    // sequence of the side's 0 beats that no even split checked. Other
+    // sequences (an ECD line's bars, a side a lender reads as `set and turn
+    // single`) are not affected.
     final declined =
         replacement == null ||
         (replacement.isContainer &&
@@ -471,8 +474,8 @@ Figure? _tryUpgrade(
         case DanceForm.contra || DanceForm.ecd:
           final read = readWith(lender);
           return read == null ? null : [read];
-        // No square grammar yet (ADR-007 §9, phase 3): the line is read as a
-        // square call's name, or not at all (ADR-010 §9).
+        // No square grammar yet (ADR-007 §9, phase 3): the line is read by
+        // the square-call name reader, or not at all (ADR-010 §9).
         case DanceForm.square:
           final read = squareCall(
             registry: (counterparts ?? shippedCounterparts).registry,

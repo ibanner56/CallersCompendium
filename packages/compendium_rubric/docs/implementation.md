@@ -110,7 +110,9 @@ choice in the codebase:
 
 - **Facing, number and waiting-out travel with the dancer automatically.** A
   figure moves a person; it does not have to remember to carry three other
-  fields alongside the position.
+  fields alongside the position. A figure that means otherwise has to say so:
+  a diagonal `chain` leaves the waiting-out mark with the place when it trades
+  a dancer with a couple waiting out (`taxonomy.md`, `chain`).
 - **Equality is over the projection**, so facing and waiting-out state are
   excluded from success comparison *for free* — they were never in the cell
   value. This is `architecture.md` §3.5 implemented by construction rather than
@@ -362,10 +364,15 @@ the shadows' grouping a figure naming shadows can leave (a `shadowPhaseRetry` wa
 Power or a weave, faced-out ring or neighbours-home last resort (which raise no warning), or with the numbers
 as danced (no warning either), traces as refusing or mismatching where `compile` retried.
 
-- **`servedRound` is read from the state the figure *started* in.** Only
-  `slide_along_set` (and `slice`, which dances it) can tell the difference — it sets its own waiting-out state,
-  and reading the served list afterwards would retire the couples it had just
-  sent out.
+- **`servedRound` is read from the state the figure *started* in.** Only a
+  figure that changes waiting-out state itself can tell the difference.
+  `slide_along_set` (and `slice`, which dances it) is the one the rule is for:
+  it sets its own waiting-out state, and reading the served list afterwards
+  would retire the couples it had just sent out. A diagonal `chain` that
+  trades a dancer with a waiting couple changes who is marked too
+  (`taxonomy.md`, `chain`): a change-over it runs itself reads the couples
+  waiting when it began, and one a later figure runs, or finishes for a held
+  chain, reads them as the chain left them.
 - **A reaching figure that is also flagged advances twice.** Stepping out to the
   next neighbours is itself movement along the set; the flag names more.
   `slide_along_set`, `slice` and a diagonal `right_left_through` are exempt
@@ -396,7 +403,10 @@ as danced (no warning either), traces as refusing or mismatching where `compile`
 > call the public `.apply(...)` so the delegate's own preconditions run. See
 > `PassTheOcean`, which delegates to `FormShortWaves` exactly this way. A
 > delegate naming only partners can come back danced, and left, one band phase
-> over (step 5).
+> over (step 5). A delegate handed the outer figure's **distance set** must also
+> be told the distance is covered (`.apply(..., progressions: <the set's
+> distance>)`, as `PassTheOcean` does): the outer `apply` has already stepped
+> out for it, and a bare `.apply(...)` takes the distance a second time.
 
 ### 4.4 Sizing — `engine/sizing.dart` + `Dance.requiredHandsFour`
 
@@ -702,7 +712,8 @@ authority. Implementation notes:
 `io/dance_json.dart` is the single place raw maps exist. Past it, everything is
 typed.
 
-- **`_registry`** maps `move` string -> builder. **45 entries.** A move not in the
+- **`_registry`** maps `move` string -> builder. **57 entries** (the 54 figures and
+  the three containers of §15). A move not in the
   table is an error, never a skip: silently dropping a figure would change the
   dance and then compare the result against the oracle anyway.
 - **`_Params`** helpers: `enumOr` (with default), `optionalEnum` (no default),
@@ -718,13 +729,19 @@ typed.
   really in their file.
 - **`_parseFormation(raw, warnings)`** warns and falls back to `dupleImproper` on
   an unknown shape *(user-ruled)*, rather than refusing.
-- **Aliases are resolved, not reimplemented.** `compendium_core` names seven
+- **Aliases are resolved, not reimplemented.** `compendium_core` names nine
   moves as aliases of others, most with parameters pinned — `see_saw` →
   `do_si_do` `{shoulder: left}`, `swat_the_flea` → `box_the_gnat` `{hand: left}`,
   `meltdown_swing` → `swing` `{prefix: meltdown}`, `long_lines` →
-  `forward_and_back` `{formation: longLines}`, `hand_cast` → `gate` (no pins),
-  and the two v35 pull-by migration aliases. `_parseFigure` reads
+  `forward_and_back` `{formation: longLines}`, `pass_by` → `pass_through`
+  `{passType: by}`, `hand_cast` → `gate` (no pins), `balance_the_ring` →
+  `balance` (by everyone, in a ring, with no hand stated), and the two v35
+  pull-by migration aliases. `_parseFigure` reads
   `contraTaxonomy.aliases` directly rather than keeping a table of its own.
+  Eight are built as their target. `balance_the_ring` has an operation of its
+  own here: the parser builds it while the figure holds every pin, and for a
+  `balance` that holds every pin too (stated, or left at a default equal to
+  it), as core's `resolvedMoveId` routes one.
   A pin fills only a param the record leaves unstated, as
   `Taxonomy.effectiveParams` does upstream: a stated value that contradicts the
   pin is read as the target move with that value (core's `resolvedMoveId`
@@ -778,13 +795,26 @@ a "slight diagonal" note) apply only when its provenance is The Caller's Box
 opening progression, whatever its provenance (`fundamentals.md` §10.18;
 *agent's call, 2026-12-22*).
 
+An `unstructured` run splits in two there: a free-text figure is
+`CannotCheckReason.freeText`, and a Caller's Box promenade with no `where` is
+`CannotCheckReason.unsupported`, since it is a structured figure and not text
+*(agent's call; a reason of its own was rejected, since the app would word it
+the same)*.
+Both name the figure *(user-ruled 2026-12-22)*; with several free-text figures
+it is the first *(agent's call)*.
+
 - **`runCoreDance`** sorts a dance into a `DanceOutcome` before anything else
   gets a chance to. It rejects an empty dance, then rejects any dance with a
   `custom` figure *(user-ruled — a custom figure can never compile, so counting
   it as a compiler failure would be a lie)*, then rejects a Caller's Box
   promenade that imported with no `where` the same way, as `unstructured`
   *(user-ruled: a line that does not import cleanly is the import pipeline's
-  problem)*, then bridges, parses, and compiles.
+  problem)*, then defers a Caller's Box record with a "slight diagonal" note
+  (the comment at that stop in `_runDance` says whose call that is), then
+  drops a dance whose record says it does not progress, as `noProgression`
+  *(dropping it is user-ruled 2026-12-22; the outcome of its own and its
+  place after the stops before it are the agent's calls, §15)*, then bridges,
+  parses, and compiles.
   The `compile` call sits in a `try`/`catch`: a figure that throws lands in
   `crashed` rather than taking a 24,000-file sweep down with it.
 - **`dancedFigures`** is the figure list every later stage reads: the decoded
@@ -819,13 +849,21 @@ opening progression, whatever its provenance (`fundamentals.md` §10.18;
   their own under `params.figures`), plus `progression: true` on each figure
   that progresses: the source's own flags, or, when it flags none, the one the
   assumed-progression rule below places (and, on its N2 retry, the later ones
-  N3 and N4 place). The bridge *adds* one other field: a hall figure whose note
+  N3 and N4 place). The bridge *adds* other fields, these among them: a hall figure whose note
   is "backwards" (Caller's Box "go up the hall (backwards)", which the import
   keeps only as a note) gets `facing: backward`, unless it states a facing or
   is led by part of the set *(agent's call, 2026-11-24)*; and a swing whose note
   is "face up" or "finish proper" (Caller's Box "Ones swing; face up") gets
-  `endFacing: up`, unless it states one *(agent's call, 2026-11-24)*. The one figure it
-  *rewrites* is a slide after a balanced long
+  `endFacing: up`, unless it states one *(agent's call, 2026-11-24)*. A
+  `roll_away` whose `halfSashay` is false gets `guideStaysPut: true`, the
+  marker core's figure codec stores beside a stay put and a figure in memory
+  never holds: the parser reads a bare `false` as the default a build before
+  taxonomy v41 stored, so without the marker a stay-put roll away was danced
+  as a trade (`taxonomy.md`, `roll_away`; *user-ruled 2026-12-22 to carry
+  it*). Among the figures it *rewrites* are a single-file circle around the
+  major set, in a dance read before the import wrote the promenade along the
+  set itself, which the bridge records as that promenade (`taxonomy.md`,
+  `promenade`), and a slide after a balanced long
   wave: Caller's Box writes a Rory O'More as two lines, "Balance long wave"
   then "Slide right (past N)", and the import reads them as `form_long_waves`
   (balance) and `slide_along_set`. Danced from the wave, that slide is each
@@ -840,19 +878,24 @@ opening progression, whatever its provenance (`fundamentals.md` §10.18;
   wave's neighbour set is the agent's call, which on the corpus compiled four
   dances that dropping it did not and lost none)*. A slide inside a container
   is not rewritten.
-- **`DanceOutcome`** keeps eight buckets deliberately separate, because they name
-  eight different problems with eight different owners. `unstructured` is
-  upstream's (the import pipeline's); `unsupported`, `mismatch`,
-  `figureRefused` and `crashed` are ours; `empty` and `adapterFailed` are the
-  corpus's.
+- **`DanceOutcome`** keeps nine buckets deliberately separate, because the
+  ones that are problems have different owners. `compiled` is the one that
+  is not a problem. `unstructured` is upstream's (the import pipeline's);
+  `unsupported`, `mismatch`, `figureRefused` and `crashed` are ours; `empty`
+  and `adapterFailed` are the corpus's. `noProgression` is nobody's: a dance
+  whose record says it does not progress, which is dropped, not checked
+  *(dropping it is user-ruled 2026-12-22; giving it an outcome of its own is
+  the agent's call, §15)*.
 - **`CorpusReport`** makes every rate name its own denominator. A "compile rate"
   over all files and one over dances the compiler actually attempted differ by a
   factor of three, and an unlabelled percentage invites the wrong one. The
   headline rate is `inScopeRate`, whose denominator additionally drops the
   dances a deferred figure blocked (`DanceRun.blockedByDeferral`), so the
   number measures the compiler against what it is aiming at rather than against
-  its own backlog. See §15.1 for exactly what counts as deferred and why an
-  unmodelled progression tier deliberately does not.
+  its own backlog, and the dances whose records say they do not progress
+  (`DanceOutcome.noProgression`), which are not its to compile. See §15.1 for
+  exactly what counts as deferred and why an unmodelled progression tier
+  deliberately does not.
 
 > **The assumed-progression rule** *(user-ruled).* `CallersBoxAdapter` never sets
 > `Figure.progression` — the Caller's Box records do not carry it. Rather than
@@ -1165,7 +1208,7 @@ Worked most recently on `hey` (`ops/figures/hey.dart`). In order:
 | `test/io/parser_defaults_test.dart` | **every registry entry** and its defaults |
 | `test/io/core_taxonomy_alignment_test.dart` | **every move**, cross-checked against `compendium_core`'s taxonomy |
 | `test/golden/*.json` + `golden_dances_test.dart` | whole real dances, end to end |
-| `test/io/callersbox_integration_test.dart` | the `compendium_core` seam — one committed Caller's Box payload, imported and compiled |
+| `test/io/callersbox_integration_test.dart` | the `compendium_core` seam — committed Caller's Box records, imported and compiled |
 
 **Golden dances are sourced, never authored.** *(User-ruled, absolute.)* The only
 acceptable ingestion path from the legacy corpus is the CallersCompendium
@@ -1174,10 +1217,14 @@ adapter — `packages/compendium_core/lib/src/imports/callersbox_adapter.dart`.
 a custom figure can never compile, so a fixture containing one is not a test, it
 is a guaranteed failure. Never hand-translate a dance record into a fixture.
 
-**Exactly one Caller's Box payload is committed.** The corpus runs to tens of
-thousands of files and belongs nowhere near this repository, so
-`callersbox_integration_test.dart` proves the seam on a single dance and the
-same code answers to a command line for everything else:
+**Only a few Caller's Box payload files are committed** (tests also inline
+individual records). The corpus runs to
+tens of thousands of files and belongs nowhere near this repository, so
+`callersbox_integration_test.dart` proves the seam on a single dance
+(`test/io/callersbox/once_more_with_feeling.json`). The other records under
+`test/io/callersbox/` are each the verbatim record of one dance a guard test
+pins (permission `full`, nothing left as free text, never a synthetic
+record). The same code answers to a command line for everything else:
 
 ```
 fvm dart run bin/callersbox_harness.dart <file-or-directory>...
@@ -1276,7 +1323,8 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 ## 14. Environment
 
 - **Use `fvm dart`.** The toolchain is pinned by the repository's `.fvmrc`
-  (Flutter 3.47.0 / Dart 3.13 when last checked; see `architecture.md` §7).
+  (Flutter 3.50.2 / Dart 3.14.2 when last checked, 2026-12-22; see
+  `architecture.md` §7).
 - **The repository's gates are Python** (`python3 tools/preflight.py` from the
   repository root runs this package's analyzer and suite among them).
 - **This package lives inside the CallersCompendium repository** — the pub
@@ -1298,8 +1346,9 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 
 ## 15. Current state and known debt
 
-- **1,804 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
-  `analyze` clean; `format` clean** — against `compendium_core` taxonomy v40,
+- **2,332 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
+  `analyze` clean; `format` clean** — on `main` at `b768cc3e7` (2026-12-22),
+  against `compendium_core` taxonomy v41,
   with `promenade` across and single file along the set, and `shift`, built.
 - **54 figures registered**, plus the three containers (`modifier`,
   `meanwhile`, and `sequence` when nested in one; `docs/taxonomy.md`,
@@ -1356,8 +1405,9 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   beyond `where: across` and single file along the set (whole-set promenades
   and stated destinations),
   `slice` by a single dancer or with no return, and the moves
-  taxonomy v36–v40
-  added and not yet built (`trade_the_wave`, `starburst`, `hey_for_three`),
+  taxonomy v36–v41
+  added and not yet built (`trade_the_wave`, `starburst`, `hey_for_three`,
+  `grand_chain`),
   `orbit` couple-`who` (still the swap rule; `meanwhile` is now built but
   runs each part as it already runs), hall `ender` values `cozy`/`cloverleaf`/
   `threadNeedle`/`face` (and `rightHandHigh` with no `raisedBy`), hall
@@ -1382,9 +1432,16 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 - `FormLongWaves.hand` **without** `whom` currently asserts nothing falsifiable.
   Deliberate and documented in its test; revisit if a record turns up that means
   something by it.
-- **One crash is open.** *Gypsy for Chris & Sara* collides at `r0,c2` in
-  centre-line choreography and has not yet been isolated to an operation. The
-  `crashed` outcome keeps a sweep alive through it. The two former
+- **No crash is open.** The last, *Penguin Quits!* (Caller's Box #2109), a
+  Double dance, collided at `r0,c0` under the Swingline Stapler retry: not in
+  the end the Stapler uses, but in the progression of the stapled line that
+  `compile` worked out first and discarded. The stapled line is no longer
+  handed to the progression criterion (2026-12-22; `status.md`, "Known
+  crashes"). The `crashed` outcome still keeps a sweep alive through a
+  crash. *Gypsy for
+  Chris & Sara* (#9779), which this bullet used to name, no longer collides: its
+  `form_a_long_wave` now steps in only the dancers of active hands fours
+  (`status.md`). The two former
   `give_and_take` crashes, *The Digital Divide* and *Road to Rochester*, put
   both takers of a hands four on one side of the set; `give_and_take` now
   refuses that with an `OpError` instead of colliding. *(User-ruled
@@ -1452,17 +1509,49 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   counts them, and since an unmodelled formation is read as Duple Improper with
   an `unrecognizedFormation` warning, some triple minors and Sicilian circles
   compile.
+- **A dance that does not progress is dropped, not checked** *(user-ruled
+  2026-12-22: "just drop a dance that doesn't progress")*. Caller's Box gives
+  such a dance's progression as `None`. The harness leaves it out of the
+  scope *(user-ruled 2026-12-22: of the options put to the maintainer,
+  "Change the harness so they are out of scope")*. The rest is the agent's
+  call:
+  - It has an outcome of its own, `noProgression`, which is not a deferral.
+    The alternative was a flag on an `unsupported` run, which the failure
+    report would have listed among the deferrals.
+  - A record stopped before it is parsed keeps the outcome it had: one with
+    no figures or with a figure left as free text, and a Caller's Box record
+    with a promenade the import could not place or on a slight diagonal. Any
+    other record that says it does not progress is counted as
+    `noProgression`, before it is parsed, which is where it used to be
+    refused. That includes a record naming a move this compiler
+    defers, since building the move would not bring the dance into scope.
+    The alternative, counting it ahead of the slight-diagonal deferral,
+    would have changed what the app says of a stored Caller's Box dance
+    with both.
+  - The app's answer is unchanged: it still says it cannot check such a
+    dance. The maintainer was asked whether such a dance is checked and
+    whether the harness counts it, not what the app tells a caller.
+
+  The measurement on `main` at `b768cc3e7` predates this and counts the 86
+  such records in scope (`status.md`, "What the scope leaves in, and the
+  maintainer's exclusions").
 
 ### 15.1 What the corpus says
 
 Measured over the full 24,107-file Caller's Box mirror (not in this repository;
 see §12) at commit `9fcef5b`. This subsection preserves the evidence and
-attribution from that measurement; [`status.md`](status.md) holds the current
-post-taxonomy-v35 snapshot.
+attribution from that measurement, and its counts are that commit's, not
+today's. [`status.md`](status.md) holds the current snapshot: on `main` at
+`b768cc3e7` (2026-12-22, taxonomy v41) 5,425 of 6,459 in-scope dances
+compile (84.0%), 1,177 are deferred, 3,863 arrive with a figure left as
+free text or a promenade the import could not place, and `swing` raising
+`whoMismatch` is still the largest in-scope gap, at 310 dances.
 
 - **Fewer than half the files are dances.** 9,017 are empty and 3,591 contain a
   bare `NaN`, which is the Caller's Box API's answer for a dance it will not
-  serve. That leaves **11,499 real dances**.
+  serve. That leaves **11,499 real dances**. *(In the mirror as measured on
+  2026-12-22 those 3,591 files hold the text `NOT_FOUND`; whether the mirror
+  or the description changed was not established.)*
 - **Most are lost upstream, not here.** 6,490 — **56%** of the real dances —
   arrive with at least one figure left as free text, so the compiler never sees
   them. Raising the ceiling on this project is upstream recognition work far
@@ -1508,6 +1597,11 @@ post-taxonomy-v35 snapshot.
 - **`rory_o_more` appears in none of the 24,107 dances**, which is not credible
   for a figure this common — the likely explanation is that core's adapter does
   not recognise its wording. Worth confirming; it would be an upstream finding.
+  *(No longer so: the import names the figure, and on `main` at `b768cc3e7`
+  234 records do, of which 183 reach the compiler and 158 compile.
+  Separately, since 2026-11-24 the bridge reads a balanced long wave and a
+  slide as a Rory O'More in records that do not name it. Why this sweep
+  found none is not recorded.)*
 - **Refusals, measured fresh at the current head**: `whoMismatch` 894,
   `unsupportedParam` 332, `unresolvableDancerSet` 23, `notAdjacent` 9. The
   single largest genuine gap in the compiler is **`swing` raising

@@ -265,6 +265,13 @@ void main() {
       const CannotCheckYet(CannotCheckReason.freeText): [
         _l10n.danceCheckFreeTextBody,
       ],
+      const CannotCheckYet(CannotCheckReason.freeText, figure: 1): [
+        _l10n.danceCheckFreeTextFigureBody,
+        'figure 2 words',
+      ],
+      const CannotCheckYet(CannotCheckReason.freeText, figure: 9): [
+        _l10n.danceCheckFreeTextBody,
+      ],
       const CannotCheckYet(CannotCheckReason.noFigures): [
         _l10n.danceCheckNoFiguresBody,
       ],

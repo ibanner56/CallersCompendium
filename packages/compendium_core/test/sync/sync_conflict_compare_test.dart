@@ -356,6 +356,87 @@ void main() {
       expect(combined.overLimit, isTrue);
     });
 
+    Map<String, Object?> snippetsWith(Map<String, List<String>> conflicts) => {
+      'version': kFigureSnippetSignatureVersion,
+      'snippets': {'swing(who=partner)': 'Swing'},
+      'conflicts': conflicts,
+    };
+
+    test('reports a combination that would keep only some of the versions of '
+        'one snippet', () {
+      const signature = 'swing(who=partner)';
+      final mine = [
+        for (var i = 0; i < kMaxSnippetConflictValues; i++) 'version $i',
+      ];
+
+      // Exactly at the limit, with every version shared, nothing is lost.
+      final full = combineSyncCollection(
+        'walkthrough_snippets',
+        snippetsWith({signature: mine}),
+        snippetsWith({signature: mine.reversed.toList()}),
+      )!;
+      expect(full.losesSnippetVersions, isFalse);
+      expect(full.overLimit, isFalse);
+      expect(
+        ((full.value! as Map)['conflicts'] as Map)[signature],
+        [...mine]..sort(),
+      );
+
+      final over = combineSyncCollection(
+        'walkthrough_snippets',
+        snippetsWith({signature: mine}),
+        snippetsWith({
+          signature: ['another version'],
+        }),
+      )!;
+      expect(over.count, 1, reason: 'the snippet count is not the limit hit');
+      expect(over.losesSnippetVersions, isTrue);
+      expect(over.overLimit, isFalse, reason: 'a warning, not a refusal');
+    });
+
+    test('reports a combination that would keep the versions of only some '
+        'snippets', () {
+      final over = combineSyncCollection(
+        'walkthrough_snippets',
+        snippetsWith({
+          for (var i = 0; i < kMaxSnippetLibraryEntries; i++) 'mine$i': ['A'],
+        }),
+        snippetsWith({
+          'theirs': ['B'],
+        }),
+      )!;
+      expect(over.losesSnippetVersions, isTrue);
+      expect(over.overLimit, isFalse, reason: 'a warning, not a refusal');
+    });
+
+    test('reports versions one library already loses as it is read, when two '
+        'old signatures become one', () {
+      List<String> versions(String from) => [
+        for (var i = 0; i < 20; i++) '$from version $i',
+      ];
+      // Each old signature is within the limit; both migrate to `pull_by`.
+      final old = {
+        'version': kFigureSnippetSignatureVersion - 1,
+        'snippets': <String, Object?>{},
+        'conflicts': {
+          'pull_by_dancers(where=along,who=neighbor)': versions('a'),
+          'pull_by_direction(where=along,who=neighbor)': versions('b'),
+        },
+      };
+      final keys = {
+        for (final key in (old['conflicts']! as Map).keys)
+          migrateFigureSnippetSignature(key as String),
+      };
+      expect(keys, hasLength(1), reason: 'the premise: they become one');
+
+      final over = combineSyncCollection(
+        'walkthrough_snippets',
+        snippetsWith(const {}),
+        old,
+      )!;
+      expect(over.losesSnippetVersions, isTrue);
+    });
+
     test('themes have no limit', () {
       expect(syncCollectionLimit('custom_themes'), isNull);
     });

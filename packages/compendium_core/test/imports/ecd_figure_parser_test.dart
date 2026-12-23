@@ -1034,6 +1034,29 @@ void main() {
     });
   });
 
+  // Sharp siding as the swirly style is the maintainer's ruling of
+  // 22 December 2026; Playford siding as the straight one is the
+  // implementer's call (ADR-006 §9.7). `sharp siding` is read as a phrase, and
+  // `sharp` apart from it as a style word: the two must agree.
+  test('Sharp siding is swirly and Playford siding is straight', () {
+    for (final (line, style) in [
+      ('partners sharp siding', 'swirly'),
+      ('partners swirly siding', 'swirly'),
+      ('partners playford siding', 'straight'),
+      ('partners straight siding', 'straight'),
+      ('partners mirror sharp siding', 'swirly'),
+      ('partners mirror playford siding', 'straight'),
+      ('partners sharp side', 'swirly'),
+      ('partners playford side', 'straight'),
+      ('partners sharp mirror siding', 'swirly'),
+      ('partners playford mirror siding', 'straight'),
+    ]) {
+      final f = _one(line);
+      expect(f.move, 'ecd_siding', reason: line);
+      expect(f.params['style'], style, reason: line);
+    }
+  });
+
   test('a bracketed aside is kept as a note', () {
     final f = _one('Neighbor (on the side) back-to-back');
     expect(f.move, 'ecd_back_to_back');
@@ -2878,6 +2901,212 @@ void main() {
       });
     });
 
+    group('the end and middle dancers by role (ECD v3)', () {
+      test('in the role words it reads', () {
+        reads('End men cross', 'ecd_cross', {
+          'who': ['endRole1s'],
+        });
+        reads('Middle ladies cross', 'ecd_cross', {
+          'who': ['middleRole2s'],
+        });
+        reads('End leads cross', 'ecd_cross', {
+          'who': ['endRole1s'],
+        });
+        reads('Middle man cross', 'ecd_cross', {
+          'who': ['middleRole1s'],
+        });
+        reads('Set to the end ladies', 'ecd_set', {'whom': 'endRole2s'});
+        reads('Set to the middle men', 'ecd_set', {'whom': 'middleRole1s'});
+      });
+
+      test('an end or middle carries over `and` to a bare role word', () {
+        reads('End men and ladies cross', 'ecd_cross', {
+          'who': ['endRole1s', 'endRole2s'],
+        });
+        reads('Middle man and end ladies set', 'ecd_set', {
+          'who': ['middleRole1s', 'endRole2s'],
+        });
+        reads('End ladies, middle men and ladies cross', 'ecd_cross', {
+          'who': ['endRole2s', 'middleRole1s', 'middleRole2s'],
+        });
+        reads('Middle men and the ladies set', 'ecd_set', {
+          'who': ['middleRole1s', 'role2s'],
+        });
+      });
+
+      test('the ends and the middles are read as before', () {
+        reads('Ends lead out', 'ecd_lead', {
+          'who': ['ends'],
+          'where': 'out',
+        });
+        reads('Middle couples cross', 'ecd_cross', {
+          'who': ['middles'],
+        });
+      });
+
+      test('after another step, `end` before a role may be the verb', () {
+        // "End men" may be how the turn finishes, so the men are not read as
+        // whom it is danced with. "Middle" is no verb.
+        staysCustom('Two hand turn, end men');
+        staysCustom('Two hand turn 1 1/4 end men');
+        for (final line in [
+          'Two hand turn, end men facing out',
+          'Two hand turn. End men facing out',
+          'Two hand turn end men',
+          'Right hand turn end ladies facing out',
+          'Two hand turn 1 1/2 end men face partner',
+          'Partners two hand turn, end ladies back to back',
+          'Two hand turn, end men, circle left',
+          'Two hand turn once around end ladies facing in',
+          'Two hand turn halfway round end men',
+          'Pass through end men facing out',
+          'Partners gate. End men',
+          'Gate end men face out',
+          'Partners roll away. End men',
+          'Ones lead through. End men',
+        ]) {
+          staysCustom(line);
+        }
+        // "To end" is the verb, and the turn is read as it was before.
+        for (final where in [
+          'in second place',
+          'second place',
+          'middle place',
+        ]) {
+          final turn = read('Two hand turn to end ladies $where');
+          expect(turn.move, 'ecd_two_hand_turn', reason: where);
+          expect('${turn.params}', isNot(contains('endRole2s')));
+        }
+        // After "with" it can only be dancers.
+        reads('Two hand turn with end men', 'ecd_two_hand_turn', {
+          'who': ['endRole1s'],
+        });
+        reads('Set to end men', 'ecd_set', {'whom': 'endRole1s'});
+        expect(
+          read('Partners set and end men right hand turn').move,
+          sequenceMove,
+        );
+      });
+
+      test(
+        '"middle leads" is the dancers only where it cannot be the verb',
+        () {
+          for (final (line, param, who) in [
+            ('Middle leads cross', 'who', ['middleRole1s']),
+            ('End follows cross', 'who', ['endRole2s']),
+            (
+              'The middle leads and follows cross',
+              'who',
+              ['middleRole1s', 'middleRole2s'],
+            ),
+            ('Set to the middle leads', 'whom', 'middleRole1s'),
+          ]) {
+            expect(parseEcdFigureLine(line)?.params[param], who, reason: line);
+          }
+          // Read as dancers, the lead itself would be lost.
+          for (final line in [
+            'Middle leads, cast off',
+            'The middle leads, cast off',
+            'Middle leads, turn single',
+            'End follows, turn single',
+            'Ones cross and middle leads, cast off',
+          ]) {
+            expect(parseEcdFigureLine(line)?.isCustom, isTrue, reason: line);
+          }
+        },
+      );
+
+      test('they read back wherever the head dancers do', () {
+        // The display of every movement that names dancers, with the head
+        // dancers and then with the end or middle ones in their place.
+        final renderer = FigureRenderer(ecdTaxonomy);
+        final circle = Figure(move: 'ecd_circle');
+        // Alone, and as the second of two steps, one after another or at once.
+        final settings = <Figure Function(Figure)>[
+          (f) => f,
+          (f) => Figure.sequence(figures: [circle, f], beats: 16),
+          (f) => Figure.meanwhile(figures: [circle, f], beats: 16),
+        ];
+        String? readBack(
+          String move,
+          String param,
+          String token,
+          Figure Function(Figure) setting, [
+          Map<String, Object?> extra = const {},
+        ]) {
+          final list =
+              ecdTaxonomy.moves[move]!.params[param]!.kind ==
+              ParamKind.dancerList;
+          final text = renderer.render(
+            setting(
+              testFigure(
+                move: move,
+                params: {
+                  ...extra,
+                  param: list ? [token] : token,
+                },
+              ),
+            ),
+            Dialect.larksRobins,
+          );
+          final back = read(text);
+          if (back.isCustom) return null;
+          return encodeFigures([back]);
+        }
+
+        const dancerKinds = {
+          ParamKind.dancerSet,
+          ParamKind.dancerPair,
+          ParamKind.dancerList,
+        };
+        final compared = [0, 0, 0];
+        var varied = 0;
+        for (final MapEntry(key: move, value: def)
+            in ecdTaxonomy.moves.entries) {
+          for (final param in def.params.keys) {
+            final spec = def.params[param]!;
+            if (!(spec.choices?.contains('headRole1s') ?? false)) continue;
+            // And with each choice of every other parameter, such as a way
+            // (`lead up through end larks`).
+            for (final MapEntry(key: other, value: otherSpec)
+                in def.params.entries) {
+              if (other == param || dancerKinds.contains(otherSpec.kind)) {
+                continue;
+              }
+              for (final choice in otherSpec.choices ?? const <String>[]) {
+                final extra = {other: choice};
+                expect(
+                  readBack(move, param, 'endRole1s', settings.first, extra),
+                  readBack(
+                    move,
+                    param,
+                    'headRole1s',
+                    settings.first,
+                    extra,
+                  )?.replaceAll('headRole1s', 'endRole1s'),
+                  reason: '$move.$param $extra',
+                );
+                varied++;
+              }
+            }
+            for (final (n, setting) in settings.indexed) {
+              final head = readBack(move, param, 'headRole1s', setting);
+              for (final place in const ['end', 'middle']) {
+                expect(
+                  readBack(move, param, '${place}Role1s', setting),
+                  head?.replaceAll('headRole1s', '${place}Role1s'),
+                  reason: '$move.$param $place, setting $n',
+                );
+              }
+              if (head != null && head.contains('headRole1s')) compared[n]++;
+            }
+          }
+        }
+        expect(compared, everyElement(greaterThan(40)));
+        expect(varied, greaterThan(500));
+      });
+    });
+
     group('leads and follows, where a dancer is', () {
       // The scrub leaves "leads" and "follows" as written, since they are
       // also the verbs; the dancer table reads the plural role words.
@@ -2908,6 +3137,140 @@ void main() {
       test('a singular `lead` or `follow` is still the verb', () {
         // Where a dancer could start the line, `lead` is the movement.
         reads('Lead down the middle', 'ecd_lead', {'where': 'down'});
+      });
+    });
+
+    group('An amount of a turn written with `&`', () {
+      // The Caller's Box writes how far a turn goes as `1 & 1/2`: `Ones arm
+      // right 1 & 1/2` (dance 11218), `Ones arm right 1 & 1/4` (dance
+      // 11850).
+      test('`1 & 1/2`, `1 & 1/4` and `1 & 3/4` read as `1 1/2` does', () {
+        // Control: the words the grammar read before.
+        reads('Ones arm right 1 1/2', 'ecd_arm_turn', {
+          'who': ['ones'],
+          'hand': 'right',
+          'travel': 1.5,
+        });
+        // `&`, `+` and `and` are one word to the reader, spaced or not.
+        for (final (words, amount) in [
+          ('1 & 1/2', 1.5),
+          ('1 and 1/2', 1.5),
+          ('1&1/2', 1.5),
+          ('1 + 1/2', 1.5),
+          ('1 & 1/4', 1.25),
+          ('1 and 1/4', 1.25),
+          ('1 & 3/4', 1.75),
+          ('1 and 3/4', 1.75),
+        ]) {
+          reads('Ones arm right $words', 'ecd_arm_turn', {
+            'who': ['ones'],
+            'hand': 'right',
+            'travel': amount,
+          });
+        }
+        // Every movement that takes an amount reads it as it reads `1 1/2`.
+        for (final movement in [
+          'Partners two-hand turn',
+          'Partners back to back',
+          'Ones gypsy',
+          'Ones right hand turn',
+        ]) {
+          final amp = read('$movement 1 & 1/2');
+          expect(amp.isCustom, isFalse, reason: movement);
+          expect(amp.params['travel'], 1.5, reason: movement);
+          expect(amp.params, read('$movement 1 1/2').params, reason: movement);
+        }
+        // With no ring known a circle keeps the amount as its note, as it
+        // keeps `1 1/2`.
+        final ringless = read('circle left 1 & 1/2', ring: null);
+        expect(ringless.move, 'ecd_circle');
+        expect(ringless.note, '1 and 1/2');
+        expect(read('circle left 1 1/2', ring: null).note, '1 1/2');
+      });
+
+      test('the `and` after such an amount still starts another step', () {
+        readsSteps('Ones arm right 1 & 1/2 and twos arm left 1 & 1/4', [
+          (
+            'ecd_arm_turn',
+            {
+              'who': ['ones'],
+              'hand': 'right',
+              'travel': 1.5,
+            },
+          ),
+          (
+            'ecd_arm_turn',
+            {
+              'who': ['twos'],
+              'hand': 'left',
+              'travel': 1.25,
+            },
+          ),
+        ]);
+      });
+
+      test('an amount the reader has no words for stays unread, and no word '
+          'is dropped', () {
+        // Control: the worded amounts with `&` read before and still do.
+        reads('Ones arm right once & a half', 'ecd_arm_turn', {
+          'who': ['ones'],
+          'hand': 'right',
+          'travel': 1.5,
+        });
+        for (final line in [
+          'Ones arm right 2 & 1/2',
+          'Ones arm right 1 & 1/3',
+          'Ones arm right 1 & 1',
+          'Ones arm right 1 &',
+          // The amount before the movement.
+          'Men 1 & 1/2 arm right',
+          // A movement that takes no amount.
+          'Ones cast down 1 & 1/2',
+        ]) {
+          staysCustom(line);
+        }
+      });
+
+      test('a `1 and 1/2` that is the end of one step and the start of the '
+          'next reads as it did', () {
+        // The 1 is the couple led through or faced, and `1/2 figure eight`
+        // the next step: no amount is taken across the `and`.
+        readsSteps('Twos lead up through couple 1 and 1/2 figure eight down', [
+          (
+            'ecd_lead',
+            {
+              'who': ['twos'],
+              'where': 'up',
+              'whom': 'ones',
+            },
+          ),
+          (
+            'ecd_figure_eight',
+            {
+              'who': ['twos'],
+              'where': 'down',
+              'fraction': 'half',
+            },
+          ),
+        ]);
+        readsSteps('Ones face couple 1 and 1/2 figure eight up', [
+          (
+            'ecd_face',
+            {
+              'who': ['ones'],
+              'endFacing': 'facingDancer',
+              'endFacingWhom': 'ones',
+            },
+          ),
+          (
+            'ecd_figure_eight',
+            {
+              'who': ['ones'],
+              'where': 'up',
+              'fraction': 'half',
+            },
+          ),
+        ]);
       });
     });
 

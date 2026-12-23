@@ -17,7 +17,8 @@ code to take part.
 Anyone can download Caller's Compendium, and callers are using it for real gigs
 today. The beta program is how we make sure new versions hold up everywhere
 callers work — at a noisy hall, on a tablet propped on a music stand, the night
-before a gig — before they become stable releases. It also helps prepare the app
+before a gig — before they become stable releases. It carries on after 1.0: each
+new minor version, such as 1.1, has a beta first. It also helps prepare the app
 for wider store availability.
 
 Taking part doesn't mean extra work. You call dances the way you already do,
@@ -47,9 +48,11 @@ Every part of the app is ready for you to rely on, including:
 
 ## What to expect
 
-- **Some platforms are still on test channels.** iPhone and iPad builds come
-  through **TestFlight open beta** — join with a public link, no invitation
-  needed — and Android is in a **Google Play closed test** alongside the direct
+- **Betas reach phones and tablets through test channels.** iPhone and iPad betas
+  come through the **TestFlight open beta** — join with a public link, no
+  invitation needed — while the released version is on the
+  [App Store](https://apps.apple.com/app/callers-compendium/id6792240018).
+  Android is in a **Google Play closed test** alongside the direct
   `.apk` download. [How to install](#how-to-install) covers each platform.
 - **You may find bugs.** Finding them is what the beta is for — when you do,
   please tell us (see [How to give feedback](#how-to-give-feedback)).
@@ -110,7 +113,7 @@ both open like any other app.
   like any Play app and helps prepare the app for wider release on Google Play,
   or install the signed **`.apk`** directly. The two are signed with different
   keys, so [pick one route and stay with it](../user/installation.md#install-on-android).
-- **iPhone and iPad:** builds are delivered through **TestFlight**, and it's an
+- **iPhone and iPad:** betas are delivered through **TestFlight**, and it's an
   **open beta** — join straight from the public link, no invitation needed:
   <https://testflight.apple.com/join/REgW311w>. See
   [How to join](#how-to-join).

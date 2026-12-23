@@ -104,7 +104,8 @@ final class CannotCheckYet extends Verification {
   final CannotCheckReason reason;
 
   /// The top-level figure the reason is about, when Rubric names one: the
-  /// figure with a deferred move or parameter, or the one it cannot read.
+  /// figure with a deferred move or parameter, the one it cannot read, or the
+  /// first free-text one.
   final int? figure;
 
   @override
@@ -133,7 +134,9 @@ enum CannotCheckReason {
   deferred,
 
   /// Something else Rubric does not read: a form it does not model, a
-  /// progression tier it does not support.
+  /// progression tier it does not support, a Caller's Box promenade whose path
+  /// the import could not name (around the major set, say). Also a dance
+  /// whose record says it does not progress, which Rubric does not check.
   unsupported,
 
   /// The figures could not be read at all.
@@ -242,8 +245,22 @@ Verification verificationOf(
           : CannotCheckReason.unsupported,
       figure: line(run.stoppedAt),
     ),
-    DanceOutcome.unstructured => const CannotCheckYet(
-      CannotCheckReason.freeText,
+    // A stored dance that says it does not progress gets the answer it got
+    // when its progression was refused as one this compiler does not read
+    // (agent's call): the maintainer was asked whether such a dance is
+    // checked and whether the harness counts it, not what the app tells a
+    // caller.
+    DanceOutcome.noProgression => const CannotCheckYet(
+      CannotCheckReason.unsupported,
+    ),
+    // The corpus counts a promenade the import could not name with the
+    // free-text dances, but it is a structured figure, so calling it free
+    // text would send the reader looking for a line that isn't there.
+    DanceOutcome.unstructured => CannotCheckYet(
+      run.customFigures > 0
+          ? CannotCheckReason.freeText
+          : CannotCheckReason.unsupported,
+      figure: line(run.stoppedAt),
     ),
     DanceOutcome.empty => const CannotCheckYet(CannotCheckReason.noFigures),
     DanceOutcome.adapterFailed => const CannotCheckYet(

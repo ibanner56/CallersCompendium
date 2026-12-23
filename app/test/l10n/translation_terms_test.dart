@@ -56,6 +56,8 @@ void main() {
       // The calling history is the "Calling-Verlauf"; an "Anruf" is a phone
       // call, and an "Anrufverlauf" a phone's call log.
       RegExp(r'[Aa]nruf'): 'Calling-Verlauf / gecallt',
+      // The gender-neutral word, by the maintainer's choice.
+      RegExp(r'[Tt]änzer'): 'Tanzende',
     },
     'nl': {
       RegExp(r'\b[Uu]w?\b'): 'je / jouw',
@@ -75,11 +77,26 @@ void main() {
       RegExp(r'\bgecald\b'): 'gecalld',
       RegExp(r'niet-herkend figuur'): 'niet-herkende figuur',
     },
-    'da': {RegExp(r'Kaldsnotes'): 'Callingnoter'},
+    'da': {
+      RegExp(r'Kaldsnotes'): 'Callingnoter',
+      // Their English can say "count", which the beat rule below misses.
+      RegExp(r'[Ss]lagantal'): 'antal taktslag',
+      RegExp(r'[Ss]tandardslag'): 'Standardtaktslag',
+    },
     'fr': {
       // One apostrophe: the typographic one most strings already used.
       RegExp(r"[A-Za-zÀ-ÿ]'[A-Za-zÀ-ÿ]"): '’',
-      RegExp(r'liste de sets'): 'liste de danses',
+      RegExp(r'[Ll]istes? de sets'): 'liste(s) de danses',
+      // A product name keeps the straight apostrophe it is registered with.
+      RegExp(r'Caller’s'): "Caller's",
+      // French spacing is a no-break space (U+00A0) before ; : ? ! and
+      // inside « »: an ordinary space lets the mark wrap onto its own line,
+      // and no bundled font has a glyph for the narrow one (U+202F).
+      RegExp(r'\u202f'): 'U+00A0, which the bundled fonts can draw',
+      RegExp(r' [;:?!»]'): 'U+00A0 before ; : ? ! »',
+      RegExp(r'« '): 'U+00A0 after «',
+      RegExp(r'\b[Tt]ouchez\b'): 'Appuyez (sur)',
+      RegExp(r'\(optionnel'): '(facultatif)',
       // A path into this app's Settings names the tab and section as the
       // app shows them: Paramètres (navSettings, settingsTitle) and
       // Diagnostic (settingsDiagnosticsTitle). The keys in
@@ -146,6 +163,15 @@ void main() {
     'da': [
       _Term(slot, RegExp(r'[Pp]lads(?!holder)'), 'slot', keys: notWordingSlot),
       _Term(RegExp(r'\b[Tt]ypes?\b'), RegExp(r'Danseform'), 'type'),
+      // The maintainer's word for beat is "taktslag" (2026-10-30, H-2). The
+      // two keys left out are written to and read back from a dances CSV, so
+      // a new word there would stop older Danish exports importing whole.
+      _Term(
+        RegExp(r'\b[Bb]eats?\b'),
+        RegExp(r'\b[Ss]lag(?!s)'),
+        'taktslag',
+        keys: RegExp(r'^(?!(exportBeatsLabel|csvColumnBeatsPerBar)$)'),
+      ),
       // Danish callers write "at calle" (caller, callede, callet) and
       // "calling". The two keys left out use "call" for naming a thing,
       // which is kalde.
@@ -167,6 +193,16 @@ void main() {
         RegExp(r'Custom Figures'),
         RegExp(r'vos figures'),
         'figures personnalisées',
+      ),
+      // "Supprimer" is for destroying data: wiping the sync store, and the
+      // line for an event rule that was deleted.
+      _Term(
+        RegExp(r'^Removed?\b'),
+        RegExp(r'^Supprim|supprimé'),
+        'Retirer',
+        keys: RegExp(
+          r'^(?!(settingsSyncWipeSubtitle|programTemplateRuleRemoved)$)',
+        ),
       ),
     ],
     'nl': [
@@ -227,6 +263,7 @@ void main() {
       '{actual} Beats',
       'Timer beim Perform eines einzelnen Tanzes anzeigen',
       'Mehrfach genutzte Veranstaltungsorte im Anrufverlauf',
+      'Tänzerniveau',
     ],
     'nl': [
       'Auteurs die u bij een dans vermeldt',
@@ -240,7 +277,7 @@ void main() {
       'als hij wordt gecald',
       '1 niet-herkend figuur nu gelezen',
     ],
-    'da': ['Kaldsnotes'],
+    'da': ['Kaldsnotes', 'Slagantallet', 'Standardslag'],
     'fr': [
       "s'ajoutent",
       'Partager la liste de sets',
@@ -248,6 +285,14 @@ void main() {
       'Vos figures par défaut dans les Réglages',
       '(Paramètres ▸ Diagnostics)',
       'Réglages\u00a0▸ Général',
+      'Créez des listes de sets',
+      'Bienvenue dans Caller’s Compendium',
+      'Format\u202f: {format}',
+      'Format : {format}',
+      '« Annuler »',
+      '«\u00a0Annuler »',
+      'Touchez un nom',
+      'Note (optionnelle)',
     ],
     'ja': ['休憩を挿入'],
   };
@@ -259,8 +304,13 @@ void main() {
       'Neues eigenes Feld',
       'Tanzart',
     ],
-    'da': ['Pladser', 'Danseform', 'Aldrig kaldt'],
-    'fr': ['Emplacements', '1 étiquette', 'Copier dans vos figures'],
+    'da': ['Pladser', 'Danseform', 'Aldrig kaldt', '{beats} slag'],
+    'fr': [
+      'Emplacements',
+      '1 étiquette',
+      'Copier dans vos figures',
+      'Supprimer le tag',
+    ],
     'nl': [
       'Plekken',
       '{beats} beats te veel',

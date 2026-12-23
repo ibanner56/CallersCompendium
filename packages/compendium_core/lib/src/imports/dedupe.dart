@@ -77,7 +77,7 @@ List<Object?> choreographyFingerprint(Map<String, Object?> body) => [
 Object? _figuresAsStored(Map<String, Object?> body) =>
     danceFiguresJsonAsStored(body);
 
-/// [formation] without `improper`.
+/// [formation] without `improper` or `fields`.
 ///
 /// Fresh-attach dedupe (sync-spec §6.10) wants every build to compute the
 /// same fingerprint for the same record, and a build older than schema v42
@@ -85,11 +85,14 @@ Object? _figuresAsStored(Map<String, Object?> body) =>
 /// it is left out here, as `meter` and `musicalKey` are left out of
 /// [_choreographyFields], and a merge takes them from the latest copy that
 /// can speak for them (`sync_merge.dart`, sync-spec §6.7). Two copies that
-/// differ only in them are one dance.
+/// differ only in them are one dance. An English formation's `fields`
+/// (ADR-009, schema v44) are left out for the same reason, since 1.0.0 does
+/// not see them.
 Object? _formationFingerprint(Object? formation) => formation is Map
     ? {
         for (final entry in formation.entries)
-          if (entry.key != 'improper') entry.key: entry.value,
+          if (entry.key != 'improper' && entry.key != 'fields')
+            entry.key: entry.value,
       }
     : formation;
 

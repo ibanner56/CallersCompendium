@@ -305,9 +305,9 @@
       }
     }
   },
-  "migrationBelowFloorBodyIos": "Your data is still on this device. Don't delete the app: that deletes your data. In TestFlight, open Caller's Compendium and look under Previous Builds for version {bridgeVersion}. If it's listed, install it, open the app once to let it update your data, then install the newest build again. If it isn't listed, choose Share a copy of your data and update it on a computer instead: see How to update it on a computer.\n\nIf you prefer to start fresh, use the options below — your current data will be lost.",
+  "migrationBelowFloorBodyIos": "Your data is still on this device, but this version can't update it here. Don't delete the app: that deletes your data. To keep your data, choose Share a copy of your data and save the file outside the app, for example on a computer or a cloud drive. A computer with version {bridgeVersion} can update it, and this app can then restore it: see How to update it on a computer.\n\nIf you use the TestFlight beta, you may not need a computer. In TestFlight, open Caller's Compendium and look under Previous Builds for version {bridgeVersion}. If it's listed, install it, open the app once to let it update your data, then install the newest build again.\n\nIf you prefer to start fresh, use the options below — your current data will be lost.",
   "@migrationBelowFloorBodyIos": {
-    "description": "Body of the below-floor recovery screen on iPhone and iPad, in place of migrationBelowFloorBody. The iOS app comes only from TestFlight, whose 'Previous Builds' list (use TestFlight's own label in your language) may still offer the older release that can update the data. 'Share a copy of your data' is the label of the button below it (migrationBelowFloorShareCopy) and 'How to update it on a computer' the label of the link below that (migrationBelowFloorComputerGuide). {bridgeVersion} is that release's version number as TestFlight shows it.",
+    "description": "Body of the below-floor recovery screen on iPhone and iPad, in place of migrationBelowFloorBody. It gives the route that works for every copy first: sharing a copy and updating it on a computer. The App Store offers no earlier version, so the second paragraph is only for callers using the TestFlight beta, whose 'Previous Builds' list (use TestFlight's own label in your language) may still offer the older release that can update the data. 'Share a copy of your data' is the label of the button below it (migrationBelowFloorShareCopy) and 'How to update it on a computer' the label of the link below that (migrationBelowFloorComputerGuide). {bridgeVersion} is that release's version number as TestFlight shows it.",
     "placeholders": {
       "bridgeVersion": {
         "type": "String",
@@ -1677,6 +1677,10 @@
       }
     }
   },
+  "syncConflictCombineSnippetVersions": "Some older wordings of your snippets will be lost: together there are more than the app can keep.",
+  "@syncConflictCombineSnippetVersions": {
+    "description": "Warning under Combine both for walkthrough snippets, on its own line after syncConflictCombineSummary. The option can still be chosen. Every snippet is kept, but the app also keeps older wordings of a snippet's text, and the two devices' older wordings together are more than it keeps, so some are lost. No numbers, since the limit is not the number of snippets."
+  },
   "syncConflictCombinePickEach": "Both devices changed these. For each, choose which to keep:",
   "@syncConflictCombinePickEach": {
     "description": "Shown under Combine both when some entries exist on both devices with different contents; the user picks a version of each before saving."
@@ -1685,9 +1689,13 @@
   "@syncConflictCombineUnavailable": {
     "description": "Shown when Combine both was chosen for something that cannot be combined."
   },
-  "syncConflictCombineOverLimitError": "Together these would be more than this list can hold, so nothing was changed.",
+  "syncConflictCombineOverLimitError": "Together these would be more than the app can keep, so nothing was changed.",
   "@syncConflictCombineOverLimitError": {
-    "description": "Shown when saving a combination failed because it would exceed the list's limit."
+    "description": "Shown when saving a combination failed because the app could not keep all of it: too many entries in the list."
+  },
+  "syncConflictCombineSnippetsChanged": "Your snippets changed while you were choosing, so nothing was saved. Check the warning, then choose again.",
+  "@syncConflictCombineSnippetsChanged": {
+    "description": "Shown when saving a Combine both of walkthrough snippets was refused: when it was picked no older wordings would be lost, but the snippets have changed since and now some would. The option now shows the warning syncConflictCombineSnippetVersions, and the user has to pick it again."
   },
   "syncConflictSaved": "Your choices are saved.",
   "@syncConflictSaved": {
@@ -7821,7 +7829,15 @@
   },
   "danceProvenanceSourceManual": "manual entry",
   "@danceProvenanceSourceManual": {
-    "description": "Provenance source label for a manually entered dance."
+    "description": "Provenance source label for a manually entered dance, after 'via' (danceProvenanceVia). danceProvenanceFromManual follows 'From'."
+  },
+  "danceProvenanceFromManual": "manual entry",
+  "@danceProvenanceFromManual": {
+    "description": "Source of a manually entered dance after 'From' (importReviewMetadataSource). Separate from danceProvenanceSourceManual, which follows 'via', because some languages need another case."
+  },
+  "danceProvenanceViaPublishedCollection": "a published collection",
+  "@danceProvenanceViaPublishedCollection": {
+    "description": "Source of a dance imported from a published collection, after 'via' (danceProvenanceVia). Separate from importSourceLabelPublishedCollection, which follows 'from', because some languages need another case."
   },
   "danceProvenanceSourceJson": "JSON import",
   "@danceProvenanceSourceJson": {
@@ -8561,9 +8577,13 @@
       }
     }
   },
+  "programsVenueLinkedHintNoName": "Also linked to a saved venue. Turn on reusable venues in Settings to view or change it.",
+  "@programsVenueLinkedHintNoName": {
+    "description": "programsVenueLinkedHint for a linked venue whose name is unavailable."
+  },
   "programsVenueLinkedHintFallbackName": "a saved venue",
   "@programsVenueLinkedHintFallbackName": {
-    "description": "Fallback name used in programsVenueLinkedHint when the linked venue's display name is unavailable."
+    "description": "Stands in for a linked venue whose name is unavailable, inside suggestion reasons such as 'Never called at {venue}'. The editor's linked-venue hint uses programsVenueLinkedHintNoName."
   },
   "programsVenueLegacyTextHint": "Previously entered venue: \"{venueText}\". Link a saved venue below to use reusable details — your typed venue is kept.",
   "@programsVenueLegacyTextHint": {
@@ -9380,9 +9400,9 @@
   "@commonDone": {
     "description": "Generic confirmation button label for finishing an edit dialog."
   },
-  "programsMatrixSemanticLabel": "Programming matrix: {danceCount} dances by {moveCount, plural, =1{1 move} other{{moveCount} moves}}",
+  "programsMatrixSemanticLabel": "Programming matrix: {danceCount, plural, =1{1 dance} other{{danceCount} dances}} by {moveCount, plural, =1{1 move} other{{moveCount} moves}}",
   "@programsMatrixSemanticLabel": {
-    "description": "Container semantics label for the programming matrix, announcing its size (dances by moves). moveCount is plural-aware since hiding columns (#669) can bring it down to 1.",
+    "description": "Container semantics label for the programming matrix, announcing its size (dances by moves). Both counts are plural-aware: a program can hold one dance, and hiding columns (#669) can bring moveCount down to 1.",
     "placeholders": {
       "danceCount": {
         "type": "int",
@@ -17434,9 +17454,9 @@
   "@publishedCollectionsTitle": {
     "description": "Title for the signed published-collection catalog."
   },
-  "importSourceLabelPublishedCollection": "Published collection",
+  "importSourceLabelPublishedCollection": "a published collection",
   "@importSourceLabelPublishedCollection": {
-    "description": "Import source label for a verified signed collection."
+    "description": "Import source label for a verified signed collection. Lowercase: used only inside the 'Import dances from {source}.' and 'From {source}' lines. danceProvenanceViaPublishedCollection follows 'via'."
   },
   "publishedCollectionsDescription": "Import signed, immutable dance collections from Compendium Analect.",
   "@publishedCollectionsDescription": {
@@ -21164,17 +21184,17 @@
   "@settingsExperimentalShowRepertoireSubtitle": {
     "description": "Subtitle of the Repertoire switch."
   },
-  "importSourceLabelCsv": "Your own spreadsheet (CSV)",
+  "importSourceLabelCsv": "your own spreadsheet (CSV)",
   "@importSourceLabelCsv": {
-    "description": "Import source label: a CSV file the person saved from their own spreadsheet (Excel, Numbers, LibreOffice or Google Sheets)."
+    "description": "Import source label: a CSV file the person saved from their own spreadsheet (Excel, Numbers, LibreOffice or Google Sheets). Lowercase: it stands in the import-source dropdown and inside the 'Import from {source}.' and 'From {source}' lines."
   },
   "importCsvPickFile": "Choose a CSV file…",
   "@importCsvPickFile": {
     "description": "Button on the import screen that opens the file picker for a CSV spreadsheet file."
   },
-  "importSourceLabelTextDocument": "Your own text or Markdown file",
+  "importSourceLabelTextDocument": "your own text or Markdown file",
   "@importSourceLabelTextDocument": {
-    "description": "Import source label for a plain-text (.txt) or Markdown (.md) file of dances the caller wrote themselves."
+    "description": "Import source label for a plain-text (.txt) or Markdown (.md) file of dances the caller wrote themselves. Lowercase: it stands in the import-source dropdown and inside the 'Import from {source}.' and 'From {source}' lines."
   },
   "importTextHint": "Choose a .txt or .md file. Start each dance with a heading (## Title), or with its title after a blank line. Put details on \"Label: value\" lines (Formation: Improper) and one figure per line (A1 (8) Neighbor swing).",
   "@importTextHint": {
@@ -23050,7 +23070,11 @@
   },
   "danceCheckFreeTextBody": "A figure is written as free text, which the check can't read.",
   "@danceCheckFreeTextBody": {
-    "description": "Explanation sheet body for \"Can't check yet\": a figure is free text."
+    "description": "Explanation sheet body for \"Can't check yet\": a figure is free text, when the check can't name it."
+  },
+  "danceCheckFreeTextFigureBody": "This figure is all or partly free text, which the check can't read:",
+  "@danceCheckFreeTextFigureBody": {
+    "description": "Explanation sheet body for \"Can't check yet\": a figure is free text. Followed by the first such figure."
   },
   "danceCheckNoFiguresBody": "This dance has no figures to check.",
   "@danceCheckNoFiguresBody": {

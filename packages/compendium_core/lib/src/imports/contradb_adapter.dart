@@ -1111,7 +1111,8 @@ final Map<String, _MoveMap> _moveMappings = {
   // `words(ssubject, smove, sobject, "to face", sgate_face)` over
   // `{up:"up the set", down:"down the set", in:"into the set",
   // out:"out of the set"}` (`param.js:711`). ContraDB states no rotation sense
-  // and no turn amount, so `direction`/`turn`/`pair` stay `unspecified` (v22).
+  // and no turn amount, so `direction`/`travel`/`pair` stay `unspecified`
+  // (v22).
   'gate': _MoveMap('gate', [
     _PosParam('who', _dancers),
     _PosParam('whom', _dancers),

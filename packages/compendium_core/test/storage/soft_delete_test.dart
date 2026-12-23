@@ -286,24 +286,26 @@ void main() {
     );
 
     test('permanent: true still honours the guard', () async {
-      await repos.venues.upsert(
-        Venue(id: 'v1', name: 'Hall'),
+      // ignore: unused_result
+      await repos.choreographers.upsert(
+        Choreographer(id: 'c1', name: 'Author'),
         at: t0,
       );
-      await repos.programs.create(
-        Program(
-          id: 'p1',
-          title: 'P',
-          venueId: 'v1',
+      await repos.dances.create(
+        Dance(
+          id: 'd1',
+          title: 'D',
+          figures: [],
+          authorIds: ['c1'],
           createdAt: t0,
           updatedAt: t0,
         ),
       );
       await expectLater(
-        repos.venues.delete('v1', at: t0, permanent: true),
+        repos.choreographers.delete('c1', at: t0, permanent: true),
         throwsA(isA<StateError>()),
       );
-      expect(await rawCount('venues', 'id', 'v1'), 1);
+      expect(await rawCount('choreographers', 'id', 'c1'), 1);
     });
 
     test('VenueRepository.hardDelete stays a hard delete', () async {

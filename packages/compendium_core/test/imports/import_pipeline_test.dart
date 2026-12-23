@@ -811,7 +811,8 @@ void main() {
     // Likewise a source that names no other title, Barnes reference, meter
     // or key (pre-release audit finding A1-04 for the meter and key).
     test('resolution link keeps the existing other titles, Barnes '
-        'reference, meter and key when the incoming record has none', () async {
+        'reference, meter, key and formation fields when the incoming record '
+        'has none', () async {
       final existingId = await seedExisting();
       await dances.update(
         (await dances.getById(existingId))!.copyWith(
@@ -820,6 +821,11 @@ void main() {
           barnesReference: 'BIII p. 92',
           meter: '3/2',
           musicalKey: 'G minor',
+          // ADR-009. The fake record has only this shape.
+          formation: const Formation(
+            FormationShape.dupleImproper,
+            fieldsJson: '{"addedLater":1}',
+          ),
         ),
       );
       final session = await pipeline.commit(
@@ -840,6 +846,7 @@ void main() {
       expect(linked.barnesReference, 'BIII p. 92');
       expect(linked.meter, '3/2');
       expect(linked.musicalKey, 'G minor');
+      expect(linked.formation.fieldsJson, '{"addedLater":1}');
     });
 
     // A link takes the record's form, and only an English dance keeps a

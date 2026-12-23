@@ -13,6 +13,12 @@ import '../util/text_sanitizer.dart';
 /// [kMaxSnippetLibraryEntries] entries (in sorted-key order, deterministically)
 /// and drops the rest rather than throwing.
 const int kMaxSnippetLibraryEntries = 2000;
+
+/// Upper bound on the retained alternatives ([WalkthroughSnippetLibrary
+/// .conflicts]) for one signature. Also soft: the constructor keeps the first
+/// this many in sorted order and drops the rest, and says so
+/// ([WalkthroughSnippetLibrary.dropsConflicts]). Device Sync's Combine both
+/// warns before writing a union this would cut (`combineSyncCollection`).
 const int kMaxSnippetConflictValues = 32;
 
 const MapEquality<String, String> _mapEq = MapEquality<String, String>();
@@ -29,11 +35,23 @@ const MapEquality<String, String> _mapEq = MapEquality<String, String>();
 /// library never stores or emits markup.
 @immutable
 class WalkthroughSnippetLibrary {
-  WalkthroughSnippetLibrary(
+  factory WalkthroughSnippetLibrary(
     Map<String, String> snippets, {
     Map<String, List<String>> conflicts = const {},
-  }) : _snippets = Map.unmodifiable(_normalize(snippets)),
-       _conflicts = Map.unmodifiable(_normalizeConflicts(conflicts));
+  }) {
+    final (kept, dropped) = _normalizeConflicts(conflicts);
+    return WalkthroughSnippetLibrary._(
+      Map.unmodifiable(_normalize(snippets)),
+      Map.unmodifiable(kept),
+      dropsConflicts: dropped,
+    );
+  }
+
+  const WalkthroughSnippetLibrary._(
+    this._snippets,
+    this._conflicts, {
+    required this.dropsConflicts,
+  });
 
   /// An empty library (no snippets).
   static final WalkthroughSnippetLibrary empty = WalkthroughSnippetLibrary(
@@ -46,8 +64,14 @@ class WalkthroughSnippetLibrary {
   /// Read-only view of all snippets, keyed by figure signature.
   Map<String, String> get snippets => _snippets;
 
-  /// Values retained when a signature migration merged distinct old keys.
+  /// Values retained when a signature migration merged distinct old keys, at
+  /// most [kMaxSnippetConflictValues] for each signature.
   Map<String, List<String>> get conflicts => _conflicts;
+
+  /// Whether building this library left out some of the distinct [conflicts]
+  /// it was given, because they were past the limits. Describes the building,
+  /// not the contents: it is not stored, and does not count for equality.
+  final bool dropsConflicts;
 
   /// Number of stored snippets.
   int get length => _snippets.length;
@@ -161,12 +185,14 @@ class WalkthroughSnippetLibrary {
     return out;
   }
 
-  static Map<String, List<String>> _normalizeConflicts(
+  /// [input] cleaned and cut to the limits, and whether the cut dropped any.
+  static (Map<String, List<String>>, bool) _normalizeConflicts(
     Map<String, List<String>> input,
   ) {
     final keys = input.keys.toList()..sort();
     final out = <String, List<String>>{};
-    for (final key in keys.take(kMaxSnippetLibraryEntries)) {
+    var dropped = false;
+    for (final (index, key) in keys.indexed) {
       final values =
           input[key]!
               .map(sanitizeImportedText)
@@ -175,11 +201,15 @@ class WalkthroughSnippetLibrary {
               .toSet()
               .toList()
             ..sort();
-      if (values.isNotEmpty) {
-        out[key] = List.unmodifiable(values.take(kMaxSnippetConflictValues));
+      if (values.isEmpty) continue;
+      if (index >= kMaxSnippetLibraryEntries) {
+        dropped = true;
+        break;
       }
+      if (values.length > kMaxSnippetConflictValues) dropped = true;
+      out[key] = List.unmodifiable(values.take(kMaxSnippetConflictValues));
     }
-    return out;
+    return (out, dropped);
   }
 
   static String _clamp(String text) =>

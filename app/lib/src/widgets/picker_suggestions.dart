@@ -237,7 +237,7 @@ class SuggestionReasonLabels {
       matrixConfig: matrixConfig,
       userFigures: userFigures,
       // A venue key with no name to show (a linked record not loaded yet, or
-      // deleted, and nothing typed) reads as the builder's own hint does.
+      // deleted, and nothing typed) reads as "a saved venue".
       venueLabel: venueLabel != null && venueLabel.trim().isNotEmpty
           ? venueLabel
           : l10n.programsVenueLinkedHintFallbackName,

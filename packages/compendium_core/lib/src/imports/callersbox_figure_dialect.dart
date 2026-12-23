@@ -40,11 +40,10 @@ import 'recognizer_guard.dart';
 ///   `(W1-M2-W2-M1)` param/shoulder notes).
 ///
 /// It is exposed as an independently-callable [FigureFrontEnd]
-/// ([tcbFigureFrontEnd]) so a future free-text fan-out orchestrator can select
-/// it by precedence without any adapter rework. The CallersBox adapter,
-/// `free_text_entry`, and `reparse_custom_figures` all bind to it today (they
-/// consumed the same TCB-flavored grammar before the relocation, so binding
-/// keeps their behavior byte-identical).
+/// ([tcbFigureFrontEnd]). The CallersBox adapter binds to it directly;
+/// `free_text_entry` and `reparse_custom_figures` reach it through the
+/// free-text fan-out (`figureFanOutFrontEnds`), which tries it by precedence
+/// among the other sources' front-ends.
 
 /// The CallersBox/TCB front-end: the hey pass-list pre-recognizer plus the
 /// `()`/`[]` recognition-only annotation strip. Pass this as the `frontEnd` to
@@ -5085,7 +5084,7 @@ FigureMatch? _tcbBareLongWave(String scrubbed) {
 /// * either, then `<role> face in` — who faces in, `who`.
 ///
 /// Fields in source order: the first pair is `whom`. A pair is a relationship
-/// people code from [tcbPassPeople] (`N`, `N2`, `P3`, `S`, …), never a role or
+/// people code [tcbPassPerson] reads (`N`, `N2`, `P3`, `S`, …), never a role or
 /// couple code (`M`, `W`, `1`, `2`), which names a wave's centre, not a hold
 /// along the side. Roles reach here already scrubbed (`women face in` →
 /// `role2s face in`). With [facingRequired] false (a forming line) a missing
@@ -5583,7 +5582,7 @@ const Map<String, (int, int)> _nonQuarterGlyphs = {
 /// **Pattern.** Each cell is `<people-code><hand-letter>H`
 /// (e.g. `MRH` = role1s by the right, `WLH` = role2s by the left). Two cells
 /// joined by a comma, inside one pair of parens. Each cell is decoded through
-/// [tcbPassPeople] (same map the hey and star-promenade decoders use),
+/// [tcbPassPerson] (the same lookup the hey and star-promenade decoders use),
 /// producing canonical `role1s`/`role2s` tokens that [renderFreeText] maps to
 /// the reader's active dialect.
 ///
@@ -5673,7 +5672,7 @@ final RegExp _balancePairHandRe = RegExp(
 /// `side-step`, `step aside`, `stay put`), and an optional uppercase direction
 /// (`R`/`L`). A `stay put` clause also says the roll away has no half sashay
 /// ([_rollAwayAnnotationParams], #2736).
-/// The role letter is decoded through [tcbPassPeople] (`w`→`role2s`,
+/// The role letter is decoded through [tcbPassPerson] (`w`→`role2s`,
 /// `m`→`role1s`); direction `R`/`L` maps to `right`/`left`; the action
 /// phrase is preserved verbatim.
 ///
@@ -6129,7 +6128,7 @@ typedef _WeavePath = ({String slide, int places, String? destination});
 /// N3`. That repeated side is one continuous slide (the maintainer's decision
 /// 6 on #2705), so it is read once and the body is `left`, two places, to
 /// `thirdNeighbors`. A leg that does not chain (`L;R to N2; L;R to N3`), a
-/// repeated side anywhere else (`R;R`), a code [tcbPassPeople] does not map, a
+/// repeated side anywhere else (`R;R`), a code [tcbPassPerson] does not map, a
 /// stated midpoint with no final destination, or more places than
 /// `zig_zag.places` holds (5) is not this figure, and the caller falls back to
 /// reading the first pair alone.
@@ -6434,9 +6433,9 @@ bool _isSquareRoleSetDescriptor(String body) =>
 /// **The slot lookup asks the TAXONOMY, keyed on `ParamKind`.** #870 introduced
 /// the pattern (query the resolved `MoveDef` rather than maintain a hardcoded
 /// move list that drifts whenever a move gains or loses a slot) but keyed on the
-/// literal param NAME `hand`. That is not portable here: of the twenty moves
-/// with a side slot, seven name it `shoulder` and two name it `centerHand`, so
-/// a name check would silently miss nine of them. [_sideSlot] therefore looks
+/// literal param NAME `hand`. That is not portable here: many of the moves
+/// with a side slot name it `shoulder`, `centerHand` or `whomHand`, so a name
+/// check would silently miss them. [_sideSlot] therefore looks
 /// for the single param whose kind is `handedness` or `shoulder`.
 ///
 /// **Values are written even when they equal the taxonomy default** (owner
@@ -6588,8 +6587,8 @@ FigureMatch? _decodeSideRunAnnotation(String scrubbed) {
 
 /// Decodes a side run's [cells] (lowercased) into the dancers and sides they
 /// name, and the side of position 1, or `null` when any cell is not
-/// `<people-code><R|L>` with the code in [tcbPassPeople], or the sides do not
-/// alternate. A run is decoded whole, never partially.
+/// `<people-code><R|L>` with a code [tcbPassPerson] names a set for, or the
+/// sides do not alternate. A run is decoded whole, never partially.
 ({List<_SideCell> cells, String base})? _decodeSideCells(List<String>? cells) {
   if (cells == null || cells.isEmpty || cells.length > kMaxPassListCells) {
     return null;
@@ -6665,9 +6664,8 @@ class _SideCell {
 /// The name of [def]'s single side param — the one whose kind is
 /// `handedness` or `shoulder` — or `null` when it has none, or more than one.
 ///
-/// Keyed on `ParamKind` rather than the literal name `hand`, because of the
-/// twenty moves with a side slot seven call it `shoulder` and two call it
-/// `centerHand`.
+/// Keyed on `ParamKind` rather than the literal name `hand`, because many of
+/// the moves with a side slot call it `shoulder`, `centerHand` or `whomHand`.
 ///
 /// **More than one is treated as "no slot", and the consequence is a SILENT
 /// fall-through — not a loud failure and not a custom figure.** Returning null
@@ -6921,12 +6919,12 @@ const Set<String> _filler = {'your', 'the', 'a', 'an'};
 ///   [_squareThroughPassList]'s
 ///   `without hands` form (a circular hey). Without the pass list there is
 ///   nothing to build, so the line goes to the custom fallback.
-///   `Hey 1/2 (P6R;P7L)` and `Square through 3 without hands (C1R;C2L;C1R)`
+///   `Hey 1/2 (P6R;P7L)` and `Square through 3 without hands (Ph1R;Ph2L;Ph1R)`
 ///   are custom.
 /// - **The run only ADDS params** — plain [_squareThroughPassList] (#799) and the
 ///   general [_decodeSideRunAnnotation] (#843). The line still structures through the
 ///   shared recognizer; it simply keeps the taxonomy's defaults instead of the
-///   values the run states. `Square through 2 (C1R;C2L)` stays a
+///   values the run states. `Square through 2 (Ph1R;Ph2L)` stays a
 ///   `square_through`, and `Pass through along (PhR)` stays a `pass_through`.
 ///
 /// Either way no token is invented, which is the property that matters. The
@@ -6966,7 +6964,7 @@ const Set<String> _filler = {'your', 'the', 'a', 'an'};
 ///   the Caller's Box adapter reads `SRN` as `sameRoles` on a wave of four's
 ///   sides (#3023, `_wavePairFor` in `callersbox_wave_balance`). Every other
 ///   `SR*` code, and every other decoder, still declines.
-/// - `O` and `ON` — the glossary's *"opposite"* in a three- or
+/// - `O` and `ON` — the glossary's *"opposite"* in a three-face-three or
 ///   four-face-four and *"opposite neighbor"* (`docs/research/callersbox.md`).
 ///   `O` was the most common unmapped prefix in the corpus (72 cells, ahead of
 ///   `Ph` 21 and `SRN` 17), declined until taxonomy v41, when the maintainer
@@ -7457,11 +7455,11 @@ const Map<String, int> _countWords = {'two': 2, 'three': 3, 'four': 4};
 ///     after this one get it (#744);
 ///   * the cell count does not equal `n` (a square through of `n` has `n`
 ///     passes; a mismatch is an unmodeled variant);
-///   * any cell is not `<people-code><R|L>` with the people code present in
-///     [tcbPassPeople] (square corners past `C3`, mixer partner series,
-///     out-of-range neighbors/shadows, phantoms and bare `R`/`L` therefore stay
-///     custom rather than being approximated onto a token that means something
-///     else);
+///   * any cell is not `<people-code><R|L>` with a people code
+///     [tcbPassPerson] names a set for (square corners past `C3`, mixer
+///     partners past `P5`, out-of-range neighbors/shadows, phantoms and bare
+///     `R`/`L` therefore decline rather than being approximated onto a token
+///     that means something else);
 ///   * the odd/even dancers are not internally consistent, or the hands do not
 ///     alternate (an ambiguous list is never partially structured).
 ///
@@ -8120,7 +8118,7 @@ const String _partialLastPassNote = 'last pass partial';
 /// that bracket's body (group 2). Bounded like [_circulateTrailingBracketRe].
 final RegExp _heyTrailingBracketRe = RegExp(r'^(.*?)\s*\[([^\[\]]{1,120})\]$');
 
-/// A hey pass-list people code: [tcbPassPeople], plus the same-role neighbour
+/// A hey pass-list people code: [tcbPassPerson], plus the same-role neighbour
 /// codes only a hey uses.
 ///
 /// `SRN` (and `SRN1`, the same dancer) is "same-role neighbours", so
@@ -8958,14 +8956,15 @@ const String _weaveTheRingTitle = 'Weave the ring';
 ///   and left …`, `… to place`, a bracket that names no dancer (`[with
 ///   phantoms]`), a second parenthetical (`(ones and twos begin with
 ///   neighbor…)`) or any other leftover prose;
-/// - any cell is not `<people-code><R|L>` with the people code present in
-///   [tcbPassPeople] — square corners past `C3` (`C1`..`C3` map since taxonomy
+/// - any cell is not `<people-code><R|L>` with a people code [tcbPassPerson]
+///   names a set for — square corners past `C3` (`C1`..`C3` map since taxonomy
 ///   v38, #1975), out-of-range mixer partner codes (`P6`+/`P-n`, which have
 ///   no taxonomy token; the custom-figure survey's proposed reading counts
 ///   them under another family, T4), out-of-range
-///   neighbors/shadows, phantoms, trail buddies and a hand with no dancer
-///   (other than after a formation, above) therefore all stay custom rather
-///   than being approximated onto a token that means something else;
+///   neighbors/shadows, phantoms, trail buddies in a dance that states no
+///   formation, or only `other`, and a hand with no dancer (other than after
+///   a formation, above) therefore all stay custom rather than being
+///   approximated onto a token that means something else;
 /// - [beats] does not divide evenly by the pass count. An even split is
 ///   arithmetic the source corroborates (TCB's 4 beats over 2 passes == ContraDB's
 ///   2 + 2); an UNEVEN split would invent a per-pass duration nothing states,
@@ -9058,10 +9057,10 @@ List<Figure>? grandRightAndLeftFromPassList(
 /// the line alone.
 ///
 /// The line must be exactly `Weave the ring (<pass list>)`: every cell a
-/// [tcbPassPeople] code and a shoulder, at most [kMaxSequenceFigures] cells,
-/// and [beats] dividing evenly among them, as for
+/// people code [tcbPassPerson] names a set for and a shoulder, at most
+/// [kMaxSequenceFigures] cells, and [beats] dividing evenly among them, as for
 /// [grandRightAndLeftFromPassList]. Anything else stays custom: `P-n` and
-/// `C4` codes, a cell with no dancer, a code the map does not hold (`SRTBR`),
+/// `C4` codes, a cell with no dancer, a code that names no set (`SRTBR`),
 /// prose inside the list (`N2 MR while N3 women allemande right 1`), a second
 /// parenthetical, and `Progressive weave the ring …`.
 Figure? weaveTheRingFromPassList(
@@ -9200,8 +9199,8 @@ class _Pass {
 }
 
 /// A `<people-code><side letter>` cell as a [_Pass], or `null` when the side
-/// letter is not one of [sides] or the people code is not in
-/// [tcbPassPeople]. A bare side letter states no dancer, so it is `null` too.
+/// letter is not one of [sides] or [tcbPassPerson] names no set for the
+/// people code. A bare side letter states no dancer, so it is `null` too.
 _Pass? _codedPass(String cell, {required Map<String, String> sides}) {
   if (cell.length < 2) return null;
   final side = sides[cell[cell.length - 1]];

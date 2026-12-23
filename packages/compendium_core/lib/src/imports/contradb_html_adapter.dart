@@ -272,8 +272,10 @@ class ContraDbHtmlAdapter implements SourceAdapter {
   /// figure's progression flag. A row with no usable figure cell or only blank
   /// figure text is **skipped** (there is nothing to store); every remaining row
   /// is routed through the parser — recognised moves become structured figures,
-  /// a row that reads as figures borrowed from English dances becomes those
-  /// ([readContraDbBorrowedFigures]), and the rest fall back to [customFigure]
+  /// a row that reads as figures borrowed from another form becomes those
+  /// ([readContraDbBorrowedFigures]), a `while` row not borrowed whole has
+  /// each unread side read so on its own ([withBorrowedSides]), and the rest
+  /// fall back to [customFigure]
   /// (the parse-never-fails invariant —
   /// figure content never throws; a recognizer bug aside, #2998). Section labels are NOT stored in the figure
   /// text; they derive from cumulative beats via the domain model.
@@ -326,14 +328,25 @@ class ContraDbHtmlAdapter implements SourceAdapter {
       // A row ContraDB's reading leaves unrecognized is read as every text
       // import reads such a line ([readContraDbBorrowedFigures]): as figures
       // borrowed from another form, kept only when the whole row reads and
-      // none of them is shadowed in a contra dance (ADR-010 §4.4).
+      // none of them is shadowed in a contra dance (ADR-010 §4.4). A row
+      // not borrowed whole has each unread side of its `while` read the
+      // same way on its own ([withBorrowedSides]); the row's count and
+      // progression mark stay on the meanwhile.
       final borrowed = leavesLineUnread([figure])
           ? readContraDbBorrowedFigures(
-              scrubbed,
-              beats: beats,
-              progression: hasProgression,
-              danceForm: danceForm,
-            )
+                  scrubbed,
+                  beats: beats,
+                  progression: hasProgression,
+                  danceForm: danceForm,
+                ) ??
+                withBorrowedSides(
+                  [figure],
+                  (side, sideBeats) => readContraDbBorrowedFigures(
+                    side,
+                    beats: sideBeats,
+                    danceForm: danceForm,
+                  ),
+                )
           : null;
       if (borrowed != null) {
         figures.addAll(borrowed);
@@ -611,8 +624,8 @@ List<Figure>? readContraDbBorrowedFigures(
         fromContraDb: true,
       ),
     ],
-    // No square grammar yet (ADR-007 §9, phase 3): the row is read as a
-    // square call's name, or not at all.
+    // No square grammar yet (ADR-007 §9, phase 3): the row is read by the
+    // square-call name reader, or not at all.
     DanceForm.square => [
       ?readTypedSquareCall(
         scrubbed,

@@ -1399,7 +1399,9 @@ was asked. `ThenFilter` takes `FigureQuery` operands, as Q1 recommends.
    ("no figure matches"). Note the subtlety that `NotFilter(FigureFilter(x))` (dance has no
    x) and `FigureFilter` under a De Morgan expansion behave differently around
    `EXISTS`/`NOT EXISTS`; confirm the "no figure matches" reading is what users
-   expect.
+   expect. *(2026-12-22: it shipped with that reading, compiled as
+   `id NOT IN (SELECT …)` rather than `NOT EXISTS`; see
+   [Structural](#structural-figurefilter--figureleaf) above.)*
 3. **Custom-field operator set** *(confirm)*. Proposed per-type operators are in
    the AST table. Open: should `text` support `startsWith`/regex? Should
    `number` `between` be inclusive (proposed: yes, `BETWEEN`)? Should `choice`

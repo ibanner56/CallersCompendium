@@ -245,7 +245,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String migrationBelowFloorBodyIos(String bridgeVersion) {
-    return 'Je gegevens staan nog op dit apparaat. Verwijder de app niet: daarmee worden je gegevens gewist. Open in TestFlight Caller\'s Compendium en zoek onder “Vorige builds” naar versie $bridgeVersion. Staat die erbij, installeer die dan, open de app één keer zodat je gegevens worden bijgewerkt en installeer daarna weer de nieuwste build. Staat die er niet bij, kies dan “Een kopie van je gegevens delen” en werk ze in plaats daarvan bij op een computer: zie “Zo werk je ze bij op een computer”.\n\nAls je liever opnieuw begint, gebruik dan de opties hieronder — je huidige gegevens gaan verloren.';
+    return 'Je gegevens staan nog op dit apparaat, maar deze versie kan ze hier niet bijwerken. Verwijder de app niet: daarmee worden je gegevens gewist. Wil je je gegevens houden, kies dan “Een kopie van je gegevens delen” en bewaar het bestand buiten de app, bijvoorbeeld op een computer of in cloudopslag. Een computer met versie $bridgeVersion kan ze bijwerken, en daarna kan deze app ze terugzetten: zie “Zo werk je ze bij op een computer”.\n\nGebruik je de bèta in TestFlight, dan heb je misschien geen computer nodig. Open in TestFlight Caller\'s Compendium en zoek onder “Vorige builds” naar versie $bridgeVersion. Staat die erbij, installeer die dan, open de app één keer zodat je gegevens worden bijgewerkt en installeer daarna weer de nieuwste build.\n\nAls je liever opnieuw begint, gebruik dan de opties hieronder — je huidige gegevens gaan verloren.';
   }
 
   @override
@@ -1323,6 +1323,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get syncConflictCombineSnippetVersions =>
+      'Sommige oudere formuleringen van je fragmenten gaan verloren: samen zijn het er meer dan de app kan bewaren.';
+
+  @override
   String get syncConflictCombinePickEach =>
       'Beide apparaten hebben deze gewijzigd. Kies voor elk welke je wilt bewaren:';
 
@@ -1332,7 +1336,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get syncConflictCombineOverLimitError =>
-      'Samen zou dit meer zijn dan deze lijst kan bevatten, dus er is niets gewijzigd.';
+      'Samen zou dit meer zijn dan de app kan bewaren, dus er is niets gewijzigd.';
+
+  @override
+  String get syncConflictCombineSnippetsChanged =>
+      'Je fragmenten zijn gewijzigd terwijl je koos, dus er is niets opgeslagen. Lees de waarschuwing en kies opnieuw.';
 
   @override
   String get syncConflictSaved => 'Je keuzes zijn opgeslagen.';
@@ -6024,6 +6032,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get danceProvenanceSourceManual => 'handmatige invoer';
 
   @override
+  String get danceProvenanceFromManual => 'handmatige invoer';
+
+  @override
+  String get danceProvenanceViaPublishedCollection =>
+      'een gepubliceerde collectie';
+
+  @override
   String get danceProvenanceSourceJson => 'JSON-import';
 
   @override
@@ -6524,6 +6539,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get programsVenueLinkedHintNoName =>
+      'Ook gekoppeld aan een opgeslagen locatie. Schakel herbruikbare locaties in bij Instellingen om die te bekijken of te wijzigen.';
+
+  @override
   String get programsVenueLinkedHintFallbackName => 'een opgeslagen locatie';
 
   @override
@@ -6556,14 +6575,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get programsPayLabel => 'Gage';
 
   @override
-  String get programsPayHint => 'bijv. 250.00';
+  String get programsPayHint => 'bijv. 250,00';
 
   @override
   String get programsPayCurrencyLabel => 'Valuta';
 
   @override
   String get programsPayInvalid =>
-      'Voer een bedrag in deze valuta in, zoals 250 of 250.50.';
+      'Voer een bedrag in deze valuta in, zoals 250 of 250,50.';
 
   @override
   String get programsAutoSavePausedNoTitle =>
@@ -7084,12 +7103,18 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String programsMatrixSemanticLabel(int danceCount, int moveCount) {
     String _temp0 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount dansen',
+      one: '1 dans',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
       moveCount,
       locale: localeName,
       other: '$moveCount bewegingen',
       one: '1 beweging',
     );
-    return 'Programmeringsmatrix: $danceCount dansen bij $_temp0';
+    return 'Programmeringsmatrix: $_temp0 bij $_temp1';
   }
 
   @override
@@ -13219,7 +13244,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get publishedCollectionsTitle => 'Gepubliceerde collecties';
 
   @override
-  String get importSourceLabelPublishedCollection => 'Gepubliceerde collectie';
+  String get importSourceLabelPublishedCollection =>
+      'een gepubliceerde collectie';
 
   @override
   String get publishedCollectionsDescription =>
@@ -15776,14 +15802,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voegt Repertoire toe aan het menu Meer acties van de Collectie: je vaakst en minst gecallde dansen, wat je nooit hebt gecalld, hoe vaak figuren voorkomen, auteurs, formaties en herhalingen per locatie.';
 
   @override
-  String get importSourceLabelCsv => 'Je eigen spreadsheet (CSV)';
+  String get importSourceLabelCsv => 'je eigen spreadsheet (CSV)';
 
   @override
   String get importCsvPickFile => 'CSV-bestand kiezen…';
 
   @override
   String get importSourceLabelTextDocument =>
-      'Je eigen tekst- of Markdown-bestand';
+      'je eigen tekst- of Markdown-bestand';
 
   @override
   String get importTextHint =>
@@ -17157,6 +17183,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get danceCheckFreeTextBody =>
       'Een figuur is als vrije tekst geschreven, die de controle niet kan lezen.';
+
+  @override
+  String get danceCheckFreeTextFigureBody =>
+      'Deze figuur is geheel of gedeeltelijk vrije tekst, die de controle niet kan lezen:';
 
   @override
   String get danceCheckNoFiguresBody =>

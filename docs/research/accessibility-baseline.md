@@ -29,7 +29,7 @@ baseline is AA:
 | One-handed, gross-motor use | Large touch targets (≥ 44×44 pt in performance mode, ≥ 24 px min elsewhere per WCAG 2.5.8), edge-reachable next/prev navigation, no precision gestures required |
 | No accidental state loss | No destructive actions reachable from performance mode without confirmation |
 | Screen must stay on | Wake-lock while performing |
-| Glare/angle issues | User-adjustable font, weight, line spacing in performance mode. *Not built as of 1.0.0: Perform adjusts the text size only, and bold follows the device setting* |
+| Glare/angle issues | User-adjustable text size in performance mode, with bold following the device setting. *(Narrowed 2026-12-22 by the maintainer: font, weight and line spacing are no longer required)* |
 
 ## Core requirements (all screens)
 
@@ -122,25 +122,27 @@ a later phase promotes it.
   - Text-scaling / reflow check: Android font scale **2.0×**, iOS largest
     Dynamic Type accessibility size.
   - Keyboard-only navigation check on desktop.
-- **Advisory / not yet gating (still tracked here, still expected
-  eventually, but won't block a tag today):**
+- **Advisory / not yet gating (still tracked here, but won't block a
+  tag):**
   - NVDA, Narrator, and Orca full-task-coverage screen-reader passes (see
-    the screen-reader support matrix above) — deferred to a later release
-    cycle.
+    the screen-reader support matrix above) — advisory, with no release named
+    for them.
   - Contrast ratio audits, focus-order audits, and the rest of the
     Perceivable/Operable/Understandable/Robust requirements not called out
     as gating above.
 
 This split exists so the gate is achievable and enforceable today without
-waiting for full AT-matrix tooling/testers across every platform; the
-advisory items are expected to graduate into the gate as the beta program
-matures (see "Recruit at least one AT-using tester" in Process requirements,
-above).
+waiting for full AT-matrix tooling/testers across every platform. The Windows and
+Linux screen-reader passes stay advisory after 1.0, by the maintainer's decision
+of 22 December 2026. The other advisory items may still graduate into the gate
+(see "Recruit at least one AT-using tester" in Process requirements, above).
 
 ## Open items
 
-- Validate WCAG2ICT mapping once the stack is chosen (some criteria shift).
-- Decide printing/PDF export accessibility (tagged PDF?) in Phase 4 design.
+- Validate the WCAG2ICT mapping for the chosen stack, Flutter (some criteria
+  shift). *Not done as of 1.0.0; still wanted.*
+- Decide printing/PDF export accessibility (tagged PDF?). *Not done as of 1.0.0;
+  still wanted.*
 - Localization interplay: dialects are user-level language. App-chrome i18n
   was out of scope when this was drafted; it has shipped since
   ([localization.md](../dev/localization.md)).

@@ -586,9 +586,9 @@ of stale excuses.
    paste-English anti-pattern above, and it cannot be caught mechanically:
    several hundred values are *legitimately* identical to their English source
    (`appTitle`, `commonOk`, `Formation` in Danish, German and French,
-   `September` in three languages), so an identical-to-English rule would need a
-   several-hundred-entry allowlist on day one. The mitigation is the failure
-   annotation, which names this as the wrong fix and explains why — that
+   `September` in Danish and German), so an identical-to-English rule would
+   need a several-hundred-entry allowlist on day one. The mitigation is the
+   failure annotation, which names this as the wrong fix and explains why — that
    annotation is what a contributor reads at the moment they decide how to go
    green.
 2. **A brand-new locale can pass vacuously.** Step 1 of *Contributing a
@@ -654,7 +654,12 @@ earlier from being read back.
 choices: no German string may address the user as *Sie*/*Ihr* (a *Sie* that
 opens a sentence and means "they" is listed there, key by key), no Dutch one as
 *u*, and where the English names a slot, a beat, a level and so on, the
-translation must not use the word the language retired. When a translation
+translation must not use the word the language retired. The French
+rules also reject an ordinary space before `; : ? !` or inside `« »`, which
+lets the mark wrap onto a line of its own, and the narrow U+202F, which no
+bundled font can draw: the space there is U+00A0. (A missing space is not
+caught.) A French label for *Remove* says *Retirer*; *Supprimer* is kept for
+*Delete* and for destroying data, such as wiping the sync store. When a translation
 trips it, use the word it names; if the old word is right in that string,
 narrow the rule rather than allow-listing the key silently.
 

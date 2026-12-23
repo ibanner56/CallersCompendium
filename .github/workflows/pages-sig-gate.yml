@@ -18,8 +18,8 @@
 #
 # WHY no push trigger on gh-pages: GitHub Actions evaluates push-triggered
 # workflows from the workflow files on the pushed branch/commit. The
-# publish_pages_site.sh publisher preserves only .git, .nojekyll, *.json, and
-# *.json.sig — so .github/ is absent from gh-pages and a push trigger would
+# publish_pages_site.sh publisher preserves only .git, .nojekyll, CNAME, *.json,
+# and *.json.sig — so .github/ is absent from gh-pages and a push trigger would
 # never fire. Preserving .github/ on gh-pages would require editing the
 # publisher (publish_pages_site.sh), which is out of scope. The schedule is
 # therefore the primary mechanism for the "any path" case.

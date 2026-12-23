@@ -372,6 +372,9 @@ pass before tagging.
  (catches broken uploads).
 
 ## 10. Post-release
+- [ ] **Stable only:** the maintainer submits the version for App Review by hand in
+  **App Store Connect**, with its What's New text, and releases it once approved.
+  CI stops at TestFlight, so App Store users get no update without this.
 - [ ] A release tagged on a `release/X.Y` line has its changelog carried to
   `main` by a `docs(release): forward-port vX.Y.Z changelog` PR
   ([releasing.md](releasing.md#forward-port-the-changelog-to-main)).

@@ -89,7 +89,11 @@ Dance withReimportedChoreography(
         : null,
     phraseStructure: takesStructure ? incoming.phraseStructure.raw : null,
     beatsPerBar: takesStructure ? incoming.beatsPerBar : null,
-    formation: keepsForm ? null : incoming.formation,
+    formation: keepsForm
+        ? null
+        : incoming.form == existing.form
+        ? incoming.formation.keepingFieldsOf(existing.formation)
+        : incoming.formation,
     progression: incoming.progression,
     provenance: provenance ?? existing.provenance,
     updatedAt: updatedAt,

@@ -83,18 +83,25 @@ InstallKind detectInstallKind({
   }
 }
 
-/// Where a store copy's end-of-support "Get update" goes (maintainer decision,
-/// 2026-10-30). iOS has only the TestFlight public link (no App Store listing
-/// exists yet, `docs/dev/store-submission/app-store.md`); Android is the Play
-/// listing for the app's package id (`app/android/app/build.gradle.kts`).
-/// Swap these when a public listing exists.
+/// Where a store copy's end-of-support "Get update" goes: to the store (maintainer
+/// decision, 2026-10-30). On iOS a stable copy goes to the public App Store listing, live
+/// since 1.0.0 (`docs/dev/store-submission/app-store.md`), with no country in
+/// the link so each reader gets their own store. An iOS beta goes to the
+/// TestFlight public link instead: betas ship only there, and the App Store may
+/// still hold an older version (an implementation choice made when the listing
+/// went live, not part of that decision). Android is the Play listing for the app's
+/// package id (`app/android/app/build.gradle.kts`), which is not public yet.
+const String kAppStoreUrl =
+    'https://apps.apple.com/app/callers-compendium/id6792240018';
 const String kTestFlightUrl = 'https://testflight.apple.com/join/REgW311w';
 const String kPlayStoreUrl =
     'https://play.google.com/store/apps/details?id=org.callerscompendium.compendiumApp';
 
-/// The store listing for [platform], or `null` where there is no store build.
-String? storeListingUrlFor(UpdatePlatform platform) => switch (platform) {
-  UpdatePlatform.ios => kTestFlightUrl,
-  UpdatePlatform.android => kPlayStoreUrl,
-  _ => null,
-};
+/// Where a store copy on [platform] updates from, or `null` where there is no
+/// store build. [isBeta] is whether the running version is a pre-release.
+String? storeListingUrlFor(UpdatePlatform platform, {required bool isBeta}) =>
+    switch (platform) {
+      UpdatePlatform.ios => isBeta ? kTestFlightUrl : kAppStoreUrl,
+      UpdatePlatform.android => kPlayStoreUrl,
+      _ => null,
+    };

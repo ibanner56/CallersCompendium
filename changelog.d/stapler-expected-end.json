@@ -1,0 +1,14 @@
+{
+  "id": "stapler-expected-end",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "The dance check could stop with \"The check ran into a problem of its own with this dance.\" on a dance that starts in a line of four, ends with a swing and progresses more than once. It now gives its usual answer."
+    ]
+  },
+  "rubric": {
+    "fixed": [
+      "Under the Swingline Stapler, `compile` no longer hands the stapled line of four to the progression criterion before working out the expected end from the plain start. On some multiple progressions (the ones swinging in a line facing down, or the twos in one facing up) that threw a cell collision instead of returning a result (Penguin Quits!, Caller's Box #2109)."
+    ]
+  }
+}

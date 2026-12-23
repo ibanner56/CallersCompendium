@@ -1082,6 +1082,15 @@ final Map<String, String> _dancerPhrases = {
   'head follows': 'headRole2s',
   'side leads': 'sideRole1s',
   'side follows': 'sideRole2s',
+  // ECD taxonomy v3: the end and middle dancers by role, in the same words.
+  // `end` is also a verb, so after an earlier step [_Reader.dancerAt] reads it
+  // only with a movement after it.
+  for (final place in const ['end', 'middle'])
+    for (final (words, role) in const [
+      (['role1s', 'role1', 'leads'], 'Role1s'),
+      (['role2s', 'role2', 'follows'], 'Role2s'),
+    ])
+      for (final word in words) '$place $word': '$place$role',
   'left file': 'leftFile',
   'right file': 'rightFile',
   // `L-file`, `R-file`: the hyphen is a space by now ([_lex]).
@@ -1266,11 +1275,14 @@ final Map<String, double> _amountPhrases = {
   'once and a half': 1.5,
   '1 and a half': 1.5,
   '1 1/2': 1.5,
+  '1 and 1/2': 1.5,
   '1.5': 1.5,
   '1.5x': 1.5,
   '1 1/4': 1.25,
+  '1 and 1/4': 1.25,
   'one and a quarter': 1.25,
   '1 3/4': 1.75,
+  '1 and 3/4': 1.75,
   'one and three quarters': 1.75,
   'twice': 2,
   'twice round': 2,
@@ -1334,9 +1346,9 @@ const Map<String, String> _facingWords = {
 
 const Map<String, String> _styleWords = {
   'straight': 'straight',
-  'sharp': 'straight',
+  'sharp': 'swirly',
   'swirly': 'swirly',
-  'playford': 'swirly',
+  'playford': 'straight',
   'push': 'push',
   'pushing': 'push',
   'draw': 'draw',
@@ -1602,8 +1614,8 @@ final List<_VerbPhrase> _verbPhrases = [
   _v('back to back', 'back_to_back'),
   _v('siding', 'siding'),
   _v('side', 'siding'),
-  _v('sharp siding', 'siding', {'style': 'straight'}),
-  _v('playford siding', 'siding', {'style': 'swirly'}),
+  _v('sharp siding', 'siding', {'style': 'swirly'}),
+  _v('playford siding', 'siding', {'style': 'straight'}),
   _v('pass through', 'pass_through'),
   // `pass P by L`: dancers passing by a shoulder, as a pass through holds
   // them (the side after `by` is the shoulder, [_rules]' `pass`).
@@ -3356,18 +3368,18 @@ class _Reader {
       final next = dancerAt(pos + 1);
       if (next == null) break;
       // `partners and neighbors` is two sets; but `1s and turn` is a step.
-      out.add(_carriedHeadOrSide(out, next));
+      out.add(_carriedPlace(out, next));
       pos += 1 + next.$2;
     }
     return out;
   }
 
-  /// [next] after `and` or a comma, with the head or side of the dancer
-  /// before it carried over when [next] is a bare role word of the other
+  /// [next] after `and` or a comma, with the head, side, end or middle of the
+  /// dancer before it carried over when [next] is a bare role word of the other
   /// role: `head man and lady` is the head men and the head ladies, not every
   /// lady. A `the` before it stops the carry (`head man and the ladies`),
   /// which is how the display writes a bare role there.
-  static String _carriedHeadOrSide(List<String> before, (String, int) next) {
+  static String _carriedPlace(List<String> before, (String, int) next) {
     final previous = before.last;
     if (next.$2 != 1) return next.$1;
     final role = switch (next.$1) {
@@ -3376,13 +3388,13 @@ class _Reader {
       _ => null,
     };
     if (role == null) return next.$1;
-    for (final place in const ['head', 'side']) {
+    for (final place in const ['head', 'side', 'end', 'middle']) {
+      if (previous != '${place}Role1s' && previous != '${place}Role2s') {
+        continue;
+      }
       // `head men and men`, `head men and ladies and men`: a role already
       // named is not named twice, so the later one is everyone's.
-      if (before.contains('$place$role')) return next.$1;
-      if (previous == '${place}Role1s' || previous == '${place}Role2s') {
-        return '$place$role';
-      }
+      return before.contains('$place$role') ? next.$1 : '$place$role';
     }
     return next.$1;
   }
@@ -3443,6 +3455,21 @@ class _Reader {
         !_movementFollows(i + 2)) {
       return null;
     }
+    if (phrase.$2 == 2 &&
+        word == 'end' &&
+        phrase.$1 != 'ends' &&
+        !_endNamesDancers(i)) {
+      return null;
+    }
+    if (phrase.$2 == 2 &&
+        const {'end', 'middle'}.contains(word) &&
+        const {'leads', 'follows'}.contains(at(i + 1)) &&
+        _startsStep(i) &&
+        !_movementFollows(i + 2)) {
+      // `Middle leads, cast off`: one couple is "the middle", so this is more
+      // likely the verb. Read as the dancers, their lead would be lost.
+      return null;
+    }
     final spelled = tokens.sublist(i, i + phrase.$2).join(' ');
     if (_nounTakingCodes.contains(spelled) &&
         _codeNouns[spelled[0]]!.contains(at(i + phrase.$2))) {
@@ -3456,6 +3483,122 @@ class _Reader {
     // (`top couple` is read above).
     return phrase;
   }
+
+  /// Whether `end` and the role word after it, at [i], name the end dancers,
+  /// rather than saying how the figure before them finishes (`circle left, end
+  /// ladies in the middle`, `two-hand turn. End men facing out`).
+  ///
+  /// They do at the start of the line; after a word that takes dancers (`set
+  /// to end men`, `the end men`); and after a comma or a joining word when a
+  /// movement follows (`ones set, end men cross`). Anywhere else, and after a
+  /// stop the reader is ignoring ([stops]), the line stays text rather than
+  /// guess.
+  bool _endNamesDancers(int i) {
+    if (i == 0) return true;
+    if (stops.contains(i)) return false;
+    final before = tokens[i - 1];
+    final after = at(i + 2);
+    if (_beforeDancers.contains(before)) return true;
+    // `to end ladies in second place` is the verb, and so may `gate end
+    // ladies facing out` be.
+    if (_beforeWhom.contains(before) || _endsMovementPhrase(i - 1)) {
+      return !_endingWords.contains(after) &&
+          !_placeWords.contains(after) &&
+          !_ordinals.containsKey(after);
+    }
+    if (before != ',' && !_joiningWords.contains(before)) return false;
+    var j = i + 2;
+    while (at(j) == 'and' || at(j) == ',') {
+      final next = dancerAt(j + 1);
+      if (next == null) break;
+      j += 1 + next.$2;
+    }
+    // `circle left while end men, hands across` is how the display writes a
+    // circle's or a star's dancers. After a comma it may be a list of steps.
+    if (at(j) == ',' && before != ',') j++;
+    final first = at(j);
+    // `end men up a double` is a movement, `end men up` where they finish;
+    // and `, end ladies back to back` may be how they finish.
+    if (first == 'up' || first == 'down') {
+      if (at(j + 1) != 'a') return false;
+    } else if (first == 'back') {
+      if (before == ',' || at(j + 1) != 'to') return false;
+    } else if (_endingWords.contains(first)) {
+      return false;
+    }
+    for (; j < tokens.length && !_boundaryWords.contains(tokens[j]); j++) {
+      if (verbAt(j) != null || _styleWords.containsKey(tokens[j])) return true;
+    }
+    return false;
+  }
+
+  /// Whether the word at [i], or a `the` before it, starts the line, a
+  /// sentence or a step, where it says who moves.
+  bool _startsStep(int i) {
+    final start = i > 0 && tokens[i - 1] == 'the' ? i - 1 : i;
+    if (start == 0 || stops.contains(start)) return true;
+    final before = tokens[start - 1];
+    return before == ',' || _joiningWords.contains(before);
+  }
+
+  /// Whether the word at [i] takes dancers because of the movement before it
+  /// ([_beforeWhomAfter]), past any direction (`orbit clockwise around end
+  /// men`, `lead up through end men`).
+  bool _endsMovementPhrase(int i) {
+    final after = _beforeWhomAfter[tokens[i]];
+    if (after == null) return false;
+    var j = i - 1;
+    while (j > 0 && _directionWords.contains(tokens[j])) {
+      j--;
+    }
+    return j >= 0 && after.contains(tokens[j]);
+  }
+
+  static const Set<String> _directionWords = {
+    'clockwise',
+    'counterclockwise',
+    'counter',
+    'left',
+    'right',
+    'up',
+    'down', //
+    'back', 'in', 'out', 'across', 'to', 'the', 'middle',
+  };
+
+  /// After the dancers, the start of a place someone ends in (`to end men
+  /// middle place`), or of a facing (`gate end men face out`).
+  static const Set<String> _placeWords = {
+    'middle', 'top', 'bottom', 'original', 'face', //
+  };
+
+  static const Set<String> _joiningWords = {'and', 'then', 'while', 'as'};
+
+  /// Words that take dancers after them, so `end` is not a verb there.
+  static const Set<String> _beforeDancers = {
+    'the', 'of', 'with', 'by', 'past', 'between', 'behind', 'below', //
+    'above', 'for', 'from', 'face', 'facing',
+  };
+
+  /// The word before the dancers a movement is done to, as the display writes
+  /// it (`honor end men`, `roll away end men`, `hey for three, pass end men`).
+  /// For words that are only sometimes one, see [_beforeWhomAfter].
+  static const Set<String> _beforeWhom = {
+    'to', 'honor', 'gate', 'pass', 'away', //
+  };
+
+  /// Words that are like [_beforeWhom] only after one of these: `orbit around
+  /// end men`, but not `two-hand turn once around, end men`; `lead through end
+  /// men`, but not `pass through`.
+  static const Map<String, Set<String>> _beforeWhomAfter = {
+    'turn': {'courtesy'},
+    'through': {'lead', 'eight'},
+    'around': {'orbit', 'robin', 'cast'},
+  };
+
+  /// Words that say where or how someone finishes.
+  static const Set<String> _endingWords = {
+    'in', 'at', 'on', 'facing', 'back', 'out', 'home', //
+  };
 
   /// Whether a movement starts at [i], after any dancers joined on with
   /// `and` or a comma.

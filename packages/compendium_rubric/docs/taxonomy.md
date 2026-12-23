@@ -876,7 +876,24 @@ To be defined later with worked examples.
     one neighbouring grouping, it starts or receives at most one trade.
     A waiting row with two `who`-dancers, or with one off the side lines, is read by line like
     any other grouping *(agent's call)*.
-  - Role, number, and couple-identity travel with each dancer. A dancer chains with nobody, and
+  - Role, number, and couple-identity travel with each dancer. On a diagonal, the dancer who
+    chains to a couple waiting out is waiting out afterwards *(user-ruled 2026-12-22, asked
+    "After the trade, who is waiting out: the dancer who was, or whoever now stands in the end
+    place?": "the dancer who chained to the couple waiting out is now waiting out BUT this might
+    not mean that their number changes - typically for dances with a diagonal chain it works out
+    that the chaining dancer progresses a double (because it's a diagonal), then backwards once,
+    while their partner progresses forward once to meet them. You can observe this clearly in a
+    dance like The Judge.")*. It is built as the **waiting-out mark staying with the place** on
+    a diagonal: the dancer she trades with is back in the set, so the end row still waits out
+    and the hands fours stand where they stood, and nobody's number changes in the chain *(the
+    agent's reading: the ruling speaks only of the dancer who chains to the couple, and says
+    only that her number might not change; numbers are left to the change-over as before,
+    `fundamentals.md` §10.3.2)*. Until then the mark went with the dancer on every chain.
+    Across, nobody trades with a waiting couple, and a mark on a dancer standing in a hands four
+    still goes with her *(agent's call, the smallest change the ruling asks for)*.
+    `test/ops/chain_test.dart` pins who is marked and that no number moves. *The Second Ring*
+    (Caller's Box #10722) is the corpus guard: it stops compiling if the mark goes into the set
+    with the dancer. A dancer chains with nobody, and
     **stays put**, when no couple stands on the diagonal — the top grouping has nothing above
     (`leftDiagonal`), the bottom nothing below (`rightDiagonal`) — or the couple there has no
     `who`-dancer. Non-`who` dancers and un-paired `who`-dancers stay in place, except that on a
@@ -924,7 +941,7 @@ To be defined later with worked examples.
   **On a diagonal the turner stays where they stand** *(Hudson's positioning-sheet grids for
   Temporal Insanity, Caller's Box #1101, 2026-12-09)*: the chained dancer ends in the cell beside
   the turner on the pull-by side, which in a Becket set whose chaining dancers stand on a diagonal
-  of their own hands four is a row outside it. The chain marks nobody waiting out: when it is the
+  of their own hands four is a row outside it. The chain sends no couple out: when it is the
   progression, the change-over after it finds the whole couples it left at the ends and sends
   them out, and the hands fours are then one row on. A chaining dancer at an end with nobody on
   her diagonal, whose cell a chained dancer lands in, crosses to the one cell left free on the
@@ -942,7 +959,14 @@ To be defined later with worked examples.
 - **h4 contribution** (D7): `across` = 0, `along` = 0, `rightDiagonal` = 1, `leftDiagonal` = 1
   (per instance) — the +1 gives a diagonal room to reach the adjacent grouping at the ends.
 - **progression-eligible:** yes.
-- **`along`:** deferred — believed to occur only in four-facing-four dances (out of scope, §2).
+- **`along`:** deferred. These docs record no ruling on how a chain along the set is danced. It
+  was believed to occur only in four-facing-four dances (out of scope, §2). It does not. On the
+  24,107-record Caller's Box mirror, counted on 2026-12-22 as the records with a line that names
+  a chain and then marks it "(along the set)", there are 199: 98 Sicilian circles, 53 duple minor
+  (49 improper, 4 Becket), 33 four facing four and 15 in other formations. The import keeps the
+  mark only as a note: where such a line arrives as a `chain` it carries no `where`, and this
+  package dances a chain with no `where` across. 50 of the 199 reach the compiler: 16 compile,
+  13 mismatch and 21 are refused (`status.md`, "Coverage blind spots", lists the 16).
 
 ### `star`
 
@@ -1944,8 +1968,9 @@ To be defined later with worked examples.
 
 ### `roll_away`
 
-- **summary:** Two dancers of the `whom` pair **trade places**, one rolling across in front of
-  the other (optionally with a half sashay).
+- **summary:** Two dancers of the `whom` pair **trade places**: one rolls across in front of
+  the other, who sidesteps the other way (the half sashay). With the half sashay off the
+  guiding dancer stays put, and the figure is deferred (`halfSashay` below).
 - **params** (meets CallersCompendium baseline `{who, whom, where, halfSashay, beats}`, taxonomy
   v41):
   - `who` — dancer set, default `role1s` (`neighbors` until taxonomy v38). Descriptive/actor context; **no end-position
@@ -1959,7 +1984,15 @@ To be defined later with worked examples.
     styling). On, the guiding dancer sidesteps across and the pair trades places. Off, the
     guiding dancer **stays put** and only the rolled dancer moves, to a place this compiler does
     not model yet, so that figure is **deferred** when read, not answered as a trade (agent's
-    call on #2736, 2026-12-12).
+    call on #2736, 2026-12-12). A bare `false` is read as on: a build before v41 stored it as the
+    plain default, and a stay put is told from it by the `guideStaysPut: true` that core's figure
+    codec stores beside one. A figure in memory never holds that marker, so the bridge writes it
+    for a `roll_away` whose `halfSashay` is false; until 2026-12-23 it did not, and a stay-put
+    roll away in a Caller's Box record or a stored dance was danced as a trade *(user-ruled
+    2026-12-22: "Carry the marker, accepting the one lost compile")*. The one is Pumpkin Spice
+    Madness (Caller's Box #15045); `status.md`'s entry on this says what else moved, and what
+    was not known when the choice was put. A dance still stored as a build before v41 stored
+    it is read as an ordinary roll away, as before.
   - `beats` — int, default 4 (baseline good=[4]).
 - **preconditions:** the `whom` pair must be resolvable within the h4. Positionally
   **orientation-agnostic** — the pair swaps wherever they stand.
@@ -3578,8 +3611,8 @@ To be defined later with worked examples.
   and `in:true` is well defined regardless of who was in the centre beforehand.
 - **preconditions:** with `in:true`, every rank of an active hands four must hold exactly two
   dancers, exactly one of them in `who` — otherwise `unresolvableDancerSet`, per the capacity
-  argument above. A couple standing out at an end is outside every hands four and does not step
-  in (`fundamentals.md` §10.3.2: no figure's transform takes it out of its end row).
+  argument above. A dancer standing out at an end is outside every hands four and does not step
+  in (`fundamentals.md` §10.3.2: she is left in the end row).
   Refusing rather than approximating is deliberate: guessing would strand a dancer in a line that
   is not theirs.
 - **effect:** each active rank's `who` dancer moves to `c2`. `c2` is **exact — no offset** (see
@@ -3734,6 +3767,13 @@ To be defined later with worked examples.
   rather than round the outside of it. An **unstated** `sides` or `center` that does not hold on
   the landed wave raises the **`unstatedPairing` warning** in this figure's own name, as the
   delegate does *(user-ruled 2026-11-23)*.
+- **a numbered neighbour** (`sides: nextNeighbors`, which is how "Pass the ocean" then "Balance
+  wave of four (N2R,WL)" arrives; `thirdNeighbors` for "(N3R,WL)"): the figure covers the distance
+  once, as every figure naming a distance set does (see "The distance sets are absolute" above),
+  and the delegate forms the wave in the hands fours the figure is danced in, with nothing left to
+  travel. Until 2026-12-22 the delegate took the whole distance again from no progressions: at an
+  odd distance it stepped out a second time and formed or checked the wave in the wrong hands
+  fours, and at an even one it refused the couples as still having the distance to travel.
 - **interaction scope:** the whole set.
 - **h4 contribution** (D7): 0.
 - **progression-eligible:** no.

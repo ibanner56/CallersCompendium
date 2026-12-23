@@ -91,7 +91,8 @@ class RecentlyDeletedConfig<T> {
 
 /// Shows soft-deleted items with their purge-ETA and individual Restore and
 /// Permanently delete actions (`docs/design/ux.md` cross-cutting rule:
-/// "undo/soft-delete everywhere, restore within the retention window").
+/// undo/soft-delete everywhere, with a deleted dance or program kept here for
+/// the retention window).
 ///
 /// A single generic implementation backs both the dances
 /// ([RecentlyDeletedScreen.dances]) and programs

@@ -667,20 +667,19 @@ void main() {
   });
 
   group('combine both (whole-collection settings)', () {
-    Future<void> seedDialects(
-      List<Map<String, Object?>> mine,
-      List<Map<String, Object?>> theirs,
-    ) async {
-      await repositories.settings.set('custom_dialects', mine, at: tie);
-      const address = (
-        kind: SyncRecordKind.setting,
-        recordId: 'custom_dialects',
-      );
+    Future<void> seedCollection(String key, Object mine, Object theirs) async {
+      await repositories.settings.set(key, mine, at: tie);
+      final address = (kind: SyncRecordKind.setting, recordId: key);
       final local = await localCandidate(address);
       await mergeAndQueue(address, [
         peerVersion(local, {'value': theirs}),
       ]);
     }
+
+    Future<void> seedDialects(
+      List<Map<String, Object?>> mine,
+      List<Map<String, Object?>> theirs,
+    ) => seedCollection('custom_dialects', mine, theirs);
 
     test("keeps every entry from both, taking the other device's version "
         "only where asked", () async {
@@ -796,6 +795,128 @@ void main() {
         (await repositories.settings.get('custom_dialects') as List).length,
         syncMaxCustomDialects,
       );
+    });
+
+    group('whose combination would drop some versions of a snippet', () {
+      const signature = 'swing(who=partner)';
+      final mine = WalkthroughSnippetLibrary(
+        {signature: 'Swing'},
+        conflicts: {
+          signature: [
+            for (var i = 0; i < kMaxSnippetConflictValues; i++) 'version $i',
+          ],
+        },
+      ).toJson();
+      final theirs = WalkthroughSnippetLibrary(
+        {signature: 'Swing', 'do_si_do(who=partner)': 'Only on the other'},
+        conflicts: {
+          signature: ['another version'],
+        },
+      ).toJson();
+
+      SyncConflictDecision combine({required bool dropSnippetVersions}) =>
+          SyncConflictDecision(
+            kind: SyncRecordKind.setting,
+            recordId: 'walkthrough_snippets',
+            combineTakingOther: const {},
+            dropSnippetVersions: dropSnippetVersions,
+          );
+      final refused = throwsA(
+        isA<SyncReviewException>().having(
+          (e) => e.code,
+          'code',
+          SyncReviewFailureCode.combineDropsSnippetVersions,
+        ),
+      );
+      Future<WalkthroughSnippetLibrary> stored() async =>
+          WalkthroughSnippetLibrary.fromJson(
+            (await repositories.settings.get('walkthrough_snippets') as Map)
+                .cast<String, Object?>(),
+          );
+
+      setUp(() => seedCollection('walkthrough_snippets', mine, theirs));
+
+      test('is refused, writing nothing, unless the decision accepts '
+          'that', () async {
+        await expectLater(
+          storage.resolveConflicts([
+            combine(dropSnippetVersions: false),
+          ], now: () => tie),
+          refused,
+        );
+        expect(await repositories.settings.get('walkthrough_snippets'), mine);
+        expect(await queued(), hasLength(1));
+      });
+
+      test('is written when the decision accepts that, with every snippet and '
+          'as many versions as fit', () async {
+        await storage.resolveConflicts([
+          combine(dropSnippetVersions: true),
+        ], now: () => tie);
+
+        final library = await stored();
+        expect(library.snippets, {
+          signature: 'Swing',
+          'do_si_do(who=partner)': 'Only on the other',
+        });
+        expect(
+          library.conflicts[signature],
+          hasLength(kMaxSnippetConflictValues),
+        );
+        expect(await queued(), isEmpty);
+      });
+
+      for (final keepTheirs in [false, true]) {
+        test('can be undone to ${keepTheirs ? 'the other' : 'this'} device\'s '
+            'library, with every version it had', () async {
+          final first = await storage.resolveConflicts([
+            combine(dropSnippetVersions: true),
+          ], now: () => tie);
+          final earlier = first.reconsiderations.single;
+
+          await storage.reconsiderConflicts([
+            SyncConflictRechoice(
+              reconsideration: earlier,
+              keepVersionHash: keepTheirs
+                  ? sha256Hex(encodeSyncRecordBlobUtf8(earlier.offered.single))
+                  : null,
+            ),
+          ], now: () => tie);
+
+          expect(
+            await repositories.settings.get('walkthrough_snippets'),
+            keepTheirs ? theirs : mine,
+          );
+        });
+      }
+
+      test('is asked about again when a choice is reconsidered', () async {
+        final first = await storage.resolveConflicts([
+          const SyncConflictDecision(
+            kind: SyncRecordKind.setting,
+            recordId: 'walkthrough_snippets',
+          ),
+        ], now: () => tie);
+        final earlier = first.reconsiderations.single;
+
+        await expectLater(
+          storage.reconsiderConflicts([
+            SyncConflictRechoice(
+              reconsideration: earlier,
+              combineTakingOther: const {},
+            ),
+          ], now: () => tie),
+          refused,
+        );
+        await storage.reconsiderConflicts([
+          SyncConflictRechoice(
+            reconsideration: earlier,
+            combineTakingOther: const {},
+            dropSnippetVersions: true,
+          ),
+        ], now: () => tie);
+        expect((await stored()).snippets, hasLength(2));
+      });
     });
   });
 

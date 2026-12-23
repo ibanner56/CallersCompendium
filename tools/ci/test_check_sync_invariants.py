@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import itertools
+import re
 import subprocess
 import sys
 import tempfile
@@ -12,8 +13,12 @@ from pathlib import Path
 import check_sync_invariants
 from check_sync_invariants import (
     ALTERNATE_TITLE_EXEMPTIONS,
+    REPO_ROOT,
+    SOFT_DRIFT_TABLES,
+    SOFT_SQL_TABLES,
     SYNC_WRITE_PATH,
     ScanResult,
+    _balanced_block_end,
     _certificate_violations,
     _drift_join_violations,
     _drift_write_violations,
@@ -507,6 +512,80 @@ def test_sync_write_path_rejects_every_upsert_shape() -> None:
     )
 
 
+DATABASE_G = "packages/compendium_core/lib/src/storage/database.g.dart"
+
+
+def _soft_delete_tables_in_schema() -> tuple[set[str], set[str]]:
+    """The SQL names and Drift accessors of the tables with a `deleted_at`.
+
+    Read from Drift's generated schema rather than from `tables.dart`, which
+    can declare the column in several ways (a getter of either column type, a
+    `late final` field, another name with `.named('deleted_at')`, a mixin).
+    The generated table class spells them all the same.
+    """
+
+    source = (REPO_ROOT / DATABASE_G).read_text(encoding="utf-8")
+    accessors = dict(
+        re.findall(r"\blate final (\$\w+Table) (\w+)\s*=\s*\$\w+Table\(", source)
+    )
+    sql_names: set[str] = set()
+    drift_names: set[str] = set()
+    tables = list(
+        re.finditer(r"^class (\$\w+Table) extends \w+\s+with\s", source, re.MULTILINE)
+    )
+    # Every table the database declares was found, so none is left unread.
+    assert {match.group(1) for match in tables} == set(accessors)
+    for match in tables:
+        end = _balanced_block_end(source, source.index("{", match.end()))
+        assert end is not None, match.group(1)
+        body = source[match.start() : end]
+        if not re.search(r"'deleted_at'|\bdeletedAt\b", body):
+            continue
+        name = re.search(r"static const String \$name = '(\w+)';", body)
+        assert name is not None, match.group(1)
+        sql_names.add(name.group(1))
+        drift_names.add(accessors[match.group(1)])
+    return sql_names, drift_names
+
+
+def test_soft_delete_lists_match_the_schema() -> None:
+    sql_names, drift_names = _soft_delete_tables_in_schema()
+    # Tables that were there when this was written: the reader sees something.
+    assert {"dances", "difficulty_levels", "event_rules"} <= sql_names, sql_names
+    assert SOFT_SQL_TABLES == sql_names, SOFT_SQL_TABLES ^ sql_names
+    assert SOFT_DRIFT_TABLES == drift_names, SOFT_DRIFT_TABLES ^ drift_names
+
+
+def test_joins_through_levels_and_event_rules_are_checked() -> None:
+    for table, accessor in (
+        ("difficulty_levels", "difficultyLevels"),
+        ("event_rules", "eventRules"),
+    ):
+        raw = f"final q = 'SELECT * FROM dances d JOIN {table} p ON p.id = d.x"
+        violations, candidates = _raw_join_violations(f"{raw}';", "fixture.dart")
+        assert candidates == 1, table
+        assert [v.kind for v in violations] == ["soft-delete-join"], violations
+        violations, _ = _raw_join_violations(
+            f"{raw} WHERE p.deleted_at IS NULL';", "fixture.dart"
+        )
+        assert_no(violations)
+
+        drift = (
+            f"db.select(db.dances).join([innerJoin(db.{accessor}, "
+            f"db.{accessor}.id.equalsExp(db.dances.x))])"
+        )
+        violations, candidates = _drift_join_violations(
+            f"{drift}.get();", "fixture.dart"
+        )
+        assert candidates == 1, accessor
+        assert [v.kind for v in violations] == ["soft-delete-join"], violations
+        violations, _ = _drift_join_violations(
+            f"({drift}..where(db.{accessor}.deletedAt.isNull())).get();",
+            "fixture.dart",
+        )
+        assert_no(violations)
+
+
 def test_certificate_scan_catches_each_concrete_escape_hatch() -> None:
     source = """
       client.badCertificateCallback = (_, __, ___) => true;
@@ -514,13 +593,16 @@ def test_certificate_scan_catches_each_concrete_escape_hatch() -> None:
       final a = SecurityContext(withTrustedRoots: false);
       context.setTrustedCertificates('/tmp/root.pem');
       context.setTrustedCertificatesBytes(bytes);
+      SecureSocket.connect(host, 443, onBadCertificate: (_) => true);
+      Client({this.onBadCertificate});
     """
     violations = _certificate_violations(source, "fixture.dart")
-    assert len(violations) == 5
+    assert sorted(violation.line for violation in violations) == [2, 3, 4, 5, 6, 7, 8]
     assert_no(
         _certificate_violations(
             "// client.badCertificateCallback = true;\n"
-            "/* context.setTrustedCertificatesBytes(bytes); */\n",
+            "/* context.setTrustedCertificatesBytes(bytes); */\n"
+            "// SecureSocket.connect(host, 443, onBadCertificate: accept);\n",
             "fixture.dart",
         )
     )
@@ -796,6 +878,10 @@ def test_checker_cli_returns_red_for_named_mutations() -> None:
         ("I1", "final q = 'UPDATE dances SET body = ? WHERE id = ?';\n"),
         ("I2", "final q = 'UPDATE dances SET updated_at = ? WHERE id = ?';\n"),
         ("certificate-hatch", "client.badCertificateCallback = (_, __, ___) => true;\n"),
+        (
+            "certificate-hatch",
+            "final s = SecureSocket.connect(h, 443, onBadCertificate: (_) => true);\n",
+        ),
         (
             "normalizeTitle",
             "String _normalizeTitleForSync(String value) => value.trim();\n",

@@ -50,9 +50,9 @@ import 'brand_mark.dart';
 ///   fix is to update the app, so retrying would just fail again.
 /// - [DatabaseBelowFloorError] (on-disk data written by a build older than the
 ///   minimum supported schema version): retrying cannot recover the data; the
-///   user must run the bridge release to migrate it (on desktop, through
-///   TestFlight on iPhone and iPad, or on a computer from a shared copy, since
-///   Android will not install an older release over this one), or reset.
+///   user must run the bridge release to migrate it (on desktop, or on a
+///   computer from a copy shared by a phone or tablet, or through TestFlight
+///   for a beta tester on iPhone or iPad), or reset.
 ///   [onBackUpAndReset], [onResetOnly] and [onShareRecoveryCopy] supply the
 ///   recovery actions.
 /// - [MigrationSnapshotAborted] (no backup could be written): free space, fix
@@ -339,9 +339,10 @@ const String kBelowFloorRecoveryGuideUrl =
 ///   bridge on a computer and restores here, following the user guide that
 ///   **How to update it on a computer** opens ([kBelowFloorRecoveryGuideUrl]).
 /// - **iPhone and iPad**: there is no Get button either (the release page has
-///   no iOS download); the message points to TestFlight's earlier builds,
-///   without promising the bridge is still listed there, and offers the same
-///   share action and guide as Android for when it is not.
+///   no iOS download, and the App Store offers no earlier version), so the
+///   message leads with the same share action and guide as Android. It then
+///   points TestFlight beta testers to TestFlight's earlier builds, without
+///   promising the bridge is still listed there.
 class _BelowFloorRecoveryScreen extends StatefulWidget {
   const _BelowFloorRecoveryScreen({
     required this.error,

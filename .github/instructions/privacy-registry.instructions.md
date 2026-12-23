@@ -74,8 +74,8 @@ the boundary used to be prose and prose did not hold — see
   Conflating the two is how a device-scoped value ends up in a backup.
 
 A field that should reach the owner's own devices and backups but not share
-files stays `shareable`: `deviceLocal` means never serialised and would stop
-Device Sync. Strip it in the share bundle builders
+files stays `shareable`: `deviceLocal` data may be in backups but never syncs.
+Strip it in the share bundle builders
 (`app/lib/src/export/share_sanitization.dart`), not in the archive codec, whose
 share mode the import-side re-encodes also use, and say so in the note
 (`programs.pay_minor_units`, `dances.rating`). Set `notInShareFiles: true` on

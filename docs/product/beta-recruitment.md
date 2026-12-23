@@ -24,11 +24,9 @@ app differently:
 
 - **Experience** — from newer callers to veterans with big repertoires.
 - **Platforms** — Linux, macOS, Windows, Android, and iOS/iPadOS, so installs and
-  Perform mode get exercised everywhere. **Android testers who'll join the Google
-  Play closed test are a priority** — Google requires a real round of closed
-  testers before we can move Android toward a wider release, so callers who
-  install from Play (rather than sideloading the `.apk`) directly unblock that
-  path.
+  Perform mode get exercised everywhere. No platform comes first. (Android testers
+  used to, for Google Play's closed-test requirement; the maintainer dropped that
+  on 22 December 2026.)
 - **Calling context** — regular series callers, weekend/festival callers, and folks
   who call occasionally, since they build programs and use Perform mode differently.
 - **Data situation** — some coming fresh, some migrating from **Caller's Companion**
@@ -129,9 +127,7 @@ Fill in the bracketed bits. Keep links intact. Trim to fit each venue's norms.
 > beta** — join straight from the public TestFlight link, no invite needed:
 > https://testflight.apple.com/join/REgW311w — and **Android via a Google Play
 > closed test** (I need the Google-account email on your device to add you — or
-> you can install the Android app directly if you'd rather). I especially need
-> Android testers willing to join that Play closed test, since Google asks for a
-> real round of them before we can open the app up more widely. I'll happily walk
+> you can install the Android app directly if you'd rather). I'll happily walk
 > you through install either way.
 >
 > Interested? Start here: https://github.com/ibanner56/CallersCompendium/blob/main/docs/beta/beta-guide.md

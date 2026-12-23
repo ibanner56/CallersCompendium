@@ -572,6 +572,7 @@ class SyncCollectionCombination {
     required this.value,
     required this.count,
     required this.limit,
+    this.losesSnippetVersions = false,
   });
 
   /// The combined setting value, shaped as the library stores it.
@@ -583,6 +584,18 @@ class SyncCollectionCombination {
   /// The library's limit, or null when it has none.
   final int? limit;
 
+  /// Whether [value] holds only some of the retained versions of walkthrough
+  /// snippets (`WalkthroughSnippetLibrary.conflicts`) the two libraries hold
+  /// between them: more than `kMaxSnippetConflictValues` for one signature, or
+  /// versions for more than `kMaxSnippetLibraryEntries` signatures.
+  ///
+  /// Unlike [overLimit] this is no refusal: no figure loses its snippet. The
+  /// user must be told first, though, so a decision has to accept it
+  /// (`SyncConflictDecision.dropSnippetVersions`).
+  final bool losesSnippetVersions;
+
+  /// Whether [value] holds more entries than the library keeps, so writing it
+  /// would lose some and must be refused.
   bool get overLimit => limit != null && count > limit!;
 }
 
@@ -618,19 +631,29 @@ SyncCollectionCombination? combineSyncCollection(
       if (!localKeys.contains(entry.key)) entry,
   ]);
   final Object? value;
+  var losesSnippetVersions = false;
   if (key == 'walkthrough_snippets') {
     // Both libraries' retained alternatives are kept, signature by
-    // signature; the library dedupes, sorts and caps them, and writes the
-    // current signature version, since every key here is already current.
-    final conflicts = <String, List<String>>{};
+    // signature; the library dedupes and sorts them, and writes the current
+    // signature version, since every key here is already current. It also
+    // caps them, so any the cap cut are reported, for the user to accept:
+    // from the union, or already from one library as it was read, since
+    // migrating two old signatures to one can put more under it than it keeps.
+    final conflicts = <String, Set<String>>{};
     for (final library in [_snippetLibrary(local), _snippetLibrary(other)]) {
+      losesSnippetVersions |= library?.dropsConflicts ?? false;
       for (final entry in (library?.conflicts ?? const {}).entries) {
-        conflicts.putIfAbsent(entry.key, () => []).addAll(entry.value);
+        conflicts.putIfAbsent(entry.key, () => {}).addAll(entry.value);
       }
     }
-    value = WalkthroughSnippetLibrary({
-      for (final entry in combined) entry.key: entry.value as String,
-    }, conflicts: conflicts).toJson();
+    final library = WalkthroughSnippetLibrary(
+      {for (final entry in combined) entry.key: entry.value as String},
+      conflicts: {
+        for (final entry in conflicts.entries) entry.key: entry.value.toList(),
+      },
+    );
+    losesSnippetVersions |= library.dropsConflicts;
+    value = library.toJson();
   } else {
     value = [for (final entry in combined) entry.value];
   }
@@ -638,5 +661,6 @@ SyncCollectionCombination? combineSyncCollection(
     value: value,
     count: combined.length,
     limit: syncCollectionLimit(key),
+    losesSnippetVersions: losesSnippetVersions,
   );
 }

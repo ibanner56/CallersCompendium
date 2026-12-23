@@ -19,7 +19,7 @@ void main() {
   test('an =0 branch keeps a worded singular for exactly one', () {
     expect(fr.repertoireDanceCalls(0), 'appelée 0 fois');
     expect(fr.repertoireDanceCalls(1), 'appelée une fois');
-    expect(fr.suggestionReasonNewMoves(0), '0 nouvelles figures ce soir');
-    expect(fr.suggestionReasonNewMoves(1), 'Une nouvelle figure ce soir');
+    expect(fr.suggestionReasonNewMoves(0), '0 nouveaux mouvements ce soir');
+    expect(fr.suggestionReasonNewMoves(1), 'Un nouveau mouvement ce soir');
   });
 }

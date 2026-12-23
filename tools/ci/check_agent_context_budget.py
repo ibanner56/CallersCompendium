@@ -4,7 +4,7 @@
 `AGENTS.md` and every ``.github/instructions/*.instructions.md`` are injected
 into an agent's prompt rather than read on demand, so their cost is
 ``bytes x turns x sessions``. Between 2026-07-22 and 2026-08-14 `AGENTS.md` grew
-from 1,181 bytes to 25,589 -- 21.7x, over thirteen commits, every one of them a
+from 1,181 bytes to 25,589 -- 21.7x, over thirteen commits, all but one of them a
 net addition and every one individually justified. Nothing was budgeted against,
 so the growth was invisible until someone measured the bill.
 

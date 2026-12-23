@@ -1176,13 +1176,17 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
   /// Whether [dance] holds a figure it borrows from another form
   /// ([FigureCounterparts.isBorrowed]) whose name or wording differs between
   /// [chosen], the dialect chosen for its form, and [shown], the one its
-  /// figures are shown in (ADR-010 §4.7).
+  /// figures are shown in (ADR-010 §4.7). A wording still as the editor started
+  /// it words nothing (#2996), so it is no difference.
   static bool _borrowsRewordedFigure(
     Dance dance,
-    Dialect chosen,
-    Dialect shown,
+    Dialect chosenDialect,
+    Dialect shownDialect,
   ) {
-    if (identical(chosen, shown)) return false;
+    if (identical(chosenDialect, shownDialect)) return false;
+    final renderer = FigureRenderer(shippedTaxonomies.anyForm);
+    final chosen = renderer.withoutStartingMoveWordings(chosenDialect);
+    final shown = renderer.withoutStartingMoveWordings(shownDialect);
     bool differs(String key) =>
         chosen.moves[key] != shown.moves[key] ||
         chosen.moveWordings[key] != shown.moveWordings[key] ||
@@ -2026,7 +2030,7 @@ class _ProvenanceLine extends StatelessWidget {
     final theme = Theme.of(context);
     final license = provenance.license;
     final text = [
-      l10n.danceProvenanceVia(provenanceSourceLabel(l10n, provenance.source)),
+      l10n.danceProvenanceVia(provenanceViaLabel(l10n, provenance.source)),
       if (license != null && license.isNotEmpty) licenseLabel(l10n, license),
     ].join(' · ');
     return Row(

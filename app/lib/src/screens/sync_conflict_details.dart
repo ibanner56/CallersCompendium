@@ -472,6 +472,9 @@ class SyncConflictComparison extends StatelessWidget {
     AppLocalizations l10n,
     SyncCollectionDiff diff,
   ) {
+    // Every entry shown is the same: what differs is something no entry
+    // shows, such as the older wordings a snippet library keeps.
+    if (diff.isEmpty) return [_note(context, l10n.syncConflictNothingToShow)];
     String name(SyncCollectionEntry entry) =>
         entry.label ?? _entryText(context, l10n, entry);
     return [
@@ -1324,7 +1327,7 @@ class SyncConflictComparison extends StatelessWidget {
           final license = map['license'];
           return [
             l10n.danceProvenanceVia(
-              provenanceSourceLabel(
+              provenanceViaLabel(
                 l10n,
                 ProvenanceSource.values.byName(map['source'] as String),
               ),

@@ -510,12 +510,18 @@ CompileResult _withWholeDanceRetries(
 /// line of 4, the expected end positions are those progressed lines of
 /// four")*: the plain start is progressed as usual and then taken into its
 /// lines the way the start was ([Swing.staplerStart]); [input], the stapled
-/// line, is not used there. A couple waiting out at an end is in no hands
-/// four and stays where the progression leaves it *(agent's call)*.
+/// line, is not used there, and is not handed to the criterion at all: the
+/// criterion is written for the plain start, and a second round of
+/// progression from some stapled lines (the ones swinging in a line facing
+/// down, or the twos in one facing up) puts two dancers in one cell (Penguin
+/// Quits!, Caller's Box #2109, a Double whose ones swing facing down). A
+/// couple waiting out at an end is in no hands four and stays where the
+/// progression leaves it *(agent's call)*.
 Formation _expectedEnd(Dance dance, Formation input) {
-  final plain = dance.success.expected(input);
   final start = dance.instantiate();
-  if (identical(_stapled(dance, start), start)) return plain;
+  if (identical(_stapled(dance, start), start)) {
+    return dance.success.expected(input);
+  }
   final last = dance.figures.last.operation as Swing;
   final swing = Swing(
     who: last.who,
@@ -524,8 +530,8 @@ Formation _expectedEnd(Dance dance, Formation input) {
   );
   final progressed = dance.success.expected(start);
   // Should the progressed set not take its lines, expect it as it stands
-  // rather than progress the stapled line, which the criterion does not
-  // settle *(agent's call)*.
+  // rather than progress the stapled line, which the criterion is not
+  // written for *(agent's call)*.
   return switch (swing.staplerStart(progressed)) {
     Ok(:final value) => value,
     _ => progressed,

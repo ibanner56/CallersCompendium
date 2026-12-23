@@ -1,0 +1,14 @@
+{
+  "id": "combine-snippet-versions",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "When you choose Combine both for walkthrough snippets in Device Sync, the app no longer drops older wordings of a snippet without telling you. If your two devices hold more of them than the app can keep, Combine both now warns you first."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "combineSyncCollection reports a walkthrough-snippet combination that would drop retained alternatives (SyncCollectionCombination.losesSnippetVersions). CompendiumSyncStorage.resolveConflicts and reconsiderConflicts refuse it with SyncReviewFailureCode.combineDropsSnippetVersions unless the choice sets dropSnippetVersions."
+    ]
+  }
+}

@@ -531,11 +531,11 @@ void main() {
       );
     });
 
-    test('French keeps its narrow space and colon in the bold run', () {
+    test('French keeps its no-break space and colon in the bold run', () {
       final fr = lookupAppLocalizations(const Locale('fr'));
       expect(
         runs(labelledLine(fr.publishedCollectionRightsLine, 'Licence', 'CC0')),
-        [('Licence\u202f: ', true), ('CC0', false)],
+        [('Licence\u00a0: ', true), ('CC0', false)],
       );
     });
 

@@ -223,11 +223,11 @@ abstract final class ParamVocab {
   /// vocabulary does, plus [ParamKind.rotation] and [ParamKind.places] by an
   /// explicit opt-in. Nothing
   /// admits it implicitly. That includes the semantically typed kinds, which is
-  /// why `form_long_waves.hand` can be a [ParamKind.handedness] and still mean
-  /// "not stated" (issue #739); a param does NOT have to be laundered through
-  /// [ParamKind.choice] to carry it. A list of the params that opt in would
-  /// only drift out of date — `sentinel_choices_test.dart` sweeps the live
-  /// taxonomy and is the mechanically-enforced source of truth for which
+  /// why `form_long_waves.whomHand` can be a [ParamKind.handedness] and still
+  /// mean "not stated" (issue #739); a param does NOT have to be laundered
+  /// through [ParamKind.choice] to carry it. A list of the params that opt in
+  /// would only drift out of date — `sentinel_choices_test.dart` sweeps the
+  /// live taxonomy and is the mechanically-enforced source of truth for which
   /// params opt in and which kinds may.
   ///
   /// It is NOT a dancer or a direction, so the renderer emits it as the empty
@@ -805,18 +805,18 @@ class ParamSpec {
   /// `figure_param_editors.dart`), so a manual Clear is simply "return to the
   /// baseline" for all of them and this flag is a no-op.
   ///
-  /// `promenade.turn` (v30, #989) is the first spec to admit the sentinel
-  /// while defaulting to a CONCRETE value (`'counterclockwise'`) — for it,
-  /// clicking Clear would not be "returning to baseline", it would be an
-  /// active choice to erase a stated rotation down to "not stated", which the
-  /// taxonomy owner explicitly does not want reachable as a manual action
-  /// (owner ruling, 2026-08-18): the sentinel is reachable ONLY via the
-  /// automatic reset when promenade's `where` is set to `in`/`out`/`up`/
-  /// `down` (`applyParamChange`, `param_change_rules.dart`), never via a
-  /// button. Set
-  /// `false` there for that reason. `form_long_waves.who` (v40, #2331) is set
-  /// `false` for the same one: it admits the sentinel only for an importer's
-  /// unstated facing and defaults to the concrete `role1s`.
+  /// `promenade.direction` (v30, #989; `turn` until v35) is the first spec to
+  /// admit the sentinel while defaulting to a CONCRETE value
+  /// (`'counterclockwise'`) — for it, clicking Clear would not be "returning to
+  /// baseline", it would be an active choice to erase a stated rotation down to
+  /// "not stated", which the taxonomy owner explicitly does not want reachable
+  /// as a manual action (owner ruling, 2026-08-18): the sentinel is reachable
+  /// ONLY via the automatic reset when promenade's `where` is set to
+  /// `in`/`out`/`up`/`down` (`applyParamChange`, `param_change_rules.dart`),
+  /// never via a button. Set `false` there for that reason.
+  /// `form_long_waves.who` (v40, #2331) is set `false` for the same one: it
+  /// admits the sentinel only for an importer's unstated facing and defaults to
+  /// the concrete `role1s`.
   final bool allowManualClear;
 
   /// Whether a figure entered new must state this param (taxonomy v40, the
@@ -883,10 +883,10 @@ class ParamSpec {
       case ParamKind.rotation:
         // A rotation is numeric, but a spec MAY opt into the "source stated
         // nothing" sentinel by listing it in [choices] (taxonomy v22: the
-        // merged `gate.turn` — ContraDB's gate states an ending facing and no
-        // turn amount at all, so a numeric default there would fabricate one).
-        // The opt-in is deliberate: rotation params that omit `choices` keep
-        // the strict numeric domain.
+        // merged gate's `travel` — ContraDB's gate states an ending facing and
+        // no turn amount at all, so a numeric default there would fabricate
+        // one). The opt-in is deliberate: rotation params that omit `choices`
+        // keep the strict numeric domain.
         if (value is String) {
           return choices != null &&
               value == ParamVocab.unspecified &&

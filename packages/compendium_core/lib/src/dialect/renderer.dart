@@ -1033,7 +1033,7 @@ class FigureRenderer {
     // `promenade` and `circle` are NOT un-gated from the display entry because
     // the display entry applies direction silencing and subject omission that
     // would degrade ordinary-promenade FTS (e.g. "partners promenade across"
-    // would lose `who` and `dir` from the search index). The canonical blocks
+    // would lose `who` and `where` from the search index). The canonical blocks
     // below use dedicated logic for each move.
     if (forCanonical) {
       if (def.id == 'star') {
@@ -1057,13 +1057,13 @@ class FigureRenderer {
         // Canonical (v30 #989): unlike display, canonical NEVER silences a
         // concrete default — that is the whole point of this block (see the
         // class comment above: "who ... across" stays even at the `across`
-        // default, so the FTS index reflects the stated direction). `turn`
-        // follows the same rule: it is suppressed ONLY at the `unspecified`
-        // sentinel (meaning "not stated" — the same suppression `destination`
-        // already gets), never merely for equalling its own default. This is
-        // why a plain, all-default promenade still renders "partners
-        // promenade across" (turn's default is a real value, not the
-        // sentinel, so it now ALSO appears: "partners promenade
+        // default, so the FTS index reflects the stated direction). The
+        // rotation `direction` follows the same rule: it is suppressed ONLY at
+        // the `unspecified` sentinel (meaning "not stated" — the same
+        // suppression `destination` already gets), never merely for equalling
+        // its own default. This is why a plain, all-default promenade still
+        // renders "partners promenade across" (turn's default is a real value,
+        // not the sentinel, so it now ALSO appears: "partners promenade
         // counterclockwise across").
         //
         // singleFile drops `who` (importer artefact, no choreographic
@@ -1120,13 +1120,13 @@ class FigureRenderer {
         // source text; the parenthetical retains "circle" in the FTS index so
         // this figure is findable by "circle" searches.
         //
-        // v30 (#989): `turn` now renders its raw stored value (`left`/`right`)
-        // instead of being substituted to a spin word — but the spin word is
-        // NOT dropped from the index: it moves into the parenthetical
-        // (widened from "(circle)" to "(circle, clockwise)"), preserving the
-        // TCB source's own wording ("single file promenade clockwise …",
-        // `_singleFileCircleRecognizer` in `callersbox_figure_dialect.dart`) as a
-        // searchable token.
+        // v30 (#989): `direction` now renders its raw stored value
+        // (`left`/`right`) instead of being substituted to a spin word — but
+        // the spin word is NOT dropped from the index: it moves into the
+        // parenthetical (widened from "(circle)" to "(circle, clockwise)"),
+        // preserving the TCB source's own wording ("single file promenade
+        // clockwise …", `_singleFileCircleRecognizer` in
+        // `callersbox_figure_dialect.dart`) as a searchable token.
         // Clockwise = left (contra convention: circling left travels
         // clockwise).
         final turnRaw = params['direction'];
@@ -1294,11 +1294,12 @@ class FigureRenderer {
   }
 
   /// Whether the dancer list [who]'s token at [i] is a bare role after a
-  /// head or side dancer by role (`[headRole1s, role2s]`). It is shown as
-  /// "the robins", because the ECD line reader carries the head or side over
-  /// `and` to a bare role word ("head larks and robins" is the head larks and
-  /// the head robins), and the words must read back as the figure.
-  static bool _afterHeadOrSide(List<Object?> who, int i) =>
+  /// head, side, end or middle dancer by role (`[headRole1s, role2s]`). It is
+  /// shown as "the robins", because the ECD line reader carries the head,
+  /// side, end or middle over `and` to a bare role word ("head larks and
+  /// robins" is the head larks and the head robins), and the words must read
+  /// back as the figure.
+  static bool _afterPlacedRole(List<Object?> who, int i) =>
       i > 0 &&
       (who[i] == 'role1s' || who[i] == 'role2s') &&
       const {
@@ -1306,6 +1307,10 @@ class FigureRenderer {
         'headRole2s',
         'sideRole1s',
         'sideRole2s',
+        'endRole1s',
+        'endRole2s',
+        'middleRole1s',
+        'middleRole2s',
       }.contains(who[i - 1]);
 
   /// [parts] as an English list, with a serial comma from three on: `A`,
@@ -2237,6 +2242,9 @@ class FigureRenderer {
     'promenade': 'ordinary',
   };
 
+  /// The dialect's wording for [figure], or null when it has none that
+  /// applies. One still as the editor started it is none
+  /// ([isStartingMoveWording]).
   String? _resolvedMoveWording(
     Figure figure,
     Dialect dialect, [
@@ -2250,7 +2258,8 @@ class FigureRenderer {
     if (_listedAsMove(figure.move)) {
       final aliasWording = dialect.moveWordings[figure.move];
       return _isUsableMoveWording(aliasWording) &&
-              _wordingFitsMove(figure.move, aliasWording!)
+              _wordingFitsMove(figure.move, aliasWording!) &&
+              !isStartingMoveWording(figure.move, aliasWording)
           ? aliasWording
           : null;
     }
@@ -2260,6 +2269,7 @@ class FigureRenderer {
       final branchWording = dialect.moveWordingBranches[moveId]?[branch];
       if (_isCompleteBranchWording(moveId, branch, branchWording) &&
           _wordingFitsMove(moveId, branchWording!)) {
+        // One still as the editor started it says what the default line does.
         return branchWording;
       }
       if (branch != _moveWordingDefaultBranches[moveId]) return null;
@@ -2268,6 +2278,7 @@ class FigureRenderer {
     if (!_isUsableMoveWording(legacy) || !_wordingFitsMove(moveId, legacy!)) {
       return null;
     }
+    if (isStartingMoveWording(moveId, legacy)) return null;
     // A roll away without a half sashay (taxonomy v41, #2736) is a different
     // figure from the one a wording saved before v41 was written for: one
     // that does not say who stays put would show the line as a plain roll
@@ -2515,6 +2526,70 @@ class FigureRenderer {
     final figure = _representativeBranchFigure(canonicalMoveId, branch);
     final params = taxonomy.effectiveParams(figure);
     return base(this, def!, params, Dialect.canonical, false, false).template;
+  }
+
+  /// Whether [wording], as a dialect stores it, is still the text the editor
+  /// starts a wording of [moveId] (or of its [branch]) from.
+  ///
+  /// Such a wording holds nothing of the caller's own, so every line reads as
+  /// if there were none (the maintainer's ruling of 23 December 2026, #2996).
+  /// For a whole move that takes setting it aside ([_resolvedMoveWording]): a
+  /// wording replaces the words a summary adds ("balance &", an ender), and
+  /// takes "-ing" as a modifier ("mad robining") in place of the movement's
+  /// own form. An untouched branch already says what the default line does.
+  bool isStartingMoveWording(String moveId, String wording, {String? branch}) =>
+      (_startingWordingsMemo[taxonomy] ??= {}).putIfAbsent(
+        (moveId, branch),
+        () {
+          final template = branch == null
+              ? moveWordingTemplate(moveId)
+              : moveWordingBranchTemplate(moveId, branch);
+          if (template == null) return null;
+          // Stored, a condition is held by meaning, whatever the dialect.
+          return checkWording(
+            template,
+            moveWordingVocabulary(moveId, Dialect.canonical),
+          ).stored;
+        },
+      ) ==
+      wording.trim();
+
+  /// The stored form of each starting text [isStartingMoveWording] has read,
+  /// by move and branch; null for a move with none. Kept per taxonomy, all it
+  /// depends on, because the app makes a new renderer for many builds.
+  static final Expando<Map<(String, String?), String?>> _startingWordingsMemo =
+      Expando();
+
+  /// [dialect] without the move wordings still as the editor started them
+  /// ([isStartingMoveWording]), which change no line, so saving one only
+  /// keeps a copy that a later build could no longer tell from the caller's
+  /// own words. A move worded by branch goes only when every branch is
+  /// untouched: the others stay beside one the caller changed, so the editor
+  /// still shows them filled in. It also stays beside a wording of the whole
+  /// move, which would otherwise apply again.
+  Dialect withoutStartingMoveWordings(Dialect dialect) {
+    final wordings = {
+      for (final MapEntry(key: id, value: wording)
+          in dialect.moveWordings.entries)
+        if (!isStartingMoveWording(id, wording)) id: wording,
+    };
+    final branches = {
+      for (final MapEntry(key: id, value: own)
+          in dialect.moveWordingBranches.entries)
+        if (wordings.containsKey(id) ||
+            !own.entries.every(
+              (b) => isStartingMoveWording(id, b.value, branch: b.key),
+            ))
+          id: own,
+    };
+    if (wordings.length == dialect.moveWordings.length &&
+        branches.length == dialect.moveWordingBranches.length) {
+      return dialect;
+    }
+    return dialect.copyWith(
+      moveWordings: wordings,
+      moveWordingBranches: branches,
+    );
   }
 
   /// Returns the slots omitted by a branch template.
@@ -3407,7 +3482,7 @@ class FigureRenderer {
                 forCanonical,
               )
               case final String words when words.isNotEmpty)
-            _afterHeadOrSide(value, i) ? 'the $words' : words,
+            _afterPlacedRole(value, i) ? 'the $words' : words,
       ]);
     }
     if (!forCanonical && !userFigure && spec?.kind == ParamKind.direction) {
@@ -3798,9 +3873,9 @@ class FigureRenderer {
   /// when it equals the silenced value — the move's taxonomy default when
   /// [value] is `null`, else the literal given. Mirrors ContraDB's per-param
   /// `stringParamSetDirectionSilencingDefault(<default>)`
-  /// (`app/javascript/libfigure/param.js` @13f38a5) for the `dir` (set
-  /// direction) params, and the `facing`/`march_forward` "forward" default for
-  /// the hall moves. A non-silenced value still renders. `cross_trails` is
+  /// (`app/javascript/libfigure/param.js` @13f38a5) for the `where`
+  /// (set direction) params, and the `facing`/`march_forward` "forward" default
+  /// for the hall moves. A non-silenced value still renders. `cross_trails` is
   /// intentionally absent — it is out of PR1 scope. `pass_through`'s default
   /// direction silencing is handled by its `_displayBaseRenderers` entry (which
   /// also handles the shoulder), so it is intentionally absent here. The
@@ -4156,8 +4231,8 @@ class FigureRenderer {
     //     clockwise/counterclockwise read AFTER it ("gate counterclockwise").
     //   * the object dancers sit right after the move name, as ContraDB's
     //     `gateWords` does (`words(ssubject, smove, sobject, "to face", …)`).
-    //   * the ending facing is the STORED `face`, rendered in ContraDB's own
-    //     "to face …" wording. It is no longer derived: the withdrawn
+    //   * the ending facing is the STORED `endFacing`, rendered in ContraDB's
+    //     own "to face …" wording. It is no longer derived: the withdrawn
     //     `gateEndFacing` computed from a nominal `in` start orientation and so
     //     claimed "to face out of the set" for every 1/2 gate, including after
     //     a down-the-hall where the answer is "up" (see gate_facing.dart).
@@ -4265,9 +4340,9 @@ class FigureRenderer {
     //
     // `endFacing` renders in ContraDB's "to face …" idiom, but the value it
     // names is a DANCER (`face N2` → "to face second neighbor"), not one of the
-    // four cardinals `swing.endFacing`/`gate.face` use — see the taxonomy param
-    // comment. It therefore goes through `_displaySubject` (dialect-aware),
-    // never `_gateFacingPhrase`.
+    // cardinals `swing.endFacing`/`gate.endFacing` use — see the taxonomy
+    // param comment. It therefore goes through `_displaySubject`
+    // (dialect-aware), never `_gateFacingPhrase`.
     'courtesy_turn': (r, def, params, dialect, verbose, decimals) {
       final swho = r._subjectWho(params, dialect);
       final move = r._renderMoveName(def.id, def.displayName, params, dialect);
@@ -4371,7 +4446,7 @@ class FigureRenderer {
       );
     },
     // ContraDB `zigZagWords`: words(twho, "zig", sspin, "zag", return_sspin, …).
-    // The zag direction is the mirror of the zig (`turn`) direction. ContraDB
+    // The zag direction is the mirror of the zig (`slide`) direction. ContraDB
     // omits the partners subject; per the ratified decision we instead surface
     // it as a trailing "with <subject>" (singular, per PR1). The ender clause is
     // appended separately by [_summarySuffix], so it follows the destination.
@@ -4463,7 +4538,7 @@ class FigureRenderer {
       }, '{move} {slide} {by} {return}');
     },
     // ContraDB `madRobinWords`: words(smove, tangle, comma, srole, "in front"),
-    // tangle = angle !== 360 && sangle + " around". Our `turn` is a rotation
+    // tangle = angle !== 360 && sangle + " around". Our `travel` is a rotation
     // (1.0 == 360° == once), so the "<turn> around" clause is shown only for a
     // non-default turn (formatted via our rotation vocabulary — an approximation
     // of ContraDB's degrees wording).
@@ -5071,9 +5146,9 @@ class FigureRenderer {
         'balance': balance,
       }, 'form short waves[ - {body}]{balance}');
     },
-    // A non-default `dir` follows the wave, worded as [_displayDirection] ("an
-    // ocean wave on right diagonal", "an ocean wave facing in"), silent for
-    // the `across` default (ContraDB
+    // A non-default `where` follows the wave, worded as [_displayDirection]
+    // ("an ocean wave on right diagonal", "an ocean wave facing in"), silent
+    // for the `across` default (ContraDB
     // `stringParamSetDirectionSilencingDefault('across')`). A truthy `balance` appends a
     // trailing " and balance" clause (product wording; not ContraDB's pre-dash
     // "& balance").
@@ -5215,34 +5290,39 @@ class FigureRenderer {
       }, '{who} {move} {hand}{grip} {places}');
     },
     // `promenade.singleFile` (taxonomy v18 #634, updated v27 #749, v29 #921
-    // destination, v30 #989 turn):
+    // destination, v30 #989 rotation). Named here as since taxonomy v35:
+    // `where` was `dir`, and `direction` was `turn`.
     //
-    // DISPLAY (singleFile=true): "single file {move} {turn} {dir} [to
+    // DISPLAY (singleFile=true): "single file {move} {direction} {where} [to
     // {destination}]" with `who` DROPPED (importer artefact carrying no
-    // choreographic information) and `dir` ALWAYS included (even the `across`
-    // default) — unchanged since v27. `turn` (v30) uses the same
+    // choreographic information) and `where` ALWAYS included (even the `across`
+    // default) — unchanged since v27. `direction` (v30) uses the same
     // stated-vs-silenced rule as the non-singleFile branch below, `along`
     // exception included (since the #2331 follow-up).
     //
     // DISPLAY (singleFile=false, v30 #989): the pure-default combination
-    // (`dir=='across' && turn=='counterclockwise'`) silences both tokens.
-    // A non-default `turn` or a stated `destination` shows both tokens. The
-    // `along` direction also shows the concrete default turn, while other
-    // non-default directions show only the direction when the turn remains
-    // at its default. These cases preserve the implemented v30 behavior:
-    //   - dir=across, turn=ccw (defaults): "partner promenade" (unchanged)
-    //   - dir=along, turn=ccw (only dir stated): "partner promenade
+    // (`where=='across' && direction=='counterclockwise'`) silences both
+    // tokens. A non-default `direction` or a stated `destination` shows both
+    // tokens. The `along` direction also shows the concrete default turn, while
+    // other non-default directions show only the direction when the turn
+    // remains at its default. These cases preserve the implemented v30
+    // behavior:
+    //   - where=across, direction=ccw (defaults): "partner promenade"
+    //     (unchanged)
+    //   - where=along, direction=ccw (only where stated): "partner promenade
     //     counterclockwise along" (the `along` exception shows the default)
-    //   - dir=rightDiagonal, turn=ccw (only dir stated): "partner promenade
-    //     on right diagonal" (other non-default directions leave the default
-    //     turn silent)
-    //   - dir=across, turn=cw (only turn stated): "neighbor promenade
-    //     clockwise across" — turn being non-default un-silences `across` too
-    //     (a bare "clockwise" alone doesn't say what's being turned across)
-    //   - dir=rightDiagonal, turn=ccw, destination=prevNeighbors: "partner
-    //     promenade counterclockwise on right diagonal to prev neighbors" — a
-    //     stated destination un-silences turn even though it's the default,
-    //     because "to prev neighbors" alone doesn't say which way they travel
+    //   - where=rightDiagonal, direction=ccw (only where stated): "partner
+    //     promenade on right diagonal" (other non-default directions leave the
+    //     default turn silent)
+    //   - where=across, direction=cw (only direction stated): "neighbor
+    //     promenade clockwise across" — direction being non-default un-silences
+    //     `across` too (a bare "clockwise" alone doesn't say what's being
+    //     turned across)
+    //   - where=rightDiagonal, direction=ccw, destination=prevNeighbors:
+    //     "partner promenade counterclockwise on right diagonal to prev
+    //     neighbors" — a stated destination un-silences turn even though it's
+    //     the default, because "to prev neighbors" alone doesn't say which way
+    //     they travel
     // The `along` exception is intentional: the taxonomy cannot distinguish
     // "turn not stated" from "turn stated as its own default" because v30's
     // default is concrete, not the sentinel (see `contra_taxonomy.dart`).
@@ -5253,10 +5333,10 @@ class FigureRenderer {
     // CANONICAL: handled by the `if (forCanonical)` block in `_render` (not by
     // this entry). Canonical never silences a concrete default (existing
     // invariant — `renderer_test.dart` "renderCanonical is unchanged"), so it
-    // always includes `dir` (unchanged since pre-v27) and now always includes
-    // `turn` too UNLESS `turn` is the `unspecified` sentinel (mirroring how
-    // `destination`'s sentinel already suppresses there) — never silenced for
-    // merely equalling its own default, unlike display.
+    // always includes `where` (unchanged since pre-v27) and now always includes
+    // `direction` too UNLESS `direction` is the `unspecified` sentinel
+    // (mirroring how `destination`'s sentinel already suppresses there) — never
+    // silenced for merely equalling its own default, unlike display.
     'promenade': (r, def, params, dialect, verbose, decimals) {
       final move = r._renderMoveName(def.id, def.displayName, params, dialect);
       final dirRaw = params['where'];
@@ -5265,18 +5345,18 @@ class FigureRenderer {
       final turnDefault = def.params['direction']?.defaultValue;
       final destRaw = params['destination'];
       // v30 (#989): destination rendering re-gated from `singleFile==true` to
-      // `dir != 'across'` (see the taxonomy doc comment on
+      // `where != 'across'` (see the taxonomy doc comment on
       // `promenade.destination`) — a stored `destination` on a
-      // `dir=='across'` figure keeps the param but no longer renders it.
+      // `where=='across'` figure keeps the param but no longer renders it.
       final destStated =
           dirRaw != 'across' && !(_isUnspecified(destRaw) || destRaw == null);
       if (params['singleFile'] == true) {
         // `who` is dropped (importer artefact; `everyone` has no
-        // choreographic significance). `dir` always included (even `across`
+        // choreographic significance). `where` always included (even `across`
         // default) so display matches what source stated and aligns with
-        // the canonical form. `turn` (v30): shown whenever non-default or a
-        // destination is stated, and, like the non-singleFile branch, always
-        // with `dir=='along'`: a single-file promenade along the set travels
+        // the canonical form. `direction` (v30): shown whenever non-default or
+        // a destination is stated, and, like the non-singleFile branch, always
+        // with `where=='along'`: a single-file promenade along the set travels
         // the whole set, and which way is the figure (maintainer ruling,
         // 2026-11-23, #2331 follow-up; before, `single file promenade along`
         // gave no direction).
@@ -5297,10 +5377,10 @@ class FigureRenderer {
         }, '{prefix} {move} {direction} {where} {destination}');
       }
       final swho = r._subjectWho(params, dialect);
-      // v30 (#989): `turn` shown iff it is non-default, a destination is
-      // stated, or the non-default `along` direction is selected. `dir` is
-      // shown iff `turn` is being shown (joint silencing — see the class
-      // comment above) OR `dir` itself is non-default.
+      // v30 (#989): `direction` shown iff it is non-default, a destination is
+      // stated, or the non-default `along` set direction is selected. `where`
+      // is shown iff `direction` is being shown (joint silencing — see the
+      // class comment above) OR `where` itself is non-default.
       final showTurn =
           !_isUnspecified(turnRaw) &&
           (turnRaw != turnDefault || destStated || dirRaw == 'along');
@@ -5323,13 +5403,13 @@ class FigureRenderer {
     // around the circle N places"; TCB: "Single file promenade clockwise").
     //
     // DISPLAY (singleFile=true, since v27): prefix form "single file circle
-    // {clockwise|counterclockwise} {places}" — `turn` maps to a spelled-out
-    // spin direction (clockwise = left, counterclockwise = right, per contra
-    // convention: circling left travels clockwise). The prefix reads naturally
+    // {left|right} {places}" — `direction` renders raw since v30 (#989; v27 to
+    // v29 spelled it clockwise/counterclockwise). The prefix reads naturally
     // as callers say it; the v26 suffix form ("circle … - single file") was a
     // deliberate minimal change in #805, superseded by this ruling.
     //
-    // DISPLAY (singleFile=false): reproduces template `{move} {turn} {places}`.
+    // DISPLAY (singleFile=false): reproduces template
+    // `{move} {direction} {places}`.
     //
     // CANONICAL: handled by the `if (forCanonical)` block in `_render` — not
     // by this entry. Canonical uses a distinct form to include "circle" as a
@@ -5337,8 +5417,8 @@ class FigureRenderer {
     'circle': (r, def, params, dialect, verbose, decimals) {
       final places = _ringPlaces(params['places']);
       if (params['singleFile'] == true) {
-        // v30 (#989): render `turn` raw (`left`/`right`) like every other
-        // move's turn/direction param, for consistency with the rest of the
+        // v30 (#989): render `direction` raw (`left`/`right`) like every other
+        // move's direction param, for consistency with the rest of the
         // app — the clockwise/counterclockwise substitution that used to live
         // here is REMOVED (see the taxonomy doc comment on `circle.singleFile`
         // for why, and where the spin word moved to instead: the canonical

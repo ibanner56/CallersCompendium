@@ -1192,8 +1192,8 @@ class FilterCompiler {
   /// A dance-level structural predicate over `dance_figures`, compiled as an
   /// `id IN (SELECT dance_id FROM dance_figures …)` subquery.
   ///
-  /// This is the index-driven equivalent of the design's correlated `EXISTS`
-  /// (`docs/design/search.md`): driving *from* `dance_figures` lets SQLite use
+  /// It is not a correlated `EXISTS` (`docs/design/search.md`): driving
+  /// *from* `dance_figures` lets SQLite use
   /// the `dance_figures_move_section` index on `move (, section)`, whereas a
   /// correlated `EXISTS` under a full `dances` scan cannot. A top-level
   /// [FigureNot] flips to `NOT IN` ("the dance has no figure matching");

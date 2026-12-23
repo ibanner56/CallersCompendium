@@ -23,7 +23,8 @@ import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/capitalize_figures_scope.dart';
 import 'package:compendium_app/src/data/check_choreography_scope.dart';
 import 'package:compendium_app/src/data/choreography_check.dart';
-import 'package:compendium_rubric/compendium_rubric.dart' show FigureDidNotFit;
+import 'package:compendium_rubric/compendium_rubric.dart'
+    show FigureDidNotFit, verifyDance;
 import 'package:compendium_app/src/data/dance_reimport.dart';
 import 'package:compendium_app/src/data/dance_share_fields_scope.dart';
 import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
@@ -104,6 +105,7 @@ Future<ValueNotifier<bool>> _pumpDetail(
   CompendiumRepositories repos,
   String danceId, {
   Dialect? activeDialect,
+  DialectsByForm? dialects,
   bool? canonicalFigureText = true,
   bool requirePerformedForHistory = false,
   Size surfaceSize = const Size(1200, 2400),
@@ -119,13 +121,16 @@ Future<ValueNotifier<bool>> _pumpDetail(
   bool? checkChoreography,
   bool? capitalizeFigures,
   ThemeData? theme,
+  Locale? locale,
 }) async {
   if (canonicalFigureText != null) {
     await repos.settings.set(kCanonicalFigureTextKey, canonicalFigureText);
   }
   await tester.binding.setSurfaceSize(surfaceSize);
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  final notifier = ValueNotifier<Dialect>(activeDialect ?? Dialect.larksRobins);
+  final notifier = ValueNotifier<DialectsByForm>(
+    dialects ?? DialectsByForm.all(activeDialect ?? Dialect.larksRobins),
+  );
   addTearDown(notifier.dispose);
   final requirePerformedNotifier = ValueNotifier<bool>(
     requirePerformedForHistory,
@@ -172,6 +177,7 @@ Future<ValueNotifier<bool>> _pumpDetail(
     MaterialApp(
       theme: theme,
       localizationsDelegates: testLocalizationsDelegates,
+      locale: locale,
       supportedLocales: testSupportedLocales,
       builder: (context, child) => RepositoriesScope(
         repositories: repos,
@@ -179,8 +185,8 @@ Future<ValueNotifier<bool>> _pumpDetail(
           withUserFigures(
             withLibrary(
               withShareFields(
-                ActiveDialectScope(
-                  notifier: notifier,
+                ActiveDialectScope.byForm(
+                  dialects: notifier,
                   child: RequirePerformedForHistoryScope(
                     notifier: requirePerformedNotifier,
                     child: child!,
@@ -316,6 +322,115 @@ void main() {
         findsOneWidget,
       );
       // The real check's own answer, whatever it is, is shown.
+    });
+
+    testWidgets('names a promenade it cannot dance with its note, not as free '
+        'text', (tester) async {
+      // Be My Valentine's B2, as The Caller's Box imports it.
+      choreographyCheckRunner = (dance) async => verifyDance(dance);
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        contra().copyWith(
+          figures: [
+            Figure(
+              move: 'promenade',
+              params: const {
+                'who': 'partners',
+                'direction': 'clockwise',
+                'beats': 6,
+              },
+              note: '*around* the major set',
+              progression: true,
+            ),
+          ],
+          provenance: Provenance(
+            source: ProvenanceSource.callersbox,
+            importedAt: DateTime.utc(2026),
+          ),
+        ),
+      );
+      await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
+      await tester.tap(strip);
+      await tester.pumpAndSettle();
+      final texts = [
+        for (final text in tester.widgetList<Text>(
+          find.descendant(
+            of: find.byKey(const ValueKey('choreography-check-sheet')),
+            matching: find.byType(Text),
+          ),
+        ))
+          text.data ?? '',
+      ];
+      expect(texts, contains(l10n.danceCheckNotYetFigureBody));
+      expect(
+        texts,
+        contains(
+          'A1: partner promenade clockwise across\naround the major set',
+        ),
+      );
+    });
+
+    testWidgets('names a free-text figure in its own words, unmarked', (
+      tester,
+    ) async {
+      choreographyCheckRunner = (dance) async => verifyDance(dance);
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        contra().copyWith(
+          figures: [
+            Figure(
+              move: 'swing',
+              params: const {'who': 'partners', 'beats': 16},
+            ),
+            Figure(
+              move: 'custom',
+              params: const {'text': 'do *that* thing', 'beats': 16},
+            ),
+          ],
+        ),
+      );
+      await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
+      await tester.tap(strip);
+      await tester.pumpAndSettle();
+      final sheet = find.byKey(const ValueKey('choreography-check-sheet'));
+      Finder inSheet(String text) =>
+          find.descendant(of: sheet, matching: find.text(text));
+      expect(inSheet(l10n.danceCheckFreeTextFigureBody), findsOneWidget);
+      expect(inSheet('A2: do that thing'), findsOneWidget);
+    });
+
+    testWidgets('drops the marks of free text inside a sequence too', (
+      tester,
+    ) async {
+      choreographyCheckRunner = (dance) async => verifyDance(dance);
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        contra().copyWith(
+          figures: [
+            Figure.sequence(
+              figures: [
+                Figure(move: 'swing', params: const {'who': 'partners'}),
+                Figure(
+                  move: 'custom',
+                  params: const {'text': 'do *that* thing'},
+                ),
+              ],
+              beats: 16,
+            ),
+          ],
+        ),
+      );
+      await _pumpDetail(tester, repos, 'd1', checkChoreography: true);
+      await tester.tap(strip);
+      await tester.pumpAndSettle();
+      final sheet = find.byKey(const ValueKey('choreography-check-sheet'));
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.text('A1: partner swing and do that thing'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('is a strip across the bottom of the details card, and '
@@ -2165,8 +2280,30 @@ void main() {
 
     await _pumpDetail(tester, repos, 'd1');
 
-    expect(find.text('via Published collections · No license'), findsOneWidget);
+    expect(
+      find.text('via a published collection · No license'),
+      findsOneWidget,
+    );
     expect(find.textContaining('NONE'), findsNothing);
+  });
+
+  testWidgets('the provenance line uses the case German takes after "via"', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(
+      _dance(
+        id: 'd1',
+        provenance: Provenance(
+          source: ProvenanceSource.publishedCollection,
+          importedAt: _now,
+        ),
+      ),
+    );
+
+    await _pumpDetail(tester, repos, 'd1', locale: const Locale('de'));
+
+    expect(find.text('via eine veröffentlichte Sammlung'), findsOneWidget);
   });
 
   testWidgets('Edit action opens the editor', (tester) async {
@@ -2624,6 +2761,48 @@ void main() {
     // Canonical role tokens shown.
     expect(find.text('role2s chain'), findsOneWidget);
   });
+
+  // A borrowed English figure in a contra dance shown in Canonical: the switch
+  // shows only when the English dialect words that figure (#2996).
+  for (final (what, added, shows) in [
+    ('an untouched', '', findsNothing),
+    ('an edited', ' indeed', findsOneWidget),
+  ]) {
+    testWidgets('the dialect toggle under $what wording of a borrowed figure', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(
+          id: 'd1',
+          figures: [
+            Figure(
+              move: 'ecd_honor',
+              params: const {
+                'who': ['partners'],
+                'beats': 4,
+              },
+            ),
+          ],
+        ),
+      );
+      final starting = FigureRenderer(
+        shippedTaxonomies.forForm(DanceForm.ecd),
+      ).moveWordingTemplate('ecd_honor')!;
+      await _pumpDetail(
+        tester,
+        repos,
+        'd1',
+        dialects: DialectsByForm({
+          DanceForm.contra: Dialect.canonical,
+          DanceForm.ecd: Dialect.canonical.copyWith(
+            moveWordings: {'ecd_honor': '$starting$added'},
+          ),
+        }),
+      );
+      expect(find.byKey(const ValueKey('dialect-toggle')), shows);
+    });
+  }
 
   // The Canonical switch changes what the page shows. The text a caller copies
   // or shares from the page stays in their active dialect, as the sharing guide

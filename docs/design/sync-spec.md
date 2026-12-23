@@ -127,7 +127,10 @@ which a row nobody deleted cannot trigger.
 `permanent: true` parameter to `delete()`/`remove()` on six repositories —
 `settings`, `choreographers`, `published_sources`, `custom_field_defs`,
 `tags` and `venues` — which bypasses the tombstone and removes the row
-outright; `UserGlossaryRepository.delete` has since gained one.
+outright; `UserGlossaryRepository.delete` has since gained one, and
+`VenueRepository.delete` lost its own on 2026-12-22: nothing in the app used it,
+and it counted live programs only, so it would have erased a venue a tombstoned
+program still named.
 `TagRepository`, `PublishedSourceRepository` and `CustomFieldDefRepository` also
 have a batch `hardDelete` over the same hatch, while
 `VenueRepository.hardDelete` (above) and `DifficultyLevelRepository.hardDelete`
@@ -764,13 +767,13 @@ recoverably.
 
 The serialiser MUST filter by classification; the archive codec does not do this
 and MUST NOT be relied on for it. The registry uses snake_case `table.column`
-and the codec emits bare camelCase, so a generated mapping is required, and it
-MUST be proven by test rather than hand-maintained.
+and the codec emits bare camelCase, so a mapping is required. It MAY be written
+by hand, and tests MUST prove both its coverage and its pairings. The mapping is
+`syncWireFields` in `packages/compendium_core/lib/src/sync/wire_mapping.dart`,
+the allow-list is generated from it, and `wire_mapping_test.dart` is the proof.
 
-*As shipped (2026-12-22): the mapping itself, `syncWireFields` in
-`packages/compendium_core/lib/src/sync/wire_mapping.dart`, is written by hand. The
-allow-list is generated from it, and `wire_mapping_test.dart` checks both its
-coverage and its pairings.*
+*Amended 2026-12-22: this used to require a generated mapping. The maintainer
+accepted the hand-written, tested one (documentation audit, question 11).*
 
 **Keys with no entry.** A `settings` key may be constructed at runtime
 (`editor_draft:<id>`, `program_editor_draft:<id>`), so resolution MUST go
@@ -830,7 +833,9 @@ Canonical JSON means:
     (`unstated`), `repeatOrderText` and `newPartnerText` (`''`), `singing`
     (`false`) and `freeForm` (`null`, following the kind), and an English
     dance's `tempo` (schema v43, #2969; `null`, not stated) and
-    `beatsPerBar` (schema v43, #2970; `null`, not stated);
+    `beatsPerBar` (schema v43, #2970; `null`, not stated), and
+    `formation.fields` (schema v44, ADR-009; `null`, nothing beyond the
+    shape);
   - a program's `dialectName`, `payMinorUnits` and `payCurrency` (omitted
     this way since before v0.10.0-beta), and `archivedAt`, `startMinute`,
     `endMinute`, `lessonMinute`, `arrivalMinute`, `calendarEventKey`,
@@ -1012,8 +1017,8 @@ someone compares spellings across two call sites. The values MUST be the
 snake_case `table.column` form the classification registry already uses
 (`'choreographers.name'`), not the Dart-side accessor names, since that is the
 form the in-scope column set is defined over — but the point is the shared
-source rather than the choice: §3.3 requires a generated mapping *"proven by
-test rather than hand-maintained"* for the same class of mismatch between
+source rather than the choice: §3.3 requires one declared mapping whose coverage
+and pairings tests prove, for the same class of mismatch between
 registry and codec spellings, and the same standard applies here. That source
 was built in #1348 as `NormalisationSkipColumn` and the
 `naturalKeyNormalisationColumns` list, declared once beside
@@ -1204,8 +1209,8 @@ coverage for this rule without being it. That test already walks
 column is identifiable rather than assumed; the two tables it has to read
 untyped through `pragma_table_info` are the derived full-text indexes, which
 are rebuilt rather than scanned and are not in scope here. The alternative is
-the hand-maintained list §3.3 forbids elsewhere, and here it does something
-worse than drift: a newly `shareable` column missing from a stale hand-list
+a hand-maintained list with no test behind it, which §3.3 rules out elsewhere,
+and here it does something worse than drift: a newly `shareable` column missing from a stale hand-list
 never enters the live set, so the comparison never differs, and the safety net
 this paragraph exists to provide is disabled by the way its own input is
 computed.
@@ -2974,9 +2979,21 @@ republishes, which is an ordinary upload and needs no special path.
    a peer was observed to carry this device's hash — which, in a tie, none does.
    Baselining it would record an agreement no peer confirmed. The reporting duty
    the step was reaching for is unchanged; `changed`/`changed` carries it too.*
-6. Persist the epoch and the resulting manifest as the new baseline, advancing
-   **only** entries a peer was observed to carry (§6.3 step 9). Quarantine
-   and repair run **after** this, never during the union.
+6. Build the resulting manifest as the new baseline, advancing **only** entries
+   a peer was observed to carry (§6.3 step 9). It and the epoch are persisted
+   together at the end of step 7, once that pass has published this device's
+   manifest. An attach that fails before then leaves neither, so the next pass
+   is a fresh attach again.
+
+   *Amended 2026-12-22: this step used to persist both here, before step 7
+   uploads the manifest. The maintainer chose the client's order (documentation
+   audit, question 7).*
+
+   Quarantine and repair run **before** the union: a repaired record enters it
+   with its repaired stamp, and a quarantined one is excluded from it (§6.9).
+
+   *Amended 2026-12-22: this step used to say they run after it. The maintainer
+   chose the client's order (documentation audit, question 8).*
 7. **Immediately run one steady-state pass (§6.3).** Attach itself publishes
    nothing: it uploads blobs at step 4 and writes no manifest, so the
    attach-only upload MUST NOT mark `published_records`. Until §6.3's final
@@ -2992,7 +3009,7 @@ republishes, which is an ordinary upload and needs no special path.
    operation, and §6.12's single-flight rule MUST NOT be read as forbidding it.
 
    **It MUST NOT re-enter attach.** If its §6.3 step 1 observes an epoch other
-   than the one step 6 just persisted, the store was re-created underneath this
+   than the one this attach observed, the store was re-created underneath this
    attach; the pass MUST stop without publishing and leave the fresh attach to
    the next ordinary trigger. Recursing instead is unbounded in the pathological
    case — a peer that keeps re-creating the store keeps restarting the union —
@@ -4127,14 +4144,27 @@ a snippet by its figure signature). Snippet libraries are first read as the
 library loads them, so a version saved under an older signature scheme is
 migrated to the current one before matching, and the combination is written at
 the current scheme; the alternatives either library retained for a signature
-are all kept. *As shipped (2026-12-22), a known limit: a snippet library holds at
-most 32 alternatives for one signature (`kMaxSnippetConflictValues`), so any past
-that are dropped without a message.* Where both hold an entry with different contents, the user
-chooses that entry's version; none is preselected. The combined value is
-written exactly as a kept version is. A combination holding
-more entries than its library keeps (128 dialects, 500 shorthands, 2000
-snippets) MUST be refused rather than written, because loading it would drop
-entries without a word.
+are all kept, as far as the library can keep them (below). Where both hold an
+entry with different contents, the user chooses that entry's version; none is
+preselected. The combined value is written exactly as a kept version is. A
+combination holding more entries than its library keeps (128 dialects, 500
+shorthands, 2000 snippets) MUST be refused rather than written, because loading
+it would drop entries without a word.
+*Amended 2026-12-23 (@ibanner56's decision, after the December 2026
+documentation audit's decision sheet asked for a warning or a refusal):* a
+snippet library keeps at most 32 retained alternatives for one signature
+(`kMaxSnippetConflictValues`), and alternatives for at most 2000 signatures. A
+combination that would drop any past those limits, counted before either
+library is cut to them, is still offered, with a warning, because every figure
+keeps its snippet. Refusing it, as first built on
+2026-12-22, left the user only one device's whole library to keep, which loses
+more. Before that the extra alternatives were dropped without a message.
+
+The write MUST refuse such a combination unless the decision says that the user
+accepted the loss (`SyncConflictDecision.dropSnippetVersions`). The app sets it
+only when the option showed the warning as the user picked it, so alternatives
+that arrive while the choice is open are not lost without a word. That check is
+the implementer's.
 
 **Undo** (amended 2026-10-05, @ibanner56's ruling). Once written, a choice is
 the newest version everywhere, so the record cannot be returned to undecided.
@@ -4156,6 +4186,16 @@ repository `upsert` path, which writes every column:
 1. read the local record;
 2. overlay only the fields the blob carries;
 3. write the merged result.
+
+Step 2 goes key by key only through a container of the wire mapping
+(`formation`, `provenance`). Any other field is one value, and an object there
+(`formation.fields`, a setting's `value`) replaces the stored one whole
+(`overlaySyncBody`), or a key the sender removed would stay. 1.0.0 overlays a
+setting's object key by key, so an entry removed on another device (a
+walkthrough snippet, a formation color, a saved search's filter) stays there.
+Its merged copy then ties with the sender's at one `updatedAt`, a conflict on
+both devices, and choosing the removal does not hold until the 1.0.0 device is
+updated.
 
 In this implementation every kind has a `writeFromSync` entry point and the
 `sync-interactive-upsert` ratchet (`tools/ci/check_sync_invariants.py`) fails
@@ -4201,7 +4241,8 @@ The exception is the dance fields added after Device Sync shipped, listed in
 the square fields `squareKind`, `repeatOrder`, `repeatOrderText`,
 `newPartner`, `newPartnerText`, `singing` and `freeForm` (ADR-007 §8.1), and
 an English dance's `tempo` (#2969, schema v43; added without a wire bump, as
-the others were) and `beatsPerBar` (#2970, schema v43, likewise). The
+the others were) and `beatsPerBar` (#2970, schema v43, likewise), and
+`formation.fields` (ADR-009, schema v44, likewise). The
 sender omits
 each when it holds its default, so a
 dance that never had one keeps the body, and the content hash, it had before
@@ -4290,6 +4331,20 @@ leaves the count as it was, so the count can then disagree with the
 structure until a build that reads it sets one or the other again. Decided
 by the agent while implementing #2970, following the tempo; the rejected
 alternative is the same as the tempo's.
+
+`formation.fields` (ADR-009), what an English formation states beyond its
+shape, is one value: a build that cannot read all of it reads none of it. The
+merged dance takes it from the most recent copy of its form that holds one and
+has the merged formation's shape, detail and improper flag, or has none. A
+copy whose fields disagree with its own formation supplies none. It is not
+part of the choreography fingerprint, and the tempo's **limit** applies.
+1.0.0 keeps the key and sends it back even after its user changes the shape or
+the form, so a receiver stores the value, any JSON object, as received, on a
+dance of any form, and ignores it while it does not apply; dropping them on
+arrival would leave its copy different from the sender's at one `updatedAt`, a
+conflict for the user. **Limit:** a value that is not an object, or nests more
+than 32 objects deep, is dropped on arrival all the same; no build writes one.
+Decided by the implementer.
 
 The square fields are taken from the latest copy too (but see *Which copy
 speaks for them* below), each one omitted when
@@ -4630,8 +4685,19 @@ revival could never cancel a deferral. That left the two rules in conflict —
 re-apply the deletion afterwards — and the merge was decided in favour of
 §6.4.
 
-Fresh attach MUST run the revive-on-citation rule; without it an attaching
-device can land holding a record that cites a tombstone.
+An inbound live dance MUST NOT be applied, on a fresh attach or in steady state,
+when it cites a tag, choreographer, published source, custom field definition,
+difficulty level or related dance that is tombstoned on this device or arrives as
+a tombstone in the same batch. The same holds for a live program and the dances
+it cites; a program's venue is not such a reference (§6.7). The record is left
+out and reported as `unresolvedReference`, and a later pass applies it once the
+cited record is live again. Where this device holds the deletion pending, the
+cited row is still live, so the dance applies. Sync therefore never applies a
+live dance whose body cites a tombstone.
+
+*Amended 2026-12-22: this rule used to say a fresh attach revives the cited
+record. No client ever did. The maintainer chose to keep what the app does
+(documentation audit, question 6).*
 
 ### 6.9 Quarantine and repair
 
@@ -4834,7 +4900,7 @@ the local content cannot be safely classified and MUST remain quarantined.
 | No entry at all | Never agreed; compare local body to peers' |
 | Wire hash, no body hash | Agreed pre-upgrade; verbatim if body matches a peer, else stays quarantined |
 | Legacy full-body hash | Drop the old epoch-scoped baseline and force a fresh attach before repair; never interpret it as a comparison hash |
-| Wholesale wipe | Only the legacy compatibility transition may clear the baseline; fresh attach repersists it before steady-state repair/publication |
+| Wholesale wipe | Only the legacy compatibility transition may clear the baseline; fresh attach repairs against the empty baseline, before its union, so the "No entry at all" rule applies, and persists the new baseline once its manifest is published |
 
 On upgrade, the client cannot backfill comparison hashes. It recognizes the
 unmarked pre-upgrade full-body values, clears the old epoch-scoped baseline, and
@@ -5160,7 +5226,8 @@ not stored.
 Triggers: app start, the app returning to the foreground, a debounced interval
 after a change, a manual "Sync now" (the same pass as an automatic trigger), and the automatic retry
 below. *Sync only on Wi-Fi* defaults to on; on a metered connection automatic
-sync does not run and a manual attempt routes to the setting. Every trigger
+sync does not run, and a manual attempt sends nothing and names the setting
+(only the one made in Settings ▸ Device Sync also moves to it). Every trigger
 passes the same connection gate, and a pass the gate suppresses runs at the next
 trigger.
 
@@ -5806,8 +5873,9 @@ period lapses, rather than being rejected.
 ### 7.2 Allow-list validation
 
 The server MUST reject (`422`) any blob carrying a key not classified
-`shareable` for its kind. The mapping MUST be **generated** from the registry
-and proven by test — a hand-maintained list drifts and is worse than useless.
+`shareable` for its kind. The allow-list MUST be **generated** from the registry
+and §3.3's name mapping, and proven by test — an untested hand-written list
+drifts and is worse than useless.
 
 This is a second line of defence. The client serialiser is the control, and
 neither is sufficient alone.
@@ -5820,7 +5888,7 @@ Unknown or duplicate envelope keys and malformed candidate content are likewise
 rejected before any blob is stored. This minimum-shape rule does not require
 the server to parse arbitrary non-record JSON or binary opaque blobs.
 
-**Deployment ordering.** Because that mapping is generated from the client's
+**Deployment ordering.** Because that allow-list is generated from the client's
 registry and lives on the server, **the server MUST be deployed before any
 client emits a new `shareable` field, settings key or key prefix, or a new
 record kind** (§6.15, "Server"). Adding any of them does not bump `v` (§4.1 bumps only for a canonicalisation change), so nothing in the
@@ -6702,9 +6770,12 @@ is caught only when a screen misbehaves. It has already decayed once — issue
 onto a tombstoned venue while the sibling `listAllIds` on the same class
 filtered correctly, so a program was written referencing a tombstone with no
 error. #1018 fixed that read, and `tools/ci/check_sync_invariants.py` (#1118)
-fails the build on another for the parent tables it lists. *As shipped
-(2026-12-22), that list omits `difficulty_levels` and `event_rules`, which this
-rule covers too.* Under sync that
+fails the build on another, in the join shapes it recognises, for every table
+with a `deleted_at` column (its own tests compare its table list with the
+schema). It does not see the parent on the `FROM` side or in a comma join, a
+quoted or interpolated table name, or Drift's `crossJoin`, `rightOuterJoin` and
+`fullOuterJoin`, and in a raw join without an alias it accepts any table's
+`deleted_at IS NULL`. Under sync that
 program publishes while its venue publishes as deleted. The mutation the test
 must catch is dropping the `deleted_at` predicate from any one such read.
 
@@ -7240,7 +7311,7 @@ validate only scheme, userinfo and port — every cosmetic check still passes an
 the sync ID, and with it the whole read, write and `DELETE` capability, leaves
 for an attacker-controlled origin on the first hop). **§6.12's triggers behave
 as specified**: *Sync only on Wi-Fi* defaults to on; on a metered connection no automatic pass runs and a
-manual attempt routes to the setting rather than failing; and a pass suppressed
+manual attempt names the setting rather than failing; and a pass suppressed
 for either reason runs at the next trigger without user action (mutation: treat
 a suppressed pass as a completed one — nothing reports an error, and the device
 simply stops syncing on any connection it considers metered, which the user

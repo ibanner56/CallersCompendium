@@ -23,12 +23,12 @@
 ///     version of this for gate *sequences*; the real scope is any preceding
 ///     orientation-changing figure.
 ///
-/// The ending facing is therefore **stored data** as of v22: the `gate.face`
-/// param, filled by the ContraDB importer (whose `gate_face` states it
-/// literally — `figure.js:841` renders `… "to face" <gate_face>`), left
-/// `unspecified` by The Caller's Box (no corpus gate states a cardinal one; a
-/// `; face up` clause would fill it), and correctable
-/// by the user. Nothing is derived, and nothing is fabricated.
+/// The ending facing is therefore **stored data** as of v22: the gate's
+/// `endFacing` param (`face` until v35), filled by the ContraDB importer (whose
+/// `gate_face` states it literally — `figure.js:841` renders
+/// `… "to face" <gate_face>`), left `unspecified` by The Caller's Box (no
+/// corpus gate states a cardinal one; a `; face up` clause would fill it), and
+/// correctable by the user. Nothing is derived, and nothing is fabricated.
 ///
 /// What remains here is the plain vocabulary the merged move and the renderer
 /// share.

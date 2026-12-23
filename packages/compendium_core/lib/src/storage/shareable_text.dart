@@ -145,3 +145,7 @@ String normalizeShareableJsonText(String value) {
   final decoded = jsonDecode(value);
   return jsonEncode(normalizeShareableJson(decoded));
 }
+
+/// [normalizeShareableJsonText] for a nullable column; null stays null.
+String? normalizeShareableJsonTextOrNull(String? value) =>
+    value == null ? null : normalizeShareableJsonText(value);

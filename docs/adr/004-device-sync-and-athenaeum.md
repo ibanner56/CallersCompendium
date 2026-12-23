@@ -105,7 +105,11 @@ flavour.
 What is **not** done is the acceptance side: **C6** (beta) and **C7** (the ship
 gate) are both outstanding, and C7 requires the server to be deployed ahead of
 the client release. Their contents are in the execution plan's checkpoint table;
-that table, and not this paragraph, is the authority on what they require.
+that table, and not this paragraph, is the authority on what they require. The
+maintainer confirmed on 22 December 2026, after 1.0.0 shipped Device Sync as an
+experimental option, that both are still open and that it stays experimental
+until they pass
+([decisions record](../dev/audits/2026-12-docs/maintainer-decisions.md), question 5).
 
 > **Amended 2026-09-23 (#1345).** This section used to state that none of the
 > sync client, the server or the network code had shipped, and carried a
@@ -1416,8 +1420,11 @@ makes self-hosting materially harder, which constraint 4 forbids.
   stated as itself rather than as "there is no entry", because five paths clear
   an entry and only one carries it: a record agreed under the previous scheme has
   a wire hash and no body hash, and takes the wire-hash path or stays
-  quarantined; a wholesale-wiped baseline routes through fresh attach, which
-  repersists it before quarantine and repair run at all. A legacy full-body
+  quarantined; a wholesale-wiped baseline routes through fresh attach, where
+  quarantine and repair run before the union against an empty baseline, so a
+  wiped record is treated as never agreed (amended 2026-12-22, when the
+  maintainer chose the client's order; this used to say the baseline is
+  repersisted first). A legacy full-body
   baseline is different: its body was never retained, so it cannot be migrated
   by clearing only the body hash or inventing a replacement. The client drops
   that old epoch-scoped baseline and routes through fresh attach; W9 comparison

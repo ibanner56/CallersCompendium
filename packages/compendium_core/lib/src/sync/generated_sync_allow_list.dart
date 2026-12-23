@@ -22,6 +22,7 @@ const Map<SyncRecordKind, Set<String>> generatedShareableWirePaths = {
     'form',
     'formation',
     'formation.detail',
+    'formation.fields',
     'formation.improper',
     'formation.shape',
     'freeForm',

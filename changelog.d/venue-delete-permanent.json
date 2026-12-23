@@ -1,0 +1,9 @@
+{
+  "id": "venue-delete-permanent",
+  "user_visible": false,
+  "core": {
+    "removed": [
+      "VenueRepository.delete no longer takes permanent; VenueRepository.hardDelete is the only erasure of a venue, and it keeps a venue that a tombstoned program still names."
+    ]
+  }
+}
