@@ -71,7 +71,7 @@ Apply one **type** label so reports route to the right mindset:
 ## Area: which part of the app?
 
 Apply one or more **area** labels so reports reach the right part of the codebase.
-All but the last mirror the parts of the app testers use:
+All but the last three mirror the parts of the app testers use:
 
 - `area: collection` — the dance collection / library.
 - `area: programs` — building and managing programs.
@@ -88,6 +88,11 @@ All but the last mirror the parts of the app testers use:
 - `area: docs` — documentation and help content.
 - `area: sync` — Device Sync (pairing, merge, sync settings) and the Athenaeum
   sync server.
+- `area: export` — exporting and sharing: PDF, CSV, JSON, and share files.
+- `area: l10n` — translations and locale-specific text.
+- `area: core` — the shared dance model and logic in `compendium_core`, beneath any
+  one screen.
+- `area: tests` — automated tests, test harnesses, and guards.
 - `area: ci` — CI workflows, repository checks, and developer tooling.
 
 Multiple areas are fine — a search-in-Perform-mode problem might get both
@@ -96,13 +101,16 @@ Multiple areas are fine — a search-in-Perform-mode problem might get both
 ## Platform: is it OS-specific?
 
 If a report only happens on one operating system, add the matching **platform**
-label; leave it off when the issue is cross-platform:
+label. Use `platform: all` once you know it affects every platform, for example
+because the cause is in shared code. Leave the label off when you do not know, or
+when the question does not apply:
 
 - `platform: linux`
 - `platform: macos`
 - `platform: windows`
 - `platform: android`
 - `platform: ios` (iOS / iPadOS)
+- `platform: all`
 
 ## Status: the lifecycle
 
