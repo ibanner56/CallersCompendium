@@ -102,13 +102,26 @@ built figure.
   saving it. A new wording starts from the move's default display template,
   except slide along set: it reads "slide left along set" by default, spelling
   its name around the side, but starts a wording from `{move} {slide}`, so a
-  dialect's own name for it still shows. Saved unchanged, that wording reads
-  "slide along set left"; `slide {slide} along set` keeps the default order. An
+  dialect's own name for it still shows; `slide {slide} along set` keeps the
+  default order. An
 English country dance movement starts from its display template rewritten as
 a wording that saves: each `[{?flag}…]` group becomes `[if flag then …]`, and
 the template's own choices (a run of changes with no count, a hey with no
 `who`, a forward and back with no direction) become conditions too, so the
-wording, saved unchanged, reads as the default line. Imported
+template says what the default line says.
+  **A wording still exactly as it was started is no wording** (the
+  maintainer's ruling of 23 December 2026, #2996): every line reads as if
+  there were none (`FigureRenderer.isStartingMoveWording`), including the
+  words a summary adds and the form a modifier's child takes, and saving a
+  dialect in the editor leaves it out (`withoutStartingMoveWordings`). A
+  dialect stored earlier keeps such an entry until it is next saved there.
+  Only the text the running build starts from is recognised: changing a move's
+  template leaves untouched copies of the old text reading as the caller's.
+  An untouched branch of `moveWordingBranches` already reads as the default
+  line; the editor leaves a move's branches out when none was changed, and
+  keeps the untouched ones beside an edited one, so it still shows them filled
+  in (the agent's call). A copy of a figure of your own's template is
+  left out on saving too, as it was before. Imported
   templates are sanitized, capped at 512 UTF-16 code units
   each as stored, conditions included, and limited to 256 entries per dialect.
 - `moveWordingBranches` stores fixed branch-specific templates for

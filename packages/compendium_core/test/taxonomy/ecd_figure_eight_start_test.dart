@@ -87,13 +87,15 @@ void main() {
       );
     });
 
-    test('the seeded wording, saved unedited, reads as the default line', () {
+    test('the seeded wording with a word added reads as the default line', () {
+      // Saved unedited it is no wording at all (#2996), which would pass
+      // whatever the template said.
       final stored = checkWording(
         renderer.moveWordingTemplate(move)!,
         renderer.moveWordingVocabulary(move, Dialect.larksRobins),
       ).stored!;
       final dialect = Dialect.larksRobins.copyWith(
-        moveWordings: {move: stored},
+        moveWordings: {move: '$stored indeed'},
       );
       for (final params in <Map<String, Object?>>[
         {'double': true, 'crosses': 'ones', 'casts': 'twos'},
@@ -112,7 +114,7 @@ void main() {
         final figure = testFigure(move: move, params: params);
         expect(
           renderer.render(figure, dialect),
-          renderer.render(figure, Dialect.larksRobins),
+          '${renderer.render(figure, Dialect.larksRobins)} indeed',
           reason: '$params',
         );
       }
