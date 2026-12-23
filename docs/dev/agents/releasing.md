@@ -56,10 +56,11 @@ cut, tagged, published or forward-ported updates them in the same change.
   `*.yaml` to the bare app `X.Y.Z`; `tools/ci/check_app_version.py` catches a
   mismatch. A tag-prefixed or beta-suffixed literal is also wrong: the reporter
   needs the installed app build version, not a release tag.
-- **A release whose registry adds anything shareable needs the server first.**
-  The server validates settings keys, record fields and record kinds through
-  the registry it is built from, so a client that publishes a new shareable
-  key, key prefix, field or record kind to an older server gets `422`, gated
+- **A release whose registry adds anything shareable, or that changes a synced
+  field's JSON type, needs the server first.** The server validates settings
+  keys, record fields and their types (`SyncWireType`), and record kinds through
+  the code it is built from, so a client that publishes a new shareable key,
+  key prefix, field, type or record kind to an older server gets `422`, gated
   by a sync capability or not, and a refused upload stops that device sharing
   anything until the server is updated (sync-spec §6.15, "Server"; §7.2). The
   [release checklist](../release-checklist.md) already orders `deploy_server`

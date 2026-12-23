@@ -5720,7 +5720,8 @@ example `last_used_dance_form`, `undo_prompt_seconds`, `show_program_pay` or
 `meter` or a program's `startMinute`), are sent from the first pass that
 writes them, and an older server refuses them the same way. So the server
 MUST be deployed before the first client build whose registry adds any
-shareable key, key prefix, field or record kind.
+shareable key, key prefix, field or record kind, or that writes an existing
+field as another JSON type.
 
 ## 7. Server conformance
 
@@ -5887,17 +5888,21 @@ is a JSON object with exactly the envelope keys of §4.3, where:
 - `v` is an integer of 1 or more, `kind` is one the server knows, and `id` is
   non-empty text;
 - `updatedAt` and `existenceAt`, and `deletedAt` unless null, are UTC times to
-  the second;
+  the second, spelled as §4.3 shows;
 - `body` is an object whose `id` is the envelope's or, for a setting, one with
   a `value`;
-- every value in `body` is null or of the JSON type its path is declared with
+- every value in `body`, which may leave out keys an older client does not
+  write, is null or of the JSON type its path is declared with
   in the wire mapping (`SyncWireType` in `wire_mapping.dart`).
 
 Before this, a blob that did not look like a record was stored unread, so a
 store could hold any file. The maintainer asked for the change to keep unlawful
 or malicious content off the server. What it does not do is judge text: a free
 text field still holds whatever its author typed, encoded data included, up to
-the blob cap (§5.4). Nor are types checked inside a dance's `figures`,
+the blob cap (§5.4). Nor does it require canonical bytes (§4.1), so spacing
+between keys and a number's digits can carry data too: a `v` bump changes the
+canonical form, and a server must not refuse a blob for its `v`. Nor are types
+checked inside a dance's `figures`,
 `formation.fields` or a setting's `value`, whose shape the mapping does not
 describe. A blob stored before the server enforced this is still served and is
 collected under §7.3 like any other.
@@ -7389,7 +7394,7 @@ holds it and the kept copy no longer wins** (mutation: keep putting the kept
 copy back — the user's edit to the now-synced field is shared with the old
 value). These are client-side and
 are grouped here rather than under **Server** because the server never parses
-record content beyond §7.2's key check — a server suite written from a list that
+record content beyond §7.2's checks — a server suite written from a list that
 included them would be testing rules its implementation is forbidden to have.
 
 **Server, `POST /v1/blobs/batch`.** Every requested hash is answered once, in

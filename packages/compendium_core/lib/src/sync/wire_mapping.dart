@@ -488,8 +488,8 @@ Map<String, Object?> _overlayAt(
   return merged;
 }
 
-bool _isWireContainer(SyncRecordKind kind, String path) => syncWireFields[kind]!
-    .any((field) => field.path == path && field.sourceFields.isEmpty);
+bool _isWireContainer(SyncRecordKind kind, String path) =>
+    _wireFieldsByPath[kind]![path]?.sourceFields.isEmpty ?? false;
 
 /// Shareable source fields represented by metadata outside an archive body or by
 /// an inline parent relationship. These are reviewed exceptions to the

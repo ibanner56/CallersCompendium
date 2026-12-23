@@ -1216,9 +1216,10 @@ makes self-hosting materially harder, which constraint 4 forbids.
 - **We now operate infrastructure**, with the uptime, abuse and cost that
   implies — mitigated by the app working fully without it.
 - **The server must be deployed before any client that adds a `shareable` field,
-  settings key or key prefix, or a record kind** (sync-spec.md §7.2). The server
+  settings key or key prefix, or a record kind, or writes an existing field as
+  another JSON type** (sync-spec.md §7.2). The server
   validates blobs against an allow-list generated from the same registry, and
-  adding one does not bump the wire version, so a client released ahead of the server has every affected blob
+  none of these bumps the wire version, so a client released ahead of the server has every affected blob
   rejected — visibly, since that rejection is surfaced to the user and not
   retried. This binds release ordering for every future schema change, and it
   applies to self-hosters too: their upgrade has to lead the app's, which is a

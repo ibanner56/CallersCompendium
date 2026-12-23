@@ -717,12 +717,14 @@ void _validateBlobBody(
   }
 }
 
-/// Whether [value] is a timestamp as an envelope carries one: text naming a UTC
-/// time to the second. The server checks a blob's envelope with it.
+/// Whether [value] is a timestamp spelled exactly as [SyncRecordBlob.toJson]
+/// writes one. The server checks a blob's envelope with it.
+///
+/// Stricter than decoding one: [DateTime.tryParse] ignores every fraction digit
+/// past the sixth, so text of any length would otherwise pass as a time.
 bool isSyncWireTimestamp(Object? value) {
   try {
-    _parseTimestamp(value, 'timestamp');
-    return true;
+    return _timestampString(_parseTimestamp(value, 'timestamp')) == value;
   } on FormatException {
     return false;
   }

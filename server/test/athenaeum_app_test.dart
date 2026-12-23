@@ -605,6 +605,10 @@ void main() {
       'v below 1': (422, encoded(const {'v': 0})),
       'an empty id': (422, encoded(const {'id': ''})),
       'updatedAt as free text': (422, encoded(const {'updatedAt': 'AAAA'})),
+      'updatedAt with data in its fraction': (
+        422,
+        encoded({'updatedAt': '2026-09-03T00:00:00.000000${'7' * 5000}Z'}),
+      ),
       'deletedAt as free text': (422, encoded(const {'deletedAt': 'AAAA'})),
       'existenceAt as free text': (422, encoded(const {'existenceAt': 'AAAA'})),
       'a body for another id': (422, withBody(const {'id': 'd2'})),

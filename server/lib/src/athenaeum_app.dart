@@ -1458,7 +1458,8 @@ class AthenaeumApp {
   /// a body holding only that kind's `shareable` fields, each of the JSON type
   /// the wire mapping declares.
   ///
-  /// `v` is checked to be a version number but not which one: a server must
+  /// A key missing from that body is not refused, because older clients do not
+  /// write the newer ones. `v` is checked to be a version number but not which one: a server must
   /// not refuse a blob only because its `v` is newer.
   static void _validateRecordBlob(Uint8List body) {
     final envelope = _inspectBlobEnvelope(body);
