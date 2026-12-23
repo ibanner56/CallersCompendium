@@ -438,9 +438,11 @@ def prepare(gh: GitHub, number: int, comment_id: int | None, actor: str) -> None
 
 
 # Invisible characters that could carry text past the reader: zero-width space,
-# direction overrides, and the "tag" block. Joiners stay, for emoji and scripts.
-_INVISIBLE = re.compile("[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\U000e0000-\U000e007f]")
+# direction overrides, and the "tag" and extra variation-selector blocks. Joiners stay, for emoji and scripts.
+_INVISIBLE = re.compile("[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\U000e0000-\U000e01ef]")
 _FENCE = re.compile(r"(`{3,})([^`]*)$")
+# The row that makes a table: GitHub drops cells beyond the header's count.
+_TABLE_RULE = re.compile(r"(?=.*-)([\s>*+\-\d.)]*[|:])([\s>*+\-\d.)|:]*)")
 # What may follow a fence's opening marks: one language name, because GitHub
 # shows none of it, and not one it draws instead of showing the source.
 _LANGUAGE = re.compile(r"(?!(?:mermaid|math|geojson|topojson|stl)\b)[\w+#.-]{1,20}", re.I)
@@ -448,14 +450,16 @@ _OTHER_FENCE = re.compile(r"^(?:[\s>*+\-\d.)]+(?=`{3}|~{3})|(?=~{3}))")
 
 
 def _inert(line: str, math: bool) -> str:
-    """[line] with no tag, comment, entity, mention, fence or named link in it. (A
-    link's title and an image's description do not show; a bare URL still links.)
+    """[line] with no tag, comment, entity, mention, fence, table or named link in
+    it. (A link's title and an image's description do not show; a bare URL still links.)
 
     Each is broken up with a zero-width space, which reads the same and needs no
     guess about where GitHub sees inline code: a wrong guess is a way through.
     The cost is that inline code with `<` or `@` in it does not paste cleanly.
     """
     line = _OTHER_FENCE.sub(lambda m: f"{m[0]}\u200b", line)
+    if rule := _TABLE_RULE.fullmatch(line):
+        line = f"{rule[1]}\u200b{rule[2]}"
     line = re.sub(r"<(?=[A-Za-z/!?])", "<\u200b", line)
     line = re.sub(r"&(?=[A-Za-z#])", "&\u200b", line)
     line = re.sub(r"\\(?=[A-Za-z])", "\\\\\u200b", line)  # TeX in $...$, \phantom say

@@ -362,9 +362,11 @@ def test_the_posted_text_hides_nothing_and_pings_nobody() -> None:
             f"A\n\n   ```\n```\n{live}",
         ):
             assert live not in outside_fences(seen(text)), (live, text)
+    for rule in ("--|--", "|--|--|", "| :-: | - |", "> - --|--", ":-"):
+        assert rule not in seen(f"a | b\n{rule}\n1 | 2 | hidden"), rule
     assert seen("50% done") == "50% done"
     assert seen("a\rb\r\nc") == "a\nb\nc", "GitHub breaks a line at a lone CR"
-    assert seen("a\u202eb\U000e0041") == "ab"
+    assert seen("a\u202eb\U000e0041\U000e0101") == "ab"
     code = "```dart\n@override\nList<String> x; // <!-- y -->\n```"
     assert seen(code) == code, "a code block must still paste"
     assert seen("```mermaid\n%% x\n```") == "```\nmermaid\n%% x\n```"
