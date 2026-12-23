@@ -456,7 +456,7 @@ that aren't marked. Nothing is hidden, and you can still tap a marked dance
 to swap it in. The dances show at once, without markers, and the markers
 appear as soon as the check is done.
 
-Tap a dance to swap it in. The slot keeps its note, guest caller and planned
+Tap a dance to swap it in (its **×N** chip explains the count instead). The slot keeps its note, guest caller and planned
 times; only the dance changes. Swapping the dance you are calling also keeps
 the slot's timers: the per-slot clock keeps counting from when you reached
 the slot, and a dance-start mark you made stays on, so tap the dance-start

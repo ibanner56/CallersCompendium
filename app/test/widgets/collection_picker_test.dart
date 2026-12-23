@@ -2064,6 +2064,64 @@ void main() {
     expect(added, isEmpty);
   });
 
+  testWidgets('a result\'s ×N chip opens the explanation and adds nothing; '
+      'holding it previews the dance (#3101)', (tester) async {
+    final started = <String>[];
+    final ended = <String>[];
+    final added = <String>[];
+    final repos = openTestRepositories();
+    await repos.dances.create(_dance(id: 'a', title: 'Alpha Reel'));
+    await repos.programs.create(
+      Program(
+        id: 'p',
+        title: 'Spring',
+        slots: [ProgramSlot(id: 'p-s', position: 0, danceId: 'a')],
+        createdAt: DateTime.utc(2026, 1, 1),
+        updatedAt: DateTime.utc(2026, 1, 1),
+      ),
+    );
+    await _pumpPicker(
+      tester,
+      repos,
+      onAddDance: added.add,
+      onPreviewDanceStarted: started.add,
+      onPreviewDanceEnded: ended.add,
+    );
+    await tester.pumpAndSettle();
+    final chip = find.byKey(const ValueKey('called-count-a'));
+    final rule = tester
+        .widget<Tooltip>(
+          find.ancestor(of: chip, matching: find.byType(Tooltip)).first,
+        )
+        .message!;
+
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('About calling history'), findsOneWidget);
+    expect(added, isEmpty);
+    expect(started, isEmpty);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+
+    final hold = await tester.startGesture(tester.getCenter(chip));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
+    expect(started, ['a']);
+    expect(find.text(rule), findsNothing);
+    await hold.up();
+    await tester.pumpAndSettle();
+    expect(ended, ['a']);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(added, isEmpty);
+
+    await tester.tap(find.text('Alpha Reel'));
+    await tester.pump();
+    expect(added, ['a']);
+    await tester.pump(_confirmationLingers);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('View details is a separate saved-result action', (tester) async {
     final opened = <String>[];
     final added = <String>[];

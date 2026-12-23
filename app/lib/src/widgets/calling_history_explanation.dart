@@ -7,6 +7,7 @@ import '../screens/settings/settings_search.dart';
 import '../screens/settings_screen.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
+import '../utils/perform_route_observer.dart';
 
 /// Describes existing gates; does not decide which slots the query includes.
 String callingHistoryPolicyLabel(
@@ -35,12 +36,21 @@ String callingHistoryPolicyLabel(
   );
 }
 
+/// Opens "About calling history": what ×N counts, under the rules given.
+///
+/// Its **Calling history settings** button opens those settings, except while
+/// a program or dance is being performed, when it is left out: like the
+/// app-wide shortcuts, nothing here opens Settings over Perform.
 Future<void> showCallingHistoryExplanation(
   BuildContext context, {
   required bool performedOnly,
   required bool requireEventDate,
   required bool trackAllCallers,
 }) async {
+  // Read before the dialog opens: [context] may be a list row's, and a list
+  // that reorders or reloads behind the dialog drops the row.
+  final navigator = Navigator.of(context);
+  final performing = PerformRouteObserver.performingOf(context);
   final openSettings = await showDialog<bool>(
     context: context,
     animationStyle: AppMotion.styleFor(context),
@@ -80,16 +90,17 @@ Future<void> showCallingHistoryExplanation(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.commonClose),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.callingHistorySettings),
-          ),
+          if (!performing)
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.callingHistorySettings),
+            ),
         ],
       );
     },
   );
-  if (openSettings != true || !context.mounted) return;
-  await Navigator.of(context).push<void>(
+  if (openSettings != true || !navigator.mounted) return;
+  await navigator.push<void>(
     MaterialPageRoute(
       builder: (_) => SettingsScreen(
         initialTarget: settingsSearchIndex.singleWhere(

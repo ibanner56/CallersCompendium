@@ -7745,7 +7745,7 @@ abstract class AppLocalizations {
   /// **'×{count}'**
   String collectionCalledBadge(int count);
 
-  /// Counted program-slot appearances, not confirmed performances. Used within the badge's accessible policy explanation.
+  /// Counted program-slot appearances, not confirmed performances. What a screen reader hears for a dance row's ×N chip, and the start of its hover tooltip.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 counted appearance} other{{count} counted appearances}}'**
@@ -9063,7 +9063,7 @@ abstract class AppLocalizations {
     String callerScope,
   );
 
-  /// Tooltip and accessible count explanation. The badge itself remains informational.
+  /// Hover tooltip of a dance row's ×N chip: the count, then the rule it follows. Selecting the chip opens About calling history.
   ///
   /// In en, this message translates to:
   /// **'{countLabel}. {policy} See About calling history in the dance\'s detail view.'**

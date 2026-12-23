@@ -30,6 +30,7 @@ import 'package:compendium_app/src/screens/dance_list_screen.dart';
 import 'package:compendium_app/src/screens/published_collection_catalog_screen.dart';
 import 'package:compendium_app/src/widgets/brand_mark.dart';
 import 'package:compendium_app/src/widgets/collection_search_controls.dart';
+import 'package:compendium_app/src/widgets/dance_form_avatar.dart';
 import 'package:compendium_app/src/widgets/dance_list_tile.dart';
 import 'package:compendium_app/src/widgets/skeleton.dart';
 
@@ -1204,6 +1205,39 @@ void main() {
       of: find.widgetWithText(DanceListTile, title),
       matching: find.text('×1'),
     );
+
+    testWidgets('×N opens the explanation, not the dance; a long press on it '
+        'or on the dance-form circle starts multi-select (#3101)', (
+      tester,
+    ) async {
+      final repos = await seed();
+      await _pumpScreen(tester, repos);
+      await tester.pumpAndSettle();
+      final chip = find.byKey(const ValueKey('called-count-mine'));
+      final box = find.byKey(const ValueKey('batch-checkbox-mine'));
+
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(DanceListScreen), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+
+      for (final target in [
+        chip,
+        find.descendant(
+          of: find.widgetWithText(DanceListTile, 'Zed Mine'),
+          matching: find.byType(DanceFormAvatar),
+        ),
+      ]) {
+        expect(box, findsNothing);
+        await tester.longPress(target);
+        await tester.pumpAndSettle();
+        expect(tester.widget<Checkbox>(box).value, isTrue);
+        await tester.tap(find.byIcon(Icons.close).first);
+        await tester.pumpAndSettle();
+      }
+    });
 
     testWidgets('Last called sorts by the caller-scoped history (FIND-2)', (
       tester,

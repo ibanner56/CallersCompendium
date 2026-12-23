@@ -88,8 +88,9 @@ import '../data/regional_formats.dart';
 ///
 /// Unlike [DanceListScreen] this is a plain embeddable widget (no [Scaffold]/
 /// app bar): it renders inline as the builder's right pane on wide layouts, or
-/// inside a modal bottom sheet on narrow layouts. Tapping a result row calls
-/// [onAddDance] with the dance id (keyboard-accessible add affordance).
+/// inside a modal bottom sheet on narrow layouts. Tapping a result row, anywhere but on a chip
+/// that is a button (×N, "+N more"), calls [onAddDance] with the dance id
+/// (keyboard-accessible add affordance).
 class CollectionPicker extends StatefulWidget {
   const CollectionPicker({
     super.key,
