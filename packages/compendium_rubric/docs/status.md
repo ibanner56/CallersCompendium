@@ -1206,6 +1206,22 @@
 > has gone round the corner of the set; reading the set after every figure,
 > with no last resort, lost 35 in four.
 >
+> **The Swingline Stapler's expected end no longer crashes a Double dance
+> (2026-12-22)**: under the Stapler the expected end is the progressed lines
+> of four (user-ruled 2026-12-04, Hudson; `fundamentals.md` §10.10), which
+> `compile` works out as the plain start progressed and then taken into its
+> lines. It did that, but first handed the stapled line itself to the
+> progression criterion and threw the result away. From a line the ones
+> swing into facing down (or the twos facing up), the criterion's second
+> round puts two dancers in one cell, so on a Double dance the compiler
+> threw as soon as a reading's figures all ran: Penguin Quits! (2109), the
+> one crash in the corpus. The stapled line is no longer handed to the
+> criterion. Measured against `main` at `fcaa53b7d`: 5,425 compiled of 6,459
+> in scope before and after, none gained and none lost; one dance differs,
+> Penguin Quits!, which is now refused at its N2 swing where it crashed, so
+> no dance crashes. The core set's counts do not change. The tables below
+> still count it as the crash.
+>
 > **A chain's courtesy turn ends on the side of the pull-by hand
 > (2026-12-02)**: from Hudson's Summer Time Reel note (11551) of 2026-11-25.
 > A chain used to swap the chaining dancers and leave the turners where they
@@ -2140,18 +2156,23 @@ reported as `unstructured`, an import-pipeline problem, not as a deferral.
 
 ## Known crashes
 
-One dance crashes on `main` at `b768cc3e7`: *Penguin Quits!* (2109), with
+No crash is open. Every crash below is closed.
+
+*Penguin Quits!* (2109) was the one crash on `main` at `b768cc3e7`, with
 `Bad state: Cell collision at (r0,c0): L-D and R-B`. It is a Double dance
 that starts in a line of four and ends with a swing, so every reading having
 failed, the Swingline Stapler runs them again (`fundamentals.md` §10.10). The
-throw is in the expected end, not in a figure: under the Stapler the
-expected end is worked out from the plain start, but `compile` first hands
-the stapled line to the progression criterion and discards the result, and
-on the reading that places both progressions that criterion's second round
-puts two dancers in one cell. *(Traced on 2026-12-22 by compiling each
-reading of the record under the Stapler.)*
+throw was in the expected end, not in a figure: under the Stapler the
+expected end is worked out from the plain start, but `compile` first handed
+the stapled line to the progression criterion and discarded the result, and
+from this dance's line (the ones swinging, facing down) that criterion's
+second round, which a Double asks for, put two dancers in one cell. The
+stapled line is no longer handed to the
+criterion (2026-12-22), and the dance is refused at its N2 swing instead.
+It is checked in as a regression case
+(`test/io/swingline_stapler_expected_end_test.dart`).
 
-The crashes below are closed. Each is described as it was measured on the
+Each of the earlier crashes below is described as it was measured on the
 date it gives, core-set count included, and not re-measured since. On `main`
 at `b768cc3e7` the dances they name have moved on: 9779 and *The Digital
 Divide* (12771) compile, and *Road to Rochester* (4292) lands elsewhere.

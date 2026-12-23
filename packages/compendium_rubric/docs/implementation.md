@@ -1404,13 +1404,14 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 - `FormLongWaves.hand` **without** `whom` currently asserts nothing falsifiable.
   Deliberate and documented in its test; revisit if a record turns up that means
   something by it.
-- **One crash is open** on `main` at `b768cc3e7`: *Penguin Quits!* (Caller's
-  Box #2109), a Double dance, collides at `r0,c0` under the Swingline Stapler
-  retry: not in the end the Stapler uses, but in the progression of the
-  stapled line that `compile` works out first and discards (`status.md`,
-  "Known crashes"). The
-  `crashed` outcome keeps a sweep alive through it. *Gypsy for Chris & Sara*
-  (#9779), which this bullet used to name, no longer collides: its
+- **No crash is open.** The last, *Penguin Quits!* (Caller's Box #2109), a
+  Double dance, collided at `r0,c0` under the Swingline Stapler retry: not in
+  the end the Stapler uses, but in the progression of the stapled line that
+  `compile` worked out first and discarded. The stapled line is no longer
+  handed to the progression criterion (2026-12-22; `status.md`, "Known
+  crashes"). The `crashed` outcome still keeps a sweep alive through a
+  crash. *Gypsy for
+  Chris & Sara* (#9779), which this bullet used to name, no longer collides: its
   `form_a_long_wave` now steps in only the dancers of active hands fours
   (`status.md`). The two former
   `give_and_take` crashes, *The Digital Divide* and *Road to Rochester*, put
