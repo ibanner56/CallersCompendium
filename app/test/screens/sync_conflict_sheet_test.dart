@@ -1178,8 +1178,8 @@ void main() {
       Finder combineOption(String key) =>
           find.byKey(ValueKey('sync-conflict-option-$key-combine'));
       const changedMessage =
-          'Your snippets changed while you were choosing, so nothing was '
-          'saved. Check the warning, then choose again.';
+          'Some of these versions have changed, so nothing was saved. Check '
+          'your choices and save again. If that fails, sync first.';
 
       FilledButton apply(WidgetTester tester) => tester.widget<FilledButton>(
         find.byKey(const ValueKey('sync-conflict-apply')),
@@ -1360,11 +1360,10 @@ void main() {
         expect(combineOption('walkthrough_snippets'), findsNothing);
       });
 
-      for (final stillLoses in [true, false]) {
-        testWidgets('stays picked when another choice is refused, and the '
-            'warning is ${stillLoses ? 'still' : 'no longer'} accepted', (
-          tester,
-        ) async {
+      for (final changes in [false, true]) {
+        testWidgets('${changes ? 'has to be picked again' : 'stays picked'} '
+            'when another choice is refused and the snippets '
+            '${changes ? 'changed too' : 'did not change'}', (tester) async {
           final repos = await _pump(tester, size: const Size(400, 2400));
           await tester.runAsync(() => queue(repos, full, myDialects: 1));
           await _open(tester);
@@ -1373,37 +1372,104 @@ void main() {
             await tester.pump();
           }
 
-          // The dialects outgrow their list, so the save is refused.
+          // The dialects change, so the save is refused.
           await tester.runAsync(
-            () => queue(
-              repos,
-              stillLoses ? full : ['one version'],
-              myDialects: syncMaxCustomDialects,
-            ),
+            () => queue(repos, changes ? ['one version'] : full, myDialects: 2),
           );
           await _apply(tester);
-          expect(
-            find.textContaining(warning),
-            stillLoses ? findsOneWidget : findsNothing,
-          );
-          expect(apply(tester).onPressed, isNotNull);
-
-          // The snippets are too many again. Only a warning still on screen
-          // covers that.
-          await tester.runAsync(() => queue(repos, full));
-          await _apply(tester);
-          if (stillLoses) {
-            expect((await stored(tester, repos)).conflicts[signature], kept);
+          expect(find.text(changedMessage), findsOneWidget);
+          if (changes) {
+            expect(apply(tester).onPressed, isNull);
           } else {
-            expect(find.text(changedMessage), findsOneWidget);
-            expect(
-              (await stored(tester, repos)).conflicts[signature],
-              isNot(kept),
-            );
+            await _apply(tester);
+            expect((await stored(tester, repos)).conflicts[signature], kept);
           }
         });
       }
     });
+
+    for (final changed in ['the other device', 'this device']) {
+      testWidgets('asks again, saving nothing, when $changed changes an entry '
+          'while the choice is open', (tester) async {
+        const signature = 'swing(who=partner)';
+        Map<String, Object?> library(String text) =>
+            WalkthroughSnippetLibrary({signature: text}).toJson();
+        Future<void> queue(
+          CompendiumRepositories repos,
+          String mine,
+          String theirs,
+        ) => _queueTie(repos, [
+          ('walkthrough_snippets', library(mine), library(theirs)),
+          // A second conflict that does not change.
+          ('theme_mode', 'dark', 'light'),
+        ]);
+        final repos = await _pump(tester, size: const Size(400, 2400));
+        // The snippet both have is the same, so no entry needs a pick.
+        await tester.runAsync(
+          () => _queueTie(repos, [
+            (
+              'walkthrough_snippets',
+              library('Swing.'),
+              WalkthroughSnippetLibrary({
+                signature: 'Swing.',
+                'balance(who=partner)': 'Balance.',
+              }).toJson(),
+            ),
+            ('theme_mode', 'dark', 'light'),
+          ]),
+        );
+        await _open(tester);
+        await tester.tap(find.text('Combine both'));
+        await tester.pump();
+        await tester.tap(
+          find.byKey(const ValueKey('sync-conflict-option-theme_mode-local')),
+        );
+        await tester.pump();
+
+        final ours = changed == 'this device' ? 'My new text.' : 'Swing.';
+        final theirs = changed == 'this device' ? 'Swing.' : 'Their new text.';
+        await tester.runAsync(() => queue(repos, ours, theirs));
+        await _apply(tester);
+
+        expect(
+          find.text(
+            'Some of these versions have changed, so nothing was saved. Check '
+            'your choices and save again. If that fails, sync first.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          await tester.runAsync(
+            () => repos.settings.get('walkthrough_snippets'),
+          ),
+          library(ours),
+        );
+        // The combination is no longer picked; the choice that did not change
+        // still is. Picking it again asks which text to keep.
+        expect(
+          find.byKey(
+            const ValueKey('sync-conflict-pick-each-walkthrough_snippets'),
+          ),
+          findsNothing,
+        );
+        await tester.tap(find.text('Combine both'));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(const ValueKey('sync-conflict-entry-$signature')),
+            matching: find.text('Another device'),
+          ),
+        );
+        await tester.pump();
+        await _apply(tester);
+        expect(
+          await tester.runAsync(
+            () => repos.settings.get('walkthrough_snippets'),
+          ),
+          library(theirs),
+        );
+      });
+    }
 
     testWidgets('is no longer picked once a refused save finds the result '
         'would be too long to keep', (tester) async {
@@ -1436,8 +1502,8 @@ void main() {
 
       expect(
         find.text(
-          'Together these would be more than the app can keep, so nothing was '
-          'changed.',
+          'Some of these versions have changed, so nothing was saved. Check '
+          'your choices and save again. If that fails, sync first.',
         ),
         findsOneWidget,
       );

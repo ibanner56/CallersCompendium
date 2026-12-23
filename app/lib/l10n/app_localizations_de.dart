@@ -1337,8 +1337,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zusammen wären es mehr, als die App behalten kann, daher wurde nichts geändert.';
 
   @override
-  String get syncConflictCombineSnippetsChanged =>
-      'Deine Ausschnitte haben sich geändert, während du ausgewählt hast, daher wurde nichts gespeichert. Lies die Warnung und wähle erneut.';
+  String get syncConflictVersionsChanged =>
+      'Einige dieser Fassungen haben sich geändert, daher wurde nichts gespeichert. Prüfe deine Auswahl und speichere erneut. Wenn das nicht klappt, synchronisiere zuerst.';
 
   @override
   String get syncConflictSaved => 'Deine Auswahl ist gespeichert.';

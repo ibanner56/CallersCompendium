@@ -133,15 +133,25 @@ class SyncConflictChoice extends StatefulWidget {
 
 /// What the user has picked for one record: a version (null for this
 /// device's), or to combine both — with, for each entry both devices changed,
-/// whether to take the other device's version. [dropVersions] is whether the
-/// option warned, when picked, that some versions of snippets would go.
+/// whether to take the other device's version, and in [combineOf] the versions
+/// combined. [dropVersions] is whether the option warned, when picked, that
+/// some versions of snippets would go.
 typedef _Choice = ({
   bool picked,
   String? candidateHash,
   bool combine,
+  SyncCombinedVersions? combineOf,
   Map<String, bool> takeOther,
   bool dropVersions,
 });
+
+/// The versions a combination of [group] is made from, or null when it does
+/// not have exactly two.
+SyncCombinedVersions? _combinedVersions(SyncConflictGroup group) {
+  if (group.candidates.length != 1) return null;
+  final row = group.candidates.single.row;
+  return (localHash: row.localHash, candidateHash: row.candidateHash);
+}
 
 /// [group]'s two versions combined, or null when Combine both is not offered:
 /// it is for a whole-collection setting with exactly two versions.
@@ -198,33 +208,22 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
       _lookups = lookups;
       setState(() {
         _groups = groups;
-        // Dropped with its record, and a combination also once the reloaded
-        // versions can no longer be combined, since its option is then
-        // disabled, or once it would drop versions of snippets that the
-        // option did not warn of when it was picked. A warning accepted
-        // lasts only while the option still shows it.
-        for (final entry in _choices.entries.toList()) {
-          final (key, choice) = (entry.key, entry.value);
+        // Dropped once what was picked is no longer on offer: with its
+        // record, or its version, and a combination when either version it was
+        // made from has changed, since that can bring entries to pick or
+        // versions of snippets to lose that the user has not been shown.
+        _choices.removeWhere((key, choice) {
           final group = groups
               .where((g) => (g.kind, g.recordId) == key)
               .firstOrNull;
-          if (group != null && !choice.combine) continue;
-          final combination = group == null ? null : _combinationOf(group);
-          final loses = combination?.losesSnippetVersions ?? false;
-          if (combination == null ||
-              combination.overLimit ||
-              (loses && !choice.dropVersions)) {
-            _choices.remove(key);
-          } else {
-            _choices[key] = (
-              picked: choice.picked,
-              candidateHash: choice.candidateHash,
-              combine: true,
-              takeOther: choice.takeOther,
-              dropVersions: loses,
-            );
+          if (group == null) return true;
+          if (choice.combineOf case final combined?) {
+            return _combinedVersions(group) != combined;
           }
-        }
+          final picked = choice.candidateHash;
+          return picked != null &&
+              !group.candidates.any((c) => c.row.candidateHash == picked);
+        });
       });
     } on Object catch (error, stackTrace) {
       logCaughtError(error, stackTrace, source: 'sync_conflict_sheet._load');
@@ -237,6 +236,7 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
       picked: true,
       candidateHash: candidateHash,
       combine: false,
+      combineOf: null,
       takeOther: const {},
       dropVersions: false,
     ),
@@ -247,6 +247,7 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
       picked: true,
       candidateHash: null,
       combine: true,
+      combineOf: _combinedVersions(group),
       takeOther: const {},
       dropVersions: _combinationOf(group)?.losesSnippetVersions ?? false,
     ),
@@ -260,6 +261,7 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
         picked: true,
         candidateHash: null,
         combine: true,
+        combineOf: current.combineOf,
         takeOther: {...current.takeOther, key: takeOther},
         dropVersions: current.dropVersions,
       ),
@@ -334,6 +336,7 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
                       ? null
                       : pick.value.candidateHash,
                   combineTakingOther: combineTaking(pick.value),
+                  combineOf: pick.value.combineOf,
                   dropSnippetVersions: pick.value.dropVersions,
                 ),
             ]);
@@ -359,11 +362,12 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
           SyncReviewFailureCode.clockOutOfRange => l10n.syncConflictClockWrong,
           SyncReviewFailureCode.combineOverLimit =>
             l10n.syncConflictCombineOverLimitError,
-          SyncReviewFailureCode.combineDropsSnippetVersions =>
-            l10n.syncConflictCombineSnippetsChanged,
           SyncReviewFailureCode.combineUnavailable =>
             l10n.syncConflictCombineUnavailable,
           _ when reconsidering => l10n.syncConflictUndoChanged,
+          SyncReviewFailureCode.candidateChanged ||
+          SyncReviewFailureCode.combineDropsSnippetVersions =>
+            l10n.syncConflictVersionsChanged,
           SyncReviewFailureCode.candidateInvalid =>
             l10n.syncReviewCandidateInvalid,
           _ => l10n.syncReviewCandidateChanged,

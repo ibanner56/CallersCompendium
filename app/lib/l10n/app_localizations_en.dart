@@ -1322,8 +1322,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Together these would be more than the app can keep, so nothing was changed.';
 
   @override
-  String get syncConflictCombineSnippetsChanged =>
-      'Your snippets changed while you were choosing, so nothing was saved. Check the warning, then choose again.';
+  String get syncConflictVersionsChanged =>
+      'Some of these versions have changed, so nothing was saved. Check your choices and save again. If that fails, sync first.';
 
   @override
   String get syncConflictSaved => 'Your choices are saved.';

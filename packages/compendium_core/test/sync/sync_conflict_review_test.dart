@@ -676,6 +676,12 @@ void main() {
       ]);
     }
 
+    /// The two versions queued for [key], as the user is shown them.
+    Future<SyncCombinedVersions> versionsOf(String key) async {
+      final row = (await queued()).singleWhere((row) => row.recordId == key);
+      return (localHash: row.localHash, candidateHash: row.candidateHash);
+    }
+
     Future<void> seedDialects(
       List<Map<String, Object?>> mine,
       List<Map<String, Object?>> theirs,
@@ -695,10 +701,11 @@ void main() {
       );
 
       await storage.resolveConflicts([
-        const SyncConflictDecision(
+        SyncConflictDecision(
           kind: SyncRecordKind.setting,
           recordId: 'custom_dialects',
-          combineTakingOther: {'Shared'},
+          combineTakingOther: const {'Shared'},
+          combineOf: await versionsOf('custom_dialects'),
         ),
       ], now: () => tie);
 
@@ -728,10 +735,11 @@ void main() {
       final offered = (await queued()).single.candidateHash;
 
       await storage.resolveConflicts([
-        const SyncConflictDecision(
+        SyncConflictDecision(
           kind: SyncRecordKind.setting,
           recordId: 'custom_dialects',
-          combineTakingOther: {},
+          combineTakingOther: const {},
+          combineOf: await versionsOf('custom_dialects'),
         ),
       ], now: () => tie);
 
@@ -747,10 +755,11 @@ void main() {
 
       await expectLater(
         storage.resolveConflicts([
-          const SyncConflictDecision(
+          SyncConflictDecision(
             kind: SyncRecordKind.setting,
             recordId: 'theme_mode',
-            combineTakingOther: {},
+            combineTakingOther: const {},
+            combineOf: await versionsOf('theme_mode'),
           ),
         ], now: () => tie),
         throwsA(
@@ -777,10 +786,11 @@ void main() {
 
       await expectLater(
         storage.resolveConflicts([
-          const SyncConflictDecision(
+          SyncConflictDecision(
             kind: SyncRecordKind.setting,
             recordId: 'custom_dialects',
-            combineTakingOther: {},
+            combineTakingOther: const {},
+            combineOf: await versionsOf('custom_dialects'),
           ),
         ], now: () => tie),
         throwsA(
@@ -814,13 +824,15 @@ void main() {
         },
       ).toJson();
 
-      SyncConflictDecision combine({required bool dropSnippetVersions}) =>
-          SyncConflictDecision(
-            kind: SyncRecordKind.setting,
-            recordId: 'walkthrough_snippets',
-            combineTakingOther: const {},
-            dropSnippetVersions: dropSnippetVersions,
-          );
+      Future<SyncConflictDecision> combine({
+        required bool dropSnippetVersions,
+      }) async => SyncConflictDecision(
+        kind: SyncRecordKind.setting,
+        recordId: 'walkthrough_snippets',
+        combineTakingOther: const {},
+        combineOf: await versionsOf('walkthrough_snippets'),
+        dropSnippetVersions: dropSnippetVersions,
+      );
       final refused = throwsA(
         isA<SyncReviewException>().having(
           (e) => e.code,
@@ -840,7 +852,7 @@ void main() {
           'that', () async {
         await expectLater(
           storage.resolveConflicts([
-            combine(dropSnippetVersions: false),
+            await combine(dropSnippetVersions: false),
           ], now: () => tie),
           refused,
         );
@@ -851,7 +863,7 @@ void main() {
       test('is written when the decision accepts that, with every snippet and '
           'as many versions as fit', () async {
         await storage.resolveConflicts([
-          combine(dropSnippetVersions: true),
+          await combine(dropSnippetVersions: true),
         ], now: () => tie);
 
         final library = await stored();
@@ -870,7 +882,7 @@ void main() {
         test('can be undone to ${keepTheirs ? 'the other' : 'this'} device\'s '
             'library, with every version it had', () async {
           final first = await storage.resolveConflicts([
-            combine(dropSnippetVersions: true),
+            await combine(dropSnippetVersions: true),
           ], now: () => tie);
           final earlier = first.reconsiderations.single;
 
@@ -918,6 +930,50 @@ void main() {
         expect((await stored()).snippets, hasLength(2));
       });
     });
+
+    for (final (what, mine, theirs) in [
+      ("the other device's version", 'v1', 'v2'),
+      ("this device's version", 'v2', 'v1'),
+    ]) {
+      test('is refused, writing nothing, when $what changed after the user '
+          'was shown both', () async {
+        List<Map<String, Object?>> shared(String v) => [
+          {'name': 'Shared', 'v': v},
+        ];
+        await seedDialects(shared('v1'), [
+          ...shared('v1'),
+          {'name': 'Theirs only'},
+        ]);
+        final shown = await versionsOf('custom_dialects');
+        // Now the two clash in an entry the user was not asked about.
+        await seedDialects(shared(mine), shared(theirs));
+
+        for (final combineOf in [shown, null]) {
+          await expectLater(
+            storage.resolveConflicts([
+              SyncConflictDecision(
+                kind: SyncRecordKind.setting,
+                recordId: 'custom_dialects',
+                combineTakingOther: const {},
+                combineOf: combineOf,
+              ),
+            ], now: () => tie),
+            throwsA(
+              isA<SyncReviewException>().having(
+                (e) => e.code,
+                'code',
+                SyncReviewFailureCode.candidateChanged,
+              ),
+            ),
+          );
+        }
+        expect(
+          await repositories.settings.get('custom_dialects'),
+          shared(mine),
+        );
+        expect(await queued(), isNotEmpty);
+      });
+    }
   });
 
   group('reconsiderConflicts (undo)', () {

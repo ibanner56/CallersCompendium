@@ -2087,6 +2087,16 @@ final class CompendiumSyncStorage
       if (recordRows.any((row) => row.localHash != current?.wireHash)) {
         throw const SyncReviewException(SyncReviewFailureCode.candidateChanged);
       }
+      // Another number of versions is refused below, as not combinable.
+      if (decision.combineTakingOther != null && recordRows.length == 1) {
+        final row = recordRows.single;
+        if (decision.combineOf !=
+            (localHash: row.localHash, candidateHash: row.candidateHash)) {
+          throw const SyncReviewException(
+            SyncReviewFailureCode.candidateChanged,
+          );
+        }
+      }
       final offered = <SyncRecordBlob>[];
       for (final row in recordRows) {
         final SyncRecordBlob blob;

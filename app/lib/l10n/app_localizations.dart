@@ -1835,11 +1835,11 @@ abstract class AppLocalizations {
   /// **'Together these would be more than the app can keep, so nothing was changed.'**
   String get syncConflictCombineOverLimitError;
 
-  /// Shown when saving a Combine both of walkthrough snippets was refused: when it was picked no older wordings would be lost, but the snippets have changed since and now some would. The option now shows the warning syncConflictCombineSnippetVersions, and the user has to pick it again.
+  /// Shown on the conflict screen when saving was refused because this device's copy or another device's version of one of the records changed after the user picked. A pick whose version is gone, and a Combine both made from a version that changed, are cleared; the other picks stay. Saving again works when a sync has already listed the new version; after an edit on this device it fails until the next sync.
   ///
   /// In en, this message translates to:
-  /// **'Your snippets changed while you were choosing, so nothing was saved. Check the warning, then choose again.'**
-  String get syncConflictCombineSnippetsChanged;
+  /// **'Some of these versions have changed, so nothing was saved. Check your choices and save again. If that fails, sync first.'**
+  String get syncConflictVersionsChanged;
 
   /// Snackbar after saving conflict choices; its action reopens them to choose again.
   ///

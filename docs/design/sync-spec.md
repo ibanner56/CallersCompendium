@@ -4165,6 +4165,14 @@ accepted the loss (`SyncConflictDecision.dropSnippetVersions`). The app sets it
 only when the option showed the warning as the user picked it, so alternatives
 that arrive while the choice is open are not lost without a word. That check is
 the implementer's.
+*Amended 2026-12-23 (@ibanner56's decision to fix it; the mechanism is the
+implementer's):* a combination MUST name the two versions the user was shown, by
+wire hash (`SyncConflictDecision.combineOf`), and the write MUST refuse it,
+changing nothing, unless those are still the two on offer. Until then a version
+that arrived while the choice was open was combined as if the user had seen it,
+so an entry it newly clashed in kept this device's contents and lost the other
+device's without asking. An undo needs no such check: it holds the versions
+themselves.
 
 **Undo** (amended 2026-10-05, @ibanner56's ruling). Once written, a choice is
 the newest version everywhere, so the record cannot be returned to undecided.
