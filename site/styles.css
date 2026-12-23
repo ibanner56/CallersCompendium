@@ -81,6 +81,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
+  overflow-wrap: break-word; /* long URLs and file paths, on a phone */
   margin: 0;
   font-family: var(--font);
   color: var(--ink);
@@ -115,7 +116,7 @@ code { font-family: var(--mono); font-size: .9em; }
   backdrop-filter: saturate(1.2) blur(8px);
   border-bottom: 1px solid var(--line);
 }
-.header-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+.header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
 .brand {
   display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none;
   font-family: var(--display); font-weight: 600; font-size: 1.14rem; letter-spacing: -.01em;
@@ -327,7 +328,9 @@ section { padding: 84px 0; }
   padding-bottom: 56px;
 }
 @media (max-width: 900px) {
-  .guide-layout { grid-template-columns: 1fr; gap: 24px; }
+  /* minmax(0, …) lets wide tables and code scroll in their own boxes rather
+     than widening the page. */
+  .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
 
 .guide-nav {
