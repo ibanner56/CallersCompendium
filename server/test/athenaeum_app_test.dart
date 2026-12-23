@@ -916,6 +916,230 @@ void main() {
     expect(stored.statusCode, 404);
   });
 
+  test('a manifest with an unknown v, or a v:1 manifest with an extra '
+      'top-level key, is rejected and not stored (spec §9)', () async {
+    final created = await _send('POST', '/v1/store', syncId: syncId);
+    expect(created.statusCode, 201);
+    final epoch =
+        (jsonDecode(await created.body()) as Map<String, Object?>)['epoch']!
+            as String;
+    final valid = SyncManifest(
+      deviceId: 'device-one',
+      epoch: epoch,
+      writtenAt: DateTime.utc(2026, 9, 3),
+      records: {
+        SyncRecordKind.dance: {'dance-one': 'a' * 64},
+      },
+    ).toJson();
+    Future<int> put(Map<String, Object?> manifest) async {
+      final response = await _send(
+        'PUT',
+        '/v1/manifests/device-one',
+        syncId: syncId,
+        body: Uint8List.fromList(utf8.encode(jsonEncode(manifest))),
+        contentType: 'application/json; charset=utf-8',
+      );
+      await response.drain<void>();
+      return response.statusCode;
+    }
+
+    for (final (name, manifest) in [
+      ('a newer v', {...valid, 'v': syncWireVersion + 1}),
+      ('an older v', {...valid, 'v': 0}),
+      ('a v that is not a number', {...valid, 'v': '$syncWireVersion'}),
+      ('no v', {...valid}..remove('v')),
+      ('an extra top-level key', {...valid, 'extra': true}),
+    ]) {
+      expect(await put(manifest), 400, reason: name);
+      final stored = await _send(
+        'GET',
+        '/v1/manifests/device-one',
+        syncId: syncId,
+      );
+      await stored.drain<void>();
+      expect(stored.statusCode, 404, reason: '$name was stored');
+    }
+    // The same manifest without the fault is accepted, so each `400` above is
+    // about the fault.
+    expect(await put(valid), 201);
+  });
+
+  test('a device id outside the allowed form is rejected on GET, PUT and '
+      'DELETE (spec §7.1)', () async {
+    final created = await _send('POST', '/v1/store', syncId: syncId);
+    expect(created.statusCode, 201);
+    final epoch =
+        (jsonDecode(await created.body()) as Map<String, Object?>)['epoch']!
+            as String;
+    Future<int> send(String method, String deviceId) async {
+      final manifest = {
+        ...SyncManifest(
+          deviceId: 'device-one',
+          epoch: epoch,
+          writtenAt: DateTime.utc(2026, 9, 3),
+          records: const {},
+        ).toJson(),
+        'deviceId': deviceId,
+      };
+      final response = await app.call(
+        Request(
+          method,
+          Uri.parse(
+            'http://127.0.0.1/v1/manifests/${Uri.encodeComponent(deviceId)}',
+          ),
+          headers: {
+            'authorization': 'Bearer ${encodeSyncCredential(syncId)}',
+            if (method == 'PUT') 'content-type': 'application/json',
+          },
+          body: method == 'PUT' ? jsonEncode(manifest) : null,
+        ),
+      );
+      await response.read().drain<void>();
+      return response.statusCode;
+    }
+
+    for (final deviceId in [
+      'a' * 65,
+      'device.one',
+      'device one',
+      'device/one',
+      '../device-one',
+      'device-one\n',
+      'dévice',
+    ]) {
+      for (final method in ['GET', 'PUT', 'DELETE']) {
+        expect(
+          await send(method, deviceId),
+          400,
+          reason: '$method ${jsonEncode(deviceId)}',
+        );
+      }
+    }
+    // The longest and the widest id the form allows still work.
+    for (final deviceId in ['a' * 64, 'Az09_-']) {
+      expect(await send('PUT', deviceId), 201, reason: deviceId);
+      expect(await send('GET', deviceId), 200, reason: deviceId);
+      expect(await send('DELETE', deviceId), 204, reason: deviceId);
+    }
+  });
+
+  test('deleting a manifest answers 204 whether or not one existed, and 404 '
+      'only without a store (spec §5.3)', () async {
+    Future<int> delete(String deviceId) async {
+      final response = await _send(
+        'DELETE',
+        '/v1/manifests/$deviceId',
+        syncId: syncId,
+      );
+      await response.drain<void>();
+      return response.statusCode;
+    }
+
+    expect(await delete('device-one'), 404, reason: 'no store');
+
+    final created = await _send('POST', '/v1/store', syncId: syncId);
+    expect(created.statusCode, 201);
+    final epoch =
+        (jsonDecode(await created.body()) as Map<String, Object?>)['epoch']!
+            as String;
+    expect(await delete('device-one'), 204, reason: 'never had a manifest');
+
+    final put = await _send(
+      'PUT',
+      '/v1/manifests/device-one',
+      syncId: syncId,
+      body: encodeSyncManifestUtf8(
+        SyncManifest(
+          deviceId: 'device-one',
+          epoch: epoch,
+          writtenAt: DateTime.utc(2026, 9, 3),
+          records: const {},
+        ),
+      ),
+      contentType: 'application/json',
+    );
+    expect(put.statusCode, 201);
+    expect(await delete('device-one'), 204, reason: 'had a manifest');
+    expect(await delete('device-one'), 204, reason: 'a retried delete');
+  });
+
+  test('a malformed hash anywhere in a missing-blobs request is rejected '
+      '(spec §7.1)', () async {
+    expect((await _send('POST', '/v1/store', syncId: syncId)).statusCode, 201);
+    final valid = 'a' * 64;
+    Future<HttpClientResponse> missing(List<Object?> hashes) => _send(
+      'POST',
+      '/v1/blobs/missing',
+      syncId: syncId,
+      body: Uint8List.fromList(utf8.encode(jsonEncode({'hashes': hashes}))),
+      contentType: 'application/json',
+    );
+
+    for (final malformed in <Object?>[
+      'a' * 63,
+      'a' * 65,
+      'A' * 64,
+      'g' * 64,
+      '../${'a' * 61}',
+      '${'a' * 32}/${'a' * 31}',
+      '$valid\n',
+      '',
+      7,
+      null,
+    ]) {
+      // After a valid one, so a check of the first hash alone is not enough.
+      final response = await missing([valid, malformed]);
+      await response.drain<void>();
+      expect(response.statusCode, 400, reason: jsonEncode(malformed));
+    }
+    final accepted = await missing([valid]);
+    expect(accepted.statusCode, 200);
+    expect(jsonDecode(await accepted.body()), {
+      'missing': [valid],
+    });
+  });
+
+  test(
+    'a blob only another store holds is reported missing (spec §9)',
+    () async {
+      const otherSyncId = 'other-café-horse-staple';
+      for (final id in [syncId, otherSyncId]) {
+        expect((await _send('POST', '/v1/store', syncId: id)).statusCode, 201);
+      }
+      final bytes = Uint8List.fromList([1, 2, 3]);
+      final hash = sha256.convert(bytes).toString();
+      final upload = await _send(
+        'PUT',
+        '/v1/blobs/$hash',
+        syncId: syncId,
+        body: bytes,
+        contentType: 'application/octet-stream',
+      );
+      expect(upload.statusCode, 201);
+
+      Future<Object?> missingFrom(String id) async {
+        final response = await _send(
+          'POST',
+          '/v1/blobs/missing',
+          syncId: id,
+          body: Uint8List.fromList(
+            utf8.encode(
+              jsonEncode({
+                'hashes': [hash],
+              }),
+            ),
+          ),
+          contentType: 'application/json',
+        );
+        expect(response.statusCode, 200);
+        return (jsonDecode(await response.body()) as Map)['missing'];
+      }
+
+      expect(await missingFrom(syncId), isEmpty);
+      expect(await missingFrom(otherSyncId), [hash]);
+    },
+  );
+
   test('the glossary\'s record kinds are accepted, and validated against the '
       'allow-list like every kind (#709)', () async {
     final created = await _send('POST', '/v1/store', syncId: syncId);

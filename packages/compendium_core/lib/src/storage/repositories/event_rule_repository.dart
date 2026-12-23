@@ -165,9 +165,7 @@ class EventRuleRepository {
       if (stored?.savedSearchId != rule.savedSearchId) {
         await _checkSearchStored(rule.savedSearchId);
       }
-      await _db
-          .into(_db.eventRules)
-          .insertOnConflictUpdate(_companion(rule, now));
+      await _write(rule, now);
       await applyUpsertExistence(
         _db,
         table: _db.eventRules,
@@ -230,9 +228,7 @@ class EventRuleRepository {
   /// of a kind this build does not know is stored as it came.
   Future<void> writeFromSync(EventRule rule, {DateTime? at}) async {
     final now = resolveStamp(at);
-    await _db
-        .into(_db.eventRules)
-        .insertOnConflictUpdate(_companion(rule, now));
+    await _write(rule, now);
   }
 
   /// Writes [rule] from a backup restore, stamped at the backup's creation
@@ -244,9 +240,7 @@ class EventRuleRepository {
     _checkStored(rule);
     final at = resolveStamp(backupCreatedAt);
     await _db.transaction(() async {
-      await _db
-          .into(_db.eventRules)
-          .insertOnConflictUpdate(_companion(rule, at));
+      await _write(rule, at);
       await applyRestoredExistence(
         _db,
         table: _db.eventRules,
@@ -281,20 +275,27 @@ class EventRuleRepository {
     position: row.position,
   );
 
-  EventRulesCompanion _companion(EventRule rule, DateTime now) {
+  /// Inserts or updates [rule]'s row, stamped [now]. The companion is spelled
+  /// out in the statement so `tools/ci/check_sync_invariants.py` can see that
+  /// the write sets `updatedAt`.
+  Future<void> _write(EventRule rule, DateTime now) async {
     final nickname = _nickname(rule.nickname);
-    return EventRulesCompanion.insert(
-      id: rule.id,
-      savedSearchId: normalizeShareableText(rule.savedSearchId),
-      quantifier: normalizeShareableText(rule.quantifierName),
-      count: Value(rule.count),
-      scope: normalizeShareableText(rule.scopeName),
-      nickname: Value(
-        nickname == null ? null : normalizeShareableText(nickname),
-      ),
-      position: Value(rule.position),
-      updatedAt: Value(now),
-    );
+    await _db
+        .into(_db.eventRules)
+        .insertOnConflictUpdate(
+          EventRulesCompanion.insert(
+            id: rule.id,
+            savedSearchId: normalizeShareableText(rule.savedSearchId),
+            quantifier: normalizeShareableText(rule.quantifierName),
+            count: Value(rule.count),
+            scope: normalizeShareableText(rule.scopeName),
+            nickname: Value(
+              nickname == null ? null : normalizeShareableText(nickname),
+            ),
+            position: Value(rule.position),
+            updatedAt: Value(now),
+          ),
+        );
   }
 
   /// A nickname with invisible characters and edge spaces removed, or null

@@ -5200,8 +5200,9 @@ must say this plainly rather than implying sync is opaque to us.
   tombstoned venue, so a program was written referencing a tombstone with no
   error, while `listAllIds` on the same class filtered correctly. #1018 fixed
   that read and changed nothing about the class, which
-  `tools/ci/check_sync_invariants.py` (#1118) now checks for the parent tables it
-  lists. Two things make
+  `tools/ci/check_sync_invariants.py` (#1118) now checks, in the join shapes it
+  recognises, for every table with a `deleted_at` column (sync-spec.md §9 names
+  the shapes it does not see). Two things make
   that instructive: the correct behaviour was already present *in the sibling
   method*, and the write-time guard that would have caught it exists but is
   bypassed on the `knownVenueIds` fast path. Neither a reviewer reading the

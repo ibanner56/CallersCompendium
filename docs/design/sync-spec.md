@@ -6736,9 +6736,12 @@ is caught only when a screen misbehaves. It has already decayed once — issue
 onto a tombstoned venue while the sibling `listAllIds` on the same class
 filtered correctly, so a program was written referencing a tombstone with no
 error. #1018 fixed that read, and `tools/ci/check_sync_invariants.py` (#1118)
-fails the build on another for the parent tables it lists. *As shipped
-(2026-12-22), that list omits `difficulty_levels` and `event_rules`, which this
-rule covers too.* Under sync that
+fails the build on another, in the join shapes it recognises, for every table
+with a `deleted_at` column (its own tests compare its table list with the
+schema). It does not see the parent on the `FROM` side or in a comma join, a
+quoted or interpolated table name, or Drift's `crossJoin`, `rightOuterJoin` and
+`fullOuterJoin`, and in a raw join without an alias it accepts any table's
+`deleted_at IS NULL`. Under sync that
 program publishes while its venue publishes as deleted. The mutation the test
 must catch is dropping the `deleted_at` predicate from any one such read.
 
