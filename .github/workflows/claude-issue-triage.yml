@@ -67,6 +67,7 @@ jobs:
       pull-requests: read
     outputs:
       mode: ${{ steps.prepare.outputs.mode }}
+      refusal: ${{ steps.prepare.outputs.refusal }}
       apply_after: ${{ steps.prepare.outputs.apply_after }}
       through: ${{ steps.prepare.outputs.through }}
       result: ${{ steps.claude.outputs.structured_output }}
@@ -88,7 +89,7 @@ jobs:
 
       - name: Run Claude
         id: claude
-        if: steps.prepare.outputs.mode != 'apply'
+        if: contains(fromJSON('["propose","revise"]'), steps.prepare.outputs.mode)
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -129,6 +130,7 @@ jobs:
           ISSUE: ${{ github.event.issue.number }}
           COMMENT_ID: ${{ github.event.comment.id }}
           MODE: ${{ needs.triage.outputs.mode }}
+          REFUSAL: ${{ needs.triage.outputs.refusal }}
           APPLY_AFTER: ${{ needs.triage.outputs.apply_after }}
           ANSWERED_THROUGH: ${{ needs.triage.outputs.through }}
           RESULT: ${{ needs.triage.outputs.result }}

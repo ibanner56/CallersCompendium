@@ -457,9 +457,14 @@ def prepare(gh: GitHub, number: int, comment_id: int | None, actor: str) -> None
     if "pull_request" in issue:
         raise Refused(f"#{number} is a pull request")
     comments = gh.get_all(f"issues/{number}/comments")
-    if comment_id is not None:
-        applied_since(issue, comments, comment_id)  # refuse before a session is spent
-    run = plan(gh, comments, comment_id)
+    try:
+        if comment_id is not None:
+            applied_since(issue, comments, comment_id)
+        run = plan(gh, comments, comment_id)
+    except Refused as refusal:
+        # This job cannot write, so the next one says it. No session runs.
+        set_output(mode="refused", refusal=str(refusal))
+        return
     if run["mode"] != "apply":
         gather(gh, issue, comments, run)
     set_output(
@@ -836,6 +841,8 @@ def main(argv: list[str]) -> int:
     try:
         if argv[1] == "prepare":
             prepare(gh, number, comment_id, env["GITHUB_ACTOR"])
+        elif env["MODE"] == "refused":
+            raise Refused(env["REFUSAL"])
         else:
             url = publish(
                 gh,

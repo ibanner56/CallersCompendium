@@ -365,9 +365,58 @@ def test_words_that_waited_behind_an_apply_are_kept_and_refused() -> None:
             ),
             "applied before this was read",
         )
-        refused(lambda: triage.prepare(gh, 7, second, OWNER), "applied before this was read")
         assert len(gh.writes) == writes, gh.writes[writes:]
         assert second in [c["id"] for c in gh.comments], "the reply was deleted"
+
+
+def run_jobs(gh: FakeGitHub, command: int) -> list[int]:
+    """The workflow's two jobs through ``main``, wired as the workflow wires
+    them. Fails if a session would run."""
+    text = (triage.ROOT / ".github/workflows/claude-issue-triage.yml").read_text(encoding="utf-8")
+    assert """if: contains(fromJSON('["propose","revise"]'), steps.prepare.outputs.mode)""" in text
+    for name, variable in (("mode", "MODE"), ("refusal", "REFUSAL")):
+        assert f"      {name}: ${{{{ steps.prepare.outputs.{name} }}}}\n" in text, name
+        assert f"          {variable}: ${{{{ needs.triage.outputs.{name} }}}}\n" in text, name
+    before, real = dict(os.environ), triage.GitHub
+    triage.GitHub = lambda repo: gh
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "output"
+            os.environ.update(
+                GITHUB_REPOSITORY="o/r", ISSUE="7", COMMENT_ID=str(command),
+                GITHUB_ACTOR=OWNER, GITHUB_OUTPUT=str(output),
+            )
+            codes = [triage.main(["", "prepare"])]
+            values = dict(x.split("=", 1) for x in output.read_text(encoding="utf-8").splitlines())
+            assert values["mode"] not in ("propose", "revise"), "a session was spent"
+            os.environ.update(
+                MODE=values["mode"], REFUSAL=values.get("refusal", ""),
+                APPLY_AFTER=values.get("apply_after", ""),
+                ANSWERED_THROUGH=values.get("through", ""),
+            )
+            return [*codes, triage.main(["", "publish"])]
+    finally:
+        triage.GitHub = real
+        os.environ.clear()
+        os.environ.update(before)
+
+
+def test_a_refused_command_gets_a_notice_and_no_session() -> None:
+    for text in ("/triage 1 a", "/triage", "/triage apply 1 a"):
+        gh = issue_with()
+        run(gh, None, result())
+        first, second = gh.say(OWNER, "/triage apply"), gh.say(OWNER, text)
+        run(gh, first)
+        assert run_jobs(gh, second) == [0, 1]
+        assert second in [c["id"] for c in gh.comments], "the reply was deleted"
+        notice = gh.comments[-1]["body"]
+        assert notice.startswith(triage.STOPPED) and "applied before this was read" in notice
+
+    gh = issue_with()
+    run(gh, None, result())
+    command = gh.say(OWNER, "never mind")  # edited after it started the run
+    assert run_jobs(gh, command) == [0, 1]
+    assert "no longer a command" in gh.comments[-1]["body"]
 
 
 def test_an_earlier_triage_does_not_stand_in_for_this_one() -> None:
