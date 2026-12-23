@@ -300,6 +300,20 @@ void main() {
       expect(_show(cross('headCouples')), 'head couples cross');
     });
 
+    test('the end and middle dancers by role are selectors (ECD v3)', () {
+      for (final (who, canonical, larksRobins) in const [
+        ('endRole1s', 'end role1s cross', 'end larks cross'),
+        ('endRole2s', 'end role2s cross', 'end robins cross'),
+        ('middleRole1s', 'middle role1s cross', 'middle larks cross'),
+        ('middleRole2s', 'middle role2s cross', 'middle robins cross'),
+      ]) {
+        expect(ecdSelectors, contains(who), reason: who);
+        expect(ecdTaxonomy.validateFigure(cross(who)), isEmpty, reason: who);
+        expect(_renderer.renderCanonical(cross(who)), canonical);
+        expect(_renderer.render(cross(who), Dialect.larksRobins), larksRobins);
+      }
+    });
+
     test('a bare role after a head or side dancer reads back as itself', () {
       // The line reader carries a head or side over `and` to a bare role
       // word, so the display writes "the" before one that is everyone's.
@@ -308,6 +322,10 @@ void main() {
         ['headRole1s', 'role2s'],
         ['sideRole2s', 'role1s'],
         ['headRole1s', 'headRole2s'],
+        ['endRole1s', 'role2s'],
+        ['middleRole2s', 'role1s'],
+        ['endRole1s', 'endRole2s'],
+        ['middleRole2s', 'endRole1s'],
       ]) {
         final figure = testFigure(
           move: 'ecd_set',

@@ -629,9 +629,9 @@ void main() {
     final ecd = ecdTaxonomy;
     final ecdRenderer = FigureRenderer(shippedTaxonomies.anyForm);
 
-    test('ECD taxonomy version is 2', () {
-      expect(ecdTaxonomyVersion, 2);
-      expect(ecd.version, 2);
+    test('ECD taxonomy version is 3', () {
+      expect(ecdTaxonomyVersion, 3);
+      expect(ecd.version, 3);
     });
 
     test('formation offers ring and the set shapes, then custom', () {

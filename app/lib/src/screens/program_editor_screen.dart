@@ -3418,6 +3418,12 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     }
   }
 
+  /// Reads a typed amount. A decimal comma is accepted in every language: the
+  /// draft stores the text as typed, so reading it must not depend on the
+  /// app's language at the time.
+  static int? _readPay(String text, String currency) =>
+      parsePayMinorUnits(text, currency, acceptDecimalComma: true);
+
   /// The pay field's state: empty (no pay), invalid (unparseable text), or a
   /// parsed amount in [_effectivePayCurrency].
   ({int? units, String currency, bool isEmpty, bool isInvalid}) _parsedPay() {
@@ -3426,7 +3432,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     if (text.isEmpty) {
       return (units: null, currency: currency, isEmpty: true, isInvalid: false);
     }
-    final units = parsePayMinorUnits(text, currency);
+    final units = _readPay(text, currency);
     return (
       units: units,
       currency: currency,
@@ -6026,7 +6032,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
             validator: (value) =>
                 (value == null ||
                     value.trim().isEmpty ||
-                    parsePayMinorUnits(value, _effectivePayCurrency) != null)
+                    _readPay(value, _effectivePayCurrency) != null)
                 ? null
                 : l10n.programsPayInvalid,
             decoration: InputDecoration(

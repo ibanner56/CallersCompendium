@@ -46,6 +46,61 @@ void main() {
       expect(parsePayMinorUnits('250', 'USD'), 25000);
     });
 
+    group('with acceptDecimalComma', () {
+      int? parse(String input, String currency) =>
+          parsePayMinorUnits(input, currency, acceptDecimalComma: true);
+
+      test('reads a decimal comma, grouped with points or not', () {
+        expect(parse('250,50', 'EUR'), 25050);
+        expect(parse('250,5', 'EUR'), 25050);
+        expect(parse(' 1.250,50 ', 'EUR'), 125050);
+        expect(parse('1.234.567,00', 'EUR'), 123456700);
+        expect(parse('1250,5', 'EUR'), 125050);
+        expect(parse(',5', 'EUR'), 50);
+        expect(parse('7,', 'EUR'), 700);
+        expect(parse('1250,500', 'KWD'), 1250500);
+      });
+
+      test('keeps the value of every amount read without it', () {
+        for (final (input, currency) in [
+          ('250', 'EUR'),
+          ('250.50', 'EUR'),
+          ('1,250', 'EUR'),
+          ('1,250.00', 'EUR'),
+          ('12,345,678', 'EUR'),
+          ('5,000', 'JPY'),
+          ('1.234', 'KWD'),
+          ('1,234', 'KWD'),
+        ]) {
+          final plain = parsePayMinorUnits(input, currency);
+          expect(plain, isNotNull, reason: input);
+          expect(parse(input, currency), plain, reason: '$input $currency');
+        }
+      });
+
+      test('still rejects malformed amounts', () {
+        for (final bad in [
+          '',
+          ',',
+          '-5,50',
+          '1,2500',
+          '1,,250.00',
+          '1.25,50',
+          '1.2500,00',
+          '1.250',
+          '1250.000,00',
+          '1,250,',
+          '250.5,0',
+          '250,5.0',
+          '1,2,3',
+        ]) {
+          expect(parse(bad, 'EUR'), isNull, reason: bad);
+        }
+        expect(parse('5000,5', 'JPY'), isNull);
+        expect(parse('99999999999999999999,00', 'EUR'), isNull);
+      });
+    });
+
     test('rejects an amount beyond exact integer range', () {
       expect(parsePayMinorUnits('99999999999999999999', 'USD'), isNull);
     });

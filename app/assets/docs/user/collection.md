@@ -685,8 +685,8 @@ the strip to see what the check found and where. It says one of:
   were standing. Select the strip to see which.
 - **Can't check yet** — the check can't read something in this dance yet, such
   as a figure written as free text, or the dance doesn't mark which figure is
-  its progression. Select the strip to see why. This says nothing about the
-  dance.
+  its progression. Select the strip to see why, and which figure when it is
+  one figure the check can't read. This says nothing about the dance.
 
 The check doesn't guess where a dance progresses: when the dance doesn't
 mark it, the check tries only the very last figure. Mark the progression when

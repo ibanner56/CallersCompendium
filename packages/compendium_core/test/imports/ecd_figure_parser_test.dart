@@ -2901,6 +2901,212 @@ void main() {
       });
     });
 
+    group('the end and middle dancers by role (ECD v3)', () {
+      test('in the role words it reads', () {
+        reads('End men cross', 'ecd_cross', {
+          'who': ['endRole1s'],
+        });
+        reads('Middle ladies cross', 'ecd_cross', {
+          'who': ['middleRole2s'],
+        });
+        reads('End leads cross', 'ecd_cross', {
+          'who': ['endRole1s'],
+        });
+        reads('Middle man cross', 'ecd_cross', {
+          'who': ['middleRole1s'],
+        });
+        reads('Set to the end ladies', 'ecd_set', {'whom': 'endRole2s'});
+        reads('Set to the middle men', 'ecd_set', {'whom': 'middleRole1s'});
+      });
+
+      test('an end or middle carries over `and` to a bare role word', () {
+        reads('End men and ladies cross', 'ecd_cross', {
+          'who': ['endRole1s', 'endRole2s'],
+        });
+        reads('Middle man and end ladies set', 'ecd_set', {
+          'who': ['middleRole1s', 'endRole2s'],
+        });
+        reads('End ladies, middle men and ladies cross', 'ecd_cross', {
+          'who': ['endRole2s', 'middleRole1s', 'middleRole2s'],
+        });
+        reads('Middle men and the ladies set', 'ecd_set', {
+          'who': ['middleRole1s', 'role2s'],
+        });
+      });
+
+      test('the ends and the middles are read as before', () {
+        reads('Ends lead out', 'ecd_lead', {
+          'who': ['ends'],
+          'where': 'out',
+        });
+        reads('Middle couples cross', 'ecd_cross', {
+          'who': ['middles'],
+        });
+      });
+
+      test('after another step, `end` before a role may be the verb', () {
+        // "End men" may be how the turn finishes, so the men are not read as
+        // whom it is danced with. "Middle" is no verb.
+        staysCustom('Two hand turn, end men');
+        staysCustom('Two hand turn 1 1/4 end men');
+        for (final line in [
+          'Two hand turn, end men facing out',
+          'Two hand turn. End men facing out',
+          'Two hand turn end men',
+          'Right hand turn end ladies facing out',
+          'Two hand turn 1 1/2 end men face partner',
+          'Partners two hand turn, end ladies back to back',
+          'Two hand turn, end men, circle left',
+          'Two hand turn once around end ladies facing in',
+          'Two hand turn halfway round end men',
+          'Pass through end men facing out',
+          'Partners gate. End men',
+          'Gate end men face out',
+          'Partners roll away. End men',
+          'Ones lead through. End men',
+        ]) {
+          staysCustom(line);
+        }
+        // "To end" is the verb, and the turn is read as it was before.
+        for (final where in [
+          'in second place',
+          'second place',
+          'middle place',
+        ]) {
+          final turn = read('Two hand turn to end ladies $where');
+          expect(turn.move, 'ecd_two_hand_turn', reason: where);
+          expect('${turn.params}', isNot(contains('endRole2s')));
+        }
+        // After "with" it can only be dancers.
+        reads('Two hand turn with end men', 'ecd_two_hand_turn', {
+          'who': ['endRole1s'],
+        });
+        reads('Set to end men', 'ecd_set', {'whom': 'endRole1s'});
+        expect(
+          read('Partners set and end men right hand turn').move,
+          sequenceMove,
+        );
+      });
+
+      test(
+        '"middle leads" is the dancers only where it cannot be the verb',
+        () {
+          for (final (line, param, who) in [
+            ('Middle leads cross', 'who', ['middleRole1s']),
+            ('End follows cross', 'who', ['endRole2s']),
+            (
+              'The middle leads and follows cross',
+              'who',
+              ['middleRole1s', 'middleRole2s'],
+            ),
+            ('Set to the middle leads', 'whom', 'middleRole1s'),
+          ]) {
+            expect(parseEcdFigureLine(line)?.params[param], who, reason: line);
+          }
+          // Read as dancers, the lead itself would be lost.
+          for (final line in [
+            'Middle leads, cast off',
+            'The middle leads, cast off',
+            'Middle leads, turn single',
+            'End follows, turn single',
+            'Ones cross and middle leads, cast off',
+          ]) {
+            expect(parseEcdFigureLine(line)?.isCustom, isTrue, reason: line);
+          }
+        },
+      );
+
+      test('they read back wherever the head dancers do', () {
+        // The display of every movement that names dancers, with the head
+        // dancers and then with the end or middle ones in their place.
+        final renderer = FigureRenderer(ecdTaxonomy);
+        final circle = Figure(move: 'ecd_circle');
+        // Alone, and as the second of two steps, one after another or at once.
+        final settings = <Figure Function(Figure)>[
+          (f) => f,
+          (f) => Figure.sequence(figures: [circle, f], beats: 16),
+          (f) => Figure.meanwhile(figures: [circle, f], beats: 16),
+        ];
+        String? readBack(
+          String move,
+          String param,
+          String token,
+          Figure Function(Figure) setting, [
+          Map<String, Object?> extra = const {},
+        ]) {
+          final list =
+              ecdTaxonomy.moves[move]!.params[param]!.kind ==
+              ParamKind.dancerList;
+          final text = renderer.render(
+            setting(
+              testFigure(
+                move: move,
+                params: {
+                  ...extra,
+                  param: list ? [token] : token,
+                },
+              ),
+            ),
+            Dialect.larksRobins,
+          );
+          final back = read(text);
+          if (back.isCustom) return null;
+          return encodeFigures([back]);
+        }
+
+        const dancerKinds = {
+          ParamKind.dancerSet,
+          ParamKind.dancerPair,
+          ParamKind.dancerList,
+        };
+        final compared = [0, 0, 0];
+        var varied = 0;
+        for (final MapEntry(key: move, value: def)
+            in ecdTaxonomy.moves.entries) {
+          for (final param in def.params.keys) {
+            final spec = def.params[param]!;
+            if (!(spec.choices?.contains('headRole1s') ?? false)) continue;
+            // And with each choice of every other parameter, such as a way
+            // (`lead up through end larks`).
+            for (final MapEntry(key: other, value: otherSpec)
+                in def.params.entries) {
+              if (other == param || dancerKinds.contains(otherSpec.kind)) {
+                continue;
+              }
+              for (final choice in otherSpec.choices ?? const <String>[]) {
+                final extra = {other: choice};
+                expect(
+                  readBack(move, param, 'endRole1s', settings.first, extra),
+                  readBack(
+                    move,
+                    param,
+                    'headRole1s',
+                    settings.first,
+                    extra,
+                  )?.replaceAll('headRole1s', 'endRole1s'),
+                  reason: '$move.$param $extra',
+                );
+                varied++;
+              }
+            }
+            for (final (n, setting) in settings.indexed) {
+              final head = readBack(move, param, 'headRole1s', setting);
+              for (final place in const ['end', 'middle']) {
+                expect(
+                  readBack(move, param, '${place}Role1s', setting),
+                  head?.replaceAll('headRole1s', '${place}Role1s'),
+                  reason: '$move.$param $place, setting $n',
+                );
+              }
+              if (head != null && head.contains('headRole1s')) compared[n]++;
+            }
+          }
+        }
+        expect(compared, everyElement(greaterThan(40)));
+        expect(varied, greaterThan(500));
+      });
+    });
+
     group('leads and follows, where a dancer is', () {
       // The scrub leaves "leads" and "follows" as written, since they are
       // also the verbs; the dancer table reads the plural role words.

@@ -154,9 +154,12 @@ class DanceRun {
   final int? assumedProgressionAt;
 
   /// The figure the run stopped at, when the reason names one: the refusing
-  /// figure of a [DanceOutcome.figureRefused] run, or the figure a
-  /// [DanceOutcome.unsupported] run could not read or defers. A position in
-  /// [dancedFigures], like [assumedProgressionAt]. Null otherwise, including
+  /// figure of a [DanceOutcome.figureRefused] run, the figure a
+  /// [DanceOutcome.unsupported] run could not read or defers, or the first
+  /// figure that makes a run [DanceOutcome.unstructured]: a free-text one, or
+  /// if there is none ([customFigures] is 0) a Caller's Box promenade with no
+  /// `where`. A position in [dancedFigures], like [assumedProgressionAt]. Null
+  /// otherwise, including
   /// the dance-level refusal (`unperformedProgression`), which names no
   /// figure.
   final int? stoppedAt;
@@ -620,6 +623,7 @@ DanceRun _runDance(
       detail:
           '${quality.customFigures} of ${quality.totalFigures} '
           'figures stayed free text',
+      stoppedAt: _firstFreeText(figures),
     );
   }
 
@@ -635,6 +639,7 @@ DanceRun _runDance(
           'figure ${unreadPromenade + 1} (promenade) imported with no where; '
           'in a Caller\'s Box record that is a whole-set, counter-rotating, '
           'around-a-dancer or mixer promenade the import could not name',
+      stoppedAt: unreadPromenade,
     );
   }
 
@@ -2326,6 +2331,16 @@ int? _promenadeWithNoWhere(List<core.Figure> figures) {
     if (_hasPromenadeWithNoWhere(figures[index])) return index;
   }
   return null;
+}
+
+/// The position in [figures] of the first that is free text or, as
+/// [core.ParseQuality.ofFigures] counts one, contains some; `null` when none
+/// does.
+int? _firstFreeText(List<core.Figure> figures) {
+  final index = figures.indexWhere(
+    (figure) => core.ParseQuality.ofFigures([figure]).customFigures > 0,
+  );
+  return index < 0 ? null : index;
 }
 
 // `compendium_core` has neither a legacy `dir` spelling nor an `unspecified`

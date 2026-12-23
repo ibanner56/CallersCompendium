@@ -607,8 +607,9 @@ document write values as words, such as "second place", for readability.
 `fifthPartners`, `firstCorners`, `secondCorners`, `corners`, `longCorners`,
 `firstDiagonals`, `secondDiagonals`, `diagonal`, `actives`, `couples`,
 `headCouples`, `sideCouples`, `headRole1s`, `headRole2s`, `sideRole1s`,
-`sideRole2s`, `centers`, `top`, `bottom`, `ends`, `middles`, `leftFile`,
-`rightFile`, `unspecified`.
+`sideRole2s`, `centers`, `top`, `bottom`, `ends`, `middles`, `endRole1s`,
+`endRole2s`, `middleRole1s`, `middleRole2s`, `leftFile`, `rightFile`,
+`unspecified`.
 
 `ends` and `middles` name positions in the set ("at the ends", "middles")
 (Q14). `leftFile` and `rightFile` were added by the maintainer's note on Q2:
@@ -629,6 +630,11 @@ larks") as a square's do. All five were added in ECD taxonomy v2
 "side lady" for all of them, and "leads" and "follows" as the roles wherever
 a dancer goes ("Head leads cross"; see "What changed when the head couples
 were added", in Appendix C).
+
+`endRole1s`, `endRole2s`, `middleRole1s` and `middleRole2s` are the end and
+middle dancers by role ("end men cast", "middle ladies cross"), added in ECD
+taxonomy v3 (§9.7). They name positions, as `ends` and `middles` do, and
+their words follow the reader's dialect ("end larks").
 
 For a single named dancer: `onesRole1`, `onesRole2`, `twosRole1`,
 `twosRole2`, `threesRole1`, `threesRole2`, `foursRole1`, `foursRole2`,
@@ -1696,7 +1702,10 @@ are not part of the ruling.
 - **Miscellaneous details** (who claps with whom, how a set and link is
   danced) can likely be notes on the figure.
 - **Roles within a group** ("end men", "right-hand couples") may be added
-  to the selectors (§6.2) case by case, over time.
+  to the selectors (§6.2) case by case, over time. *Note (22 December 2026):
+  the maintainer approved the first two pairs, the end and the middle dancers
+  by role, which ECD taxonomy v3 adds. The centre men and the left-hand and
+  right-hand couples are not added.*
 - **An orbit round a group** is the existing `orbit` (§7.2) when the group
   is one the `whom` picker offers. `whom` takes one selector from the same
   list as `who` (the agent's reading of `ecd_taxonomy.dart`), so a group
@@ -2098,6 +2107,22 @@ before (§7.5). A full chain is two chains. The three couple
 turns show contra's Glossary text, which answers §9.9. Mad Robin, pothooks and
 the names shoulder round is found by don't change (§9.7). The
 taxonomy doesn't change, only how the line reader takes those two names.
+
+### What changed when the end and middle dancers were added (22 December 2026)
+
+ECD taxonomy v3 adds four selectors (§6.2): `endRole1s`, `endRole2s`,
+`middleRole1s` and `middleRole2s`. The maintainer approved adding the end and
+middle dancers by role (§9.7). The rest is the implementer's call: the names,
+after `headRole1s`; no opposite for any of them in a custom figure, as the
+head and side dancers have none; and how the line reader reads them. It reads
+them as it reads the head and side dancers, with two differences. "Middle
+leads" and "end follows" at the start of a step are the dancers only when a
+movement comes straight after ("middle leads cross"); "middle leads, cast off"
+stays text, because it may be the middle couple leading. And `end` is also a
+verb, so "end men" names dancers only at the start of a line, after a
+word that takes dancers ("set to end men"), or after a comma or a joining
+word when a movement follows ("ones set, end men cross", but not "two-hand
+turn, end men facing out").
 
 ### What changed when the ECD figures got Glossary definitions (22 December 2026)
 
