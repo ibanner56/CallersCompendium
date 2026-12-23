@@ -250,7 +250,13 @@ def test_a_proposal_the_command_had_not_seen_is_not_applied() -> None:
 def test_a_used_proposal_is_not_applied_again() -> None:
     gh = issue_with()
     run(gh, None, result())
-    run(gh, gh.say(OWNER, "/triage apply"))
+    gh.fail_on = "DELETE issues/comments/"  # or the proposal would be gone
+    try:
+        run(gh, gh.say(OWNER, "/triage apply"))
+    except RuntimeError:
+        pass
+    gh.fail_on = None
+    assert any(triage.is_proposal(c) for c in gh.comments)
     gh.issue["labels"].append({"name": LABEL})
     refused(lambda: run(gh, gh.say(OWNER, "/triage apply")), "no proposal")
     # Nor does an old answer count in the next round.
