@@ -13,99 +13,55 @@ events, and call from a large-print, stage-ready view — on your computer,
 tablet, or phone, with or without an internet connection.
 
 **[Website](https://callerscompendium.com/)** ·
-**[Download](https://github.com/ibanner56/CallersCompendium/releases)** ·
+**[Download](#get-the-app)** ·
 **[User Guide](docs/user/README.md)** ·
-**[Help test](docs/beta/beta-guide.md)**
-
-## Availability
-
-The full feature set described below is available today, and new releases ship
-regularly.
-
-| Platform | How to get it |
-|---|---|
-| Linux (x64; glibc 2.35 or newer, such as Ubuntu 22.04 or later) | AppImage or `.tar.gz` from the [Releases page](https://github.com/ibanner56/CallersCompendium/releases) |
-| macOS (Intel and Apple silicon) | Signed and notarized `.dmg` or `.zip` from the Releases page |
-| Windows (x64) | Code-signed installer or portable `.zip` from the Releases page |
-| Android | Google Play closed test ([how to join](docs/user/installation.md#join-the-google-play-closed-test)), or a signed `.apk` from the Releases page |
-| iPhone and iPad | [App Store](https://apps.apple.com/app/callers-compendium/id6792240018); betas come through the open [TestFlight beta](https://testflight.apple.com/join/REgW311w) |
-
-On the Releases page, choose the release marked **Latest** and expand its
-**Assets**. The [Installation guide](docs/user/installation.md) explains which
-file to choose for each platform, what to expect the first time you open the
-app, and how to stay up to date.
+**[Feedback](#feedback-and-testing)**
 
 ## Features
 
-- **Collection** — Catalog contra dances, English country dances, and
-  traditional squares with structured, searchable figures, each form with its
-  own figure vocabulary and formations, and English dances with their bars,
-  meter and key. Search by
-  title, author, type, formation, level, your own custom fields, or the
-  choreography itself — even "a chain, then a swing, in B2" — and save the
-  searches you use again. Enter figures with
-  the structured editor or, for contra and English dances, type them as free
-  text, using your own shorthands, and have them parsed into editable figures. Keep a step-by-step
-  **Walkthrough** on each dance, pre-filled from a reusable snippet library, and
-  group your collection by category to find the right dance mid-evening. Select
-  many dances to tag, rate, set the status of, or delete them together, and
-  rename or merge your tags, authors, and sources in one place.
-- **Programs** — Build, duplicate, print, and email set lists for your events,
-  with alternates, free-text slots, and reusable venues. A programming matrix,
-  computed from the choreography, shows the shape and variety of your evening
-  at a glance. Start a program from one of your program templates, a
-  plain-text list of titles, a ContraDB event, or a gig in your online
-  calendar; put your programs in your calendar app as a calendar (`.ics`)
-  file; and share a program together with every dance it uses.
-- **Perform mode** — A large-print, high-contrast calling view with program
-  navigation, on-the-fly adjustments, a screen that stays awake, full screen on
-  a computer, and screen-reader-friendly figure text.
-- **Dialect** — Role names, move wording, and discouraged-term flags are all
-  yours to set, and are applied as a presentation layer over a standard
-  vocabulary, so search keeps working and your data stays portable. The app
-  ships role-neutral presets (Larks/Robins by default, and Leads/Follows); you
-  can build your own dialects, preview edits live, and switch dialects per gig.
-- **Imports and exports** — Bring dances in from The Caller's Box and ContraDB
-  by online search, link, or ID, paste a list of titles, import a published
-  collection, bring in your own spreadsheet (CSV) or a text or Markdown file of
-  dances you typed up, migrate from Caller's Companion (its `.USR` library
-  file), open a Caller's Compendium file, or point your camera at a dance's QR
-  code. You see what an import will bring in before anything reaches your
-  collection. Export dances or programs as a spreadsheet (CSV), or show a dance
-  as a QR code for another caller to scan.
-- **Device Sync** *(experimental, opt-in)* — Keep your library in step across
-  your own devices, with no account and no sign-in. It is off until you turn it
-  on; see the [Device Sync guide](docs/user/device-sync.md).
-- **Backup & portability** — Export your whole collection, programs, and
-  settings to a single dated file, and restore it on any supported device. An
-  optional reminder prompts you to take a fresh copy. See the
-  [Backup & portability guide](docs/user/backup-portability.md).
-- **Private by design** — Your library is stored on your device, and the app is
-  fully usable offline. There is **no analytics, tracking, or telemetry**. The
-  app goes online only for actions you start — an import, an update check, or
-  Device Sync — and automatic update checks and the startup calendar import are
-  **off by default**. See the
-  [privacy policy](https://callerscompendium.com/privacy/).
-- **Verified updates** — The optional in-app update check reads a
-  **cryptographically signed** manifest and only accepts downloads from
-  GitHub-hosted addresses. On desktop, the assisted installer **verifies each
-  download's SHA-256 checksum** before handing it to your operating system.
-- **Accessible throughout** — Keyboard-reachable controls, screen-reader support,
-  and a high-contrast stage theme run through the whole app, not only Perform
-  mode. On a computer there are keyboard shortcuts, right-click menus, and a
-  macOS menu bar. See the [Accessibility guide](docs/user/accessibility.md).
-- **Your language** — The interface is available in English, German, French,
-  Japanese, Danish, and Dutch, or can follow your device's language. Your dance
-  terminology is set separately, through your dialect.
-- **Help built in** — The complete [User Guide](docs/user/README.md) ships
-  inside the app, so it is available offline at the hall.
+- **Collection** — Contra, English country and square dances with structured
+  figures. Search by title, author or the moves themselves: "a chain, then a
+  swing, in B2".
+- **Programs** — Build, print and share set lists, with a matrix that shows your
+  evening's variety at a glance.
+- **Perform mode** — Large print, high contrast, and a screen that stays awake
+  while you call.
+- **Dialect** — Your role names and your wording for the moves, switchable per
+  gig.
+- **Imports** — The Caller's Box, ContraDB, Caller's Companion, spreadsheets,
+  text files and QR codes.
+- **Private by design** — Works offline, with no account, analytics or tracking
+  ([privacy policy](https://callerscompendium.com/privacy/)).
+- **Yours to keep** — Back up everything to one file, or try Device Sync
+  *(experimental, opt-in)* across your own devices.
+- **Accessible** — Screen-reader and keyboard support, large text and high contrast.
+- **Six languages** — English, German, French, Japanese, Danish and Dutch.
+
+The [User Guide](docs/user/README.md) covers all of it, and ships inside the app.
+
+## Get the app
+
+Caller's Compendium is out of beta: version 1.0, the first stable release,
+arrived in December 2026, and new versions ship regularly.
+
+| Platform | How to get it |
+|---|---|
+| iPhone and iPad | [App Store](https://apps.apple.com/app/callers-compendium/id6792240018) |
+| Android | Signed `.apk` from the [Releases page](https://github.com/ibanner56/CallersCompendium/releases), or the Google Play closed test ([how to join](docs/user/installation.md#join-the-google-play-closed-test)) |
+| macOS (Intel and Apple silicon) | Signed and notarized `.dmg` or `.zip` from the Releases page |
+| Windows (x64) | Code-signed installer or portable `.zip` from the Releases page |
+| Linux (x64; glibc 2.35 or newer, such as Ubuntu 22.04 or later) | AppImage or `.tar.gz` from the Releases page |
+
+On the Releases page, choose the release marked **Latest** and expand its
+**Assets**. The [Installation guide](docs/user/installation.md) covers which file
+to choose, the first launch, and staying up to date.
 
 ## Documentation
 
 | For | Start here |
 |---|---|
 | Callers using the app | [User Guide](docs/user/README.md) — also inside the app and on the [website](https://callerscompendium.com/guide/) |
-| Beta testers | [Beta guide](docs/beta/beta-guide.md) and [test charter](docs/beta/test-charter.md) |
+| Callers trying betas early | [Beta guide](docs/beta/beta-guide.md) and [test charter](docs/beta/test-charter.md) |
 | Contributors | [CONTRIBUTING.md](CONTRIBUTING.md) and the [developer docs map](docs/dev/README.md) |
 | What's planned | [Roadmap](docs/ROADMAP.md) |
 | Architecture decisions | [docs/adr/](docs/adr/) — for example, the choice of Flutter in [ADR-001](docs/adr/001-application-stack.md) |
@@ -115,17 +71,9 @@ app, and how to stay up to date.
 
 ## Feedback and testing
 
-If you call dances, your feedback shapes what comes next. The
-[Beta guide](docs/beta/beta-guide.md) explains how to take part, what to try,
-and how to send feedback. Taking part is voluntary, feedback goes through
-GitHub, and the app collects nothing automatically.
+If you call dances, your feedback shapes what comes next. It is always
+voluntary: the app collects nothing automatically.
 
-- **Become a tester** through the public
-  [Google Group](https://groups.google.com/g/callers-compendium) on Android
-  ([steps](docs/user/installation.md#join-the-google-play-closed-test)) or the [TestFlight beta](https://testflight.apple.com/join/REgW311w) on
-  iPhone and iPad. The optional
-  [signup form](https://github.com/ibanner56/CallersCompendium/issues/new?template=beta_signup.yml)
-  tells us what you're testing on.
 - **Report a problem or suggest an idea** from the
   [issue chooser](https://github.com/ibanner56/CallersCompendium/issues/new/choose),
   which offers **Bug report**, **Feature request**, and **General feedback**
@@ -134,6 +82,13 @@ GitHub, and the app collects nothing automatically.
   [Discussions](https://github.com/ibanner56/CallersCompendium/discussions).
 - **Prefer email?** Write to
   [compendium@contra.dance](mailto:compendium@contra.dance).
+- **Want new versions early?** Each new minor version has a beta before its
+  stable release. Join through [TestFlight](https://testflight.apple.com/join/REgW311w)
+  on iPhone and iPad, or the public
+  [Google Group](https://groups.google.com/g/callers-compendium) on Android
+  ([steps](docs/user/installation.md#join-the-google-play-closed-test)). For a
+  computer, or an Android `.apk`, download a release marked **Pre-release**. The
+  [Beta guide](docs/beta/beta-guide.md) has the details.
 
 ## Contributing
 
