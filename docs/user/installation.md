@@ -251,8 +251,8 @@ older version may not be able to open your library.
 
 Most people won't see a warning at all: the **macOS** build is signed and
 notarized, the **Windows** build is code-signed, and iPhone and iPad copies
-come from the App Store or TestFlight. If a prompt does appear, nothing is wrong with the
-download.
+come from the App Store or TestFlight. If a prompt does appear, nothing is
+wrong with the download.
 
 - **Windows.** Windows SmartScreen can still show a blue **Windows protected
   your PC** prompt, most often for a newly released version it hasn't seen
@@ -339,9 +339,9 @@ says why, such as your connection or a full disk; fix that and try again.
 
 ### Update a phone, tablet or portable copy
 
-- **App Store, TestFlight, Google Play:** the store updates the app, so **Settings ▸
-  Updates** says **Updates come from your app store** and has no **Check for
-  updates** or **Beta channel**.
+- **App Store, TestFlight, Google Play:** the store updates the app, so
+  **Settings ▸ Updates** says **Updates come from your app store** and has no
+  **Check for updates** or **Beta channel**.
 - **Android `.apk`:** the banner's **View release** opens the release. Download
   the new `.apk` and open it, as when you first installed it; it replaces the
   copy you have and keeps your data.
@@ -356,7 +356,8 @@ says why, such as your connection or a full disk; fix that and try again.
 Now and then a version of the app reaches the end of its support. If an update
 check finds an end-of-support date for your version, a banner tells you the
 date to update by, and **Settings ▸ Updates** shows it under **End of support**.
-**Get update** opens the newer release, or the store for a store copy.
+**Get update** opens the newer release, or the store for a store copy (TestFlight for
+an iPhone or iPad beta).
 **Dismiss** hides the banner until you next open the app. A store copy looks for
 this date only when **Check automatically** is on.
 

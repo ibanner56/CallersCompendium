@@ -133,6 +133,16 @@ void main() {
         ).controller.storeListingUrl,
         'https://apps.apple.com/app/callers-compendium/id6792240018',
       );
+      // An iOS beta ships only through TestFlight; the App Store may be older.
+      expect(
+        _make(
+          repos,
+          InstallKind.store,
+          platform: UpdatePlatform.ios,
+          version: '0.1.0-beta',
+        ).controller.storeListingUrl,
+        'https://testflight.apple.com/join/REgW311w',
+      );
       expect(
         _make(
           repos,

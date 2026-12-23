@@ -16,7 +16,7 @@ If you just want the release *mechanics* (tagging, CI, signing), that lives in
 
 | Document | What it's for |
 |----------|---------------|
-| [`app-store.md`](app-store.md) | Apple: Developer Program, App Store Connect, TestFlight **external (open) beta**, and the path to a public App Store release. |
+| [`app-store.md`](app-store.md) | Apple: Developer Program, App Store Connect, TestFlight **external (open) beta**, and the public App Store release. |
 | [`google-play.md`](google-play.md) | Google Play: Play Console account, identity verification, the **closed → open testing** gate, Data safety, content rating, and production. |
 | [`listing-copy.md`](listing-copy.md) | Ready-to-paste **store listing text** for both stores, plus the exact answers to the App Privacy / Data safety / content-rating forms and the reviewer notes. |
 | [`privacy-policy.md`](privacy-policy.md) | A drafted **privacy policy** to publish and link — both stores require a working privacy-policy URL. |

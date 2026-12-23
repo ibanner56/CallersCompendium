@@ -198,8 +198,8 @@ text, or the headings of every guide (see
 ### How do I get updates?
 
 If you installed from an app store (the App Store or TestFlight on iPhone and
-iPad, or Google Play on Android), the store updates the app for you and the app never offers an
-update. (With **Check automatically** on, it still warns you if your version is
+iPad, or Google Play on Android), the store updates the app for you and the app
+never offers an update. (With **Check automatically** on, it still warns you if your version is
 reaching its end of support.)
 
 Otherwise the app can check for a newer version itself. Open **Settings ▸
@@ -281,12 +281,13 @@ phone or tablet you usually can't, so you take a copy to a computer instead.
 your data. Android also won't install an older release over a newer one, nor
 the GitHub `.apk` over the Play Store build.
 
-On iPhone and iPad, if you use the TestFlight beta, try TestFlight first. Open Caller's Compendium in
-TestFlight and look under **Previous Builds** for the version the screen names.
+On iPhone and iPad, if you use the TestFlight beta, try TestFlight first. Open
+Caller's Compendium in TestFlight and look under **Previous Builds** for the version the screen names.
 If it's listed, install it, open the app once to let it update your data, then
 install the newest build again. TestFlight offers earlier builds only for a
-limited time, so it may not be there. If it isn't, or you got the app from the App Store,
-which has no earlier versions to choose from, follow the steps below.
+limited time, so it may not be there. If it isn't, or you got
+the app from the App Store, which has no earlier versions to choose from, follow
+the steps below.
 
 To update your data on a computer:
 

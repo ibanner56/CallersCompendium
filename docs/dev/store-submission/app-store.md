@@ -76,7 +76,7 @@ already true, verify it. **[One-time]** = account/setup step you do once.
 ## 3. Store listing metadata (needed for review, even for beta) — [Gate]
 
 Even TestFlight external testing pulls from the app record's metadata, and you'll
-need all of this for the eventual public release. Fill these in ASC → your app →
+need all of this for the public release. Fill these in ASC → your app →
 **App Information** and the version's **App Store** tab. All text is drafted in
 [`listing-copy.md`](listing-copy.md).
 
@@ -85,11 +85,10 @@ need all of this for the eventual public release. Fill these in ASC → your app
 - [x] **[Gate]** **Privacy Policy URL** — required. Publish
   [`privacy-policy.md`](privacy-policy.md) first and paste its URL.
 - [x] **[Gate]** **Category** — Primary: **Productivity**; Secondary: **Reference**.
-- [ ] **[Gate]** **Promotional text** + **Description** + **Keywords** — from draft.
-  The first two changed for v1.0.0, so paste them again.
+- [x] **[Gate]** **Promotional text** + **Description** + **Keywords** — from draft.
 - [x] **[Gate]** **Support URL** and **Marketing URL** — from the app-facts table.
 - [x] **[Gate]** **Copyright** — "© 2026 Isaac Banner".
-- [ ] **[Gate]** **Screenshots** at the required device sizes (see below). Missing
+- [x] **[Gate]** **Screenshots** at the required device sizes (see below). Missing
   screenshots block both external testing metadata and App Review.
 - [x] **[Gate]** **App Privacy** ("nutrition label") completed as **Data Not
   Linked to You → User Content → Other User Content → Used for App
@@ -106,11 +105,11 @@ need all of this for the eventual public release. Fill these in ASC → your app
 
 You must upload at least one screenshot set for **each device family you ship**:
 
-- [ ] **iPhone** — a **medium Dynamic Island display** set (6.3", iPhone 17 Pro
+- [x] **iPhone** — a **medium Dynamic Island display** set (6.3", iPhone 17 Pro
   class): 1206×2622 or 1179×2556, or either in landscape. App Store Connect
   requires this one. A **6.9-inch** set (iPhone 17 Pro Max class: 1320×2868 or
   2868×1320) is optional.
-- [ ] **iPad** — a **13-inch** display set (iPad Pro 12.9"/13" class):
+- [x] **iPad** — a **13-inch** display set (iPad Pro 12.9"/13" class):
   2064×2752 or 2752×2064 (or the 2048×2732 legacy size).
 - Each set holds the eight shots in the
   [shot list](listing-copy.md#screenshot-shot-list), in that order. Use the
