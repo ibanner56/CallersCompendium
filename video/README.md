@@ -16,7 +16,7 @@ and `music/` folders.
 music/fetch.sh                  # once: the CC0 background music
 
 # 1. Script and teleprompter
-#    script/narration.py holds every line; REUSED lists pitch lines whose earlier takes are kept.
+#    script/narration.py holds every line; REUSED lists lines with finished takes (now the whole pitch).
 python3 bin/make_teleprompter.py          # -> teleprompter/teleprompter.html (the published voice-over page)
 
 # 2. The narrator's takes: one file per scene (p_perform.m4a ...), in any folder

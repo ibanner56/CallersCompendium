@@ -2,7 +2,7 @@
 """Writes teleprompter/teleprompter.html (the published voice-over page) from
 script/narration.py. Each line's target time comes from vo/pace.json when a
 recorded duration exists, else from the reader's measured pace (words / WPS).
-Pitch lines listed in narration.REUSED keep their earlier takes and are left out."""
+Lines listed in narration.REUSED have finished takes and are left out."""
 import importlib.util, json, os
 V = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WPS = 2.65  # measured from the maintainer's first pitch takes

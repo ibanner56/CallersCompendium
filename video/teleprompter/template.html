@@ -1,3 +1,5 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Voice-over Teleprompter</title>
 <meta name="claude:search" content="A teleprompter for recording a video voice-over, one line at a time on a dark stage, with the scene list and recorded checkmarks beside it. Step through lines with the keyboard or buttons, see a target time for each line, and resize the text. Like a prompter or autocue for narration.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -12,6 +14,7 @@
    LAYOUT laptop: scene list left, stage right; phone: stage first, scene list below */
 :root{color-scheme:light dark;--bg:light-dark(#f6f2ec,#0b0b0c);--stage:light-dark(#fffdf9,#111113);--ink:light-dark(#1b1916,#f4f1ea);--soft:light-dark(#5f5a52,#a9a39a);--line:light-dark(#e2dbd0,#26262a);--peach:light-dark(#b4532a,#f3b394);--rust:light-dark(#9c4a12,#e08a52);--done:light-dark(#2f7a45,#7fd39a);--chip:light-dark(#efe8de,#1c1c20)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
@@ -61,6 +64,7 @@ details.guide li{margin:4px 0}
 @media(max-width:820px){.app{grid-template-columns:1fr;height:auto}.main{order:-1;height:auto;min-height:100svh}.side{border-right:0;border-top:1px solid var(--line);padding-right:max(16px,env(safe-area-inset-right,0px))}.cur{max-width:none}}
 @media(prefers-reduced-motion:reduce){.timer i{transition:none}}
 </style>
+</head><body>
 
 <div class="app">
   <aside class="side">
@@ -71,9 +75,10 @@ details.guide li{margin:4px 0}
     <details class="guide">
       <summary>How to record</summary>
       <ul>
-        <li>One audio file per scene, named as shown (<b>p_perform.m4a</b>; .wav or .flac are fine), even when it holds only one line.</li>
+        <li>One audio file per scene, named as shown (<b>l_intro.m4a</b>; .wav or .flac are fine), even when it holds only one line.</li>
         <li>Read the lines in order, with about two seconds of silence between them.</li>
         <li>Flubbed a line? Pause, say “pickup”, pause, and read it again. The last take is kept.</li>
+        <li>Reword any line you like. If you change one a lot, say so when you send the files.</li>
         <li>Times are targets, not limits: the video is cut to your takes.</li>
         <li>Quiet, soft room; mic about a hand's width away; same distance and level every session.</li>
         <li>When you're done, attach the files in the chat.</li>
@@ -115,8 +120,14 @@ const DATA = /*DATA*/null;
 const KEY = 'cc-teleprompter-v4b';
 let st = {s: 0, l: 0, done: {}, z: 1};
 try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+// The saved place is a scene id, so it survives scenes being added or removed.
+// SCRIPT changes when the script does: recorded marks then start over.
+const SCRIPT = 'tour-v4';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const scenes = DATA.scenes;
+if (st.script !== SCRIPT) { st.script = SCRIPT; st.done = {}; st.sid = ''; }
+st.s = scenes.findIndex(sc => sc.id === st.sid);
+if (st.s < 0) { st.s = 0; st.l = 0; }
 const $ = id => document.getElementById(id);
 const fmt = s => s >= 60 ? Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0') : Math.round(s) + 's';
 let started = 0, raf = 0;
@@ -146,6 +157,7 @@ function renderList() {
 function draw() {
   st.s = Math.max(0, Math.min(st.s, scenes.length - 1));
   const sc = scenes[st.s];
+  st.sid = sc.id;
   st.l = Math.max(0, Math.min(st.l, sc.lines.length - 1));
   const ln = sc.lines[st.l];
   $('title').textContent = sc.title;
@@ -202,3 +214,4 @@ document.addEventListener('keydown', e => {
 draw();
 }
 </script>
+</body></html>

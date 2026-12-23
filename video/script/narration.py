@@ -157,16 +157,13 @@ LONG = [
         ("l_sync_2c", "A moment later, your whole library shows up."),
         ("l_sync_3", "Sync isn't a backup, so keep making those. Export your whole library, programs and settings to one file, and restore it on any device."),
     ]),
-    ("l_outro", "Private, accessible, yours", "Settings, Appearance with the High contrast theme, then App language, and back to the collection.", [
+    ("l_outro", "Private, accessible, yours", "Settings, Appearance: the High contrast theme for a moment, then Soft dark; App language; and back to the collection, still in Soft dark.", [
         ("l_outro_1", "The whole app is accessible, with keyboard shortcuts, screen reader support, and high-contrast themes, and it speaks six languages."),
         ("l_outro_2", "There's no analytics, no tracking, no telemetry. It only goes online when you ask it to."),
         ("l_outro_3", "Caller's Compendium is out now. Download it free, help shape what comes next, and happy calling!"),
     ]),
 ]
 
-# Pitch lines whose wording is unchanged since the maintainer's earlier
-# recording: their takes are reused, so the teleprompter leaves them out.
-REUSED = {
-    'p_hook_1', 'p_hook_2', 'p_collect_1', 'p_collect_2', 'p_program_1',
-    'p_program_2', 'p_dialect_1', 'p_more_2',
-}
+# Lines with a finished take: the teleprompter leaves them out. That is now the
+# whole pitch, which is finished.
+REUSED = {lid for _sid, _title, _onscreen, lines in PITCH for lid, _text in lines}
