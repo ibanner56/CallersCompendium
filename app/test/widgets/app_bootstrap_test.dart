@@ -464,8 +464,8 @@ void main() {
     );
 
     testWidgets(
-      'iPhone and iPad: points to TestFlight previous builds and offers the '
-      'same share, not the release page',
+      'iPhone and iPad: offers the same share, not the release page, and names '
+      'the bridge as TestFlight does',
       (tester) async {
         final shares = <Rect?>[];
         final launcher = await pumpBelowFloor(tester, shares: shares);
@@ -485,6 +485,32 @@ void main() {
       },
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );
+
+    // An App Store copy has no earlier version to install, so the route every
+    // copy can take comes first and the TestFlight one after it.
+    for (final locale in AppLocalizations.supportedLocales) {
+      test('iPhone and iPad ($locale): the shared copy comes before '
+          'TestFlight', () {
+        final l10n = lookupAppLocalizations(locale);
+        final paragraphs = l10n
+            .migrationBelowFloorBodyIos('0.10.0')
+            .split('\n\n');
+        expect(paragraphs, hasLength(3));
+        expect(
+          paragraphs[0],
+          allOf(
+            contains(l10n.migrationBelowFloorShareCopy),
+            contains(l10n.migrationBelowFloorComputerGuide),
+            contains('0.10.0'),
+            isNot(contains('TestFlight')),
+          ),
+        );
+        expect(
+          paragraphs[1],
+          allOf(contains('TestFlight'), contains('0.10.0')),
+        );
+      });
+    }
 
     test('the guide link points at a heading the user guide has', () {
       final anchor = Uri.parse(kBelowFloorRecoveryGuideUrl).fragment;
