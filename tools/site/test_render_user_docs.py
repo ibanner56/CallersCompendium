@@ -33,11 +33,13 @@ What it proves:
 from __future__ import annotations
 
 import contextlib
+import html
 import io
 import re
 import shutil
 import sys
 import tempfile
+import urllib.parse
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -1273,6 +1275,30 @@ def test_main_build_mode_runs_the_image_check() -> None:
 def test_main_check_mode_passes_on_the_real_corpus() -> None:
     with contextlib.redirect_stdout(io.StringIO()):
         assert rud.main(["--check"]) == 0
+
+
+def test_translation_feedback_link_matches_the_app_and_its_form() -> None:
+    """The landing page and the app link to one prefilled form, which exists.
+
+    Not about rendering guides. It is here because this file runs for a change
+    to only `site/` or only the issue forms, and the app's own suite does not.
+    """
+    root = Path(__file__).resolve().parents[2]
+    dart = (root / "app/lib/src/app_metadata.dart").read_text(encoding="utf-8")
+    match = re.search(r"kTranslationFeedbackFormUrl =((?:\s*'[^']*')+);", dart)
+    assert match, "app_metadata.dart has no kTranslationFeedbackFormUrl"
+    url = "".join(re.findall(r"'([^']*)'", match.group(1))).replace(
+        "$kSourceRepoUrl", "https://github.com/ibanner56/CallersCompendium"
+    )
+    page = (root / "site/index.html").read_text(encoding="utf-8")
+    assert f'href="{html.escape(url)}"' in page, url
+
+    query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+    form = root / ".github/ISSUE_TEMPLATE" / query.pop("template")[0]
+    assert form.is_file(), form
+    query.pop("title")
+    ids = re.findall(r"^    id: (\S+)$", form.read_text(encoding="utf-8"), re.MULTILINE)
+    assert query and set(query) <= set(ids), (query, ids)
 
 
 def main() -> int:

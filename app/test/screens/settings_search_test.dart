@@ -706,6 +706,8 @@ final _rowTitle = RegExp(
 
 /// Row titles in the pane sources that are deliberately not indexed, and why.
 const _notIndexed = <String, String>{
+  'appBootstrapEmailLink':
+      'the email alternative to Correct a translation, the row above it',
   // Group headings: the rows under them are indexed, with the heading's
   // words among their keywords.
   'settingsExperimentalRepertoireHeader': 'collapsible group heading',

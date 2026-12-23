@@ -1949,9 +1949,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsTranslationFeedbackTitle => 'Ret en oversættelse';
 
   @override
-  String settingsTranslationFeedbackSubtitle(String email) {
-    return 'Oversættelserne er maskingenererede, så noget af ordlyden kan være forkert. Fortæl os det via en formular på GitHub, eller skriv til $email.';
-  }
+  String get settingsTranslationFeedbackSubtitle =>
+      'Oversættelserne er maskingenererede, så nogle formuleringer kan være forkerte. Åbner en formular på GitHub.';
 
   @override
   String get settingsAboutHelpHeader => 'Hjælp';

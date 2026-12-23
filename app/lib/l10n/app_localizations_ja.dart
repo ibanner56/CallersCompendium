@@ -1856,9 +1856,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsTranslationFeedbackTitle => '翻訳の誤りを知らせる';
 
   @override
-  String settingsTranslationFeedbackSubtitle(String email) {
-    return '翻訳は機械で生成されているため、表現に誤りがある場合があります。GitHubのフォームまたはメール（$email）でお知らせください。';
-  }
+  String get settingsTranslationFeedbackSubtitle =>
+      'アプリの翻訳は機械翻訳のため、文言に誤りや不自然な点がある場合があります。GitHubのフォームを開きます。';
 
   @override
   String get settingsAboutHelpHeader => 'ヘルプ';

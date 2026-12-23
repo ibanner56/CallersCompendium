@@ -1963,9 +1963,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsTranslationFeedbackTitle => 'Eine Übersetzung korrigieren';
 
   @override
-  String settingsTranslationFeedbackSubtitle(String email) {
-    return 'Die Übersetzungen sind maschinell erstellt, daher können manche Formulierungen falsch sein. Sag uns über ein Formular auf GitHub Bescheid oder schreib an $email.';
-  }
+  String get settingsTranslationFeedbackSubtitle =>
+      'Die Übersetzungen sind maschinell erstellt, daher können manche Formulierungen falsch sein. Öffnet ein Formular auf GitHub.';
 
   @override
   String get settingsAboutHelpHeader => 'Hilfe';

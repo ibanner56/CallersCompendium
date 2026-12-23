@@ -94,7 +94,7 @@ deleted, Import, and Backup & restore.
 - **Correct a translation** — the German, French, Japanese, Danish and Dutch
   translations are machine-generated, so some wording may be wrong. This opens
   a feedback form on GitHub in your browser. If you'd rather not use GitHub,
-  email [compendium@contra.dance](mailto:compendium@contra.dance) instead.
+  choose **Email compendium@contra.dance** below it.
 
 ### Formats
 

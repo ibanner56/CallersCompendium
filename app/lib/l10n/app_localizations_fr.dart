@@ -1980,9 +1980,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsTranslationFeedbackTitle => 'Corriger une traduction';
 
   @override
-  String settingsTranslationFeedbackSubtitle(String email) {
-    return 'Les traductions sont générées automatiquement ; certaines formulations peuvent donc être incorrectes. Signalez-les via un formulaire sur GitHub ou écrivez à $email.';
-  }
+  String get settingsTranslationFeedbackSubtitle =>
+      'Les traductions sont générées par une machine ; certaines formulations peuvent donc être incorrectes. Ouvre un formulaire sur GitHub.';
 
   @override
   String get settingsAboutHelpHeader => 'Aide';

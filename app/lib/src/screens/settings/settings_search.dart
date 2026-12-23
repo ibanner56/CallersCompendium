@@ -152,7 +152,7 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
   // General
   // The Language and Formats groups (`RegionalSettingsTiles`), at the top of
   // the pane. They were the Language & region section, whose name searched for
-  // them, so "region" is a keyword of each.
+  // them, so "region" is a keyword of each setting.
   SettingsSearchEntry(
     'general.appLanguage',
     SettingsSection.general,

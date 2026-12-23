@@ -1935,9 +1935,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTranslationFeedbackTitle => 'Correct a translation';
 
   @override
-  String settingsTranslationFeedbackSubtitle(String email) {
-    return 'Translations are machine-generated, so some wording may be wrong. Tell us through a form on GitHub, or email $email.';
-  }
+  String get settingsTranslationFeedbackSubtitle =>
+      'Translations are machine-generated, so some wording may be wrong. Opens a form on GitHub.';
 
   @override
   String get settingsAboutHelpHeader => 'Help';
