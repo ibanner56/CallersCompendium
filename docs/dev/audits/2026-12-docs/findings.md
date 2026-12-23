@@ -733,7 +733,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** PBKDF2 loop (Hmac-SHA256, 600000) in sync_storage.dart; Hmac in calendar_import.dart. No confidentiality cipher found by a keyword grep.
 
-**Outcome:** Put to the maintainer: whether the notes behind the App Store encryption answer should list every use of cryptography. The text is unchanged. Answered on 22 December 2026: question 3 in [maintainer-decisions.md](maintainer-decisions.md).
+**Outcome:** Put to the maintainer: whether the notes behind the App Store encryption answer should list every use of cryptography. Answered on 22 and 23 December 2026: question 3 in [maintainer-decisions.md](maintainer-decisions.md). The list is now complete, in `docs/dev/store-submission/README.md`.
 
 ## S03-19: `docs/dev/release-checklist.md`, line 130
 
@@ -853,7 +853,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Same check as S03-18, plus Ed25519 verification of published collections.
 
-**Outcome:** Put to the maintainer: whether the notes behind the App Store encryption answer should list every use of cryptography. The text is unchanged. Answered on 22 December 2026: question 3 in [maintainer-decisions.md](maintainer-decisions.md).
+**Outcome:** Put to the maintainer: whether the notes behind the App Store encryption answer should list every use of cryptography. Answered on 22 and 23 December 2026: question 3 in [maintainer-decisions.md](maintainer-decisions.md). The list is now complete, in `docs/dev/store-submission/README.md`.
 
 ## S04-8: `docs/dev/store-submission/README.md`, line 154
 

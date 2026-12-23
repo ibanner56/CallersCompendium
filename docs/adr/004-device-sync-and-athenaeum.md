@@ -1786,6 +1786,14 @@ makes self-hosting materially harder, which constraint 4 forbids.
   and export declarations attach to that artifact. The tripwire is close to us,
   which is why it is written down: encrypting payloads before upload — the E2EE
   option rejected under constraint 1 — would flip the answer to yes.
+
+  > **Corrected 2026-12-23.** TLS is not OS-provided: the app connects through
+  > Dart's own networking, whose TLS library is the copy of BoringSSL built into
+  > Flutter, on iOS too. Device Sync also added a PBKDF2 (HMAC-SHA256) verifier of
+  > the sync IDs a device has used. The declaration is unchanged while the
+  > maintainer takes advice;
+  > [store-submission/README.md](../dev/store-submission/README.md) §2 has the
+  > full list.
 - **Silent merge is irreversible from the user's point of view.** Two records
   that pass the title-plus-choreography test become one without being shown. The
   test is strict — identical figures *and* params — so a false positive means two
