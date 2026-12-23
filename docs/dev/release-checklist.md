@@ -175,9 +175,6 @@ pass before tagging.
  tag run's successful upload as this evidence rather than sending a duplicate.
  (Without all eight secrets the iOS leg is a clean skip; the API key needs the
  **App Manager** role or the upload fails.)
-- [ ] **Stable only:** the version is submitted for App Review by hand in **App Store
- Connect**, with its What's New text, and released once approved. CI stops at
- TestFlight, so App Store users get no update without this.
 - [ ] Android `.aab` reached Google Play — if `PLAY_SERVICE_ACCOUNT_JSON` is
  configured, confirm the `Upload Android .aab to Google Play` step succeeded on
  **that tag's** release run (not a `workflow_dispatch`, which never uploads),
@@ -375,6 +372,9 @@ pass before tagging.
  (catches broken uploads).
 
 ## 10. Post-release
+- [ ] **Stable only:** the maintainer submits the version for App Review by hand in
+  **App Store Connect**, with its What's New text, and releases it once approved.
+  CI stops at TestFlight, so App Store users get no update without this.
 - [ ] A release tagged on a `release/X.Y` line has its changelog carried to
   `main` by a `docs(release): forward-port vX.Y.Z changelog` PR
   ([releasing.md](releasing.md#forward-port-the-changelog-to-main)).
