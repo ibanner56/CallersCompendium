@@ -477,4 +477,5 @@ These are the **implementer's calls** too.
   a later stage.
 - **A dance whose shape English does not offer**, such as one an old import
   left, does not show the panel until its formation is changed: the fields
-  cannot say such a shape, and setting one would lose it.
+  cannot say such a shape, and setting one would lose it. Nor does one whose
+  fields only a newer version can read, for the same reason.

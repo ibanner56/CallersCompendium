@@ -400,10 +400,14 @@ class DanceEditorController extends ChangeNotifier {
   }
 
   /// Whether the editor shows the More about the set panel: for an English
-  /// dance (ADR-009), unless it still has a shape English does not offer. The
-  /// fields cannot say such a shape, so setting one would lose it.
+  /// dance (ADR-009), unless it still has a shape English does not offer or
+  /// fields only a newer build can read. The panel can show neither, and
+  /// setting a field would lose it.
   bool get offersSetFields =>
-      _form == DanceForm.ecd && ecdFormationShapes.contains(_formationShape);
+      _form == DanceForm.ecd &&
+      ecdFormationShapes.contains(_formationShape) &&
+      (_formationFields == null ||
+          EcdFormationFields.tryDecode(_formationFields) != null);
 
   /// What the draft's formation states, field by field.
   EcdFormationFields get setFields => _draftFormation.fields;

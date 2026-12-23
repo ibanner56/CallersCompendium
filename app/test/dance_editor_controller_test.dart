@@ -5856,6 +5856,23 @@ void main() {
       expect(contra.offersSetFields, isFalse);
     });
 
+    test('is not offered over fields only a newer build reads, until the set '
+        'is started over', () async {
+      const formation = Formation(
+        FormationShape.circle,
+        fieldsJson: '{"addedLater":1,"shape":"newer"}',
+      );
+      final controller = await open(formation);
+      expect(controller.offersSetFields, isFalse);
+      expect(controller.formationChoice, FormationShape.circle);
+      expect(controller.buildDance().formation, formation);
+      controller.setFormationShape(FormationShape.square);
+      expect(controller.offersSetFields, isTrue);
+      controller.undo();
+      expect(controller.offersSetFields, isFalse);
+      expect(controller.buildDance().formation, formation);
+    });
+
     test('changing the type to contra and back keeps the set', () async {
       final controller = await open(fourBecket.toFormation(detail: 'a note'));
       final before = controller.buildDance().formation;
