@@ -2474,6 +2474,38 @@ void main() {
       expect(program!.venueId, isNot(known.id));
     });
 
+    test(
+      'a known venue the sender renamed gives its address to no other id',
+      () async {
+        await run(
+          bundleWithVenue(
+            programVenueId: 'orig-v1',
+            venues: [Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst')],
+          ),
+        );
+        final known = (await venues.listAll()).single;
+        final archive = bundleWithVenue(
+          programVenueId: 'orig-v2',
+          venues: [
+            Venue(id: 'orig-v1', name: 'Grange', city: 'Greenfield'),
+            Venue(id: 'orig-v2', name: 'Town Hall', city: 'Greenfield'),
+          ],
+        );
+        final result = await importer.import(
+          encodeArchive(archive),
+          archive,
+          now: now,
+          newId: sequentialIds('second'),
+          newSlotId: sequentialIds('secondslot'),
+        );
+        expect(result.insertedVenueCount, 1);
+        final program = await programs.getById(
+          result.insertedProgramIds.single,
+        );
+        expect(program!.venueId, isNot(known.id));
+      },
+    );
+
     test('a venue is not taken for a known one the sender or the receiver has '
         'since made another hall', () async {
       Future<String> venueOfNewProgram(List<Venue> bundled, String ids) async {
