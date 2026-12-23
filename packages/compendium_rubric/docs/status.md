@@ -1297,6 +1297,35 @@
 > is danced. The core set's counts do not change. The tables below do not
 > count this yet.
 >
+> **A dance whose record says it does not progress is out of the scope
+> (2026-12-23)**: a record whose progression is `None` was refused as a
+> progression this compiler does not read, and counted in scope. The
+> maintainer ruled on 2026-12-22 that such a dance is dropped, not checked
+> ("just drop a dance that doesn't progress"), and then, of the options
+> put, to "Change the harness so they are out of scope". The harness now
+> reports it as `noProgression`: not checked, and outside the scope. Giving
+> it an outcome of its own that is not a deferral, and counting there every
+> such record that is not stopped before it is parsed, are the agent's
+> calls (`implementation.md` §15). Measured against `main` at `0e9577853`:
+> the scope goes from 6,459 to 6,373 dances with 5,436 compiled before and
+> after, so the rate goes from 84.2% to 85.3% by the denominator alone: no
+> dance compiles that did not. That passes the 85% that ADR 008 §6.2 first
+> set as its goal, which the maintainer replaced with the core-set bar
+> (amended there 2026-12-13); it is not progress in the compiler. 86
+> records move from unsupported to `noProgression`: 80 virtual dances and
+> 4703, 5918, 14292, 16774, 18773 and 19073. Push Me, Pull You (14292),
+> the test fixture, is the one its source marks as broken ("Doesn't
+> progress."), and the one duple minor among them. No other run differs.
+> The other 220 records with that progression supplied no figures (27),
+> have a figure
+> left as free text (192) or, for Moon and Stars Circle (4675), a promenade
+> the import could not place, and are counted there as before. 13 of the 86
+> name an English country dance move, which is deferred in a dance that
+> progresses; they are counted as `noProgression`, since building the move
+> would not bring them into scope. What the app says of such a dance is
+> unchanged (agent's call). None of the 86 is in the core set, whose counts
+> do not change. The tables below do not count this yet.
+>
 > **Shadows pair alike at both ends of the set (2026-12-03)**: a figure
 > naming shadows now pairs as many dancers as it can, and among those
 > pairings takes the one with the most pairs by couple number rather than
@@ -1721,12 +1750,17 @@ not normal taxonomy moves and are therefore counted separately. A top-level
 The current headline result is **5,425 of 6,459 in-scope dances compiled
 (84.0%)**, on `main` at `b768cc3e7`. "In scope" means the dance parsed
 without a custom/free-text figure and was not stopped by a deliberately
-deferred move, vocabulary value, or parameter value.
+deferred move, vocabulary value, or parameter value. Since 2026-12-23 it
+also means the record does not say the dance does not progress; the count
+above was taken before that and includes 86 such records (see the next
+section).
 
 ## What the scope leaves in, and the maintainer's exclusions
 
 The harness's scope is about what stopped a dance, not about what kind of
-record it was given. It applies none of the exclusions the maintainer set
+record it was given, with one exception since 2026-12-23: a record that
+says its dance does not progress is left out (below). It applies none of
+the exclusions the maintainer set
 for surveying the corpus: records marked `Virtual?: Yes`, Singlet and Solo
 formations, any dance that mentions phantoms, and the synthetic Mutation,
 Hybrid and Generated records, for which there is no permission *(the
@@ -1746,25 +1780,30 @@ that list. This is where each falls in the 2026-12-22 run.
 The last three overlap: 306 records fall under at least one of them, and 88
 of those are in scope. All 88 are virtual dances, and all stop before
 compilation at a progression this compiler does not model (80 at `none`, 8
-at `other`). That is not a deferral, so they stay in the denominator. None
-compiles. Leaving them out would make the headline 5,425 of 6,371 (85.2%).
+at `other`). That was not a deferral, so this measurement keeps them in
+the denominator; since 2026-12-23 the harness leaves the 80 at `none` out
+(below). None compiles. Leaving all 88 out would make the headline 5,425
+of 6,371 (85.2%).
 
-**A dance written not to progress is dropped, not checked** *(user-ruled
-2026-12-22: "just drop a dance that doesn't progress")*. 86 in-scope records
-give their progression as `None`: the 80 virtual dances just counted and six
-others (4703, 5918, 14292, 16774, 18773 and 19073). The harness has no
-category yet for a dance that is out of scope by decision rather than
-deferred, so all 86 are still counted in scope, as progressions this
-compiler does not model. Leaving them out would make the headline 5,425 of
-6,373 (85.1%); leaving out both them and the 88 above, 5,425 of 6,365
-(85.2%).
+**A dance that does not progress is dropped, not checked** *(user-ruled
+2026-12-22: "just drop a dance that doesn't progress")*. 86 of the records
+this measurement counts in scope give their progression as `None`: the 80
+virtual dances just counted and six others (4703, 5918, 14292, 16774, 18773
+and 19073). When it was taken the harness had no category for a dance that
+is out of scope by decision rather than deferred, so the headline and the
+tables count all 86 in scope, as progressions this compiler does not model.
+Since 2026-12-23 the harness counts such a record as `noProgression`,
+outside the scope (the log entry of that date). Leaving them out makes that
+measurement's headline 5,425 of 6,373 (85.1%); leaving out both them and
+the 88 above, 5,425 of 6,365 (85.2%).
 
 The maintainer also leaves dances that are not duple minor out of the pass
 rates until their formations are modelled (`implementation.md` §15). The
 harness does not: a formation it does not model is read as Duple Improper
 with an `unrecognizedFormation` warning. Of the in-scope dances, 6,063 are
 duple minor (a Caller's Box formation named "Duple Minor - ..."), and 5,357
-of them compile (**88.4%**); none of the 88 above is among them. Of the 396
+of them compile (**88.4%**); none of the 88 above is among them, and one
+of the 86 is (14292). Of the 396
 in other formations, 68 compile (41 triple minors, 25 Sicilian circles, a
 doublet and a grid contra), each with that warning. The 328 that do not are
 led by four facing four (96; pull request #3179 was an open draft for them
