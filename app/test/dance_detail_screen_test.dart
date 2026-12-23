@@ -104,6 +104,7 @@ Future<ValueNotifier<bool>> _pumpDetail(
   CompendiumRepositories repos,
   String danceId, {
   Dialect? activeDialect,
+  DialectsByForm? dialects,
   bool? canonicalFigureText = true,
   bool requirePerformedForHistory = false,
   Size surfaceSize = const Size(1200, 2400),
@@ -125,7 +126,9 @@ Future<ValueNotifier<bool>> _pumpDetail(
   }
   await tester.binding.setSurfaceSize(surfaceSize);
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  final notifier = ValueNotifier<Dialect>(activeDialect ?? Dialect.larksRobins);
+  final notifier = ValueNotifier<DialectsByForm>(
+    dialects ?? DialectsByForm.all(activeDialect ?? Dialect.larksRobins),
+  );
   addTearDown(notifier.dispose);
   final requirePerformedNotifier = ValueNotifier<bool>(
     requirePerformedForHistory,
@@ -179,8 +182,8 @@ Future<ValueNotifier<bool>> _pumpDetail(
           withUserFigures(
             withLibrary(
               withShareFields(
-                ActiveDialectScope(
-                  notifier: notifier,
+                ActiveDialectScope.byForm(
+                  dialects: notifier,
                   child: RequirePerformedForHistoryScope(
                     notifier: requirePerformedNotifier,
                     child: child!,
@@ -2624,6 +2627,48 @@ void main() {
     // Canonical role tokens shown.
     expect(find.text('role2s chain'), findsOneWidget);
   });
+
+  // A borrowed English figure in a contra dance shown in Canonical: the switch
+  // shows only when the English dialect words that figure (#2996).
+  for (final (what, added, shows) in [
+    ('an untouched', '', findsNothing),
+    ('an edited', ' indeed', findsOneWidget),
+  ]) {
+    testWidgets('the dialect toggle under $what wording of a borrowed figure', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(
+          id: 'd1',
+          figures: [
+            Figure(
+              move: 'ecd_honor',
+              params: const {
+                'who': ['partners'],
+                'beats': 4,
+              },
+            ),
+          ],
+        ),
+      );
+      final starting = FigureRenderer(
+        shippedTaxonomies.forForm(DanceForm.ecd),
+      ).moveWordingTemplate('ecd_honor')!;
+      await _pumpDetail(
+        tester,
+        repos,
+        'd1',
+        dialects: DialectsByForm({
+          DanceForm.contra: Dialect.canonical,
+          DanceForm.ecd: Dialect.canonical.copyWith(
+            moveWordings: {'ecd_honor': '$starting$added'},
+          ),
+        }),
+      );
+      expect(find.byKey(const ValueKey('dialect-toggle')), shows);
+    });
+  }
 
   // The Canonical switch changes what the page shows. The text a caller copies
   // or shares from the page stays in their active dialect, as the sharing guide

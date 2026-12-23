@@ -207,6 +207,9 @@ preview. A template can be up to 512 characters, and can word a move
 differently in some cases (see
 [Word it differently in some cases](#word-it-differently-in-some-cases)).
 
+- A new template starts with the app's own text for the move. Until you
+  change it, it does nothing: the move reads as it normally does, and the
+  template isn't kept when you save.
 - If a template leaves out one of its available slots, the editor asks you to
   confirm before saving, because that detail won't appear on the dance. Two
   slots are optional and the editor only points them out: `{move}`, and a

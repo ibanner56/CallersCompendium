@@ -25,12 +25,13 @@ void main() {
     expect(failing, isEmpty);
   });
 
-  // Each value of each parameter alone, and each pair of them: the seed
-  // saved unedited reads as the default line, through switch groups, the
-  // ECD slot words ("back to place"), the template's own choices (a run of
+  // Each value of each parameter alone, and each pair of them: the seed with
+  // a word added reads as the default line with that word, through switch
+  // groups, the ECD slot words ("back to place"), the template's own choices (a run of
   // changes with no count, a forward and back with no direction, a hey with
-  // no `who`) and its punctuation.
-  test('a seed saved unedited reads as the default line', () {
+  // no `who`) and its punctuation. The seed itself is no wording (#2996), so
+  // saving it alone would pass whatever the template said.
+  test('a seed with a word added reads as the default line and the word', () {
     final mismatches = <String>[];
     var compared = 0;
     for (final id in ecdMoves) {
@@ -39,7 +40,9 @@ void main() {
         renderer.moveWordingTemplate(id)!,
         renderer.moveWordingVocabulary(id, Dialect.larksRobins),
       ).stored!;
-      final dialect = Dialect.larksRobins.copyWith(moveWordings: {id: stored});
+      final dialect = Dialect.larksRobins.copyWith(
+        moveWordings: {id: '$stored indeed'},
+      );
       final singles = <Map<String, Object?>>[
         for (final MapEntry(key: name, value: spec) in def.params.entries)
           for (final value in _sampleValues(spec)) {name: value},
@@ -61,7 +64,10 @@ void main() {
         }
         compared++;
         final custom = renderer.render(figure, dialect);
-        final standard = renderer.render(figure, Dialect.larksRobins);
+        // A mirror arm turn's line names no move, so no wording is used for it.
+        final setAside = id == 'ecd_arm_turn' && params['hand'] == mirrorSide;
+        final line = renderer.render(figure, Dialect.larksRobins);
+        final standard = setAside ? line : '$line indeed';
         if (custom != standard) {
           mismatches.add('$id $params: "$custom", not "$standard"');
         }

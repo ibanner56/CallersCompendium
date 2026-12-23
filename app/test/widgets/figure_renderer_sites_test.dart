@@ -29,9 +29,10 @@ const Map<String, int> _allowed = {
   // Built-in move names on the Repertoire page's figure frequency, in each
   // type's own taxonomy; the core leaves figures of the user's own out.
   'lib/src/screens/repertoire_screen.dart': 1,
-  // Free text, formation labels and link labels; the figures go to the live
+  // Free text, formation labels and link labels, and which of two dialects'
+  // wordings are the caller's own (#2996); the figures go to the live
   // renderer.
-  'lib/src/screens/dance_detail_screen.dart': 2,
+  'lib/src/screens/dance_detail_screen.dart': 3,
   'lib/src/screens/program_summary_screen.dart': 2,
   'lib/src/screens/program_editor_screen.dart': 2,
   // Formation labels in the combined matrix and its PDF (#2349).

@@ -855,9 +855,19 @@ void main() {
         expect(
           renderer.renderSummary(
             figure,
+            larks.copyWith(
+              moveWordings: {'slide_along_set': '{move} to the {slide}'},
+            ),
+          ),
+          contains('sliding along the set to the left'),
+        );
+        // The text the editor starts from is no wording of the caller's.
+        expect(
+          renderer.renderSummary(
+            figure,
             larks.copyWith(moveWordings: {'slide_along_set': '{move} {slide}'}),
           ),
-          contains('sliding along the set left'),
+          contains('sliding left along set'),
         );
       });
     });

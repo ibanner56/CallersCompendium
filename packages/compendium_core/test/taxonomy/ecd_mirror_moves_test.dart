@@ -328,7 +328,7 @@ void main() {
 
     test('under a dialect\'s wording for the movement, a "while" line reads '
         'as with none', () {
-      // The seed wording, unedited, and one that leaves the move name out
+      // The seed wording, a word added, and one that leaves the move name out
       // (the default line reads instead): the name takes its movement's
       // rule, never contra's "doing a".
       for (final (move, side, wording, words) in [
@@ -361,8 +361,9 @@ void main() {
           'neighbor turning by mirror arms',
         ),
       ]) {
+        // The seed with a word added: unedited it is no wording (#2996).
         final stored = checkWording(
-          wording ?? _renderer.moveWordingTemplate(move)!,
+          wording ?? '${_renderer.moveWordingTemplate(move)!} indeed',
           _renderer.moveWordingVocabulary(move, Dialect.canonical),
         ).stored!;
         final line = _renderer.render(
@@ -380,7 +381,11 @@ void main() {
           ),
           Dialect.canonical.copyWith(moveWordings: {move: stored}),
         );
-        expect(line, 'ones lead, $words', reason: '$move $wording');
+        expect(
+          line,
+          'ones lead, $words${wording == null && move != 'ecd_arm_turn' ? ' indeed' : ''}',
+          reason: '$move $wording',
+        );
       }
     });
 

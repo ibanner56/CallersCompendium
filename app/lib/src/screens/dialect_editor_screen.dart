@@ -550,12 +550,16 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
     );
   }
 
-  /// Returns the edited dialect to the caller. If the assembled dialect has
+  /// Returns the edited dialect to the caller, without the wordings still as
+  /// they were started: neither a figure of your own's own wording nor the
+  /// app's text for a move is the caller's. If the assembled dialect has
   /// validation issues (empty or ambiguous substitutions), they are surfaced
   /// inline and the editor stays open. Templates that omit available slots are
   /// saved only after the user confirms the affected figures.
   Future<void> _save() async {
-    final edited = _withoutOwnWordings(_assemble());
+    final edited = _renderer.withoutStartingMoveWordings(
+      _withoutOwnWordings(_assemble()),
+    );
     final issues = edited.validate();
     _working = edited;
     final invalidMoveWordings = _invalidMoveWordingKeys();
