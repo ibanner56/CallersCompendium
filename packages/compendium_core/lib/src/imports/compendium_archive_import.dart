@@ -400,6 +400,9 @@ class CompendiumArchiveImporter {
   /// A program slot for such a dance links to it instead of becoming a "not
   /// imported" placeholder. The dances it names are not written.
   ///
+  /// The archive's difficulty levels resolve to the receiver's own, whose label
+  /// and position never change; see [_commitDifficultyLevels].
+  ///
   /// [defaultTagIds] are the caller's default import tags: they are added to
   /// each dance this commit **creates**, next to the sender's own tags, as
   /// [ImportPipeline.commit] adds them. A dance it updates keeps its tags.
