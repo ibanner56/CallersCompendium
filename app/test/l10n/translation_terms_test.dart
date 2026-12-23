@@ -194,6 +194,16 @@ void main() {
         RegExp(r'vos figures'),
         'figures personnalisées',
       ),
+      // "Supprimer" is for destroying data: wiping the sync store, and the
+      // line for an event rule that was deleted.
+      _Term(
+        RegExp(r'^Removed?\b'),
+        RegExp(r'^Supprim|supprimé'),
+        'Retirer',
+        keys: RegExp(
+          r'^(?!(settingsSyncWipeSubtitle|programTemplateRuleRemoved)$)',
+        ),
+      ),
     ],
     'nl': [
       _Term(slot, RegExp(r'[Pp]lek'), 'slot', keys: notWordingSlot),
@@ -295,7 +305,12 @@ void main() {
       'Tanzart',
     ],
     'da': ['Pladser', 'Danseform', 'Aldrig kaldt', '{beats} slag'],
-    'fr': ['Emplacements', '1 étiquette', 'Copier dans vos figures'],
+    'fr': [
+      'Emplacements',
+      '1 étiquette',
+      'Copier dans vos figures',
+      'Supprimer le tag',
+    ],
     'nl': [
       'Plekken',
       '{beats} beats te veel',
