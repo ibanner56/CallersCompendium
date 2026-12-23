@@ -2563,6 +2563,26 @@ beats change. The issue's own census, from the maintainer's mirror, counts
   updated program adds a new one beside the caller's copy rather than
   overwriting their date, marks and edits. Only a program id repeated within
   one file collapses onto the program that commit inserted.
+- Difficulty levels in a shared file (#3231). The receiver's own definition
+  always wins (maintainer decision, 2026-12-23): `CompendiumArchiveImporter`
+  matches each level by id, then by label (ignoring case and Unicode form), and
+  uses the match as it is, so an import never changes the label or position of a
+  level the receiver has. A deleted match is restored under the receiver's own
+  label and position. The id comes first because it is a level's identity
+  (ADR-005), so a stock level the sender renamed lands on the receiver's stock
+  level. Rejected: asking in the review, which needs new UI for a rare case. A
+  level with no match is added after the receiver's levels, not at the sender's
+  position (implementer's call: ADR-005 gives an outside label no trustworthy
+  place on the receiver's scale). If the receiver has a level at the highest
+  position an integer holds, the new one ties with it. When two levels of the
+  file have one label and the receiver has neither's id nor that label, the
+  second uses the one added for the first. Only the levels of dances the commit
+  writes are considered: like the tags, fields and sources, one that only a
+  skipped, re-imported or failed row carries is neither added nor restored, nor
+  is one that a later row linked to the same dance replaces. Undo removes the
+  levels it added and deletes again those it restored, unless a surviving dance
+  uses one; a level restored and then deleted again carries a new deletion time,
+  as in the `.USR` importer.
 - Receive key. A received dance is stored under `(json, externalId)`, where the
   external id is the dance's **upstream** provenance namespaced by its source —
   `contradb:457` — because upstream sources hand out overlapping small integer

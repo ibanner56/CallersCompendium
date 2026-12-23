@@ -33,6 +33,14 @@
   maintainer decisions, and restoring a deleted level the author's call, as
   recorded in `docs/design/imports.md` ("Caller's Companion migration"). The
   text below is left as written.
+- **Erratum (2026-12-23)**: "Decision" says shares "merge records by ID", which
+  the shared-file import did by overwriting the receiver's label and position.
+  It no longer does, by the maintainer's decision (issue #3231): the receiver's
+  own definition always wins, and a level is added or restored only when an
+  imported dance uses it (`_commitDifficultyLevels` in
+  `compendium_archive_import.dart`; `docs/design/imports.md`, "Difficulty levels
+  in a shared file"). A backup restore is unchanged. The text below is left as
+  written.
 - **Roadmap item**: Issue #1200
 - **Deciders**: Maintainers
 
