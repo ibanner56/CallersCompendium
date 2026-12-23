@@ -83,12 +83,13 @@ InstallKind detectInstallKind({
   }
 }
 
-/// Where a store copy's end-of-support "Get update" goes (maintainer decision,
-/// 2026-10-30). On iOS a stable copy goes to the public App Store listing, live
+/// Where a store copy's end-of-support "Get update" goes: to the store (maintainer
+/// decision, 2026-10-30). On iOS a stable copy goes to the public App Store listing, live
 /// since 1.0.0 (`docs/dev/store-submission/app-store.md`), with no country in
 /// the link so each reader gets their own store. An iOS beta goes to the
 /// TestFlight public link instead: betas ship only there, and the App Store may
-/// still hold an older version. Android is the Play listing for the app's
+/// still hold an older version (an implementation choice made when the listing
+/// went live, not part of that decision). Android is the Play listing for the app's
 /// package id (`app/android/app/build.gradle.kts`), which is not public yet.
 const String kAppStoreUrl =
     'https://apps.apple.com/app/callers-compendium/id6792240018';

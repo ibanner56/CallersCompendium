@@ -233,7 +233,8 @@ class UpdateController extends ChangeNotifier {
   bool get offersUpdates => installKind != InstallKind.store;
 
   /// Where the end-of-support "Get update" action goes on a store copy: its
-  /// store listing, or TestFlight for an iOS beta. `null` on every other copy, which opens the release.
+  /// store listing, or TestFlight for an iOS beta. `null` on every other
+  /// copy, which opens the release.
   String? get storeListingUrl => installKind == InstallKind.store
       ? storeListingUrlFor(_platform, isBeta: currentVersion.isPreRelease)
       : null;

@@ -24,7 +24,7 @@
   update banner, and nothing it fetches can produce one. It does still read the
   release information, under the same opt-in **Check automatically** as every
   other copy, for an end-of-support date only; that notice's "Get update" opens
-  the store listing. A
+  the store listing, or TestFlight for an iOS beta. A
   portable copy (the Windows zip, the Linux tar.gz) still checks but is told to
   download the new archive from the release instead of being handed an
   installer, which would install a second copy. Detection is local and read-only

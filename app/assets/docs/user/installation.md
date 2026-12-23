@@ -356,8 +356,8 @@ says why, such as your connection or a full disk; fix that and try again.
 Now and then a version of the app reaches the end of its support. If an update
 check finds an end-of-support date for your version, a banner tells you the
 date to update by, and **Settings ▸ Updates** shows it under **End of support**.
-**Get update** opens the newer release, or the store for a store copy (TestFlight for
-an iPhone or iPad beta).
+**Get update** opens the newer release, or the store for a store copy
+(TestFlight for an iPhone or iPad beta).
 **Dismiss** hides the banner until you next open the app. A store copy looks for
 this date only when **Check automatically** is on.
 
