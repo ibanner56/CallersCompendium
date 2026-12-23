@@ -719,7 +719,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
       interpreterNames: detail.interpreterNames,
       formationLabel: _formationDisplayLabel(
         l10n,
-        detail.dance.formation,
+        detail.dance.shownFormation,
         dialect,
         canonicalDiscouragedTerms,
       ),
@@ -839,7 +839,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
       interpreterNames: detail.interpreterNames,
       formationLabel: _formationDisplayLabel(
         l10n,
-        detail.dance.formation,
+        detail.dance.shownFormation,
         dialect,
         canonicalizeDiscouragedTerms,
       ),
@@ -1340,7 +1340,7 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
                               final text = Text(
                                 _formationDisplayLabel(
                                   l10n,
-                                  dance.formation,
+                                  dance.shownFormation,
                                   dialect,
                                   canonicalDiscouragedTerms,
                                 ),

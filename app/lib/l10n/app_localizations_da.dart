@@ -4455,7 +4455,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get commonFormationTrios => 'trioer';
 
   @override
-  String get commonFormationSingleDancers => 'enkelte dansere';
+  String get commonFormationSingleDancers => 'dansere enkeltvis';
 
   @override
   String get commonFormationAsManyAsWill => 'for så mange, der vil';
@@ -10560,7 +10560,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorSetUnitTrios => 'Trioer';
 
   @override
-  String get danceEditorSetUnitPeople => 'Enkelte dansere';
+  String get danceEditorSetUnitPeople => 'Dansere enkeltvis';
 
   @override
   String get danceEditorMinorSet => 'Par i et minor set';

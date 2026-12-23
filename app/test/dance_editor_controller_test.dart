@@ -5707,6 +5707,80 @@ void main() {
       expect(controller.buildDance().formation, before);
     });
 
+    test('picking a formation takes the Becket with it', () async {
+      final controller = await open(
+        const Formation(FormationShape.dupleMinor, detail: 'a note'),
+      );
+      controller.setSetFields(
+        controller.setFields.copyWith(becket: () => EcdBecket.clockwise),
+      );
+      expect(controller.formationDetailController.text, 'Becket; a note');
+      controller.setFormationShape(FormationShape.dupleMinor);
+      expect(controller.formationDetailController.text, 'a note');
+      controller.setSetSize(EcdSetSize.of(8));
+      expect(controller.setFields.becket, isNull);
+    });
+
+    test('a set that is plain again by the change of type maps as one that '
+        'always was', () async {
+      for (final (shape, contra) in [
+        (FormationShape.dupleMinor, FormationShape.dupleProper),
+        (FormationShape.fourCoupleLongways, FormationShape.quadruplet),
+      ]) {
+        final controller = await open(Formation(shape));
+        controller.setSetFields(
+          controller.setFields.copyWith(becket: () => EcdBecket.clockwise),
+        );
+        controller.formationDetailController.text = '';
+        expect(controller.formationShape, shape);
+        controller.setForm(DanceForm.contra);
+        expect(controller.buildDance().formation.shape, contra);
+      }
+    });
+
+    test('a finishing order does not pass to another set through a change of '
+        'type', () async {
+      final controller = await open(
+        const Formation(FormationShape.fourCoupleLongways),
+      );
+      controller.finishingOrderController.text = '3142';
+      controller.setForm(DanceForm.square);
+      controller.setForm(DanceForm.ecd);
+      expect(controller.formationShape, FormationShape.square);
+      expect(controller.buildDance().formation.ecdFields, isNull);
+
+      final kept = await open(
+        const Formation(FormationShape.fourCoupleLongways),
+      );
+      kept.finishingOrderController.text = '3142';
+      kept.setForm(DanceForm.contra);
+      kept.setForm(DanceForm.ecd);
+      expect(kept.buildDance().formation.fields.permutation, '3142');
+    });
+
+    test('a dance an older build made contra has its whole set back as '
+        'English', () async {
+      final set = EcdFormationFields(
+        shape: EcdSetShape.longways,
+        setSize: EcdSetSize.of(8),
+        permutation: '3142',
+      ).toFormation();
+      final controller = await open(set, form: DanceForm.contra);
+      controller.setForm(DanceForm.ecd);
+      expect(controller.buildDance().formation, set);
+    });
+
+    test('the form is rebuilt as soon as the detail says Becket', () async {
+      final controller = await open(const Formation(FormationShape.longways));
+      controller.formationDetailController.text = 'Becke';
+      controller.onFormationDetailEdited();
+      var rebuilt = 0;
+      controller.addListener(() => rebuilt++);
+      controller.formationDetailController.text = 'Becket';
+      controller.onFormationDetailEdited();
+      expect(rebuilt, greaterThan(0));
+    });
+
     test('is not offered where English does not have the shape', () async {
       final contraShaped = await open(
         const Formation(FormationShape.progressedImproper),

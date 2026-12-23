@@ -309,6 +309,31 @@ void main() {
       );
     });
 
+    test('only an English dance is worded by its fields', () {
+      final formation = EcdFormationFields(
+        shape: EcdSetShape.longways,
+        setSize: EcdSetSize.of(8),
+      ).toFormation();
+      Dance dance(DanceForm form) => Dance(
+        id: 'd1',
+        title: 'A Test Dance',
+        form: form,
+        formation: formation,
+        createdAt: _now,
+        updatedAt: _now,
+      );
+      // An older build can change the type and leave the fields.
+      final contra = dance(DanceForm.contra);
+      expect(contra.formation.fieldsJson, isNotNull);
+      expect(formationLabel(en, contra.shownFormation), 'Longways');
+      expect(
+        formationLabel(en, dance(DanceForm.ecd).shownFormation),
+        'Longways, 8 couples',
+      );
+      final matrix = buildProgramMatrix([contra], taxonomy: contraTaxonomy);
+      expect(matrix.rows.single.formation.fieldsJson, isNull);
+    });
+
     test('fields that no longer agree with the shape are not worded', () {
       expect(
         formationLabel(

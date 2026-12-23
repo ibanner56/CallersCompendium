@@ -4528,7 +4528,7 @@
   "@commonFormationAsManyAsWill": {
     "x-sourceSha256": "9d8600987de47051fa90b0e4bc7dd329a679e021254d6a3cc3d66bfaf0ce0094"
   },
-  "commonFormationMinorSets": "マイナーセット{count}組",
+  "commonFormationMinorSets": "{count}組ずつのマイナーセット",
   "@commonFormationMinorSets": {
     "x-sourceSha256": "085a85984ebf33e8d7bff063569d84d2920186b0f7d588d09c656b2a7cfb3f88"
   },

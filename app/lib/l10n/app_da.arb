@@ -4520,7 +4520,7 @@
   "@commonFormationTrios": {
     "x-sourceSha256": "f05420ba0473b2ad02a5e37ffc5510a96ced844b327f19af07799251c6af9a95"
   },
-  "commonFormationSingleDancers": "enkelte dansere",
+  "commonFormationSingleDancers": "dansere enkeltvis",
   "@commonFormationSingleDancers": {
     "x-sourceSha256": "9c6a5065bdad103ec82a655184a6da63db843b9d61e67ba3d281abe8ce4d279c"
   },
@@ -10054,7 +10054,7 @@
   "@danceEditorSetUnitTrios": {
     "x-sourceSha256": "96543b404e1a06c15f637bd43badbfbb02731e6942dcf5314e3794d07231c336"
   },
-  "danceEditorSetUnitPeople": "Enkelte dansere",
+  "danceEditorSetUnitPeople": "Dansere enkeltvis",
   "@danceEditorSetUnitPeople": {
     "x-sourceSha256": "ceba3809ff6d52a6ae4fff540edc1e805e9b84742b31d7135312de2aacec0056"
   },

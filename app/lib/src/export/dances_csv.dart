@@ -306,7 +306,7 @@ class _DancesCsvSheet {
       danceFormLabel(l10n, dance.form),
       formationCellLabel(
         l10n,
-        dance.formation,
+        dance.shownFormation,
         detail: formationDetailText(
           dance.formation,
           renderer,

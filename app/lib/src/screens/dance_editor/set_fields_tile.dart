@@ -100,7 +100,6 @@ class SetFieldsTile extends StatelessWidget {
 
   List<Widget> _fields(BuildContext context, AppLocalizations l10n) {
     final fields = controller.setFields;
-    final notStated = l10n.danceEditorSetNotStated;
     final count = fields.setSize.count;
     return [
       FieldGrid(
@@ -110,11 +109,8 @@ class SetFieldsTile extends StatelessWidget {
             decoration: InputDecoration(labelText: l10n.danceEditorSetSize),
             value: fields.setSize,
             entries: [
-              AppDropdownEntry(value: EcdSetSize.unspecified, label: notStated),
-              AppDropdownEntry(
-                value: EcdSetSize.many,
-                label: l10n.danceEditorSetSizeMany,
-              ),
+              for (final size in [EcdSetSize.unspecified, EcdSetSize.many])
+                AppDropdownEntry(value: size, label: setSizeLabel(l10n, size)),
               for (var size = 1; size <= _listedSizes; size++)
                 AppDropdownEntry(value: EcdSetSize.of(size), label: '$size'),
               if (count != null && count > _listedSizes)
@@ -128,15 +124,7 @@ class SetFieldsTile extends StatelessWidget {
             value: fields.unit,
             entries: [
               for (final unit in EcdSetUnit.values)
-                AppDropdownEntry(
-                  value: unit,
-                  label: switch (unit) {
-                    EcdSetUnit.couple => l10n.danceEditorSetUnitCouples,
-                    EcdSetUnit.trio => l10n.danceEditorSetUnitTrios,
-                    EcdSetUnit.person => l10n.danceEditorSetUnitPeople,
-                    EcdSetUnit.unspecified => notStated,
-                  },
-                ),
+                AppDropdownEntry(value: unit, label: setUnitLabel(l10n, unit)),
             ],
             onChanged: (unit) =>
                 controller.setSetFields(fields.copyWith(unit: unit)),
@@ -154,11 +142,7 @@ class SetFieldsTile extends StatelessWidget {
                     fields.minorSet == minor)
                   AppDropdownEntry(
                     value: minor,
-                    label: switch (minor) {
-                      EcdMinorSet.none => l10n.danceEditorMinorSetNone,
-                      EcdMinorSet.unspecified => notStated,
-                      _ => minor.wireName,
-                    },
+                    label: minorSetLabel(l10n, minor),
                   ),
             ],
             onChanged: (minor) =>
@@ -169,17 +153,10 @@ class SetFieldsTile extends StatelessWidget {
             decoration: InputDecoration(labelText: l10n.danceEditorBecket),
             value: fields.becket,
             entries: [
-              AppDropdownEntry(value: null, label: l10n.danceEditorBecketNone),
-              for (final becket in EcdBecket.values)
+              for (final becket in [null, ...EcdBecket.values])
                 AppDropdownEntry(
                   value: becket,
-                  label: switch (becket) {
-                    EcdBecket.clockwise => l10n.danceEditorBecketClockwise,
-                    EcdBecket.counterclockwise =>
-                      l10n.danceEditorBecketCounterclockwise,
-                    EcdBecket.unspecified =>
-                      l10n.danceEditorBecketDirectionNotStated,
-                  },
+                  label: becketLabel(l10n, becket),
                 ),
             ],
             onChanged: (becket) =>

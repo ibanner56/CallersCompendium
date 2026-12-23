@@ -458,12 +458,22 @@ These are the **implementer's calls** too.
   would read as a duple minor (D8). So the app still writes no blank.
 - **A set of trios or of single dancers is stored as `other`** (D6) and shown
   by its set, such as "Circle, trios".
-- **A Becket is set in the panel or by its words in the detail**, and each
-  follows the other (§8.2).
+- **A Becket is set in the panel, which writes its words into the detail**, or
+  by typing those words on a longways set, the one shape on which they speak
+  (§8.2). Picking a formation takes the words away with the Becket.
 - **A formation is shown as its shape, then what the shape leaves out**, as in
   "Longways, 8 couples, 1s & 3s improper". A spreadsheet cell keeps the shape
   as every version writes it, with the rest as words in the detail, so the file
-  still imports; the import has no fields to put them in.
+  still imports; the import has no fields to put them in. Linked to the dance
+  it came from, such a row leaves those words in the detail beside the fields;
+  a later export does not add them again.
+- **Only an English dance is shown by its fields** (`Dance.shownFormation`):
+  1.0.0 can change a dance's type and leave them behind.
+- **Two versions that read alike in a sync conflict say which field differs**,
+  since the label leaves out "no minor sets" and a Becket's direction.
+- **Couples are not checked against the set size**, so a set made smaller can
+  still name the 5s until they are unchosen. The numbered-place checks (§4) are
+  a later stage.
 - **A dance whose shape English does not offer**, such as one an old import
   left, does not show the panel until its formation is changed: the fields
   cannot say such a shape, and setting one would lose it.

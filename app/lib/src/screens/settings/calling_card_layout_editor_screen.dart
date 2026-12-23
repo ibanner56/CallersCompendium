@@ -179,7 +179,7 @@ class _CallingCardLayoutEditorScreenState
         interpreterNames: const [],
         formationLabel: formationDisplayLabel(
           l10n,
-          dance.formation,
+          dance.shownFormation,
           renderer,
           dialect,
           canonicalizeDiscouragedTerms: canonical,

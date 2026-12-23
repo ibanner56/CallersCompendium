@@ -335,6 +335,17 @@ void main() {
       ),
     ];
 
+    test('words an earlier export left in the detail are not added again', () {
+      final formation = EcdFormationFields(
+        shape: EcdSetShape.longways,
+        setSize: EcdSetSize.of(8),
+      ).toFormation(detail: 'a note; 8 couples');
+      expect(
+        formationCellLabel(en, formation, detail: formation.detail),
+        'Longways — a note; 8 couples',
+      );
+    });
+
     // The import has no fields for what an English set states beyond its
     // shape (ADR-009), so the cell keeps the shape every version writes, and
     // the rest as words in the detail.

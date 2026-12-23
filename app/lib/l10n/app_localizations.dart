@@ -1889,7 +1889,7 @@ abstract class AppLocalizations {
   /// **'wording: {text}'**
   String syncConflictFigureWording(String text);
 
-  /// A figure in the conflict comparison whose words are the same on both versions but whose other saved details differ.
+  /// A figure, or an English dance's formation, in the conflict comparison whose words are the same on both versions but whose other saved details differ.
   ///
   /// In en, this message translates to:
   /// **'{figure} (other details differ)'**

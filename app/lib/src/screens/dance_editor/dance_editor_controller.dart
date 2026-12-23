@@ -1082,9 +1082,8 @@ class DanceEditorController extends ChangeNotifier {
       // left behind: they were being ignored, and an edit must not bring
       // back part of them.
       _formationFields = dance.formation.normalizedEcd().fieldsJson;
-      finishingOrderController.text = dance.form == DanceForm.ecd
-          ? dance.formation.fields.permutation
-          : '';
+      finishingOrderController.text =
+          EcdFormationFields.tryDecode(_formationFields)?.permutation ?? '';
       _progression = dance.progression;
       _status = dance.status;
       _level = null;
@@ -2551,15 +2550,25 @@ class DanceEditorController extends ChangeNotifier {
   /// keeps its checkbox. Undo restores the old shape, detail and checkbox.
   void _fitFormationToForm({required DanceForm from, required DanceForm to}) {
     if (from == to) return;
-    if (from == DanceForm.ecd) {
+    if (from == DanceForm.ecd && offersSetFields) {
       // The detail's Becket words can have changed the shape a set is stored
-      // under ([_draftFormation]), and the mapping below reads the shape.
+      // under ([_draftFormation]), and the mapping reads the shape.
       final set = _draftFormation;
-      if (set.ecdFields != null) {
-        _formationShape = set.shape;
-        _formationFields = set.fieldsJson;
+      _formationShape = set.shape;
+      _formationFields = set.fieldsJson;
+    }
+    _mapFormationToForm(from: from, to: to);
+    if (to == DanceForm.ecd) {
+      // What was said of the set comes back with its shape, or not at all.
+      final given = EcdFormationFields.tryDecode(_formationFields);
+      if (given?.derivedShape != _formationShape) {
+        _formationFields = null;
+        finishingOrderController.text = '';
       }
     }
+  }
+
+  void _mapFormationToForm({required DanceForm from, required DanceForm to}) {
     if (danceId != null) {
       if (from == DanceForm.contra && to == DanceForm.ecd) {
         // The shape says proper or improper for a duple contra dance, so a
@@ -2675,6 +2684,10 @@ class DanceEditorController extends ChangeNotifier {
   /// what the panel said of the set before goes, and Undo brings it back.
   void setFormationShape(FormationShape value) {
     if (value == formationChoice) return;
+    if (_form == DanceForm.ecd && setFields.becket != null) {
+      formationDetailController.text =
+          ecdDetailWithBecket(formationDetailController.text, null) ?? '';
+    }
     _formationShape = value;
     _formationFields = null;
     finishingOrderController.text = '';
@@ -2726,13 +2739,16 @@ class DanceEditorController extends ChangeNotifier {
     _notifyOfSetChange();
   }
 
-  Formation? _shownFormation;
+  /// What the form last showed of the set, the Becket included: on a plain
+  /// longways set only the detail says that.
+  (Formation, EcdFormationFields)? _shownSet;
 
   void _notifyOfSetChange() {
     if (_form != DanceForm.ecd) return;
-    final formation = _draftFormation.withoutDetail();
-    if (formation == _shownFormation) return;
-    _shownFormation = formation;
+    final formation = _draftFormation;
+    final shown = (formation.withoutDetail(), formation.fields);
+    if (shown == _shownSet) return;
+    _shownSet = shown;
     _notify();
   }
 

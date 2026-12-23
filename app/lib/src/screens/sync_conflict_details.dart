@@ -456,6 +456,8 @@ class SyncConflictComparison extends StatelessWidget {
           ..._figures(context, l10n, field.label, other)
         else if (field.key == 'slots')
           ..._slots(context, l10n, field.label, other)
+        else if (field.key == 'formation')
+          _formationVersions(context, l10n, field.label, other)
         else
           _versions(
             context,
@@ -1125,6 +1127,69 @@ class SyncConflictComparison extends StatelessWidget {
   }
 
   /// One field's value, in words, for the version [body].
+  Widget _formationVersions(
+    BuildContext context,
+    AppLocalizations l10n,
+    String label,
+    Map<String, Object?>? other,
+  ) {
+    final (mine, theirs) = _formations(context, l10n, _local, other);
+    return _versions(context, l10n, label: label, local: mine, other: theirs);
+  }
+
+  /// The formation [map] of a dance's [body], with the English fields only
+  /// where the dance is English (`Dance.shownFormation`).
+  static Formation _formationOf(
+    Map<Object?, Object?> map,
+    Map<String, Object?>? body,
+  ) => Formation(
+    FormationShape.values.byName(map['shape'] as String),
+    detail: map['detail'] as String?,
+    improper: map['improper'] == true,
+    fieldsJson: body?['form'] == DanceForm.ecd.name
+        ? storedEcdFields(map['fields'])
+        : null,
+  );
+
+  /// Two versions' formations, and where they read alike ([formationLabel]
+  /// leaves out what goes without saying), what their fields state that
+  /// differs; where that is nothing this app can read, that something does.
+  (String, String) _formations(
+    BuildContext context,
+    AppLocalizations l10n,
+    Map<String, Object?>? local,
+    Map<String, Object?>? other,
+  ) {
+    final texts = (
+      _value(context, l10n, 'formation', local),
+      _value(context, l10n, 'formation', other),
+    );
+    if (texts.$1 != texts.$2) return texts;
+    final maps = (local?['formation'], other?['formation']);
+    if (maps case (
+      final Map<Object?, Object?> mine,
+      final Map<Object?, Object?> theirs,
+    )) {
+      try {
+        final mineSays = formationFieldTexts(l10n, _formationOf(mine, local));
+        final theirsSay = formationFieldTexts(
+          l10n,
+          _formationOf(theirs, other),
+        );
+        String only(List<String> says, List<String> not) => [
+          texts.$1,
+          for (final text in says)
+            if (!not.contains(text)) text,
+        ].join(l10n.commonClauseSeparator);
+        final told = (only(mineSays, theirsSay), only(theirsSay, mineSays));
+        if (told.$1 != told.$2) return told;
+      } on Object {
+        // A shape this build does not know: [_value] showed what it could.
+      }
+    }
+    return (texts.$1, l10n.syncConflictFigureDetailsDiffer(texts.$2));
+  }
+
   String _value(
     BuildContext context,
     AppLocalizations l10n,
@@ -1208,15 +1273,7 @@ class SyncConflictComparison extends StatelessWidget {
                 );
         case 'formation':
           final map = value as Map;
-          return formationLabel(
-            l10n,
-            Formation(
-              FormationShape.values.byName(map['shape'] as String),
-              detail: map['detail'] as String?,
-              improper: map['improper'] == true,
-              fieldsJson: storedEcdFields(map['fields']),
-            ),
-          );
+          return formationLabel(l10n, _formationOf(map, body));
         case 'customFields':
           return [
             for (final field in value as List)

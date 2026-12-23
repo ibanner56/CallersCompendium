@@ -8,7 +8,7 @@
   },
   "core": {
     "added": [
-      "`EcdFormationFields.copyWith`, `withImproper` and `withBecketOf` edit an English formation's fields; `namedShape` names a set of trios or single dancers by its set rather than as `other`; `ecdDetailWithBecket` writes the Becket words into a detail; `Formation.withoutDetail`."
+      "`EcdFormationFields.copyWith`, `withImproper` and `withBecketOf` edit an English formation's fields; `namedShape` names a set of trios or single dancers by its set rather than as `other`; `ecdDetailWithBecket` writes the Becket words into a detail; `Formation.withoutDetail`. `Dance.shownFormation` leaves the fields off a dance of another form, and the program matrix uses it."
     ]
   }
 }

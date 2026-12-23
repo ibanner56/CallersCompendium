@@ -257,21 +257,25 @@ String formationSetLabel(AppLocalizations l10n, Formation formation) {
 /// The formation as a spreadsheet cell the CSV import reads back
 /// (`_formationOf` in csv_adapter.dart): the stored shape as every version
 /// writes it, then the detail, and what [formationSetLabel] would add after
-/// it as words. The import keeps those words in the detail; it has no fields
-/// to put them in.
+/// it as words. The import keeps those words in the detail, having no fields
+/// to put them in, so any the detail already holds are not added again.
 String formationCellLabel(
   AppLocalizations l10n,
   Formation formation, {
   required String? detail,
 }) {
   final own = _ownFields(formation);
+  final typed = detail?.trim() ?? '';
+  final said = typed.split('; ').toSet();
   final words = [
-    if (detail != null && detail.trim().isNotEmpty) detail.trim(),
-    if (own != null) ...[
-      if (own.namedShape != formation.shape)
-        formationShapeLabel(l10n, own.namedShape),
-      ..._setFacts(l10n, own),
-    ],
+    if (typed.isNotEmpty) typed,
+    if (own != null)
+      for (final fact in [
+        if (own.namedShape != formation.shape)
+          formationShapeLabel(l10n, own.namedShape),
+        ..._setFacts(l10n, own),
+      ])
+        if (!said.contains(fact)) fact,
   ].join('; ');
   final base = formationSetLabel(l10n, formation.withoutEcdFields());
   return words.isEmpty ? base : l10n.commonFormationWithDetail(base, words);
@@ -318,6 +322,58 @@ List<String> _setFacts(AppLocalizations l10n, EcdFormationFields fields) {
       l10n.commonFormationFinishing(fields.permutation),
   ];
 }
+
+/// Everything a formation's fields state, each with its field's name in the
+/// editor, for two versions [formationLabel] words alike: it leaves out what
+/// goes without saying, such as "No minor sets", and a Becket's direction.
+List<String> formationFieldTexts(AppLocalizations l10n, Formation formation) {
+  final fields = formation.fields;
+  final notStated = l10n.danceEditorSetNotStated;
+  return [
+    for (final (name, value) in [
+      (l10n.danceEditorSetSize, setSizeLabel(l10n, fields.setSize)),
+      (l10n.danceEditorSetUnit, setUnitLabel(l10n, fields.unit)),
+      (l10n.danceEditorMinorSet, minorSetLabel(l10n, fields.minorSet)),
+      (l10n.danceEditorBecket, becketLabel(l10n, fields.becket)),
+      if (fields.improper)
+        (
+          l10n.danceEditorImproperCouples,
+          fields.improperCouples.isEmpty
+              ? notStated
+              : _coupleList(l10n, fields.improperCouples),
+        ),
+    ])
+      l10n.syncConflictFieldValue(name, value),
+  ];
+}
+
+/// The dance editor's More about the set values, as the panel lists them.
+String setSizeLabel(AppLocalizations l10n, EcdSetSize size) =>
+    size == EcdSetSize.many
+    ? l10n.danceEditorSetSizeMany
+    : size.count?.toString() ?? l10n.danceEditorSetNotStated;
+
+String setUnitLabel(AppLocalizations l10n, EcdSetUnit unit) => switch (unit) {
+  EcdSetUnit.couple => l10n.danceEditorSetUnitCouples,
+  EcdSetUnit.trio => l10n.danceEditorSetUnitTrios,
+  EcdSetUnit.person => l10n.danceEditorSetUnitPeople,
+  EcdSetUnit.unspecified => l10n.danceEditorSetNotStated,
+};
+
+String minorSetLabel(AppLocalizations l10n, EcdMinorSet minor) =>
+    switch (minor) {
+      EcdMinorSet.none => l10n.danceEditorMinorSetNone,
+      EcdMinorSet.unspecified => l10n.danceEditorSetNotStated,
+      _ => minor.wireName,
+    };
+
+String becketLabel(AppLocalizations l10n, EcdBecket? becket) =>
+    switch (becket) {
+      null => l10n.danceEditorBecketNone,
+      EcdBecket.clockwise => l10n.danceEditorBecketClockwise,
+      EcdBecket.counterclockwise => l10n.danceEditorBecketCounterclockwise,
+      EcdBecket.unspecified => l10n.danceEditorBecketDirectionNotStated,
+    };
 
 /// Couples by number as callers write them: "1s", "1s & 3s", "1s, 2s & 4s".
 String _coupleList(AppLocalizations l10n, List<int> couples) {

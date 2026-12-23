@@ -1743,7 +1743,7 @@
   },
   "syncConflictFigureDetailsDiffer": "{figure} (other details differ)",
   "@syncConflictFigureDetailsDiffer": {
-    "description": "A figure in the conflict comparison whose words are the same on both versions but whose other saved details differ.",
+    "description": "A figure, or an English dance's formation, in the conflict comparison whose words are the same on both versions but whose other saved details differ.",
     "placeholders": {
       "figure": {
         "type": "String",

@@ -4257,7 +4257,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String commonFormationMinorSets(int count) {
-    return 'マイナーセット$count組';
+    return '$count組ずつのマイナーセット';
   }
 
   @override

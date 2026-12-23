@@ -4524,7 +4524,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonFormationSingleDancers => 'danseurs seuls';
 
   @override
-  String get commonFormationAsManyAsWill => 'pour autant qu’on veut';
+  String get commonFormationAsManyAsWill => 'autant qu’on veut';
 
   @override
   String commonFormationMinorSets(int count) {

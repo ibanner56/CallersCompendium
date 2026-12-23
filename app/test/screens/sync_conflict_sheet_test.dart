@@ -977,6 +977,56 @@ void main() {
       );
     });
 
+    for (final (form, texts) in [
+      (
+        DanceForm.ecd,
+        [
+          'Longways, 8 couples — Becket; Becket: Clockwise',
+          'Longways, 8 couples — Becket; Becket: Direction not stated',
+        ],
+      ),
+      // Fields an older build left when it changed the type say nothing.
+      (
+        DanceForm.contra,
+        ['Longways — Becket', 'Longways — Becket (other details differ)'],
+      ),
+    ]) {
+      testWidgets('two ${form.name} formations that read alike say what '
+          'differs', (tester) async {
+        final repos = await _pump(tester, size: const Size(400, 1400));
+        await tester.runAsync(() async {
+          await repos.dances.create(
+            Dance(
+              id: 'd1',
+              title: 'A Test Dance',
+              form: form,
+              formation: EcdFormationFields(
+                shape: EcdSetShape.longways,
+                setSize: EcdSetSize.of(8),
+                becket: EcdBecket.clockwise,
+              ).toFormation(),
+              createdAt: _tie,
+              updatedAt: _tie,
+            ),
+          );
+          await _queueRecordTie(repos, SyncRecordKind.dance, 'd1', (body) {
+            final formation = body['formation']! as Map;
+            final fields = formation['fields']! as Map;
+            return {
+              ...body,
+              'formation': {
+                ...formation,
+                'fields': {...fields, 'becket': 'unspecified'},
+              },
+            };
+          });
+        });
+        await _open(tester);
+        expect(find.text('This device: ${texts.first}'), findsOneWidget);
+        expect(find.text('Another device: ${texts.last}'), findsOneWidget);
+      });
+    }
+
     // Decision sheet question 66's note: an imported dancer word kept as a
     // note is stored as its canonical token and shown in the reader's
     // dialect, here too.
