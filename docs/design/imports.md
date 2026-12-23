@@ -2593,7 +2593,11 @@ beats change. The issue's own census, from the maintainer's mirror, counts
   file carries is kept (the same decision): the sender ticked it. Rejected:
   keeping the rating, and dropping or asking about the contacts. The
   published-collection adapter drops a rating as well (implementer's call). The
-  codec is not where this happens, since backups use it too. The guard,
+  codec is not where this happens, since backups use it too. The cost is venue
+  matching: an imported venue has no address to match on, so a later file that
+  names the same hall under an id this device has not seen adds a second venue,
+  as it already did for a file from a current build. Two ids for one hall within
+  a file still become one venue. The guard,
   `share_import_ingress_test.dart`, takes its columns from the privacy registry.
 - Receive key. A received dance is stored under `(json, externalId)`, where the
   external id is the dance's **upstream** provenance namespaced by its source —

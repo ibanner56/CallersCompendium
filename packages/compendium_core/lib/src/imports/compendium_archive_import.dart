@@ -507,6 +507,9 @@ class CompendiumArchiveImporter {
       //    shared bundles (which redact the address block) produce no fingerprint
       //    and this path is skipped for them — the accepted limitation documented
       //    in `venue_dedupe.dart` and `share_venue_dedupe_seam_test.dart`.
+      //    A venue an import stored has no address either (#3231), so it is
+      //    looked up with the one this file gives it, when the file names it by
+      //    provenance (`knownByFile` below).
       //
       // Both paths are strictly **repoint, never overwrite**: the matched venue's
       // fields are left untouched and it is NOT added to [insertedVenueIds], so
@@ -552,14 +555,31 @@ class CompendiumArchiveImporter {
       final canDedupe = archive.venues.any(
         (venue) => venueFingerprint(venue) != null,
       );
-      final venueIndex = canDedupe
-          ? VenueFingerprintIndex(await _venues.listAll())
-          : VenueFingerprintIndex();
-      // The receiver's venues this commit matched by provenance, under the
-      // address the *file* gives them. The stored row has none (an import does
-      // not store one), so without this a second id in the file for the same
-      // hall would mint a duplicate on every re-import.
-      final matchedInFile = VenueFingerprintIndex();
+      final localVenues = canDedupe ? await _venues.listAll() : const <Venue>[];
+      final venueIndex = VenueFingerprintIndex(localVenues);
+      // The receiver's venues this file names by provenance, each as stored but
+      // with the locating fields it lacks taken from the file. An import stores
+      // no address, so without this a second id in the file for the same hall
+      // would mint a duplicate on every re-import. The stored name and any
+      // stored address still count: a row either caller has since made another
+      // hall must not match. Seeded before the loop, so the order of the file's
+      // venues does not matter.
+      final knownByFile = VenueFingerprintIndex();
+      void addKnownByFile(Venue stored, Venue incoming) => knownByFile.add(
+        stored.id,
+        stored.copyWith(
+          address1: stored.address1 ?? incoming.address1,
+          city: stored.city ?? incoming.city,
+          stateProv: stored.stateProv ?? incoming.stateProv,
+        ),
+      );
+      if (canDedupe) {
+        final localById = {for (final venue in localVenues) venue.id: venue};
+        for (final venue in archive.venues) {
+          final stored = localById[existingVenueByExternalId[venue.id]];
+          if (stored != null) addKnownByFile(stored, venue);
+        }
+      }
       for (final venue in archive.venues) {
         final existingMapped = venueIdByOriginalId[venue.id];
         if (existingMapped != null) {
@@ -581,7 +601,6 @@ class CompendiumArchiveImporter {
         final provenanceMatchId = resolvedVenueByExternalId[venue.id];
         if (provenanceMatchId != null) {
           venueIdByOriginalId[venue.id] = provenanceMatchId;
-          matchedInFile.add(provenanceMatchId, venue);
           continue;
         }
         final deletedProvenanceMatchId = deletedVenueByExternalId[venue.id];
@@ -596,8 +615,8 @@ class CompendiumArchiveImporter {
           final restoredVenue = await _venues.getById(deletedProvenanceMatchId);
           if (restoredVenue != null) {
             venueIndex.add(deletedProvenanceMatchId, restoredVenue);
+            addKnownByFile(restoredVenue, venue);
           }
-          matchedInFile.add(deletedProvenanceMatchId, venue);
           continue;
         }
 
@@ -605,7 +624,7 @@ class CompendiumArchiveImporter {
         //    receiver already holds (e.g. same address from a .USR import).
         //    Matched on the file's address, which is then not stored.
         final matchedVenueId =
-            venueIndex.matchFor(venue) ?? matchedInFile.matchFor(venue);
+            venueIndex.matchFor(venue) ?? knownByFile.matchFor(venue);
         if (matchedVenueId != null) {
           // Dedupe: repoint the program to the existing venue. No insert, no
           // upsert, no mutation of the matched record, and — critically — not

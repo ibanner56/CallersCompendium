@@ -2414,6 +2414,95 @@ void main() {
       );
     });
 
+    test('a known hall is found whichever of its ids the file lists '
+        'first', () async {
+      await run(
+        bundleWithVenue(
+          programVenueId: 'orig-v5',
+          venues: [Venue(id: 'orig-v5', name: 'Town Hall', city: 'Amherst')],
+        ),
+      );
+      final hall = (await venues.listAll()).single;
+      final archive = bundleWithVenue(
+        programVenueId: 'orig-v3',
+        venues: [
+          Venue(id: 'orig-v3', name: 'Town Hall', city: 'Amherst'),
+          Venue(id: 'orig-v5', name: 'Town Hall', city: 'Amherst'),
+        ],
+      );
+      final result = await importer.import(
+        encodeArchive(archive),
+        archive,
+        now: now,
+        newId: sequentialIds('second'),
+        newSlotId: sequentialIds('secondslot'),
+      );
+      expect(result.insertedVenueCount, 0);
+      expect((await venues.listAll()).single, hall);
+      expect(
+        (await programs.listAll()).map((p) => p.venueId),
+        everyElement(hall.id),
+      );
+    });
+
+    test('a venue is not taken for a known one the sender or the receiver has '
+        'since made another hall', () async {
+      Future<String> venueOfNewProgram(List<Venue> bundled, String ids) async {
+        final archive = bundleWithVenue(
+          programVenueId: 'orig-v2',
+          venues: bundled,
+        );
+        final result = await importer.import(
+          encodeArchive(archive),
+          archive,
+          now: now,
+          newId: sequentialIds(ids),
+          newSlotId: sequentialIds('$ids-slot'),
+        );
+        final program = await programs.getById(
+          result.insertedProgramIds.single,
+        );
+        return (await venues.getById(program!.venueId!))!.name;
+      }
+
+      await run(
+        bundleWithVenue(
+          programVenueId: 'orig-v1',
+          venues: [Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst')],
+        ),
+      );
+      // The sender made it another hall, and lists that hall twice.
+      expect(
+        await venueOfNewProgram([
+          Venue(id: 'orig-v1', name: 'Grange', city: 'Greenfield'),
+          Venue(id: 'orig-v2', name: 'Grange', city: 'Greenfield'),
+        ], 'second'),
+        'Grange',
+      );
+
+      // The receiver gave theirs another address.
+      final mine = (await venues.listAll()).singleWhere(
+        (v) => v.name == 'Town Hall',
+      );
+      await venues.upsert(mine.copyWith(city: 'Exampleton'));
+      final archive = bundleWithVenue(
+        programVenueId: 'orig-v3',
+        venues: [
+          Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst'),
+          Venue(id: 'orig-v3', name: 'Town Hall', city: 'Amherst'),
+        ],
+      );
+      final result = await importer.import(
+        encodeArchive(archive),
+        archive,
+        now: now,
+        newId: sequentialIds('third'),
+        newSlotId: sequentialIds('third-slot'),
+      );
+      final program = await programs.getById(result.insertedProgramIds.single);
+      expect(program!.venueId, isNot(mine.id));
+    });
+
     test(
       're-import restores an exact soft-deleted venue before linking',
       () async {
