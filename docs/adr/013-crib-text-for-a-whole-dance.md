@@ -36,9 +36,10 @@ does in it, in a few abbreviated boxes. A caller or dancer who knows the
 dance uses it as a reminder. That is a different thing from a position
 diagram, which shows where everyone stands at one moment (ADR-012).
 
-This record closes no gap with Take a Dance. The maintainer, raising that,
-added that it is "not an invalidation of the proposal". Its diagrams are
-positions, and none of them is a crib (ADR-012 §1.1).
+This record closes no gap with Take a Dance. The maintainer, asking whether
+it does, added that the question is "not an invalidation of the proposal".
+Take a Dance's diagrams are positions, and none of them is a crib (ADR-012
+§1.1).
 
 *Not established:* that callers who use this app want cribs. The case for
 them rests on their long use in Scottish dancing, on George Williams

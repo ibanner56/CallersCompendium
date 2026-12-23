@@ -161,11 +161,12 @@ that figure leaves everyone.
 
 *Author's call.* Text the app cannot read as positions is not an error. It
 is stored with its spacing and line breaks as typed and shown in a monospace
-font. (Reading a share file strips control and text-direction characters
-from every text, this one included.) So a diagram copied from a book, a web
-page or Take a Dance works on the day the line ships, and one that is not a
-position diagram at all is still kept. Rejected: validating on entry, which
-would refuse diagrams callers already have.
+font. (Saving a dance, like reading a share file, removes invisible control
+and text-direction characters and normalises Unicode: sync specification
+§4.6.) So a diagram copied from a book, a web page or Take a Dance works on
+the day the line ships, and one that is not a position diagram at all is
+still kept. Rejected: validating on entry, which would refuse diagrams
+callers already have.
 
 ### 3.4 Display in two stages
 
@@ -244,7 +245,8 @@ A line of four, all facing down:
   are relative; the spacing carries no measurement.
 - **Facing.** An arrow touching a dancer, with no space between, is that
   dancer's facing. The same arrow at both ends of a row, each set off by a
-  space, is the facing of everyone in the row.
+  space, is the facing of everyone in the row. An arrow touching two dancers
+  (`M1→W1`) could mean either, so that diagram is not read.
 - **Top of the hall.** `♫` or the word `Top`.
 - **Joined hands.** A hyphen between two dancers.
 - **Edge of a minor set.** A `|` between dancers.
