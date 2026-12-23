@@ -45,6 +45,7 @@ const _taxonomyV35MigrationPageSize = 128;
 /// record-id select in `_normaliseShareableTextIfNeeded`.
 const _shareableJsonColumns = {
   'figures_json',
+  'formation_fields_json',
   'tunes_json',
   'choices_json',
   'keywords_json',

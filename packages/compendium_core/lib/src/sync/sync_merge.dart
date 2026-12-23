@@ -1,6 +1,8 @@
 import '../storage/permanent_deletion.dart';
 import '../storage/repositories/sync_local_repository.dart';
 import '../imports/dedupe.dart';
+import '../model/formation.dart';
+import '../model/ecd_formation_fields.dart';
 import '../model/dance.dart' show normalizeAlternateTitles;
 import '../model/stored_timestamp.dart';
 import '../taxonomy/figure_as_stored.dart';
@@ -451,6 +453,47 @@ Map<String, Object?> _mergeDanceBodies(
       formation['improper'] = true;
     } else {
       formation.remove('improper');
+    }
+    // An English formation's fields (ADR-009) describe one shape, improper
+    // flag and detail. A copy without them may be one an older build made, so
+    // the most recent copy with the merged three supplies them. Fields an
+    // older build's edit left behind, which no longer agree with their own
+    // copy's formation, supply nothing.
+    bool sameFormation(Object? other) {
+      if (other is! Map ||
+          other['shape'] != formation['shape'] ||
+          other['detail'] != formation['detail'] ||
+          (other['improper'] == true) != (formation['improper'] == true)) {
+        return false;
+      }
+      final fields = EcdFormationFields.tryFromJson(other['fields']);
+      final shape = FormationShape.values.asNameMap()[other['shape']];
+      final detail = other['detail'];
+      return fields == null ||
+          shape == null ||
+          fields.agreesWith(
+            Formation(
+              shape,
+              detail: detail is String ? detail : null,
+              improper: other['improper'] == true,
+            ),
+          );
+    }
+
+    final fields = _mostRecentDanceCandidate(
+      candidates,
+      survivorId,
+      where: (candidate) {
+        final other = candidate.blob.body['formation'];
+        return candidate.blob.body['form'] == body['form'] &&
+            sameFormation(other) &&
+            (other! as Map).containsKey('fields');
+      },
+    )?.blob.body['formation'];
+    if (fields is Map) {
+      formation['fields'] = fields['fields'];
+    } else {
+      formation.remove('fields');
     }
     body['formation'] = formation;
   }

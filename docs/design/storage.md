@@ -106,7 +106,8 @@ the FTS and index DDL is `database.dart`.
 
 ```sql
 dances(id PK, title, form, formation_shape, formation_detail,
-       formation_improper, progression, phrase_structure, figures_json, hook,
+       formation_improper, formation_fields_json NULL, progression,
+       phrase_structure, figures_json, hook,
        calling_notes, meter, musical_key, alternate_titles,
        barnes_reference, tempo NULL, beats_per_bar NULL, square_kind,
        repeat_order,
@@ -1155,6 +1156,21 @@ file past v39 already ran that repair on the same open.)
   repair like v42's because no such file was known to be in use). An archive holding a dance with a count is stamped v9
   (`archiveSchemaVersionDanceBeatsPerBar`); Device Sync carries it as the
   dance key `beatsPerBar` without a wire bump.
+
+- v44 (ADR-009): what an English formation states beyond its shape. Adds one
+  nullable TEXT column, `dances.formation_fields_json` (`Formation.fieldsJson`): the
+  set's shape, size, unit, minor set, improper couples, Becket direction,
+  Sicilian and permutation, as JSON with every unstated field left out. NULL
+  when the shape, the improper flag and the detail say it all, which every
+  existing dance's do. The text is kept as received, so it can hold a value
+  this build cannot read, or sit on a dance an older build has moved off ECD.
+  Read a formation through `Formation.fields`, which ignores fields that
+  cannot be read or that the shape no longer agrees with (ADR-009 §8.2). Added by `_ensureV44Schema` in the `from < 44` step, only
+  if absent. No data rewritten; no derived index reads it. An archive holding
+  a dance with fields is stamped core archive v10
+  (`archiveSchemaVersionEcdFormationFields`); Device Sync carries them as
+  `formation.fields` without a wire bump ([sync-spec.md](sync-spec.md) §4.1
+  and §6.7).
 
 ## The delete model
 

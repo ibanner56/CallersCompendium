@@ -1555,6 +1555,102 @@ void main() {
     });
   });
 
+  group('an English formation\'s fields (ADR-009)', () {
+    const second = {
+      'shape': 'longways',
+      'setSize': 3,
+      'improperCouples': [2],
+    };
+    SyncMergeCandidate copy(
+      String id,
+      int seconds, {
+      String shape = 'threeCoupleLongways',
+      String form = 'ecd',
+      Map<String, Object?> formation = const {'improper': true},
+    }) => _danceCandidate(
+      id,
+      'Shared',
+      updatedSeconds: seconds,
+      extra: {
+        'form': form,
+        'formation': {'shape': shape, ...formation},
+      },
+    );
+    Object? merged(List<SyncMergeCandidate> copies) =>
+        mergeDanceCandidates(copies).winner.blob.body['formation'];
+
+    test('come from the most recent copy of the merged formation', () {
+      expect(
+        merged([
+          copy('a-survivor', 1),
+          copy(
+            'm-middle',
+            2,
+            formation: const {'improper': true, 'fields': second},
+          ),
+          copy('z-newest', 3),
+        ]),
+        {'shape': 'threeCoupleLongways', 'improper': true, 'fields': second},
+      );
+    });
+
+    test('are the most recent of two', () {
+      const third = {
+        'shape': 'longways',
+        'setSize': 3,
+        'improperCouples': [3],
+      };
+      Map<String, Object?> holding(Object fields) => {
+        'improper': true,
+        'fields': fields,
+      };
+      expect(
+        merged([
+          copy('a-survivor', 1, formation: holding(second)),
+          copy('z-newest', 2, formation: holding(third)),
+        ]),
+        containsPair('fields', third),
+      );
+      // Fields that no longer agree with their own copy supply nothing.
+      expect(
+        merged([
+          copy('a-survivor', 1, formation: holding(second)),
+          copy('z-newest', 2, formation: holding({'shape': 'circle'})),
+        ]),
+        containsPair('fields', second),
+      );
+    });
+
+    test('are never taken from another formation', () {
+      const held = {'improper': true, 'fields': second};
+      for (final (label, newest) in [
+        ('shape', copy('z', 2, shape: 'fourCoupleLongways', formation: held)),
+        (
+          'detail',
+          copy('z', 2, formation: const {...held, 'detail': 'another'}),
+        ),
+        ('form', copy('z', 2, form: 'contra', formation: held)),
+        // The merged dance is improper; this copy, and its fields, are not.
+        (
+          'improper',
+          copy(
+            'z',
+            2,
+            formation: const {
+              'fields': {'shape': 'longways', 'setSize': 3},
+            },
+          ),
+        ),
+      ]) {
+        expect(
+          merged([copy('a-survivor', 1), newest]),
+          isNot(contains('fields')),
+          reason: label,
+        );
+      }
+    });
+  });
+
   test(
     'fresh attach excludes tombstones and preserves deterministic merge rules',
     () {

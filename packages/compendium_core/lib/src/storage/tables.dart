@@ -71,6 +71,12 @@ class Dances extends Table {
   /// Added in schema v42; existing rows read `false`, proper.
   BoolColumn get formationImproper =>
       boolean().withDefault(const Constant(false))();
+
+  /// What an English formation states beyond its shape, `Formation.fieldsJson`,
+  /// as JSON (ADR-009); NULL when the shape says it all. Kept as received,
+  /// even on a dance an older build has since moved off ECD.
+  /// Added in schema v44.
+  TextColumn get formationFieldsJson => text().nullable()();
   TextColumn get progression =>
       text().map(const EnumNameConverter(Progression.values))();
 

@@ -833,7 +833,9 @@ Canonical JSON means:
     (`unstated`), `repeatOrderText` and `newPartnerText` (`''`), `singing`
     (`false`) and `freeForm` (`null`, following the kind), and an English
     dance's `tempo` (schema v43, #2969; `null`, not stated) and
-    `beatsPerBar` (schema v43, #2970; `null`, not stated);
+    `beatsPerBar` (schema v43, #2970; `null`, not stated), and
+    `formation.fields` (schema v44, ADR-009; `null`, nothing beyond the
+    shape);
   - a program's `dialectName`, `payMinorUnits` and `payCurrency` (omitted
     this way since before v0.10.0-beta), and `archivedAt`, `startMinute`,
     `endMinute`, `lessonMinute`, `arrivalMinute`, `calendarEventKey`,
@@ -4180,12 +4182,13 @@ repository `upsert` path, which writes every column:
 
 Step 2 goes key by key only through a container of the wire mapping
 (`formation`, `provenance`). Any other field is one value, and an object there
-(a setting's `value`) replaces the stored one whole (`overlaySyncBody`), or a
-key the sender removed would stay. 1.0.0 overlays a setting's object key by
-key, so an entry removed on another device (a walkthrough snippet, a formation
-color, a saved search's filter) stays there. Its merged copy then ties with the
-sender's at one `updatedAt`, a conflict on both devices, and choosing the
-removal does not hold until the 1.0.0 device is updated.
+(`formation.fields`, a setting's `value`) replaces the stored one whole
+(`overlaySyncBody`), or a key the sender removed would stay. 1.0.0 overlays a
+setting's object key by key, so an entry removed on another device (a
+walkthrough snippet, a formation color, a saved search's filter) stays there.
+Its merged copy then ties with the sender's at one `updatedAt`, a conflict on
+both devices, and choosing the removal does not hold until the 1.0.0 device is
+updated.
 
 In this implementation every kind has a `writeFromSync` entry point and the
 `sync-interactive-upsert` ratchet (`tools/ci/check_sync_invariants.py`) fails
@@ -4231,7 +4234,8 @@ The exception is the dance fields added after Device Sync shipped, listed in
 the square fields `squareKind`, `repeatOrder`, `repeatOrderText`,
 `newPartner`, `newPartnerText`, `singing` and `freeForm` (ADR-007 §8.1), and
 an English dance's `tempo` (#2969, schema v43; added without a wire bump, as
-the others were) and `beatsPerBar` (#2970, schema v43, likewise). The
+the others were) and `beatsPerBar` (#2970, schema v43, likewise), and
+`formation.fields` (ADR-009, schema v44, likewise). The
 sender omits
 each when it holds its default, so a
 dance that never had one keeps the body, and the content hash, it had before
@@ -4320,6 +4324,20 @@ leaves the count as it was, so the count can then disagree with the
 structure until a build that reads it sets one or the other again. Decided
 by the agent while implementing #2970, following the tempo; the rejected
 alternative is the same as the tempo's.
+
+`formation.fields` (ADR-009), what an English formation states beyond its
+shape, is one value: a build that cannot read all of it reads none of it. The
+merged dance takes it from the most recent copy of its form that holds one and
+has the merged formation's shape, detail and improper flag, or has none. A
+copy whose fields disagree with its own formation supplies none. It is not
+part of the choreography fingerprint, and the tempo's **limit** applies.
+1.0.0 keeps the key and sends it back even after its user changes the shape or
+the form, so a receiver stores the value, any JSON object, as received, on a
+dance of any form, and ignores it while it does not apply; dropping them on
+arrival would leave its copy different from the sender's at one `updatedAt`, a
+conflict for the user. **Limit:** a value that is not an object, or nests more
+than 32 objects deep, is dropped on arrival all the same; no build writes one.
+Decided by the implementer.
 
 The square fields are taken from the latest copy too (but see *Which copy
 speaks for them* below), each one omitted when

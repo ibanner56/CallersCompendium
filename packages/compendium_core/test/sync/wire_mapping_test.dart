@@ -648,17 +648,28 @@ void main() {
         SyncRecordKind.dance,
         const {
           'title': 'Mine',
-          'formation': {'shape': 'square', 'detail': 'my note'},
+          'formation': {
+            'shape': 'square',
+            'detail': 'my note',
+            'fields': {'shape': 'square', 'setSize': 4},
+          },
           'provenance': {'source': 'cc', 'license': 'mine'},
         },
         const {
-          'formation': {'shape': 'circleMixer'},
+          'formation': {
+            'shape': 'circleMixer',
+            'fields': {'shape': 'circle'},
+          },
           'provenance': {'source': 'cb'},
         },
       ),
       {
         'title': 'Mine',
-        'formation': {'shape': 'circleMixer', 'detail': 'my note'},
+        'formation': {
+          'shape': 'circleMixer',
+          'detail': 'my note',
+          'fields': {'shape': 'circle'},
+        },
         'provenance': {'source': 'cb', 'license': 'mine'},
       },
     );
@@ -991,6 +1002,10 @@ const _valuePairs = <String, List<Object?>>{
   // (`formHasImproperFlag`), so the fixture's base form must have it.
   'dances.form': ['ecd', 'contra'],
   'dances.formation_shape': ['becketCw', 'dupleProper'],
+  'dances.formation_fields_json': [
+    '{"minorSet":"none","setSize":8,"shape":"longways","unit":"couple"}',
+    '{"minorSet":"none","setSize":9,"shape":"longways","unit":"couple"}',
+  ],
   'dances.progression': ['single', 'triple'],
   'dances.status': ['active', 'draft'],
   'dances.phrase_structure': ['6*8*2', '4*8*2'],
@@ -1220,6 +1235,7 @@ class _Fixture {
       FormationShape.values.byName(_str('dances.formation_shape')),
       detail: _str('dances.formation_detail'),
       improper: _flag('dances.formation_improper'),
+      fieldsJson: _str('dances.formation_fields_json'),
     ),
     progression: Progression.values.byName(_str('dances.progression')),
     phraseStructure: _str('dances.phrase_structure'),

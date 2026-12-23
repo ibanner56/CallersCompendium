@@ -1957,7 +1957,8 @@ an all-English evening.
   `longways` with "Becket" as its formation detail; ECD still has no Becket
   shape. *Revised by ADR-009 (proposed 8 December 2026):* an English
   formation gains ECDDB's fields (shape, set size, unit, minor set,
-  arrangement, progression), and these shapes are derived from them.
+  arrangement, progression), and these shapes are derived from them. *Partly
+  built (22 December 2026; ADR-009 §8).*
 - **F3. Meter and key.** A dance gains optional meter and key text fields,
   shown on the dance and the program sheet, and searchable. Phrase
   structure still records beats per bar, but a meter that states one decides

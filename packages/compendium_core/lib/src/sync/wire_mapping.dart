@@ -25,6 +25,10 @@ const _danceFields = [
   SyncWireField('formation.shape', ['dances.formation_shape']),
   SyncWireField('formation.detail', ['dances.formation_detail']),
   SyncWireField('formation.improper', ['dances.formation_improper']),
+  // One leaf, any JSON object, kept as received on a dance of any form
+  // (`Formation.fieldsJson`), so it depends on no other column. A build that
+  // cannot read a value or key in it goes by the shape.
+  SyncWireField('formation.fields', ['dances.formation_fields_json']),
   SyncWireField('progression', ['dances.progression']),
   SyncWireField('phraseStructure', ['dances.phrase_structure']),
   SyncWireField('figures', ['dances.figures_json']),
@@ -298,7 +302,8 @@ const Map<SyncRecordKind, List<SyncWireField>> syncWireFields = {
 /// Only a structural container of [syncWireFields], such as a dance's
 /// `formation`, is overlaid key by key: a key it does not carry keeps this
 /// device's value. A path with source fields of its own is one value, so an
-/// object there (a setting's `value`) replaces the stored one. Overlaying it would keep the keys the peer removed, and leave a copy
+/// object there (`formation.fields`, a setting's `value`) replaces the stored
+/// one. Overlaying it would keep the keys the peer removed, and leave a copy
 /// no device ever wrote under the peer's `updatedAt`.
 Map<String, Object?> overlaySyncBody(
   SyncRecordKind kind,

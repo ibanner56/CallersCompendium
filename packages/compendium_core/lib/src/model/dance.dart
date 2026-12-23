@@ -227,7 +227,9 @@ class Dance {
   }) : difficultyLevelId = difficultyLevelId ?? level?.id,
        // The improper flag means something only in a form that has it
        // ([formHasImproperFlag]); elsewhere it is cleared, so a contra dance
-       // never stores, sends or shows it, whatever it was built from.
+       // never stores, sends or shows it, whatever it was built from. The
+       // English fields stay as received (`Formation.fieldsJson` says why),
+       // and nothing reads them on another form.
        formation = formation.improper && !formHasImproperFlag(form)
            ? formation.copyWith(improper: false)
            : formation,

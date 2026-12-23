@@ -689,7 +689,7 @@ Future<void> clearNormalisationSkipAt(
 /// schemaVersion] getter) so the app-layer migration preflight can compare a
 /// file's persisted `user_version` against the running schema *without* opening
 /// the database. Keep this and the migration `onUpgrade` steps in lockstep.
-const int kCompendiumSchemaVersion = 43;
+const int kCompendiumSchemaVersion = 44;
 
 /// The oldest on-disk schema version this build can still upgrade.
 ///
@@ -1027,6 +1027,21 @@ class CompendiumDatabase extends _$CompendiumDatabase {
     }
   }
 
+  /// The v44 addition: `dances.formation_fields_json` (ADR-009), what an English
+  /// formation states beyond its shape. Nullable, and no existing dance states
+  /// anything its shape does not, so no data is rewritten. No derived index
+  /// reads it, so no rebuild is needed.
+  Future<void> _ensureV44Schema(Migrator m) async {
+    final columns = await customSelect(
+      "SELECT name FROM pragma_table_info('${dances.actualTableName}')",
+    ).get();
+    if (!columns.any(
+      (row) => row.read<String>('name') == dances.formationFieldsJson.name,
+    )) {
+      await m.addColumn(dances, dances.formationFieldsJson);
+    }
+  }
+
   @override
   int get schemaVersion => kCompendiumSchemaVersion;
 
@@ -1142,6 +1157,7 @@ class CompendiumDatabase extends _$CompendiumDatabase {
           await _ensureV42CalendarFeedDigest(m);
         }
         if (from < 43) await _ensureV43Schema(m);
+        if (from < 44) await _ensureV44Schema(m);
 
         // Last statement in the transaction: see the comment above its
         // opening for why this closes the remaining crash window. `to` is

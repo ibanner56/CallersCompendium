@@ -875,6 +875,158 @@ void main() {
     });
   });
 
+  group('an English formation\'s fields (ADR-009)', () {
+    final fields = EcdFormationFields(
+      shape: EcdSetShape.longways,
+      setSize: EcdSetSize.of(3),
+      unit: EcdSetUnit.couple,
+      minorSet: EcdMinorSet.none,
+      improperCouples: const [2],
+    );
+    SyncRecordBlob sent(Formation formation, {DateTime? at}) =>
+        syncRecordBlobForEntity(
+          SyncRecordKind.dance,
+          Dance(
+            id: 'd1',
+            title: 'A Test Dance',
+            form: DanceForm.ecd,
+            formation: formation,
+            createdAt: _stamp,
+            updatedAt: at ?? _stamp,
+          ),
+          updatedAt: at ?? _stamp,
+          existenceAt: _stamp,
+        )!;
+
+    test('arrive, are shared back as sent, and are cleared by a later version '
+        'without them', () async {
+      final blob = sent(fields.toFormation());
+      expect((blob.body['formation']! as Map)['fields'], fields.toJson());
+      await apply(blob);
+      expect(
+        (await repositories.dances.getById('d1'))!.formation.ecdFields,
+        fields,
+      );
+      expect(
+        canonicalJson((await published(blob.address)).blob.body),
+        canonicalJson(blob.body),
+      );
+
+      final cleared = sent(
+        const Formation(FormationShape.threeCoupleLongways),
+        at: _stamp.add(const Duration(minutes: 1)),
+      );
+      await apply(cleared);
+      expect(
+        (await repositories.dances.getById('d1'))!.formation.ecdFields,
+        isNull,
+      );
+      expect(
+        canonicalJson((await published(cleared.address)).blob.body),
+        canonicalJson(cleared.body),
+      );
+    });
+
+    test('are replaced whole by a later version\'s, keeping no key it left '
+        'out', () async {
+      final before = EcdFormationFields(
+        shape: EcdSetShape.longways,
+        setSize: EcdSetSize.of(3),
+        unit: EcdSetUnit.couple,
+        minorSet: EcdMinorSet.none,
+        improperCouples: const [2],
+        permutation: '213',
+      );
+      final after = EcdFormationFields(
+        shape: EcdSetShape.longways,
+        setSize: EcdSetSize.of(3),
+        improperUnstated: true,
+      );
+      await apply(sent(before.toFormation()));
+      expect(
+        (await repositories.dances.getById('d1'))!.formation.ecdFields,
+        before,
+      );
+      // Sent as raw fields, so the test does not lean on `toFormation`.
+      final later = sent(
+        Formation(
+          FormationShape.threeCoupleLongways,
+          improper: true,
+          fieldsJson: after.encode(),
+        ),
+        at: _stamp.add(const Duration(minutes: 1)),
+      );
+      await apply(later);
+      expect(
+        (await repositories.dances.getById('d1'))!.formation.fieldsJson,
+        after.encode(),
+      );
+      expect(
+        canonicalJson((await published(later.address)).blob.body),
+        canonicalJson(later.body),
+      );
+    });
+
+    /// [blob] with its formation replaced, as another build would send it.
+    SyncRecordBlob altered(SyncRecordBlob blob, Map<String, Object?> body) =>
+        SyncRecordBlob(
+          kind: blob.kind,
+          id: blob.id,
+          updatedAt: blob.updatedAt,
+          deletedAt: null,
+          existenceAt: blob.existenceAt,
+          body: {...blob.body, ...body},
+        );
+
+    final plainSquare = sent(const Formation(FormationShape.square));
+    for (final (label, blob) in [
+      // 1.0.0 keeps the key it does not know and sends it back beside the
+      // shape, or on the form, its user chose.
+      (
+        'left behind by an older build\'s change of shape',
+        altered(plainSquare, {
+          'formation': {
+            'shape': 'square',
+            'detail': null,
+            'fields': fields.toJson(),
+          },
+        }),
+      ),
+      (
+        'left behind by an older build\'s change of form',
+        altered(plainSquare, {
+          'form': 'contra',
+          'formation': {
+            'shape': 'becketCw',
+            'detail': null,
+            'fields': fields.toJson(),
+          },
+        }),
+      ),
+      (
+        'holding a value only a newer build knows',
+        altered(plainSquare, {
+          'formation': {
+            'shape': 'square',
+            'detail': null,
+            'fields': {'shape': 'hexagon', 'addedLater': 1},
+          },
+        }),
+      ),
+    ]) {
+      test('$label do not speak, and do not make this device\'s copy '
+          'differ', () async {
+        await apply(blob);
+        final formation = (await repositories.dances.getById('d1'))!.formation;
+        expect(formation.fields, formation.withoutEcdFields().fields);
+        expect(
+          canonicalJson((await published(blob.address)).blob.body),
+          canonicalJson(blob.body),
+        );
+      });
+    }
+  });
+
   test('a setting that holds a map is replaced whole by a later version, so an '
       'entry removed on the other device goes here too', () async {
     SyncRecordBlob colors(Map<String, Object?> value, DateTime at) =>

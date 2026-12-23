@@ -1,7 +1,8 @@
 # ADR-009: English Country Dance formations, aligned with ECDDB
 
 - **Status**: Proposed (8 December 2026); amended 10 December 2026 with
-  findings from an ECDDB database snapshot. Revises ADR-006 §12.1 F2 and
+  findings from an ECDDB database snapshot, and 22 December 2026 with the
+  first stage of the implementation (§8). Revises ADR-006 §12.1 F2 and
   §9.2 points 1, 2, 5 and 6 for English dances only.
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
@@ -372,3 +373,71 @@ Editing a formation by hand makes it `entered`.
   formation fields.
 - Contra or square dances need a formation the shape list can't express,
   which would argue for one model for every form.
+
+## 8. Implementation status (amended 22 December 2026)
+
+**The maintainer decided** on 22 December 2026 to start implementing with the
+parts that don't depend on ECDDB's answers (§6), and to incorporate the
+answers later. The ADR stays Proposed until those answers are in. The staging
+and everything else in this section are the **implementer's calls**, for the
+maintainer to review.
+
+### 8.1 What is built
+
+Stage 1 is the record underneath: `EcdFormationFields`
+(`ecd_formation_fields.dart`) holds shape, set size, unit, minor set, improper
+couples, `improperUnstated`, Becket and its direction, Sicilian and
+permutation. A dance stores, backs up, shares and syncs them. Nothing on
+screen sets or shows them yet, and no import writes them.
+
+| Later stage | What it adds |
+| --- | --- |
+| 2 | The editor's fields, their display, and search by them |
+| 3 | The Caller's Companion projections that say more than today's shapes do (D7) |
+
+### 8.2 Where it differs from §2
+
+- **No one-time migration (D7).** The D7 table is applied when a formation is
+  read, not written into every dance. A dance stores fields of its own only
+  when they say more than its shape does. An existing dance therefore keeps
+  its bytes, its sync hash and its `updatedAt`, and D7's promise that nothing
+  is lost or invented holds because nothing is rewritten. Rejected: migrating
+  every English dance, which would make each device republish its whole
+  English library to say what the shapes already say.
+- **A change of shape made without the fields wins.** Version 1.0.0 can
+  change a shape and send the dance back with the fields as they were. Fields
+  that disagree with the shape, the improper flag or the Becket words are
+  ignored when read, and removed when the dance is next saved in this
+  version's editor. **Limits:** other words typed into the detail are not
+  read, so a detail of "1s improper" does not correct fields that say the 2s;
+  and fields apply again if the shape they describe is put back. Fields only a
+  newer version can read are kept by a save that leaves the English form, the
+  shape, the improper flag and the Becket words alone, and dropped by any
+  other.
+- **Fields are kept as received**, even on a dance 1.0.0 has moved off ECD,
+  or holding a value only a newer version knows. Dropping them on arrival
+  would leave two devices holding different versions of a dance under one
+  `updatedAt`, which Device Sync can only ask the user to settle.
+- **An import that says no more than the shape does not remove fields** that
+  still agree with it, by D9's rule that `unspecified` never overwrites a
+  stated value.
+- **The Becket words stay in the detail (D4).** The direction has its field,
+  and `detail` still starts "Becket" or "Becket CCW", because 1.0.0 shows
+  only the detail. A Becket longways of any size derives `longways` for the
+  same reason, not the numbered or duple shape D6's table would give.
+- **`unspecified` is written by leaving the key out**, as every optional field
+  in the sync format is.
+- **Set size stops at 99**, a bound on what a file can hold, not a rule about
+  dancing.
+
+### 8.3 What waits for ECDDB's answers
+
+- Variant formations (D3; §6 question 4).
+- A progression per formation and the new `Progression` values (D5; §6
+  questions 4 and 5).
+- D8 is built as written: a blank minor set derives a duple minor. Nothing
+  writes a blank yet. The derived shape is stored, so if the answer differs,
+  changing the reading must also accept the shape stored under this one.
+
+D9's record of where a formation came from is needed only once there is an
+ECDDB import, and is left to that work.

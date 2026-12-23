@@ -2516,7 +2516,7 @@ void main() {
             'republish every dance',
       );
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 43);
+      expect(version.read<int>('user_version'), kCompendiumSchemaVersion);
 
       // The new column holds a tempo once the dance states one.
       final repos = CompendiumRepositories(db, contraTaxonomy);
@@ -2551,7 +2551,7 @@ void main() {
 
       expect(await danceColumns(db), contains('tempo'));
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 43);
+      expect(version.read<int>('user_version'), kCompendiumSchemaVersion);
     });
 
     test('adds beats_per_bar beside a tempo column that already exists, and '
@@ -2584,7 +2584,110 @@ void main() {
       await db.customSelect('SELECT 1').get();
       expect(await danceColumns(db), containsAll(['tempo', 'beats_per_bar']));
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 43);
+      expect(version.read<int>('user_version'), kCompendiumSchemaVersion);
+    });
+  });
+
+  group('v43 -> v44 upgrade (English formation fields, ADR-009)', () {
+    Future<Set<String>> danceColumns(DatabaseConnectionUser db) async => {
+      for (final row
+          in await db
+              .customSelect("SELECT name FROM pragma_table_info('dances')")
+              .get())
+        row.read<String>('name'),
+    };
+
+    Future<sqlite3.Database> v43File({bool withDance = false}) async {
+      final raw = sqlite3.sqlite3.openInMemory();
+      final historical = GeneratedHelper().databaseForVersion(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+        43,
+      );
+      await historical.customSelect('SELECT 1').get();
+      expect(
+        await danceColumns(historical),
+        isNot(contains('formation_fields_json')),
+      );
+      if (withDance) {
+        await historical.customStatement(
+          "INSERT INTO dances (id, title, form, formation_shape, "
+          "formation_detail, formation_improper, progression, status, "
+          "created_at, updated_at) VALUES ('d1', 'A Test Dance', 'ecd', "
+          "'threeCoupleLongways', 'a detail', 1, 'none', 'active', "
+          "1700000000, 1700000100)",
+        );
+      }
+      await historical.close();
+      return raw;
+    }
+
+    test('adds the column as NULL and leaves an existing dance as it was; '
+        'its fields are read from its shape', () async {
+      final raw = await v43File(withDance: true);
+      final db = CompendiumDatabase(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(() async {
+        await db.close();
+        raw.close();
+      });
+      expect(
+        (await db
+                .customSelect('SELECT formation_fields_json AS f FROM dances')
+                .get())
+            .single
+            .readNullable<String>('f'),
+        isNull,
+      );
+      final repos = CompendiumRepositories(db, contraTaxonomy);
+      final dance = (await repos.dances.getById('d1'))!;
+      expect(dance.formation.shape, FormationShape.threeCoupleLongways);
+      expect(dance.formation.detail, 'a detail');
+      expect(dance.formation.improper, isTrue);
+      expect(dance.formation.ecdFields, isNull);
+      expect(dance.formation.fields.setSize, EcdSetSize.of(3));
+      expect(dance.formation.fields.improperUnstated, isTrue);
+      expect(
+        dance.updatedAt,
+        DateTime.fromMillisecondsSinceEpoch(1700000100 * 1000, isUtc: true),
+        reason:
+            'the migration must not touch updated_at, or sync would '
+            'republish every dance',
+      );
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 44);
+
+      // The new column holds what the shape cannot say.
+      final fields = EcdFormationFields(
+        shape: EcdSetShape.longways,
+        setSize: EcdSetSize.of(3),
+        unit: EcdSetUnit.couple,
+        minorSet: EcdMinorSet.none,
+        improperCouples: const [2],
+      );
+      await repos.dances.update(
+        dance.copyWith(formation: fields.toFormation(detail: 'a detail')),
+      );
+      final back = (await repos.dances.getById('d1'))!.formation;
+      expect(back.ecdFields, fields);
+      expect(back.detail, 'a detail');
+    });
+
+    test('is idempotent over a column that already exists', () async {
+      final raw = await v43File();
+      raw.execute(
+        'ALTER TABLE dances ADD COLUMN formation_fields_json TEXT NULL',
+      );
+      final db = CompendiumDatabase(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(() async {
+        await db.close();
+        raw.close();
+      });
+      expect(await danceColumns(db), contains('formation_fields_json'));
+      final version = await db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 44);
     });
   });
 

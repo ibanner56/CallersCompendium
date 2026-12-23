@@ -85,7 +85,8 @@
   "archiveFormationToJson": {
     "shape": "baseline",
     "detail": "baseline",
-    "improper": "archiveSchemaVersionEcdDanceFields"
+    "improper": "archiveSchemaVersionEcdDanceFields",
+    "fields": "archiveSchemaVersionEcdFormationFields"
   },
   "archiveCustomFieldValueToJson": {
     "fieldId": "baseline",

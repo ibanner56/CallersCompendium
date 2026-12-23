@@ -59,8 +59,19 @@ Choreographer sanitizeChoreographerForShare(Choreographer choreographer) =>
 /// the rating, by the maintainer's decision; it reads the rating from the
 /// unsanitised dance and does not call this, so this stays the strip for every
 /// share file.
-Dance sanitizeDanceForShare(Dance dance) =>
-    dance.rating == null ? dance : dance.copyWith(clearRating: true);
+///
+/// English formation fields left on a dance an older build moved to another
+/// form (`Formation.fieldsJson`) go too: nothing reads them there, and they
+/// would only make the recipient's older app warn of a newer file.
+Dance sanitizeDanceForShare(Dance dance) {
+  final inert =
+      dance.form != DanceForm.ecd && dance.formation.fieldsJson != null;
+  if (dance.rating == null && !inert) return dance;
+  return dance.copyWith(
+    clearRating: true,
+    formation: inert ? dance.formation.withoutEcdFields() : null,
+  );
+}
 
 /// Withholds the caller's private business details of a [Program] from a
 /// **share file**: pay (amount and currency), the Perform dialect name, and
