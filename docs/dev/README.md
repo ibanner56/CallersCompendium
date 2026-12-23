@@ -140,6 +140,13 @@ It runs on every pull request in its own workflow, Markdown-only ones included,
 since a conflict resolved in a hurry most often leaves its markers in a doc
 that no compiler reads. Its docstring lists what it knowingly misses.
 
+`python3 tools/ci/check_doc_link_targets.py` fails on a relative Markdown link
+whose file does not exist, or whose `#fragment` matches no heading or `<a id>`
+in the Markdown file it points at. It reads every Markdown file except
+generated ones and the in-app copy of the user guides, and runs on every pull
+request in its own workflow, since renaming any file can break a link to it.
+Its docstring lists what counts as a link and what is not read.
+
 ## Generated files: read the source, not the rendering
 
 Generated Markdown carries a `<!-- generated-by: ... -->` marker on its first
@@ -189,6 +196,6 @@ reproducible generated files.
 | Rubric choreography compiler (pure Dart, a workspace member — ADR-008) | `packages/compendium_rubric/` |
 | UI | `app/lib/src/screens/`, `app/lib/src/widgets/` |
 | Android share intake (size cap, staging, cold vs warm) | `app/android/app/src/main/kotlin/.../IncomingFileStager.kt`; JVM tests in `app/android/app/src/test/` |
-| CI ratchets | `tools/ci/` (each `check_*.py` / `report_*.py` should have a matching `test_*.py`; `check_l10n_drift.py`, a thin wrapper, has none. `tools/ci/check_doc_gate_references.py` fails when a developer doc cites a `tools/` script that does not exist, or a cited `check_*.py` / `tools/release/*.py` with no sibling test, so renaming a gate means updating the docs that name it. `tools/test_preflight.py` asserts every `test_*.py` under `tools/` is run by a workflow and by preflight. `select_dart_tests.py` is not a gate: preflight asks it which test files a change reaches. `failing_tests.py` is not a gate either: every `dart test` / `flutter test` run in CI and preflight goes through it, and a red run ends by naming its failing tests, as a CI annotation and job summary and in preflight's excerpt) |
+| CI ratchets | `tools/ci/` (each `check_*.py` / `report_*.py` should have a matching `test_*.py`; `check_l10n_drift.py`, a thin wrapper, has none. `tools/ci/check_doc_gate_references.py` fails when a developer doc cites a `tools/` script that does not exist, or a cited `check_*.py` / `tools/release/*.py` with no sibling test, so renaming a gate means updating the docs that name it. `tools/ci/check_doc_link_targets.py` fails when a relative Markdown link points at no file or heading. `tools/test_preflight.py` asserts every `test_*.py` under `tools/` is run by a workflow and by preflight. `select_dart_tests.py` is not a gate: preflight asks it which test files a change reaches. `failing_tests.py` is not a gate either: every `dart test` / `flutter test` run in CI and preflight goes through it, and a red run ends by naming its failing tests, as a CI annotation and job summary and in preflight's excerpt) |
 | Release tooling | `tools/release/` |
 | Site rendering | `tools/site/` |

@@ -520,6 +520,14 @@ STEPS: tuple[Step, ...] = (
         ),
     ),
     Step(
+        "doc-link-targets",
+        "every relative Markdown link points at a file, and a heading, that exists",
+        (
+            py("tools/ci/test_check_doc_link_targets.py"),
+            py("tools/ci/check_doc_link_targets.py"),
+        ),
+    ),
+    Step(
         "pr-gates",
         "the merge-readiness gate script itself still works",
         (py("tools/ci/test_check_pr_review_gates.py"),),
