@@ -28,7 +28,26 @@ int payCurrencyExponent(String currency) =>
 /// fraction digits than the currency has, or an amount too large to store
 /// exactly. Whitespace around the value is ignored, as are `,` thousands
 /// separators when correctly placed (`1,250` but not `250,50` or `1,,250`); `.` is the decimal separator. A bare `.5` is accepted.
-int? parsePayMinorUnits(String input, String currency) {
+///
+/// With [acceptDecimalComma], an amount those rules reject is read once more
+/// with the separators swapped, so `250,50` and `1.250,50` are also accepted.
+/// An amount they accept keeps its value: `1,250` is still 1250.
+int? parsePayMinorUnits(
+  String input,
+  String currency, {
+  bool acceptDecimalComma = false,
+}) {
+  final units = _parsePointDecimal(input, currency);
+  if (units != null || !acceptDecimalComma) return units;
+  final match = RegExp(
+    r'^(\d{1,3}(?:\.\d{3})+|\d*),(\d*)$',
+  ).firstMatch(input.trim());
+  if (match == null) return null;
+  final whole = match.group(1)!.replaceAll('.', '');
+  return _parsePointDecimal('$whole.${match.group(2)}', currency);
+}
+
+int? _parsePointDecimal(String input, String currency) {
   final trimmed = input.trim();
   // `,` is only a thousands separator: groups of exactly three digits after a
   // leading one to three. Anything else (`250,50`, `1,,250`) is rejected rather

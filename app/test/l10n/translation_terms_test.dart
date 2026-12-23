@@ -56,6 +56,8 @@ void main() {
       // The calling history is the "Calling-Verlauf"; an "Anruf" is a phone
       // call, and an "Anrufverlauf" a phone's call log.
       RegExp(r'[Aa]nruf'): 'Calling-Verlauf / gecallt',
+      // The gender-neutral word, by the maintainer's choice.
+      RegExp(r'[Tt]änzer'): 'Tanzende',
     },
     'nl': {
       RegExp(r'\b[Uu]w?\b'): 'je / jouw',
@@ -247,6 +249,7 @@ void main() {
       '{actual} Beats',
       'Timer beim Perform eines einzelnen Tanzes anzeigen',
       'Mehrfach genutzte Veranstaltungsorte im Anrufverlauf',
+      'Tänzerniveau',
     ],
     'nl': [
       'Auteurs die u bij een dans vermeldt',

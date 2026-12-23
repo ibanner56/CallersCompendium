@@ -17159,6 +17159,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een figuur is als vrije tekst geschreven, die de controle niet kan lezen.';
 
   @override
+  String get danceCheckFreeTextFigureBody =>
+      'Deze figuur is geheel of gedeeltelijk vrije tekst, die de controle niet kan lezen:';
+
+  @override
   String get danceCheckNoFiguresBody =>
       'Deze dans heeft geen figuren om te controleren.';
 

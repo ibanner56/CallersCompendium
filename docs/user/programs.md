@@ -552,8 +552,10 @@ A program carries the details of its event. All but the event date are under
   button moves below the date.
 - Program-level **Band**, **Caller** and **Dancer level**.
 - Four optional times; see [Times](#times).
-- **Pay**, an amount and currency. It shows on the program's summary but never
-  in the shared set list, the PDF, or a program file you share. Apart from your
+- **Pay**, an amount and currency. You can type cents after a point or a comma
+  (`250.50` or `250,50`). A comma before exactly three digits groups thousands,
+  so `1,250` is 1250. It shows on the program's summary but never in the shared
+  set list, the PDF, or a program file you share. Apart from your
   [backup](./backup-portability.md), only the [programs
   spreadsheet](./sharing.md#export-programs-as-a-spreadsheet-csv) includes it.
   If you don't track pay, turn off **Show pay** in [Settings ▸ Program ▸

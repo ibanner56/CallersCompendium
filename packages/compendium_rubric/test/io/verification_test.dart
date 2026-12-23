@@ -80,6 +80,7 @@ DanceRun _run(
   int? stoppedAt,
   List<int> assumed = const [],
   bool deferred = false,
+  int customFigures = 0,
 }) => DanceRun(
   title: 't',
   outcome: outcome,
@@ -92,6 +93,7 @@ DanceRun _run(
   ],
   stoppedAt: stoppedAt,
   blockedByDeferral: deferred,
+  customFigures: customFigures,
 );
 
 void main() {
@@ -143,7 +145,51 @@ void main() {
 
       expect(
         verifyDance(dance.copyWith(figures: figures)),
-        const CannotCheckYet(CannotCheckReason.freeText),
+        const CannotCheckYet(CannotCheckReason.freeText, figure: 2),
+      );
+    });
+
+    test('with several free-text figures names the first line', () async {
+      final dance = await _onceMoreWithFeeling();
+      final figures = _figures(dance);
+      // A sequence before it: danced positions 1 and 2, but one line. The
+      // free text is the second child of the sequence on line 3.
+      figures[1] = core.Figure.sequence(
+        figures: [
+          core_test.testFigure(move: 'swing'),
+          core_test.testFigure(move: 'balance'),
+        ],
+        beats: 16,
+      );
+      figures[3] = core.Figure.sequence(
+        figures: [
+          core_test.testFigure(move: 'swing'),
+          core_test.testFigure(move: core.customMove),
+        ],
+        beats: 16,
+      );
+      figures[5] = core_test.testFigure(move: core.customMove);
+
+      expect(
+        verifyDance(dance.copyWith(figures: figures)),
+        const CannotCheckYet(CannotCheckReason.freeText, figure: 3),
+      );
+    });
+
+    test('with free text inside a meanwhile names its line', () async {
+      final dance = await _onceMoreWithFeeling();
+      final figures = _figures(dance);
+      figures[4] = core.Figure.meanwhile(
+        figures: [
+          core_test.testFigure(move: 'swing'),
+          core_test.testFigure(move: core.customMove),
+        ],
+        beats: 8,
+      );
+
+      expect(
+        verifyDance(dance.copyWith(figures: figures)),
+        const CannotCheckYet(CannotCheckReason.freeText, figure: 4),
       );
     });
 
@@ -324,14 +370,27 @@ void main() {
         );
       }
 
-      test('stops a Caller\'s Box dance as an import problem', () async {
+      test('stops a Caller\'s Box dance and names the promenade, not free '
+          'text', () async {
         final dance = await withBarePromenade(
           source: core.ProvenanceSource.callersbox,
         );
         expect(runStoredDance(dance).outcome, DanceOutcome.unstructured);
         expect(
           verifyDance(dance),
-          const CannotCheckYet(CannotCheckReason.freeText),
+          const CannotCheckYet(CannotCheckReason.unsupported, figure: 4),
+        );
+      });
+
+      test('gives way to a free-text figure', () async {
+        final dance = await withBarePromenade(
+          source: core.ProvenanceSource.callersbox,
+        );
+        final figures = _figures(dance);
+        figures[6] = core_test.testFigure(move: core.customMove);
+        expect(
+          verifyDance(dance.copyWith(figures: figures)),
+          const CannotCheckYet(CannotCheckReason.freeText, figure: 6),
         );
       });
 
@@ -413,9 +472,13 @@ void main() {
         _run(DanceOutcome.unsupported),
         const CannotCheckYet(CannotCheckReason.unsupported),
       ),
-      'unstructured': (
-        _run(DanceOutcome.unstructured),
-        const CannotCheckYet(CannotCheckReason.freeText),
+      'unstructured, free text': (
+        _run(DanceOutcome.unstructured, stoppedAt: 3, customFigures: 2),
+        const CannotCheckYet(CannotCheckReason.freeText, figure: 3),
+      ),
+      'unstructured, no free text': (
+        _run(DanceOutcome.unstructured, stoppedAt: 3),
+        const CannotCheckYet(CannotCheckReason.unsupported, figure: 3),
       ),
       'empty': (
         _run(DanceOutcome.empty),
@@ -469,11 +532,11 @@ void main() {
         );
         expect(
           verificationOf(
-            _run(DanceOutcome.unstructured),
+            _run(DanceOutcome.unstructured, stoppedAt: 3, customFigures: 1),
             dance,
             lastAssumed: true,
           ),
-          const CannotCheckYet(CannotCheckReason.freeText),
+          const CannotCheckYet(CannotCheckReason.freeText, figure: 3),
         );
       });
     });
