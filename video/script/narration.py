@@ -5,7 +5,7 @@
 # Tour: v4, v3 (the plainer, friendlier voice) updated for app 1.0 with the
 # maintainer's pitch corrections: general sharing instead of the QR code,
 # "figures" rather than "moves", Device Sync on its own Settings page, and
-# "out now" instead of the open beta.
+# "out now" instead of the open beta. Lines already recorded carry the narrator's own wording.
 # Original copy written for this project. Each scene: (id, title, on-screen, [(line_id, text)]).
 
 PITCH = [
@@ -47,34 +47,34 @@ LONG = [
     ]),
     ("l_tour", "A quick tour", "A fresh install: the navigation rail, Ctrl+K search, the built-in guide, and the sample dance.", [
         ("l_tour_1", "Down the side are the main parts of the app: Collection, where your dances live; Programs, your set lists; and Settings."),
-        ("l_tour_2", "Search is one keystroke away from anywhere, and the whole user guide is built in, so it's there even in a hall with no signal."),
+        ("l_tour_2", "Search is one keystroke away from anywhere, and the whole user guide is built in, so it's there with you even in a hall with no signal."),
         ("l_tour_3", "A new install isn't empty, either. There's one sample dance, The Baby Rose, so you've got something to explore."),
     ]),
     ("l_import", "Bring your dances in", "Import dances, the source menu, a pasted list of titles, the review screen (to import, already have, not found), then Import.", [
         ("l_import_1", "Most callers already have their dances somewhere. Choose Import dances, and pick where they're coming from."),
-        ("l_import_2", "That could be the Caller's Box or ContraDB, a spreadsheet, notes you typed up, a file from another caller, or your whole library from Caller's Companion."),
-        ("l_import_3", "Got a list of favorites, or an old set list? Choose a list of titles and paste it in, one per line."),
-        ("l_import_4", "It checks your collection first, then goes looking online for the rest."),
-        ("l_import_5", "Nothing's added until you've had a look. Each dance shows who wrote it, where it came from, and how much of the choreography the app understood."),
-        ("l_import_6", "Dances you already have, and ones it couldn't find, get their own lists. It won't guess."),
+        ("l_import_2", "That could be the Caller's Box or ContraDB, a spreadsheet, notes you've typed up, a file from another caller, or your whole library from Caller's Companion."),
+        ("l_import_3", "Got a list of favorites, or an old set list? Choose a list of titles and paste them in, one per line."),
+        ("l_import_4", "It checks against your collection first, then looks online for the rest."),
+        ("l_import_5", "Nothing's added until you've had a look, and each dance shows who wrote it, where it came from, and how much of the choreography the app understood."),
+        ("l_import_6", "Dances you already have, and ones it couldn't find, get their own lists. It never guesses."),
         ("l_import_7", "Choose Import, and they're in."),
     ]),
     ("l_published", "Published collections", "Browse published collections: the catalog of ready-made collections.", [
-        ("l_published_1", "Starting from scratch? Have a look at the published collections: ready-made sets of dances you can bring in whole."),
+        ("l_published_1", "Starting from scratch? Have a look at the published collections: ready-made sets of dances that you can bring in all at once."),
     ]),
     ("l_search_online", "Search the archives", "Online search against ContraDB; one result is previewed and imported.", [
-        ("l_search_online_1", "You can also search the archives yourself, by title, by choreographer, or even by figure."),
-        ("l_search_online_2", "Pick a result to preview it, and if it's the one you're after, import it with one click."),
+        ("l_search_online_1", "You can also search online by title, choreographer, or even by figures."),
+        ("l_search_online_2", "Pick a result to preview it, and if it's the one you're after, import it with just one click."),
     ]),
     ("l_dance", "Read a dance", "A dance in detail: figures by phrase, details, links and videos, calling history, and the toolbar.", [
         ("l_dance_1", "Pick a dance to see the whole thing. The figures are laid out phrase by phrase, A1 through B2, with the beats for each one."),
         ("l_dance_2", "Alongside them you'll find the formation and progression, who wrote it and where it came from, and room for your own calling notes, tags and rating."),
-        ("l_dance_3", "A dance from the Caller's Box links back to its page there, and to any videos the Box knows about."),
-        ("l_dance_4", "Its calling history shows every time you've called it, and where it fell in the evening."),
-        ("l_dance_5", "From here you can edit it, add it to a program, share or print it, or open it straight into Perform mode."),
+        ("l_dance_3", "A dance from the Caller's Box links back to its page there, and to any videos posted online."),
+        ("l_dance_4", "Its calling history shows every time that you've called it, and where it fell in the program."),
+        ("l_dance_5", "From here you can edit the dance, add it to a program, share or print it, or open it straight into performance mode."),
     ]),
     ("l_share", "Share a dance", "Export, Share dance file, sent to another caller; it opens in their app for review before anything is added.", [
-        ("l_share_1", "To hand a dance to another caller, share it however you like. It opens in their app, ready to look over before they add it."),
+        ("l_share_1", "To hand a dance to another caller, share it however you'd like. The dance opens in their app, ready for review before they add it to their collection."),
     ]),
     ("l_author", "Write a dance", "Simplicity Swing (Becky Hill): New dance opens with its starting figures; a figure is opened, its move picked from the suggestions and its details set, then a few more; the beat total; the rest pasted with Add figures from text; then saved. Free-text entry stays off, as it is by default.", [
         ("l_author_1", "Not every dance is online. To add one yourself, choose New dance, and give it a title. It starts with eight placeholder figures, ready to fill in."),

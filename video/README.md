@@ -19,8 +19,9 @@ music/fetch.sh                  # once: the CC0 background music
 #    script/narration.py holds every line; REUSED lists lines with finished takes (now the whole pitch).
 python3 bin/make_teleprompter.py          # -> teleprompter/teleprompter.html (the published voice-over page)
 
-# 2. The narrator's takes: one file per scene (p_perform.m4a ...), in any folder
-.venv/bin/python -I bin/split_takes.py TAKES_DIR   # denoise, find each line, cut to vo/user/<line>.wav, update vo/pace.json
+# 2. The narrator's takes: one file per scene (l_intro.m4a ...), in any folder; a take that ran
+#    through several scenes is named after them in order (l_tour_import.m4a)
+.venv/bin/python -I bin/split_takes.py TAKES_DIR   # denoise, level, find each line, silence taps, cut to vo/user/<line>.wav, update vo/pace.json
 .venv/bin/python -I bin/check_lines.py p_more_1 ... # transcript of a cut line beside the script
 .venv/bin/python -I bin/room_stats.py REF.wav... -- OTHER.wav...   # compare two recording rooms
 .venv/bin/python -I bin/match_room.py --ref REF.wav... --fix NEW.wav...   # EQ + level-match NEW to REF
