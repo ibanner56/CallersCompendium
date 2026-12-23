@@ -71,8 +71,9 @@ already true, verify it. **[One-time]** = account/setup step you do once.
   Access file's header with a published key;
   [`README.md`](README.md#2-export-compliance) has the full list, and what the
   maintainer is taking advice on). Revisit it after that advice, or if
-  confidentiality crypto is ever reintroduced — then update `Info.plist` and be
-  ready to file the annual self-classification, **before** external testing, not after.
+  confidentiality crypto beyond HTTPS is ever added — then update `Info.plist`
+  and be ready to file the annual self-classification, **before** external
+  testing, not after.
 
 ## 3. Store listing metadata (needed for review, even for beta) — [Gate]
 

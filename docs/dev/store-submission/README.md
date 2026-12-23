@@ -181,12 +181,11 @@ and salts, and the package that writes PDFs hashes a document ID.
 > export-compliance-exempt state — no encryption-usage declaration, no annual
 > BIS self-classification report, no `Info.plist` change needed.
 
-- **If confidentiality crypto is ever reintroduced,** re-evaluate this
-  declaration: the honest answer to "does your app use encryption?" would
-  become **yes** (likely still exemption-qualifying, but it must be declared),
-  and you may owe an annual self-classification report to the U.S. BIS. Do the
-  same review for Google Play (it asks indirectly via the US export-law
-  acknowledgement at publish time).
+- **If confidentiality crypto beyond HTTPS is ever added** (such as an encrypted
+  backup), re-evaluate this declaration: it may no longer qualify for the
+  exemption, and you may owe an annual self-classification report to the U.S.
+  BIS. Do the same review for Google Play (it asks indirectly via the US
+  export-law acknowledgement at publish time).
 
 This aligns with our security posture: don't hand-wave a compliance question just
 because the app is local-first.
