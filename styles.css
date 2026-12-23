@@ -262,11 +262,6 @@ section { padding: 84px 0; }
 .box-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .box-grid .card { box-shadow: none; }
 .box-grid h3 { font-size: 1.12rem; }
-.chip {
-  display: inline-block; vertical-align: middle; margin-left: 6px;
-  font-family: var(--font); font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-  background: var(--honey-soft); color: var(--on-honey-soft); padding: 2px 8px; border-radius: 999px;
-}
 
 /* ---------- Principles ---------- */
 .principles-inner { display: grid; gap: 40px; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: start; }
