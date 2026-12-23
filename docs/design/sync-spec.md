@@ -5935,12 +5935,13 @@ manifest carrying any top-level key outside `v`, `deviceId`, `epoch`,
 envelope — a `v` bump, an added key, a removed key — MUST be deployed to the
 server before any client emits it, exactly as a new `shareable` field must be.
 
-The asymmetry is not an inconsistency: the server *interprets* a manifest and
-does not interpret a blob. §7.3 reads `records` to decide which blobs are
+The asymmetry is not an inconsistency: the server checks a blob's shape and
+types but acts on nothing in it, while it *acts on* a manifest. §7.3 reads `records` to decide which blobs are
 reachable, so a tolerant server accepting a manifest whose `records` shape it
 does not understand would find no references in it and would collect live blobs
-once the grace window elapsed. Tolerance costs nothing on a blob the server
-only stores; on a manifest it is silent data loss on the server's own schedule.
+once the grace window elapsed. Tolerating an unknown `v` loses nothing on a
+blob the server only checks and stores; on a manifest it is silent data loss on
+the server's own schedule.
 Clients refuse an unknown manifest `v` too, so a manifest change is a
 coordinated break in both directions either way, and nothing is bought by
 loosening one end of it.
