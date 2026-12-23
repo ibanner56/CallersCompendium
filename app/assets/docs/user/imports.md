@@ -171,7 +171,10 @@ Dances from The Caller's Box and ContraDB come in as contra dances. A figure
 line contra's figures can't read is tried as English figures and then as a
 square call's name, as a line you type is (see
 [Free-text entry](./authoring.md#free-text-entry)): `Robins cross right
-shoulder` becomes the English cross. It is taken only when the whole line
+shoulder` becomes the English cross, and The Caller's Box's `Sweep a
+quarter: With partner, shift clockwise 1/4 around group of four` becomes
+the square call sweep a quarter with the explanation as its note. It is
+taken only when the whole line
 reads as that type's figures and contra has no figure like any of them. A
 line where two things happen at once (`A || B` in a Caller's Box dance, `A
 while B` in a ContraDB one) that is not taken whole has each side tried on
@@ -617,7 +620,8 @@ How the values come in:
   happen at once (`A || B` or `A while B`) that is not taken whole has each
   side tried on its own the same way. In a square dance, a line that is just a
   square call's name, such as `grand square (16 beats)` or `allemande left`,
-  is that square call, as a typed line is; its other lines are tried as
+  is that square call, as a typed line is (and so is the one longer line
+  [Free-text entry](./authoring.md#free-text-entry) names); its other lines are tried as
   contra and then English figures, and stay as written when what they read
   is a figure squares have one of their own for (`partner swing`). Figures in your active [dialect](./dialects.md), as the
   app's own export writes them (such as `follows chain` in Leads/Follows), are
@@ -796,7 +800,8 @@ How the file is read:
   figure line too, so write details without a list marker. Figures are read
   as a [spreadsheet's](#bring-in-your-own-spreadsheet) are, phrase and count included: in a contra
   or English dance much as the app reads typed figures, and in a square dance
-  a line that is just a square call's name as that call, its other lines as
+  a line that is just a square call's name as that call (and the one longer
+  line [Free-text entry](./authoring.md#free-text-entry) names), its other lines as
   contra and then English figures where squares have no call like them. A line it can't read comes in as an
   unrecognized figure with your words, never dropped.
 - **Anything else** goes into the dance's calling notes, as written.
@@ -899,7 +904,8 @@ English dance is the contra box circulate. In a contra dance, a line where
 two things happen at once ("A || B" or "A while B") that is not taken whole
 has each side tried on its own the same way. In a square dance, a line that
 is just a square call's name, such as "(16) Grand square" or "(8) Allemande
-left", comes across as that square call, as a typed line does; the square's
+left", comes across as that square call, as a typed line does (and so does
+the one longer line [Free-text entry](./authoring.md#free-text-entry) names); the square's
 other lines are tried as contra and then English figures, so "(8) California
 twirl" is the contra figure, and stay as written when what they read is a
 figure squares have one of their own for, such as "(8) Swing partner". Anything

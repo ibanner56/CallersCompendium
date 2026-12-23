@@ -4416,8 +4416,8 @@ List<Figure>? _readTcbBorrowedFigures(
         laterClausesShareLineCount: true,
       ),
     ),
-    // No square grammar yet (ADR-007 §9, phase 3): the line is read as a
-    // square call's name, or not at all.
+    // No square grammar yet (ADR-007 §9, phase 3): the line is read by the
+    // square-call name reader, or not at all.
     DanceForm.square => [
       ?readTypedSquareCall(
         text,

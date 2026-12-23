@@ -48,6 +48,14 @@ void main() {
   Figure gap(String text, {int beats = 0}) =>
       customFigure(text, beats: beats, origin: CustomOrigin.importGap);
 
+  // What The Caller's Box writes after `Sweep a quarter:`.
+  const sweepGlosses = [
+    'With partner, shift clockwise 1/4 around group of four',
+    'With partner, shift counterclockwise 1/4 around group of four',
+    'With neighbor, shift clockwise 1/4 around group of four',
+    'With neighbor, shift counterclockwise 1/4 around group of four',
+  ];
+
   group('readSquareCallName', () {
     test("reads a square call's name, and an alias as the alias", () {
       expect(readSquareCallName('grand square')?.move, 'sq_grand_square');
@@ -61,6 +69,157 @@ void main() {
       expect(readSquareCallName('swing; promenade'), isNull);
       // A contra figure's name that is no square call's.
       expect(readSquareCallName('mad robin'), isNull);
+    });
+
+    test("reads the Caller's Box's glossed sweep a quarter as the call, its "
+        'gloss the note', () {
+      // Control: the heading alone is the call, and has no note.
+      expect(readSquareCallName('Sweep a quarter')?.move, 'sq_sweep_a_quarter');
+      expect(readSquareCallName('Sweep a quarter')?.note, isNull);
+      // The four glosses The Caller's Box writes (dances 5957, 6513, 17554
+      // and 6505).
+      for (final gloss in sweepGlosses) {
+        final call = readSquareCallName('Sweep a quarter: $gloss', beats: 2);
+        expect(call?.move, 'sq_sweep_a_quarter', reason: gloss);
+        expect(call?.note, gloss);
+        // Who sweeps is in the note alone: the call states no dancers.
+        expect(call?.params, {'beats': 2}, reason: gloss);
+        expect(
+          square
+              .validateFigure(call!)
+              .where((issue) => issue.severity == ValidationSeverity.error),
+          isEmpty,
+          reason: gloss,
+        );
+      }
+      expect(
+        readSquareCallName('sweep a quarter:${sweepGlosses.first}')?.note,
+        sweepGlosses.first,
+      );
+      // A colon with nothing after it is punctuation at the end of the
+      // name, as before.
+      expect(readSquareCallName('Sweep a quarter:')?.note, isNull);
+    });
+
+    test('reads no other gloss, and that gloss under no other heading', () {
+      final gloss = sweepGlosses.first;
+      for (final line in [
+        // Another amount, a second clause, words after the gloss.
+        'Sweep a quarter: With partner, shift clockwise 1/2 around group of '
+            'four',
+        'Sweep a quarter: $gloss; face in',
+        'Sweep a quarter: $gloss to progress',
+        'Sweep a quarter: $gloss (4)',
+        // Not word for word: a plural, no comma, a full stop after it.
+        'Sweep a quarter: With partners, shift clockwise 1/4 around group '
+            'of four',
+        'Sweep a quarter: With partner shift clockwise 1/4 around group of '
+            'four',
+        'Sweep a quarter: $gloss.',
+        // Punctuation or a space between the name and the gloss's colon,
+        // punctuation before its bracket, and the same with a character
+        // that shows nothing after it.
+        'Sweep a quarter:: $gloss',
+        'Sweep a quarter.: $gloss',
+        'Sweep a quarter : $gloss',
+        'Sweep a quarter. ($gloss)',
+        'Sweep a quarter.\u200b: $gloss',
+        'Sweep a quarter!\u200b ($gloss)',
+        // Another line before or after it.
+        'Ones swing\nSweep a quarter: $gloss',
+        'Sweep a quarter: $gloss\nOnes swing',
+        // A gloss that is not The Caller's Box's.
+        'Sweep a quarter: Partner swing',
+        // Dancers before the heading (dance 17621), which the name reader
+        // reads on no line.
+        '[Top two couples] Sweep a quarter: $gloss',
+        // Another call's name, and a heading English reads as a figure.
+        'Grand square: $gloss',
+        'Trade: Partner California twirl without hands',
+      ]) {
+        expect(readSquareCallName(line), isNull, reason: line);
+      }
+    });
+
+    test('reads that gloss in brackets after the name too, as the text '
+        'export writes the note of one side of a line', () {
+      // Control: another aside after the name is no call's name.
+      expect(readSquareCallName('sweep a quarter (slowly)'), isNull);
+      for (final gloss in sweepGlosses) {
+        final call = readSquareCallName('sweep a quarter ($gloss)', beats: 2);
+        expect(call?.move, 'sq_sweep_a_quarter', reason: gloss);
+        expect(call?.note, gloss);
+        expect(call?.params, {'beats': 2}, reason: gloss);
+      }
+      final gloss = sweepGlosses.first;
+      // With or without the space before the gloss, and with spaces round
+      // the line.
+      for (final line in [
+        'sweep a quarter($gloss)',
+        'Sweep a quarter:$gloss',
+        '  Sweep a quarter: $gloss  ',
+      ]) {
+        final call = readSquareCallName(line, beats: 2);
+        expect(call?.move, 'sq_sweep_a_quarter', reason: line);
+        expect(call?.note, gloss, reason: line);
+      }
+      for (final line in [
+        'sweep a quarter ($gloss) (4)',
+        'sweep a quarter ($gloss); face in',
+        'sweep a quarter ($gloss) to progress',
+        'sweep a quarter: ($gloss)',
+        'sweep a quarter ($gloss',
+        'grand square ($gloss)',
+      ]) {
+        expect(readSquareCallName(line), isNull, reason: line);
+      }
+    });
+
+    test("reads the gloss under the dialect's name for the call, and runs "
+        'of spaces as one', () {
+      final dialect = Dialect(
+        name: 'Custom',
+        moves: const {'sq_sweep_a_quarter': 'quarter sweep'},
+      );
+      final gloss = sweepGlosses.first;
+      // Control: the dialect's name alone is the call, and without the
+      // dialect it names nothing.
+      expect(
+        readSquareCallName('quarter sweep', dialect: dialect)?.move,
+        'sq_sweep_a_quarter',
+      );
+      expect(readSquareCallName('quarter sweep: $gloss'), isNull);
+      for (final line in ['quarter sweep: $gloss', 'quarter sweep ($gloss)']) {
+        final call = readSquareCallName(line, beats: 2, dialect: dialect);
+        expect(call?.move, 'sq_sweep_a_quarter', reason: line);
+        expect(call?.note, gloss, reason: line);
+      }
+      // A dialect's name that ends in punctuation is the call on its own
+      // and takes no gloss: the name before a gloss ends in a letter or a
+      // digit.
+      final bracketed = Dialect(
+        name: 'Custom',
+        moves: const {'sq_sweep_a_quarter': 'sweep (1/4)'},
+      );
+      expect(
+        readSquareCallName('sweep (1/4)', dialect: bracketed)?.move,
+        'sq_sweep_a_quarter',
+      );
+      for (final line in ['sweep (1/4): $gloss', 'sweep (1/4) ($gloss)']) {
+        expect(readSquareCallName(line, dialect: bracketed), isNull);
+      }
+      // An import stores an unread line single-spaced, so runs of spaces
+      // read as one here: Re-check then finds nothing an import did not.
+      for (final line in [
+        'Sweep a  quarter:  With partner,  shift clockwise 1/4 around '
+            'group  of four',
+        'Sweep  a quarter  (With partner, shift  clockwise 1/4 around group '
+            'of four)',
+      ]) {
+        final call = readSquareCallName(line, beats: 2);
+        expect(call?.move, 'sq_sweep_a_quarter', reason: line);
+        expect(call?.note, gloss, reason: line);
+      }
     });
   });
 
@@ -488,6 +647,247 @@ void main() {
         expect(
           moves(imported('contra', cell, counterparts: contraAndEnglish)),
           ['custom', 'custom'],
+        );
+      });
+    });
+
+    group("The Caller's Box's glossed sweep a quarter", () {
+      // `(3) Sweep a quarter: With partner, shift clockwise 1/4 around group
+      // of four` (dance 5957) and its three other glosses: in that corpus
+      // every one follows a star promenade and states the way that star
+      // turned, which is what the call means (it "has no direction of its
+      // own"), so the gloss says nothing the call does not and is kept as
+      // the note.
+      Dance tcbDance(List<String> lines) {
+        final draft = CallersBoxAdapter().parse(
+          RawRecord(
+            source: ProvenanceSource.callersbox,
+            externalId: '1',
+            payload: jsonEncode({
+              'ID': '1',
+              'Name': 'Probe',
+              'Permission': 'full',
+              'phrases': [
+                {'name': 'A1', 'figures': lines},
+              ],
+            }),
+            contentType: 'application/json',
+            permission: 'full',
+          ),
+        );
+        return draft.dance;
+      }
+
+      List<Figure> tcb(List<String> lines) =>
+          (tcbDance(lines).figuresSource as DecodedFigures).figures;
+
+      test('controls', () {
+        expect(
+          withSquares.isShadowed('sq_sweep_a_quarter', DanceForm.contra),
+          isFalse,
+        );
+        // English, asked before squares, reads no line with a colon.
+        expect(
+          readEcdLineFigures(
+            'Sweep a quarter: ${sweepGlosses.first}',
+            beats: 2,
+          ).every((figure) => figure.isCustom),
+          isTrue,
+        );
+      });
+
+      test("a contra dance's line is the square call from the Caller's Box "
+          'import, with its count, the gloss its note', () {
+        final read = tcb([
+          for (final (i, gloss) in sweepGlosses.indexed)
+            '(${i.isEven ? 2 : 4}) Sweep a quarter: $gloss',
+          // No count (not corpus wording).
+          'Sweep a quarter: ${sweepGlosses.first}',
+          // The line that stays as written.
+          '[Top two couples] Sweep a quarter: ${sweepGlosses[2]}',
+        ]);
+        expect(moves(read), [
+          for (final _ in sweepGlosses) 'sq_sweep_a_quarter',
+          'sq_sweep_a_quarter',
+          'custom',
+        ]);
+        expect([for (final f in read.take(4)) f.note], sweepGlosses);
+        expect([for (final f in read.take(4)) f.beats], [2, 4, 2, 4]);
+        expect(read[4].params.containsKey('beats'), isFalse);
+        expect(read[4].note, sweepGlosses.first);
+        expect(
+          read[5].params['text'],
+          '[Top two couples] Sweep a quarter: ${sweepGlosses[2]}',
+        );
+      });
+
+      test("every other path reads the line as the Caller's Box import "
+          'does', () {
+        final line = '(2) Sweep a quarter: ${sweepGlosses.first}';
+        final expected = tcb([line]);
+        expect(moves(expected), ['sq_sweep_a_quarter']);
+        final companion = mapCallersCompanionDance(
+          CcDanceRecord(
+            name: 'Probe',
+            type: 'Contra',
+            body: [
+              CcBodySection(label: 'A1', lines: [line]),
+            ],
+          ),
+        ).dance;
+        expect((companion.figuresSource as DecodedFigures).figures, expected);
+        final sheet = csvRowToDraft(
+          ['Probe', 'contra', 'A1  $line'],
+          CsvImportMapping(
+            separator: ',',
+            hasHeader: true,
+            columns: const [
+              CsvColumnMapping(CsvColumnTarget.title),
+              CsvColumnMapping(CsvColumnTarget.form),
+              CsvColumnMapping(CsvColumnTarget.figures),
+            ],
+          ),
+          raw: const RawRecord(source: ProvenanceSource.manual, payload: ''),
+        ).dance;
+        expect((sheet.figuresSource as DecodedFigures).figures, expected);
+        expect(
+          parseFreeTextFigureEntry(
+            line,
+            taxonomy: contra,
+            danceForm: DanceForm.contra,
+          ),
+          expected,
+        );
+        // A ContraDB row whose words its own reader does not read.
+        final page = ContraDbHtmlAdapter().parse(
+          RawRecord(
+            source: ProvenanceSource.contradb,
+            externalId: '1',
+            payload:
+                '<!DOCTYPE html><html><head><title>x</title></head>'
+                '<body class="dances-show-body">'
+                '<h1 class="dance-show-title">Probe</h1>'
+                '<table class="contra-table-nonfluid">'
+                '<tr><td>A1</td><td class=dance-show-beats>2</td>'
+                '<td><div class="show-figure">Sweep a quarter: '
+                '${sweepGlosses.first}</div></td></tr>'
+                '</table></body></html>',
+            contentType: 'text/html',
+          ),
+        );
+        expect((page.dance.figuresSource as DecodedFigures).figures, expected);
+        // Re-check upgrades a line an earlier import stored as text.
+        final stored = gap('Sweep a quarter: ${sweepGlosses.first}', beats: 2);
+        final rechecked = reparseImportGapFigures([stored], taxonomy: contra);
+        expect(rechecked.upgradedCount, 1);
+        expect(rechecked.figures, expected);
+      });
+
+      test('is borrowed only when squares lend, and is a side of a '
+          'meanwhile too', () {
+        final line = 'Sweep a quarter: ${sweepGlosses.first}';
+        expect(
+          moves(
+            readTcbBorrowedFigures(
+              line,
+              beats: 2,
+              danceForm: DanceForm.contra,
+              counterparts: withSquares,
+            )!,
+          ),
+          ['sq_sweep_a_quarter'],
+        );
+        expect(
+          readTcbBorrowedFigures(
+            line,
+            beats: 2,
+            danceForm: DanceForm.contra,
+            counterparts: contraAndEnglish,
+          ),
+          isNull,
+        );
+        final sided = tcb(['(8) Men zork || $line']);
+        expect(moves(sided), ['meanwhile(custom, sq_sweep_a_quarter)']);
+        expect(sided.single.subFigures.last.note, sweepGlosses.first);
+      });
+
+      test("the text export's words for the call read back as the call, "
+          "as a line and as one side of a line, also under a dialect's "
+          'name for the call', () {
+        final renamed = Dialect(
+          name: 'Custom',
+          moves: const {'sq_sweep_a_quarter': 'quarter sweep'},
+        );
+        for (final dialect in [Dialect.larksRobins, renamed]) {
+          for (final (line, reading) in [
+            (
+              '(2) Sweep a quarter: ${sweepGlosses.first}',
+              'sq_sweep_a_quarter',
+            ),
+            (
+              '(8) Men zork || Sweep a quarter: ${sweepGlosses.first}',
+              'meanwhile(custom, sq_sweep_a_quarter)',
+            ),
+          ]) {
+            final dance = tcbDance([line]);
+            final imported = (dance.figuresSource as DecodedFigures).figures;
+            expect(moves(imported), [reading]);
+            final renderer = FigureRenderer(shippedTaxonomies.anyForm);
+            final exported = danceCardFigureLines(
+              dance,
+              DanceCardContent.build(
+                dance,
+                dialect: dialect,
+                authorNames: const [],
+                formationLabel: 'x',
+                statusLabel: 'x',
+                renderer: renderer,
+              ),
+              renderer: renderer,
+            );
+            final back = csvRowToDraft(
+              ['Probe', 'contra', exported.join('\n')],
+              CsvImportMapping(
+                separator: ',',
+                hasHeader: true,
+                columns: const [
+                  CsvColumnMapping(CsvColumnTarget.title),
+                  CsvColumnMapping(CsvColumnTarget.form),
+                  CsvColumnMapping(CsvColumnTarget.figures),
+                ],
+                vocabulary: CsvValueVocabulary(
+                  dialects: DialectsByForm.all(dialect),
+                ),
+              ),
+              raw: const RawRecord(
+                source: ProvenanceSource.manual,
+                payload: '',
+              ),
+            ).dance;
+            expect(
+              (back.figuresSource as DecodedFigures).figures,
+              imported,
+              reason: '${dialect.name}: ${exported.join(' / ')}',
+            );
+          }
+        }
+      });
+
+      test('an import reads runs of spaces as one, so Re-check finds '
+          'nothing it did not', () {
+        final spaced = tcb([
+          '(2) Sweep a  quarter:  With partner,  shift clockwise 1/4 '
+              'around group of four',
+        ]);
+        expect(moves(spaced), ['sq_sweep_a_quarter']);
+        expect(spaced.single.note, sweepGlosses.first);
+        expect(
+          reparseImportGapFigures(
+            spaced,
+            taxonomy: contra,
+            source: ProvenanceSource.callersbox,
+          ).figures,
+          spaced,
         );
       });
     });

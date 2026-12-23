@@ -426,14 +426,15 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// them is shadowed in the dance (ADR-010 §4.4, [readBorrowedFigures]):
 /// `siding` in a contra dance is ECD's siding, and `California twirl` in a
 /// square dance is contra's. No square grammar reads a line yet (ADR-007 §9,
-/// phase 3), so squares lend a line only when it is a square call's name
-/// ([readSquareCallName], ADR-010 §9): `grand square` in a contra dance is
-/// the square call. A line not borrowed whole has each unread side of a
+/// phase 3), so squares lend a line only when [readSquareCallName] reads it
+/// (ADR-010 §9): a square call's name (`grand square` in a contra dance is
+/// the square call), or the one glossed line that reader reads. A line not borrowed whole has each unread side of a
 /// meanwhile read again on its own ([withBorrowedSides]). A line the dance's
 /// own reading reads is never read again.
 ///
 /// A square dance's own reading is a square call's name, with or without a
-/// count (`allemande left (8)`), read after the user's shorthands are
+/// count (`allemande left (8)`), or the one glossed line
+/// [readSquareCallName] reads, read after the user's shorthands are
 /// matched (ADR-010 §9). Contra's grammar runs in it only for what fits a
 /// square dance ([figureFitsForm]): contra's stand still, the placeholder
 /// every form holds, and a line's split into the sides of a meanwhile it
@@ -489,8 +490,8 @@ List<Figure> parseFreeTextFigureEntry(
         timing: timing,
         startBeat: startBeat,
       ),
-      // No square grammar yet (ADR-007 §9, phase 3): the line is read as a
-      // square call's name, or not at all (ADR-010 §9).
+      // No square grammar yet (ADR-007 §9, phase 3): the line is read by
+      // the square-call name reader, or not at all (ADR-010 §9).
       DanceForm.square => [
         ?readTypedSquareCall(
           line,
@@ -1115,8 +1116,9 @@ List<Figure> _parseSplit(
   // (`ravens mad robin`) is read by the retries' meaning of it, as it is above.
   // A square dance's line is read with contra's names here, as by the grammar
   // above, and kept custom unless it reads as figures that fit a square dance
-  // ([_ownFormOnly]: stand still): a line that is just a square call's name
-  // was read before the grammar ([readSquareCallName], ADR-010 §9), and a
+  // ([_ownFormOnly]: stand still): a line [readSquareCallName] reads (a
+  // square call's name, or the one glossed line) was read before the
+  // grammar (ADR-010 §9), and a
   // contra figure reaches a square dance only through the contra lender,
   // as a borrowed figure ([parseFreeTextFigureEntry]), until squares have a
   // parser of their own (ADR-007 §9, phase 3).
