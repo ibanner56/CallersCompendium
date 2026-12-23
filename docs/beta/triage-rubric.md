@@ -88,11 +88,13 @@ All but the last three mirror the parts of the app testers use:
 - `area: docs` — documentation and help content.
 - `area: sync` — Device Sync (pairing, merge, sync settings) and the Athenaeum
   sync server.
-- `area: export` — exporting and sharing: PDF, CSV, JSON, and share files.
+- `area: export` — exporting and sharing: PDF, CSV, JSON, and share files. Backups
+  are `area: settings`.
 - `area: l10n` — translations and locale-specific text.
-- `area: core` — the shared dance model and logic in `compendium_core`, beneath any
-  one screen.
-- `area: tests` — automated tests, test harnesses, and guards.
+- `area: core` — shared model, storage and logic in `compendium_core` that no other
+  area covers.
+- `area: tests` — automated tests and test harnesses. Repository checks are
+  `area: ci`.
 - `area: ci` — CI workflows, repository checks, and developer tooling.
 
 Multiple areas are fine — a search-in-Perform-mode problem might get both
