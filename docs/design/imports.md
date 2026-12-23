@@ -837,9 +837,18 @@ declines the collapse.
   sides); a line whose contra reading holds anything else goes to the
   lenders, so `California twirl` is contra's, borrowed, and `Swing partner`,
   which contra reads as a swing squares have a call for, stays custom (it
-  was contra's swing before the flip). The line cache keeps each form's
-  contra or English reading, never the borrowed choice, a square dance's
-  filtered reading, or a square call.
+  was contra's swing before the flip). A contra dance's line not borrowed
+  whole has each unread side of a meanwhile read the same way on its own:
+  `(4) Men allemande left 1/2 || Women turn single right` is contra's
+  allemande beside ECD's turn single (ADR-010 §4.4, `withBorrowedSides`).
+  A side's English is read as every import reads it
+  (`readEcdLineFigures`), not as this import reads an English line: the
+  side `Women set (4); turn single right (4)` is read as two figures and
+  stays text, where this import's own reading of a line would make it one
+  sequence with one `4` for its note. A square dance's sides stay text (ADR-010 §9, "Per-side
+  borrowing in every import"). The line cache keeps each form's
+  contra or English reading of a whole line, never the borrowed choice, a
+  borrowed side, a square dance's filtered reading, or a square call.
   Sets → Programs; user fields → typed custom fields (below).
 - **Formation (#1972).** A `.USR` states the formation in separate `Dance`
   columns, and they are read together rather than taking the first non-empty
@@ -1261,7 +1270,13 @@ declines the collapse.
   the dance (a ContraDB dance is a contra dance), and then as a square
   call's name, and kept only under ADR-010 §4.4's rule
   (`readContraDbBorrowedFigures`; squares lend since ADR-010 §9, "the
-  flip").
+  flip"). A row not borrowed whole that reads as a meanwhile (`A while B`)
+  has each side its own reading left unread read the same way
+  (`withBorrowedSides`); the row's count and progression mark stay on the
+  meanwhile. ContraDB's reader is the dance's own grammar here, for a side
+  as for a row: words it does not read go to the lenders, though contra's
+  typed grammar, which Re-check reads a stored side with, has a figure for
+  them (`Ones lead up (past threes)` is ECD's lead).
   Formation text is normalized before classification; recognized formation text
   is stored as shape only unless the page's optional
   `div.dance-show-preamble` supplies normalized `Formation.detail`, or the name
@@ -2858,8 +2873,16 @@ whole). A line that reads
 with a custom is read again with `CsvValueVocabulary.dialects`' role words for
 the row's form (`canonicalizeText`; the app passes the caller's active
 dialects, the ones its export words figures in), taken only when that reads in
-full; the export's join check (`_readsBackJoined`) reads its line the same
-way: an English dance's with `readEcdLineFigures`, the English reader the
+full. A line whose only unread parts are sides of a meanwhile (`A || B`, `A
+while B`) has no custom at its top level, so the row's own grammar does not
+read those sides again with the role words: in a contra row such a side is
+the lenders' to read, as written and then with those role words, or stays
+text (ADR-010 §9, "Per-side borrowing in every import"). `Leads trade || Follows zork` in a
+contra row of a Leads/Follows sheet has ECD's change places, where `Leads
+trade` on a line of its own is contra's pass by there. The export's
+join check (`_readsBackJoined`) reads its joined line as the row's own
+grammar reads a line, as written and then with those role words, and asks
+no lender: an English dance's with `readEcdLineFigures`, the English reader the
 import uses, with the dance's ring size and meter, and any other's with the
 fan-out. A free-form dance's lines carry no label, so a joined line that would
 be its only line, a one-line cell the import splits at its `;`s, stays one line
@@ -3758,13 +3781,22 @@ has to be judged in its own context.
   form, the re-read, the spreadsheet import (and the text or Markdown file
   import, which reads through it), the Dance Organiser import, and the
   Caller's Box, ContraDB and Caller's Companion importers do this. A line
-  not borrowed whole has each unread side of a meanwhile read the same way
-  in a contra dance by free-text entry, the Dance Organiser import, the
-  Caller's Box import and Re-check (ADR-010 §4.4, `withBorrowedSides`), and
-  in a square dance, as a square call's name and then by its lenders, by
-  free-text entry, the Dance Organiser import and Re-check (ADR-010 §9), but
-  not yet by the other imports, nor in an English dance, whose grammar
-  reads a meanwhile only when every side reads. Each
+  not borrowed whole that the path's own reading splits into a meanwhile
+  has each unread side read the same way (`withBorrowedSides`): in a
+  contra dance by its lenders, in every one of them and in Re-check
+  (ADR-010 §4.4); in a square dance as a square call's name and then by
+  its lenders, in free-text entry, the Dance Organiser import and Re-check
+  (ADR-010 §9). The Caller's Companion and spreadsheet imports leave a
+  square dance's sides as text: contra's grammar is a square dance's first
+  lender, and the reader of it they have drops an aside it does not read
+  (ADR-010 §9, "Per-side borrowing in every import"). Which lines a path
+  splits is its own reading's:
+  the ContraDB reading splits a row at `while` alone, and the Caller's Box
+  import a line at `||` alone (an `A while B` line its reading does not
+  cover, `Neighbor do-si-do while ones arch`, stays one custom figure,
+  which Re-check may then split). An English dance's line does not
+  borrow per side: its grammar reads a meanwhile only when every side
+  reads. Each
   importer reads again a line its own reading, after its source's scrubbing
   and dialect, leaves unrecognized: the Caller's Box and ContraDB, whose
   dances are all contra dances, with the ECD grammar as an import reads an

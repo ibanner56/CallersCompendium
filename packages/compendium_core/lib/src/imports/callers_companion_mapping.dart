@@ -312,10 +312,12 @@ const String ccUntitledDanceTitle = "Untitled Caller's Companion dance";
 /// [readSquareDanceLine], and of contra's reading only what fits a square
 /// dance, [squareDanceOwnFigures]), and what a line the dance's own reading
 /// leaves unread then gives ([readUnreadLine]: figures borrowed from another
-/// form) depend on the dance's form, which a contra and a square dance's
-/// lines do not key, so they are worked out again for each dance from the
-/// cached contra reading: a contra dance's borrowed reading of a line never
-/// reaches a square dance's, nor the reverse.
+/// form, the whole line or, in a contra dance, an unread side of a
+/// meanwhile, [withBorrowedSides]) depend on the dance's form, which a
+/// contra and a square dance's lines do not key, so they are worked out
+/// again for each dance from the cached contra reading: a contra dance's
+/// borrowed reading of a line or of a side never reaches a square dance's,
+/// nor a square dance's borrowed reading a contra dance's.
 ///
 /// Bounded, because the input is untrusted: a file can hold far more distinct
 /// lines than any real library. Past [maxEntries] new lines are simply parsed
@@ -385,14 +387,16 @@ class CcFigureLineCache {
 /// whose Type is English (the parse-never-fails invariant), or, where that
 /// reading leaves a line unrecognized, as every text import reads such a
 /// line ([readUnreadLine]): as figures borrowed from another form (ADR-010
-/// §4.4). A square dance's own reading is a square call's name, as every
-/// text import reads one ([readSquareDanceLine], ADR-010 §9), and of
-/// contra's grammar only what fits a square dance
-/// ([squareDanceOwnFigures]); any other line goes to its lenders, contra
-/// then English, and comes in as their figures only where squares have no
-/// counterpart for them (`California twirl` is contra's, `swing partner`
-/// stays text, squares having a swing of their own). This is the
-/// single unit both the text adapter and the `.USR` reader call.
+/// §4.4), the whole line or, failing that in a contra dance, each unread
+/// side of a meanwhile ([withBorrowedSides]). A square dance's own reading
+/// is a square call's name, as every text import reads one
+/// ([readSquareDanceLine], ADR-010 §9), and of contra's grammar only what
+/// fits a square dance ([squareDanceOwnFigures]); any other line goes to
+/// its lenders, contra then English, and comes in as their figures only
+/// where squares have no counterpart for them (`California twirl` is
+/// contra's, `swing partner` stays text, squares having a swing of their
+/// own). This is the single unit both the text adapter and the `.USR`
+/// reader call.
 ///
 /// [counterparts] is the shipped counterparts ([shippedCounterparts]) unless
 /// a test gives others: which forms lend to the dance, in what order, and
@@ -746,6 +750,33 @@ CcDanceMapping mapCallersCompanionDance(
     ];
   }
 
+  // [text], one unread side of a contra dance's meanwhile, read on its own
+  // by the dance's lenders as a line its own reading leaves unread is
+  // ([readUnreadLine]), each given the side's words and [beats] (none: the
+  // meanwhile holds the line's count) where a line's count is read off its
+  // `(8)` prefix. The English reading is the one every import reads a side
+  // with ([readEcdLineFigures]), not this import's reading of a line
+  // ([_ecdLineFigures]), which would make one sequence, with one `4` for
+  // its note, of the side `Women set (4); turn single right (4)`:
+  // [readEcdLineFigures] reads those words as two figures, which is no
+  // side, and it stays text here as in the other imports. It has no ring of
+  // dancers and no meter, as a contra dance gives it neither. Never cached:
+  // a side is not a line ([CcFigureLineCache]).
+  List<Figure>? readSide(String text, int beats) => readUnreadLine(
+    form,
+    line: text,
+    counterparts: counterparts,
+    (grammar) => switch (grammar.form) {
+      DanceForm.ecd => readEcdLineFigures(text, beats: beats),
+      // No square grammar yet (ADR-007 §9, phase 3).
+      DanceForm.square => [
+        ?readTypedSquareCall(text, beats: beats, registry: squareRegistry),
+      ],
+      // Contra lends a contra dance nothing.
+      DanceForm.contra => const [],
+    },
+  );
+
   for (final section in record.body) {
     final firstFigure = figures.length;
     for (final rawLine in section.lines) {
@@ -797,7 +828,11 @@ CcDanceMapping mapCallersCompanionDance(
       // kept as that form's figures when the whole line reads and none is
       // shadowed in the dance (ADR-010 §4.4): a contra dance's `(8) Siding`
       // is ECD's siding. A contra dance gives an English reading no ring of
-      // dancers to count a circle's places by.
+      // dancers to count a circle's places by. A contra dance's line that
+      // is not borrowed whole has each unread side of a meanwhile (`A || B`,
+      // `A while B`) read the same way on its own ([withBorrowedSides]). A
+      // square dance's sides stay as they were read: its first lender is
+      // contra's grammar, whose line reader drops an aside it does not read.
       figures.addAll(
         leavesLineUnread(own)
             ? readUnreadLine(
@@ -806,7 +841,9 @@ CcDanceMapping mapCallersCompanionDance(
                     counterparts: counterparts,
                     readAs,
                   ) ??
-                  own
+                  (form == DanceForm.contra
+                      ? withBorrowedSides(own, readSide)
+                      : own)
             : own,
       );
     }

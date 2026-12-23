@@ -280,12 +280,13 @@ FigureReparseOutcome _reparseImportGapFigures(
             startBeat: childStart,
           );
     final replacement = result?.figure;
-    // A side of a meanwhile or a part of a modifier is read on import one
-    // figure at a time, never as a sequence, so a grand right and left or
-    // weave the ring there stays custom (dance 1834, `Square through 4 (…) ||
-    // Grand right and left (…)`). Re-check keeps it so too, rather than give
-    // it a sequence of the side's 0 beats that no even split checked. Other
-    // sequences (an ECD line's bars) are not affected.
+    // A side of a meanwhile or a part of a modifier is not read on import
+    // as a sequence of passes: a grand right and left or weave the ring
+    // there stays custom (dance 1834, `Square through 4 (…) || Grand right
+    // and left (…)`). Re-check keeps it so too, rather than give it a
+    // sequence of the side's 0 beats that no even split checked. Other
+    // sequences (an ECD line's bars, a side a lender reads as `set and turn
+    // single`) are not affected.
     final declined =
         replacement == null ||
         (replacement.isContainer &&
