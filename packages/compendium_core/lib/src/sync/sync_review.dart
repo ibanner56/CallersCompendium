@@ -90,11 +90,20 @@ const String syncConflictChoiceCopyReason =
 const String syncConflictDecidedAgainstReason =
     'a version of a whole-collection setting the user chose against';
 
+/// The two queued versions a combination was made from, by wire hash: this
+/// device's, null when it had none, and the other one.
+typedef SyncCombinedVersions = ({String? localHash, String candidateHash});
+
 /// One user choice in a conflict review: keep [keepCandidateHash]'s version
 /// of the record, or this device's own when it is null — or, when
 /// [combineTakingOther] is set, combine both versions of a whole-collection
 /// setting, taking the other device's version of each entry named in it and
 /// this device's for every other entry both have.
+///
+/// A combination also names the versions the user saw, in [combineOf]. It is
+/// refused unless they are still the ones queued: a newer version could clash
+/// in an entry the user was never asked about, or hold another text for one
+/// they were.
 ///
 /// [dropSnippetVersions] says that the user was told the combination cannot
 /// keep every retained version of a walkthrough snippet
@@ -106,6 +115,7 @@ class SyncConflictDecision {
     required this.recordId,
     this.keepCandidateHash,
     this.combineTakingOther,
+    this.combineOf,
     this.dropSnippetVersions = false,
   });
 
@@ -113,6 +123,7 @@ class SyncConflictDecision {
   final String recordId;
   final String? keepCandidateHash;
   final Set<String>? combineTakingOther;
+  final SyncCombinedVersions? combineOf;
   final bool dropSnippetVersions;
 }
 
@@ -159,7 +170,9 @@ class SyncConflictResolution {
 /// A new choice for a reconsidered record: keep the offered version whose
 /// wire hash is [keepVersionHash], this device's earlier version when it is
 /// null, or combine as in [SyncConflictDecision.combineTakingOther] and
-/// [SyncConflictDecision.dropSnippetVersions].
+/// [SyncConflictDecision.dropSnippetVersions]. It needs no
+/// [SyncConflictDecision.combineOf]: [reconsideration] holds the versions
+/// themselves, so they cannot change.
 class SyncConflictRechoice {
   const SyncConflictRechoice({
     required this.reconsideration,
@@ -210,6 +223,10 @@ enum SyncReviewFailureCode {
   /// the decision did not accept that
   /// ([SyncConflictDecision.dropSnippetVersions]).
   combineDropsSnippetVersions,
+
+  /// Nothing had changed, but this device could not store a version the
+  /// decision keeps: usually it refers to a record this device does not have.
+  notApplied,
 
   /// The decision could not be stamped later than every version on offer
   /// without leaving this device's clock window (§6.9), so applying it would

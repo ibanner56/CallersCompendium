@@ -2087,6 +2087,16 @@ final class CompendiumSyncStorage
       if (recordRows.any((row) => row.localHash != current?.wireHash)) {
         throw const SyncReviewException(SyncReviewFailureCode.candidateChanged);
       }
+      // Another number of versions is refused below, as not combinable.
+      if (decision.combineTakingOther != null && recordRows.length == 1) {
+        final row = recordRows.single;
+        if (decision.combineOf !=
+            (localHash: row.localHash, candidateHash: row.candidateHash)) {
+          throw const SyncReviewException(
+            SyncReviewFailureCode.candidateChanged,
+          );
+        }
+      }
       final offered = <SyncRecordBlob>[];
       for (final row in recordRows) {
         final SyncRecordBlob blob;
@@ -2299,7 +2309,16 @@ final class CompendiumSyncStorage
       now: () => clockNow,
     ).apply(candidates: writes, storage: this, expectedWireHashes: expected);
     if (result.applied.toSet().length != writes.length) {
-      throw const SyncReviewException(SyncReviewFailureCode.candidateChanged);
+      // The hashes above were read in this transaction, so nothing should have
+      // changed since; checked so that a future caller cannot get it wrong.
+      final changed = result.reports.any(
+        (report) => report.code == SyncReportCode.concurrentLocalChange,
+      );
+      throw SyncReviewException(
+        changed
+            ? SyncReviewFailureCode.candidateChanged
+            : SyncReviewFailureCode.notApplied,
+      );
     }
     // What each choice wrote, as this device now publishes it: the hash a
     // later reconsideration checks to know nothing newer has arrived.

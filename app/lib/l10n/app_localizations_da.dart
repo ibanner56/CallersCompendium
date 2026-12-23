@@ -1330,8 +1330,12 @@ class AppLocalizationsDa extends AppLocalizations {
       'Tilsammen ville det være mere, end appen kan beholde, så intet blev ændret.';
 
   @override
-  String get syncConflictCombineSnippetsChanged =>
-      'Dine uddrag blev ændret, mens du valgte, så intet er gemt. Læs advarslen, og vælg igen.';
+  String get syncConflictVersionsChanged =>
+      'Nogle af disse versioner er blevet ændret, så intet er gemt. Se dine valg igennem, og gem igen. Hvis det ikke virker, så synkroniser først.';
+
+  @override
+  String get syncConflictNotApplied =>
+      'Denne enhed kunne ikke gemme en af de versioner, du valgte, så intet er gemt. Den henviser måske til noget, som denne enhed ikke har.';
 
   @override
   String get syncConflictSaved => 'Dine valg er gemt.';
