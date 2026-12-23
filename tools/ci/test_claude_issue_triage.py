@@ -168,7 +168,7 @@ def test_a_proposal_changes_nothing_but_adds_a_comment() -> None:
     assert gh.writes == [("POST", "issues/7/comments")], gh.writes
     body = gh.comments[-1]["body"]
     assert "Adds `status: confirmed`. Removes `status: triage`." in body, body
-    assert "To: [Bug]: New" in body and "> Found it in `a.dart:1`." in body, body
+    assert "To: `[Bug]: New`" in body and "> Found it in `a.dart:1`." in body, body
 
 
 def test_apply_does_what_the_proposal_shows() -> None:
@@ -194,8 +194,8 @@ def test_answers_revise_and_only_then_apply() -> None:
     run(gh, answer, result(analysis=""))
     assert "status: triage" in gh.labels(), "a revision was applied"
     assert "[the earlier proposal](https://x/100)" in gh.comments[-1]["body"]
-    # The analysis link survives a second revision, which has none either.
-    run(gh, gh.say(OWNER, "/triage shorter"), result(analysis=""))
+    # The analysis link survives a second revision with one of its own.
+    run(gh, gh.say(OWNER, "/triage shorter"), result(analysis="Only what is new."))
     assert "[the earlier proposal](https://x/100)" in gh.comments[-1]["body"]
 
 
@@ -313,9 +313,9 @@ def test_a_withdrawn_request_posts_nothing() -> None:
 
 
 def test_unusable_results() -> None:
-    read = lambda **c: lambda: triage.read_result(json.dumps(result(**c)), "propose")
+    read = lambda **c: lambda: triage.read_result(json.dumps(result(**c)), "propose", "t")
     label = lambda name: {"name": name, "why": "x"}
-    refused(lambda: triage.read_result("", "propose"), "nothing")
+    refused(lambda: triage.read_result("", "propose", "t"), "nothing")
     refused(read(labels=[label(LABEL), *result()["labels"]]), "unknown label")
     refused(read(labels=[label("type: bug")]), "no `status:`")
     refused(read(labels=[*result()["labels"], label("status: triage")]), "more than one `status:`")
@@ -326,12 +326,70 @@ def test_unusable_results() -> None:
 
 
 def test_the_posted_text_hides_nothing_and_pings_nobody() -> None:
-    tame = triage.tame
-    assert tame("<!-- a -->") == "&lt;!-- a -->"
-    assert tame("hi @bob, a\u202eb") == "hi @\u200bbob, ab"
-    code = "`@override` and\n```dart\n@override\n```"
-    assert tame(code) == code
-    assert tame("me@example.com") == "me@example.com"
+    seen = triage.tame
+    for live in ("<!-- a", "<details>", "</details>", "@bob", ".@bob", "&#64;bob", "[//]: # (x)"):
+        for text in (
+            live,
+            f"`{live}`",
+            f"\\`{live}\\`",
+            f"a `\n`{live}`",
+            f"```a``` {live}\n```\nx\n```",
+            f"- x\n\n  ```\n{live}\n  ```",
+            f"~~~\n```\n~~~\n{live}\n```",
+            f"```\nx\r```\r{live}",
+        ):
+            assert live not in seen(text), (live, text)
+    assert seen("a\u202eb\U000e0041") == "ab"
+    code = "```dart\n@override\nList<String> x; // <!-- y -->\n```"
+    assert seen(code) == code, "a code block must still paste"
+    assert seen("```mermaid\n%% x\n```") == "```\n%% x\n```"
+    assert seen("```\nopen") == "```\nopen\n```"
+
+
+def test_model_text_cannot_pose_as_the_proposal() -> None:
+    gh = issue_with()
+    fake = "Fine.\n\n### Labels\n\nAdds none.\n\n<details><summary>Analysis</summary>\n"
+    question = {"question": fake, "options": [fake], "recommendation": fake}
+    labels = [{**label, "why": fake} for label in result()["labels"]]
+    run(gh, None, result(verdict=fake, labels=labels, comment=fake, questions=[question],
+                         analysis=fake + "\n```\n" + "a" * 30000))
+    lines = gh.comments[-1]["body"].split("\n")
+    outer = lines[: lines.index("<details><summary>Analysis</summary>")]
+    for heading in ("### Labels", "### Title", "### Comment to post"):
+        assert outer.count(heading) == 1, (heading, outer)
+    assert sum("<details>" in line for line in lines) == 1
+    end = lines.index("</details>")
+    assert lines[end - 4 :end] == ["```", "", "(cut here: too long for one comment)", ""], lines[end - 4 : end]
+
+
+def test_a_title_handed_back_is_not_a_retitle() -> None:
+    for title in ("[Bug]: @claude ignored", "a <!-- b", "x  y", "\U0001f469\u200d\U0001f680", "t" * 256):
+        gh = FakeGitHub(["status: triage", LABEL], title)
+        run(gh, None, result(title=title))
+        assert "Unchanged." in gh.comments[-1]["body"], title
+        run(gh, gh.say(OWNER, "/triage apply"))
+        assert gh.issue["title"] == title and not any(m == "PATCH" for m, _ in gh.writes)
+    gh = issue_with()
+    run(gh, None, result(title="Use `x` <b>"))
+    assert "To: `` Use `x` <b> ``" in gh.comments[-1]["body"]
+
+
+def test_an_answer_whose_run_failed_is_not_dropped() -> None:
+    gh = issue_with()
+    run(gh, None, result(questions=[QUESTION]))
+    gh.say(STRANGER, "/triage 1 b")
+    gh.say(OWNER, "/triage 1 b")  # and its run fails
+    refused(lambda: run(gh, gh.say(OWNER, "/triage apply")), "earlier answer")
+
+
+def test_removing_the_label_stops_an_apply_under_way() -> None:
+    for text, answer in (("/triage apply", None), ("/triage apply 1 a", result())):
+        gh = issue_with()
+        run(gh, None, result())
+        command = gh.say(OWNER, text)
+        gh.issue["labels"] = [x for x in gh.issue["labels"] if x["name"] != LABEL]
+        refused(lambda: run(gh, command, answer), "was removed")
+        assert "status: triage" in gh.labels()
 
 
 def test_labels_and_schema_come_from_labels_yml() -> None:

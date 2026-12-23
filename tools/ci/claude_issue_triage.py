@@ -53,7 +53,7 @@ SINGLE_GROUPS = ("severity: ", "status: ", "priority: ")
 
 # GitHub caps a comment at 65536 characters, and a proposal holds the comment
 # twice: once to read and once, base64-encoded, to apply.
-LIMITS = {"title": 200, "verdict": 3000, "comment": 9000, "analysis": 22000}
+LIMITS = {"title": 256, "verdict": 3000, "comment": 9000, "analysis": 22000}
 MAX_BODY = 65000
 MAX_REFERENCED = 20
 
@@ -251,6 +251,32 @@ def names(issue: dict[str, Any]) -> list[str]:
     return [label["name"] for label in issue["labels"]]
 
 
+def answers_between(
+    gh: GitHub, comments: list[dict[str, Any]], after: int, upto: int
+) -> list[dict[str, Any]]:
+    """The ``/triage`` answers with an ID over [after], up to [upto], by people
+    with write access."""
+    writers: dict[str, bool] = {}
+    found = []
+    for item in comments:
+        parsed = parse_command(item["body"] or "")
+        if not (after < item["id"] <= upto) or not parsed or not parsed[1]:
+            continue
+        login = item["user"]["login"]
+        if login not in writers:
+            writers[login] = gh.can_write(login)
+        if writers[login]:
+            before = [p["id"] for p in comments if is_proposal(p) and p["id"] < item["id"]]
+            found.append(
+                {
+                    "id": item["id"],
+                    "text": parsed[1],
+                    "answers_proposal": before[-1] if before else None,
+                }
+            )
+    return found
+
+
 def plan(
     gh: GitHub, comments: list[dict[str, Any]], comment_id: int | None
 ) -> dict[str, Any]:
@@ -279,29 +305,11 @@ def plan(
     # GitHub keeps one waiting run per issue, so a newer command drops an older
     # one's run.
     seen = unseal(latest["body"])["through"] if latest else trigger - 1
-    writers: dict[str, bool] = {}
-    found = []
-    for item in comments:
-        parsed = parse_command(item["body"] or "")
-        if not (seen < item["id"] <= trigger) or not parsed or not parsed[1]:
-            continue
-        login = item["user"]["login"]
-        if login not in writers:
-            writers[login] = gh.can_write(login)
-        if writers[login]:
-            before = [p["id"] for p in proposals if p["id"] < item["id"]]
-            found.append(
-                {
-                    "id": item["id"],
-                    "text": parsed[1],
-                    "answers_proposal": before[-1] if before else None,
-                }
-            )
     return {
         "mode": "revise" if latest else "propose",
         # Never apply over a proposal the command's author had not seen.
         "apply_after": apply and latest is not None and latest["id"] < trigger,
-        "answers": found,
+        "answers": answers_between(gh, comments, seen, trigger),
         "through": trigger,
     }
 
@@ -429,31 +437,79 @@ def prepare(gh: GitHub, number: int, comment_id: int | None, actor: str) -> None
 # --- publish -----------------------------------------------------------------
 
 
+# Invisible characters that could carry text past the reader: zero-width space,
+# direction overrides, and the "tag" block. Joiners stay, for emoji and scripts.
+_INVISIBLE = re.compile("[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\U000e0000-\U000e007f]")
+_FENCE = re.compile(r"(`{3,}|~{3,})([^`]*)$")
+# GitHub draws these instead of showing their source.
+_DRAWN = re.compile(r"\s*(mermaid|math|geojson|topojson|stl)\b", re.I)
+
+
+def _inert(line: str) -> str:
+    """[line] with no tag, comment, entity, mention or link definition in it.
+
+    Each is broken up with a zero-width space, which reads the same and needs no
+    guess about where GitHub sees inline code: a wrong guess is a way through.
+    """
+    line = re.sub(r"<(?=[A-Za-z/!?])", "<\u200b", line)
+    line = re.sub(r"&(?=#)", "&\u200b", line)
+    line = re.sub(r"@(?=[A-Za-z0-9])", "@\u200b", line)
+    return line.replace("]:", "]\u200b:")
+
+
 def tame(text: str) -> str:
-    """[text] with nothing hidden from the reader and nobody pinged."""
-    text = text.replace("\r\n", "\n").replace("<!--", "&lt;!--")
-    text = re.sub(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]", "", text)
-    # Code is left alone: GitHub pings nobody from it, and `@override` must
-    # still paste.
-    parts = re.split(r"(^```.*?^```[^\n]*$|`[^`\n]+`)", text, flags=re.M | re.S)
-    for i in range(0, len(parts), 2):
-        parts[i] = re.sub(r"(?<![\w.])@(?=[A-Za-z0-9])", "@\u200b", parts[i])
-    return "".join(parts).strip()
+    """[text] with nothing hidden from the reader and nobody pinged.
+
+    Only a fence at the start of a line is left as written. An indented one can
+    belong to a list item, which a later line may end before the fence closes.
+    """
+    lines, fence = [], ""
+    text = _INVISIBLE.sub("", text.replace("\r\n", "\n").replace("\r", "\n")).strip()
+    for line in text.split("\n"):
+        if fence:
+            if re.fullmatch(rf" {{0,3}}{re.escape(fence[0])}{{{len(fence)},}}[ \t]*", line):
+                fence = ""
+            lines.append(line)
+        elif opening := _FENCE.match(line):
+            fence = opening[1]
+            lines.append(fence if _DRAWN.match(opening[2]) else line)
+        else:
+            lines.append(_inert(line))
+    return "\n".join(lines + ([fence] if fence else []))
 
 
-def read_result(raw: str, mode: str) -> dict[str, Any]:
+def one_line(text: str) -> str:
+    """[text] tamed, with no line break: no heading, list or fence of its own."""
+    return _inert(" ".join(_INVISIBLE.sub("", text).split()))
+
+
+def code_span(text: str) -> str:
+    ticks = "`" * (max((len(r) for r in re.findall("`+", text)), default=0) + 1)
+    return f"{ticks} {text} {ticks}" if "`" in text else f"`{text}`"
+
+
+def read_result(raw: str, mode: str, title: str) -> dict[str, Any]:
     if not raw.strip():
         raise Refused("the session returned nothing")
     if _TOKEN.search(raw):
         raise Refused("the session's output holds something shaped like a credential")
     result = json.loads(raw)
-    result["labels"] = [{**l, "why": tame(l["why"])} for l in result["labels"]]
-    for key in ("title", "verdict", "comment", "analysis"):
-        result[key] = tame(result[key])
-    result["title"] = " ".join(result["title"].split())
+    result["labels"] = [{**l, "why": one_line(l["why"])} for l in result["labels"]]
+    result["verdict"] = one_line(result["verdict"])
+    result["comment"] = tame(result["comment"])
+    # Cut before taming, which closes a fence the cut left open.
+    if len(result["analysis"]) > LIMITS["analysis"]:
+        result["analysis"] = result["analysis"][: LIMITS["analysis"]]
+        result["cut"] = True
+    result["analysis"] = tame(result["analysis"])
+    # A title handed back as it was stays as it was, whatever is in it.
+    if result["title"].strip() != title.strip():
+        result["title"] = " ".join(_INVISIBLE.sub("", result["title"]).split())
+    else:
+        result["title"] = title
     for q in result["questions"]:
-        q["question"], q["recommendation"] = tame(q["question"]), tame(q["recommendation"])
-        q["options"] = [tame(o) for o in q["options"]]
+        q["question"], q["recommendation"] = one_line(q["question"]), one_line(q["recommendation"])
+        q["options"] = [one_line(o) for o in q["options"]]
 
     chosen = list(dict.fromkeys(l["name"] for l in result["labels"]))
     if result["questions"]:
@@ -506,7 +562,7 @@ def render(result: dict[str, Any], payload: dict[str, Any], held: bool) -> str:
     out = ["## Proposed triage", "", "Nothing on this issue has changed yet.", ""]
     if held:
         out += ["Not applied as asked, because a question below is still open.", ""]
-    out += [result["verdict"], ""]
+    out += [f"**Verdict:** {result['verdict']}", ""]
     if result["questions"]:
         out += ["### Questions for the maintainer", ""]
         for i, q in enumerate(result["questions"], 1):
@@ -520,15 +576,16 @@ def render(result: dict[str, Any], payload: dict[str, Any], held: bool) -> str:
     if payload["title"] == payload["title_from"]:
         out += ["Unchanged.", ""]
     else:
-        out += [f"From: {tame(payload['title_from'])}", "", f"To: {payload['title']}", ""]
+        old, new = code_span(payload["title_from"]), code_span(payload["title"])
+        out += [f"From: {old}", "", f"To: {new}", ""]
     out += ["### Comment to post", "", _quote(payload["comment"]), ""]
     if result["analysis"]:
-        analysis = result["analysis"]
-        if len(analysis) > LIMITS["analysis"]:
-            analysis = analysis[: LIMITS["analysis"]] + "\n\n(cut here: too long for one comment)"
-        out += ["<details><summary>Analysis</summary>", "", analysis, "", "</details>", ""]
-    elif payload["analysis_url"]:
-        out += [f"The analysis is in [the earlier proposal]({payload['analysis_url']}).", ""]
+        out += ["<details><summary>Analysis</summary>", "", result["analysis"], ""]
+        if result.get("cut"):
+            out += ["(cut here: too long for one comment)", ""]
+        out += ["</details>", ""]
+    if payload["analysis_url"]:
+        out += [f"The full analysis is in [the earlier proposal]({payload['analysis_url']}).", ""]
     out += [
         "---",
         "For someone with write access, as a new comment:",
@@ -567,6 +624,10 @@ def apply(gh: GitHub, number: int, payload: dict[str, Any], command: dict[str, A
         ),
         None,
     )
+    # Applying takes the label off last, so if it is gone and nothing was posted,
+    # someone withdrew the request.
+    if TRIGGER_LABEL not in current and posted is None:
+        raise Refused(f"`{TRIGGER_LABEL}` was removed")
     add = [n for n in payload["add"] if n not in current]
     if add:
         gh.send("POST", f"issues/{number}/labels", {"labels": add})
@@ -623,14 +684,19 @@ def publish(
                 "the proposal was edited by hand, which does not change what would be applied; "
                 "say what to change after `/triage` instead"
             )
+        if answers_between(gh, comments, payload["through"], command["id"] - 1):
+            raise Refused(
+                "an earlier answer is not in the proposal, because its run failed or was "
+                "dropped; repeat it as `/triage` or `/triage apply` and the answer"
+            )
         url = apply(gh, number, payload, command, latest["html_url"])
         retire(gh, proposals)
         return url
 
-    result = read_result(raw, mode)
     issue = gh.get(f"issues/{number}")
+    result = read_result(raw, mode, issue["title"])
     analysis_url = None
-    if mode == "revise" and not result["analysis"] and latest:
+    if mode == "revise" and latest:
         analysis_url = unseal(latest["body"])["analysis_url"] or latest["html_url"]
     payload = build_payload(result, issue, through, analysis_url)
     if apply_after and not result["questions"]:

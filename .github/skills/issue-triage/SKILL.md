@@ -104,12 +104,12 @@ Keep it tight: about 2,500 words at most, and it is cut at 22,000 characters.
     Empty on a non-trivial issue is itself suspicious.
 
 Never present an inference as an observation, and quote real text, not a
-paraphrase. An empty search is evidence about your search first: check that the
+paraphrase. Raw HTML does not render; put code blocks at the start of a line. An empty search is evidence about your search first: check that the
 pattern matches something you know exists.
 
 ## Propose
 
-- **`verdict`**: two to five sentences. What is actually true, and what kind of
+- **`verdict`**: two to five sentences, one paragraph. What is actually true, and what kind of
   issue this is. If the report is partly right, say which part.
 - **`labels`**: the complete set of triage labels the issue should have, each
   with a half-line of why. Any triage label you leave out is removed, so include
@@ -154,7 +154,8 @@ Do not ask anything you can settle by reading the code. Most issues need none to
 three. None at all on an issue proposing new behaviour usually means you decided
 something that was not yours.
 
-Each question stands on its own in plain language. Give the options with the
+Each question stands on its own in plain language, and it and each option is one
+paragraph. Give the options with the
 consequence of each, and a recommendation with its reason. In the CI session the
 options are lettered for you, so refer to them as a, b, c in order and do not
 write the letters yourself. The recommendation must follow from your own

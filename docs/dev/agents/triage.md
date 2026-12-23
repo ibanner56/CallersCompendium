@@ -85,8 +85,8 @@ To drop a proposal, remove the label. It never closes an issue.
 - **Applying with a question open** is allowed: the issue becomes
   `status: blocked`, and the comment names the question.
 - **It refuses rather than guess** if the labels or title changed in a way that
-  conflicts with the proposal, if a newer proposal arrived after the reply, or if
-  the proposal comment was edited by hand (the edit would not be applied).
+  conflicts with the proposal, if a newer proposal arrived after the reply, if an
+  earlier answer never made it into the proposal, or if the proposal comment was edited by hand (the edit would not be applied).
 - **A failed run** changes nothing unless it failed while applying. Re-run
   its failed jobs; that is safe after a partial apply too.
 - **The session cannot write.** Anyone can write an issue, so the model gets a
