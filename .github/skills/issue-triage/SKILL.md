@@ -129,7 +129,7 @@ indented or `~~~` fence is not kept.
     something; `status: blocked` if a named dependency or the *maintainer's*
     decision stands in the way. With any question open, the status is
     `status: blocked`.
-  - `beta` only for something that came from someone testing a beta. Never `stable`.
+  - `beta` only for something from a beta tester, or a beta signup. Never `stable`.
 - **`title`**: the current title, unless it misroutes. The prefix follows the
   type: `[Bug]:`, `[Feature]:` (enhancement), `[Feedback]:`, `[Usability]:`,
   `[Docs]:`, `[Question]:`; the other types have none. Leave a title that has
