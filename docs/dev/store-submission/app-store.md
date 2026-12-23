@@ -143,8 +143,8 @@ Internal testing (≤100 teammates, instant) is already live. "Open beta" is
 - [x] Publish the link where callers will find it — the beta guide, the project
   site, and Discussions. The public link is
   <https://testflight.apple.com/join/REgW311w>.
-  [`docs/beta/beta-guide.md`](../../beta/beta-guide.md), the README's iOS
-  install note, the beta issue template, and the site now point to it instead of
+  [`docs/beta/beta-guide.md`](../../beta/beta-guide.md), the README's
+  feedback section, the beta issue template, and the site now point to it instead of
   "invited testers via TestFlight."
 - [ ] **[Optional]** Turn on **automatic distribution** so each new CI-uploaded
   build (after any required review) reaches external testers without manual steps.

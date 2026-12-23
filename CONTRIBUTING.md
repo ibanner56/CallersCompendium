@@ -6,10 +6,9 @@ need no code at all.
 
 ## Ways to contribute
 
-- **Use it and tell us how it went.** Callers testing the app at real gigs are
-  the project's most important source of feedback — see the
-  [Beta guide](docs/beta/beta-guide.md) and [Feedback & beta](#feedback--beta)
-  below.
+- **Use it and tell us how it went.** Callers using the app at real gigs are
+  the project's most important source of feedback — see
+  [Feedback and testing](#feedback-and-testing) below.
 - **Report bugs and suggest features** through the
   [issue forms](https://github.com/ibanner56/CallersCompendium/issues/new/choose).
 - **Improve the user guides.** The [user docs](docs/user/) are plain Markdown;
@@ -771,27 +770,28 @@ For dance-notation questions, include the dance's source (book, site, or ID) so
 we can look at the original. Report security problems privately, as described
 in [SECURITY.md](SECURITY.md).
 
-## Feedback & beta
+## Feedback and testing
 
-Caller's Compendium runs a beta program for real callers, and community feedback
-is one of the most valuable ways to help — no code required. Everything here is
-**voluntary and goes through GitHub**; the app itself is local-first and has **no
-telemetry**, so nothing is ever collected automatically. You decide what to share.
+Caller's Compendium is out of beta, and feedback from callers, on a stable
+release or a beta, is one of the most valuable ways to help — no code required.
+Everything here is **voluntary and goes through GitHub**; the app itself is
+local-first and has **no telemetry**, so nothing is ever collected
+automatically. You decide what to share.
 
-- **New to the beta?** Start with the [Beta guide](docs/beta/beta-guide.md) — what
-  the beta is, how to join, and how to send feedback — then skim the
-  [test charter](docs/beta/test-charter.md) for concrete things to try, all
-  centered on calling a real dance from **Perform mode**.
 - **Filing something?** The
   [new-issue chooser](https://github.com/ibanner56/CallersCompendium/issues/new/choose)
   carries **Bug report**, **Feature request**, **General feedback** (including
-  beta-session impressions), and **Join the beta** signup forms. For open-ended
-  ideas, start a
+  how a session with the app went), and **Join the beta** signup forms. For
+  open-ended ideas, start a
   [Discussion](https://github.com/ibanner56/CallersCompendium/discussions).
+- **Want to try new versions early?** Each new minor version has a beta before
+  its stable release. The [Beta guide](docs/beta/beta-guide.md) explains how to
+  join, and the [test charter](docs/beta/test-charter.md) suggests concrete
+  things to try, centered on calling a real dance from **Perform mode**.
 - **Curious what happens next?** Maintainers sort every report using the
   [triage rubric](docs/beta/triage-rubric.md), which maps to the label taxonomy in
   [`.github/labels.yml`](.github/labels.yml) so you can follow an issue from
   `status: triage` to `status: fixed-pending-release`.
 - **Protecting your data.** Export a backup from **Settings → General** before
-  trying a new build. Backup and restore are built in, so you can always return
+  trying a new version. Backup and restore are built in, so you can always return
   to a known-good copy of your collection.

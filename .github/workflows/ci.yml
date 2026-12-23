@@ -601,7 +601,8 @@ jobs:
         run: python3 tools/ci/report_figure_namesakes.py "$BASE_SHA" "$HEAD_SHA"
 
   # A PR that changes the Claude review workflow changes nothing else (unless
-  # its whole change bumps the action's pin, which claude.yml may then match):
+  # its whole change bumps the action's pin, which claude.yml and
+  # claude-issue-triage.yml may then match):
   # claude-code-action refuses to run when its workflow differs from main's (and
   # still reports success), so anything riding along would merge without the
   # Claude review it was meant to get. Whole-PR diff against the merge base, never the

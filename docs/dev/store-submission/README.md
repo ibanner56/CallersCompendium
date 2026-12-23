@@ -1,7 +1,7 @@
 # Getting into the app stores — start here
 
 This folder is the operator guide for putting **Caller's Compendium** on the
-**Apple App Store** (via **TestFlight** open beta) and **Google Play** (via its
+**Apple App Store** (with betas through **TestFlight**) and **Google Play** (via its
 **testing tracks**, then production). It is written for people who have **never
 shipped an app to a store before** — so it defines the jargon, spells out every
 account and form, and calls out the surprises that trip up first-time

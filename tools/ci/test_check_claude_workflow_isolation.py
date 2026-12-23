@@ -23,6 +23,7 @@ SPEC.loader.exec_module(gate)
 
 REVIEW = ".github/workflows/claude-code-review.yml"
 ASSISTANT = ".github/workflows/claude.yml"
+TRIAGE = ".github/workflows/claude-issue-triage.yml"
 
 
 def test_no_claude_workflow_passes() -> None:
@@ -252,6 +253,31 @@ def test_against_a_real_repository() -> None:
         unrelated = _commit(repo, {"README": "t\n"}, "unrelated")
         res = _gate(repo, renamed, unrelated)
         assert res.returncode == 0, res.stdout + res.stderr
+
+        # Every companion that pins the action rides along, each on its own
+        # merits: one that does more is reported, the other is not.
+        _run(repo, "git", "checkout", "-q", base)
+        all_pinned = _commit(
+            repo, {path: _pin(OLD) + "\n" for path in (REVIEW, ASSISTANT, TRIAGE)}, "all"
+        )
+        all_bumped = _commit(
+            repo, {path: _pin(NEW) + "\n" for path in (REVIEW, ASSISTANT, TRIAGE)}, "bump all"
+        )
+        res = _gate(repo, all_pinned, all_bumped)
+        assert res.returncode == 0, res.stdout + res.stderr
+        _run(repo, "git", "checkout", "-q", all_pinned)
+        one_more = _commit(
+            repo,
+            {
+                REVIEW: _pin(NEW) + "\n",
+                ASSISTANT: _pin(NEW) + "\n",
+                TRIAGE: _pin(NEW) + "\n# more\n",
+            },
+            "bump all and change the triage",
+        )
+        res = _gate(repo, all_pinned, one_more)
+        assert res.returncode == 1, res.stdout + res.stderr
+        assert TRIAGE in res.stdout and ASSISTANT not in res.stdout, res.stdout
 
         res = _gate(repo, "no-such-ref", unrelated)
         assert res.returncode == 2, res.stdout + res.stderr

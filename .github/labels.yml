@@ -1,6 +1,6 @@
-# Triage label taxonomy — SOURCE OF TRUTH for the Caller's Compendium beta program.
+# Triage label taxonomy — SOURCE OF TRUTH for Caller's Compendium issues.
 #
-# This file defines every triage label used to sort, prioritize, and route beta
+# This file defines every triage label used to sort, prioritize, and route
 # feedback and issues, including labels created ad hoc before they were recorded
 # here. Edit labels here (name, color, description) so the taxonomy stays
 # consistent and reviewable.
@@ -31,7 +31,7 @@
   description: "Experimental behavior under evaluation; may change or be removed"
 - name: "type: feedback"
   color: "3D8BF0"
-  description: "General beta-tester feedback or impressions"
+  description: "General feedback or impressions from callers"
 - name: "type: usability"
   color: "5AA0F5"
   description: "Confusing, awkward, or inefficient user experience"
@@ -44,6 +44,9 @@
 - name: "type: question"
   color: "7BAEF7"
   description: "A question or request for clarification"
+- name: "type: chore"
+  color: "0A4A94"
+  description: "Upkeep a caller would not notice: tests, refactors, dependency upgrades"
 
 # --- severity: how bad the impact is (red/orange, hotter = worse) ------------
 - name: "severity: critical"
@@ -99,6 +102,21 @@
 - name: "area: sync"
   color: "1A7F37"
   description: "Device Sync and the Athenaeum sync server"
+- name: "area: export"
+  color: "26A148"
+  description: "Exporting and sharing (PDF, CSV, JSON, share files); backups are area: settings"
+- name: "area: l10n"
+  color: "347D39"
+  description: "Translations and locale-specific text"
+- name: "area: core"
+  color: "0F5323"
+  description: "Shared model, storage and logic in compendium_core that no other area covers"
+- name: "area: tests"
+  color: "4C9A5F"
+  description: "Automated tests and test harnesses; repository checks are area: ci"
+- name: "area: ci"
+  color: "116329"
+  description: "CI workflows, repository checks, and developer tooling"
 
 # --- status: where the issue is in its lifecycle (purple) --------------------
 - name: "status: triage"
@@ -129,7 +147,7 @@
   color: "7E57D6"
   description: "Already tracked by another issue or PR"
 
-# --- platform: OS-specific reports (teal/cyan) -------------------------------
+# --- platform: which systems it affects (teal/cyan) --------------------------
 - name: "platform: linux"
   color: "0E7C86"
   description: "Specific to Linux"
@@ -145,11 +163,14 @@
 - name: "platform: ios"
   color: "2CCAD9"
   description: "Specific to iOS / iPadOS"
+- name: "platform: all"
+  color: "0A5F68"
+  description: "Known to affect every platform"
 
 # --- cross-cutting: program-wide markers (distinct colors) -------------------
 - name: "beta"
   color: "FBCA04"
-  description: "Reported or raised during the beta program"
+  description: "From a beta tester, or a request to join a beta"
 - name: "stable"
   color: "D4A373"
   description: "Retired after v1.0.0; do not apply. Kept on closed issues as history"
@@ -183,12 +204,14 @@
   description: "GitHub Actions workflow updates"
 
 # --- review: reviewers (terracotta) ------------------------------------------
-# A PR label, not a triage label. Claude is the default reviewer; this label is
-# how a PR asks .github/workflows/claude-code-review.yml for a Claude review of
-# every push by a human while it is applied (docs/dev/agents/code-review.md).
+# A request, not a triage label. Claude is the default reviewer; on a PR, this
+# label asks .github/workflows/claude-code-review.yml for a Claude review of
+# every push by a human while it is applied (docs/dev/agents/code-review.md). On
+# an issue it asks .github/workflows/claude-issue-triage.yml for a proposed
+# triage, and stays on until that is applied (docs/dev/agents/triage.md).
 - name: "review: claude"
   color: "D97757"
-  description: "Requests the default Claude review of each human push while the label is on"
+  description: "On a PR: Claude reviews each human push. On an issue: Claude proposes a triage"
 
 # --- claude: Claude review status on a PR (traffic light) --------------------
 # Set by .github/workflows/claude-review-status.yml, exactly one at a time, while

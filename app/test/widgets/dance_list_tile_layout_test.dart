@@ -395,6 +395,24 @@ void main() {
     );
   });
 
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('the ×N button is at least 48dp each way at ${scale}x', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _pumpTile(tester, stressEntry(), width: 360, textScale: scale);
+      final chip = find.byKey(const ValueKey('called-count-stress'));
+      for (final size in [
+        tester.getSize(chip),
+        tester.getSemantics(chip).rect.size,
+      ]) {
+        expect(size.height, greaterThanOrEqualTo(48));
+        expect(size.width, greaterThanOrEqualTo(48));
+      }
+      semantics.dispose();
+    });
+  }
+
   group('2x text at 360dp', () {
     testWidgets('nothing is clipped and every target is at least 48dp', (
       tester,

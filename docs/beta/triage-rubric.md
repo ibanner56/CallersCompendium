@@ -1,28 +1,30 @@
-# Beta Feedback Triage Rubric
+# Feedback Triage Rubric
 
 This document is for maintainers and anyone curious about what happens to a report
-after it is filed. It describes how incoming beta feedback is sorted, labeled, and
-tracked so nothing gets lost and testers can see where their reports stand.
+after it is filed. It describes how incoming feedback, on stable releases and
+betas alike, is sorted, labeled, and tracked so nothing gets lost and reporters
+can see where their reports stand.
 
 Every label named here comes from the project's single source of truth,
-[`.github/labels.yml`](../../.github/labels.yml) — the 49-label triage taxonomy, plus the
-`review: claude` PR label and the four `claude: *` review-status labels (set by
+[`.github/labels.yml`](../../.github/labels.yml) — the triage taxonomy, plus the
+`review: claude` label (which asks Claude to review a PR, or to propose an issue's
+triage) and the four `claude: *` review-status labels (set by
 `claude-review-status.yml`, never by hand), none of which is a triage label. Use labels
 by their **exact names** (for example `severity: critical`, not "critical"); do not
 invent ad-hoc labels in the GitHub UI.
 
-> **How this connects to testers:** the [beta guide](./beta-guide.md) tells testers
-> which form to use; this rubric is the other side of that — how a maintainer turns
+> **How this connects to callers:** the
+> [beta guide](./beta-guide.md#how-to-give-feedback) says which form to use; this rubric is the other side of that — how a maintainer turns
 > a report into a labeled, tracked issue and moves it to resolution.
 
 ## The triage flow at a glance
 
 1. A report arrives as a GitHub issue (usually via a
-   [beta feedback form](./beta-guide.md#how-to-give-feedback)) and starts at
+   [feedback form](./beta-guide.md#how-to-give-feedback)) and starts at
    `status: triage`.
 2. A maintainer reads it and applies **one label from each dimension** that
    applies: a **type**, a **severity**, one or more **area** labels, a **platform**
-   label if it is OS-specific, and the `beta` marker when it came from a tester.
+   label if you know which systems it affects, and the `beta` marker when it came from a beta tester.
 3. If the report cannot be acted on yet, it moves to `status: needs-info` and the
    maintainer asks the reporter a specific question.
 4. Once understood and reproduced, it advances through the **status lifecycle**
@@ -53,7 +55,7 @@ Apply one **type** label so reports route to the right mindset:
 
 - `type: bug` — a defect; something is not working as intended.
 - `type: enhancement` — a new feature or an improvement to existing behavior.
-- `type: feedback` — general beta-tester impressions (usually from the
+- `type: feedback` — general impressions from callers and testers (usually from the
   **General feedback** form).
 - `type: experimental` — experimental behavior under evaluation, which may change
   or be removed.
@@ -63,11 +65,13 @@ Apply one **type** label so reports route to the right mindset:
   sources.
 - `type: docs` — documentation, help text, or in-app guidance.
 - `type: question` — a question or request for clarification.
+- `type: chore` — upkeep a caller would not notice: tests, refactors, dependency
+  upgrades.
 
 ## Area: which part of the app?
 
 Apply one or more **area** labels so reports reach the right part of the codebase.
-These mirror the parts of the app testers use:
+All but the last three mirror the parts of the app testers use:
 
 - `area: collection` — the dance collection / library.
 - `area: programs` — building and managing programs.
@@ -84,20 +88,31 @@ These mirror the parts of the app testers use:
 - `area: docs` — documentation and help content.
 - `area: sync` — Device Sync (pairing, merge, sync settings) and the Athenaeum
   sync server.
+- `area: export` — exporting and sharing: PDF, CSV, JSON, and share files. Backups
+  are `area: settings`.
+- `area: l10n` — translations and locale-specific text.
+- `area: core` — shared model, storage and logic in `compendium_core` that no other
+  area covers.
+- `area: tests` — automated tests and test harnesses. Repository checks are
+  `area: ci`.
+- `area: ci` — CI workflows, repository checks, and developer tooling.
 
 Multiple areas are fine — a search-in-Perform-mode problem might get both
 `area: perform` and `area: search`.
 
-## Platform: is it OS-specific?
+## Platform: which systems does it affect?
 
 If a report only happens on one operating system, add the matching **platform**
-label; leave it off when the issue is cross-platform:
+label. Use `platform: all` once you know it affects every platform, for example
+because the cause is in shared code. Leave the label off when you do not know, or
+when the question does not apply:
 
 - `platform: linux`
 - `platform: macos`
 - `platform: windows`
 - `platform: android`
 - `platform: ios` (iOS / iPadOS)
+- `platform: all`
 
 ## Status: the lifecycle
 
@@ -149,8 +164,8 @@ a `severity: major` edge case that hits almost no one could sit at `priority: lo
 
 ## Cross-cutting markers
 
-- `beta` — apply to anything reported or raised during the beta program, so we can
-  see the whole beta picture at a glance regardless of type or area.
+- `beta` — apply to anything from a beta tester, and to beta signups, so we can see
+  the whole beta picture at a glance regardless of type or area.
 - `stable` — retired on 22 December 2026, after `v1.0.0` shipped; don't apply it.
   It meant "delivered after the beta, maybe not before `v1.0.0`", and stays on
   closed issues as history. Use a priority label instead.
@@ -179,7 +194,7 @@ tester, watching the issue, sees exactly that.
 
 ## Where to go next
 
-- [Beta guide](./beta-guide.md) — the tester-facing side, including which form to
+- [Beta guide](./beta-guide.md) — the caller-facing side, including which form to
   file.
 - [Test charter](./test-charter.md) — the sessions that generate this feedback.
 - [`.github/labels.yml`](../../.github/labels.yml) — the authoritative label list.
