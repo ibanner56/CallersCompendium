@@ -64,7 +64,7 @@ workflow, a Perform mode spotlight, "More in the box", privacy principles,
 downloads, the user guides, and a call for feedback and testers. There is no
 per-feature status list to keep current; a feature that is not finished
 carries an *Experimental* chip (`<span class="chip">`), and what is planned
-but not shipped (store listings, Flathub) is one sentence under Downloads.
+but not shipped (a public Google Play listing) is one sentence under Downloads.
 
 ## The user guides are generated
 
