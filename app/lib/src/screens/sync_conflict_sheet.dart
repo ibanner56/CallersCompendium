@@ -134,13 +134,15 @@ class SyncConflictChoice extends StatefulWidget {
 /// What the user has picked for one record: a version (null for this
 /// device's), or to combine both — with, for each entry both devices changed,
 /// whether to take the other device's version, and in [combineOf] the versions
-/// combined. [dropVersions] is whether the option warned, when picked, that
+/// combined, with [combineShown] a hash of this device's copy as it was shown.
+/// [dropVersions] is whether the option warned, when picked, that
 /// some versions of snippets would go.
 typedef _Choice = ({
   bool picked,
   String? candidateHash,
   bool combine,
   SyncCombinedVersions? combineOf,
+  String? combineShown,
   Map<String, bool> takeOther,
   bool dropVersions,
 });
@@ -191,7 +193,8 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
     _load();
   }
 
-  Future<void> _load() async {
+  /// Lists the conflicts again. Returns whether that worked.
+  Future<bool> _load() async {
     try {
       final groups = widget.reconsider == null
           ? await widget.resolver.listConflicts()
@@ -204,31 +207,37 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
       final lookups = groups.any((g) => g.kind != SyncRecordKind.setting)
           ? await SyncConflictLookups.load(widget.resolver.storage.repositories)
           : const SyncConflictLookups();
-      if (!mounted) return;
+      if (!mounted) return true;
       _lookups = lookups;
       setState(() {
         _groups = groups;
         // Dropped once what was picked is no longer on offer: with its
         // record, or its version, and a combination when either version it was
         // made from has changed, since that can bring entries to pick or
-        // versions of snippets to lose that the user has not been shown.
+        // versions of snippets to lose that the user has not been shown. This
+        // device's copy is compared as shown too: an edit since the last sync
+        // changes it, but not the hash the conflict was queued with.
         _choices.removeWhere((key, choice) {
           final group = groups
               .where((g) => (g.kind, g.recordId) == key)
               .firstOrNull;
           if (group == null) return true;
           if (choice.combineOf case final combined?) {
-            return _combinedVersions(group) != combined;
+            return _combinedVersions(group) != combined ||
+                contentHash(group.localBody) != choice.combineShown;
           }
           final picked = choice.candidateHash;
-          return picked != null &&
-              !group.candidates.any((c) => c.row.candidateHash == picked);
+          return picked == null
+              ? group.localBody == null
+              : !group.candidates.any((c) => c.row.candidateHash == picked);
         });
       });
     } on Object catch (error, stackTrace) {
       logCaughtError(error, stackTrace, source: 'sync_conflict_sheet._load');
       if (mounted) setState(() => _groups = const []);
+      return false;
     }
+    return true;
   }
 
   void _choose(SyncConflictGroup group, String? candidateHash) => setState(
@@ -237,6 +246,7 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
       candidateHash: candidateHash,
       combine: false,
       combineOf: null,
+      combineShown: null,
       takeOther: const {},
       dropVersions: false,
     ),
@@ -248,6 +258,7 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
       candidateHash: null,
       combine: true,
       combineOf: _combinedVersions(group),
+      combineShown: contentHash(group.localBody),
       takeOther: const {},
       dropVersions: _combinationOf(group)?.losesSnippetVersions ?? false,
     ),
@@ -262,6 +273,7 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
         candidateHash: null,
         combine: true,
         combineOf: current.combineOf,
+        combineShown: current.combineShown,
         takeOther: {...current.takeOther, key: takeOther},
         dropVersions: current.dropVersions,
       ),
@@ -364,6 +376,7 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
             l10n.syncConflictCombineOverLimitError,
           SyncReviewFailureCode.combineUnavailable =>
             l10n.syncConflictCombineUnavailable,
+          SyncReviewFailureCode.notApplied => l10n.syncConflictNotApplied,
           _ when reconsidering => l10n.syncConflictUndoChanged,
           SyncReviewFailureCode.candidateChanged ||
           SyncReviewFailureCode.combineDropsSnippetVersions =>
@@ -373,7 +386,11 @@ class _SyncConflictChoiceState extends State<SyncConflictChoice> {
           _ => l10n.syncReviewCandidateChanged,
         },
       );
-      await _load();
+      final loaded = await _load();
+      // With no conflict left there is nothing to check or save again.
+      if (loaded && mounted && (_groups?.isEmpty ?? false)) {
+        setState(() => _error = null);
+      }
     } on Object catch (error, stackTrace) {
       logCaughtError(error, stackTrace, source: 'sync_conflict_sheet._apply');
       if (mounted) setState(() => _error = l10n.syncConflictFailed);

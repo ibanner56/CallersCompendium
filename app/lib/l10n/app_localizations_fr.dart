@@ -1356,6 +1356,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Certaines de ces versions ont changé, donc rien n’a été enregistré. Vérifiez vos choix et enregistrez à nouveau. Si cela échoue, synchronisez d’abord.';
 
   @override
+  String get syncConflictNotApplied =>
+      'Cet appareil n’a pas pu enregistrer l’une des versions choisies, donc rien n’a été enregistré. Synchronisez, puis réessayez.';
+
+  @override
   String get syncConflictSaved => 'Vos choix sont enregistrés.';
 
   @override

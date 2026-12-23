@@ -1334,6 +1334,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Nogle af disse versioner er blevet ændret, så intet er gemt. Se dine valg igennem, og gem igen. Hvis det ikke virker, så synkroniser først.';
 
   @override
+  String get syncConflictNotApplied =>
+      'Denne enhed kunne ikke gemme en af de versioner, du valgte, så intet er gemt. Synkroniser, og prøv igen.';
+
+  @override
   String get syncConflictSaved => 'Dine valg er gemt.';
 
   @override

@@ -1326,6 +1326,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some of these versions have changed, so nothing was saved. Check your choices and save again. If that fails, sync first.';
 
   @override
+  String get syncConflictNotApplied =>
+      'This device couldn\'t store one of the versions you picked, so nothing was saved. Sync, then try again.';
+
+  @override
   String get syncConflictSaved => 'Your choices are saved.';
 
   @override

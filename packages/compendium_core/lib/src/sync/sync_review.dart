@@ -224,6 +224,10 @@ enum SyncReviewFailureCode {
   /// ([SyncConflictDecision.dropSnippetVersions]).
   combineDropsSnippetVersions,
 
+  /// Nothing had changed, but this device could not store a version the
+  /// decision keeps: usually it refers to a record this device does not have.
+  notApplied,
+
   /// The decision could not be stamped later than every version on offer
   /// without leaving this device's clock window (§6.9), so applying it would
   /// only quarantine it. The fix is this device's date and time.

@@ -666,6 +666,51 @@ void main() {
     });
   });
 
+  test('a kept version this device cannot store is refused as that, not as '
+      'changed', () async {
+    await repositories.dances.create(
+      Dance(
+        id: 'd1',
+        title: 'Happy Trails',
+        authorIds: const [],
+        tagIds: const [],
+        figures: const [],
+        customFields: const [],
+        hook: '',
+        createdAt: tie,
+        updatedAt: tie,
+      ),
+    );
+    const address = (kind: SyncRecordKind.dance, recordId: 'd1');
+    final local = await localCandidate(address);
+    await mergeAndQueue(address, [
+      peerVersion(local, {
+        ...local.blob.body,
+        'authorIds': ['not-here'],
+      }),
+    ]);
+    final row = (await queued()).single;
+
+    await expectLater(
+      storage.resolveConflicts([
+        SyncConflictDecision(
+          kind: SyncRecordKind.dance,
+          recordId: 'd1',
+          keepCandidateHash: row.candidateHash,
+        ),
+      ], now: () => tie),
+      throwsA(
+        isA<SyncReviewException>().having(
+          (e) => e.code,
+          'code',
+          SyncReviewFailureCode.notApplied,
+        ),
+      ),
+    );
+    expect((await localCandidate(address)).wireHash, local.wireHash);
+    expect(await queued(), hasLength(1));
+  });
+
   group('combine both (whole-collection settings)', () {
     Future<void> seedCollection(String key, Object mine, Object theirs) async {
       await repositories.settings.set(key, mine, at: tie);
@@ -935,18 +980,23 @@ void main() {
       ("the other device's version", 'v1', 'v2'),
       ("this device's version", 'v2', 'v1'),
     ]) {
+      // Only the one side changes, so each half of the check is on its own.
       test('is refused, writing nothing, when $what changed after the user '
           'was shown both', () async {
         List<Map<String, Object?>> shared(String v) => [
           {'name': 'Shared', 'v': v},
         ];
-        await seedDialects(shared('v1'), [
-          ...shared('v1'),
+        List<Map<String, Object?>> other(String v) => [
+          ...shared(v),
           {'name': 'Theirs only'},
-        ]);
+        ];
+        await seedDialects(shared('v1'), other('v1'));
         final shown = await versionsOf('custom_dialects');
         // Now the two clash in an entry the user was not asked about.
-        await seedDialects(shared(mine), shared(theirs));
+        await seedDialects(shared(mine), other(theirs));
+        final now = await versionsOf('custom_dialects');
+        expect(now.localHash == shown.localHash, mine == 'v1');
+        expect(now.candidateHash == shown.candidateHash, theirs == 'v1');
 
         for (final combineOf in [shown, null]) {
           await expectLater(

@@ -363,9 +363,10 @@ can't tell your choice from an ordinary change. Keep the version you chose on th
 first device and neither asks again. This doesn't happen if you kept that
 device's own set.
 
-**If something changes while you choose.** When a version you picked, or either
-of the two you're combining, has changed since the list was made, the app saves
-nothing. Check your choices and save again. If that fails, sync first.
+**If something changes while you choose.** When another device's version
+that you picked, or either of the two you're combining, has changed since the
+list was made, the app saves nothing. Check your choices and save again. If that
+fails, sync first.
 
 **Changing your mind.** After you save, a message offers **Undo** for a few
 seconds. It reopens the items you decided, and nothing changes until you

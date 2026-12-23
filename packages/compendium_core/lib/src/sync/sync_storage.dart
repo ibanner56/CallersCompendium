@@ -2309,7 +2309,14 @@ final class CompendiumSyncStorage
       now: () => clockNow,
     ).apply(candidates: writes, storage: this, expectedWireHashes: expected);
     if (result.applied.toSet().length != writes.length) {
-      throw const SyncReviewException(SyncReviewFailureCode.candidateChanged);
+      final changed = result.reports.any(
+        (report) => report.code == SyncReportCode.concurrentLocalChange,
+      );
+      throw SyncReviewException(
+        changed
+            ? SyncReviewFailureCode.candidateChanged
+            : SyncReviewFailureCode.notApplied,
+      );
     }
     // What each choice wrote, as this device now publishes it: the hash a
     // later reconsideration checks to know nothing newer has arrived.

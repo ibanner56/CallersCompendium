@@ -1341,6 +1341,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Einige dieser Fassungen haben sich geändert, daher wurde nichts gespeichert. Prüfe deine Auswahl und speichere erneut. Wenn das nicht klappt, synchronisiere zuerst.';
 
   @override
+  String get syncConflictNotApplied =>
+      'Dieses Gerät konnte eine der gewählten Fassungen nicht speichern, daher wurde nichts gespeichert. Synchronisiere und versuche es erneut.';
+
+  @override
   String get syncConflictSaved => 'Deine Auswahl ist gespeichert.';
 
   @override

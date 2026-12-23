@@ -52,11 +52,47 @@ Future<void> _queueTie(
   await storage.refreshConflictReviews(plan.reviews);
 }
 
+FilledButton _applyButton(WidgetTester tester) => tester.widget<FilledButton>(
+  find.byKey(const ValueKey('sync-conflict-apply')),
+);
+
+/// Removes this device's theme setting, and queues a choice between [others].
+Future<void> _queueWithoutLocal(
+  CompendiumRepositories repos,
+  List<Object> others,
+) async {
+  final now = _tie.add(const Duration(minutes: 1));
+  await repos.settings.remove('theme_mode');
+  final storage = CompendiumSyncStorage(repos);
+  await storage.refreshConflictReviews(const []);
+  for (final value in others) {
+    final blob = SyncRecordBlob(
+      kind: SyncRecordKind.setting,
+      id: 'theme_mode',
+      updatedAt: now,
+      deletedAt: null,
+      existenceAt: now,
+      body: {'value': value},
+    );
+    final hash = sha256Hex(encodeSyncRecordBlobUtf8(blob));
+    await repos.syncLocal.enqueueReview(
+      kind: SyncRecordKind.setting,
+      recordId: 'theme_mode',
+      counterpartId: hash,
+      reason: syncConflictChoiceReason,
+      candidateBlob: encodeSyncRecordBlob(blob),
+      candidateHash: hash,
+      queuedAt: now,
+    );
+  }
+}
+
 /// Queues a tie on one dance whose versions differ only in their figures.
 Future<void> _queueDanceTie(
   CompendiumRepositories repos, {
   required List<Figure> local,
   required List<Figure> remote,
+  List<String>? remoteAuthorIds,
 }) async {
   await repos.dances.create(
     Dance(
@@ -84,6 +120,7 @@ Future<void> _queueDanceTie(
       body: {
         ...mine.blob.body,
         'figures': [for (final f in remote) figureToJson(f)],
+        'authorIds': ?remoteAuthorIds,
       },
     ),
   );
@@ -1444,8 +1481,14 @@ void main() {
           ),
           library(ours),
         );
-        // The combination is no longer picked; the choice that did not change
-        // still is. Picking it again asks which text to keep.
+        // The choice that did not change is still picked.
+        expect(
+          tester
+              .widgetList<RadioGroup<String>>(find.byType(RadioGroup<String>))
+              .where((group) => group.groupValue != null),
+          hasLength(1),
+        );
+        // The combination is not. Picking it again asks which text to keep.
         expect(
           find.byKey(
             const ValueKey('sync-conflict-pick-each-walkthrough_snippets'),
@@ -1467,6 +1510,15 @@ void main() {
             () => repos.settings.get('walkthrough_snippets'),
           ),
           library(theirs),
+        );
+        expect(
+          await tester.runAsync(
+            () => SyncReviewQueueResolver(
+              CompendiumSyncStorage(repos),
+            ).conflictCount(),
+          ),
+          0,
+          reason: 'the unchanged choice was saved too',
         );
       });
     }
@@ -1564,6 +1616,99 @@ void main() {
           )
           .onPressed,
       isNull,
+    );
+  });
+
+  testWidgets('a combination is no longer picked once this device\'s copy was '
+      'edited, before a sync lists it again', (tester) async {
+    final repos = await _pump(tester, size: const Size(400, 1400));
+    await tester.runAsync(
+      () => _queueTie(repos, [
+        (
+          'custom_dialects',
+          [
+            {'name': 'mine'},
+          ],
+          [
+            {'name': 'theirs'},
+          ],
+        ),
+      ]),
+    );
+    await _open(tester);
+    await tester.tap(find.text('Combine both'));
+    await tester.pump();
+    await tester.runAsync(
+      () => repos.settings.set('custom_dialects', [
+        {'name': 'mine'},
+        {'name': 'added here'},
+      ], at: _tie.add(const Duration(minutes: 1))),
+    );
+    await _apply(tester);
+
+    expect(find.byKey(const ValueKey('sync-conflict-error')), findsOneWidget);
+    expect(_applyButton(tester).onPressed, isNull);
+  });
+
+  testWidgets('this device\'s version is no longer picked once it is gone', (
+    tester,
+  ) async {
+    final repos = await _pump(tester, size: const Size(400, 1400));
+    await tester.runAsync(
+      () => _queueTie(repos, [('theme_mode', 'dark', 'light')]),
+    );
+    await _open(tester);
+    await tester.tap(find.text('This device'));
+    await tester.pump();
+    await tester.runAsync(() => _queueWithoutLocal(repos, ['light', 'system']));
+    await _apply(tester);
+
+    expect(find.text('This device'), findsNothing);
+    expect(_applyButton(tester).onPressed, isNull);
+  });
+
+  testWidgets('a refused save says nothing more once no conflict is left', (
+    tester,
+  ) async {
+    final repos = await _pump(tester);
+    await tester.runAsync(
+      () => _queueTie(repos, [('theme_mode', 'dark', 'light')]),
+    );
+    await _open(tester);
+    await tester.tap(find.text('Another device'));
+    await tester.pump();
+    await tester.runAsync(
+      () => CompendiumSyncStorage(repos).refreshConflictReviews(const []),
+    );
+    await _apply(tester);
+
+    expect(find.text('Nothing needs choosing right now.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('sync-conflict-error')), findsNothing);
+  });
+
+  testWidgets('a version this device cannot store is refused as that', (
+    tester,
+  ) async {
+    final repos = await _pump(tester);
+    await tester.runAsync(
+      () => _queueDanceTie(
+        repos,
+        local: const [],
+        remote: const [],
+        remoteAuthorIds: ['not-here'],
+      ),
+    );
+    await _open(tester);
+    await tester.tap(find.text('Another device').first);
+    await tester.pump();
+    await _apply(tester);
+
+    expect(
+      find.text(
+        "This device couldn't store one of the versions you picked, so "
+        'nothing was saved. Sync, then try again.',
+      ),
+      findsOneWidget,
     );
   });
 
