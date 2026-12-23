@@ -1746,9 +1746,13 @@ hands four whose two takers stand on the same side of the set; see
 ## Corpus results by implemented figure
 
 Each dance is counted once for every canonical figure it contains, an alias
-under the figure it resolves to (`pass_by` under `pass_through`, and so on;
-`balance_the_ring`, which this compiler builds as its own figure, keeps its
-own row). **Pass** means the
+under the figure it resolves to (`pass_by` under `pass_through`, and so on).
+Two rows carry an alias's name. `balance_the_ring` keeps its own row, since
+this compiler builds it as its own figure. The `long_lines` row is
+`forward_and_back`, which that alias resolves to: every one of the 2,292
+dances it counts names `long_lines`, because a `forward_and_back` in any
+other formation is deferred before compilation and such a dance is not in
+this table. **Pass** means the
 complete dance compiled to its claimed progression. **Mismatch**,
 **refused**, and **crash** are also whole-dance outcomes, so those columns
 show correlation rather than necessarily blaming the listed figure.
@@ -2029,14 +2033,14 @@ the deferral and a ceiling on the dances building it would make compile.
 | --- | ---: |
 | `forward_and_back` outside long lines (as couples 64, lines of three 34, custom 23, in a ring 17, lines of four 7, other 2) | 147 |
 | `hey` of a length between half and full | 107 |
-| English country dance moves (`ecd_*`; `ecd_turn_single` 39, `ecd_set` 27) | 106 |
+| English country dance moves (`ecd_turn_single` 39, `ecd_set` 27, `ecd_fall_back` 11, `ecd_lead` 11, `ecd_clap` 5, `ecd_honor` 5, `ecd_arch` 3, `ecd_siding` 2, and `ecd_face`, `ecd_cross` and `ecd_arm_turn` 1 each) | 106 |
 | A `mirror` hand, shoulder or direction | 87 |
 | `hey` shorter than half, other than three passes to the next neighbours | 84 |
 | `shadows` in a slot that does not choose the band phase | 78 |
 | `pass_through` by the ones or the twos only | 78 |
 | The `sameRoles` dancer set | 59 |
 | `cast` of more than one place, with no count, or left or right | 59 |
-| `balance` in a stated shape (star 28, diamond 13) | 56 |
+| `balance` in a stated shape (star 28, diamond 13, long lines 6, custom 5, facing star 4) | 56 |
 | `petronella` to the left (25), two-person (18) or of more than one place (7) | 50 |
 | Hall ender `face` | 44 |
 | `zig_zag` of two places not as the progression, of more, or of half a place | 30 |
