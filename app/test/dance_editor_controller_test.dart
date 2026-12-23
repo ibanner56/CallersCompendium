@@ -5487,7 +5487,7 @@ void main() {
       return controller;
     }
 
-    final eightBecket = EcdFormationFields(
+    final fourBecket = EcdFormationFields(
       shape: EcdSetShape.longways,
       setSize: EcdSetSize.of(4),
       unit: EcdSetUnit.couple,
@@ -5500,7 +5500,7 @@ void main() {
         for (final shape in FormationShape.values)
           for (final improper in [false, true])
             Formation(shape, improper: improper, detail: 'Becket; a note'),
-        eightBecket.toFormation(detail: 'a note'),
+        fourBecket.toFormation(detail: 'a note'),
         const Formation(
           FormationShape.circle,
           fieldsJson: '{"shape":"newer","addedLater":1}',
@@ -5604,7 +5604,7 @@ void main() {
       expect(controller.formationDetailController.text, 'Becket CCW; a note');
       expect(
         controller.buildDance().formation,
-        eightBecket.toFormation(detail: 'a note'),
+        fourBecket.toFormation(detail: 'a note'),
       );
 
       // Passing through other words on the way loses nothing.
@@ -5653,7 +5653,7 @@ void main() {
     });
 
     test('Undo and a restored draft bring the set back', () async {
-      final controller = await open(eightBecket.toFormation());
+      final controller = await open(fourBecket.toFormation());
       controller.finishingOrderController.text = '3142';
       controller.setSetFields(
         controller.setFields.copyWith(improperCouples: const [2]),
@@ -5673,6 +5673,40 @@ void main() {
       expect(controller.buildDance().formation, before);
     });
 
+    test('picking another formation and then the first starts over', () async {
+      final controller = await open(
+        EcdFormationFields(
+          shape: EcdSetShape.longways,
+          setSize: EcdSetSize.of(8),
+          improperCouples: const [1, 3],
+        ).toFormation(),
+      );
+      final shape = controller.formationChoice;
+      controller.setFormationShape(FormationShape.square);
+      controller.setFormationShape(shape);
+      expect(controller.buildDance().formation.ecdFields, isNull);
+    });
+
+    test('a Becket whose words go just before a change of type is the plain '
+        'set by then', () async {
+      final controller = await open(
+        fourBecket
+            .copyWith(improperCouples: const [2])
+            .toFormation(detail: 'a note'),
+      );
+      expect(controller.formationShape, FormationShape.longways);
+      controller.formationDetailController.text = 'a note';
+      final before = controller.buildDance().formation;
+      expect(before.shape, FormationShape.fourCoupleLongways);
+      controller.setForm(DanceForm.contra);
+      expect(
+        controller.buildDance().formation.shape,
+        FormationShape.quadruplet,
+      );
+      controller.setForm(DanceForm.ecd);
+      expect(controller.buildDance().formation, before);
+    });
+
     test('is not offered where English does not have the shape', () async {
       final contraShaped = await open(
         const Formation(FormationShape.progressedImproper),
@@ -5686,7 +5720,7 @@ void main() {
     });
 
     test('changing the type to contra and back keeps the set', () async {
-      final controller = await open(eightBecket.toFormation(detail: 'a note'));
+      final controller = await open(fourBecket.toFormation(detail: 'a note'));
       final before = controller.buildDance().formation;
       controller.setForm(DanceForm.contra);
       final contra = controller.buildDance().formation;
