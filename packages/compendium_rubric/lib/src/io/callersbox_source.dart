@@ -1228,11 +1228,12 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 
 /// Translates a [core.Dance] into the dance-record shape [parseDance] reads.
 ///
-/// The translation is deliberately thin — four fields, because those are the
-/// four [parseDance] looks at. Its figures are [dancedFigures], so a `sequence`
+/// The translation is deliberately thin: the five fields [parseDance] reads
+/// (title, form, formation, progression and figures). Its figures are
+/// [dancedFigures], so a `sequence`
 /// arrives as its children (and a flagged sequence's flag on its last child).
-/// Beyond that it does seven things the source did not: it may supply the
-/// progression flag (see [assumedProgressionIndex]), it reads a slide
+/// Beyond that it does things the source did not, these among them: it may
+/// supply the progression flag (see [assumedProgressionIndex]), it reads a slide
 /// after a balanced long wave as the Rory O'More it is (see
 /// [_slidesTheWave]), it reads a single-file circle around the major set to
 /// N2 as the promenade along the set it is (see [_promenadesAroundTheSet]),
@@ -1242,7 +1243,9 @@ bool retryPlacesDifferently(BridgedDance attempt, BridgedDance fallback) =>
 /// half hey noted "face N2" as three passes stopping at the next neighbours
 /// (see [_heyStopsAtNextNeighbours]), and, on the reading that makes it the
 /// progression, it reads a weave noted with two legs of passes as weaving two
-/// places (see [_twoLegWeaveNote]).
+/// places (see [_twoLegWeaveNote]). It also marks a roll away where the
+/// guiding dancer stays put, which a figure in memory tells by its flag alone
+/// and a record by a marker (see [_staysPutMarker]).
 ///
 /// A single-file promenade around the major set, when the dance has one, is
 /// the progression on every reading, so no retry below moves it (agent's
@@ -1465,6 +1468,7 @@ BridgedDance bridgeCoreDance(
                 ? _aroundTheSetParams(figures[index])
                 : {
                     ..._recordParams(figures[index].params),
+                    ..._staysPutMarker(figures[index]),
                     'eighths': ?_circleEighths(figures[index]),
                     if (figures[index].move == 'star_promenade')
                       ..._starCentre(figures[index]),
@@ -1670,6 +1674,7 @@ Map<String, Object?> _recordParams(Map<String, Object?> params) => {
                   'move': child.move,
                   'params': {
                     ..._recordParams(child.params),
+                    ..._staysPutMarker(child),
                     if (_hallBackwards(child)) 'facing': 'backward',
                     'endFacing': ?_swingNoteFacing(child),
                     'raisedBy': ?_handRaisedBy(child),
@@ -1681,6 +1686,19 @@ Map<String, Object?> _recordParams(Map<String, Object?> params) => {
           ]
         : entry.value,
 };
+
+/// The marker a stay-put roll away carries in a record, for a [figure] that
+/// is one. In a [core.Figure], `halfSashay: false` on a `roll_away` says the
+/// guiding dancer stays put (taxonomy v41, #2736). A record can also hold
+/// that `false` from a build before v41, where it was the plain default, and
+/// [parseDance] tells the two apart by the marker core's figure codec stores
+/// beside a stay put ([core.rollAwayStaysPutMarker]), which a figure in
+/// memory never holds. Without it the parser read every stay-put roll away
+/// the import produced as an ordinary one and danced it as a trade.
+Map<String, Object?> _staysPutMarker(core.Figure figure) =>
+    figure.move == 'roll_away' && figure.params['halfSashay'] == false
+    ? const {core.rollAwayStaysPutMarker: true}
+    : const {};
 
 /// The figure that stands for [figure] when the importer asks what move a line
 /// is: a `modifier`'s main figure, its first child, which the later ones only

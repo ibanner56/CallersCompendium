@@ -849,13 +849,21 @@ it is the first *(agent's call)*.
   their own under `params.figures`), plus `progression: true` on each figure
   that progresses: the source's own flags, or, when it flags none, the one the
   assumed-progression rule below places (and, on its N2 retry, the later ones
-  N3 and N4 place). The bridge *adds* one other field: a hall figure whose note
+  N3 and N4 place). The bridge *adds* other fields, these among them: a hall figure whose note
   is "backwards" (Caller's Box "go up the hall (backwards)", which the import
   keeps only as a note) gets `facing: backward`, unless it states a facing or
   is led by part of the set *(agent's call, 2026-11-24)*; and a swing whose note
   is "face up" or "finish proper" (Caller's Box "Ones swing; face up") gets
-  `endFacing: up`, unless it states one *(agent's call, 2026-11-24)*. The one figure it
-  *rewrites* is a slide after a balanced long
+  `endFacing: up`, unless it states one *(agent's call, 2026-11-24)*. A
+  `roll_away` whose `halfSashay` is false gets `guideStaysPut: true`, the
+  marker core's figure codec stores beside a stay put and a figure in memory
+  never holds: the parser reads a bare `false` as the default a build before
+  taxonomy v41 stored, so without the marker a stay-put roll away was danced
+  as a trade (`taxonomy.md`, `roll_away`; *user-ruled 2026-12-22 to carry
+  it*). Among the figures it *rewrites* are a single-file circle around the
+  major set, in a dance read before the import wrote the promenade along the
+  set itself, which the bridge records as that promenade (`taxonomy.md`,
+  `promenade`), and a slide after a balanced long
   wave: Caller's Box writes a Rory O'More as two lines, "Balance long wave"
   then "Slide right (past N)", and the import reads them as `form_long_waves`
   (balance) and `slide_along_set`. Danced from the wave, that slide is each
