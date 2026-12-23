@@ -3901,8 +3901,8 @@ of when it was written; the release tags say whether it still is.
     v42 may hold it for a role2 *(agent's calls)*.
   - **Imports.** The Caller's Box line picks the value by the role it names;
     one that names no role, or both, is no longer folded, since the plain
-    ender would say a role1 raises the hand *(agent's call; see
-    `docs/design/imports.md`)*. ContraDB's `right-high` names no dancer and
+    ender would say a role1 raises the hand *(agent's call; no record known
+    has such a line)*. ContraDB's `right-high` names no dancer and
     imports as `rightHandHigh`. The repository has no ContraDB export; the
     ContraDB search leaves `rightHandHighRole2` out, as it does every value
     ContraDB has none for.

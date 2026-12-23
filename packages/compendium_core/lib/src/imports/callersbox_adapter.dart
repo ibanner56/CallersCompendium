@@ -2235,8 +2235,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// The right-hand-high ender [text], a [_rightHandHighRe] line, states: the
   /// role2's for "Woman one" (scrubbed to `role2 one`) or "W1" (kept as
   /// written), the plain one for a role1. Null when it names no role or both
-  /// ("Centers right hand high …", TCB #14466, a line of five): the plain
-  /// ender says a role1 raises the hand, which such a line does not.
+  /// ("Twos right hand high …"): the plain ender says a role1 raises the hand,
+  /// which such a line does not. No Caller's Box record known has one.
   static String? _rightHandHighEnder(String text) =>
       switch ((_role1DancerRe.hasMatch(text), _role2DancerRe.hasMatch(text))) {
         (true, false) => hallEnderRightHandHigh,

@@ -1873,18 +1873,16 @@ void main() {
           });
         }
 
-        // Caught in the Nette (TCB #14466), a line of five: the plain ender
-        // would say the role1 in the middle raises the hand.
+        // Hypothetical wording: the plain ender would say the role1 in the
+        // middle raises the hand, which this does not.
         test('a hand-high line naming no role is not folded', () async {
           final figures = await figuresFor([
-            '(4) In a line of five, go down the hall (M2-M1-C-W1-W2)',
-            '(4) Centers right hand high and left hand low || Ends turn alone',
+            '(5) In a line of four, go down the hall (M2-W1-M1-W2)',
+            '(4) Twos right hand high and left hand low || Ones turn alone',
           ]);
           expect(figures, hasLength(2));
-          expect(
-            figures.first.params['ender'],
-            isNot(startsWith('rightHandHigh')),
-          );
+          expect(figures.first.move, 'down_the_hall');
+          expect(figures.first.params['ender'], 'none');
           expect(figures.last.move, 'meanwhile');
         });
 

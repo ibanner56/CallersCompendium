@@ -3956,7 +3956,7 @@ has to be judged in its own context.
   (→ `ender: rightHandHigh` when the dancer raising the hand is a role1 and
   `rightHandHighRole2` when a role2, taxonomy v42, #3191, the hand-high clause
   kept as the note; a left hand high stays its own figure, and so does a line
-  that names no role, such as TCB #14466's `Centers right hand high …`), hall + a counted facing line
+  that names no role, such as `Twos right hand high …`), hall + a counted facing line
   (→ `ender: face`, taxonomy v41, #2911; see "A hall walk's closing
   facing" below), hall + `Bend the line; face …` (→ `ender: bendTheLine`,
   the facing kept as the note, #2911), shoulder round + swing
