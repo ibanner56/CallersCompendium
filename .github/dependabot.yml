@@ -4,13 +4,11 @@
 # major bumps stay as individual PRs so breaking changes get their own review.
 version: 2
 updates:
-  # Dart/Flutter (pub) dependencies. This repo is a pub workspace, so cover the
-  # root along with each member package's pubspec.yaml.
+  # Dart/Flutter (pub) dependencies. This repo is a pub workspace: the root run
+  # covers every member's pubspec.yaml. Do not list a member here as well, because
+  # Dependabot's pub tool refuses any other directory and the whole run fails.
   - package-ecosystem: "pub"
-    directories:
-      - "/"
-      - "/app"
-      - "/packages/compendium_core"
+    directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
