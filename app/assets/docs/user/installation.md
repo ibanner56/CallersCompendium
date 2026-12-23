@@ -172,26 +172,36 @@ There are two ways to get Caller's Compendium on Android. You only need one.
 - **Google Play (closed testing).** The app is in a **closed test** on the
   Google Play Store. It installs and updates like any Play app, so it's the
   most convenient option, and each tester helps prepare the app for wider
-  release on Google Play. **A place on the tester list is tied to a Google
-  account, so joining means sharing the Google-account email you use on that
-  device** (see below). If you'd rather not, the direct download works just as
-  well.
+  release on Google Play. Anyone can take part by joining our public Google
+  Group. **Your membership is tied to your Google account, so the group's owner
+  and managers can see the email address you join with** (see below). If you'd
+  rather not share it, the direct download works just as well.
 - **Direct download** (`...-android-universal.apk`). One file works on all
   supported phones and tablets. You install it yourself (sometimes called
-  *sideloading*), and you don't need a Google account or a place on the tester
-  list.
+  *sideloading*), and you don't need a Google account or a place in the
+  testing group.
 
 ### Join the Google Play closed test
 
-1. Send us the **Google-account email** you use on the Android device you'll
-   test on. The easiest way is the platform question and email field on the
-   **[Join the beta](https://github.com/ibanner56/CallersCompendium/issues/new?template=beta_signup.yml)**
-   form. You can also reach out through the contact links in the
-   [beta guide](../beta/beta-guide.md).
-2. Once you're on the tester list, you get an **opt-in link**. Open it on your
-   device and accept to become a tester.
-3. Install **Caller's Compendium** from the Play Store page the link takes you
-   to. From then on, Play keeps the app up to date for you.
+Use the same Google account for every step: the one you use for the Play Store
+on your Android device.
+
+1. **Join the testing group.** Open the
+   [Caller's Compendium Google Group](https://groups.google.com/g/callers-compendium),
+   sign in, and choose **Join group**. The list of members is visible only to
+   the group's owner and managers.
+2. **Become a tester.** Open the
+   [testing page](https://play.google.com/apps/testing/org.callerscompendium.compendiumApp)
+   and accept the invitation. This works only after you've joined the group.
+3. **Install the app.** Follow the download link on the testing page, or open the
+   [Play Store page](https://play.google.com/store/apps/details?id=org.callerscompendium.compendiumApp)
+   on your device. From then on, Play keeps the app up to date for you.
+
+If a page says the app isn't found or isn't available, check that you're signed
+in with the account you used to join the group, and that you've done steps 1 and
+2 in order. If you've only just joined, wait a little and try again. Searching
+the Play Store won't find the app while it's in closed testing, so use the links
+above.
 
 ### Install the .apk directly
 

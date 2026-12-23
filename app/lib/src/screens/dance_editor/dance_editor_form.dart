@@ -40,6 +40,7 @@ import 'name_picker.dart';
 import '../../widgets/app_dropdown_field.dart';
 import 'named_phrases_editor.dart';
 import 'phrase_groups_editor.dart';
+import 'set_fields_tile.dart';
 import 'source_citations_editor.dart';
 import '../../theme/app_shapes.dart';
 
@@ -71,6 +72,7 @@ class DanceEditorForm extends StatelessWidget {
     required this.figuresScrollController,
     required this.setupController,
     required this.phraseStructureController,
+    required this.setFieldsController,
     required this.moreDetailsController,
     this.openPanelsInstantly = false,
     required this.taxonomy,
@@ -120,6 +122,10 @@ class DanceEditorForm extends StatelessWidget {
   /// ([_phraseStructureTile]): the screen opens it, with the setup panel,
   /// when a save finds an error in one of its fields.
   final ExpansibleController phraseStructureController;
+
+  /// Folds and opens the More about the set panel ([SetFieldsTile]), as
+  /// [phraseStructureController] does the Phrase structure panel.
+  final ExpansibleController setFieldsController;
   final ExpansibleController moreDetailsController;
 
   /// Whether the setup panel, its Phrase structure panel and More details
@@ -1304,9 +1310,13 @@ class DanceEditorForm extends StatelessWidget {
     return [
       if (authors.isNotEmpty) authors,
       danceFormLabel(l10n, controller.form),
-      formationShapeLabel(l10n, controller.formationShape),
-      if (controller.offersImproper && controller.improper)
-        l10n.danceEditorImproperLabel,
+      if (controller.draftFormation.fieldsJson != null)
+        formationSetLabel(l10n, controller.draftFormation)
+      else ...[
+        formationShapeLabel(l10n, controller.formationShape),
+        if (controller.offersImproper && controller.improper)
+          l10n.danceEditorImproperLabel,
+      ],
       if (controller.mixer) l10n.commonMixer,
       // A free-form square keeps its phrase text hidden, so it is left out.
       if (!controller.isFreeForm) ?text(controller.phraseController.text),
@@ -1450,7 +1460,7 @@ class DanceEditorForm extends StatelessWidget {
             decoration: InputDecoration(
               labelText: l10n.danceEditorFormationLabel,
             ),
-            value: controller.formationShape,
+            value: controller.formationChoice,
             entries: [
               for (final shape in controller.offeredFormationShapes)
                 AppDropdownEntry(
@@ -1469,7 +1479,7 @@ class DanceEditorForm extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: l10n.danceEditorFormationDetailLabel,
                 ),
-                onChanged: (_) => controller.onTextEdited(),
+                onChanged: (_) => controller.onFormationDetailEdited(),
               ),
               LingoDiscouragedHint(
                 controller: controller.formationDetailController,
@@ -1527,6 +1537,14 @@ class DanceEditorForm extends StatelessWidget {
           ),
         ],
       ),
+      if (controller.offersSetFields) ...[
+        const SizedBox(height: AppSpacing.md),
+        SetFieldsTile(
+          controller: controller,
+          expansionController: setFieldsController,
+          openInstantly: openPanelsInstantly,
+        ),
+      ],
       // A square's own fields, beside the mixer flag they refine (ADR-007
       // §8.1). Another form does not show them, though the dance keeps them.
       if (controller.showsSquareFieldsUpFront) ...[

@@ -2674,7 +2674,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
   /// Resolves a dance's formation for the slot editor's redundant accent +
   /// formation text (issue #270). Null when the dance is unavailable.
   Formation? _formationForDance(String danceId) =>
-      _danceById(danceId)?.formation;
+      _danceById(danceId)?.shownFormation;
 
   /// Resolves a dance's mixer flag for the slot editor (issue #732).
   /// Returns false when the dance is unavailable.

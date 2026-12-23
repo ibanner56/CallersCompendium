@@ -4217,6 +4217,78 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String commonFormationWithFact(String formation, String fact) {
+    return '$formation、$fact';
+  }
+
+  @override
+  String commonFormationSetOfCouples(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count組',
+      one: '$count組',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonFormationSetOfTrios(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count組のトリオ',
+      one: '$count組のトリオ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonFormationSetOfPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count人',
+      one: '$count人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonFormationTrios => 'トリオ';
+
+  @override
+  String get commonFormationSingleDancers => '個人';
+
+  @override
+  String get commonFormationAsManyAsWill => '人数自由';
+
+  @override
+  String commonFormationMinorSets(int count) {
+    return '$count組ずつのマイナーセット';
+  }
+
+  @override
+  String commonFormationCouplesImproper(String couples) {
+    return '$couplesがインプロパー';
+  }
+
+  @override
+  String commonFormationCouplesNumbered(int number) {
+    return '$number番';
+  }
+
+  @override
+  String commonFormationCouplesPair(String first, String last) {
+    return '$firstと$last';
+  }
+
+  @override
+  String commonFormationFinishing(String order) {
+    return '終了順$order';
+  }
+
+  @override
   String get danceEditorMeterLabel => '拍子';
 
   @override
@@ -10042,6 +10114,68 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get danceEditorImproperSubtitle => 'プロパーで始まるダンスではオフのままにします。';
+
+  @override
+  String get danceEditorSetTitle => 'セットの詳細';
+
+  @override
+  String get danceEditorSetNotStated => '記載なし';
+
+  @override
+  String get danceEditorSetSize => 'セットの大きさ';
+
+  @override
+  String get danceEditorSetSizeMany => '人数自由';
+
+  @override
+  String get danceEditorSetUnit => '踊る単位';
+
+  @override
+  String get danceEditorSetUnitCouples => 'カップル';
+
+  @override
+  String get danceEditorSetUnitTrios => 'トリオ';
+
+  @override
+  String get danceEditorSetUnitPeople => '個人';
+
+  @override
+  String get danceEditorMinorSet => 'マイナーセットの組数';
+
+  @override
+  String get danceEditorMinorSetNone => 'マイナーセットなし';
+
+  @override
+  String get danceEditorBecket => 'Becket';
+
+  @override
+  String get danceEditorBecketNone => 'Becketではない';
+
+  @override
+  String get danceEditorBecketClockwise => '時計回り';
+
+  @override
+  String get danceEditorBecketCounterclockwise => '反時計回り';
+
+  @override
+  String get danceEditorBecketDirectionNotStated => '方向の記載なし';
+
+  @override
+  String get danceEditorImproperCouples => 'インプロパーで始まるカップル';
+
+  @override
+  String get danceEditorImproperCouplesNotStated =>
+      'インプロパーで始まりますが、どのカップルかは記載されていません。';
+
+  @override
+  String get danceEditorFinishingOrder => '終了時の順番';
+
+  @override
+  String get danceEditorFinishingOrderHelper => '1回踊り終えたときの、セットの上手からのカップル番号。';
+
+  @override
+  String get danceEditorFinishingOrderInvalid =>
+      '1から始まる各カップルの番号を1回ずつ使ってください（例：3142）。';
 
   @override
   String get danceEditorComposedLabel => '振付年';
@@ -16399,6 +16533,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get danceCheckNotYetDanceBody =>
       'このダンスのフィギュアの一部、フォーメーション、またはプログレッションには、チェックがまだ対応していません。';
+
+  @override
+  String danceCheckProgressionNoneBody(String progression) {
+    return 'このダンスのプログレッションは「$progression」で、チェックが対応しているのはプログレッションするダンスだけです。';
+  }
 
   @override
   String get danceCheckUnreadableBody => 'フィギュアを読み取れませんでした。';

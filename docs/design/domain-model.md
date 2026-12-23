@@ -301,7 +301,9 @@ losing information. Each form offers its own shapes (`offeredFormationShapes`):
   **starts improper** (`Formation.improper`), apart from its shape; the flag is
   cleared for any other form (`formHasImproperFlag`), whose shapes already say it.
   It can also state what no shape does, such as which couples are improper or a
-  set of eight (`Formation.fields`, ADR-009); no screen sets or shows that yet.
+  set of eight (`Formation.fields`, ADR-009). The dance editor's **More about
+  the set** panel sets that, and `formationSetLabel` adds it to the formation
+  wherever one is shown; search finds a formation by its shape only.
 - **Square:** square set, circle (a Southern big circle or big set), other
   (ADR-007 §8.1).
 

@@ -92,7 +92,8 @@ license, and a link to the source under **Settings ▸ About**.
 Desktop (Linux, macOS, Windows) and mobile (Android, iOS/iPadOS). On Linux it
 needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 or later). Desktop and
 Android builds are on the [Releases page](https://github.com/ibanner56/CallersCompendium/releases),
-and Android is also available through a Google Play closed test. iPhone and iPad
+and Android is also available through a Google Play closed test that
+[anyone can join](./installation.md#join-the-google-play-closed-test). iPhone and iPad
 users can get the app from the
 [App Store](https://apps.apple.com/app/callers-compendium/id6792240018),
 or try betas through the
