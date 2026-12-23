@@ -531,8 +531,8 @@ The registry (§7) has three parts:
 - **Borrowed club calls** (§7.2): CALLERLAB Mainstream calls, plus the Plus
   and Advanced calls that traditional squares or contras are found to use
   (§7.3): Circle to a Line (traditional "break to a line"), the Thar family,
-  Shoot the Star, Do Paso, See Saw, Pass the Sea, Trade the Wave and Cross
-  Trail Thru,
+  Shoot the Star, Do Paso, See Saw (but see §7.2's note of 22 December 2026),
+  Pass the Sea, Trade the Wave and Cross Trail Thru,
   and the three Plus calls the maintainer asked for by name: Teacup Chain,
   Ping Pong Circulate and Acey Deucey. Their meaning is CALLERLAB's, written
   in our own words, except where a traditional meaning differs and is kept as
@@ -844,6 +844,19 @@ Thru", "Dosado" and "Right and Left Thru" are search keywords on their
 entries, so the picker finds them, but a typed line that is just one of
 those names isn't read as the call (§12.3).*
 
+*Note (22 December 2026): checking the glossary text against CALLERLAB's 2026
+documents raised four questions, which the maintainer answered that day in the
+session that wrote the text. The See Saw alias stays a dosido by the left
+shoulder, and its label is corrected to "Mainstream": CALLERLAB covers that
+action under Mainstream's Dosado, and its Plus See Saw is a walk around another
+dancer by the left shoulder. The "Plus" label above, and See Saw's place among
+the Plus calls in §5.2 and §7.3, are superseded for the alias. Backtrack stays
+an alias of `turn_alone`, though CALLERLAB's curls out of a promenade or a
+star. Default beats that differ from CALLERLAB's timing stay as they are. Asked
+who could review the text as a caller of traditional squares, the maintainer
+said "if someone cares, they'll correct me"; that session reads this as no
+review being required first.*
+
 ### 7.3 Plus, Advanced and Challenge calls in traditional sources
 
 On 20 November 2026 the maintainer expected that some Plus, Advanced and
@@ -862,7 +875,7 @@ call missing below may still be used somewhere.
 | Circle to a Line | Plus | Held squares ("break to a line") | `circle_to_a_line` |
 | Allemande Thar, Shoot the Star | Plus | One held square's break | `thar`, `shoot_the_star` |
 | Do Paso | Plus | Caller's Box glossary, as an early western square break; Caller's Box dances ([callersbox.md](../research/callersbox.md)) | `do_paso` |
-| See Saw | Plus | Coffman contras (e.g. "Aback", a see saw ¾ into a wave in 8) | `do_si_do` alias |
+| See Saw | Plus (the alias is labelled Mainstream: §7.2's note of 22 December 2026) | Coffman contras (e.g. "Aback", a see saw ¾ into a wave in 8) | `do_si_do` alias |
 | Pass the Sea | Plus | Caller's Box glossary index only | `pass_the_sea` ⚠ |
 | Trade the Wave | Plus | Contra taxonomy (v39); The Caller's Box writes it | `trade_the_wave` |
 | Dixie Style to a Wave | Plus | Caller's Box dances | deferred (§7.5) |
@@ -1077,7 +1090,8 @@ filter below are new (phase 2).
   November 2026: a square dialect's preview shows square calls (a hand turn of
   `role1s` with partners, a swing of corners, a promenade to `role1`'s
   place) and a line of free text, rather than contra's figures.*
-- ECD ships its taxonomy with no glossary definition text yet. Squares plan
+- ECD shipped its taxonomy before its glossary definition text, which
+  followed on 22 December 2026. Squares plan
   own-words definitions, but they can follow the taxonomy as a separate
   step (§9). *Note (22 December 2026): the calls registered so far (square
   taxonomy v2) have them, in `square_figure_definitions.dart`; the program
@@ -1220,8 +1234,9 @@ rather than adding a second one.
    registered so far, §7.1's core with sweep a quarter and grand square
    (`square_figure_definitions.dart`). A test fails when a registered call
    has none, so the rest of §7.2 and §7.4 bring theirs as they are
-   registered. The text has not yet been reviewed by someone who calls
-   traditional squares (§11).*
+   registered. The text has not been reviewed by someone who calls
+   traditional squares; §7.2's note of the same date says what the maintainer
+   answered about that.*
 
 Out of scope, from the first draft: Plus, Advanced and Challenge calls that
 no traditional or contra source was found to use and the maintainer did not
@@ -1352,7 +1367,8 @@ selector.
   privacy-registry classification in the PR that adds it.
 - **Glossary text.** Own-words definitions for about 85 calls (19 in §7.1,
   51 in §7.2, 13 in §7.4, and aliases) are real writing work, and need review by someone
-  who calls traditional squares.
+  who calls traditional squares. *Note (22 December 2026): §7.2's
+  note of that date has the maintainer's answer about this review.*
 - **Overlap with contra.** Many traditional square calls look like contra
   moves. Keeping them separate (§1.1) means two definitions of a hey or a
   gypsy that must not drift into contradicting each other where the dances
