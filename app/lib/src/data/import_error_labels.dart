@@ -239,13 +239,15 @@ String csvReadFailureMessage(AppLocalizations l10n, CsvReadException e) =>
       CsvReadFailure.unterminatedQuote => l10n.importCsvUnterminatedQuote,
     };
 
-/// Localized display name for the provenance attached to an imported draft.
-String provenanceSourceLabel(AppLocalizations l10n, ProvenanceSource source) =>
+/// Localized display name for the provenance attached to an imported draft, as
+/// it reads after "From" ([AppLocalizations.importReviewMetadataSource]). After
+/// "via" it is `provenanceViaLabel`: some languages need another case.
+String provenanceFromLabel(AppLocalizations l10n, ProvenanceSource source) =>
     switch (source) {
       ProvenanceSource.callersbox => "The Caller's Box",
       ProvenanceSource.contradb => 'ContraDB',
       ProvenanceSource.callersCompanion => "Caller's Companion",
-      ProvenanceSource.manual => l10n.danceProvenanceSourceManual,
+      ProvenanceSource.manual => l10n.danceProvenanceFromManual,
       ProvenanceSource.json => l10n.danceProvenanceSourceJson,
       ProvenanceSource.publishedCollection =>
         l10n.importSourceLabelPublishedCollection,

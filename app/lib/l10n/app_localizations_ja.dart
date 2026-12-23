@@ -5722,6 +5722,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceProvenanceSourceManual => '手動入力';
 
   @override
+  String get danceProvenanceFromManual => '手動入力';
+
+  @override
+  String get danceProvenanceViaPublishedCollection => '公開コレクション';
+
+  @override
   String get danceProvenanceSourceJson => 'JSONインポート';
 
   @override
@@ -6206,6 +6212,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String programsVenueLinkedHint(String venueName) {
     return '保存済み会場「$venueName」にもリンクされています。設定で再利用可能な会場をオンにすると表示・変更できます。';
   }
+
+  @override
+  String get programsVenueLinkedHintNoName =>
+      '保存済み会場にもリンクされています。設定で再利用可能な会場をオンにすると表示・変更できます。';
 
   @override
   String get programsVenueLinkedHintFallbackName => '保存済み会場';
@@ -6748,11 +6758,16 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String programsMatrixSemanticLabel(int danceCount, int moveCount) {
     String _temp0 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount件のダンス',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
       moveCount,
       locale: localeName,
       other: '$moveCount件のムーブ',
     );
-    return 'プログラミングマトリックス：$danceCount件のダンス × $_temp0';
+    return 'プログラミングマトリックス：$_temp0 × $_temp1';
   }
 
   @override

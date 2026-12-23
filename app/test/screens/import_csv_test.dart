@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/l10n_harness.dart';
 import '../support/test_repositories.dart';
 
-/// Import ▸ Your own spreadsheet (CSV) (#2329), end to end in the review
+/// Import ▸ your own spreadsheet (CSV) (#2329), end to end in the review
 /// screen.
 void main() {
   Future<CompendiumRepositories> pump(

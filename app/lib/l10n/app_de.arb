@@ -5940,9 +5940,17 @@
   "@danceProvenanceVia": {
     "x-sourceSha256": "12a4656bfd2a6fa246194d6119799d2c3299236d0662d525181e8c2e7b9638a6"
   },
-  "danceProvenanceSourceManual": "Manuelle Eingabe",
+  "danceProvenanceSourceManual": "manuelle Eingabe",
   "@danceProvenanceSourceManual": {
     "x-sourceSha256": "699838038def582701451192238a841bc0716bb7591750567715c558383147f9"
+  },
+  "danceProvenanceFromManual": "manueller Eingabe",
+  "@danceProvenanceFromManual": {
+    "x-sourceSha256": "699838038def582701451192238a841bc0716bb7591750567715c558383147f9"
+  },
+  "danceProvenanceViaPublishedCollection": "eine veröffentlichte Sammlung",
+  "@danceProvenanceViaPublishedCollection": {
+    "x-sourceSha256": "49f8170910570a639112410b708e6f578896bbe779037c19db6d0c1216fcecfd"
   },
   "danceProvenanceSourceJson": "JSON-Import",
   "@danceProvenanceSourceJson": {
@@ -6439,6 +6447,10 @@
   "programsVenueLinkedHint": "Auch mit gespeichertem Veranstaltungsort verknüpft: {venueName}. Aktiviere wiederverwendbare Veranstaltungsorte in den Einstellungen, um ihn anzuzeigen oder zu ändern.",
   "@programsVenueLinkedHint": {
     "x-sourceSha256": "f8ffda9be56a8a7b6b8045ca0007eeebdad592f909986f18971ac75af17b9d94"
+  },
+  "programsVenueLinkedHintNoName": "Auch mit einem gespeicherten Veranstaltungsort verknüpft. Aktiviere wiederverwendbare Veranstaltungsorte in den Einstellungen, um ihn anzuzeigen oder zu ändern.",
+  "@programsVenueLinkedHintNoName": {
+    "x-sourceSha256": "71c22e457ed8065dfd6dc565a7f045d5a8ec521c632cea1ee1fc88ef69631e7c"
   },
   "programsVenueLinkedHintFallbackName": "einem gespeicherten Veranstaltungsort",
   "@programsVenueLinkedHintFallbackName": {
@@ -6970,9 +6982,9 @@
   "@commonDone": {
     "x-sourceSha256": "11a6767d5674c7e45f7e00dc525762275b3a48491ad6045427d2609cc496c516"
   },
-  "programsMatrixSemanticLabel": "Programmiermatrix: {danceCount} Tänze mal {moveCount, plural, =1{1 Bewegung} other{{moveCount} Bewegungen}}",
+  "programsMatrixSemanticLabel": "Programmiermatrix: {danceCount, plural, =1{1 Tanz} other{{danceCount} Tänze}} mal {moveCount, plural, =1{1 Bewegung} other{{moveCount} Bewegungen}}",
   "@programsMatrixSemanticLabel": {
-    "x-sourceSha256": "796444e814dc03ab3c43c8c7c94eda4964bb7fd87e7c1e990ab53899efb712b0"
+    "x-sourceSha256": "15b82c9068f7a0096b240e01e179b8f7fba09c0a0793a6562b2c4af7d93a13d3"
   },
   "programsMatrixOmittedCaption": "{count, plural, =1{1 Freitext-Slot} other{{count} Freitext-Slots}} (Pausen, Notizen) ausgelassen – die Matrix zeigt nur Tänze.",
   "@programsMatrixOmittedCaption": {
@@ -12438,9 +12450,9 @@
   "@publishedCollectionsTitle": {
     "x-sourceSha256": "950ff774d5f3db217773cf01ce4ae60c38f9bfed26f61dd9fc93d95418ba25c0"
   },
-  "importSourceLabelPublishedCollection": "Veröffentlichte Sammlung",
+  "importSourceLabelPublishedCollection": "einer veröffentlichten Sammlung",
   "@importSourceLabelPublishedCollection": {
-    "x-sourceSha256": "cbe9f82b949f72c2ccc2b1c43faa476f5a2bcfc029acec8a9f9134bcbdb31519"
+    "x-sourceSha256": "49f8170910570a639112410b708e6f578896bbe779037c19db6d0c1216fcecfd"
   },
   "publishedCollectionsDescription": "Signierte, unveränderliche Tanzsammlungen aus Compendium Analect importieren.",
   "@publishedCollectionsDescription": {
@@ -14844,7 +14856,7 @@
   },
   "importSourceLabelCsv": "deiner eigenen Tabelle (CSV)",
   "@importSourceLabelCsv": {
-    "x-sourceSha256": "9da38651a5a702664efb34eceb35b14d12b6934834c6b3d30162dcc1a8c20a96"
+    "x-sourceSha256": "b6b0012801d887cd18111e2abea66cc248a5451e5d6997e31fcba39c96cec36d"
   },
   "importCsvPickFile": "CSV-Datei wählen …",
   "@importCsvPickFile": {
@@ -14852,7 +14864,7 @@
   },
   "importSourceLabelTextDocument": "deiner eigenen Text- oder Markdown-Datei",
   "@importSourceLabelTextDocument": {
-    "x-sourceSha256": "b82e1c3bc4a3756645ff8d0db9a4fc78dc203aee7daa42b21ef3de1476a7a06a"
+    "x-sourceSha256": "0df519662f6e192d3cc7c4d63331ac977c26466d9b707af26d216ff0f5a716e9"
   },
   "importTextHint": "Wähle eine .txt- oder .md-Datei. Beginne jeden Tanz mit einer Überschrift (## Title) oder mit seinem Titel nach einer Leerzeile. Schreibe Angaben in „Bezeichnung: Wert“-Zeilen (Formation: Improper) und eine Figur pro Zeile (A1 (8) Neighbor swing).",
   "@importTextHint": {

@@ -6062,10 +6062,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get danceProvenanceSourceManual => 'saisie manuelle';
+  String get danceProvenanceSourceManual => 'une saisie manuelle';
 
   @override
-  String get danceProvenanceSourceJson => 'import JSON';
+  String get danceProvenanceFromManual => 'une saisie manuelle';
+
+  @override
+  String get danceProvenanceViaPublishedCollection => 'une collection publiée';
+
+  @override
+  String get danceProvenanceSourceJson => 'un import JSON';
 
   @override
   String get danceLinkKindVideo => 'vidéo';
@@ -6570,6 +6576,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get programsVenueLinkedHintNoName =>
+      'Également lié à un lieu enregistré. Activez les lieux réutilisables dans les Paramètres pour le consulter ou le modifier.';
+
+  @override
   String get programsVenueLinkedHintFallbackName => 'un lieu enregistré';
 
   @override
@@ -6602,14 +6612,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get programsPayLabel => 'Cachet';
 
   @override
-  String get programsPayHint => 'ex. 250.00';
+  String get programsPayHint => 'ex. 250,00';
 
   @override
   String get programsPayCurrencyLabel => 'Devise';
 
   @override
   String get programsPayInvalid =>
-      'Saisissez un montant comme 250 ou 250.50 dans cette devise.';
+      'Saisissez un montant comme 250 ou 250,50 dans cette devise.';
 
   @override
   String get programsAutoSavePausedNoTitle =>
@@ -7132,12 +7142,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String programsMatrixSemanticLabel(int danceCount, int moveCount) {
     String _temp0 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount danses',
+      one: '$danceCount danse',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
       moveCount,
       locale: localeName,
       other: '$moveCount mouvements',
       one: '$moveCount mouvement',
     );
-    return 'Matrice de programmation : $danceCount danses par $_temp0';
+    return 'Matrice de programmation : $_temp0 par $_temp1';
   }
 
   @override
@@ -8791,7 +8807,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String importReviewMetadataSource(String source) {
-    return 'De $source';
+    return 'Depuis $source';
   }
 
   @override
@@ -13303,7 +13319,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get publishedCollectionsTitle => 'Collections publiées';
 
   @override
-  String get importSourceLabelPublishedCollection => 'Collection publiée';
+  String get importSourceLabelPublishedCollection => 'une collection publiée';
 
   @override
   String get publishedCollectionsDescription =>
@@ -15874,14 +15890,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ajoute Répertoire au menu Plus d’actions de la Collection : vos danses les plus et les moins appelées, celles que vous n’avez jamais appelées, la fréquence des figures, les auteurs, les formations et les répétitions par lieu.';
 
   @override
-  String get importSourceLabelCsv => 'Votre propre tableur (CSV)';
+  String get importSourceLabelCsv => 'votre propre tableur (CSV)';
 
   @override
   String get importCsvPickFile => 'Choisir un fichier CSV…';
 
   @override
   String get importSourceLabelTextDocument =>
-      'Votre propre fichier texte ou Markdown';
+      'votre propre fichier texte ou Markdown';
 
   @override
   String get importTextHint =>

@@ -9033,11 +9033,23 @@ abstract class AppLocalizations {
   /// **'via {source}'**
   String danceProvenanceVia(String source);
 
-  /// Provenance source label for a manually entered dance.
+  /// Provenance source label for a manually entered dance, after 'via' (danceProvenanceVia). danceProvenanceFromManual follows 'From'.
   ///
   /// In en, this message translates to:
   /// **'manual entry'**
   String get danceProvenanceSourceManual;
+
+  /// Source of a manually entered dance after 'From' (importReviewMetadataSource). Separate from danceProvenanceSourceManual, which follows 'via', because some languages need another case.
+  ///
+  /// In en, this message translates to:
+  /// **'manual entry'**
+  String get danceProvenanceFromManual;
+
+  /// Source of a dance imported from a published collection, after 'via' (danceProvenanceVia). Separate from importSourceLabelPublishedCollection, which follows 'from', because some languages need another case.
+  ///
+  /// In en, this message translates to:
+  /// **'a published collection'**
+  String get danceProvenanceViaPublishedCollection;
 
   /// Provenance source label for a dance imported from a JSON file.
   ///
@@ -9791,7 +9803,13 @@ abstract class AppLocalizations {
   /// **'Also linked to saved venue: {venueName}. Turn on reusable venues in Settings to view or change it.'**
   String programsVenueLinkedHint(String venueName);
 
-  /// Fallback name used in programsVenueLinkedHint when the linked venue's display name is unavailable.
+  /// programsVenueLinkedHint for a linked venue whose name is unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Also linked to a saved venue. Turn on reusable venues in Settings to view or change it.'**
+  String get programsVenueLinkedHintNoName;
+
+  /// Stands in for a linked venue whose name is unavailable, inside suggestion reasons such as 'Never called at {venue}'. The editor's linked-venue hint uses programsVenueLinkedHintNoName.
   ///
   /// In en, this message translates to:
   /// **'a saved venue'**
@@ -10571,10 +10589,10 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get commonDone;
 
-  /// Container semantics label for the programming matrix, announcing its size (dances by moves). moveCount is plural-aware since hiding columns (#669) can bring it down to 1.
+  /// Container semantics label for the programming matrix, announcing its size (dances by moves). Both counts are plural-aware: a program can hold one dance, and hiding columns (#669) can bring moveCount down to 1.
   ///
   /// In en, this message translates to:
-  /// **'Programming matrix: {danceCount} dances by {moveCount, plural, =1{1 move} other{{moveCount} moves}}'**
+  /// **'Programming matrix: {danceCount, plural, =1{1 dance} other{{danceCount} dances}} by {moveCount, plural, =1{1 move} other{{moveCount} moves}}'**
   String programsMatrixSemanticLabel(int danceCount, int moveCount);
 
   /// Caption noting free-text slots (breaks, notes) that are excluded from the dances-only matrix.
@@ -18856,10 +18874,10 @@ abstract class AppLocalizations {
   /// **'Published collections'**
   String get publishedCollectionsTitle;
 
-  /// Import source label for a verified signed collection.
+  /// Import source label for a verified signed collection. Lowercase: used only inside the 'Import dances from {source}.' and 'From {source}' lines. danceProvenanceViaPublishedCollection follows 'via'.
   ///
   /// In en, this message translates to:
-  /// **'Published collection'**
+  /// **'a published collection'**
   String get importSourceLabelPublishedCollection;
 
   /// Introductory text for the published-collection catalog.
@@ -22509,10 +22527,10 @@ abstract class AppLocalizations {
   /// **'Adds Repertoire to Collection\'s More actions menu: your most and least called dances, what you\'ve never called, figure frequency, authors, formations and repeats per venue.'**
   String get settingsExperimentalShowRepertoireSubtitle;
 
-  /// Import source label: a CSV file the person saved from their own spreadsheet (Excel, Numbers, LibreOffice or Google Sheets).
+  /// Import source label: a CSV file the person saved from their own spreadsheet (Excel, Numbers, LibreOffice or Google Sheets). Lowercase: it stands in the import-source dropdown and inside the 'Import from {source}.' and 'From {source}' lines.
   ///
   /// In en, this message translates to:
-  /// **'Your own spreadsheet (CSV)'**
+  /// **'your own spreadsheet (CSV)'**
   String get importSourceLabelCsv;
 
   /// Button on the import screen that opens the file picker for a CSV spreadsheet file.
@@ -22521,10 +22539,10 @@ abstract class AppLocalizations {
   /// **'Choose a CSV file…'**
   String get importCsvPickFile;
 
-  /// Import source label for a plain-text (.txt) or Markdown (.md) file of dances the caller wrote themselves.
+  /// Import source label for a plain-text (.txt) or Markdown (.md) file of dances the caller wrote themselves. Lowercase: it stands in the import-source dropdown and inside the 'Import from {source}.' and 'From {source}' lines.
   ///
   /// In en, this message translates to:
-  /// **'Your own text or Markdown file'**
+  /// **'your own text or Markdown file'**
   String get importSourceLabelTextDocument;
 
   /// Hint on the import screen when the text or Markdown file source is selected. Keep the examples (## Title, Formation: Improper, A1 (8) Neighbor swing) as written, in English.

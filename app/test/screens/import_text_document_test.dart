@@ -37,7 +37,7 @@ Formation: Improper
 1. A1 (16) Neighbor swing
 ''';
 
-/// Import ▸ Your own text or Markdown file (#2330), end to end in the review
+/// Import ▸ your own text or Markdown file (#2330), end to end in the review
 /// screen.
 void main() {
   Future<CompendiumRepositories> pump(

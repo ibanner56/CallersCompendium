@@ -120,6 +120,7 @@ Future<ValueNotifier<bool>> _pumpDetail(
   bool? checkChoreography,
   bool? capitalizeFigures,
   ThemeData? theme,
+  Locale? locale,
 }) async {
   if (canonicalFigureText != null) {
     await repos.settings.set(kCanonicalFigureTextKey, canonicalFigureText);
@@ -173,6 +174,7 @@ Future<ValueNotifier<bool>> _pumpDetail(
     MaterialApp(
       theme: theme,
       localizationsDelegates: testLocalizationsDelegates,
+      locale: locale,
       supportedLocales: testSupportedLocales,
       builder: (context, child) => RepositoriesScope(
         repositories: repos,
@@ -2275,8 +2277,30 @@ void main() {
 
     await _pumpDetail(tester, repos, 'd1');
 
-    expect(find.text('via Published collections · No license'), findsOneWidget);
+    expect(
+      find.text('via a published collection · No license'),
+      findsOneWidget,
+    );
     expect(find.textContaining('NONE'), findsNothing);
+  });
+
+  testWidgets('the provenance line uses the case German takes after "via"', (
+    tester,
+  ) async {
+    final repos = openTestRepositories();
+    await repos.dances.create(
+      _dance(
+        id: 'd1',
+        provenance: Provenance(
+          source: ProvenanceSource.publishedCollection,
+          importedAt: _now,
+        ),
+      ),
+    );
+
+    await _pumpDetail(tester, repos, 'd1', locale: const Locale('de'));
+
+    expect(find.text('via eine veröffentlichte Sammlung'), findsOneWidget);
   });
 
   testWidgets('Edit action opens the editor', (tester) async {

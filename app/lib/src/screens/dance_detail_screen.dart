@@ -2026,7 +2026,7 @@ class _ProvenanceLine extends StatelessWidget {
     final theme = Theme.of(context);
     final license = provenance.license;
     final text = [
-      l10n.danceProvenanceVia(provenanceSourceLabel(l10n, provenance.source)),
+      l10n.danceProvenanceVia(provenanceViaLabel(l10n, provenance.source)),
       if (license != null && license.isNotEmpty) licenseLabel(l10n, license),
     ].join(' · ');
     return Row(

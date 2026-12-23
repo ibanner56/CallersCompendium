@@ -48,8 +48,8 @@ Most imports start on one screen, **Import dances**. You can open it three ways:
 At the top of the screen, **Source** says what you are importing from. It
 starts on **The Caller's Box**. Choose another source from the list:
 **a list of titles**, **ContraDB**, **a Caller's Compendium JSON file**,
-**a Caller's Companion .USR file**, **a Dance Organiser database**, **Your own
-spreadsheet (CSV)**, **Your own text or Markdown file** or **Published
+**a Caller's Companion .USR file**, **a Dance Organiser database**, **your own
+spreadsheet (CSV)**, **your own text or Markdown file** or **Published
 collections**. If you paste a link the app recognizes before you have chosen a
 source, or choose a file of a kind it recognizes, it switches the source for
 you.
@@ -295,8 +295,8 @@ A few things to know:
 
 A published collection is a curated set of dances delivered through the
 Compendium Analect catalog. Each one is signed, and the app checks it before
-offering it for import. Each dance's page then says it came **via Published
-collections**, with its license if it has one. It is a quick way to start a
+offering it for import. Each dance's page then says it came **via a published
+collection**, with its license if it has one. It is a quick way to start a
 collection.
 
 1. Open the catalog in one of these ways:
@@ -553,7 +553,7 @@ column of figures, some notes — you can bring them in without retyping them.
    [CSV file](./glossary.md#csv-file): choose **File ▸ Save As** (or
    **Download**) and pick **CSV UTF-8**.
 2. Open **Import dances** (see [Where to find Import](#where-to-find-import))
-   and, under **Source**, choose **Your own spreadsheet (CSV)**. Choosing a
+   and, under **Source**, choose **your own spreadsheet (CSV)**. Choosing a
    `.csv` file from another source switches to it for you.
 3. Choose the file with **Choose a CSV file…**, then **Review import**.
 4. **Map the columns.** The app shows each column with its first few values.
@@ -737,7 +737,7 @@ Watch the chain at the top.
 
 1. Save the notes as a `.txt` or `.md` file, as UTF-8 text (most editors do
    this already).
-2. Open **Import dances** and, under **Source**, choose **Your own text or
+2. Open **Import dances** and, under **Source**, choose **your own text or
    Markdown file**. Choosing a `.txt` or `.md` file from another source
    switches to it for you.
 3. Choose the file with **Choose a text or Markdown file…**, then **Review

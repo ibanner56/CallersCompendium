@@ -5160,8 +5160,8 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
       programId: _existing?.id ?? widget.programId,
       venueId: venueId,
       venue: typed.isEmpty ? null : typed,
-      // As the venue hint names it; with no name to show, the picker falls
-      // back to the hint's own words.
+      // As the venue hint names it; with no name to show, the picker says
+      // "a saved venue".
       venueLabel: venueId != null
           ? (_linkedVenue?.displayName ?? (typed.isEmpty ? null : typed))
           : (typed.isEmpty ? null : typed),
@@ -5589,13 +5589,10 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
                   Icon(Icons.link, size: 16, color: theme.colorScheme.primary),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      l10n.programsVenueLinkedHint(
-                        _linkedVenue?.displayName ??
-                            l10n.programsVenueLinkedHintFallbackName,
-                      ),
-                      style: theme.textTheme.bodySmall,
-                    ),
+                    child: Text(switch (_linkedVenue?.displayName) {
+                      final name? => l10n.programsVenueLinkedHint(name),
+                      null => l10n.programsVenueLinkedHintNoName,
+                    }, style: theme.textTheme.bodySmall),
                   ),
                 ],
               ),

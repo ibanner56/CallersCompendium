@@ -6036,7 +6036,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get danceProvenanceSourceManual => 'Manuelle Eingabe';
+  String get danceProvenanceSourceManual => 'manuelle Eingabe';
+
+  @override
+  String get danceProvenanceFromManual => 'manueller Eingabe';
+
+  @override
+  String get danceProvenanceViaPublishedCollection =>
+      'eine veröffentlichte Sammlung';
 
   @override
   String get danceProvenanceSourceJson => 'JSON-Import';
@@ -6538,6 +6545,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String programsVenueLinkedHint(String venueName) {
     return 'Auch mit gespeichertem Veranstaltungsort verknüpft: $venueName. Aktiviere wiederverwendbare Veranstaltungsorte in den Einstellungen, um ihn anzuzeigen oder zu ändern.';
   }
+
+  @override
+  String get programsVenueLinkedHintNoName =>
+      'Auch mit einem gespeicherten Veranstaltungsort verknüpft. Aktiviere wiederverwendbare Veranstaltungsorte in den Einstellungen, um ihn anzuzeigen oder zu ändern.';
 
   @override
   String get programsVenueLinkedHintFallbackName =>
@@ -7101,12 +7112,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String programsMatrixSemanticLabel(int danceCount, int moveCount) {
     String _temp0 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount Tänze',
+      one: '1 Tanz',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
       moveCount,
       locale: localeName,
       other: '$moveCount Bewegungen',
       one: '1 Bewegung',
     );
-    return 'Programmiermatrix: $danceCount Tänze mal $_temp0';
+    return 'Programmiermatrix: $_temp0 mal $_temp1';
   }
 
   @override
@@ -13263,7 +13280,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get publishedCollectionsTitle => 'Veröffentlichte Sammlungen';
 
   @override
-  String get importSourceLabelPublishedCollection => 'Veröffentlichte Sammlung';
+  String get importSourceLabelPublishedCollection =>
+      'einer veröffentlichten Sammlung';
 
   @override
   String get publishedCollectionsDescription =>

@@ -51,6 +51,10 @@ void main() {
       l10n.programsMatrixSemanticLabel(2, 1),
       'Programming matrix: 2 dances by 1 move',
     );
+    expect(
+      l10n.programsMatrixSemanticLabel(1, 2),
+      'Programming matrix: 1 dance by 2 moves',
+    );
 
     // Unpluralised matrix "used in" label: stays "dances" even at total == 1
     // (byte-identical to the pre-l10n code — regression guard against the
