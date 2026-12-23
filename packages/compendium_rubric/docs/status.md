@@ -1222,6 +1222,31 @@
 > no dance crashes. The core set's counts do not change. The tables below
 > still count it as the crash.
 >
+> **A pass the ocean with numbered neighbours covers the distance once
+> (2026-12-22)**: "Pass the ocean" then "Balance wave of four (N2R,WL)"
+> arrives as one `pass_the_ocean` with `sides: nextNeighbors` (or
+> `thirdNeighbors`, for "N3R"). The figure stepped out to the hands fours it
+> is danced in and then handed the set to its wave step, which took the
+> whole distance again from no progressions: at an odd distance it stepped
+> out a second time and formed or checked the wave in the wrong hands fours,
+> and at an even one it refused the couples as not yet arrived. That
+> contradicted the distance rule (`taxonomy.md`, "The distance sets are
+> absolute"): a figure covers the distance to its neighbours once, and after
+> the progressions that brought them it is danced in place. The wave step
+> now has nothing left to travel. Measured against `main` at `4fb34f1ac`:
+> 5,425 to 5,428 compiled of 6,459 in scope, none lost. Rum Raisin (19752)
+> and two more (6400, 9626) now compile; Swap to Wave (14033) gets past the
+> figure and lands elsewhere, and Prodigal Partner (6114) is still refused
+> there, for another pair. Six dances that already compiled now do so with
+> the progression assumed earlier (16104, 19773, 6188, 6292, 6401, 8010). In
+> each, the reading that puts the progression where the named neighbours
+> arrive is tried first and was refused at this figure, so the dance
+> compiled on the reading that assumes it at a later figure, and only
+> through a whole-dance retry; the first reading now compiles, without one.
+> No other run differs in outcome, detail, deferral, assumed progression or
+> warnings. The core set's counts do not change. The tables below do not
+> count this yet.
+>
 > **A chain's courtesy turn ends on the side of the pull-by hand
 > (2026-12-02)**: from Hudson's Summer Time Reel note (11551) of 2026-11-25.
 > A chain used to swap the chaining dancers and leave the turners where they
