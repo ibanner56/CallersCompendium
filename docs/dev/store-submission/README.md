@@ -143,12 +143,36 @@ advice — confirm the exact wording you're comfortable with.)
 ### 2. Export compliance
 
 `app/ios/Runner/Info.plist` declares `ITSAppUsesNonExemptEncryption = false`,
-which is accurate: Caller's Compendium is a plain local-first app that uses
-only standard/exempt cryptography. The only cryptographic code in the binary
-is update-signature verification (Ed25519 via the `cryptography` package) and
-a SHA-256 **integrity checksum** on exported backups — both are
-authentication/hashing, not confidentiality, and fall under the EAR's
-digital-signature/exempt provisions.
+because Caller's Compendium is a plain local-first app that uses only
+standard/exempt cryptography. Since 23 December 2026 the maintainer is taking
+advice on whether HTTPS and RC4, below, change that answer. Until then it stands.
+
+What the app uses:
+
+- **HTTPS:** the update check and downloads, published collections, imports and
+  Device Sync. The TLS library is Flutter's own copy of BoringSSL, on iOS too,
+  not the operating system's.
+- **Signatures, checked only (Ed25519, `cryptography` package):** the update
+  manifest and the published-collection catalog.
+- **SHA-256 checksums:** exported backups, downloaded updates and published
+  collections.
+- **SHA-256 to compare or name things:** Device Sync records, events in a
+  calendar feed, a dance's wording of the user's own figures, the app's tables
+  of matching figures, and a sync ID against the marker older versions stored.
+- **HMAC-SHA256:** a salted digest of a calendar feed's address, kept on the
+  programs imported from it so that a later import can recognize the feed
+  without the address being stored on them.
+- **PBKDF2 (HMAC-SHA256):** a one-way verifier of each sync ID a device has used,
+  so that it can recognize that ID later.
+- **RC4, decrypting only (`mdb_reader` package):** the header of a Dance
+  Organiser (Access) file being imported. That format scrambles it with one
+  fixed, published key. The app never encrypts with it, and refuses a database
+  that is really encrypted.
+
+Apart from HTTPS and RC4, these check signatures, authenticate or hash, and fall
+under the EAR's digital-signature/exempt provisions. Only HTTPS keeps data
+confidential, while it travels. The app also draws secure random numbers for IDs
+and salts, and the package that writes PDFs hashes a document ID.
 
 > **History:** an earlier beta shipped an optional passphrase-encrypted backup
 > (Argon2id + XChaCha20-Poly1305/AES-GCM). That confidentiality feature was

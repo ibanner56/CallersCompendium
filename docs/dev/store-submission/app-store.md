@@ -66,12 +66,13 @@ already true, verify it. **[One-time]** = account/setup step you do once.
   TestFlight rejects duplicates.
 - [x] **[Gate]** **Export compliance.** `Info.plist` sets
   `ITSAppUsesNonExemptEncryption = false`, so ASC skips the per-build
-  "Missing Compliance" prompt. This is the honest answer: the app uses only
-  exempt cryptography (Ed25519 update signatures + SHA-256 backup integrity
-  checksum — no confidentiality encryption; see [`README.md`](README.md) →
-  export compliance). Only revisit if confidentiality crypto is ever
-  reintroduced — then update `Info.plist` and be ready to file the annual
-  self-classification, **before** external testing, not after.
+  "Missing Compliance" prompt. The app uses only exempt cryptography (HTTPS
+  connections, signature checks, one-way hashing, and decrypting an imported
+  Access file's header with a published key;
+  [`README.md`](README.md#2-export-compliance) has the full list, and what the
+  maintainer is taking advice on). Revisit it after that advice, or if
+  confidentiality crypto is ever reintroduced — then update `Info.plist` and be
+  ready to file the annual self-classification, **before** external testing, not after.
 
 ## 3. Store listing metadata (needed for review, even for beta) — [Gate]
 
@@ -236,7 +237,7 @@ Open beta does not require full App Review; the public store does. Done for
 | Program | Apple Developer Program ($99/yr, active) |
 | Upload path | CI: unsigned `xcodebuild archive`, manually signed `xcodebuild -exportArchive`, then `xcrun altool --upload-app` on a release tag |
 | Signing | Manual export with the Apple Distribution certificate and app/Share Extension provisioning profiles; the App Store Connect API key (App Manager role) is used only by the TestFlight upload |
-| Export compliance | `ITSAppUsesNonExemptEncryption=false` — exempt (signatures + SHA-256 checksum only, no confidentiality crypto) |
+| Export compliance | `ITSAppUsesNonExemptEncryption=false` — exempt (HTTPS, signature checks, one-way hashing, and reading an Access file's header) |
 | Open beta = | TestFlight **external** testing + **public link** — **live**: <https://testflight.apple.com/join/REgW311w> |
 | App Store listing | **live** since 1.0.0: <https://apps.apple.com/app/callers-compendium/id6792240018> (Apple ID `6792240018`) |
 | Internal testers | ≤100, no review (already live) |
