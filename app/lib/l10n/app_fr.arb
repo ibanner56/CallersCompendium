@@ -16058,6 +16058,10 @@
   "@danceCheckNotYetDanceBody": {
     "x-sourceSha256": "da8d9d7c89e63e57638fbf15024ffe20fd5a60432997aa15d76b0bb1c8a39ddd"
   },
+  "danceCheckProgressionNoneBody": "La progression de cette danse est « {progression} », et la vérification ne gère que les danses qui progressent.",
+  "@danceCheckProgressionNoneBody": {
+    "x-sourceSha256": "6bfde6c240d205f7c7a4b157b977bcb3803bdba0e96a1af2c4f7cb7664c57521"
+  },
   "danceCheckUnreadableBody": "Les figures n’ont pas pu être lues.",
   "@danceCheckUnreadableBody": {
     "x-sourceSha256": "424c3554a38145d632e09b7f22405be6cba0ed4d6e702b1ed2388fdd1a5f435b"

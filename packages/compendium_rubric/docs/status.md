@@ -1353,9 +1353,11 @@
 > the import could not place, and are counted there as before. 13 of the 86
 > name an English country dance move, which is deferred in a dance that
 > progresses; they are counted as `noProgression`, since building the move
-> would not bring them into scope. What the app says of such a dance is
-> unchanged (agent's call). None of the 86 is in the core set, whose counts
-> do not change. The tables below do not count this yet.
+> would not bring them into scope. What the app says of such a dance was
+> unchanged by this (agent's call); it has since been given a reason and a
+> sentence of its own (`implementation.md` §15). None of the 86 is in the
+> core set, whose counts do not change. The tables below do not count this
+> yet.
 >
 > **Shadows pair alike at both ends of the set (2026-12-03)**: a figure
 > naming shadows now pairs as many dancers as it can, and among those

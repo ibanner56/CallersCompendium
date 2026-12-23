@@ -3,9 +3,10 @@
 // a dance that doesn't progress"), and that the harness leaves it out of
 // its scope (docs/status.md, "What the scope leaves in"). The rest of what
 // these tests pin is the agent's call (docs/implementation.md §15): the
-// outcome of its own that is not a deferral, where the check sits among
-// the stops before a record is parsed, and the app's answer staying as it
-// was.
+// outcome of its own that is not a deferral, and where the check sits among
+// the stops before a record is parsed. The maintainer chose on 2026-12-23
+// that the app gives such a dance a sentence of its own; the reason of its
+// own that lets the app do so is the agent's.
 // The fixture is the Caller's Box record verbatim (permission `full`).
 import 'dart:convert';
 import 'dart:io';
@@ -218,7 +219,7 @@ void main() {
     // reads as any other stored dance that says it does not progress.
     expect(
       verifyDance(dance),
-      const CannotCheckYet(CannotCheckReason.unsupported),
+      const CannotCheckYet(CannotCheckReason.noProgression),
     );
   });
 
@@ -231,14 +232,14 @@ void main() {
     expect(diagnosis, isNull);
   });
 
-  test('the app says of a stored dance without a progression what it said '
-      'before', () async {
+  test('the app is told that a stored dance without a progression does not '
+      'progress, with a reason of its own', () async {
     final dance = (await _draft(_pushMePullYou)).dance;
     for (final stored in [dance, _storedFromCallersBox(dance)]) {
       expect(runStoredDance(stored).outcome, DanceOutcome.noProgression);
       expect(
         verifyDance(stored),
-        const CannotCheckYet(CannotCheckReason.unsupported),
+        const CannotCheckYet(CannotCheckReason.noProgression),
       );
     }
   });

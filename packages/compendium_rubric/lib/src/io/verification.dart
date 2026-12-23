@@ -97,7 +97,8 @@ bool _sameList(List<int> a, List<int> b) =>
     a.length == b.length &&
     [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((same) => same);
 
-/// Rubric cannot judge this dance yet. Never a failure (ADR-008 §3.1).
+/// Rubric cannot judge this dance: not yet, or, for
+/// [CannotCheckReason.noProgression], at all. Never a failure (ADR-008 §3.1).
 final class CannotCheckYet extends Verification {
   const CannotCheckYet(this.reason, {this.figure});
 
@@ -135,9 +136,16 @@ enum CannotCheckReason {
 
   /// Something else Rubric does not read: a form it does not model, a
   /// progression tier it does not support, a Caller's Box promenade whose path
-  /// the import could not name (around the major set, say). Also a dance
-  /// whose record says it does not progress, which Rubric does not check.
+  /// the import could not name (around the major set, say).
   unsupported,
+
+  /// The dance's record says it does not progress, and Rubric does not check
+  /// such a dance *(user-ruled 2026-12-22: "just drop a dance that doesn't
+  /// progress")*. It is not a gap Rubric means to close, so it is kept apart
+  /// from [unsupported], whose wording in the app says "yet" *(agent's
+  /// call: the maintainer chose that the app gives such a dance a sentence
+  /// of its own, not how the app is told which dance that is)*.
+  noProgression,
 
   /// The figures could not be read at all.
   unreadable,
@@ -245,13 +253,12 @@ Verification verificationOf(
           : CannotCheckReason.unsupported,
       figure: line(run.stoppedAt),
     ),
-    // A stored dance that says it does not progress gets the answer it got
-    // when its progression was refused as one this compiler does not read
-    // (agent's call): the maintainer was asked whether such a dance is
-    // checked and whether the harness counts it, not what the app tells a
-    // caller.
+    // A stored dance that says it does not progress is told so, with a
+    // reason of its own, so that the app need not say it cannot check the
+    // dance "yet" (the maintainer chose on 2026-12-23 that the app gives
+    // such a dance its own sentence; the separate reason is how).
     DanceOutcome.noProgression => const CannotCheckYet(
-      CannotCheckReason.unsupported,
+      CannotCheckReason.noProgression,
     ),
     // The corpus counts a promenade the import could not name with the
     // free-text dances, but it is a structured figure, so calling it free

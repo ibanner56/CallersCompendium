@@ -17315,6 +17315,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'La vérification ne gère pas encore l’une des figures de cette danse, sa formation ou sa progression.';
 
   @override
+  String danceCheckProgressionNoneBody(String progression) {
+    return 'La progression de cette danse est « $progression », et la vérification ne gère que les danses qui progressent.';
+  }
+
+  @override
   String get danceCheckUnreadableBody => 'Les figures n’ont pas pu être lues.';
 
   @override
