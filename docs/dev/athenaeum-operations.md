@@ -664,9 +664,8 @@ may depend on it, and the server cannot tell you who.
 
 ### 3. Delete and confirm
 
-Run this in Bash, on any computer you trust. Replace `sync.example.invalid` with
-the deployment hostname first, and keep `https`. Paste the sync ID at the prompt,
-where it is not shown, and press Enter:
+Run this in Bash with the deployment hostname. It prompts for the sync ID without
+echoing it:
 
 ```bash
 (
@@ -690,15 +689,13 @@ where it is not shown, and press Enter:
 The sync ID stays out of shell history and out of every process's arguments,
 because the shell reads it from the prompt and `curl` reads the header from
 standard input. `--disable` ignores any `~/.curlrc`, which could turn on tracing.
-Do not put the sync ID on the command line, in the ticket or in chat, and do not
-add `--verbose` or `--trace` or run this under `set -x`, all of which print it or
-the header. As written, the output is safe to copy into the ticket.
+The output does not contain the sync ID, so it can go in the ticket.
 
 `DELETE 204` followed by `GET 404` means the store is gone. Otherwise:
 
 | Output | Meaning |
 | --- | --- |
-| `DELETE 404` | No store has that sync ID on this server. It may be mistyped, already deleted, expired, or on another server. Ask the reporter to check it. Never try variations: that is searching for other people's stores. |
+| `DELETE 404` | No store has that sync ID on this server. It may be mistyped, already deleted, expired, or on another server. Check it with the reporter rather than trying variations, which would be searching for other people's stores. |
 | `DELETE 204`, then `GET 200` | Someone has already created the store again (see step 5). |
 | `DELETE 204`, then any other `GET` | The store was deleted; only the check failed. Run the block again **without** its `request DELETE` line: sending `DELETE` again could remove a store someone has created since. |
 | `DELETE 401` or `DELETE 403` | The sync ID was not sent, or is not four words joined by hyphens, or a proxy refused the request. Nothing was deleted. |
@@ -710,8 +707,8 @@ files too. If removing the files fails, the answer is still `204` and the server
 retries on later requests and in the hourly sweep. Wait for the next sweep, then
 check that it raised no `sweep_failure` alert with `source` `deletion_retry` or
 `hourly_sweep` (the sweep stopped before it reached the retries). The alert does
-not say which store it is about. If there is one, fix the cause on the host and
-check the next sweep; do not remove the files yourself.
+not say which store it is about. The sweep keeps retrying, so once the cause is
+fixed the files go without further action.
 
 Three things outlast the deletion: ordinary diagnostic events and break-glass log
 rows for the store, which hold its derived key and expire on their usual 30-day
@@ -759,10 +756,8 @@ the sync ID too. Tell the reporter that:
   store there themselves with **Disconnect all devices and delete the store**.
   If someone sent them the phrase, it is in that message;
 - otherwise, anyone who has the phrase can delete the store or report it;
-- a store is removed after 30 days without use. Do not promise a date: any
-  request for the store, a read included, restarts the 30 days.
-
-Record the report and this answer in the ticket, and close it.
+- a store is removed after 30 days without use, but any request for it, a read
+  included, restarts the 30 days.
 
 ## Upgrade, rollback, and release order
 
