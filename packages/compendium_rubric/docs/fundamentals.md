@@ -1908,9 +1908,10 @@ couples. The couples that have served are read off the marks when the figure tha
 change-over begins. So a change-over that a later figure runs, or finishes for a chain that was
 held (§10.2.1), counts both couples as having waited the round, apart from a couple a slide sent
 out (below); one the chain runs itself, flagged and not held, counts the couples waiting when it
-began *(not ruled: it is what the change-over below does with the marks as they stand)*. Something has to bring
-it back in, and that something is the progression itself. §10.6 fixes the term: **wait-out lasts
-one round.** So each progression, in order:
+began *(not ruled: it is what the change-over below does with the marks as they stand; the
+maintainer was asked on 2026-12-23 and gave leave to keep it for now, `taxonomy.md` `chain`)*.
+Something has to bring it back in, and that something is the progression itself. §10.6 fixes the
+term: **wait-out lasts one round.** So each progression, in order:
 
 1. **Clear** — every dancer currently marked as waiting out has served their round and re-enters
    the set.
@@ -2200,7 +2201,9 @@ limited *(agent's call, measured 2026-12-02 on rubric `83600a24`)*:
   diagonal chain that is not flagged (`taxonomy.md` `chain`), since a figure that is not a
   progression newly marks her; the dancer of the waiting couple who stays counts as she did
   before the chain. Where a change-over sent that couple out, their row therefore does not
-  trade, by the next limit *(not ruled: the bookkeeping as it stood, left alone)*;
+  trade, by the next limit *(not ruled: the bookkeeping as it stood, left alone; the
+  maintainer was asked on 2026-12-23 and gave leave to keep it for now, `taxonomy.md`
+  `chain`)*;
 - to **every** waiting row at once: when any dancer waiting out is one a change-over sent out,
   or any waiting row holds other than two dancers, no row trades. The two dancers alone in a
   row trade whoever they are, as in §10.7;

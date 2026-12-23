@@ -3,53 +3,69 @@
 > Commits cited below as "`rubric` at `<sha>`" are on the retired `rubric`
 > branch, kept reachable by the `rubric-archive` tag (#2816).
 
-> **Measured on 2026-12-22 on `main` at `b768cc3e7`**, on the toolchain
+> **Measured on 2026-12-23 on `main` at `dc972160b`**, on the toolchain
 > `.fvmrc` pins (Flutter 3.50.2, which ships Dart 3.14.2), by running
-> `fvm dart run bin/callersbox_harness.dart --report <dir> <corpus>` over the
+> `fvm dart run bin/callersbox_harness.dart` with `--report <dir>`,
+> `--core-ids <file>` and the corpus directory, over the
 > 24,107-file local Caller's Box mirror described in
 > [`implementation.md`](implementation.md) §12. The headline, the tables and
 > the counts in the sections after the log come from that measurement
 > ("Validation and refresh" says how each was counted), except the closed
 > entries under "Known crashes", which keep the measurements of their dates.
-> It replaces the snapshot of September 15, 2026 (branch `rubric`, taxonomy
-> v35: 2,035 of 3,254 in scope). The log does not count up from that
-> snapshot: its first entry starts from 2,517 compiled on 2026-11-22, and
+> It replaces the measurement of 2026-12-22 on `main` at `b768cc3e7` (5,425
+> of 6,459 in scope), which replaced the snapshot of September 15, 2026
+> (branch `rubric`, taxonomy v35: 2,035 of 3,254 in scope). The log does not
+> count up from that snapshot: its first entry starts from 2,517 compiled
+> on 2026-11-22, and
 > nothing in this file connects the two (ADR 008 records 1,962 of 3,163
 > after the taxonomy-v40 sync of that day).
 > These numbers are a snapshot: re-run the corpus harness after figure,
 > parser, or `compendium_core` changes, and name the commit measured.
 >
-> **The Seattle core set** was measured the same day on `main` at
-> `005431a63`, by running the whole corpus again with `--core-ids`; every
-> record's outcome matched the run at `b768cc3e7`. Of the 911 ids on the
-> list, 701 are in scope and **679 compile (96.9%)**. The 22 in-scope
-> failures are 9 with a progression this compiler does not read, 10 refused
-> at a figure and 3 that ran and landed elsewhere. Outside the scope, 66 are
-> deferred, 104 arrive with a figure left as free text or a promenade the
+> **The Seattle core set** is counted from the same run. Of the 911 ids on
+> the list, 698 are in scope and **678 compile (97.1%)**. The 20 in-scope
+> failures are 9 with a progression this compiler does not read, 8 refused
+> at a figure and 3 that ran and landed elsewhere. Outside the scope, 70 are
+> deferred, 103 arrive with a figure left as free text or a promenade the
 > import could not place, and 40 supplied no figures.
 > The list carries the marks of the maintainer's failure sheet, which
 > `--core-ids` does not read, and 27 of its ids are marked excluded there.
-> They are counted above: 7 compile, 15 fail in scope, 4 are deferred and 1
-> is among the 104. Leaving them out, 679 are in scope and 672 of those
+> They are counted above: 7 compile, 13 fail in scope, 6 are deferred and 1
+> is among the 103. Leaving them out, 678 are in scope (not the 678 that
+> compile above: the two counts happen to be equal) and 671 of those
 > compile (99.0%). The 7 that do not are four-facing-four dances whose
 > progression is written "Single. Swap sides" (4182, 10369, 10425, 10686,
 > 14259, 14831, 17142), which this compiler does not read. ADR 008's
 > criterion 4, as amended, is that every in-scope core-set dance the
-> maintainer has not excluded compiles.
+> maintainer has not excluded compiles. One id the list marks as passing
+> does not compile and is not in scope: Pumpkin Spice Madness (15045),
+> deferred at a roll away whose guiding dancer stays put (the log entry of
+> 2026-12-23 on a roll away where one dancer stays put).
 > The list is kept outside the repository. The maintainer supplied this
 > copy on 2026-12-22 as the dances of the Seattle list that matched a
 > Caller's Box record. ADR 008 says the set is matched by title and
 > choreographer; how this copy was made is not recorded, so it may not be
-> the list the log's core-set counts used. Those counts, and the one under
-> "Known crashes", stand as recorded there, and this count does not
-> continue them.
+> the list the log's core-set counts used before 2026-12-22. Those counts,
+> and the one under "Known crashes", stand as recorded there, and this
+> count does not continue them. The entries of 2026-12-22 and 2026-12-23
+> count this copy.
 >
 > **The log.** The dated entries that follow record what most changes since
 > 2026-11-22 measured as they landed, most of them against a commit they
-> name. The latest count in it taken before this measurement is 5,387
-> compiled of 6,418 in scope, against `main` at `33710375b`; the
-> right-hand-high hall ender (#3190) landed after that with no count of its
-> own, so the step from there to the headline is not itemised. Every entry
+> name. The latest count in it taken before this measurement is the
+> headline's, 5,435 compiled of 6,355 in scope, in the entry of 2026-12-23
+> on a roll away where one dancer stays put. `main` then took changes to
+> the import that have no entry here (#3252, #3254, #3256 and #3257 among
+> them). Against a run of `main` at `83f7f6197`, which is before them, 103
+> runs differ. None is in scope before or after, and every one had a figure
+> left as free text: 31 are now deferred (21 at `sq_sweep_a_quarter`, 9 at
+> an English country dance move and 1 at a `mirror` hand), 16 are now
+> counted as not progressing, 2 now stop at a promenade the import could
+> not place, and 54 still have a figure left as free text, 50 of them fewer
+> than before. Nor do the log's earlier entries add up to the measurement
+> of 2026-12-22: the last count before it was 5,387 compiled of 6,418 in
+> scope, against `main` at `33710375b`, and the right-hand-high hall ender
+> (#3190) landed after that with no count of its own. Every entry
 > in the log at this measurement is for a change that was on `main` at the
 > commit measured above: it is history, and where it and a table disagree
 > the table is the later measurement. An entry for a later change records
@@ -963,8 +979,7 @@
 > Grande Voyage (15227), which the list marks excluded. The core set goes
 > from 679 compiled of 701 in scope to 678 of 698, and leaving out the
 > excluded ids from 672 of 679 to 671 of 678; the seven that do not compile
-> are the same. The tables below, and the core-set figures above, do not
-> count this yet.
+> are the same.
 >
 > **Short waves: the Gravitational Wave Detector, and a pass through out of
 > short waves (2026-12-04)**: `form_short_waves` whose stated centre the set
@@ -1250,8 +1265,7 @@
 > criterion. Measured against `main` at `fcaa53b7d`: 5,425 compiled of 6,459
 > in scope before and after, none gained and none lost; one dance differs,
 > Penguin Quits!, which is now refused at its N2 swing where it crashed, so
-> no dance crashes. The core set's counts do not change. The tables below
-> still count it as the crash.
+> no dance crashes. The core set's counts do not change.
 >
 > **A pass the ocean with numbered neighbours covers the distance once
 > (2026-12-22)**: "Pass the ocean" then "Balance wave of four (N2R,WL)"
@@ -1275,8 +1289,7 @@
 > compiled on the reading that assumes it at a later figure, and only
 > through a whole-dance retry; the first reading now compiles, without one.
 > No other run differs in outcome, detail, deferral, assumed progression or
-> warnings. The core set's counts do not change. The tables below do not
-> count this yet.
+> warnings. The core set's counts do not change.
 >
 > **A chain's courtesy turn ends on the side of the pull-by hand
 > (2026-12-02)**: from Hudson's Summer Time Reel note (11551) of 2026-11-25.
@@ -1325,8 +1338,7 @@
 > run differs in outcome, detail, deferral, assumed progression or
 > warnings. The Judge (1789), which the ruling names, compiles as it did:
 > as this compiler reads it, nobody is waiting out when its diagonal chain
-> is danced. The core set's counts do not change. The tables below do not
-> count this yet.
+> is danced. The core set's counts do not change.
 >
 > **A dance whose record says it does not progress is out of the scope
 > (2026-12-23)**: a record whose progression is `None` was refused as a
@@ -1356,8 +1368,7 @@
 > would not bring them into scope. What the app says of such a dance was
 > unchanged by this (agent's call); it has since been given a reason and a
 > sentence of its own (`implementation.md` §15). None of the 86 is in the
-> core set, whose counts do not change. The tables below do not count this
-> yet.
+> core set, whose counts do not change.
 >
 > **Shadows pair alike at both ends of the set (2026-12-03)**: a figure
 > naming shadows now pairs as many dancers as it can, and among those
@@ -1780,13 +1791,11 @@ not normal taxonomy moves and are therefore counted separately. A top-level
 §10.1), and one nested in a container is danced in order (`taxonomy.md`,
 "Containers").
 
-The current headline result is **5,425 of 6,459 in-scope dances compiled
-(84.0%)**, on `main` at `b768cc3e7`. "In scope" means the dance parsed
-without a custom/free-text figure and was not stopped by a deliberately
-deferred move, vocabulary value, or parameter value. Since 2026-12-23 it
-also means the record does not say the dance does not progress; the count
-above was taken before that and includes 86 such records (see the next
-section).
+The current headline result is **5,435 of 6,355 in-scope dances compiled
+(85.5%)**, on `main` at `dc972160b`. "In scope" means the dance parsed
+without a custom/free-text figure, was not stopped by a deliberately
+deferred move, vocabulary value, or parameter value, and has a record that
+does not say the dance does not progress (see the next section).
 
 ## What the scope leaves in, and the maintainer's exclusions
 
@@ -1797,52 +1806,49 @@ the exclusions the maintainer set
 for surveying the corpus: records marked `Virtual?: Yes`, Singlet and Solo
 formations, any dance that mentions phantoms, and the synthetic Mutation,
 Hybrid and Generated records, for which there is no permission *(the
-maintainer's list, given with the request for this measurement on
+maintainer's list, given with the request for the measurement of
 2026-12-22; this section is its first record in the repository)*. How each
 is recognised below (the id threshold and the names counted as synthetic,
 the word "phantom" anywhere in a record) is this count's own reading of
-that list. This is where each falls in the 2026-12-22 run.
+that list. This is where each falls in the 2026-12-23 run.
 
 | Exclusion | Records | Where the harness counts them | In scope | Compiled |
 | --- | ---: | --- | ---: | ---: |
 | Synthetic records (mirror ids of 99800 and above, named Mutation 2,000, Generated 800, Hybrid 800, Random 230 and Similarity 1) | 3,831 | All under "No figures supplied": their `Permission` is blank, the import reads figures only from a record marked `full`, and so the compiler never sees them | 0 | 0 |
-| `Virtual?: Yes` | 301 | 14 with no figures, 197 with a free-text figure, 90 unsupported (2 of them at a deferral) | 88 | 0 |
-| Singlet and Solo formations | 205 | 6 with no figures, 169 with a free-text figure, 30 unsupported | 30 | 0 |
-| A record that mentions phantoms (the word anywhere in it) | 167 | 141 with a free-text figure, 26 unsupported (1 of them at a deferral) | 25 | 0 |
+| `Virtual?: Yes` | 301 | 14 with no figures, 181 with a free-text figure, 96 that do not progress, 10 unsupported (2 of them at a deferral) | 8 | 0 |
+| Singlet and Solo formations | 205 | 6 with no figures, 155 with a free-text figure, 44 that do not progress | 0 | 0 |
+| A record that mentions phantoms (the word anywhere in it) | 167 | 125 with a free-text figure, 40 that do not progress, 2 unsupported (1 of them at a deferral) | 1 | 0 |
 
-The last three overlap: 306 records fall under at least one of them, and 88
-of those are in scope. All 88 are virtual dances, and all stop before
-compilation at a progression this compiler does not model (80 at `none`, 8
-at `other`). That was not a deferral, so this measurement keeps them in
-the denominator; since 2026-12-23 the harness leaves the 80 at `none` out
-(below). None compiles. Leaving all 88 out would make the headline 5,425
-of 6,371 (85.2%).
+The last three overlap: 306 records fall under at least one of them, and 8
+of those are in scope. All 8 are virtual dances, and all stop before
+compilation at a progression this compiler does not model (`other`). That
+is not a deferral, so they stay in the denominator. None compiles. Leaving
+all 8 out would make the headline 5,435 of 6,347 (85.6%).
 
 **A dance that does not progress is dropped, not checked** *(user-ruled
-2026-12-22: "just drop a dance that doesn't progress")*. 86 of the records
-this measurement counts in scope give their progression as `None`: the 80
-virtual dances just counted and six others (4703, 5918, 14292, 16774, 18773
-and 19073). When it was taken the harness had no category for a dance that
-is out of scope by decision rather than deferred, so the headline and the
-tables count all 86 in scope, as progressions this compiler does not model.
-Since 2026-12-23 the harness counts such a record as `noProgression`,
-outside the scope (the log entry of that date on a dance whose record says
-it does not progress). Leaving them out makes that measurement's headline
-5,425 of 6,373 (85.1%); leaving out both them and the 88 above, 5,425 of
-6,365 (85.2%).
+2026-12-22: "just drop a dance that doesn't progress")*. The harness counts
+a record that gives its progression as `None` as `noProgression`, outside
+the scope (the log entry of 2026-12-23 on a dance whose record says it does
+not progress). 102 records are counted so: 96 virtual dances and six others
+(4703, 5918, 14292, 16774, 18773 and 19073). The other 204 records with
+that progression supplied no figures (27), have a figure left as free text
+(176) or, for one, a promenade the import could not place, and are counted
+there. The measurement of 2026-12-22 on `main` at `b768cc3e7` was taken
+before the harness had this category, and counted the 86 such records it
+then had in scope.
 
 The maintainer also leaves dances that are not duple minor out of the pass
 rates until their formations are modelled (`implementation.md` §15). The
 harness does not: a formation it does not model is read as Duple Improper
-with an `unrecognizedFormation` warning. Of the in-scope dances, 6,063 are
-duple minor (a Caller's Box formation named "Duple Minor - ..."), and 5,357
-of them compile (**88.4%**); none of the 88 above is among them, and one
-of the 86 is (14292). Of the 396
+with an `unrecognizedFormation` warning. Of the in-scope dances, 6,044 are
+duple minor (a Caller's Box formation named "Duple Minor - ..."), and 5,367
+of them compile (**88.8%**); none of the 8 above is among them. Of the 311
 in other formations, 68 compile (41 triple minors, 25 Sicilian circles, a
-doublet and a grid contra), each with that warning. The 328 that do not are
+doublet and a grid contra), each with that warning. The 243 that do not are
 led by four facing four (96; pull request #3179 was an open draft for them
-on 2026-12-22), triplets (64), doublets (53), Sicilian circles (37),
-Singlets (30) and triple minors (23).
+on 2026-12-23), triplets (62), Sicilian circles (37) and triple minors (23).
+On 2026-12-22 this list also had 53 doublets and 30 Singlets: 48 of those
+doublets and all 30 Singlets do not progress, and are out of scope now.
 
 ## Implementation summary
 
@@ -1900,7 +1906,7 @@ under the figure it resolves to (`pass_by` under `pass_through`, and so on).
 Two rows carry an alias's name. `balance_the_ring`, core's alias of `balance`
 since taxonomy v41, keeps its own row, since this compiler builds it as its
 own figure. The `long_lines` row is `forward_and_back`, which that alias
-resolves to. Each of the 2,292 dances in its four outcome columns names
+resolves to. Each of the 2,284 dances in its four outcome columns names
 `long_lines`: core keeps a forward and back in long lines under that alias,
 and one in any other formation is deferred when the record is read, so no
 dance naming `forward_and_back` is in this table. **Pass** means the
@@ -1917,68 +1923,68 @@ them. **Pass rate** is `pass / (pass + mismatch + refused + crash)`.
 
 | Figure | Status | Pass | Mismatch | Refused | Crash | At figure | Deferred | Pass rate |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `allemande` | Partial | 3,255 | 104 | 511 | 0 | 29 | 4 | 84.1% |
+| `allemande` | Partial | 3,261 | 104 | 497 | 0 | 29 | 4 | 84.4% |
 | `arch_and_dive` | Full | 90 | 22 | 38 | 0 | 0 | 0 | 60.0% |
-| `balance` | Partial | 205 | 8 | 55 | 0 | 0 | 0 | 76.5% |
-| `balance_the_ring` | Full | 889 | 18 | 127 | 0 | 0 | 0 | 86.0% |
-| `box_circulate` | Full | 120 | 2 | 11 | 0 | 0 | 0 | 90.2% |
+| `balance` | Partial | 205 | 7 | 55 | 0 | 0 | 0 | 76.8% |
+| `balance_the_ring` | Full | 888 | 15 | 114 | 0 | 0 | 0 | 87.3% |
+| `box_circulate` | Full | 120 | 3 | 9 | 0 | 0 | 0 | 90.9% |
 | `box_the_gnat` | Full | 333 | 8 | 33 | 0 | 10 | 0 | 89.0% |
-| `butterfly_whirl` | Full | 206 | 7 | 28 | 0 | 1 | 1 | 85.5% |
-| `california_twirl` | Full | 498 | 8 | 67 | 0 | 1 | 0 | 86.9% |
+| `butterfly_whirl` | Full | 206 | 7 | 27 | 0 | 1 | 1 | 85.8% |
+| `california_twirl` | Full | 498 | 8 | 63 | 0 | 1 | 0 | 87.5% |
 | `cast` | Partial | 125 | 4 | 137 | 0 | 54 | 24 | 47.0% |
-| `chain` | Partial | 2,312 | 84 | 283 | 0 | 5 | 0 | 86.3% |
-| `circle` | Partial | 3,459 | 121 | 494 | 1 | 0 | 0 | 84.9% |
+| `chain` | Partial | 2,321 | 82 | 273 | 0 | 2 | 0 | 86.7% |
+| `circle` | Partial | 3,463 | 119 | 482 | 0 | 0 | 0 | 85.2% |
 | `circular_hey` | Partial | 11 | 0 | 1 | 0 | 0 | 0 | 91.7% |
 | `contra_corners` | Partial | 44 | 2 | 17 | 0 | 0 | 0 | 69.8% |
-| `courtesy_turn` | Partial | 31 | 4 | 21 | 0 | 0 | 0 | 55.4% |
+| `courtesy_turn` | Partial | 33 | 4 | 19 | 0 | 0 | 0 | 58.9% |
 | `cross_trails` | Partial | 70 | 1 | 11 | 0 | 0 | 0 | 85.4% |
-| `do_si_do` | Partial | 1,566 | 47 | 240 | 0 | 19 | 9 | 84.5% |
+| `do_si_do` | Partial | 1,565 | 46 | 236 | 0 | 19 | 9 | 84.7% |
 | `dolphin_hey` | Full | 3 | 0 | 14 | 0 | 0 | 0 | 17.6% |
-| `down_the_hall` | Partial | 603 | 47 | 198 | 1 | 19 | 13 | 71.0% |
+| `down_the_hall` | Partial | 603 | 47 | 199 | 0 | 19 | 13 | 71.0% |
 | `facing_star` | Full | 49 | 0 | 1 | 0 | 0 | 0 | 98.0% |
 | `figure_8` | Partial | 79 | 8 | 22 | 0 | 0 | 0 | 72.5% |
 | `form_a_long_wave` | Full | 56 | 2 | 39 | 0 | 3 | 0 | 57.7% |
 | `form_long_waves` | Partial | 296 | 6 | 42 | 0 | 0 | 0 | 86.0% |
-| `form_short_waves` | Partial | 585 | 15 | 113 | 0 | 13 | 0 | 82.0% |
-| `gate` | Partial | 70 | 8 | 35 | 0 | 4 | 1 | 61.9% |
+| `form_short_waves` | Partial | 586 | 15 | 111 | 0 | 13 | 0 | 82.3% |
+| `gate` | Partial | 70 | 7 | 36 | 0 | 4 | 1 | 61.9% |
 | `give_and_take` | Full* | 326 | 11 | 38 | 0 | 3 | 0 | 86.9% |
-| `hey` | Partial | 1,800 | 48 | 338 | 0 | 206 | 194 | 82.3% |
-| `long_lines` | Partial | 1,946 | 65 | 280 | 1 | 9 | 9 | 84.9% |
-| `mad_robin` | Partial | 308 | 4 | 40 | 0 | 6 | 0 | 87.5% |
-| `orbit` | Partial | 155 | 11 | 26 | 0 | 0 | 0 | 80.7% |
-| `pass_the_ocean` | Partial | 158 | 5 | 34 | 0 | 10 | 0 | 80.2% |
-| `pass_through` | Partial | 1,481 | 51 | 260 | 0 | 11 | 0 | 82.6% |
-| `petronella` | Partial | 599 | 22 | 77 | 0 | 0 | 0 | 85.8% |
+| `hey` | Partial | 1,804 | 49 | 330 | 0 | 206 | 194 | 82.6% |
+| `long_lines` | Partial | 1,951 | 62 | 271 | 0 | 7 | 7 | 85.4% |
+| `mad_robin` | Partial | 308 | 4 | 36 | 0 | 6 | 0 | 88.5% |
+| `orbit` | Partial | 156 | 11 | 25 | 0 | 0 | 0 | 81.3% |
+| `pass_the_ocean` | Partial | 161 | 6 | 30 | 0 | 6 | 0 | 81.7% |
+| `pass_through` | Partial | 1,486 | 50 | 249 | 0 | 11 | 0 | 83.2% |
+| `petronella` | Partial | 603 | 19 | 72 | 0 | 0 | 0 | 86.9% |
 | `poussette` | Partial | 73 | 1 | 17 | 0 | 0 | 0 | 80.2% |
-| `promenade` | Partial | 584 | 21 | 87 | 0 | 20 | 10 | 84.4% |
-| `pull_by` | Partial | 303 | 18 | 66 | 0 | 6 | 0 | 78.3% |
+| `promenade` | Partial | 586 | 19 | 86 | 0 | 20 | 10 | 84.8% |
+| `pull_by` | Partial | 305 | 17 | 62 | 0 | 6 | 0 | 79.4% |
 | `revolving_door` | Full | 41 | 2 | 11 | 0 | 0 | 0 | 75.9% |
-| `right_left_through` | Partial | 1,028 | 36 | 175 | 0 | 2 | 2 | 83.0% |
-| `roll_away` | Partial | 566 | 20 | 73 | 0 | 3 | 0 | 85.9% |
-| `rory_o_more` | Partial | 158 | 3 | 22 | 0 | 22 | 0 | 86.3% |
+| `right_left_through` | Partial | 1,031 | 33 | 168 | 0 | 2 | 2 | 83.7% |
+| `roll_away` | Partial | 567 | 16 | 55 | 0 | 3 | 0 | 88.9% |
+| `rory_o_more` | Partial | 159 | 3 | 21 | 0 | 22 | 0 | 86.9% |
 | `shift` | Partial | 43 | 5 | 55 | 0 | 0 | 0 | 41.7% |
-| `shoulder_round` | Partial | 468 | 22 | 114 | 0 | 11 | 4 | 77.5% |
-| `slice` | Partial | 191 | 6 | 23 | 0 | 0 | 0 | 86.8% |
-| `slide_along_set` | Full | 580 | 17 | 98 | 0 | 0 | 0 | 83.5% |
+| `shoulder_round` | Partial | 468 | 22 | 113 | 0 | 10 | 3 | 77.6% |
+| `slice` | Partial | 191 | 5 | 24 | 0 | 0 | 0 | 86.8% |
+| `slide_along_set` | Full | 580 | 18 | 96 | 0 | 0 | 0 | 83.6% |
 | `square_through` | Full | 283 | 10 | 48 | 0 | 3 | 0 | 83.0% |
 | `stand_still` | Full | 4 | 0 | 2 | 0 | 0 | 0 | 66.7% |
-| `star` | Partial | 1,588 | 79 | 277 | 0 | 0 | 0 | 81.7% |
-| `star_promenade` | Partial | 237 | 7 | 35 | 0 | 5 | 2 | 84.9% |
+| `star` | Partial | 1,590 | 76 | 271 | 0 | 0 | 0 | 82.1% |
+| `star_promenade` | Partial | 237 | 7 | 34 | 0 | 5 | 2 | 85.3% |
 | `star_through` | Full | 98 | 1 | 18 | 0 | 1 | 0 | 83.8% |
-| `swing` | Partial | 5,238 | 166 | 859 | 1 | 310 | 0 | 83.6% |
-| `turn_alone` | Full | 335 | 16 | 67 | 0 | 0 | 0 | 80.1% |
+| `swing` | Partial | 5,248 | 161 | 834 | 0 | 295 | 0 | 84.1% |
+| `turn_alone` | Full | 335 | 15 | 67 | 0 | 0 | 0 | 80.3% |
 | `turn_as_couples` | Full | 16 | 1 | 9 | 0 | 1 | 0 | 61.5% |
 | `two_hand_turn` | Partial | 24 | 4 | 9 | 0 | 5 | 4 | 64.9% |
-| `up_the_hall` | Partial | 602 | 47 | 189 | 1 | 53 | 48 | 71.8% |
+| `up_the_hall` | Partial | 602 | 47 | 190 | 0 | 53 | 48 | 71.8% |
 | `zig_zag` | Partial | 129 | 1 | 18 | 0 | 2 | 0 | 87.2% |
-| `meanwhile` | Container | 195 | 18 | 110 | 0 | 59 | 49 | 60.4% |
-| `modifier` | Container | 198 | 6 | 16 | 0 | 0 | 0 | 90.0% |
+| `meanwhile` | Container | 196 | 18 | 109 | 0 | 59 | 49 | 60.7% |
+| `modifier` | Container | 199 | 5 | 13 | 0 | 0 | 0 | 91.7% |
 | `sequence` | Container | 0 | 0 | 0 | 0 | 0 | 0 | - |
 
 The rows count a dance under the figures its record names after import. **At
 figure** goes by the figure the compiler names when it refuses. The two
 differ for `rory_o_more`: of its 22 at-figure refusals, 9 are among the
-row's 22 refused dances, and the other 13 are dances whose record holds a
+row's 21 refused dances, and the other 13 are dances whose record holds a
 balanced long wave and a slide, which the bridge reads as a Rory O'More
 (2026-11-24). Those 13 are counted in the row's last two columns only.
 
@@ -2141,7 +2147,7 @@ The largest directly attributable first-refusal populations are:
 
 | Figure | First refusals | Of which deferred | In scope |
 | --- | ---: | ---: | ---: |
-| `swing` | **310** | 0 | **310** |
+| `swing` | **295** | 0 | **295** |
 | `hey` | **206** | 194 | 12 |
 | `meanwhile` | **59** | 49 | 10 |
 | `cast` | **54** | 24 | 30 |
@@ -2152,60 +2158,63 @@ The largest directly attributable first-refusal populations are:
 | `do_si_do` | **19** | 9 | 10 |
 | `down_the_hall` | **19** | 13 | 6 |
 
-`swing` is the largest genuine gap in the active denominator: all 310 of its
+`swing` is the largest genuine gap in the active denominator: all 295 of its
 first refusals are in scope, and all are `whoMismatch`, where the named
 relationship does not match the dancers physically standing in swing
-position (203 name partners, 40 neighbours, 50 a neighbour-distance set, 14
+position (192 name partners, 38 neighbours, 48 a neighbour-distance set, 14
 the ones, 3 shadows). Most of `hey`'s and `up_the_hall`'s first refusals are
 deferrals: a hey of a length that is not built, and the `face` ender or a
 lead by partners.
 
-By error kind, the 532 in-scope refusals are `whoMismatch` 421,
-`unresolvableDancerSet` 101 and `notAdjacent` 10; the 374 deferred ones are
+By error kind, the 510 in-scope refusals are `whoMismatch` 403,
+`unresolvableDancerSet` 97 and `notAdjacent` 10; the 371 deferred ones are
 all `unsupportedParam`.
 
-The largest mismatch associations are `swing` 166, `circle` 121, `allemande`
-104, `chain` 84, `star` 79, `long_lines` 65, `pass_through` 51 and `hey` 48.
+The largest mismatch associations are `swing` 161, `circle` 119, `allemande`
+104, `chain` 82, `star` 76, `long_lines` 62, `pass_through` 50 and `hey` 49.
 These are not causally attributed. A mismatch is detected only after the
-entire dance runs. The failure report classes the 194 mismatches as 124 that
-land elsewhere, 45 with no net progression, 14 one progression too many and
-11 one short.
+entire dance runs. The failure report classes the 189 mismatches as 122 that
+land elsewhere, 44 with no net progression, 14 one progression too many and
+9 one short.
 
-Of the 1,034 in-scope failures, 307 never reach the compiler: the record
-states a progression this compiler does not model (221 `other`, 86 `none`).
+Of the 920 in-scope failures, 221 never reach the compiler: the record
+states a progression this compiler does not model, which the import
+records as `other`.
 
 ## Deferrals by the dances they stop first
 
-The 1,177 deferred dances, by the deferral that stopped each one first. The
+The 1,226 deferred dances, by the deferral that stopped each one first. The
 harness stops at the first, so each count is a floor on the dances that hold
 the deferral and a ceiling on the dances building it would make compile.
 
 | Deferral | Dances stopped first |
 | --- | ---: |
 | `forward_and_back` outside long lines (as couples 64, lines of three 34, custom 23, in a ring 17, lines of four 7, other 2) | 147 |
+| English country dance moves (`ecd_turn_single` 38, `ecd_set` 29, `ecd_fall_back` 11, `ecd_lead` 11, `ecd_arch` 6, `ecd_clap` 5, `ecd_honor` 5, `ecd_arm_turn` 4, `ecd_cross` 2, `ecd_siding` 2 and `ecd_face` 1) | 114 |
 | `hey` of a length between half and full | 107 |
-| English country dance moves (`ecd_turn_single` 39, `ecd_set` 27, `ecd_fall_back` 11, `ecd_lead` 11, `ecd_clap` 5, `ecd_honor` 5, `ecd_arch` 3, `ecd_siding` 2, and `ecd_face`, `ecd_cross` and `ecd_arm_turn` 1 each) | 106 |
-| A `mirror` hand, shoulder or direction | 87 |
+| A `mirror` hand, shoulder or direction | 88 |
 | `hey` shorter than half, other than three passes to the next neighbours | 84 |
 | `shadows` in a slot that does not choose the band phase | 78 |
 | `pass_through` by the ones or the twos only | 78 |
 | The `sameRoles` dancer set | 59 |
 | `cast` of more than one place, with no count, or left or right | 59 |
-| `balance` in a stated shape (star 28, diamond 13, long lines 6, custom 5, facing star 4) | 56 |
+| `balance` in a stated shape (star 28, diamond 13, long lines 6, custom 5, facing star 3) | 55 |
 | `petronella` to the left (25), two-person (18) or of more than one place (7) | 50 |
 | Hall ender `face` | 44 |
 | `zig_zag` of two places not as the progression, of more, or of half a place | 30 |
-| A turn that lands in a wave where that is not built: the across-the-set quarter (`do_si_do` 9, `shoulder_round` 5, `allemande` 4), and other than a whole or half turn of `two_hand_turn` (4), `star_promenade` (2) and `orbit` (2) | 26 |
+| A turn that lands in a wave where that is not built: the across-the-set quarter (`do_si_do` 9, `shoulder_round` 4, `allemande` 4), and other than a whole or half turn of `two_hand_turn` (4), `star_promenade` (2) and `orbit` (2) | 25 |
 | Other unmodelled dancer sets (`fifthNeighbors` 6, `oppositeNeighbors` 5, `nextPartners` 3, `threes` 3, `prevPartners` 2, `centers` 2, `onesRole1` and `onesRole2` 1 each, `firstCorners` 1, `thirdCorners` 1) | 25 |
+| `roll_away` whose guiding dancer stays put | 23 |
 | The `secondShadows` dancer set | 22 |
+| `sq_sweep_a_quarter` | 21 |
 | Hall figure led by partners, or a role lead ending `turnCouple` | 16 |
 | `starburst` | 15 |
 | `trade_the_wave` | 14 |
 | `right_left_through` on a slight diagonal (10), or a diagonal with couples waiting out (2) | 12 |
 | `promenade` single file with no destination, or to a stated destination | 10 |
 | `shift` left or right by a dancer facing up, down or flexible | 10 |
-| `long_lines` forward only | 9 |
 | `star` or `circle` by fewer than everyone | 9 |
+| `long_lines` forward only | 7 |
 | `hey_for_three` | 6 |
 | `pass_by` with a stated direction | 5 |
 | Half `contra_corners` | 3 |
@@ -2227,22 +2236,26 @@ opportunity.
 | `hey_for_three` | 29 | 6 |
 | `trade_the_wave` | 16 | 14 |
 | `starburst` | 15 | 15 |
-| `ecd_turn_single` | 134 | 39 |
-| `ecd_set` | 90 | 27 |
-| `ecd_fall_back` | 65 | 11 |
+| `ecd_turn_single` | 177 | 38 |
+| `ecd_set` | 91 | 29 |
+| `ecd_fall_back` | 72 | 11 |
 | `ecd_lead` | 55 | 11 |
-| `ecd_arch` | 47 | 3 |
-| `ecd_clap` | 28 | 5 |
-| `ecd_cross` | 19 | 1 |
+| `ecd_arch` | 50 | 6 |
+| `sq_sweep_a_quarter` | 32 | 21 |
+| `ecd_clap` | 29 | 5 |
+| `ecd_arm_turn` | 21 | 4 |
+| `ecd_cross` | 20 | 2 |
+| `ecd_face` | 13 | 1 |
 | `ecd_honor` | 11 | 5 |
-| `ecd_arm_turn` | 10 | 1 |
-| `ecd_face` | 7 | 1 |
 | `ecd_siding` | 3 | 2 |
-| `sq_grand_square`, `ecd_hey_for_six`, `ecd_hand_turn`, `ecd_hey_for_five`, `ecd_set_and_link`, `ecd_chevron` | 24 | 0 |
+| `sq_grand_square`, `ecd_hey_for_six`, `ecd_hand_turn`, `ecd_change_places`, `ecd_hey_for_five`, `ecd_set_and_link`, `ecd_chevron` | 27 | 0 |
 
 The first four are contra taxonomy moves this compiler does not build. The
-rest are other dialects' moves that the import recognises in contra records.
-The last row adds its six moves' mentions together (12, 6, 3, 1, 1, 1).
+rest are other dialects' moves that the import recognises in contra records:
+English country dance moves and two square dance calls, of which
+`sq_sweep_a_quarter` has been read from the Caller's Box's "Sweep a
+quarter" since 2026-12-23 (#3252).
+The last row adds its seven moves' mentions together (12, 6, 3, 3, 1, 1, 1).
 
 Every figure this table tracked in September has left it: `dolphin_hey`,
 the last, when it was built as a no-op (2026-12-05; 17 dances that hold one
@@ -2250,7 +2263,7 @@ reach the compiler now, and 3 compile), `promenade` when its `across` form was b
 `butterfly_whirl`, `slice`, `revolving_door`, `arch_and_dive` and
 `contra_corners` when they were (2026-11-22), and `meanwhile` when it was
 (2026-11-23).
-On the Caller's Box mirror, 215 dances with no free-text figure hold a promenade
+On the Caller's Box mirror, 217 dances with no free-text figure hold a promenade
 that imports with no `where`
 (whole-set, counter-rotating, around-a-dancer and mixer promenades). They are
 reported as `unstructured`, an import-pipeline problem, not as a deferral.
@@ -2259,27 +2272,31 @@ reported as `unstructured`, an import-pipeline problem, not as a deferral.
 
 | Outcome | Count |
 | --- | ---: |
-| Compiled | 5,425 |
-| Final-state mismatch | 194 |
-| Figure refused | 906 |
-| Compiler crashed | 1 |
-| Unsupported before compilation | 1,110 |
-| Custom/free-text figure present | 3,863 |
+| Compiled | 5,435 |
+| Final-state mismatch | 189 |
+| Figure refused | 881 |
+| Compiler crashed | 0 |
+| Unsupported before compilation | 1,076 |
+| The record says the dance does not progress | 102 |
+| Custom/free-text figure present | 3,816 |
 | No figures supplied | 9,017 |
 | Adapter failed | 3,591 |
 | **Total** | **24,107** |
 
-- **In-scope success:** 5,425 / 6,459, **84.0%**.
-- **All-attempted success:** 5,425 / 6,526, **83.1%**.
-- **Deferred exclusions:** 1,177 dances (803 unsupported before compilation,
-  374 refused at a deferred parameter).
+- **In-scope success:** 5,435 / 6,355, **85.5%**.
+- **All-attempted success:** 5,435 / 6,505, **83.6%**.
+- **Deferred exclusions:** 1,226 dances (855 unsupported before compilation,
+  371 refused at a deferred parameter).
+- **Left out by decision:** the 102 whose record says the dance does not
+  progress (the section on the scope, above). They are neither attempted
+  nor deferred.
 - The in-scope rate is a conservative floor. A genuine early refusal may hide
   a later deferred figure, leaving the dance in the denominator.
 - "Custom/free-text figure present" is the harness's `unstructured` outcome:
-  3,648 records with at least one figure left as `custom`, and the 215 whose
+  3,599 records with at least one figure left as `custom`, and the 217 whose
   promenade imported with no `where`. Standing policy rejects the whole dance
   rather than compiling around unknown choreography. The upstream source
-  ceiling remains material, at 3,863 of the 11,499 records that carry
+  ceiling remains material, at 3,816 of the 11,499 records that carry
   figures.
 - "No figures supplied" is 5,186 records the mirror holds as metadata only
   (`Permission` is `search` in 5,184 and `no_figures` in 2) and the 3,831
@@ -2308,7 +2325,7 @@ It is checked in as a regression case
 
 Each of the earlier crashes below is described as it was measured on the
 date it gives, core-set count included, and not re-measured since. On `main`
-at `b768cc3e7` the dances they name have moved on: 9779 and *The Digital
+at `dc972160b` the dances they name have moved on: 9779 and *The Digital
 Divide* (12771) compile, and *Road to Rochester* (4292) lands elsewhere.
 
 Three dances escaped the operation error channel, all with `Bad state: Cell
@@ -2352,14 +2369,14 @@ committed Caller's Box corpus was then deliberately one dance.
   11), `dolphin_hey` (17, 3), `turn_as_couples` (26, 16) and `two_hand_turn`
   (37, 24); their pass rates say little.
 - No corpus record nests a `sequence` inside another container.
-- `orbit` is attempted in 192 dances and 155 compile.
+- `orbit` is attempted in 192 dances and 156 compile.
 - A chain marked "(along the set)" reaches the compiler as a chain across
   (`taxonomy.md`, the `chain` entry). 16 dances with such a line compile
   (122, 861, 2690, 2719, 2741, 3440, 3838, 4302, 5441, 5584, 11831, 15175,
   15888, 17125, 17126, 17130), so their compiling says nothing about that
-  chain; 13 more mismatch and 21 are refused.
-- `rory_o_more` is named by 183 attempted dances and 158 compile; of the
-  other 25, 3 mismatch and 22 refuse, 9 at the figure itself. Another 13
+  chain; 13 more mismatch and 20 are refused.
+- `rory_o_more` is named by 183 attempted dances and 159 compile; of the
+  other 24, 3 mismatch and 21 refuse, 9 at the figure itself. Another 13
   dances refuse at a Rory O'More the record does not name: the bridge reads
   it from a balanced long wave and a slide. How many dances with that
   reading compile is not counted here. (In September it was
@@ -2369,11 +2386,11 @@ committed Caller's Box corpus was then deliberately one dance.
 
 ## Validation and refresh
 
-At this snapshot (`main` at `b768cc3e7`, against `compendium_core` taxonomy
+At this snapshot (`main` at `dc972160b`, against `compendium_core` taxonomy
 v41):
 
 - `fvm dart analyze` is clean;
-- `fvm dart test` passes **2,332 tests**, with one skipped corpus test.
+- `fvm dart test` passes **2,372 tests**, with one skipped corpus test.
 
 The headline corpus report can be refreshed from inside the package
 directory with:
@@ -2400,8 +2417,8 @@ the first `figureRefused` result to populate the **At figure** column. The
 formation and exclusion counts read `FormationBase`, `Virtual?` and the
 record's text from the mirror's own files.
 
-The core-set counts come from the second run named at the top of this
-file, made with `--core-ids <file>`: the report's `summary.md` prints how
+The core-set counts come from the same run, which was made with
+`--core-ids <file>`: the report's `summary.md` prints how
 many of the in-scope failures are in the core set, with a core column by
 cause, and the other counts were taken from the same `DanceRun` results for
 the listed ids.

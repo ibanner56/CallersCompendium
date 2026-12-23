@@ -1346,8 +1346,8 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
 
 ## 15. Current state and known debt
 
-- **2,332 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
-  `analyze` clean; `format` clean** — on `main` at `b768cc3e7` (2026-12-22),
+- **2,372 tests green (one corpus sweep skipped without `RUBRIC_TCB_CORPUS`);
+  `analyze` clean; `format` clean** — on `main` at `dc972160b` (2026-12-23),
   against `compendium_core` taxonomy v41,
   with `promenade` across and single file along the set, and `shift`, built.
 - **54 figures registered**, plus the three containers (`modifier`,
@@ -1509,6 +1509,32 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   counts them, and since an unmodelled formation is read as Duple Improper with
   an `unrecognizedFormation` warning, some triple minors and Sicilian circles
   compile.
+- **A duple minor written "Single. Swap sides" is not read (open item).**
+  `compendium_core`'s `Progression` has no value for it either, so the
+  import records `other` and `parseDance` refuses the record. Six duple
+  minors with exactly those words reach that refusal on the Caller's Box
+  mirror. Four are written once through (3040, 3304, 4027 and 4028). The
+  maintainer was asked about those four on 2026-12-23, by an agent session
+  and not on GitHub: what should the check ask for at the end of the one
+  time through? Of the three answers put to him ("One
+  place on, with partners having traded sides", dancing the record twice
+  and asking for a double progression from the first formation, or leaving
+  them out of the pass rate) he chose the first, and added "but I'm not
+  confident". Nothing is built on it, and it is not a settled ruling.
+  The other two, 140 and 930, write out two times through, and he was not
+  asked about them. Nor is the answer about the four-facing-four dances
+  written with the same words, for which pull request #3179 was an open
+  draft that day. Asked later that day whether to build the check on his
+  answer or wait, of the two answers put to him he chose "Wait. Leave it
+  as an open item until four facing four has landed and you are surer."
+  (the "you" of that answer is the maintainer), and said of Anna's Reel
+  (140): "Anna's reel is a Becket where dancers alternate which side of
+  the set they end on and the dance flips between being CW and CCW. It's a
+  special case, just like I imagine any other Duple minor dances with this
+  note to be." (Its record gives the formation as "Becket ccw // Becket
+  cw".) So one end check for all six may be the wrong shape: each may need
+  reading on its own *(agent's inference from that sentence)*. The pull
+  request that added this item quotes both questions in full.
 - **A dance that does not progress is dropped, not checked** *(user-ruled
   2026-12-22: "just drop a dance that doesn't progress")*. Caller's Box gives
   such a dance's progression as `None`. The harness leaves it out of the
@@ -1538,9 +1564,9 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   "yet" *(agent's calls: the sentence's wording, for which ADR 008 §3.1's
   note gives the reason, and the separate reason and its name)*.
 
-  The measurement on `main` at `b768cc3e7` predates this and counts the 86
-  such records in scope (`status.md`, "What the scope leaves in, and the
-  maintainer's exclusions").
+  The measurement on `main` at `dc972160b` counts 102 such records, outside
+  the scope (`status.md`, "What the scope leaves in, and the maintainer's
+  exclusions").
 
 ### 15.1 What the corpus says
 
@@ -1548,10 +1574,11 @@ Measured over the full 24,107-file Caller's Box mirror (not in this repository;
 see §12) at commit `9fcef5b`. This subsection preserves the evidence and
 attribution from that measurement, and its counts are that commit's, not
 today's. [`status.md`](status.md) holds the current snapshot: on `main` at
-`b768cc3e7` (2026-12-22, taxonomy v41) 5,425 of 6,459 in-scope dances
-compile (84.0%), 1,177 are deferred, 3,863 arrive with a figure left as
-free text or a promenade the import could not place, and `swing` raising
-`whoMismatch` is still the largest in-scope gap, at 310 dances.
+`dc972160b` (2026-12-23, taxonomy v41) 5,435 of 6,355 in-scope dances
+compile (85.5%), 1,226 are deferred, 3,816 arrive with a figure left as
+free text or a promenade the import could not place, 102 are left out
+because their record says the dance does not progress, and `swing` raising
+`whoMismatch` is still the largest in-scope gap, at 295 dances.
 
 - **Fewer than half the files are dances.** 9,017 are empty and 3,591 contain a
   bare `NaN`, which is the Caller's Box API's answer for a dance it will not
@@ -1603,8 +1630,8 @@ free text or a promenade the import could not place, and `swing` raising
 - **`rory_o_more` appears in none of the 24,107 dances**, which is not credible
   for a figure this common — the likely explanation is that core's adapter does
   not recognise its wording. Worth confirming; it would be an upstream finding.
-  *(No longer so: the import names the figure, and on `main` at `b768cc3e7`
-  234 records do, of which 183 reach the compiler and 158 compile.
+  *(No longer so: the import names the figure, and on `main` at `dc972160b`
+  234 records do, of which 183 reach the compiler and 159 compile.
   Separately, since 2026-11-24 the bridge reads a balanced long wave and a
   slide as a Rory O'More in records that do not name it. Why this sweep
   found none is not recorded.)*
