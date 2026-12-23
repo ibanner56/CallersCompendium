@@ -1268,8 +1268,12 @@ class AppLocalizationsJa extends AppLocalizations {
       '合わせるとアプリで保持できる上限を超えるため、何も変更されていません。';
 
   @override
-  String get syncConflictCombineSnippetsChanged =>
-      '選択している間にスニペットが変更されたため、何も保存されていません。警告を確認して、もう一度選択してください。';
+  String get syncConflictVersionsChanged =>
+      '一部のバージョンが変更されたため、何も保存されていません。選択内容を確認して、もう一度保存してください。保存できない場合は、先に同期してください。';
+
+  @override
+  String get syncConflictNotApplied =>
+      '選択したバージョンの一つをこのデバイスに保存できなかったため、何も保存されていません。このデバイスにないものを参照している可能性があります。';
 
   @override
   String get syncConflictSaved => '選択を保存しました。';

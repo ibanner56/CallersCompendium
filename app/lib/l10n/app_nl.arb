@@ -1152,9 +1152,13 @@
   "@syncConflictCombineOverLimitError": {
     "x-sourceSha256": "7b777da0a8a09aa2193881f20d2a21590f4d2d3afbdbabf946374a420e5af2a3"
   },
-  "syncConflictCombineSnippetsChanged": "Je fragmenten zijn gewijzigd terwijl je koos, dus er is niets opgeslagen. Lees de waarschuwing en kies opnieuw.",
-  "@syncConflictCombineSnippetsChanged": {
-    "x-sourceSha256": "c5ea22e7fa7e5a070809214f108e856874bc37e868d6581511fbfbbffba592f1"
+  "syncConflictVersionsChanged": "Sommige van deze versies zijn gewijzigd, dus er is niets opgeslagen. Controleer je keuzes en sla opnieuw op. Lukt dat niet, synchroniseer dan eerst.",
+  "@syncConflictVersionsChanged": {
+    "x-sourceSha256": "ad8d28fd0e8c421db59157cb161c546bcfa4739e4a46c77b4475446ee56f50d7"
+  },
+  "syncConflictNotApplied": "Dit apparaat kon een van de gekozen versies niet opslaan, dus er is niets opgeslagen. Die verwijst mogelijk naar iets wat dit apparaat niet heeft.",
+  "@syncConflictNotApplied": {
+    "x-sourceSha256": "f42482ec264b417834f8774266fb576237cfddfb084b0941b9d138f2769810d0"
   },
   "syncConflictSaved": "Je keuzes zijn opgeslagen.",
   "@syncConflictSaved": {

@@ -202,6 +202,7 @@ class _SyncReviewScreenState extends State<SyncReviewScreen> {
       l10n.syncReviewCounterpartDeleted,
     // Raised only by a conflict choice, which this screen does not list.
     SyncReviewFailureCode.clockOutOfRange => l10n.syncConflictClockWrong,
+    SyncReviewFailureCode.notApplied => l10n.syncConflictNotApplied,
     SyncReviewFailureCode.combineUnavailable =>
       l10n.syncConflictCombineUnavailable,
     SyncReviewFailureCode.combineDropsSnippetVersions ||

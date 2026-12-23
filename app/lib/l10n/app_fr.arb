@@ -1152,9 +1152,13 @@
   "@syncConflictCombineOverLimitError": {
     "x-sourceSha256": "7b777da0a8a09aa2193881f20d2a21590f4d2d3afbdbabf946374a420e5af2a3"
   },
-  "syncConflictCombineSnippetsChanged": "Vos extraits ont changé pendant votre choix ; rien n’a été enregistré. Lisez l’avertissement, puis choisissez à nouveau.",
-  "@syncConflictCombineSnippetsChanged": {
-    "x-sourceSha256": "c5ea22e7fa7e5a070809214f108e856874bc37e868d6581511fbfbbffba592f1"
+  "syncConflictVersionsChanged": "Certaines de ces versions ont changé, donc rien n’a été enregistré. Vérifiez vos choix et enregistrez à nouveau. Si cela échoue, synchronisez d’abord.",
+  "@syncConflictVersionsChanged": {
+    "x-sourceSha256": "ad8d28fd0e8c421db59157cb161c546bcfa4739e4a46c77b4475446ee56f50d7"
+  },
+  "syncConflictNotApplied": "Cet appareil n’a pas pu enregistrer l’une des versions choisies, donc rien n’a été enregistré. Elle fait peut-être référence à un élément absent de cet appareil.",
+  "@syncConflictNotApplied": {
+    "x-sourceSha256": "f42482ec264b417834f8774266fb576237cfddfb084b0941b9d138f2769810d0"
   },
   "syncConflictSaved": "Vos choix sont enregistrés.",
   "@syncConflictSaved": {
