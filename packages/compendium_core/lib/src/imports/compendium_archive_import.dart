@@ -561,9 +561,11 @@ class CompendiumArchiveImporter {
       // with the locating fields it lacks taken from the file. An import stores
       // no address, so without this a second id in the file for the same hall
       // would mint a duplicate on every re-import. The stored name and any
-      // stored address still count: a row either caller has since made another
-      // hall must not match. Seeded before the loop, so the order of the file's
-      // venues does not matter.
+      // stored address still count, so a row does not match once its name or
+      // its address differs from the file's. (A hall that moved but kept its
+      // name still matches a row with no address: nothing here can tell.) Live
+      // rows are seeded before the loop, so their place in the file does not
+      // matter; a deleted one joins when the loop restores it.
       final knownByFile = VenueFingerprintIndex();
       void addKnownByFile(Venue stored, Venue incoming) => knownByFile.add(
         stored.id,
@@ -575,7 +577,10 @@ class CompendiumArchiveImporter {
       );
       if (canDedupe) {
         final localById = {for (final venue in localVenues) venue.id: venue};
+        final seeded = <String>{};
         for (final venue in archive.venues) {
+          // The first of a repeated id decides, as in the loop below.
+          if (!seeded.add(venue.id)) continue;
           final stored = localById[existingVenueByExternalId[venue.id]];
           if (stored != null) addKnownByFile(stored, venue);
         }

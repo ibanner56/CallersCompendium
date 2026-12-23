@@ -2445,6 +2445,35 @@ void main() {
       );
     });
 
+    test('a known id repeated with another address keeps the first', () async {
+      await run(
+        bundleWithVenue(
+          programVenueId: 'orig-v1',
+          venues: [Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst')],
+        ),
+      );
+      final known = (await venues.listAll()).single;
+      final archive = bundleWithVenue(
+        programVenueId: 'orig-v2',
+        venues: [
+          Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst'),
+          Venue(id: 'orig-v1', name: 'Town Hall', city: 'Greenfield'),
+          Venue(id: 'orig-v2', name: 'Town Hall', city: 'Greenfield'),
+          Venue(id: 'orig-v3', name: 'Town Hall', city: 'Amherst'),
+        ],
+      );
+      final result = await importer.import(
+        encodeArchive(archive),
+        archive,
+        now: now,
+        newId: sequentialIds('second'),
+        newSlotId: sequentialIds('secondslot'),
+      );
+      expect(result.insertedVenueCount, 1, reason: 'orig-v2, not orig-v3');
+      final program = await programs.getById(result.insertedProgramIds.single);
+      expect(program!.venueId, isNot(known.id));
+    });
+
     test('a venue is not taken for a known one the sender or the receiver has '
         'since made another hall', () async {
       Future<String> venueOfNewProgram(List<Venue> bundled, String ids) async {

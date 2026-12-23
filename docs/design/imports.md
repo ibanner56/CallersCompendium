@@ -2595,9 +2595,12 @@ beats change. The issue's own census, from the maintainer's mirror, counts
   published-collection adapter drops a rating as well (implementer's call). The
   codec is not where this happens, since backups use it too. The cost is venue
   matching: an imported venue has no address to match on, so a later file that
-  names the same hall under an id this device has not seen adds a second venue,
+  names the same hall under an id no venue here was added for adds a second one,
   as it already did for a file from a current build. Two ids for one hall within
-  a file still become one venue. The guard,
+  a file still become one venue, unless the receiver has since renamed or moved
+  theirs, or deleted it and the file lists the other id first. A second id for a
+  hall the sender has moved, under the same name, still joins the venue added
+  for the old place, as that one has no address to compare. The guard,
   `share_import_ingress_test.dart`, takes its columns from the privacy registry.
 - Receive key. A received dance is stored under `(json, externalId)`, where the
   external id is the dance's **upstream** provenance namespaced by its source —
