@@ -115,10 +115,10 @@
 # a review happened; the review entry is. CI's `Claude workflow isolation`
 # job (tools/ci/check_claude_workflow_isolation.py) fails any PR that changes
 # this file together with anything else, unless the whole change bumps the
-# action's pin and claude.yml moves its pin to match, so only the workflow
-# change itself, and that matching pin in claude.yml, goes unreviewed.
-# Otherwise claude.yml is not covered: the check is on the invoking workflow,
-# so a PR editing claude.yml is still reviewed by this one.
+# action's pin and claude.yml or claude-issue-triage.yml moves its pin to
+# match, so only the workflow change itself, and those matching pins, goes
+# unreviewed. Otherwise those two are not covered: the check is on the invoking
+# workflow, so a PR editing either is still reviewed by this one.
 name: Claude Code Review
 
 on:
