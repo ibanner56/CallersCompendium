@@ -76,11 +76,11 @@ LONG = [
     ("l_share", "Share a dance", "Export, Share dance file, sent to another caller; it opens in their app for review before anything is added.", [
         ("l_share_1", "To hand a dance to another caller, share it however you like. It opens in their app, ready to look over before they add it."),
     ]),
-    ("l_author", "Write a dance", "Simplicity Swing (Becky Hill): the first figures typed in, the rest pasted with Add figures from text, then saved.", [
-        ("l_author_1", "Not every dance is online. To add one from your own notes, choose New dance and start typing."),
-        ("l_author_2", "Type each figure the way you'd say it and press Enter. The app works out what you meant and turns it into a proper figure."),
-        ("l_author_3", "It keeps a running count of the beats, so you'll notice if a phrase comes up short."),
-        ("l_author_4", "Already have the figures written out? Add figures from text takes the rest in one go, one per line, and shows you what each line becomes before anything's added."),
+    ("l_author", "Write a dance", "Simplicity Swing (Becky Hill): New dance opens with its starting figures; a figure is opened, its move picked from the suggestions and its details set, then a few more; the beat total; the rest pasted with Add figures from text; then saved. Free-text entry stays off, as it is by default.", [
+        ("l_author_1", "Not every dance is online. To add one yourself, choose New dance, and give it a title. It starts with eight placeholder figures, ready to fill in."),
+        ("l_author_2", "Open a figure, type the first few letters of the move, and pick it from the list."),
+        ("l_author_3", "Then set the details: who's dancing it, how far they go, and for how many beats. You only see the choices that fit that figure, and a running count shows whether the beats add up."),
+        ("l_author_4", "Already have the dance written out? Add figures from text brings in a whole list at once, one figure per line."),
         ("l_author_5", "On an iPhone, an iPad, a Mac or Windows, it can even read them off a photo of an index card."),
         ("l_author_6", "Anything it doesn't recognize is kept word for word and marked for you. Add your notes and save, with undo and redo if you change your mind."),
     ]),
