@@ -3140,6 +3140,140 @@ void main() {
       });
     });
 
+    group('An amount of a turn written with `&`', () {
+      // The Caller's Box writes how far a turn goes as `1 & 1/2`: `Ones arm
+      // right 1 & 1/2` (dance 11218), `Ones arm right 1 & 1/4` (dance
+      // 11850).
+      test('`1 & 1/2`, `1 & 1/4` and `1 & 3/4` read as `1 1/2` does', () {
+        // Control: the words the grammar read before.
+        reads('Ones arm right 1 1/2', 'ecd_arm_turn', {
+          'who': ['ones'],
+          'hand': 'right',
+          'travel': 1.5,
+        });
+        // `&`, `+` and `and` are one word to the reader, spaced or not.
+        for (final (words, amount) in [
+          ('1 & 1/2', 1.5),
+          ('1 and 1/2', 1.5),
+          ('1&1/2', 1.5),
+          ('1 + 1/2', 1.5),
+          ('1 & 1/4', 1.25),
+          ('1 and 1/4', 1.25),
+          ('1 & 3/4', 1.75),
+          ('1 and 3/4', 1.75),
+        ]) {
+          reads('Ones arm right $words', 'ecd_arm_turn', {
+            'who': ['ones'],
+            'hand': 'right',
+            'travel': amount,
+          });
+        }
+        // Every movement that takes an amount reads it as it reads `1 1/2`.
+        for (final movement in [
+          'Partners two-hand turn',
+          'Partners back to back',
+          'Ones gypsy',
+          'Ones right hand turn',
+        ]) {
+          final amp = read('$movement 1 & 1/2');
+          expect(amp.isCustom, isFalse, reason: movement);
+          expect(amp.params['travel'], 1.5, reason: movement);
+          expect(amp.params, read('$movement 1 1/2').params, reason: movement);
+        }
+        // With no ring known a circle keeps the amount as its note, as it
+        // keeps `1 1/2`.
+        final ringless = read('circle left 1 & 1/2', ring: null);
+        expect(ringless.move, 'ecd_circle');
+        expect(ringless.note, '1 and 1/2');
+        expect(read('circle left 1 1/2', ring: null).note, '1 1/2');
+      });
+
+      test('the `and` after such an amount still starts another step', () {
+        readsSteps('Ones arm right 1 & 1/2 and twos arm left 1 & 1/4', [
+          (
+            'ecd_arm_turn',
+            {
+              'who': ['ones'],
+              'hand': 'right',
+              'travel': 1.5,
+            },
+          ),
+          (
+            'ecd_arm_turn',
+            {
+              'who': ['twos'],
+              'hand': 'left',
+              'travel': 1.25,
+            },
+          ),
+        ]);
+      });
+
+      test('an amount the reader has no words for stays unread, and no word '
+          'is dropped', () {
+        // Control: the worded amounts with `&` read before and still do.
+        reads('Ones arm right once & a half', 'ecd_arm_turn', {
+          'who': ['ones'],
+          'hand': 'right',
+          'travel': 1.5,
+        });
+        for (final line in [
+          'Ones arm right 2 & 1/2',
+          'Ones arm right 1 & 1/3',
+          'Ones arm right 1 & 1',
+          'Ones arm right 1 &',
+          // The amount before the movement.
+          'Men 1 & 1/2 arm right',
+          // A movement that takes no amount.
+          'Ones cast down 1 & 1/2',
+        ]) {
+          staysCustom(line);
+        }
+      });
+
+      test('a `1 and 1/2` that is the end of one step and the start of the '
+          'next reads as it did', () {
+        // The 1 is the couple led through or faced, and `1/2 figure eight`
+        // the next step: no amount is taken across the `and`.
+        readsSteps('Twos lead up through couple 1 and 1/2 figure eight down', [
+          (
+            'ecd_lead',
+            {
+              'who': ['twos'],
+              'where': 'up',
+              'whom': 'ones',
+            },
+          ),
+          (
+            'ecd_figure_eight',
+            {
+              'who': ['twos'],
+              'where': 'down',
+              'fraction': 'half',
+            },
+          ),
+        ]);
+        readsSteps('Ones face couple 1 and 1/2 figure eight up', [
+          (
+            'ecd_face',
+            {
+              'who': ['ones'],
+              'endFacing': 'facingDancer',
+              'endFacingWhom': 'ones',
+            },
+          ),
+          (
+            'ecd_figure_eight',
+            {
+              'who': ['ones'],
+              'where': 'up',
+              'fraction': 'half',
+            },
+          ),
+        ]);
+      });
+    });
+
     group('The Caller\'s Box\'s numbered dancers (#2981)', () {
       // The fourteen codes ECD did not read before, to the selector each
       // names (a fifteenth, `n5`, is declined below). Written out here, not

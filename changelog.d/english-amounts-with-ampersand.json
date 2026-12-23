@@ -1,0 +1,14 @@
+{
+  "id": "english-amounts-with-ampersand",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "An English figure's amount written `1 & 1/2`, `1 & 1/4` or `1 & 3/4`, as The Caller's Box writes it (`Ones arm right 1 & 1/2`), now reads as `1 1/2` does. It reads so when you import a dance, type the line, or use Re-check unrecognized figures, in an English dance and where a contra or square dance borrows the figure."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The English figure reader reads `1 and 1/2`, `1 and 1/4` and `1 and 3/4` as amounts, which is how `1 & 1/2` reaches it."
+    ]
+  }
+}

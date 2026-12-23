@@ -1488,6 +1488,25 @@ void main() {
       expect(figures.first.beats, 4);
     });
 
+    test("reads an English turn's amount written with `&`, where contra's "
+        'own turn keeps its reading', () {
+      // Caller's Box dance 11218.
+      final arm = imported(['(8) Ones arm right 1 & 1/2']).single;
+      expect(arm.move, 'ecd_arm_turn');
+      expect(arm.params, {
+        'who': ['ones'],
+        'hand': 'right',
+        'travel': 1.5,
+        'beats': 8,
+      });
+      // Control: contra's reader reads its own turn, so no lender is asked.
+      final allemande = imported([
+        '(8) Neighbor allemande right 1 & 1/2',
+      ]).single;
+      expect(allemande.move, 'allemande');
+      expect(allemande.params['travel'], 1.5);
+    });
+
     test("reads a compound's unrecognized heading as ECD's figure, its "
         'steps kept as the note', () {
       // Control: a step the Caller's Box reading leaves unread keeps the
