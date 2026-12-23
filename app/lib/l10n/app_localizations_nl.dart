@@ -1324,7 +1324,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get syncConflictCombineSnippetVersions =>
-      'Combineren kan niet: samen bevatten ze meer opgeslagen versies van je doorloopfragmenten dan de app kan bewaren.';
+      'Sommige oudere formuleringen van je fragmenten gaan verloren: samen zijn het er meer dan de app kan bewaren.';
 
   @override
   String get syncConflictCombinePickEach =>
@@ -1337,6 +1337,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get syncConflictCombineOverLimitError =>
       'Samen zou dit meer zijn dan de app kan bewaren, dus er is niets gewijzigd.';
+
+  @override
+  String get syncConflictCombineSnippetsChanged =>
+      'Je fragmenten zijn gewijzigd terwijl je koos, dus er is niets opgeslagen. Lees de waarschuwing en kies opnieuw.';
 
   @override
   String get syncConflictSaved => 'Je keuzes zijn opgeslagen.';

@@ -1322,7 +1322,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncConflictCombineSnippetVersions =>
-      'Zusammenführen nicht möglich: Zusammen enthalten sie mehr gespeicherte Versionen deiner Ablauf-Ausschnitte, als die App behalten kann.';
+      'Einige ältere Fassungen deiner Ausschnitte gehen verloren: Zusammen sind es mehr, als die App behalten kann.';
 
   @override
   String get syncConflictCombinePickEach =>
@@ -1335,6 +1335,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get syncConflictCombineOverLimitError =>
       'Zusammen wären es mehr, als die App behalten kann, daher wurde nichts geändert.';
+
+  @override
+  String get syncConflictCombineSnippetsChanged =>
+      'Deine Ausschnitte haben sich geändert, während du ausgewählt hast, daher wurde nichts gespeichert. Lies die Warnung und wähle erneut.';
 
   @override
   String get syncConflictSaved => 'Deine Auswahl ist gespeichert.';

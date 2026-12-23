@@ -588,11 +588,15 @@ class SyncCollectionCombination {
   /// snippets (`WalkthroughSnippetLibrary.conflicts`) the two libraries hold
   /// between them: more than `kMaxSnippetConflictValues` for one signature, or
   /// versions for more than `kMaxSnippetLibraryEntries` signatures.
+  ///
+  /// Unlike [overLimit] this is no refusal: no figure loses its snippet. The
+  /// user must be told first, though, so a decision has to accept it
+  /// (`SyncConflictDecision.dropSnippetVersions`).
   final bool losesSnippetVersions;
 
-  /// Whether writing [value] would lose something, so it must be refused.
-  bool get overLimit =>
-      losesSnippetVersions || (limit != null && count > limit!);
+  /// Whether [value] holds more entries than the library keeps, so writing it
+  /// would lose some and must be refused.
+  bool get overLimit => limit != null && count > limit!;
 }
 
 /// Combines two versions of the whole-collection setting [key]: every entry
@@ -632,9 +636,12 @@ SyncCollectionCombination? combineSyncCollection(
     // Both libraries' retained alternatives are kept, signature by
     // signature; the library dedupes and sorts them, and writes the current
     // signature version, since every key here is already current. It also
-    // caps them, so a union the cap cut is reported, not written.
+    // caps them, so any the cap cut are reported, for the user to accept:
+    // from the union, or already from one library as it was read, since
+    // migrating two old signatures to one can put more under it than it keeps.
     final conflicts = <String, Set<String>>{};
     for (final library in [_snippetLibrary(local), _snippetLibrary(other)]) {
+      losesSnippetVersions |= library?.dropsConflicts ?? false;
       for (final entry in (library?.conflicts ?? const {}).entries) {
         conflicts.putIfAbsent(entry.key, () => {}).addAll(entry.value);
       }
@@ -645,10 +652,7 @@ SyncCollectionCombination? combineSyncCollection(
         for (final entry in conflicts.entries) entry.key: entry.value.toList(),
       },
     );
-    losesSnippetVersions = conflicts.entries.any(
-      (entry) =>
-          (library.conflicts[entry.key]?.length ?? 0) < entry.value.length,
-    );
+    losesSnippetVersions |= library.dropsConflicts;
     value = library.toJson();
   } else {
     value = [for (final entry in combined) entry.value];

@@ -362,7 +362,7 @@ void main() {
       'conflicts': conflicts,
     };
 
-    test('refuses a combination that would keep only some of the versions of '
+    test('reports a combination that would keep only some of the versions of '
         'one snippet', () {
       const signature = 'swing(who=partner)';
       final mine = [
@@ -391,10 +391,10 @@ void main() {
       )!;
       expect(over.count, 1, reason: 'the snippet count is not the limit hit');
       expect(over.losesSnippetVersions, isTrue);
-      expect(over.overLimit, isTrue);
+      expect(over.overLimit, isFalse, reason: 'a warning, not a refusal');
     });
 
-    test('refuses a combination that would keep the versions of only some '
+    test('reports a combination that would keep the versions of only some '
         'snippets', () {
       final over = combineSyncCollection(
         'walkthrough_snippets',
@@ -406,7 +406,35 @@ void main() {
         }),
       )!;
       expect(over.losesSnippetVersions, isTrue);
-      expect(over.overLimit, isTrue);
+      expect(over.overLimit, isFalse, reason: 'a warning, not a refusal');
+    });
+
+    test('reports versions one library already loses as it is read, when two '
+        'old signatures become one', () {
+      List<String> versions(String from) => [
+        for (var i = 0; i < 20; i++) '$from version $i',
+      ];
+      // Each old signature is within the limit; both migrate to `pull_by`.
+      final old = {
+        'version': kFigureSnippetSignatureVersion - 1,
+        'snippets': <String, Object?>{},
+        'conflicts': {
+          'pull_by_dancers(where=along,who=neighbor)': versions('a'),
+          'pull_by_direction(where=along,who=neighbor)': versions('b'),
+        },
+      };
+      final keys = {
+        for (final key in (old['conflicts']! as Map).keys)
+          migrateFigureSnippetSignature(key as String),
+      };
+      expect(keys, hasLength(1), reason: 'the premise: they become one');
+
+      final over = combineSyncCollection(
+        'walkthrough_snippets',
+        snippetsWith(const {}),
+        old,
+      )!;
+      expect(over.losesSnippetVersions, isTrue);
     });
 
     test('themes have no limit', () {

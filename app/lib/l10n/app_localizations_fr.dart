@@ -1337,7 +1337,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncConflictCombineSnippetVersions =>
-      'Combinaison impossible : ensemble, ils contiennent plus de versions enregistrées de vos extraits de déroulé que l’application ne peut en conserver.';
+      'Certaines anciennes formulations de vos extraits seront perdues : ensemble, elles sont plus nombreuses que ce que l’application peut conserver.';
 
   @override
   String get syncConflictCombinePickEach =>
@@ -1350,6 +1350,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get syncConflictCombineOverLimitError =>
       'Ensemble, cela dépasserait ce que l’application peut conserver ; rien n’a été modifié.';
+
+  @override
+  String get syncConflictCombineSnippetsChanged =>
+      'Vos extraits ont changé pendant votre choix ; rien n’a été enregistré. Lisez l’avertissement, puis choisissez à nouveau.';
 
   @override
   String get syncConflictSaved => 'Vos choix sont enregistrés.';

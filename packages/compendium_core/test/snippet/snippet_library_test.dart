@@ -132,5 +132,44 @@ void main() {
       );
       expect(blanked.contains('b'), isFalse);
     });
+
+    test('dropsConflicts says whether the limits cut any version, not counting '
+        'blank ones or repeats', () {
+      WalkthroughSnippetLibrary holding(Map<String, List<String>> conflicts) =>
+          WalkthroughSnippetLibrary(const {}, conflicts: conflicts);
+      final fullKeys = {
+        for (var i = 0; i < kMaxSnippetLibraryEntries; i++) 'key-$i': ['A'],
+      };
+      final fullValues = [
+        for (var i = 0; i < kMaxSnippetConflictValues; i++) 'version $i',
+      ];
+
+      expect(
+        holding({
+          ...fullKeys,
+          'z': [' '],
+        }).dropsConflicts,
+        isFalse,
+      );
+      expect(
+        holding({
+          ...fullKeys,
+          'z': ['A'],
+        }).dropsConflicts,
+        isTrue,
+      );
+      expect(
+        holding({
+          'a': [...fullValues, 'version 0', ' '],
+        }).dropsConflicts,
+        isFalse,
+      );
+      expect(
+        holding({
+          'a': [...fullValues, 'more'],
+        }).dropsConflicts,
+        isTrue,
+      );
+    });
   });
 }

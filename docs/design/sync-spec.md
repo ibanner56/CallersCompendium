@@ -4144,20 +4144,27 @@ a snippet by its figure signature). Snippet libraries are first read as the
 library loads them, so a version saved under an older signature scheme is
 migrated to the current one before matching, and the combination is written at
 the current scheme; the alternatives either library retained for a signature
-are all kept. Where both hold an entry with different contents, the user
-chooses that entry's version; none is preselected. The combined value is
-written exactly as a kept version is. A combination holding
-more entries than its library keeps (128 dialects, 500 shorthands, 2000
-snippets) MUST be refused rather than written, because loading it would drop
-entries without a word.
-*Amended 2026-12-22 (@ibanner56's decision on the December 2026 documentation
-audit's decision sheet: warn, or refuse the combination):* a combination of
-snippet libraries MUST also be refused when a library could not keep all the
-retained alternatives: more than 32 for one signature
-(`kMaxSnippetConflictValues`), or alternatives for more than 2000 signatures.
-Until then the ones past those limits were dropped without a message. The
-implementer chose refusing over warning, to match the rule above, and included
-the second limit, which lost alternatives the same way.
+are all kept, as far as the library can keep them (below). Where both hold an
+entry with different contents, the user chooses that entry's version; none is
+preselected. The combined value is written exactly as a kept version is. A
+combination holding more entries than its library keeps (128 dialects, 500
+shorthands, 2000 snippets) MUST be refused rather than written, because loading
+it would drop entries without a word.
+*Amended 2026-12-23 (@ibanner56's decision, after the December 2026
+documentation audit's decision sheet asked for a warning or a refusal):* a
+snippet library keeps at most 32 retained alternatives for one signature
+(`kMaxSnippetConflictValues`), and alternatives for at most 2000 signatures. A
+combination that would drop any past those limits, counted before either
+library is cut to them, is still offered, with a warning, because every figure
+keeps its snippet. Refusing it, as first built on
+2026-12-22, left the user only one device's whole library to keep, which loses
+more. Before that the extra alternatives were dropped without a message.
+
+The write MUST refuse such a combination unless the decision says that the user
+accepted the loss (`SyncConflictDecision.dropSnippetVersions`). The app sets it
+only when the option showed the warning as the user picked it, so alternatives
+that arrive while the choice is open are not lost without a word. That check is
+the implementer's.
 
 **Undo** (amended 2026-10-05, @ibanner56's ruling). Once written, a choice is
 the newest version everywhere, so the record cannot be returned to undecided.

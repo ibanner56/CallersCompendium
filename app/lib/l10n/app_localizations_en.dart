@@ -1307,7 +1307,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncConflictCombineSnippetVersions =>
-      'Can\'t combine: together these hold more saved versions of your walkthrough snippets than the app can keep.';
+      'Some older wordings of your snippets will be lost: together there are more than the app can keep.';
 
   @override
   String get syncConflictCombinePickEach =>
@@ -1320,6 +1320,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncConflictCombineOverLimitError =>
       'Together these would be more than the app can keep, so nothing was changed.';
+
+  @override
+  String get syncConflictCombineSnippetsChanged =>
+      'Your snippets changed while you were choosing, so nothing was saved. Check the warning, then choose again.';
 
   @override
   String get syncConflictSaved => 'Your choices are saved.';

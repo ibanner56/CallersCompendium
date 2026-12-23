@@ -3625,7 +3625,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** _runPass runs repair before the union with no fresh-attach guard; quarantined records are left out of the union.
 
-**Outcome:** Put to the maintainer: whether the spec should follow the app and repair records with impossible dates before a device joins, not after. The text is unchanged. Answered on 22 December 2026: question 8 in [maintainer-decisions.md](maintainer-decisions.md).
+**Outcome:** Put to the maintainer: whether the spec should follow the app and repair records with impossible dates before a device joins, not after. Answered on 22 December 2026 and confirmed on 23 December: question 8 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S22-3: `docs/design/sync-spec.md`, line 2824
 

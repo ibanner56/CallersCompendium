@@ -1315,7 +1315,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get syncConflictCombineSnippetVersions =>
-      'Kan ikke kombineres: tilsammen har de flere gemte versioner af dine gennemgangsuddrag, end appen kan beholde.';
+      'Nogle ældre formuleringer af dine uddrag går tabt: tilsammen er der flere, end appen kan beholde.';
 
   @override
   String get syncConflictCombinePickEach =>
@@ -1328,6 +1328,10 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get syncConflictCombineOverLimitError =>
       'Tilsammen ville det være mere, end appen kan beholde, så intet blev ændret.';
+
+  @override
+  String get syncConflictCombineSnippetsChanged =>
+      'Dine uddrag blev ændret, mens du valgte, så intet er gemt. Læs advarslen, og vælg igen.';
 
   @override
   String get syncConflictSaved => 'Dine valg er gemt.';
