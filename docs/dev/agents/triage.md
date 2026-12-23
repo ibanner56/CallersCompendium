@@ -55,6 +55,55 @@ the report in more words.
   the cheap half; the reasoning is what stops it being relitigated, or silently
   reintroduced by a later change that looks unrelated.
 
+## Ask Claude for a proposal
+
+Put the `review: claude` label on an issue, and
+[`claude-issue-triage.yml`](../../../.github/workflows/claude-issue-triage.yml)
+has a Sonnet session triage it by the
+[issue-triage skill](../../../.github/skills/issue-triage/SKILL.md). The result
+is one comment: the labels, title and comment it proposes, its questions for the
+maintainer, and the analysis, folded. Nothing else changes until someone replies
+with a new comment that starts with `/triage`:
+
+| Reply | Effect |
+| --- | --- |
+| `/triage apply` | Applies the latest proposal exactly as it reads |
+| `/triage 1 a, 2 b` | Answers the questions, or says what to change; a revised proposal follows |
+| `/triage apply 1 a, 2 b` | Answers, then applies the result unseen. If a question is still open, it posts the revised proposal instead |
+| `/triage` | Starts over, for example after the reporter added something |
+
+Applying sets the labels and title, posts the comment, and takes
+`review: claude` off, so an issue that still has the label has a triage waiting.
+It then deletes the proposals and the `/triage` replies, leaving the approved
+comment as the record; that comment links the workflow run, whose summary keeps
+a copy for as long as GitHub keeps the run (if it was re-run, look at each
+attempt). Other comments stay, so put anything
+worth keeping on the issue in one that does not start with `/triage`. To drop a
+proposal, remove the label; its comments stay until the next triage is applied.
+It never closes an issue.
+
+- **Who.** Only a person with write or admin access can start a run, by label or
+  by reply: the rule for [PR reviews](code-review.md#requesting-a-claude-review).
+  Anyone else's label fails the run, and their reply is ignored or fails it.
+- **It is public** until it is applied. The proposal and its questions are a
+  comment on the issue, the reporter is notified, and deleting it does not recall
+  the email. For a triage you want to discuss in private, use
+  the same skill in a session of your own.
+- **Applying with a question open** is allowed: the issue becomes
+  `status: blocked`, and the comment names the question.
+- **It refuses rather than guess** if the labels or title changed in a way that
+  conflicts with the proposal, if a newer proposal arrived after the reply, if an
+  earlier answer never made it into the proposal, or if the proposal comment was edited by hand (the edit would not be applied).
+- **A reply sent while a triage is being applied** comes too late to change it.
+  It stays on the issue with a notice, except that a second `/triage apply` is
+  just deleted.
+- **A failed run** changes nothing unless it failed while applying. Re-run
+  its failed jobs; that is safe after a partial apply too.
+- **The session cannot write.** Anyone can write an issue, so the model gets a
+  read-only token, no shell and no network, and returns JSON.
+  [`claude_issue_triage.py`](../../../tools/ci/claude_issue_triage.py) checks
+  that and does the writing in a separate job.
+
 ## Leave the issue cheaper to implement than you found it
 
 An issue that names the files to touch, the docs to update, and the acceptance

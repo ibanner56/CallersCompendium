@@ -11,20 +11,21 @@ This gate keeps that blind spot to the workflow file itself: if a PR changes
 it, that must be its only change. Everything else lands in a PR Claude can
 review.
 
-``claude.yml`` (the ``@claude`` assistant) is deliberately not covered. The
+``claude.yml`` (the ``@claude`` assistant) and ``claude-issue-triage.yml`` are
+deliberately not covered. The
 action's validation is a token exchange that presents only the running job's
 OIDC token, so it checks the workflow that invoked it: a PR editing
-``claude.yml`` is reviewed by an unchanged ``claude-code-review.yml``.
+either is reviewed by an unchanged ``claude-code-review.yml``.
 
 One companion change may ride along: when the review workflow's whole change
-moves its ``anthropics/claude-code-action`` pin to one commit, ``claude.yml``
-moving its pin to that same commit and changing nothing else. Both workflows pin the same action, so
-every bump of it (Dependabot's included) touches both files, and splitting it
-would leave the two on different versions between PRs. That change carries no
-content the review workflow's own does not, so it adds nothing that escapes
-review. Any other change to ``claude.yml`` makes it a stowaway as before.
+moves its ``anthropics/claude-code-action`` pin to one commit, each of those two
+moving its pin to that same commit and changing nothing else. All three pin the
+same action, so every bump of it (Dependabot's included) touches all three, and
+splitting it would leave them on different versions between PRs. That change
+carries no content the review workflow's own does not, so it adds nothing that
+escapes review. Any other change to either makes it a stowaway as before.
 
-The two versions of ``claude.yml`` are compared as bytes, line by line, split
+The two versions of such a file are compared as bytes, line by line, split
 on ``\n`` only -- never as a parsed diff. YAML also breaks lines on a lone CR
 and on NEL/LS/PS, which git does not, so a diff line could carry a whole
 hidden step; here every line must be byte-identical except pin lines, whose
@@ -51,7 +52,11 @@ from typing import Iterable
 
 REVIEW_WORKFLOW = ".github/workflows/claude-code-review.yml"
 CLAUDE_WORKFLOWS = frozenset({REVIEW_WORKFLOW})
-ASSISTANT_WORKFLOW = ".github/workflows/claude.yml"
+# The other workflows that run the same action, so that pin it too.
+COMPANION_WORKFLOWS = (
+    ".github/workflows/claude.yml",
+    ".github/workflows/claude-issue-triage.yml",
+)
 
 # A whole `uses:` line pinning the action to a full commit SHA, with an
 # optional trailing comment (Dependabot writes the version there). Bytes, and
@@ -137,7 +142,7 @@ def is_matching_pin_bump(
     review_before: bytes,
     review_after: bytes,
 ) -> bool:
-    """Whether ``claude.yml`` going from [before] to [after] only moves the
+    """Whether a companion workflow going from [before] to [after] only moves the
     action's pin, to the one SHA the review workflow's own pin-only bump
     ([review_before] to [review_after]) moves to.
 
@@ -159,13 +164,13 @@ def _blob(ref: str, path: str) -> bytes | None:
     return res.stdout if res.returncode == 0 else None
 
 
-def _assistant_bumps_with_review(base: str, head: str) -> bool:
+def _bumps_with_review(path: str, base: str, head: str) -> bool:
     merge_base = _git("merge-base", base, head)
     if merge_base.returncode != 0:
         return False
     fork = merge_base.stdout.strip()
-    before = _blob(fork, ASSISTANT_WORKFLOW)
-    after = _blob(head, ASSISTANT_WORKFLOW)
+    before = _blob(fork, path)
+    after = _blob(head, path)
     review_before = _blob(fork, REVIEW_WORKFLOW)
     review_after = _blob(head, REVIEW_WORKFLOW)
     if None in (before, after, review_before, review_after):
@@ -183,11 +188,12 @@ def main(argv: list[str]) -> int:
 
     changed = changed_paths(base, head)
     others = stowaways(changed)
-    pin_rides_along = (
-        ASSISTANT_WORKFLOW in others and _assistant_bumps_with_review(base, head)
-    )
-    if pin_rides_along:
-        others.remove(ASSISTANT_WORKFLOW)
+    riding = [
+        path
+        for path in COMPANION_WORKFLOWS
+        if path in others and _bumps_with_review(path, base, head)
+    ]
+    others = [path for path in others if path not in riding]
     if others:
         touched = ", ".join(sorted(set(changed) & CLAUDE_WORKFLOWS))
         print(
@@ -201,10 +207,10 @@ def main(argv: list[str]) -> int:
             print(f"  {path}")
         return 1
 
-    if pin_rides_along:
+    if riding:
         print(
-            "OK: only the Claude review workflow changed, and "
-            f"{ASSISTANT_WORKFLOW} moves its action pin to the same commit"
+            "OK: only the Claude review workflow changed, and the action pin in "
+            f"{', '.join(riding)} moves to the same commit"
         )
     elif set(changed) & CLAUDE_WORKFLOWS:
         print("OK: only the Claude review workflow changed")

@@ -118,6 +118,10 @@ jobs:
       # that made the hand-rolled versions read as PASS.
       - name: Test the merge-readiness gates
         run: python3 tools/ci/test_check_pr_review_gates.py
+      # What stands between the model that reads an issue anyone can write and
+      # the issue itself (claude-issue-triage.yml), run offline.
+      - name: Test the issue-triage script
+        run: python3 tools/ci/test_claude_issue_triage.py
       # Report (not a gate): comment bytes in hand-written Dart, printed so the
       # number is in every CI log without instrumenting anything. Comments here
       # are overwhelmingly rationale rather than restatement, so a cap would

@@ -525,6 +525,11 @@ STEPS: tuple[Step, ...] = (
         (py("tools/ci/test_check_pr_review_gates.py"),),
     ),
     Step(
+        "issue-triage",
+        "the script that checks and applies Claude's proposed issue triage",
+        (py("tools/ci/test_claude_issue_triage.py"),),
+    ),
+    Step(
         "gate-isolation",
         "the check that each Python gate keeps to itself still catches one that "
         "does not (the check itself runs every gate four times, in CI, not here)",

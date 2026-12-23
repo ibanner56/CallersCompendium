@@ -41,7 +41,8 @@ updates:
           - "patch"
         # claude-code-action gets a PR of its own: it is pinned in
         # claude-code-review.yml, and a PR changing that file may change
-        # nothing else but the same pin in claude.yml
+        # nothing else but the same pin in claude.yml and
+        # claude-issue-triage.yml
         # (tools/ci/check_claude_workflow_isolation.py).
         exclude-patterns:
           - "anthropics/claude-code-action"
