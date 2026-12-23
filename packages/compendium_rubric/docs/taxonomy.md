@@ -888,7 +888,18 @@ To be defined later with worked examples.
     and the hands fours stand where they stood, and nobody's number changes in the chain *(the
     agent's reading: the ruling speaks only of the dancer who chains to the couple, and says
     only that her number might not change; numbers are left to the change-over as before,
-    `fundamentals.md` §10.3.2)*. Until then the mark went with the dancer on every chain.
+    `fundamentals.md` §10.3.2)*. The maintainer was asked on 2026-12-23, by an agent session
+    and not on GitHub, whether four things built with the ruling stand: the dancer who chained
+    into the set is dancing and no longer waits; nobody's number changes in the chain; at the
+    next change-over the waiting couple and the couple of the dancer who chained to it both
+    count as having waited the round; and a circle halfway treats
+    the two standing out by the rules it already had (`fundamentals.md` §10.3.2 and §10.7.1).
+    Of the answers put to him he chose "They match what happens on the floor, or are close
+    enough. Leave them until a dance shows otherwise", in these words: "a is mostly correct, and
+    if it creates other broken records we can revisit." That is leave to keep the four, not a
+    ruling on each: he did not say which part "mostly" leaves out *(the agent's reading of his
+    answer)*. The pull request that added these sentences quotes the question in full. Until
+    2026-12-22 the mark went with the dancer on every chain.
     Across, nobody trades with a waiting couple, and a mark on a dancer standing in a hands four
     still goes with her *(agent's call, the smallest change the ruling asks for)*.
     `test/ops/chain_test.dart` pins who is marked and that no number moves. *The Second Ring*
@@ -965,8 +976,9 @@ To be defined later with worked examples.
   a chain and then marks it "(along the set)", there are 199: 98 Sicilian circles, 53 duple minor
   (49 improper, 4 Becket), 33 four facing four and 15 in other formations. The import keeps the
   mark only as a note: where such a line arrives as a `chain` it carries no `where`, and this
-  package dances a chain with no `where` across. 50 of the 199 reach the compiler: 16 compile,
-  13 mismatch and 21 are refused (`status.md`, "Coverage blind spots", lists the 16).
+  package dances a chain with no `where` across. On `main` at `dc972160b` (2026-12-23) 49 of
+  the 199 reach the compiler: 16 compile, 13 mismatch and 20 are refused (`status.md`, "Coverage
+  blind spots", lists the 16).
 
 ### `star`
 
