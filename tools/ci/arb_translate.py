@@ -4,9 +4,9 @@
 Caller's Compendium is localized with Flutter ``gen-l10n``: English is the
 source locale (``app/lib/l10n/app_en.arb``) and each other language is a sibling
 ``app_<locale>.arb`` translating the *values* only (keys, ``@key`` metadata, and
-ICU placeholders/plural structure are the template's contract). Translations
-arrive from the community (PRs) and, in future, from import/sharing features, so
-a translated ARB is **untrusted input** and must be validated (OWASP) before it
+ICU placeholders/plural structure are the template's contract). The shipped
+translations are machine-generated, and corrections or new languages can arrive in
+community PRs (and, in future, from import/sharing features), so a translated ARB is **untrusted input** and must be validated (OWASP) before it
 is trusted or regenerated into Dart.
 
 This tool is model-agnostic: it does the *deterministic* halves of an assisted
