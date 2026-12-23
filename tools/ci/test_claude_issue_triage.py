@@ -327,7 +327,7 @@ def test_unusable_results() -> None:
 
 def test_the_posted_text_hides_nothing_and_pings_nobody() -> None:
     seen = triage.tame
-    for live in ("<!-- a", "<details>", "</details>", "@bob", ".@bob", "&#64;bob", "[//]: # (x)"):
+    for live in ("<!-- a", "<details>", "</details>", "@bob", ".@bob", "&#64;bob", "&commat;bob", "\\phantom{x}", "[//]: # (x)"):
         for text in (
             live,
             f"`{live}`",
@@ -337,12 +337,18 @@ def test_the_posted_text_hides_nothing_and_pings_nobody() -> None:
             f"- x\n\n  ```\n{live}\n  ```",
             f"~~~\n```\n~~~\n{live}\n```",
             f"```\nx\r```\r{live}",
+            f"  ```\n````\n{live}\n````",
+            f"~~~`\n~~~\n{live}\n~~~",
+            f"```\n\t````\n{live}\n```",
+            f"A\n\n   ```\n```\n{live}",
         ):
             assert live not in seen(text), (live, text)
     assert seen("a\u202eb\U000e0041") == "ab"
     code = "```dart\n@override\nList<String> x; // <!-- y -->\n```"
     assert seen(code) == code, "a code block must still paste"
-    assert seen("```mermaid\n%% x\n```") == "```\n%% x\n```"
+    assert seen("```mermaid\n%% x\n```") == "```\nmermaid\n%% x\n```"
+    assert seen("```dart hidden words\nx\n```") == "```\ndart hidden words\nx\n```"
+    assert seen("- ~~~ hidden words") == "- \u200b~~~ hidden words"
     assert seen("```\nopen") == "```\nopen\n```"
 
 

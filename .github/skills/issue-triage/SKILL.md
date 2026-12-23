@@ -104,7 +104,9 @@ Keep it tight: about 2,500 words at most, and it is cut at 22,000 characters.
     Empty on a non-trivial issue is itself suspicious.
 
 Never present an inference as an observation, and quote real text, not a
-paraphrase. Raw HTML does not render; put code blocks at the start of a line. An empty search is evidence about your search first: check that the
+paraphrase. Raw HTML does not render. Put code
+someone will copy in a backtick fence at the start of a line, with nothing after
+the marks but a language: an indented or `~~~` fence is not kept. An empty search is evidence about your search first: check that the
 pattern matches something you know exists.
 
 ## Propose

@@ -440,19 +440,25 @@ def prepare(gh: GitHub, number: int, comment_id: int | None, actor: str) -> None
 # Invisible characters that could carry text past the reader: zero-width space,
 # direction overrides, and the "tag" block. Joiners stay, for emoji and scripts.
 _INVISIBLE = re.compile("[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff\U000e0000-\U000e007f]")
-_FENCE = re.compile(r"(`{3,}|~{3,})([^`]*)$")
-# GitHub draws these instead of showing their source.
-_DRAWN = re.compile(r"\s*(mermaid|math|geojson|topojson|stl)\b", re.I)
+_FENCE = re.compile(r"(`{3,})([^`]*)$")
+# What may follow a fence's opening marks: one language name, because GitHub
+# shows none of it, and not one it draws instead of showing the source.
+_LANGUAGE = re.compile(r"(?!(?:mermaid|math|geojson|topojson|stl)\b)[\w+#.-]{1,20}", re.I)
+_OTHER_FENCE = re.compile(r"^(?:[\s>*+\-\d.)]+(?=`{3}|~{3})|(?=~{3}))")
 
 
 def _inert(line: str) -> str:
-    """[line] with no tag, comment, entity, mention or link definition in it.
+    """[line] with no tag, comment, entity, mention, link definition or fence
+    in it.
 
     Each is broken up with a zero-width space, which reads the same and needs no
     guess about where GitHub sees inline code: a wrong guess is a way through.
+    The cost is that inline code with `<` or `@` in it does not paste cleanly.
     """
+    line = _OTHER_FENCE.sub(lambda m: f"{m[0]}\u200b", line)
     line = re.sub(r"<(?=[A-Za-z/!?])", "<\u200b", line)
-    line = re.sub(r"&(?=#)", "&\u200b", line)
+    line = re.sub(r"&(?=[A-Za-z#])", "&\u200b", line)
+    line = re.sub(r"\\(?=[A-Za-z])", "\\\\\u200b", line)  # TeX in $...$, \phantom say
     line = re.sub(r"@(?=[A-Za-z0-9])", "@\u200b", line)
     return line.replace("]:", "]\u200b:")
 
@@ -460,19 +466,26 @@ def _inert(line: str) -> str:
 def tame(text: str) -> str:
     """[text] with nothing hidden from the reader and nobody pinged.
 
-    Only a fence at the start of a line is left as written. An indented one can
-    belong to a list item, which a later line may end before the fence closes.
+    Only a backtick fence at the very start of a line stays one, with what is in
+    it as written. An indented one can belong to a list item, which a later line may
+    end before the fence closes, and then what follows is not code.
     """
     lines, fence = [], ""
     text = _INVISIBLE.sub("", text.replace("\r\n", "\n").replace("\r", "\n")).strip()
     for line in text.split("\n"):
         if fence:
-            if re.fullmatch(rf" {{0,3}}{re.escape(fence[0])}{{{len(fence)},}}[ \t]*", line):
-                fence = ""
+            # However far in: a tab's width depends on what the line sits in,
+            # so where GitHub would close it is not decided here but written.
+            if re.fullmatch(rf"\s*`{{{len(fence)},}}\s*", line):
+                line, fence = fence, ""
             lines.append(line)
         elif opening := _FENCE.match(line):
             fence = opening[1]
-            lines.append(fence if _DRAWN.match(opening[2]) else line)
+            info = opening[2].strip()
+            if not info or _LANGUAGE.fullmatch(info):
+                lines.append(line)
+            else:
+                lines += [fence, info]
         else:
             lines.append(_inert(line))
     return "\n".join(lines + ([fence] if fence else []))
