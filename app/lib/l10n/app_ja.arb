@@ -238,7 +238,7 @@
   },
   "migrationBelowFloorBodyIos": "データはまだこのデバイスにありますが、このバージョンではここで更新できません。アプリを削除しないでください。削除するとデータも削除されます。データを残すには、「データのコピーを共有」を選んで、ファイルをアプリの外（コンピューターやクラウドストレージなど）に保存してください。バージョン{bridgeVersion}を入れたコンピューターでデータを更新でき、その後このアプリで復元できます。詳しくは「コンピューターで更新する方法」をご覧ください。\n\nTestFlightのベータ版をお使いの場合は、コンピューターが不要なこともあります。TestFlightでCaller's Compendiumを開き、「以前のビルド」でバージョン{bridgeVersion}を探してください。表示されている場合は、それをインストールし、データを更新するためにアプリを一度開いてから、最新のビルドを再度インストールしてください。\n\n新しく始めたい場合は、下のオプションを使用してください。現在のデータは失われます。",
   "@migrationBelowFloorBodyIos": {
-    "x-sourceSha256": "bed41858683d7fdf0ef8dcf24b2f20910a8a349e98a575f57c98e4838cce53f8"
+    "x-sourceSha256": "25d02afe336b463012db0c593a8cbac37c9cd3ead68a7ab146029f78f0ee736e"
   },
   "migrationBelowFloorShareCopy": "データのコピーを共有",
   "@migrationBelowFloorShareCopy": {

@@ -238,7 +238,7 @@
   },
   "migrationBelowFloorBodyIos": "Dine data er stadig på denne enhed, men denne version kan ikke opdatere dem her. Slet ikke appen: Det sletter dine data. For at beholde dine data skal du vælge „Del en kopi af dine data“ og gemme filen uden for appen, for eksempel på en computer eller i et cloudlager. En computer med version {bridgeVersion} kan opdatere dem, og derefter kan denne app gendanne dem: se „Sådan opdaterer du dem på en computer“.\n\nHvis du bruger betaversionen i TestFlight, har du måske ikke brug for en computer. Åbn Caller's Compendium i TestFlight, og kig under „Tidligere builds“ efter version {bridgeVersion}. Hvis den står der, så installer den, åbn appen én gang for at lade den opdatere dine data, og installer derefter det nyeste build igen.\n\nHvis du foretrækker at starte forfra, så brug mulighederne nedenfor – dine nuværende data vil gå tabt.",
   "@migrationBelowFloorBodyIos": {
-    "x-sourceSha256": "bed41858683d7fdf0ef8dcf24b2f20910a8a349e98a575f57c98e4838cce53f8"
+    "x-sourceSha256": "25d02afe336b463012db0c593a8cbac37c9cd3ead68a7ab146029f78f0ee736e"
   },
   "migrationBelowFloorShareCopy": "Del en kopi af dine data",
   "@migrationBelowFloorShareCopy": {
