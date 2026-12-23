@@ -121,7 +121,7 @@ indented or `~~~` fence is not kept.
   the current ones that still hold.
   - At least one `type:` and usually one only; exactly one `status:`; at most
     one `severity:`; every `area:` that applies; `platform:` only if
-    OS-specific.
+    OS-specific, or `platform: all` if you verified that it affects every one.
   - Severity is impact on a caller, not effort. `priority:` is when we act: add
     one only if the issue is being scheduled, and keep one that is already set.
   - `status: confirmed` if you verified it; `status: backlog` if it is accepted

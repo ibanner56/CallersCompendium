@@ -147,7 +147,7 @@
   color: "7E57D6"
   description: "Already tracked by another issue or PR"
 
-# --- platform: OS-specific reports (teal/cyan) -------------------------------
+# --- platform: which systems it affects (teal/cyan) --------------------------
 - name: "platform: linux"
   color: "0E7C86"
   description: "Specific to Linux"

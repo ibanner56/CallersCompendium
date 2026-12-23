@@ -24,7 +24,7 @@ invent ad-hoc labels in the GitHub UI.
    `status: triage`.
 2. A maintainer reads it and applies **one label from each dimension** that
    applies: a **type**, a **severity**, one or more **area** labels, a **platform**
-   label if it is OS-specific, and the `beta` marker when it came from a beta tester.
+   label if you know which systems it affects, and the `beta` marker when it came from a beta tester.
 3. If the report cannot be acted on yet, it moves to `status: needs-info` and the
    maintainer asks the reporter a specific question.
 4. Once understood and reproduced, it advances through the **status lifecycle**
@@ -98,7 +98,7 @@ All but the last three mirror the parts of the app testers use:
 Multiple areas are fine — a search-in-Perform-mode problem might get both
 `area: perform` and `area: search`.
 
-## Platform: is it OS-specific?
+## Platform: which systems does it affect?
 
 If a report only happens on one operating system, add the matching **platform**
 label. Use `platform: all` once you know it affects every platform, for example
