@@ -935,6 +935,37 @@
 > alternate, six Dar Trek Voyager versions, Whitewater, Whitewater Roll,
 > Janet's Journey A), none lost, 2 in the core set.
 >
+> **A roll away where one dancer stays put is deferred when it comes
+> through the bridge (2026-12-23)**: the import reads "Partner roll away (M
+> roll R, W stay put)" as a `roll_away` whose `halfSashay` is false, and the
+> parser defers that figure, since the compiler does not model where the
+> rolled dancer goes (`taxonomy.md`, `roll_away`). But the parser takes a
+> bare `false` for the default a build before taxonomy v41 stored, and
+> tells a stay put by the marker core's figure codec stores beside it,
+> which the bridge did not write. So every such figure in a Caller's Box
+> record, or in a dance stored in the app, was danced as an ordinary roll
+> away, a trade. The bridge now writes the marker *(user-ruled 2026-12-22:
+> "Carry the marker, accepting the one lost compile")*. The one dance is
+> Pumpkin Spice Madness (15045), which compiled with its stay-put roll
+> aways danced as trades. In the app it read as working if its last figure
+> is the progression; it now reads as one Rubric cannot check yet. It is on
+> the Seattle core list, marked there as passing; the choice was put to
+> the maintainer before that list was matched to the corpus, so it did not
+> say so. Measured against `main` at `95773a6bd`: 5,436 to 5,435 compiled,
+> and 6,373 to 6,355 in scope, so the rate goes from 85.3% to 85.5% by the
+> denominator while a compile is lost. 23 runs differ, all now deferred at
+> the roll away: 15045; four that ran and landed elsewhere
+> (9678, 11807, 17895 and 18964); thirteen refused in scope at a later
+> figure (3623, 6173, 7607, 14641, 15227, 15274, 17758, 17937, 18642,
+> 18997, 18998, 19614 and 20111); and five that were already deferred at
+> another figure (3367, 7345, 7346, 8037 and 13888). None is gained. Three
+> of the 23 are in the core set: 15045, and Secret Weapon (3623) and La
+> Grande Voyage (15227), which the list marks excluded. The core set goes
+> from 679 compiled of 701 in scope to 678 of 698, and leaving out the
+> excluded ids from 672 of 679 to 671 of 678; the seven that do not compile
+> are the same. The tables below, and the core-set figures above, do not
+> count this yet.
+>
 > **Short waves: the Gravitational Wave Detector, and a pass through out of
 > short waves (2026-12-04)**: `form_short_waves` whose stated centre the set
 > does not give re-checks each hands four with one side of the set, or both,
@@ -1793,9 +1824,10 @@ and 19073). When it was taken the harness had no category for a dance that
 is out of scope by decision rather than deferred, so the headline and the
 tables count all 86 in scope, as progressions this compiler does not model.
 Since 2026-12-23 the harness counts such a record as `noProgression`,
-outside the scope (the log entry of that date). Leaving them out makes that
-measurement's headline 5,425 of 6,373 (85.1%); leaving out both them and
-the 88 above, 5,425 of 6,365 (85.2%).
+outside the scope (the log entry of that date on a dance whose record says
+it does not progress). Leaving them out makes that measurement's headline
+5,425 of 6,373 (85.1%); leaving out both them and the 88 above, 5,425 of
+6,365 (85.2%).
 
 The maintainer also leaves dances that are not duple minor out of the pass
 rates until their formations are modelled (`implementation.md` §15). The

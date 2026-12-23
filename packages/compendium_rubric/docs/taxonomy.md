@@ -1968,8 +1968,9 @@ To be defined later with worked examples.
 
 ### `roll_away`
 
-- **summary:** Two dancers of the `whom` pair **trade places**, one rolling across in front of
-  the other (optionally with a half sashay).
+- **summary:** Two dancers of the `whom` pair **trade places**: one rolls across in front of
+  the other, who sidesteps the other way (the half sashay). With the half sashay off the
+  guiding dancer stays put, and the figure is deferred (`halfSashay` below).
 - **params** (meets CallersCompendium baseline `{who, whom, where, halfSashay, beats}`, taxonomy
   v41):
   - `who` — dancer set, default `role1s` (`neighbors` until taxonomy v38). Descriptive/actor context; **no end-position
@@ -1983,7 +1984,15 @@ To be defined later with worked examples.
     styling). On, the guiding dancer sidesteps across and the pair trades places. Off, the
     guiding dancer **stays put** and only the rolled dancer moves, to a place this compiler does
     not model yet, so that figure is **deferred** when read, not answered as a trade (agent's
-    call on #2736, 2026-12-12).
+    call on #2736, 2026-12-12). A bare `false` is read as on: a build before v41 stored it as the
+    plain default, and a stay put is told from it by the `guideStaysPut: true` that core's figure
+    codec stores beside one. A figure in memory never holds that marker, so the bridge writes it
+    for a `roll_away` whose `halfSashay` is false; until 2026-12-23 it did not, and a stay-put
+    roll away in a Caller's Box record or a stored dance was danced as a trade *(user-ruled
+    2026-12-22: "Carry the marker, accepting the one lost compile")*. The one is Pumpkin Spice
+    Madness (Caller's Box #15045); `status.md`'s entry on this says what else moved, and what
+    was not known when the choice was put. A dance still stored as a build before v41 stored
+    it is read as an ordinary roll away, as before.
   - `beats` — int, default 4 (baseline good=[4]).
 - **preconditions:** the `whom` pair must be resolvable within the h4. Positionally
   **orientation-agnostic** — the pair swaps wherever they stand.
