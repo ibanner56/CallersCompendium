@@ -24,7 +24,7 @@ invent ad-hoc labels in the GitHub UI.
    `status: triage`.
 2. A maintainer reads it and applies **one label from each dimension** that
    applies: a **type**, a **severity**, one or more **area** labels, a **platform**
-   label if it is OS-specific, and the `beta` marker when it came from a beta tester.
+   label if you know which systems it affects, and the `beta` marker when it came from a beta tester.
 3. If the report cannot be acted on yet, it moves to `status: needs-info` and the
    maintainer asks the reporter a specific question.
 4. Once understood and reproduced, it advances through the **status lifecycle**
@@ -71,7 +71,7 @@ Apply one **type** label so reports route to the right mindset:
 ## Area: which part of the app?
 
 Apply one or more **area** labels so reports reach the right part of the codebase.
-All but the last mirror the parts of the app testers use:
+All but the last three mirror the parts of the app testers use:
 
 - `area: collection` — the dance collection / library.
 - `area: programs` — building and managing programs.
@@ -88,21 +88,31 @@ All but the last mirror the parts of the app testers use:
 - `area: docs` — documentation and help content.
 - `area: sync` — Device Sync (pairing, merge, sync settings) and the Athenaeum
   sync server.
+- `area: export` — exporting and sharing: PDF, CSV, JSON, and share files. Backups
+  are `area: settings`.
+- `area: l10n` — translations and locale-specific text.
+- `area: core` — shared model, storage and logic in `compendium_core` that no other
+  area covers.
+- `area: tests` — automated tests and test harnesses. Repository checks are
+  `area: ci`.
 - `area: ci` — CI workflows, repository checks, and developer tooling.
 
 Multiple areas are fine — a search-in-Perform-mode problem might get both
 `area: perform` and `area: search`.
 
-## Platform: is it OS-specific?
+## Platform: which systems does it affect?
 
 If a report only happens on one operating system, add the matching **platform**
-label; leave it off when the issue is cross-platform:
+label. Use `platform: all` once you know it affects every platform, for example
+because the cause is in shared code. Leave the label off when you do not know, or
+when the question does not apply:
 
 - `platform: linux`
 - `platform: macos`
 - `platform: windows`
 - `platform: android`
 - `platform: ios` (iOS / iPadOS)
+- `platform: all`
 
 ## Status: the lifecycle
 
