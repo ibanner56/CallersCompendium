@@ -16,6 +16,9 @@ What a maintainer types, as an issue comment, while ``review: claude`` is on:
     /triage apply 1 yes, 2 b     revise, then apply without another look, unless
                                  a question is still open
 
+Applying deletes the proposals and these replies, leaving the comment that was
+approved. The run's summary keeps a copy.
+
 Usage (both read GITHUB_REPOSITORY, GITHUB_ACTOR and the environment noted):
     claude_issue_triage.py prepare   ISSUE, COMMENT_ID (empty for the label)
     claude_issue_triage.py publish   the same, plus MODE, APPLY_AFTER,
@@ -44,6 +47,7 @@ TRIGGER_LABEL = "review: claude"
 BOT = "github-actions[bot]"
 PROPOSAL = "<!-- claude-triage-proposal "
 FINAL = "<!-- claude-triage-final "
+STOPPED = "<!-- claude-triage-stopped -->"
 
 # Labels a triage may add or remove. Anything else on an issue (`review: *`,
 # `dependencies`, a label this file does not know) is left as it is.
@@ -609,7 +613,7 @@ def render(result: dict[str, Any], payload: dict[str, Any], held: bool) -> str:
     out += [
         "---",
         "For someone with write access, as a new comment:",
-        "- `/triage apply` applies exactly what this comment shows",
+        "- `/triage apply` applies exactly what this comment shows, then deletes it and the replies",
     ]
     if result["questions"]:
         out += [
@@ -622,7 +626,7 @@ def render(result: dict[str, Any], payload: dict[str, Any], held: bool) -> str:
     return "\n".join(out)
 
 
-def apply(gh: GitHub, number: int, payload: dict[str, Any], command: dict[str, Any], source: str | None) -> str:
+def apply(gh: GitHub, number: int, payload: dict[str, Any], command: dict[str, Any]) -> str:
     """Carry out [payload], and confirm it. Safe to run again after a failure."""
     issue = gh.get(f"issues/{number}")
     current = names(issue)
@@ -657,10 +661,9 @@ def apply(gh: GitHub, number: int, payload: dict[str, Any], command: dict[str, A
     if retitle and issue["title"] != payload["title"]:
         gh.send("PATCH", f"issues/{number}", {"title": payload["title"]})
     if posted is None:
-        origin = f" from [this proposal]({source})" if source else ""
         body = (
-            f"{marker}\n{payload['comment']}\n\n---\n_Triaged by Claude Code; applied{origin} "
-            f"at [{command['user']['login']}'s request]({command['html_url']})._"
+            f"{marker}\n{payload['comment']}\n\n---\n_Triaged by Claude Code; "
+            f"[applied]({run_url(gh.repo)}) at {command['user']['login']}'s request._"
         )
         posted = gh.send("POST", f"issues/{number}/comments", {"body": body})
 
@@ -673,6 +676,52 @@ def apply(gh: GitHub, number: int, payload: dict[str, Any], command: dict[str, A
     if TRIGGER_LABEL in names(after):
         gh.send("DELETE", f"issues/{number}/labels/{quote(TRIGGER_LABEL, safe='')}")
     return posted["html_url"]
+
+
+def run_url(repo: str) -> str:
+    server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+    return f"{server}/{repo}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
+
+
+def clean_up(gh: GitHub, number: int, command_id: int) -> None:
+    """Delete the exchange that led to an applied triage: the proposals, the
+    notices, and the ``/triage`` replies up to [command_id] by people who may
+    give them. Anyone else's comment stays, whatever it says.
+
+    The run's summary gets a copy first. [command_id] goes last, and a failure
+    fails the run, so running it again picks up what is left.
+    """
+    writers: dict[str, bool] = {}
+    found = []
+    for item in gh.get_all(f"issues/{number}/comments"):
+        body, login = item["body"] or "", item["user"]["login"]
+        if login == BOT:
+            ours = body.startswith((PROPOSAL, STOPPED))
+        elif ours := item["id"] <= command_id and parse_command(body) is not None:
+            if login not in writers:
+                writers[login] = gh.can_write(login)
+            ours = writers[login]
+        if ours:
+            found.append(item)
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write(f"# Triage of #{number}: comments deleted once applied\n\n")
+            for item in found:
+                body = item["body"]
+                if body.startswith((PROPOSAL, STOPPED)):
+                    body = body.partition("\n")[2]
+                handle.write(f"**{item['user']['login']}, {item['created_at']}**\n\n{body}\n\n")
+    failed = []
+    for item in sorted(found, key=lambda i: (i["id"] == command_id, i["id"])):
+        # Kept if anything before it failed: it is what a repeat starts from.
+        if item["id"] == command_id and failed:
+            break
+        try:
+            gh.send("DELETE", f"issues/comments/{item['id']}")
+        except RuntimeError as error:
+            failed.append(f"{item['html_url']}: {error}")
+    if failed:
+        raise RuntimeError("the triage was applied, but comments are left: " + "; ".join(failed))
 
 
 def retire(gh: GitHub, proposals: list[dict[str, Any]]) -> None:
@@ -690,6 +739,17 @@ def publish(
     proposals = live_proposals(comments, comment_id)
     latest = proposals[-1] if proposals else None
     command = next((c for c in comments if c["id"] == comment_id), None)
+    issue = gh.get(f"issues/{number}")
+
+    own = f"{FINAL}{comment_id} -->"
+    done = next(
+        (c for c in comments if c["user"]["login"] == BOT and (c["body"] or "").startswith(own)),
+        None,
+    )
+    if comment_id is not None and done and TRIGGER_LABEL not in names(issue):
+        # A repeat of a run that applied everything, then failed to clean up.
+        clean_up(gh, number, comment_id)
+        return done["html_url"]
 
     if mode == "apply":
         if command is None:
@@ -709,11 +769,10 @@ def publish(
                 "an earlier answer is not in the proposal, because its run failed or was "
                 "dropped; repeat it as `/triage` or `/triage apply` and the answer"
             )
-        url = apply(gh, number, payload, command, latest["html_url"])
-        retire(gh, proposals)
+        url = apply(gh, number, payload, command)
+        clean_up(gh, number, command["id"])
         return url
 
-    issue = gh.get(f"issues/{number}")
     result = read_result(raw, mode, issue["title"])
     analysis_url = None
     if mode == "revise" and latest:
@@ -722,8 +781,8 @@ def publish(
     if apply_after and not result["questions"]:
         if command is None:
             raise Refused("the command is gone")
-        url = apply(gh, number, payload, command, latest["html_url"] if latest else None)
-        retire(gh, proposals)
+        url = apply(gh, number, payload, command)
+        clean_up(gh, number, command["id"])
         return url
     # A label taken off while the session ran is a withdrawn request.
     if TRIGGER_LABEL not in names(issue):
@@ -765,7 +824,7 @@ def main(argv: list[str]) -> int:
             gh.send(
                 "POST",
                 f"issues/{number}/comments",
-                {"body": f"`/triage` stopped: {refusal}.\n\n_Generated by Claude Code_"},
+                {"body": f"{STOPPED}\n`/triage` stopped: {refusal}.\n\n_Generated by Claude Code_"},
             )
         return 1
     return 0

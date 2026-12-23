@@ -6,7 +6,8 @@
 # comment to post, and the questions only the maintainer can answer. Nothing
 # else on the issue changes until someone with write access replies
 # `/triage apply` (or answers first, with `/triage 1 a, 2 b`). Applying removes
-# the label, so an issue that still has it has a triage waiting.
+# the label, so an issue that still has it has a triage waiting, and deletes the
+# proposals and the replies.
 #
 # Who can start a run: only a person with write or admin access, as for a PR
 # review. The action checks that itself, but `/triage apply` runs no model and

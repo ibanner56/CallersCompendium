@@ -141,8 +141,9 @@ indented or `~~~` fence is not kept.
   Cite `docs/user/`, never its generated copy in `app/assets/docs/`. If the
   status is `status: blocked`, name what it is blocked on in one line. Record a
   decision as the maintainer's only if `answers.json` holds it, with the
-  rejected alternative and why; your own reading is a recommendation. It is
-  public: no personal details. At most 9,000 characters.
+  rejected alternative and why; your own reading is a recommendation. It must
+  stand alone: applying it deletes your proposals, the analysis and the
+  maintainer's answers. It is public: no personal details. At most 9,000 characters.
 - **`questions`**: below.
 
 ## Questions for the maintainer

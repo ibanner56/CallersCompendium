@@ -46,10 +46,12 @@ class FakeGitHub(triage.GitHub):
         self.comments: list[dict[str, Any]] = []
         self.writes: list[tuple[str, str]] = []
         self.minimized: list[str] = []
+        self.next_id = 100
         self.fail_on: str | None = None
 
     def say(self, login: str, body: str) -> int:
-        number = 100 + len(self.comments)
+        number = self.next_id
+        self.next_id += 1
         self.comments.append(
             {
                 "id": number,
@@ -88,6 +90,11 @@ class FakeGitHub(triage.GitHub):
         if self.fail_on and self.fail_on in f"{method} {path}":
             raise RuntimeError("HTTP 500")
         self.writes.append((method, path))
+        if path.startswith("issues/comments/"):
+            assert method == "DELETE", method
+            gone = int(path.rsplit("/", 1)[1])
+            self.comments = [c for c in self.comments if c["id"] != gone]
+            return None
         if path == "issues/7/comments":
             self.say(triage.BOT, payload["body"])
             return self.comments[-1]
@@ -180,7 +187,7 @@ def test_apply_does_what_the_proposal_shows() -> None:
     assert gh.labels() == {"type: bug", "status: confirmed", "dependencies", "area: ci"}, gh.labels()
     assert gh.issue["title"] == "[Bug]: New"
     assert "\nFound it in `a.dart:1`.\n" in gh.comments[-1]["body"]
-    assert gh.minimized == ["node100"]
+    assert len(gh.comments) == 1, "the exchange was left behind"
 
 
 def test_answers_revise_and_only_then_apply() -> None:
@@ -296,6 +303,56 @@ def test_a_failed_apply_can_be_repeated() -> None:
         finals = [c for c in gh.comments if c["body"].startswith(triage.FINAL)]
         assert len(finals) == 1 and LABEL not in gh.labels(), step
         assert gh.issue["title"] == "[Bug]: New", step
+
+
+def test_applying_deletes_the_exchange_and_nothing_else() -> None:
+    gh = issue_with()
+    keep = [gh.say(STRANGER, "It broke again."), gh.say(OWNER, "Thanks! Use /triage apply?")]
+    run(gh, None, result(questions=[QUESTION]))
+    keep += [gh.say(STRANGER, "/triage apply"), gh.say(HELPER, "/triage 1 b")]
+    keep.append(gh.say(STRANGER, triage.PROPOSAL + "x -->"))
+    gh.say(triage.BOT, f"{triage.STOPPED}\n`/triage` stopped: x.")
+    keep.append(gh.say(triage.BOT, "Another workflow's comment"))
+    run(gh, gh.say(OWNER, "/triage 1 a"), result(verdict="Second look."))
+    command = gh.say(OWNER, "/triage apply")
+    keep.append(gh.say(OWNER, "/triage"))  # sent too late to be part of it
+    with tempfile.TemporaryDirectory() as tmp:
+        summary = Path(tmp) / "summary"
+        os.environ["GITHUB_STEP_SUMMARY"] = str(summary)
+        try:
+            run(gh, command)
+        finally:
+            del os.environ["GITHUB_STEP_SUMMARY"]
+        copy_ = summary.read_text(encoding="utf-8")
+    assert [c["id"] for c in gh.comments[:-1]] == keep, [c["body"][:40] for c in gh.comments]
+    assert gh.comments[-1]["body"].startswith(triage.FINAL)
+    assert "https://x/" not in gh.comments[-1]["body"], "links to a deleted comment"
+    for kept in ("Long story.", "Second look.", "/triage 1 a", "/triage apply"):
+        assert kept in copy_, kept
+    assert triage.PROPOSAL not in copy_
+
+
+def test_a_failed_clean_up_fails_the_run_and_can_be_repeated() -> None:
+    for text, answer in (("/triage apply", None), ("/triage apply 1 a", result())):
+        gh = issue_with()
+        run(gh, None, result(questions=[QUESTION]))
+        gh.say(OWNER, "/triage")
+        command = gh.say(OWNER, text)
+        p = plan(gh, command)
+        again = lambda: triage.publish(
+            gh, 7, command, p["mode"], p["apply_after"], p["through"], json.dumps(answer)
+        )
+        gh.fail_on = "DELETE issues/comments/101"
+        try:
+            again()
+        except RuntimeError as error:
+            assert "comments are left" in str(error), error
+        else:
+            raise AssertionError("a comment was left and the run passed")
+        assert [c["id"] for c in gh.comments[:-1]] == [101, command]
+        gh.fail_on, labels = None, gh.labels()
+        again()
+        assert len(gh.comments) == 1 and gh.labels() == labels
 
 
 def test_an_apply_that_did_not_take_is_not_reported_as_done() -> None:

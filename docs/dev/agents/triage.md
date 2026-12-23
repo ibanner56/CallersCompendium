@@ -74,13 +74,19 @@ with a new comment that starts with `/triage`:
 
 Applying sets the labels and title, posts the comment, and takes
 `review: claude` off, so an issue that still has the label has a triage waiting.
-To drop a proposal, remove the label. It never closes an issue.
+It then deletes the proposals and the `/triage` replies, leaving the approved
+comment as the record; that comment links the workflow run, whose summary keeps
+a copy for as long as GitHub keeps the run. Other comments stay, so put anything
+worth keeping on the issue in one that does not start with `/triage`. To drop a
+proposal, remove the label; its comments stay until the next triage is applied.
+It never closes an issue.
 
 - **Who.** Only a person with write or admin access can start a run, by label or
   by reply: the rule for [PR reviews](code-review.md#requesting-a-claude-review).
   Anyone else's label fails the run, and their reply is ignored or fails it.
-- **It is public.** The proposal and its questions are a comment on the issue,
-  and the reporter is notified. For a triage you want to discuss in private, use
+- **It is public** until it is applied. The proposal and its questions are a
+  comment on the issue, the reporter is notified, and deleting it does not recall
+  the email. For a triage you want to discuss in private, use
   the same skill in a session of your own.
 - **Applying with a question open** is allowed: the issue becomes
   `status: blocked`, and the comment names the question.
