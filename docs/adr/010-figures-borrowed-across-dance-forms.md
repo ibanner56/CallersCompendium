@@ -271,7 +271,11 @@ English dances. *Author's call* on how:
   right` in a contra dance is contra's allemande beside ECD's turn single.
   Re-check already read each side of a stored meanwhile on its own;
   free-text entry, the Dance Organiser import (which reads through it) and
-  the Caller's Box import now do too. *Author's calls:* a typed `while`
+  every importer now do too for a contra dance: the Caller's Box import
+  first, then the ContraDB, Caller's Companion and spreadsheet imports and
+  the text or Markdown file import that reads through the spreadsheet's
+  (§9, "Per-side borrowing in every import"). *Author's calls:* a typed
+  `while`
   line, which is also stored as a meanwhile, borrows per side as well,
   since Re-check cannot tell the two apart; a `;` clause or a sequence's
   step is not a side; a side that the import's own reading gives as
@@ -279,10 +283,11 @@ English dances. *Author's call* on how:
   sequence. Only contra dances borrow per side so far: the English grammar
   reads a meanwhile only when every side reads, so an English dance's line
   with a contra side stays one custom figure. *(Square dances borrow per
-  side too since they joined borrowing, where a contra dance's line does:
+  side too since they joined borrowing, in free-text entry and Re-check:
   their own reading splits a `||` line into unread sides, each then read
-  on its own; §9, "the flip".)* The ContraDB, Caller's
-  Companion and spreadsheet imports do not borrow per side yet.
+  on its own; §9, "the flip". The Caller's Companion and spreadsheet
+  imports leave a square dance's sides as text; §9, "Per-side borrowing in
+  every import".)*
 - *Author's call* (#2967, 13 December 2026): a line that says `loop`
   outside a bracketed aside is not read with the English grammar. English
   reads a loop as a turn single, and contra reads one as a cast of 0 places
@@ -741,10 +746,12 @@ one pull request per step, in this order. Each step updates this section.
    heading that does not read as its steps (`readTcbBorrowedFigures`),
    ContraDB on each row (`readContraDbBorrowedFigures`), and Caller's
    Companion on each body line, with its contra reading or its English one
-   (`mapCallersCompanionDance`). The Caller's Box import, like free-text
-   entry and the Dance Organiser import, also reads each unread side of a
-   meanwhile line it does not borrow whole (`withBorrowedSides`, the maintainer's ruling of 13 December 2026
-   in §4.4). The Caller's Box and ContraDB make every
+   (`mapCallersCompanionDance`). Each of them, like free-text entry, the
+   Dance Organiser import and the spreadsheet import, also reads each
+   unread side of a contra dance's meanwhile line it does not borrow whole
+   (`withBorrowedSides`, the maintainer's ruling of 13 December 2026 in
+   §4.4; the Caller's Box import since that ruling, the others since
+   "Per-side borrowing in every import", below). The Caller's Box and ContraDB make every
    dance a contra dance, so their lines borrow English figures, read as an
    import reads an English line (`readEcdLineFigures`); a Caller's
    Companion dance takes its form from its Type, or the "Are these English
@@ -1289,7 +1296,9 @@ its own for a contra dance (Caller's Companion, CSV, ContraDB) does not
 for a square dance either; Caller's Box, which does for a contra dance, reads them
 through the same rule. The rejected alternative added side reading to
 those importers for squares alone, a per-source change the ruling leaves
-to the maintainer.
+to the maintainer. *(Those importers now read each side for a contra
+dance, and still not for a square dance: "Per-side borrowing in every
+import", below, which gives the reason.)*
 *Agent's call:* an alias reads as the alias (`allemande left` is
 `sq_allemande_left`), as contra's reader stores `see_saw`, rather than as
 the move it names; a search keyword is not a name, as for contra's reader.
@@ -1461,6 +1470,187 @@ read 910 and 850 lines they gave nothing for before as contra's or
 English figures (those importers make every dance a contra dance, so no
 import reaches this today). Contra's stand still
 reads in a square dance on exactly the lines it did before.
+
+**Per-side borrowing in every import.** *The maintainer asked* (22
+December 2026, in the direction that resumed the Caller's Box import
+survey, quoted in the pull request that made this change) that every
+contra import path read borrowed figures as §4.4 describes, per side of a
+`while` or `||` line included, not the Caller's Box import alone. For a
+contra dance, the ContraDB import (`ContraDbHtmlAdapter`), the Caller's
+Companion import (`mapCallersCompanionDance`) and the spreadsheet import
+(`csvRowToDraft`; the text or Markdown file import reads through it) now
+pass a line they do not borrow whole to `withBorrowedSides`, as free-text
+entry and the Caller's Box import do. Each unread side of a meanwhile is
+read as that import reads a line its own reading leaves unread
+(`readUnreadLine`): by the dance's lenders in their order, English's
+grammar and then a square call's name, the first that reads the whole
+side deciding and a shadowed reading giving none. `Men allemande left 1/2
+|| Women turn single right` is now contra's allemande beside ECD's turn
+single from the Caller's Companion and spreadsheet imports, and a ContraDB
+row `neighbors balance while ones turn single right` is a balance beside
+ECD's turn single. (The ContraDB reading splits a row at `while` alone, so
+a ContraDB row holding `||` reads as it did.) The meanwhile keeps the
+line's count and its progression mark, and a borrowed side is given no
+count from the line, as the side read beside it is given none. Re-check,
+which reads each stored side on its own and with no dialect, made the same
+figures of the corpus's lines ("Checked before and after", below), and
+finds no side left to borrow in them but one whose steps a `;` separates.
+The two are not one reader. They can differ on a side that opens or ends
+with a count in brackets, on a side whose steps a `;` separates, on a side
+that reads only in a caller's dialect and, in the ContraDB import, on a
+side contra's typed grammar reads (each below).
+
+*Agent's call:* each import reads a side with the lenders' readers it
+reads a whole line with, given the side's words, so a side a lender reads
+that states no count of its own is the figure the same words give on a
+line of that file, and what a lender's reader does with a line's words it
+does with a side's: the English reader keeps a bracketed aside as the
+figure's note, does not add again an aside that repeats the note so far
+(`(now) (now)` is `now`, where `(now) (4) (4)` is `now; 4; 4`), and cuts
+a note it joins from several asides at 400 characters
+(`kMaxFigureNote`). The Caller's Box
+import and free-text entry already read a side so, and a test holds the
+four imports to one reading of the sides it lists (an aside, a count
+before or after the side's words, a bar range, a square call's name with
+a count, a repeated aside, a long note, steps joined with a comma). One
+reader is not the import's own. The Caller's Companion import reads a
+side's English with the reader the other imports read it with
+(`readEcdLineFigures`), not with its own reading of an English line.
+Its own reading makes one sequence, with one `4` for its note, of `Women
+set (4); turn single right (4)`; the shared reader reads those words as
+two figures, which is no side, so that side stays text from the four
+imports. `Twos lead up; turn single` stays text so too, and Re-check
+then joins it. Not every side whose steps a `;` separates stays text:
+the shared reader reads `Women set; turn single right;` and `1-4 Women
+set; turn single right` whole, as one sequence, and each of the four
+imports then has that sequence (a test holds them to one reading of
+these `;` sides, the spreadsheet's from a cell with a second line). The
+steps of a sequence share one note: as a side, `Women set (4), turn
+single right (4)` keeps one `4` from these imports, as it does from the
+Caller's Box import, where Re-check leaves a stored side of those words
+as text. A whole line of those words reads so from each of the four
+imports on `main`, and this step does not change the English reader. Two
+things differ by import. The Caller's Box import keeps a statement of
+which way dancers face out of borrowing, whole or as a side
+(`isTcbFacingOrFormingStatement`),
+where these three imports borrow `Men face down` as ECD's face as a line
+and now as a side too, as Re-check reads the Caller's Box import's stored
+one. And the ContraDB import's own grammar is ContraDB's reader, for a
+side as for a row: words it does not read go to the lenders, though
+contra's typed grammar has a figure for them. `Ones lead up (past
+threes)` beside a `while` is ECD's lead from that import, as the row
+alone already was, where Re-check reads a stored side of those words as
+contra's up the hall. The rejected alternatives read every import's
+sides with one shared reader, which would read a side otherwise than the
+same words as a whole line of the same file, or kept Caller's
+Companion's joined reading of a `;` side, which read a side otherwise
+than the other three imports do: `Women set (4); turn single right (4)`
+was one sequence with one `4` there and text in the others.
+*Agent's call:* a count a borrowed side's own words state is read as the
+Caller's Box import already read it on a side: `Women turn single right
+(4)` beside the line's `(8)` is the turn single with `4` kept as its
+note, and `Grand square (4)` holds that count as its beats, as a side
+that opens with a bar range does, the phrase label before the range
+going unread as on an English line (`B1: 5-8 Women turn single right` is
+a turn single of 8 beats). Re-check keeps the two bracketed sides custom
+as stored, for their stray count, as it keeps `(4) Women turn single
+right` (`splitForReparse`), so there an import reads a side Re-check
+would not; the bar-range side Re-check reads too. The rejected
+alternatives kept such a side custom in every path, as Re-check does,
+which took from the Caller's Box import and free-text entry readings
+they had before this change, or in these three
+imports alone, which reads a side otherwise than the Caller's Box import
+reads the same side.
+*Agent's call:* a square dance's sides are left as the Caller's Companion
+and spreadsheet imports read them before this change: as text, which
+Re-check reads as it did. A square dance's first lender is contra's
+grammar, and the reader of it those imports have is the one that reads a
+line (`parseFigureLinesFanOut`). That reader reads past a bracketed aside
+it does not take for a note, one with no lower-case letter among them,
+without keeping it: `Men walk forward; form long wave in center (2H)` is
+contra's long wave, and the `2H` is gone, as a `(4)` would be. Those
+imports read a contra dance's whole line so before this change (`(8)
+California twirl (4)` from Caller's Companion keeps only the 8), and
+free-text entry a square dance's side, which is not changed here; on a
+side from these imports it would be new, and words they kept until now
+would be lost. The rejected alternatives asked contra's grammar only for
+a side that holds no number in brackets, which leaves the other asides
+that reader drops, or asked a square dance's other lender alone, which
+changes which lender decides a side. A square dance's sides can follow
+once that reader keeps what it reads past.
+*Agent's call:* the dance's own reading of a side is left as it was,
+which is stricter than its reading of a line (a balance or a swing with
+words after it, or an either-or, stays custom as a side), and a limit of
+the spreadsheet import is left with it. A sheet's line is read again in
+the caller's dialect only when it reads with a custom at its top level,
+so a contra row's meanwhile keeps unread a side that contra's grammar
+reads only in that dialect's words, and the lenders are then asked for
+the side, as written and then in that dialect's words: `Leads trade ||
+Follows zork` in a contra row of a Leads/Follows sheet is ECD's change
+places beside the text, where `Leads trade` on a line of its own is
+contra's pass by there. Re-check, which reads a stored side with no
+dialect, made the same of that side before this change, so the import
+gives at once what the import and then Re-check gave. A line a
+lender reads whole is still borrowed whole before its sides are looked
+at, as in every path. The rejected alternatives had the row's own grammar
+read such a side in the caller's dialect before any lender is asked. Read
+as a line in that dialect, a side reads that the row's own side reader
+keeps custom, in every sheet the app imports (the app always passes a
+dialect). Taken from the same line read in that dialect, side for side
+by position, a side is given the reading of other words, and the rest of
+the line is lost, where a line holding both `||` and `while` splits at
+one in the reading as written and at the other in the dialect's. Reading
+a meanwhile's sides in the caller's dialect changes the row's own
+reading, which this step does not.
+*Agent's call:* a side is never kept in the line cache the Caller's
+Companion import shares between dances, which holds contra's or
+English's reading of a whole line: what a side gives depends on the
+dance's form, as a borrowed line does. Tests guard it in both
+directions: a contra dance's borrowed side is not handed to a square
+dance, and a square dance's reading of a line does not keep a contra
+dance from borrowing its side.
+
+*Agent's call:* the ContraDB JSON adapter (`ContraDbAdapter`), which no
+import path uses, is left as it is. It reads ContraDB's structured
+figures, not lines of text. What it keeps as text is a ContraDB `custom`
+move's own words, a custom its author entered, which the rule does not
+read; the same words on an entry that names no move; words the adapter
+rebuilds from a figure's move and parameters where such an entry has no
+words, where the adapter has no mapping for the move or for a
+parameter's value, or where an allemande with an orbit does not come
+apart; or a placeholder for an entry that is no figure.
+
+*Checked before and after* on the 12,737 distinct figure lines (106,324
+uses) of the full-permission Caller's Box corpus (the survey's copy, which
+the repository does not hold), each read as a one-line contra dance by
+each path, against `main` at 8dc2ec34a: the Caller's Companion import
+reads a borrowed side on 69 lines (130 uses) and the spreadsheet import on
+84 (215), the same whether the sheet is read with no dialect, with
+Larks/Robins (what the app passes unless the caller chose another), with
+Leads/Follows or with the canonical words; in a cell with a second line
+the spreadsheet import reads one on 69 lines (130 uses). The ContraDB
+reading, given that Caller's Box wording, reads one on the 4 lines (5
+uses) it splits at `while`. No line's reading changed otherwise, none
+gained an unread part, and the Caller's Box import and free-text entry
+read every line as before. The lines Re-check then changes fell from 186
+uses to 56 for Caller's Companion and from 264 to 49 for the spreadsheet
+import; what is left is Re-check reading contra's own figures (mostly a
+balance or a swing with words after it), and none of it gains a borrowed
+figure but the one side whose steps a `;` separates (`Twos lead up;
+cloverleaf turn single (ML,WR)`), from Caller's Companion and from a
+spreadsheet cell with a second line. That corpus has no `||` side that
+states its own count, and no
+ContraDB corpus is held, so those are covered by their tests alone. It is
+in the Caller's Box's men/women words, which a sheet reads alike in every
+dialect. Its 3,057 lines that name a role, reworded to Leads/Follows and
+read in a Leads/Follows sheet, gain a borrowed side on 60 lines (149
+uses), each the reading the import and then Re-check gave before. On 17
+of those (26 uses) a lender has a side contra's grammar reads in
+canonical words (`Leads trade by right || Follows trade by right` is
+ECD's change places twice, and contra's pass by twice in canonical
+words), and about 400 other lines keep a side as text that reads in
+canonical words, as they did before this change (between 362 and 424
+lines, by how a line's sides are matched between its two readings).
 
 ### What landed where
 

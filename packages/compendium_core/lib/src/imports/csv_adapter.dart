@@ -853,23 +853,27 @@ StructuredDraft csvRowToDraft(
         )
       : null;
   final dialect = vocab.dialects?.forForm(danceForm);
+  // [text] as [reader] reads it, as written or in the caller's dialect.
+  List<Figure> inDialect(
+    String text,
+    List<Figure> Function(String text) reader,
+  ) {
+    final figures = reader(text);
+    if (dialect == null || !figures.any((f) => f.isCustom)) return figures;
+    // Read again in the caller's dialect, taken only when it reads in full,
+    // so a line that read as written never changes.
+    final again = reader(canonicalizeText(text, dialect));
+    return again.any((f) => f.isCustom) ? figures : again;
+  }
+
   // [text] read with the ECD grammar when [english] is given, else contra's.
   List<Figure> readAs(
     String text,
     ({int? ringDancers, String meter})? english,
-  ) {
-    final figures = _figuresOf(text, vocab, timing: timing, english: english);
-    if (dialect == null || !figures.any((f) => f.isCustom)) return figures;
-    // Read again in the caller's dialect, taken only when it reads in full,
-    // so a line that read as written never changes.
-    final again = _figuresOf(
-      canonicalizeText(text, dialect),
-      vocab,
-      timing: timing,
-      english: english,
-    );
-    return again.any((f) => f.isCustom) ? figures : again;
-  }
+  ) => inDialect(
+    text,
+    (text) => _figuresOf(text, vocab, timing: timing, english: english),
+  );
 
   List<Figure> read(String text) => readAs(text, english);
 
@@ -918,13 +922,52 @@ StructuredDraft csvRowToDraft(
           ),
         };
     if (!leavesLineUnread(figures)) return figures;
-    return readUnreadLine(
-          danceForm,
-          line: text,
-          counterparts: counterparts,
-          reader,
-        ) ??
-        figures;
+    final borrowed = readUnreadLine(
+      danceForm,
+      line: text,
+      counterparts: counterparts,
+      reader,
+    );
+    if (borrowed != null) return borrowed;
+    // A square row's sides stay as they were read: its first lender is
+    // contra's grammar, whose line reader drops an aside it does not read.
+    if (danceForm != DanceForm.contra) return figures;
+    // A contra row's line that is not borrowed whole has each unread side of
+    // a meanwhile (`A || B`, `A while B`) read the same way on its own by
+    // the dance's lenders ([withBorrowedSides]): as an English line, as
+    // written and then in the caller's dialect as the line is ([inDialect]),
+    // then as a square call's name. The side's count is the one it holds,
+    // which is none where the meanwhile holds the line's; the line's phrase
+    // label, count and progression mark were read off before it was split.
+    // The row's own grammar is not asked for a side again: a side it would
+    // read only in the caller's dialect is the lenders' to read or stays
+    // text, as it is for Re-check (ADR-010 §9, "Per-side borrowing in every
+    // import").
+    return withBorrowedSides(
+      figures,
+      (side, beats) => readUnreadLine(
+        danceForm,
+        line: side,
+        counterparts: counterparts,
+        (grammar) => switch (grammar.form) {
+          DanceForm.ecd => inDialect(
+            side,
+            (side) => readEcdLineFigures(side, beats: beats, meter: barsMeter),
+          ),
+          // No square grammar yet (ADR-007 §9, phase 3).
+          DanceForm.square => [
+            ?readTypedSquareCall(
+              side,
+              beats: beats,
+              dialect: dialect,
+              registry: squareRegistry,
+            ),
+          ],
+          // Contra lends a contra row nothing.
+          DanceForm.contra => const [],
+        },
+      ),
+    );
   }
 
   final figures = <Figure>[
