@@ -136,6 +136,10 @@ class Take:
         real = [self.secs(x) for k, x in enumerate(self.bursts) if not self.is_tap(k)]
         first = [x for x, y in real if y > a - 0.2 and x >= max(lo, a - 0.6) and x < a_end]
         last = [y for x, y in real if x < b + 0.2 and y <= min(hi, b + 0.6) and y > b_start]
+        # Nothing sounds during the word as timed: the line starts at the next sound
+        # after it (or ends at the last one before it).
+        first = first or [x for x, y in real if a <= x < b][:1]
+        last = last or [y for x, y in real if a < y <= b][-1:]
         return (min(first) if first else a), (max(last) if last else b)
 
     def taps(self, a, b, words):
