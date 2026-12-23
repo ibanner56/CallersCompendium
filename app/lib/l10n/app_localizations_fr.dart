@@ -17277,6 +17277,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une figure est écrite en texte libre, que la vérification ne sait pas lire.';
 
   @override
+  String get danceCheckFreeTextFigureBody =>
+      'Cette figure est, en tout ou en partie, du texte libre, que la vérification ne sait pas lire :';
+
+  @override
   String get danceCheckNoFiguresBody =>
       'Cette danse n’a aucune figure à vérifier.';
 

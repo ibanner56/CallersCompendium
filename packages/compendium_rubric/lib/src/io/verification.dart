@@ -104,7 +104,8 @@ final class CannotCheckYet extends Verification {
   final CannotCheckReason reason;
 
   /// The top-level figure the reason is about, when Rubric names one: the
-  /// figure with a deferred move or parameter, or the one it cannot read.
+  /// figure with a deferred move or parameter, the one it cannot read, or the
+  /// first free-text one.
   final int? figure;
 
   @override
@@ -133,7 +134,8 @@ enum CannotCheckReason {
   deferred,
 
   /// Something else Rubric does not read: a form it does not model, a
-  /// progression tier it does not support.
+  /// progression tier it does not support, a Caller's Box promenade whose path
+  /// the import could not name (around the major set, say).
   unsupported,
 
   /// The figures could not be read at all.
@@ -242,8 +244,14 @@ Verification verificationOf(
           : CannotCheckReason.unsupported,
       figure: line(run.stoppedAt),
     ),
-    DanceOutcome.unstructured => const CannotCheckYet(
-      CannotCheckReason.freeText,
+    // The corpus counts a promenade the import could not name with the
+    // free-text dances, but it is a structured figure, so calling it free
+    // text would send the reader looking for a line that isn't there.
+    DanceOutcome.unstructured => CannotCheckYet(
+      run.customFigures > 0
+          ? CannotCheckReason.freeText
+          : CannotCheckReason.unsupported,
+      figure: line(run.stoppedAt),
     ),
     DanceOutcome.empty => const CannotCheckYet(CannotCheckReason.noFigures),
     DanceOutcome.adapterFailed => const CannotCheckYet(
