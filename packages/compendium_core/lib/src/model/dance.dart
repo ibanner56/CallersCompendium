@@ -229,7 +229,7 @@ class Dance {
        // ([formHasImproperFlag]); elsewhere it is cleared, so a contra dance
        // never stores, sends or shows it, whatever it was built from. The
        // English fields stay as received (`Formation.fieldsJson` says why),
-       // and nothing reads them on another form.
+       // and nothing shows them on another form ([shownFormation]).
        formation = formation.improper && !formHasImproperFlag(form)
            ? formation.copyWith(improper: false)
            : formation,
@@ -570,6 +570,12 @@ class Dance {
     }
     return issues;
   }
+
+  /// [formation] as the dance is shown: without the English fields an older
+  /// build can leave on a dance it moved to another form, which say nothing
+  /// about it there ([Formation.fieldsJson]).
+  Formation get shownFormation =>
+      form == DanceForm.ecd ? formation : formation.withoutEcdFields();
 
   /// Returns a copy with the given fields replaced.
   ///

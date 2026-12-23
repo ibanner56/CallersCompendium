@@ -4385,6 +4385,78 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String commonFormationWithFact(String formation, String fact) {
+    return '$formation, $fact';
+  }
+
+  @override
+  String commonFormationSetOfCouples(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count couples',
+      one: '$count couple',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonFormationSetOfTrios(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trios',
+      one: '$count trio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commonFormationSetOfPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dancers',
+      one: '$count dancer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get commonFormationTrios => 'trios';
+
+  @override
+  String get commonFormationSingleDancers => 'single dancers';
+
+  @override
+  String get commonFormationAsManyAsWill => 'for as many as will';
+
+  @override
+  String commonFormationMinorSets(int count) {
+    return 'minor sets of $count';
+  }
+
+  @override
+  String commonFormationCouplesImproper(String couples) {
+    return '$couples improper';
+  }
+
+  @override
+  String commonFormationCouplesNumbered(int number) {
+    return '${number}s';
+  }
+
+  @override
+  String commonFormationCouplesPair(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String commonFormationFinishing(String order) {
+    return 'finishing $order';
+  }
+
+  @override
   String get danceEditorMeterLabel => 'Meter';
 
   @override
@@ -10430,6 +10502,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get danceEditorImproperSubtitle =>
       'Leave off for a dance that starts proper.';
+
+  @override
+  String get danceEditorSetTitle => 'More about the set';
+
+  @override
+  String get danceEditorSetNotStated => 'Not stated';
+
+  @override
+  String get danceEditorSetSize => 'Set size';
+
+  @override
+  String get danceEditorSetSizeMany => 'As many as will';
+
+  @override
+  String get danceEditorSetUnit => 'Danced in';
+
+  @override
+  String get danceEditorSetUnitCouples => 'Couples';
+
+  @override
+  String get danceEditorSetUnitTrios => 'Trios';
+
+  @override
+  String get danceEditorSetUnitPeople => 'Single dancers';
+
+  @override
+  String get danceEditorMinorSet => 'Couples in a minor set';
+
+  @override
+  String get danceEditorMinorSetNone => 'No minor sets';
+
+  @override
+  String get danceEditorBecket => 'Becket';
+
+  @override
+  String get danceEditorBecketNone => 'Not Becket';
+
+  @override
+  String get danceEditorBecketClockwise => 'Clockwise';
+
+  @override
+  String get danceEditorBecketCounterclockwise => 'Counterclockwise';
+
+  @override
+  String get danceEditorBecketDirectionNotStated => 'Direction not stated';
+
+  @override
+  String get danceEditorImproperCouples => 'Couples that start improper';
+
+  @override
+  String get danceEditorImproperCouplesNotStated =>
+      'The dance starts improper, but not which couples.';
+
+  @override
+  String get danceEditorFinishingOrder => 'Finishing order';
+
+  @override
+  String get danceEditorFinishingOrderHelper =>
+      'The couple numbers from the top of the set after one time through.';
+
+  @override
+  String get danceEditorFinishingOrderInvalid =>
+      'Use each couple\'s number once, starting from 1, such as 3142.';
 
   @override
   String get danceEditorComposedLabel => 'Composed';

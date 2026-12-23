@@ -127,6 +127,11 @@ bool isNewDanceEditorDraftKey(String key) {
 /// - `beatsPerBar` (an English dance's Counted in field as typed, digits
 ///   only), omitted when empty. It joined v43 while v43 was unreleased
 ///   (#2970), so the same holds for it as for `tempo`.
+/// - `formationFields` (what an English formation was given beyond its shape,
+///   as [Formation.fieldsJson]; ADR-009) and `finishingOrder` (as typed), each
+///   omitted when there is none. A build that ignores them predates the
+///   database version that stores them (v44), so the same holds for them as
+///   for `tempo`.
 /// - The square fields (ADR-007 §8.1): `squareKind`, `repeatOrder` and
 ///   `newPartner` as their wire names, `repeatOrderText`, `newPartnerText`
 ///   and `singing`, each omitted at its default, and `freeForm`, omitted
@@ -190,6 +195,7 @@ const _kDraftVersionWithoutCompounds = 13;
 ///   "repeatOrderText": "Heads once", "newPartner": "corner",
 ///   "newPartnerText": "", "singing": true, "freeForm": false,
 ///   "form": "contra", "formationShape": "dupleImproper", "improper": true,
+///   "formationFields": "{\"setSize\":8,...}", "finishingOrder": "3142",
 ///   "progression": "single", "status": "active",
 ///   "level": "intermediate", "mixedLevel": false, "mixer": false,
 ///   "rating": 4,
@@ -272,6 +278,9 @@ String encodeDraft(EditorSnapshot snapshot) {
     if (snapshot.freeForm != null) 'freeForm': snapshot.freeForm,
     'form': snapshot.form.name,
     'formationShape': snapshot.formationShape.name,
+    'formationFields': ?snapshot.formationFields,
+    if (snapshot.finishingOrder.isNotEmpty)
+      'finishingOrder': snapshot.finishingOrder,
     if (snapshot.improper) 'improper': true,
     'progression': snapshot.progression.name,
     'status': snapshot.status.name,
@@ -408,6 +417,11 @@ EditorSnapshot decodeDraft(Object? value, {Iterable<DifficultyLevel>? levels}) {
       FormationShape.values,
       _str(json, 'formationShape'),
     ),
+    formationFields: switch (json['formationFields']) {
+      final String fields => fields,
+      _ => null,
+    },
+    finishingOrder: _str(json, 'finishingOrder'),
     improper: _bool(json, 'improper'),
     progression: _parseEnum(Progression.values, _str(json, 'progression')),
     status: _parseEnum(DanceStatus.values, _str(json, 'status')),

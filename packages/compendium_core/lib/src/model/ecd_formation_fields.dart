@@ -252,25 +252,76 @@ class EcdFormationFields {
     }
   }
 
+  /// The formation a reader would call this set by: [derivedShape], except that
+  /// a set of trios or of single dancers, whose derived shape is
+  /// [FormationShape.other], is still named by its set, such as a circle. What
+  /// the name leaves out is for the reader's label to add.
+  FormationShape get namedShape {
+    if (unit != EcdSetUnit.trio && unit != EcdSetUnit.person) {
+      return derivedShape;
+    }
+    return switch (shape) {
+      EcdSetShape.longways => FormationShape.longways,
+      EcdSetShape.circle =>
+        sicilian ? FormationShape.sicilianCircle : FormationShape.circle,
+      EcdSetShape.square => FormationShape.square,
+      EcdSetShape.other || EcdSetShape.unspecified => FormationShape.other,
+    };
+  }
+
+  /// A copy with the given fields in place of these. [becket] is a function so
+  /// that it can set null, no Becket.
+  EcdFormationFields copyWith({
+    EcdSetSize? setSize,
+    EcdSetUnit? unit,
+    EcdMinorSet? minorSet,
+    Iterable<int>? improperCouples,
+    bool? improperUnstated,
+    EcdBecket? Function()? becket,
+    String? permutation,
+  }) => EcdFormationFields(
+    shape: shape,
+    setSize: setSize ?? this.setSize,
+    unit: unit ?? this.unit,
+    minorSet: minorSet ?? this.minorSet,
+    improperCouples: improperCouples ?? this.improperCouples,
+    improperUnstated: improperUnstated ?? this.improperUnstated,
+    becket: becket == null ? this.becket : becket(),
+    sicilian: sicilian,
+    permutation: permutation ?? this.permutation,
+  );
+
+  /// These fields with proper or improper as [value] says. Couples already
+  /// named stay when it is on; when it is newly on, a duple minor has its 1s
+  /// improper and any other set does not say which ([ofFormation]).
+  EcdFormationFields withImproper(bool value) {
+    if (value == improper) return this;
+    if (!value) {
+      return copyWith(improperCouples: const [], improperUnstated: false);
+    }
+    return derivedShape == FormationShape.dupleMinor
+        ? copyWith(improperCouples: const [1])
+        : copyWith(improperUnstated: true);
+  }
+
+  /// These fields with the Becket the words of [detail] state, where they
+  /// disagree. The words count only as far as [agreesWith] reads them.
+  EcdFormationFields withBecketOf(String? detail) {
+    final worded = _becketOf(detail);
+    return _becketAgrees(worded) ? this : copyWith(becket: () => worded);
+  }
+
   /// These fields as a [Formation]: the derived shape and improper flag, and
   /// [detail] after the Becket words, if any. It holds the fields themselves
   /// only when they say more than that shape does.
   Formation toFormation({String? detail}) {
-    final words = switch (becket) {
-      null => null,
-      EcdBecket.counterclockwise => 'Becket CCW',
-      EcdBecket.clockwise || EcdBecket.unspecified => 'Becket',
-    };
-    final rest = detail == null || detail.trim().isEmpty ? null : detail;
     // On a shape that is not a longways, such as a circle, the words are only
     // for reading: the field is what holds the Becket.
     return Formation(
       derivedShape,
-      detail: words == null
-          ? rest
-          : rest == null
-          ? words
-          : '$words; $rest',
+      detail: becket == null
+          ? (detail == null || detail.trim().isEmpty ? null : detail)
+          : ecdDetailWithBecket(detail, becket),
       improper: improper,
       fieldsJson: encode(),
     ).normalizedEcd();
@@ -491,4 +542,17 @@ EcdBecket? _becketOf(String? detail) {
 String? ecdDetailBeyondFields(String? detail) {
   final rest = detail?.replaceFirst(_becketWords, '');
   return rest == null || rest.isEmpty ? null : rest;
+}
+
+/// [detail] with the words for [becket] at its start in place of any it had;
+/// null when nothing is left.
+String? ecdDetailWithBecket(String? detail, EcdBecket? becket) {
+  final rest = ecdDetailBeyondFields(detail?.trim());
+  final words = switch (becket) {
+    null => null,
+    EcdBecket.counterclockwise => 'Becket CCW',
+    EcdBecket.clockwise || EcdBecket.unspecified => 'Becket',
+  };
+  if (words == null) return rest;
+  return rest == null ? words : '$words; $rest';
 }

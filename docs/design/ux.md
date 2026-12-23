@@ -298,7 +298,7 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   Title, the rest of Details (credits, Type, Formation and its detail,
   Progression, the improper and mixer flags, Rating, a square's own fields,
   an English dance's Barnes reference (under its credits), Key and Tempo, and
-  the Phrase structure panel) is one panel,
+  the More about the set and Phrase structure panels) is one panel,
   *Credits, formation and music*, that folds to a summary of at most two
   lines: the authors, Type, Formation, the improper and mixer flags, the
   phrase structure as typed, the Meter, and an English dance's Key. Inside
@@ -318,6 +318,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   panel, for an error in there), as it opens More details, and
   without the opening animation, so the field is in its final place when it
   is scrolled into view.
+  An English dance's **More about the set** panel folds and opens the same way,
+  to the formation in words. It holds what the Formation field's names leave
+  out (ADR-009 §8.4): set size, couples, trios or single dancers, minor sets,
+  Becket, the couples that start improper and the finishing order.
   The decision is made once per editor: built again after a lazy list let
   it go, the panel keeps the state the caller left it in. Inside, fields
   share rows where they fit (Type, Formation, Formation detail and
@@ -329,10 +333,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   (`app/test/dance_editor_figures_offset_test.dart`, which fails when the
   figures move, so update both together) of an English dance, in the test
   font, so they are layout figures and not what a device's own fonts give: the
-  Figures header sits 716 px from the top of a 1000 px wide window for a new
+  Figures header sits 790 px from the top of a 1000 px wide window for a new
   dance with nothing yet entered (panel open) and 246 px for an existing one
   (panel folded); on a 390 px phone it is 270 px for both (panel folded).
-  Taken on `92a62faae`.
 - **Name pickers** (Authors, Interpreted by, Tags) are multi-select
   dropdowns: the closed field reads the chosen names as text, and opens a
   list of every name with a checkbox, a search box that narrows it, a row

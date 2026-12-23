@@ -61,7 +61,7 @@ Choreographer sanitizeChoreographerForShare(Choreographer choreographer) =>
 /// share file.
 ///
 /// English formation fields left on a dance an older build moved to another
-/// form (`Formation.fieldsJson`) go too: nothing reads them there, and they
+/// form (`Formation.fieldsJson`) go too: nothing shows them there, and they
 /// would only make the recipient's older app warn of a newer file.
 Dance sanitizeDanceForShare(Dance dance) {
   final inert =

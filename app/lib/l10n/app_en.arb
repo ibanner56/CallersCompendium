@@ -1747,7 +1747,7 @@
   },
   "syncConflictFigureDetailsDiffer": "{figure} (other details differ)",
   "@syncConflictFigureDetailsDiffer": {
-    "description": "A figure in the conflict comparison whose words are the same on both versions but whose other saved details differ.",
+    "description": "A figure, or an English dance's formation, in the conflict comparison whose words are the same on both versions but whose other saved details differ.",
     "placeholders": {
       "figure": {
         "type": "String",
@@ -5566,6 +5566,105 @@
     "description": "An English country dance formation that starts improper (first couple crossed over). {shape} is a localized formation shape name, such as 'Duple minor'.",
     "placeholders": {
       "shape": {
+        "type": "String"
+      }
+    }
+  },
+  "commonFormationWithFact": "{formation}, {fact}",
+  "@commonFormationWithFact": {
+    "description": "Joins a formation and one more thing the set states, such as \"Longways\" and \"8 couples\", or \"Longways, 8 couples\" and \"1s and 3s improper\". {formation} is the label so far; {fact} is one of the other commonFormation phrases.",
+    "placeholders": {
+      "formation": {
+        "type": "String"
+      },
+      "fact": {
+        "type": "String"
+      }
+    }
+  },
+  "commonFormationSetOfCouples": "{count, plural, =1{{count} couple} other{{count} couples}}",
+  "@commonFormationSetOfCouples": {
+    "description": "How many couples an English country dance set holds, after the formation: \"Longways, 8 couples\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonFormationSetOfTrios": "{count, plural, =1{{count} trio} other{{count} trios}}",
+  "@commonFormationSetOfTrios": {
+    "description": "How many trios (threes: one dancer with two partners) an English country dance set holds, after the formation: \"Circle, 4 trios\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonFormationSetOfPeople": "{count, plural, =1{{count} dancer} other{{count} dancers}}",
+  "@commonFormationSetOfPeople": {
+    "description": "How many single dancers an English country dance set holds, when it is not danced in couples: \"Circle, 6 dancers\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonFormationTrios": "trios",
+  "@commonFormationTrios": {
+    "description": "After an English formation whose number of trios (one dancer with two partners) is not set: \"Sicilian circle, trios\". Lower case, mid-phrase."
+  },
+  "commonFormationSingleDancers": "single dancers",
+  "@commonFormationSingleDancers": {
+    "description": "After an English formation danced by single dancers rather than couples, with no set number: \"Circle, single dancers\". Lower case, mid-phrase."
+  },
+  "commonFormationAsManyAsWill": "for as many as will",
+  "@commonFormationAsManyAsWill": {
+    "description": "After an English formation that any number of couples can join, the traditional English phrase: \"Circle, for as many as will\". Lower case, mid-phrase."
+  },
+  "commonFormationMinorSets": "minor sets of {count}",
+  "@commonFormationMinorSets": {
+    "description": "After an English formation danced in smaller groups of this many couples: \"Longways, 8 couples, minor sets of 2\". {count} is 2, 3 or 4.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonFormationCouplesImproper": "{couples} improper",
+  "@commonFormationCouplesImproper": {
+    "description": "Which couples of an English set start improper: \"1s and 3s improper\". {couples} is couple numbers as callers write them, such as \"1s\" or \"1s and 3s\".",
+    "placeholders": {
+      "couples": {
+        "type": "String"
+      }
+    }
+  },
+  "commonFormationCouplesNumbered": "{number}s",
+  "@commonFormationCouplesNumbered": {
+    "description": "The couples in one place of an English set, by its number, as callers write them: \"1s\" are the first couples (said \"the ones\"), \"3s\" the third. A chip in the dance editor, and joined into lists such as \"1s and 3s improper\". Keep the English form where callers of your language use it.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "commonFormationCouplesPair": "{first} and {last}",
+  "@commonFormationCouplesPair": {
+    "description": "Joins the last couple number to those before it: \"1s and 3s\", \"1s, 2s and 4s\". {first} is one couple number, or several already joined with commas.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "commonFormationFinishing": "finishing {order}",
+  "@commonFormationFinishing": {
+    "description": "The order the couples of an English set finish in, as their numbers from the top: \"Four-couple longways, finishing 3142\".",
+    "placeholders": {
+      "order": {
         "type": "String"
       }
     }
@@ -13794,6 +13893,86 @@
   "danceEditorImproperSubtitle": "Leave off for a dance that starts proper.",
   "@danceEditorImproperSubtitle": {
     "description": "Tooltip of the 'Starts improper' toggle chip in the dance editor, also read by screen readers: leave the chip off (not selected) for a dance that starts proper."
+  },
+  "danceEditorSetTitle": "More about the set",
+  "@danceEditorSetTitle": {
+    "description": "Title of the dance editor panel, on an English country dance, for what its formation states beyond the Formation field: set size, trios, minor sets, which couples start improper."
+  },
+  "danceEditorSetNotStated": "Not stated",
+  "@danceEditorSetNotStated": {
+    "description": "Choice in the More about the set panel's lists (set size, danced in, minor sets) for a value nothing says."
+  },
+  "danceEditorSetSize": "Set size",
+  "@danceEditorSetSize": {
+    "description": "Label of the list of how many couples (or trios, or dancers) an English set holds."
+  },
+  "danceEditorSetSizeMany": "As many as will",
+  "@danceEditorSetSizeMany": {
+    "description": "Set size choice: any number can join, the traditional English phrase."
+  },
+  "danceEditorSetUnit": "Danced in",
+  "@danceEditorSetUnit": {
+    "description": "Label of the list that says whether an English set is danced in couples, trios or as single dancers."
+  },
+  "danceEditorSetUnitCouples": "Couples",
+  "@danceEditorSetUnitCouples": {
+    "description": "Choice of the Danced in list."
+  },
+  "danceEditorSetUnitTrios": "Trios",
+  "@danceEditorSetUnitTrios": {
+    "description": "Choice of the Danced in list: threes, usually one dancer with two partners."
+  },
+  "danceEditorSetUnitPeople": "Single dancers",
+  "@danceEditorSetUnitPeople": {
+    "description": "Choice of the Danced in list: dancers with no partner."
+  },
+  "danceEditorMinorSet": "Couples in a minor set",
+  "@danceEditorMinorSet": {
+    "description": "Label of the list of how many couples dance together in each minor set (a smaller group within a longways set): none, 2, 3 or 4."
+  },
+  "danceEditorMinorSetNone": "No minor sets",
+  "@danceEditorMinorSetNone": {
+    "description": "Choice of the Couples in a minor set list: the whole set dances together."
+  },
+  "danceEditorBecket": "Becket",
+  "@danceEditorBecket": {
+    "description": "Label of the list that says whether an English set starts in Becket formation (partners side by side along the line), and which way it progresses. Becket is a name; keep it."
+  },
+  "danceEditorBecketNone": "Not Becket",
+  "@danceEditorBecketNone": {
+    "description": "Choice of the Becket list."
+  },
+  "danceEditorBecketClockwise": "Clockwise",
+  "@danceEditorBecketClockwise": {
+    "description": "Choice of the Becket list: the set progresses clockwise."
+  },
+  "danceEditorBecketCounterclockwise": "Counterclockwise",
+  "@danceEditorBecketCounterclockwise": {
+    "description": "Choice of the Becket list: the set progresses counterclockwise."
+  },
+  "danceEditorBecketDirectionNotStated": "Direction not stated",
+  "@danceEditorBecketDirectionNotStated": {
+    "description": "Choice of the Becket list: the set is a Becket, and nothing says which way it progresses."
+  },
+  "danceEditorImproperCouples": "Couples that start improper",
+  "@danceEditorImproperCouples": {
+    "description": "Heading over chips named 1s, 2s and so on, each a couple of the set that starts improper."
+  },
+  "danceEditorImproperCouplesNotStated": "The dance starts improper, but not which couples.",
+  "@danceEditorImproperCouplesNotStated": {
+    "description": "Note under the couple chips when Starts improper is on and no couple is chosen."
+  },
+  "danceEditorFinishingOrder": "Finishing order",
+  "@danceEditorFinishingOrder": {
+    "description": "Label of the text field for the order an English set's couples finish in, typed as couple numbers such as 3142."
+  },
+  "danceEditorFinishingOrderHelper": "The couple numbers from the top of the set after one time through.",
+  "@danceEditorFinishingOrderHelper": {
+    "description": "Helper text under the Finishing order field."
+  },
+  "danceEditorFinishingOrderInvalid": "Use each couple's number once, starting from 1, such as 3142.",
+  "@danceEditorFinishingOrderInvalid": {
+    "description": "Error under the Finishing order field when the digits do not name each couple once."
   },
   "danceEditorComposedLabel": "Composed",
   "@danceEditorComposedLabel": {

@@ -437,6 +437,29 @@ same way (see **Phrase structure** below).
   **Improper** for contra, and **Square** for a square. A formation both lists
   have, such as triple minor or longways between contra and English or circle
   between English and square, is kept. Undo brings the old formation back.
+- **More about the set** — on an English dance, a folded panel for what the
+  formation's name doesn't say. Most dances need nothing here.
+  - **Set size**: a number, or **As many as will**.
+  - **Danced in**: **Couples**, **Trios** or **Single dancers**.
+  - **Couples in a minor set**: 2, 3, 4, or **No minor sets** (not offered for
+    a set of as many as will).
+  - **Becket**, and which way it progresses. Choosing one starts **Formation
+    detail** with the word *Becket*, and makes any set of couples in lines,
+    such as a duple minor or a four-couple set, **Longways**. On a **Longways** set you can type the word there
+    instead; on any other formation, typing it only adds a note.
+  - **Couples that start improper**: tap **1s**, **2s** and so on. Choosing one
+    turns **Starts improper** on. If the source says only "improper", choose
+    none and leave the chip on.
+  - **Finishing order**: the couples' numbers from the top after one time
+    through, such as `3142`.
+
+  **Formation** follows what you choose: a longways set of four is **Four-couple
+  longways**, and one of eight is **Longways**. Wherever the app shows the
+  formation it adds what the name leaves out, as in *Longways, 8 couples, 1s and
+  3s improper*. Picking another **Formation** starts the panel over; Undo brings
+  it back. The **Formation** filter doesn't look at these: it finds a
+  longways set of eight couples under **Longways**, and a set of trios or single dancers under
+  **Other**.
 - **Progression** — how the dance progresses, such as **Single**. It sits
   beside **Type** and **Formation** where there is room.
 - **Rating** — your own star rating, with **Clear rating** to unset it. It

@@ -1882,7 +1882,7 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
         if (dance != null)
           formationDisplayLabel(
             l10n,
-            dance.formation,
+            dance.shownFormation,
             _proseRenderer,
             _danceDialect(dance),
             canonicalizeDiscouragedTerms: CanonicalDiscouragedTermsScope.of(
@@ -1941,7 +1941,7 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
         if (dance != null)
           formationDisplayLabel(
             l10n,
-            dance.formation,
+            dance.shownFormation,
             _proseRenderer,
             _danceDialect(dance),
             canonicalizeDiscouragedTerms: CanonicalDiscouragedTermsScope.of(
