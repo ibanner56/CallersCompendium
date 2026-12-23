@@ -338,6 +338,31 @@ def test_applying_deletes_the_exchange_and_nothing_else() -> None:
     assert triage.PROPOSAL not in copy_
 
 
+def test_a_second_apply_that_waited_leaves_nothing() -> None:
+    gh = issue_with()
+    run(gh, None, result())
+    first, second = gh.say(OWNER, "/triage apply"), gh.say(OWNER, "/triage apply")
+    waiting = plan(gh, second)
+    run(gh, first)
+    writes = len(gh.writes)
+    triage.publish(gh, 7, second, waiting["mode"], False, waiting["through"], "")
+    assert gh.writes[writes:] == [("DELETE", f"issues/comments/{second}")], gh.writes[writes:]
+    assert len(gh.comments) == 1
+
+
+def test_repeating_an_old_run_spares_a_later_proposal() -> None:
+    gh = issue_with()
+    run(gh, None, result())
+    old = gh.say(OWNER, "/triage apply")
+    run(gh, old)
+    gh.issue["labels"].append({"name": LABEL})
+    run(gh, None, result())
+    later = gh.comments[-1]["id"]
+    gh.issue["labels"] = [x for x in gh.issue["labels"] if x["name"] != LABEL]
+    triage.publish(gh, 7, old, "apply", False, old, "")
+    assert gh.comments[-1]["id"] == later, "the later proposal was deleted"
+
+
 def test_a_failed_clean_up_fails_the_run_and_can_be_repeated() -> None:
     for text, answer in (("/triage apply", None), ("/triage apply 1 a", result())):
         gh = issue_with()

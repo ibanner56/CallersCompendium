@@ -76,7 +76,8 @@ Applying sets the labels and title, posts the comment, and takes
 `review: claude` off, so an issue that still has the label has a triage waiting.
 It then deletes the proposals and the `/triage` replies, leaving the approved
 comment as the record; that comment links the workflow run, whose summary keeps
-a copy for as long as GitHub keeps the run. Other comments stay, so put anything
+a copy for as long as GitHub keeps the run (if it was re-run, look at each
+attempt). Other comments stay, so put anything
 worth keeping on the issue in one that does not start with `/triage`. To drop a
 proposal, remove the label; its comments stay until the next triage is applied.
 It never closes an issue.

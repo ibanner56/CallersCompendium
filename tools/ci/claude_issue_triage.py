@@ -696,7 +696,10 @@ def clean_up(gh: GitHub, number: int, command_id: int) -> None:
     for item in gh.get_all(f"issues/{number}/comments"):
         body, login = item["body"] or "", item["user"]["login"]
         if login == BOT:
-            ours = body.startswith((PROPOSAL, STOPPED))
+            # A later proposal belongs to a later request.
+            ours = body.startswith(STOPPED) or (
+                body.startswith(PROPOSAL) and item["id"] < command_id
+            )
         elif ours := item["id"] <= command_id and parse_command(body) is not None:
             if login not in writers:
                 writers[login] = gh.can_write(login)
@@ -741,13 +744,19 @@ def publish(
     command = next((c for c in comments if c["id"] == comment_id), None)
     issue = gh.get(f"issues/{number}")
 
-    own = f"{FINAL}{comment_id} -->"
     done = next(
-        (c for c in comments if c["user"]["login"] == BOT and (c["body"] or "").startswith(own)),
+        (
+            c
+            for c in comments
+            if c["id"] > (comment_id or 0)
+            and c["user"]["login"] == BOT
+            and (c["body"] or "").startswith(FINAL)
+        ),
         None,
     )
     if comment_id is not None and done and TRIGGER_LABEL not in names(issue):
-        # A repeat of a run that applied everything, then failed to clean up.
+        # Applied since this was asked: by this run, which then failed to clean
+        # up, or by the one it waited for. Only the asking is left to remove.
         clean_up(gh, number, comment_id)
         return done["html_url"]
 
