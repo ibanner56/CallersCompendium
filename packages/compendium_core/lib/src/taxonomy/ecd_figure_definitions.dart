@@ -25,8 +25,8 @@
 //   contra, https://www.ibiblio.org/contradance/thecallersbox/Glossary.htm
 // Where a reference and the taxonomy disagree, the text matches the taxonomy
 // (it has to describe the figure the app actually models) and a "Note:"
-// comment records the disagreement. Nothing is settled here: each note is a
-// point for the maintainer.
+// comment records the disagreement. Nothing is settled here: a note that
+// cites no ruling is a point for the maintainer.
 //
 // "ADR-006" is docs/adr/006-english-country-dance-canonical-grammar.md, whose
 // section 7 is the registry these entries describe and whose section 9
@@ -42,6 +42,12 @@
 // them. An English dance is entered in bars (ADR-006 section 5.5), and how
 // many steps a bar holds depends on the tune. Counting in steps is the
 // author's call.
+//
+// Three entries are the exception to all of this: turn as couples, the
+// California twirl and the courtesy turn carry contra's text word for word,
+// its lengths in beats and its references included (the maintainer's ruling,
+// ADR-006 section 9.9). The references cited above those three are what the
+// Notes there were checked against, not the text's sources.
 
 import 'figure_glossary.dart' show FigureDefinition;
 
@@ -169,29 +175,38 @@ const Map<String, FigureDefinition> ecdFigureDefinitions = {
   // Stewart "Lead Down in Line of Four" (turning as couples); VG "Down the
   // middle and back", variation 3b; TCB "Turn as couples"; ADR-006 section
   // 7.2 (also read as "wheel around").
+  // The text is contra's, by the maintainer's ruling (ADR-006 section 9.9),
+  // here and for the California twirl and the courtesy turn below.
+  // Note: walking down the hall is contra's; in an English dance a line of
+  // four goes down as a lead.
   'ecd_turn_as_couples': FigureDefinition(
     definition:
-        'Two dancers side by side turn around together to face the other way.',
+        'Two dancers side by side turn around together to face the opposite direction.',
     description:
-        'One dancer walks forward around the other, who backs up, so the pair turns as a unit and each stays on the same side of the other. It is also called a wheel around. It usually takes about 4 steps, and the figure can name where the pair ends and which way it faces.',
+        'The dancers choose the mechanics: a courtesy turn, a California twirl, or a hand cast all work. It is the usual way for a line of four to change direction, most often at the end of a walk down the hall. It usually takes 4 beats.',
   ),
   // Stewart "California Twirl"; TCB "California twirl"; UAD "Less Common
   // Figures" (drawn from square dancing); ADR-006 section 7.2 (no hand: the
-  // roles say who goes under).
+  // roles say who goes under). The text is contra's (section 9.9).
   'ecd_california_twirl': FigureDefinition(
     definition:
-        'Two dancers side by side raise their joined near hands and trade places, the role2 turning under, to face the other way.',
+        'Two dancers side by side raise their joined hands and trade places, the role2 turning under, to face the other way.',
     description:
-        'The role1\'s right hand holds the role2\'s left. The role2 turns under the raised hands into the role1\'s place while the role1 walks around into the role2\'s, so the pair ends facing the opposite direction. It usually takes about 4 steps.',
+        'The role1\'s right hand holds the role2\'s left. The role2 turns counterclockwise under the arch while the role1 walks around clockwise, so the pair ends facing the opposite direction. It usually takes 4 beats, most often with partners.',
   ),
   // Stewart "Courtesy Turn"; TCB "Courtesy turn"; VG "Turns", variation 3
   // (the assisted turn); ADR-006 section 7.2 (whom, direction; the rotation
-  // is unstated until a source states it, unlike contra's).
+  // is unstated until a source states it, unlike contra's). The text is
+  // contra's (section 9.9).
+  // Note: "usually" counterclockwise is contra's practice; the taxonomy
+  // still leaves an English courtesy turn's direction unstated. Contra's
+  // "wheel around" is also, in English, a name the taxonomy reads as turn as
+  // couples.
   'ecd_courtesy_turn': FigureDefinition(
     definition:
-        'Two dancers side by side, one with an arm behind the other\'s back, turn together to face back the way they came.',
+        'Two dancers side by side wheel around together, as a unit, to face the opposite way.',
     description:
-        'Left hands are usually joined in front while one dancer\'s right arm reaches behind the other, who walks forward as the first backs up. It comes from American dancing, where it finishes a chain or a right and left through. The figure can name the dancer who is turned and the direction of the turn, which is left unstated unless the dance states it.',
+        'The usual hold joins left hands in front, with the role1\'s right hand at the role2\'s back. They usually pivot counterclockwise around a point between them, the left-hand dancer stepping backward and the right-hand dancer forward. After a role1s\' chain the turn is mirrored and goes clockwise. It most often finishes a chain, a right and left through, or a promenade across, and usually takes 4 beats.',
   ),
   // UAD "Gate"; Stewart "Gate"; Hume "Gates"; VG "Turns", variation 2; TCB
   // "Gate"; ADR-006 section 7.2 (who backs up, whom goes forward, pair,
@@ -302,13 +317,14 @@ const Map<String, FigureDefinition> ecdFigureDefinitions = {
   // role2s, and UAD's for its open form; ADR-006 section 7.4 (hand, where,
   // open).
   // Note: Stewart, UAD and VG distinguish a half chain, which takes the
-  // chaining dancers across, from a full chain, which brings them back; the
-  // taxonomy's chain states no extent.
+  // chaining dancers across, from a full chain, which brings them back. The
+  // taxonomy's chain goes one way, and a full chain is two of them (the
+  // maintainer's ruling, ADR-006 section 9.7).
   'ecd_chain': FigureDefinition(
     definition:
         'Two dancers cross the set giving one hand to each other, then turn the dancer they meet by the other hand.',
     description:
-        'Most often the role2s cross by the right hand and turn the dancer on the far side by the left. That turn is a courtesy turn in the American style, or a plain hand turn, which makes it an open chain, as older English dances have it. The figure names who chains, the hand they cross by, the line they cross along, and whether the chain is open. Crossing and turning usually take about 8 steps.',
+        'Most often the role2s cross by the right hand and turn the dancer on the far side by the left. That turn is a courtesy turn in the American style, or a plain hand turn, which makes it an open chain, as older English dances have it. The figure names who chains, the hand they cross by, the line they cross along, and whether the chain is open. Crossing and turning usually take about 8 steps. A full chain, over and back, is written as two chains.',
   ),
   // UAD "Half Figure Eight", "Double Full Figure Eight"; Stewart "Figure
   // Eight"; VG "Figure of eight"; WP "figure of 8"; PDM "Go the Figure";
@@ -449,14 +465,14 @@ const Map<String, FigureDefinition> ecdFigureDefinitions = {
   // ADR-006 section 7.5 (shoulder, where, style: straight or swirly).
   // Note: every reference that names the two styles gives Cecil Sharp's name
   // to the curving one (UAD, Stewart, Hume and WP; VG calls it full siding).
-  // ADR-006 section 7.5 pairs "sharp siding" with the straight style and
-  // "Playford siding" with the swirly one. The text names neither style
-  // after anyone.
+  // ADR-006 has "Sharp siding" as the swirly style by the maintainer's
+  // ruling, and "Playford siding" as the straight one by the implementer's
+  // call (section 9.7); no reference here uses the second name.
   'ecd_siding': FigureDefinition(
     definition:
         'Two dancers go forward to meet side by side, shoulder to shoulder, and fall back to place.',
     description:
-        'One of the three traditional introductions, with up a double and arming, usually danced once to each shoulder, about 8 steps each time. In the straight style dancers go forward a double until right shoulders, or left, are level, and fall back. In the swirly style they curve past each other by the left shoulder, turning to keep facing, and come back along the same track. The figure can name the shoulder, the style, and whether it is danced across or along the set. In a mirror siding two pairs side by opposite shoulders.',
+        'One of the three traditional introductions, with up a double and arming, usually danced once to each shoulder, about 8 steps each time. In the straight style dancers go forward a double until right shoulders, or left, are level, and fall back. In the swirly style, also called Sharp siding, they curve past each other by the left shoulder, turning to keep facing, and come back along the same track. The figure can name the shoulder, the style, and whether it is danced across or along the set. In a mirror siding two pairs side by opposite shoulders.',
   ),
   // Stewart "Pass Through"; TCB "Pass through"; ADR-006 section 7.5 (where,
   // shoulder).
