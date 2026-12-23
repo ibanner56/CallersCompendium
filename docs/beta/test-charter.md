@@ -1,6 +1,8 @@
 # Caller's Compendium Beta Test Charter
 
-This is your field guide for the beta. It is a set of **test charters** — short
+This is your field guide for trying out a [beta](./beta-guide.md) before its
+stable release. It works just as well on the stable version. It is a set of
+**test charters** — short
 missions that point you at a part of the app and ask you to explore it the way you
 really would, then tell us what you found. The heart of it is **calling a real
 dance from Perform mode**, and letting everything around that — finding dances, building

@@ -1,32 +1,32 @@
 # Caller's Compendium Beta Guide
 
-Thanks for helping test **Caller's Compendium** — a free, open-source dance
-organizer for contra, English country and square dance callers. This guide
-explains what the beta is, how to join, what to expect, and how to send
-feedback that actually helps. It is written
-for callers and dancers, not developers, so you do not need to know anything about
-code to take part.
+**Caller's Compendium is out of beta.** Version 1.0, the first stable release,
+came out in December 2026, and most callers should simply
+[install the stable version](../user/installation.md). This guide is for callers
+who'd like to try each new version *before* its stable release and help make it
+better. It explains how to join, what to expect, and how to send feedback that
+actually helps. You don't need to know anything about code to take part.
 
-> **The short version:** install the app, use it for real — catalogue dances,
+> **The short version:** install a beta, use it for real — catalogue dances,
 > build a program, and call from **Perform mode** at an actual gig — then tell us
 > what worked and what got in your way. Your feedback is always voluntary, and you
-> decide exactly what you share.
+> decide exactly what you share. Feedback on the stable version is just as
+> welcome, through [the same channels](#how-to-give-feedback).
 
 ## What the beta is
 
-Anyone can download Caller's Compendium, and callers are using it for real gigs
-today. The beta program is how we make sure new versions hold up everywhere
-callers work — at a noisy hall, on a tablet propped on a music stand, the night
-before a gig — before they become stable releases. It carries on after 1.0: each
-new minor version, such as 1.1, has a beta first. It also helps prepare the app
-for wider store availability.
+Each new minor version, such as 1.1, has a beta before its stable release. The
+beta is how we make sure a new version holds up everywhere callers work — at a
+noisy hall, on a tablet propped on a music stand, the night before a gig —
+before everyone gets it. Small fixes to a stable version, such as 1.0.1, go
+straight out without one. Between betas, the newest version is the stable one.
 
 Taking part doesn't mean extra work. You call dances the way you already do,
 with the app in the mix, and tell us how it went.
 
 ## What to test
 
-Every part of the app is ready for you to rely on, including:
+A beta contains the whole app, not only what's new. Try the parts you rely on:
 
 - **Collection** — catalogue dances with structured, searchable figures, and
   search by title, author, formation, level, or even the figures themselves.
@@ -97,8 +97,8 @@ in more depth.
    [Installation guide](../user/installation.md#join-the-google-play-closed-test)
    has the full steps and what to do if a link doesn't work. Prefer not to share
    an address? Install the `.apk` directly instead.
-4. **On Linux, macOS or Windows?** Install a build from the Releases page
-   (below); there is nothing to join.
+4. **On Linux, macOS or Windows?** Install a release marked **Pre-release** from
+   the Releases page (below); there is nothing to join.
 5. Whatever you use, you're welcome to tell us which platforms you call on with
    the **[Join the beta](https://github.com/ibanner56/CallersCompendium/issues/new?template=beta_signup.yml)**
    form. It's optional and needs a free GitHub account. **The signup issue is
@@ -115,7 +115,8 @@ rather keep private.
 ## How to install
 
 Builds for Linux, macOS, Windows, and Android are on the
-[Releases page](https://github.com/ibanner56/CallersCompendium/releases), and the
+[Releases page](https://github.com/ibanner56/CallersCompendium/releases), where a
+beta is marked **Pre-release** and the stable version **Latest**. The
 [Installation guide](../user/installation.md) walks through each platform. The
 macOS build is signed and notarized and the Windows build is code-signed, so
 both open like any other app.

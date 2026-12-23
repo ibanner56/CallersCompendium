@@ -6,7 +6,9 @@ body:
   - type: markdown
     attributes:
       value: >-
-        Thanks for wanting to help test Caller's Compendium! This optional,
+        Thanks for wanting to help test Caller's Compendium! The app is out of
+        beta, and testers try each new minor version before its stable
+        release. This optional,
         one-time form tells us who's testing and on what; you don't need it to
         get a build. **iPhone and iPad:** join with the public TestFlight link,
         <https://testflight.apple.com/join/REgW311w>. **Android:** join the
