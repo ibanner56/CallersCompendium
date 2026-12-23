@@ -589,9 +589,14 @@ Every call has a `beats` parameter, as in contra.
   by the maintainer's decision (ADR-006 §9.2 point 8). Neither is missed,
   since the sources count beats and
   print A1 to C2, which unnamed phrase structures give (§12).
-- **`goodBeats` lists every plausible count**, traditional and club, so that a
-  traditional count is never flagged just for differing from a club count. A
-  count outside the list is a warning, never an error.
+- **`goodBeats` lists the plausible counts**, traditional and most club ones, so
+  that a traditional count is never flagged just for differing from a club count.
+  Two CALLERLAB counts are left out on purpose: 6 for a right and left through,
+  and 4 for a forward and back of close lines. A count outside the list raises a
+  warning in the taxonomy's own validation, never an error, and the app does not
+  show that warning to users, for squares or contra. *(Amended 2026-12-22: this
+  said every plausible count, and did not say the warning is never shown. Both
+  are the maintainer's decisions of that date.)*
 - **Defaults can depend on parameters**, for example a circle's fraction and
   size, a hand turn's turns, or whether a swing starts with a balance.
   `ParamBeats` must be extended to read more than one parameter.
@@ -1433,7 +1438,7 @@ below is this ADR author's call unless it says otherwise.
   §9.1 point 2), and squares have no proper or improper start.
 - **ECD's empty `goodBeats`.** ECD lists no typical counts. Squares keep them,
   because traditional counts are stable enough that a count outside the list
-  is worth a warning (§5.3).
+  is worth a warning (§5.3, which says who sees it).
 - **A list-valued `who`** (`dancerList`). The held squares name one group at
   a time (§5.5).
 - **ECD's own template notation.** Square calls render with contra-style

@@ -9,31 +9,30 @@ The web DB is extracted from Chris's personal desktop database, which is not pub
 
 <!-- section-index -->
 > **Section index.** This document is long: read the section you
-> need rather than the whole file. Line counts indicate size, not position;
-> follow the anchor. Keep this index current when you add or retitle a
-> section.
+> need rather than the whole file. Follow the
+> anchor. Keep this index current when you add or retitle a section.
 
-- [Key findings](#key-findings) — 13 lines
-- [Record format (JSON)](#record-format-json) — 48 lines
-  - [Example (id=1, "The Nice Combination", Gene Hubert, CC-BY-NC)](#example-id1-the-nice-combination-gene-hubert-cc-by-nc) — 10 lines
-- [Notation conventions (documented in Brief-glossary.htm / Glossary.htm)](#notation-conventions-documented-in-brief-glossaryhtm--glossaryhtm) — 332 lines
-  - [Compound figures — `(beats) Name:` with indented children](#compound-figures--beats-name-with-indented-children) — 26 lines
-  - [Grand right and left & flutterwheel — compound shorthands (2026-07-31, issue #295)](#grand-right-and-left--flutterwheel--compound-shorthands-2026-07-31-issue-295) — 194 lines
-  - [Residual variance to handle in the snapshot pipeline](#residual-variance-to-handle-in-the-snapshot-pipeline) — 6 lines
-  - [Figure-line sample: mad robin & butterfly whirl (2026-07-31, issue #295)](#figure-line-sample-mad-robin--butterfly-whirl-2026-07-31-issue-295) — 39 lines
-  - [Gate lines (surveyed 2026-07-31 over the full 24,107-dance mirror)](#gate-lines-surveyed-2026-07-31-over-the-full-24107-dance-mirror) — 36 lines
-- [Search capabilities (hints at internal schema)](#search-capabilities-hints-at-internal-schema) — 70 lines
-  - [Title punctuation and query encoding (verified live 2026-10-08)](#title-punctuation-and-query-encoding-verified-live-2026-10-08) — 28 lines
-  - [Results-page markers and paging (verified live 2026-08-06, issue #845)](#results-page-markers-and-paging-verified-live-2026-08-06-issue-845) — 36 lines
-- [Permissions & rehosting (critical)](#permissions--rehosting-critical) — 674 lines
-  - [Wave-balance corpus census (2026-07-31, issue #295)](#wave-balance-corpus-census-2026-07-31-issue-295) — 76 lines
-  - [Figure-line census: courtesy turn (2026-07-31, taxonomy v23)](#figure-line-census-courtesy-turn-2026-07-31-taxonomy-v23) — 93 lines
-  - [Figure-line census: walk forward (2026-08-01, issue #733)](#figure-line-census-walk-forward-2026-08-01-issue-733) — 148 lines
-  - [Figure-line census: chain/promenade/right_left_through annotations](#figure-line-census-chainpromenaderight_left_through-annotations) — 76 lines
-  - [Figure-line census: the remaining annotation drop (2026-08-04, issue #744)](#figure-line-census-the-remaining-annotation-drop-2026-08-04-issue-744) — 150 lines
-  - [Figure-line census: cast (2026-11-19, issue #770, taxonomy v40)](#figure-line-census-cast-2026-11-19-issue-770-taxonomy-v40) — 104 lines
-- [Open questions](#open-questions) — 11 lines
-- [Coverage figures: correction (issue #769, 2026-08-04)](#coverage-figures-correction-issue-769-2026-08-04) — 40 lines
+- [Key findings](#key-findings)
+- [Record format (JSON)](#record-format-json)
+  - [Example (id=1, "The Nice Combination", Gene Hubert, CC-BY-NC)](#example-id1-the-nice-combination-gene-hubert-cc-by-nc)
+- [Notation conventions (documented in Brief-glossary.htm / Glossary.htm)](#notation-conventions-documented-in-brief-glossaryhtm--glossaryhtm)
+  - [Compound figures — `(beats) Name:` with indented children](#compound-figures--beats-name-with-indented-children)
+  - [Grand right and left & flutterwheel — compound shorthands (2026-07-31, issue #295)](#grand-right-and-left--flutterwheel--compound-shorthands-2026-07-31-issue-295)
+  - [Residual variance to handle in the snapshot pipeline](#residual-variance-to-handle-in-the-snapshot-pipeline)
+  - [Figure-line sample: mad robin & butterfly whirl (2026-07-31, issue #295)](#figure-line-sample-mad-robin--butterfly-whirl-2026-07-31-issue-295)
+  - [Gate lines (surveyed 2026-07-31 over the full 24,107-dance mirror)](#gate-lines-surveyed-2026-07-31-over-the-full-24107-dance-mirror)
+- [Search capabilities (hints at internal schema)](#search-capabilities-hints-at-internal-schema)
+  - [Title punctuation and query encoding (verified live 2026-10-08)](#title-punctuation-and-query-encoding-verified-live-2026-10-08)
+  - [Results-page markers and paging (verified live 2026-08-06, issue #845)](#results-page-markers-and-paging-verified-live-2026-08-06-issue-845)
+- [Permissions & rehosting (critical)](#permissions--rehosting-critical)
+  - [Wave-balance corpus census (2026-07-31, issue #295)](#wave-balance-corpus-census-2026-07-31-issue-295)
+  - [Figure-line census: courtesy turn (2026-07-31, taxonomy v23)](#figure-line-census-courtesy-turn-2026-07-31-taxonomy-v23)
+  - [Figure-line census: walk forward (2026-08-01, issue #733)](#figure-line-census-walk-forward-2026-08-01-issue-733)
+  - [Figure-line census: chain/promenade/right_left_through annotations](#figure-line-census-chainpromenaderight_left_through-annotations)
+  - [Figure-line census: the remaining annotation drop (2026-08-04, issue #744)](#figure-line-census-the-remaining-annotation-drop-2026-08-04-issue-744)
+  - [Figure-line census: cast (2026-11-19, issue #770, taxonomy v40)](#figure-line-census-cast-2026-11-19-issue-770-taxonomy-v40)
+- [Open questions](#open-questions)
+- [Coverage figures: correction (issue #769, 2026-08-04)](#coverage-figures-correction-issue-769-2026-08-04)
 <!-- /section-index -->
 
 ## Key findings

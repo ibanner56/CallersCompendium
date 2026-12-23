@@ -764,13 +764,13 @@ recoverably.
 
 The serialiser MUST filter by classification; the archive codec does not do this
 and MUST NOT be relied on for it. The registry uses snake_case `table.column`
-and the codec emits bare camelCase, so a generated mapping is required, and it
-MUST be proven by test rather than hand-maintained.
+and the codec emits bare camelCase, so a mapping is required. It MAY be written
+by hand, and tests MUST prove both its coverage and its pairings. The mapping is
+`syncWireFields` in `packages/compendium_core/lib/src/sync/wire_mapping.dart`,
+the allow-list is generated from it, and `wire_mapping_test.dart` is the proof.
 
-*As shipped (2026-12-22): the mapping itself, `syncWireFields` in
-`packages/compendium_core/lib/src/sync/wire_mapping.dart`, is written by hand. The
-allow-list is generated from it, and `wire_mapping_test.dart` checks both its
-coverage and its pairings.*
+*Amended 2026-12-22: this used to require a generated mapping. The maintainer
+accepted the hand-written, tested one (documentation audit, question 11).*
 
 **Keys with no entry.** A `settings` key may be constructed at runtime
 (`editor_draft:<id>`, `program_editor_draft:<id>`), so resolution MUST go
@@ -1012,8 +1012,8 @@ someone compares spellings across two call sites. The values MUST be the
 snake_case `table.column` form the classification registry already uses
 (`'choreographers.name'`), not the Dart-side accessor names, since that is the
 form the in-scope column set is defined over — but the point is the shared
-source rather than the choice: §3.3 requires a generated mapping *"proven by
-test rather than hand-maintained"* for the same class of mismatch between
+source rather than the choice: §3.3 requires one declared mapping whose coverage
+and pairings tests prove, for the same class of mismatch between
 registry and codec spellings, and the same standard applies here. That source
 was built in #1348 as `NormalisationSkipColumn` and the
 `naturalKeyNormalisationColumns` list, declared once beside
@@ -1204,8 +1204,8 @@ coverage for this rule without being it. That test already walks
 column is identifiable rather than assumed; the two tables it has to read
 untyped through `pragma_table_info` are the derived full-text indexes, which
 are rebuilt rather than scanned and are not in scope here. The alternative is
-the hand-maintained list §3.3 forbids elsewhere, and here it does something
-worse than drift: a newly `shareable` column missing from a stale hand-list
+a hand-maintained list with no test behind it, which §3.3 rules out elsewhere,
+and here it does something worse than drift: a newly `shareable` column missing from a stale hand-list
 never enters the live set, so the comparison never differs, and the safety net
 this paragraph exists to provide is disabled by the way its own input is
 computed.
@@ -2974,9 +2974,21 @@ republishes, which is an ordinary upload and needs no special path.
    a peer was observed to carry this device's hash — which, in a tie, none does.
    Baselining it would record an agreement no peer confirmed. The reporting duty
    the step was reaching for is unchanged; `changed`/`changed` carries it too.*
-6. Persist the epoch and the resulting manifest as the new baseline, advancing
-   **only** entries a peer was observed to carry (§6.3 step 9). Quarantine
-   and repair run **after** this, never during the union.
+6. Build the resulting manifest as the new baseline, advancing **only** entries
+   a peer was observed to carry (§6.3 step 9). It and the epoch are persisted
+   together at the end of step 7, once that pass has published this device's
+   manifest. An attach that fails before then leaves neither, so the next pass
+   is a fresh attach again.
+
+   *Amended 2026-12-22: this step used to persist both here, before step 7
+   uploads the manifest. The maintainer chose the client's order (documentation
+   audit, question 7).*
+
+   Quarantine and repair run **before** the union: a repaired record enters it
+   with its repaired stamp, and a quarantined one is excluded from it (§6.9).
+
+   *Amended 2026-12-22: this step used to say they run after it. The maintainer
+   chose the client's order (documentation audit, question 8).*
 7. **Immediately run one steady-state pass (§6.3).** Attach itself publishes
    nothing: it uploads blobs at step 4 and writes no manifest, so the
    attach-only upload MUST NOT mark `published_records`. Until §6.3's final
@@ -2992,7 +3004,7 @@ republishes, which is an ordinary upload and needs no special path.
    operation, and §6.12's single-flight rule MUST NOT be read as forbidding it.
 
    **It MUST NOT re-enter attach.** If its §6.3 step 1 observes an epoch other
-   than the one step 6 just persisted, the store was re-created underneath this
+   than the one this attach observed, the store was re-created underneath this
    attach; the pass MUST stop without publishing and leave the fresh attach to
    the next ordinary trigger. Recursing instead is unbounded in the pathological
    case — a peer that keeps re-creating the store keeps restarting the union —
@@ -4630,8 +4642,19 @@ revival could never cancel a deferral. That left the two rules in conflict —
 re-apply the deletion afterwards — and the merge was decided in favour of
 §6.4.
 
-Fresh attach MUST run the revive-on-citation rule; without it an attaching
-device can land holding a record that cites a tombstone.
+An inbound live dance MUST NOT be applied, on a fresh attach or in steady state,
+when it cites a tag, choreographer, published source, custom field definition,
+difficulty level or related dance that is tombstoned on this device or arrives as
+a tombstone in the same batch. The same holds for a live program and the dances
+it cites; a program's venue is not such a reference (§6.7). The record is left
+out and reported as `unresolvedReference`, and a later pass applies it once the
+cited record is live again. Where this device holds the deletion pending, the
+cited row is still live, so the dance applies. Sync therefore never applies a
+live dance whose body cites a tombstone.
+
+*Amended 2026-12-22: this rule used to say a fresh attach revives the cited
+record. No client ever did. The maintainer chose to keep what the app does
+(documentation audit, question 6).*
 
 ### 6.9 Quarantine and repair
 
@@ -4834,7 +4857,7 @@ the local content cannot be safely classified and MUST remain quarantined.
 | No entry at all | Never agreed; compare local body to peers' |
 | Wire hash, no body hash | Agreed pre-upgrade; verbatim if body matches a peer, else stays quarantined |
 | Legacy full-body hash | Drop the old epoch-scoped baseline and force a fresh attach before repair; never interpret it as a comparison hash |
-| Wholesale wipe | Only the legacy compatibility transition may clear the baseline; fresh attach repersists it before steady-state repair/publication |
+| Wholesale wipe | Only the legacy compatibility transition may clear the baseline; fresh attach repairs against the empty baseline, before its union, so the "No entry at all" rule applies, and persists the new baseline once its manifest is published |
 
 On upgrade, the client cannot backfill comparison hashes. It recognizes the
 unmarked pre-upgrade full-body values, clears the old epoch-scoped baseline, and
@@ -5160,7 +5183,8 @@ not stored.
 Triggers: app start, the app returning to the foreground, a debounced interval
 after a change, a manual "Sync now" (the same pass as an automatic trigger), and the automatic retry
 below. *Sync only on Wi-Fi* defaults to on; on a metered connection automatic
-sync does not run and a manual attempt routes to the setting. Every trigger
+sync does not run, and a manual attempt sends nothing and names the setting
+(only the one made in Settings ▸ Device Sync also moves to it). Every trigger
 passes the same connection gate, and a pass the gate suppresses runs at the next
 trigger.
 
@@ -5806,8 +5830,9 @@ period lapses, rather than being rejected.
 ### 7.2 Allow-list validation
 
 The server MUST reject (`422`) any blob carrying a key not classified
-`shareable` for its kind. The mapping MUST be **generated** from the registry
-and proven by test — a hand-maintained list drifts and is worse than useless.
+`shareable` for its kind. The allow-list MUST be **generated** from the registry
+and §3.3's name mapping, and proven by test — an untested hand-written list
+drifts and is worse than useless.
 
 This is a second line of defence. The client serialiser is the control, and
 neither is sufficient alone.
@@ -5820,7 +5845,7 @@ Unknown or duplicate envelope keys and malformed candidate content are likewise
 rejected before any blob is stored. This minimum-shape rule does not require
 the server to parse arbitrary non-record JSON or binary opaque blobs.
 
-**Deployment ordering.** Because that mapping is generated from the client's
+**Deployment ordering.** Because that allow-list is generated from the client's
 registry and lives on the server, **the server MUST be deployed before any
 client emits a new `shareable` field, settings key or key prefix, or a new
 record kind** (§6.15, "Server"). Adding any of them does not bump `v` (§4.1 bumps only for a canonicalisation change), so nothing in the
@@ -7240,7 +7265,7 @@ validate only scheme, userinfo and port — every cosmetic check still passes an
 the sync ID, and with it the whole read, write and `DELETE` capability, leaves
 for an attacker-controlled origin on the first hop). **§6.12's triggers behave
 as specified**: *Sync only on Wi-Fi* defaults to on; on a metered connection no automatic pass runs and a
-manual attempt routes to the setting rather than failing; and a pass suppressed
+manual attempt names the setting rather than failing; and a pass suppressed
 for either reason runs at the next trigger without user action (mutation: treat
 a suppressed pass as a completed one — nothing reports an error, and the device
 simply stops syncing on any connection it considers metered, which the user

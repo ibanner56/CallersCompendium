@@ -8,7 +8,7 @@ This audit read the project's prose against the code on `main` at `3ad8968f8` (2
 
 Everything here was written by agents, severities and outcomes included. The maintainer asked for the audit but had not reviewed this record when it was written, and nothing in it is a maintainer decision. Where a fix needed a product or policy choice, the outcome names the question put to the maintainer. Keeping the record in this folder follows the earlier audits and is an agent's choice.
 
-The fixes are in #3206 (design notes), #3207 (ADRs and research notes), #3208 (Device Sync), #3209 (developer and release docs), #3223 (user guide and beta docs) and #3227 (imports, figure taxonomy, ADR-010 and the glossary). Of the 412 findings, 368 were fixed, 38 turn on a choice that is the maintainer's, 3 have a fix prepared for a pull request of its own (`merging.md`), and 3 had no change made here. The questions were open when this was written, on a private page of the audit lead's session; answers belong in a record beside this one.
+The fixes are in #3206 (design notes), #3207 (ADRs and research notes), #3208 (Device Sync), #3209 (developer and release docs), #3223 (user guide and beta docs) and #3227 (imports, figure taxonomy, ADR-010 and the glossary). Of the 412 findings, 368 were fixed, 38 turn on a choice that is the maintainer's, 3 have a fix prepared for a pull request of its own (`merging.md`), and 3 had no change made here. The questions were open when this was written. The maintainer answered them the same day: see [maintainer-decisions.md](maintainer-decisions.md), which also says what followed. The outcomes below keep their first wording, with the question's number added.
 
 Line numbers are at `3ad8968f8` and are not kept current. Quotes are the lines at the cited place, so many start or stop mid-sentence. In quoted text a Markdown link is written with a space, `[text] (target)`, so that it does not resolve from here. Evidence called a "probe" came from a small throwaway script that was not kept.
 
@@ -327,7 +327,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** v1.0.0 is a published stable release; grepped C6/C7 and 'ship gate' across docs: all still say outstanding, and no record under docs/dev/audits rules on them.
 
-**Outcome:** Put to the maintainer: whether Device Sync's beta and ship-gate checkpoints count as passed, now that it has shipped as experimental in 1.0.0. The text is unchanged.
+**Outcome:** Put to the maintainer: whether Device Sync's beta and ship-gate checkpoints count as passed, now that it has shipped as experimental in 1.0.0. The text is unchanged. Answered on 22 December 2026: question 5 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S01-2: `CONTRIBUTING.md`, line 658
 
@@ -409,7 +409,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Evidence:** One statement about how pull requests are merged did not match the live settings.
 
-**Outcome:** Put to the maintainer, with the details.
+**Outcome:** Put to the maintainer, with the details. Answered on 22 December 2026: question 1 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S02-2: `docs/dev/agents/merging.md`, line 374
 
@@ -733,7 +733,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** PBKDF2 loop (Hmac-SHA256, 600000) in sync_storage.dart; Hmac in calendar_import.dart. No confidentiality cipher found by a keyword grep.
 
-**Outcome:** Put to the maintainer: whether the notes behind the App Store encryption answer should list every use of cryptography. The text is unchanged.
+**Outcome:** Put to the maintainer: whether the notes behind the App Store encryption answer should list every use of cryptography. The text is unchanged. Answered on 22 December 2026: question 3 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S03-19: `docs/dev/release-checklist.md`, line 130
 
@@ -841,7 +841,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** deploy_athenaeum.sh hard-codes --env-file /root/athenaeum.env; the runbook's limits section says to use that file.
 
-**Outcome:** Put to the maintainer: whether the server's secret key stays in an environment file, as the deploy requires, or moves to a secret manager, as the guide says. The text is unchanged.
+**Outcome:** Put to the maintainer: whether the server's secret key stays in an environment file, as the deploy requires, or moves to a secret manager, as the guide says. The text is unchanged. Answered on 22 December 2026: question 4 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S04-7: `docs/dev/store-submission/README.md`, line 145
 
@@ -853,7 +853,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Same check as S03-18, plus Ed25519 verification of published collections.
 
-**Outcome:** Put to the maintainer: whether the notes behind the App Store encryption answer should list every use of cryptography. The text is unchanged.
+**Outcome:** Put to the maintainer: whether the notes behind the App Store encryption answer should list every use of cryptography. The text is unchanged. Answered on 22 December 2026: question 3 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S04-8: `docs/dev/store-submission/README.md`, line 154
 
@@ -877,7 +877,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** git log -S dates the sentence to #779 (2026-08-02); Device Sync has shipped and listing-copy.md declares what it sends.
 
-**Outcome:** Put to the maintainer: whether the privacy registry should gain a column for app-store privacy answers. Fixed only the factual part (nothing leaves the device today; if sync ships). Adding a store column is the question.
+**Outcome:** Put to the maintainer: whether the privacy registry should gain a column for app-store privacy answers. Fixed only the factual part (nothing leaves the device today; if sync ships). Adding a store column is the question. Answered on 22 December 2026: question 17 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S04-10: `packages/compendium_core/lib/src/privacy/field_registry.dart`, line 361
 
@@ -889,7 +889,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** field_registry.dart _performerCredit says CONTESTED and cites a performer-names section; the doc has only a Decisions on record row that names the maintainer.
 
-**Outcome:** Put to the maintainer: whether three explanatory notes in the privacy registry may be corrected; no classification would change. The text is unchanged.
+**Outcome:** Put to the maintainer: whether three explanatory notes in the privacy registry may be corrected; no classification would change. The text is unchanged. Answered on 22 December 2026: question 16 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S04-11: `packages/compendium_core/lib/src/privacy/field_registry.dart`, line 1090
 
@@ -901,7 +901,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** settings_registry.dart states it lives in core rather than the app package.
 
-**Outcome:** Put to the maintainer: whether three explanatory notes in the privacy registry may be corrected; no classification would change. The text is unchanged.
+**Outcome:** Put to the maintainer: whether three explanatory notes in the privacy registry may be corrected; no classification would change. The text is unchanged. Answered on 22 December 2026: question 16 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S04-12: `packages/compendium_core/lib/src/privacy/field_registry.dart`, line 410
 
@@ -913,7 +913,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** data_classification.dart: deviceLocal data may move in the user's own backup, so 'never serialised' is wrong; both notes read.
 
-**Outcome:** Put to the maintainer: whether three explanatory notes in the privacy registry may be corrected; no classification would change. The text is unchanged.
+**Outcome:** Put to the maintainer: whether three explanatory notes in the privacy registry may be corrected; no classification would change. The text is unchanged. Answered on 22 December 2026: question 16 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S05-1: `docs/adr/008-rubric-choreography-assistance.md`, line 451
 
@@ -1033,7 +1033,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** gh: v1.0.0 published 2026-12-22T04:07Z, not a prerelease; git tag --contains 8e7cc8893 gives v0.5.0-beta first. No record of a C6 judgment found in docs or .github/tracking.
 
-**Outcome:** Put to the maintainer: whether Device Sync's beta and ship-gate checkpoints count as passed, now that it has shipped as experimental in 1.0.0. The text is unchanged.
+**Outcome:** Put to the maintainer: whether Device Sync's beta and ship-gate checkpoints count as passed, now that it has shipped as experimental in 1.0.0. The text is unchanged. Answered on 22 December 2026: question 5 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S06-3: `docs/adr/004-device-sync-and-athenaeum.md`, line 453
 
@@ -1153,7 +1153,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** ParamKind.choice in figure_param_editors.dart goes straight to _dropdown(spec.choices); ecdDestinations is one list; no ruling in docs/dev/audits or the issues.
 
-**Outcome:** Put to the maintainer: whether the English editor should offer only the numbered places a formation has. ADR-009 also expects numbered places to come from the set size and minor set.
+**Outcome:** Put to the maintainer: whether the English editor should offer only the numbered places a formation has. ADR-009 also expects numbered places to come from the set size and minor set. Answered on 22 December 2026: question 21 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S07-6: `docs/adr/006-english-country-dance-canonical-grammar.md`, line 830
 
@@ -1165,7 +1165,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** figure_list_editor.dart reads the formation shape for dancer sets only; dupleMinor does not occur in app/lib/src/widgets; no ruling found.
 
-**Outcome:** Put to the maintainer: whether an English circle should ask who is circling in a duple minor. The text is unchanged.
+**Outcome:** Put to the maintainer: whether an English circle should ask who is circling in a duple minor. The text is unchanged. Answered on 22 December 2026: question 22 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S07-7: `docs/adr/006-english-country-dance-canonical-grammar.md`, line 785
 
@@ -1297,7 +1297,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Every validateFigure call in packages/*/lib keeps only errors (checked by command); app/lib never calls it and names neither the code nor goodBeats. No ruling found.
 
-**Outcome:** Put to the maintainer: whether the app should warn about an unusual beat count. The text is unchanged.
+**Outcome:** Put to the maintainer: whether the app should warn about an unusual beat count. The text is unchanged. Answered on 22 December 2026: question 23 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S08-4: `docs/adr/007-square-dance-canonical-grammar.md`, line 584
 
@@ -1309,7 +1309,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Own probe on 3ad8968f8: right_left_through at 6 and forward_and_back at 4 each give atypical_beats. No ruling found.
 
-**Outcome:** Put to the maintainer: whether two club beat counts should be added to the normal list. The text is unchanged.
+**Outcome:** Put to the maintainer: whether two club beat counts should be added to the normal list. The text is unchanged. Answered on 22 December 2026: question 24 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S08-5: `docs/adr/007-square-dance-canonical-grammar.md`, line 674
 
@@ -1489,7 +1489,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** dance_organiser_adapter.dart reads each sentence with parseFreeTextFigureEntry, which holds these readers; the #2121 record says imports leave whom out unless a source states it. imports.md and figure-taxonomy.md already say it uses typed entry.
 
-**Outcome:** Put to the maintainer: whether Dance Organiser imports should record the second dancer that a courtesy turn line names. #3206 narrowed the sentence about import grammars.
+**Outcome:** Put to the maintainer: whether Dance Organiser imports should record the second dancer that a courtesy turn line names. #3206 narrowed the sentence about import grammars. Answered on 22 December 2026: question 20 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S09-8: `docs/design/dialect.md`, line 830
 
@@ -1537,7 +1537,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** twinTablesFingerprint hashes id, carried, stated, fill, declines, keeps; not facesDancer or seeded.
 
-**Outcome:** Put to the maintainer: whether two more parts of the figure twin tables should make the app re-check saved dances after an update. The ADR text is unchanged.
+**Outcome:** Put to the maintainer: whether two more parts of the figure twin tables should make the app re-check saved dances after an update. The ADR text is unchanged. Answered on 22 December 2026: question 25 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S10-1: `docs/design/storage.md`, line 821
 
@@ -1945,7 +1945,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Issues API: all six closed (13 Dec UTC); ECD v2 in v1.0.0-beta and v1.0.0; danceLinkVersion is 2.
 
-**Outcome:** Put to the maintainer: whether to re-measure a more compact dance link format, now that its trigger is met. Added only a dated factual note; the trigger text is unchanged pending the answer.
+**Outcome:** Put to the maintainer: whether to re-measure a more compact dance link format, now that its trigger is met. Added only a dated factual note; the trigger text is unchanged pending the answer. Answered on 22 December 2026: question 26 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S12-5: `docs/design/figure-taxonomy.md`, line 4728
 
@@ -2605,7 +2605,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** By reading: _seed in search_benchmark.dart never fills dance_substring_fts or sets dance_figures.group_idx, while words of three or more characters read only the trigram table and Then compares groups. My attempt to rerun with hit counts failed (missing native sqlite asset), so the zero counts are the finder's run.
 
-**Outcome:** Put to the maintainer: whether to fix the search benchmark's test data and measure again. A caveat was added to `search.md`. The hit counts come from one run of a copy of the benchmark that prints them; the second check was by reading only.
+**Outcome:** Put to the maintainer: whether to fix the search benchmark's test data and measure again. A caveat was added to `search.md`. The hit counts come from one run of a copy of the benchmark that prints them; the second check was by reading only. Answered on 22 December 2026: question 35 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S16-13: `docs/design/suggestions.md`, line 226
 
@@ -3229,7 +3229,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** gh: v1.0.0 published 2026-12-22T04:07Z, not a prerelease; git tag --contains 8e7cc8893 gives v0.5.0-beta first. No record of a C6 judgment found in docs or .github/tracking.
 
-**Outcome:** Put to the maintainer: whether Device Sync's beta and ship-gate checkpoints count as passed, now that it has shipped as experimental in 1.0.0. The text is unchanged.
+**Outcome:** Put to the maintainer: whether Device Sync's beta and ship-gate checkpoints count as passed, now that it has shipped as experimental in 1.0.0. The text is unchanged. Answered on 22 December 2026: question 5 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S20-2: `docs/design/sync-implementation.md`, line 1136
 
@@ -3265,7 +3265,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Read SOFT_SQL_TABLES and SOFT_DRIFT_TABLES; two tables with deleted_at are missing. Gate itself passes.
 
-**Outcome:** Fixed in #3208. The check's table list also misses two tables; that was not filed as an issue when this was written, and was put to the maintainer.
+**Outcome:** Fixed in #3208. The check's table list also misses two tables; that was not filed as an issue when this was written, and was put to the maintainer. Answered on 22 December 2026: question 36 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S20-5: `docs/design/sync-implementation.md`, line 963
 
@@ -3361,7 +3361,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Probed CERTIFICATE_PATTERNS: onBadCertificate, SecurityContext() not matched.
 
-**Outcome:** Fixed in #3208. The check's table list also misses two tables; that was not filed as an issue when this was written, and was put to the maintainer.
+**Outcome:** Fixed in #3208. The check's table list also misses two tables; that was not filed as an issue when this was written, and was put to the maintainer. Answered on 22 December 2026: question 36 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S20-13: `docs/design/sync-implementation.md`, line 1573
 
@@ -3433,7 +3433,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** sync_capabilities: prefix is shareable in settings_registry.dart and spec 6.15 puts the device ID in the key.
 
-**Outcome:** Put to the maintainer: whether the privacy rule may name one exception, for the capability record whose name holds a device ID. The text is unchanged.
+**Outcome:** Put to the maintainer: whether the privacy rule may name one exception, for the capability record whose name holds a device ID. The text is unchanged. Answered on 22 December 2026: question 9 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S21-3: `docs/design/sync-spec.md`, line 131
 
@@ -3469,7 +3469,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** VenueRepository.delete(permanent: true) counts live programs only; no production caller passes permanent to it.
 
-**Outcome:** Put to the maintainer: whether to fix an unused code path that would erase a venue a program in the trash still names, or narrow the spec. The text is unchanged.
+**Outcome:** Put to the maintainer: whether to fix an unused code path that would erase a venue a program in the trash still names, or narrow the spec. The text is unchanged. Answered on 22 December 2026: question 12 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S21-6: `docs/design/sync-spec.md`, line 182
 
@@ -3529,7 +3529,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** syncWireFields is hand declared; generate_sync_allow_list.dart generates only the allow-list.
 
-**Outcome:** Fixed in #3208. Requirement restored, with a dated as-shipped note. The behaviour itself was also put to the maintainer.
+**Outcome:** Fixed in #3208. Requirement restored, with a dated as-shipped note. The behaviour itself was also put to the maintainer. Answered on 22 December 2026: question 11 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S21-11: `docs/design/sync-spec.md`, line 1153
 
@@ -3613,7 +3613,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** replaceBaseline is called once, at the end of the continuation pass; the clearEpochState doc says so on purpose.
 
-**Outcome:** Put to the maintainer: whether the spec should follow the app on when a joining device records its agreement. The text is unchanged.
+**Outcome:** Put to the maintainer: whether the spec should follow the app on when a joining device records its agreement. The text is unchanged. Answered on 22 December 2026: question 7 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S22-2: `docs/design/sync-spec.md`, line 2947
 
@@ -3625,7 +3625,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** _runPass runs repair before the union with no fresh-attach guard; quarantined records are left out of the union.
 
-**Outcome:** Put to the maintainer: whether the spec should follow the app and repair records with impossible dates before a device joins, not after. The text is unchanged.
+**Outcome:** Put to the maintainer: whether the spec should follow the app and repair records with impossible dates before a device joins, not after. The text is unchanged. Answered on 22 December 2026: question 8 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S22-3: `docs/design/sync-spec.md`, line 2824
 
@@ -3733,7 +3733,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Core and app sync code has no revive; _missingDanceReference skips the dance with unresolvedReference, and a test pins it. Read, not run.
 
-**Outcome:** Put to the maintainer: whether an arriving dance that uses a deleted tag or author should bring it back, as the design says, or be left out and reported, as the app does. The text is unchanged.
+**Outcome:** Put to the maintainer: whether an arriving dance that uses a deleted tag or author should bring it back, as the design says, or be left out and reported, as the app does. The text is unchanged. Answered on 22 December 2026: question 6 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S23-2: `docs/design/sync-spec.md`, line 5040
 
@@ -3769,7 +3769,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** kMaxSnippetConflictValues is 32.
 
-**Outcome:** Fixed in #3208. "all kept" restored, limit given as a dated known limit. The behaviour itself was also put to the maintainer.
+**Outcome:** Fixed in #3208. "all kept" restored, limit given as a dated known limit. The behaviour itself was also put to the maintainer. Answered on 22 December 2026: question 10 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S23-5: `docs/design/sync-spec.md`, line 4599
 
@@ -3853,7 +3853,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Grepped and read the server and core tests for each of the nine cases; did not mutate.
 
-**Outcome:** No change made here. The document is right; nine conformance vectors have no test. The gaps were not filed as issues when this was written, and were put to the maintainer.
+**Outcome:** No change made here. The document is right; nine conformance vectors have no test. The gaps were not filed as issues when this was written, and were put to the maintainer. Answered on 22 December 2026: question 37 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S24-7: `docs/design/sync-spec.md`, line 6121
 
@@ -3937,7 +3937,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** sync_capabilities: prefix is shareable in settings_registry.dart and spec 6.15 puts the device ID in the key.
 
-**Outcome:** Put to the maintainer: whether the privacy rule may name one exception, for the capability record whose name holds a device ID. The text is unchanged.
+**Outcome:** Put to the maintainer: whether the privacy rule may name one exception, for the capability record whose name holds a device ID. The text is unchanged. Answered on 22 December 2026: question 9 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S25-3: `docs/design/sync.md`, line 618
 
@@ -4009,7 +4009,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** gh: v1.0.0 published 2026-12-22T04:07Z, not a prerelease; git tag --contains 8e7cc8893 gives v0.5.0-beta first. No record of a C6 judgment found in docs or .github/tracking.
 
-**Outcome:** Put to the maintainer: whether Device Sync's beta and ship-gate checkpoints count as passed, now that it has shipped as experimental in 1.0.0. The text is unchanged.
+**Outcome:** Put to the maintainer: whether Device Sync's beta and ship-gate checkpoints count as passed, now that it has shipped as experimental in 1.0.0. The text is unchanged. Answered on 22 December 2026: question 5 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S25-9: `docs/design/sync.md`, line 1809
 
@@ -4093,7 +4093,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Core and app sync code has no revive; _missingDanceReference skips the dance with unresolvedReference, and a test pins it. Read, not run.
 
-**Outcome:** Put to the maintainer: whether an arriving dance that uses a deleted tag or author should bring it back, as the design says, or be left out and reported, as the app does. The text is unchanged.
+**Outcome:** Put to the maintainer: whether an arriving dance that uses a deleted tag or author should bring it back, as the design says, or be left out and reported, as the app does. The text is unchanged. Answered on 22 December 2026: question 6 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S26-2: `docs/design/sync.md`, line 3976
 
@@ -4165,7 +4165,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** sync_now_action.dart shows a text-only snackbar; only the Settings section scrolls to the switch.
 
-**Outcome:** Put to the maintainer: whether the toolbar message about a metered connection should link to the setting. The text is unchanged.
+**Outcome:** Put to the maintainer: whether the toolbar message about a metered connection should link to the setting. The text is unchanged. Answered on 22 December 2026: question 13 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S26-8: `docs/design/sync.md`, line 3600
 
@@ -4321,7 +4321,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** Only quota_exhaustion, capacity_exhaustion and sweep_failure alerts exist.
 
-**Outcome:** Put to the maintainer: whether the server should send an alert when it refuses many uploads. The fact that it is open is now stated; whether to build it is a question.
+**Outcome:** Put to the maintainer: whether the server should send an alert when it refuses many uploads. The fact that it is open is now stated; whether to build it is a question. Answered on 22 December 2026: question 14 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S27-3: `docs/design/sync.md`, line 4673
 
@@ -4849,7 +4849,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** venues.time is shareable in the field registry and is in the sync allow-list and wire mapping. I found no recorded ruling on listing it.
 
-**Outcome:** Put to the maintainer: whether the guide's list of what syncs should include a venue's Time. The text is unchanged.
+**Outcome:** Put to the maintainer: whether the guide's list of what syncs should include a venue's Time. The text is unchanged. Answered on 22 December 2026: question 18 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S33-4: `docs/user/device-sync.md`, line 469
 
@@ -4861,7 +4861,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** The dialog is raised only from device_sync_section.dart; sync-spec requires an explanation but not where. The status line and Sync now message are separate.
 
-**Outcome:** Put to the maintainer: where the app or the guide should say that an online store has gone. The text is unchanged.
+**Outcome:** Put to the maintainer: where the app or the guide should say that an online store has gone. The text is unchanged. Answered on 22 December 2026: question 31 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S33-5: `docs/user/backup-portability.md`, line 165
 
@@ -4885,7 +4885,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** program_text.dart and program_pdf.dart both print program.notes; programs.md counts Notes among event details.
 
-**Outcome:** Put to the maintainer: whether the sharing guide should say outright that a program's Notes print on every shared set list. The text is unchanged.
+**Outcome:** Put to the maintainer: whether the sharing guide should say outright that a program's Notes print on every shared set list. The text is unchanged. Answered on 22 December 2026: question 19 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S34-1: `docs/user/faq.md`, line 136
 
@@ -4909,7 +4909,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** GitHub API: v1.0.0 is published and #2356, #1423, #491 carry the label; labels.yml has the same wording.
 
-**Outcome:** Put to the maintainer: what should happen to the `stable` issue label. The text is unchanged.
+**Outcome:** Put to the maintainer: what should happen to the `stable` issue label. The text is unchanged. Answered on 22 December 2026: question 33 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S34-3: `docs/beta/triage-rubric.md`, line 114
 
@@ -4933,7 +4933,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** PR #3203 body: maintainer "no, we're out of beta now"; leaving the guide unchanged was the session's call.
 
-**Outcome:** Put to the maintainer: whether a beta program continues for each new version. The text is unchanged.
+**Outcome:** Put to the maintainer: whether a beta program continues for each new version. The text is unchanged. Answered on 22 December 2026: question 32 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S34-5: `docs/product/beta-recruitment.md`, line 27
 
@@ -4945,7 +4945,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** google-play.md 5b: 12 testers recruited, 14 days complete 2026-12-22 if the count held.
 
-**Outcome:** Put to the maintainer: whether recruiting should still put Android testers first. The text is unchanged.
+**Outcome:** Put to the maintainer: whether recruiting should still put Android testers first. The text is unchanged. Answered on 22 December 2026: question 34 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S34-6: `docs/user/images/README.md`, line 21
 
@@ -5233,7 +5233,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** grep of docs for WCAG2ICT and tagged PDF, and an issue search: no record of either.
 
-**Outcome:** Put to the maintainer: whether two overdue accessibility to-dos are still wanted. The text is unchanged.
+**Outcome:** Put to the maintainer: whether two overdue accessibility to-dos are still wanted. The text is unchanged. Answered on 22 December 2026: question 30 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S35-16: `docs/research/accessibility-baseline.md`, line 136
 
@@ -5245,7 +5245,7 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** ROADMAP 7.3 is ticked; release-checklist.md still lists NVDA, Narrator and Orca as advisory. No ruling found.
 
-**Outcome:** Put to the maintainer: whether Windows and Linux screen-reader checks become required for a release. The text is unchanged.
+**Outcome:** Put to the maintainer: whether Windows and Linux screen-reader checks become required for a release. The text is unchanged. Answered on 22 December 2026: question 29 in [maintainer-decisions.md](maintainer-decisions.md).
 
 ## S35-17: `docs/research/accessibility-baseline.md`, line 32
 
@@ -5257,4 +5257,4 @@ Claims the readers could not settle from the repository or its public history. T
 
 **Checked again by:** app_en.arb has no typeface, weight or line-spacing control; no ruling or issue found.
 
-**Outcome:** Put to the maintainer: whether changing the font, its weight and the line spacing in Perform is still a requirement. The requirement stays, now marked not built as of 1.0.0. Whether to keep it is still the question.
+**Outcome:** Put to the maintainer: whether changing the font, its weight and the line spacing in Perform is still a requirement. The requirement stays, now marked not built as of 1.0.0. Whether to keep it is still the question. Answered on 22 December 2026: question 28 in [maintainer-decisions.md](maintainer-decisions.md).

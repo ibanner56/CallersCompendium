@@ -192,12 +192,18 @@ turned on, and its meter, key and tempo (with the beats an English dance is
 counted in, where they differ from its meter) if you have meter, key, tempo and
 Barnes turned on
 (see [Choose which dance fields appear](#choose-which-dance-fields-appear)
-below). When you choose **Share set
+below).
+
+The program's own **Notes** print at the end of every set list, text and PDF,
+whichever choice you make below. Nothing leaves them out, so don't keep anything
+private there if you share your set lists.
+
+When you choose **Share set
 list (text)**, **Copy set list**, or **Export / print PDF**, the app asks
 **Include figures?** with two choices:
 
-- **Set list only** — titles, event details, slot notes, the author, and the
-  meter, key and tempo, with the beats an English dance is counted in (the
+- **Set list only** — titles, event details, the program's notes, slot notes, the
+  author, and the meter, key and tempo, with the beats an English dance is counted in (the
   default). None of your other selected dance fields appear
   here — formation, level, mixer, status, phrase, calling notes, walkthrough,
   tunes, hook, sources, the composed and interpreted years, the interpreters

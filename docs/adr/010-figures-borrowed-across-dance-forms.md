@@ -806,8 +806,10 @@ one pull request per step, in this order. Each step updates this section.
    writes none it does not change (I2); the write schedules the pass that
    uploads it. And `ensureMigrated` runs the same method over the
    collection when the fingerprint of the shipped twin tables
-   (`twinTablesFingerprint`, a SHA-256 of a canonical rendering of every
-   table's entries and mappings) differs from the one stored at
+   (`twinTablesFingerprint`, a SHA-256 of a canonical rendering of the
+   tables' entries and mappings; it leaves out `FigureTwin.facesDancer` and
+   `seeded`, which the maintainer decided on 22 December 2026 to add the next
+   time those tables change) differs from the one stored at
    `__borrowed_twin_upgrade_fingerprint__`, absent included, and stores it
    once the pass has examined every candidate. The method writes each
    dance in its own nested transaction, so a dance whose write fails is

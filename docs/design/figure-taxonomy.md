@@ -7,18 +7,17 @@ community usage (aligned with The Caller's Box, e.g. "shoulder round" not
 
 <!-- section-index -->
 > **Section index.** This document is long — read the section you
-> need rather than the whole file. Line counts indicate size, not position;
-> follow the anchor. Keep this index current when you add or retitle a
-> section.
+> need rather than the whole file. Follow the
+> anchor. Keep this index current when you add or retitle a section.
 
-- [Structure](#structure) — 129 lines
-- [Parameter types](#parameter-types) — 28 lines
-- [Move list v1 (~47)](#move-list-v1-47) — 41 lines
-- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24) — 703 lines
-- [Validation & rendering](#validation--rendering) — 89 lines
-- [Taxonomy version history](#taxonomy-version-history) — 3690 lines
-- [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps) — 71 lines
-- [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input) — 15 lines
+- [Structure](#structure)
+- [Parameter types](#parameter-types)
+- [Move list v1 (~47)](#move-list-v1-47)
+- [Implementation status (v0.1 engine, roadmap 2.4)](#implementation-status-v01-engine-roadmap-24)
+- [Validation & rendering](#validation--rendering)
+- [Taxonomy version history](#taxonomy-version-history)
+- [Dance links and taxonomy bumps](#dance-links-and-taxonomy-bumps)
+- [Open questions (to resolve during implementation, with user input)](#open-questions-to-resolve-during-implementation-with-user-input)
 <!-- /section-index -->
 
 ## Structure
@@ -925,7 +924,8 @@ figure as the progression. This is non-serialized taxonomy metadata, so no
 ## Validation & rendering
 
 - Each move may define `validBeats(params)` → ok / warning (never hard error).
-  Implemented as `MoveDef.goodBeats` → `atypical_beats` warning.
+  Implemented as `MoveDef.goodBeats` → `atypical_beats` warning. The app does
+  not show this warning, by the maintainer's decision of 2026-12-22.
 - `renderTemplate` produces **canonical text**; dialect substitution then
   produces display text; both are pure functions in the core package →
   golden-tested. Screen readers get an expanded verbose rendering
@@ -4769,12 +4769,12 @@ are the proposing session's, not the maintainer's.
   that writes v3.
 - **Reconsider** when real ECD dances are reported as too long for a code
   (`DanceCodeTooLong` from `planDanceCode` in
-  [`dance_code.dart`](../../app/lib/src/export/dance_code.dart)), or once the
-  ECD taxonomy changes open on 2026-12-12 (#2850, #2861, #2862, #2864, #2873,
-  #2875) have landed. One idea for a v3 then, not measured: a dictionary per
-  dance form, so that no form's vocabulary crowds out another's. *(Added
-  2026-12-22: all six have landed and shipped in 1.0.0. No new measurement is
-  recorded, and links are still version 2.)*
+  [`dance_code.dart`](../../app/lib/src/export/dance_code.dart)). One idea for a
+  v3 then, not measured: a dictionary per dance form, so that no form's
+  vocabulary crowds out another's. *(Amended 2026-12-22: a second trigger, six
+  ECD taxonomy changes landing, was met when 1.0.0 shipped them. The maintainer
+  dropped it without a new measurement. A new format would stop older versions of
+  the app from opening new links.)*
 
 ### Dance link versions
 

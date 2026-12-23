@@ -26,30 +26,29 @@ This is the operator runbook for cutting a desktop release. It documents the
 
 <!-- section-index -->
 > **Section index.** This document is ~136 KB — read the section you
-> need rather than the whole file. Line counts indicate size, not position;
-> follow the anchor. Keep this index current when you add or retitle a
-> section.
+> need rather than the whole file. Follow the
+> anchor. Keep this index current when you add or retitle a section.
 
-- [What the pipeline produces](#what-the-pipeline-produces) — 57 lines
-- [Safety model](#safety-model) — 25 lines
-- [Cutting a release](#cutting-a-release) — 382 lines
-- [Release lines](#release-lines) — 255 lines
-- [Release cadence](#release-cadence) — 33 lines
-- [Deploying the Athenaeum server](#deploying-the-athenaeum-server) — 67 lines
-- [CHANGELOG-driven release notes](#changelog-driven-release-notes) — 50 lines
-- [Software Bill of Materials (SBOM)](#software-bill-of-materials-sbom) — 93 lines
-- [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages) — 187 lines
-- [Signing the update manifest (Ed25519, issue #431)](#signing-the-update-manifest-ed25519-issue-431) — 141 lines
-- [Signing the published-collection catalog (Ed25519, issue #2161)](#signing-the-published-collection-catalog-ed25519-issue-2161) — 85 lines
-- [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages) — 81 lines
-- [Dry run (no release created)](#dry-run-no-release-created) — 48 lines
-- [Windows (Azure Trusted Signing)](#windows-azure-trusted-signing) — 71 lines
-- [macOS (Developer ID signed + notarized)](#macos-developer-id-signed--notarized) — 85 lines
-- [Android (signed APK)](#android-signed-apk) — 281 lines
-- [iOS (TestFlight via App Store Connect API)](#ios-testflight-via-app-store-connect-api) — 136 lines
-- [Packaging tooling notes](#packaging-tooling-notes) — 109 lines
-- [Pinned native dependencies](#pinned-native-dependencies) — 83 lines
-- [Transient download failures in CI and release builds](#transient-download-failures-in-ci-and-release-builds) — 45 lines
+- [What the pipeline produces](#what-the-pipeline-produces)
+- [Safety model](#safety-model)
+- [Cutting a release](#cutting-a-release)
+- [Release lines](#release-lines)
+- [Release cadence](#release-cadence)
+- [Deploying the Athenaeum server](#deploying-the-athenaeum-server)
+- [CHANGELOG-driven release notes](#changelog-driven-release-notes)
+- [Software Bill of Materials (SBOM)](#software-bill-of-materials-sbom)
+- [Publishing the update manifest (GitHub Pages)](#publishing-the-update-manifest-github-pages)
+- [Signing the update manifest (Ed25519, issue #431)](#signing-the-update-manifest-ed25519-issue-431)
+- [Signing the published-collection catalog (Ed25519, issue #2161)](#signing-the-published-collection-catalog-ed25519-issue-2161)
+- [Landing page and user guides (GitHub Pages)](#landing-page-and-user-guides-github-pages)
+- [Dry run (no release created)](#dry-run-no-release-created)
+- [Windows (Azure Trusted Signing)](#windows-azure-trusted-signing)
+- [macOS (Developer ID signed + notarized)](#macos-developer-id-signed--notarized)
+- [Android (signed APK)](#android-signed-apk)
+- [iOS (TestFlight via App Store Connect API)](#ios-testflight-via-app-store-connect-api)
+- [Packaging tooling notes](#packaging-tooling-notes)
+- [Pinned native dependencies](#pinned-native-dependencies)
+- [Transient download failures in CI and release builds](#transient-download-failures-in-ci-and-release-builds)
 <!-- /section-index -->
 
 ## What the pipeline produces

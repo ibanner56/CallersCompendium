@@ -43,7 +43,7 @@ Three things are worth knowing before you start:
 - Authors' names, notes and websites; tags; published sources; custom fields;
   and difficulty levels.
 - Part of each [venue](./glossary.md#venue): its name, event name, website,
-  schedule, sponsor, price and notes.
+  time, schedule, sponsor, price and notes.
 - Your own figures and terms, and your notes on built-in figures
   ([Glossary & Custom Figures](./custom-figures.md)).
 - Your saved searches, event rules and program templates.
@@ -452,7 +452,8 @@ holds from the server, for every device at once. This can't be undone.
 Your library stays on this device and on each of your other devices, but
 anything that had only ever reached another device through syncing won't arrive
 here. This device disconnects and forgets its phrase. Your other devices find the
-store gone at their next sync and offer to set up a new phrase.
+store gone at their next sync, and offer to set up a new phrase when you open
+**Settings ▸ Device Sync** on them.
 
 Use this when you want to stop using a phrase, for example because someone you
 didn't mean to have it does. Deleting the store is the only thing that removes
@@ -466,9 +467,14 @@ Choose **Disconnect this device** to finish.
 
 ## When the store is no longer there
 
-If the store this device syncs with has gone, the app tells you **This store is
-no longer there**. It may have gone unused for 30 days, or it may have been
-deleted; the app can't tell which. You have three choices:
+If the store this device syncs with has gone, syncing stops. The app asks what to
+do only in **Settings ▸ Device Sync**, with the message **This store is no longer
+there**. Anywhere else, automatic syncing stops without a message, and the **Sync
+now** button on a toolbar says only that the store may have expired or been
+removed. If changes have stopped arriving, open **Settings ▸ Device Sync**.
+
+The store may have gone unused for 30 days, or it may have been deleted; the app
+can't tell which. You have three choices:
 
 - **Set up with a new phrase** disconnects this device and opens **Connect**,
   where you create a new store or connect to one you set up on another device. Do

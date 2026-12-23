@@ -160,8 +160,8 @@ rather than centred on every platform.
 
 Perform mode uses its own scale: Atkinson w400, a 24 px body and 28 px section
 headers, multiplied by the caller's size (**no upper bound**) or fitted to the
-card by auto-size. Font, weight and line spacing, which
-`accessibility-baseline.md` also asks to be adjustable, cannot be adjusted yet.
+card by auto-size. Bold follows the device setting. Font and line spacing are
+fixed, as `accessibility-baseline.md` allows.
 
 ### 1d. Spacing, density, shape, elevation
 
