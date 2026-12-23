@@ -1,0 +1,9 @@
+{
+  "id": "chain-along-refusal-wording",
+  "user_visible": false,
+  "rubric": {
+    "changed": [
+      "The refusal for a `chain` with `dir: along` no longer says the direction is four-facing-four only. Most Caller's Box chains marked \"(along the set)\" are in Sicilian circles and duple minors; the direction is still deferred."
+    ]
+  }
+}

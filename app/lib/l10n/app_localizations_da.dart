@@ -2991,7 +2991,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsDefaultsStartingFiguresSubtitle =>
-      'De figurer en ny dans starter med. Standard er otte stand still (8 slag hver), eller ingen mens fri tekstindtastning er slået til; ryd for en blank ny dans. Kan redigeres per dans.';
+      'De figurer en ny dans starter med. Standard er otte stand still (8 taktslag hver), eller ingen mens fri tekstindtastning er slået til; ryd for en blank ny dans. Kan redigeres per dans.';
 
   @override
   String get settingsDefaultsMoveDefaultsTitle => 'Bevægelsesstandarder';
@@ -3331,11 +3331,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsGeneralMatrixExactCollisionTitle =>
-      'Markér kun nøjagtigt overlappende slag';
+      'Markér kun nøjagtigt overlappende taktslag';
 
   @override
   String get settingsGeneralMatrixExactCollisionSubtitle =>
-      'I programmeringsmatrixen markeres en gentaget bevægelse mellem to danse i træk kun, når dens slag rent faktisk overlapper – ikke blot når den falder i samme navngivne frase (A1, A2, B1, B2…). Slå fra for at markere enhver gentagelse i samme frase, selv hvis slagene ikke overlapper.';
+      'I programmeringsmatrixen markeres en gentaget bevægelse mellem to danse i træk kun, når dens taktslag rent faktisk overlapper – ikke blot når den falder i samme navngivne frase (A1, A2, B1, B2…). Slå fra for at markere enhver gentagelse i samme frase, selv hvis taktslagene ikke overlapper.';
 
   @override
   String get settingsProgramAutoCommitTitle =>
@@ -3629,7 +3629,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Hvordan hver figurs længde skrives foran den i dansevisningen, figureditoren og Fremfør. Skærmlæsere, eksport og udskrifter angiver stadig længden i ord.';
 
   @override
-  String get settingsFigureCountFormatBeats => 'Slag: 8 slag';
+  String get settingsFigureCountFormatBeats => 'Taktslag: 8 taktslag';
 
   @override
   String get settingsFigureCountFormatNumber => 'Tal: 8';
@@ -4442,18 +4442,18 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String danceEditorTempoOutOfRange(int min, int max) {
-    return 'Angiv et tempo fra $min til $max slag pr. minut, eller lad feltet stå tomt';
+    return 'Angiv et tempo fra $min til $max taktslag pr. minut, eller lad feltet stå tomt';
   }
 
   @override
   String get danceEditorBeatsPerBarLabel => 'Talt i';
 
   @override
-  String get danceEditorBeatsPerBarSuffix => 'slag pr. takt';
+  String get danceEditorBeatsPerBarSuffix => 'taktslag pr. takt';
 
   @override
   String danceEditorBeatsPerBarOutOfRange(int min, int max) {
-    return 'Angiv et antal slag fra $min til $max, eller lad feltet stå tomt for at tælle efter taktarten';
+    return 'Angiv et antal taktslag fra $min til $max, eller lad feltet stå tomt for at tælle efter taktarten';
   }
 
   @override
@@ -5565,8 +5565,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       beats,
       locale: localeName,
-      other: '$beats slag',
-      one: '1 slag',
+      other: '$beats taktslag',
+      one: '1 taktslag',
     );
     return '$_temp0';
   }
@@ -5592,8 +5592,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       beats,
       locale: localeName,
-      other: '$beats slag',
-      one: '1 slag',
+      other: '$beats taktslag',
+      one: '1 taktslag',
     );
     return '$bars à $_temp0';
   }
@@ -5654,7 +5654,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String danceEditorHalfBarRefused(int beatsPerBar) {
-    return 'Kun hele takter med $beatsPerBar slag pr. takt';
+    return 'Kun hele takter med $beatsPerBar taktslag pr. takt';
   }
 
   @override
@@ -5662,10 +5662,10 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       beatsPerBar,
       locale: localeName,
-      other: '$beatsPerBar slag',
-      one: '1 slag',
+      other: '$beatsPerBar taktslag',
+      one: '1 taktslag',
     );
-    return 'Figurernes slagantal er ændret, så hver figur beholder sine takter, nu med $_temp0 pr. takt.';
+    return 'Figurernes antal taktslag er ændret, så hver figur beholder sine takter, nu med $_temp0 pr. takt.';
   }
 
   @override
@@ -5673,19 +5673,19 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       beatsPerBar,
       locale: localeName,
-      other: '$beatsPerBar slag',
-      one: '1 slag',
+      other: '$beatsPerBar taktslag',
+      one: '1 taktslag',
     );
-    return 'Slagantallet er ikke ændret: ikke alle figurer kunne beholde deres takter præcist, så de læses nu i takter med $_temp0. Tjek dem.';
+    return 'Antallet af taktslag er ikke ændret: ikke alle figurer kunne beholde deres takter præcist, så de læses nu i takter med $_temp0. Tjek dem.';
   }
 
   @override
   String get danceEditorPhraseFigureBarsKept =>
-      'Figurernes slagantal er ændret, så hver figur beholder sine takter.';
+      'Figurernes antal taktslag er ændret, så hver figur beholder sine takter.';
 
   @override
   String get danceEditorPhraseFigureBarsNotKept =>
-      'Slagantallet er ikke ændret: ikke alle figurer kunne beholde deres takter præcist, så de læses nu i hver frases takter. Tjek dem.';
+      'Antallet af taktslag er ikke ændret: ikke alle figurer kunne beholde deres takter præcist, så de læses nu i hver frases takter. Tjek dem.';
 
   @override
   String get danceEditorSequenceSpanLabel => 'Takter i alt';
@@ -5709,19 +5709,19 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get danceEditorSequenceSpanBeatsLabel => 'Slag i alt';
+  String get danceEditorSequenceSpanBeatsLabel => 'Taktslag i alt';
 
   @override
   String get danceEditorSequenceSpanBeatsEmptyHelp =>
-      'Lad feltet være tomt for at lægge trinnenes slag sammen, eller angiv slagene for hele sekvensen, som i „forward again and swing (8)“.';
+      'Lad feltet være tomt for at lægge trinnenes taktslag sammen, eller angiv taktslagene for hele sekvensen, som i „forward again and swing (8)“.';
 
   @override
   String get danceEditorSequenceSpanBeatsHelp =>
-      'Trinnene deler disse slag, og hvert trin kan lade sine egne slag være tomme.';
+      'Trinnene deler disse taktslag, og hvert trin kan lade sine egne taktslag være tomme.';
 
   @override
   String danceEditorSequenceSpanBeatsNoRoom(String steps, String span) {
-    return 'Trinnene med egne slag varer $steps af sekvensens $span, så der intet er tilbage til resten.';
+    return 'Trinnene med egne taktslag varer $steps af sekvensens $span, så der intet er tilbage til resten.';
   }
 
   @override
@@ -7261,7 +7261,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get programsMatrixLegendCollision => 'Samme frase som nabodans';
 
   @override
-  String get programsMatrixLegendCollisionBeats => 'Deler slag med nabodans';
+  String get programsMatrixLegendCollisionBeats =>
+      'Deler taktslag med nabodans';
 
   @override
   String get programsMatrixEmptyTitle => 'Ingen strukturerede figurer endnu';
@@ -7306,7 +7307,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String performBpmSemantic(int bpm) {
-    return '$bpm slag pr. minut';
+    return '$bpm taktslag pr. minut';
   }
 
   @override
@@ -7314,7 +7315,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Intet tempo angivet endnu. Tryk på målet for at angive et tempo.';
 
   @override
-  String get performRecordBeatHint => 'registrér et slag';
+  String get performRecordBeatHint => 'registrér et taktslag';
 
   @override
   String get performTapRefineHint =>
@@ -7992,7 +7993,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get exportMatrixLegendCollision => 'Samme frase som nabodans';
 
   @override
-  String get exportMatrixLegendCollisionBeats => 'Deler slag med nabodans';
+  String get exportMatrixLegendCollisionBeats => 'Deler taktslag med nabodans';
 
   @override
   String exportMatrixOmittedCaption(int count) {
@@ -9218,11 +9219,11 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importIssueBarsMeterUnstated =>
-      'Dansen tæller i takter, men angiver ingen taktart, så hver takt blev talt som 2 slag. Tjek dens tællinger.';
+      'Dansen tæller i takter, men angiver ingen taktart, så hver takt blev talt som 2 taktslag. Tjek dens tællinger.';
 
   @override
   String get importIssueBarsMeterMixed =>
-      'Dansen tæller i takter, men nævner taktarter med forskellig taktlængde, så hver takt blev talt som 2 slag. Tjek dens tællinger.';
+      'Dansen tæller i takter, men nævner taktarter med forskellig taktlængde, så hver takt blev talt som 2 taktslag. Tjek dens tællinger.';
 
   @override
   String get importIssueUnmappedType =>
@@ -9271,7 +9272,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importIssueBeatsUnreadable =>
-      'Et antal slag kunne ikke læses; brugte 0.';
+      'Et antal taktslag kunne ikke læses; brugte 0.';
 
   @override
   String get importIssueNoFiguresTable =>
@@ -9754,9 +9755,9 @@ class AppLocalizationsDa extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count af dem får en anden danseform og mister deres Barnes-henvisning, markering Starter improper, deres tempo eller deres slag pr. takt, som deres rækker viser.',
+          '$count af dem får en anden danseform og mister deres Barnes-henvisning, markering Starter improper, deres tempo eller deres taktslag pr. takt, som deres rækker viser.',
       one:
-          '1 af dem får en anden danseform og mister sin Barnes-henvisning, markering Starter improper, sit tempo eller sine slag pr. takt, som dens række viser.',
+          '1 af dem får en anden danseform og mister sin Barnes-henvisning, markering Starter improper, sit tempo eller sine taktslag pr. takt, som dens række viser.',
     );
     return '$_temp0';
   }
@@ -10112,14 +10113,14 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorPhrasesHelp =>
-      'Navngiv hver del af melodien A, B eller C, angiv dens takter og slagene i hver takt, og vælg om den spilles én eller to gange. En frase, der spilles to gange, får betegnelserne A1 og A2.';
+      'Navngiv hver del af melodien A, B eller C, angiv dens takter og taktslagene i hver takt, og vælg om den spilles én eller to gange. En frase, der spilles to gange, får betegnelserne A1 og A2.';
 
   @override
   String get danceEditorPhrasesAdd => 'Tilføj frase';
 
   @override
   String danceEditorPhrasesInvalid(int maxBars, int maxBeats) {
-    return 'Giv hver frase fra 1 til $maxBars takter og fra 1 til $maxBeats slag i takten. Indtil da beholder dansen sine sidste gyldige fraser, og Gem gemmer dem.';
+    return 'Giv hver frase fra 1 til $maxBars takter og fra 1 til $maxBeats taktslag i takten. Indtil da beholder dansen sine sidste gyldige fraser, og Gem gemmer dem.';
   }
 
   @override
@@ -10134,7 +10135,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String danceEditorPhraseBeatsPerBarLabel(String name) {
-    return 'Slag pr. takt i $name';
+    return 'Taktslag pr. takt i $name';
   }
 
   @override
@@ -10163,7 +10164,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceEditorPhraseRowsHelp =>
-      'Hver række er en serie ens fraser: hvor mange der er, takterne i hver og slagene i en takt. Frasestrukturen nedenfor ændres sammen med rækkerne.';
+      'Hver række er en serie ens fraser: hvor mange der er, takterne i hver og taktslagene i en takt. Frasestrukturen nedenfor ændres sammen med rækkerne.';
 
   @override
   String get danceEditorPhraseRowsPhrasesLabel => 'Fraser';
@@ -10172,7 +10173,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorPhraseRowsBarsLabel => 'Takter pr. frase';
 
   @override
-  String get danceEditorPhraseRowsBeatsLabel => 'Slag pr. takt';
+  String get danceEditorPhraseRowsBeatsLabel => 'Taktslag pr. takt';
 
   @override
   String danceEditorPhraseRowsRange(int max) {
@@ -10202,8 +10203,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       beats,
       locale: localeName,
-      other: '$beats slag',
-      one: '1 slag',
+      other: '$beats taktslag',
+      one: '1 taktslag',
     );
     return '$labels · $_temp0';
   }
@@ -10631,12 +10632,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String validationPhraseBeatMismatch(int actual, int expected) {
-    return 'Figurerne tæller i alt $actual slag; frasestrukturen forventer $expected.';
+    return 'Figurerne tæller i alt $actual taktslag; frasestrukturen forventer $expected.';
   }
 
   @override
   String validationSequenceExceedsPhrase(int position, int actual, int limit) {
-    return 'En sekvens i figur $position er $actual slag, længere end frasen, den starter i ($limit slag).';
+    return 'En sekvens i figur $position er $actual taktslag, længere end frasen, den starter i ($limit taktslag).';
   }
 
   @override
@@ -10645,7 +10646,7 @@ class AppLocalizationsDa extends AppLocalizations {
     int actual,
     int expected,
   ) {
-    return 'Trinnene i sekvensen i figur $position varer $actual slag; sekvensen varer $expected.';
+    return 'Trinnene i sekvensen i figur $position varer $actual taktslag; sekvensen varer $expected.';
   }
 
   @override
@@ -10682,7 +10683,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String validationSequenceSpanNoRoom(int position, int actual, int expected) {
-    return 'De tidsangivne trin i sekvensen i figur $position varer $actual slag, så der intet er tilbage af dens $expected til resten.';
+    return 'De tidsangivne trin i sekvensen i figur $position varer $actual taktslag, så der intet er tilbage af dens $expected til resten.';
   }
 
   @override
@@ -11453,20 +11454,20 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       beats,
       locale: localeName,
-      other: '$beats slag i alt',
-      one: '1 slag i alt',
+      other: '$beats taktslag i alt',
+      one: '1 taktslag i alt',
     );
     return '$_temp0';
   }
 
   @override
   String danceEditorSequenceOverPhrase(int beats, int limit) {
-    return 'Denne sekvens er $beats slag, længere end frasen, den starter i ($limit slag).';
+    return 'Denne sekvens er $beats taktslag, længere end frasen, den starter i ($limit taktslag).';
   }
 
   @override
   String danceEditorSequencePhraseFull(int limit) {
-    return 'Disse figurer fylder frasen, de starter i ($limit slag).';
+    return 'Disse figurer fylder frasen, de starter i ($limit taktslag).';
   }
 
   @override
@@ -11616,25 +11617,25 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: 'Total: $total slag',
-      one: 'Total: 1 slag',
+      other: 'Total: $total taktslag',
+      one: 'Total: 1 taktslag',
     );
     return '$_temp0';
   }
 
   @override
   String danceEditorBeatTotal(int total, int expected) {
-    return 'Total: $total / $expected slag';
+    return 'Total: $total / $expected taktslag';
   }
 
   @override
   String danceEditorOverByBeats(int beats) {
-    return 'Over med $beats slag';
+    return 'Over med $beats taktslag';
   }
 
   @override
   String danceEditorUnderByBeats(int beats) {
-    return 'Under med $beats slag';
+    return 'Under med $beats taktslag';
   }
 
   @override
@@ -13151,7 +13152,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get danceReimportFormChangeBeatsPerBarNotice =>
-      'Antallet af slag pr. takt, den tælles i, fjernes.';
+      'Antallet af taktslag pr. takt, den tælles i, fjernes.';
 
   @override
   String get publishedCollectionsTitle => 'Udgivne samlinger';
@@ -13425,7 +13426,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String glossaryCustomExpandsTo(int beats) {
-    return 'Udvides til ($beats slag)';
+    return 'Udvides til ($beats taktslag)';
   }
 
   @override
@@ -13731,7 +13732,7 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get userFigureEditorDefaultBeats => 'Standardslag';
+  String get userFigureEditorDefaultBeats => 'Standardtaktslag';
 
   @override
   String get userFigureEditorDefaultBeatsHelper =>
@@ -13761,7 +13762,8 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get userFigureEditorBadBeats => 'Standardslag skal være fra 0 til 64.';
+  String get userFigureEditorBadBeats =>
+      'Standardtaktslag skal være fra 0 til 64.';
 
   @override
   String userFigureEditorUnusedBody(String params) {
@@ -13866,7 +13868,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get compoundParamKindNumber => 'tal';
 
   @override
-  String get compoundParamKindBeats => 'slag';
+  String get compoundParamKindBeats => 'taktslag';
 
   @override
   String get compoundParamKindFlag => 'til/fra';
@@ -14373,7 +14375,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get callingCardHelpBlockFigures =>
-      'Figurerne, grupperet efter frase (A1, A2, B1, B2), med deres længde: slag, eller takter for en engelsk dans.';
+      'Figurerne, grupperet efter frase (A1, A2, B1, B2), med deres længde: taktslag, eller takter for en engelsk dans.';
 
   @override
   String get callingCardHelpBlockNotes => 'Dine callingnoter.';
@@ -14670,7 +14672,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get suggestionFactorMatrixVarietyHelp =>
-      'Foretræk danse med bevægelser, programmet ikke har brugt endnu. Undgå bevægelser på de samme slag som dansen før.';
+      'Foretræk danse med bevægelser, programmet ikke har brugt endnu. Undgå bevægelser på de samme taktslag som dansen før.';
 
   @override
   String get suggestionFactorFormationBalanceTitle => 'Balance i formationer';
@@ -14744,12 +14746,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String suggestionReasonBeatOverlapPrevious(String move) {
-    return 'Samme slag til $move som i dansen før';
+    return 'Samme taktslag til $move som i dansen før';
   }
 
   @override
   String suggestionReasonBeatOverlapNext(String move) {
-    return 'Samme slag til $move som i dansen efter';
+    return 'Samme taktslag til $move som i dansen efter';
   }
 
   @override
@@ -14843,12 +14845,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String suggestionReasonBeatOverlapAfterDance(String move, String dance) {
-    return 'Samme slag til $move som i $dance lige før';
+    return 'Samme taktslag til $move som i $dance lige før';
   }
 
   @override
   String suggestionReasonBeatOverlapBeforeDance(String move, String dance) {
-    return 'Samme slag til $move som i $dance lige efter';
+    return 'Samme taktslag til $move som i $dance lige efter';
   }
 
   @override
