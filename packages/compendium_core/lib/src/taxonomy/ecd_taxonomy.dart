@@ -21,8 +21,9 @@ import 'taxonomy.dart';
 /// couple (#2964), California twirl (#2965) and courtesy turn (#2966), a
 /// shoulder round that names its shoulder once (#2945), a forward and back
 /// on the right or left diagonal (#2968), and a slow circular hey with no
-/// count that reads "a slow circular hey".
-const int ecdTaxonomyVersion = 2;
+/// count that reads "a slow circular hey". Version 3 adds the end and middle
+/// dancers by role as selectors.
+const int ecdTaxonomyVersion = 3;
 
 /// `ecd_set.bothSides` (ECD taxonomy v2, #2850): whether a set goes to its
 /// `direction` and back to the other side (true, the default) or to that one
@@ -88,6 +89,13 @@ const List<String> ecdSelectors = [
   'bottom',
   'ends',
   'middles',
+  // ECD taxonomy v3: the end and middle dancers by role ("the end men", "the
+  // middle ladies"), beside the groups they are part of. Worded by the
+  // dialect, as the head and side dancers are.
+  'endRole1s',
+  'endRole2s',
+  'middleRole1s',
+  'middleRole2s',
   'leftFile',
   'rightFile',
   ...ParamVocab.singleDancers,

@@ -47,7 +47,7 @@ const Set<String> _v2 = {
 
 void main() {
   group('taxonomy', () {
-    test('is version 2', () => expect(ecdTaxonomyVersion, 2));
+    test('is version 3', () => expect(ecdTaxonomyVersion, 3));
 
     test('every movement with a destination takes the v2 values and their '
         'two params', () {

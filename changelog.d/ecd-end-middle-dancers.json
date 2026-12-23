@@ -1,0 +1,17 @@
+{
+  "id": "ecd-end-middle-dancers",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "In an English dance, a figure can name the end or middle dancers by role (\"end larks cross\", \"middle robins cross\", in your own role words). Typed and imported lines such as \"End men cross\" and \"Middle ladies cross\" are read as figures instead of kept as text. Version 1.0.0 keeps these figures but shows them as \"end role1s\" and \"middle role2s\"."
+    ],
+    "fixed": [
+      "In an English dance, a line such as \"Head ladies, side men and ladies cross\" is read as the side ladies at the end, not every lady."
+    ]
+  },
+  "core": {
+    "added": [
+      "ECD taxonomy v3: `ecdSelectors` gains `endRole1s`, `endRole2s`, `middleRole1s` and `middleRole2s`; the ECD line reader reads `end`/`middle` before a role word."
+    ]
+  }
+}

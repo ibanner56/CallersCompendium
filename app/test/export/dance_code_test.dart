@@ -474,11 +474,12 @@ void main() {
       expect(back[0].params, isNot(back[1].params));
     });
 
-    test('the ECD head couples and head dancers read back (ECD taxonomy '
-        'v2, #2864)', () {
-      // The dictionary is frozen. It holds these words as a square's `who`
-      // and a contra formation, not as an ECD `who` list; either way the
-      // figures read back exactly.
+    test('the ECD head couples, and the head, side, end and middle dancers '
+        'by role read back (ECD taxonomy v2, #2864, and v3)', () {
+      // The dictionary is frozen. It holds the head and side words as a
+      // square's `who` and a contra formation, not as an ECD `who` list, and
+      // the end and middle dancers not at all; either way the figures read
+      // back exactly.
       final figures = [
         Figure(
           move: 'ecd_forward_and_back',
@@ -494,6 +495,10 @@ void main() {
           'headRole2s',
           'sideRole1s',
           'sideRole2s',
+          'endRole1s',
+          'endRole2s',
+          'middleRole1s',
+          'middleRole2s',
         ])
           testFigure(
             move: 'ecd_cross',
