@@ -8,6 +8,7 @@ import copy
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -325,6 +326,23 @@ def test_unusable_results() -> None:
     refused(read(comment="ghs_" + "a" * 36), "credential")
 
 
+def outside_fences(text: str) -> str:
+    """[text] less its code blocks, given that every fence starts its line, is
+    backticks, carries at most a language and is closed. Fails if one does not."""
+    kept, fence = [], ""
+    for line in text.split("\n"):
+        if fence:
+            fence = "" if line == fence else fence
+            assert not fence or not re.fullmatch(rf"\s*{fence}`*\s*", line), text
+        elif opening := re.fullmatch(r"(`{3,})[\w+#.-]*", line):
+            fence = opening[1]
+        else:
+            assert not re.match(r"[\s>*+\-\d.)]*(~~~|```[^`]*$)", line), text
+            kept.append(line)
+    assert not fence, text
+    return "\n".join(kept)
+
+
 def test_the_posted_text_hides_nothing_and_pings_nobody() -> None:
     seen = triage.tame
     for live in ("<!-- a", "<details>", "</details>", "@bob", ".@bob", "&#64;bob", "&commat;bob", "\\phantom{x}", "[//]: # (x)"):
@@ -342,7 +360,7 @@ def test_the_posted_text_hides_nothing_and_pings_nobody() -> None:
             f"```\n\t````\n{live}\n```",
             f"A\n\n   ```\n```\n{live}",
         ):
-            assert live not in seen(text), (live, text)
+            assert live not in outside_fences(seen(text)), (live, text)
     assert seen("a\u202eb\U000e0041") == "ab"
     code = "```dart\n@override\nList<String> x; // <!-- y -->\n```"
     assert seen(code) == code, "a code block must still paste"
