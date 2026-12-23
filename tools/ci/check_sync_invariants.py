@@ -35,8 +35,9 @@ from check_settings_marker_reads import extract_sql_literals
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Every table with a `deleted_at` column, by SQL name and by Drift accessor.
-# `test_soft_delete_lists_match_the_schema` fails when a table in the schema is
-# missing here, or a name here is no longer such a table.
+# `test_soft_delete_lists_match_the_schema` compares both lists with Drift's
+# generated schema (`database.g.dart`) and fails on a table missing from either
+# or no longer in the schema. It says nothing about which joins are recognised.
 SOFT_SQL_TABLES = frozenset(
     {
         "dances",
@@ -141,9 +142,10 @@ CERTIFICATE_PATTERNS = (
     ),
     (
         # The `SecureSocket` form of the same hatch: a named argument of
-        # `connect`, `secure`, `startConnect` and `RawSecureSocket`'s own.
+        # `connect`, `secure`, `startConnect` and `RawSecureSocket`'s own. Any
+        # mention counts, so a wrapper that passes one on is caught too.
         "onBadCertificate",
-        re.compile(r"\bonBadCertificate\s*:", re.IGNORECASE),
+        re.compile(r"\bonBadCertificate\b", re.IGNORECASE),
     ),
     (
         "SecurityContext(withTrustedRoots: false)",

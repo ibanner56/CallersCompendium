@@ -27,7 +27,6 @@ from check_sync_invariants import (
     _write_violations,
     blank_comments,
     scan,
-    source_files,
 )
 
 
@@ -513,49 +512,48 @@ def test_sync_write_path_rejects_every_upsert_shape() -> None:
     )
 
 
-def _soft_delete_tables_in_schema() -> set[str]:
-    """The Dart class name of every Drift table with a `deletedAt` column.
+DATABASE_G = "packages/compendium_core/lib/src/storage/database.g.dart"
 
-    Read from the same source files the check scans, not from one named file,
-    so a table declared somewhere else counts too.
+
+def _soft_delete_tables_in_schema() -> tuple[set[str], set[str]]:
+    """The SQL names and Drift accessors of the tables with a `deleted_at`.
+
+    Read from Drift's generated schema rather than from `tables.dart`, which
+    can declare the column in several ways (a getter of either column type, a
+    `late final` field, another name with `.named('deleted_at')`, a mixin).
+    The generated table class spells them all the same.
     """
 
-    classes: set[str] = set()
-    for path in source_files(REPO_ROOT):
-        if path.name.endswith(".g.dart"):
+    source = (REPO_ROOT / DATABASE_G).read_text(encoding="utf-8")
+    accessors = dict(
+        re.findall(r"\blate final (\$\w+Table) (\w+)\s*=\s*\$\w+Table\(", source)
+    )
+    sql_names: set[str] = set()
+    drift_names: set[str] = set()
+    tables = list(
+        re.finditer(r"^class (\$\w+Table) extends \w+\s+with\s", source, re.MULTILINE)
+    )
+    # Every table the database declares was found, so none is left unread.
+    assert {match.group(1) for match in tables} == set(accessors)
+    for match in tables:
+        end = _balanced_block_end(source, source.index("{", match.end()))
+        assert end is not None, match.group(1)
+        body = source[match.start() : end]
+        if not re.search(r"'deleted_at'|\bdeletedAt\b", body):
             continue
-        source = blank_comments(path.read_text(encoding="utf-8"))
-        columns = [
-            match.start()
-            for match in re.finditer(r"\bDateTimeColumn\s+get\s+deletedAt\b", source)
-        ]
-        if not columns:
-            continue
-        bodies = []
-        for match in re.finditer(r"\bclass\s+(\w+)\s+extends\s+Table\b", source):
-            open_at = source.index("{", match.end())
-            end = _balanced_block_end(source, open_at)
-            assert end is not None, (path, match.group(1))
-            # Its SQL name is taken from the class name below.
-            assert "get tableName " not in source[open_at:end], match.group(1)
-            bodies.append((open_at, end, match.group(1)))
-        for column in columns:
-            owners = [name for start, end, name in bodies if start < column < end]
-            # A column declared outside a table class (in a mixin, say) would
-            # hide the tables that take it from this test.
-            assert len(owners) == 1, (path, column, owners)
-            classes.add(owners[0])
-    return classes
+        name = re.search(r"static const String \$name = '(\w+)';", body)
+        assert name is not None, match.group(1)
+        sql_names.add(name.group(1))
+        drift_names.add(accessors[match.group(1)])
+    return sql_names, drift_names
 
 
 def test_soft_delete_lists_match_the_schema() -> None:
-    classes = _soft_delete_tables_in_schema()
+    sql_names, drift_names = _soft_delete_tables_in_schema()
     # Tables that were there when this was written: the reader sees something.
-    assert {"Dances", "DifficultyLevels", "EventRules"} <= classes, classes
-    accessors = {name[0].lower() + name[1:] for name in classes}
-    sql_names = {re.sub(r"(?<!^)([A-Z])", r"_\1", name).lower() for name in classes}
-    assert SOFT_DRIFT_TABLES == accessors, SOFT_DRIFT_TABLES ^ accessors
+    assert {"dances", "difficulty_levels", "event_rules"} <= sql_names, sql_names
     assert SOFT_SQL_TABLES == sql_names, SOFT_SQL_TABLES ^ sql_names
+    assert SOFT_DRIFT_TABLES == drift_names, SOFT_DRIFT_TABLES ^ drift_names
 
 
 def test_joins_through_levels_and_event_rules_are_checked() -> None:
@@ -596,9 +594,10 @@ def test_certificate_scan_catches_each_concrete_escape_hatch() -> None:
       context.setTrustedCertificates('/tmp/root.pem');
       context.setTrustedCertificatesBytes(bytes);
       SecureSocket.connect(host, 443, onBadCertificate: (_) => true);
+      Client({this.onBadCertificate});
     """
     violations = _certificate_violations(source, "fixture.dart")
-    assert sorted(violation.line for violation in violations) == [2, 3, 4, 5, 6, 7]
+    assert sorted(violation.line for violation in violations) == [2, 3, 4, 5, 6, 7, 8]
     assert_no(
         _certificate_violations(
             "// client.badCertificateCallback = true;\n"
