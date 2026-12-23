@@ -1481,9 +1481,8 @@ release (see the [Release Checklist](release-checklist.md) §4), skim `site/` an
 refresh anything the release changed:
 
 - **Features** — the workflow steps, the Perform mode spotlight and the "More
-  in the box" cards, for any newly shipped capability. Drop an *Experimental*
-  chip once the feature it marks is no longer experimental, and the "planned"
-  sentence under Downloads once the Google Play listing is public (keep both in
+  in the box" cards, for any newly shipped capability. Drop the "planned"
+  sentence under Downloads once the Google Play listing is public (keep it in
   step with `README.md` and `docs/ROADMAP.md`).
 - **Screenshots** — replace captures for changed UI (see
   [`site/README.md`](../../site/README.md#updating-screenshots) for the capture
