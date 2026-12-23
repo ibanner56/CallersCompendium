@@ -641,6 +641,43 @@ void main() {
     }
   });
 
+  test('an overlay keeps what a peer left out of a container, and nothing it '
+      'left out of a one-value field', () {
+    expect(
+      overlaySyncBody(
+        SyncRecordKind.dance,
+        const {
+          'title': 'Mine',
+          'formation': {'shape': 'square', 'detail': 'my note'},
+          'provenance': {'source': 'cc', 'license': 'mine'},
+        },
+        const {
+          'formation': {'shape': 'circleMixer'},
+          'provenance': {'source': 'cb'},
+        },
+      ),
+      {
+        'title': 'Mine',
+        'formation': {'shape': 'circleMixer', 'detail': 'my note'},
+        'provenance': {'source': 'cb', 'license': 'mine'},
+      },
+    );
+    expect(
+      overlaySyncBody(
+        SyncRecordKind.setting,
+        const {
+          'value': {'square': 1, 'circleMixer': 2},
+        },
+        const {
+          'value': {'square': 1},
+        },
+      ),
+      {
+        'value': {'square': 1},
+      },
+    );
+  });
+
   test('does not treat dotted keys as nested wire paths', () {
     final validation = validateShareableRecordBody(SyncRecordKind.dance, {
       'formation.shape': 'private',
