@@ -463,7 +463,7 @@ These are the **implementer's calls** too.
   (§8.2). Picking a formation takes the words away with the Becket, and so does
   a change to a type that does not have the set's shape.
 - **A formation is shown as its shape, then what the shape leaves out**, as in
-  "Longways, 8 couples, 1s & 3s improper". A spreadsheet cell keeps the shape
+  "Longways, 8 couples, 1s and 3s improper". A spreadsheet cell keeps the shape
   as every version writes it, with the rest as words in the detail, so the file
   still imports; the import has no fields to put them in. Linked to the dance
   it came from, such a row leaves those words in the detail beside the fields;

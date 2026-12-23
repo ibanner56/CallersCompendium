@@ -27,6 +27,12 @@ const _sites = <String, List<(String, String)>>{
     ("const ValueKey('form-field')", 'false'),
     ("const ValueKey('formation-field')", 'false'),
   ],
+  'lib/src/screens/dance_editor/set_fields_tile.dart': [
+    ("const ValueKey('set-size-field')", 'false'),
+    ("const ValueKey('set-unit-field')", 'false'),
+    ("const ValueKey('minor-set-field')", 'false'),
+    ("const ValueKey('becket-field')", 'false'),
+  ],
   'lib/src/screens/dance_editor/named_phrases_editor.dart': [
     (r"ValueKey('named-phrase-$index-name')", 'false'),
   ],

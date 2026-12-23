@@ -455,7 +455,7 @@ same way (see **Phrase structure** below).
 
   **Formation** follows what you choose: a longways set of four is **Four-couple
   longways**, and one of eight is **Longways**. Wherever the app shows the
-  formation it adds what the name leaves out, as in *Longways, 8 couples, 1s &
+  formation it adds what the name leaves out, as in *Longways, 8 couples, 1s and
   3s improper*. Picking another **Formation** starts the panel over; Undo brings
   it back. The **Formation** filter doesn't look at these: it finds a
   longways set of eight couples under **Longways**, and a set of trios or single dancers under

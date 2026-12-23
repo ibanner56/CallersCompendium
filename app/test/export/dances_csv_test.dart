@@ -365,7 +365,7 @@ void main() {
       for (final (formation, detail) in [
         (
           set.toFormation(detail: 'a note'),
-          'a note; 8 couples; minor sets of 2; 1s & 3s improper',
+          'a note; 8 couples; minor sets of 2; 1s and 3s improper',
         ),
         (trios.toFormation(), 'Circle; trios'),
       ]) {

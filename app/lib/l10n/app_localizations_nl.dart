@@ -4507,8 +4507,13 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String commonFormationCouplesNumbered(int number) {
+    return '${number}s';
+  }
+
+  @override
   String commonFormationCouplesPair(String first, String last) {
-    return '$first & $last';
+    return '$first en $last';
   }
 
   @override

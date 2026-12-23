@@ -375,9 +375,11 @@ String becketLabel(AppLocalizations l10n, EcdBecket? becket) =>
       EcdBecket.unspecified => l10n.danceEditorBecketDirectionNotStated,
     };
 
-/// Couples by number as callers write them: "1s", "1s & 3s", "1s, 2s & 4s".
+/// Couples by number as callers write them: "1s", "1s and 3s", "1s, 2s and 4s".
 String _coupleList(AppLocalizations l10n, List<int> couples) {
-  final names = [for (final couple in couples) '${couple}s'];
+  final names = [
+    for (final couple in couples) l10n.commonFormationCouplesNumbered(couple),
+  ];
   if (names.length == 1) return names.single;
   return l10n.commonFormationCouplesPair(
     names.sublist(0, names.length - 1).join(l10n.commonListSeparator),

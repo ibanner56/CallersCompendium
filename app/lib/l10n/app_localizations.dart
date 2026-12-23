@@ -6865,7 +6865,7 @@ abstract class AppLocalizations {
   /// **'{shape}, improper'**
   String commonFormationImproperFlag(String shape);
 
-  /// Joins a formation and one more thing the set states, such as "Longways" and "8 couples", or "Longways, 8 couples" and "1s & 3s improper". {formation} is the label so far; {fact} is one of the other commonFormation phrases.
+  /// Joins a formation and one more thing the set states, such as "Longways" and "8 couples", or "Longways, 8 couples" and "1s and 3s improper". {formation} is the label so far; {fact} is one of the other commonFormation phrases.
   ///
   /// In en, this message translates to:
   /// **'{formation}, {fact}'**
@@ -6913,16 +6913,22 @@ abstract class AppLocalizations {
   /// **'minor sets of {count}'**
   String commonFormationMinorSets(int count);
 
-  /// Which couples of an English set start improper: "1s & 3s improper". {couples} is couple numbers as callers write them, such as "1s" or "1s & 3s".
+  /// Which couples of an English set start improper: "1s and 3s improper". {couples} is couple numbers as callers write them, such as "1s" or "1s and 3s".
   ///
   /// In en, this message translates to:
   /// **'{couples} improper'**
   String commonFormationCouplesImproper(String couples);
 
-  /// Joins the last couple number to those before it: "1s & 3s", "1s, 2s & 4s". {first} is one couple number, or several already joined with commas.
+  /// The couples in one place of an English set, by its number, as callers write them: "1s" are the first couples (said "the ones"), "3s" the third. A chip in the dance editor, and joined into lists such as "1s and 3s improper". Keep the English form where callers of your language use it.
   ///
   /// In en, this message translates to:
-  /// **'{first} & {last}'**
+  /// **'{number}s'**
+  String commonFormationCouplesNumbered(int number);
+
+  /// Joins the last couple number to those before it: "1s and 3s", "1s, 2s and 4s". {first} is one couple number, or several already joined with commas.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
   String commonFormationCouplesPair(String first, String last);
 
   /// The order the couples of an English set finish in, as their numbers from the top: "Four-couple longways, finishing 3142".

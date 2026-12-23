@@ -4266,6 +4266,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String commonFormationCouplesNumbered(int number) {
+    return '$number番';
+  }
+
+  @override
   String commonFormationCouplesPair(String first, String last) {
     return '$firstと$last';
   }

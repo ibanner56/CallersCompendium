@@ -4536,9 +4536,13 @@
   "@commonFormationCouplesImproper": {
     "x-sourceSha256": "295d0857e0e378a913f5447f86b42c095d2214d6a876e98b3edc161c9a7ca1ea"
   },
-  "commonFormationCouplesPair": "{first} & {last}",
+  "commonFormationCouplesNumbered": "{number}s",
+  "@commonFormationCouplesNumbered": {
+    "x-sourceSha256": "6fbf273c0b51875e48d55dba5c164d5ee5169542be36eee057ddc61621b4dc44"
+  },
+  "commonFormationCouplesPair": "{first} en {last}",
   "@commonFormationCouplesPair": {
-    "x-sourceSha256": "d91ba64208d34d86f8504fadc719da84972f4bb51215932b0b4ebcd499c67b35"
+    "x-sourceSha256": "1c088992cac55ea3270cd7bc126cb74e387da532922decabf08a88f76e9b7646"
   },
   "commonFormationFinishing": "eindigt {order}",
   "@commonFormationFinishing": {

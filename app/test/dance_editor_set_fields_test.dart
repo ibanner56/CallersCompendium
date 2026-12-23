@@ -124,7 +124,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       tester.widget<Text>(_summary).data,
-      'Longways, 8 couples, minor sets of 2, 1s & 3s improper, '
+      'Longways, 8 couples, minor sets of 2, 1s and 3s improper, '
       'finishing 3142',
     );
     await _save(tester);
@@ -293,7 +293,7 @@ void main() {
             improperCouples: const [1, 2, 4],
           ),
         ),
-        'Four-couple longways, 1s, 2s & 4s improper',
+        'Four-couple longways, 1s, 2s and 4s improper',
       );
       // Unstated couples read as the plain flag.
       expect(

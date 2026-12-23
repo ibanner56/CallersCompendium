@@ -177,7 +177,7 @@ class SetFieldsTile extends StatelessWidget {
           for (final couple in _couples(fields))
             FilterChip(
               key: ValueKey('improper-couple-$couple'),
-              label: Text('${couple}s'),
+              label: Text(l10n.commonFormationCouplesNumbered(couple)),
               selected: fields.improperCouples.contains(couple),
               onSelected: (on) => controller.setSetFields(
                 fields.copyWith(

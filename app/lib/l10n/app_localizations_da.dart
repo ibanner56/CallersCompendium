@@ -4471,8 +4471,13 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String commonFormationCouplesNumbered(int number) {
+    return '${number}s';
+  }
+
+  @override
   String commonFormationCouplesPair(String first, String last) {
-    return '$first & $last';
+    return '$first og $last';
   }
 
   @override
