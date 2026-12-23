@@ -1,0 +1,9 @@
+{
+  "id": "danish-beat-taktslag",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Danish: a beat is now \"taktslag\" on the app's screens. The lengths of figures in dances you export, print or put on calling cards still say \"slag\", as does the CSV column \"Slag pr. takt\", so the app can still read them from your older Danish CSV files."
+    ]
+  }
+}

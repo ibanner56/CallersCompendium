@@ -1,6 +1,7 @@
 /// Integration: The Caller's Box → `compendium_core`'s adapter → this compiler.
 ///
-/// The committed corpus is deliberately **one dance**. What this test proves is
+/// The fixture file this test's seam check reads is deliberately **one
+/// dance**. What this test proves is
 /// that the seam between the two packages holds — a foreign payload becomes a
 /// [core.Dance], a [core.Dance] becomes a record, and a record compiles — and
 /// that is a property of the seam, not of the sample. Sample size is what

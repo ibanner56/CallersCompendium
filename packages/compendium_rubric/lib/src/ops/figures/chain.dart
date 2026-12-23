@@ -67,8 +67,9 @@ enum ChainDirection {
 /// they stand, and an end dancer nobody traded with whose cell is taken
 /// crosses to the cell left free (see [_courtesyTurnedInPlace]).
 ///
-/// `along` is deferred — the taxonomy believes it occurs only in
-/// four-facing-four dances, which are out of scope.
+/// `along` is deferred: no ruling records how a chain along the set is
+/// danced. It is not only four-facing-four choreography (`docs/taxonomy.md`,
+/// the `chain` entry, has the count).
 final class Chain extends Operation {
   const Chain({
     required this.who,
@@ -104,7 +105,7 @@ final class Chain extends Operation {
     if (dir == ChainDirection.along) {
       return const OpError(
         ErrorKind.unsupportedParam,
-        'chain dir:along is deferred (four-facing-four only)',
+        'chain dir:along is deferred',
       );
     }
     if (who != WhoSet.role1s && who != WhoSet.role2s) {

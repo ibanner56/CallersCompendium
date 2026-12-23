@@ -2968,7 +2968,7 @@
   "@settingsDefaultsStartingFiguresTitle": {
     "x-sourceSha256": "1bffd9755117239ce75f839aff4265a5f9298efeea26aaa9f1986fbfc25de14f"
   },
-  "settingsDefaultsStartingFiguresSubtitle": "De figurer en ny dans starter med. Standard er otte stand still (8 slag hver), eller ingen mens fri tekstindtastning er slået til; ryd for en blank ny dans. Kan redigeres per dans.",
+  "settingsDefaultsStartingFiguresSubtitle": "De figurer en ny dans starter med. Standard er otte stand still (8 taktslag hver), eller ingen mens fri tekstindtastning er slået til; ryd for en blank ny dans. Kan redigeres per dans.",
   "@settingsDefaultsStartingFiguresSubtitle": {
     "x-sourceSha256": "6c977376ba7d8485e571afbd397afd4c1e8ccd4fb37864e54cddb2f4176e0b2c"
   },
@@ -3312,11 +3312,11 @@
   "@settingsSharingSubtitle": {
     "x-sourceSha256": "731f4b6179b1a43a8ea6fbc975a4bf67cdb88370e26c7c5179c7fdd48df5856c"
   },
-  "settingsGeneralMatrixExactCollisionTitle": "Markér kun nøjagtigt overlappende slag",
+  "settingsGeneralMatrixExactCollisionTitle": "Markér kun nøjagtigt overlappende taktslag",
   "@settingsGeneralMatrixExactCollisionTitle": {
     "x-sourceSha256": "6877e4a9153aed977728160cf1cccaf58f10d5b1500280fb8c9c0343213f1a2e"
   },
-  "settingsGeneralMatrixExactCollisionSubtitle": "I programmeringsmatrixen markeres en gentaget bevægelse mellem to danse i træk kun, når dens slag rent faktisk overlapper – ikke blot når den falder i samme navngivne frase (A1, A2, B1, B2…). Slå fra for at markere enhver gentagelse i samme frase, selv hvis slagene ikke overlapper.",
+  "settingsGeneralMatrixExactCollisionSubtitle": "I programmeringsmatrixen markeres en gentaget bevægelse mellem to danse i træk kun, når dens taktslag rent faktisk overlapper – ikke blot når den falder i samme navngivne frase (A1, A2, B1, B2…). Slå fra for at markere enhver gentagelse i samme frase, selv hvis taktslagene ikke overlapper.",
   "@settingsGeneralMatrixExactCollisionSubtitle": {
     "x-sourceSha256": "ed4a553eae16a0d67ad5b3b9758bc3297aaae691115adcc5dd2a0d8ad4fa5b4e"
   },
@@ -3632,7 +3632,7 @@
   "@settingsFigureCountFormatDescription": {
     "x-sourceSha256": "fe39ea4edc981755bc18e558a13cfe88380e3778a053b7d9f7c47ea7fe1ee8a2"
   },
-  "settingsFigureCountFormatBeats": "Slag: 8 slag",
+  "settingsFigureCountFormatBeats": "Taktslag: 8 taktslag",
   "@settingsFigureCountFormatBeats": {
     "x-sourceSha256": "412380ce604c768b4d1695e08f3883c977a8a0180cb1cd63a42837442060cc91"
   },
@@ -4536,7 +4536,7 @@
   "@danceEditorTempoSuffix": {
     "x-sourceSha256": "33ea6fb83a9644a111b7028e5e76e30f8822b1ef715455ec822fe22d48907d37"
   },
-  "danceEditorTempoOutOfRange": "Angiv et tempo fra {min} til {max} slag pr. minut, eller lad feltet stå tomt",
+  "danceEditorTempoOutOfRange": "Angiv et tempo fra {min} til {max} taktslag pr. minut, eller lad feltet stå tomt",
   "@danceEditorTempoOutOfRange": {
     "x-sourceSha256": "6dc75380de9b39ab6a32424223667bb450c7106374326067928546b017205f5f"
   },
@@ -4544,11 +4544,11 @@
   "@danceEditorBeatsPerBarLabel": {
     "x-sourceSha256": "023a638b818a2a4613f1664825f9381559eed2dbf5bcb895f0d0b2f89a25ac22"
   },
-  "danceEditorBeatsPerBarSuffix": "slag pr. takt",
+  "danceEditorBeatsPerBarSuffix": "taktslag pr. takt",
   "@danceEditorBeatsPerBarSuffix": {
     "x-sourceSha256": "30c01d52d62c0ba850f4264be7003aaf3ccfc57b598579d553f2fa845d0d3423"
   },
-  "danceEditorBeatsPerBarOutOfRange": "Angiv et antal slag fra {min} til {max}, eller lad feltet stå tomt for at tælle efter taktarten",
+  "danceEditorBeatsPerBarOutOfRange": "Angiv et antal taktslag fra {min} til {max}, eller lad feltet stå tomt for at tælle efter taktarten",
   "@danceEditorBeatsPerBarOutOfRange": {
     "x-sourceSha256": "8690f6f6fc899b59d164da1c467eca9a2c5bcd2677dc348fa264de9b884dc2f7"
   },
@@ -5576,7 +5576,7 @@
   "@danceFiguresEmpty": {
     "x-sourceSha256": "8f22773e556767be04a5cee8f2df5fe2bafb16d8c8b903018a8a7e8688652b09"
   },
-  "danceFigureBeats": "{beats, plural, =1{1 slag} other{{beats} slag}}",
+  "danceFigureBeats": "{beats, plural, =1{1 taktslag} other{{beats} taktslag}}",
   "@danceFigureBeats": {
     "x-sourceSha256": "b1c2cd5ecb9cd06da41bcdc00cc188ef57533504a89a622f5a0146c65ac22144"
   },
@@ -5588,7 +5588,7 @@
   "@exportPhrasesOfBars": {
     "x-sourceSha256": "a5fc6e852e22719b520ff09870833a509a26c2932c166d5be070e716834eab63"
   },
-  "exportBarsOfBeats": "{bars} à {beats, plural, =1{1 slag} other{{beats} slag}}",
+  "exportBarsOfBeats": "{bars} à {beats, plural, =1{1 taktslag} other{{beats} taktslag}}",
   "@exportBarsOfBeats": {
     "x-sourceSha256": "0a1d6b88d1e154c4f42490efb109a2798d5425b29e8e011eba70b73f73158ca0"
   },
@@ -5636,23 +5636,23 @@
   "@danceEditorBarsSpanRangeError": {
     "x-sourceSha256": "b1113edfbb721f2eb58504de35ed93a267c45d02a223dd6b55595a96e7271be8"
   },
-  "danceEditorHalfBarRefused": "Kun hele takter med {beatsPerBar} slag pr. takt",
+  "danceEditorHalfBarRefused": "Kun hele takter med {beatsPerBar} taktslag pr. takt",
   "@danceEditorHalfBarRefused": {
     "x-sourceSha256": "93140ef37e7658ae19604224df5f4f69822740dcf1121a0648c365663385774b"
   },
-  "danceEditorMeterFigureBarsKept": "Figurernes slagantal er ændret, så hver figur beholder sine takter, nu med {beatsPerBar, plural, =1{1 slag} other{{beatsPerBar} slag}} pr. takt.",
+  "danceEditorMeterFigureBarsKept": "Figurernes antal taktslag er ændret, så hver figur beholder sine takter, nu med {beatsPerBar, plural, =1{1 taktslag} other{{beatsPerBar} taktslag}} pr. takt.",
   "@danceEditorMeterFigureBarsKept": {
     "x-sourceSha256": "6dd8845f7d30905e881b3012a37ed97ac11868106a6f9124446e6278d1a54689"
   },
-  "danceEditorMeterFigureBarsNotKept": "Slagantallet er ikke ændret: ikke alle figurer kunne beholde deres takter præcist, så de læses nu i takter med {beatsPerBar, plural, =1{1 slag} other{{beatsPerBar} slag}}. Tjek dem.",
+  "danceEditorMeterFigureBarsNotKept": "Antallet af taktslag er ikke ændret: ikke alle figurer kunne beholde deres takter præcist, så de læses nu i takter med {beatsPerBar, plural, =1{1 taktslag} other{{beatsPerBar} taktslag}}. Tjek dem.",
   "@danceEditorMeterFigureBarsNotKept": {
     "x-sourceSha256": "efc7fb0ae0879a42dc8ca78dac63969b6dad4a686b93bc5fffa490eb031faee1"
   },
-  "danceEditorPhraseFigureBarsKept": "Figurernes slagantal er ændret, så hver figur beholder sine takter.",
+  "danceEditorPhraseFigureBarsKept": "Figurernes antal taktslag er ændret, så hver figur beholder sine takter.",
   "@danceEditorPhraseFigureBarsKept": {
     "x-sourceSha256": "7f173c9d15cd6e5e6112ba33791f167b564691612300398388a80463e5e263d3"
   },
-  "danceEditorPhraseFigureBarsNotKept": "Slagantallet er ikke ændret: ikke alle figurer kunne beholde deres takter præcist, så de læses nu i hver frases takter. Tjek dem.",
+  "danceEditorPhraseFigureBarsNotKept": "Antallet af taktslag er ikke ændret: ikke alle figurer kunne beholde deres takter præcist, så de læses nu i hver frases takter. Tjek dem.",
   "@danceEditorPhraseFigureBarsNotKept": {
     "x-sourceSha256": "8bf80d3ed6a16a78210ec436b1a61fd53fda3656c39d43fab151e2d872142b58"
   },
@@ -5676,19 +5676,19 @@
   "@danceEditorSequenceSpanNoRoom": {
     "x-sourceSha256": "197cb3c426f6d770e42563bec39b40266f6eb1dbb4b22ea913e9c467d50088ce"
   },
-  "danceEditorSequenceSpanBeatsLabel": "Slag i alt",
+  "danceEditorSequenceSpanBeatsLabel": "Taktslag i alt",
   "@danceEditorSequenceSpanBeatsLabel": {
     "x-sourceSha256": "779524d88eda2aa98f7b96c1c72a09768a4841f0c5186f465441f5c205241406"
   },
-  "danceEditorSequenceSpanBeatsEmptyHelp": "Lad feltet være tomt for at lægge trinnenes slag sammen, eller angiv slagene for hele sekvensen, som i „forward again and swing (8)“.",
+  "danceEditorSequenceSpanBeatsEmptyHelp": "Lad feltet være tomt for at lægge trinnenes taktslag sammen, eller angiv taktslagene for hele sekvensen, som i „forward again and swing (8)“.",
   "@danceEditorSequenceSpanBeatsEmptyHelp": {
     "x-sourceSha256": "ac8a9f438a7c5f551494c95fe550846907047df4f942e4c6b2c761168e93022c"
   },
-  "danceEditorSequenceSpanBeatsHelp": "Trinnene deler disse slag, og hvert trin kan lade sine egne slag være tomme.",
+  "danceEditorSequenceSpanBeatsHelp": "Trinnene deler disse taktslag, og hvert trin kan lade sine egne taktslag være tomme.",
   "@danceEditorSequenceSpanBeatsHelp": {
     "x-sourceSha256": "d0558ee9cc430b76676cd6fe9ffb070bc908a0f2cdb81a609eac78561b14bcaf"
   },
-  "danceEditorSequenceSpanBeatsNoRoom": "Trinnene med egne slag varer {steps} af sekvensens {span}, så der intet er tilbage til resten.",
+  "danceEditorSequenceSpanBeatsNoRoom": "Trinnene med egne taktslag varer {steps} af sekvensens {span}, så der intet er tilbage til resten.",
   "@danceEditorSequenceSpanBeatsNoRoom": {
     "x-sourceSha256": "4b5d5fc7bbaec65ffc1a28a66d0b7acc7757d9e30f6bc758c51f9f8b32b929a2"
   },
@@ -7086,7 +7086,7 @@
   "@programsMatrixLegendCollision": {
     "x-sourceSha256": "936bb9f875e0fa8ffd95ab55900d21e20214b1c419e4146b2ea566633a4c78b6"
   },
-  "programsMatrixLegendCollisionBeats": "Deler slag med nabodans",
+  "programsMatrixLegendCollisionBeats": "Deler taktslag med nabodans",
   "@programsMatrixLegendCollisionBeats": {
     "x-sourceSha256": "0a365ce270024cc558afcc42e8145ea39eac9b4782a421d840c23c22c66eafb4"
   },
@@ -7138,7 +7138,7 @@
   "@performTapToSetTempo": {
     "x-sourceSha256": "3cbfa117ebf8ccad2fd0253aa35a0a5ddbd853d7ba2422aa316e555d11469b8d"
   },
-  "performBpmSemantic": "{bpm} slag pr. minut",
+  "performBpmSemantic": "{bpm} taktslag pr. minut",
   "@performBpmSemantic": {
     "x-sourceSha256": "77614a2a52ad6471ffeb8c3212f4696fd22e0c9593c883e4bb63091fdcfe04bf"
   },
@@ -7146,7 +7146,7 @@
   "@performNoTempoSemantic": {
     "x-sourceSha256": "5cf2246b24906f07684a381ffecc9ba23f2e0dbed5a33e169ac89a1a03f387c7"
   },
-  "performRecordBeatHint": "registrér et slag",
+  "performRecordBeatHint": "registrér et taktslag",
   "@performRecordBeatHint": {
     "x-sourceSha256": "994699d0a76d695f79d2990f81961d1bc1eb3e97b5c367a3d9dc665d016eb1cf"
   },
@@ -7806,7 +7806,7 @@
   "@exportMatrixLegendCollision": {
     "x-sourceSha256": "936bb9f875e0fa8ffd95ab55900d21e20214b1c419e4146b2ea566633a4c78b6"
   },
-  "exportMatrixLegendCollisionBeats": "Deler slag med nabodans",
+  "exportMatrixLegendCollisionBeats": "Deler taktslag med nabodans",
   "@exportMatrixLegendCollisionBeats": {
     "x-sourceSha256": "0a365ce270024cc558afcc42e8145ea39eac9b4782a421d840c23c22c66eafb4"
   },
@@ -8874,11 +8874,11 @@
   "@importIssueUnmappedProgression": {
     "x-sourceSha256": "bf5c9c7e01441d77b244f2143ddb4265dcef50ce141739fb57d062a139cdba86"
   },
-  "importIssueBarsMeterUnstated": "Dansen tæller i takter, men angiver ingen taktart, så hver takt blev talt som 2 slag. Tjek dens tællinger.",
+  "importIssueBarsMeterUnstated": "Dansen tæller i takter, men angiver ingen taktart, så hver takt blev talt som 2 taktslag. Tjek dens tællinger.",
   "@importIssueBarsMeterUnstated": {
     "x-sourceSha256": "c5a034e9d32006995c2a5565b567e500f8eaac762943f9fde54b3e9554d145d9"
   },
-  "importIssueBarsMeterMixed": "Dansen tæller i takter, men nævner taktarter med forskellig taktlængde, så hver takt blev talt som 2 slag. Tjek dens tællinger.",
+  "importIssueBarsMeterMixed": "Dansen tæller i takter, men nævner taktarter med forskellig taktlængde, så hver takt blev talt som 2 taktslag. Tjek dens tællinger.",
   "@importIssueBarsMeterMixed": {
     "x-sourceSha256": "044e9303e3fac0fe97aa2b5ab81f6987a2dd83bf7e777dae12c439d55751df6a"
   },
@@ -8926,7 +8926,7 @@
   "@importIssueFiguresUnreadable": {
     "x-sourceSha256": "54c870224bfc8a5a9a8b61defb7c1c87458db57287b8c0061bf1b2524bba2c2b"
   },
-  "importIssueBeatsUnreadable": "Et antal slag kunne ikke læses; brugte 0.",
+  "importIssueBeatsUnreadable": "Et antal taktslag kunne ikke læses; brugte 0.",
   "@importIssueBeatsUnreadable": {
     "x-sourceSha256": "e0de3c1018f463211f526a6983043b4981125d87afd95fd4d17e4d1cf4686994"
   },
@@ -9330,7 +9330,7 @@
   "@importReviewReimportTitleWarning": {
     "x-sourceSha256": "f1695458fa6aac28fb41eb780c35447bbbab515fceffe9ce59dd8866c14c0e4f"
   },
-  "importReviewReimportRemovesWarning": "{count, plural, =1{1 af dem får en anden danseform og mister sin Barnes-henvisning, markering Starter improper, sit tempo eller sine slag pr. takt, som dens række viser.} other{{count} af dem får en anden danseform og mister deres Barnes-henvisning, markering Starter improper, deres tempo eller deres slag pr. takt, som deres rækker viser.}}",
+  "importReviewReimportRemovesWarning": "{count, plural, =1{1 af dem får en anden danseform og mister sin Barnes-henvisning, markering Starter improper, sit tempo eller sine taktslag pr. takt, som dens række viser.} other{{count} af dem får en anden danseform og mister deres Barnes-henvisning, markering Starter improper, deres tempo eller deres taktslag pr. takt, som deres rækker viser.}}",
   "@importReviewReimportRemovesWarning": {
     "x-sourceSha256": "c3cd18a8dcecfa0db7fbcf02f82e2a71576625d189c855e2485cacb776269944"
   },
@@ -9590,7 +9590,7 @@
   "@danceEditorPhrasesTitle": {
     "x-sourceSha256": "076bcf6aae77baad87996fdcdd36b513bb44458288adb5cf5d1b4827c4d40fb9"
   },
-  "danceEditorPhrasesHelp": "Navngiv hver del af melodien A, B eller C, angiv dens takter og slagene i hver takt, og vælg om den spilles én eller to gange. En frase, der spilles to gange, får betegnelserne A1 og A2.",
+  "danceEditorPhrasesHelp": "Navngiv hver del af melodien A, B eller C, angiv dens takter og taktslagene i hver takt, og vælg om den spilles én eller to gange. En frase, der spilles to gange, får betegnelserne A1 og A2.",
   "@danceEditorPhrasesHelp": {
     "x-sourceSha256": "59b4c9c0ce8ed07afd9066db4a03b9a025a7b9b485c8e34bea1e40e3c1a0a012"
   },
@@ -9598,7 +9598,7 @@
   "@danceEditorPhrasesAdd": {
     "x-sourceSha256": "523c6e63a15b0cd78bb315d87053f141d1ae58f5ecb7c344ff3892e50a9d9833"
   },
-  "danceEditorPhrasesInvalid": "Giv hver frase fra 1 til {maxBars} takter og fra 1 til {maxBeats} slag i takten. Indtil da beholder dansen sine sidste gyldige fraser, og Gem gemmer dem.",
+  "danceEditorPhrasesInvalid": "Giv hver frase fra 1 til {maxBars} takter og fra 1 til {maxBeats} taktslag i takten. Indtil da beholder dansen sine sidste gyldige fraser, og Gem gemmer dem.",
   "@danceEditorPhrasesInvalid": {
     "x-sourceSha256": "60dd2d6400c5d2c89e8e962b7cfc1af7f11c5f4b02ff6d74414f6dc608e7e8de"
   },
@@ -9610,7 +9610,7 @@
   "@danceEditorPhraseBarsRange": {
     "x-sourceSha256": "bfa7cdf134bbeb548cd4f923b76b40b9d9f16882792d502e0657e9e611bcdbf5"
   },
-  "danceEditorPhraseBeatsPerBarLabel": "Slag pr. takt i {name}",
+  "danceEditorPhraseBeatsPerBarLabel": "Taktslag pr. takt i {name}",
   "@danceEditorPhraseBeatsPerBarLabel": {
     "x-sourceSha256": "17b29f875c43235d3035266bf0bcc4fcaf5e92779a7c0178eac4fde0e758e16a"
   },
@@ -9638,7 +9638,7 @@
   "@danceEditorPhraseRemove": {
     "x-sourceSha256": "ac53653b0502a2963db64c69011dbd463efc6e80b1d2020418209439d3e33e52"
   },
-  "danceEditorPhraseRowsHelp": "Hver række er en serie ens fraser: hvor mange der er, takterne i hver og slagene i en takt. Frasestrukturen nedenfor ændres sammen med rækkerne.",
+  "danceEditorPhraseRowsHelp": "Hver række er en serie ens fraser: hvor mange der er, takterne i hver og taktslagene i en takt. Frasestrukturen nedenfor ændres sammen med rækkerne.",
   "@danceEditorPhraseRowsHelp": {
     "x-sourceSha256": "6f0ab175d6660a4825350727f257f4d9a04f8d9236ec55aaba61f64f41cd7dca"
   },
@@ -9650,7 +9650,7 @@
   "@danceEditorPhraseRowsBarsLabel": {
     "x-sourceSha256": "895f6d494f86d0cea1bc369363139d049887e92231cafacc0a11d56157c3940e"
   },
-  "danceEditorPhraseRowsBeatsLabel": "Slag pr. takt",
+  "danceEditorPhraseRowsBeatsLabel": "Taktslag pr. takt",
   "@danceEditorPhraseRowsBeatsLabel": {
     "x-sourceSha256": "f9a399427d599a2a2fb742a9c24c04063e09494590e492f5e00fe36775770c5e"
   },
@@ -9674,7 +9674,7 @@
   "@danceEditorPhraseRowsInvalid": {
     "x-sourceSha256": "136099aeff18e01fd168bc79ef22b4d6f416ab4f52bacc44c997852a7e31de66"
   },
-  "danceEditorPhraseRowsSummary": "{labels} · {beats, plural, =1{1 slag} other{{beats} slag}}",
+  "danceEditorPhraseRowsSummary": "{labels} · {beats, plural, =1{1 taktslag} other{{beats} taktslag}}",
   "@danceEditorPhraseRowsSummary": {
     "x-sourceSha256": "20214a3d4f5e9106147b26c337e5e7e79c565f84e9d2fd7add17b4345dbd5627"
   },
@@ -10174,15 +10174,15 @@
   "@danceEditorWarningsTitle": {
     "x-sourceSha256": "0e04cd10f9afd7e546e176b34b56a243d8c741198aa0bfee27d7661a370dc043"
   },
-  "validationPhraseBeatMismatch": "Figurerne tæller i alt {actual} slag; frasestrukturen forventer {expected}.",
+  "validationPhraseBeatMismatch": "Figurerne tæller i alt {actual} taktslag; frasestrukturen forventer {expected}.",
   "@validationPhraseBeatMismatch": {
     "x-sourceSha256": "cbcfd5cfa1932d621756cac5a7dd64ad714b041a96c3a293ac1a3833dc29002a"
   },
-  "validationSequenceExceedsPhrase": "En sekvens i figur {position} er {actual} slag, længere end frasen, den starter i ({limit} slag).",
+  "validationSequenceExceedsPhrase": "En sekvens i figur {position} er {actual} taktslag, længere end frasen, den starter i ({limit} taktslag).",
   "@validationSequenceExceedsPhrase": {
     "x-sourceSha256": "a286391f4293c584271c4e05681091eec316b8b18f3abc18ecda2152600446d4"
   },
-  "validationSequenceSpanMismatch": "Trinnene i sekvensen i figur {position} varer {actual} slag; sekvensen varer {expected}.",
+  "validationSequenceSpanMismatch": "Trinnene i sekvensen i figur {position} varer {actual} taktslag; sekvensen varer {expected}.",
   "@validationSequenceSpanMismatch": {
     "x-sourceSha256": "427e750a1e703341b792f9be009cf9daebbe04105d73c0b8adacd90815d84d34"
   },
@@ -10202,7 +10202,7 @@
   "@validationSequenceSpanMismatchCount": {
     "x-sourceSha256": "f4fb4371316538dc6ec58cd03ff72f6bd22e1b559fc4f99da7674c5583821004"
   },
-  "validationSequenceSpanNoRoom": "De tidsangivne trin i sekvensen i figur {position} varer {actual} slag, så der intet er tilbage af dens {expected} til resten.",
+  "validationSequenceSpanNoRoom": "De tidsangivne trin i sekvensen i figur {position} varer {actual} taktslag, så der intet er tilbage af dens {expected} til resten.",
   "@validationSequenceSpanNoRoom": {
     "x-sourceSha256": "97810e6b9ede26094cde824e19231d33c0149ab076d3f9157c2025a6a594fae9"
   },
@@ -10846,15 +10846,15 @@
   "@danceEditorSequenceGroupSemantic": {
     "x-sourceSha256": "379574cf8af029a03f56b50e36c660416498bcb03690cfd6d86663c1eda2ffd0"
   },
-  "danceEditorSequenceTotalBeats": "{beats, plural, =1{1 slag i alt} other{{beats} slag i alt}}",
+  "danceEditorSequenceTotalBeats": "{beats, plural, =1{1 taktslag i alt} other{{beats} taktslag i alt}}",
   "@danceEditorSequenceTotalBeats": {
     "x-sourceSha256": "5939821f14dca9d0edb89c7b340aed8f7f16bc24d1b4d9b2a185dbf77b5e63c8"
   },
-  "danceEditorSequenceOverPhrase": "Denne sekvens er {beats} slag, længere end frasen, den starter i ({limit} slag).",
+  "danceEditorSequenceOverPhrase": "Denne sekvens er {beats} taktslag, længere end frasen, den starter i ({limit} taktslag).",
   "@danceEditorSequenceOverPhrase": {
     "x-sourceSha256": "69cda6e549a9dcffe8757f73f11f9057bfa2efacfbdc94aebdf92038bd4ec4fe"
   },
-  "danceEditorSequencePhraseFull": "Disse figurer fylder frasen, de starter i ({limit} slag).",
+  "danceEditorSequencePhraseFull": "Disse figurer fylder frasen, de starter i ({limit} taktslag).",
   "@danceEditorSequencePhraseFull": {
     "x-sourceSha256": "89db3e55065d6ae3a82bab01094b25566f20c3664c162e50bc59565cf263ad92"
   },
@@ -10978,19 +10978,19 @@
   "@danceEditorLingoStylingHelper": {
     "x-sourceSha256": "dad9477c721781411e575d8ab7388d8d97b37402d9399db55fad5096e3c992ca"
   },
-  "danceEditorBeatTotalFreeForm": "{total, plural, =1{Total: 1 slag} other{Total: {total} slag}}",
+  "danceEditorBeatTotalFreeForm": "{total, plural, =1{Total: 1 taktslag} other{Total: {total} taktslag}}",
   "@danceEditorBeatTotalFreeForm": {
     "x-sourceSha256": "a1cfbb9bd59bce9b9b0d49d0c2b52224055e648f0c2206584d0ffb345d4b2a88"
   },
-  "danceEditorBeatTotal": "Total: {total} / {expected} slag",
+  "danceEditorBeatTotal": "Total: {total} / {expected} taktslag",
   "@danceEditorBeatTotal": {
     "x-sourceSha256": "0b95fb71ebdb8fee3e19df8074f8e1c1f3ff39f076b782ca97aa6fdfc80a05aa"
   },
-  "danceEditorOverByBeats": "Over med {beats} slag",
+  "danceEditorOverByBeats": "Over med {beats} taktslag",
   "@danceEditorOverByBeats": {
     "x-sourceSha256": "fb14b34c042dd89290ea0ad4b9952a7411a97a5a4ffe89784cdd1e61fddf6861"
   },
-  "danceEditorUnderByBeats": "Under med {beats} slag",
+  "danceEditorUnderByBeats": "Under med {beats} taktslag",
   "@danceEditorUnderByBeats": {
     "x-sourceSha256": "2931d84e5fea1cad70a43acbef80c3039fe87f2242a58ee8a43148bb688e44a7"
   },
@@ -12430,7 +12430,7 @@
   "@danceReimportFormChangeTempoNotice": {
     "x-sourceSha256": "712e4d6c23f593c5fa6f5128b8f2f85f43a88f24403734aa9076c942280d27ad"
   },
-  "danceReimportFormChangeBeatsPerBarNotice": "Antallet af slag pr. takt, den tælles i, fjernes.",
+  "danceReimportFormChangeBeatsPerBarNotice": "Antallet af taktslag pr. takt, den tælles i, fjernes.",
   "@danceReimportFormChangeBeatsPerBarNotice": {
     "x-sourceSha256": "fa9922a6909569f0ec34af1df2c15053a99bb13e6f0c5539e77e7e7e91958750"
   },
@@ -12710,7 +12710,7 @@
   "@glossaryCustomUnsupportedBody": {
     "x-sourceSha256": "5a1cadea5dfe1d947a05dfeff086782cecfed7a6b18821dfdf454436be77a42e"
   },
-  "glossaryCustomExpandsTo": "Udvides til ({beats} slag)",
+  "glossaryCustomExpandsTo": "Udvides til ({beats} taktslag)",
   "@glossaryCustomExpandsTo": {
     "x-sourceSha256": "1b63b35172b700aae5b91bd0436f54ff21226d2f95f529991816a3f0a7ed23ae"
   },
@@ -13034,7 +13034,7 @@
   "@userFigureEditorWordingSlots": {
     "x-sourceSha256": "531291804de7dc8760c321ea2fc08d2e6c73fcc8cd953ec4f4d45f10cbe743af"
   },
-  "userFigureEditorDefaultBeats": "Standardslag",
+  "userFigureEditorDefaultBeats": "Standardtaktslag",
   "@userFigureEditorDefaultBeats": {
     "x-sourceSha256": "2f205792b8c5e048cbd658bfcbbb9e07b7ddb616348b948a9d1a56d230d0ddbc"
   },
@@ -13062,7 +13062,7 @@
   "@userFigureEditorBadChoices": {
     "x-sourceSha256": "7ae4d0b10bff17bbb8923de146f56e55cebd192e73c16a01657ddf2da32425c6"
   },
-  "userFigureEditorBadBeats": "Standardslag skal være fra 0 til 64.",
+  "userFigureEditorBadBeats": "Standardtaktslag skal være fra 0 til 64.",
   "@userFigureEditorBadBeats": {
     "x-sourceSha256": "1b2b9fae59537a1f29ed22b6d77e2ed8387cb2cdc7e8db14d05abb3aa51e53c3"
   },
@@ -13150,7 +13150,7 @@
   "@compoundParamKindNumber": {
     "x-sourceSha256": "12886f9d00055adf24c40579e22d31b2b45f2023f892954ffd5567beb60825f8"
   },
-  "compoundParamKindBeats": "slag",
+  "compoundParamKindBeats": "taktslag",
   "@compoundParamKindBeats": {
     "x-sourceSha256": "d5803722f3983afbfa30b24a1ea991d1b2cb78805311b360128269ef495105af"
   },
@@ -13586,7 +13586,7 @@
   "@callingCardHelpBlockMusic": {
     "x-sourceSha256": "f4aa25ebd36e9bd35718ab99ebb5fca1119d764965c467a703d6a0a05b1afb6d"
   },
-  "callingCardHelpBlockFigures": "Figurerne, grupperet efter frase (A1, A2, B1, B2), med deres længde: slag, eller takter for en engelsk dans.",
+  "callingCardHelpBlockFigures": "Figurerne, grupperet efter frase (A1, A2, B1, B2), med deres længde: taktslag, eller takter for en engelsk dans.",
   "@callingCardHelpBlockFigures": {
     "x-sourceSha256": "985fe97924f5a9014e82a0504a75da19db616ba5ebf9ca3aeaec7aa74302c0c6"
   },
@@ -13902,7 +13902,7 @@
   "@suggestionFactorMatrixVarietyTitle": {
     "x-sourceSha256": "88d5967f0dfdfd8d240e4ea431c9442c4225f500e117e0f8585d546523ada039"
   },
-  "suggestionFactorMatrixVarietyHelp": "Foretræk danse med bevægelser, programmet ikke har brugt endnu. Undgå bevægelser på de samme slag som dansen før.",
+  "suggestionFactorMatrixVarietyHelp": "Foretræk danse med bevægelser, programmet ikke har brugt endnu. Undgå bevægelser på de samme taktslag som dansen før.",
   "@suggestionFactorMatrixVarietyHelp": {
     "x-sourceSha256": "d24a8fb5e03bc9371ce6c64750efafeb8b4c1b66e8c6502c5d6fc0e182c0c130"
   },
@@ -13978,11 +13978,11 @@
   "@suggestionReasonNewMoves": {
     "x-sourceSha256": "d30adb9fb62f77dd9b437bb8e74f8c330309adb5b6c666d05fe8dd072badb774"
   },
-  "suggestionReasonBeatOverlapPrevious": "Samme slag til {move} som i dansen før",
+  "suggestionReasonBeatOverlapPrevious": "Samme taktslag til {move} som i dansen før",
   "@suggestionReasonBeatOverlapPrevious": {
     "x-sourceSha256": "98dbbf51a76968d255834a53751d1cd9aaef7854b3d0482afc84f05435307a47"
   },
-  "suggestionReasonBeatOverlapNext": "Samme slag til {move} som i dansen efter",
+  "suggestionReasonBeatOverlapNext": "Samme taktslag til {move} som i dansen efter",
   "@suggestionReasonBeatOverlapNext": {
     "x-sourceSha256": "cd82c9531aa73e40f07dc5d3d332c4de7386a6a53e02b7120e76022d105fd51f"
   },
@@ -14058,11 +14058,11 @@
   "@suggestionReasonPhraseOverlapNext": {
     "x-sourceSha256": "2f1291f7cc84eaed2809534ec7e5d2abdaa2bba20b9625624f2132b5dcbd3194"
   },
-  "suggestionReasonBeatOverlapAfterDance": "Samme slag til {move} som i {dance} lige før",
+  "suggestionReasonBeatOverlapAfterDance": "Samme taktslag til {move} som i {dance} lige før",
   "@suggestionReasonBeatOverlapAfterDance": {
     "x-sourceSha256": "984a339d4ee3a23aa222f16324a79496c81f5d5ff0b0dd7e7659d1b2af00f354"
   },
-  "suggestionReasonBeatOverlapBeforeDance": "Samme slag til {move} som i {dance} lige efter",
+  "suggestionReasonBeatOverlapBeforeDance": "Samme taktslag til {move} som i {dance} lige efter",
   "@suggestionReasonBeatOverlapBeforeDance": {
     "x-sourceSha256": "11d1dfdb3e94d7f990f08c708484140265b874b7b44bac1b37a54552495ce4c8"
   },
