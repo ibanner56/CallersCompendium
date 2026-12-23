@@ -942,7 +942,14 @@ To be defined later with worked examples.
 - **h4 contribution** (D7): `across` = 0, `along` = 0, `rightDiagonal` = 1, `leftDiagonal` = 1
   (per instance) — the +1 gives a diagonal room to reach the adjacent grouping at the ends.
 - **progression-eligible:** yes.
-- **`along`:** deferred — believed to occur only in four-facing-four dances (out of scope, §2).
+- **`along`:** deferred. These docs record no ruling on how a chain along the set is danced. It
+  was believed to occur only in four-facing-four dances (out of scope, §2). It does not. On the
+  24,107-record Caller's Box mirror, counted on 2026-12-22 as the records with a line that names
+  a chain and then marks it "(along the set)", there are 199: 98 Sicilian circles, 53 duple minor
+  (49 improper, 4 Becket), 33 four facing four and 15 in other formations. The import keeps the
+  mark only as a note: where such a line arrives as a `chain` it carries no `where`, and this
+  package dances a chain with no `where` across. 50 of the 199 reach the compiler: 16 compile,
+  13 mismatch and 21 are refused (`status.md`, "Coverage blind spots", lists the 16).
 
 ### `star`
 
