@@ -512,7 +512,10 @@ dance forms:
   a named figure ("with a mad robin", "with rights and lefts"), or a verb
   before the figure's own words ("turning right hands across", "going up a
   double and back"). A dialect's own wording for a movement is kept as it
-  is. A mirror figure uses ECD's wording, not contra's "doing a" (the
+  is, unless it is still exactly the text the editor started it from: that is
+  no wording of the caller's, so the movement's modifier wording applies (the
+  maintainer's ruling of 23 December 2026,
+  [#2996](https://github.com/ibanner56/CallersCompendium/issues/2996)). A mirror figure uses ECD's wording, not contra's "doing a" (the
   maintainer's ruling, also 13 December: "turning mirror shoulder round").
   The agent worded the others by the same reading, each by its movement's
   rule: "with a mirror back-to-back", "turning by mirror hands", "turning by

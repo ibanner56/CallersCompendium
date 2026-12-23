@@ -2237,6 +2237,9 @@ class FigureRenderer {
     'promenade': 'ordinary',
   };
 
+  /// The dialect's wording for [figure], or null when it has none that
+  /// applies. One still as the editor started it is none
+  /// ([isStartingMoveWording]).
   String? _resolvedMoveWording(
     Figure figure,
     Dialect dialect, [
@@ -2250,7 +2253,8 @@ class FigureRenderer {
     if (_listedAsMove(figure.move)) {
       final aliasWording = dialect.moveWordings[figure.move];
       return _isUsableMoveWording(aliasWording) &&
-              _wordingFitsMove(figure.move, aliasWording!)
+              _wordingFitsMove(figure.move, aliasWording!) &&
+              !isStartingMoveWording(figure.move, aliasWording)
           ? aliasWording
           : null;
     }
@@ -2260,6 +2264,7 @@ class FigureRenderer {
       final branchWording = dialect.moveWordingBranches[moveId]?[branch];
       if (_isCompleteBranchWording(moveId, branch, branchWording) &&
           _wordingFitsMove(moveId, branchWording!)) {
+        // One still as the editor started it says what the default line does.
         return branchWording;
       }
       if (branch != _moveWordingDefaultBranches[moveId]) return null;
@@ -2268,6 +2273,7 @@ class FigureRenderer {
     if (!_isUsableMoveWording(legacy) || !_wordingFitsMove(moveId, legacy!)) {
       return null;
     }
+    if (isStartingMoveWording(moveId, legacy)) return null;
     // A roll away without a half sashay (taxonomy v41, #2736) is a different
     // figure from the one a wording saved before v41 was written for: one
     // that does not say who stays put would show the line as a plain roll
@@ -2515,6 +2521,70 @@ class FigureRenderer {
     final figure = _representativeBranchFigure(canonicalMoveId, branch);
     final params = taxonomy.effectiveParams(figure);
     return base(this, def!, params, Dialect.canonical, false, false).template;
+  }
+
+  /// Whether [wording], as a dialect stores it, is still the text the editor
+  /// starts a wording of [moveId] (or of its [branch]) from.
+  ///
+  /// Such a wording holds nothing of the caller's own, so every line reads as
+  /// if there were none (the maintainer's ruling of 23 December 2026, #2996).
+  /// For a whole move that takes setting it aside ([_resolvedMoveWording]): a
+  /// wording replaces the words a summary adds ("balance &", an ender), and
+  /// takes "-ing" as a modifier ("mad robining") in place of the movement's
+  /// own form. An untouched branch already says what the default line does.
+  bool isStartingMoveWording(String moveId, String wording, {String? branch}) =>
+      (_startingWordingsMemo[taxonomy] ??= {}).putIfAbsent(
+        (moveId, branch),
+        () {
+          final template = branch == null
+              ? moveWordingTemplate(moveId)
+              : moveWordingBranchTemplate(moveId, branch);
+          if (template == null) return null;
+          // Stored, a condition is held by meaning, whatever the dialect.
+          return checkWording(
+            template,
+            moveWordingVocabulary(moveId, Dialect.canonical),
+          ).stored;
+        },
+      ) ==
+      wording.trim();
+
+  /// The stored form of each starting text [isStartingMoveWording] has read,
+  /// by move and branch; null for a move with none. Kept per taxonomy, all it
+  /// depends on, because the app makes a new renderer for many builds.
+  static final Expando<Map<(String, String?), String?>> _startingWordingsMemo =
+      Expando();
+
+  /// [dialect] without the move wordings still as the editor started them
+  /// ([isStartingMoveWording]), which change no line, so saving one only
+  /// keeps a copy that a later build could no longer tell from the caller's
+  /// own words. A move worded by branch goes only when every branch is
+  /// untouched: the others stay beside one the caller changed, so the editor
+  /// still shows them filled in. It also stays beside a wording of the whole
+  /// move, which would otherwise apply again.
+  Dialect withoutStartingMoveWordings(Dialect dialect) {
+    final wordings = {
+      for (final MapEntry(key: id, value: wording)
+          in dialect.moveWordings.entries)
+        if (!isStartingMoveWording(id, wording)) id: wording,
+    };
+    final branches = {
+      for (final MapEntry(key: id, value: own)
+          in dialect.moveWordingBranches.entries)
+        if (wordings.containsKey(id) ||
+            !own.entries.every(
+              (b) => isStartingMoveWording(id, b.value, branch: b.key),
+            ))
+          id: own,
+    };
+    if (wordings.length == dialect.moveWordings.length &&
+        branches.length == dialect.moveWordingBranches.length) {
+      return dialect;
+    }
+    return dialect.copyWith(
+      moveWordings: wordings,
+      moveWordingBranches: branches,
+    );
   }
 
   /// Returns the slots omitted by a branch template.
