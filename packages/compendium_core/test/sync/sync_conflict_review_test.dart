@@ -866,6 +866,30 @@ void main() {
         expect(await queued(), isEmpty);
       });
 
+      for (final keepTheirs in [false, true]) {
+        test('can be undone to ${keepTheirs ? 'the other' : 'this'} device\'s '
+            'library, with every version it had', () async {
+          final first = await storage.resolveConflicts([
+            combine(dropSnippetVersions: true),
+          ], now: () => tie);
+          final earlier = first.reconsiderations.single;
+
+          await storage.reconsiderConflicts([
+            SyncConflictRechoice(
+              reconsideration: earlier,
+              keepVersionHash: keepTheirs
+                  ? sha256Hex(encodeSyncRecordBlobUtf8(earlier.offered.single))
+                  : null,
+            ),
+          ], now: () => tie);
+
+          expect(
+            await repositories.settings.get('walkthrough_snippets'),
+            keepTheirs ? theirs : mine,
+          );
+        });
+      }
+
       test('is asked about again when a choice is reconsidered', () async {
         final first = await storage.resolveConflicts([
           const SyncConflictDecision(

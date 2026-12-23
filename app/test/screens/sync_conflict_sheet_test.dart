@@ -1276,6 +1276,90 @@ void main() {
         expect((await stored(tester, repos)).conflicts[signature], kept);
       });
 
+      testWidgets('and other picks are what was picked after a refused save, '
+          'and a pick whose conflict has gone does not block saving', (
+        tester,
+      ) async {
+        final repos = await _pump(tester, size: const Size(400, 3200));
+        Future<void> queueAll({required int dialects, required bool theme}) =>
+            _queueTie(repos, [
+              (
+                'walkthrough_snippets',
+                library(full),
+                library(['another version'], text: 'Their swing.'),
+              ),
+              (
+                'custom_dialects',
+                [
+                  for (var i = 0; i < dialects; i++) {'name': 'm$i'},
+                ],
+                [
+                  {'name': 'theirs'},
+                ],
+              ),
+              (
+                'custom_dialects_ecd',
+                [
+                  {'name': 'my English'},
+                ],
+                [
+                  {'name': 'their English'},
+                ],
+              ),
+              if (theme) ('theme_mode', 'dark', 'light'),
+            ]);
+        await tester.runAsync(() => queueAll(dialects: 1, theme: true));
+        await _open(tester);
+        for (final key in ['walkthrough_snippets', 'custom_dialects']) {
+          await tester.tap(combineOption(key));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(const ValueKey('sync-conflict-entry-$signature')),
+            matching: find.text('Another device'),
+          ),
+        );
+        for (final key in ['custom_dialects_ecd', 'theme_mode']) {
+          await tester.tap(
+            find.byKey(ValueKey('sync-conflict-option-$key-local')),
+          );
+        }
+        await tester.pump();
+
+        // The dialects outgrow their list, and the theme's conflict goes.
+        await tester.runAsync(
+          () => queueAll(dialects: syncMaxCustomDialects, theme: false),
+        );
+        await _apply(tester);
+        expect(
+          find.byKey(const ValueKey('sync-conflict-option-theme_mode-local')),
+          findsNothing,
+        );
+        await _apply(tester);
+
+        final snippets = await stored(tester, repos);
+        expect(snippets.snippets, {signature: 'Their swing.'});
+        expect(snippets.conflicts[signature], kept);
+        expect(
+          await tester.runAsync(
+            () => repos.settings.get('custom_dialects_ecd'),
+          ),
+          [
+            {'name': 'my English'},
+          ],
+          reason: 'this device\'s set was picked, not a combination',
+        );
+        expect(
+          find.byKey(
+            const ValueKey('sync-conflict-option-custom_dialects-local'),
+          ),
+          findsOneWidget,
+          reason: 'only the refused choice is left to make',
+        );
+        expect(combineOption('walkthrough_snippets'), findsNothing);
+      });
+
       for (final stillLoses in [true, false]) {
         testWidgets('stays picked when another choice is refused, and the '
             'warning is ${stillLoses ? 'still' : 'no longer'} accepted', (
