@@ -17,10 +17,11 @@
 Each decision says who made it:
 
 - **The maintainer decided** marks a direction the maintainer gave on
-  22 December 2026, when this and ADR-012 were one proposal. §2 quotes each
-  one. They say what shape this takes if it is built. They were given
-  before the maintainer asked for the split, so they do not decide that it
-  is built.
+  22 December 2026, when this and ADR-012 were one proposal. §2 and §9
+  quote each one. The answers then included shipping this in the first
+  change. The author reads the split as reopening whether to build it, and
+  so treats those answers as settling its shape if it is built. The
+  maintainer has not said that; question 1 in §9 asks.
 - **Author's call** marks a choice the author of this record made, with the
   alternative it rejected. The maintainer reviews these in the pull request.
 - **Not established** marks something this record depends on and the author
@@ -35,8 +36,9 @@ does in it, in a few abbreviated boxes. A caller or dancer who knows the
 dance uses it as a reminder. That is a different thing from a position
 diagram, which shows where everyone stands at one moment (ADR-012).
 
-This record closes no gap with Take a Dance. Its diagrams are positions,
-and none of them is a crib (ADR-012 §1.1).
+This record closes no gap with Take a Dance. The maintainer, raising that,
+added that it is "not an invalidation of the proposal". Its diagrams are
+positions, and none of them is a crib (ADR-012 §1.1).
 
 *Not established:* that callers who use this app want cribs. The case for
 them rests on their long use in Scottish dancing, on George Williams
@@ -92,6 +94,7 @@ Walshaw, December 2011). The properties that matter here:
 - An `&` operator writes simultaneous voices within a bar.
 - UTF-8 by default.
 
+Take a Dance keeps a tune's score as ABC text and draws it in the browser.
 The app does not read or write ABC today; a dance's tunes are a list of
 names.
 
@@ -187,16 +190,17 @@ call* on each mapping:
   always produces something.
 
 *Author's call:* generation is one-way. The figures stay the record of the
-choreography; the crib text is a view the caller may then edit by hand.
-The app does not parse a crib back into figures and does not keep the
-two in step. Rejected: reading the notation as an import format for
-figures, which would make it a second figure grammar beside ADR-006's.
-*The maintainer decided* (question 5 in §9) that the first change does not
-say when figures changed after the text was generated.
+choreography; the crib text is a view the caller may then edit by hand. The
+app does not parse a crib back into figures and does not keep the two in
+step. Rejected: reading the notation as an import format for figures, which
+would make it a second figure grammar beside ADR-006's. *The maintainer
+decided* (question 5 in §9) that the app does not, at first, say when
+figures changed after the text was generated.
 
 Generation writes abbreviations into callers' libraries, so it fixes the
 syntax it uses. *The maintainer decided* (questions 2 and 4 in §9) that it
-ships after the consultation on the notation, not with the first change.
+ships after the consultation on the notation, not with the storage and
+display.
 
 ### 3.5 Import
 
@@ -380,13 +384,14 @@ is answered yes.
 Question 1 is new with the split and is open. The maintainer answered 2 to 5
 on 22 December 2026, when this and ADR-012 were one proposal. Each is given
 with what the author recommended, which is what a plain "yes" agrees to.
-The questions said "diagram text" where this record says "crib text", and 2
-and 3 also asked about the diagram line; those parts are in ADR-012 §2.
+The questions said "diagram text" where this record says "crib text". In 2,
+"both storage places" means this text and ADR-012's diagram line; 3 asked
+about the diagram line too. Those parts are in ADR-012 §2.
 
 | Question | Answer |
 | --- | --- |
-| 1. **Build this at all?** It answers a need nobody has yet expressed (§1.1). Recommended: not now. Build ADR-012 first, and ask some callers, and George Williams, whether they would use it. | Open. |
-| 2. **Order.** Ship storage and monospace display first, generation after question 4's consultation, and leave the drawn crib to a later record? Recommended: yes. | "Yes." |
+| 1. **Build this at all?** The maintainer wants the notation (§2); no caller has asked for cribs, as far as the author knows (§1.1). Recommended: not now. Build ADR-012 first, and ask some callers, and George Williams, whether they would use it. | Open. |
+| 2. **Scope of the first change.** Ship both storage places and monospace display first, generation after question 4's consultation, and leave the drawn crib to a later record? Recommended: yes. | "Yes." |
 | 3. **Storage.** A new text column and top-level key for the text (§5)? Recommended: yes. | "Yes." |
 | 4. **The notation outside the app.** Publish the specification and a reference renderer separately, and consult George Williams and the Take a Dance team before generation ships? Recommended: yes; whether and when to contact them is the maintainer's to decide. | "Yes, we'll likely want this in a repo separate from this project, defining the markup language and offering compilers in several common languages" (and Dart) "that folks can copy from in their own projects." See §4.1. |
 | 5. **Generated text going stale.** Should the app note that a dance's figures changed after its crib text was generated? That needs one more stored value. Recommended: no for the first change. | "No." |

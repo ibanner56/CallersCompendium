@@ -39,12 +39,14 @@ ordinary user, and at the database snapshot its team shared on 10 December
 2026 (not committed; proportions below are rounded and describe the data in
 aggregate, as in ADR-009 §1.1).
 
-Take a Dance has no drawing, upload or animation feature for diagrams. What
-it has is **a diagram line**. An instruction set is a list of typed lines:
-text, heading, comment or diagram. A diagram line has no bars or steps and
-holds a short block of rich text, nearly always preformatted. The page
-shows it in a monospace font, across the full width of the instruction
-table, between the timed lines. About one instruction set in 25 has one.
+The author saw no drawing, upload or animation feature for diagrams on Take
+a Dance. (The form that edits a diagram is for editors only and was not
+seen.) What it has is **a diagram line**. An instruction set is a list of
+typed lines: text, heading, comment or diagram. A diagram line has no bars
+or steps and holds a short block of rich text, nearly always preformatted.
+The page shows it in a monospace font, across the full width of the
+instruction table, between the timed lines. About one instruction set in 25
+has one.
 
 **What the diagrams show is where the dancers stand.** Of the diagram lines
 that hold text:
@@ -105,16 +107,21 @@ keeps the ones that concern a diagram between figures.
 - **D3. The storage in §5.** Asked whether a diagram line should be a
   reserved structural move with no beats, accepting that a build without
   the feature shows it as one word: "yes".
-- **D4. Monospace display comes first.** Asked whether to ship storage and
-  monospace display first, and leave a drawn crib to a later record: "yes".
-- **D5. An embedded image is skipped on import**, with an import gap
-  recorded on the dance, rather than holding the import design until images
-  have a home: "yes".
+- **D4. Monospace display comes first.** Asked whether to "ship both
+  storage places and monospace display first", with generation later and the
+  drawn crib left to a later record: "yes". The other storage place is now
+  ADR-013's. The author reads the split as taking it out of this first
+  change, which is therefore the diagram line and its display.
+- **D5. An embedded image is skipped on import.** The recommendation was to
+  record an import gap on the dance, rather than hold the import design
+  until images have a home, and to amend ADR-006's reading of position
+  diagrams to match when this is implemented: "yes".
 - **D6. The split.** On 23 December 2026 the maintainer asked whether crib
-  sheets address the gap at all, since "ADR-012 might be solving a
-  different problem entirely". The author counted what the site's diagrams
-  show (§1.1) and found that they do not. Offered a split or one record
-  with two needs, the maintainer chose: "Split it".
+  sheets address the gap at all: "That's not an invalidation of the
+  proposal, but ADR-012 might be solving a different problem entirely." The
+  author counted what the site's diagrams show (§1.1) and found that they do
+  not. Offered a split or one record with two needs, the maintainer chose:
+  "Split it".
 
 Everything below is the author's proposal for carrying those out, except
 where it cites one of them.
@@ -139,6 +146,10 @@ and the gap says so. The app has no dance-level import gap today
 (`importGap` marks a custom figure), so where this one is kept is for the
 importer's design.
 
+When this is implemented, ADR-006's reading is amended to match (D5). The
+author proposes adding a note of the exception to ADR-009 D1 in the same
+change.
+
 ### 3.2 A diagram line
 
 A diagram line sits in a dance's sequence between figures (D2). It has no
@@ -149,11 +160,12 @@ that figure leaves everyone.
 ### 3.3 Reading never fails
 
 *Author's call.* Text the app cannot read as positions is not an error. It
-is stored exactly as typed and shown in a monospace font. So a diagram
-copied from a book, a web page or Take a Dance works on the day the line
-ships, and one that is not a position diagram at all is still kept.
-Rejected: validating on entry, which would refuse diagrams callers already
-have.
+is stored with its spacing and line breaks as typed and shown in a monospace
+font. (Reading a share file strips control and text-direction characters
+from every text, this one included.) So a diagram copied from a book, a web
+page or Take a Dance works on the day the line ships, and one that is not a
+position diagram at all is still kept. Rejected: validating on entry, which
+would refuse diagrams callers already have.
 
 ### 3.4 Display in two stages
 
@@ -169,7 +181,11 @@ details are the author's calls.
    that reads completely:
    - **Role letters.** The reader's own letters replace `M` and `W`, so a
      caller who says larks and robins sees `L1` and `R2` (question 1 in
-     §9). One letter replaces one letter, so columns stay aligned.
+     §9). One letter replaces one letter, so columns stay aligned. This
+     works only when the reader's two role terms start with different
+     letters. A dialect may have terms that do not (raven and robin), or
+     no terms of its own (the canonical one); there, the letters stay as
+     written.
    - **A spoken description.** A screen reader hears "facing up, left to
      right: lark 1, robin 1", not a row of characters.
    - **A drawing**, in place of the characters.
@@ -207,23 +223,28 @@ keeps nothing that an import brings.
 
 Position diagrams are already written almost the same way by everyone who
 types them, so this describes that habit and invents as little as it can.
-It is needed only for stage 2 and is not settled here. These two were
-written for this record:
+It is needed only for stage 2 and is not settled here. Both examples were
+written for this record. A set of three couples, each dancer facing across:
 
 ```text
    Top
 M1→   ←W1
 W2→   ←M2
 M3→   ←W3
+```
 
+A line of four, all facing down:
+
+```text
 ↓ M1 W1 M2 W2 ↓
 ```
 
 - **Dancer.** A role letter and a number, in either order: `M1` or `1M`.
 - **Place.** The row and column a dancer is written in. Rows and columns
   are relative; the spacing carries no measurement.
-- **Facing.** An arrow next to a dancer is that dancer's facing. An arrow
-  at each end of a row is the facing of everyone in it.
+- **Facing.** An arrow touching a dancer, with no space between, is that
+  dancer's facing. The same arrow at both ends of a row, each set off by a
+  space, is the facing of everyone in the row.
 - **Top of the hall.** `♫` or the word `Top`.
 - **Joined hands.** A hyphen between two dancers.
 - **Edge of a minor set.** A `|` between dancers.
@@ -351,8 +372,9 @@ Neither holds up the first change, which is the diagram line and monospace
 display.
 
 1. **Role letters.** Once the app can read a diagram, should it show the
-   reader's own role letters in place of `M` and `W`? The author recommends
-   yes: the app words every figure for the reader, and a diagram in other
+   reader's own role letters in place of `M` and `W`, where the two role
+   terms start with different letters (§3.4)? The author recommends yes:
+   the app words every figure for the reader, and a diagram in other
    letters beside them is harder to follow.
 2. **Asking Take a Dance.** Should their team be asked whether positions
    are the gap they meant? The author recommends yes. Whether and when to
