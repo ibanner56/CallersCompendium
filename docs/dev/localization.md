@@ -586,9 +586,9 @@ of stale excuses.
    paste-English anti-pattern above, and it cannot be caught mechanically:
    several hundred values are *legitimately* identical to their English source
    (`appTitle`, `commonOk`, `Formation` in Danish, German and French,
-   `September` in three languages), so an identical-to-English rule would need a
-   several-hundred-entry allowlist on day one. The mitigation is the failure
-   annotation, which names this as the wrong fix and explains why — that
+   `September` in Danish and German), so an identical-to-English rule would
+   need a several-hundred-entry allowlist on day one. The mitigation is the
+   failure annotation, which names this as the wrong fix and explains why — that
    annotation is what a contributor reads at the moment they decide how to go
    green.
 2. **A brand-new locale can pass vacuously.** Step 1 of *Contributing a

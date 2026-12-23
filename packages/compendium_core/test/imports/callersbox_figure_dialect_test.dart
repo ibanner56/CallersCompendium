@@ -319,9 +319,10 @@ void main() {
 
   group('adapter front-ends are independently-callable', () {
     test('CallersCompanion stays canonical; ContraDB-HTML is now enriched', () {
-      // Named, independently-callable seams so a future free-text fan-out can
-      // select them. CallersCompanion is still the neutral canonical dialect;
-      // ContraDB-HTML now carries its own dedicated reverse-parsers.
+      // Named, independently-callable seams, which the free-text fan-out
+      // (`figureFanOutFrontEnds`) selects among. CallersCompanion is still the
+      // neutral canonical dialect; ContraDB-HTML now carries its own dedicated
+      // reverse-parsers.
       expect(
         identical(callersCompanionFigureFrontEnd, canonicalFigureFrontEnd),
         isTrue,

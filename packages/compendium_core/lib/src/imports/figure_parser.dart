@@ -152,7 +152,8 @@ class FigureMatch {
 /// front-ends (`tcbFigureFrontEnd`, `contraDbHtmlFigureFrontEnd` and the
 /// ContraDB import's `contraDbImportFigureFrontEnd`,
 /// `callersCompanionFigureFrontEnd`) are defined next to their adapters and are
-/// independently callable, so a future free-text fan-out can select among them.
+/// independently callable, so the free-text fan-out (`figureFanOutFrontEnds`)
+/// can select among them.
 class FigureFrontEnd {
   const FigureFrontEnd({
     this.preRecognizers = const [],
@@ -1211,7 +1212,7 @@ String? _takeDiagonal(List<String> w) {
   return null;
 }
 
-/// Recognises a rotation amount (allemande/do si do/shoulder round `turn`).
+/// Recognises a rotation amount (allemande/do si do/shoulder round `travel`).
 /// Consumes the token(s) and returns turns in 0.25..2.5, or null if none.
 ///
 /// A non-quarter fraction (`2/3`, `7/8`, `1 & 5/8`) is rounded to the nearest
@@ -1508,7 +1509,7 @@ final List<_Recognizer> _recognizers = [
   // recognizers above read.
   _passByNamed,
   // The unified gate (taxonomy v22; was `rotation_gate`, issue #294). Structures
-  // ONLY a gate line that fully resolves to (pair, direction, turn) — the TCB
+  // ONLY a gate line that fully resolves to (pair, direction, travel) — the TCB
   // shape. The ContraDB shape (`<who> gate <whom> to face <dir>`) is handled by
   // the ContraDB dialect's own `_gate`, which fills different slots on the same
   // move. Anything that doesn't resolve stays custom; the ending facing is never
@@ -2145,8 +2146,8 @@ String? _takeGateDirection(List<String> w) {
 
 // The unified gate (taxonomy v22; was the TCB-only `rotation_gate`, issue
 // #294). Structures a TCB gate line ONLY when it fully resolves to
-// (pair, direction, turn): the `gate` anchor, a rotation direction, and a turn
-// fraction, with nothing left over. A bare "gate", a missing direction or
+// (pair, direction, travel): the `gate` anchor, a rotation direction, and a
+// turn fraction, with nothing left over. A bare "gate", a missing direction or
 // fraction, adversarial tokens, or trailing prose all yield null so the line
 // degrades to a faithful custom figure (never a throw, never a fabricated
 // facing).
@@ -2752,7 +2753,7 @@ String? _takeBareToTarget(List<String> w, int toIdx) {
 //     not be approximated onto a token that means someone else.
 //   * `Partner courtesy turn without hands`, `Partner courtesy turn 3/4`,
 //     `Partner courtesy turn 1 // partner courtesy turn 2` leave a modifier or
-//     a rotation amount over. The move has no `turn` param — the maintainer's
+//     a rotation amount over. The move has no `travel` param — the maintainer's
 //     four-slot ruling gives it none — so an amount-bearing line stays custom
 //     rather than losing the amount.
 _Match? _courtesyTurn(List<String> w) {
@@ -2806,11 +2807,12 @@ _Match? _courtesyTurn(List<String> w) {
 ///
 /// The value is a **DANCER**, not a cardinal facing: all 13 attested lines say
 /// `face N0`/`N2`/`N3`. TCB does also write cardinal facings (`Ones courtesy
-/// turn; face down`), but always after a `;`, and the all-or-nothing
-/// `;`-compound rule keeps those lines whole-custom before they reach any
-/// recognizer. Requiring the very next word to be a dancer is what keeps it
-/// that way if that ever changes: `face down` resolves no dancer, so it is left
-/// as leftover and declines the line.
+/// turn; face down`), but always after a `;`, and The Caller's Box importer
+/// splits the line there first, so the clause never reaches this reader with
+/// the move (it becomes the figure's note where the move reads). Requiring the
+/// very next word to be a dancer keeps a cardinal out of this param without the
+/// `;` too: `face down` resolves no dancer, so it is left as leftover and
+/// declines the line.
 String? _takeFacingDancer(List<String> w, {required int after}) {
   // The scan STARTS at `after` (the index just past the anchor) rather than
   // searching the whole list and rejecting an early hit on the following line.

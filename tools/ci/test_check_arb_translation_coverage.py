@@ -138,11 +138,12 @@ def test_translation_identical_to_english_passes() -> None:
 
     This is the paste-English anti-pattern the failure message warns about, and
     the checker genuinely cannot catch it. It is not a detection gap that could
-    be closed by a stricter rule: 415 values in the real corpus are legitimately
-    identical to their English source (``appTitle``, ``commonOk``, ``Formation``
-    in Danish and German, ``September`` in three languages), so a
-    identical-to-English rule would need a several-hundred-entry allowlist on
-    day one — a ratchet that starts out full of exceptions.
+    be closed by a stricter rule: several hundred values in the real corpus
+    are legitimately identical to their English source (``appTitle``,
+    ``commonOk``, ``Formation`` in Danish, German and French, ``September`` in
+    Danish and German), so an identical-to-English rule would need a
+    several-hundred-entry allowlist on day one — a ratchet that starts out full
+    of exceptions.
 
     The mitigation is the failure annotation, which names this as the wrong fix
     and says why. See ``test_failure_message_names_the_paste_english_trap``.

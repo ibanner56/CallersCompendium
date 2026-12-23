@@ -15,7 +15,7 @@ import 'dialect.dart';
 /// §12.2, S3). A form with no dialect of its own given reads in
 /// [Dialect.larksRobins], the app default.
 ///
-/// A figure a contra or English dance borrows from another form is the
+/// A figure a dance of any form borrows from another form is the
 /// exception (ADR-010 §4.7): its name and wording come from its home form's
 /// dialect, its role terms from the dance's. [forForm] and [forDance] are the
 /// dialect chosen for a form, which settings, the quick switch and a

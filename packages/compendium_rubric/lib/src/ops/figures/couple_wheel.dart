@@ -256,8 +256,8 @@ final class CourtesyTurn extends Operation {
   final SpinDirection direction;
 
   /// ⚠️ A **dancer relationship**, not a cardinal facing — despite the name it
-  /// shares with `swing.endFacing` and `gate.face`. It answers *whom* you end
-  /// up facing, which needs cross-hands-four dancer resolution, so it is
+  /// shares with `swing.endFacing` and `gate.endFacing`. It answers *whom* you
+  /// end up facing, which needs cross-hands-four dancer resolution, so it is
   /// carried for fidelity and not resolved.
   final WhoSet? endFacing;
 

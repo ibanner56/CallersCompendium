@@ -89,18 +89,18 @@ const int maxReparseTextLength = 2000;
 ///   as `who`; any other source, or none, leaves it custom.
 /// - A trail buddy is read by the dance's [formation] (taxonomy v41, #2907;
 ///   [trailBuddyDancerSet]) in a Caller's Box dance alone: `trailBuddies` in
-///   a four- or three-face-four, `shadows` in any other formation but
-///   `other`, where it stays custom. In any other dance, or with no
+///   a four-face-four or three-face-three, `shadows` in any other formation
+///   but `other`, where it stays custom. In any other dance, or with no
 ///   [formation], it stays custom: a Dance Organiser import reads it by
 ///   formation too, but records the same `manual` source as a dance made in
 ///   the app, so Re-check cannot tell its lines from typed ones. A line typed
 ///   into a Caller's Box dance before v41 and kept as an import gap is read
-///   by the source's rule, since the stored text does not say it was typed. The formation is
-///   the one the dance records now *(implementer's call; rejected: reading
-///   only a four- or three-face-four, which would leave every pre-v41 duple
-///   import's trail buddy custom to spare the rare dance whose source stated
-///   no formation, which import records as duple improper and reads as
-///   none)*.
+///   by the source's rule, since the stored text does not say it was typed. The
+///   formation is the one the dance records now *(implementer's call;
+///   rejected: reading only a four-face-four or three-face-three, which would
+///   leave every pre-v41 duple import's trail buddy custom to spare the rare
+///   dance whose source stated no formation, which import records as duple
+///   improper and reads as none)*.
 /// - When nothing changes the input list is returned unchanged (identity
 ///   preserved) so repository callers can cheaply skip the write.
 ///

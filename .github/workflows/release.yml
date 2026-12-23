@@ -6,11 +6,11 @@
 #
 # SAFETY MODEL (A6):
 #   * Global token is read-only (`permissions: contents: read`); ONLY the
-#     `publish` job elevates to `contents: write`.
+#     `publish_draft` and `pages` jobs elevate to `contents: write`.
 #   * Every job is guarded to the canonical repo on a tag ref (or a manual
 #     dispatch), so forks / PRs can never trigger a release or mint an elevated
 #     token.
-#   * `publish` runs for a real tag push or an explicit existing-tag recovery.
+#   * `publish_draft` runs for a real tag push or an explicit existing-tag recovery.
 #     A manual `workflow_dispatch` with no recovery tag remains build-only.
 #
 # The Flutter version is derived from .fvmrc (single source of truth) via
@@ -42,8 +42,8 @@ concurrency:
   group: release-${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && format('tag-{0}', inputs.release_tag) || github.ref_type == 'tag' && format('tag-{0}', github.ref_name) || format('ref-{0}', github.ref) }}
   cancel-in-progress: false
 
-# Least privilege: the default token only reads. The publish job opts into the
-# narrower-still write scopes it needs (see its `permissions:` block).
+# Least privilege: the default token only reads. Each job that needs a write
+# scope opts into it (see its `permissions:` block).
 permissions:
   contents: read
 
@@ -561,17 +561,19 @@ jobs:
       # subosito/flutter-action does NOT install a JDK, and an Android Gradle
       # build needs one. We pin JDK 21 (not 17) specifically because the release
       # leg runs Android Lint's release-only `lintVitalAnalyzeRelease` task: AGP
-      # 9.3.x bundles a lint whose IntelliJ platform (intellij-core 32.3.x) ships
-      # a JavaDocParser that calls java.util.List.removeLast() — a JDK 21 API
-      # (JEP 431, SequencedCollection) — yet is compiled to Java 8 bytecode. It
-      # links but throws NoSuchMethodError on JDK < 21 while parsing any inline
-      # Javadoc tag (e.g. in the file_selector_android plugin), which is exactly
-      # what crashed `flutter build apk --release` here. Running Gradle on JDK 21
-      # resolves the method so release lint stays ENABLED and completes. See
+      # 9.3.x, where this was found (app/android/settings.gradle.kts pins a later
+      # version now), bundles a lint whose IntelliJ platform (intellij-core
+      # 32.3.x) ships a JavaDocParser that calls java.util.List.removeLast() — a
+      # JDK 21 API (JEP 431, SequencedCollection) — yet is compiled to Java 8
+      # bytecode. It links but throws NoSuchMethodError on JDK < 21 while
+      # parsing any inline Javadoc tag (e.g. in the file_selector_android
+      # plugin), which is exactly what crashed `flutter build apk --release`
+      # here. Running Gradle on JDK 21 resolves the method so release lint stays
+      # ENABLED and completes. See
       # https://issuetracker.google.com/issues/522845800. The app still targets
-      # Java 17 bytecode (app/android/app/build.gradle.kts is unchanged); only the
-      # JVM that runs Gradle/lint is bumped. Only set it up when we're actually
-      # going to build a signed APK (android + secrets present).
+      # Java 17 bytecode (app/android/app/build.gradle.kts is unchanged); only
+      # the JVM that runs Gradle/lint is bumped. Only set it up when we're
+      # actually going to build a signed APK (android + secrets present).
       - name: Set up JDK 21 (Temurin)
         if: matrix.platform == 'android' && steps.android_signing.outputs.signing == 'configured'
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -1683,7 +1685,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Draft-release publish. ONLY this job gets write scopes. It runs for a real
+  # Draft-release publish. ONLY this job can write releases AND attestations
+  # (`pages` has contents: write alone, to push gh-pages). It runs for a real
   # tag push or an explicit existing-tag recovery, never a dispatch dry run.
   publish_draft:
     name: Create draft release
@@ -1828,7 +1831,7 @@ jobs:
 
       # Hand every freshly-generated manifest to the `pages` job (A11c),
       # which publishes it to the gh-pages branch so the client's fixed URL
-      # (kUpdateManifestBaseUrl) resolves. Uploading just this one file keeps the
+      # (kUpdateManifestBaseUrl) resolves. Uploading just these files keeps the
       # Pages publish decoupled from the release assets and lets `pages` run with
       # contents:write ONLY (no id-token/attestations).
       - name: Stage signed manifests for the Pages publish
@@ -2020,7 +2023,7 @@ jobs:
 
           echo "Draft release ready: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
 
-  # Close the supply-chain loop (#300): the `publish` job MINTS keyless SLSA
+  # Close the supply-chain loop (#300): `publish_draft` MINTS keyless SLSA
   # build-provenance + SBOM attestations, but generating them proves nothing
   # unless someone VERIFIES them. This job re-downloads the very same build
   # artifacts and runs `gh attestation verify` against each binary, so a broken,
@@ -2032,7 +2035,7 @@ jobs:
   #
   # LEAST PRIVILEGE: read-only. `attestations: read` lets `gh attestation verify`
   # query the attestations API; NO id-token / write / contents:write. Same
-  # canonical-repo + release guard as `publish`.
+  # canonical-repo + release guard as `publish_draft`.
   verify:
     name: Verify artifact provenance
     needs: [meta, publish_draft]
@@ -2042,7 +2045,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      attestations: read     # read the attestations minted by `publish`
+      attestations: read     # read the attestations minted by `publish_draft`
     steps:
       - name: Download all packaged artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -2054,7 +2057,7 @@ jobs:
       - name: List downloaded artifacts
         run: ls -l dist
 
-      # Verify every released binary against BOTH attestations the `publish` job
+      # Verify every released binary against BOTH attestations `publish_draft`
       # minted: the SLSA build provenance (default predicate) and the CycloneDX
       # SBOM attestation (`--predicate-type https://cyclonedx.org/bom`). The glob
       # is the BINARIES only (`dist/CallersCompendium-*`) — the exact subjects the
@@ -2360,7 +2363,7 @@ jobs:
   # site each deploy and would clobber the other channel.
   #
   # LEAST PRIVILEGE: contents:write ONLY (to push gh-pages) — no id-token /
-  # attestations. Same canonical-repo + release guard as `publish`. Enabling
+  # attestations. Same canonical-repo + release guard as `publish_draft`. Enabling
   # GitHub Pages is a one-time maintainer step (docs/dev/releasing.md); until then
   # the client 404s gracefully, so shipping this before Pages is enabled is safe.
   pages:

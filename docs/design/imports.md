@@ -4275,9 +4275,9 @@ has to be judged in its own context.
   (`pass_through` 2,136, `square_through` 159, `cross_trails` 98,
   `pass_through + turn_alone` 88, plus a short tail across seven more keys).
   It runs LAST, so no existing decoder loses a line.
-  *The slot is found by `ParamKind`, not by name.* Of the twenty moves with a
-  side slot, seven name it `shoulder` and two `centerHand`, so the name check
-  #870 used would miss nine of them.
+  *The slot is found by `ParamKind`, not by name.* Many of the moves with
+  a side slot name it `shoulder`, `centerHand` or `whomHand`, so the name check
+  #870 used would miss them.
   *Values are written even when they equal the default* (owner ruling): the
   decode either fires or it does not, and storing what the source SAID rather
   than what we assumed means the value survives a future change of default. This

@@ -276,8 +276,8 @@ const String chainHandBackfillDoneKey = '__chain_hand_backfill_done__';
 /// stale canonical/FTS text after this ships. Owner ruling (2026-08-18): "the
 /// risks of a rebuild" are accepted knowingly ("this is beta, our users will
 /// survive"), overriding the sentinel-default alternative that would have
-/// made this rebuild avoidable (see the taxonomy's `promenade.turn` doc
-/// comment for the full record).
+/// made this rebuild avoidable (see the comment on the taxonomy's
+/// `promenade.direction`, `turn` until v35, for the full record).
 ///
 /// Written after a successful pass so it runs at most once per database.
 const String promenadeTurnCircleWordingCanonicalRebuildDoneKey =

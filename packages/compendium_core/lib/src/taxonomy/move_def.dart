@@ -27,7 +27,7 @@ class MoveDef {
   final Map<String, ParamSpec> params;
 
   /// Canonical text template with `{param}` placeholders (plus the implicit
-  /// `{move}` for the display name), e.g. `"{who} allemande {hand} {turn}"`.
+  /// `{move}` for the display name), e.g. `"{who} {move} {hand} {travel}"`.
   final String renderTemplate;
 
   /// Extra search terms, including legacy names ("gypsy" → shoulder round)

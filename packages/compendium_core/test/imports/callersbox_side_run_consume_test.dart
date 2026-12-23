@@ -91,8 +91,8 @@ void main() {
     });
 
     // Mutation caught: keying the slot lookup on the literal param name
-    // `hand`. Seven moves name it `shoulder` and two name it `centerHand`, so
-    // a name check misses nine of the twenty moves that declare one.
+    // `hand`. Many moves name it `shoulder`, `centerHand` or `whomHand`, so a
+    // name check misses them.
     test('the slot is found by ParamKind, not by the name "hand"', () async {
       // `pass_through` names it `shoulder`...
       final shoulder = await _importTcbLine('(2) Pass through along (NL)');
