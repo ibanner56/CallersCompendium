@@ -6,15 +6,16 @@ body:
   - type: markdown
     attributes:
       value: >-
-        Thanks for wanting to help test Caller's Compendium! This optional,
-        one-time form tells us who's testing and on what; you don't need it to
-        get a build. **iPhone and iPad:** join with the public TestFlight link,
+        Thanks for wanting to help test Caller's Compendium! The app is out of
+        beta, and testers try each new minor version before its stable release.
+        This optional, one-time form tells us who's testing and on what; you
+        don't need it to get a build. **iPhone and iPad:** join with the public TestFlight link,
         <https://testflight.apple.com/join/REgW311w>. **Android:** join the
         Google Play closed test through our
         [Google Group](https://groups.google.com/g/callers-compendium), following
         [these steps](https://callerscompendium.com/guide/installation.html#join-the-google-play-closed-test).
-        **Linux, macOS and Windows:** download from the
-        [Releases page](https://github.com/ibanner56/CallersCompendium/releases).
+        **Linux, macOS and Windows:** download a release marked **Pre-release** from
+        the [Releases page](https://github.com/ibanner56/CallersCompendium/releases).
         Want to share how a build held up? Use **General feedback** or a
         **Bug report** instead.
   - type: markdown

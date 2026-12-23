@@ -4,6 +4,10 @@ An open-source, local-first, multi-platform organizer for dance callers: maintai
 collection of dance transcriptions, build and run programs for events, and import
 dances from community sources.
 
+**Status:** out of beta. The first stable release, v1.0.0, came out on
+21 December 2026. What is left of Phase 7 is wider distribution; new features
+are under [Later milestones](#later-milestones).
+
 This document is the living plan of action. Work items are atomic and roughly
 ordered; each phase gates the next. Status: `[ ]` todo · `[~]` in progress · `[x]` done.
 
@@ -53,7 +57,7 @@ implementation notes and deviations against each item — is in
 ## Phase 7 — Release
 
 - [ ] 7.1 Packaging/signing for all platforms; update channel
-  - Architecture — [ADR-002](adr/002-distribution-and-update-channels.md); release runbook — [releasing.md](dev/releasing.md). Box stays open: **Android release APKs are now signed** (upload keystore + four CI secrets configured, validated end-to-end on a release run), **macOS release builds are now signed with a Developer ID and notarized**, and **Windows release artifacts are signed via Azure Trusted Signing when configured**, while Linux remains unsigned. GitHub Pages is now enabled, so the per-channel update manifests are hosted and served (and a public landing page ships from `site/`); as of beta.4 the in-app update path also **verifies a signed (Ed25519) update manifest, restricts artifacts to an exact-match host allowlist (GitHub-owned hosts plus the project's own `callerscompendium.com`), and gates launch on that verification**. The **first stable release, v1.0.0, is out** (21 December 2026) — it and every beta before it, from the legacy `v0.1.0-beta.1`–`v0.1.0-beta.9` series on, are published on the [Releases page](https://github.com/ibanner56/CallersCompendium/releases); each build ships signed + notarized macOS and signed Android and Windows artifacts alongside unsigned Linux, with iPhone/iPad delivered through the App Store and betas through a TestFlight **open beta** — anyone can join via the public link, no invitation needed — (see the CHANGELOG, including the one-time Android reinstall note for the unified application id).
+  - Architecture — [ADR-002](adr/002-distribution-and-update-channels.md); release runbook — [releasing.md](dev/releasing.md). The **first stable release, v1.0.0, is out** (21 December 2026); it and every beta before it are on the [Releases page](https://github.com/ibanner56/CallersCompendium/releases). macOS builds are signed and notarized, Windows and Android builds are signed, and Linux builds are unsigned. iPhone and iPad get stable releases from the App Store and betas from an open TestFlight beta. The in-app updater verifies a signed (Ed25519) update manifest, accepts artifacts only from an exact-match host allowlist (GitHub-owned hosts plus the project's own `callerscompendium.com`), and gates launch on that verification. Box stays open for what is under **Deferred** below: a public Google Play listing and the Linux and Windows store channels.
   - **Delivered**
     - Reusable CI (`_checks.yml` via `workflow_call`) with a thin `ci.yml` caller (#228).
     - Release pipeline `release.yml` (#230): a `v*` tag reuses the checks gate, then a build matrix produces a **draft** GitHub Release of desktop artifacts — Linux x64 (AppImage + tar.gz, unsigned), macOS universal (dmg + zip), and Windows x64 (installer + zip, signed via Azure Trusted Signing when the required repository variables and federated OIDC configuration are present, with an unsigned fallback) — under deterministic `CallersCompendium-<ver>-<platform>-<arch>.<ext>` names, plus a `SHA256SUMS` manifest, keyless SLSA build-provenance + artifact attestation, and the per-channel `stable.json` / `beta.json` update manifests. Least-privilege (global `contents: read`; the build matrix runs behind the `release-signing` approval gate with `id-token: write` for Windows' Azure OIDC signing; only the `publish_draft` and `pages` jobs get `contents: write`), canonical-repo + tag guards, SHA-pinned actions.
@@ -66,7 +70,7 @@ implementation notes and deviations against each item — is in
     - Update-manifest hosting (A11c, #249): the pipeline publishes each channel's manifest to a persistent `gh-pages` branch (cross-channel-preserving; [releasing.md](dev/releasing.md#publishing-the-update-manifest-github-pages)).
     - **GitHub Pages enabled + public landing page** (#408): Pages is turned on (Deploy from a branch → `gh-pages` → `/ (root)`), so the hosted update manifests are live and a dependency-free landing page ships from `site/` at https://ibanner56.github.io/CallersCompendium/ (auto-aligning download links from `stable.json`, beta-signup CTA, and user-guide links).
     - Android release signing **complete**: Gradle `release` `signingConfig` from `key.properties` in `app/android/app/build.gradle.kts` — with **no** debug fallback (a release build without `key.properties` fails loudly rather than silently debug-signing, #450) (#244) + a `release.yml` build+sign+stage universal-APK leg (#251). The upload keystore and all four `ANDROID_*` CI secrets are now configured, and a release run built + signed `CallersCompendium-<ver>-android-universal.apk` end-to-end (the JDK-21 fix in #265 keeps release lint enabled). Users can sideload the signed APK from GitHub Releases — no Play Store required.
-    - iOS release signing + TestFlight leg **wired** (gated on the App Store
+    - iOS release signing + TestFlight leg **live** (gated on the App Store
       Connect API-key, Apple Distribution certificate, and provisioning-profile
       secrets): a `release.yml` iOS leg (the `xcode-27` runner image) archives
       unsigned, then manually exports a signed App Store `.ipa`, which the
@@ -76,14 +80,9 @@ implementation notes and deviations against each item — is in
       visible `pubspec.yaml` version remains `X.Y.Z`. Upload is gated to **real
       `v*` tags** (a `workflow_dispatch` builds + signs for validation but never
       uploads). iOS is **store-delivered** — the `.ipa` is not a GitHub Release
-      asset / `SHA256SUMS` / manifest entry. Targets **iPhone + iPad**; first
-      channel is internal TestFlight (no Beta App Review). **Now live:** beta.2
-      was archived, signed, and uploaded to TestFlight, and invited testers are
-      running the iOS/iPadOS build (bug reports have come in against `0.1.0` on
-      iOS). **TestFlight external testing is now live too:** it passed Beta App
-      Review and iOS/iPadOS is an **open beta** — anyone can join through the
-      public link (<https://testflight.apple.com/join/REgW311w>), no invitation
-      needed. **The public App Store release is live as of 1.0.0
+      asset / `SHA256SUMS` / manifest entry. Targets **iPhone + iPad**.
+      Betas reach anyone through the open TestFlight beta
+      (<https://testflight.apple.com/join/REgW311w>). **The public App Store release is live as of 1.0.0
       (2026-12-22):** <https://apps.apple.com/app/callers-compendium/id6792240018>.
       See
       [releasing.md](dev/releasing.md#ios-testflight-via-app-store-connect-api)

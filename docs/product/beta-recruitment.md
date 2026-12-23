@@ -5,17 +5,18 @@ copy-paste announcement templates for the places contra callers actually gather.
 It is a maintainer-facing planning doc, but everything here is meant to be shared
 openly — there is nothing to hide from the community we are inviting.
 
-v1.0.0, the first stable release, is out, and testing continues for the versions
-after it. Testing is **open**: anyone can download a build from the
-[Releases page](https://github.com/ibanner56/CallersCompendium/releases),
-iPhone/iPad testers join straight away through the public
-[TestFlight link](https://testflight.apple.com/join/REgW311w), and Android
-testers join the Google Play closed test through the public
-[Google Group](https://groups.google.com/g/callers-compendium). So the goal is no longer to assemble a small
-cohort; it is to reach more working callers who will use the app for their real
-dances and tell us how it went, so each new version is better. The tone
-throughout is **warm, community-first, and honest about what the app is** —
-local-first, no telemetry, no accounts, free and open-source.
+The app is out of beta: v1.0.0, the first stable release, came out in December
+2026. Testing continues: each new minor version has a beta before its stable
+release. Testing is **open**: anyone can download a build from the [Releases
+page](https://github.com/ibanner56/CallersCompendium/releases), iPhone/iPad
+testers join straight away through the public [TestFlight
+link](https://testflight.apple.com/join/REgW311w), and Android testers join the
+Google Play closed test through the public [Google
+Group](https://groups.google.com/g/callers-compendium). So the goal is no longer
+to assemble a small cohort; it is to reach more working callers who will use the
+app for their real dances and tell us how it went, so each new version is
+better. The tone throughout is **warm, community-first, and honest about what
+the app is** — local-first, no telemetry, no accounts, free and open-source.
 
 ## Who we are looking for
 
@@ -86,7 +87,7 @@ pass the call along, will do more than any single post.
 3. **Welcome people in Discussions** — help with setup, point them at a charter,
    and thank them.
 4. **Keep in touch** — a light monthly nudge and quick replies to
-   [beta feedback](../beta/triage-rubric.md) keep momentum without nagging.
+   [feedback](../beta/triage-rubric.md) keep momentum without nagging.
 5. **Close the loop** — when a stable release ships, thank testers publicly and
    tell them what their feedback changed.
 

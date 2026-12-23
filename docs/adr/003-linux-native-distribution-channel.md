@@ -40,7 +40,8 @@ The plan below would also have needed rework, for reasons it did not foresee:
 
 - Flathub requires source-available apps to be built entirely from source with
   no network access, with exceptions only for well-known vendors, so the
-  prebuilt `tar.gz` in the implementation sketch would not qualify. The build also downloads a prebuilt pdfium and SQLite.
+  prebuilt `tar.gz` in the implementation sketch would not qualify. The build
+  also downloads a prebuilt pdfium and SQLite.
 - The app id `org.callerscompendium.compendiumApp` requires control of
   `callerscompendium.org`. The project's domain is `callerscompendium.com`, and
   the `.org` name had no DNS record when checked.
