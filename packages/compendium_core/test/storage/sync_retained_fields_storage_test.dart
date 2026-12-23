@@ -875,6 +875,26 @@ void main() {
     });
   });
 
+  test('a setting that holds a map is replaced whole by a later version, so an '
+      'entry removed on the other device goes here too', () async {
+    SyncRecordBlob colors(Map<String, Object?> value, DateTime at) =>
+        SyncRecordBlob(
+          kind: SyncRecordKind.setting,
+          id: 'formation_color_overrides',
+          updatedAt: at,
+          deletedAt: null,
+          existenceAt: _stamp,
+          body: {'value': value},
+        );
+    await apply(colors({'square': 1, 'circleMixer': 2}, _stamp));
+    final later = colors({'square': 1}, _stamp.add(const Duration(minutes: 1)));
+    await apply(later);
+    expect(await repositories.settings.get('formation_color_overrides'), {
+      'square': 1,
+    });
+    expect((await published(later.address)).blob.body, later.body);
+  });
+
   group('after an upgrade that starts syncing a kept field', () {
     // The kept rows below are what an older build stored for the program's
     // pay, before this build knew the field (#1714). This build knows it, so

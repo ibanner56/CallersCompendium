@@ -292,6 +292,46 @@ const Map<SyncRecordKind, List<SyncWireField>> syncWireFields = {
   SyncRecordKind.eventRule: _eventRuleFields,
 };
 
+/// [incoming], the known part of a peer's [kind] record, laid over [current],
+/// this device's copy (sync-spec §6.7).
+///
+/// Only a structural container of [syncWireFields], such as a dance's
+/// `formation`, is overlaid key by key: a key it does not carry keeps this
+/// device's value. A path with source fields of its own is one value, so an
+/// object there (a setting's `value`) replaces the stored one. Overlaying it would keep the keys the peer removed, and leave a copy
+/// no device ever wrote under the peer's `updatedAt`.
+Map<String, Object?> overlaySyncBody(
+  SyncRecordKind kind,
+  Map<String, Object?> current,
+  Map<String, Object?> incoming,
+) => _overlayAt(kind, '', current, incoming);
+
+Map<String, Object?> _overlayAt(
+  SyncRecordKind kind,
+  String prefix,
+  Map<String, Object?> current,
+  Map<String, Object?> incoming,
+) {
+  final merged = {...current};
+  for (final MapEntry(:key, :value) in incoming.entries) {
+    final path = '$prefix$key';
+    final previous = current[key];
+    merged[key] =
+        value is Map && previous is Map && _isWireContainer(kind, path)
+        ? _overlayAt(
+            kind,
+            '$path.',
+            Map<String, Object?>.from(previous),
+            Map<String, Object?>.from(value),
+          )
+        : value;
+  }
+  return merged;
+}
+
+bool _isWireContainer(SyncRecordKind kind, String path) => syncWireFields[kind]!
+    .any((field) => field.path == path && field.sourceFields.isEmpty);
+
 /// Shareable source fields represented by metadata outside an archive body or by
 /// an inline parent relationship. These are reviewed exceptions to the
 /// source-field-to-body-path relation.
