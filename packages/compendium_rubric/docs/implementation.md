@@ -110,7 +110,9 @@ choice in the codebase:
 
 - **Facing, number and waiting-out travel with the dancer automatically.** A
   figure moves a person; it does not have to remember to carry three other
-  fields alongside the position.
+  fields alongside the position. A figure that means otherwise has to say so:
+  a diagonal `chain` leaves the waiting-out mark with the place when it trades
+  a dancer with a couple waiting out (`taxonomy.md`, `chain`).
 - **Equality is over the projection**, so facing and waiting-out state are
   excluded from success comparison *for free* — they were never in the cell
   value. This is `architecture.md` §3.5 implemented by construction rather than
@@ -362,10 +364,15 @@ the shadows' grouping a figure naming shadows can leave (a `shadowPhaseRetry` wa
 Power or a weave, faced-out ring or neighbours-home last resort (which raise no warning), or with the numbers
 as danced (no warning either), traces as refusing or mismatching where `compile` retried.
 
-- **`servedRound` is read from the state the figure *started* in.** Only
-  `slide_along_set` (and `slice`, which dances it) can tell the difference — it sets its own waiting-out state,
-  and reading the served list afterwards would retire the couples it had just
-  sent out.
+- **`servedRound` is read from the state the figure *started* in.** Only a
+  figure that changes waiting-out state itself can tell the difference.
+  `slide_along_set` (and `slice`, which dances it) is the one the rule is for:
+  it sets its own waiting-out state, and reading the served list afterwards
+  would retire the couples it had just sent out. A diagonal `chain` that
+  trades a dancer with a waiting couple changes who is marked too
+  (`taxonomy.md`, `chain`): a change-over it runs itself reads the couples
+  waiting when it began, and one a later figure runs, or finishes for a held
+  chain, reads them as the chain left them.
 - **A reaching figure that is also flagged advances twice.** Stepping out to the
   next neighbours is itself movement along the set; the flag names more.
   `slide_along_set`, `slice` and a diagonal `right_left_through` are exempt

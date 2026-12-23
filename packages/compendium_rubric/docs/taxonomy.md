@@ -876,7 +876,24 @@ To be defined later with worked examples.
     one neighbouring grouping, it starts or receives at most one trade.
     A waiting row with two `who`-dancers, or with one off the side lines, is read by line like
     any other grouping *(agent's call)*.
-  - Role, number, and couple-identity travel with each dancer. A dancer chains with nobody, and
+  - Role, number, and couple-identity travel with each dancer. On a diagonal, the dancer who
+    chains to a couple waiting out is waiting out afterwards *(user-ruled 2026-12-22, asked
+    "After the trade, who is waiting out: the dancer who was, or whoever now stands in the end
+    place?": "the dancer who chained to the couple waiting out is now waiting out BUT this might
+    not mean that their number changes - typically for dances with a diagonal chain it works out
+    that the chaining dancer progresses a double (because it's a diagonal), then backwards once,
+    while their partner progresses forward once to meet them. You can observe this clearly in a
+    dance like The Judge.")*. It is built as the **waiting-out mark staying with the place** on
+    a diagonal: the dancer she trades with is back in the set, so the end row still waits out
+    and the hands fours stand where they stood, and nobody's number changes in the chain *(the
+    agent's reading: the ruling speaks only of the dancer who chains to the couple, and says
+    only that her number might not change; numbers are left to the change-over as before,
+    `fundamentals.md` §10.3.2)*. Until then the mark went with the dancer on every chain.
+    Across, nobody trades with a waiting couple, and a mark on a dancer standing in a hands four
+    still goes with her *(agent's call, the smallest change the ruling asks for)*.
+    `test/ops/chain_test.dart` pins who is marked and that no number moves. *The Second Ring*
+    (Caller's Box #10722) is the corpus guard: it stops compiling if the mark goes into the set
+    with the dancer. A dancer chains with nobody, and
     **stays put**, when no couple stands on the diagonal — the top grouping has nothing above
     (`leftDiagonal`), the bottom nothing below (`rightDiagonal`) — or the couple there has no
     `who`-dancer. Non-`who` dancers and un-paired `who`-dancers stay in place, except that on a
@@ -924,7 +941,7 @@ To be defined later with worked examples.
   **On a diagonal the turner stays where they stand** *(Hudson's positioning-sheet grids for
   Temporal Insanity, Caller's Box #1101, 2026-12-09)*: the chained dancer ends in the cell beside
   the turner on the pull-by side, which in a Becket set whose chaining dancers stand on a diagonal
-  of their own hands four is a row outside it. The chain marks nobody waiting out: when it is the
+  of their own hands four is a row outside it. The chain sends no couple out: when it is the
   progression, the change-over after it finds the whole couples it left at the ends and sends
   them out, and the hands fours are then one row on. A chaining dancer at an end with nobody on
   her diagonal, whose cell a chained dancer lands in, crosses to the one cell left free on the
@@ -3585,8 +3602,8 @@ To be defined later with worked examples.
   and `in:true` is well defined regardless of who was in the centre beforehand.
 - **preconditions:** with `in:true`, every rank of an active hands four must hold exactly two
   dancers, exactly one of them in `who` — otherwise `unresolvableDancerSet`, per the capacity
-  argument above. A couple standing out at an end is outside every hands four and does not step
-  in (`fundamentals.md` §10.3.2: no figure's transform takes it out of its end row).
+  argument above. A dancer standing out at an end is outside every hands four and does not step
+  in (`fundamentals.md` §10.3.2: she is left in the end row).
   Refusing rather than approximating is deliberate: guessing would strand a dancer in a line that
   is not theirs.
 - **effect:** each active rank's `who` dancer moves to `c2`. `c2` is **exact — no offset** (see

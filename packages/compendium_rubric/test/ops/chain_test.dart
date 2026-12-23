@@ -354,11 +354,244 @@ void main() {
       expect(moved.length, 6);
     });
 
-    test('waiting-out state itself is untouched by the chain', () {
-      final before = setWithEndsOut();
+    // docs/taxonomy.md, the `chain` entry: the dancer who chains to a couple
+    // waiting out is waiting out afterwards (user-ruled 2026-12-22). That the
+    // dancer she trades with is not, and that no number moves, is the
+    // agent's reading of the ruling, built as the mark staying with the
+    // place.
+    // The robins who trade on each diagonal, by where they stand in
+    // `setWithEndsOut`: the top waiting robin is on the west line and the
+    // bottom one on the east line.
+    for (final (dir, inFromTop, inFromBottom) in const [
+      (ChainDirection.leftDiagonal, 2, 3),
+      (ChainDirection.rightDiagonal, 1, 4),
+    ]) {
+      test('on a ${dir.name} chain the dancer who chains to a waiting couple '
+          'is waiting out, and the one she trades with is not', () {
+        final before = setWithEndsOut();
+        final top = waitingRobin(before, 0);
+        final bottom = waitingRobin(before, 5);
+        final toTop = waitingRobin(before, inFromTop);
+        final toBottom = waitingRobin(before, inFromBottom);
+        final after = applyOk(Chain(who: WhoSet.role2s, dir: dir), before);
+
+        // The trades are the ones the test reads the marks of.
+        expect(after.stateOf(toTop).position.row, 0);
+        expect(after.stateOf(toBottom).position.row, 5);
+        expect(after.stateOf(top).position.row, isNot(0));
+        expect(after.stateOf(bottom).position.row, isNot(5));
+
+        expect(after.stateOf(toTop).waitingOut, isTrue, reason: '$toTop');
+        expect(after.stateOf(toBottom).waitingOut, isTrue, reason: '$toBottom');
+        expect(after.stateOf(top).waitingOut, isFalse, reason: '$top');
+        expect(after.stateOf(bottom).waitingOut, isFalse, reason: '$bottom');
+        // So the end rows still wait out and the hands fours stand where
+        // they stood.
+        expect(waitingOutRows(after), [0, 5]);
+        expect(groupingsDownTheSet(after).map((g) => g.rows), [
+          [0],
+          [1, 2],
+          [3, 4],
+          [5],
+        ]);
+        // Nobody else's mark moves.
+        for (final id in before.dancers.keys) {
+          if ({top, bottom, toTop, toBottom}.contains(id)) continue;
+          expect(
+            after.stateOf(id).waitingOut,
+            before.stateOf(id).waitingOut,
+            reason: '$id',
+          );
+        }
+      });
+
+      test('a ${dir.name} chain with a waiting couple changes nobody\'s '
+          'number', () {
+        // The same ruling: being the one now waiting out "might not mean
+        // that their number changes". It can only show where the robins
+        // who trade are of different numbers and the one waiting carries
+        // her end's number, so each diagonal is danced in the numbering
+        // that gives it that: the right diagonal in `setWithEndsOut`, and
+        // the left in the same set numbered as a progression leaves it, with
+        // the #1 couple at the top of each hands four.
+        final plain = setWithEndsOut();
+        final before = dir == ChainDirection.rightDiagonal
+            ? plain
+            : plain.withUpdates({
+                for (final MapEntry(key: id, value: state)
+                    in plain.dancers.entries)
+                  if (!state.waitingOut)
+                    id: state.copyWith(number: state.number.flipped),
+              });
+        final type = before.type;
+        for (final (row, inFrom, endNumber) in [
+          (0, inFromTop, type.topEndNumber),
+          (5, inFromBottom, type.bottomEndNumber),
+        ]) {
+          final out = waitingRobin(before, row);
+          final chainsIn = waitingRobin(before, inFrom);
+          expect(before.stateOf(out).number, endNumber, reason: 'row $row');
+          expect(
+            before.stateOf(chainsIn).number,
+            isNot(endNumber),
+            reason: 'row $row must trade robins of different numbers',
+          );
+        }
+        final after = applyOk(Chain(who: WhoSet.role2s, dir: dir), before);
+        expect(after.stateOf(waitingRobin(before, inFromTop)).position.row, 0);
+        expect(
+          after.stateOf(waitingRobin(before, inFromBottom)).position.row,
+          5,
+        );
+        for (final id in before.dancers.keys) {
+          expect(
+            after.stateOf(id).number,
+            before.stateOf(id).number,
+            reason: '$id',
+          );
+        }
+      });
+    }
+
+    // The rule is not the robins' alone, nor the right hand's: the code
+    // reads neither, and this is what says so.
+    for (final dir in const [
+      ChainDirection.leftDiagonal,
+      ChainDirection.rightDiagonal,
+    ]) {
+      test('larks chaining by the left hand on a ${dir.name}: the lark who '
+          'chains to a waiting couple is waiting out, and the one he trades '
+          'with is not', () {
+        final before = setWithEndsOut();
+        final after = applyOk(
+          Chain(who: WhoSet.role1s, hand: Hand.left, dir: dir),
+          before,
+        );
+        DancerId lark(Formation set, int row) =>
+            set.dancersInRow(row).singleWhere((id) => id.role == Role.lark);
+        for (final row in const [0, 5]) {
+          final out = lark(before, row);
+          final chainedOut = lark(after, row);
+          expect(chainedOut, isNot(out), reason: 'row $row must trade');
+          expect(
+            after.stateOf(chainedOut).waitingOut,
+            isTrue,
+            reason: 'row $row',
+          );
+          expect(after.stateOf(out).waitingOut, isFalse, reason: 'row $row');
+        }
+        expect(waitingOutRows(after), [0, 5]);
+        for (final id in before.dancers.keys) {
+          expect(
+            after.stateOf(id).number,
+            before.stateOf(id).number,
+            reason: '$id',
+          );
+        }
+      });
+    }
+
+    // docs/fundamentals.md §10.3.2: the couples that have served are read
+    // off the marks when the figure that runs the change-over begins. A
+    // flagged diagonal chain that trades at both ends leaves no whole couple
+    // at an end, so it is held, and the figure that finishes it finds the
+    // marks as the chain left them (not ruled: what reading the marks gives).
+    for (final dir in const [
+      ChainDirection.leftDiagonal,
+      ChainDirection.rightDiagonal,
+    ]) {
+      test('a flagged ${dir.name} chain to waiting couples is held, and the '
+          'couples then read as waiting are those of the dancers who stayed '
+          'and of the dancers who chained in', () {
+        final before = setWithEndsOut();
+        final fold = FigureFold();
+        final after =
+            (fold.step(
+                      OperationInvocation(
+                        Chain(who: WhoSet.role2s, dir: dir),
+                        progression: true,
+                      ),
+                      before,
+                      index: 0,
+                    )
+                    as Ok<Formation, OpError>)
+                .value;
+        expect(fold.unfinished, [0]);
+        expect(waitingOutRows(after), [0, 5]);
+        final atTheEnds = {
+          for (final row in const [0, 5])
+            for (final id in after.dancersInRow(row)) id.coupleIndex,
+        };
+        expect(atTheEnds, hasLength(4));
+        expect(waitingCouples(before), hasLength(2));
+        expect(waitingCouples(after), atTheEnds);
+      });
+    }
+
+    test('in a Becket set, on a left diagonal, the robin who chains to an '
+        'end pair waits out there and keeps her own number, which is not the '
+        'number of the robin she trades with', () {
+      // The shape The Second Ring has (Caller's Box #10722): an end row of a
+      // Becket set holds one dancer of each line, so on the left diagonal
+      // the robin waiting there and the robin who chains to her are of
+      // different numbers, at both ends. A trade that carried the number
+      // with the mark would show here; in the improper set above the left
+      // diagonal trades two robins of one number.
+      final before = markWaitingOut(
+        startingFormation(FormationType.becketCcw, handsFour: 3),
+        rows: [0, 5],
+      );
       final after = applyOk(
         const Chain(who: WhoSet.role2s, dir: ChainDirection.leftDiagonal),
         before,
+      );
+      for (final row in const [0, 5]) {
+        final out = waitingRobin(before, row);
+        final chainedOut = after
+            .dancersInRow(row)
+            .where((id) => id.role == Role.robin)
+            .single;
+        expect(chainedOut, isNot(out), reason: 'row $row must trade');
+        expect(
+          before.stateOf(chainedOut).number,
+          isNot(before.stateOf(out).number),
+          reason: 'row $row must trade robins of different numbers',
+        );
+        expect(
+          after.stateOf(chainedOut).waitingOut,
+          isTrue,
+          reason: 'row $row',
+        );
+        expect(after.stateOf(out).waitingOut, isFalse, reason: 'row $row');
+      }
+      expect(waitingOutRows(after), [0, 5]);
+      for (final id in before.dancers.keys) {
+        expect(
+          after.stateOf(id).number,
+          before.stateOf(id).number,
+          reason: '$id',
+        );
+      }
+    });
+
+    test('across, a mark still goes with its dancer', () {
+      // The ruling is about the diagonal. Nobody trades with a waiting
+      // couple across, so an across trade meets a mark only on a dancer
+      // standing in a hands four, and it is left on her (agent's call: the
+      // smallest change the ruling asks for).
+      final ends = setWithEndsOut();
+      final marked = waitingRobin(ends, 1);
+      final before = ends.withUpdates({
+        marked: ends.stateOf(marked).copyWith(waitingOut: true),
+      });
+      final after = applyOk(
+        const Chain(who: WhoSet.role2s, dir: ChainDirection.across),
+        before,
+      );
+      expect(
+        after.stateOf(marked).position,
+        isNot(before.stateOf(marked).position),
+        reason: 'the marked robin must be one who trades',
       );
       for (final id in before.dancers.keys) {
         expect(
