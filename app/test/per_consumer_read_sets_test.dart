@@ -221,8 +221,8 @@ void main() {
     ) async {
       final repos = openTestRepositories();
       await repos.venues.upsert(Venue(id: 'v1', name: 'Grange Hall'));
-      await repos.programs.create(program(venueId: 'v1'));
       await repos.venues.delete('v1');
+      await repos.programs.create(program(venueId: 'v1'));
 
       await pump(
         tester,
