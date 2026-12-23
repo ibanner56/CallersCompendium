@@ -563,9 +563,10 @@ class CompendiumArchiveImporter {
       // would mint a duplicate on every re-import. The stored name and any
       // stored address still count, so a row does not match once its name or
       // its address differs from the file's. (A hall that moved but kept its
-      // name still matches a row with no address: nothing here can tell.) Live
-      // rows are seeded before the loop, so their place in the file does not
-      // matter; a deleted one joins when the loop restores it.
+      // name still matches a row whose stored street, city and state do not say
+      // otherwise: nothing here can tell.) Live rows are seeded before the loop,
+      // so their place in the file does not matter; a deleted one joins when the
+      // loop restores it.
       final knownByFile = VenueFingerprintIndex();
       void addKnownByFile(Venue stored, Venue incoming) {
         final located = stored.copyWith(
@@ -574,7 +575,9 @@ class CompendiumArchiveImporter {
           stateProv: stored.stateProv ?? incoming.stateProv,
         );
         // The file's own entry for the row must still be the same hall, or its
-        // address would be another hall's.
+        // address would be another hall's. Exact on purpose: a street or state
+        // the receiver added and the file's entry lacks costs the match, as a
+        // duplicate is easier to put right than a false merge.
         if (venueFingerprint(located) == venueFingerprint(incoming)) {
           knownByFile.add(stored.id, located);
         }
