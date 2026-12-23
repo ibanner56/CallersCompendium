@@ -132,8 +132,9 @@ indented or `~~~` fence is not kept.
   - `beta` only for something raised in the beta program. Never `stable`.
 - **`title`**: the current title, unless it misroutes. The prefix follows the
   type: `[Bug]:`, `[Feature]:` (enhancement), `[Feedback]:`, `[Usability]:`,
-  `[Docs]:`, `[Question]:`. Leave a title that has no prefix, or a different
-  one that still fits, as it is; a missing prefix is not a reason to retitle.
+  `[Docs]:`, `[Question]:`; the other types have none. Leave a title that has
+  no prefix, or a different one that still fits, as it is; a missing prefix is
+  not a reason to retitle.
 - **`comment`**: the comment to post, in full, for the reporter and whoever
   implements this. Lead with the finding, not the process, and cite `path:line`.
   For work that is ready, or nearly, end with a brief: the files to

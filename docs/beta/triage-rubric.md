@@ -5,7 +5,7 @@ after it is filed. It describes how incoming beta feedback is sorted, labeled, a
 tracked so nothing gets lost and testers can see where their reports stand.
 
 Every label named here comes from the project's single source of truth,
-[`.github/labels.yml`](../../.github/labels.yml) — the 49-label triage taxonomy, plus the
+[`.github/labels.yml`](../../.github/labels.yml) — the triage taxonomy, plus the
 `review: claude` label (which asks Claude to review a PR, or to propose an issue's
 triage) and the four `claude: *` review-status labels (set by
 `claude-review-status.yml`, never by hand), none of which is a triage label. Use labels
