@@ -1552,6 +1552,12 @@ A shared file carries the tags, custom fields and published sources its dances
 use. Those that only a re-imported or skipped dance needed are not added to
 your collection, and one you had deleted stays deleted.
 
+It carries their **difficulty levels** in the same way, and importing never
+renames or moves a level you already have. A dance at a level you have, even
+one you renamed, arrives at yours. A level you don't have is added after your
+own, and one you had deleted comes back with the name you gave it, only when a
+dance you import needs it.
+
 Dances already in your collection offer **Re-import onto "…"** and **Skip** in
 the review list, and **Skip** is the default, so choose **Re-import onto** on
 the ones you want updated. When many dances match, use **Set all matched dances

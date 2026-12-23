@@ -1,0 +1,17 @@
+{
+  "id": "3231-share-import-difficulty-levels",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Importing a file another caller shared no longer renames or moves your difficulty levels, or adds a level that none of the dances you import uses. A file could also fail to import when one of its level names clashed with yours; it now imports, and its dances arrive at your own levels."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "CompendiumArchiveImporter.commit matches a shared archive's difficulty levels to the receiver's by id, then by label, and never changes the receiver's label or position. It adds or restores a level only when a dance the commit writes uses it, and adds a new one after the receiver's levels."
+    ],
+    "changed": [
+      "CompendiumArchiveImportResult.restoredDifficultyLevelIds replaces difficultyLevelPriorStates, since an import no longer overwrites a level."
+    ]
+  }
+}
