@@ -62,9 +62,9 @@ done
 The page presents the app as a product, not a progress report: hero, the Collect → Program → Perform
 workflow, a Perform mode spotlight, "More in the box", privacy principles,
 downloads, the user guides, and a call for feedback and testers. There is no
-per-feature status list to keep current; a feature that is not finished
-carries an *Experimental* chip (`<span class="chip">`), and what is planned
-but not shipped (a public Google Play listing) is one sentence under Downloads.
+per-feature status list to keep current, and no card marks a feature as
+experimental (Device Sync is; its [guide](../docs/user/device-sync.md) says
+so). What is planned but not shipped (a public Google Play listing) is one sentence under Downloads.
 
 ## The user guides are generated
 
@@ -122,7 +122,7 @@ with no edits to this page. If the fetch fails, the section falls back to a link
 to the Releases page.
 
 What is **not** automatic is the editorial copy (the feature copy, the
-*Experimental* chips, the planned-listings note under Downloads, screenshots). Keep that aligned each release — see the
+planned-listings note under Downloads, screenshots). Keep that aligned each release — see the
 [release runbook](../docs/dev/releasing.md#keeping-the-landing-page-aligned)
 and the [release checklist](../docs/dev/release-checklist.md).
 
