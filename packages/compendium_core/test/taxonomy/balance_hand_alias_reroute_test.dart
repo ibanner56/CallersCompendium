@@ -45,9 +45,9 @@ void main() {
   // -------------------------------------------------------------------------
 
   group('Part 1 — balance.hand param', () {
-    test('contraTaxonomyVersion is 41', () {
-      expect(contraTaxonomyVersion, 41);
-      expect(tax.version, 41);
+    test('contraTaxonomyVersion is 42', () {
+      expect(contraTaxonomyVersion, 42);
+      expect(tax.version, 42);
     });
 
     test('balance exposes a hand param defaulting to unspecified', () {

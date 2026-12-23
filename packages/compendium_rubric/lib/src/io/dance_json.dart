@@ -5,7 +5,6 @@ import 'package:compendium_core/compendium_core.dart'
 import 'package:meta/meta.dart';
 
 import '../domain/formation_type.dart';
-import '../domain/role.dart';
 import '../engine/compiler.dart';
 import '../engine/invocation.dart';
 import '../engine/result.dart';
@@ -1142,7 +1141,6 @@ Operation _buildDownTheHall(_Params p) => DownTheHall(
   moving: p.enumOr(['moving'], HallMoving.fromKey, HallMoving.all),
   facing: p.enumOr(['facing'], HallFacing.fromKey, HallFacing.forward),
   ender: p.enumOr(['ender'], HallEnder.fromKey, HallEnder.turnCouple),
-  raisedBy: _raisedBy(p),
 );
 
 Operation _buildUpTheHall(_Params p) => UpTheHall(
@@ -1151,23 +1149,7 @@ Operation _buildUpTheHall(_Params p) => UpTheHall(
   facing: p.enumOr(['facing'], HallFacing.fromKey, HallFacing.forward),
   // Upstream's one asymmetry with `down_the_hall`.
   ender: p.enumOr(['ender'], HallEnder.fromKey, HallEnder.circle),
-  raisedBy: _raisedBy(p),
 );
-
-/// The Rubric-only param `raisedBy` of a hall figure: `role1s` or `role2s`,
-/// the role of the dancer who raises the right hand in a `rightHandHigh`
-/// ender. The taxonomy's ender names no one; the Caller's Box bridge writes
-/// this from the record's wording (`docs/fundamentals.md` §10.17). The
-/// legacy spellings a role set accepts (`larks`, `robins`) are accepted too.
-Role? _raisedBy(_Params p) {
-  final value = p.optionalString(['raisedBy']);
-  if (value == null) return null;
-  return switch (WhoSet.fromKey(value)) {
-    WhoSet.role1s => Role.lark,
-    WhoSet.role2s => Role.robin,
-    _ => p._fail('raisedBy', 'unknown raisedBy "$value"'),
-  };
-}
 
 /// How a record's top-level `progression` maps to a success criterion.
 const Map<String, int> _progressionCounts = {

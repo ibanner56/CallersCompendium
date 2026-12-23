@@ -26,7 +26,7 @@ void main() {
     },
   );
 
-  test('taxonomy version is 41', () => expect(contraTaxonomyVersion, 41));
+  test('taxonomy version is 42', () => expect(contraTaxonomyVersion, 42));
 
   group('definition', () {
     final def = tax.resolve('circular_hey')!;

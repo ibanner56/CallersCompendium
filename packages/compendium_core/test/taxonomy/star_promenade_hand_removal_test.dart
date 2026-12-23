@@ -91,9 +91,9 @@ void main() {
   // -------------------------------------------------------------------------
 
   group('A1 — star_promenade loses `hand` (taxonomy v26)', () {
-    test('contraTaxonomyVersion is 41', () {
-      expect(contraTaxonomyVersion, 41);
-      expect(tax.version, 41);
+    test('contraTaxonomyVersion is 42', () {
+      expect(contraTaxonomyVersion, 42);
+      expect(tax.version, 42);
     });
 
     // Mutation caught: re-declaring the param, in any form.

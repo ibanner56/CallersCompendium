@@ -1410,7 +1410,7 @@ The Carousel's half-hey substitution now asserts a `Mismatch` like Last Hey's.)*
   `grand_chain`),
   `orbit` couple-`who` (still the swap rule; `meanwhile` is now built but
   runs each part as it already runs), hall `ender` values `cozy`/`cloverleaf`/
-  `threadNeedle`/`face` (and `rightHandHigh` with no `raisedBy`), hall
+  `threadNeedle`/`face`, hall
   `moving` values `center`/`outsides` for the whole hands four, and hall figures led by a pair relation
   (`partners`) or ending `turnCouple`.
 - **Deferred param values inside implemented figures** raise

@@ -223,36 +223,19 @@ void main() {
     });
   });
 
-  group('the Rubric-only hall param raisedBy', () {
-    HallFigure hall(String raisedBy) =>
+  test('the right-hand-high enders name who raises the hand (#3191)', () {
+    HallFigure hall(String ender) =>
         _parseOk(
               _record(
-                '{ "move": "up_the_hall", "params": { "ender": '
-                '"rightHandHigh", "raisedBy": $raisedBy }, '
+                '{ "move": "up_the_hall", "params": { "ender": "$ender" }, '
                 '"progression": true }',
               ),
             ).figures.single.operation
             as HallFigure;
 
-    test('role1s and role2s name larks and robins', () {
-      expect(hall('"role1s"').raisedBy, Role.lark);
-      expect(hall('"role2s"').raisedBy, Role.robin);
-    });
-
-    test('the legacy role spellings are accepted, as for any role set', () {
-      expect(hall('"larks"').raisedBy, Role.lark);
-      expect(hall('"robins"').raisedBy, Role.robin);
-    });
-
-    test('an unknown value is refused, not ignored', () {
-      final error = _parseErr(
-        _record(
-          '{ "move": "down_the_hall", "params": { "ender": "rightHandHigh", '
-          '"raisedBy": "partners" }, "progression": true }',
-        ),
-      );
-      expect(error.message, contains('unknown raisedBy'));
-    });
+    expect(hall('rightHandHigh').ender.raisedBy, Role.lark);
+    expect(hall('rightHandHighRole2').ender.raisedBy, Role.robin);
+    expect(hall('turnAlone').ender.raisedBy, isNull);
   });
 
   group('parseDanceJson — forward compatibility', () {

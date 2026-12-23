@@ -3258,7 +3258,13 @@ String? _hallEnder(_Scan s) {
   final save = s.pos;
   if (!s.eat('and')) return null;
   if (s.eatPhrase('right hand high') && s.eatPhrase('left hand low')) {
-    return 'rightHandHigh';
+    return hallEnderRightHandHigh;
+  }
+  // The app's own display of the role2's ender (contra v42, #3191), which
+  // ContraDB does not have.
+  if (s.eatPhrase('middle role2 right hand high') &&
+      s.eatPhrase('left hand low')) {
+    return hallEnderRightHandHighRole2;
   }
   const enders = <String, String>{
     'turn as a couple': 'turnCouple',

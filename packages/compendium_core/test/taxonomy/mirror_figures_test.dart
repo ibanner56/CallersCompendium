@@ -44,7 +44,7 @@ void main() {
       });
     }
 
-    test('the version is 41', () => expect(contraTaxonomyVersion, 41));
+    test('the version is 42', () => expect(contraTaxonomyVersion, 42));
 
     test('the split pair is the center\'s inverse', () {
       expect(mirrorSplit({mirrorCenterParam: 'ones'}), (

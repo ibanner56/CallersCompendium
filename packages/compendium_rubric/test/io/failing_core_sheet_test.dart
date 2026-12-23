@@ -301,27 +301,45 @@ void main() {
       expect(run.outcome, DanceOutcome.compiled, reason: '$run');
     });
 
-    test(
-      'the bridge reads the raiser\'s role from the record\'s line',
-      () async {
-        // "Man one right hand high and left hand low || Man two turn alone".
-        expect(
-          hallParams(
-            bridgeCoreDance(await _danced('9721')),
-            'down_the_hall',
-          )['raisedBy'],
-          'role1s',
+    test('the ender, not the note, says who raises the hand', () async {
+      // "Man one right hand high and left hand low || Man two turn alone";
+      // Cross Current's note has another clause before it ("with N2; ...").
+      for (final id in ['9721', '19284']) {
+        final params = hallParams(
+          bridgeCoreDance(await _danced(id)),
+          'down_the_hall',
         );
-        // Cross Current writes the line beside another clause ("with N2; ...").
-        expect(
-          hallParams(
-            bridgeCoreDance(await _danced('19284')),
-            'down_the_hall',
-          )['raisedBy'],
-          'role1s',
-        );
-      },
-    );
+        expect(params['ender'], 'rightHandHigh', reason: id);
+        expect(params, isNot(contains('raisedBy')), reason: id);
+      }
+
+      // Notes must not affect compilation (the maintainer, 2026-12-22): a
+      // note naming the other role, or none at all, changes nothing.
+      final dance = await _danced('9721');
+      HallFigure walk(String? note) =>
+          (parseDance(
+                    bridgeCoreDance(
+                      dance.copyWith(
+                        figures: [
+                          for (final f in decodedFigures(dance)!)
+                            f.move == 'down_the_hall'
+                                ? f.copyWith(note: note)
+                                : f,
+                        ],
+                      ),
+                      useNextNeighborsFallback: true,
+                    ).record,
+                  )
+                  as Ok<Dance, DanceParseError>)
+              .value
+              .figures
+              .map((f) => f.operation)
+              .whereType<DownTheHall>()
+              .single;
+      for (final note in ['', 'role2 one right hand high and left hand low']) {
+        expect(walk(note).ender, HallEnder.rightHandHigh, reason: note);
+      }
+    });
 
     test(
       'Quern\'s figures 10 and 11 land where Hudson\'s grids put them',

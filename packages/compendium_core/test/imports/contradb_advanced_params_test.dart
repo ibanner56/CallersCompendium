@@ -348,6 +348,11 @@ void main() {
       ]);
       // Not a quarter turn, or not a whole number of places: left out.
       expect(ignoredBy('mad_robin', {'travel': 1.3}), {'mad_robin.travel'});
+      // ContraDB's right-high names no dancer, and is the role1's (#3191).
+      expect(ignoredBy('down_the_hall', {'ender': 'rightHandHigh'}), isEmpty);
+      expect(ignoredBy('down_the_hall', {'ender': 'rightHandHighRole2'}), {
+        'down_the_hall.ender',
+      });
       expect(ignoredBy('circle', {'places': 11}), {'circle.places'});
       // Taxonomy v41 (#2705): every ContraDB zig zag is one place, so that
       // filter is exact; more places, or a destination, are left out.

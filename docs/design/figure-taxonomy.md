@@ -3881,6 +3881,41 @@ of when it was written; the release tags say whether it still is.
     with the param's default, which then syncs, the exposure every dancer
     token added since v38 has, which the maintainer accepted for the beta
     (2026-11-19).
+- v42 (a middle role2's right hand high, left hand low; issue #3191): the hall
+  `ender` gains **`rightHandHighRole2`**, on both `down_the_hall` and
+  `up_the_hall`. The ender is two figures, which put the dancers in different
+  places: the dancer in the middle of the line who raises the hand keeps their
+  slot, and the two dancers beside them trade. `rightHandHigh` named no dancer.
+  - **The maintainer's decisions (recorded on the issue):** the taxonomy
+    carries both versions, and figure notes must not affect compilation
+    (2026-12-22); plain `rightHandHigh` is the middle role1's, "as a default",
+    so stored dances keep it and read as the role1's (2026-12-22); the new
+    value's name (2026-12-23). Rejected: keeping the plain value as a "not
+    stated" form beside two new ones. Rejected at triage: a `raisedBy` param,
+    a slot that means nothing beside the other enders.
+  - **Canonical text is unchanged**, as for every hall ender. The display
+    summary reads ` and middle robin right hand high, left hand low` in the
+    dialect's role term, and the figure-text reader reads that back; the
+    picker's label is `middle robin right hand high`. The plain ender keeps
+    ContraDB's wording, which names no one, because a dance imported before
+    v42 may hold it for a role2 *(agent's calls)*.
+  - **Imports.** The Caller's Box line picks the value by the role it names;
+    one that names no role, or both, is no longer folded, since the plain
+    ender would say a role1 raises the hand *(agent's call; see
+    `docs/design/imports.md`)*. ContraDB's `right-high` names no dancer and
+    imports as `rightHandHigh`. The repository has no ContraDB export; the
+    ContraDB search leaves `rightHandHighRole2` out, as it does every value
+    ContraDB has none for.
+  - **Elsewhere:** the rubric dances both, and no longer reads the raiser from
+    the figure's note (`compendium_rubric` `HallEnder.raisedBy`).
+  - **Migration: none**, and no rebuild. A dance imported from The Caller's Box
+    before v42 whose line names a role2 holds `rightHandHigh`, and reads as the
+    role1's until it is imported again; its note still has the line's words.
+  - **Older devices (v41)**, read in the v1.0.0 code, not run on a v41 build:
+    `validateFigure` reports `invalid_param_value` for it. The line shows no
+    ender, and opening the figure's editor there replaces the value with the
+    move's default ender, which then syncs, as for the dancer tokens v41
+    added.
 
 ### ECD taxonomy versions
 

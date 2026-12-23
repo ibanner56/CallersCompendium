@@ -519,6 +519,12 @@ class FigureRenderer {
               ? ' and turn to face'
               : ' and turn to face ${_displaySubject(whom, dialect)}';
         }
+        if (ender == hallEnderRightHandHighRole2) {
+          // v42 (#3191): who raises the hand, in [dialect]'s words. The plain
+          // ender keeps ContraDB's wording, which names no one.
+          return ' and middle ${_roleTerm('role2', dialect)} '
+              '${_hallEnderLabels[hallEnderRightHandHigh]}';
+        }
         final label = ender is String ? _hallEnderLabels[ender] : null;
         return label == null ? '' : ' and $label';
       case 'zig_zag':
@@ -2430,7 +2436,8 @@ class FigureRenderer {
           if (dancers)
             _dancerValueWords(token, dialect)
           else
-            WordingValueWords(token, _humanize(token), [
+            WordingValueWords(token, choiceWords(token, dialect), [
+              _humanize(token),
               _renderValue(name, token, spec, dialect, false, false, false),
             ]),
     ]);
@@ -3549,6 +3556,13 @@ class FigureRenderer {
   static String? _squareRoleWords(String token, Dialect dialect) =>
       squareRoleTokenWords(token, (role) => _roleTerm(role, dialect));
 
+  /// The words a picker shows for [token], a value of a param that is not a
+  /// dancer: the dialect's role term where the value names a role
+  /// ("middle robin right hand high", "lark's place"), else the token
+  /// humanized.
+  static String choiceWords(String token, Dialect dialect) =>
+      _squareRoleWords(token, dialect) ?? _humanize(token);
+
   /// Formats swing's `prefix` choice as a modifier that reads naturally in
   /// front of the move name in the render template `{who} {prefix} {move}`:
   /// `balance & swing` (visual) / `balance and swing` (verbose),
@@ -3852,7 +3866,7 @@ class FigureRenderer {
   /// CallersBox-origin ender absent from ContraDB, so it uses CallersBox's
   /// "bend the line" wording (`docs/research/callersbox.md`). `face` (v41,
   /// #2911), also CallersBox-origin, is absent too: its clause names a dancer,
-  /// so [_summarySuffix] builds it.
+  /// so [_summarySuffix] builds it, as it does `rightHandHighRole2`'s (v42).
   static const Map<String, String> _hallEnderLabels = {
     'turnCouple': 'turn as a couple',
     'turnAlone': 'turn alone',
@@ -3860,7 +3874,7 @@ class FigureRenderer {
     'cozy': 'form a cozy line',
     'cloverleaf': 'bend into a cloverleaf',
     'threadNeedle': 'thread the needle',
-    'rightHandHigh': 'right hand high, left hand low',
+    hallEnderRightHandHigh: 'right hand high, left hand low',
     'slidingDoors': 'slide doors',
     'bendTheLine': 'bend the line',
   };
