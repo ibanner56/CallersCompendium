@@ -355,8 +355,8 @@ def _native_cases() -> None:
         ids = {l["license"].get("id") for l in comp["licenses"]}
         assert "BSD-3-Clause" in ids, comp["licenses"]
     assert pdfium["linux-x64"]["purl"] != pdfium["win-x64"]["purl"]
-    assert _prop(pdfium["linux-x64"], "compendium:shipped-file") == "lib/libpdfium.so"
-    assert _prop(pdfium["win-x64"], "compendium:shipped-file") == "pdfium.dll"
+    assert _prop(pdfium["linux-x64"], "compendium:shipped-file") == "lib/libpdfium_printing.so"
+    assert _prop(pdfium["win-x64"], "compendium:shipped-file") == "pdfium_printing.dll"
 
     # 15. MSVC runtime: one component per DLL the Windows build staged, with
     #     the file version and SHA-256 recorded on the runner.

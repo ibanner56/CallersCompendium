@@ -37,6 +37,8 @@ class PdfiumPin:
     version: str
     full_version: str
     license_sha256: str
+    # The file name the plugin ships the library under, by "linux" / "win".
+    shipped_names: dict[str, str]
     targets: dict[str, TargetHashes]
 
 
@@ -65,6 +67,10 @@ def read(path: Path) -> PdfiumPin:
         version=need("COMPENDIUM_PDFIUM_VERSION"),
         full_version=need("COMPENDIUM_PDFIUM_FULL_VERSION"),
         license_sha256=need("COMPENDIUM_PDFIUM_LICENSE_SHA256"),
+        shipped_names={
+            os_name: need(f"COMPENDIUM_PDFIUM_SHIPPED_NAME_{os_name}")
+            for os_name in ("linux", "win")
+        },
         targets=targets,
     )
 

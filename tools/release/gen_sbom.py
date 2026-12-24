@@ -33,8 +33,8 @@ Output is a CycloneDX 1.5 JSON document:
   - **pdfium**, which the ``printing`` plugin bundles into the Linux and
     Windows builds: one component per shipped build (``linux-x64``,
     ``win-x64``) with the pinned version, the SHA-256 of the exact release
-    archive, its download URL, and the SHA-256 of the library file that lands
-    in the bundle. Read from ``packaging/pdfium/pdfium.cmake`` (the same pin
+    archive, its download URL, and the name and SHA-256 of the library file
+    in the bundle (on Windows, the hash before the release signs it). Read from ``packaging/pdfium/pdfium.cmake`` (the same pin
     the CMake build verifies), via ``pdfium_pin.py``.
   - the **MSVC runtime DLLs** the Windows build ships app-local
     (``vcruntime140.dll``, ``vcruntime140_1.dll``, ``msvcp140.dll``, from
@@ -96,10 +96,11 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 _DEFAULT_PDFIUM_PIN = _REPO_ROOT / "packaging" / "pdfium" / "pdfium.cmake"
 
 # The pdfium builds the desktop releases ship (release.yml builds Linux and
-# Windows for x64 only), and where each lands in the bundle.
+# Windows for x64 only), and the bundle folder each lands in. The file name
+# comes from the pin, which the CMake build checks against what the plugin ships.
 _PDFIUM_RELEASE_TARGETS = {
-    "linux-x64": "lib/libpdfium.so",
-    "win-x64": "pdfium.dll",
+    "linux-x64": "lib/",
+    "win-x64": "",
 }
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -233,8 +234,8 @@ def native_components(
     and ``release.yml`` always passes it.
     """
     components = [
-        _pdfium_component(pin, target, shipped)
-        for target, shipped in _PDFIUM_RELEASE_TARGETS.items()
+        _pdfium_component(pin, target, folder + pin.shipped_names[target.split("-")[0]])
+        for target, folder in _PDFIUM_RELEASE_TARGETS.items()
     ]
     if msvc_runtime is not None:
         components.extend(_msvc_components(msvc_runtime))

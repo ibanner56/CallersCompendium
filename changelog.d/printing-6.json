@@ -1,0 +1,13 @@
+{
+  "id": "printing-6",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "On an iPhone or iPad, calling cards printed one to a page now print in the middle of the area your printer can print on, turned to match the paper, and shrink to fit if they're larger than that area."
+    ],
+    "fixed": [
+      "On an iPhone or iPad, choosing a different paper size in the print dialog should no longer make the dialog stop responding.",
+      "On Windows, printing to a PDF printer such as Microsoft Print to PDF should no longer open its file name dialog behind the app."
+    ]
+  }
+}
