@@ -2,7 +2,8 @@
 import 'dart:async';
 
 import 'package:compendium_core/compendium_core.dart';
-import 'package:flutter/foundation.dart' show ValueListenable, kDebugMode;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, defaultTargetPlatform, kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -1189,17 +1190,32 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
       isDirty: () => _pickedJson != null || _controller.text.isNotEmpty,
       child: AlertDialog(
         key: const ValueKey('restore-backup-dialog'),
-        title: Text(l10n.backupRestoreTitle),
+        contentPadding: const EdgeInsets.all(AppSpacing.lg),
         content: SizedBox(
           width: 420,
-          // A chosen file's row and large text can outgrow a small phone. Not
-          // `AlertDialog.scrollable`, which asks for the content's intrinsic
-          // height, and the file row's LayoutBuilder has none.
+          // The title scrolls with the rest: large text, a chosen file's row or
+          // the keyboard can outgrow a small phone, and a fixed title would
+          // leave nothing to scroll. Not `AlertDialog.scrollable`, which asks
+          // for the content's intrinsic height, and the file row's
+          // LayoutBuilder has none.
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Announced as `AlertDialog.title` is: it names the dialog on
+                // macOS only, where the dialog has no label of its own.
+                Semantics(
+                  namesRoute: defaultTargetPlatform == TargetPlatform.macOS,
+                  container: true,
+                  child: Text(
+                    l10n.backupRestoreTitle,
+                    style:
+                        DialogTheme.of(context).titleTextStyle ??
+                        Theme.of(context).textTheme.headlineSmall,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
                 Text(l10n.backupRestoreDialogBody),
                 // A restore is stamped at the backup's creation time, so on a
                 // paired device anything changed since on a synced device wins at

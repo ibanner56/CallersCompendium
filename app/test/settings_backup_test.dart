@@ -1649,6 +1649,42 @@ void main() {
       expect(find.text('{"pasted": true}'), findsOneWidget);
     });
 
+    // The title scrolls too: fixed, it left nothing to scroll at these sizes.
+    for (final (what, size, scale, keyboard) in [
+      ('text at 200%', const Size(360, 640), 2.0, 0.0),
+      ('text at 312%', const Size(360, 640), 3.12, 0.0),
+      ('the keyboard open', const Size(320, 480), 1.0, 220.0),
+    ]) {
+      testWidgets('Choose file can be reached with $what', (tester) async {
+        var picked = 0;
+        await openRestore(
+          tester,
+          picker: () async {
+            picked++;
+            return null;
+          },
+        );
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = size
+          ..viewInsets = FakeViewPadding(bottom: keyboard);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.binding.setSurfaceSize(null);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        final choose = find.byKey(const ValueKey('restore-choose-file'));
+        await tester.ensureVisible(choose);
+        await tester.pumpAndSettle();
+        // A tap that something else covers, or that is scrolled out, misses.
+        await tester.tap(choose);
+        await tester.pumpAndSettle();
+        expect(picked, 1);
+      });
+    }
+
     testWidgets('a chosen file scrolls on a small phone, not overflows', (
       tester,
     ) async {
