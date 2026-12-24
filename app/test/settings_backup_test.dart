@@ -38,6 +38,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart' show NativeDatabase;
 import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
+import 'package:compendium_app/src/widgets/text_action_tile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1011,6 +1012,15 @@ void main() {
           .widget<FilledButton>(find.byKey(const ValueKey('restore-confirm')))
           .onPressed,
       isNotNull,
+    );
+
+    // The row that keeps room for its text at large text sizes.
+    expect(
+      find.ancestor(
+        of: find.byKey(const ValueKey('restore-file-clear')),
+        matching: find.byType(TextActionTile),
+      ),
+      findsOneWidget,
     );
 
     // Clear forgets the file and re-enables pasting.

@@ -47,6 +47,7 @@ import '../import_review_screen.dart';
 import '../published_collection_navigation.dart';
 import '../reparse_custom_figures_screen.dart';
 import '../../widgets/app_dropdown_field.dart';
+import '../../widgets/text_action_tile.dart';
 import 'regional_settings_tiles.dart';
 
 /// The General settings section: language and regional formats, app-wide
@@ -1162,16 +1163,14 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
     return Card(
       key: const ValueKey('restore-file-summary'),
       margin: EdgeInsets.zero,
-      child: ListTile(
+      child: TextActionTile(
         leading: const Icon(Icons.description_outlined),
         // Announced as it changes: reading, then the summary or the refusal
         // that explains why Replace is off.
         title: Semantics(liveRegion: true, child: Text(text)),
-        trailing: TextButton(
-          key: const ValueKey('restore-file-clear'),
-          onPressed: _clearFile,
-          child: Text(l10n.backupFileClearAction),
-        ),
+        buttonKey: const ValueKey('restore-file-clear'),
+        label: l10n.backupFileClearAction,
+        onPressed: _clearFile,
       ),
     );
   }

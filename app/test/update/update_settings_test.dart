@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -12,6 +13,7 @@ import 'package:compendium_app/src/update/update_controller.dart';
 import 'package:compendium_app/src/update/update_manifest.dart';
 import 'package:compendium_app/src/update/update_scope.dart';
 import 'package:compendium_app/src/update/update_service.dart';
+import 'package:compendium_app/src/widgets/text_action_tile.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
 import '../support/l10n_harness.dart';
+import '../support/pump_until.dart';
 import '../support/test_repositories.dart';
 
 /// Builds a controller with a fetcher that records the requested channel and
@@ -310,6 +313,40 @@ void main() {
 
       expect(controller.canAssistDownload, isTrue);
       expect(find.byKey(const ValueKey('updates-download')), findsOneWidget);
+    });
+
+    testWidgets('a running download has a Cancel row that keeps room for its '
+        'text', (tester) async {
+      final repos = openTestRepositories();
+      final finish = Completer<DownloadOutcome>();
+      final controller = build(
+        repos,
+        platform: UpdatePlatform.linux,
+        downloader:
+            (
+              artifact, {
+              required destination,
+              client,
+              onProgress,
+              cancelToken,
+            }) => finish.future,
+      );
+      addTearDown(controller.dispose);
+
+      await _pump(tester, controller);
+      await tester.tap(find.byKey(const ValueKey('updates-check-now')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('updates-download')));
+      await tester.pump();
+
+      final cancel = find.byKey(const ValueKey('updates-download-cancel'));
+      await pumpUntilFound(tester, cancel);
+      expect(
+        find.ancestor(of: cancel, matching: find.byType(TextActionTile)),
+        findsOneWidget,
+      );
+      finish.complete(DownloadOutcome.success(File('unused')));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('mobile never offers the download tile (link only)', (

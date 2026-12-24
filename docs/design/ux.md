@@ -683,6 +683,10 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 
 ## Cross-cutting UX rules
 
+- **Rows ending in a labelled button** use `TextActionTile`, which moves the
+  button below the text when a long label or large text would squeeze the title,
+  or `SettingsActionRow`, which decides by the row's width. A bare
+  `ListTile.trailing` never wraps.
 - **Settings links** (#3128): beside a control whose behaviour a setting
   governs, one route to that setting, with words that say how far it reaches: a
   line with a button where the page has room, a menu item where the control is in

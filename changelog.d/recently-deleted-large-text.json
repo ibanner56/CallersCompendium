@@ -1,0 +1,9 @@
+{
+  "id": "recently-deleted-large-text",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "At large text sizes, Recently deleted shows its rows again when the Restore button is wider than the row, as in German, and no longer squeezes the title to a sliver. The buttons move below the title when they don't fit beside it. Cancel on an update download and Clear on a chosen backup file do the same."
+    ]
+  }
+}

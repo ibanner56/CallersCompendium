@@ -12,6 +12,7 @@ import '../../update/update_failure_labels.dart';
 import '../../update/update_scope.dart';
 import '../../utils/launch_external_url.dart';
 import '../../widgets/section_header.dart';
+import '../../widgets/text_action_tile.dart';
 
 /// The Updates settings section (ADR-002 §4/§5, "Stage 1.5"): a manual "Check
 /// for updates" action (on every copy but a store one), a beta-channel opt-in
@@ -165,7 +166,7 @@ class UpdatesSection extends StatelessWidget {
       case AssistedDownloadStatus.downloading:
         final fraction = controller.downloadProgress?.fraction;
         final pct = fraction == null ? null : (fraction * 100).round();
-        return ListTile(
+        return TextActionTile(
           key: const ValueKey('updates-download'),
           leading: const Icon(Icons.download_outlined),
           title: Text(l10n.settingsUpdatesDownloadingTitle),
@@ -185,11 +186,9 @@ class UpdatesSection extends StatelessWidget {
               ),
             ],
           ),
-          trailing: TextButton(
-            key: const ValueKey('updates-download-cancel'),
-            onPressed: controller.cancelDownload,
-            child: Text(l10n.commonCancel),
-          ),
+          buttonKey: const ValueKey('updates-download-cancel'),
+          label: l10n.commonCancel,
+          onPressed: controller.cancelDownload,
         );
       case AssistedDownloadStatus.verifying:
         return ListTile(
