@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Lay several tunes end to end as one music track for bin/bed.py.
 
-  medley.py OUT.wav LENGTH TUNE [TUNE ...]     each TUNE is FILE:FROM-TO@START
+  medley.py OUT.wav LENGTH TUNE [TUNE ...]     each TUNE is FILE:FROM-TO[,FROM-TO ...]@START
 
-Plays FROM-TO (seconds) of FILE starting at START in the track. Tunes are
+Plays FROM-TO (seconds) of FILE starting at START in the track. More spans play
+straight on with a 30 ms crossfade, to repeat a verse: leave and land just
+before the same note of the melody, or the join will be heard. Tunes are
 matched in loudness, start and stop with short fades, and their tails may ring
 under the next one. LENGTH is the track's length; make it at least 3 s longer
 than the raw video, or bed.py starts the track again. The tour's list is in
@@ -12,7 +14,7 @@ README.md.
 import json, re, subprocess, sys
 import numpy as np
 
-SR, TARGET = 48000, -20.0
+SR, TARGET, HALF = 48000, -20.0, 720      # HALF: half a crossfade, in samples
 
 
 def lufs(x):
@@ -21,18 +23,34 @@ def lufs(x):
     return float(json.loads(err[err.rindex('{'):err.rindex('}') + 1])['input_i'])
 
 
+def splice(x, spans):
+    out = x[int(spans[0][0] * SR):int(spans[0][1] * SR)].copy()
+    ramp = np.linspace(0, np.pi / 2, 2 * HALF, dtype=np.float32)[:, None]
+    for (_, leave), (land, end) in zip(spans, spans[1:]):
+        i, j = int(leave * SR), int(land * SR)
+        tail, head = x[i - HALF:i + HALF], x[j - HALF:j + HALF]
+        k = min(len(tail), len(head))
+        cross = tail[:k] * np.cos(ramp[:k]) + head[:k] * np.sin(ramp[:k])
+        out = np.concatenate([out[:-HALF], cross, x[j + k - HALF:int(end * SR)]])
+    return out
+
+
 def main():
     dst, length = sys.argv[1], float(sys.argv[2])
     out = np.zeros((int(length * SR), 2), np.float32)
     for spec in sys.argv[3:]:
-        m = re.fullmatch(r'(.+):([\d.]+)-([\d.]+)@([\d.]+)', spec) or sys.exit(f'not FILE:FROM-TO@START: {spec}')
-        path, a, b, at = m[1], *map(float, m.groups()[1:])
+        n = r'\d+(?:\.\d+)?'
+        m = re.fullmatch(rf'(.+):({n}-{n}(?:,{n}-{n})*)@({n})', spec) or sys.exit(f'not FILE:FROM-TO[,FROM-TO ...]@START: {spec}')
+        path, at = m[1], float(m[3])
+        spans = [tuple(map(float, p.split('-'))) for p in m[2].split(',')]
+        dur = sum(b - a for a, b in spans)
         raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'],
                              capture_output=True, check=True).stdout
         x = np.frombuffer(raw, np.float32).reshape(-1, 2)
-        if not (a < b <= len(x) / SR + 0.05 and at + b - a <= length):
+        if not (all(a + 0.05 < b <= len(x) / SR + 0.05 for a, b in spans) and at + dur <= length
+                and all(a >= HALF / SR for a, _ in spans[1:])):
             sys.exit(f'{spec}: outside the recording ({len(x) / SR:.2f}s) or the track ({length}s)')
-        seg = x[int(a * SR):int(b * SR)].copy()
+        seg = splice(x, spans)
         gain = TARGET - lufs(seg)
         seg *= 10 ** (gain / 20)
         t = np.arange(len(seg)) / SR
@@ -40,7 +58,7 @@ def main():
         i = int(at * SR)
         seg = seg[:len(out) - i]      # rounding can leave one sample too many
         out[i:i + len(seg)] += seg
-        print(f'{at:7.2f}-{at + b - a:7.2f}s  {gain:+5.1f} dB  {path}')
+        print(f'{at:7.2f}-{at + dur:7.2f}s  {gain:+5.1f} dB  {path}')
     peak = np.abs(out).max()
     if peak > 0.95:
         out *= 0.95 / peak

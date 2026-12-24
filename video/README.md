@@ -43,21 +43,21 @@ node cards/render.js work/cards
     --polish 1 --lift 4 --end-at 111.35 --end-fade 0.4 \
     --voice-room -22 --voice-rt60 0.35 --voice-warm 0 --deess 12 --deess-thr -37 --deess-ratio 8
 
-# The tour uses six tunes, changing close to the start of a sentence; the voice treatment is the same
+# The tour uses four tunes, changing at chapter breaks; the voice treatment is the same
 .venv/bin/python bin/assemble.py tour --length 679.6
-.venv/bin/python -I bin/medley.py work/tour-music.wav 690 music/st-louis-waltz.mp3:0-197.5@0 music/home-sweet-home.mp3:0-75.6@198.2 \
-    music/frog-in-the-well.mp3:4.5-74.8@275 music/amy-waltz.mp3:0-52@347.4 music/homestyle-mandolin.mp3:0-33.6@400.3 \
-    music/adoro-te-devote.m4a:0.15-141.6@435.2 music/st-louis-waltz.mp3:172.5-272.45@577.65
+.venv/bin/python -I bin/medley.py work/tour-music.wav 690 music/st-louis-waltz.mp3:0-185.1@0 \
+    music/amy-waltz.mp3:0-12.274,4.052-52@185.7 music/frog-in-the-well.mp3:4.5-45.807,8.906-45.807,8.906-74.8@246.2 \
+    music/adoro-te-devote.m4a:0.15-36.144,2.261-141.6@390.2 music/st-louis-waltz.mp3:172.5-195.762,183.205-272.45@565.5
 .venv/bin/python -I bin/bed.py out/tour_raw.mp4 out/tour.mp4 work/tour-music.wav \
     --polish 1 --lift 4 --fade-out 1.5 \
     --voice-room -22 --voice-rt60 0.35 --voice-warm 0 --deess 12 --deess-thr -37 --deess-ratio 8
 ```
 
-The last tune plays to its real ending, about 2 s before the video's. If the
-tour's length changes, move the later starts to match and keep the track (690)
-at least 3 s longer than `tour_raw.mp4`. To cut the waltz elsewhere, cut just
-before a phrase: its main strain starts at 0, 12.6, 86, 98.8, 172.6, 185.1 and
-258.5 s, and the tour's cut is before the phrase at 197.6 s.
+Tunes change at 3:06 (Write a dance), 4:06 (English and square dances), 6:30
+(Perform mode) and 9:26 (Suggestions), repeating a verse where one is needed to
+fill the stretch. The last tune plays to its real ending, about 2 s before the
+video's. If the tour's length changes, move the later starts to match and keep
+the track (690) at least 3 s longer than `tour_raw.mp4`.
 
 The sync scenes use the real sync server: `l_sync_a` creates a store, `l_sync_b`
 joins it, and `l_sync_end` deletes it. Run `l_sync_end` after every `l_sync_a`
@@ -97,10 +97,12 @@ dance file…".
   starting at 0 under the title card, ending by letting a home (D major) chord
   ring and fading before the next phrase. The approved first cut ended at
   98.8 s; the longer 1.0 pitch ends on the equivalent chord before 111.35 s.
-  The tour changes tune instead of repeating one: the waltz opens and closes it,
-  with five other CC0 recordings between (music/fetch.sh lists them). Check a
-  licence at the performer's own page: a mirror listed one non-commercial track
-  as CC BY.
+  The tour also uses Amy Waltz, Frog in the Well and Adoro Te Devote, with the
+  waltz to open and close (music/fetch.sh has the details). The maintainer chose
+  these four, turned down Home Sweet Home and Homestyle Mandolin as the wrong
+  vibe, and wants tunes to change at chapter breaks, not in the middle of a
+  topic. Check a licence at the performer's own page: a mirror listed Lucas
+  Gonze's non-commercial "Hollow Poplar" as CC BY.
 - **Voice:** a faint small room (wet -22 dB, rt60 0.35, no warmth EQ) and a
   strong split-band de-esser, both chosen by the maintainer by ear. The 1.0
   pickups were recorded in a different room and are matched to the first
