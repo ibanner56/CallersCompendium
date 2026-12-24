@@ -91,6 +91,33 @@ void main() {
     );
   });
 
+  test('a figure\'s wording for saying how another is danced goes through a '
+      'backup and a restore (#2996)', () async {
+    final source = openTestRepositories();
+    const payload = {
+      'form': 'contra',
+      'template': '{move}',
+      'gerundTemplate': 'zooming',
+      'defaultBeats': 8,
+      'params': <Object?>[],
+    };
+    await source.userGlossary.upsert(
+      UserGlossaryEntry(
+        id: 'zoom',
+        kindName: UserGlossaryEntryKind.customFigure.name,
+        name: 'zoom',
+        definition: 'd',
+        description: 'x',
+        payload: payload,
+        createdAt: created,
+      ),
+    );
+    final json = await BackupService(source).exportToJson();
+    final target = openTestRepositories();
+    expect((await BackupService(target).restoreFromJson(json)).applied, isTrue);
+    expect((await target.userGlossary.getById('zoom'))!.payload, payload);
+  });
+
   group('the envelope version', () {
     test('a backup without glossary data is still written as v1, with no '
         'glossary section', () async {

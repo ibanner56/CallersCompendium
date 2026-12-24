@@ -245,6 +245,100 @@ void main() {
       expect(await tester.runAsync(repos.userGlossary.listAll), isEmpty);
     });
 
+    group('its wording for saying how another figure is danced (#2996)', () {
+      const open = ValueKey('gerund-open-figure');
+      const field = ValueKey('gerund-field-figure');
+      const line = ValueKey('gerund-line-figure');
+
+      UserGlossaryEntry worded(Object gerund) {
+        final entry = zoom();
+        return entry.copyWith(
+          payload: {
+            ...entry.payload! as Map<String, Object?>,
+            'gerundTemplate': gerund,
+          },
+        );
+      }
+
+      Future<UserFigureDefinition> stored(
+        WidgetTester tester,
+        CompendiumRepositories repos,
+      ) async => decodeUserFigureDefinition(
+        (await tester.runAsync(repos.userGlossary.listAll))!.single.payload,
+      )!;
+
+      testWidgets('starts empty beside today\'s reading, and is saved in '
+          'canonical words', (tester) async {
+        final repos = await pump(tester, stored: [zoom()], initial: zoom());
+        expect(
+          tester.widget<Text>(find.byKey(line)).data,
+          'After another figure: partner swing, larks zoom',
+        );
+        expect(find.byKey(field), findsNothing);
+        await tester.tap(find.byKey(open));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(field), 'larks zooming');
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Text>(find.byKey(line)).data,
+          'After another figure: partner swing, larks zooming',
+        );
+        await save(tester);
+        expect((await stored(tester, repos)).gerundTemplate, 'role1s zooming');
+      });
+
+      testWidgets('left empty, or removed, stores nothing', (tester) async {
+        final entry = worded('{who} zooming');
+        final repos = await pump(tester, stored: [entry], initial: entry);
+        expect(
+          tester.widget<TextField>(find.byKey(field)).controller!.text,
+          '{who} zooming',
+        );
+        await tester.tap(find.byKey(const ValueKey('gerund-remove-figure')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(field), findsNothing);
+        await save(tester);
+        final saved = (await tester.runAsync(
+          repos.userGlossary.listAll,
+        ))!.single;
+        expect(saved.payload, isNot(contains('gerundTemplate')));
+      });
+
+      testWidgets('a slot the figure lacks, or wording that can\'t be read, '
+          'stops Save', (tester) async {
+        final repos = await pump(tester, stored: [zoom()], initial: zoom());
+        await tester.tap(find.byKey(open));
+        await tester.pumpAndSettle();
+        for (final bad in ['{hand} zooming', '{who']) {
+          await tester.enterText(find.byKey(field), bad);
+          await tester.pumpAndSettle();
+          await save(tester);
+          expect(
+            find.textContaining('After another figure: '),
+            findsNWidgets(2),
+            reason: 'the live line and the error for "$bad"',
+          );
+          expect((await stored(tester, repos)).gerundTemplate, isNull);
+        }
+      });
+
+      testWidgets('one a newer version wrote is kept', (tester) async {
+        final entry = worded(const {'v': 2});
+        final repos = await pump(tester, stored: [entry], initial: entry);
+        await tester.enterText(
+          find.byKey(const ValueKey('user-figure-wording')),
+          '{who} zoom off [{style}]',
+        );
+        await save(tester);
+        final saved = (await tester.runAsync(
+          repos.userGlossary.listAll,
+        ))!.single;
+        final payload = saved.payload! as Map<String, Object?>;
+        expect(payload['gerundTemplate'], {'v': 2});
+        expect(payload['template'], '{who} zoom off [{style}]');
+      });
+    });
+
     testWidgets('a parameter the wording leaves out asks first', (
       tester,
     ) async {

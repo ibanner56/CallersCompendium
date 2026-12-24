@@ -1,0 +1,14 @@
+{
+  "id": "2996-own-modifier-wording",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Choose your own words for a figure that says how another one is danced, such as \"spinning\" in \"ones lead up, spinning\". Each move under a dialect's Move wording templates, and each new figure of your own, now shows how it reads after another figure, with Word it yourself to change it. A device on an older version keeps your wording but doesn't show it."
+    ]
+  },
+  "core": {
+    "added": [
+      "`Dialect.moveWordings` may hold `gerund:<moveId>` and `gerund:userFigure:<id>` entries (`gerundWordingKey`, `gerundWordingTarget`), and `UserFigureDefinition` a `gerundTemplate`: the wording a figure takes as a modifier's child. No schema, archive or backup version changes."
+    ]
+  }
+}

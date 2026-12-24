@@ -516,7 +516,9 @@ dance forms:
   is, unless it is still exactly the text the editor started it from: that is
   no wording of the caller's, so the movement's modifier wording applies (the
   maintainer's ruling of 23 December 2026,
-  [#2996](https://github.com/ibanner56/CallersCompendium/issues/2996)). A mirror figure uses ECD's wording, not contra's "doing a" (the
+  [#2996](https://github.com/ibanner56/CallersCompendium/issues/2996)). A
+  dialect may also give a movement a modifier wording of its own, stored beside
+  its plain wording, and that goes before both (the same rulings). A mirror figure uses ECD's wording, not contra's "doing a" (the
   maintainer's ruling, also 13 December: "turning mirror shoulder round").
   The agent worded the others by the same reading, each by its movement's
   rule: "with a mirror back-to-back", "turning by mirror hands", "turning by

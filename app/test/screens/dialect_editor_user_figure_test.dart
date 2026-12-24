@@ -348,4 +348,176 @@ void main() {
     await save(tester);
     expect(popped()!.moveWordings[key], stored);
   });
+
+  group('a wording for saying how another figure is danced (#2996)', () {
+    final gerundKey = gerundWordingKey(key);
+
+    String line(WidgetTester tester, String id) =>
+        tester.widget<Text>(find.byKey(ValueKey('gerund-line-$id'))).data!;
+
+    Future<void> openGerund(WidgetTester tester, String id) async {
+      await tester.tap(find.byKey(ValueKey('gerund-open-$id')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> type(WidgetTester tester, String id, String text) async {
+      await tester.enterText(find.byKey(ValueKey('gerund-field-$id')), text);
+      await tester.pump();
+    }
+
+    testWidgets('the row shows today\'s reading, opens an empty field, and '
+        'saves what is typed', (tester) async {
+      final popped = await pump(tester);
+      await open(tester, 'dialect-wordings-toggle');
+      await pick(tester, 'dialect-add-move-wording', 'do_si_do');
+      final before = line(tester, 'do_si_do');
+      expect(before, startsWith('After another figure: partner'));
+      expect(find.byKey(const ValueKey('gerund-field-do_si_do')), findsNothing);
+      await openGerund(tester, 'do_si_do');
+      expect(
+        tester
+            .widget<TextField>(
+              find.byKey(const ValueKey('gerund-field-do_si_do')),
+            )
+            .controller!
+            .text,
+        '',
+      );
+      expect(line(tester, 'do_si_do'), before);
+      await type(tester, 'do_si_do', 'turning back to back');
+      expect(line(tester, 'do_si_do'), endsWith(', turning back to back'));
+      await save(tester);
+      expect(popped()!.moveWordings, {
+        gerundWordingKey('do_si_do'): 'turning back to back',
+      }, reason: 'the untouched plain wording is not saved');
+    });
+
+    testWidgets('a field left empty saves nothing', (tester) async {
+      final popped = await pump(tester);
+      await open(tester, 'dialect-wordings-toggle');
+      await pick(tester, 'dialect-add-move-wording', 'do_si_do');
+      await openGerund(tester, 'do_si_do');
+      await save(tester);
+      expect(popped()!.moveWordings, isEmpty);
+    });
+
+    testWidgets('a saved one opens in its move\'s row, never as a row of its '
+        'own, and goes back to the app\'s wording', (tester) async {
+      final popped = await pump(
+        tester,
+        initial: Dialect.larksRobins.copyWith(
+          name: 'Mine',
+          moveWordings: {
+            gerundWordingKey('do_si_do'): 'turning back to back',
+            gerundKey: '{who} whooshing',
+          },
+        ),
+      );
+      await open(tester, 'dialect-wordings-toggle');
+      expect(find.textContaining('gerund:'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('dialect-wording-do_si_do')),
+        findsOneWidget,
+      );
+      expect(line(tester, key), endsWith(', robins whooshing'));
+      await tester.tap(find.byKey(const ValueKey('gerund-remove-do_si_do')));
+      await tester.pumpAndSettle();
+      expect(line(tester, 'do_si_do'), isNot(contains('back to back')));
+      await save(tester);
+      expect(popped()!.moveWordings, {gerundKey: '{who} whooshing'});
+    });
+
+    testWidgets('removing the move\'s row removes it too', (tester) async {
+      final popped = await pump(
+        tester,
+        initial: Dialect.larksRobins.copyWith(
+          name: 'Mine',
+          moveWordings: {
+            'do_si_do': '{who} back to back',
+            gerundWordingKey('do_si_do'): 'turning back to back',
+          },
+        ),
+      );
+      await open(tester, 'dialect-wordings-toggle');
+      await tester.tap(
+        find.byKey(const ValueKey('dialect-wording-delete-do_si_do')),
+      );
+      await tester.pumpAndSettle();
+      await save(tester);
+      expect(popped()!.moveWordings, isEmpty);
+    });
+
+    testWidgets('one that can\'t be read stops Save and says which', (
+      tester,
+    ) async {
+      final popped = await pump(tester);
+      await open(tester, 'dialect-wordings-toggle');
+      await pick(tester, 'dialect-add-move-wording', 'do_si_do');
+      await openGerund(tester, 'do_si_do');
+      await type(tester, 'do_si_do', '{who');
+      expect(
+        find.byKey(const ValueKey('gerund-error-do_si_do')),
+        findsOneWidget,
+      );
+      await save(tester);
+      expect(popped(), isNull);
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey('dialect-validation-error')),
+            )
+            .data,
+        contains('after another figure'),
+      );
+    });
+
+    testWidgets('a move with branch wordings gets one', (tester) async {
+      final popped = await pump(tester);
+      await open(tester, 'dialect-wordings-toggle');
+      await pick(tester, 'dialect-add-move-wording', 'promenade');
+      await openGerund(tester, 'promenade');
+      await type(tester, 'promenade', 'strolling');
+      expect(line(tester, 'promenade'), endsWith(', strolling'));
+      await save(tester);
+      expect(popped()!.moveWordings, {
+        gerundWordingKey('promenade'): 'strolling',
+      });
+    });
+
+    for (final (form, move) in [
+      (DanceForm.ecd, 'ecd_turn_single'),
+      (DanceForm.square, 'sq_do_si_do'),
+    ]) {
+      testWidgets('works in ${form.name}', (tester) async {
+        final popped = await pump(tester, form: form, customFigures: false);
+        await open(tester, 'dialect-wordings-toggle');
+        await pick(tester, 'dialect-add-move-wording', move);
+        await openGerund(tester, move);
+        await type(tester, move, 'spinning');
+        expect(line(tester, move), endsWith(', spinning'));
+        await save(tester);
+        expect(popped()!.moveWordings, {gerundWordingKey(move): 'spinning'});
+      });
+    }
+
+    testWidgets('fits a narrow phone at very large text', (tester) async {
+      await pump(
+        tester,
+        initial: Dialect.larksRobins.copyWith(
+          name: 'Mine',
+          moveWordings: {gerundWordingKey('do_si_do'): 'turning back to back'},
+        ),
+      );
+      tester.view.physicalSize = const Size(320, 20000);
+      tester.platformDispatcher.textScaleFactorTestValue = 3.12;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      await open(tester, 'dialect-wordings-toggle');
+      expect(
+        find.byKey(const ValueKey('gerund-field-do_si_do')),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
 }
