@@ -124,7 +124,8 @@ Future<void> Function(Set<SyncRecordKind> kinds) syncAppliedKindsHandler(
 /// are the same dance once upgraded, sync-spec §6.3); its write reaches
 /// `SyncController` as a local edit, which schedules a pass (or marks a
 /// running one dirty) to upload it.
-/// A dance with nothing to upgrade is not written (I2).
+/// A dance with nothing to upgrade is not written (I2), nor is one whose
+/// same-second choice is waiting: the stamp would settle it (sync-spec §6.3).
 ///
 /// *Agent's call* (ADR-010 §9 step 5): the dances examined are those the
 /// derived `dance_figures` rows show holding a move some twin table maps

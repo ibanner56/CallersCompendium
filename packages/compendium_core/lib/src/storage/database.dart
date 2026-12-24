@@ -453,7 +453,8 @@ const String callersBoxRollAwayStayPutRepairDoneKey =
 /// English dance's borrowed figures that a twin maps fully
 /// (`DanceRepository.upgradeBorrowedTwinsInStore`). Each upgrade is an
 /// ordinary edit stamped one tick past the dance's own `updatedAt`, so it
-/// outranks the version it replaces. The content repairs above rewrite
+/// outranks the version it replaces; a dance whose same-second choice is
+/// waiting is skipped, so the choice stays the user's. The content repairs above rewrite
 /// `figures_json` in place and keep `updatedAt`, yet sync still uploads the
 /// changed body (`SyncMergeEngine.plan`), so a peer that has not run the
 /// repair sees two bodies at one stamp (pre-stable audit F-02). The marker

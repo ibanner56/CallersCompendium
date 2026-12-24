@@ -181,6 +181,9 @@ class ArchiveRestorer {
     var committed = false;
     // The dances written, for the borrowed-figure upgrade after the commit.
     final restoredDanceIds = <String>{};
+    // Those whose same-second choice was waiting before the restore: it
+    // clears the review queue, so the upgrade cannot see them there.
+    var awaitingChoice = const <String>{};
     try {
       await _repos.db.transaction(() async {
         // Dances can reference each other (relatedDance links), so intra-batch
@@ -189,6 +192,7 @@ class ArchiveRestorer {
         // batch in a fixed order and only requires the final state to be
         // consistent.
         await _repos.db.customStatement('PRAGMA defer_foreign_keys = ON');
+        awaitingChoice = await _repos.dances.idsAwaitingConflictChoice();
         if (mode == RestoreMode.replace) {
           // Validate-by-attempt, then commit-or-rollback: clear and reload in
           // the same transaction, but if the reload recorded any per-entity
@@ -260,18 +264,24 @@ class ArchiveRestorer {
       // `updatedAt` (`upgradeBorrowedTwins: false` in [_load]), so a borrowed
       // figure a twin maps fully is upgraded now, as an edit that syncs
       // (ADR-010 §4.6). Its stamp is one tick past the dance's own, as every
-      // automatic upgrade's is, so it outranks only the archived body it
-      // rewrote: anything another device changed in that dance after it was
-      // stamped, before the backup or after, still wins, unless stamped in
-      // the same second as the upgrade, when the two tie (sync-spec §6.3
-      // settles the tie only if they are one dance once upgraded). A dance
-      // it cannot
-      // write keeps the archive's figures, reported to [onRecoverableError],
+      // automatic upgrade's is, so anything another device changed in that
+      // dance in a later second than the archived body's, before the backup
+      // or after, still wins, unless stamped in the same second as the
+      // upgrade, when the two tie (sync-spec §6.3 settles the tie only if
+      // they are one dance once upgraded). An edit stamped in the archived
+      // body's own second would lose to the upgrade, so a dance whose choice
+      // between two such versions was waiting when the restore began is left
+      // as the archive holds it: the next sync asks again if the two still
+      // tie, and the dance is upgraded at its next save, or after a sync
+      // pass that applies a dance while no choice waits. Such an edit this
+      // device had not been asked about still loses (accepted by the
+      // maintainer, #3163). A dance the upgrade cannot write keeps the archive's figures, reported to [onRecoverableError],
       // and is upgraded at its next save or after the next sync pass that
       // applies a dance.
-      if (restoredDanceIds.isNotEmpty) {
+      final upgradable = restoredDanceIds.difference(awaitingChoice);
+      if (upgradable.isNotEmpty) {
         await _repos.dances.upgradeBorrowedTwinsInStore(
-          danceIds: restoredDanceIds,
+          danceIds: upgradable,
           onDanceFailed: (_, error, stack) =>
               onRecoverableError?.call(error, stack),
         );

@@ -28,6 +28,7 @@ import '../../search/fts_query.dart';
 import '../../serialization/figure_codec.dart';
 import '../figure_reparse.dart';
 import '../../sync/sync_record_kind.dart';
+import '../../sync/sync_review.dart' show syncConflictChoiceReason;
 import '../../taxonomy/borrowed_twin_upgrade.dart';
 import '../../taxonomy/ecd_taxonomy.dart';
 import '../../taxonomy/figure_as_stored.dart';
@@ -4109,10 +4110,22 @@ class DanceRepository {
   ///
   /// Each upgrade is an ordinary edit that syncs, stamped one stored tick
   /// past the dance's own `updatedAt` ([_upgradeStamp]), not at the clock.
-  /// The upgrade is an automatic rewrite of one body, so it outranks that
-  /// body alone: a human edit made anywhere after it, at a later stamp, still
-  /// wins last-writer-wins (sync-spec §6.3) rather than losing to a rewrite
-  /// of the version it replaced. Stamps are whole seconds, so a human edit
+  /// The upgrade is an automatic rewrite of one body: a human edit made
+  /// anywhere after that body, at a later stamp, still wins last-writer-wins
+  /// (sync-spec §6.3) rather than losing to a rewrite of the version it
+  /// replaced.
+  ///
+  /// The stamp does outrank another device's edit made in the same second as
+  /// that body, which sync would otherwise put to the user. So a dance whose
+  /// choice is already queued here is skipped ([idsAwaitingConflictChoice],
+  /// read in the transaction that writes), and counted neither as upgraded
+  /// nor as failed; it is upgraded at its next save, or after a sync pass
+  /// that applies a dance once the choice is gone. A same-second edit this
+  /// device has not synced yet is queued nowhere, so the upgrade still
+  /// outranks it and nobody is asked: the maintainer accepted that on #3163
+  /// (24 December 2026).
+  ///
+  /// Stamps are whole seconds, so a human edit
   /// stamped in the same second as the upgrade ties with it instead; sync
   /// merge settles that tie without asking only if the two are the same
   /// dance once each is stored as a save stores it (`SyncMergeEngine`), and
@@ -4166,6 +4179,8 @@ class DanceRepository {
           final rows = await (_db.select(
             _db.dances,
           )..where((t) => t.id.isIn(chunk) & t.deletedAt.isNull())).get();
+          final awaiting = await idsAwaitingConflictChoice();
+          rows.removeWhere((row) => awaiting.contains(row.id));
           final written = <String>[];
           for (final dance in await _hydrateRows(rows)) {
             try {
@@ -4205,6 +4220,21 @@ class DanceRepository {
       failed += reported.length;
     }
     return BorrowedTwinStoreUpgrade(upgraded: upgraded, failed: failed);
+  }
+
+  /// The dances with a queued choice between versions stamped in the same
+  /// second, which only the user may settle (sync-spec §6.3). An automatic
+  /// edit of one, stamped newer, would settle it for them.
+  Future<Set<String>> idsAwaitingConflictChoice() async {
+    final query = _db.selectOnly(_db.reviewQueue, distinct: true)
+      ..addColumns([_db.reviewQueue.recordId])
+      ..where(
+        _db.reviewQueue.kind.equalsValue(SyncRecordKind.dance) &
+            _db.reviewQueue.reason.equals(syncConflictChoiceReason),
+      );
+    return {
+      for (final row in await query.get()) row.read(_db.reviewQueue.recordId)!,
+    };
   }
 
   /// The live contra and English dances whose derived `dance_figures` rows

@@ -852,15 +852,28 @@ one pull request per step, in this order. The four steps of 23 December
    not the maintainer): every automatic upgrade — after a sync pass, after an
    archive restore and in the pass over the collection — is stamped one
    stored tick past the `updatedAt` of the body it rewrote, not at the
-   clock or the backup's creation time. It then outranks only that body: a
-   human edit of the dance made anywhere after it, still in flight or made
-   after a backup, has a later stamp and wins last-writer-wins (§6.3)
+   clock or the backup's creation time. A human edit of the dance made
+   anywhere after that body, still in flight or made after a backup, has a later stamp and wins last-writer-wins (§6.3)
    instead of losing to a rewrite of the version it replaced — unless the
    edit is stamped in the same one-second slot as the upgrade (stamps are
    whole seconds), when the two tie; and two devices with the same twin
    tables that upgrade the same version write the same body under the
    same stamp. The rejected alternative stamped at the clock (or, for a
    restore, the backup's creation time), which can beat such an edit.
+   The one-tick stamp does outrank another device's edit made in the same
+   second as the body it rewrote, a tie sync puts to the user (§6.3). So the
+   upgrade skips a dance whose choice is waiting in the review queue, and an
+   archive restore, which clears that queue, skips the dances whose choice
+   was waiting when it began. A skipped dance is upgraded at its next save,
+   or after a sync pass that applies a dance once the choice is gone. *The
+   maintainer decided* (24 December 2026, recorded on #3163) to fix this
+   and to accept what is left: a same-second edit this device has not synced
+   yet is in no queue, so the upgrade outranks it and nobody is asked.
+   *Agent's call* (the implementing session, not the maintainer): skipping
+   the dance, as the pre-stable audit proposed (item F-15), and reading the
+   queue in the upgrade itself rather than in each caller. The rejected
+   alternative, one check at startup only, would leave the dance to the
+   next pass after a sync, which examines every candidate.
    *The maintainer decided* (13 December 2026, "One tick past +
    auto-resolve"; recorded on #2903) to keep the one-tick stamp and have sync merge settle
    the ties it makes routine: devices whose builds have different twin
