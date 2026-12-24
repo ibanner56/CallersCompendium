@@ -166,6 +166,28 @@ void main() {
     expect(result.text, '${text}KANA');
   });
 
+  test('a deletion that would be stored past the limit is refused in a title '
+      'that fits, so Save never cuts it', () {
+    // "man" is stored as "role1", one longer than "many".
+    final text = 'many '.padRight(kMaxContainerTitleLength, 'x');
+    int stored(String text) =>
+        canonicalizeText(text.trim(), larksRobins).length;
+    final next = at(text.replaceFirst('many', 'man'), 3);
+    expect(stored(text), kMaxContainerTitleLength);
+    expect(stored(next.text), greaterThan(kMaxContainerTitleLength));
+
+    expect(limit.formatEditUpdate(at(text, 4), next), at(text, 4));
+
+    TextEditingValue composing(TextEditingValue value) => value.copyWith(
+      composing: TextRange(start: 0, end: value.selection.end),
+    );
+    expect(
+      limit.formatEditUpdate(composing(at(text, 4)), composing(next)),
+      composing(next),
+    );
+    expect(limit.formatEditUpdate(composing(next), next), at(text, 4));
+  });
+
   // Through a real field: Flutter calls no formatter when a keyboard only marks
   // text as composing, as an Android one does to the word under the caret on a
   // tap.

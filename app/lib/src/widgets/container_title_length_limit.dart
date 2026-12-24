@@ -22,10 +22,11 @@ import 'package:flutter/widgets.dart' show FocusManager;
 /// nothing, rather than dropping the title's last character.
 ///
 /// Text already too long (from a dialect change, or an import) can be edited,
-/// but not made longer, and nothing that was there is cut. Over-long text that a
-/// field with this limit has held is also let back in: Undo goes through a
-/// field's formatters like typing does, so shortening could otherwise not be
-/// undone.
+/// but nothing can be added that makes it longer, and nothing that was there is
+/// cut. Deleting from it is always taken, even where what is left is stored
+/// longer ("many" to "man"). Over-long text that a field with this limit has
+/// held is also let back in: Undo goes through a field's formatters like typing
+/// does, so shortening could otherwise not be undone.
 ///
 /// While an input method is composing, the edit is left alone; when the
 /// composition is committed, what it added is held to the limit like any
@@ -109,8 +110,10 @@ class ContainerTitleLengthLimit extends TextInputFormatter {
     }
 
     final (start, stop) = _insertedSpan(before, next, newValue.selection.end);
-    // Only deletes, though what is left is stored longer ("many" to "man").
-    if (start == stop) return newValue;
+    // Only deletes, though what is left is stored longer ("many" to "man"). In
+    // a title that fitted, that would put it past the limit, so it is refused
+    // below.
+    if (start == stop && beforeLength > max) return newValue;
     final head = next.substring(0, start);
     final tail = next.substring(stop);
     final inserted = next.substring(start, stop);
