@@ -284,11 +284,15 @@ CsvValueVocabulary csvValueVocabulary(
             s,
   },
   ecdSetWords: (formation) {
+    // Some wordings are the same in two languages (`1s improper`), so the
+    // language the cell was written in is the one that reads most of it.
+    int left(Formation read) => read.detail?.split('; ').length ?? 0;
+    var best = formation;
     for (final l10n in languages) {
       final read = readFormationCellWords(l10n, formation);
-      if (read.fieldsJson != null) return read;
+      if (left(read) < left(best)) best = read;
     }
-    return formation;
+    return best;
   },
   beatWords: {
     for (final l10n in languages)

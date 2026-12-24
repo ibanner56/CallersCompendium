@@ -463,7 +463,8 @@ EcdFormationFields? _withFormationFact(
 
 /// Everything a formation's fields state, each with its field's name in the
 /// editor, for two versions [formationLabel] words alike: it leaves out what
-/// goes without saying, such as "No minor sets", and a Becket's direction.
+/// goes without saying, such as "No minor sets", a Becket's direction and
+/// whether a numbered set's unit is stated.
 List<String> formationFieldTexts(AppLocalizations l10n, Formation formation) {
   final fields = formation.fields;
   final notStated = l10n.danceEditorSetNotStated;
