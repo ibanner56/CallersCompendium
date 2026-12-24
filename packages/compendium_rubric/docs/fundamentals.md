@@ -2740,17 +2740,17 @@ readings below cost a dance that compiled without them.
   next neighbours")*: §10.10.
 - **Right hand high, left hand low** *(Hudson's grids for Quern of the Century, #9721, and his
   go-ahead of 2026-12-22 to build the ender)*. A hall figure ending `rightHandHigh` ("Man one
-  right hand high and left hand low || Man two turn alone") lets the dancer of the named role in
+  right hand high and left hand low || Man two turn alone") lets the lark, and one ending
+  `rightHandHighRole2` (CallersCompendium taxonomy v42, #3191: "Woman one …") the robin, in
   the middle of each line raise the hand: the two dancers either side of them trade places, the
   raiser stays in their slot, and the other dancer of that role, at an end, turns alone. The
-  whole line ends facing the other way, as after `turnAlone`. The taxonomy's ender names no
-  dancer, so the Caller's Box bridge reads the role from the record's own line, which the import
-  keeps as a note clause (`role1 one right hand high and left hand low`), and passes it as the
-  Rubric-only param `raisedBy` (`role1s` or `role2s`). Without it the ender stays deferred. A
-  line with both dancers of that role in the middle, or both at the ends, is refused. The number
+  whole line ends facing the other way, as after `turnAlone`. The role is the
+  ender's value alone, which the import picks from the record's line: the figure's note is not
+  read, since notes must not affect compilation *(user-ruled 2026-12-22, as is the plain ender
+  being the lark's)*. A line with both dancers of that role in the middle, or both at the ends, is refused. The number
   in the line ("Man **one**") is not read: the role alone picks the dancer in the middle, and
-  Hudson's ruling above says the 1/2 numbers are an aid, not a check. Reading the note and
-  setting the number aside are the agent's calls; the trade itself is Hudson's grid. Quern of
+  Hudson's ruling above says the 1/2 numbers are an aid, not a check. Setting
+  the number aside is the agent's call; the trade itself is Hudson's grid. Quern of
   the Century's figures 10 and 11 land on his grids.
 
 Ups and Downs (#19710) compiles once its 2B1 "face down" reads "face up", which Hudson calls a

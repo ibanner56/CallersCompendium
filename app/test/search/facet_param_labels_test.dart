@@ -469,6 +469,31 @@ void main() {
       }
     });
 
+    test('a structural value that names a role reads in the dialect', () {
+      // The hall ender (#3191) and a square's destination.
+      final ender = contraTaxonomy.resolve('down_the_hall')!.params['ender']!;
+      final place = squareTaxonomy
+          .resolve('sq_promenade')!
+          .params['destination']!;
+      for (final (dialect, term) in [
+        (larksRobins, 'robin'),
+        (gentsLadies, 'lady'),
+      ]) {
+        expect(
+          figureParamChoiceLabel(l10n, ender, dialect, 'rightHandHighRole2'),
+          'middle $term right hand high',
+        );
+        expect(
+          figureParamChoiceLabel(l10n, place, dialect, 'role2Place'),
+          "$term's place",
+        );
+      }
+      expect(
+        figureParamChoiceLabel(l10n, ender, larksRobins, 'rightHandHigh'),
+        'right hand high',
+      );
+    });
+
     test('labels the sentinel as the unstated state, never as its token', () {
       // Only reachable when labelling a param's CURRENT state — the sentinel is
       // filtered out of every pickable list. Shown as prose because the raw

@@ -25,7 +25,7 @@ import 'taxonomy.dart';
 /// Bump only when the current value has shipped in a release. While it has
 /// not, a taxonomy change joins that version and amends its entry instead
 /// (CONTRIBUTING.md, "Versioned formats").
-const int contraTaxonomyVersion = 41;
+const int contraTaxonomyVersion = 42;
 
 /// `pass_through.passType` (taxonomy v40): which of the two merged figures a
 /// pass is. `by` is the `pass_by` alias's pin.
@@ -76,7 +76,13 @@ const _downTheHallEnders = [
   'cozy',
   'cloverleaf',
   'threadNeedle',
-  'rightHandHigh',
+  // One dancer in the middle of the line raises the right hand and lowers the
+  // left, the dancers either side of them trade places, and the line ends
+  // facing the other way. Plain `rightHandHigh` is the middle role1's; the
+  // middle role2's is a value of its own (v42, #3191). ContraDB's
+  // `right-high` names no dancer and is read as the plain one.
+  hallEnderRightHandHigh,
+  hallEnderRightHandHighRole2,
   'slidingDoors',
   // v10: TCB writes the bend-the-line as a separate following line; the
   // CallersBox cross-line merge folds it into a preceding hall as this ender.

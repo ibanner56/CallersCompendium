@@ -245,6 +245,21 @@ void main() {
       expect(contraTaxonomy.validateFigure(back), isEmpty);
     });
 
+    test('the role2 right hand high ender reads back (#3191)', () {
+      // Taxonomy v42: a value the frozen dictionary has never seen.
+      final figure = testFigure(
+        move: 'down_the_hall',
+        params: const {'ender': 'rightHandHighRole2', 'beats': 8},
+      );
+      final json = _bundle(figures: [figure]);
+      final read = decodeArchive(decodeDanceLink(encodeDanceLink(json)));
+      expect(read.errors, isEmpty);
+      final source = read.archive.dances.single.figuresSource;
+      final back = (source as DecodedFigures).figures.single;
+      expect(back.params, figure.params);
+      expect(contraTaxonomy.validateFigure(back), isEmpty);
+    });
+
     test('an ECD end facing and a face step read back (ECD v2)', () {
       // #2861: values, params and a movement the frozen dictionary has never
       // seen still read back exactly, and validate as the same figures.
