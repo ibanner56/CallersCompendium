@@ -45,21 +45,21 @@ node cards/render.js work/cards
 
 # The tour uses four tunes, changing at chapter breaks; the voice treatment is the same
 .venv/bin/python bin/assemble.py tour --length 679.6
-.venv/bin/python -I bin/medley.py work/tour-music.wav 690 music/st-louis-waltz.mp3:0-183.76,269.7-272.45~3@0 \
-    music/amy-waltz.mp3:0-12.274,4.052-52@185.7 music/frog-in-the-well.mp3:4.5-45.807,8.906-45.807,8.906-74.8@246.2 \
+.venv/bin/python -I bin/medley.py work/tour-music.wav 690 music/st-louis-waltz.mp3:0-183.76,269.7-272.45~2@0 \
+    music/amy-waltz.mp3:0-12.274,4.052-52@184.7 music/frog-in-the-well.mp3:4.5-45.807,8.906-45.807,8.906-74.8@246.2 \
     music/adoro-te-devote.m4a:0.15-36.144,2.261-141.6@390.2 music/st-louis-waltz.mp3:172.5-195.762,183.205-272.45@565.5
 .venv/bin/python -I bin/bed.py out/tour_raw.mp4 out/tour.mp4 work/tour-music.wav \
     --polish 1 --lift 4 --fade-out 1.5 \
     --voice-room -22 --voice-rt60 0.35 --voice-warm 0 --deess 12 --deess-thr -37 --deess-ratio 8
 ```
 
-Tunes change at 3:06 (Write a dance), 4:06 (English and square dances), 6:30
-(Perform mode) and 9:26 (Suggestions), repeating a verse where one is needed to
-fill the stretch. At 3:04 the waltz jumps to its own closing chord, held longer
-(`~3`), and Amy Waltz starts while it is still fading. The last tune plays to
-its real ending, about 2 s before the video's. If the tour's length changes,
-move the later starts to match and keep the track (690) at least 3 s longer
-than `tour_raw.mp4`.
+Tunes change around the start of a chapter: 3:06 (Write a dance), 4:06 (English
+and square dances), 6:30 (Perform mode) and 9:26 (Suggestions). A verse repeats
+where one is needed to fill the stretch. At 3:04 the waltz jumps to its own
+closing chord, held longer (`~2`), and Amy Waltz starts a second later, while it
+is still fading. The last tune plays to its real ending, about 2 s before the
+video's. If the tour's length changes, move the later starts to match and keep
+the track (690) at least 3 s longer than `tour_raw.mp4`.
 
 The sync scenes use the real sync server: `l_sync_a` creates a store, `l_sync_b`
 joins it, and `l_sync_end` deletes it. Run `l_sync_end` after every `l_sync_a`
