@@ -869,6 +869,10 @@ one pull request per step, in this order. The four steps of 23 December
    maintainer decided* (24 December 2026, recorded on #3163) to fix this
    and to accept what is left: a same-second edit this device has not synced
    yet is in no queue, so the upgrade outranks it and nobody is asked.
+   One more case is left, which that decision did not cover: a restore, a
+   file import and joining a store clear the queue, and an upgrade that runs
+   before a sync pass has read the other device's copy again (after a pass
+   cut short, say) finds nothing queued and can still settle the choice.
    *Agent's call* (the implementing session, not the maintainer): skipping
    the dance, as the pre-stable audit proposed (item F-15), and reading the
    queue in the upgrade itself rather than in each caller. The rejected

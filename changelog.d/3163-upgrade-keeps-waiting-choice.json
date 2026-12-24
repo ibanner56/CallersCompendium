@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "When two devices changed the same dance in the same second and you hadn't yet chosen which version to keep, an app update or restoring a backup could make the choice for you and drop the other device's change. The app now leaves that dance alone until you choose."
+      "When two devices changed the same dance in the same second and you hadn't yet chosen which version to keep, an app update, a later sync or restoring a backup could make the choice for you and drop the other device's change. The app now leaves a dance alone while its choice is waiting."
     ]
   },
   "core": {

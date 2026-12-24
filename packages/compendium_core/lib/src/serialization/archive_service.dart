@@ -271,13 +271,16 @@ class ArchiveRestorer {
       // they are one dance once upgraded). An edit stamped in the archived
       // body's own second would lose to the upgrade, so a dance whose choice
       // between two such versions was waiting when the restore began is left
-      // as the archive holds it: the next sync asks again if the two still
-      // tie, and the dance is upgraded at its next save, or after a sync
-      // pass that applies a dance while no choice waits. Such an edit this
-      // device had not been asked about still loses (accepted by the
-      // maintainer, #3163). A dance the upgrade cannot write keeps the archive's figures, reported to [onRecoverableError],
-      // and is upgraded at its next save or after the next sync pass that
-      // applies a dance.
+      // as the archive holds it: the next sync pass that reads the other
+      // device's copy asks again if the two still tie. Only this upgrade
+      // leaves it out; another that runs before that pass finds nothing
+      // queued, and can still settle the tie. The dance is upgraded at its
+      // next save, or after a sync pass that applies a dance while no choice
+      // waits. Such an edit this device had not been asked about still loses
+      // (accepted by the maintainer, #3163). A dance the upgrade cannot write
+      // keeps the archive's figures, reported to [onRecoverableError], and is
+      // upgraded at its next save or after the next sync pass that applies a
+      // dance.
       final upgradable = restoredDanceIds.difference(awaitingChoice);
       if (upgradable.isNotEmpty) {
         await _repos.dances.upgradeBorrowedTwinsInStore(

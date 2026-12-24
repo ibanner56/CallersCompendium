@@ -4123,7 +4123,10 @@ class DanceRepository {
   /// that applies a dance once the choice is gone. A same-second edit this
   /// device has not synced yet is queued nowhere, so the upgrade still
   /// outranks it and nobody is asked: the maintainer accepted that on #3163
-  /// (24 December 2026).
+  /// (24 December 2026). The same holds for a choice whose queue was cleared
+  /// (a restore, a file import, joining a store) until a sync pass reads the
+  /// other device's copy and queues it again; that case is not part of what
+  /// was accepted.
   ///
   /// Stamps are whole seconds, so a human edit
   /// stamped in the same second as the upgrade ties with it instead; sync

@@ -3225,11 +3225,15 @@ republishes, which is an ordinary upload and needs no special path.
    the tie and drop the choice, so it MUST skip a dance with a choice queued
    under this step. An archive restore clears the
    queue (§6.11), so it MUST leave out of the upgrade that follows it the
-   dances whose choice was queued when it began; the next pass raises the
-   tie again if it still stands. A same-second edit this device has not
-   fetched is in no queue, and the upgrade still outranks it.
+   dances whose choice was queued when it began; the next pass that
+   reads the other copy raises the tie again if it still stands. A
+   same-second edit this device has not fetched is in no queue, and the
+   upgrade still outranks it. The same holds for a choice whose queue was
+   cleared (a restore, a file import, a fresh attach) until a pass has read
+   the other copy again.
    *Decided by Isaac (maintainer), 2026-12-24 (#3163): fix the queued case,
-   accept the unfetched one.*
+   accept the unfetched one. The cleared-queue case was found afterwards and
+   is not part of that decision.*
 
    One tick is one second (§2), so this is reachable in ordinary use: bulk
    imports, fresh attaches, and concurrent repairs (§6.9) all produce edits that
