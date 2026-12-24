@@ -768,7 +768,7 @@ To be defined later with worked examples.
 | Figure | Why held |
 |---|---|
 | `orbit` — couple `who` (**meanwhile**) | The move itself is **implemented** (see `orbit`); this row holds only the **couple-`who` (`ones`/`twos`) semantics**. A true 180° orbit carries a couple onto the *other* couple's cells, so it resolves only in combination with the centre figure — the **meanwhile** mechanism. *(Replaces the former `allemande_orbit` row: that fused move was **retired at Compendium v19** and its figures migrated to `meanwhile[allemande, orbit]`, so the name no longer exists in the taxonomy.)* The prior verifier also lists `^ones orbit` in its unsupported-patterns table. Revisit with the meanwhile conversation. (`meanwhile` itself is now built — see "Containers" above — but runs each part as it already runs, so this row still stands.) |
-| hall `ender` values — `cozy`, `cloverleaf`, `threadNeedle`, `face` | `down_the_hall` / `up_the_hall` are **implemented** (see their entries); this row holds only these four `ender` values (`rightHandHigh` is built since 2026-12-22, fundamentals §10.17), which raise `UnsupportedParam`. `face` (CallersCompendium taxonomy v41, #2911: the line turns to face someone, named by the figure's `faceWhom`, which this package does not read) is held because each dancer's turn depends on where the dancer they face stands, and an unstated `faceWhom` names no one *(agent's call)*. No verifier basis for any: there is **no handler at all** for `cozy`, `threadNeedle`, or `slidingDoors`; `TryCloverleaf` (FigureSimulator.cs:1224) is a **different, standalone** figure (an h4 ring rotation) and "cloverleaf turn single" sits in the unsupported-patterns list (:800). Each needs a worked example. |
+| hall `ender` values — `cozy`, `cloverleaf`, `threadNeedle`, `face` | `down_the_hall` / `up_the_hall` are **implemented** (see their entries); this row holds only these four `ender` values (`rightHandHigh` is built since 2026-12-22, fundamentals §10.17, and `rightHandHighRole2` with taxonomy v42), which raise `UnsupportedParam`. `face` (CallersCompendium taxonomy v41, #2911: the line turns to face someone, named by the figure's `faceWhom`, which this package does not read) is held because each dancer's turn depends on where the dancer they face stands, and an unstated `faceWhom` names no one *(agent's call)*. No verifier basis for any: there is **no handler at all** for `cozy`, `threadNeedle`, or `slidingDoors`; `TryCloverleaf` (FigureSimulator.cs:1224) is a **different, standalone** figure (an h4 ring rotation) and "cloverleaf turn single" sits in the unsupported-patterns list (:800). Each needs a worked example. |
 | hall `moving` values — `center`, `outsides`, for the **whole hands four** | Held with the above. They move only part of the line, leaving a shape that is **not a line of four**, so §8.1 does not cover the result. Revisit with a worked example. A hall figure **led by part of the set** (`who: ones` and the like) takes these values and is built; see `down_the_hall`, "Led by part of the set". |
 
 ---
@@ -3195,8 +3195,7 @@ To be defined later with worked examples.
     the import keeps only as the note `backwards`; the bridge reads a note with that clause,
     on a figure stating no `facing` and led by the whole hands four, as `backward`, inside a
     container too *(agent's call, 2026-11-24)*.
-  - `ender` — choice, default `turnCouple`. 7 of 11 values implemented (below);
-    `rightHandHigh` also reads the Rubric-only param `raisedBy`.
+  - `ender` — choice, default `turnCouple`. 8 of 12 values implemented (below).
   - `beats` — int, default 8 (baseline good=[8]).
 - **preconditions:** the h4 must be **complete** (four dancers). When the input is not already a
   line of four, the gather must be resolvable — two dancers in `c0` and two in `c4`; otherwise
@@ -3289,13 +3288,12 @@ To be defined later with worked examples.
   - **`circle` ≡ `bendTheLine`.** As an *ender*, "circle" means only that the line closes into a
     ring; any actual circling is a separate `circle` figure line, which is why the ender carries
     no `places` or direction. **May be merged with `bendTheLine` in a later taxonomy version.**
-  - **`rightHandHigh`** (fundamentals §10.17, from Hudson's grids for Quern of the Century,
-    #9721): in each line the dancer of the role named by the Rubric-only param `raisedBy`
-    (`role1s` or `role2s`) who stands in the middle raises the hand; the two dancers either side
-    of them trade slots, the raiser and the other dancer of that role keep theirs, and the line
-    ends facing the other way. The Caller's Box bridge reads `raisedBy` from the record's own
-    line ("Man one right hand high and left hand low"). Without it the ender is deferred; a line
-    with both dancers of that role in the middle, or both at the ends, is refused.
+  - **`rightHandHigh`** and **`rightHandHighRole2`** (fundamentals §10.17, from Hudson's grids
+    for Quern of the Century, #9721; the second is CallersCompendium taxonomy v42, #3191): in
+    each line the lark, or for `rightHandHighRole2` the robin, who stands in the middle raises
+    the hand; the two dancers either side of them trade slots, the raiser and the other dancer of
+    that role keep theirs, and the line ends facing the other way. A line with both dancers of
+    that role in the middle, or both at the ends, is refused.
   - **deferred enders (4):** `cozy`, `cloverleaf`, `threadNeedle`, `face`
     (CallersCompendium v41, #2911) → `UnsupportedParam`. See the Held table.
 - **`facing` — sets the ending facing:**
@@ -3332,15 +3330,16 @@ To be defined later with worked examples.
   `facing` forward, `ender` **turnCouple**, beats 8; `_downTheHallEnders` shared with
   `up_the_hall`, `bendTheLine` added at v10 when the CallersBox cross-line merge began folding a
   following bend-the-line into the preceding hall, and `face` at v41 when it began folding a
-  following counted facing line, #2911). ContraDanceVerifier `TryLineOfFour`
+  following counted facing line, #2911, and `rightHandHighRole2` at v42, #3191).
+  ContraDanceVerifier `TryLineOfFour`
   (FigureSimulator.cs:2939 — transient `("line", order, direction)` state),
   `TryBendTheLine` (:2995 — "going UP: ends above (row 0), inners below (row 1)"; our derivation
   matches independently), `TryTurnAsCouples` (:3030 — `[a,b,c,d]→[b,a,d,c]`),
   `TryLongLines` (:1789 — net-zero precedent). No verifier basis exists for `cozy`,
   `threadNeedle`, or `slidingDoors`; `TryCloverleaf` (:1224) is a **different, standalone**
   figure (h4 ring rotation) and "cloverleaf turn single" sits in the unsupported-patterns list
-  (:800); `TryRightHandHigh` (:4229) requires a named pivot dancer from free text; the
-  Caller's Box bridge reads that dancer's role from the record's line (§10.17 of fundamentals).
+  (:800); `TryRightHandHigh` (:4229) requires a named pivot dancer from free text; here
+  the ender's value names that dancer's role (§10.17 of fundamentals).
   User: travel is "not a matrix transformation, but a movement of the entire matrix"; one-sided
   hall is a warning, not an error; `circle` and `bend the line` are synonymous;
   `slidingDoors` worked example supplied directly.

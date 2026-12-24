@@ -1826,22 +1826,65 @@ void main() {
           },
         );
 
-        test(
-          'hand high with the other end turning alone is rightHandHigh',
-          () async {
-            // Corpus wording (Heisenberg Swap, TCB #10211).
+        // Corpus wordings: Heisenberg Swap (TCB #10211) and Quern of the
+        // Century (#9721); the rest are spellings the record form allows.
+        for (final (dancer, other, ender) in [
+          ('Woman one', 'Woman two', 'rightHandHighRole2'),
+          ('Robin two', 'Robin one', 'rightHandHighRole2'),
+          ('Lady one', 'Lady two', 'rightHandHighRole2'),
+          ('W1', 'W2', 'rightHandHighRole2'),
+          ('Man one', 'Man two', 'rightHandHigh'),
+          ('Lark two', 'Lark one', 'rightHandHigh'),
+          ('Gent one', 'Gent two', 'rightHandHigh'),
+          ('M1', 'M2', 'rightHandHigh'),
+        ]) {
+          test('$dancer right hand high, the other end turning alone, is '
+              '$ender', () async {
             final figures = await figuresFor([
               '(5) In a line of four, go down the hall (M2-W1-M1-W2)',
-              '(4) Woman one right hand high and left hand low || '
-                  'Woman two turn alone',
+              '(4) $dancer right hand high and left hand low || '
+                  '$other turn alone',
             ]);
             expect(figures, hasLength(1));
             expect(figures.single.move, 'down_the_hall');
-            expect(figures.single.params['ender'], 'rightHandHigh');
+            expect(figures.single.params['ender'], ender);
             expect(figures.single.params['beats'], 9);
             expect(figures.single.note, contains('right hand high'));
-          },
-        );
+          });
+        }
+
+        // Cross Current (TCB #19284) states whom the walk is with, which is
+        // the note's first clause.
+        for (final (dancer, other, ender) in [
+          ('Man two', 'Man one', 'rightHandHigh'),
+          ('Woman two', 'Woman one', 'rightHandHighRole2'),
+        ]) {
+          test('$dancer right hand high beside another clause is '
+              '$ender', () async {
+            final figures = await figuresFor([
+              '(5) In a line of four, go down the hall (M1-W1-M2-W2) '
+                  '[with N2]',
+              '(4) $dancer right hand high and left hand low || '
+                  '$other turn alone',
+            ]);
+            expect(figures, hasLength(1));
+            expect(figures.single.params['ender'], ender);
+            expect(figures.single.note, startsWith('with N2; role'));
+          });
+        }
+
+        // Hypothetical wording: the plain ender would say the role1 in the
+        // middle raises the hand, which this does not.
+        test('a hand-high line naming no role is not folded', () async {
+          final figures = await figuresFor([
+            '(5) In a line of four, go down the hall (M2-W1-M1-W2)',
+            '(4) Twos right hand high and left hand low || Ones turn alone',
+          ]);
+          expect(figures, hasLength(2));
+          expect(figures.first.move, 'down_the_hall');
+          expect(figures.first.params['ender'], 'none');
+          expect(figures.last.move, 'meanwhile');
+        });
 
         test('left hand high is not the rightHandHigh ender', () async {
           final figures = await figuresFor([

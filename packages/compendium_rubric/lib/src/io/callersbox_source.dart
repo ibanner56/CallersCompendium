@@ -1483,7 +1483,6 @@ BridgedDance bridgeCoreDance(
                                     1)))
                       'places': 2,
                     if (_hallBackwards(figures[index])) 'facing': 'backward',
-                    'raisedBy': ?_handRaisedBy(figures[index]),
                     'endFacing':
                         ?_swingNoteFacing(figures[index]) ??
                         _staplerEndFacing(figures, index),
@@ -1677,7 +1676,6 @@ Map<String, Object?> _recordParams(Map<String, Object?> params) => {
                     ..._staysPutMarker(child),
                     if (_hallBackwards(child)) 'facing': 'backward',
                     'endFacing': ?_swingNoteFacing(child),
-                    'raisedBy': ?_handRaisedBy(child),
                   },
                   if (child.progression) 'progression': true,
                 }
@@ -2053,37 +2051,6 @@ int? _circleEighths(core.Figure figure) {
   if (places is! int || places != (eighths + 1) ~/ 2) return null;
   return eighths;
 }
-
-/// The role, as `role1s` or `role2s`, of the dancer who raises the right
-/// hand in a hall figure's `rightHandHigh` ender, read from the note the
-/// import keeps: the record's own line, such as "Man one right hand high and
-/// left hand low", which the import writes as the clause `role1 one right
-/// hand high and left hand low`, beside any other clause ("with N2; ...").
-/// `null` for any other figure or wording, or when clauses name both roles.
-///
-/// The taxonomy's ender names no dancer, so this is passed as the Rubric-only
-/// param `raisedBy` (`docs/fundamentals.md` §10.17). Hudson asked for the
-/// ender (2026-12-22, Quern of the Century, Caller's Box #9721); reading the
-/// dancer from the note is the agent's call.
-String? _handRaisedBy(core.Figure figure) {
-  if (figure.move != 'down_the_hall' && figure.move != 'up_the_hall') {
-    return null;
-  }
-  if (figure.params['ender'] != 'rightHandHigh') return null;
-  final roles = {
-    for (final clause in (figure.note ?? '').split(';'))
-      if (_raisedHandNote.firstMatch(clause.trim()) case final match?)
-        '${match[1]!.toLowerCase()}s',
-  };
-  return roles.length == 1 ? roles.single : null;
-}
-
-/// `role1|role2 [one|two|1|2] right hand high and left hand low`, the hand
-/// line's words as the import keeps them. Bounded, no nesting.
-final RegExp _raisedHandNote = RegExp(
-  r'^(role[12])(?:\s+(?:one|two|1|2))?\s+right\s+hand\s+high\s+and\s+left\s+hand\s+low$',
-  caseSensitive: false,
-);
 
 /// The centre pair a `star_promenade` states, as the record's `centre` and
 /// `centreHand`, or nothing when it states none (§8.5.16). Caller's Box writes
