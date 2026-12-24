@@ -1412,6 +1412,22 @@ final class _BlobRefused extends _BlobOutcome {
   final int statusCode;
 }
 
+/// [deletion], or one of this device's own copies [held] deleted as [deletion]
+/// says, when cut text is all it would bring ([deletionKeepingLocalText], spec
+/// §6.9).
+SyncMergeCandidate _keepingLocalText(
+  SyncMergeCandidate deletion,
+  List<SyncMergeCandidate> held,
+) {
+  for (final own in held) {
+    final blob = deletionKeepingLocalText(deletion.blob, own.blob);
+    if (!identical(blob, deletion.blob)) {
+      return SyncMergeCandidate.fromBlob(blob, peerId: deletion.peerId);
+    }
+  }
+  return deletion;
+}
+
 /// Not fetched yet: downloads have stopped for this pass (spec §6.3 step 5).
 final class _BlobNotFetched extends _BlobOutcome {
   const _BlobNotFetched();
@@ -2306,13 +2322,24 @@ class SyncCoordinator {
     normalizedUnresolved.addAll(
       normalizedRejectedPeerAddresses.difference(normalizedPeerAddresses),
     );
+    // Whether another device publishes exactly [wireHash] for [address].
+    bool heldByPeer(SyncRecordAddress address, String wireHash) =>
+        peerMaps.any((peer) => peer[address]?.wireHash == wireHash);
+    // What the merge below may take as agreed: on a fresh attach, nothing.
+    final mergeableBaseline = freshAttach
+        ? const <SyncRecordAddress, SyncBaselineEntry>{}
+        : normalizedBaseline;
     final repairCandidates = <SyncMergeCandidate>[];
     final quarantinedLocal = <SyncRecordAddress>{};
     final repairLocal = <SyncRecordAddress, SyncMergeCandidate?>{
       ...normalizedLocal,
       ...normalizedPendingTombstones,
     };
-    final repairTooLarge = syncTooLargeAddresses(repairLocal);
+    final repairUnsendable = syncUnsentUnsendableAddresses(
+      repairLocal,
+      baseline: mergeableBaseline,
+      heldByPeer: heldByPeer,
+    );
     for (final entry in repairLocal.entries) {
       final local = entry.value;
       if (local == null) continue;
@@ -2323,10 +2350,10 @@ class SyncCoordinator {
         windowEnd: windowEnd,
       );
       if (repair.completed && repair.repaired!.wireHash != local.wireHash) {
-        repairCandidates.add(repair.repaired!);
+        repairCandidates.add(_keepingLocalText(repair.repaired!, [local]));
       } else if (repair.before.isQuarantined) {
         quarantinedLocal.add(entry.key);
-      } else if (!local.isDeleted && repairTooLarge.contains(entry.key)) {
+      } else if (!local.isDeleted && repairUnsendable.contains(entry.key)) {
         // Held back, so it sits out of the merge below; a peer's deletion made
         // meanwhile would win the moment the user shortens it, and take the
         // shortened text with it. Keeping the record is dated after that.
@@ -2427,16 +2454,23 @@ class SyncCoordinator {
     // so a peer's stale *live* copy won by default and silently reversed the
     // deletion.
     //
-    // A record too large to send is excluded with them. Other devices cannot
-    // see this device's copy and go on editing the old one, so any edit there
-    // would win and erase what the user is being asked to shorten.
+    // A record too large to send, or with text over a limit, is excluded with
+    // them while this device's version is unsent. Other devices cannot see
+    // that version and go on editing the old one, so any edit there would win
+    // and erase what the user is being asked to shorten. Once agreed as it
+    // stands there is nothing unsent to erase, and it merges: shortened on one
+    // device, it is shortened on all.
     final mergeQuarantined = syncQuarantinedAddresses(
       mergeLocalCandidates,
       windowEnd: windowEnd,
     );
     final mergeExcluded = {
       ...mergeQuarantined,
-      ...syncTooLargeAddresses(mergeLocalCandidates),
+      ...syncUnsentUnsendableAddresses(
+        mergeLocalCandidates,
+        baseline: mergeableBaseline,
+        heldByPeer: heldByPeer,
+      ),
     };
     // Excluded from the merge table means excluded from `unresolved` as well as
     // from the local side. Dropping a root from `local` alone would leave the
@@ -2486,7 +2520,11 @@ class SyncCoordinator {
     reports.addAll(plan.reports);
     final downloads = [
       for (final decision in plan.downloads)
-        if (decision.winner != null) decision.winner!,
+        if (decision.winner case final winner?)
+          _keepingLocalText(winner, [
+            ?normalizedLocal[decision.address],
+            ?normalizedPendingLive[decision.address],
+          ]),
     ];
     final expectedCandidates = <SyncRecordAddress, SyncMergeCandidate?>{
       ...normalizedLocal,
@@ -2679,6 +2717,7 @@ class SyncCoordinator {
       final publicationPlan = planSyncPublication(
         publication: publication,
         baseline: fallbackBaseline,
+        heldByPeer: heldByPeer,
         windowEnd: windowEnd,
         resolveAlias: (address) => referenceAliases[address] ?? address,
         unavailableFallbackHashes: unavailableFallbackHashes,
@@ -2831,9 +2870,9 @@ class SyncCoordinator {
         : const <String>{};
     if (!unchanged) {
       // Availability-only: a fallback hash is a baseline hash for a withheld
-      // address, which by construction differs from that address's current
-      // wire hash — and a wire blob embeds its own kind and id, so no other
-      // address can be carrying it either. There is therefore never a local
+      // address, and a wire blob embeds its own kind and id, so no other
+      // address can be carrying it. It is either not the current version, or
+      // one this device must not upload (§6.9), so there is never a local
       // candidate to re-upload; the probe exists to learn which agreed
       // fallbacks the store has lost, so the replan can drop them.
       final fallbackProbe = await _uploadMissingLocalBlobs(
@@ -2859,7 +2898,11 @@ class SyncCoordinator {
         );
       }
     }
-    for (final address in publicationState.publicationPlan.tooLarge) {
+    final overLimitText = publicationState.publicationPlan.overLimitText;
+    for (final address in {
+      ...publicationState.publicationPlan.tooLarge,
+      ...overLimitText.keys,
+    }) {
       // A deleted one is worth a notice only while another device still shows
       // the record: its tombstone carries the whole body, so it is held back
       // too and that device never learns of the deletion.
@@ -2872,11 +2915,13 @@ class SyncCoordinator {
           0;
       reports.add(
         SyncReport(
-          code: SyncReportCode.withheldTooLarge,
+          code: overLimitText.containsKey(address)
+              ? SyncReportCode.withheldOverLimitText
+              : SyncReportCode.withheldTooLarge,
           kind: address.kind,
           recordId: address.recordId,
           message:
-              'Record held back: larger than a store accepts; ' // i18n-ignore: internal status
+              '${overLimitText[address] == null ? 'Record held back: larger than a store accepts' : 'Record held back: text over a limit in ${overLimitText[address]}'}; ' // i18n-ignore: internal status
               'database-FK dependents withheld: $count.', // i18n-ignore: internal status
         ),
       );

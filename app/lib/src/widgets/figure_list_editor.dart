@@ -27,6 +27,7 @@ import 'import_gap_badge.dart';
 import 'lingo_text_editing_controller.dart';
 import 'borrowed_figures_scope.dart';
 import 'move_autocomplete.dart';
+import 'synced_text_limit.dart';
 import 'user_figure_use_editor.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_shapes.dart';
@@ -5401,6 +5402,7 @@ class _LingoCustomTextFieldState extends State<_LingoCustomTextField> {
         TextField(
           key: ValueKey(widget.fieldKey),
           controller: _controller,
+          inputFormatters: kLongTextLimit,
           decoration: InputDecoration(
             labelText: l10n.danceEditorCustomFigureTextLabel,
             isDense: true,
@@ -5529,6 +5531,7 @@ class _NoteFieldState extends State<_NoteField> {
         TextField(
           key: ValueKey(widget.fieldKey),
           controller: _controller,
+          inputFormatters: kLongTextLimit,
           autofocus: widget.autofocus,
           decoration: InputDecoration(
             labelText: l10n.danceEditorNoteOptionalLabel,

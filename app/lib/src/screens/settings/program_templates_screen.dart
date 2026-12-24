@@ -34,6 +34,7 @@ import '../../widgets/program_event_rules.dart';
 import '../../widgets/program_template_name.dart';
 import '../../widgets/reorder_move_buttons.dart';
 import '../../widgets/settings_dropdown_row.dart';
+import '../../widgets/synced_text_limit.dart';
 
 Future<ProgramTemplates> _load(BuildContext context) =>
     loadProgramTemplates(RepositoriesScope.of(context).settings);
@@ -1400,6 +1401,7 @@ class _ProgramTemplateSlotsEditorState
                       : TextFormField(
                           key: ValueKey(_entryKeys[index]),
                           initialValue: entry.text ?? '',
+                          inputFormatters: kShortTextLimit,
                           decoration: InputDecoration(
                             labelText:
                                 l10n.settingsDefaultsStartingProgramNoteLabel,
@@ -1493,6 +1495,7 @@ class _ProgramTemplateSlotsEditorState
           TextField(
             key: const ValueKey('program-template-text-field'),
             controller: _textController,
+            inputFormatters: kShortTextLimit,
             decoration: InputDecoration(
               labelText: l10n.settingsDefaultsStartingProgramTextLabel,
             ),

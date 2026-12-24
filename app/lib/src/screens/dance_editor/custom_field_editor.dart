@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/lingo_text_editing_controller.dart';
+import '../../widgets/synced_text_limit.dart';
 import 'choice_option.dart' show AddChoiceResult;
 import '../../widgets/dirty_dialog_guard.dart';
 import '../../widgets/app_dropdown_field.dart';
@@ -67,6 +68,7 @@ class CustomFieldEditor extends StatelessWidget {
               TextFormField(
                 key: ValueKey('custom-${def.id}'),
                 controller: textController,
+                inputFormatters: kLongTextLimit,
                 decoration: InputDecoration(labelText: def.label),
                 onChanged: (_) => onTextChanged(),
               ),
@@ -85,6 +87,7 @@ class CustomFieldEditor extends StatelessWidget {
           child: TextFormField(
             key: ValueKey('custom-${def.id}'),
             controller: textController,
+            inputFormatters: kLongTextLimit,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(labelText: def.label),
             // Re-checks itself as it is edited, as the program's Pay field

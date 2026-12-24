@@ -1,4 +1,5 @@
 import 'package:compendium_core/compendium_core.dart';
+import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -8,6 +9,7 @@ import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/confirm_discard_changes.dart';
 import '../widgets/notice_card.dart';
+import '../widgets/synced_text_limit.dart';
 
 /// A modal bottom sheet for creating or editing a reusable [Venue].
 ///
@@ -340,6 +342,7 @@ class _VenueEditorSheetState extends State<VenueEditorSheet> {
                         _field(
                           keyName: 'venue-website-field',
                           controller: _website,
+                          limit: kLinkLimit,
                           label: l10n.venueEditorWebsiteLabel,
                           keyboardType: TextInputType.url,
                         ),
@@ -398,6 +401,7 @@ class _VenueEditorSheetState extends State<VenueEditorSheet> {
                         _field(
                           keyName: 'venue-schedule-field',
                           controller: _genericSchedule,
+                          limit: kLongTextLimit,
                           label: l10n.venueEditorScheduleLabel,
                         ),
                         _field(
@@ -444,6 +448,7 @@ class _VenueEditorSheetState extends State<VenueEditorSheet> {
                         _field(
                           keyName: 'venue-notes-field',
                           controller: _notes,
+                          limit: kLongTextLimit,
                           label: l10n.venueEditorNotesSection,
                           minLines: 2,
                           maxLines: 5,
@@ -553,6 +558,7 @@ class _VenueEditorSheetState extends State<VenueEditorSheet> {
     bool autofocus = false,
     int? minLines,
     int? maxLines = 1,
+    List<TextInputFormatter> limit = kShortTextLimit,
     TextInputType? keyboardType,
     String? Function(String?)? validator,
   }) {
@@ -561,6 +567,7 @@ class _VenueEditorSheetState extends State<VenueEditorSheet> {
       child: TextFormField(
         key: ValueKey(keyName),
         controller: controller,
+        inputFormatters: limit,
         autofocus: autofocus,
         minLines: minLines,
         maxLines: maxLines,

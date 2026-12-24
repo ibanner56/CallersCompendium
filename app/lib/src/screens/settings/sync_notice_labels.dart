@@ -61,6 +61,12 @@ enum SyncNoticeGroup {
   /// record clears it.
   tooLargeLocal,
 
+  /// Records on *this* device have text over a limit, or text that looks like
+  /// encoded data, so they are held back while the rest syncs (spec §6.9). A
+  /// *needs you* group, apart from [tooLargeLocal] because it can say what the
+  /// limits are.
+  overLimitTextLocal,
+
   /// A record from a peer could not be used and was left alone: malformed,
   /// non-canonical, non-shareable, a missing or mismatched blob, an
   /// unresolved reference, or quarantined for an implausible clock.
@@ -144,6 +150,7 @@ SyncNoticeGroup syncNoticeGroupFor(SyncReport report) => switch (report.code) {
   SyncReportCode.withheldUnreadableRecord =>
     SyncNoticeGroup.withheldUnreadableLocal,
   SyncReportCode.withheldTooLarge => SyncNoticeGroup.tooLargeLocal,
+  SyncReportCode.withheldOverLimitText => SyncNoticeGroup.overLimitTextLocal,
   SyncReportCode.newerWireVersion => SyncNoticeGroup.newerVersion,
   SyncReportCode.newerRecordFields => SyncNoticeGroup.newerVersion,
   SyncReportCode.newerFigures => SyncNoticeGroup.newerVersion,
@@ -170,6 +177,7 @@ List<SyncNoticeGroup> syncNoticeGroups(Iterable<SyncReport> reports) {
 bool syncNoticeNeedsYou(SyncNoticeGroup group) => switch (group) {
   SyncNoticeGroup.newerVersion ||
   SyncNoticeGroup.tooLargeLocal ||
+  SyncNoticeGroup.overLimitTextLocal ||
   SyncNoticeGroup.unreflectedPublication => true,
   SyncNoticeGroup.keptNewerFields ||
   SyncNoticeGroup.divergence ||
@@ -218,6 +226,12 @@ String syncNoticeText(
   SyncNoticeGroup.withheldUnreadableLocal =>
     l10n.settingsSyncNoticeWithheldUnreadable,
   SyncNoticeGroup.tooLargeLocal => l10n.settingsSyncNoticeTooLarge,
+  SyncNoticeGroup.overLimitTextLocal => l10n.settingsSyncNoticeOverLimitText(
+    maxSyncShortTextLength,
+    maxSyncLinkLength,
+    maxSyncLongTextLength,
+    maxSyncUnbrokenRun,
+  ),
   SyncNoticeGroup.skippedRecord => l10n.settingsSyncNoticeSkippedRecord,
   SyncNoticeGroup.clock => l10n.settingsSyncNoticeClock,
   SyncNoticeGroup.deferredInbound => l10n.settingsSyncNoticeDeferredInbound,
@@ -369,8 +383,8 @@ final class SyncNoticeRecordNotHere extends SyncNoticeRecordName {
   const SyncNoticeRecordNotHere();
 }
 
-/// The kind has no single display name to look up (a setting, a custom
-/// field), or no repositories were available; only the kind is shown.
+/// The kind has no single display name to look up (a setting, an event
+/// rule), or no repositories were available; only the kind is shown.
 final class SyncNoticeRecordUnnamed extends SyncNoticeRecordName {
   const SyncNoticeRecordUnnamed();
 }
@@ -403,13 +417,16 @@ Future<SyncNoticeRecordName> lookupSyncNoticeRecordName(
     ))?.name,
     SyncRecordKind.tag => (await repositories.tags.getById(id))?.name,
     SyncRecordKind.venue => (await repositories.venues.getById(id))?.name,
+    SyncRecordKind.publishedSource =>
+      (await repositories.publishedSources.getById(id))?.title,
+    SyncRecordKind.customFieldDef =>
+      (await repositories.customFieldDefs.getById(id))?.label,
+    SyncRecordKind.difficultyLevel =>
+      (await repositories.difficultyLevels.getById(id))?.label,
     // The user's glossary holds canonical role words, and a note is named by
     // its built-in figure, whose name the active dialect may replace (a
     // discouraged term, say). Both read correctly only in the active dialect,
     // and nothing here has one, so both are shown by kind alone.
-    SyncRecordKind.customFieldDef ||
-    SyncRecordKind.difficultyLevel ||
-    SyncRecordKind.publishedSource ||
     SyncRecordKind.setting ||
     SyncRecordKind.glossaryEntry ||
     SyncRecordKind.figureNote ||
@@ -424,6 +441,9 @@ Future<SyncNoticeRecordName> lookupSyncNoticeRecordName(
     SyncRecordKind.program ||
     SyncRecordKind.choreographer ||
     SyncRecordKind.tag ||
+    SyncRecordKind.publishedSource ||
+    SyncRecordKind.customFieldDef ||
+    SyncRecordKind.difficultyLevel ||
     SyncRecordKind.venue when name == null => const SyncNoticeRecordNotHere(),
     _ => const SyncNoticeRecordUnnamed(),
   };

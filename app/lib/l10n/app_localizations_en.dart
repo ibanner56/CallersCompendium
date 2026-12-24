@@ -1480,6 +1480,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some items on this device hold too much to sync, so your other devices don\'t have your latest version of them, and changes made to them there don\'t arrive here. Anything that uses them may wait too. Shorten their notes or other long text to sync them again. If you deleted a dance or program, delete it permanently.';
 
   @override
+  String settingsSyncNoticeOverLimitText(
+    int short,
+    int link,
+    int long,
+    int run,
+  ) {
+    final intl.NumberFormat shortNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shortString = shortNumberFormat.format(short);
+    final intl.NumberFormat linkNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String linkString = linkNumberFormat.format(link);
+    final intl.NumberFormat longNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String longString = longNumberFormat.format(long);
+    final intl.NumberFormat runNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String runString = runNumberFormat.format(run);
+
+    return 'Some items on this device have text that\'s too long to sync, or that looks like a picture or file saved as text. Your other devices may not have your latest version of them, and anything that uses them may wait too. Shorten names and other short text to $shortString characters, notes to $longString and web links to $linkString, and remove any run of more than $runString letters and numbers without a space. If you deleted a dance or program, delete it permanently.';
+  }
+
+  @override
   String get settingsSyncNoticeSkippedRecord =>
       'Some records from another device couldn\'t be used and were skipped. Check that your other devices are running the same app version, then sync again.';
 

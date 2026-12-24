@@ -12,6 +12,7 @@ import '../widgets/app_bar_text_action.dart';
 import '../widgets/confirm_discard_changes.dart';
 import '../theme/app_shapes.dart';
 import '../theme/app_spacing.dart';
+import '../widgets/synced_text_limit.dart';
 
 /// Full-role editor for a [CustomTheme] (`docs/design/ux-modernization.md`
 /// §4B). Lets the user rename the theme and edit every major color role, with
@@ -131,6 +132,7 @@ class _ThemeEditorScreenState extends State<ThemeEditorScreen> {
             const SizedBox(height: 16),
             TextField(
               controller: _nameController,
+              inputFormatters: kShortTextLimit,
               textInputAction: TextInputAction.done,
               // Rebuilds, so the back guard sees the edited name.
               onChanged: (_) => setState(() {}),

@@ -230,6 +230,9 @@ You might see a notice when:
   sent (open one and enter its figures or tunes again; nothing is deleted);
 - something on this device is too large to sync, so it is held back until you
   shorten it (see [Notices that need you](#notices-that-need-you));
+- something on this device has text that's too long to sync, or that looks like a
+  picture or file saved as text, so it is held back until you change it (see
+  [Notices that need you](#notices-that-need-you));
 - another device uses a newer version of the app, and this device can't read
   some of what it shared;
 - records here carry details a newer version of the app added, which this
@@ -250,7 +253,7 @@ device stays until you close the app.
 
 ### Notices that need you
 
-Three notices are marked **Needs you**, and each has **Copy details** beside it.
+Four notices are marked **Needs you**, and each has **Copy details** beside it.
 
 - **Another device is using a newer version of the app.** Update the app on
   this device. Until you do, avoid editing the records the notice lists: this
@@ -272,6 +275,25 @@ Three notices are marked **Needs you**, and each has **Copy details** beside it.
   If you deleted the dance or program, your other devices still have it. Open
   [Recently deleted](./settings.md#recently-deleted) and delete it permanently,
   and the deletion syncs.
+- **Some items on this device have text that's too long to sync, or that looks
+  like a picture or file saved as text.** Everything else keeps syncing, and
+  nothing is removed from this device. To sync the items the notice lists, keep
+  within these limits:
+  - names, titles and other short text: 500 characters;
+  - notes, walkthroughs and other long text: 20,000 characters;
+  - web links: 2,048 characters;
+  - any other run of letters and numbers with no space in it: 200 characters.
+    Japanese text, which has no spaces, is fine.
+
+  Text boxes stop at these lengths, so longer text usually comes from an import
+  or from an earlier version of the app. If your other devices already have the
+  same long text, shortening it on one of them usually shortens it on all of
+  them; if the notice stays on another device, shorten it there too. After sync
+  has been set up afresh, shorten or delete such an item on every device: one
+  that still has the long text may otherwise bring a deleted item back. If this
+  device has changes the others don't, the item waits just as one that holds too
+  much does, above. If you deleted the dance or program, delete it permanently in
+  [Recently deleted](./settings.md#recently-deleted).
 - **Device … is syncing but isn't taking changes from this device.** The notice
   names the device by its tag and says how many changes it isn't taking. Your
   changes are safe here. Usually the other device needs an app update, or this

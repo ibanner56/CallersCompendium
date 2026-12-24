@@ -499,14 +499,21 @@ void main() {
   );
 
   group('a record larger than a store accepts', () {
-    SyncMergeCandidate author(int notesLength) => _candidate(
+    // Padded with numbers from a newer version's field, two bytes each, so its
+    // size is the only thing wrong with it: no text is over a limit.
+    SyncMergeCandidate author(int padding) => _candidate(
       kind: SyncRecordKind.choreographer,
       id: 'author-1',
-      body: {'id': 'author-1', 'name': 'Author', 'notes': 'n' * notesLength},
+      body: {
+        'id': 'author-1',
+        'name': 'Author',
+        'notes': 'n' * (padding % 2),
+        'newer': List.filled(padding ~/ 2, 1),
+      },
       updatedAt: _localNow,
       existenceAt: _localNow,
     );
-    final overhead = encodeSyncRecordBlobUtf8(author(0).blob).length;
+    final overhead = encodeSyncRecordBlobUtf8(author(2).blob).length - 2;
     final atLimit = author(maxSyncRecordBlobBytes - overhead);
     final overLimit = author(maxSyncRecordBlobBytes - overhead + 1);
     final dance = _candidate(
@@ -559,12 +566,66 @@ void main() {
         },
       );
       expect(plan.tooLarge, {overLimit.address});
+      expect(plan.overLimitText, isEmpty);
       expect(plan.manifestHashes, {
         overLimit.address: 'a' * 64,
         dance.address: dance.wireHash,
         tag.address: tag.wireHash,
       });
       expect(plan.uploadAddresses, {dance.address, tag.address});
+    });
+
+    test('one a peer has as it stands stays named, and is never uploaded', () {
+      SyncPublicationPlan plan({Set<String> lost = const {}}) =>
+          planSyncPublication(
+            publication: {
+              overLimit.address: overLimit,
+              dance.address: dance,
+              tag.address: tag,
+            },
+            baseline: {
+              overLimit.address: SyncBaselineEntry(
+                kind: SyncRecordKind.choreographer,
+                recordId: 'author-1',
+                wireHash: 'a' * 64,
+              ),
+            },
+            windowEnd: _windowEnd,
+            heldByPeer: (address, hash) =>
+                address == overLimit.address && hash == overLimit.wireHash,
+            unavailableFallbackHashes: lost,
+          );
+
+      final named = plan();
+      expect(named.manifestHashes[overLimit.address], overLimit.wireHash);
+      expect(named.uploadAddresses, {dance.address, tag.address});
+      // The store must be asked for it, since this device will not send it.
+      expect(named.fallbackHashes, {overLimit.wireHash});
+
+      expect(
+        plan(lost: {overLimit.wireHash}).manifestHashes[overLimit.address],
+        'a' * 64,
+      );
+    });
+
+    test('only one no other device has sits out of the merge', () {
+      Set<SyncRecordAddress> unsent({String? agreed, bool peer = false}) =>
+          syncUnsentUnsendableAddresses(
+            {overLimit.address: overLimit, tag.address: tag},
+            baseline: {
+              if (agreed != null)
+                overLimit.address: SyncBaselineEntry(
+                  kind: SyncRecordKind.choreographer,
+                  recordId: 'author-1',
+                  wireHash: agreed,
+                ),
+            },
+            heldByPeer: (_, _) => peer,
+          );
+      expect(unsent(), {overLimit.address});
+      expect(unsent(agreed: 'a' * 64), {overLimit.address});
+      expect(unsent(agreed: overLimit.wireHash), isEmpty);
+      expect(unsent(peer: true), isEmpty);
     });
 
     test('never agreed, is left out with only what cites it', () {

@@ -148,6 +148,11 @@ const _expected = <_Case>[
     peerId: null,
     group: SyncNoticeGroup.tooLargeLocal,
   ),
+  (
+    code: SyncReportCode.withheldOverLimitText,
+    peerId: null,
+    group: SyncNoticeGroup.overLimitTextLocal,
+  ),
 ];
 
 void main() {
@@ -307,20 +312,24 @@ void main() {
       expect(syncNoticeIsPerDevice(SyncNoticeGroup.newerVersion), isFalse);
     });
 
-    test('the needs-you groups are exactly the newer version, a record too '
-        'large to sync and a device not taking changes', () {
-      expect(
-        [
-          for (final group in SyncNoticeGroup.values)
-            if (syncNoticeNeedsYou(group)) group,
-        ],
-        [
-          SyncNoticeGroup.newerVersion,
-          SyncNoticeGroup.tooLargeLocal,
-          SyncNoticeGroup.unreflectedPublication,
-        ],
-      );
-    });
+    test(
+      'the needs-you groups are exactly the newer version, a record too '
+      'large or with text too long to sync and a device not taking changes',
+      () {
+        expect(
+          [
+            for (final group in SyncNoticeGroup.values)
+              if (syncNoticeNeedsYou(group)) group,
+          ],
+          [
+            SyncNoticeGroup.newerVersion,
+            SyncNoticeGroup.tooLargeLocal,
+            SyncNoticeGroup.overLimitTextLocal,
+            SyncNoticeGroup.unreflectedPublication,
+          ],
+        );
+      },
+    );
   });
 
   group('every code maps to the group it is meant to', () {

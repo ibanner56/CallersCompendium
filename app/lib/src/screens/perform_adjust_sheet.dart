@@ -19,6 +19,7 @@ import '../theme/app_spacing.dart';
 import '../utils/slot_dance_title.dart';
 import '../widgets/collection_picker.dart';
 import '../widgets/picker_suggestions.dart';
+import '../widgets/synced_text_limit.dart';
 import 'perform_swap_sheet.dart';
 
 /// The non-destructive in-event "adjust" sheet for Performance mode
@@ -852,6 +853,7 @@ class _PerformAdjustSheetState extends State<PerformAdjustSheet> {
         TextField(
           key: const ValueKey('adjust-note-field'),
           controller: _noteController,
+          inputFormatters: kLongTextLimit,
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _addNote(),
           decoration: InputDecoration(

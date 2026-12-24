@@ -9,6 +9,7 @@ import '../search/facet_labels.dart';
 import '../theme/app_spacing.dart';
 import 'calling_history_scopes.dart';
 import 'responsive_autocomplete.dart';
+import 'synced_text_limit.dart';
 
 /// The one-tap facet filter panel (`docs/design/ux.md` §1). Each section is a
 /// multi-select group of [FilterChip]s over the [FacetSelections] the parent
@@ -1510,6 +1511,7 @@ class _TextFieldFacetState extends State<_TextFieldFacet> {
           TextField(
             key: ValueKey('cf-text-${widget.def.id}-input'),
             controller: _controller,
+            inputFormatters: kLongTextLimit,
             decoration: InputDecoration(
               hintText: l10n.collectionFacetTextHint(widget.def.label),
               isDense: true,

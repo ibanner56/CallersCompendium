@@ -29,6 +29,7 @@ import '../../widgets/borrowed_figures_scope.dart';
 import '../../widgets/choreography_check_chip.dart';
 import '../../widgets/figure_text_sheet.dart';
 import '../../widgets/section_header.dart';
+import '../../widgets/synced_text_limit.dart';
 import '../../widgets/warnings_card.dart';
 import 'custom_field_editor.dart';
 import 'dance_editor_controller.dart';
@@ -543,6 +544,7 @@ class DanceEditorForm extends StatelessWidget {
             child: TextFormField(
               key: const ValueKey('title-field'),
               controller: controller.titleController,
+              inputFormatters: kShortTextLimit,
               focusNode: controller.titleFocusNode,
               autofocus: isNew,
               // A new dance's Title hands on to its figures: Next opens
@@ -753,6 +755,7 @@ class DanceEditorForm extends StatelessWidget {
                   TextFormField(
                     key: const ValueKey('notes-field'),
                     controller: controller.notesController,
+                    inputFormatters: kLongTextLimit,
                     minLines: 2,
                     maxLines: 6,
                     decoration: InputDecoration(
@@ -770,6 +773,7 @@ class DanceEditorForm extends StatelessWidget {
                   TextFormField(
                     key: const ValueKey('hook-field'),
                     controller: controller.hookController,
+                    inputFormatters: kLongTextLimit,
                     decoration: InputDecoration(
                       labelText: l10n.danceEditorHookLabel,
                       hintText: l10n.danceEditorHookHint,
@@ -790,6 +794,7 @@ class DanceEditorForm extends StatelessWidget {
                     minLines: 4,
                     maxLines: 12,
                     maxLength: kMaxWalkthroughLength,
+                    inputFormatters: kLongTextLimit,
                     keyboardType: TextInputType.multiline,
                     decoration: InputDecoration(
                       labelText: l10n.danceEditorWalkthroughLabel,
@@ -1476,6 +1481,7 @@ class DanceEditorForm extends StatelessWidget {
               TextFormField(
                 key: const ValueKey('formation-detail-field'),
                 controller: controller.formationDetailController,
+                inputFormatters: kShortTextLimit,
                 decoration: InputDecoration(
                   labelText: l10n.danceEditorFormationDetailLabel,
                 ),
@@ -1711,6 +1717,7 @@ class DanceEditorForm extends StatelessWidget {
         TextFormField(
           key: const ValueKey('phrase-field'),
           controller: controller.phraseController,
+          inputFormatters: kShortTextLimit,
           focusNode: controller.phraseFocusNode,
           decoration: InputDecoration(
             labelText: l10n.danceEditorPhraseStructureLabel,

@@ -1864,7 +1864,9 @@ void main() {
         body: {
           'id': 'author-large',
           'name': 'Author',
-          'notes': 'n' * maxSyncRecordBlobBytes,
+          // Numbers in a newer version's field: too large, with no text over
+          // a limit.
+          'newer': List.filled(maxSyncRecordBlobBytes ~/ 2, 1),
         },
       ),
     );
@@ -7417,7 +7419,7 @@ void main() {
         expect(
           [
             for (final report in result.reports)
-              if (report.code == SyncReportCode.withheldTooLarge)
+              if (report.code == SyncReportCode.withheldOverLimitText)
                 report.recordId,
           ],
           ['big-tag'],
@@ -7433,7 +7435,10 @@ void main() {
     test('a batch carries at most 2 MB of blobs', () async {
       final large = [
         for (var i = 0; i < 3; i++)
-          SyncMergeCandidate.fromBlob(_tag('large-$i', '$i' * 800000)),
+          SyncMergeCandidate.fromBlob(
+            // Large in numbers, not text, which has its own limit.
+            _tag('large-$i', 'Tag $i', newer: List.filled(400000, i)),
+          ),
       ];
       final transport = transportFor(large);
 
@@ -10858,7 +10863,12 @@ SyncRecordBlob _dance(String id, {required DateTime updatedAt}) =>
       },
     );
 
-SyncRecordBlob _tag(String id, String name, {int seconds = 0}) {
+SyncRecordBlob _tag(
+  String id,
+  String name, {
+  int seconds = 0,
+  List<int>? newer,
+}) {
   final stamp = DateTime.utc(2026, 7, 15, 12).add(Duration(seconds: seconds));
   return SyncRecordBlob(
     kind: SyncRecordKind.tag,
@@ -10866,7 +10876,7 @@ SyncRecordBlob _tag(String id, String name, {int seconds = 0}) {
     updatedAt: stamp,
     deletedAt: null,
     existenceAt: stamp,
-    body: {'id': id, 'name': name},
+    body: {'id': id, 'name': name, 'newer': ?newer},
   );
 }
 

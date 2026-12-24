@@ -26,6 +26,7 @@ import '../../theme/app_spacing.dart';
 import '../../widgets/app_bar_text_action.dart';
 import '../../theme/destructive_button_style.dart';
 import '../../utils/undo_snack_bar.dart';
+import '../../widgets/synced_text_limit.dart';
 import 'calling_card_labels.dart';
 import '../../theme/app_breakpoints.dart';
 
@@ -336,6 +337,7 @@ class _CallingCardLayoutEditorScreenState
   Widget _editorField(AppLocalizations l10n) => TextField(
     key: const ValueKey('calling-card-layout-field'),
     controller: _controller,
+    inputFormatters: kLongTextLimit,
     onChanged: _onChanged,
     minLines: 10,
     maxLines: null,

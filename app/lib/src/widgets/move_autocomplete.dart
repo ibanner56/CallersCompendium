@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../editor/pending_move_text_controller.dart';
 import '../search/facet_labels.dart' show danceFormLabel;
 import 'responsive_autocomplete.dart';
+import 'synced_text_limit.dart';
 
 /// The kind of entry selected from a [MoveAutocomplete]: a taxonomy move or
 /// alias, the structural modifier or sequence, or one of the user's own
@@ -744,6 +745,7 @@ class _MoveAutocompleteState extends State<MoveAutocomplete> {
               ? null
               : ValueKey('${widget.fieldKey}-input'),
           controller: controller,
+          inputFormatters: kLongTextLimit,
           focusNode: focusNode,
           autofocus: autofocus,
           decoration: InputDecoration(
