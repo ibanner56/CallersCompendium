@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "On a wide window, choosing a dance, an online result, Manage custom fields or Recently deleted in the Collection list while an import is open beside it asks before discarding the import, instead of throwing away your choices and any text corrected from a photo. Saving a new dance leaves the import open."
+      "On a wide window, choosing a dance, an online result, Manage custom fields or Recently deleted in the Collection list while you are reviewing an import beside it asks before discarding the import, instead of throwing away your choices and any text corrected from a photo. Saving a new dance, or a re-import that finishes loading, no longer closes an open import."
     ]
   }
 }

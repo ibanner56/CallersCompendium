@@ -149,7 +149,9 @@ class DanceListScreen extends StatefulWidget {
 
   /// Called with the tapped dance's id when the split-pane shell needs to
   /// control navigation. Null ⇒ use the standard [Navigator.push] route.
-  final void Function(String danceId)? onSelectDance;
+  /// Completes false when the shell kept what it was showing instead, because
+  /// the user chose to stay in an open import or one is being committed.
+  final Future<bool> Function(String danceId)? onSelectDance;
 
   /// Called with the id of a newly created dance after a successful save, so
   /// the owning shell can make it the active dance as its layout expects
@@ -4870,12 +4872,14 @@ class _DanceListScreenState extends State<DanceListScreen>
       onTap: _selectionMode
           ? () => _toggleSelected(entry.dance.id)
           : widget.onSelectDance != null
-          ? () {
+          ? () async {
+              if (!await widget.onSelectDance!(entry.dance.id) || !mounted) {
+                return;
+              }
               // The user picked a row: a pending reveal no longer applies,
               // nor does a notice about another dance.
               _dropSavedFollowUp();
               setState(() => _savedLeftOutId = null);
-              widget.onSelectDance!(entry.dance.id);
             }
           : () {
               _dropPendingNotice();

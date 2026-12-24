@@ -52,8 +52,8 @@ import '../utils/app_scaffold_messenger.dart';
 /// clearing the selection so the restored dance is visible again.
 /// Duplication (via [DanceDetailScreen.onNavigateTo]) refreshes the list and
 /// switches the selection to the new copy's id. Saving a new dance selects it
-/// in the detail pane; on the narrow layout its detail page is pushed instead
-/// (see [_CollectionShellState._onNewDance]).
+/// in the detail pane, under an import that is open there; on the narrow layout
+/// its detail page is pushed instead (see [_CollectionShellState._onNewDance]).
 class CollectionShell extends StatefulWidget {
   const CollectionShell({
     super.key,
@@ -288,46 +288,38 @@ class _CollectionShellState extends State<CollectionShell> {
   DanceDetailData? _reimportPreview;
   ReimportFormChange? _reimportFormChange;
 
-  /// The import open in the detail pane, when there is one.
-  ImportReviewCommands? get _openImport =>
-      _detailMode != _DetailMode.importReview
-      ? null
-      : switch (_importReviewKey.currentState) {
-          final ImportReviewCommands review => review,
-          _ => null,
-        };
-
   /// Whether the user's own choice of something else for the detail pane may
   /// replace what is there. An open import with something to lose asks first,
   /// as its Close button does; one that is committing refuses.
   Future<bool> _mayReplacePane() async {
     if (_importCommitInFlight) return false;
-    final review = _openImport;
-    if (review == null || !review.hasWorkToLose) return true;
-    return await review.confirmLeave() && mounted && !_importCommitInFlight;
+    if (_detailMode != _DetailMode.importReview) return true;
+    if (_importReviewKey.currentState case final ImportReviewCommands review) {
+      return await review.confirmLeave() && mounted && !_importCommitInFlight;
+    }
+    return true;
   }
 
-  Future<void> _onSelectDance(String danceId) async {
-    if (!await _mayReplacePane()) return;
+  Future<bool> _onSelectDance(String danceId) async {
+    if (!await _mayReplacePane()) return false;
     _landOn(danceId, closeImport: true);
+    return true;
   }
 
   /// Selects [danceId] and shows it in the detail pane, clearing any online
   /// preview.
   ///
-  /// Unless [closeImport], an import that is committing or has something to
-  /// lose stays open over it, and closing the import shows the dance. That is
-  /// for a dance that arrives without the user having chosen to leave the
-  /// import: a new dance saved while it is open, or a copy or import from the
-  /// pane that finishes after it was opened.
+  /// Unless [closeImport], an open import stays open over it, whatever step it
+  /// is on, and closing the import shows the dance. That is for a dance that
+  /// arrives without the user having chosen to leave the import: a new dance
+  /// saved while it is open, or an online import or re-import that finishes
+  /// after it was opened.
   void _landOn(String danceId, {bool closeImport = false}) {
-    final keepImport =
-        !closeImport &&
-        _detailMode == _DetailMode.importReview &&
-        (_importCommitInFlight || (_openImport?.hasWorkToLose ?? false));
     setState(() {
       _selectedDanceId = danceId;
-      if (!keepImport) _detailMode = _DetailMode.none;
+      if (closeImport || _detailMode != _DetailMode.importReview) {
+        _detailMode = _DetailMode.none;
+      }
       _clearOnlinePreview();
     });
   }
@@ -335,10 +327,10 @@ class _CollectionShellState extends State<CollectionShell> {
   /// Called after a successful new-dance save, in either layout, to make the
   /// new dance the active one. Wide, it selects the dance so the detail pane
   /// shows it, through [_landOn], and has the list scroll to the dance's row
-  /// ([DanceListCommands.revealDance]). Narrow, it pushes the dance's detail page, as a row tap and an
-  /// online import do. It broadcasts nothing and reloads nothing: the list and
-  /// the detail screen read the database directly, so the save reaches them on
-  /// its own.
+  /// ([DanceListCommands.revealDance]). Narrow, it pushes the dance's detail
+  /// page, as a row tap and an online import do. It broadcasts nothing and
+  /// reloads nothing: the list and the detail screen read the database
+  /// directly, so the save reaches them on its own.
   ///
   /// The layout is read only after a frame. The editor's result arrives as it
   /// pops, while this shell, covered by the editor, has not been laid out since
@@ -380,9 +372,14 @@ class _CollectionShellState extends State<CollectionShell> {
   }
 
   /// Wide layout: leave the embedded import view, returning to the previously
-  /// selected dance (or the empty placeholder).
+  /// selected dance (or the empty placeholder), or to the re-import preview
+  /// that arrived while the import was open ([_beginReimport]).
   void _onImportClose() {
-    setState(() => _detailMode = _DetailMode.none);
+    setState(
+      () => _detailMode = _reimportPreview == null
+          ? _DetailMode.none
+          : _DetailMode.onlinePreview,
+    );
   }
 
   /// Narrow layout: push the import view as a full-screen route (it has its own
@@ -459,8 +456,6 @@ class _CollectionShellState extends State<CollectionShell> {
         picker: widget.importPicker ?? pickImportFile,
       );
       if (!mounted || preview == null) return;
-      // An import may have been opened while the dance was being fetched.
-      if (!await _mayReplacePane() || !mounted) return;
       setState(() {
         _reimportTargetId = detail.dance.id;
         _reimportTargetUpdatedAt = detail.dance.updatedAt;
@@ -469,7 +464,11 @@ class _CollectionShellState extends State<CollectionShell> {
         _onlinePreview = null;
         _onlinePreviewLoading = false;
         _onlinePreviewError = null;
-        _detailMode = _DetailMode.onlinePreview;
+        // An import opened while the dance was being fetched stays open; the
+        // preview shows once it closes ([_onImportClose]).
+        if (_detailMode != _DetailMode.importReview) {
+          _detailMode = _DetailMode.onlinePreview;
+        }
       });
     } on UrlFetchException catch (error, stackTrace) {
       // Log-safe by construction: a typed reason plus status/timeout numbers.
