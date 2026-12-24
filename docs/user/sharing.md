@@ -459,8 +459,10 @@ author whose name holds "and", "with", `&`, `/`, `+` or `;`. A square's kind,
 repeat order, new partner and singing call, and the published sources, come
 back into the calling notes, under their column names, not into their own
 fields. What you set under **More about the set** on an English dance goes back
-where it was, except **No minor sets** and a Becket whose direction isn't
-stated.) Dates are written
+where it was if the file is in the app's language or English. A few things the
+formation's words don't say are not in the file: **No minor sets**, a set size
+or a Becket's direction left as not stated, and a Becket in a circle or
+square, which stays as a word in its **Formation detail**.) Dates are written
 as a year, year-month or year-month-day, as precisely as you know them (for
 example `1951`, `1951-03` or `1951-03-14`). The figures are in one cell, one
 per line with their phrase labels, worded in your active

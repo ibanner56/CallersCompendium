@@ -424,7 +424,8 @@ spreadsheet writes them, from the words this app's own export uses (§8.4).
   dance's own still agree with it, by D9's rule that `unspecified` never
   overwrites a stated value. What the source's shape implies by itself, such
   as a longways set being for as many as will, does not count as stated.
-  Fields only a newer version can read are kept whole.
+  Fields only a newer version can read are kept whole. Where the two together
+  would describe another shape, the import's formation is taken whole.
 - **The Becket words stay in the detail (D4).** The direction has its field,
   and `detail` still starts "Becket" or "Becket CCW", because 1.0.0 shows
   only the detail. A Becket longways of any size derives `longways` for the
@@ -478,7 +479,8 @@ These are the **implementer's calls** too.
 - **Only an English dance is shown by its fields** (`Dance.shownFormation`):
   1.0.0 can change a dance's type and leave them behind.
 - **Two versions that read alike in a sync conflict say which field differs**,
-  since the label leaves out "no minor sets" and a Becket's direction.
+  since the label leaves out "no minor sets", a Becket's direction and whether
+  a numbered set's unit is stated.
 - **A set smaller than its couple numbers is noted, not refused**: the panel
   says which of the improper couples and the finishing order a set of that size
   does not have. Rejected: dropping them when the size changes, which would

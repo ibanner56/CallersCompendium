@@ -439,6 +439,41 @@ void main() {
       });
     }
 
+    for (final locale in AppLocalizations.supportedLocales) {
+      test('an English cell reads whole with the app in '
+          '${locale.toLanguageTag()}', () {
+        final read = csvValueVocabulary([
+          lookupAppLocalizations(locale),
+          en,
+        ]).ecdSetWords!;
+        for (final formation in [
+          EcdFormationFields(
+            shape: EcdSetShape.longways,
+            setSize: EcdSetSize.of(8),
+            unit: EcdSetUnit.couple,
+            improperCouples: const [1],
+          ).toFormation(detail: 'a note'),
+          EcdFormationFields(
+            shape: EcdSetShape.circle,
+            setSize: EcdSetSize.of(4),
+            unit: EcdSetUnit.trio,
+          ).toFormation(),
+        ]) {
+          final cell = formationCellLabel(
+            en,
+            formation,
+            detail: formation.detail,
+          );
+          final sent = Formation(
+            formation.shape,
+            improper: formation.improper,
+            detail: cell.split(' — ').last,
+          );
+          expect(read(sent), formation, reason: cell);
+        }
+      });
+    }
+
     test('a row linked to the dance it came from does not repeat its set as '
         'words', () async {
       final formation = EcdFormationFields(
