@@ -1459,63 +1459,6 @@ void main() {
     expect(restored.title, 'Original');
   });
 
-  test('imports carry a program dialectName (issue #1554)', () async {
-    final d1 = _dance('orig-d1', 'Simplicity Swing');
-    final archive = CompendiumArchive(
-      exportedAt: DateTime.utc(2026, 7, 15),
-      dances: [d1],
-      programs: [
-        Program(
-          id: 'orig-dialect',
-          title: 'Spring Fling',
-          dialectName: 'Leads/Follows',
-          status: ProgramStatus.draft,
-          slots: [ProgramSlot(id: 'sl-1', position: 0, danceId: 'orig-d1')],
-          createdAt: DateTime.utc(2026, 4, 1),
-          updatedAt: DateTime.utc(2026, 4, 1),
-        ),
-      ],
-    );
-    await importer.import(
-      encodeArchive(archive),
-      archive,
-      now: now,
-      newId: sequentialIds('first'),
-      newSlotId: sequentialIds('first-slot'),
-    );
-    expect((await programs.listAll()).single.dialectName, 'Leads/Follows');
-  });
-
-  test('imports carry program pay (issue #1418)', () async {
-    final d1 = _dance('orig-d1', 'Simplicity Swing');
-    final archive = CompendiumArchive(
-      exportedAt: DateTime.utc(2026, 7, 15),
-      dances: [d1],
-      programs: [
-        Program(
-          id: 'orig-pay',
-          title: 'Spring Fling',
-          payMinorUnits: 25050,
-          payCurrency: 'USD',
-          status: ProgramStatus.draft,
-          slots: [ProgramSlot(id: 'sl-1', position: 0, danceId: 'orig-d1')],
-          createdAt: DateTime.utc(2026, 4, 1),
-          updatedAt: DateTime.utc(2026, 4, 1),
-        ),
-      ],
-    );
-    await importer.import(
-      encodeArchive(archive),
-      archive,
-      now: now,
-      newId: sequentialIds('first'),
-      newSlotId: sequentialIds('first-slot'),
-    );
-    final loaded = (await programs.listAll()).single;
-    expect(loaded.payMinorUnits, 25050);
-    expect(loaded.payCurrency, 'USD');
-  });
-
   test(
     'imports carry every program time, Arrive by included (#2350)',
     () async {
@@ -2181,7 +2124,8 @@ void main() {
       final linked = await venues.getById(program.venueId!);
       expect(linked, isNotNull);
       expect(linked!.name, 'Guiding Star Grange');
-      expect(linked.city, 'Greenfield');
+      // The address stays behind (#3231).
+      expect(linked.city, isNull);
     });
 
     test(
@@ -2365,8 +2309,8 @@ void main() {
       're-importing a strong-key venue dedupes — no duplicate (#456)',
       () async {
         // Regression for #456: a strong-key venue (name + a locating field) is
-        // matched by content fingerprint on re-import, so the second import mints
-        // ZERO venues and points the new program copy at the venue already
+        // matched on re-import (by provenance since #899, as the address is not
+        // stored), so the second import mints ZERO venues and points the new program copy at the venue already
         // imported — no cross-import duplicate.
         final archive = bundleWithVenue(
           programVenueId: 'orig-v1',
@@ -2399,7 +2343,7 @@ void main() {
         final programsAfter = await programs.listAll();
         expect(programsAfter, hasLength(2));
         expect(result2.insertedProgramCount, 1);
-        // ...but the venue deduped by fingerprint: no new venue, one row total.
+        // ...but the venue deduped: no new venue, one row total.
         expect(result2.insertedVenueCount, 0);
         final venuesAfter = await venues.listAll();
         expect(venuesAfter, hasLength(1));
@@ -2443,6 +2387,182 @@ void main() {
         expect(await venues.listAll(), hasLength(1));
       },
     );
+
+    test('re-importing one hall listed under two ids adds no venue', () async {
+      // The second id has no provenance row of its own, and the stored venue
+      // has no address, so only the file's own addresses say they are one hall.
+      final archive = bundleWithVenue(
+        programVenueId: 'orig-v2',
+        venues: [
+          Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst'),
+          Venue(id: 'orig-v2', name: 'Town Hall', city: 'Amherst'),
+        ],
+      );
+      expect((await run(archive)).insertedVenueCount, 1);
+      final result = await importer.import(
+        encodeArchive(archive),
+        archive,
+        now: now,
+        newId: sequentialIds('second'),
+        newSlotId: sequentialIds('secondslot'),
+      );
+      expect(result.insertedVenueCount, 0);
+      final hall = (await venues.listAll()).single;
+      expect(
+        (await programs.listAll()).map((p) => p.venueId),
+        everyElement(hall.id),
+      );
+    });
+
+    test('a known hall is found whichever of its ids the file lists '
+        'first', () async {
+      await run(
+        bundleWithVenue(
+          programVenueId: 'orig-v5',
+          venues: [Venue(id: 'orig-v5', name: 'Town Hall', city: 'Amherst')],
+        ),
+      );
+      final hall = (await venues.listAll()).single;
+      final archive = bundleWithVenue(
+        programVenueId: 'orig-v3',
+        venues: [
+          Venue(id: 'orig-v3', name: 'Town Hall', city: 'Amherst'),
+          Venue(id: 'orig-v5', name: 'Town Hall', city: 'Amherst'),
+        ],
+      );
+      final result = await importer.import(
+        encodeArchive(archive),
+        archive,
+        now: now,
+        newId: sequentialIds('second'),
+        newSlotId: sequentialIds('secondslot'),
+      );
+      expect(result.insertedVenueCount, 0);
+      expect((await venues.listAll()).single, hall);
+      expect(
+        (await programs.listAll()).map((p) => p.venueId),
+        everyElement(hall.id),
+      );
+    });
+
+    test('a known id repeated with another address keeps the first', () async {
+      await run(
+        bundleWithVenue(
+          programVenueId: 'orig-v1',
+          venues: [Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst')],
+        ),
+      );
+      final known = (await venues.listAll()).single;
+      final archive = bundleWithVenue(
+        programVenueId: 'orig-v2',
+        venues: [
+          Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst'),
+          Venue(id: 'orig-v1', name: 'Town Hall', city: 'Greenfield'),
+          Venue(id: 'orig-v2', name: 'Town Hall', city: 'Greenfield'),
+          Venue(id: 'orig-v3', name: 'Town Hall', city: 'Amherst'),
+        ],
+      );
+      final result = await importer.import(
+        encodeArchive(archive),
+        archive,
+        now: now,
+        newId: sequentialIds('second'),
+        newSlotId: sequentialIds('secondslot'),
+      );
+      expect(result.insertedVenueCount, 1, reason: 'orig-v2, not orig-v3');
+      final program = await programs.getById(result.insertedProgramIds.single);
+      expect(program!.venueId, isNot(known.id));
+    });
+
+    test(
+      'a known venue the sender renamed gives its address to no other id',
+      () async {
+        await run(
+          bundleWithVenue(
+            programVenueId: 'orig-v1',
+            venues: [Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst')],
+          ),
+        );
+        final known = (await venues.listAll()).single;
+        final archive = bundleWithVenue(
+          programVenueId: 'orig-v2',
+          venues: [
+            Venue(id: 'orig-v1', name: 'Grange', city: 'Greenfield'),
+            Venue(id: 'orig-v2', name: 'Town Hall', city: 'Greenfield'),
+          ],
+        );
+        final result = await importer.import(
+          encodeArchive(archive),
+          archive,
+          now: now,
+          newId: sequentialIds('second'),
+          newSlotId: sequentialIds('secondslot'),
+        );
+        expect(result.insertedVenueCount, 1);
+        final program = await programs.getById(
+          result.insertedProgramIds.single,
+        );
+        expect(program!.venueId, isNot(known.id));
+      },
+    );
+
+    test('a venue is not taken for a known one the sender or the receiver has '
+        'since made another hall', () async {
+      Future<String> venueOfNewProgram(List<Venue> bundled, String ids) async {
+        final archive = bundleWithVenue(
+          programVenueId: 'orig-v2',
+          venues: bundled,
+        );
+        final result = await importer.import(
+          encodeArchive(archive),
+          archive,
+          now: now,
+          newId: sequentialIds(ids),
+          newSlotId: sequentialIds('$ids-slot'),
+        );
+        final program = await programs.getById(
+          result.insertedProgramIds.single,
+        );
+        return (await venues.getById(program!.venueId!))!.name;
+      }
+
+      await run(
+        bundleWithVenue(
+          programVenueId: 'orig-v1',
+          venues: [Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst')],
+        ),
+      );
+      // The sender made it another hall, and lists that hall twice.
+      expect(
+        await venueOfNewProgram([
+          Venue(id: 'orig-v1', name: 'Grange', city: 'Greenfield'),
+          Venue(id: 'orig-v2', name: 'Grange', city: 'Greenfield'),
+        ], 'second'),
+        'Grange',
+      );
+
+      // The receiver gave theirs another address.
+      final mine = (await venues.listAll()).singleWhere(
+        (v) => v.name == 'Town Hall',
+      );
+      await venues.upsert(mine.copyWith(city: 'Exampleton'));
+      final archive = bundleWithVenue(
+        programVenueId: 'orig-v3',
+        venues: [
+          Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst'),
+          Venue(id: 'orig-v3', name: 'Town Hall', city: 'Amherst'),
+        ],
+      );
+      final result = await importer.import(
+        encodeArchive(archive),
+        archive,
+        now: now,
+        newId: sequentialIds('third'),
+        newSlotId: sequentialIds('third-slot'),
+      );
+      final program = await programs.getById(result.insertedProgramIds.single);
+      expect(program!.venueId, isNot(mine.id));
+    });
 
     test(
       're-import restores an exact soft-deleted venue before linking',
@@ -2664,11 +2784,16 @@ void main() {
         final archive = bundleWithVenue(
           programVenueId: 'B',
           venues: [
-            Venue(id: 'B', name: 'Guiding Star Grange', city: 'Greenfield'),
+            Venue(
+              id: 'B',
+              name: 'Guiding Star Grange',
+              city: 'Greenfield',
+              notes: 'Side door.',
+            ),
             // A fingerprint-equals B → dedupes onto B's minted row.
             Venue(id: 'A', name: 'Guiding Star Grange', city: 'Greenfield'),
             // A repeats with hijacked content: must NOT overwrite the row.
-            Venue(id: 'A', name: 'Evil Hall', city: 'Nowhere'),
+            Venue(id: 'A', name: 'Evil Hall', city: 'Nowhere', notes: 'Evil.'),
           ],
         );
         final result = await run(archive);
@@ -2677,7 +2802,7 @@ void main() {
         final all = await venues.listAll();
         expect(all, hasLength(1));
         expect(all.single.name, 'Guiding Star Grange', reason: 'not clobbered');
-        expect(all.single.city, 'Greenfield', reason: 'not clobbered');
+        expect(all.single.notes, 'Side door.', reason: 'not clobbered');
       },
     );
 
@@ -2687,8 +2812,8 @@ void main() {
       final archive = bundleWithVenue(
         programVenueId: 'orig-v1',
         venues: [
-          Venue(id: 'orig-v1', name: 'Guiding Star Grange', city: 'Greenfield'),
-          Venue(id: 'orig-v1', name: 'Guiding Star Grange', city: 'Amherst'),
+          Venue(id: 'orig-v1', name: 'Guiding Star Grange', notes: 'First.'),
+          Venue(id: 'orig-v1', name: 'Guiding Star Grange', notes: 'Last.'),
         ],
       );
       final result = await run(archive);
@@ -2696,7 +2821,7 @@ void main() {
       expect(result.insertedVenueCount, 1);
       final all = await venues.listAll();
       expect(all, hasLength(1));
-      expect(all.single.city, 'Amherst', reason: 'last-seen wins for a minter');
+      expect(all.single.notes, 'Last.', reason: 'last-seen wins for a minter');
     });
 
     test('undo after a dedupe deletes only newly-minted venues', () async {

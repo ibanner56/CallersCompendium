@@ -2583,6 +2583,26 @@ beats change. The issue's own census, from the maintainer's mirror, counts
   levels it added and deletes again those it restored, unless a surviving dance
   uses one; a level restored and then deleted again carries a new deletion time,
   as in the `.USR` importer.
+- Fields a share file leaves out are not brought in either (#3231, maintainer
+  decision, 2026-12-23). A file from an older build, or one edited by hand, can
+  still carry them. `buildArchivePrograms` drops a program's pay, currency and
+  Perform dialect; `_venueWithId` drops a venue's seven address fields, after
+  the venue has been matched on them; and `GenericJsonAdapter.parse` drops a
+  dance's rating, which covers a file opened as dances alone too. So **Same
+  dance — replace** keeps the receiver's own rating. A venue contact person the
+  file carries is kept (the same decision): the sender ticked it. Rejected:
+  keeping the rating, and dropping or asking about the contacts. The
+  published-collection adapter drops a rating as well (implementer's call). The
+  codec is not where this happens, since backups use it too. The cost is venue
+  matching: an imported venue has no address to match on, so a later file that
+  names the same hall under an id no venue here was added for adds a second one,
+  as it already did for a file from a current build. Two ids for one hall within
+  a file still become one venue, unless the receiver has since renamed or moved
+  theirs, added a street or state the file's entry for it lacks, or deleted it
+  and the file lists the other id first. A second id for a hall the sender has
+  moved, under the same name, still joins the venue added for the old place
+  unless that one's stored street, city or state differs. The guard,
+  `share_import_ingress_test.dart`, takes its columns from the privacy registry.
 - Receive key. A received dance is stored under `(json, externalId)`, where the
   external id is the dance's **upstream** provenance namespaced by its source —
   `contradb:457` — because upstream sources hand out overlapping small integer

@@ -382,7 +382,7 @@ class GenericJsonAdapter implements SourceAdapter, BatchWarningSource {
     // The draft carries no provenance — the pipeline attaches it at commit,
     // derived from `raw` (including the externalId that keys exact dedupe).
     return StructuredDraft(
-      dance: _withoutProvenance(dance),
+      dance: _asReceived(dance),
       raw: raw,
       issues: issues,
       authorNames: authorNames,
@@ -442,8 +442,14 @@ class GenericJsonAdapter implements SourceAdapter, BatchWarningSource {
     mode: ArchiveSerializationMode.share,
   );
 
-  /// Strips any embedded provenance from an imported dance; the pipeline owns
-  /// provenance and re-derives it from the [RawRecord] at commit time.
-  static Dance _withoutProvenance(Dance dance) =>
-      dance.provenance == null ? dance : dance.copyWith(clearProvenance: true);
+  /// Strips from an imported dance:
+  /// - any embedded provenance: the pipeline owns it and re-derives it from the
+  ///   [RawRecord] at commit time;
+  /// - its star rating: a share file leaves the sender's out, so one an older
+  ///   build put in a file is not taken as the receiver's (maintainer decision,
+  ///   2026-12-23, #3231).
+  static Dance _asReceived(Dance dance) =>
+      dance.provenance == null && dance.rating == null
+      ? dance
+      : dance.copyWith(clearProvenance: true, clearRating: true);
 }
