@@ -176,6 +176,42 @@ String _archivePayload(List<Dance> dances) => encodeArchive(
   CompendiumArchive(exportedAt: DateTime.utc(2026, 7, 15), dances: dances),
 );
 
+/// Opens a one-dance import in the wide layout's detail pane, planned and
+/// waiting to be decided.
+Future<void> _pumpOpenReview(
+  WidgetTester tester,
+  CompendiumRepositories repos,
+) async {
+  await _pumpShell(
+    tester,
+    repos,
+    size: const Size(1400, 900),
+    importPicker: () async =>
+        _archivePayload([_dance(id: 'x1', title: 'Incoming Dance')]),
+  );
+  await tester.pumpAndSettle();
+  await _openReview(tester);
+}
+
+/// Opens Import from the list and plans the file the shell's picker gives.
+Future<void> _openReview(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('import-dances')));
+  await tester.pumpAndSettle();
+  await _selectGenericJsonSource(tester);
+  await tester.tap(find.byKey(const ValueKey('import-choose-file')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('import-continue')));
+  await tester.pumpAndSettle();
+  expect(find.byKey(const ValueKey('import-commit-button')), findsOneWidget);
+}
+
+/// Chooses [action] from the Collection's ⋮ menu.
+Future<void> _chooseMoreAction(WidgetTester tester, String action) async {
+  await tester.tap(find.byKey(const ValueKey('collection-more-actions')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(ValueKey(action)));
+}
+
 // ── narrow layout ─────────────────────────────────────────────────────────────
 
 void main() {
@@ -1467,6 +1503,267 @@ void main() {
       expect(find.byType(DanceDetailScreen), findsOneWidget);
     });
 
+    // Every way to put something else in the pane from the list asks what the
+    // import's own Close button asks, and closes it only on Discard.
+    final waysOut =
+        <String, (Future<void> Function(WidgetTester), Finder Function())>{
+          'choosing a dance': (
+            (tester) => tester.tap(_listRow('d1')),
+            () => find.byType(DanceDetailScreen),
+          ),
+          'Custom fields': (
+            (tester) => _chooseMoreAction(tester, 'manage-custom-fields'),
+            () => find.byKey(const ValueKey('custom-fields-close')),
+          ),
+          'Recently deleted': (
+            (tester) => _chooseMoreAction(tester, 'recently-deleted'),
+            () => find.byKey(const ValueKey('recently-deleted-close')),
+          ),
+        };
+    for (final MapEntry(key: name, value: (leave, destination))
+        in waysOut.entries) {
+      testWidgets('wide: $name asks before it replaces an open review', (
+        tester,
+      ) async {
+        final repos = openTestRepositories();
+        await repos.dances.create(_dance(id: 'd1', title: 'Local Dance'));
+        await _pumpOpenReview(tester, repos);
+
+        await leave(tester);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('import-leave-dialog')),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const ValueKey('discard-cancel')));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('import-commit-button')),
+          findsOneWidget,
+        );
+        expect(destination(), findsNothing);
+
+        await leave(tester);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('discard-confirm')));
+        await tester.pumpAndSettle();
+        expect(find.byType(ImportReviewScreen), findsNothing);
+        expect(destination(), findsOneWidget);
+      });
+    }
+
+    testWidgets('wide: choosing an online result asks before it replaces an '
+        'open review', (tester) async {
+      final repos = openTestRepositories();
+      await _pumpShell(
+        tester,
+        repos,
+        size: const Size(1400, 900),
+        importPicker: () async =>
+            _archivePayload([_dance(id: 'x1', title: 'Incoming Dance')]),
+        callersBoxOnline: _moneyMuskOnline(),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('advanced-panel')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('online-search-enable')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, 'Money Musk');
+      await _pumpPastSearchDebounce(tester);
+      await _openReview(tester);
+
+      final row = find.byKey(const ValueKey('online-result-10600'));
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('discard-cancel')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('import-commit-button')),
+        findsOneWidget,
+      );
+
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('discard-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ImportReviewScreen), findsNothing);
+      expect(find.byKey(const ValueKey('import-dance')), findsOneWidget);
+    });
+
+    /// Opens a review with a re-import of `d1` fetched and waiting under it.
+    /// [beforeImport] runs while the re-import is still being fetched.
+    Future<void> pumpReviewOverReimport(
+      WidgetTester tester, {
+      CallersBoxOnline? callersBoxOnline,
+      Future<void> Function()? beforeImport,
+    }) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Local Dance'));
+      final slowFile = Completer<String?>();
+      var picks = 0;
+      final payload = _archivePayload([
+        _dance(id: 'x1', title: 'Incoming Dance'),
+      ]);
+      await _pumpShell(
+        tester,
+        repos,
+        size: const Size(1400, 900),
+        importPicker: () =>
+            picks++ == 0 ? slowFile.future : Future.value(payload),
+        callersBoxOnline: callersBoxOnline,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(_listRow('d1'));
+      await tester.pumpAndSettle();
+      await tapDanceOverflowAction(tester, 'reimport-dance');
+      await tester.tap(find.byKey(const ValueKey('reimport-source-json')));
+      await tester.pumpAndSettle();
+      await beforeImport?.call();
+      await _openReview(tester);
+
+      slowFile.complete(payload);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('wide: a re-import that arrives while an import is open waits '
+        'until it closes', (tester) async {
+      await pumpReviewOverReimport(tester);
+      expect(find.byKey(const ValueKey('import-leave-dialog')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('import-commit-button')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('import-close')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('discard-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('reimport-preview-d1')), findsOneWidget);
+    });
+
+    testWidgets('wide: an online result chosen over a waiting re-import is the '
+        'one shown', (tester) async {
+      await pumpReviewOverReimport(
+        tester,
+        callersBoxOnline: _moneyMuskOnline(),
+        beforeImport: () async {
+          await tester.tap(find.byKey(const ValueKey('advanced-panel')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const ValueKey('online-search-enable')));
+          await tester.pumpAndSettle();
+          await tester.enterText(find.byType(TextField).first, 'Money Musk');
+          await _pumpPastSearchDebounce(tester);
+        },
+      );
+
+      final row = find.byKey(const ValueKey('online-result-10600'));
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('discard-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('reimport-preview-d1')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('online-preview-10600')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('wide: pressing Import again keeps the waiting re-import', (
+      tester,
+    ) async {
+      await pumpReviewOverReimport(tester);
+
+      await tester.tap(find.byKey(const ValueKey('import-dances')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('import-close')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('discard-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('reimport-preview-d1')), findsOneWidget);
+    });
+
+    testWidgets('wide: a new dance saved before anything is planned leaves '
+        'the import open too', (tester) async {
+      final repos = openTestRepositories();
+      await _pumpShell(tester, repos, size: const Size(1400, 900));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('import-dances')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const ValueKey('collection-empty-new-dance')),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Saved Meanwhile',
+      );
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ImportReviewScreen), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('import-close')));
+      await tester.pumpAndSettle();
+      expect(find.byType(DanceDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('wide: a dance chosen while an import is committing does not '
+        'take its result away', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Local Dance'));
+      await _pumpOpenReview(tester, repos);
+
+      // Both taps land before a frame, so the import has started and not ended.
+      await tester.tap(find.byKey(const ValueKey('import-commit-button')));
+      await tester.tap(_listRow('d1'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('import-leave-dialog')), findsNothing);
+      // The result dialog would show even over a pane that had moved on.
+      expect(find.byKey(const ValueKey('import-done-button')), findsOneWidget);
+      expect(find.byType(ImportReviewScreen), findsOneWidget);
+    });
+
+    testWidgets('wide: a new dance saved over an open review leaves it open, '
+        'and closing it shows the dance', (tester) async {
+      final repos = openTestRepositories();
+      await _pumpOpenReview(tester, repos);
+
+      await tester.tap(
+        find.byKey(const ValueKey('collection-empty-new-dance')),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('title-field')),
+        'Saved Meanwhile',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('save-dance')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('import-leave-dialog')), findsNothing);
+      expect(
+        find.byKey(const ValueKey('import-commit-button')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('import-close')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('discard-confirm')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(DanceDetailScreen),
+          matching: find.text('Saved Meanwhile'),
+        ),
+        findsWidgets,
+      );
+    });
+
     testWidgets('wide: the close button returns to the empty detail state', (
       tester,
     ) async {
@@ -1900,6 +2197,27 @@ void main() {
       );
 
       await searchFor(tester, '');
+      expect(find.byKey(notice), findsNothing);
+    });
+
+    testWidgets('staying in an open import keeps the notice', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(_dance(id: 'd1', title: 'Aa Dance 1'));
+      await _pumpOpenReview(tester, repos);
+      await searchFor(tester, 'Dance 1');
+      await saveNewDance(tester, 'Zz Unrelated');
+      expect(find.byKey(notice), findsOneWidget);
+
+      await tester.tap(_listRow('d1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('discard-cancel')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(notice), findsOneWidget);
+
+      await tester.tap(_listRow('d1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('discard-confirm')));
+      await tester.pumpAndSettle();
       expect(find.byKey(notice), findsNothing);
     });
 
