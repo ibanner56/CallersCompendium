@@ -1653,7 +1653,8 @@ import screen.
    updated.** confirms it. The preview shows the dance's own authors and
    interpreters, and the years it was composed and interpreted, because a
    re-import keeps them; the source's credit and years are not shown and are
-   not applied.
+   not applied. Beside the Collection list, if you open an import while the
+   dance is still being fetched, the preview shows once you close the import.
 
 If the source spells the title differently from your copy — `A-1 Reel` on The
 Caller's Box against your `A1 Reel` — the title search finds nothing. Choose

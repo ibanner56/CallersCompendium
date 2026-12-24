@@ -313,7 +313,10 @@ class _CollectionShellState extends State<CollectionShell> {
   /// is on, and closing the import shows the dance. That is for a dance that
   /// arrives without the user having chosen to leave the import: a new dance
   /// saved while it is open, or an online import or re-import that finishes
-  /// after it was opened.
+  /// after it was opened. The pane holds one thing under an import, so the
+  /// latest to arrive is the one that shows: a dance here takes the place of a
+  /// re-import preview waiting there ([_beginReimport]), and the other way
+  /// round.
   void _landOn(String danceId, {bool closeImport = false}) {
     setState(() {
       _selectedDanceId = danceId;
@@ -365,6 +368,8 @@ class _CollectionShellState extends State<CollectionShell> {
 
   /// Wide layout: swap the detail pane over to the embedded import view.
   void _onImport() {
+    // Already open: a re-import preview waiting under it stays.
+    if (_detailMode == _DetailMode.importReview) return;
     setState(() {
       _detailMode = _DetailMode.importReview;
       _clearOnlinePreview();
@@ -588,9 +593,10 @@ class _CollectionShellState extends State<CollectionShell> {
     setState(() {
       _selectedDanceId = null;
       _detailMode = _DetailMode.onlinePreview;
+      // A re-import preview, showing or waiting under an import, goes too: the
+      // pane would show it in place of this result, over another dance.
+      _clearOnlinePreview();
       _onlinePreviewRequest = result;
-      _onlinePreview = null;
-      _onlinePreviewError = null;
       _onlinePreviewLoading = true;
     });
     try {
