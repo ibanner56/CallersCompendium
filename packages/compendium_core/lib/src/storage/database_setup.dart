@@ -38,9 +38,9 @@ const int compendiumSqliteBusyTimeoutMs = 30000;
 /// `cc_fold(text)` ([searchFoldSqlFunction]) folds accents, case and
 /// typographic punctuation for the meter, key, other-title and interpreter
 /// matches of an All fields, Title or Author search, which fail the same way
-/// without it. `cc_ecd_set` ([ecdSetSqlFunction]) answers
-/// whether what an English dance's formation states meets an `EcdSetFilter`. Test helpers
-/// and tools that search pass this setup too.
+/// without it. `cc_ecd_set` ([ecdSetSqlFunction]) answers whether what an
+/// English dance's formation states meets an `EcdSetFilter`. Test helpers and
+/// tools that search pass this setup too.
 ///
 /// Pass this as `DatabaseSetup` to `NativeDatabase`/`DriftNativeOptions`. It is
 /// a top-level function because drift sends the setup callback to the isolate

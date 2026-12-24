@@ -190,11 +190,16 @@ void main() {
     expect(found.toSet(), {'unstated', 'contra'});
   });
 
-  test('a filter that asks nothing cannot be compiled', () {
-    expect(
-      () => FilterCompiler().compile(const EcdSetFilter()),
-      throwsArgumentError,
-    );
+  test('a filter that asks nothing, or for what is not a choice, cannot be '
+      'compiled', () {
+    for (final filter in [
+      const EcdSetFilter(),
+      const EcdSetFilter(sizes: [EcdSetSize.unspecified]),
+      const EcdSetFilter(units: [EcdSetUnit.unspecified]),
+      const EcdSetFilter(improperCouples: [100]),
+    ]) {
+      expect(() => FilterCompiler().compile(filter), throwsArgumentError);
+    }
   });
 
   test('every shape is found by exactly what its label reads', () async {
@@ -326,6 +331,10 @@ void main() {
         {
           'setSize': ['unspecified'],
         },
+      ),
+      (
+        'a list longer than its choices',
+        {'improperCouples': List.filled(101, 1)},
       ),
       (
         'a null size',

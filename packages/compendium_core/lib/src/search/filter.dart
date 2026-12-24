@@ -217,14 +217,6 @@ class EcdSetFilter extends DanceFilter {
 
   final List<EcdBecket> beckets;
 
-  bool get isEmpty =>
-      sizes.isEmpty &&
-      units.isEmpty &&
-      minorSets.isEmpty &&
-      improperCouples.isEmpty &&
-      !improperUnstated &&
-      beckets.isEmpty;
-
   /// Whether an English dance whose formation states [fields] matches.
   bool matches(EcdFormationFields fields) =>
       (sizes.isEmpty || sizes.contains(fields.setSize)) &&

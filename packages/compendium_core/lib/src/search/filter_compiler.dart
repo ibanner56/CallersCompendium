@@ -566,11 +566,13 @@ class FilterCompiler {
         binds.add(shape.name);
         return 'formation_shape = ?';
       case EcdSetFilter():
-        // Defensive, as for [TempoFilter]: one that asks nothing is a bug.
-        if (filter.isEmpty) throw ArgumentError('EcdSetFilter needs a value');
-        // A `CASE`, so the function runs only for English dances. It is asked
-        // once a dance, with every choice, and never answers NULL.
-        binds.add(jsonEncode(ecdSetChoicesJson(filter)));
+        // Defensive, as for [TempoFilter]: a filter that asks nothing, or for a
+        // value that is not a choice, fails here rather than partway through
+        // the query, and whatever the library holds.
+        final choices = ecdSetChoicesJson(filter);
+        final problem = readEcdSetChoices(choices, EcdSetSelections());
+        if (problem != null) throw ArgumentError('EcdSetFilter: $problem');
+        binds.add(jsonEncode(choices));
         return "CASE WHEN form = '${DanceForm.ecd.name}' "
             'THEN $ecdSetSqlFunction(formation_shape, formation_improper, '
             'formation_detail, formation_fields_json, ?) ELSE 0 END';

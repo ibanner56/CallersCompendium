@@ -82,6 +82,11 @@ String? readEcdSetChoices(Object? raw, EcdSetSelections into) {
       problem ??= '$key is not a list';
       return;
     }
+    // No field has more: a size is `many` or a number up to the largest set.
+    if (list.length > kMaxEcdSetSize + 1) {
+      problem ??= '$key has too many choices';
+      return;
+    }
     for (final item in list) {
       final value = item == null ? null : read(item);
       if (value == null) {
