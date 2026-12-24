@@ -13102,6 +13102,36 @@ abstract class AppLocalizations {
   /// **'Dance code from a picture…'**
   String get importDanceCodePicture;
 
+  /// Button in Import dances, on iPhone, iPad, Mac and Windows, that opens the 'Import from a photo of text' sheet, where the text of a photo of a written or printed dance (an index card, a book page) is read on the device and imported. Sits beside 'Dance code from a picture…', which reads only QR codes. The ellipsis means a sheet opens.
+  ///
+  /// In en, this message translates to:
+  /// **'From a photo of text…'**
+  String get importPhotoText;
+
+  /// Title of the sheet opened by 'From a photo of text…' in Import dances. It holds the buttons From an image… and (on iPhone and iPad) Take a photo, and a text box with the text read.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from a photo of text'**
+  String get importPhotoTextTitle;
+
+  /// Help at the top of the 'Import from a photo of text' sheet. Keep the examples (Formation: Improper, A1 (8) neighbor swing) as written, in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a written or printed dance from a picture, then correct the text here. Put the title on the first line, then details such as \"Formation: Improper\", then one figure per line, each starting with a phrase or a count, such as \"A1 (8) neighbor swing\". Another picture\'s text is added at the end. Leave a blank line only before the title of another dance. Nothing is added until you review and confirm.'**
+  String get importPhotoTextHelp;
+
+  /// Label of the multi-line text box in the 'Import from a photo of text' sheet, which holds the text read from the picture for the user to correct.
+  ///
+  /// In en, this message translates to:
+  /// **'Text of the dance'**
+  String get importPhotoTextFieldLabel;
+
+  /// Heading of the card on the import screen that stands for the text taken from a photo, where a chosen file's name would be. Its size and a Clear button are beside it.
+  ///
+  /// In en, this message translates to:
+  /// **'Text from a photo'**
+  String get importPhotoTextChosen;
+
   /// Shown under the Scan a dance code and Dance code from a picture buttons when the photo or chosen file is over the size cap. Nothing is searched for a code or imported.
   ///
   /// In en, this message translates to:
@@ -16428,67 +16458,67 @@ abstract class AppLocalizations {
   /// **'Add figures'**
   String get figureTextSheetAdd;
 
-  /// Button in the Add figures from text sheet that opens the system picker to choose a picture (a photo of an index card or a book page) whose text is read on the device and put in the text box. Shown only on iOS, macOS and Windows.
+  /// Button in the Add figures from text sheet that opens the system picker to choose a picture (a photo of an index card or a book page) whose text is read on the device and put in the text box. Shown only on iOS, macOS and Windows. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'From an image…'**
   String get figureTextSheetFromImage;
 
-  /// Button in the Add figures from text sheet, beside From an image…, that opens the camera to photograph an index card or a book page; the photo's text is read on the device and put in the text box, and the photo is not kept. Shown only on iPhone and iPad.
+  /// Button in the Add figures from text sheet, beside From an image…, that opens the camera to photograph an index card or a book page; the photo's text is read on the device and put in the text box, and the photo is not kept. Shown only on iPhone and iPad. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'Take a photo'**
   String get figureTextSheetTakePhoto;
 
-  /// Error under the Take a photo button on iPhone and iPad when the user has turned camera access off for the app (or a device policy has), so the camera did not open. Settings app is the iOS Settings app.
+  /// Error under the Take a photo button on iPhone and iPad when the user has turned camera access off for the app (or a device policy has), so the camera did not open. Settings app is the iOS Settings app. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'Camera access is off for Caller\'s Compendium. To take a photo, turn it on in the Settings app.'**
   String get figureTextSheetCameraOff;
 
-  /// Label of the From an image… or Take a photo button while the chosen picture's or the new photo's text is being read on the device.
+  /// Label of the From an image… or Take a photo button while the chosen picture's or the new photo's text is being read on the device. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'Reading the picture…'**
   String get figureTextSheetReadingImage;
 
-  /// Note under the disabled From an image… button when the device reads neither the app's language nor English.
+  /// Note under the disabled From an image… button when the device reads neither the app's language nor English. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'This device can\'t read text from pictures in the app\'s language or in English.'**
   String get figureTextSheetImageUnavailable;
 
-  /// Note under the From an image… button when the device cannot read the app's language (for example Japanese on an older iOS or macOS, or on Windows without the Japanese language pack) but can read English.
+  /// Note under the From an image… button when the device cannot read the app's language (for example Japanese on an older iOS or macOS, or on Windows without the Japanese language pack) but can read English. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'This device reads pictures in English, not in the app\'s language.'**
   String get figureTextSheetImageEnglishOnly;
 
-  /// Error under the From an image… button when the chosen file is over the size limit. Nothing is read.
+  /// Error under the From an image… button when the chosen file is over the size limit. Nothing is read. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'This picture is larger than {limit} MB, so it wasn\'t read. Choose a smaller one.'**
   String figureTextSheetImageTooLarge(int limit);
 
-  /// Error under the From an image… button when the chosen picture's dimensions are over the limit. Nothing is read.
+  /// Error under the From an image… button when the chosen picture's dimensions are over the limit. Nothing is read. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'This picture has too many pixels to read. Choose a smaller one, or crop it.'**
   String get figureTextSheetImageTooManyPixels;
 
-  /// Error under the From an image… button when the chosen file cannot be decoded as an image.
+  /// Error under the From an image… button when the chosen file cannot be decoded as an image. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'This file isn\'t a picture this device can open.'**
   String get figureTextSheetImageUnreadable;
 
-  /// Error under the From an image… button when recognition found no text. The text box is left as it was.
+  /// Error under the From an image… button when recognition found no text. The text box is left as it was. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'No text was found in this picture.'**
   String get figureTextSheetImageNoText;
 
-  /// Error under the From an image… button when the device's text recognition failed.
+  /// Error under the From an image… button when the device's text recognition failed. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'The picture\'s text couldn\'t be read.'**
@@ -22839,10 +22869,10 @@ abstract class AppLocalizations {
   /// **'Map labels'**
   String get importTextMapTitle;
 
-  /// Introduction to the Map labels step of a text or Markdown file import.
+  /// Introduction to the Map labels step of a text or Markdown file import, or of text read from a photo; so it says 'the text', not 'your file'.
   ///
   /// In en, this message translates to:
-  /// **'Choose what each label in your file holds. A label no field takes is kept in the calling notes with its name; choose Ignore to leave it out. Nothing is added until you review and confirm.'**
+  /// **'Choose what each label in the text holds. A label no field takes is kept in the calling notes with its name; choose Ignore to leave it out. Nothing is added until you review and confirm.'**
   String get importTextMapIntro;
 
   /// Label of the dropdown on the Map labels step of a text or Markdown file import that chooses where each dance in the file starts. Its choices are importTextDanceStartHeading for each heading level the file uses, and importTextDanceStartBlankLine. The app picks one first; changing it reads the file again.

@@ -1,0 +1,12 @@
+{
+  "id": "import-photo-of-text",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Import ▸ From a photo of text… (iPhone, iPad, Mac and Windows): bring in a whole dance from a picture of an index card or a book page. Its text is read on the device and put in a box for you to correct, then goes through the same review as a text file, with its title, authors and details as well as its figures. On iPhone and iPad you can also take the photo there and then. The picture is not kept or sent anywhere."
+    ],
+    "fixed": [
+      "Import: a spreadsheet, a text file, a Caller's Companion .USR file or a Dance Organiser database chosen after going back from a shared file or dance link is read as itself, instead of being refused as not a share file."
+    ]
+  }
+}

@@ -8970,6 +8970,22 @@ class AppLocalizationsDa extends AppLocalizations {
   String get importDanceCodePicture => 'Dansekode fra et billede…';
 
   @override
+  String get importPhotoText => 'Fra et foto af tekst…';
+
+  @override
+  String get importPhotoTextTitle => 'Importér fra et foto af tekst';
+
+  @override
+  String get importPhotoTextHelp =>
+      'Læs en skrevet eller trykt dans fra et billede, og ret derefter teksten her. Skriv titlen på første linje, så detaljer som „Formation: Improper“ og derefter én figur pr. linje, der hver starter med en frase eller et antal taktslag, f.eks. „A1 (8) neighbor swing“. Teksten fra endnu et billede tilføjes til sidst. Brug kun tomme linjer før titlen på en ny dans. Intet tilføjes, før du har gennemgået og bekræftet.';
+
+  @override
+  String get importPhotoTextFieldLabel => 'Dansens tekst';
+
+  @override
+  String get importPhotoTextChosen => 'Tekst fra et foto';
+
+  @override
   String importScanTooLarge(int limit) {
     return 'Dette billede er større end $limit MB, så det blev ikke læst. Vælg et mindre.';
   }
@@ -15924,7 +15940,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importTextMapIntro =>
-      'Vælg, hvad hver betegnelse i din fil indeholder. En betegnelse, som intet felt tager, beholdes i callingnoterne med sit navn; vælg Ignorer for at udelade den. Intet tilføjes, før du gennemser og bekræfter.';
+      'Vælg, hvad hver betegnelse i teksten indeholder. En betegnelse, som intet felt tager, beholdes i callingnoterne med sit navn; vælg Ignorer for at udelade den. Intet tilføjes, før du gennemser og bekræfter.';
 
   @override
   String get importTextDanceStartLabel => 'Hver dans starter ved';

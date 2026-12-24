@@ -3042,6 +3042,16 @@ custom-field commit and the no-provenance rule).
 | reader: splitting, labels, figure lines; the file as CSV | `packages/compendium_core/lib/src/imports/text_document_adapter.dart` |
 | `Label: value` and `by Name` lines, shared with the Caller's Companion text adapter | `packages/compendium_core/lib/src/imports/label_lines.dart` |
 | source, picker, map-labels wiring | `app/lib/src/data/import_io.dart`, `app/lib/src/screens/import_review_screen.dart`, `app/lib/src/screens/import_csv_mapping.dart` |
+| the text of a photo as such a file: the sheet, and the picture buttons it shares with **Add figures from text** (#2326) | `app/lib/src/widgets/import_photo_text_sheet.dart`, `app/lib/src/widgets/picture_text_buttons.dart` |
+
+**From a photo of text…** (iPhone, iPad, Mac and Windows) has no reader of its
+own: the text recognized in a picture, once the caller has corrected it, is held
+as the bytes of a chosen file and enters at the map-labels step (Claude's call;
+the alternative, opening the dance editor with the figures filled in, would
+leave the title and details to be typed again). The review screen keeps the
+corrected text until it is cleared or a file is chosen instead, so the sheet
+can be reopened after Back, and Back and Close ask before leaving while it
+holds any.
 
 `readTextDocument` splits the text into `TextDocumentDance`s at a dance level:
 a heading level (1 for `#`) or 0 for titles after blank lines. The caller

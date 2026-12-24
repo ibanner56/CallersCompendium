@@ -159,11 +159,12 @@ Internal testing (≤100 teammates, instant) is already live. "Open beta" is
   default: published collections, the update check, the calendar import and
   Device Sync.
 - [ ] **Privacy string / permission mismatch** — the one runtime permission is
-  the **camera** (#2328): **Take a photo** in **Add figures from text**, and
-  **Scan a dance code** in **Import…** (#2336), open the system camera through
+  the **camera** (#2328): **Take a photo** in **Add figures from text** and in
+  **Import…**'s **From a photo of text…**, and **Scan a dance code** in
+  **Import…** (#2336), open the system camera through
   `image_picker`, and `NSCameraUsageDescription` in
   `app/ios/Runner/Info.plist` says why. The prompt appears the first time a
-  user taps either, never at launch. The photo is read on the device
+  user taps any of them, never at launch. The photo is read on the device
   and deleted, so the App Privacy answers do not change
   ([`listing-copy.md`](listing-copy.md#app-privacy-apple)).
   `NSPhotoLibraryUsageDescription` is there too, although the app never asks

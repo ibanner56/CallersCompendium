@@ -8925,6 +8925,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importDanceCodePicture => 'Dance code from a picture…';
 
   @override
+  String get importPhotoText => 'From a photo of text…';
+
+  @override
+  String get importPhotoTextTitle => 'Import from a photo of text';
+
+  @override
+  String get importPhotoTextHelp =>
+      'Read a written or printed dance from a picture, then correct the text here. Put the title on the first line, then details such as \"Formation: Improper\", then one figure per line, each starting with a phrase or a count, such as \"A1 (8) neighbor swing\". Another picture\'s text is added at the end. Leave a blank line only before the title of another dance. Nothing is added until you review and confirm.';
+
+  @override
+  String get importPhotoTextFieldLabel => 'Text of the dance';
+
+  @override
+  String get importPhotoTextChosen => 'Text from a photo';
+
+  @override
   String importScanTooLarge(int limit) {
     return 'This picture is larger than $limit MB, so it wasn\'t read. Choose a smaller one.';
   }
@@ -15858,7 +15874,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importTextMapIntro =>
-      'Choose what each label in your file holds. A label no field takes is kept in the calling notes with its name; choose Ignore to leave it out. Nothing is added until you review and confirm.';
+      'Choose what each label in the text holds. A label no field takes is kept in the calling notes with its name; choose Ignore to leave it out. Nothing is added until you review and confirm.';
 
   @override
   String get importTextDanceStartLabel => 'Each dance starts at';

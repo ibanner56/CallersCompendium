@@ -8626,6 +8626,26 @@
   "@importDanceCodePicture": {
     "x-sourceSha256": "be81c72bb0d507302ebe60ba264cb2761e661821bb7d098ec7c323bbbaca4e3c"
   },
+  "importPhotoText": "À partir d’une photo de texte…",
+  "@importPhotoText": {
+    "x-sourceSha256": "9d68861cb57ce5ef42326f4243d95502a83e7c19fe11ce89a589b690c42fad9d"
+  },
+  "importPhotoTextTitle": "Importer à partir d’une photo de texte",
+  "@importPhotoTextTitle": {
+    "x-sourceSha256": "bcc6d657ef268fbeb35181af18c4a906cfbb6888c6e3fa99b27c27aaaf76631f"
+  },
+  "importPhotoTextHelp": "Lisez une danse écrite ou imprimée à partir d’une image, puis corrigez le texte ici. Mettez le titre sur la première ligne, puis les détails comme « Formation: Improper », puis une figure par ligne, chacune commençant par une phrase ou un nombre de temps, par exemple « A1 (8) neighbor swing ». Le texte d’une autre image est ajouté à la fin. Ne laissez une ligne vide qu’avant le titre d’une autre danse. Rien n’est ajouté tant que vous n’avez pas vérifié et confirmé.",
+  "@importPhotoTextHelp": {
+    "x-sourceSha256": "24bc45ff40eb04ea3714f201572e33a83a176c7e5d19f5eeca64adb293517859"
+  },
+  "importPhotoTextFieldLabel": "Texte de la danse",
+  "@importPhotoTextFieldLabel": {
+    "x-sourceSha256": "eb09fd94e7a24c2298b192186fa2d79cc0dcaf1d43554c845d8beb27a1ba5b6d"
+  },
+  "importPhotoTextChosen": "Texte d’une photo",
+  "@importPhotoTextChosen": {
+    "x-sourceSha256": "0941849d90e6e2bc90c75f3741ff516dfb3324c3b369c3ebaca07da1fde094d7"
+  },
   "importScanTooLarge": "Cette image dépasse {limit} Mo ; elle n’a pas été lue. Choisissez-en une plus petite.",
   "@importScanTooLarge": {
     "x-sourceSha256": "1bb69766d216ed5cb9684a05e78700f2dbb36387e7357e871b9d03fec1dcb7ab"
@@ -15062,9 +15082,9 @@
   "@importTextMapTitle": {
     "x-sourceSha256": "51d6189c02562c2748d7e81b93a37a6c83fc22cd6b38375a3074171e93c79acd"
   },
-  "importTextMapIntro": "Choisissez ce que contient chaque étiquette de votre fichier. Une étiquette qu’aucun champ ne prend est conservée dans les notes d’appel avec son nom ; choisissez Ignorer pour la laisser de côté. Rien n’est ajouté tant que vous n’avez pas vérifié et confirmé.",
+  "importTextMapIntro": "Choisissez ce que contient chaque étiquette du texte. Une étiquette qu’aucun champ ne prend est conservée dans les notes d’appel avec son nom ; choisissez Ignorer pour la laisser de côté. Rien n’est ajouté tant que vous n’avez pas vérifié et confirmé.",
   "@importTextMapIntro": {
-    "x-sourceSha256": "c164ccec57083360c7aeee87a0ad5beaeae0dc2c31076d3609876c69f715f269"
+    "x-sourceSha256": "c299043eebbde80a8e253f0f3a651ab7e8ed73912110094866957f7b34c44431"
   },
   "importTextDanceStartLabel": "Chaque danse commence à",
   "@importTextDanceStartLabel": {
