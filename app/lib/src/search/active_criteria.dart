@@ -118,6 +118,55 @@ List<SearchCriterion> activeFacetCriteria({
       () => facets.formations.remove(shape),
     );
   }
+  final set = facets.ecdSet;
+  for (final size in set.sortedSizes) {
+    add(
+      'set-size-${size.wireValue}',
+      l10n.danceEditorSetSize,
+      setSizeLabel(l10n, size),
+      () => set.sizes.remove(size),
+    );
+  }
+  for (final unit in set.sortedUnits) {
+    add(
+      'set-unit-${unit.name}',
+      l10n.danceEditorSetUnit,
+      setUnitLabel(l10n, unit),
+      () => set.units.remove(unit),
+    );
+  }
+  for (final minor in set.sortedMinorSets) {
+    add(
+      'minor-set-${minor.wireName}',
+      l10n.danceEditorMinorSet,
+      minorSetLabel(l10n, minor),
+      () => set.minorSets.remove(minor),
+    );
+  }
+  for (final becket in set.sortedBeckets) {
+    add(
+      'becket-${becket.name}',
+      l10n.danceEditorBecket,
+      becketLabel(l10n, becket),
+      () => set.beckets.remove(becket),
+    );
+  }
+  for (final couple in set.sortedImproperCouples) {
+    add(
+      'improper-couple-$couple',
+      l10n.danceEditorImproperCouples,
+      l10n.commonFormationCouplesNumbered(couple),
+      () => set.improperCouples.remove(couple),
+    );
+  }
+  if (set.improperUnstated) {
+    add(
+      'improper-couples-unstated',
+      l10n.danceEditorImproperCouples,
+      l10n.danceEditorSetNotStated,
+      () => set.improperUnstated = false,
+    );
+  }
   for (final p in facets.progressions.toList()) {
     add(
       'progression-${p.name}',

@@ -457,9 +457,10 @@ same way (see **Phrase structure** below).
   longways**, and one of eight is **Longways**. Wherever the app shows the
   formation it adds what the name leaves out, as in *Longways, 8 couples, 1s and
   3s improper*. Picking another **Formation** starts the panel over; Undo brings
-  it back. The **Formation** filter doesn't look at these: it finds a
-  longways set of eight couples under **Longways**, and a set of trios or single dancers under
-  **Other**.
+  it back. To find dances by these, use the **More about the set**
+  [filter](./collection.md#narrow-things-down-with-filters); the **Formation**
+  filter finds a longways set of eight couples under **Longways**, and any set
+  of trios or single dancers under **Other**.
 - **Progression** — how the dance progresses, such as **Single**. It sits
   beside **Type** and **Formation** where there is room.
 - **Rating** — your own star rating, with **Clear rating** to unset it. It

@@ -37,6 +37,7 @@ class FacetPanel extends StatelessWidget {
     required this.facets,
     required this.forms,
     required this.formations,
+    this.ecdSet,
     required this.progressions,
     required this.statuses,
     required this.levels,
@@ -69,6 +70,11 @@ class FacetPanel extends StatelessWidget {
   final FacetSelections facets;
   final List<DanceForm> forms;
   final List<FormationShape> formations;
+
+  /// The values the collection's English dances state about their sets, offered
+  /// by the More about the set section. Null or empty hides the section unless
+  /// it holds a selection.
+  final EcdSetSelections? ecdSet;
   final List<Progression> progressions;
   final List<DanceStatus> statuses;
   final List<DifficultyLevel> levels;
@@ -221,6 +227,119 @@ class FacetPanel extends StatelessWidget {
                 selected: facets.formations.contains(shape),
                 onSelected: (s) => toggle(facets.formations, shape, s),
               ),
+          ],
+        ),
+      );
+    }
+
+    // What English formations state beyond their names (ADR-009). One section
+    // with a labelled group a field, since the groups are AND-ed as sections are.
+    final set = facets.ecdSet;
+    final offeredSet = EcdSetSelections()..addAll(set);
+    if (ecdSet case final offered?) offeredSet.addAll(offered);
+    if (offeredSet.isNotEmpty && shown(CollectionFacetIds.ecdSet)) {
+      // Spoken with its group's name: two groups can each hold a "4".
+      Widget setChip<T>(
+        String key,
+        String group,
+        String label,
+        Set<T> into,
+        T value,
+      ) => _chip(
+        key: key,
+        label: label,
+        semanticsLabel: l10n.searchCriterionLabel(group, label),
+        icon: formationIcon,
+        selected: into.contains(value),
+        onSelected: (s) => toggle(into, value, s),
+      );
+      sections.add(
+        _FacetSection(
+          key: const ValueKey('facet-row-ecd-set'),
+          label: l10n.danceEditorSetTitle,
+          sectionId: 'ecd-set',
+          activeCount: set.count,
+          groups: [
+            (
+              l10n.danceEditorSetSize,
+              [
+                for (final size in offeredSet.sortedSizes)
+                  setChip(
+                    'set-size-${size.wireValue}',
+                    l10n.danceEditorSetSize,
+                    setSizeLabel(l10n, size),
+                    set.sizes,
+                    size,
+                  ),
+              ],
+            ),
+            (
+              l10n.danceEditorSetUnit,
+              [
+                for (final unit in offeredSet.sortedUnits)
+                  setChip(
+                    'set-unit-${unit.name}',
+                    l10n.danceEditorSetUnit,
+                    setUnitLabel(l10n, unit),
+                    set.units,
+                    unit,
+                  ),
+              ],
+            ),
+            (
+              l10n.danceEditorMinorSet,
+              [
+                for (final minor in offeredSet.sortedMinorSets)
+                  setChip(
+                    'minor-set-${minor.wireName}',
+                    l10n.danceEditorMinorSet,
+                    minorSetLabel(l10n, minor),
+                    set.minorSets,
+                    minor,
+                  ),
+              ],
+            ),
+            (
+              l10n.danceEditorBecket,
+              [
+                for (final becket in offeredSet.sortedBeckets)
+                  setChip(
+                    'becket-${becket.name}',
+                    l10n.danceEditorBecket,
+                    becketLabel(l10n, becket),
+                    set.beckets,
+                    becket,
+                  ),
+              ],
+            ),
+            (
+              l10n.danceEditorImproperCouples,
+              [
+                for (final couple in offeredSet.sortedImproperCouples)
+                  setChip(
+                    'improper-couple-$couple',
+                    l10n.danceEditorImproperCouples,
+                    l10n.commonFormationCouplesNumbered(couple),
+                    set.improperCouples,
+                    couple,
+                  ),
+                if (offeredSet.improperUnstated)
+                  _chip(
+                    key: 'improper-couples-unstated',
+                    label: l10n.danceEditorSetNotStated,
+                    semanticsLabel: l10n.searchCriterionLabel(
+                      l10n.danceEditorImproperCouples,
+                      l10n.danceEditorSetNotStated,
+                    ),
+                    icon: formationIcon,
+                    selected: set.improperUnstated,
+                    onSelected: (s) {
+                      set.improperUnstated = s;
+                      onChanged();
+                    },
+                  ),
+              ],
+            ),
           ],
         ),
       );
@@ -915,12 +1034,13 @@ class FacetPanel extends StatelessWidget {
   Widget _chip({
     required String key,
     required String label,
+    String? semanticsLabel,
     required IconData icon,
     required bool selected,
     required ValueChanged<bool> onSelected,
   }) => FilterChip(
     key: ValueKey(key),
-    label: Text(label),
+    label: Text(label, semanticsLabel: semanticsLabel),
     avatar: Icon(icon, size: 18),
     selected: selected,
     onSelected: onSelected,
@@ -931,7 +1051,8 @@ class _FacetSection extends StatelessWidget {
   const _FacetSection({
     super.key,
     required this.label,
-    required this.chips,
+    this.chips = const [],
+    this.groups = const [],
     required this.sectionId,
     this.activeCount = 0,
     this.footer,
@@ -940,7 +1061,11 @@ class _FacetSection extends StatelessWidget {
   final String label;
   final List<Widget> chips;
 
-  /// A control shown under [chips], if any.
+  /// Chips under a heading each, shown after [chips]. A group with no chips is
+  /// left out, heading and all.
+  final List<(String, List<Widget>)> groups;
+
+  /// A control shown under the chips, if any.
   final Widget? footer;
 
   /// A stable, unique id for this section (built-in slug or custom-field id).
@@ -959,19 +1084,36 @@ class _FacetSection extends StatelessWidget {
       activeCount: activeCount,
       child: Align(
         alignment: Alignment.centerLeft,
-        child: footer == null
-            ? Wrap(spacing: 8, runSpacing: 4, children: chips)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(spacing: 8, runSpacing: 4, children: chips),
-                  const SizedBox(height: 8),
-                  footer!,
-                ],
-              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (chips.isNotEmpty) _wrap(chips),
+            for (final (heading, chips) in groups)
+              if (chips.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      heading,
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
+                  ),
+                ),
+                _wrap(chips),
+              ],
+            if (footer case final footer?) ...[
+              const SizedBox(height: 8),
+              footer,
+            ],
+          ],
+        ),
       ),
     );
   }
+
+  Widget _wrap(List<Widget> chips) =>
+      Wrap(spacing: 8, runSpacing: 4, children: chips);
 }
 
 /// The Tags section's **All tags / Any tag** choice ([FacetSelections.tagsMatchAll]),

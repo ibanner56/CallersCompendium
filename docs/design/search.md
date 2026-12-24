@@ -278,6 +278,8 @@ sealed DanceFilter
   MusicalKeyFilter(String musicalKey)        // whole key, matched as MeterFilter matches a meter
   FormFilter(DanceForm form)                 // roadmap "Type": contra | ecd | square
   FormationFilter(FormationShape shape)      // shape only; free-text detail via FullTextFilter
+  EcdSetFilter({sizes, units, minorSets, improperCouples, improperUnstated, beckets})
+                                               // what an English formation states beyond its shape (ADR-009)
   ProgressionFilter(Progression progression)
   StatusFilter(DanceStatus status)
   LevelFilter(String difficultyLevelId, [LevelOp op = eq]) // ordered scale; see LevelOp below
@@ -384,6 +386,7 @@ compiles to the literal `1` (TRUE); `OrFilter([])` to `0` (FALSE); the outer
 | `UntaggedFilter()` | `id NOT IN (SELECT dt.dance_id FROM dance_tags dt JOIN tags t ON t.id = dt.tag_id WHERE t.deleted_at IS NULL)` — no binds; a dance whose only tag is soft-deleted counts as untagged. `NOT IN` is NULL-safe because `dance_tags.dance_id` is `NOT NULL` (part of the primary key) |
 | `FormFilter(f)` | `form = ?` (enum `.name`, e.g. `'contra'`) |
 | `FormationFilter(s)` | `formation_shape = ?` (enum `.name`) |
+| `EcdSetFilter(…)` | `CASE WHEN form = 'ecd' THEN cc_ecd_set(formation_shape, formation_improper, formation_detail, formation_fields_json, ?) ELSE 0 END`, 1 bind: the choices as JSON, in the form a saved search keeps them. `cc_ecd_set`, registered by `applyCompendiumSqliteSetup`, answers 1 or 0 from `Formation.fields`, the reading every label uses, so a dance that stores only a shape matches by what the shape says and fields that no longer agree with it are ignored. One call a dance, whatever is chosen. An unstated field matches nothing. A filter with no value cannot be compiled (it throws) |
 | `ProgressionFilter(p)` | `progression = ?` (enum `.name`) |
 | `StatusFilter(s)` | `status = ?` (enum `.name`) |
 | `LevelFilter(l, eq)` | `level_id IN (SELECT id FROM difficulty_levels WHERE id = ? AND deleted_at IS NULL)` |
@@ -951,6 +954,7 @@ tree. This section specifies the mapping; the widget shipped as
 | Unified FTS search bar | `FullTextFilter(query)` |
 | One-tap facet: Form/Type | `FormFilter(form)` |
 | One-tap facet: Formation | `FormationFilter(shape)` |
+| One-tap facet: More about the set | One `EcdSetFilter` from `FacetSelections.ecdSet` (ADR-009 §8.5): labelled groups for set size, what it is danced in, minor set, Becket and the couples that start improper, OR-ed within a group and AND-ed across them. A group offers the values the collection's English dances state, plus any selected. Hidden under Settings ▸ Collection as `ecd-set` |
 | One-tap facet: Progression | `ProgressionFilter(progression)` |
 | One-tap facet: Author | `AuthorFilter(choreographerId)` |
 | One-tap facet: Tunes | `TunesFilter(query)` per entered value, **AND-ed within the facet** (a dance must match every value), unlike the OR-within facets (Tags follows its **All tags / Any tag** choice, below); each leaf is a case-insensitive substring over the dance's tune list and never matches a dance whose stored `tunes_json` is undecodable (#1420) |
@@ -1076,6 +1080,16 @@ without the tempo; a saved search without it reads as before. *(Claude's call wh
 rejected alternative, a `v: 2`, makes the same search unreadable on those
 builds and every other saved search no different.)*
 
+The More about the set facet is stored as `"ecdSet"`, one map of lists under the
+names a formation's own fields use:
+`{"setSize": ["many", 8], "unit": ["trio"], "minorSet": ["2", "none"],
+"improperCouples": [1, 3], "improperUnstated": true, "becket": ["clockwise"]}`.
+A field with no choice is left out, and a map with no choice, or one naming an
+`unspecified` size, unit or minor set, is unreadable. It joined `v: 1` as the
+tempo did, with the same effect on a build that predates it, 1.0.0 included.
+*(The maintainer approved one new optional key on 23 December 2026; its layout is
+the implementer's call.)*
+
 **Reading is strict and never throws.** `SavedSearchSpec.decode` returns the
 spec or why it is unreadable. An unknown version, key, type or enum name, a row
 nested deeper than 8, more than 200 rows, a string over 500 characters or a
@@ -1193,7 +1207,7 @@ state, and nothing in it is silently dropped or left filtering out of sight:
   rebuild. Each host takes the state's objects as its own.
 - **Every selected value has a chip.** A Filters section offers the values the
   collection has, and every selected value besides: a level, author, tag,
-  source, form, formation, progression, status, meter, key, tune, custom-field
+  source, form, formation, a fact about the set, progression, status, meter, key, tune, custom-field
   choice, a "not mixer" / "not mixed level", a rating outside 1–5, a Called /
   Not called choice in a collection with no history, and a selection on a
   custom field that is no longer offered as a filter. The names come from every

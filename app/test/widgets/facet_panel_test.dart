@@ -16,6 +16,7 @@ Future<void> _pump(
   List<Progression> progressions = const [],
   List<DanceLevel> levels = const [],
   List<FormationShape> formations = const [],
+  EcdSetSelections? ecdSet,
   List<CustomFieldDef> choiceFields = const [],
   List<CustomFieldDef> textFields = const [],
   List<PublishedSource> citedSources = const [],
@@ -52,6 +53,7 @@ Future<void> _pump(
               facets: facets,
               forms: const [],
               formations: formations,
+              ecdSet: ecdSet,
               progressions: progressions,
               statuses: const [],
               levels: levels,
@@ -482,6 +484,95 @@ void main() {
     await _pump(tester, FacetSelections(), onChanged: () {});
     expect(find.text('Calling history'), findsNothing);
     expect(find.byKey(const ValueKey('call-status-called')), findsNothing);
+  });
+
+  group('More about the set', () {
+    testWidgets('offers what the collection states under a heading a field, '
+        'and each chip sets and clears its own choice', (tester) async {
+      final facets = FacetSelections();
+      final set = facets.ecdSet;
+      final offered = EcdSetSelections()
+        ..sizes.addAll([EcdSetSize.of(8), EcdSetSize.many])
+        ..minorSets.add(EcdMinorSet.two)
+        ..beckets.add(EcdBecket.counterclockwise)
+        ..improperCouples.add(3)
+        ..improperUnstated = true;
+      await _pump(tester, facets, ecdSet: offered, onChanged: () {});
+
+      expect(find.text('More about the set'), findsOneWidget);
+      expect(find.text('Set size'), findsOneWidget);
+      expect(
+        find.text('Danced in'),
+        findsNothing,
+        reason: 'a field no dance states has no heading',
+      );
+      for (final (key, held) in <(String, bool Function())>[
+        ('set-size-8', () => set.sizes.contains(EcdSetSize.of(8))),
+        ('set-size-many', () => set.sizes.contains(EcdSetSize.many)),
+        ('minor-set-2', () => set.minorSets.contains(EcdMinorSet.two)),
+        (
+          'becket-counterclockwise',
+          () => set.beckets.contains(EcdBecket.counterclockwise),
+        ),
+        ('improper-couple-3', () => set.improperCouples.contains(3)),
+        ('improper-couples-unstated', () => set.improperUnstated),
+      ]) {
+        final chip = find.byKey(ValueKey(key));
+        await tester.ensureVisible(chip);
+        await tester.tap(chip);
+        await tester.pump();
+        expect(held(), isTrue, reason: key);
+        expect(set.count, 1, reason: key);
+        expect(tester.widget<FilterChip>(chip).selected, isTrue);
+        await tester.tap(chip);
+        await tester.pump();
+        expect(set.isEmpty, isTrue, reason: key);
+      }
+      expect(offered.count, 6, reason: 'the offered values are not touched');
+    });
+
+    testWidgets('a chip is spoken with its group, so two "4"s can be told '
+        'apart', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(
+        tester,
+        FacetSelections(),
+        ecdSet: EcdSetSelections()
+          ..sizes.add(EcdSetSize.of(4))
+          ..minorSets.add(EcdMinorSet.four)
+          ..improperUnstated = true,
+        onChanged: () {},
+      );
+      expect(find.text('4'), findsNWidgets(2));
+      for (final label in [
+        'Set size: 4',
+        'Couples in a minor set: 4',
+        'Couples that start improper: Not stated',
+      ]) {
+        expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+      }
+      expect(
+        tester.getSemantics(find.text('Set size')),
+        isSemantics(isHeader: true),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('is hidden with nothing to offer, but shows a choice no dance '
+        'states any more', (tester) async {
+      await _pump(
+        tester,
+        FacetSelections(),
+        ecdSet: EcdSetSelections(),
+        onChanged: () {},
+      );
+      expect(find.text('More about the set'), findsNothing);
+
+      final facets = FacetSelections()..ecdSet.units.add(EcdSetUnit.person);
+      await _pump(tester, facets, onChanged: () {});
+      expect(find.text('Danced in'), findsOneWidget);
+      expect(find.byKey(const ValueKey('set-unit-person')), findsOneWidget);
+    });
   });
 
   group('Tempo (#2969)', () {

@@ -12,6 +12,7 @@ import 'builder_nodes.dart';
 import 'collection_panel_state.dart';
 import 'collection_search_state.dart';
 import 'collection_sort.dart';
+import 'ecd_set_filter.dart';
 import 'filter.dart';
 import 'search_clock.dart';
 import 'search_sort.dart';
@@ -452,6 +453,7 @@ CollectionPanelState _hydrate(
 const _facetKeys = {
   'forms',
   'formations',
+  'ecdSet',
   'progressions',
   'statuses',
   'levels',
@@ -491,6 +493,10 @@ void _readFacets(Object? v, FacetSelections f, SavedSearchIdMapper map) {
     'formations',
     (x, at) => f.formations.add(_enum(x, FormationShape.values, at)),
   );
+  if (m.containsKey('ecdSet')) {
+    final problem = readEcdSetChoices(m['ecdSet'], f.ecdSet);
+    if (problem != null) _bad('facets.ecdSet', problem);
+  }
   each(
     'progressions',
     (x, at) => f.progressions.add(_enum(x, Progression.values, at)),
@@ -792,6 +798,7 @@ Map<String, Object?> _encodeFacets(FacetSelections f, DateTime today) {
   return {
     if (f.forms.isNotEmpty) 'forms': _sortedNames(f.forms),
     if (f.formations.isNotEmpty) 'formations': _sortedNames(f.formations),
+    if (f.ecdSet.isNotEmpty) 'ecdSet': ecdSetChoicesJson(f.ecdSet.toFilter()),
     if (f.progressions.isNotEmpty) 'progressions': _sortedNames(f.progressions),
     if (f.statuses.isNotEmpty) 'statuses': _sortedNames(f.statuses),
     if (f.levels.isNotEmpty) 'levels': ids(f.levels),

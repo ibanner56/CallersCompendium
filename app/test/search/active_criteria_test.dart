@@ -18,6 +18,12 @@ FacetSelections _everything() {
   final f = FacetSelections()
     ..forms.add(DanceForm.contra)
     ..formations.addAll([FormationShape.becketCw, FormationShape.dupleImproper])
+    ..ecdSet.sizes.addAll([EcdSetSize.of(8), EcdSetSize.many])
+    ..ecdSet.units.add(EcdSetUnit.trio)
+    ..ecdSet.minorSets.add(EcdMinorSet.two)
+    ..ecdSet.beckets.add(EcdBecket.clockwise)
+    ..ecdSet.improperCouples.add(3)
+    ..ecdSet.improperUnstated = true
     ..progressions.add(Progression.single)
     ..statuses.add(DanceStatus.active)
     ..levels.addAll([DifficultyLevel.beginnerId, 'gone-level'])
@@ -121,6 +127,13 @@ void main() {
       labels,
       containsAll([
         'Type: Contra',
+        'Set size: As many as will',
+        'Set size: 8',
+        'Danced in: Trios',
+        'Couples in a minor set: 2',
+        'Becket: Clockwise',
+        'Couples that start improper: 3s',
+        'Couples that start improper: Not stated',
         'Level: Not in your library',
         'Mixed level: No',
         'Mixer',

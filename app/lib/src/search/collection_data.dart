@@ -41,6 +41,7 @@ class CollectionData {
     required this.musicalKeys,
     required this.forms,
     required this.formations,
+    required this.ecdSet,
     required this.progressions,
     required this.statuses,
     required this.levels,
@@ -94,6 +95,7 @@ class CollectionData {
         musicalKeys: musicalKeys,
         forms: forms,
         formations: formations,
+        ecdSet: ecdSet,
         progressions: progressions,
         statuses: statuses,
         levels: levels,
@@ -190,6 +192,10 @@ class CollectionData {
 
   final List<DanceForm> forms;
   final List<FormationShape> formations;
+
+  /// Every value some English dance's formation states, for the **More about
+  /// the set** filter; empty when the library has no English dance.
+  final EcdSetSelections ecdSet;
   final List<Progression> progressions;
   final List<DanceStatus> statuses;
 
@@ -474,6 +480,10 @@ class CollectionData {
       ..sort((a, b) => a.index.compareTo(b.index));
     final formations = dances.map((d) => d.formation.shape).toSet().toList()
       ..sort((a, b) => a.index.compareTo(b.index));
+    final ecdSet = EcdSetSelections();
+    for (final d in dances) {
+      if (d.form == DanceForm.ecd) ecdSet.addStated(d.formation.fields);
+    }
     final progressions = dances.map((d) => d.progression).toSet().toList()
       ..sort((a, b) => a.index.compareTo(b.index));
     final statuses = dances.map((d) => d.status).toSet().toList()
@@ -569,6 +579,7 @@ class CollectionData {
       musicalKeys: keyList,
       forms: forms,
       formations: formations,
+      ecdSet: ecdSet,
       progressions: progressions,
       statuses: statuses,
       levels: levels,

@@ -347,7 +347,8 @@ List<String> formationFieldTexts(AppLocalizations l10n, Formation formation) {
   ];
 }
 
-/// The dance editor's More about the set values, as the panel lists them.
+/// The More about the set values, as the dance editor's panel and the filter
+/// list them.
 String setSizeLabel(AppLocalizations l10n, EcdSetSize size) =>
     size == EcdSetSize.many
     ? l10n.danceEditorSetSizeMany

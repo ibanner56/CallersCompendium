@@ -636,6 +636,7 @@ class _CollectionSectionState extends State<CollectionSection> {
             final builtIns = <(String, String)>[
               (CollectionFacetIds.form, l10n.collectionFacetType),
               (CollectionFacetIds.formation, l10n.collectionFacetFormation),
+              (CollectionFacetIds.ecdSet, l10n.danceEditorSetTitle),
               (CollectionFacetIds.progression, l10n.commonProgression),
               (CollectionFacetIds.status, l10n.collectionFacetStatus),
               (CollectionFacetIds.level, l10n.collectionFacetLevel),

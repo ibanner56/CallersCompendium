@@ -151,6 +151,7 @@ class _Walk {
           TempoFilter() ||
           FormFilter() ||
           FormationFilter() ||
+          EcdSetFilter() ||
           ProgressionFilter() ||
           StatusFilter() ||
           LevelFilter() ||

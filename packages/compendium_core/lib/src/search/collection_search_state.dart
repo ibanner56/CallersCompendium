@@ -4,6 +4,7 @@ import '../model/formation.dart' show FormationShape;
 import '../storage/calling_history_scope.dart' show CallingHistoryTracking;
 import 'builder_nodes.dart';
 import 'collection_facet_ids.dart';
+import 'ecd_set_filter.dart';
 import 'filter.dart';
 import 'fts_query.dart';
 
@@ -15,6 +16,10 @@ import 'fts_query.dart';
 class FacetSelections {
   final Set<DanceForm> forms = {};
   final Set<FormationShape> formations = {};
+
+  /// What an English dance's formation states beyond its shape (ADR-009).
+  final EcdSetSelections ecdSet = EcdSetSelections();
+
   final Set<Progression> progressions = {};
   final Set<DanceStatus> statuses = {};
   final Set<String> levels = {};
@@ -260,6 +265,7 @@ class FacetSelections {
   bool get isEmpty =>
       forms.isEmpty &&
       formations.isEmpty &&
+      ecdSet.isEmpty &&
       progressions.isEmpty &&
       statuses.isEmpty &&
       levels.isEmpty &&
@@ -297,6 +303,7 @@ class FacetSelections {
   int get activeCount =>
       forms.length +
       formations.length +
+      ecdSet.count +
       progressions.length +
       statuses.length +
       levels.length +
@@ -333,6 +340,7 @@ class FacetSelections {
     _clearCount++;
     forms.clear();
     formations.clear();
+    ecdSet.clear();
     progressions.clear();
     statuses.clear();
     levels.clear();
@@ -371,6 +379,8 @@ class FacetSelections {
         return forms.isNotEmpty;
       case CollectionFacetIds.formation:
         return formations.isNotEmpty;
+      case CollectionFacetIds.ecdSet:
+        return ecdSet.isNotEmpty;
       case CollectionFacetIds.progression:
         return progressions.isNotEmpty;
       case CollectionFacetIds.status:
@@ -423,6 +433,8 @@ class FacetSelections {
           forms.clear();
         case CollectionFacetIds.formation:
           formations.clear();
+        case CollectionFacetIds.ecdSet:
+          ecdSet.clear();
         case CollectionFacetIds.progression:
           progressions.clear();
         case CollectionFacetIds.status:
@@ -595,6 +607,7 @@ DanceFilter buildCollectionFilter({
 
   addOr([for (final f in facets.forms) FormFilter(f)]);
   addOr([for (final s in facets.formations) FormationFilter(s)]);
+  if (facets.ecdSet.isNotEmpty) branches.add(facets.ecdSet.toFilter());
   addOr([for (final p in facets.progressions) ProgressionFilter(p)]);
   addOr([for (final s in facets.statuses) StatusFilter(s)]);
   addOr([for (final id in facets.levels) LevelFilter(id)]);

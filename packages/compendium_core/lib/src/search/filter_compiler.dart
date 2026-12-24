@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../dialect/canonicalize.dart';
 import '../dialect/dialect.dart';
 import '../dialect/role_canonicalizer.dart';
@@ -10,6 +12,7 @@ import '../taxonomy/unset_flag.dart';
 import '../taxonomy/taxonomy.dart';
 import '../taxonomy/taxonomy_registry.dart' show danceFormMovePrefixes;
 import '../taxonomy/user_figure_use.dart';
+import 'ecd_set_filter.dart';
 import 'filter.dart';
 import 'fts_query.dart';
 import 'search_enrichment.dart';
@@ -562,6 +565,17 @@ class FilterCompiler {
       case FormationFilter(:final shape):
         binds.add(shape.name);
         return 'formation_shape = ?';
+      case EcdSetFilter():
+        // Defensive, as for [TempoFilter]: a filter that asks nothing, or for a
+        // value that is not a choice, fails here rather than partway through
+        // the query, and whatever the library holds.
+        final choices = ecdSetChoicesJson(filter);
+        final problem = readEcdSetChoices(choices, EcdSetSelections());
+        if (problem != null) throw ArgumentError('EcdSetFilter: $problem');
+        binds.add(jsonEncode(choices));
+        return "CASE WHEN form = '${DanceForm.ecd.name}' "
+            'THEN $ecdSetSqlFunction(formation_shape, formation_improper, '
+            'formation_detail, formation_fields_json, ?) ELSE 0 END';
       case ProgressionFilter(:final progression):
         binds.add(progression.name);
         return 'progression = ?';

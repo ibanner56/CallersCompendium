@@ -389,12 +389,11 @@ Stage 1 is the record underneath: `EcdFormationFields`
 couples, `improperUnstated`, Becket and its direction, Sicilian and
 permutation. A dance stores, backs up, shares and syncs them.
 
-Stage 2a (23 December 2026) sets and shows them (§8.4). No import writes them,
-and search finds a formation by its derived shape only.
+Stage 2a (23 December 2026) sets and shows them (§8.4), and stage 2b
+(24 December 2026) finds dances by them (§8.5). No import writes them.
 
 | Later stage | What it adds |
 | --- | --- |
-| 2b | Search by the fields |
 | 3 | The Caller's Companion projections that say more than today's shapes do (D7) |
 
 ### 8.2 Where it differs from §2
@@ -479,3 +478,25 @@ These are the **implementer's calls** too.
   left, does not show the panel until its formation is changed: the fields
   cannot say such a shape, and setting one would lose it. Nor does one whose
   fields only a newer version can read, for the same reason.
+
+### 8.5 Search
+
+These are the **implementer's calls**, except where one says otherwise.
+
+- **One filter section, More about the set**, with a labelled group for each of
+  set size, unit, minor set, Becket and the couples that start improper. The
+  finishing order (`permutation`) is not one: few dances are likely to state it.
+- **It finds a dance by what its formation says, however it is stored**: a
+  four-couple longways states a set of 4, though it stores only its shape
+  (§8.2). The database calls the same function the labels use rather than
+  repeating the rule in SQL. Rejected: columns for the fields, which would need
+  a schema version and could fall out of step with the shape.
+- **The Formation filter still goes by the derived shape** (D6), so a set of
+  trios is under Other there.
+- **A choice of couple finds every dance where that couple starts improper**,
+  whichever others do.
+- **What is not stated is not a choice**, except where a dance states half of
+  a fact: improper without saying which couples, or Becket without a direction.
+- **A saved search keeps the choices under one optional key.** The maintainer
+  approved this on 23 December 2026: 1.0.0 lists a search that uses it as
+  unreadable and keeps it, and every other saved search is unchanged.
