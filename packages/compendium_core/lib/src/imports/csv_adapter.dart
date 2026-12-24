@@ -14,7 +14,6 @@ import '../model/custom_field.dart';
 import '../model/dance.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
-import '../model/ecd_formation_fields.dart';
 import '../model/formation.dart';
 import '../model/partial_date.dart';
 import '../model/phrase_structure.dart' show PhraseStructure;
@@ -204,12 +203,11 @@ class CsvValueVocabulary {
   final Map<String, DanceForm> forms;
   final Map<String, FormationShape> formations;
 
-  /// Reads one phrase this app's export writes after an English formation's
-  /// shape, such as `8 couples` (ADR-009 §8.4): the fields with that fact set,
-  /// or null when the phrase is not one. Null reads none, and the words stay in
-  /// the formation's detail.
-  final EcdFormationFields? Function(EcdFormationFields fields, String phrase)?
-  ecdSetWords;
+  /// Reads the words this app's export writes in an English formation's detail
+  /// for what its set states beyond its shape, such as `8 couples` (ADR-009
+  /// §8.4), back into its fields; any other formation comes back as it is. Null
+  /// leaves the words in the detail.
+  final Formation Function(Formation formation)? ecdSetWords;
 
   /// Formation names with the improper flag an English dance can carry
   /// (`Longways improper`), read as that shape with the flag set.
@@ -801,7 +799,7 @@ StructuredDraft csvRowToDraft(
     formation = ecdFormationFromContra(formation);
   }
   if (danceForm == DanceForm.ecd && formation != null) {
-    formation = _withEcdSetWords(formation, vocab);
+    formation = vocab.ecdSetWords?.call(formation) ?? formation;
   }
   // Only an English dance keeps a Barnes reference; another form's is kept in
   // the notes rather than dropped by the dance.
@@ -1086,34 +1084,6 @@ Formation? _formationOf(
   return detail.isEmpty
       ? shape
       : Formation(shape.shape, improper: shape.improper, detail: detail);
-}
-
-/// [formation] with the phrases of its detail that this app's export wrote for
-/// what an English set states beyond its shape read back into its fields, and
-/// the rest left as the detail. Phrases that together describe a set the shape
-/// does not (`Longways — 4 couples`, which the app calls a four-couple
-/// longways) are all left as words.
-Formation _withEcdSetWords(Formation formation, CsvValueVocabulary vocab) {
-  final read = vocab.ecdSetWords;
-  final detail = formation.detail;
-  if (read == null || detail == null) return formation;
-  var fields = EcdFormationFields.ofFormation(formation);
-  final rest = <String>[];
-  for (final phrase in detail.split('; ')) {
-    final next = read(fields, phrase);
-    if (next == null) {
-      rest.add(phrase);
-    } else {
-      fields = next;
-    }
-  }
-  final result = Formation(
-    formation.shape,
-    improper: formation.improper,
-    detail: rest.isEmpty ? null : rest.join('; '),
-    fieldsJson: fields.encode(),
-  );
-  return fields.agreesWith(result) ? result.normalizedEcd() : formation;
 }
 
 Formation? _shapeOf(

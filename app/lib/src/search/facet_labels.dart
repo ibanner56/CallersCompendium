@@ -258,7 +258,7 @@ String formationSetLabel(AppLocalizations l10n, Formation formation) {
 /// (`_formationOf` in csv_adapter.dart): the stored shape as every version
 /// writes it, then the detail, and what [formationSetLabel] would add after
 /// it as words, which the import reads back into the fields
-/// ([readFormationFact]). Any the detail already holds, as an import by version
+/// ([readFormationCellWords]). Any the detail already holds, as an import by version
 /// 1.0.0 leaves them, are not added again.
 String formationCellLabel(
   AppLocalizations l10n,
@@ -299,7 +299,9 @@ List<String> _setFacts(AppLocalizations l10n, EcdFormationFields fields) {
   final count = fields.setSize.count;
   return [
     if (count != null &&
-        (fields.setSize != named.setSize || fields.unit != named.unit))
+        (fields.setSize != named.setSize ||
+            (fields.unit != named.unit &&
+                fields.unit != EcdSetUnit.unspecified)))
       switch (fields.unit) {
         EcdSetUnit.trio => l10n.commonFormationSetOfTrios(count),
         EcdSetUnit.person => l10n.commonFormationSetOfPeople(count),
@@ -324,14 +326,68 @@ List<String> _setFacts(AppLocalizations l10n, EcdFormationFields fields) {
   ];
 }
 
-/// [fields] with the fact [phrase] states in the words of [l10n], as
-/// [formationCellLabel] writes them, or null when it is not one. The numbers in
-/// [phrase] are put into each wording in turn, so it is read only where it is
-/// exactly what this app writes.
-EcdFormationFields? readFormationFact(
+/// [formation], as the CSV import reads a cell of [formationCellLabel]'s, with
+/// the words that say what its set states beyond its shape read back into its
+/// fields, and the rest left as the detail.
+///
+/// Those words come last in the detail. They are read only where the result
+/// would be written as the very same cell, so a caller's own words stay:
+/// `Square — 4 couples` says no more than the shape and is never written, and
+/// of `8 couples; 10 couples` only the last can be the app's.
+Formation readFormationCellWords(AppLocalizations l10n, Formation formation) {
+  final detail = formation.detail;
+  if (detail == null || formation.fieldsJson != null) return formation;
+  String cell(Formation of) =>
+      csvFold(formationCellLabel(l10n, of, detail: of.detail));
+  final written = cell(formation);
+  final phrases = detail.split('; ');
+  // A shape's name and one phrase for each of [_setFacts] is the most there is.
+  final first = phrases.length > 6 ? phrases.length - 6 : 0;
+  for (var typed = first; typed < phrases.length; typed++) {
+    final rest = phrases.take(typed).join('; ');
+    // What a shape's name says of the size, then no stated size: the words of
+    // a set of none differ where the name implies one, as `Longways` implies as
+    // many as will.
+    for (final sizeStated in const [true, false]) {
+      EcdFormationFields? fields = _impliedBy(formation, sizeStated);
+      for (final phrase in phrases.skip(typed)) {
+        if (fields == null) break;
+        fields = _withFormationFact(l10n, fields, phrase, sizeStated);
+      }
+      if (fields == null) continue;
+      // The shape of a set of trios or single dancers in lines is not
+      // `longways`, where the words alone would say it is a Becket.
+      if (fields.shape == EcdSetShape.longways &&
+          formation.shape == FormationShape.other) {
+        fields = fields.copyWith(becket: () => ecdBecketOf(rest));
+      }
+      final read = Formation(
+        formation.shape,
+        improper: formation.improper,
+        detail: rest.isEmpty ? null : rest,
+        fieldsJson: fields.encode(),
+      ).normalizedEcd();
+      if (cell(read) == written) return read;
+    }
+  }
+  return formation;
+}
+
+/// What [formation]'s shape says by itself, without its size unless
+/// [sizeStated].
+EcdFormationFields _impliedBy(Formation formation, bool sizeStated) {
+  final fields = EcdFormationFields.ofFormation(formation);
+  return sizeStated ? fields : fields.copyWith(setSize: EcdSetSize.unspecified);
+}
+
+/// [fields] with the fact [phrase] states in the words of [l10n], or null when
+/// it is not one of the wordings of [_setFacts] or a shape's name. The numbers
+/// in [phrase] are put into each wording in turn.
+EcdFormationFields? _withFormationFact(
   AppLocalizations l10n,
   EcdFormationFields fields,
   String phrase,
+  bool sizeStated,
 ) {
   final said = csvFold(phrase);
   bool says(String words) => csvFold(words) == said;
@@ -393,17 +449,12 @@ EcdFormationFields? readFormationFact(
       FormationShape.square,
     ]) {
       if (says(formationShapeLabel(l10n, shape))) {
-        final named = EcdFormationFields.ofFormation(Formation(shape));
-        return EcdFormationFields(
-          shape: named.shape,
-          sicilian: named.sicilian,
-          setSize: fields.setSize,
-          unit: fields.unit,
-          minorSet: fields.minorSet,
-          improperCouples: fields.improperCouples,
-          improperUnstated: fields.improperUnstated,
-          permutation: fields.permutation,
-        );
+        // It is the first of the words, and the ones after it leave out what
+        // the name says by itself, such as as many as will.
+        return _impliedBy(
+          Formation(shape),
+          sizeStated,
+        ).copyWith(improperUnstated: fields.improperUnstated);
       }
     }
   }

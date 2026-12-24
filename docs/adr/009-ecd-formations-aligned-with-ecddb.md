@@ -465,10 +465,13 @@ These are the **implementer's calls** too.
   "Longways, 8 couples, 1s and 3s improper". A spreadsheet cell keeps the shape
   as every version writes it, with the rest as words in the detail, so the file
   still imports into 1.0.0, which leaves the words there. This version reads
-  them back into the fields, in the app's language or English, only where a
-  phrase is exactly what the app writes and the set they describe has the
-  cell's shape; otherwise they stay in the detail. Two things the words leave
-  out are not read back: "no minor sets", and a Becket's unstated direction.
+  them back into the fields, in the app's language or English, only where the
+  result would be written as the same cell; otherwise they stay in the detail,
+  as a caller's own words do. What the words leave out reads as the shape's
+  name says it: "no minor sets" and a Becket's unstated direction are not
+  stated in the file, a longways set of no stated size reads as one for as
+  many as will unless its minor sets show otherwise, and a numbered set of no
+  stated unit reads as couples. A Becket in a circle or a square stays a word.
 - **Only an English dance is shown by its fields** (`Dance.shownFormation`):
   1.0.0 can change a dance's type and leave them behind.
 - **Two versions that read alike in a sync conflict say which field differs**,

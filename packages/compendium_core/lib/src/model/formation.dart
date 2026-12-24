@@ -212,8 +212,10 @@ class Formation {
   /// over [existing], the one the dance has. Where the fields of [existing]
   /// described it and still describe this one, they are kept except for what
   /// this one states beyond its shape: saying less does not take away what the
-  /// dance states (ADR-009 D9). Fields this build cannot read are kept while
-  /// the shape, the improper flag and the Becket words are unchanged.
+  /// dance states (ADR-009 D9). Where the two together describe another shape,
+  /// this one is taken whole. Fields of [existing] this build cannot read are
+  /// kept while the shape, the improper flag and the Becket words are
+  /// unchanged.
   Formation keepingFieldsOf(Formation existing) {
     if (existing.fieldsJson == null) return this;
     Formation holding(String fieldsJson) => Formation(
@@ -229,10 +231,18 @@ class Formation {
           : this;
     }
     if (!was.agreesWith(existing) || !was.agreesWith(this)) return this;
-    if (fieldsJson == null) return holding(existing.fieldsJson!);
     final own = ecdFields;
-    if (own == null || !own.agreesWith(this)) return this;
-    final both = own.over(was, reading: EcdFormationFields.ofFormation(this));
+    // Fields that no longer describe this formation are ignored on read, so it
+    // states no more than its shape.
+    if (fieldsJson == null || (own != null && !own.agreesWith(this))) {
+      return holding(existing.fieldsJson!);
+    }
+    if (own == null) return this;
+    // A set of trios or single dancers is named by its set, not its shape.
+    final both = own.over(
+      was,
+      reading: EcdFormationFields.ofFormation(copyWith(shape: own.namedShape)),
+    );
     return both.agreesWith(this) ? holding(both.encode()) : this;
   }
 
