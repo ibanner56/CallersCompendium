@@ -1697,7 +1697,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get commonSyncMeteredBlocked =>
-      'Du bruger mobildata, og Synkronisér kun på Wi-Fi er slået til. Slå den indstilling fra i Indstillinger for at synkronisere nu.';
+      'Du bruger mobildata, og Synkronisér kun på Wi-Fi er slået til for denne enhed.';
+
+  @override
+  String get commonSyncSettings => 'Synkroniseringsindstillinger';
 
   @override
   String get settingsSyncConnectTitle => 'Forbind';
@@ -5851,6 +5854,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceMoreActions => 'Flere handlinger';
 
   @override
+  String danceDialectMenuHeading(String danceType) {
+    return 'Dialekt for alle danse af typen $danceType';
+  }
+
+  @override
+  String get danceManageDialects => 'Administrer dialekter…';
+
+  @override
   String get programsMoreActions => 'Flere handlinger';
 
   @override
@@ -7184,6 +7195,21 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programsMatrixShowAllColumnsSemantic => 'Vis alle kolonner';
+
+  @override
+  String programsMatrixHiddenColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kolonner er kun skjult i denne visning.',
+      one: '$count kolonne er kun skjult i denne visning.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMatrixChangeColumns =>
+      'Rediger kolonner for alle programmer';
 
   @override
   String get programsMatrixHideAlternatesSemantic => 'Skjul alternative rækker';
@@ -13024,6 +13050,23 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get recentlyDeletedEmptyDancesKept =>
       'Ingen danse er slettet for nylig. Slettede danse bevares her, indtil du fjerner dem.';
+
+  @override
+  String recentlyDeletedKeptDays(int days) {
+    return 'Bevares i $days dage';
+  }
+
+  @override
+  String recentlyDeletedKeptDaysAllDevices(int days) {
+    return 'Bevares i $days dage på alle dine enheder';
+  }
+
+  @override
+  String get recentlyDeletedKeptUntilRemoved =>
+      'Bevares, indtil du fjerner dem';
+
+  @override
+  String get recentlyDeletedChangeRetention => 'Rediger varigheden';
 
   @override
   String get recentlyDeletedEmptyTitle => 'Intet slettet';

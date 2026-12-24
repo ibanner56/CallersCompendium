@@ -8,6 +8,7 @@ import 'package:compendium_core/compendium_core.dart'
 import '../../l10n/app_localizations.dart';
 import '../data/repositories_scope.dart';
 import '../diagnostics/error_log.dart';
+import '../screens/settings/settings_links.dart';
 import '../screens/settings/sync_failure_labels.dart';
 import '../screens/sync_conflict_sheet.dart';
 import '../sync/sync_controller.dart';
@@ -125,7 +126,8 @@ class _SyncNowActionState extends State<SyncNowAction> {
   /// alone, because that line is several screens away: a tap that spins and
   /// then shows nothing reads as success to someone who never opens Settings.
   /// The metered wording differs from Settings' on purpose — that one points
-  /// at a tile "below", and nothing is below a toolbar button.
+  /// at a tile "below", and nothing is below a toolbar button, so this one's
+  /// action opens the setting instead (#3128).
   ///
   /// The messenger and localizations are resolved only after the await, and
   /// only if this button is still mounted: the outcome can arrive after the
@@ -182,13 +184,31 @@ class _SyncNowActionState extends State<SyncNowAction> {
       }
     }
     if (message != null) {
+      final navigator = Navigator.of(context);
+      final offerSetting =
+          outcome == SyncGateOutcome.suppressedMetered &&
+          settingsLinksAllowed(context);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
           key: const ValueKey('sync-now-action-message'),
           content: Text(message),
           // Long enough to read a reason and its advice.
           duration: const Duration(seconds: 10),
+          // A snackbar with an action stays until closed unless told not to.
+          persist: false,
           showCloseIcon: true,
+          action: offerSetting
+              ? SnackBarAction(
+                  label: l10n.commonSyncSettings,
+                  onPressed: () {
+                    // Perform may have opened while the message showed.
+                    if (navigator.mounted &&
+                        settingsLinksAllowed(navigator.context)) {
+                      openSettingsAt(navigator, SettingsLink.syncOnlyOnWifi);
+                    }
+                  },
+                )
+              : null,
         ),
       );
     }

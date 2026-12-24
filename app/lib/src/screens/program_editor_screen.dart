@@ -85,6 +85,7 @@ import 'recently_deleted_screen.dart';
 import '../widgets/export_guard.dart';
 import '../widgets/load_error_view.dart';
 import '../widgets/program_export_menu.dart';
+import '../widgets/matrix_hidden_columns_line.dart';
 import '../widgets/program_matrix_table.dart';
 import '../widgets/program_slot_list_editor.dart';
 import '../widgets/program_status_chip.dart';
@@ -4837,6 +4838,10 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
               ),
             ],
           ),
+        ),
+        MatrixHiddenColumnsLine(
+          matrix: matrix,
+          hiddenColumns: _hiddenMatrixColumns,
         ),
         Expanded(
           child: ProgramMatrixTable(

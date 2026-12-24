@@ -1614,7 +1614,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commonSyncMeteredBlocked =>
-      'モバイルデータ通信中で、「Wi-Fi接続時のみ同期」がオンです。今すぐ同期するには、設定でこの設定をオフにしてください。';
+      'モバイルデータ通信中で、このデバイスでは「Wi-Fi接続時のみ同期」がオンです。';
+
+  @override
+  String get commonSyncSettings => '同期の設定';
 
   @override
   String get settingsSyncConnectTitle => '接続';
@@ -5593,6 +5596,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceMoreActions => 'その他のアクション';
 
   @override
+  String danceDialectMenuHeading(String danceType) {
+    return '$danceTypeのすべてのダンスのダイアレクト';
+  }
+
+  @override
+  String get danceManageDialects => 'ダイアレクトを管理…';
+
+  @override
   String get programsMoreActions => 'その他のアクション';
 
   @override
@@ -6883,6 +6894,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get programsMatrixShowAllColumnsSemantic => 'すべての列を表示';
+
+  @override
+  String programsMatrixHiddenColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この表示でのみ$count列を非表示にしています。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMatrixChangeColumns => 'すべてのプログラムの列を変更';
 
   @override
   String get programsMatrixHideAlternatesSemantic => '代替行を非表示';
@@ -12498,6 +12522,22 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get recentlyDeletedEmptyDancesKept =>
       '最近削除したダンスはありません。削除したダンスは手動で削除するまでここに保持されます。';
+
+  @override
+  String recentlyDeletedKeptDays(int days) {
+    return '$days日間保持されます';
+  }
+
+  @override
+  String recentlyDeletedKeptDaysAllDevices(int days) {
+    return 'すべてのデバイスで$days日間保持されます';
+  }
+
+  @override
+  String get recentlyDeletedKeptUntilRemoved => '手動で削除するまで保持されます';
+
+  @override
+  String get recentlyDeletedChangeRetention => '期間を変更';
 
   @override
   String get recentlyDeletedEmptyTitle => '削除されたものはありません';

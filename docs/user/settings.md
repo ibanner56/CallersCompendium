@@ -169,7 +169,8 @@ deleted, Import, and Backup & restore.
   is up, its content is erased everywhere and only a small deletion record is
   kept (with a dance's title, while a program or another dance still includes
   it). **Permanently delete** on one item in Recently deleted removes just
-  that item. See
+  that item. The line above the list in Recently deleted shows the time you
+  chose, and its **Change how long** button brings you here. See
   [Restore a deleted dance](./collection.md#restore-a-deleted-dance).
 
 ### Import
@@ -384,7 +385,9 @@ Settings that shape how you build, share, perform and track your
   Your own [backup](./backup-portability.md) keeps stored pay.
 - **Matrix columns** — opens an editor for the matrix's columns. Changes apply
   to every program, on screen and in the printed PDF (the eye icon in a
-  matrix's header hides a column for that session only). In the editor you can:
+  matrix's header hides a column for that session only; while one is hidden,
+  **Change columns for all programs** above the matrix opens this editor too).
+  In the editor you can:
   - reorder columns by dragging the handle, or with **Move up** and **Move
     down**;
   - rename a column (leave it empty to use the built-in name);

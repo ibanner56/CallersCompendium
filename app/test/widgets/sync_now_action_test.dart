@@ -16,6 +16,7 @@ import 'package:compendium_app/src/screens/dance_list_screen.dart';
 import 'package:compendium_app/src/screens/glossary/glossary_screen.dart';
 import 'package:compendium_app/src/screens/programs_list_screen.dart';
 import 'package:compendium_app/src/screens/programs_shell.dart';
+import 'package:compendium_app/src/screens/settings_screen.dart';
 import 'package:compendium_app/src/screens/sync_conflict_sheet.dart';
 import 'package:compendium_app/src/sync/sync_controller.dart';
 import 'package:compendium_app/src/sync/sync_coordinator.dart';
@@ -402,8 +403,8 @@ void main() {
         expect(host.passes, isEmpty);
         expect(
           find.text(
-            'You are on a mobile-data connection and Sync only on Wi-Fi is '
-            'on. Turn that setting off in Settings to sync now.',
+            'You are on a mobile-data connection, and Sync only on Wi-Fi is '
+            'on for this device.',
           ),
           findsOneWidget,
         );
@@ -411,6 +412,36 @@ void main() {
         // Only a *manual* attempt asks the setting to be surfaced, so this
         // fails if the glyph ever calls an automatic trigger instead.
         expect(host.controller.wifiSettingRequests.value, 1);
+      });
+
+      testWidgets('Sync settings opens the setting that stopped it (#3128)', (
+        tester,
+      ) async {
+        final host = await _pump(tester, build());
+        host.network.kind = SyncNetworkKind.metered;
+        await tester.tap(find.byKey(_glyph));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Sync settings'));
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(SettingsScreen, skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(find.text('Sync only on Wi-Fi').hitTestable(), findsOneWidget);
+      });
+
+      testWidgets('the message still closes by itself with its action', (
+        tester,
+      ) async {
+        final host = await _pump(tester, build());
+        host.network.kind = SyncNetworkKind.metered;
+        await tester.tap(find.byKey(_glyph));
+        await tester.pumpAndSettle();
+        expect(find.text('Sync settings'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 11));
+        await tester.pumpAndSettle();
+        expect(find.text('Sync settings'), findsNothing);
       });
 
       testWidgets('offline it says so and runs nothing', (tester) async {
@@ -427,6 +458,7 @@ void main() {
           ),
           findsOneWidget,
         );
+        expect(find.text('Sync settings'), findsNothing);
       });
 
       testWidgets('with no coordinator it asks to connect a store', (

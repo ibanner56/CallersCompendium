@@ -6,8 +6,11 @@ import '../data/repositories_scope.dart';
 import '../data/soft_delete_retention.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/load_error_view.dart';
+import '../widgets/setting_link_line.dart';
 import '../diagnostics/error_log.dart';
+import '../sync/sync_scope.dart';
 import '../utils/confirm_delete.dart';
+import 'settings/settings_links.dart';
 
 /// Per-entity configuration for [RecentlyDeletedScreen].
 ///
@@ -238,6 +241,36 @@ class _RecentlyDeletedScreenState<T> extends State<RecentlyDeletedScreen<T>> {
     _reload();
   }
 
+  /// How long items are kept, and the setting that decides it (#3128). It
+  /// says "on all your devices" only while Device Sync is connected: without
+  /// it, the setting reaches this device alone.
+  Widget _retentionLine(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final sync = SyncScope.maybeOf(context);
+    final synced = sync != null && sync.enabled && sync.paired;
+    final days = _retention?.inDays;
+    return SettingLinkLine(
+      key: const ValueKey('recently-deleted-retention'),
+      text: days == null
+          ? l10n.recentlyDeletedKeptUntilRemoved
+          : synced
+          ? l10n.recentlyDeletedKeptDaysAllDevices(days)
+          : l10n.recentlyDeletedKeptDays(days),
+      linkLabel: l10n.recentlyDeletedChangeRetention,
+      linkKey: const ValueKey('recently-deleted-change-retention'),
+      onPressed: _openRetentionSetting,
+    );
+  }
+
+  Future<void> _openRetentionSetting() async {
+    await openSettingsAt(
+      Navigator.of(context),
+      SettingsLink.deletedItemsRetention,
+    );
+    // The line and every countdown follow what was chosen there.
+    if (mounted) _loadRetention();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -286,9 +319,12 @@ class _RecentlyDeletedScreenState<T> extends State<RecentlyDeletedScreen<T>> {
             );
           }
           return ListView.builder(
-            itemCount: deleted.length,
+            itemCount: deleted.length + 1,
             itemBuilder: (context, index) {
-              final item = deleted[index];
+              // Scrolls with the list, so very large text never leaves the
+              // items without room.
+              if (index == 0) return _retentionLine(context);
+              final item = deleted[index - 1];
               final deletedAt = _config.deletedAtOf(item);
               // Invariant: loadDeleted only ever yields soft-deleted items, so
               // deletedAt is non-null here. Assert (debug-only) so a

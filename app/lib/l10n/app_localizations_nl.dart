@@ -1710,7 +1710,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get commonSyncMeteredBlocked =>
-      'Je gebruikt mobiele data en “Alleen synchroniseren via wifi” staat aan. Zet die instelling uit in Instellingen om nu te synchroniseren.';
+      'Je gebruikt mobiele data en “Alleen synchroniseren via wifi” staat aan voor dit apparaat.';
+
+  @override
+  String get commonSyncSettings => 'Synchronisatie-instellingen';
 
   @override
   String get settingsSyncConnectTitle => 'Verbinden';
@@ -5885,6 +5888,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get danceMoreActions => 'Meer acties';
 
   @override
+  String danceDialectMenuHeading(String danceType) {
+    return 'Dialect voor alle dansen van het type $danceType';
+  }
+
+  @override
+  String get danceManageDialects => 'Dialecten beheren…';
+
+  @override
   String get programsMoreActions => 'Meer acties';
 
   @override
@@ -7223,6 +7234,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get programsMatrixShowAllColumnsSemantic => 'Alle kolommen tonen';
+
+  @override
+  String programsMatrixHiddenColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kolommen alleen in deze weergave verborgen.',
+      one: '$count kolom alleen in deze weergave verborgen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMatrixChangeColumns =>
+      'Kolommen voor alle programma’s wijzigen';
 
   @override
   String get programsMatrixHideAlternatesSemantic =>
@@ -13100,6 +13126,23 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get recentlyDeletedEmptyDancesKept =>
       'Geen onlangs verwijderde dansen. Verwijderde dansen worden hier bewaard totdat je ze permanent verwijdert.';
+
+  @override
+  String recentlyDeletedKeptDays(int days) {
+    return 'Worden $days dagen bewaard';
+  }
+
+  @override
+  String recentlyDeletedKeptDaysAllDevices(int days) {
+    return 'Worden $days dagen bewaard op al je apparaten';
+  }
+
+  @override
+  String get recentlyDeletedKeptUntilRemoved =>
+      'Worden bewaard totdat je ze verwijdert';
+
+  @override
+  String get recentlyDeletedChangeRetention => 'Bewaartermijn wijzigen';
 
   @override
   String get recentlyDeletedEmptyTitle => 'Niets verwijderd';

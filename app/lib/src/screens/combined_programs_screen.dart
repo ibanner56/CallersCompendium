@@ -26,6 +26,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/export_guard.dart';
 import '../widgets/load_error_view.dart';
 import '../widgets/program_export_menu.dart' show PdfLayouter;
+import '../widgets/matrix_hidden_columns_line.dart';
 import '../widgets/program_matrix_table.dart';
 
 /// The combined view of several programs (#2349, Settings ▸ Experimental ▸
@@ -391,6 +392,7 @@ class _CombinedProgramsScreenState extends State<CombinedProgramsScreen> {
             ],
           ),
         ),
+        MatrixHiddenColumnsLine(matrix: matrix, hiddenColumns: _hiddenColumns),
         Expanded(
           child: ProgramMatrixTable(
             key: const ValueKey('combined-matrix-table'),
