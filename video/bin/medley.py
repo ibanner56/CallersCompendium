@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Lay several tunes end to end as one music track for bin/bed.py.
 
-  medley.py OUT.wav LENGTH TUNE [TUNE ...]     each TUNE is FILE:FROM-TO[,FROM-TO ...]@START
+  medley.py OUT.wav LENGTH TUNE [TUNE ...]     each TUNE is FILE:FROM-TO[,FROM-TO ...][~RING]@START
 
 Plays FROM-TO (seconds) of FILE starting at START in the track. More spans play
 straight on with a 30 ms crossfade, to repeat a verse: leave and land just
-before the same note of the melody, or the join will be heard. Tunes are
+before the same note of the melody, or the join will be heard. ~3 makes the
+last span ring three times as long (all but its first 0.25 s is stretched), so
+land that span on a final chord that is left to die away. Tunes are
 matched in loudness, start and stop with short fades, and their tails may ring
 under the next one. LENGTH is the track's length; make it at least 3 s longer
 than the raw video, or bed.py starts the track again. The tour's list is in
@@ -35,15 +37,27 @@ def splice(x, spans):
     return out
 
 
+def ring_out(seg, keep, factor):
+    """Stretch everything after the first `keep` samples, at the same pitch."""
+    cmd = ['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-',
+           '-af', f'rubberband=tempo={1 / factor:.6f}:transients=smooth:window=long', '-f', 'f32le', '-']
+    tail = np.frombuffer(subprocess.run(cmd, input=seg[keep - HALF:].tobytes(), capture_output=True, check=True).stdout,
+                         np.float32).reshape(-1, 2)
+    ramp = np.linspace(0, 1, 2 * HALF, dtype=np.float32)[:, None]
+    cross = seg[keep - HALF:keep + HALF] * (1 - ramp) + tail[:2 * HALF] * ramp
+    return np.concatenate([seg[:keep - HALF], cross, tail[2 * HALF:]])
+
+
 def main():
     dst, length = sys.argv[1], float(sys.argv[2])
     out = np.zeros((int(length * SR), 2), np.float32)
     for spec in sys.argv[3:]:
         n = r'\d+(?:\.\d+)?'
-        m = re.fullmatch(rf'(.+):({n}-{n}(?:,{n}-{n})*)@({n})', spec) or sys.exit(f'not FILE:FROM-TO[,FROM-TO ...]@START: {spec}')
-        path, at = m[1], float(m[3])
+        m = re.fullmatch(rf'(.+):({n}-{n}(?:,{n}-{n})*)(?:~({n}))?@({n})', spec) or sys.exit(f'not FILE:FROM-TO[,FROM-TO ...][~RING]@START: {spec}')
+        path, ring, at = m[1], float(m[3] or 1), float(m[4])
         spans = [tuple(map(float, p.split('-'))) for p in m[2].split(',')]
-        dur = sum(b - a for a, b in spans)
+        held = spans[-1][1] - spans[-1][0] - 0.25      # what ~RING stretches
+        dur = sum(b - a for a, b in spans) + held * (ring - 1)
         raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'],
                              capture_output=True, check=True).stdout
         x = np.frombuffer(raw, np.float32).reshape(-1, 2)
@@ -54,9 +68,13 @@ def main():
             sys.exit(f'{spec}: runs past the end of the recording ({have:.2f}s)')
         if any(a < half for a, _ in spans[1:]):
             sys.exit(f'{spec}: a repeat must start at least {half}s into the recording')
+        if ring != 1 and (held < 0.5 or not 1 < ring <= 4):
+            sys.exit(f'{spec}: ~RING must be over 1 and at most 4, on a last span of at least 0.75s')
         if at + dur > length + 1e-6:
             sys.exit(f'{spec}: runs past the end of the track ({length}s)')
         seg = splice(x, spans)
+        if ring != 1:
+            seg = ring_out(seg, len(seg) - int(held * SR), ring)
         gain = TARGET - lufs(seg)
         seg *= 10 ** (gain / 20)
         t = np.arange(len(seg)) / SR

@@ -45,7 +45,7 @@ node cards/render.js work/cards
 
 # The tour uses four tunes, changing at chapter breaks; the voice treatment is the same
 .venv/bin/python bin/assemble.py tour --length 679.6
-.venv/bin/python -I bin/medley.py work/tour-music.wav 690 music/st-louis-waltz.mp3:0-185.1@0 \
+.venv/bin/python -I bin/medley.py work/tour-music.wav 690 music/st-louis-waltz.mp3:0-183.76,269.7-272.45~3@0 \
     music/amy-waltz.mp3:0-12.274,4.052-52@185.7 music/frog-in-the-well.mp3:4.5-45.807,8.906-45.807,8.906-74.8@246.2 \
     music/adoro-te-devote.m4a:0.15-36.144,2.261-141.6@390.2 music/st-louis-waltz.mp3:172.5-195.762,183.205-272.45@565.5
 .venv/bin/python -I bin/bed.py out/tour_raw.mp4 out/tour.mp4 work/tour-music.wav \
@@ -55,7 +55,8 @@ node cards/render.js work/cards
 
 Tunes change at 3:06 (Write a dance), 4:06 (English and square dances), 6:30
 (Perform mode) and 9:26 (Suggestions), repeating a verse where one is needed to
-fill the stretch. The last tune plays to its real ending, about 2 s before the
+fill the stretch. At 3:04 the waltz jumps to its own closing chord, held longer
+(`~3`), and Amy Waltz starts while it is still fading. The last tune plays to its real ending, about 2 s before the
 video's. If the tour's length changes, move the later starts to match and keep
 the track (690) at least 3 s longer than `tour_raw.mp4`.
 
@@ -100,8 +101,8 @@ dance file…".
   The tour also uses Amy Waltz, Frog in the Well and Adoro Te Devote, with the
   waltz to open and close (music/fetch.sh has the details). The maintainer chose
   these four, turned down Home Sweet Home and Homestyle Mandolin as the wrong
-  vibe, and wants tunes to change at chapter breaks, not in the middle of a
-  topic. Check a licence at the performer's own page: a mirror listed Lucas
+  vibe, wants tunes to change at chapter breaks, not in the middle of a topic,
+  and asked for the first waltz to ring on under the start of Amy Waltz. Check a licence at the performer's own page: a mirror listed Lucas
   Gonze's non-commercial "Hollow Poplar" as CC BY.
 - **Voice:** a faint small room (wet -22 dB, rt60 0.35, no warmth EQ) and a
   strong split-band de-esser, both chosen by the maintainer by ear. The 1.0
