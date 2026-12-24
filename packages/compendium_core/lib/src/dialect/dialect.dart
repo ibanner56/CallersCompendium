@@ -11,6 +11,23 @@ const int kMaxMoveWordingLength = 512;
 /// Maximum number of move wording entries retained in one dialect.
 const int kMaxMoveWordingEntries = 256;
 
+/// What a [Dialect.moveWordings] key starts with when its entry is a move's
+/// gerundive wording (#2996): how the move reads as a modifier's child ("ones
+/// lead up, neighbor spinning"). It sits beside the plain wording, not in a
+/// field of its own, because a v1.0.0 build keeps an entry it does not know but
+/// drops a field it does not know when it next saves the dialect.
+const String gerundWordingPrefix = 'gerund:';
+
+/// The [Dialect.moveWordings] key of [id]'s gerundive wording: a move ID, or
+/// `userFigure:<id>` for a figure of the user's own.
+String gerundWordingKey(String id) => '$gerundWordingPrefix$id';
+
+/// The move, or figure of the user's own, whose gerundive wording [key] holds,
+/// or null when [key] is not such a key.
+String? gerundWordingTarget(String key) => key.startsWith(gerundWordingPrefix)
+    ? key.substring(gerundWordingPrefix.length)
+    : null;
+
 /// Fixed branch keys supported by parameter-dependent display wordings.
 const Map<String, Set<String>> kMoveWordingBranchKeys = {
   'form_a_long_wave': {'inOnly', 'outOnly', 'inAndOut', 'neither'},
@@ -184,6 +201,9 @@ class Dialect {
 
   /// Canonical move id → display-only wording template. Template placeholders
   /// are resolved by [FigureRenderer]; canonical rendering never reads this map.
+  ///
+  /// An entry under [gerundWordingKey] is instead that move's wording as a
+  /// modifier's child (#2996), one for the move whatever its branches.
   final Map<String, String> moveWordings;
 
   /// Canonical move ID → fixed parameter branch ID → display-only wording

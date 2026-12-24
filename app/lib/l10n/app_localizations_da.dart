@@ -13593,6 +13593,29 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get gerundWordingHelp =>
+      '“Efter en anden figur” er sådan en figur læses, når den fortæller, hvordan en anden danses, for eksempel “ones lead up, neighbor turning single”.';
+
+  @override
+  String gerundWordingLine(String line) {
+    return 'Efter en anden figur: $line';
+  }
+
+  @override
+  String get gerundWordingOpen => 'Formulér den selv';
+
+  @override
+  String get gerundWordingLabel => 'Efter en anden figur';
+
+  @override
+  String get gerundWordingRemove => 'Brug appens formulering';
+
+  @override
+  String gerundWordingOf(String move) {
+    return '$move, efter en anden figur';
+  }
+
+  @override
   String get dialectEditorMoveWordingsReset =>
       'Nulstil skabeloner til bevægelsesformulering';
 

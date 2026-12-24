@@ -755,6 +755,19 @@ class _GlossaryCustomFigureDetailState
             ),
             key: const ValueKey('glossary-custom-wording'),
           ),
+          if (figure.gerundTemplate case final gerund?) ...[
+            heading(l10n.gerundWordingLabel),
+            Text(
+              wordingForEditing(
+                mapUserFigureTemplateText(
+                  gerund,
+                  (text) => _renderer.renderFreeText(text, dialect),
+                ),
+                _renderer.userFigureWordingVocabulary(figure, dialect),
+              ),
+              key: const ValueKey('glossary-custom-gerund'),
+            ),
+          ],
           if (example != null) ...[
             heading(l10n.glossaryCustomExample),
             Text(example, key: const ValueKey('glossary-custom-example')),

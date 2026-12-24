@@ -13537,6 +13537,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get gerundWordingHelp =>
+      '\"After another figure\" is how a figure reads when it says how another one is danced, such as \"ones lead up, neighbor turning single\".';
+
+  @override
+  String gerundWordingLine(String line) {
+    return 'After another figure: $line';
+  }
+
+  @override
+  String get gerundWordingOpen => 'Word it yourself';
+
+  @override
+  String get gerundWordingLabel => 'After another figure';
+
+  @override
+  String get gerundWordingRemove => 'Use the app\'s wording';
+
+  @override
+  String gerundWordingOf(String move) {
+    return '$move, after another figure';
+  }
+
+  @override
   String get dialectEditorMoveWordingsReset => 'Reset move wording templates';
 
   @override

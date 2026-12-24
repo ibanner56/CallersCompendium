@@ -112,6 +112,9 @@ void main() {
     // The payload key of a term's source citation (#1023): part of a
     // glossary entry, classified with `user_glossary_entries.payload_json`.
     'glossaryTermSourceKey',
+    // The payload key of a custom figure's wording for saying how another
+    // figure is danced (#2996): classified with the same payload.
+    '_gerundTemplateKey',
     // A built-in filter section's id (`CollectionFacetIds.musicalKey`): a
     // value stored *inside* the hidden-facets setting, not a settings key.
     'musicalKey',

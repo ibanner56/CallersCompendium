@@ -13045,6 +13045,29 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get gerundWordingHelp =>
+      '「別のフィギュアの後」は、別のフィギュアの踊り方を説明するときのフィギュアの読み方です。例：「ones lead up, neighbor turning single」';
+
+  @override
+  String gerundWordingLine(String line) {
+    return '別のフィギュアの後：$line';
+  }
+
+  @override
+  String get gerundWordingOpen => '自分で文言を付ける';
+
+  @override
+  String get gerundWordingLabel => '別のフィギュアの後';
+
+  @override
+  String get gerundWordingRemove => 'アプリの文言を使う';
+
+  @override
+  String gerundWordingOf(String move) {
+    return '$move（別のフィギュアの後）';
+  }
+
+  @override
   String get dialectEditorMoveWordingsReset => 'ムーブの文言テンプレートをリセット';
 
   @override

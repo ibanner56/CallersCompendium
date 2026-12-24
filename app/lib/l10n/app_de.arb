@@ -12846,6 +12846,30 @@
   "@dialectEditorMoveWordingPreview": {
     "x-sourceSha256": "eb74dfe9699ddb9f3228db695dcb5912dfd5d282c1dee2a3fe95b33ae2eaa42b"
   },
+  "gerundWordingHelp": "„Nach einer anderen Figur“ zeigt, wie eine Figur lautet, wenn sie sagt, wie eine andere getanzt wird, zum Beispiel „ones lead up, neighbor turning single“.",
+  "@gerundWordingHelp": {
+    "x-sourceSha256": "ed02ffba5bcf403bbe5b3b3d4a5aee7a42ba3c6bf89824a0ade639aac0c5507f"
+  },
+  "gerundWordingLine": "Nach einer anderen Figur: {line}",
+  "@gerundWordingLine": {
+    "x-sourceSha256": "653ec03c5c4a1ba89e8a597595e3ea0cbe3d088a6b922dc5beff2d9527d59f1d"
+  },
+  "gerundWordingOpen": "Selbst formulieren",
+  "@gerundWordingOpen": {
+    "x-sourceSha256": "8ed4415b47d8fd5365595a2e42846815a31acd50c288c3abe2098b833f400cd4"
+  },
+  "gerundWordingLabel": "Nach einer anderen Figur",
+  "@gerundWordingLabel": {
+    "x-sourceSha256": "50fad53cc799ded3b76e53626e0ae3fcb57922bd21d11e7ca47844db9e9fb29e"
+  },
+  "gerundWordingRemove": "Wortlaut der App verwenden",
+  "@gerundWordingRemove": {
+    "x-sourceSha256": "24a842a72fdcfbb850d3fc7d60efb79bb7f54fd3b9c4096acda72c7b65a6845b"
+  },
+  "gerundWordingOf": "{move}, nach einer anderen Figur",
+  "@gerundWordingOf": {
+    "x-sourceSha256": "73eeb1f4a5a58b3708a321e085ac12bf7ae08209ac4e538550674357d4ee2fff"
+  },
   "dialectEditorMoveWordingsReset": "Wortlautvorlagen zurücksetzen",
   "@dialectEditorMoveWordingsReset": {
     "x-sourceSha256": "c1384a65483f73ab0f7a946327262497817cd12c9e9e84faf569ff9539d36737"

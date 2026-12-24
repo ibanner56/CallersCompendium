@@ -13672,6 +13672,29 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get gerundWordingHelp =>
+      '“Na een andere figuur” laat zien hoe een figuur luidt als die zegt hoe een andere wordt gedanst, zoals “ones lead up, neighbor turning single”.';
+
+  @override
+  String gerundWordingLine(String line) {
+    return 'Na een andere figuur: $line';
+  }
+
+  @override
+  String get gerundWordingOpen => 'Zelf formuleren';
+
+  @override
+  String get gerundWordingLabel => 'Na een andere figuur';
+
+  @override
+  String get gerundWordingRemove => 'Formulering van de app gebruiken';
+
+  @override
+  String gerundWordingOf(String move) {
+    return '$move, na een andere figuur';
+  }
+
+  @override
   String get dialectEditorMoveWordingsReset =>
       'Sjablonen voor bewegingsformuleringen resetten';
 

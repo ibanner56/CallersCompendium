@@ -452,7 +452,7 @@ final Map<String, DataClassification> fieldClassifications = {
     note:
         'The kind\'s payload: a compound\'s figures and parameters; a '
         'figure of your own\'s parameters, choice and flag labels, defaults '
-        'and wording template; or a term\'s dance form and source citation '
+        'and wording templates (#2996); or a term\'s dance form and source citation '
         '(#1023). Each kind also keeps keys a newer build wrote. The source '
         'citation, which a Caller\'s Companion import brings in (its '
         '`Source`, such as "Give and Take - Larry Jennings"), credits a '

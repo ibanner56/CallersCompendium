@@ -124,6 +124,24 @@ template says what the default line says.
   left out on saving too, as it was before. Imported
   templates are sanitized, capped at 512 UTF-16 code units
   each as stored, conditions included, and limited to 256 entries per dialect.
+- A `moveWordings` key may be prefixed `gerund:` (`gerundWordingKey`):
+  `gerund:<moveId>`, or `gerund:userFigure:<id>`. It holds the caller's
+  **wording for the figure as a `modifier`'s child** ("ones lead up, *neighbor
+  turning single*"; the maintainer's rulings of 23 December 2026, #2996), with
+  the same slots and conditions as the plain wording. It replaces the child's
+  whole text, so nothing is added before or after it
+  (no dancers on a circle, "single file" or mirror split either), and it goes before the
+  plain wording and the app's own form. One wording covers every branch of a
+  move with branch wordings. It reaches a child that is a single figure, the
+  first figure of a `meanwhile` child, and every figure of a `sequence` child;
+  a top-level line, a top-level `meanwhile` and the canonical render never read
+  it. A per-dance wording override still wins. One that is malformed, renders
+  blank, or can't word the figure at hand (the cases where a plain wording is
+  set aside, such as a mirror figure whose wording lacks `{move}`) is not used,
+  and the figure reads as if there were none. Older builds keep the key, as
+  they keep every key, and never render it; their dialect editor lists it as a
+  move wording row labelled with the raw key, where it can be edited or
+  removed.
 - `moveWordingBranches` stores fixed branch-specific templates for
   `form_a_long_wave` (`inOnly`, `outOnly`, `inAndOut`, `neither`) and
   `promenade` (`ordinary`, `singleFile`). The editor reveals these branches only
@@ -552,7 +570,16 @@ free text (notes/custom) ──term regex (case-preserving)──▶ display tex
   or that uses a slot the figure lacks, is not used; nor is a name holding
   `%S`, which has no side to fill. The canonical render never reads them, so
   stored lines and the index stay the figure's own. Deleting the figure drops
-  both entries from every dialect (plan C9).
+  its entries from every dialect (plan C9).
+- A figure of your own may also hold `gerundTemplate` in its definition
+  (#2996): its wording as a `modifier`'s child, over the same slots as
+  `template`. A dialect's `gerund:userFigure:<id>` goes before it, and a dialect
+  that words the figure (`userFigure:<id>` in `moveWordings`) sets it aside: it
+  was written to go with the wording the dialect replaced (the agent's call). A
+  copy of the figure's own `template` there replaces nothing, so it doesn't.
+  One that doesn't read, or uses a slot the figure lacks, is not used and never
+  makes the figure unreadable; the editor refuses to save one. It is not part
+  of the canonical render, so stored lines and the index never change with it.
 - Search always runs against canonical text/structures → dialect never affects
   results (dialect-agnostic search for free).
 - Print and text exports render each dance in the active dialect of its form

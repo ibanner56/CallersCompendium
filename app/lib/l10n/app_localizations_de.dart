@@ -13715,6 +13715,29 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get gerundWordingHelp =>
+      '„Nach einer anderen Figur“ zeigt, wie eine Figur lautet, wenn sie sagt, wie eine andere getanzt wird, zum Beispiel „ones lead up, neighbor turning single“.';
+
+  @override
+  String gerundWordingLine(String line) {
+    return 'Nach einer anderen Figur: $line';
+  }
+
+  @override
+  String get gerundWordingOpen => 'Selbst formulieren';
+
+  @override
+  String get gerundWordingLabel => 'Nach einer anderen Figur';
+
+  @override
+  String get gerundWordingRemove => 'Wortlaut der App verwenden';
+
+  @override
+  String gerundWordingOf(String move) {
+    return '$move, nach einer anderen Figur';
+  }
+
+  @override
   String get dialectEditorMoveWordingsReset => 'Wortlautvorlagen zurücksetzen';
 
   @override

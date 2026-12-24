@@ -186,6 +186,14 @@ dances in the combination itself.
 you can check it as you type. Set **Default beats** too, from 0 to 64; a dance
 can change them each time it uses the figure.
 
+**After another figure** shows how the figure reads when it says how another one
+is danced, in a [modifier](./authoring.md#modifier-figures). It normally reads there as it
+does anywhere else. To give it other words, such as "zooming" in "partner swing,
+neighbor zooming", choose **Word it yourself**. It uses the same parameters and
+conditions as **Wording**. Leave it empty, or choose **Use the app's wording**,
+to do without. A device on an older version of the app keeps this wording but
+doesn't show it.
+
 ### Add parameters
 
 Choose **Add parameter**, give it a **Parameter name**, and choose its

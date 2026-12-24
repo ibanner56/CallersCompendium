@@ -323,6 +323,33 @@ A single long-wave or promenade template saved by an older version of the
 app applies only to the ordinary version: **In only** for a long wave,
 **Ordinary** for a promenade.
 
+### Word a figure that describes another one
+
+In a [modifier](./authoring.md#modifier-figures), a figure can say how another one is
+danced: "ones lead up, neighbor turning single". The app words the second figure
+to fit. To choose those words yourself, open the move under **Move wording
+templates**. The line **After another figure** shows how the move reads there
+now. Choose **Word it yourself** and type your wording, such as "spinning".
+
+- It uses the same slots and conditions as the move's other template, and
+  replaces everything the move would say there, so write any words you want
+  before or after it too.
+- Leave it empty, or choose **Use the app's wording**, to go back to the app's
+  words.
+- The app's own words still show where yours would leave out what the figure is:
+  a mirror figure if your wording has no `{move}` (an English mirror arm turn
+  always shows the app's words), a cast of 0 places, a zig zag
+  with only one slide (a veer), and a roll away without a half sashay if your wording has no
+  `{stayPut}`.
+- A move with more than one version, such as **Promenade**, has one wording here
+  for all of them.
+- It doesn't change how the move reads on a line of its own.
+- Removing the move's template removes this wording too.
+- A device on an older version of the app keeps this wording but never uses it in
+  a dance. Its dialect editor lists it as a template of its own, under a name
+  such as `gerund:do_si_do`; leave that one alone there, since changing or
+  removing it changes your wording on your other devices too.
+
 ### Your own figures
 
 While [Custom Figures](./custom-figures.md) is on, both sections also offer
@@ -345,6 +372,11 @@ a template uses a slot the figure doesn't have, such as after you removed a
 parameter, the editor says so and the figure reads with its own wording until
 you fix the template. Deleting a figure removes its name and wording from every
 dialect.
+
+A figure of yours can also be worded for
+[describing another one](#word-a-figure-that-describes-another-one). If the
+figure has such a wording of its own, a dialect that gives the figure a new
+template no longer uses it there; give the dialect one too.
 
 ### Dancer wording
 

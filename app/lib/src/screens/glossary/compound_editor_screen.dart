@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../data/active_dialect_scope.dart';
 import '../../data/dialect_library_scope.dart';
 import '../../data/figure_summary.dart';
+import '../../data/gerund_preview.dart';
 import '../../data/repositories_scope.dart';
 import '../../data/show_custom_figures_scope.dart';
 import '../../data/show_glossary_scope.dart';
@@ -22,6 +23,7 @@ import '../../widgets/app_dropdown_field.dart';
 import '../../glossary/figure_titles.dart';
 import '../../widgets/confirm_discard_changes.dart';
 import '../../widgets/figure_list_editor.dart';
+import '../../widgets/gerund_wording_field.dart';
 import '../../widgets/synced_text_limit.dart';
 import '../../widgets/user_figure_argument_editor.dart';
 import '../../widgets/wording_condition_notes.dart';
@@ -257,17 +259,18 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
     final from = _dialect(context);
     // The wording is read while the form still is the one it was written
     // for: its conditions are checked against that form's groups of dancers.
-    final storedWording = _template.text.trim().isEmpty
-        ? null
-        : _templateCheck(from).stored;
+    final storedWordings = [
+      for (final input in [_template, _gerund])
+        input.text.trim().isEmpty ? null : _wordingCheck(input, from).stored,
+    ];
     _form = form;
     final to = ActiveDialectScope.of(context).forForm(_danceForm);
-    if (from != to) _reshowFields(from, to, storedWording);
+    if (from != to) _reshowFields(from, to, storedWordings);
     _shownDialect = to;
     _changed();
   }
 
-  void _reshowFields(Dialect from, Dialect to, String? storedWording) {
+  void _reshowFields(Dialect from, Dialect to, List<String?> storedWordings) {
     String entryText(String text) => text.isEmpty
         ? text
         : _renderer.renderFreeText(canonicalizeGlossaryText(text, from), to);
@@ -305,23 +308,30 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
 
     reshowNotes(_drafts);
     final vocabulary = _templateVocabulary(to);
-    // The wording's literal words move too; its conditions and slots are kept.
-    final movedWording = storedWording == null
-        ? null
-        : mapUserFigureTemplateText(storedWording, entryText);
-    _template.text = movedWording == null
-        ? entryText(_template.text)
-        : wordingForEditing(movedWording, vocabulary);
-    _shownTemplate = movedWording == null
-        ? null
-        : (stored: movedWording, shown: _template.text);
-    _readTemplate = _shownTemplate;
-    _templateWords = _wordsOf(vocabulary);
+    // Each wording's literal words move too; its conditions and slots are kept.
+    for (final (i, input) in [_template, _gerund].indexed) {
+      final stored = storedWordings[i];
+      final moved = stored == null
+          ? null
+          : mapUserFigureTemplateText(stored, entryText);
+      input.text = moved == null
+          ? entryText(input.text)
+          : wordingForEditing(moved, vocabulary);
+      input.shown = moved == null ? null : (stored: moved, shown: input.text);
+      input.read = input.shown;
+      input.words = _wordsOf(vocabulary);
+    }
   }
 
-  /// A new figure's wording template, shown in the active dialect, and its
-  /// default beats.
-  final _template = TextEditingController();
+  /// A new figure's wording template, shown in the active dialect, its
+  /// wording for saying how another figure is danced (#2996), and its default
+  /// beats.
+  final _template = _WordingInput();
+  final _gerund = _WordingInput();
+
+  /// Whether the gerundive wording's field is open; it is stored only when
+  /// something is typed there.
+  bool _gerundOpen = false;
   final _beats = TextEditingController(text: '8');
 
   bool _dirty = false;
@@ -371,6 +381,11 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
     if (payload['template'] case final String template) {
       _template.text = mapUserFigureTemplateText(template, shown);
     }
+    if (payload['gerundTemplate'] case final String gerund
+        when gerund.trim().isNotEmpty) {
+      _gerund.text = mapUserFigureTemplateText(gerund, shown);
+      _gerundOpen = true;
+    }
     if (payload['defaultBeats'] case final int beats) _beats.text = '$beats';
     final seen = <String>{};
     for (final raw
@@ -401,19 +416,16 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
         _params.add(row);
       }
     }
-    // Its conditions are shown in words once its parameters are known.
-    final stored = _template.text;
-    _template.text = wordingForEditing(stored, _templateVocabulary(dialect));
-    _shownTemplate = (stored: stored, shown: _template.text);
-    _readTemplate = _shownTemplate;
-    _templateWords = _wordsOf(_templateVocabulary(dialect));
+    // Conditions are shown in words once the parameters are known.
+    final vocabulary = _templateVocabulary(dialect);
+    for (final input in [_template, _gerund]) {
+      final stored = input.text;
+      input.text = wordingForEditing(stored, vocabulary);
+      input.shown = (stored: stored, shown: input.text);
+      input.read = input.shown;
+      input.words = _wordsOf(vocabulary);
+    }
   }
-
-  /// The wording as loaded, its words in the dialect and its conditions as
-  /// stored, with the text shown for it: left as shown, it is kept as stored
-  /// and not read again ([_templateCheck]), so a wording saved before
-  /// conditions whose brackets start with "if" still saves.
-  ({String stored, String shown})? _shownTemplate;
 
   /// What the wording's conditions may test, from the parameters as now
   /// edited, with their values' words in [dialect].
@@ -441,13 +453,13 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
     );
   }
 
-  /// The wording as typed, read against the parameters as now edited: its
-  /// stored form, or why it can't be saved. One still as loaded is its
-  /// stored form ([_shownTemplate]).
-  WordingCheck _templateCheck(Dialect dialect) {
-    final text = _template.text.replaceAll(_lineBreaks, ' ').trim();
+  /// The wording typed in [input], read against the parameters as now edited:
+  /// its stored form, or why it can't be saved. One still as loaded is its
+  /// stored form ([_WordingInput.shown]).
+  WordingCheck _wordingCheck(_WordingInput input, Dialect dialect) {
+    final text = input.text.replaceAll(_lineBreaks, ' ').trim();
     final vocabulary = _templateVocabulary(dialect);
-    final shown = _shownTemplate;
+    final shown = input.shown;
     final nodes = shown == null ? null : parseStoredWording(shown.stored);
     // Kept while its conditions still fit the parameters; once one tests a
     // parameter since removed, it is read again, to say which.
@@ -541,7 +553,8 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
       _description,
       _keywords,
       _notes,
-      _template,
+      _template.controller,
+      _gerund.controller,
       _beats,
     ]) {
       c.dispose();
@@ -555,9 +568,10 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
 
   /// Anything but the wording edited: a parameter or a choice may have been
   /// renamed, so the wording, while as last read, is shown again in the new
-  /// words from what it means ([_readTemplate]).
+  /// words from what it means ([_WordingInput.read]).
   void _changed() {
-    _reshowTemplate();
+    _reshowWording(_template);
+    _reshowWording(_gerund);
     _edited();
   }
 
@@ -566,52 +580,44 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
     _errors = const [];
   });
 
-  /// The wording edited: what it now reads as is remembered, so a later
-  /// rename shows it again keeping that meaning. It isn't rewritten while
+  /// The wording in [input] edited: what it now reads as is remembered, so a
+  /// later rename shows it again keeping that meaning. It isn't rewritten while
   /// being typed.
-  void _templateEdited() {
+  void _wordingEdited(_WordingInput input) {
     final dialect = _dialect(context);
-    final stored = _templateCheck(dialect).stored;
+    final stored = _wordingCheck(input, dialect).stored;
     if (stored != null) {
-      _readTemplate = (stored: stored, shown: _template.text);
-      _templateWords = _wordsOf(_templateVocabulary(dialect));
+      input.read = (stored: stored, shown: input.text);
+      input.words = _wordsOf(_templateVocabulary(dialect));
     }
     _edited();
   }
-
-  /// The wording as last read, its words in the dialect and its conditions as
-  /// stored, with the text it was read from.
-  ({String stored, String shown})? _readTemplate;
-
-  /// The words the wording was last read or shown in: what names it may
-  /// test and each value's words. Only a change to them shows it again.
-  String? _templateWords;
 
   static String _wordsOf(WordingVocabulary vocabulary) => [
     for (final name in vocabulary.names)
       '${name.name}:${[for (final v in name.values) '${v.value}=${v.word}'].join(',')}',
   ].join(';');
 
-  void _reshowTemplate() {
-    final read = _readTemplate;
-    if (read == null || read.shown != _template.text) return;
+  void _reshowWording(_WordingInput input) {
+    final read = input.read;
+    if (read == null || read.shown != input.text) return;
     final nodes = parseStoredWording(read.stored);
     if (nodes == null || !wordingHasConditions(nodes)) return;
     final dialect = _dialect(context);
     final vocabulary = _templateVocabulary(dialect);
     final words = _wordsOf(vocabulary);
-    if (words == _templateWords) return;
-    _templateWords = words;
+    if (words == input.words) return;
+    input.words = words;
     // A condition testing what was just removed keeps its words, which the
     // check then reports.
     if (!wordingConditionsFit(nodes, vocabulary.subjects)) return;
     final shown = wordingForEditing(read.stored, vocabulary);
-    if (shown == _template.text) return;
-    if (_shownTemplate?.shown == _template.text) {
-      _shownTemplate = (stored: _shownTemplate!.stored, shown: shown);
+    if (shown == input.text) return;
+    if (input.shown?.shown == input.text) {
+      input.shown = (stored: input.shown!.stored, shown: shown);
     }
-    _readTemplate = (stored: read.stored, shown: shown);
-    _template.text = shown;
+    input.read = (stored: read.stored, shown: shown);
+    input.text = shown;
   }
 
   // ---------------------------------------------------------------- model --
@@ -720,9 +726,9 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
 
   /// The new figure as it stands, its words passed through [store] (the save
   /// canonicalizes them; the preview passes the same). With [dialect], its
-  /// wording is stored as [_templateCheck] reads it there, conditions by
+  /// wording is stored as [_wordingCheck] reads it there, conditions by
   /// meaning; one that can't be read is kept as typed, which the save
-  /// refuses with [_templateCheck]'s reason.
+  /// refuses with [_wordingCheck]'s reason.
   UserFigureDefinition _figureNow(
     String Function(String) store, {
     Dialect? dialect,
@@ -741,10 +747,19 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
       form: _form,
       // One line: a break reads as a space, not as nothing.
       template: mapUserFigureTemplateText(
-        (dialect == null ? null : _templateCheck(dialect).stored) ??
+        (dialect == null ? null : _wordingCheck(_template, dialect).stored) ??
             _template.text.replaceAll(_lineBreaks, ' ').trim(),
         store,
       ),
+      gerundTemplate: _gerund.text.trim().isEmpty
+          ? null
+          : mapUserFigureTemplateText(
+              (dialect == null
+                      ? null
+                      : _wordingCheck(_gerund, dialect).stored) ??
+                  _gerund.text.replaceAll(_lineBreaks, ' ').trim(),
+              store,
+            ),
       defaultBeats: int.tryParse(_beats.text.trim()) ?? -1,
       params: [for (final p in _params) _figureParam(p, store)],
       copiedFrom: copiedFrom is String ? copiedFrom : null,
@@ -814,11 +829,11 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
     );
   }
 
-  /// How the new figure reads with its defaults, or null while it can't be
-  /// rendered.
-  String? _preview(Dialect dialect) {
+  /// How the new figure reads with its defaults, alone and as it says how
+  /// another figure is danced (#2996), or null while it can't be rendered.
+  ({String line, String gerundLine})? _preview(Dialect dialect) {
     String stored(String text) => canonicalizeGlossaryText(text, dialect);
-    if (_templateCheck(dialect).hasErrors) return null;
+    if (_wordingCheck(_template, dialect).hasErrors) return null;
     final figure = _figureNow(stored, dialect: dialect);
     if (validateUserFigure(
       figure,
@@ -833,7 +848,13 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
         name: stored(_name.text.trim()),
         definition: '',
         description: '',
-        payload: figure.toJson(),
+        payload: {
+          ...figure.toJson(),
+          // One that can't be read shows the app's reading.
+          if (_gerund.text.trim().isEmpty ||
+              _wordingCheck(_gerund, dialect).hasErrors)
+            'gerundTemplate': null,
+        },
         createdAt: DateTime.utc(2000),
       ),
     ]);
@@ -847,7 +868,10 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
       text: '',
     );
     if (renderer.renderUserFigureCanonical(use) == null) return null;
-    return renderer.render(use, dialect);
+    return (
+      line: renderer.render(use, dialect),
+      gerundLine: gerundPreview(renderer, use, dialect),
+    );
   }
 
   /// Why [candidate] cannot fill [draft]'s [slot], or null when it can.
@@ -969,7 +993,7 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
       payload = glossaryTermPayload(_form, previous: widget.initial?.payload);
       unused = const [];
     } else if (_kind == UserGlossaryEntryKind.customFigure) {
-      final templateError = _templateCheck(dialect).error;
+      final templateError = _wordingCheck(_template, dialect).error;
       if (templateError != null) {
         errors.add(wordingIssueMessage(l10n, templateError));
       }
@@ -977,6 +1001,23 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
         (text) => canonicalizeGlossaryText(text, dialect),
         dialect: dialect,
       );
+      // Checked here, not by [validateUserFigure]: a stored figure stays
+      // readable whatever its gerundive wording holds.
+      if (_gerund.text.trim().isNotEmpty) {
+        final gerundError = _wordingCheck(_gerund, dialect).error;
+        // Its stored words can be longer than those typed, and a stored
+        // wording over the limit would be cut.
+        final tooLong =
+            (figure.gerundTemplate?.length ?? 0) > kMaxMoveWordingLength;
+        final message = gerundError != null
+            ? wordingIssueMessage(l10n, gerundError)
+            : tooLong
+            ? l10n.compoundEditorTooLong
+            : _unknownGerundSlots(l10n, figure.slots);
+        if (message != null) {
+          errors.add('${l10n.gerundWordingLabel}: $message');
+        }
+      }
       final issues = validateUserFigure(figure);
       for (final issue in issues) {
         if (issue.severity != ValidationSeverity.error) continue;
@@ -1727,6 +1768,19 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
     );
   }
 
+  /// What to say when the gerundive wording uses a slot not among [slots], or
+  /// null.
+  String? _unknownGerundSlots(AppLocalizations l10n, Set<String> slots) {
+    final unknown = userFigureTemplateSlots(
+      _gerund.text,
+    ).difference(slots).toList()..sort();
+    return unknown.isEmpty
+        ? null
+        : l10n.userFigureEditorUnknownSlot(
+            [for (final slot in unknown) '{$slot}'].join(', '),
+          );
+  }
+
   /// A new figure's wording, default beats and how it reads.
   List<Widget> _wordingSection(
     BuildContext context,
@@ -1750,7 +1804,7 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
     final preview = _preview(dialect);
     final theme = Theme.of(context);
     final vocabulary = _templateVocabulary(dialect, except: bad);
-    final check = _templateCheck(dialect);
+    final check = _wordingCheck(_template, dialect);
     return [
       heading(
         l10n.userFigureEditorWording,
@@ -1765,7 +1819,7 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
         ),
         child: TextField(
           key: const ValueKey('user-figure-wording'),
-          controller: _template,
+          controller: _template.controller,
           inputFormatters: [
             FilteringTextInputFormatter.deny(
               _lineBreaks,
@@ -1775,7 +1829,7 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
           ],
           minLines: 1,
           maxLines: 3,
-          onChanged: (_) => _templateEdited(),
+          onChanged: (_) => _wordingEdited(_template),
           decoration: InputDecoration(
             labelText: l10n.userFigureEditorWording,
             helperText: l10n.userFigureEditorWordingSlots(
@@ -1828,9 +1882,41 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
         child: Text(
           preview == null
               ? l10n.userFigureEditorPreviewUnavailable
-              : l10n.userFigureEditorPreview(preview),
+              : l10n.userFigureEditorPreview(preview.line),
           key: const ValueKey('user-figure-preview'),
           style: theme.textTheme.bodyMedium,
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          0,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.gerundWordingHelp, style: theme.textTheme.bodySmall),
+            GerundWordingField(
+              id: 'figure',
+              line: preview?.gerundLine,
+              controller: _gerundOpen ? _gerund.controller : null,
+              vocabulary: vocabulary,
+              check: _wordingCheck(_gerund, dialect),
+              unknownSlots: _unknownGerundSlots(l10n, slots),
+              onOpen: () => setState(() => _gerundOpen = true),
+              onChanged: () => _wordingEdited(_gerund),
+              onRemove: () {
+                final hadText = _gerund.text.trim().isNotEmpty;
+                setState(() {
+                  _gerund.clear();
+                  _gerundOpen = false;
+                });
+                if (hadText) _edited();
+              },
+            ),
+          ],
         ),
       ),
     ];
@@ -2005,5 +2091,33 @@ class _SlotLabel extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// A wording template being edited, shown in the active dialect.
+class _WordingInput {
+  final controller = TextEditingController();
+
+  String get text => controller.text;
+  set text(String value) => controller.text = value;
+
+  /// The wording as loaded, its words in the dialect and its conditions as
+  /// stored, with the text shown for it: left as shown, it is kept as stored
+  /// and not read again, so a wording saved before conditions whose brackets
+  /// start with "if" still saves.
+  ({String stored, String shown})? shown;
+
+  /// The wording as last read, its words in the dialect and its conditions as
+  /// stored, with the text it was read from.
+  ({String stored, String shown})? read;
+
+  /// The words it was last read or shown in: what names it may test and each
+  /// value's words. Only a change to them shows it again.
+  String? words;
+
+  void clear() {
+    controller.clear();
+    shown = read = null;
+    words = null;
   }
 }

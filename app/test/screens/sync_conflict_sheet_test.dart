@@ -915,6 +915,28 @@ void main() {
       expect(find.textContaining('userFigure:'), findsNothing);
     });
 
+    testWidgets('a dialect\'s wording for a move after another figure is named '
+        'by its move (#2996)', (tester) async {
+      Map<String, Object?> mine(String wording) => {
+        'name': 'Mine',
+        'moveWordings': {gerundWordingKey('swing'): wording},
+      };
+      final repos = await _pump(tester, size: const Size(900, 1400));
+      await tester.runAsync(
+        () => _queueTie(repos, [
+          ('custom_dialects', [mine('twirling')], [mine('whirling')]),
+        ]),
+      );
+      await _open(tester);
+      for (final wording in ['twirling', 'whirling']) {
+        expect(
+          find.textContaining('swing, after another figure → $wording'),
+          findsOneWidget,
+        );
+      }
+      expect(find.textContaining('gerund:'), findsNothing);
+    });
+
     testWidgets('each version says when it was changed, when that tells '
         'them apart', (tester) async {
       final repos = await _pump(tester);

@@ -66,6 +66,17 @@ void main() {
       ((encoded(archive([zoom()]))['userFigures']! as List).single as Map)
           .cast<String, Object?>();
 
+  test('a figure\'s wording for saying how another is danced goes with it, '
+      'and moves no version (#2996)', () {
+    final worded = zoom().copyWith(
+      payload: {...payload(), 'gerundTemplate': '{who} zooming'},
+    );
+    final json = encoded(archive([worded]));
+    expect(json['schemaVersion'], encoded(archive([zoom()]))['schemaVersion']);
+    final read = decodeArchive(jsonEncode(json));
+    expect(read.archive.userFigures.single.payload, worded.payload);
+  });
+
   test('share mode writes each figure without its notes or kind, stamped '
       'archiveSchemaVersionUserFigures', () {
     final json = encoded(archive([zoom(notes: 'mine only')]));

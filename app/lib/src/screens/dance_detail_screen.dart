@@ -1208,20 +1208,36 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
     final renderer = FigureRenderer(shippedTaxonomies.anyForm);
     final chosen = renderer.withoutStartingMoveWordings(chosenDialect);
     final shown = renderer.withoutStartingMoveWordings(shownDialect);
-    bool differs(String key) =>
+    // A gerundive wording (#2996) shows only where a figure reads as one.
+    bool differs(String key, {required bool asGerund}) =>
+        (asGerund &&
+            chosen.moveWordings[gerundWordingKey(key)] !=
+                shown.moveWordings[gerundWordingKey(key)]) ||
         chosen.moves[key] != shown.moves[key] ||
         chosen.moveWordings[key] != shown.moveWordings[key] ||
         !mapEquals(
           chosen.moveWordingBranches[key],
           shown.moveWordingBranches[key],
         );
-    bool reworded(Figure figure) {
-      if (figure.isContainer) return figure.subFigures.any(reworded);
+    bool reworded(Figure figure, {bool asGerund = false}) {
+      if (figure.isContainer) {
+        // Below a modifier: all but its core, a meanwhile's first figure, and
+        // every figure of a sequence.
+        return figure.subFigures.indexed.any(
+          (child) => reworded(
+            child.$2,
+            asGerund: figure.isModifier
+                ? child.$1 > 0
+                : asGerund && (figure.isSequence || child.$1 == 0),
+          ),
+        );
+      }
       if (!shippedCounterparts.isBorrowed(figure.move, dance.form)) {
         return false;
       }
       final id = shippedTaxonomies.anyForm.resolve(figure.move)?.id;
-      return differs(figure.move) || (id != null && differs(id));
+      return differs(figure.move, asGerund: asGerund) ||
+          (id != null && differs(id, asGerund: asGerund));
     }
 
     return switch (dance.figuresSource) {
