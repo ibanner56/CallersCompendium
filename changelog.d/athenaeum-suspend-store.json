@@ -1,6 +1,11 @@
 {
   "id": "athenaeum-suspend-store",
-  "user_visible": false,
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "The operator of a sync server can now suspend a sync phrase, for example when a store may hold illegal content. If yours is suspended, your devices stop syncing and the app says that the sync server didn't accept the phrase; your library on each device is not affected. The privacy policy now says what is kept in that case, and for how long."
+    ]
+  },
   "server": {
     "added": [
       "`--suspension start|lift|status|list|delete-store` lets the operator suspend one sync ID, read from stdin, beside the running server; `list` shows each suspension's number and date without naming the ID, and `--suspension-number` acts on one without it. Every request for a suspended ID is refused with `403`, which released apps already handle, and its store is kept past the 30 days without use until the suspension is lifted or the operator deletes the store. The ID stays refused after that until it is lifted. The new `suspended_stores` table is created on startup; an older image ignores it, so run `list` before rolling back, and do not roll back while it shows a suspension."
