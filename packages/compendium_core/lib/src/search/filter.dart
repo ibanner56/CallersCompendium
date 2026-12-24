@@ -216,6 +216,24 @@ class EcdSetFilter extends DanceFilter {
   final bool improperUnstated;
 
   final List<EcdBecket> beckets;
+
+  bool get isEmpty =>
+      sizes.isEmpty &&
+      units.isEmpty &&
+      minorSets.isEmpty &&
+      improperCouples.isEmpty &&
+      !improperUnstated &&
+      beckets.isEmpty;
+
+  /// Whether an English dance whose formation states [fields] matches.
+  bool matches(EcdFormationFields fields) =>
+      (sizes.isEmpty || sizes.contains(fields.setSize)) &&
+      (units.isEmpty || units.contains(fields.unit)) &&
+      (minorSets.isEmpty || minorSets.contains(fields.minorSet)) &&
+      (beckets.isEmpty || beckets.contains(fields.becket)) &&
+      ((improperCouples.isEmpty && !improperUnstated) ||
+          (improperUnstated && fields.improperUnstated) ||
+          fields.improperCouples.any(improperCouples.contains));
 }
 
 /// Dances with a given [Progression].

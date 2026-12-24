@@ -222,7 +222,8 @@ class EcdFormationFields {
   }
 
   /// The [FormationShape] these fields come closest to (ADR-009 D6), which is
-  /// what search, contra-oriented code and builds without the fields read.
+  /// what the Formation filter, contra-oriented code and builds without the
+  /// fields read.
   FormationShape get derivedShape {
     if (unit == EcdSetUnit.trio || unit == EcdSetUnit.person) {
       return FormationShape.other;

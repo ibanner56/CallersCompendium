@@ -237,14 +237,21 @@ class FacetPanel extends StatelessWidget {
     final offeredSet = EcdSetSelections()..addAll(set);
     if (ecdSet case final offered?) offeredSet.addAll(offered);
     if (offeredSet.isNotEmpty && shown(CollectionFacetIds.ecdSet)) {
-      Widget setChip<T>(String key, String label, Set<T> into, T value) =>
-          _chip(
-            key: key,
-            label: label,
-            icon: formationIcon,
-            selected: into.contains(value),
-            onSelected: (s) => toggle(into, value, s),
-          );
+      // Spoken with its group's name: two groups can each hold a "4".
+      Widget setChip<T>(
+        String key,
+        String group,
+        String label,
+        Set<T> into,
+        T value,
+      ) => _chip(
+        key: key,
+        label: label,
+        semanticsLabel: l10n.searchCriterionLabel(group, label),
+        icon: formationIcon,
+        selected: into.contains(value),
+        onSelected: (s) => toggle(into, value, s),
+      );
       sections.add(
         _FacetSection(
           key: const ValueKey('facet-row-ecd-set'),
@@ -258,6 +265,7 @@ class FacetPanel extends StatelessWidget {
                 for (final size in offeredSet.sortedSizes)
                   setChip(
                     'set-size-${size.wireValue}',
+                    l10n.danceEditorSetSize,
                     setSizeLabel(l10n, size),
                     set.sizes,
                     size,
@@ -270,6 +278,7 @@ class FacetPanel extends StatelessWidget {
                 for (final unit in offeredSet.sortedUnits)
                   setChip(
                     'set-unit-${unit.name}',
+                    l10n.danceEditorSetUnit,
                     setUnitLabel(l10n, unit),
                     set.units,
                     unit,
@@ -282,6 +291,7 @@ class FacetPanel extends StatelessWidget {
                 for (final minor in offeredSet.sortedMinorSets)
                   setChip(
                     'minor-set-${minor.wireName}',
+                    l10n.danceEditorMinorSet,
                     minorSetLabel(l10n, minor),
                     set.minorSets,
                     minor,
@@ -294,6 +304,7 @@ class FacetPanel extends StatelessWidget {
                 for (final becket in offeredSet.sortedBeckets)
                   setChip(
                     'becket-${becket.name}',
+                    l10n.danceEditorBecket,
                     becketLabel(l10n, becket),
                     set.beckets,
                     becket,
@@ -306,6 +317,7 @@ class FacetPanel extends StatelessWidget {
                 for (final couple in offeredSet.sortedImproperCouples)
                   setChip(
                     'improper-couple-$couple',
+                    l10n.danceEditorImproperCouples,
                     l10n.commonFormationCouplesNumbered(couple),
                     set.improperCouples,
                     couple,
@@ -314,6 +326,10 @@ class FacetPanel extends StatelessWidget {
                   _chip(
                     key: 'improper-couples-unstated',
                     label: l10n.danceEditorSetNotStated,
+                    semanticsLabel: l10n.searchCriterionLabel(
+                      l10n.danceEditorImproperCouples,
+                      l10n.danceEditorSetNotStated,
+                    ),
                     icon: formationIcon,
                     selected: set.improperUnstated,
                     onSelected: (s) {
@@ -1017,12 +1033,13 @@ class FacetPanel extends StatelessWidget {
   Widget _chip({
     required String key,
     required String label,
+    String? semanticsLabel,
     required IconData icon,
     required bool selected,
     required ValueChanged<bool> onSelected,
   }) => FilterChip(
     key: ValueKey(key),
-    label: Text(label),
+    label: Text(label, semanticsLabel: semanticsLabel),
     avatar: Icon(icon, size: 18),
     selected: selected,
     onSelected: onSelected,
@@ -1074,9 +1091,12 @@ class _FacetSection extends StatelessWidget {
               if (chips.isNotEmpty) ...[
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                  child: Text(
-                    heading,
-                    style: Theme.of(context).textTheme.labelMedium,
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      heading,
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
                   ),
                 ),
                 _wrap(chips),

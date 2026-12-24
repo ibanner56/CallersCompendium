@@ -38,8 +38,8 @@ const int compendiumSqliteBusyTimeoutMs = 30000;
 /// `cc_fold(text)` ([searchFoldSqlFunction]) folds accents, case and
 /// typographic punctuation for the meter, key, other-title and interpreter
 /// matches of an All fields, Title or Author search, which fail the same way
-/// without it. `cc_ecd_set` ([ecdSetSqlFunction]) reads what an English dance's
-/// formation states, for an `EcdSetFilter`. Test helpers
+/// without it. `cc_ecd_set` ([ecdSetSqlFunction]) answers
+/// whether what an English dance's formation states meets an `EcdSetFilter`. Test helpers
 /// and tools that search pass this setup too.
 ///
 /// Pass this as `DatabaseSetup` to `NativeDatabase`/`DriftNativeOptions`. It is
@@ -73,9 +73,17 @@ void applyCompendiumSqliteSetup(CommonDatabase database) {
   );
   database.createFunction(
     functionName: ecdSetSqlFunction,
-    argumentCount: const AllowedArgumentCount(4),
+    argumentCount: const AllowedArgumentCount(5),
     deterministic: true,
     function: (arguments) =>
-        ecdSetOfColumns(arguments[0], arguments[1], arguments[2], arguments[3]),
+        ecdSetMatchesColumns(
+          arguments[0],
+          arguments[1],
+          arguments[2],
+          arguments[3],
+          arguments[4],
+        )
+        ? 1
+        : 0,
   );
 }

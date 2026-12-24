@@ -197,7 +197,9 @@ void main() {
     );
   });
 
-  test('SQL and the display read every shape the same way', () {
+  test('every shape is found by exactly what its label reads', () async {
+    final offered = EcdSetSelections();
+    final read = <String, EcdFormationFields>{};
     for (final shape in FormationShape.values) {
       for (final improper in [false, true]) {
         for (final detail in [null, 'Becket', 'becket  ccw ; x', 'Beckets']) {
@@ -206,14 +208,51 @@ void main() {
             improper: improper,
             detail: detail,
           );
-          expect(
-            ecdSetOfColumns(shape.name, improper ? 1 : 0, detail, null),
-            formation.fields.encode(),
-          );
+          final id = '${shape.name} $improper $detail';
+          await add(id, formation);
+          read[id] = formation.fields;
+          offered.addStated(formation.fields);
         }
       }
     }
-    expect(ecdSetOfColumns('a later shape', 0, null, null), isNull);
+    Future<void> check(
+      void Function(EcdSetSelections s) choose,
+      bool Function(EcdFormationFields f) states,
+    ) async => expect(
+      await find(choose),
+      [
+        for (final MapEntry(:key, :value) in read.entries)
+          if (states(value)) key,
+      ]..sort(),
+    );
+
+    for (final size in offered.sizes) {
+      await check((s) => s.sizes.add(size), (f) => f.setSize == size);
+    }
+    for (final unit in offered.units) {
+      await check((s) => s.units.add(unit), (f) => f.unit == unit);
+    }
+    for (final minor in offered.minorSets) {
+      await check((s) => s.minorSets.add(minor), (f) => f.minorSet == minor);
+    }
+    for (final becket in offered.beckets) {
+      await check((s) => s.beckets.add(becket), (f) => f.becket == becket);
+    }
+    expect(offered.sizes, hasLength(greaterThan(4)));
+    expect(offered.beckets, hasLength(2));
+  });
+
+  test('two filters in one search each keep their own choices', () async {
+    await add('four', const Formation(FormationShape.fourCoupleLongways));
+    await add('three', const Formation(FormationShape.threeCoupleLongways));
+    await add('square', const Formation(FormationShape.square));
+    final found = await dances.search(
+      OrFilter([
+        EcdSetFilter(sizes: [EcdSetSize.of(3)]),
+        EcdSetFilter(sizes: [EcdSetSize.of(4)]),
+      ]),
+    );
+    expect(found.toSet(), {'four', 'three', 'square'});
   });
 
   group('facet', () {

@@ -8,7 +8,7 @@
   },
   "core": {
     "added": [
-      "`EcdSetFilter` finds English dances by what their formation states, read through the new SQL function `cc_ecd_set`; `FacetSelections.ecdSet` holds the choices and a saved search stores them under `ecdSet`. `EcdSetSize.wireValue` and `EcdSetSize.fromWire` are public."
+      "`EcdSetFilter` finds English dances by what their formation states, matched by the new SQL function `cc_ecd_set`; `FacetSelections.ecdSet` holds the choices and a saved search stores them under `ecdSet`. `EcdSetSize.wireValue` and `EcdSetSize.fromWire` are public."
     ]
   }
 }

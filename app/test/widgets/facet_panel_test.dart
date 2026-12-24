@@ -531,6 +531,33 @@ void main() {
       expect(offered.count, 6, reason: 'the offered values are not touched');
     });
 
+    testWidgets('a chip is spoken with its group, so two "4"s can be told '
+        'apart', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(
+        tester,
+        FacetSelections(),
+        ecdSet: EcdSetSelections()
+          ..sizes.add(EcdSetSize.of(4))
+          ..minorSets.add(EcdMinorSet.four)
+          ..improperUnstated = true,
+        onChanged: () {},
+      );
+      expect(find.text('4'), findsNWidgets(2));
+      for (final label in [
+        'Set size: 4',
+        'Couples in a minor set: 4',
+        'Couples that start improper: Not stated',
+      ]) {
+        expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+      }
+      expect(
+        tester.getSemantics(find.text('Set size')),
+        isSemantics(isHeader: true),
+      );
+      semantics.dispose();
+    });
+
     testWidgets('is hidden with nothing to offer, but shows a choice no dance '
         'states any more', (tester) async {
       await _pump(

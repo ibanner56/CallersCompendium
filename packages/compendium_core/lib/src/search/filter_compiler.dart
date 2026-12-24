@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../dialect/canonicalize.dart';
 import '../dialect/dialect.dart';
 import '../dialect/role_canonicalizer.dart';
@@ -452,50 +454,6 @@ class FilterCompiler {
     };
   }
 
-  /// An [EcdSetFilter] over the set as the app reads it ([ecdSetSqlFunction]).
-  ///
-  /// A `CASE`, so the function runs only for English dances; a field the dance
-  /// does not state is NULL, which `COALESCE` makes no match, so the filter can
-  /// be negated.
-  String _ecdSet(EcdSetFilter filter, List<Object?> binds) {
-    const set =
-        '$ecdSetSqlFunction(formation_shape, formation_improper, '
-        'formation_detail, formation_fields_json)';
-    String oneOf(String field, Iterable<Object> values) {
-      binds.addAll(values);
-      final marks = List.filled(values.length, '?').join(', ');
-      return "json_extract($set, '\$.$field') IN ($marks)";
-    }
-
-    final improper = <String>[];
-    final clauses = [
-      if (filter.sizes.isNotEmpty)
-        oneOf('setSize', [for (final s in filter.sizes) s.wireValue]),
-      if (filter.units.isNotEmpty)
-        oneOf('unit', [for (final u in filter.units) u.name]),
-      if (filter.minorSets.isNotEmpty)
-        oneOf('minorSet', [for (final m in filter.minorSets) m.wireName]),
-      if (filter.beckets.isNotEmpty)
-        oneOf('becket', [for (final b in filter.beckets) b.name]),
-    ];
-    if (filter.improperCouples.isNotEmpty) {
-      binds.addAll(filter.improperCouples);
-      final marks = List.filled(filter.improperCouples.length, '?').join(', ');
-      improper.add(
-        "EXISTS (SELECT 1 FROM json_each($set, '\$.improperCouples') c "
-        'WHERE c.value IN ($marks))',
-      );
-    }
-    if (filter.improperUnstated) {
-      improper.add("json_extract($set, '\$.improperUnstated') IS 1");
-    }
-    if (improper.isNotEmpty) clauses.add('(${improper.join(' OR ')})');
-    // Defensive, as for [TempoFilter]: a filter that asks nothing is a bug.
-    if (clauses.isEmpty) throw ArgumentError('EcdSetFilter needs a value');
-    return "CASE WHEN form = '${DanceForm.ecd.name}' "
-        'THEN COALESCE(${clauses.join(' AND ')}, 0) ELSE 0 END';
-  }
-
   // ---- DanceFilter -> predicate over the current `dances` row ----
 
   String _dance(DanceFilter filter, List<Object?> binds) {
@@ -608,7 +566,14 @@ class FilterCompiler {
         binds.add(shape.name);
         return 'formation_shape = ?';
       case EcdSetFilter():
-        return _ecdSet(filter, binds);
+        // Defensive, as for [TempoFilter]: one that asks nothing is a bug.
+        if (filter.isEmpty) throw ArgumentError('EcdSetFilter needs a value');
+        // A `CASE`, so the function runs only for English dances. It is asked
+        // once a dance, with every choice, and never answers NULL.
+        binds.add(jsonEncode(ecdSetChoicesJson(filter)));
+        return "CASE WHEN form = '${DanceForm.ecd.name}' "
+            'THEN $ecdSetSqlFunction(formation_shape, formation_improper, '
+            'formation_detail, formation_fields_json, ?) ELSE 0 END';
       case ProgressionFilter(:final progression):
         binds.add(progression.name);
         return 'progression = ?';

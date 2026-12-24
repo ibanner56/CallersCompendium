@@ -15214,13 +15214,13 @@ abstract class AppLocalizations {
   /// **'Leave off for a dance that starts proper.'**
   String get danceEditorImproperSubtitle;
 
-  /// Title of the dance editor panel, on an English country dance, for what its formation states beyond the Formation field: set size, trios, minor sets, which couples start improper.
+  /// Title of the dance editor panel, on an English country dance, and of the filter section and its row in Settings, for what its formation states beyond the Formation field: set size, trios, minor sets, which couples start improper.
   ///
   /// In en, this message translates to:
   /// **'More about the set'**
   String get danceEditorSetTitle;
 
-  /// Choice in the More about the set panel's lists (set size, danced in, minor sets) for a value nothing says.
+  /// Choice in the More about the set panel's lists (set size, danced in, minor sets) for a value nothing says. Also a filter chip under Couples that start improper, for dances that start improper without saying which couples.
   ///
   /// In en, this message translates to:
   /// **'Not stated'**

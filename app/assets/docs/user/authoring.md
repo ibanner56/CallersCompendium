@@ -459,8 +459,8 @@ same way (see **Phrase structure** below).
   3s improper*. Picking another **Formation** starts the panel over; Undo brings
   it back. To find dances by these, use the **More about the set**
   [filter](./collection.md#narrow-things-down-with-filters); the **Formation**
-  filter goes by name only, so a longways set of eight couples is under
-  **Longways**, and a set of trios or single dancers under **Other**.
+  filter finds a longways set of eight couples under **Longways**, and any set
+  of trios or single dancers under **Other**.
 - **Progression** — how the dance progresses, such as **Single**. It sits
   beside **Type** and **Formation** where there is room.
 - **Rating** — your own star rating, with **Clear rating** to unset it. It

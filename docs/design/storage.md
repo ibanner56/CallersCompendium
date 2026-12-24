@@ -1325,8 +1325,8 @@ around both rules above rather than through them:
   with "database is locked" rather than waiting). The same setup registers
   `cc_venue_key(text)`, the venue fold a typed-venue calling-history search
   compiles to, `cc_fold(text)`, the accent and case fold that meter, key,
-  other-title and interpreter matches use, and `cc_ecd_set`, what an English
-  formation states (see [search.md](search.md)); the
+  other-title and interpreter matches use, and `cc_ecd_set`, whether an
+  English formation states what a search asks (see [search.md](search.md)); the
   shared test-database helpers and the core benchmarks pass it too, so those
   searches run there.
 - All writes in transactions via repository layer; dance/program soft deletes
