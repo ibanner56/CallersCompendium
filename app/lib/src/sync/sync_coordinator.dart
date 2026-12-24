@@ -1916,14 +1916,21 @@ class SyncCoordinator {
     var normalizedPendingLive = await _normalizeCandidates(
       snapshot.pendingLive,
     );
-    final normalizedBaseline = await _normalizeBaseline(
-      deferredBaseline == null
-          ? snapshot.baseline
-          : {
-              for (final entry in deferredBaseline)
-                (kind: entry.kind, recordId: entry.recordId): entry,
-            },
-    );
+    final agreedBaseline = deferredBaseline == null
+        ? snapshot.baseline
+        : {
+            for (final entry in deferredBaseline)
+              (kind: entry.kind, recordId: entry.recordId): entry,
+          };
+    final normalizedBaseline = await _normalizeBaseline(agreedBaseline);
+    // What a held-back record may fall back to. An entry filed here from a
+    // merged-away id is not one: its blob carries the old id, so a peer would
+    // refuse it under the surviving one.
+    final fallbackBaseline = {
+      for (final entry in normalizedBaseline.entries)
+        if (agreedBaseline[entry.key]?.wireHash == entry.value.wireHash)
+          entry.key: entry.value,
+    };
     var normalizedPending = await _normalizeAddresses(snapshot.pending);
     var normalizedPendingTombstones = <SyncRecordAddress, SyncMergeCandidate>{};
     Future<void> rebuildPendingViews() async {
@@ -2305,6 +2312,7 @@ class SyncCoordinator {
       ...normalizedLocal,
       ...normalizedPendingTombstones,
     };
+    final repairTooLarge = syncTooLargeAddresses(repairLocal);
     for (final entry in repairLocal.entries) {
       final local = entry.value;
       if (local == null) continue;
@@ -2318,6 +2326,34 @@ class SyncCoordinator {
         repairCandidates.add(repair.repaired!);
       } else if (repair.before.isQuarantined) {
         quarantinedLocal.add(entry.key);
+      } else if (!local.isDeleted && repairTooLarge.contains(entry.key)) {
+        // Held back, so it sits out of the merge below; a peer's deletion made
+        // meanwhile would win the moment the user shortens it, and take the
+        // shortened text with it. Keeping the record is dated after that.
+        final deletions = [
+          for (final peer in peerMaps)
+            if (peer[entry.key] case final copy?
+                when copy.isDeleted &&
+                    !local.existenceAt.isAfter(copy.existenceAt))
+              copy.existenceAt,
+        ];
+        if (deletions.isNotEmpty) {
+          repairCandidates.add(
+            SyncMergeCandidate.fromBlob(
+              SyncRecordBlob(
+                v: local.blob.v,
+                kind: local.blob.kind,
+                id: local.blob.id,
+                updatedAt: local.blob.updatedAt,
+                deletedAt: null,
+                existenceAt: deletions
+                    .reduce((x, y) => x.isAfter(y) ? x : y)
+                    .add(storedTimestampTick),
+                body: local.blob.body,
+              ),
+            ),
+          );
+        }
       }
     }
     final repairedKinds = <SyncRecordKind>{};
@@ -2390,10 +2426,18 @@ class SyncCoordinator {
     // narrower reading left it filtered out of the local side but still merged,
     // so a peer's stale *live* copy won by default and silently reversed the
     // deletion.
+    //
+    // A record too large to send is excluded with them. Other devices cannot
+    // see this device's copy and go on editing the old one, so any edit there
+    // would win and erase what the user is being asked to shorten.
     final mergeQuarantined = syncQuarantinedAddresses(
       mergeLocalCandidates,
       windowEnd: windowEnd,
     );
+    final mergeExcluded = {
+      ...mergeQuarantined,
+      ...syncTooLargeAddresses(mergeLocalCandidates),
+    };
     // Excluded from the merge table means excluded from `unresolved` as well as
     // from the local side. Dropping a root from `local` alone would leave the
     // engine deciding it with no local candidate, where a peer's copy wins
@@ -2401,7 +2445,7 @@ class SyncCoordinator {
     // its baseline entry is dropped.
     final mergeLocal = {
       for (final entry in mergeLocalCandidates.entries)
-        if (!mergeQuarantined.contains(entry.key)) entry.key: entry.value,
+        if (!mergeExcluded.contains(entry.key)) entry.key: entry.value,
     };
     // §6.9's inbound rejection is scoped to the offending blob: "one record
     // skipped, batch intact". Each peer's map is filtered on its own, which
@@ -2428,14 +2472,14 @@ class SyncCoordinator {
           ..removeWhere(
             (address, _) =>
                 normalizedPending.contains(address) ||
-                mergeQuarantined.contains(address),
+                mergeExcluded.contains(address),
           );
     final plan = _mergeEngine.plan(
       local: mergeLocal,
       baseline: mergeBaseline,
       peers: mergePeers,
       freshAttach: freshAttach,
-      unresolved: {...normalizedUnresolved, ...mergeQuarantined},
+      unresolved: {...normalizedUnresolved, ...mergeExcluded},
       decidedAgainst: await store.decidedAgainstHashes(),
       aliases: (await store.aliasMap()).links,
     );
@@ -2472,6 +2516,9 @@ class SyncCoordinator {
     // review refresh, so one pass leaves the queue matching what it found.
     await store.refreshConflictReviews(
       plan.reviews,
+      // A choice about a record since grown too large names a version that is
+      // gone, so it is dropped rather than kept; the merge raises it again if
+      // it still applies once the record fits.
       unevaluated: {...normalizedUnresolved, ...mergeQuarantined},
     );
     final dedupe = freshAttach
@@ -2515,13 +2562,6 @@ class SyncCoordinator {
         devices: metadata.devices,
         reports: reports,
       );
-      // Protected here, as the steady pass protects them, not left to the
-      // continuation below: an upload failure returns before that runs, and a
-      // held-back row never named by a publication could then be hard-deleted
-      // without the tombstone the gate is only postponing (§6.15).
-      if (attachedHeldBack.isNotEmpty) {
-        await store.markPublished(attachedHeldBack);
-      }
       final attachedReferenceAliases = await _resolveReferenceAliases([
         attachedPublication,
       ]);
@@ -2531,6 +2571,14 @@ class SyncCoordinator {
         windowEnd: windowEnd,
         resolveAlias: (address) => attachedReferenceAliases[address] ?? address,
       );
+      // Protected here, as the steady pass protects them, not left to the
+      // continuation below: an upload failure returns before that runs, and a
+      // held-back row never named by a publication could then be hard-deleted
+      // without the tombstone its deletion still owes (§6.9, §6.15).
+      final attachedProtect = {...attachedHeldBack, ...attachPlan.withheld};
+      if (attachedProtect.isNotEmpty) {
+        await store.markPublished(attachedProtect);
+      }
       // An address unresolved from *any* peer is skipped by the merge
       // (`SyncMergeEngine.plan`), so it was never decided and must not be
       // baselined — §6.3 step 5 leaves the baseline unadvanced precisely so the
@@ -2630,7 +2678,7 @@ class SyncCoordinator {
       final referenceAliases = await _resolveReferenceAliases([publication]);
       final publicationPlan = planSyncPublication(
         publication: publication,
-        baseline: normalizedBaseline,
+        baseline: fallbackBaseline,
         windowEnd: windowEnd,
         resolveAlias: (address) => referenceAliases[address] ?? address,
         unavailableFallbackHashes: unavailableFallbackHashes,
@@ -2651,8 +2699,14 @@ class SyncCoordinator {
         // The initial plan is a conservative superset of any replan that
         // omits unavailable fallback hashes, so protect it before probing the
         // store. Held-back rows are protected too: they are only waiting
-        // (#709).
-        protect: [...addresses, ...heldBack],
+        // (#709). So is every withheld record: a peer may hold a version of
+        // it this device never agreed on, and a deletion that left no
+        // tombstone would bring that version back.
+        protect: {
+          ...addresses,
+          ...heldBack,
+          ...publicationPlan.withheld,
+        }.toList(growable: false),
         reports: planReports.reports,
       );
     }
@@ -2804,6 +2858,28 @@ class SyncCoordinator {
           unavailableFallbackHashes: fallbackProbe.unavailableFallbackHashes,
         );
       }
+    }
+    for (final address in publicationState.publicationPlan.tooLarge) {
+      // A deleted one is worth a notice only while another device still shows
+      // the record: its tombstone carries the whole body, so it is held back
+      // too and that device never learns of the deletion.
+      if (publicationState.publication[address]!.isDeleted &&
+          !peerMaps.any((peer) => peer[address]?.isDeleted == false)) {
+        continue;
+      }
+      final count =
+          publicationState.publicationPlan.withheldDependentCounts[address] ??
+          0;
+      reports.add(
+        SyncReport(
+          code: SyncReportCode.withheldTooLarge,
+          kind: address.kind,
+          recordId: address.recordId,
+          message:
+              'Record held back: larger than a store accepts; ' // i18n-ignore: internal status
+              'database-FK dependents withheld: $count.', // i18n-ignore: internal status
+        ),
+      );
     }
     for (final address in quarantinedLocal) {
       final count =
@@ -4076,13 +4152,9 @@ class SyncCoordinator {
           singles.addAll(uploads.sublist(index));
           break;
         }
-        // A blob over the size cap goes alone, so its `413` is the one a
-        // single upload gets rather than a refusal of the whole batch.
+        // Every blob here is within the store's size cap: a larger one was
+        // held back by `planSyncPublication`.
         final first = bodyAt(index);
-        if (first.length > syncMaxBlobResponseBytes) {
-          singles.add(uploads[index++]);
-          continue;
-        }
         final batch = [(hash: uploads[index++].hash, body: first)];
         var bytes = first.length;
         while (index < uploads.length &&
@@ -4090,10 +4162,7 @@ class SyncCoordinator {
           // A blob that does not fit is encoded again for the next batch:
           // cheaper than holding it.
           final body = bodyAt(index);
-          if (body.length > syncMaxBlobResponseBytes ||
-              bytes + body.length > syncBlobBatchMaxBlobBytes) {
-            break;
-          }
+          if (bytes + body.length > syncBlobBatchMaxBlobBytes) break;
           bytes += body.length;
           batch.add((hash: uploads[index++].hash, body: body));
         }

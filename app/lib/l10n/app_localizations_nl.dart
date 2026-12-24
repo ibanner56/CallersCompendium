@@ -1497,6 +1497,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Sommige dansen op dit apparaat hebben opgeslagen figuren of melodieën die de app niet kan lezen, dus ze worden niet naar je andere apparaten gestuurd. Er is niets verwijderd — open er een en voer de figuren of melodieën opnieuw in om die dans mee te nemen.';
 
   @override
+  String get settingsSyncNoticeTooLarge =>
+      'Sommige items op dit apparaat bevatten te veel om te synchroniseren, dus je andere apparaten hebben je nieuwste versie ervan niet, en wijzigingen die je daar aanbrengt komen hier niet aan. Wat ze gebruikt, wacht misschien ook. Kort de notities of andere lange tekst in om ze weer te synchroniseren. Heb je een dans of programma verwijderd, verwijder dat item dan permanent.';
+
+  @override
   String get settingsSyncNoticeSkippedRecord =>
       'Sommige records van een ander apparaat konden niet worden gebruikt en zijn overgeslagen. Controleer of je andere apparaten dezelfde app-versie gebruiken en synchroniseer opnieuw.';
 

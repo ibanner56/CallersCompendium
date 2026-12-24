@@ -1487,6 +1487,10 @@ class AppLocalizationsDa extends AppLocalizations {
       'Nogle danse på denne enhed har gemte figurer eller melodier, som appen ikke kan læse, så de bliver ikke sendt til dine andre enheder. Intet er blevet slettet – åbn en af dem, og indtast dens figurer eller melodier igen for at få den med.';
 
   @override
+  String get settingsSyncNoticeTooLarge =>
+      'Nogle elementer på denne enhed indeholder for meget til at blive synkroniseret, så dine andre enheder har ikke din nyeste version af dem, og ændringer af dem på de andre enheder når ikke hertil. Det, der bruger dem, venter måske også. Forkort deres noter eller anden lang tekst for at synkronisere dem igen. Hvis du har slettet en dans eller et program, så slet elementet permanent.';
+
+  @override
   String get settingsSyncNoticeSkippedRecord =>
       'Nogle poster fra en anden enhed kunne ikke bruges og blev sprunget over. Tjek, at dine andre enheder kører den samme appversion, og synkronisér igen.';
 

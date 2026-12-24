@@ -498,6 +498,83 @@ void main() {
     },
   );
 
+  group('a record larger than a store accepts', () {
+    SyncMergeCandidate author(int notesLength) => _candidate(
+      kind: SyncRecordKind.choreographer,
+      id: 'author-1',
+      body: {'id': 'author-1', 'name': 'Author', 'notes': 'n' * notesLength},
+      updatedAt: _localNow,
+      existenceAt: _localNow,
+    );
+    final overhead = encodeSyncRecordBlobUtf8(author(0).blob).length;
+    final atLimit = author(maxSyncRecordBlobBytes - overhead);
+    final overLimit = author(maxSyncRecordBlobBytes - overhead + 1);
+    final dance = _candidate(
+      kind: SyncRecordKind.dance,
+      id: 'dance-1',
+      body: const {
+        'id': 'dance-1',
+        'title': 'Dance',
+        'authorIds': ['author-1'],
+      },
+      updatedAt: _localNow,
+      existenceAt: _localNow,
+    );
+    final tag = _candidate(
+      kind: SyncRecordKind.tag,
+      id: 'tag-1',
+      body: const {'id': 'tag-1', 'name': 'Tag'},
+      updatedAt: _localNow,
+      existenceAt: _localNow,
+    );
+
+    SyncPublicationPlan planWith(
+      SyncMergeCandidate root, {
+      Map<SyncRecordAddress, SyncBaselineEntry> baseline = const {},
+    }) => planSyncPublication(
+      publication: {root.address: root, dance.address: dance, tag.address: tag},
+      baseline: baseline,
+      windowEnd: _windowEnd,
+    );
+
+    test('is measured in encoded bytes, and one at the limit is sent', () {
+      expect(
+        encodeSyncRecordBlobUtf8(atLimit.blob),
+        hasLength(maxSyncRecordBlobBytes),
+      );
+      final plan = planWith(atLimit);
+      expect(plan.tooLarge, isEmpty);
+      expect(plan.uploadAddresses, contains(atLimit.address));
+    });
+
+    test('keeps its agreed version and its dependents in the manifest', () {
+      final plan = planWith(
+        overLimit,
+        baseline: {
+          overLimit.address: SyncBaselineEntry(
+            kind: SyncRecordKind.choreographer,
+            recordId: 'author-1',
+            wireHash: 'a' * 64,
+          ),
+        },
+      );
+      expect(plan.tooLarge, {overLimit.address});
+      expect(plan.manifestHashes, {
+        overLimit.address: 'a' * 64,
+        dance.address: dance.wireHash,
+        tag.address: tag.wireHash,
+      });
+      expect(plan.uploadAddresses, {dance.address, tag.address});
+    });
+
+    test('never agreed, is left out with only what cites it', () {
+      final plan = planWith(overLimit);
+      expect(plan.manifestHashes, {tag.address: tag.wireHash});
+      expect(plan.uploadAddresses, {tag.address});
+      expect(plan.withheldDependentCounts[overLimit.address], 1);
+    });
+  });
+
   test('publication withholds dependents when its fallback is unavailable', () {
     final root = _candidate(
       kind: SyncRecordKind.choreographer,

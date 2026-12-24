@@ -56,6 +56,11 @@ enum SyncNoticeGroup {
   /// clears it, so "check this device's date and time" would be false advice.
   withheldUnreadableLocal,
 
+  /// Records on *this* device hold too much to send, so they are held back
+  /// while the rest syncs (spec §6.9). A *needs you* group: only shortening the
+  /// record clears it.
+  tooLargeLocal,
+
   /// A record from a peer could not be used and was left alone: malformed,
   /// non-canonical, non-shareable, a missing or mismatched blob, an
   /// unresolved reference, or quarantined for an implausible clock.
@@ -138,6 +143,7 @@ SyncNoticeGroup syncNoticeGroupFor(SyncReport report) => switch (report.code) {
     SyncNoticeGroup.unreflectedPublication,
   SyncReportCode.withheldUnreadableRecord =>
     SyncNoticeGroup.withheldUnreadableLocal,
+  SyncReportCode.withheldTooLarge => SyncNoticeGroup.tooLargeLocal,
   SyncReportCode.newerWireVersion => SyncNoticeGroup.newerVersion,
   SyncReportCode.newerRecordFields => SyncNoticeGroup.newerVersion,
   SyncReportCode.newerFigures => SyncNoticeGroup.newerVersion,
@@ -163,6 +169,7 @@ List<SyncNoticeGroup> syncNoticeGroups(Iterable<SyncReport> reports) {
 /// Exhaustive with no `_` arm so a new group must be placed in a tier.
 bool syncNoticeNeedsYou(SyncNoticeGroup group) => switch (group) {
   SyncNoticeGroup.newerVersion ||
+  SyncNoticeGroup.tooLargeLocal ||
   SyncNoticeGroup.unreflectedPublication => true,
   SyncNoticeGroup.keptNewerFields ||
   SyncNoticeGroup.divergence ||
@@ -210,6 +217,7 @@ String syncNoticeText(
   SyncNoticeGroup.quarantinedLocal => l10n.settingsSyncNoticeQuarantinedLocal,
   SyncNoticeGroup.withheldUnreadableLocal =>
     l10n.settingsSyncNoticeWithheldUnreadable,
+  SyncNoticeGroup.tooLargeLocal => l10n.settingsSyncNoticeTooLarge,
   SyncNoticeGroup.skippedRecord => l10n.settingsSyncNoticeSkippedRecord,
   SyncNoticeGroup.clock => l10n.settingsSyncNoticeClock,
   SyncNoticeGroup.deferredInbound => l10n.settingsSyncNoticeDeferredInbound,
@@ -372,14 +380,24 @@ final class SyncNoticeRecordUnnamed extends SyncNoticeRecordName {
 /// Only the kinds a user browses by name are looked up. Everything else is
 /// [SyncNoticeRecordUnnamed] rather than [SyncNoticeRecordNotHere]: not
 /// looking is not evidence of absence.
+///
+/// [includeDeleted] also names a dance or program in Recently deleted, for a
+/// notice whose remedy is there.
 Future<SyncNoticeRecordName> lookupSyncNoticeRecordName(
   CompendiumRepositories repositories,
-  SyncNoticeRecord record,
-) async {
+  SyncNoticeRecord record, {
+  bool includeDeleted = false,
+}) async {
   final id = record.recordId;
   final String? name = switch (record.kind) {
-    SyncRecordKind.dance => (await repositories.dances.getById(id))?.title,
-    SyncRecordKind.program => (await repositories.programs.getById(id))?.title,
+    SyncRecordKind.dance => (await repositories.dances.getById(
+      id,
+      includeDeleted: includeDeleted,
+    ))?.title,
+    SyncRecordKind.program => (await repositories.programs.getById(
+      id,
+      includeDeleted: includeDeleted,
+    ))?.title,
     SyncRecordKind.choreographer => (await repositories.choreographers.getById(
       id,
     ))?.name,

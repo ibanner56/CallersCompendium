@@ -1511,6 +1511,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Certaines danses de cet appareil ont des figures ou des airs enregistrés que l’application ne peut pas lire ; elles ne sont donc pas envoyées à vos autres appareils. Rien n’a été supprimé — ouvrez-en une et saisissez à nouveau ses figures ou ses airs pour l’inclure.';
 
   @override
+  String get settingsSyncNoticeTooLarge =>
+      'Certains éléments de cet appareil sont trop volumineux pour être synchronisés ; vos autres appareils n’ont donc pas votre dernière version de ces éléments, et les modifications faites là-bas n’arrivent pas ici. Ce qui les utilise peut aussi rester en attente. Raccourcissez leurs notes ou d’autres textes longs pour les synchroniser à nouveau. Si vous avez supprimé une danse ou un programme, supprimez l’élément définitivement.';
+
+  @override
   String get settingsSyncNoticeSkippedRecord =>
       'Certaines fiches provenant d’un autre appareil n’ont pas pu être utilisées et ont été ignorées. Vérifiez que vos autres appareils utilisent la même version de l’application, puis synchronisez à nouveau.';
 

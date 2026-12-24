@@ -143,6 +143,11 @@ const _expected = <_Case>[
     peerId: null,
     group: SyncNoticeGroup.withheldUnreadableLocal,
   ),
+  (
+    code: SyncReportCode.withheldTooLarge,
+    peerId: null,
+    group: SyncNoticeGroup.tooLargeLocal,
+  ),
 ];
 
 void main() {
@@ -302,14 +307,18 @@ void main() {
       expect(syncNoticeIsPerDevice(SyncNoticeGroup.newerVersion), isFalse);
     });
 
-    test('the needs-you groups are exactly the newer version and a device '
-        'not taking changes', () {
+    test('the needs-you groups are exactly the newer version, a record too '
+        'large to sync and a device not taking changes', () {
       expect(
         [
           for (final group in SyncNoticeGroup.values)
             if (syncNoticeNeedsYou(group)) group,
         ],
-        [SyncNoticeGroup.newerVersion, SyncNoticeGroup.unreflectedPublication],
+        [
+          SyncNoticeGroup.newerVersion,
+          SyncNoticeGroup.tooLargeLocal,
+          SyncNoticeGroup.unreflectedPublication,
+        ],
       );
     });
   });

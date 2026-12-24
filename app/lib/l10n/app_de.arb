@@ -1296,6 +1296,10 @@
   "@settingsSyncNoticeWithheldUnreadable": {
     "x-sourceSha256": "45fe046a8e986296c00a31c98d784abcd58e04c15f1b6d330e98dca3c6a832bf"
   },
+  "settingsSyncNoticeTooLarge": "Einige Einträge auf diesem Gerät enthalten zu viel, um synchronisiert zu werden. Deine anderen Geräte haben deshalb nicht deine neueste Version davon, und Änderungen daran auf anderen Geräten kommen hier nicht an. Was sie verwendet, wartet möglicherweise auch. Kürze ihre Notizen oder andere lange Texte, um sie wieder zu synchronisieren. Wenn du einen Tanz oder ein Programm gelöscht hast, lösche den Eintrag dauerhaft.",
+  "@settingsSyncNoticeTooLarge": {
+    "x-sourceSha256": "7cfae9ae41e6f464bf775e44a1317e9cd706b81cea0d1ba6aaa712fedf75ce07"
+  },
   "settingsSyncNoticeSkippedRecord": "Einige Einträge von einem anderen Gerät konnten nicht verwendet werden und wurden übersprungen. Prüfe, ob deine anderen Geräte dieselbe App-Version verwenden, und synchronisiere erneut.",
   "@settingsSyncNoticeSkippedRecord": {
     "x-sourceSha256": "810e587b9c60b4b432183640a0295d35a70a59a9ce5f3825436d2b666600afd3"

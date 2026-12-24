@@ -104,6 +104,7 @@ final class _InMemoryTransport implements SyncCoordinatorTransport {
 
   @override
   Future<SyncHttpResponse> putBlob(String hash, List<int> body) async {
+    if (body.length > maxSyncRecordBlobBytes) return _response(413);
     _server._blobs[hash] = [...body];
     return _response(201);
   }
@@ -120,6 +121,7 @@ final class _InMemoryTransport implements SyncCoordinatorTransport {
           200 => SyncResponseKind.success,
           201 => SyncResponseKind.created,
           404 => SyncResponseKind.notFound,
+          413 => SyncResponseKind.payloadTooLarge,
           _ => SyncResponseKind.unexpectedStatus,
         },
         headers: const {},
