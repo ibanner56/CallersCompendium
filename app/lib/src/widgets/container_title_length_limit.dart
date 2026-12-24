@@ -103,7 +103,7 @@ class ContainerTitleLengthLimit extends TextInputFormatter {
   /// Where in [next] the edit from [oldValue] put its text: the composition
   /// it commits, when [oldValue] was composing and the text around it is
   /// unchanged, or else what lies between the text kept at the start and at
-  /// the end.
+  /// the end, never from inside a surrogate pair.
   static (int, int) _insertedSpan(TextEditingValue oldValue, String next) {
     final old = oldValue.text;
     final composing = oldValue.composing;
@@ -122,6 +122,7 @@ class ContainerTitleLengthLimit extends TextInputFormatter {
         old.codeUnitAt(start) == next.codeUnitAt(start)) {
       start++;
     }
+    if (start > 0 && _isHighSurrogate(next.codeUnitAt(start - 1))) start--;
     var tail = 0;
     while (tail < old.length - start &&
         tail < next.length - start &&
@@ -129,13 +130,19 @@ class ContainerTitleLengthLimit extends TextInputFormatter {
             next.codeUnitAt(next.length - 1 - tail)) {
       tail++;
     }
+    if (tail > 0 && _isLowSurrogate(next.codeUnitAt(next.length - tail))) {
+      tail--;
+    }
     return (start, next.length - tail);
   }
 
   /// [end], moved back one unit when it would split a surrogate pair.
   static int _safeEnd(String text, int end) {
     if (end <= 0 || end >= text.length) return end;
-    final last = text.codeUnitAt(end - 1);
-    return last >= 0xD800 && last <= 0xDBFF ? end - 1 : end;
+    return _isHighSurrogate(text.codeUnitAt(end - 1)) ? end - 1 : end;
   }
+
+  static bool _isHighSurrogate(int unit) => unit >= 0xD800 && unit <= 0xDBFF;
+
+  static bool _isLowSurrogate(int unit) => unit >= 0xDC00 && unit <= 0xDFFF;
 }

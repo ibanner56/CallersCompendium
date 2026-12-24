@@ -76,6 +76,7 @@ import '../widgets/placeholder_fill.dart';
 import '../widgets/confirm_discard_changes.dart';
 import '../widgets/dirty_dialog_guard.dart';
 import '../widgets/notice_card.dart';
+import '../widgets/synced_text_limit.dart';
 import '../widgets/venue_picker.dart';
 import 'dance_editor_screen.dart';
 import 'dance_detail_screen.dart';
@@ -5578,6 +5579,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
           TextFormField(
             key: const ValueKey('program-venue'),
             controller: _venueController,
+            inputFormatters: kShortTextLimit,
             textInputAction: TextInputAction.next,
             onChanged: (_) => _markDirty(),
             decoration: InputDecoration(
@@ -5661,6 +5663,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
         TextFormField(
           key: const ValueKey('program-title'),
           controller: _titleController,
+          inputFormatters: kShortTextLimit,
           // Re-checks itself as Pay does, so a cleared title says why the
           // program is not saving before Save is pressed (#3120 F32).
           autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -5898,6 +5901,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
               TextFormField(
                 key: const ValueKey('program-band'),
                 controller: _bandController,
+                inputFormatters: kShortTextLimit,
                 textInputAction: TextInputAction.next,
                 onChanged: (_) => _markDirty(),
                 decoration: InputDecoration(
@@ -5910,6 +5914,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
               TextFormField(
                 key: const ValueKey('program-caller'),
                 controller: _callerController,
+                inputFormatters: kShortTextLimit,
                 textInputAction: TextInputAction.next,
                 onChanged: (_) => _markDirty(),
                 decoration: InputDecoration(
@@ -5922,6 +5927,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
               TextFormField(
                 key: const ValueKey('program-dancer-level'),
                 controller: _levelController,
+                inputFormatters: kShortTextLimit,
                 textInputAction: TextInputAction.next,
                 onChanged: (_) => _markDirty(),
                 decoration: InputDecoration(
@@ -5936,6 +5942,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
               TextFormField(
                 key: const ValueKey('program-notes'),
                 controller: _notesController,
+                inputFormatters: kLongTextLimit,
                 minLines: 3,
                 maxLines: 6,
                 onChanged: (_) => _markDirty(),
@@ -6230,6 +6237,7 @@ class _FreeTextSlotDialogState extends State<_FreeTextSlotDialog> {
         content: TextField(
           key: const ValueKey('free-text-slot-input'),
           controller: _controller,
+          inputFormatters: kLongTextLimit,
           autofocus: true,
           decoration: InputDecoration(
             labelText: l10n.programsFreeTextLabel,

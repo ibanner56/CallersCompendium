@@ -12,6 +12,7 @@ import '../../widgets/app_dropdown_field.dart';
 import '../../widgets/dirty_dialog_guard.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/settings_dropdown_row.dart';
+import '../../widgets/synced_text_limit.dart';
 import '../calendar_import_screen.dart';
 
 /// Settings ▸ Program ▸ Calendar (#2352): the calendar feed's address, which
@@ -370,6 +371,7 @@ class _TextSettingDialogState extends State<_TextSettingDialog> {
         content: TextField(
           key: widget.fieldKey,
           controller: _controller,
+          inputFormatters: kLongTextLimit,
           autofocus: true,
           autocorrect: false,
           keyboardType: widget.keyboardType,

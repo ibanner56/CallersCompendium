@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/multi_select_dropdown.dart';
+import '../../widgets/synced_text_limit.dart';
 
 typedef NameOption = ({String id, String name});
 
@@ -249,6 +250,7 @@ class _NamePickerPanelState extends State<_NamePickerPanel> {
           child: TextField(
             key: ValueKey('${picker.fieldKey}-input'),
             controller: _query,
+            inputFormatters: kShortTextLimit,
             focusNode: _queryFocus,
             autofocus: widget.autofocus,
             decoration: InputDecoration(

@@ -1887,6 +1887,28 @@
   "@settingsSyncNoticeTooLarge": {
     "description": "Needs-you notice for items on THIS device larger than the sync server accepts, held back while everything else syncs. Other devices keep the last version they were sent, or have none. 'Anything that uses them' covers, for example, a program whose dance was never sent. The last sentence means Delete permanently (recentlyDeletedDeleteConfirm) in Recently deleted, which empties the item so its deletion can sync. Shown above a list naming the items."
   },
+  "settingsSyncNoticeOverLimitText": "Some items on this device have text that's too long to sync, or that looks like a picture or file saved as text. Your other devices may not have your latest version of them, and anything that uses them may wait too. Shorten names and other short text to {short} characters, notes to {long} and web links to {link}, and remove any run of more than {run} letters and numbers without a space. If you deleted a dance or program, delete it permanently.",
+  "@settingsSyncNoticeOverLimitText": {
+    "description": "Needs-you notice for items on THIS device with a text field over its sync limit, or with text that looks like encoded data (a long unbroken run of letters and digits). They are held back while everything else syncs. 'Delete it permanently' means recentlyDeletedDeleteConfirm in Recently deleted. Shown above a list naming the items. {short}: limit for names, titles and other one-line text. {long}: limit for notes and other long text. {link}: limit for web links. {run}: longest unbroken run allowed.",
+    "placeholders": {
+      "short": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "link": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "long": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "run": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "settingsSyncNoticeSkippedRecord": "Some records from another device couldn't be used and were skipped. Check that your other devices are running the same app version, then sync again.",
   "@settingsSyncNoticeSkippedRecord": {
     "description": "Non-blocking notice covering every condition that leaves one INBOUND record unusable: malformed or non-canonical body, a non-shareable field, a missing or mismatched blob, an unresolved reference, or a quarantined implausible timestamp on a record received from a peer. Grouped deliberately — the spec requires the report not be a per-record prompt. A local record quarantined on this device uses settingsSyncNoticeQuarantinedLocal instead."

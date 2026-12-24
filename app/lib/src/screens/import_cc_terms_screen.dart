@@ -6,6 +6,7 @@ import '../glossary/cc_term_import.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/dirty_dialog_guard.dart';
+import '../widgets/synced_text_limit.dart';
 
 /// The opt-in step, after a Caller's Companion file is imported, that offers
 /// its terms for the user's Glossary (#1023, maintainer decision 7), each as a
@@ -309,6 +310,7 @@ class _EditTermDialogState extends State<_EditTermDialog> {
               TextField(
                 key: const ValueKey('cc-term-edit-definition'),
                 controller: _definition,
+                inputFormatters: kLongTextLimit,
                 minLines: 1,
                 maxLines: 6,
                 decoration: InputDecoration(
@@ -318,6 +320,7 @@ class _EditTermDialogState extends State<_EditTermDialog> {
               TextField(
                 key: const ValueKey('cc-term-edit-description'),
                 controller: _description,
+                inputFormatters: kLongTextLimit,
                 minLines: 1,
                 maxLines: 6,
                 decoration: InputDecoration(

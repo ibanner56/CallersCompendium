@@ -4908,6 +4908,64 @@ Same-name reconciliation (§6.6) is not part of the merge table and still
 applies. Unlike a pass that refuses a peer's record, one that only holds its own
 back does not republish an unchanged manifest (§6.3 step 8).
 
+**So is a record with text over a limit, or text that looks like encoded data
+(amended 2026-12-24).** A store is for a caller's dances and programs, and must
+not carry a picture or a file written out as text. Every wire path that holds
+text has a limit, in UTF-16 code units, listed in `syncTextLimits`: 500 for a
+name, title or other short field, 512 for a dance's other titles, 2,048 for a
+web link, and 20,000 for notes and other long text, for each string inside a
+JSON value, and for a path this build does not know. A glossary entry's payload
+and a setting kept as a JSON string are read as the JSON they hold. Text MUST
+also not hold a link of more than 2,048 characters, or, outside a link, a run of
+more than 200 base64 or base64url characters with nothing between them. A line
+break does not end a run after an unbroken line of 60 characters or more, since
+encoders wrap their output; nor do empty lines, or spaces and `>` around such a
+line. A run counts only if somewhere in it at least seven in eight of 201
+characters in a row are letters or digits: a drawn line, a table border or
+tablature is mostly marks, and is not data. Only ASCII counts, so prose written
+without spaces, such as Japanese, is unaffected. This finds what encoders
+usually write; it does not stop someone who splits data up to get past it.
+
+Such a record is held back by every rule above for one that is too large, and is
+reported with its own code (`withheldOverLimitText`), and only that one when it
+is also too large. Two rules apply to both kinds:
+
+- **One another device has exactly as it stands is not left out of the merge.**
+  Libraries from before the limits hold long text on every device. Were each to
+  sit it out, shortening it on one would never reach the rest. A device whose
+  version is the agreed one, or one a peer publishes now, has nothing unsent to
+  lose, so the record merges as any other, a deletion included, and its manifest
+  goes on naming that version, once the store confirms it still holds the blob.
+  The device still reports it.
+- **A deleted record of a kind that Recently deleted does not hold is sent with
+  the text cut.** Nothing in the app opens a deleted venue, author, tag or
+  source to shorten it, so holding it back would keep it on every other device
+  for good. Each text over a limit is cut to its first 200 code units in the
+  blob this device builds, dated one tick after the record's own `updatedAt`:
+  with the same date, a device holding the full text would find two versions and
+  choose neither. Where cutting a field of this device's own copy gives what the
+  deletion it receives has there, it MUST keep its own text in that field,
+  whatever the other fields hold, and store the deletion's date less that tick,
+  since restoring a program or dance can bring the venue, level or field it uses
+  back; it then publishes the same blob either way. "Its own text" is what it
+  stores, also when the record is already deleted there. A device from before
+  the limits, or one that first saw the record deleted, has only the cut text;
+  if it brings the record back, the cut text is then the newest and replaces the
+  full one. A deleted dance or program can be restored, so it is held back
+  instead until it is deleted permanently.
+
+After an epoch change nothing is agreed and no device can send its copy, so one
+that all of them hold counts as unsent on each. Nothing then tells text every
+device had from an edit made here since, so the record sits out of the merge,
+and a shortened copy or a deletion made on another device does not reach it.
+Shortening the text here then keeps the record and undoes a deletion made
+elsewhere, by the restamp above, and of two shortened copies the newest wins.
+The alternative, taking a deletion whose cut text matches, would delete an
+unsent edit past the cut.
+
+A client does not refuse a peer's record for its text: an older version of the
+app does not know the limits. No server checks them yet.
+
 A fallback hash MUST be one agreed for the record's own id. One agreed for an id
 since merged into it (§6.6) names a blob that carries the old id, which a peer
 refuses; it counts as no fallback. Every withheld record, a dependent included,
@@ -7466,7 +7524,17 @@ progress). A `429` or `503` answering a batch stops the upload, and `400`,
 `404`, `405`, `413` and `501` fall back to single `PUT`s for the session
 (mutations: fall back on `429` — the next request meets the same limit; do not
 remember the fallback). A blob over the blob cap is not sent at all (§6.9; mutation: batch it —
-its `413` refuses every blob beside it). The fallback is forgotten on a new
+its `413` refuses every blob beside it). **Text every device already had over a
+limit is cleared by shortening it on one** (§6.9; mutation: leave every
+held-back record out of the merge — the other device keeps its long copy). **A
+deletion sent with cut text settles on every device, and leaves the full text
+with a device that has it** (§6.9; mutations: keep the record's own date — each
+device reports two versions and the record stays; or apply the cut text —
+restoring a program brings its venue back without its notes; or compare the text
+an already deleted record publishes instead of the text it stores — the second
+deletion it receives cuts it; or compare whole bodies — a deletion after an edit
+to another field cuts it; or leave out a deletion that waits for a citing
+program, or the clock repair of one). The fallback is forgotten on a new
 store epoch and carried into the sync isolate. **A
 newer envelope is reported as `newerWireVersion`, a newer one that also adds
 a key included** (mutation: run the exact-key check before the version check —

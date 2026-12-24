@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../model/stored_timestamp.dart';
 import '../model/choreographer.dart';
 import '../model/custom_field.dart';
 import '../model/dance.dart';
@@ -19,6 +20,7 @@ import 'canonical_json.dart';
 import 'sync_event_rule_body.dart';
 import 'sync_glossary_body.dart';
 import 'sync_record_kind.dart';
+import 'sync_text_limits.dart';
 import 'sync_retained_fields.dart';
 import 'wire_mapping.dart';
 
@@ -631,14 +633,93 @@ SyncRecordBlob? syncRecordBlobForArchiveBody(
   );
   if (body.isEmpty) return null;
   final id = _requiredString(body['id'], 'body.id');
-  return SyncRecordBlob(
-    kind: kind,
-    id: id,
-    updatedAt: updatedAt,
-    deletedAt: deletedAt,
-    existenceAt: existenceAt,
+  return publishableDeletedBlob(
+    SyncRecordBlob(
+      kind: kind,
+      id: id,
+      updatedAt: updatedAt,
+      deletedAt: deletedAt,
+      existenceAt: existenceAt,
+      body: body,
+    ),
+  );
+}
+
+/// [blob] as this device publishes it: itself, unless it is a deleted record
+/// with text over a limit that nothing in the app can open to shorten (spec
+/// §6.9). That one has the text cut, and is dated one tick later so that every
+/// device, an older version included, takes the cut copy over the full one
+/// instead of finding two versions with the same date.
+///
+/// A deleted dance or program can be restored from Recently deleted, where it
+/// can be shortened or deleted permanently, so it is held back instead.
+SyncRecordBlob publishableDeletedBlob(SyncRecordBlob blob) {
+  // An id is never cut: it would name another record. One over a limit, which
+  // the app does not make, leaves the record held back.
+  if (blob.deletedAt == null ||
+      isOverSyncTextLimit(blob.id) ||
+      blob.kind == SyncRecordKind.dance ||
+      blob.kind == SyncRecordKind.program) {
+    return blob;
+  }
+  final body = cutOverLimitSyncText(blob.kind, blob.body);
+  if (identical(body, blob.body)) return blob;
+  final cut = SyncRecordBlob(
+    v: blob.v,
+    kind: blob.kind,
+    id: blob.id,
+    updatedAt: blob.updatedAt.add(storedTimestampTick),
+    deletedAt: blob.deletedAt,
+    existenceAt: blob.existenceAt,
     body: body,
   );
+  _uncutBody[cut] = blob.body;
+  return cut;
+}
+
+/// The body a blob from [publishableDeletedBlob] was cut from, so that a record
+/// already deleted here is known by the text it is stored with and not by the
+/// text it publishes. Never part of the wire form.
+final Expando<Map<String, Object?>> _uncutBody = Expando('uncut body');
+
+/// [deletion], with [local]'s own text in each field where [deletion] has only
+/// the cut of it.
+///
+/// A deletion published by [publishableDeletedBlob] carries cut text, and
+/// restoring a program or dance can bring the venue or level it uses back. So a
+/// device that still has the full text keeps it. The result is dated the tick
+/// before [deletion] that [publishableDeletedBlob] adds back, so what the device
+/// publishes is exactly [deletion] either way.
+SyncRecordBlob deletionKeepingLocalText(
+  SyncRecordBlob deletion,
+  SyncRecordBlob local,
+) {
+  if (deletion.deletedAt == null || local.kind != deletion.kind) {
+    return deletion;
+  }
+  final full = _uncutBody[local] ?? local.body;
+  final cut = cutOverLimitSyncText(local.kind, full);
+  if (identical(cut, full)) return deletion;
+  final own = SyncRecordBlob(
+    v: deletion.v,
+    kind: deletion.kind,
+    id: deletion.id,
+    updatedAt: deletion.updatedAt.subtract(storedTimestampTick),
+    deletedAt: deletion.deletedAt,
+    existenceAt: deletion.existenceAt,
+    body: {
+      for (final MapEntry(:key, :value) in deletion.body.entries)
+        key:
+            full.containsKey(key) &&
+                canonicalJson(cut[key]) == canonicalJson(value)
+            ? full[key]
+            : value,
+    },
+  );
+  return encodeSyncRecordBlob(publishableDeletedBlob(own)) ==
+          encodeSyncRecordBlob(deletion)
+      ? own
+      : deletion;
 }
 
 T _oneDecoded<T>(List<T> values, SyncRecordKind kind) {

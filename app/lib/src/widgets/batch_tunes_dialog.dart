@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import 'dirty_dialog_guard.dart';
+import 'synced_text_limit.dart';
 
 /// Shows the batch **add tunes** picker for the Collection multi-select flow.
 ///
@@ -105,6 +106,7 @@ class _BatchTunesDialogState extends State<_BatchTunesDialog> {
                     child: TextField(
                       key: const ValueKey('batch-tunes-field'),
                       controller: _controller,
+                      inputFormatters: kShortTextLimit,
                       textInputAction: TextInputAction.done,
                       decoration: InputDecoration(
                         labelText: l10n.collectionBatchTunesFieldLabel,

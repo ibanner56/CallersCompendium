@@ -81,7 +81,8 @@ void main() {
 
   List<String?> heldBack(SyncPassResult result) => [
     for (final report in result.reports)
-      if (report.code == SyncReportCode.withheldTooLarge) report.recordId,
+      // Text this long is over its own limit as well, and that is reported.
+      if (report.code == SyncReportCode.withheldOverLimitText) report.recordId,
   ];
 
   /// Both devices hold the short dance and have agreed on it.

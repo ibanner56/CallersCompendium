@@ -1,0 +1,20 @@
+{
+  "id": "sync-text-limits",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Text boxes now stop at 500 characters for names, titles and other short text, 2,048 for web links, and 20,000 for notes and other long text. Longer text you already have stays as it is, and you can still shorten it.",
+      "Device Sync holds back an item whose text is longer than that, or that looks like a picture or file saved as text, and names it under Device Sync so you can shorten it. Everything else keeps syncing."
+    ]
+  },
+  "core": {
+    "added": [
+      "Add `syncTextLimits`, `firstOverLimitSyncTextPath` and `cutOverLimitSyncText`, the length limits of synced text and the check for encoded data; and `publishableDeletedBlob` and `deletionKeepingLocalText`, for a deletion sent with its text cut.",
+      "Add `SyncReportCode.withheldOverLimitText`, `SyncPublicationPlan.overLimitText` and `syncUnsentUnsendableAddresses`."
+    ],
+    "changed": [
+      "`planSyncPublication` holds back a record with text over a limit, and takes `heldByPeer` so a held-back record another device has unchanged stays in the manifest.",
+      "A deleted record of a kind that cannot be restored is encoded with its over-limit text cut and dated one tick later."
+    ]
+  }
+}

@@ -51,6 +51,13 @@ enum SyncReportCode {
   /// device still shows it.
   withheldTooLarge,
 
+  /// A record on *this* device has text longer than its field may hold, or
+  /// text that looks like encoded data (`firstOverLimitSyncTextPath`), so it
+  /// is held back exactly as [withheldTooLarge] is (spec §6.9). Raised instead
+  /// of that code when both apply, since shortening this text is the remedy.
+  /// Local: reports carry `kind` and `recordId`, and a null `peerId`.
+  withheldOverLimitText,
+
   /// A peer's manifest or record blob was written in an envelope version newer
   /// than this build understands (`SyncNewerWireVersionException`): another
   /// device runs a newer version of the app.

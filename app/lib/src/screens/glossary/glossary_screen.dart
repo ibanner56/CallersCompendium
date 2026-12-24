@@ -24,6 +24,7 @@ import '../../widgets/sync_now_action.dart';
 import 'compound_editor_screen.dart';
 import 'custom_figure_detail.dart';
 import '../../theme/app_breakpoints.dart';
+import '../../widgets/synced_text_limit.dart';
 
 /// The Glossary's own commands, for callers above it: the app shell runs
 /// [focusSearch] for Ctrl/Cmd-F (PLAT-7).
@@ -1103,6 +1104,7 @@ class _NotesDialogState extends State<_NotesDialog> {
           minLines: 3,
           maxLines: 8,
           maxLength: maxUserGlossaryTextLength,
+          inputFormatters: kLongTextLimit,
           maxLengthEnforcement: MaxLengthEnforcement.enforced,
           decoration: InputDecoration(
             hintText: l10n.glossaryNotesHint,

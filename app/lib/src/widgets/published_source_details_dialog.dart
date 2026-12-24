@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_motion.dart';
 import 'dirty_dialog_guard.dart';
+import 'synced_text_limit.dart';
 
 /// A modal dialog for editing a [PublishedSource]'s shared bibliographic
 /// details.
@@ -138,6 +139,7 @@ class _PublishedSourceDetailsDialogState
                 TextFormField(
                   key: const ValueKey('source-title-field'),
                   controller: _titleController,
+                  inputFormatters: kShortTextLimit,
                   autofocus: true,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
@@ -152,6 +154,7 @@ class _PublishedSourceDetailsDialogState
                 TextFormField(
                   key: const ValueKey('source-author-field'),
                   controller: _authorController,
+                  inputFormatters: kShortTextLimit,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
                     labelText: l10n.danceEditorSourceAuthorEditorLabel,
@@ -181,6 +184,7 @@ class _PublishedSourceDetailsDialogState
                 TextFormField(
                   key: const ValueKey('source-url-field'),
                   controller: _urlController,
+                  inputFormatters: kLinkLimit,
                   keyboardType: TextInputType.url,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
@@ -192,6 +196,7 @@ class _PublishedSourceDetailsDialogState
                 TextFormField(
                   key: const ValueKey('source-notes-field'),
                   controller: _notesController,
+                  inputFormatters: kLongTextLimit,
                   minLines: 2,
                   maxLines: 5,
                   decoration: InputDecoration(

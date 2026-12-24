@@ -3,6 +3,7 @@ import '../storage/repositories/sync_local_repository.dart';
 import 'sync_codec.dart';
 import 'sync_merge.dart';
 import 'sync_record_kind.dart';
+import 'sync_text_limits.dart';
 
 const Duration syncQuarantineWindow = Duration(hours: 24);
 
@@ -241,9 +242,53 @@ Set<SyncRecordAddress> syncTooLargeAddresses(
 ) => {
   for (final entry in candidates.entries)
     if (entry.value case final candidate?
-        when encodeSyncRecordBlobUtf8(candidate.blob).length >
-            maxSyncRecordBlobBytes)
+        when _sendability(candidate.blob).tooLarge)
       entry.key,
+};
+
+/// The records in [candidates] with text over the limits of
+/// [firstOverLimitSyncTextPath], each with the path of the first such text
+/// (spec §6.9).
+Map<SyncRecordAddress, String> syncOverLimitTextPaths(
+  Map<SyncRecordAddress, SyncMergeCandidate?> candidates,
+) => {
+  for (final entry in candidates.entries)
+    if (entry.value case final candidate?)
+      entry.key: ?_sendability(candidate.blob).overLimitTextPath,
+};
+
+/// What each blob was found to be. A pass asks several times about a library
+/// that rarely changes between passes, and both answers read the whole record;
+/// a blob never changes, so each is worked out once.
+final _sendabilityOf = Expando<({bool tooLarge, String? overLimitTextPath})>();
+
+({bool tooLarge, String? overLimitTextPath}) _sendability(
+  SyncRecordBlob blob,
+) => _sendabilityOf[blob] ??= (
+  tooLarge: encodeSyncRecordBlobUtf8(blob).length > maxSyncRecordBlobBytes,
+  overLimitTextPath: firstOverLimitSyncTextPath(blob.kind, blob.body),
+);
+
+/// The records in [candidates] this device holds back because only the user
+/// can make them fit to send, too large or with text over a limit, and whose
+/// current version no other device has: the ones that sit out of the merge
+/// (spec §6.9).
+///
+/// One another device has as it stands, which [baseline] or [heldByPeer] says,
+/// merges like any other. There is nothing in it to lose by taking a newer
+/// version, and that is how shortening it on one device clears it on the rest.
+Set<SyncRecordAddress> syncUnsentUnsendableAddresses(
+  Map<SyncRecordAddress, SyncMergeCandidate?> candidates, {
+  required Map<SyncRecordAddress, SyncBaselineEntry> baseline,
+  required bool Function(SyncRecordAddress address, String wireHash) heldByPeer,
+}) => {
+  for (final address in {
+    ...syncTooLargeAddresses(candidates),
+    ...syncOverLimitTextPaths(candidates).keys,
+  })
+    if (candidates[address]!.wireHash case final hash
+        when baseline[address]?.wireHash != hash && !heldByPeer(address, hash))
+      address,
 };
 
 Set<SyncRecordAddress> syncQuarantinedAddresses(
@@ -284,6 +329,7 @@ class SyncPublicationPlan {
     required this.withheldDependentCounts,
     required this.withheld,
     this.tooLarge = const {},
+    this.overLimitText = const {},
   });
 
   final Map<SyncRecordAddress, String> manifestHashes;
@@ -296,34 +342,59 @@ class SyncPublicationPlan {
   /// The records in [withheld] because their blob is larger than
   /// [maxSyncRecordBlobBytes], so no store would take it (spec §6.9).
   final Set<SyncRecordAddress> tooLarge;
+
+  /// The records in [withheld] because some of their text is over a limit or
+  /// looks like encoded data, each with the path of the first such text. A
+  /// record in both is also in [tooLarge].
+  final Map<SyncRecordAddress, String> overLimitText;
 }
 
 /// What this device's manifest names and which blobs it uploads.
 ///
-/// A quarantined record, and one too large to send, is not uploaded: the
-/// manifest names the version last agreed with another device instead, or, with
-/// none, leaves out the record and everything that cites it (spec §6.9).
+/// A quarantined record, and one too large or with text over a limit, is not
+/// uploaded: the manifest names the version last agreed with another device
+/// instead, or, with none, leaves out the record and everything that cites it
+/// (spec §6.9).
 ///
 /// [baseline] must hold only hashes agreed for the address they are filed
 /// under: a hash agreed for another id names a blob that carries that id.
+///
+/// [heldByPeer] says whether another device publishes a version of a record.
+/// One too large or with text over a limit that a peer has exactly as it is
+/// here is already in the store, so the manifest names it although this device
+/// would not upload it.
 SyncPublicationPlan planSyncPublication({
   required Map<SyncRecordAddress, SyncMergeCandidate?> publication,
   required Map<SyncRecordAddress, SyncBaselineEntry> baseline,
   required DateTime windowEnd,
   SyncRecordAddress Function(SyncRecordAddress address)? resolveAlias,
   Set<String> unavailableFallbackHashes = const {},
+  bool Function(SyncRecordAddress address, String wireHash)? heldByPeer,
 }) {
   final tooLarge = syncTooLargeAddresses(publication);
+  final overLimitText = syncOverLimitTextPaths(publication);
   final roots = {
     ...syncQuarantinedAddresses(publication, windowEnd: windowEnd),
     ...tooLarge,
+    ...overLimitText.keys,
   };
-  final rootsWithoutFallback = {
-    for (final address in roots)
-      if (!baseline.containsKey(address) ||
-          unavailableFallbackHashes.contains(baseline[address]!.wireHash))
-        address,
-  };
+  // The version the manifest may name for each held-back record.
+  final fallbacks = <SyncRecordAddress, String>{};
+  for (final address in roots) {
+    final own = publication[address]!.wireHash;
+    final candidates = [
+      if ((tooLarge.contains(address) || overLimitText.containsKey(address)) &&
+          (heldByPeer?.call(address, own) ?? false))
+        own,
+      ?baseline[address]?.wireHash,
+    ];
+    for (final hash in candidates) {
+      if (unavailableFallbackHashes.contains(hash)) continue;
+      fallbacks[address] = hash;
+      break;
+    }
+  }
+  final rootsWithoutFallback = roots.difference(fallbacks.keys.toSet());
   // Built only when something needs it, and once: every pass plans.
   late final dependents = _dependentsByReference(
     publication,
@@ -343,10 +414,9 @@ SyncPublicationPlan planSyncPublication({
     final candidate = entry.value;
     if (candidate == null) continue;
     if (withheld.contains(entry.key)) {
-      final agreed = baseline[entry.key];
-      if (agreed != null &&
-          !unavailableFallbackHashes.contains(agreed.wireHash)) {
-        manifestHashes[entry.key] = agreed.wireHash;
+      final agreed = fallbacks[entry.key] ?? baseline[entry.key]?.wireHash;
+      if (agreed != null && !unavailableFallbackHashes.contains(agreed)) {
+        manifestHashes[entry.key] = agreed;
       }
       continue;
     }
@@ -381,9 +451,13 @@ SyncPublicationPlan planSyncPublication({
     uploadCandidates[candidate.wireHash] = candidate;
     uploadAddresses.add(entry.key);
   }
+  // A held-back record's own version counts: this device will not upload it,
+  // so the store must be asked whether it still has it.
   final fallbackHashes = {
     for (final entry in manifestHashes.entries)
-      if (publication[entry.key]?.wireHash != entry.value) entry.value,
+      if (withheld.contains(entry.key) ||
+          publication[entry.key]?.wireHash != entry.value)
+        entry.value,
   };
   return SyncPublicationPlan(
     manifestHashes: Map.unmodifiable(manifestHashes),
@@ -393,6 +467,7 @@ SyncPublicationPlan planSyncPublication({
     withheldDependentCounts: Map.unmodifiable(withheldDependentCounts),
     withheld: Set.unmodifiable(withheld),
     tooLarge: Set.unmodifiable(tooLarge),
+    overLimitText: Map.unmodifiable(overLimitText),
   );
 }
 

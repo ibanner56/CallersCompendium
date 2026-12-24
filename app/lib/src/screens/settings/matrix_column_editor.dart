@@ -23,6 +23,7 @@ import '../../widgets/app_dropdown_field.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/dirty_dialog_guard.dart';
 import '../../widgets/figure_param_editors.dart';
+import '../../widgets/synced_text_limit.dart';
 
 /// Editor surface for the program matrix's built-in (and custom-bucket) columns.
 ///
@@ -698,6 +699,7 @@ class _RenameDialogState extends State<_RenameDialog> {
         content: TextField(
           key: const ValueKey('matrix-column-rename-field'),
           controller: _controller,
+          inputFormatters: kShortTextLimit,
           autofocus: true,
           decoration: InputDecoration(
             labelText: l10n.settingsMatrixColumnsRenameLabel,
@@ -988,6 +990,7 @@ class _ParameterizedColumnDialogState
                 TextField(
                   key: const ValueKey('matrix-parameterized-label'),
                   controller: _label,
+                  inputFormatters: kShortTextLimit,
                   decoration: InputDecoration(
                     labelText: l10n.settingsMatrixColumnsParameterizedLabel,
                   ),
@@ -1245,6 +1248,7 @@ class _CompoundColumnDialogState extends State<_CompoundColumnDialog> {
                 TextField(
                   key: const ValueKey('matrix-compound-label'),
                   controller: _label,
+                  inputFormatters: kShortTextLimit,
                   decoration: InputDecoration(
                     labelText: l10n.settingsMatrixColumnsCompoundLabel,
                   ),

@@ -1300,6 +1300,10 @@
   "@settingsSyncNoticeTooLarge": {
     "x-sourceSha256": "7cfae9ae41e6f464bf775e44a1317e9cd706b81cea0d1ba6aaa712fedf75ce07"
   },
+  "settingsSyncNoticeOverLimitText": "Nogle elementer på denne enhed har tekst, der er for lang til at blive synkroniseret, eller som ligner et billede eller en fil gemt som tekst. Dine andre enheder har måske ikke din nyeste version af dem, og alt, der bruger dem, venter måske også. Forkort navne og anden kort tekst til {short} tegn, noter til {long} og weblinks til {link}, og fjern enhver række på mere end {run} bogstaver og tal uden mellemrum. Hvis du har slettet en dans eller et program, skal du slette det permanent.",
+  "@settingsSyncNoticeOverLimitText": {
+    "x-sourceSha256": "9c765634c0467bdcf0dabc9246c951be427b5d7f2ae94a7bab9267bad6d2d8eb"
+  },
   "settingsSyncNoticeSkippedRecord": "Nogle poster fra en anden enhed kunne ikke bruges og blev sprunget over. Tjek, at dine andre enheder kører den samme appversion, og synkronisér igen.",
   "@settingsSyncNoticeSkippedRecord": {
     "x-sourceSha256": "810e587b9c60b4b432183640a0295d35a70a59a9ce5f3825436d2b666600afd3"

@@ -24,6 +24,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/load_error_view.dart';
 import '../widgets/app_date_picker.dart';
 import '../widgets/confirm_discard_changes.dart';
+import '../widgets/synced_text_limit.dart';
 
 /// How the user is choosing which ContraDB program to import.
 enum _ImportMode {
@@ -709,6 +710,7 @@ class _ContraDbProgramImportScreenState
                 TextField(
                   key: const ValueKey('contradb-program-title'),
                   controller: _titleController,
+                  inputFormatters: kShortTextLimit,
                   decoration: InputDecoration(
                     labelText: l10n.importProgramTitleLabel,
                     border: const OutlineInputBorder(),

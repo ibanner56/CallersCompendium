@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import 'dirty_dialog_guard.dart';
+import 'synced_text_limit.dart';
 
 /// Which batch operation the dialog is picking tags for.
 enum BatchTagMode { add, remove }
@@ -172,6 +173,7 @@ class _BatchTagDialogState extends State<_BatchTagDialog> {
                       child: TextField(
                         key: const ValueKey('batch-new-tag-field'),
                         controller: _newTagController,
+                        inputFormatters: kShortTextLimit,
                         textInputAction: TextInputAction.done,
                         decoration: InputDecoration(
                           labelText: l10n.collectionCreateTagLabel,

@@ -9,6 +9,7 @@ import 'app_dropdown_field.dart';
 import 'multi_select_dropdown.dart';
 import '../search/facet_labels.dart';
 import 'bar_timing.dart';
+import 'synced_text_limit.dart';
 
 // `humanizeToken` moved to `search/facet_labels.dart` (issue #741) so the dance
 // editor and the Advanced-search facet share one labelling primitive. Re-exported
@@ -779,6 +780,7 @@ class _IntFieldState extends State<_IntField> {
       child: TextField(
         key: ValueKey(widget.fieldKey),
         controller: _controller,
+        inputFormatters: kLongTextLimit,
         keyboardType: TextInputType.number,
         decoration: InputDecoration(
           labelText: widget.label,
@@ -865,6 +867,7 @@ class _TextParamFieldState extends State<_TextParamField> {
       child: TextField(
         key: ValueKey(widget.fieldKey),
         controller: _controller,
+        inputFormatters: kLongTextLimit,
         decoration: InputDecoration(labelText: widget.label, isDense: true),
         onChanged: widget.onChanged,
       ),

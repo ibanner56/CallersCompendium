@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/responsive_autocomplete.dart';
+import '../../widgets/synced_text_limit.dart';
 import 'source_citation_draft.dart';
 
 /// A short bibliographic subtitle ("Author, Year") for a source, or `null`
@@ -109,6 +110,7 @@ class SourceCitationsEditor extends StatelessWidget {
                 child: TextField(
                   key: ValueKey('source-page-${draft.sourceId}'),
                   controller: draft.pageController,
+                  inputFormatters: kShortTextLimit,
                   decoration: InputDecoration(
                     labelText: l10n.danceEditorPageOptionalLabel,
                     isDense: true,
@@ -121,6 +123,7 @@ class SourceCitationsEditor extends StatelessWidget {
                 child: TextField(
                   key: ValueKey('source-number-${draft.sourceId}'),
                   controller: draft.numberController,
+                  inputFormatters: kShortTextLimit,
                   decoration: InputDecoration(
                     labelText: l10n.danceEditorNumberOptionalLabel,
                     isDense: true,
@@ -187,6 +190,7 @@ class _AddSourceAutocomplete extends StatelessWidget {
         return TextField(
           key: const ValueKey('source-input'),
           controller: controller,
+          inputFormatters: kShortTextLimit,
           focusNode: focusNode,
           decoration: InputDecoration(
             hintText: l10n.danceEditorCiteSourceHint,
