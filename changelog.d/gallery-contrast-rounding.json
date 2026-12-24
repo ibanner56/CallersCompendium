@@ -1,0 +1,9 @@
+{
+  "id": "gallery-contrast-rounding",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Some text, or the borders of text boxes and chips, fell just short of the contrast the theme gallery promises in most of its themes. Their colors are now very slightly stronger. The built-in themes are unchanged."
+    ]
+  }
+}
