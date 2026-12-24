@@ -97,6 +97,12 @@ Future<void> doStep(
   Map<String, dynamic> c,
   Map<String, dynamic> res,
 ) async {
+  // `if`: only when that text is on screen.
+  final cond = c['if'] as String?;
+  if (cond != null &&
+      find.textContaining(cond).hitTestable().evaluate().isEmpty) {
+    return;
+  }
   switch (c['op']) {
     case 'click':
       await _go(d, c, 0.6);
@@ -181,12 +187,6 @@ Future<void> play(Director d) async {
   for (var i = 0; i < steps.length; i++) {
     final c = steps[i] as Map<String, dynamic>;
     try {
-      // `if`: only when that text is on screen.
-      final cond = c['if'] as String?;
-      if (cond != null &&
-          find.textContaining(cond).hitTestable().evaluate().isEmpty) {
-        continue;
-      }
       await doStep(d, c, {});
     } catch (e) {
       throw TestFailure(

@@ -25,6 +25,6 @@ rm -f "$V/work/rec/$SCENE.mp4" "$V/work/rec/$SCENE.cues" "$V/work/rec/$SCENE.err
 # Xvfb is left running on purpose, for the next scene.
 XDG_DATA_HOME="$S/data" XDG_CONFIG_HOME="$S/config" XDG_CACHE_HOME="$S/cache" GDK_SCALE=2 \
   SCENE="$SCENE" VIDEO_DIR="$V" "$APP" > "$V/work/rec/$SCENE.log" 2>&1 || true
-if [ -f "$V/work/rec/$SCENE.error" ]; then echo "FAILED $SCENE: $(head -1 "$V/work/rec/$SCENE.error")"
-elif [ "$SCENE" != repl ] && ! grep -q " stop " "$V/work/rec/$SCENE.cues" 2>/dev/null; then echo "FAILED $SCENE: no recording (see work/rec/$SCENE.log)"
+if [ -f "$V/work/rec/$SCENE.error" ]; then echo "FAILED $SCENE: $(head -1 "$V/work/rec/$SCENE.error")"; exit 1
+elif [ "$SCENE" != repl ] && ! grep -q " stop " "$V/work/rec/$SCENE.cues" 2>/dev/null; then echo "FAILED $SCENE: no recording (see work/rec/$SCENE.log)"; exit 1
 else echo "ok $SCENE"; fi

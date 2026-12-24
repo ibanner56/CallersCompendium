@@ -37,12 +37,12 @@ void main() {
     final scene =
         scenes[kScene] ??
         (Platform.environment['SCENE_FILE'] == null ? null : play);
-    if (scene == null) throw ArgumentError('unknown scene $kScene');
     final err = File('$kVideoDir/work/rec/$kScene.error');
     if (err.existsSync()) err.deleteSync();
     var code = 0;
     Director? d;
     try {
+      if (scene == null) throw ArgumentError('unknown scene $kScene');
       // OPEN_FILE starts the app as if that file had been opened with it.
       final open = Platform.environment['OPEN_FILE'];
       app.main([?open]);

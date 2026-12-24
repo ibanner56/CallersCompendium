@@ -68,6 +68,8 @@ def line_audio(lid, tmp):
 
 
 def cues(scene):
+    if os.path.exists(os.path.join(V, 'work', 'rec', scene + '.error')):
+        print(f'warning: {scene} did not finish recording; this is a partial take')
     marks = []
     for ln in open(os.path.join(V, 'work', 'rec', scene + '.cues')):
         parts = ln.split()

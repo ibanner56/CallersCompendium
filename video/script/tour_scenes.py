@@ -61,7 +61,7 @@ def l_intro():
         cut(tip('Exit Perform mode'), click('Exit'), click('Collection', i=0),
             field('Search dances', after=0.8), to(250, 330)),
         at(4.0),
-        cut(key('Escape'), click('Settings'), click('Defaults'), click('Program templates', ensure=True, after=1),
+        cut(key('Escape'), click('Settings'), click('Defaults'), click(has='rogram defaults', after=0.8), click('Program templates', after=1),
             to(500, 200)),
         at(5.9),
         cut({**tip('Back'), 'if': 'Program templates'}, click('Experimental', after=0.8), to(620, 205)),
@@ -151,6 +151,81 @@ def l_share():
 @scene(base='none')
 def l_share_b():
     return [to(900, 420), hold(1.0), roll(0.2), hold(3.2), move('Import'), hold(3.0)]
+
+
+SIMPLICITY = """circle left 3 places (6)
+partner swing (10)
+long lines forward and back
+robins chain to neighbor
+star left 4 places
+once around the next neighbor by the right"""
+
+
+@scene(base='none')
+def l_author():
+    return [
+        to(600, 500), roll(),
+        line('l_author_1'), at(4.0), click('New dance', after=0.9), typ('Simplicity Swing', delay=70),
+        at(7.4), click('Credits, formation and music', after=0.4), move('stand still', i=0),
+        move('stand still', i=7, secs=1.2), end(),
+        line('l_author_2'), at(0.0), click('stand still', i=0, after=0.3), at(1.4), typ('sw', delay=250),
+        at(3.5), click('swing', i=-1, after=0.8), end(),
+        line('l_author_3'), at(1.0), click('partners', i=-1, after=0.6), click('neighbors', i=-1, after=0.4),
+        at(3.9), click('none', i=-1, after=0.6), click('balance', i=-1, after=0.5),
+        at(9.4), move(has='/ 64 beats'), end(),
+        line('l_author_4'), end(),
+        line('l_author_5'), end(),
+        line('l_author_6'), end(),
+    ]
+
+
+@scene()
+def l_types():
+    return [
+        click('New dance'), typ('My new dance', delay=20), to(700, 520), roll(),
+        line('l_types_1'), at(3.0), click('Contra', i=-1, after=0.6), at(4.2), click('English (ECD)', i=-1, after=0.8), end(),
+        line('l_types_2'), end(),
+    ]
+
+
+@scene()
+def l_find():
+    return [
+        to(700, 500), roll(),
+        line('l_find_1'), at(1.4), field('Search dances', after=0.2), typ('greenleaf', delay=120), end(),
+        line('l_find_2'), cut(key('ctrl+a'), key('BackSpace'), hold(0.5)), click('Filters', after=0.8), end(),
+        line('l_find_3'), at(5.0), cut(click(has='Filters')), click('By phrase', after=0.8), end(),
+        line('l_find_4'), end(),
+    ]
+
+
+@scene(base='base')
+def l_program():
+    return [
+        to(700, 500), roll(),
+        line('l_program_1'), at(2.0), click('Programs', i=0), at(3.8), click('New program', after=0.6), end(),
+        line('l_program_2'), end(),
+        line('l_program_3'), end(),
+        line('l_program_4'), end(),
+        line('l_program_5'), end(),
+        line('l_program_6'), end(),
+    ]
+
+
+@scene()
+def l_templates():
+    return [
+        to(700, 500), roll(),
+        line('l_templates_1'), at(3.7), click('Settings', i=0), at(4.9), click('Defaults'), end(),
+        line('l_templates_2'),
+        cut(click(has='rogram defaults', after=0.8), click('Program templates', after=1.0), click('Monthly contra dance', after=1.0), to(400, 420)),
+        at(0.7), move('The Nice Combination'), at(1.6), move('Break', i=-1), at(4.0), move('Easy opener'),
+        at(5.8), pt(1286, 203, after=0.5), end(),
+        line('l_templates_3'),
+        cut(key('Escape'), tip('Back'), tip('Back'), click('Programs', i=0), to(420, 640)),
+        at(0.2), click('New program', after=0.6), at(2.2), click('Fill', after=0.6),
+        at(4.6), tip('Replace with Simplicity Swing'), end(),
+    ]
 
 
 OPEN = {'l_share_b': 'work/Airpants.ccshare'}

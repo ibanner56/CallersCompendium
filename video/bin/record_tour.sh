@@ -7,7 +7,8 @@ set -uo pipefail
 V="$(cd "$(dirname "$0")/.." && pwd)"
 one() { # DISPLAY SCENE
   local open; open="$(python3 "$V/script/tour_scenes.py" --open "$2")"
-  python3 "$V/script/tour_scenes.py" "$2" > "$V/work/rec/$2.json" || return
+  rm -f "$V/work/rec/$2".{mp4,cues,error}
+  python3 "$V/script/tour_scenes.py" "$2" > "$V/work/rec/$2.json" || { echo "FAILED $2: no step list"; return; }
   [ -z "$open" ] || export OPEN_FILE="$V/$open"; [ -n "$open" ] || unset OPEN_FILE
   SCENE_FILE="$V/work/rec/$2.json" VIDEO_DISPLAY="$1" WIN_SIZE="$(python3 "$V/script/tour_scenes.py" --size "$2")" \
     BASE="$(python3 "$V/script/tour_scenes.py" --base "$2")" "$V/bin/run_scene.sh" "$2"

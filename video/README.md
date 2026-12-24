@@ -64,6 +64,10 @@ from "Easy openers"), and the tags, ratings and planned minutes that
 `script/tag_base.py` writes. `assets/gigs.ics` is a made-up calendar for the
 "From calendar" import, which needs an https address.
 
+The scene `l_share_b` opens `work/Airpants.ccshare` as another caller would:
+make it once in a `repl` session on `tourbase` with Airpants, Share, "Save
+dance file…".
+
 ## Decisions behind the settings
 
 - **Pacing:** nothing is ever sped up (the maintainer found sped-up footage
