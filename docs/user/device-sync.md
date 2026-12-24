@@ -263,7 +263,8 @@ Three notices are marked **Needs you**, and each has **Copy details** beside it.
     don't get the item at all;
   - this device keeps your version, and doesn't take changes made to the item on
     another device, which may say this device isn't taking its changes. Once you
-    shorten the item, the most recent edit wins;
+    shorten the item, the most recent edit wins, and an item deleted on another
+    device comes back there;
   - anything that uses the item, such as a program with that dance, may wait too.
 
   If you deleted the dance or program, your other devices still have it. Open

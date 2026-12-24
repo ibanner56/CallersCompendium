@@ -2312,6 +2312,7 @@ class SyncCoordinator {
       ...normalizedLocal,
       ...normalizedPendingTombstones,
     };
+    final repairTooLarge = syncTooLargeAddresses(repairLocal);
     for (final entry in repairLocal.entries) {
       final local = entry.value;
       if (local == null) continue;
@@ -2325,6 +2326,34 @@ class SyncCoordinator {
         repairCandidates.add(repair.repaired!);
       } else if (repair.before.isQuarantined) {
         quarantinedLocal.add(entry.key);
+      } else if (!local.isDeleted && repairTooLarge.contains(entry.key)) {
+        // Held back, so it sits out of the merge below; a peer's deletion made
+        // meanwhile would win the moment the user shortens it, and take the
+        // shortened text with it. Keeping the record is dated after that.
+        final deletions = [
+          for (final peer in peerMaps)
+            if (peer[entry.key] case final copy?
+                when copy.isDeleted &&
+                    !local.existenceAt.isAfter(copy.existenceAt))
+              copy.existenceAt,
+        ];
+        if (deletions.isNotEmpty) {
+          repairCandidates.add(
+            SyncMergeCandidate.fromBlob(
+              SyncRecordBlob(
+                v: local.blob.v,
+                kind: local.blob.kind,
+                id: local.blob.id,
+                updatedAt: local.blob.updatedAt,
+                deletedAt: null,
+                existenceAt: deletions
+                    .reduce((x, y) => x.isAfter(y) ? x : y)
+                    .add(storedTimestampTick),
+                body: local.blob.body,
+              ),
+            ),
+          );
+        }
       }
     }
     final repairedKinds = <SyncRecordKind>{};
@@ -2401,8 +2430,12 @@ class SyncCoordinator {
     // A record too large to send is excluded with them. Other devices cannot
     // see this device's copy and go on editing the old one, so any edit there
     // would win and erase what the user is being asked to shorten.
+    final mergeQuarantined = syncQuarantinedAddresses(
+      mergeLocalCandidates,
+      windowEnd: windowEnd,
+    );
     final mergeExcluded = {
-      ...syncQuarantinedAddresses(mergeLocalCandidates, windowEnd: windowEnd),
+      ...mergeQuarantined,
       ...syncTooLargeAddresses(mergeLocalCandidates),
     };
     // Excluded from the merge table means excluded from `unresolved` as well as
@@ -2483,7 +2516,10 @@ class SyncCoordinator {
     // review refresh, so one pass leaves the queue matching what it found.
     await store.refreshConflictReviews(
       plan.reviews,
-      unevaluated: {...normalizedUnresolved, ...mergeExcluded},
+      // A choice about a record since grown too large names a version that is
+      // gone, so it is dropped rather than kept; the merge raises it again if
+      // it still applies once the record fits.
+      unevaluated: {...normalizedUnresolved, ...mergeQuarantined},
     );
     final dedupe = freshAttach
         ? await store.deduplicateFreshAttach()
@@ -2526,10 +2562,6 @@ class SyncCoordinator {
         devices: metadata.devices,
         reports: reports,
       );
-      // Protected here, as the steady pass protects them, not left to the
-      // continuation below: an upload failure returns before that runs, and a
-      // held-back row never named by a publication could then be hard-deleted
-      // without the tombstone the gate is only postponing (§6.15).
       final attachedReferenceAliases = await _resolveReferenceAliases([
         attachedPublication,
       ]);
@@ -2539,6 +2571,10 @@ class SyncCoordinator {
         windowEnd: windowEnd,
         resolveAlias: (address) => attachedReferenceAliases[address] ?? address,
       );
+      // Protected here, as the steady pass protects them, not left to the
+      // continuation below: an upload failure returns before that runs, and a
+      // held-back row never named by a publication could then be hard-deleted
+      // without the tombstone its deletion still owes (§6.9, §6.15).
       final attachedProtect = {...attachedHeldBack, ...attachPlan.withheld};
       if (attachedProtect.isNotEmpty) {
         await store.markPublished(attachedProtect);
@@ -2824,11 +2860,11 @@ class SyncCoordinator {
       }
     }
     for (final address in publicationState.publicationPlan.tooLarge) {
-      // A deleted one is worth a notice only while another device still lists
+      // A deleted one is worth a notice only while another device still shows
       // the record: its tombstone carries the whole body, so it is held back
-      // too and that device keeps showing the record.
+      // too and that device never learns of the deletion.
       if (publicationState.publication[address]!.isDeleted &&
-          !peerMaps.any((peer) => peer.containsKey(address))) {
+          !peerMaps.any((peer) => peer[address]?.isDeleted == false)) {
         continue;
       }
       final count =

@@ -1498,7 +1498,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSyncNoticeTooLarge =>
-      'Einige Einträge auf diesem Gerät enthalten zu viel, um synchronisiert zu werden. Deine anderen Geräte haben deshalb nicht deine neueste Version davon, und Änderungen daran auf anderen Geräten kommen hier nicht an. Was sie verwendet, wartet möglicherweise auch. Kürze ihre Notizen oder andere lange Texte, um sie wieder zu synchronisieren. Wenn du einen davon gelöscht hast, lösche ihn dauerhaft.';
+      'Einige Einträge auf diesem Gerät enthalten zu viel, um synchronisiert zu werden. Deine anderen Geräte haben deshalb nicht deine neueste Version davon, und Änderungen daran auf anderen Geräten kommen hier nicht an. Was sie verwendet, wartet möglicherweise auch. Kürze ihre Notizen oder andere lange Texte, um sie wieder zu synchronisieren. Wenn du einen Tanz oder ein Programm gelöscht hast, lösche den Eintrag dauerhaft.';
 
   @override
   String get settingsSyncNoticeSkippedRecord =>

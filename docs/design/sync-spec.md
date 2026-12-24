@@ -2995,7 +2995,8 @@ republishes, which is an ordinary upload and needs no special path.
    chose the client's order (documentation audit, question 8).*
 7. **Immediately run one steady-state pass (§6.3).** Attach itself publishes
    nothing: it uploads blobs at step 4 and writes no manifest, so the
-   attach-only upload MUST NOT mark `published_records`. Until §6.3's final
+   attach-only upload MUST NOT mark `published_records`, except for the records
+   it holds back (§6.9, §6.15). Until §6.3's final
    snapshot is protected before its blob negotiation and its step 8 manifest
    runs, this device is absent from §5.2's `devices` list, no peer can see any
    record it holds, and by §7.3 the blobs it just uploaded are unreferenced
@@ -3106,7 +3107,8 @@ republishes, which is an ordinary upload and needs no special path.
    shared baseline entry, so it cannot hold in one column while the other
    column compares against that entry as `same` or `changed`.
 
-   A quarantined record MUST be excluded from this table entirely.
+   A quarantined record, and one held back as too large (§6.9), MUST be excluded
+   from this table entirely.
 
    The absent-from-baseline on **both** sides row exists because the two rows
    before it are otherwise both
@@ -3307,8 +3309,8 @@ republishes, which is an ordinary upload and needs no special path.
    inside it for what the batch applied (§6.7, *Derived indexes*).
 7. Recompute the local manifest from the post-apply state. Before any
    publication network request, a client relying on §3.1's forfeiture rule
-   MUST record every address named by this final manifest in
-   `published_records`. Then issue `POST /v1/blobs/missing`; `PUT` only what is
+   MUST record every address named by this final manifest, and every record held
+   back from it (§6.9, §6.15), in `published_records`. Then issue `POST /v1/blobs/missing`; `PUT` only what is
    missing from that final manifest. The marker protects a concurrent hard
    delete during blob negotiation and upload, even if either request fails.
 
@@ -4893,7 +4895,15 @@ long note stopped the device sharing anything.
 It is also excluded from the merge table (§6.3 step 4), so no peer copy replaces
 it. Peers cannot see this device's version and go on editing the one they hold,
 so in the merge any edit there would win and erase the text the user is being
-asked to shorten. Once it fits, it merges as any record does.
+asked to shorten. Once it fits, it merges as any record does. A peer's deletion
+would then win on existence and discard the shortened text, so while the record
+is live and held back, and a peer's in-window tombstone carries an `existenceAt`
+no earlier than its own, this device MUST restamp its `existenceAt` to the
+greatest such value plus one tick, leaving `updatedAt`. A conflict choice (§6.6)
+queued for the record is dropped; the merge raises it again if it still applies.
+Same-name reconciliation (§6.6) is not part of the merge table and still
+applies. Unlike a pass that refuses a peer's record, one that only holds its own
+back does not republish an unchanged manifest (§6.3 step 8).
 
 A fallback hash MUST be one agreed for the record's own id. One agreed for an id
 since merged into it (§6.6) names a blob that carries the old id, which a peer
@@ -4905,7 +4915,7 @@ bring that version back.
 It MUST be reported with a code of its own, carrying its kind and id and no peer
 id, and the notice MUST say that shortening it is the remedy. Its tombstone
 carries its body (§4.3) and so is held back too; a deleted record is reported
-only while a peer's manifest still lists it. Permanently deleting it empties the
+only while a peer still publishes it live. Permanently deleting it empties the
 body, and the tombstone then publishes.
 
 **Repair** runs during a sync pass, not on a user gesture, and reads no clock.
@@ -7009,7 +7019,8 @@ unavailable fallback omits the root and withholds its dependents. No-fallback
 withholding reaches the second hop. A record over the blob size is held back
 the same way, while everything not citing it publishes (mutation: upload it —
 its `413` fails every pass). A peer's edit does not replace it (mutation: leave
-it in the merge). Permanently deleting it leaves a tombstone, though this device
+it in the merge), and a peer's deletion does not take it once it is shortened
+(mutation: do not restamp `existenceAt`). Permanently deleting it leaves a tombstone, though this device
 never agreed on a version (mutation: mark only what the manifest names). A
 program citing a quarantined venue still
 publishes.

@@ -2054,7 +2054,7 @@ abstract class AppLocalizations {
   /// Needs-you notice for items on THIS device larger than the sync server accepts, held back while everything else syncs. Other devices keep the last version they were sent, or have none. 'Anything that uses them' covers, for example, a program whose dance was never sent. The last sentence means Delete permanently (recentlyDeletedDeleteConfirm) in Recently deleted, which empties the item so its deletion can sync. Shown above a list naming the items.
   ///
   /// In en, this message translates to:
-  /// **'Some items on this device hold too much to sync, so your other devices don\'t have your latest version of them, and changes made to them there don\'t arrive here. Anything that uses them may wait too. Shorten their notes or other long text to sync them again. If you deleted one, delete it permanently.'**
+  /// **'Some items on this device hold too much to sync, so your other devices don\'t have your latest version of them, and changes made to them there don\'t arrive here. Anything that uses them may wait too. Shorten their notes or other long text to sync them again. If you deleted a dance or program, delete it permanently.'**
   String get settingsSyncNoticeTooLarge;
 
   /// Non-blocking notice covering every condition that leaves one INBOUND record unusable: malformed or non-canonical body, a non-shareable field, a missing or mismatched blob, an unresolved reference, or a quarantined implausible timestamp on a record received from a peer. Grouped deliberately — the spec requires the report not be a per-record prompt. A local record quarantined on this device uses settingsSyncNoticeQuarantinedLocal instead.

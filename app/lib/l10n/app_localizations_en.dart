@@ -1477,7 +1477,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSyncNoticeTooLarge =>
-      'Some items on this device hold too much to sync, so your other devices don\'t have your latest version of them, and changes made to them there don\'t arrive here. Anything that uses them may wait too. Shorten their notes or other long text to sync them again. If you deleted one, delete it permanently.';
+      'Some items on this device hold too much to sync, so your other devices don\'t have your latest version of them, and changes made to them there don\'t arrive here. Anything that uses them may wait too. Shorten their notes or other long text to sync them again. If you deleted a dance or program, delete it permanently.';
 
   @override
   String get settingsSyncNoticeSkippedRecord =>

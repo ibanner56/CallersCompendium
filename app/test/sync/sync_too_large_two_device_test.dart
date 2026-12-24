@@ -149,7 +149,56 @@ void main() {
     expect(await read(b), isNull);
   });
 
-  test('a deleted one no other device lists is not reported', () async {
+  test('deleted on another device, it is kept, and shortening it brings it '
+      'back there', () async {
+    await agree();
+    await edit(a, (dance) => dance.copyWith(callingNotes: longText));
+    await a.sync();
+    await b.repositories.dances.softDelete(d1, at: tick());
+    await b.sync();
+    expect(heldBack(await a.sync()), [d1]);
+
+    // An ordinary edit does not outrank a deletion; only the restamp does.
+    await edit(a, (dance) => dance.copyWith(callingNotes: 'shorter'));
+    for (final on in [a, b, a]) {
+      await on.sync();
+    }
+    for (final on in [a, b]) {
+      expect((await read(on))?.callingNotes, 'shorter', reason: on.deviceId);
+    }
+  });
+
+  test('deleted on both devices, it is not reported', () async {
+    await agree();
+    await edit(a, (dance) => dance.copyWith(callingNotes: longText));
+    await a.repositories.dances.softDelete(d1, at: tick());
+    await b.repositories.dances.softDelete(d1, at: tick());
+    await b.sync();
+    expect(heldBack(await a.sync()), isEmpty);
+  });
+
+  test('a queued conflict choice about it is dropped', () async {
+    await agree();
+    // Two different edits at one stamp tie, which queues a choice.
+    final at = tick();
+    for (final (on, title) in [(a, 'From A'), (b, 'From B')]) {
+      await on.repositories.dances.update(
+        (await read(on))!.copyWith(title: title, updatedAt: at),
+        localUserEdit: true,
+      );
+    }
+    await b.sync();
+    await a.sync();
+    Future<int> queued() async =>
+        (await a.repositories.syncLocal.listReviewQueue()).length;
+    expect(await queued(), greaterThan(0));
+
+    await edit(a, (dance) => dance.copyWith(callingNotes: longText));
+    expect(heldBack(await a.sync()), [d1]);
+    expect(await queued(), 0);
+  });
+
+  test('a deleted one no other device has is not reported', () async {
     await create(a, notes: longText);
     await a.repositories.dances.softDelete(d1, at: tick());
     await b.sync();

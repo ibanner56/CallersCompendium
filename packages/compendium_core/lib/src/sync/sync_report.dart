@@ -48,7 +48,7 @@ enum SyncReportCode {
   /// agreed with them, if there is one, and their edits to it wait. Local:
   /// reports carry `kind` and `recordId`, and a null `peerId`. It clears once
   /// the record is shortened. A deleted record is reported only while another
-  /// device still lists it.
+  /// device still shows it.
   withheldTooLarge,
 
   /// A peer's manifest or record blob was written in an envelope version newer

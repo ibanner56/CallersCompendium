@@ -874,7 +874,7 @@ class SyncLocalTransaction {
 }
 
 /// Returns whether a record has ever been named by a successfully prepared
-/// publication. Repository hard-delete paths use this marker instead of the
+/// publication, or held back from one (sync-spec §6.9, §6.15). Repository hard-delete paths use this marker instead of the
 /// sync baseline because the marker survives reset, detach, and restore.
 Future<bool> isPublishedSyncRecord(
   CompendiumDatabase db, {
