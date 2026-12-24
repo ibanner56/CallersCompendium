@@ -2033,9 +2033,9 @@ final RegExp _becketOnly = RegExp(
 );
 
 /// [formation] with a `.USR`'s Becket or Indecent start, where the set it was
-/// read as does not say it: only a duple minor's start is in its shape. A
-/// Becket longways takes it as its fields do; any other set keeps the word in
-/// its detail (implementer's call). Proper goes without saying, and Improper is
+/// read as does not say it: only a duple minor's start is in its shape. The word
+/// goes first in its detail (implementer's call), where on a longways set it is
+/// a Becket ([EcdFormationFields.ofFormation]). Proper goes without saying, and Improper is
 /// the flag, or Caller's Companion's default.
 Formation _withEcdStart(CcDanceRecord record, bool usr, Formation formation) {
   final start = usr ? _sanitizeLine(record.contraForm) : null;
@@ -2046,13 +2046,6 @@ Formation _withEcdStart(CcDanceRecord record, bool usr, Formation formation) {
     return formation;
   }
   final ccw = record.direction?.trim().toLowerCase() == 'ccw';
-  if (low == 'becket' && formation.shape == FormationShape.longways) {
-    return EcdFormationFields.ofFormation(formation)
-        .copyWith(
-          becket: () => ccw ? EcdBecket.counterclockwise : EcdBecket.clockwise,
-        )
-        .toFormation(detail: formation.detail);
-  }
   final word = low == 'becket' && ccw ? '$start CCW' : start!;
   final detail = formation.detail;
   if (formation.shape == FormationShape.tripleMinor && detail != null) {
