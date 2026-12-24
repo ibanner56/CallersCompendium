@@ -61,7 +61,7 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   (the Collection, the Glossary or Settings; on a narrow-layout Settings
   section page it goes back to the Settings search), opens Find in the open
   guide on the Guide (#3086; global search if no guide has loaded); a Settings
-  opened as a page of its own (Row display…, the calling-history explanation)
+  opened as a page of its own (a link from another page, see Settings links)
   focuses its own search box, and in the guide its About opens it opens Find
   (`PageSearchScope`); and it opens global search on Programs and over other
   pushed pages, Manage venues and the other pages a Settings section opens
@@ -683,6 +683,15 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
 
 ## Cross-cutting UX rules
 
+- **Settings links** (#3128): beside a control whose behaviour a setting
+  governs, one route to that setting, with words that say how far it reaches: a
+  line with a button where the page has room, a menu item where the control is in
+  a menu, and no new "About" dialogs (maintainer decision). The routes are the
+  matrix's hidden-columns line (straight to the Matrix columns editor), the dance
+  page's Manage dialects…, Recently deleted's Change how long, the Sync now
+  message's Sync settings, the Collection's Row display…, and "About calling
+  history". A link only navigates; it never changes a setting. Those that open
+  Settings share `openSettingsAt`, and none opens it over Perform.
 - Undo/soft-delete everywhere (a deleted dance or program waits in Recently deleted, for
   30 days unless Settings ▸ General ▸ Keep recently deleted items for says
   otherwise), destructive confirms only where undo is impossible. One named exception, by maintainer decision

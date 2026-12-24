@@ -397,7 +397,9 @@ group-of-people icon); on the dance card your dialects are listed at the top of
 its **More actions** (**⋮**) menu.
 
 The list offers the dialects of the dance's own type. On the dance card,
-choosing one changes that type's active dialect across the app.
+choosing one changes that type's active dialect across the app, as the heading
+over the list says. **Manage dialects…**, under the list, opens
+**Settings ▸ Dialect** at that type's dialects.
 
 In Perform, choosing one changes **this performance only**, for a single dance
 or a whole program. The menu names the type and shows that scope before you

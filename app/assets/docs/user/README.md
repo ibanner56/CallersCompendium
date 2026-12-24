@@ -63,6 +63,8 @@ Everything else can wait until you need it.
 | **Make the app mine** | |
 | Call it "larks and robins" (or anything else) | [Dialect](dialects.md) |
 | Use a screen reader, large text or only the keyboard | [Accessibility](accessibility.md) |
+| Choose the columns the matrix shows | [Programs & matrix — Check your evening with the matrix](programs.md#check-your-evening-with-the-matrix) |
+| Choose how long deleted items are kept | [Settings — Recently deleted](settings.md#recently-deleted) |
 | Change how the app looks or behaves | [Settings](settings.md) |
 | **Get help** | |
 | Send an error report to the developers | [Settings — Diagnostics](settings.md#diagnostics) |

@@ -2339,11 +2339,17 @@ abstract class AppLocalizations {
   /// **'Sync now'**
   String get commonSyncNowTooltip;
 
-  /// Snackbar shown when the toolbar Sync now button is tapped on a metered connection. Unlike settingsSyncMeteredRouted it must not say the setting is 'below': the button lives outside Settings, so nothing is below it.
+  /// Snackbar shown when the toolbar Sync now button is tapped on a metered connection. Unlike settingsSyncMeteredRouted it must not say the setting is 'below': the button lives outside Settings, so nothing is below it. Its button, commonSyncSettings, opens the setting.
   ///
   /// In en, this message translates to:
-  /// **'You are on a mobile-data connection and Sync only on Wi-Fi is on. Turn that setting off in Settings to sync now.'**
+  /// **'You are on a mobile-data connection, and Sync only on Wi-Fi is on for this device.'**
   String get commonSyncMeteredBlocked;
+
+  /// Button in the commonSyncMeteredBlocked snackbar, after the message. Opens Settings ▸ Device Sync at Sync only on Wi-Fi.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync settings'**
+  String get commonSyncSettings;
 
   /// Title of the button that opens Device Sync pairing when no store is connected.
   ///
@@ -8819,6 +8825,18 @@ abstract class AppLocalizations {
   /// **'More actions'**
   String get danceMoreActions;
 
+  /// Heading over the list of dialects in the dance page's ⋮ menu. Choosing one changes the active dialect for every dance of that type. {danceType} is a dance type's label, such as Contra or English (ECD).
+  ///
+  /// In en, this message translates to:
+  /// **'Dialect for every {danceType} dance'**
+  String danceDialectMenuHeading(String danceType);
+
+  /// Item under the list of dialects in the dance page's ⋮ menu. Opens Settings ▸ Dialect at the dialects of this dance's type.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage dialects…'**
+  String get danceManageDialects;
+
   /// Tooltip for the overflow (⋮) menu holding Mark all performed, Duplicate, Archive and Delete on the program builder's and summary's narrow toolbars.
   ///
   /// In en, this message translates to:
@@ -10720,6 +10738,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all columns'**
   String get programsMatrixShowAllColumnsSemantic;
+
+  /// Line above the matrix while columns are hidden with the eye in their headers. Hiding lasts only until this view closes and does not reach the PDF. Followed by the programsMatrixChangeColumns button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} column hidden in this view only.} other{{count} columns hidden in this view only.}}'**
+  String programsMatrixHiddenColumns(int count);
+
+  /// Button after programsMatrixHiddenColumns. Opens the Matrix columns editor, whose changes apply to every program.
+  ///
+  /// In en, this message translates to:
+  /// **'Change columns for all programs'**
+  String get programsMatrixChangeColumns;
 
   /// Accessible label/tooltip for the matrix control that hides alternate dance rows from the transient on-screen view.
   ///
@@ -18639,6 +18669,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No recently deleted dances. Deleted dances are kept here until you remove them.'**
   String get recentlyDeletedEmptyDancesKept;
+
+  /// Line above the list of recently deleted dances or programs: how long each is kept before it is removed for good. {days} is 30 or 90.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept for {days} days'**
+  String recentlyDeletedKeptDays(int days);
+
+  /// As recentlyDeletedKeptDays, while Device Sync is connected, when the time applies on every device. {days} is 30 or 90.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept for {days} days on all your devices'**
+  String recentlyDeletedKeptDaysAllDevices(int days);
+
+  /// Line above the list of recently deleted dances or programs when they are never removed automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept until you remove them'**
+  String get recentlyDeletedKeptUntilRemoved;
+
+  /// Button after the recentlyDeletedKept… lines. Opens the setting for how long recently deleted items are kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Change how long'**
+  String get recentlyDeletedChangeRetention;
 
   /// Title of the empty Recently deleted lists (dances and programs).
   ///

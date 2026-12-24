@@ -3,11 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../data/default_program_caller_scope.dart';
 import '../data/track_history_for_all_callers_scope.dart';
-import '../screens/settings/settings_search.dart';
-import '../screens/settings_screen.dart';
+import '../screens/settings/settings_links.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
-import '../utils/perform_route_observer.dart';
 
 /// Describes existing gates; does not decide which slots the query includes.
 String callingHistoryPolicyLabel(
@@ -50,7 +48,7 @@ Future<void> showCallingHistoryExplanation(
   // Read before the dialog opens: [context] may be a list row's, and a list
   // that reorders or reloads behind the dialog drops the row.
   final navigator = Navigator.of(context);
-  final performing = PerformRouteObserver.performingOf(context);
+  final linkAllowed = settingsLinksAllowed(context);
   final openSettings = await showDialog<bool>(
     context: context,
     animationStyle: AppMotion.styleFor(context),
@@ -90,7 +88,7 @@ Future<void> showCallingHistoryExplanation(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.commonClose),
           ),
-          if (!performing)
+          if (linkAllowed)
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: Text(l10n.callingHistorySettings),
@@ -100,13 +98,5 @@ Future<void> showCallingHistoryExplanation(
     },
   );
   if (openSettings != true || !navigator.mounted) return;
-  await navigator.push<void>(
-    MaterialPageRoute(
-      builder: (_) => SettingsScreen(
-        initialTarget: settingsSearchIndex.singleWhere(
-          (entry) => entry.id == 'program.requirePerformedForHistory',
-        ),
-      ),
-    ),
-  );
+  await openSettingsAt(navigator, SettingsLink.callingHistory);
 }

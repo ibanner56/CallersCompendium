@@ -1685,7 +1685,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonSyncMeteredBlocked =>
-      'You are on a mobile-data connection and Sync only on Wi-Fi is on. Turn that setting off in Settings to sync now.';
+      'You are on a mobile-data connection, and Sync only on Wi-Fi is on for this device.';
+
+  @override
+  String get commonSyncSettings => 'Sync settings';
 
   @override
   String get settingsSyncConnectTitle => 'Connect';
@@ -5813,6 +5816,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get danceMoreActions => 'More actions';
 
   @override
+  String danceDialectMenuHeading(String danceType) {
+    return 'Dialect for every $danceType dance';
+  }
+
+  @override
+  String get danceManageDialects => 'Manage dialects…';
+
+  @override
   String get programsMoreActions => 'More actions';
 
   @override
@@ -7141,6 +7152,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get programsMatrixShowAllColumnsSemantic => 'Show all columns';
+
+  @override
+  String programsMatrixHiddenColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count columns hidden in this view only.',
+      one: '$count column hidden in this view only.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMatrixChangeColumns => 'Change columns for all programs';
 
   @override
   String get programsMatrixHideAlternatesSemantic => 'Hide alternate rows';
@@ -12973,6 +12998,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recentlyDeletedEmptyDancesKept =>
       'No recently deleted dances. Deleted dances are kept here until you remove them.';
+
+  @override
+  String recentlyDeletedKeptDays(int days) {
+    return 'Kept for $days days';
+  }
+
+  @override
+  String recentlyDeletedKeptDaysAllDevices(int days) {
+    return 'Kept for $days days on all your devices';
+  }
+
+  @override
+  String get recentlyDeletedKeptUntilRemoved => 'Kept until you remove them';
+
+  @override
+  String get recentlyDeletedChangeRetention => 'Change how long';
 
   @override
   String get recentlyDeletedEmptyTitle => 'Nothing deleted';

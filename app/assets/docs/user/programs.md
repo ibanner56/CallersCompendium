@@ -866,7 +866,9 @@ close the program, and never change what prints.
 - **Hide a column** with the eye icon in its header. The icon is always there,
   so it works by touch, mouse or keyboard. **Show all columns** brings them all
   back; it is available only while something is hidden. The **Formation**
-  column can't be hidden.
+  column can't be hidden. While a column is hidden, a line above the matrix
+  says how many are hidden in this view only, and **Change columns for all
+  programs** opens the lasting choice described below.
 - **Hide alternate rows** with the alternate-route button. This is separate
   from the program's **Hide alternates in set list** option, which is saved and
   controls set-list output.

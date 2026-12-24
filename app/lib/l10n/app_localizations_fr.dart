@@ -1725,7 +1725,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get commonSyncMeteredBlocked =>
-      'Vous utilisez les données mobiles et « Synchroniser uniquement en Wi-Fi » est activé. Désactivez-le dans les Paramètres pour synchroniser maintenant.';
+      'Vous utilisez les données mobiles et « Synchroniser uniquement en Wi-Fi » est activé pour cet appareil.';
+
+  @override
+  String get commonSyncSettings => 'Paramètres de synchronisation';
 
   @override
   String get settingsSyncConnectTitle => 'Connecter';
@@ -5925,6 +5928,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceMoreActions => 'Plus d’actions';
 
   @override
+  String danceDialectMenuHeading(String danceType) {
+    return 'Dialecte de toutes les danses de type $danceType';
+  }
+
+  @override
+  String get danceManageDialects => 'Gérer les dialectes…';
+
+  @override
   String get programsMoreActions => 'Plus d’actions';
 
   @override
@@ -7271,6 +7282,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get programsMatrixShowAllColumnsSemantic =>
       'Afficher toutes les colonnes';
+
+  @override
+  String programsMatrixHiddenColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colonnes masquées dans cette vue uniquement.',
+      one: '$count colonne masquée dans cette vue uniquement.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMatrixChangeColumns =>
+      'Modifier les colonnes pour tous les programmes';
 
   @override
   String get programsMatrixHideAlternatesSemantic =>
@@ -13185,6 +13211,23 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get recentlyDeletedEmptyDancesKept =>
       'Aucune danse récemment supprimée. Les danses supprimées sont conservées ici jusqu’à ce que vous les supprimiez.';
+
+  @override
+  String recentlyDeletedKeptDays(int days) {
+    return 'Conservés pendant $days jours';
+  }
+
+  @override
+  String recentlyDeletedKeptDaysAllDevices(int days) {
+    return 'Conservés pendant $days jours sur tous vos appareils';
+  }
+
+  @override
+  String get recentlyDeletedKeptUntilRemoved =>
+      'Conservés jusqu’à ce que vous les supprimiez';
+
+  @override
+  String get recentlyDeletedChangeRetention => 'Modifier la durée';
 
   @override
   String get recentlyDeletedEmptyTitle => 'Rien de supprimé';
