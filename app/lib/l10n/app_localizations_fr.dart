@@ -10815,7 +10815,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String danceEditorCouplesBeyondSet(int count, String couples) {
-    return 'Absents d’un set de $count : $couples.';
+    return 'Absents d’un set de $count : $couples.';
   }
 
   @override

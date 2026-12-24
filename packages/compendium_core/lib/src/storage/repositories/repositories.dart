@@ -1222,7 +1222,10 @@ class CompendiumRepositories {
   /// keep its `updatedAt` (sync still uploads the changed body: pre-stable
   /// audit F-02), the pass is an ordinary edit
   /// ([DanceRepository.upgradeBorrowedTwinsInStore]): each dance it changes
-  /// is stamped one tick past its own `updatedAt`, and syncs.
+  /// is stamped one tick past its own `updatedAt`, and syncs. It skips a dance
+  /// whose same-second choice is waiting; the marker is written all the same,
+  /// so that dance is upgraded as one that failed is (below), once the choice
+  /// is gone.
   ///
   /// Its progress is not reported: the only channel, the derived rebuild's,
   /// is shown at startup as the search index being rebuilt, and a pass after

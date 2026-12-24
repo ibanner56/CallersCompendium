@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/src/storage/database.dart' show ReviewQueueRow;
 import 'package:drift/drift.dart' show Variable;
 import 'package:test/test.dart';
 
@@ -146,8 +147,8 @@ void main() {
     expect((await repos.dances.getById('upgradable'))!.updatedAt, upgradeStamp);
   });
 
-  test('the upgrade outranks only the body it rewrote: a later human edit '
-      'elsewhere still wins last-writer-wins', () async {
+  test('the upgrade is stamped one tick past the body it rewrote: a later '
+      'human edit elsewhere still wins last-writer-wins', () async {
     final db = openTestDatabase();
     addTearDown(db.close);
     final repos = reposFor(db);
@@ -418,6 +419,188 @@ void main() {
     });
   });
 
+  // Pre-stable audit item F-15 (#3163): an upgrade stamps a dance one tick
+  // newer, which would settle a same-second tie the user has been asked about.
+  group('a dance whose same-second choice is waiting', () {
+    const tied = (kind: SyncRecordKind.dance, recordId: 'e');
+
+    /// Another device's version of the stored dance [tied]: the same second,
+    /// another title.
+    Future<SyncMergeCandidate> otherVersion(CompendiumRepositories r) async {
+      final local = (await CompendiumSyncStorage(r).snapshot()).local[tied]!;
+      return SyncMergeCandidate.fromBlob(
+        SyncRecordBlob(
+          kind: local.blob.kind,
+          id: local.blob.id,
+          updatedAt: local.updatedAt,
+          deletedAt: null,
+          existenceAt: local.existenceAt,
+          body: {...local.blob.body, 'title': 'theirs'},
+        ),
+        peerId: 'peer',
+      );
+    }
+
+    /// Merges [peer] as a sync pass does, and queues the choices it raises.
+    Future<SyncMergePlan> merge(
+      CompendiumRepositories r,
+      SyncMergeCandidate peer,
+    ) async {
+      final storage = CompendiumSyncStorage(r);
+      final plan = const SyncMergeEngine().plan(
+        local: {tied: (await storage.snapshot()).local[tied]!},
+        baseline: const {},
+        peers: [
+          {tied: peer},
+        ],
+      );
+      await storage.refreshConflictReviews(plan.reviews);
+      return plan;
+    }
+
+    Future<List<ReviewQueueRow>> waiting(CompendiumRepositories r) async => [
+      for (final row in await r.syncLocal.listReviewQueue())
+        if (row.reason == syncConflictChoiceReason) row,
+    ];
+
+    /// This device's copy is as it was, the choice still waits after the next
+    /// merge, and the other device's version is still the one on offer.
+    Future<void> expectStillAsked(
+      CompendiumRepositories r,
+      SyncMergeCandidate peer,
+    ) async {
+      final dance = (await r.dances.getById('e'))!;
+      expect(moves(dance), ['circle']);
+      expect(dance.title, 'e');
+      expect(dance.updatedAt, created);
+      final plan = await merge(r, peer);
+      expect(plan.uploads, isEmpty);
+      expect((await waiting(r)).single.candidateHash, peer.wireHash);
+    }
+
+    /// Stores the tied dance and an untied one the upgrade changes too, and
+    /// queues the choice.
+    Future<SyncMergeCandidate> plantTie(CompendiumRepositories r) async {
+      await r.dances.writeFromSync(english('e', [circle]));
+      await r.dances.writeFromSync(english('untied', [circle]));
+      final peer = await otherVersion(r);
+      await merge(r, peer);
+      expect(await waiting(r), hasLength(1));
+      return peer;
+    }
+
+    Future<void> staleMarker(CompendiumDatabase db) => db.customUpdate(
+      'UPDATE settings SET value_json = ? WHERE key = ?',
+      variables: [
+        Variable<String>(jsonEncode('stale')),
+        Variable<String>(borrowedTwinUpgradeFingerprintKey),
+      ],
+    );
+
+    test('is left alone by the pass over the collection, and by the pass '
+        'after a sync, until the choice is made', () async {
+      final db = openTestDatabase();
+      addTearDown(db.close);
+      final repos = reposFor(db);
+      await repos.ensureMigrated();
+      final peer = await plantTie(repos);
+      await staleMarker(db);
+
+      await reposFor(db).ensureMigrated();
+      expect(moves((await repos.dances.getById('untied'))!), ['ecd_circle']);
+      expect(await marker(db), jsonEncode(shippedTwinTablesFingerprint));
+      await expectStillAsked(repos, peer);
+
+      // What the app's sync runtime runs after a pass that applied a dance.
+      final afterSync = await repos.dances.upgradeBorrowedTwinsInStore();
+      expect(afterSync.upgraded, 0);
+      expect(afterSync.failed, 0);
+      await expectStillAsked(repos, peer);
+
+      await CompendiumSyncStorage(repos).resolveConflicts([
+        SyncConflictDecision(
+          kind: SyncRecordKind.dance,
+          recordId: 'e',
+          keepCandidateHash: peer.wireHash,
+        ),
+      ]);
+      expect(await waiting(repos), isEmpty);
+      final decided = await repos.dances.upgradeBorrowedTwinsInStore();
+      expect(decided.upgraded, 1);
+      final dance = (await repos.dances.getById('e'))!;
+      expect(dance.title, 'theirs');
+      expect(moves(dance), ['ecd_circle']);
+    });
+
+    for (final mode in RestoreMode.values) {
+      test('is left alone by an archive restore (${mode.name}), which clears '
+          'the queue the next sync fills again', () async {
+        final db = openTestDatabase();
+        addTearDown(db.close);
+        final repos = reposFor(db);
+        await repos.ensureMigrated();
+        final peer = await plantTie(repos);
+
+        final result = await ArchiveRestorer(repos).restore(
+          CompendiumArchive(
+            exportedAt: DateTime.utc(2026, 2, 1),
+            dances: [
+              english('e', [circle]),
+              english('untied', [circle]),
+            ],
+          ),
+          mode: mode,
+          backupCreatedAt: DateTime.utc(2026, 2, 1),
+        );
+        expect(result.errors, isEmpty);
+        // Control: the restore did upgrade, and did clear the queue.
+        expect(moves((await repos.dances.getById('untied'))!), ['ecd_circle']);
+        expect(await waiting(repos), isEmpty);
+        await expectStillAsked(repos, peer);
+      });
+    }
+
+    test('is not held back by a queued row that is not such a choice, or not '
+        'about a dance', () async {
+      final db = openTestDatabase();
+      addTearDown(db.close);
+      final repos = reposFor(db);
+      await repos.ensureMigrated();
+      await repos.dances.writeFromSync(english('e', [circle]));
+      for (final (kind, reason) in [
+        (SyncRecordKind.dance, syncDanceChoreographyAmbiguityReason),
+        (SyncRecordKind.program, syncConflictChoiceReason),
+      ]) {
+        await repos.syncLocal.enqueueReview(
+          kind: kind,
+          recordId: 'e',
+          counterpartId: 'other',
+          reason: reason,
+          candidateBlob: '',
+          candidateHash: 'other',
+          queuedAt: created,
+        );
+      }
+      final outcome = await repos.dances.upgradeBorrowedTwinsInStore();
+      expect(outcome.upgraded, 1);
+    });
+
+    test('is not known until a sync has queued it: the upgrade still outranks '
+        'a same-second edit this device has not synced', () async {
+      // Accepted by the maintainer (#3163, 24 December 2026).
+      final db = openTestDatabase();
+      addTearDown(db.close);
+      final repos = reposFor(db);
+      await repos.ensureMigrated();
+      await repos.dances.writeFromSync(english('e', [circle]));
+      final peer = await otherVersion(repos);
+      await repos.dances.upgradeBorrowedTwinsInStore();
+      final plan = await merge(repos, peer);
+      expect(plan.reviews, isEmpty);
+      expect(plan.uploads, hasLength(1));
+    });
+  });
+
   group('an archive restore', () {
     test('reports a dance it cannot upgrade, and still succeeds', () async {
       final db = openTestDatabase();
@@ -465,7 +648,7 @@ void main() {
       final dance = (await repos.dances.getById('e'))!;
       expect(moves(dance), ['ecd_circle']);
       // One tick past the archived body's own stamp, not the backup's
-      // creation time: it outranks only that body.
+      // creation time, so an edit made after the archived body still wins.
       expect(archived.updatedAt.isBefore(backupMade), isTrue);
       expect(dance.updatedAt, archived.updatedAt.add(storedTimestampTick));
     });
