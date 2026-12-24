@@ -482,6 +482,34 @@ void main() {
       expect(find.byType(DialectEditorScreen), findsOneWidget);
     });
 
+    // The limit is on the stored form, which a condition can make shorter than
+    // what is typed: cut as it is typed, a wording could lose its closing `]`.
+    testWidgets('no wording field cuts what is typed at the stored limit', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        initial: Dialect.larksRobins.copyWith(
+          name: 'Mine',
+          moveWordings: {gerundKey: '{who} whooshing'},
+        ),
+      );
+      await open(tester, 'dialect-wordings-toggle');
+      await pick(tester, 'dialect-add-move-wording', 'do_si_do');
+      await pick(tester, 'dialect-add-move-wording', 'form_a_long_wave');
+      final typed = 'a' * (kMaxMoveWordingLength + 1);
+      for (final id in ['do_si_do', key, 'form_a_long_wave-inOnly']) {
+        final field = find.byKey(ValueKey('dialect-wording-$id'));
+        await tester.enterText(field, typed);
+        await tester.pump();
+        expect(
+          tester.widget<TextField>(field).controller!.text,
+          typed,
+          reason: id,
+        );
+      }
+    });
+
     testWidgets('an untouched row follows its figure when that changes', (
       tester,
     ) async {

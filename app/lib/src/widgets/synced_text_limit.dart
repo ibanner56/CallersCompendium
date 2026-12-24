@@ -97,7 +97,10 @@ const List<TextInputFormatter> kShortTextLimit = [
   SyncedTextLimit(maxSyncShortTextLength),
 ];
 
-/// As [kShortTextLimit], for notes and other long text.
+/// As [kShortTextLimit], for notes and other long text, and for a move's or a
+/// figure's wording: what a wording may hold ([kMaxMoveWordingLength]) is
+/// counted in its stored form, which can be shorter than what is typed, and its
+/// editor says when that is passed.
 const List<TextInputFormatter> kLongTextLimit = [
   SyncedTextLimit(maxSyncLongTextLength),
 ];
@@ -105,10 +108,4 @@ const List<TextInputFormatter> kLongTextLimit = [
 /// As [kShortTextLimit], for a web link.
 const List<TextInputFormatter> kLinkLimit = [
   SyncedTextLimit(maxSyncLinkLength),
-];
-
-/// As [kShortTextLimit], for a dialect's wording of a move, at the length the
-/// dialect keeps.
-const List<TextInputFormatter> kMoveWordingLimit = [
-  SyncedTextLimit(kMaxMoveWordingLength),
 ];

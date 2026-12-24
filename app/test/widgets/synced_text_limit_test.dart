@@ -249,7 +249,7 @@ void main() {
     final controller = RegExp(r'\bcontroller: ([^\n]*?),\n');
     final limit = RegExp(
       r'maxLength:(?!\s*null)|inputFormatters: (?:k(?:Short|Long)TextLimit|'
-      r'kLinkLimit|kMoveWordingLimit|limit\b)|\.\.\.kLongTextLimit|LengthLimit\w*\('
+      r'kLinkLimit|limit\b)|\.\.\.kLongTextLimit|LengthLimit\w*\('
       r'|_nameLengthLimit|LimitInputFormatter\(|_CodeUnitLimitFormatter\('
       r'|AlternateTitlesInputFormatter\(|FilteringTextInputFormatter\.digits',
     );

@@ -1605,7 +1605,7 @@ class _MoveWordingsEditor extends StatelessWidget {
           TextField(
             key: ValueKey('dialect-wording-$id'),
             controller: controller,
-            inputFormatters: kMoveWordingLimit,
+            inputFormatters: kLongTextLimit,
             decoration: InputDecoration(
               labelText: l10n.dialectEditorMoveWordingLabel,
               hintText: renderer.moveWordingTemplate(id),
@@ -1729,7 +1729,7 @@ class _MoveWordingsEditor extends StatelessWidget {
           TextField(
             key: ValueKey('dialect-wording-$id'),
             controller: controller,
-            inputFormatters: kMoveWordingLimit,
+            inputFormatters: kLongTextLimit,
             decoration: InputDecoration(
               labelText: l10n.dialectEditorMoveWordingLabel,
               hintText: definition == null
@@ -1934,7 +1934,7 @@ class _MoveWordingsEditor extends StatelessWidget {
           TextField(
             key: ValueKey('dialect-wording-$moveId-$branch'),
             controller: controller,
-            inputFormatters: kMoveWordingLimit,
+            inputFormatters: kLongTextLimit,
             decoration: InputDecoration(
               labelText: l10n.dialectEditorMoveWordingLabel,
               hintText: renderer.moveWordingBranchTemplate(moveId, branch),
