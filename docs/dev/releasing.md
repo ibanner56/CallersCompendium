@@ -938,7 +938,9 @@ supply chain with signed provenance.
   fetch or copy outside pub, so the SBOM adds them itself:
   - **pdfium**, one component per shipped build (`linux-x64`, `win-x64`), with
     the pinned version, the SHA-256 and URL of the release archive, and the
-    SHA-256 of the library that lands in the bundle. Read from
+    file name and SHA-256 of the library in the bundle. The Windows hash is from
+    before the release signs the bundle's DLLs, so a signed `pdfium_printing.dll`
+    does not match it. Read from
     `packaging/pdfium/pdfium.cmake`, the same pin the build verifies (see
     [Pinned native dependencies](#pinned-native-dependencies)).
   - the **MSVC runtime DLLs** the Windows build ships app-local
@@ -2286,8 +2288,8 @@ it is added.
 runs the `cmake -P` ones, skipping visibly when `cmake` is not installed)
 fails if the pin, a hash, or the CMake wiring is missing, if `pubspec.lock`
 moves `printing` off the version the pin was written for, or if the
-pre-download or the verifier accepts a fake archive (it runs both under
-`cmake -P`, the pre-download against a `file://` copy of the release layout). It also checks that the bundled licence
+pre-download accepts a fake archive or the verifier a wrong library (it runs both
+under `cmake -P`, the pre-download against a `file://` copy of the release layout). It also checks that the bundled licence
 (`app/assets/licenses/pdfium-LICENSE.txt`) is the pinned release's `LICENSE`.
 
 To move pdfium or upgrade `printing`:

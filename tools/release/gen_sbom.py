@@ -33,8 +33,8 @@ Output is a CycloneDX 1.5 JSON document:
   - **pdfium**, which the ``printing`` plugin bundles into the Linux and
     Windows builds: one component per shipped build (``linux-x64``,
     ``win-x64``) with the pinned version, the SHA-256 of the exact release
-    archive, its download URL, and the SHA-256 of the library file that lands
-    in the bundle. Read from ``packaging/pdfium/pdfium.cmake`` (the same pin
+    archive, its download URL, and the name and SHA-256 of the library file
+    in the bundle (on Windows, the hash before the release signs it). Read from ``packaging/pdfium/pdfium.cmake`` (the same pin
     the CMake build verifies), via ``pdfium_pin.py``.
   - the **MSVC runtime DLLs** the Windows build ships app-local
     (``vcruntime140.dll``, ``vcruntime140_1.dll``, ``msvcp140.dll``, from

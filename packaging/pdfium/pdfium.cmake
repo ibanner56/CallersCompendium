@@ -21,8 +21,8 @@
 #
 # app/linux/CMakeLists.txt and app/windows/CMakeLists.txt call both. The
 # release tooling reads the set(...) lines below (tools/release/pdfium_pin.py)
-# for the SBOM; tools/release/test_pdfium_pin.py guards the wiring and runs the
-# verifier against fake archives.
+# for the SBOM; tools/release/test_pdfium_pin.py guards the wiring and runs both
+# functions against fakes.
 #
 # Version: chromium/5200 (PDFium 106.0.5200.0, released 2022-07-25) is the
 # release printing 6.0.0 asks for by default, so pinning it changes nothing the

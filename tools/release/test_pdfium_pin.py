@@ -18,7 +18,7 @@ the two app CMake files download and hash-check the pinned archive, extract it
 and point the plugin at it (``PRINTING_PDFIUM_DIR``). Straight after, they check
 the library the plugin bundles and that it downloaded nothing itself, failing the
 configure step otherwise. These tests check that wiring and run both functions
-under ``cmake -P`` against fake archives, so a verifier that cannot fail is
+under ``cmake -P`` against fakes, so a verifier that cannot fail is
 caught as well as a missing pin.
 """
 

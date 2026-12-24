@@ -664,11 +664,11 @@ doesn't change that setting. Choose **Print** to go on, or **Cancel** to print
 nothing.
 
 **One card per page.** Your system's print dialog opens on the card's own paper
-size, and each page it prints is one card. The cards stay the same if you pick
-other paper in the dialog, so load your printer with cards of that size, or
-save the PDF. On an iPhone or iPad, each card prints in the middle of the paper,
-turned to match it, and shrunk if it is larger than the area your printer can
-print on.
+size, and each page it prints is one card. The cards aren't laid out again
+if you pick other paper in the dialog, so load your printer with cards of that
+size, or save the PDF. On an iPhone or iPad, each card prints in the middle of
+the area your printer can print on, turned to match the paper, and shrunk if it
+is larger than that area.
 
 **Several cards to a page.** Pick the paper you have in the print dialog. The
 cards are laid out on it side by side, as many to a page as fit, with short
