@@ -12844,7 +12844,7 @@
   },
   "gerundWordingHelp": "„Nach einer anderen Figur“ zeigt, wie eine Figur lautet, wenn sie sagt, wie eine andere getanzt wird, zum Beispiel „ones lead up, neighbor turning single“.",
   "@gerundWordingHelp": {
-    "x-sourceSha256": "68ff12e98ec6a5162147a54bd1d9b1813eec76cf6e64a63cf4b2257e5a3d5802"
+    "x-sourceSha256": "ed02ffba5bcf403bbe5b3b3d4a5aee7a42ba3c6bf89824a0ade639aac0c5507f"
   },
   "gerundWordingLine": "Nach einer anderen Figur: {line}",
   "@gerundWordingLine": {

@@ -12844,7 +12844,7 @@
   },
   "gerundWordingHelp": "“Na een andere figuur” laat zien hoe een figuur luidt als die zegt hoe een andere wordt gedanst, zoals “ones lead up, neighbor turning single”.",
   "@gerundWordingHelp": {
-    "x-sourceSha256": "68ff12e98ec6a5162147a54bd1d9b1813eec76cf6e64a63cf4b2257e5a3d5802"
+    "x-sourceSha256": "ed02ffba5bcf403bbe5b3b3d4a5aee7a42ba3c6bf89824a0ade639aac0c5507f"
   },
   "gerundWordingLine": "Na een andere figuur: {line}",
   "@gerundWordingLine": {
