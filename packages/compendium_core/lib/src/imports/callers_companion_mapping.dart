@@ -7,6 +7,7 @@ import '../model/dance_link.dart';
 import '../model/difficulty_level.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
+import '../model/ecd_formation_fields.dart';
 import '../model/formation.dart';
 import '../model/partial_date.dart';
 import '../model/source_citation.dart';
@@ -1926,6 +1927,28 @@ Formation _mapEcdShape(
       detail: detail == null ? 'Scatter mixer' : 'Scatter mixer; $detail',
     );
   }
+  if (source.shape == FormationShape.becketCw ||
+      source.shape == FormationShape.becketCcw) {
+    return _ecdBecket(record, usr, mapped);
+  }
+  // Only a duple minor's start is in its shape, and a triple minor's in its
+  // detail. A Becket or Indecent start of any other set is kept as a word, so
+  // it is not lost (implementer's call); Proper goes without saying, and
+  // Improper is the flag, below.
+  final start = usr ? _sanitizeLine(record.contraForm) : null;
+  if (start != null &&
+      const {'becket', 'indecent'}.contains(start.toLowerCase()) &&
+      const {
+        FormationShape.triplet,
+        FormationShape.quadruplet,
+        FormationShape.fourFaceFour,
+        FormationShape.other,
+      }.contains(source.shape)) {
+    final direction = _sanitizeLine(record.direction);
+    final words = [start, ?direction].join(' ');
+    final detail = mapped.detail;
+    return mapped.copyWith(detail: detail == null ? words : '$words; $detail');
+  }
   if (source.shape == FormationShape.dupleImproper && !statesImproper) {
     return mapped.copyWith(improper: false);
   }
@@ -1941,6 +1964,41 @@ Formation _mapEcdShape(
   }
   return mapped;
 }
+
+/// [mapped], a Becket as English records it, with the fields that say more
+/// than its longways shape does (ADR-009 D7): a duple minor's minor set of 2,
+/// and which way it progresses.
+///
+/// A `.USR`'s Becket column is counterclockwise when `Direction` says CCW, else
+/// clockwise. A Becket named only in words, as the text export's are, goes the
+/// way the words say, or states no direction. Words that name another set
+/// beside it ("Triple minor, Becket") do not make it a duple minor.
+Formation _ecdBecket(CcDanceRecord record, bool usr, Formation mapped) {
+  final column =
+      usr && (record.contraForm?.trim().toLowerCase() ?? '') == 'becket';
+  final words =
+      (_sanitizeLine(usr ? record.formationOther : record.formation) ?? '')
+          .toLowerCase();
+  final named = column ? null : classifyFormationSetName(words);
+  final fields = EcdFormationFields.ofFormation(mapped).copyWith(
+    minorSet: switch (named?.shape) {
+      null => EcdMinorSet.two,
+      FormationShape.tripleMinor => EcdMinorSet.three,
+      _ => EcdMinorSet.unspecified,
+    },
+    becket: column
+        ? null
+        : () => _ccwWord.hasMatch(words)
+              ? EcdBecket.counterclockwise
+              : _cwWord.hasMatch(words)
+              ? EcdBecket.clockwise
+              : EcdBecket.unspecified,
+  );
+  return fields.toFormation(detail: mapped.detail);
+}
+
+final RegExp _ccwWord = RegExp(r'\b(?:ccw|counter-?\s?clockwise)\b');
+final RegExp _cwWord = RegExp(r'\b(?:cw|clockwise)\b');
 
 /// Whether [record] states a start other than improper: a `.USR`
 /// `ContraForm` that is not empty or "Improper", or a shape that carries its

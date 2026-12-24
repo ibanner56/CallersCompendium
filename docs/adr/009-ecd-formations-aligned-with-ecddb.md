@@ -390,12 +390,9 @@ couples, `improperUnstated`, Becket and its direction, Sicilian and
 permutation. A dance stores, backs up, shares and syncs them.
 
 Stage 2a (23 December 2026) sets and shows them (§8.4), and stage 2b
-(24 December 2026) finds dances by them (§8.5). Of the imports, only a
-spreadsheet writes them, from the words this app's own export uses (§8.4).
-
-| Later stage | What it adds |
-| --- | --- |
-| 3 | The Caller's Companion projections that say more than today's shapes do (D7) |
+(24 December 2026) finds dances by them (§8.5). A spreadsheet import writes
+them, from the words this app's own export uses (§8.4). Stage 3 (24 December
+2026) writes them from Caller's Companion (§8.6).
 
 ### 8.2 Where it differs from §2
 
@@ -508,3 +505,23 @@ These are the **implementer's calls**, except where one says otherwise.
 - **A saved search keeps the choices under one optional key.** The maintainer
   approved this on 23 December 2026: 1.0.0 lists a search that uses it as
   unreadable and keeps it, and every other saved search is unchanged.
+
+### 8.6 Caller's Companion
+
+Every row of D7's Caller's Companion table but one says what a shape, the
+improper flag and the mixer flag already say, so those dances store no fields
+(§8.2). The exception is a **Becket**, which stores its minor set of 2 and its
+direction. The rest of this section is the **implementer's calls**.
+
+- **A Becket named only in words** (the text export, or a `.USR` description)
+  goes the way the words say, and otherwise states no direction. Words that
+  also name a triple minor give a minor set of 3, and ones that name a triplet
+  or quadruplet give none.
+- **A Becket or Indecent start on a triplet, a quadruplet, four facing four or
+  Other is kept as a word in the detail**, where it was dropped. Rejected: the
+  Becket field, which would store the shape as a plain longways (§8.2) and
+  show 1.0.0 less than the triplet it shows now.
+- **Four facing four stays the contra shape it is imported as.** D7 does not
+  place it, and what it is in ECDDB's fields is not settled here.
+- **Dances imported before this are not changed.** Importing one again adds
+  what it did not state (§8.2).

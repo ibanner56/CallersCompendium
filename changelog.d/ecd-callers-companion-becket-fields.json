@@ -1,0 +1,17 @@
+{
+  "id": "ecd-callers-companion-becket-fields",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "English dances imported from Caller's Companion: a Becket fills in its minor set and direction in **More about the set**."
+    ],
+    "fixed": [
+      "English dances imported from Caller's Companion: a Becket or Indecent start on a triplet, a quadruplet, four facing four or another formation is kept in **Formation detail** instead of being dropped."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The Caller's Companion mapping gives an English Becket formation fields for its minor set and direction (ADR-009 D7), and keeps a Becket or Indecent start of a triplet, quadruplet, four facing four or Other formation in the detail."
+    ]
+  }
+}
