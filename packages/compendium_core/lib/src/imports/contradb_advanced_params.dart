@@ -246,6 +246,10 @@ final _hallFacing = _strings(const {
   'forward': 'forward',
   'backward': 'backward',
 });
+
+/// ContraDB's `right-high` names no dancer and imports as `rightHandHigh`, so
+/// `rightHandHighRole2` (taxonomy v42, #3191) has no exact ContraDB value and
+/// is left out, like `bendTheLine` and `face`.
 final _hallEnder = _strings(const {
   'none': '',
   'turnCouple': 'turn-couple',
