@@ -19465,7 +19465,7 @@ abstract class AppLocalizations {
   /// Help in the dialect editor and the custom figure editor for the wording a figure takes when it describes how another figure is danced. Keep the example in English: the app words figures in English in every language.
   ///
   /// In en, this message translates to:
-  /// **'“After another figure” is how a figure reads when it says how another one is danced, such as “ones lead up, neighbor turning single”.'**
+  /// **'\"After another figure\" is how a figure reads when it says how another one is danced, such as \"ones lead up, neighbor turning single\".'**
   String get gerundWordingHelp;
 
   /// A live example of how a figure reads when it describes how another figure is danced.

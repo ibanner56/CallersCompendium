@@ -13512,7 +13512,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gerundWordingHelp =>
-      '“After another figure” is how a figure reads when it says how another one is danced, such as “ones lead up, neighbor turning single”.';
+      '\"After another figure\" is how a figure reads when it says how another one is danced, such as \"ones lead up, neighbor turning single\".';
 
   @override
   String gerundWordingLine(String line) {
