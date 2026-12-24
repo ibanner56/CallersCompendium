@@ -10779,6 +10779,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Tanz beginnt improper, aber es ist nicht angegeben, welche Paare.';
 
   @override
+  String danceEditorCouplesBeyondSet(int count, String couples) {
+    return 'Nicht in einem Set mit $count: $couples.';
+  }
+
+  @override
   String get danceEditorFinishingOrder => 'Endreihenfolge';
 
   @override

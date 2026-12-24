@@ -10683,6 +10683,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'Dansen starter improper, men det er ikke angivet, hvilke par der gør det.';
 
   @override
+  String danceEditorCouplesBeyondSet(int count, String couples) {
+    return 'Findes ikke i et sæt på $count: $couples.';
+  }
+
+  @override
   String get danceEditorFinishingOrder => 'Slutrækkefølge';
 
   @override

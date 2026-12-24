@@ -453,6 +453,9 @@ same way (see **Phrase structure** below).
   - **Finishing order**: the couples' numbers from the top after one time
     through, such as `3142`.
 
+  If the set is too small for a couple you named, such as the 5s in a set of 4,
+  the panel says so. You can still save the dance.
+
   **Formation** follows what you choose: a longways set of four is **Four-couple
   longways**, and one of eight is **Longways**. Wherever the app shows the
   formation it adds what the name leaves out, as in *Longways, 8 couples, 1s and

@@ -1,0 +1,17 @@
+{
+  "id": "ecd-set-fields-spreadsheet-and-sizes",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "English dances: a spreadsheet exported from the app and imported again puts the set size, minor sets, improper couples and finishing order back in **More about the set**, instead of leaving them as words in **Formation detail**, where they showed twice."
+    ],
+    "changed": [
+      "English dances: **More about the set** says when the set is too small for a couple you named, such as the 5s in a set of 4."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`CsvValueVocabulary.ecdSetWords` lets the CSV import read an English formation's fields from the words the export writes. `Formation.keepingFieldsOf` keeps each field the incoming formation does not state beyond its shape, rather than replacing them all, and keeps fields only a newer version can read. `EcdFormationFields` gains `over`, `improperCouplesBeyondSet` and `finishingCouplesBeyondSet`."
+    ]
+  }
+}

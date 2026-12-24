@@ -10814,6 +10814,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'La danse commence improper, sans préciser quels couples.';
 
   @override
+  String danceEditorCouplesBeyondSet(int count, String couples) {
+    return 'Absents d’un set de $count : $couples.';
+  }
+
+  @override
   String get danceEditorFinishingOrder => 'Ordre final';
 
   @override

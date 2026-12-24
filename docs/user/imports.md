@@ -640,7 +640,10 @@ How the values come in:
   its formation as written.
 - **Formation** can carry a detail after a dash, as the app's own export
   writes one: `Duple minor, improper — first corners cross` comes in as that
-  formation with the detail "first corners cross". A dance whose formation the
+  formation with the detail "first corners cross". For an English dance, words
+  the app's export adds there for [more about the
+  set](./authoring.md#details), such as `8 couples` or `1s and 3s improper`,
+  go back to those fields. A dance whose formation the
   app can't read, or that has none, starts on the first formation its type
   offers, as a new dance does: **Improper** for a contra, **Duple minor** for
   an English dance, **Square** for a square. A formation that says just

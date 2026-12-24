@@ -200,6 +200,12 @@ class SetFieldsTile extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
+      ?_beyondSetNote(
+        context,
+        l10n,
+        'improper-couples-beyond-set',
+        fields.improperCouplesBeyondSet,
+      ),
       const SizedBox(height: AppSpacing.md),
       TextFormField(
         key: const ValueKey('finishing-order-field'),
@@ -218,7 +224,39 @@ class SetFieldsTile extends StatelessWidget {
         ),
         onChanged: (_) => controller.onFinishingOrderEdited(),
       ),
+      ?_beyondSetNote(
+        context,
+        l10n,
+        'finishing-couples-beyond-set',
+        fields.finishingCouplesBeyondSet,
+      ),
     ];
+  }
+
+  /// Says which [couples] a set of the chosen size does not have, or null when
+  /// it has them all. A note, not an error: a dance as a source gives it may
+  /// be saved, and the couples stay until they are unchosen.
+  Widget? _beyondSetNote(
+    BuildContext context,
+    AppLocalizations l10n,
+    String key,
+    List<int> couples,
+  ) {
+    if (couples.isEmpty) return null;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: Semantics(
+        liveRegion: true,
+        child: Text(
+          l10n.danceEditorCouplesBeyondSet(
+            controller.setFields.setSize.count!,
+            coupleListLabel(l10n, couples),
+          ),
+          key: ValueKey(key),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
+    );
   }
 
   /// The couples offered as improper: each of a numbered set (the first

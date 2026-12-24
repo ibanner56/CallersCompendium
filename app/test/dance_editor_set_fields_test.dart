@@ -204,6 +204,40 @@ void main() {
     expect((await repos.dances.getById('d1'))!.formation.ecdFields, isNull);
   });
 
+  testWidgets('says which couples a smaller set does not have, and still '
+      'saves', (tester) async {
+    final repos = await _pump(
+      tester,
+      formation: EcdFormationFields(
+        shape: EcdSetShape.longways,
+        setSize: EcdSetSize.of(6),
+        unit: EcdSetUnit.couple,
+        minorSet: EcdMinorSet.none,
+        improperCouples: const [1, 5, 6],
+        permutation: '21435',
+      ).toFormation(),
+    );
+    await _openPanel(tester);
+    expect(_field('improper-couples-beyond-set'), findsNothing);
+    expect(_field('finishing-couples-beyond-set'), findsNothing);
+
+    await tester.tap(_field('set-size-field'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('4').last);
+    await tester.pumpAndSettle();
+    String noteAt(String key) => tester.widget<Text>(_field(key)).data!;
+    expect(
+      noteAt('improper-couples-beyond-set'),
+      'Not in a set of 4: 5s and 6s.',
+    );
+    expect(noteAt('finishing-couples-beyond-set'), 'Not in a set of 4: 5s.');
+
+    await _save(tester);
+    final saved = (await repos.dances.getById('d1'))!.formation.ecdFields!;
+    expect(saved.setSize, EcdSetSize.of(4));
+    expect(saved.improperCouples, [1, 5, 6]);
+  });
+
   for (final locale in AppLocalizations.supportedLocales) {
     testWidgets('fits a 320 dp phone with 2x text in $locale', (tester) async {
       // Not the app bar, whose Save button overflows at this size in German
@@ -225,10 +259,10 @@ void main() {
           locale: locale,
           formation: EcdFormationFields(
             shape: EcdSetShape.longways,
-            setSize: EcdSetSize.of(12),
+            setSize: EcdSetSize.of(2),
             unit: EcdSetUnit.trio,
             minorSet: EcdMinorSet.three,
-            improperCouples: const [1, 2, 3, 4],
+            improperCouples: const [1, 2, 3, 4, 10, 11, 12],
             permutation: '3142',
           ).toFormation(),
         );

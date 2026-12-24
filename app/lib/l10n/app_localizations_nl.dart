@@ -10750,6 +10750,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'De dans begint improper, maar er staat niet bij welke paren.';
 
   @override
+  String danceEditorCouplesBeyondSet(int count, String couples) {
+    return 'Niet in een set van $count: $couples.';
+  }
+
+  @override
   String get danceEditorFinishingOrder => 'Eindvolgorde';
 
   @override

@@ -15411,6 +15411,12 @@ abstract class AppLocalizations {
   /// **'The dance starts improper, but not which couples.'**
   String get danceEditorImproperCouplesNotStated;
 
+  /// Note under the couple chips, or under the Finishing order field, when they name couples the chosen set size is too small to have. {couples} is a list such as '5s and 6s' (commonFormationCouplesPair).
+  ///
+  /// In en, this message translates to:
+  /// **'Not in a set of {count}: {couples}.'**
+  String danceEditorCouplesBeyondSet(int count, String couples);
+
   /// Label of the text field for the order an English set's couples finish in, typed as couple numbers such as 3142.
   ///
   /// In en, this message translates to:

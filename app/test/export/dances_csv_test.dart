@@ -346,69 +346,143 @@ void main() {
       );
     });
 
-    // The import has no fields for what an English set states beyond its
-    // shape (ADR-009), so the cell keeps the shape every version writes, and
-    // the rest as words in the detail.
-    test('a set the shape does not name keeps its shape, with the rest as '
+    // The cell keeps the shape every version writes and the rest as words
+    // (ADR-009 §8.4), which the import reads back.
+    for (final locale in AppLocalizations.supportedLocales) {
+      test('what an English set states beyond its shape comes back in its '
+          'fields, in ${locale.toLanguageTag()}', () async {
+        final l10n = lookupAppLocalizations(locale);
+        EcdFormationFields longways({
+          EcdSetSize size = EcdSetSize.many,
+          EcdSetUnit unit = EcdSetUnit.couple,
+          EcdMinorSet minor = EcdMinorSet.unspecified,
+          List<int> improper = const [],
+          EcdBecket? becket,
+          String order = '',
+        }) => EcdFormationFields(
+          shape: EcdSetShape.longways,
+          setSize: size,
+          unit: unit,
+          minorSet: minor,
+          improperCouples: improper,
+          becket: becket,
+          permutation: order,
+        );
+        for (final (fields, detail) in [
+          (
+            longways(
+              size: EcdSetSize.of(8),
+              minor: EcdMinorSet.two,
+              improper: [1, 3, 12],
+            ),
+            'a note; another',
+          ),
+          (longways(size: EcdSetSize.of(1), order: '3142'), null),
+          (longways(minor: EcdMinorSet.four, improper: [2]), null),
+          (
+            longways(minor: EcdMinorSet.two, becket: EcdBecket.clockwise),
+            'Becket; a note',
+          ),
+          (longways(size: EcdSetSize.of(4), unit: EcdSetUnit.trio), null),
+          (longways(size: EcdSetSize.of(6), unit: EcdSetUnit.person), null),
+          (
+            EcdFormationFields(
+              shape: EcdSetShape.circle,
+              setSize: EcdSetSize.many,
+              unit: EcdSetUnit.couple,
+            ),
+            'for 4 couples or more',
+          ),
+          (
+            EcdFormationFields(
+              shape: EcdSetShape.circle,
+              unit: EcdSetUnit.trio,
+              sicilian: true,
+            ),
+            null,
+          ),
+          (
+            EcdFormationFields(
+              shape: EcdSetShape.square,
+              unit: EcdSetUnit.person,
+            ),
+            null,
+          ),
+        ]) {
+          final formation = fields.toFormation(detail: detail);
+          final back = await _throughCsv(
+            formation,
+            l10n: l10n,
+            languages: [l10n, en],
+            renderer: plainRenderer,
+            lookups: lookups,
+          );
+          expect(back, formation);
+        }
+      });
+    }
+
+    test('a row linked to the dance it came from does not repeat its set as '
         'words', () async {
-      final set = EcdFormationFields(
+      final formation = EcdFormationFields(
         shape: EcdSetShape.longways,
         setSize: EcdSetSize.of(8),
         unit: EcdSetUnit.couple,
-        minorSet: EcdMinorSet.two,
-        improperCouples: const [1, 3],
+        minorSet: EcdMinorSet.none,
+      ).toFormation(detail: 'a note');
+      final back = await _throughCsv(
+        formation,
+        l10n: en,
+        languages: [en],
+        renderer: plainRenderer,
+        lookups: lookups,
       );
-      final trios = EcdFormationFields(
-        shape: EcdSetShape.circle,
-        unit: EcdSetUnit.trio,
+      expect(back.keepingFieldsOf(formation), formation);
+    });
+
+    test('words that are not what the app writes stay in the detail', () {
+      final vocabulary = csvValueVocabulary([en]);
+      final longways = EcdFormationFields.ofFormation(
+        const Formation(FormationShape.longways),
       );
-      for (final (formation, detail) in [
-        (
-          set.toFormation(detail: 'a note'),
-          'a note; 8 couples; minor sets of 2; 1s and 3s improper',
-        ),
-        (trios.toFormation(), 'Circle; trios'),
+      for (final phrase in [
+        '8 couples or so',
+        '0 couples',
+        '120 couples',
+        'minor sets of 5',
+        '3s and 1s and 2s improper',
+        'finishing 3144',
+        'improper',
+        'Circle',
+        '',
       ]) {
-        final csv = buildDancesCsv(
-          [
-            Dance(
-              id: 'd',
-              title: 'A Test Dance',
-              form: DanceForm.ecd,
-              formation: formation,
-              createdAt: now,
-              updatedAt: now,
-            ),
-          ],
-          l10n: en,
-          dialects: DialectsByForm.all(Dialect.larksRobins),
-          renderer: plainRenderer,
-          lookups: lookups,
+        expect(
+          vocabulary.ecdSetWords!(longways, phrase),
+          isNull,
+          reason: phrase,
         );
-        final header = readCsv(csv).first;
-        final adapter = CsvAdapter();
-        final found = await adapter.discover(
-          ImportRequest(
-            payload: csv,
-            options: {
-              CsvAdapter.mappingOption: CsvImportMapping(
-                separator: ',',
-                hasHeader: true,
-                columns: autoMapCsvColumns(header, header.length, [
-                  en,
-                ], const []),
-                vocabulary: csvValueVocabulary([en]),
-              ),
-            },
-          ),
-        );
-        final back = adapter.parse(await adapter.fetch(found.single)).dance;
-        expect(back.form, DanceForm.ecd);
-        expect(back.formation.shape, formation.shape);
-        expect(back.formation.improper, formation.improper);
-        expect(back.formation.detail, detail);
       }
     });
+
+    test(
+      'words for a set the shape contradicts all stay in the detail',
+      () async {
+        const formation = Formation(
+          FormationShape.longways,
+          detail: '4 couples; finishing 3142',
+        );
+        expect(
+          await _throughCsv(
+            formation,
+            l10n: en,
+            languages: [en],
+            renderer: plainRenderer,
+            lookups: lookups,
+          ),
+          formation,
+        );
+      },
+    );
 
     for (final locale in AppLocalizations.supportedLocales) {
       test('in ${locale.toLanguageTag()}', () async {
@@ -1049,4 +1123,54 @@ void main() {
       'tänze_2026-11-23.csv',
     );
   });
+}
+
+/// [formation], an English dance's, after an export and an import.
+Future<Formation> _throughCsv(
+  Formation formation, {
+  required AppLocalizations l10n,
+  required List<AppLocalizations> languages,
+  required FigureRenderer renderer,
+  required DancesCsvLookups lookups,
+}) async {
+  final now = DateTime.utc(2026, 11, 23);
+  final csv = buildDancesCsv(
+    [
+      Dance(
+        id: 'd',
+        title: 'A Test Dance',
+        form: DanceForm.ecd,
+        formation: formation,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    ],
+    l10n: l10n,
+    dialects: DialectsByForm.all(Dialect.larksRobins),
+    renderer: renderer,
+    lookups: lookups,
+  );
+  final header = readCsv(csv).first;
+  final adapter = CsvAdapter();
+  final found = await adapter.discover(
+    ImportRequest(
+      payload: csv,
+      options: {
+        CsvAdapter.mappingOption: CsvImportMapping(
+          separator: ',',
+          hasHeader: true,
+          columns: autoMapCsvColumns(
+            header,
+            header.length,
+            languages,
+            const [],
+          ),
+          vocabulary: csvValueVocabulary(languages),
+        ),
+      },
+    ),
+  );
+  final dance = adapter.parse(await adapter.fetch(found.single)).dance;
+  expect(dance.form, DanceForm.ecd);
+  return dance.formation;
 }

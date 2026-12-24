@@ -143,6 +143,19 @@ class EcdFormationFields {
   /// The order the couples finish in, such as `3142`; `''` when not stated.
   final String permutation;
 
+  /// The [improperCouples] a set of [setSize] is too small to hold.
+  List<int> get improperCouplesBeyondSet => _beyondSet(improperCouples);
+
+  /// The couples of [permutation] a set of [setSize] is too small to hold.
+  List<int> get finishingCouplesBeyondSet =>
+      _beyondSet([for (final digit in permutation.split('')) int.parse(digit)]);
+
+  List<int> _beyondSet(Iterable<int> couples) {
+    final count = setSize.count;
+    if (count == null) return const [];
+    return couples.where((couple) => couple > count).toList()..sort();
+  }
+
   /// Whether any couple starts improper ([Formation.improper]).
   bool get improper => improperUnstated || improperCouples.isNotEmpty;
 
@@ -294,6 +307,55 @@ class EcdFormationFields {
     sicilian: sicilian,
     permutation: permutation ?? this.permutation,
   );
+
+  /// These fields, from a source, over [existing], the ones the dance already
+  /// states: each field that says more than [reading], what the source's shape
+  /// says by itself, is taken, and the rest are left as they are. An unstated
+  /// value never replaces a stated one (ADR-009 D9).
+  EcdFormationFields over(
+    EcdFormationFields existing, {
+    required EcdFormationFields reading,
+  }) {
+    final couplesStated =
+        improperCouples.isNotEmpty &&
+        !const ListEquality<int>().equals(
+          improperCouples,
+          reading.improperCouples,
+        );
+    final becketStated =
+        becket != reading.becket &&
+        (becket != EcdBecket.unspecified || existing.becket == null);
+    T pick<T>(T own, T read, T was, T unstated) =>
+        own == read || own == unstated ? was : own;
+    return EcdFormationFields(
+      shape: pick(
+        shape,
+        reading.shape,
+        existing.shape,
+        EcdSetShape.unspecified,
+      ),
+      setSize: pick(
+        setSize,
+        reading.setSize,
+        existing.setSize,
+        EcdSetSize.unspecified,
+      ),
+      unit: pick(unit, reading.unit, existing.unit, EcdSetUnit.unspecified),
+      minorSet: pick(
+        minorSet,
+        reading.minorSet,
+        existing.minorSet,
+        EcdMinorSet.unspecified,
+      ),
+      improperCouples: couplesStated
+          ? improperCouples
+          : existing.improperCouples,
+      improperUnstated: existing.improperUnstated,
+      becket: becketStated ? becket : existing.becket,
+      sicilian: sicilian || existing.sicilian,
+      permutation: permutation.isNotEmpty ? permutation : existing.permutation,
+    );
+  }
 
   /// These fields with proper or improper as [value] says. Couples already
   /// named stay when it is on; when it is newly on, a duple minor has its 1s
