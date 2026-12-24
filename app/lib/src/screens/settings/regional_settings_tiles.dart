@@ -1,6 +1,8 @@
 // Part of the Settings screen: the General section's Language and Formats groups.
 import 'package:material_ui/material_ui.dart';
 
+import '../../app_metadata.dart'
+    show kProjectEmail, kTranslationFeedbackFormUrl;
 import '../../data/date_format_scope.dart';
 import '../../data/custom_date_pattern.dart';
 import '../../data/first_day_of_week_scope.dart';
@@ -10,13 +12,14 @@ import '../../data/persisted_preference.dart';
 import '../../data/repositories_scope.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../theme/app_spacing.dart';
+import '../../utils/launch_external_url.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/settings_dropdown_row.dart';
 import '../../widgets/app_dropdown_field.dart';
 
 /// The Language and Formats groups at the top of the General settings section
-/// (ROADMAP G.8): the app-language selector, the date-format preference, and
-/// the first-day-of-week preference. They were once their own "Language &
+/// (ROADMAP G.8): the app-language selector with the links for correcting a
+/// translation, the date-format preference, and the first-day-of-week preference. They were once their own "Language &
 /// region" section.
 ///
 /// Owns the writes for all three live controls and reads their live scopes so
@@ -142,7 +145,8 @@ class _RegionalSettingsTilesState extends State<RegionalSettingsTiles> {
 ///
 /// Ships three live controls — the app-language selector, the date-format
 /// preference (how program event dates render), and the first-day-of-week
-/// preference (honored by the Programs list's "this week" header strip). All
+/// preference (honored by the Programs list's "this week" header strip) — and,
+/// under the language selector, two links for correcting a translation. All
 /// strings come from [AppLocalizations] — this section is the extraction
 /// proof for the i18n foundation (PR 1).
 class _RegionalView extends StatelessWidget {
@@ -243,6 +247,25 @@ class _RegionalView extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+        // Shown in every language, English included: someone who switched back
+        // to English because their own language read badly should still see it.
+        ListTile(
+          key: const ValueKey('regional-translation-feedback'),
+          title: Text(l10n.settingsTranslationFeedbackTitle),
+          subtitle: Text(l10n.settingsTranslationFeedbackSubtitle),
+          trailing: const Icon(Icons.open_in_new),
+          isThreeLine: true,
+          onTap: () => launchExternalUrl(context, kTranslationFeedbackFormUrl),
+        ),
+        // For someone without GitHub, as on the startup error screens. The
+        // address is the row's own text, so it can be read where no mail app
+        // opens.
+        ListTile(
+          key: const ValueKey('regional-translation-email'),
+          title: Text(l10n.appBootstrapEmailLink(kProjectEmail)),
+          trailing: const Icon(Icons.mail_outline),
+          onTap: () => launchEmail(context, kProjectEmail),
         ),
         SectionHeader(title: l10n.settingsRegionalFormatsHeader),
         SettingsDropdownRow(

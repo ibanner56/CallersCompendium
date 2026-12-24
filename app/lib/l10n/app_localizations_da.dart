@@ -1950,6 +1950,13 @@ class AppLocalizationsDa extends AppLocalizations {
       'Vælg sproget for appens grænseflade.';
 
   @override
+  String get settingsTranslationFeedbackTitle => 'Ret en oversættelse';
+
+  @override
+  String get settingsTranslationFeedbackSubtitle =>
+      'Oversættelserne er maskingenererede, så nogle formuleringer kan være forkerte. Åbner en formular på GitHub.';
+
+  @override
   String get settingsAboutHelpHeader => 'Hjælp';
 
   @override

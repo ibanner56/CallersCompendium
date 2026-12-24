@@ -47,8 +47,18 @@ const String kSourceRepoUrl = 'https://github.com/ibanner56/CallersCompendium';
 const String kBugReportFormUrl =
     '$kSourceRepoUrl/issues/new?template=bug_report.yml';
 
-/// The project's email address, as the README lists it: the startup error
-/// screens offer it after the Bug report form, for someone without GitHub.
+/// The repository's General feedback form
+/// (`.github/ISSUE_TEMPLATE/general_feedback.yml`) with its title and first answer
+/// started, where
+/// Settings ▸ General ▸ Language sends someone correcting a translation.
+const String kTranslationFeedbackFormUrl =
+    '$kSourceRepoUrl/issues/new?template=general_feedback.yml'
+    '&title=%5BTranslation%5D%3A%20'
+    '&goal=Correct%20a%20translation.%20Language%3A%20';
+
+/// The project's email address, as the README lists it. The startup error
+/// screens offer it after the Bug report form, and Settings offers it after
+/// Correct a translation, for someone without GitHub.
 const String kProjectEmail = 'compendium@contra.dance';
 
 /// SPDX identifier for the application's own license. The repository is

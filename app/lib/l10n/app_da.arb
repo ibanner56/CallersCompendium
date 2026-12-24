@@ -1772,6 +1772,14 @@
   "@settingsAppLanguageSubtitle": {
     "x-sourceSha256": "de31c0895fc03de63c9afcbd80770a686778ecb67d57b074fe93dd02497ae51f"
   },
+  "settingsTranslationFeedbackTitle": "Ret en oversættelse",
+  "@settingsTranslationFeedbackTitle": {
+    "x-sourceSha256": "6b6f6caeae01ba770f31e7fb1088000c815cd23494794943a2c12670eccd08ca"
+  },
+  "settingsTranslationFeedbackSubtitle": "Oversættelserne er maskingenererede, så nogle formuleringer kan være forkerte. Åbner en formular på GitHub.",
+  "@settingsTranslationFeedbackSubtitle": {
+    "x-sourceSha256": "b851cbf1b8b9edb676a1b8f943a0d7b1577738c2639a253353e400c525ec9fd0"
+  },
   "settingsAboutHelpHeader": "Hjælp",
   "@settingsAboutHelpHeader": {
     "x-sourceSha256": "b79cac926e0b2e347e72cc91d5174037c9e17ae7733fd7bdb570f71b10cd7bfc"

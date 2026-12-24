@@ -1936,6 +1936,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose the language of the app\'s interface.';
 
   @override
+  String get settingsTranslationFeedbackTitle => 'Correct a translation';
+
+  @override
+  String get settingsTranslationFeedbackSubtitle =>
+      'Translations are machine-generated, so some wording may be wrong. Opens a form on GitHub.';
+
+  @override
   String get settingsAboutHelpHeader => 'Help';
 
   @override

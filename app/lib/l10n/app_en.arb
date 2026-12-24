@@ -150,7 +150,7 @@
   },
   "appBootstrapEmailLink": "Email {address}",
   "@appBootstrapEmailLink": {
-    "description": "Button on every startup error screen, after Report a bug, that opens a new email to the project's address in the user's mail app, for someone who would rather not use GitHub. {address} is the email address itself and is never translated.",
+    "description": "Button on every startup error screen, after Report a bug, and row in Settings under Correct a translation, that opens a new email to the project's address in the user's mail app, for someone who would rather not use GitHub. {address} is the email address itself and is never translated.",
     "placeholders": {
       "address": {
         "type": "String",
@@ -2416,6 +2416,14 @@
   "settingsAppLanguageSubtitle": "Choose the language of the app's interface.",
   "@settingsAppLanguageSubtitle": {
     "description": "Subtitle for the app-language control."
+  },
+  "settingsTranslationFeedbackTitle": "Correct a translation",
+  "@settingsTranslationFeedbackTitle": {
+    "description": "Title of the row under App language that opens a form for reporting wrong or awkward wording in the app's translations. An action: the user is telling the project about it, not editing the text in the app."
+  },
+  "settingsTranslationFeedbackSubtitle": "Translations are machine-generated, so some wording may be wrong. Opens a form on GitHub.",
+  "@settingsTranslationFeedbackSubtitle": {
+    "description": "Subtitle of the Correct a translation row: why corrections are wanted, and that tapping opens a form on GitHub in the browser. A row to email the project follows it."
   },
   "settingsAboutHelpHeader": "Help",
   "@settingsAboutHelpHeader": {
