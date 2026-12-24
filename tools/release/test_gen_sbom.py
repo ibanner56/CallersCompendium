@@ -12,10 +12,15 @@ Exits non-zero on the first failed assertion (prints a traceback), or prints an
 
 from __future__ import annotations
 
+import contextlib
+import hashlib
+import io
 import json
+import struct
 import sys
 import tempfile
 import uuid
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -350,13 +355,22 @@ def _native_cases() -> None:
         assert comp["purl"].endswith(f"&download_url={encoded}"), comp["purl"]
         assert comp["purl"].startswith("pkg:generic/pdfium@") and "https:%2F%2Fgithub.com" in comp["purl"]
         assert comp["bom-ref"] == comp["purl"]
-        assert _prop(comp, "compendium:shipped-file:sha256") == entry.library_sha256
         assert _prop(comp, "pdfium-binaries:release") == f"chromium/{pin.version}"
         ids = {l["license"].get("id") for l in comp["licenses"]}
         assert "BSD-3-Clause" in ids, comp["licenses"]
     assert pdfium["linux-x64"]["purl"] != pdfium["win-x64"]["purl"]
     assert _prop(pdfium["linux-x64"], "compendium:shipped-file") == "lib/libpdfium_printing.so"
     assert _prop(pdfium["win-x64"], "compendium:shipped-file") == "pdfium_printing.dll"
+
+    assert (
+        _prop(pdfium["linux-x64"], "compendium:shipped-file:sha256")
+        == pin.targets["linux-x64"].library_sha256
+    )
+    # Without the packaged zip the shipped Windows hash is unknown: say only
+    # what the library hashed to before signing.
+    assert _file_hashes(pdfium["win-x64"]) == {
+        "sha256-before-signing": pin.targets["win-x64"].library_sha256
+    }
 
     # 15. MSVC runtime: one component per DLL the Windows build staged, with
     #     the file version and SHA-256 recorded on the runner.
@@ -411,9 +425,120 @@ def _native_cases() -> None:
         assert without["serialNumber"] != with_msvc
 
 
+def _file_hashes(component: dict) -> dict[str, str]:
+    prefix = "compendium:shipped-file:"
+    return {
+        p["name"][len(prefix) :]: p["value"]
+        for p in component["properties"]
+        if p["name"].startswith(prefix)
+    }
+
+
+def _fake_dll(body: bytes = b"code" * 64) -> bytes:
+    """A 64-bit PE header with a zero checksum and no signature, then ``body``."""
+    pe = 0x80
+    header = bytearray(pe + 24 + 240)
+    header[:2] = b"MZ"
+    struct.pack_into("<I", header, 0x3C, pe)
+    header[pe : pe + 4] = b"PE\0\0"
+    struct.pack_into("<H", header, pe + 24, 0x20B)
+    return bytes(header) + body
+
+
+def _sign(dll: bytes, signature: bytes = b"signature" * 8) -> bytes:
+    """What Authenticode signing does to the file (the signature is a stand-in)."""
+    signed = bytearray(dll)
+    struct.pack_into("<I", signed, 0x80 + 24 + 64, 0x49A9C9)
+    struct.pack_into("<II", signed, 0x80 + 24 + 144, len(dll), len(signature))
+    return bytes(signed) + signature
+
+
+def _signed_pdfium_cases() -> None:
+    """The Windows pdfium hash comes from the packaged zip, signed or not."""
+    dll = _fake_dll()
+    signed = _sign(dll)
+    pinned = hashlib.sha256(dll).hexdigest()
+    pin_text = PIN_FILE.read_text(encoding="utf-8")
+    real = g.pdfium_pin.read(PIN_FILE).targets["win-x64"].library_sha256
+    assert pin_text.count(real) == 1
+    base = "CallersCompendium-0.1.0-windows-x64"
+    member = f"{base}/pdfium_printing.dll"
+
+    with tempfile.TemporaryDirectory() as td:
+        pin_path = Path(td) / "pdfium.cmake"
+        deps_path = Path(td) / "deps.json"
+        out_path = Path(td) / "sbom.cdx.json"
+        zip_path = Path(td) / f"{base}.zip"
+        pin_path.write_text(pin_text.replace(real, pinned), encoding="utf-8")
+        deps_path.write_text(json.dumps(DEPS), encoding="utf-8")
+
+        def windows_hashes(entries: list[tuple[str, bytes]]) -> dict[str, str]:
+            with zipfile.ZipFile(zip_path, "w") as archive:
+                archive.writestr(f"{base}/compendium_app.exe", b"app")
+                for name, content in entries:
+                    archive.writestr(name, content)
+            args = ["--deps", str(deps_path), "--version", "0.1.0", "--output", str(out_path),
+                    "--timestamp", FIXED_TS, "--pdfium-pin", str(pin_path),
+                    "--windows-zip", str(zip_path)]
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert g.main(args) == 0
+            written = json.loads(out_path.read_text(encoding="utf-8"))
+            (component,) = [
+                c
+                for c in written["components"]
+                if c["name"] == "pdfium" and _prop(c, "compendium:platform") == "win-x64"
+            ]
+            return _file_hashes(component)
+
+        # 18. Signed: the file's own hash, plus the pinned one it came from.
+        both = {
+            "sha256": hashlib.sha256(signed).hexdigest(),
+            "sha256-before-signing": pinned,
+        }
+        assert both["sha256"] != pinned
+        assert windows_hashes([(member, signed)]) == both
+        # Entry names written with backslashes are found too.
+        assert windows_hashes([(member.replace("/", "\\"), signed)]) == both
+
+        # 19. Unsigned: the shipped file is the pinned one, so one hash.
+        assert windows_hashes([(member, dll)]) == {"sha256": pinned}
+
+        # 20. Anything else stops the release instead of being listed.
+        tampered = _fake_dll(b"evil" * 64)
+        pe32 = bytearray(signed)
+        struct.pack_into("<H", pe32, 0x80 + 24, 0x10B)
+        rejected = {
+            "no pdfium": ([], "has 0 files"),
+            "two pdfiums": ([(member, signed), (f"{base}/x/pdfium_printing.dll", dll)], "has 2 files"),
+            "another library, unsigned": ([(member, tampered)], "carries no signature"),
+            "another library, signed": ([(member, _sign(tampered))], "not the pinned"),
+            "bytes after the signature": ([(member, signed + b"extra")], "not at the end"),
+            "a 32-bit DLL": ([(member, bytes(pe32))], "not a 64-bit PE"),
+            "not a DLL": ([(member, b"nonsense")], "not a PE file"),
+            "a cut-off DLL": ([(member, dll[:0x90])], "truncated"),
+        }
+        for label, (entries, reason) in rejected.items():
+            try:
+                windows_hashes(entries)
+            except SystemExit as stop:
+                assert reason in str(stop), f"{label}: {stop}"
+                continue
+            raise AssertionError(f"accepted {label}")
+
+        # 21. A missing or unreadable zip stops it too.
+        for bad in (Path(td) / "absent.zip", deps_path):
+            try:
+                g.native_components(g.pdfium_pin.read(pin_path), windows_zip=bad)
+            except SystemExit as stop:
+                assert "could not read the Windows zip" in str(stop), stop
+                continue
+            raise AssertionError(f"accepted {bad.name} as the Windows zip")
+
+
 def main() -> int:
     _cases()
     _native_cases()
+    _signed_pdfium_cases()
     print("OK: all gen_sbom tests passed")
     return 0
 

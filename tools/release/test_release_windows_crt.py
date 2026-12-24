@@ -353,6 +353,64 @@ def test_publish_draft_feeds_the_manifest_to_the_sbom() -> None:
     assert download < step_index(job, SBOM_STEP)
 
 
+def run_sbom_step(generator_help: str) -> list[str]:
+    """Run the SBOM step with stand-ins for dart and python3; return the
+    arguments it gave the generator."""
+    job = job_section(WORKFLOW.read_text(encoding="utf-8"), "publish_draft")
+    script = run_script(job, SBOM_STEP).replace(
+        "${{ needs.meta.outputs.version }}", "1.2.3"
+    )
+    assert "${{" not in script, "an expression this test does not fill in"
+    stubs = """\
+dart() { echo '{}'; }
+python3() {
+  if [ "$2" = "--help" ]; then printf '%s\\n' "$GENERATOR_HELP"; return; fi
+  printf '%s\\n' "$@" > args
+}
+"""
+    with tempfile.TemporaryDirectory() as directory:
+        environment = bash_environ()
+        environment["RUNNER_TEMP"] = "."
+        environment["GENERATOR_HELP"] = generator_help
+        result = subprocess.run(
+            [find_bash(), "-c", stubs + script],
+            cwd=directory,
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == 0, result.stderr
+        return (Path(directory) / "args").read_text(encoding="utf-8").splitlines()
+
+
+def test_sbom_step_passes_the_packaged_windows_zip() -> None:
+    # Signing changes pdfium_printing.dll, so its hash must come from the zip.
+    generator = ROOT / "tools" / "release" / "gen_sbom.py"
+    real_help = subprocess.run(
+        [sys.executable, str(generator), "--help"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    arguments = run_sbom_step(real_help)
+    assert "--windows-zip" in arguments, arguments
+    name = arguments[arguments.index("--windows-zip") + 1]
+    assert name == "dist/CallersCompendium-1.2.3-windows-x64.zip", name
+    assert "--msvc-runtime" in arguments, arguments
+    # The name must be the one the Windows leg packages.
+    package = run_script(windows_job(), PACKAGE_STEP)
+    assert '$stage = "CallersCompendium-$env:VERSION-windows-x64"' in package
+    assert '-DestinationPath "dist/$stage.zip"' in package
+
+
+def test_sbom_step_recovers_a_tag_whose_generator_predates_the_options() -> None:
+    arguments = run_sbom_step("usage: gen_sbom.py --deps --version --output")
+    assert "--windows-zip" not in arguments, arguments
+    assert "--msvc-runtime" not in arguments, arguments
+    assert {"--deps", "--version", "--output"} <= set(arguments), arguments
+
+
 def main() -> int:
     tests = [(name, fn) for name, fn in globals().items() if name.startswith("test_")]
     failures = 0

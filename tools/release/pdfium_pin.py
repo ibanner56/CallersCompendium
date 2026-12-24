@@ -10,7 +10,9 @@ Pure stdlib, like the rest of ``tools/release``.
 
 from __future__ import annotations
 
+import hashlib
 import re
+import struct
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -87,6 +89,36 @@ def license_bytes_for_bundle(released: bytes) -> bytes:
     if released.count(_RELEASED_BYTES) != 1:
         raise ValueError("pdfium LICENSE does not carry the expected Latin-1 byte")
     return released.replace(_RELEASED_BYTES, _BUNDLED_BYTES)
+
+
+def sha256_before_signing(dll: bytes) -> str:
+    """SHA-256 of a signed 64-bit Windows DLL as it was before it was signed.
+
+    Authenticode signing changes three things in a PE file: it appends the
+    signature, points the header's certificate table entry at it, and writes
+    the header checksum. This undoes all three, taking the original checksum
+    to be 0, which holds for the pinned pdfium. Raises ``ValueError`` if the
+    file carries no signature.
+    """
+    try:
+        if dll[:2] != b"MZ":
+            raise ValueError("not a PE file")
+        pe = struct.unpack_from("<I", dll, 0x3C)[0]
+        optional = pe + 24
+        if dll[pe : pe + 4] != b"PE\0\0" or struct.unpack_from("<H", dll, optional)[0] != 0x20B:
+            raise ValueError("not a 64-bit PE file")
+        checksum, certificates = optional + 64, optional + 144
+        start, size = struct.unpack_from("<II", dll, certificates)
+    except struct.error as error:
+        raise ValueError(f"truncated PE file: {error}") from error
+    if size == 0:
+        raise ValueError("carries no signature")
+    if start < certificates + 8 or start + size != len(dll):
+        raise ValueError("its signature is not at the end of the file")
+    original = bytearray(dll[:start])
+    original[checksum : checksum + 4] = bytes(4)
+    original[certificates : certificates + 8] = bytes(8)
+    return hashlib.sha256(original).hexdigest()
 
 
 def release_url(version: str, target: str) -> str:

@@ -34,8 +34,12 @@ Output is a CycloneDX 1.5 JSON document:
     Windows builds: one component per shipped build (``linux-x64``,
     ``win-x64``) with the pinned version, the SHA-256 of the exact release
     archive, its download URL, and the name and SHA-256 of the library file
-    in the bundle (on Windows, the hash before the release signs it). Read from ``packaging/pdfium/pdfium.cmake`` (the same pin
-    the CMake build verifies), via ``pdfium_pin.py``.
+    in the bundle. Read from ``packaging/pdfium/pdfium.cmake`` (the same pin
+    the CMake build verifies), via ``pdfium_pin.py``. The release may sign the
+    Windows library, which changes its hash, so that one is hashed inside the
+    packaged zip, passed here with ``--windows-zip``, and must be the pinned
+    library with or without a signature added. Without the zip only the hash
+    before signing is listed.
   - the **MSVC runtime DLLs** the Windows build ships app-local
     (``vcruntime140.dll``, ``vcruntime140_1.dll``, ``msvcp140.dll``, from
     Visual Studio's redistributable folder). Their version depends on the
@@ -69,10 +73,12 @@ from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import hashlib
 import json
 import re
 import sys
 import uuid
+import zipfile
 from pathlib import Path
 from urllib.parse import quote
 
@@ -82,7 +88,7 @@ import pdfium_pin  # noqa: E402
 
 # Identifies this generator in the SBOM's ``metadata.tools`` block.
 _TOOL_NAME = "gen_sbom.py"
-_TOOL_VERSION = "1.1.0"
+_TOOL_VERSION = "1.2.0"
 _TOOL_VENDOR = "Caller's Compendium"
 
 # Default primary component (the released app) — the workspace member that is
@@ -140,7 +146,45 @@ def _serial_number(
     return f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, canonical)}"
 
 
-def _pdfium_component(pin: pdfium_pin.PdfiumPin, target: str, shipped: str) -> dict:
+def windows_pdfium_sha256(pin: pdfium_pin.PdfiumPin, windows_zip: Path) -> str:
+    """SHA-256 of the pdfium DLL inside the packaged Windows zip.
+
+    Fails unless that DLL is the pinned library, or the pinned library with a
+    signature added.
+    """
+    name = pin.shipped_names["win"]
+    try:
+        with zipfile.ZipFile(windows_zip) as archive:
+            # Some Compress-Archive versions write backslashes in entry names.
+            found = [
+                entry
+                for entry in archive.infolist()
+                if entry.filename.replace("\\", "/").rsplit("/", 1)[-1].lower() == name.lower()
+            ]
+            if len(found) != 1:
+                raise SystemExit(f"::error::{windows_zip} has {len(found)} files named {name}, expected 1")
+            dll = archive.read(found[0])
+    except (OSError, zipfile.BadZipFile) as exc:
+        raise SystemExit(f"::error::could not read the Windows zip {windows_zip}: {exc}") from exc
+    pinned = pin.targets["win-x64"].library_sha256
+    shipped = hashlib.sha256(dll).hexdigest()
+    if shipped != pinned:
+        try:
+            unsigned = pdfium_pin.sha256_before_signing(dll)
+        except ValueError as exc:
+            raise SystemExit(f"::error::{name} in {windows_zip} is not the pinned pdfium: {exc}") from exc
+        if unsigned != pinned:
+            raise SystemExit(
+                f"::error::{name} in {windows_zip} is signed, but without the signature "
+                f"it is {unsigned}, not the pinned {pinned}"
+            )
+    return shipped
+
+
+def _pdfium_component(
+    pin: pdfium_pin.PdfiumPin, target: str, shipped: str, shipped_sha256: str | None
+) -> dict:
+    """``shipped_sha256`` is None when the shipped file's hash is not known."""
     hashes = pin.targets.get(target)
     if hashes is None:
         raise SystemExit(f"::error::no pinned pdfium hashes for {target}")
@@ -152,6 +196,16 @@ def _pdfium_component(pin: pdfium_pin.PdfiumPin, target: str, shipped: str) -> d
         f"?checksum=sha256:{hashes.archive_sha256}"
         f"&download_url={quote(url, safe=':')}"
     )
+    file_hashes = []
+    if shipped_sha256 is not None:
+        file_hashes.append({"name": "compendium:shipped-file:sha256", "value": shipped_sha256})
+    if shipped_sha256 != hashes.library_sha256:
+        file_hashes.append(
+            {
+                "name": "compendium:shipped-file:sha256-before-signing",
+                "value": hashes.library_sha256,
+            }
+        )
     return {
         "type": "library",
         "bom-ref": purl,
@@ -171,7 +225,7 @@ def _pdfium_component(pin: pdfium_pin.PdfiumPin, target: str, shipped: str) -> d
         "properties": [
             {"name": "compendium:platform", "value": target},
             {"name": "compendium:shipped-file", "value": shipped},
-            {"name": "compendium:shipped-file:sha256", "value": hashes.library_sha256},
+            *file_hashes,
             {"name": "pdfium-binaries:release", "value": f"chromium/{pin.version}"},
         ],
     }
@@ -225,16 +279,30 @@ def _msvc_components(manifest: dict) -> list[dict]:
 
 
 def native_components(
-    pin: pdfium_pin.PdfiumPin, *, msvc_runtime: dict | None = None
+    pin: pdfium_pin.PdfiumPin,
+    *,
+    msvc_runtime: dict | None = None,
+    windows_zip: Path | None = None,
 ) -> list[dict]:
     """Components for the native binaries the desktop releases ship.
 
-    pdfium comes from the in-repo pin. The MSVC runtime comes from the manifest
-    the Windows release job writes; without one it is left out (a local run),
-    and ``release.yml`` always passes it.
+    pdfium comes from the in-repo pin, and the hash of the Windows library as
+    shipped from the packaged zip. The MSVC runtime comes from the manifest the
+    Windows release job writes. ``release.yml`` passes both; a local run without
+    them lists only the Windows library's hash before signing and leaves the
+    MSVC runtime out.
     """
+    shipped_sha256 = {
+        "linux-x64": pin.targets["linux-x64"].library_sha256,
+        "win-x64": None if windows_zip is None else windows_pdfium_sha256(pin, windows_zip),
+    }
     components = [
-        _pdfium_component(pin, target, folder + pin.shipped_names[target.split("-")[0]])
+        _pdfium_component(
+            pin,
+            target,
+            folder + pin.shipped_names[target.split("-")[0]],
+            shipped_sha256[target],
+        )
         for target, folder in _PDFIUM_RELEASE_TARGETS.items()
     ]
     if msvc_runtime is not None:
@@ -430,6 +498,13 @@ def main(argv: list[str] | None = None) -> int:
         help="JSON manifest of the MSVC runtime DLLs the Windows build staged "
         "(written by release.yml); omit to leave them out",
     )
+    ap.add_argument(
+        "--windows-zip",
+        type=Path,
+        default=None,
+        help="the packaged Windows zip, to list the hash of the (signed) pdfium "
+        "DLL it ships; omit to list only the hash before signing",
+    )
     args = ap.parse_args(argv)
 
     deps = _read_deps(args.deps)
@@ -441,7 +516,9 @@ def main(argv: list[str] | None = None) -> int:
             msvc = json.loads(args.msvc_runtime.read_text(encoding="utf-8-sig"))
         except json.JSONDecodeError as exc:
             raise SystemExit(f"::error::invalid MSVC runtime manifest: {exc}") from exc
-    native = native_components(pdfium_pin.read(args.pdfium_pin), msvc_runtime=msvc)
+    native = native_components(
+        pdfium_pin.read(args.pdfium_pin), msvc_runtime=msvc, windows_zip=args.windows_zip
+    )
     sbom = build_sbom(
         deps,
         version=args.version,
