@@ -16,6 +16,7 @@ import 'package:compendium_core/compendium_core.dart'
         encodeSyncBlobBatchFrameHead,
         SyncId,
         encodeSyncCredential,
+        maxSyncRecordBlobBytes,
         normalizeSyncId,
         syncBlobBatchMaxResponseBytes,
         syncBlobBatchMediaType;
@@ -53,7 +54,7 @@ const int syncMaxResponseBytes = 32 * 1024 * 1024;
 const int syncMaxManifestResponseBytes = 16 * 1024 * 1024;
 
 /// Maximum decoded blob response body accepted by the client.
-const int syncMaxBlobResponseBytes = 1 * 1024 * 1024;
+const int syncMaxBlobResponseBytes = maxSyncRecordBlobBytes;
 
 /// Maximum decoded `POST /v1/blobs/batch` response body accepted by the
 /// client: every blob byte the server may send in one response, plus a frame

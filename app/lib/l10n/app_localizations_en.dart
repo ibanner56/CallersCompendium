@@ -1476,6 +1476,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some dances on this device have saved figures or tunes the app can\'t read, so they aren\'t being sent to your other devices. Nothing has been deleted — open one and enter its figures or tunes again to include it.';
 
   @override
+  String get settingsSyncNoticeTooLarge =>
+      'Some items on this device hold too much to sync, so your other devices don\'t have your latest version of them. Anything that uses them may wait too. Shorten their notes or other long text to sync them again.';
+
+  @override
   String get settingsSyncNoticeSkippedRecord =>
       'Some records from another device couldn\'t be used and were skipped. Check that your other devices are running the same app version, then sync again.';
 

@@ -2435,9 +2435,8 @@ request: a store that does not resolve is `404` and counts as a failed
 resolution (§5.4), and `429` and `5xx` mean what they mean elsewhere. A refused
 blob is never the response's status; it is a result inside a `200`.
 
-**A client sends a blob over the blob cap on its own**, with
-`PUT /v1/blobs/{hash}`, so that the refusal it meets is that blob's own `413`
-and not a refusal of every blob batched with it.
+**A client never sends a blob over the blob cap**: it holds the record back
+(§6.9), since one such blob refuses the whole batch with `413`.
 
 **A server without this route.** Apart from `429` and the `5xx` statuses other
 than `501` and `507`, a client MUST treat any non-success answer to this request,
@@ -2526,7 +2525,7 @@ Every limit MUST be enforced before allocation, streaming-abort style.
 
 | Limit | Value |
 | --- | --- |
-| Blob size | 1 MB |
+| Blob size | 1 MB (1,048,576 bytes); a client holds back a larger record (§6.9) |
 | Manifest size | 16 MB |
 | Blobs per store | 100,000 |
 | Bytes per store (blobs and device manifests) | 250 MB |
@@ -3324,8 +3323,8 @@ republishes, which is an ordinary upload and needs no special path.
    interval; one that asks about every hash does.
 
    Upload with `PUT /v1/blobs/batch` (§5.2), up to 50 blobs and 2 MB of blob
-   bytes at a time, and with `PUT /v1/blobs/{hash}` for a blob over the blob cap
-   and against a server without the route. A blob a batch refuses is that
+   bytes at a time, and with `PUT /v1/blobs/{hash}` against a server without
+   the route. A blob over the blob cap is never sent (§6.9). A blob a batch refuses is that
    refusal of its single `PUT`, and stops the upload as it would; every blob
    the batch stored counts as stored, before the refusal or after it. A `429`,
    a `5xx` other than `501` and `507`, or a network failure answering the whole
@@ -4882,6 +4881,22 @@ sends the user to this device's clock — no clock is involved in this state.
 The report is **not** a per-record prompt, per the sizing rule in
 design/sync-implementation.md: the surface groups reports into conditions, and
 this is one condition however many records raise it.
+
+**A record larger than a store accepts is held back, not sent (amended
+2026-12-24).** A record whose blob is over §5.4's blob size MUST NOT be
+uploaded, and MUST be published as a quarantined one is: its manifest entry
+falls back to the last agreed wire hash, and with no usable fallback the record
+is omitted and the same foreign-key withholding fixpoint applies. Every other
+record publishes as usual. Before this, its `413` failed every pass, so one
+long note stopped the device sharing anything.
+
+Unlike a quarantined record it stays in the merge table: its timestamps are
+sound, so this device's copy still wins or loses to a peer's as any copy does.
+It MUST be reported with a code of its own, carrying its kind and id and no peer
+id, and the notice MUST say that shortening it is the remedy. A deleted record is
+reported only when the manifest still names an agreed version, because its
+tombstone carries its body (§4.3) and so is held back too, and a peer may still
+show the record.
 
 **Repair** runs during a sync pass, not on a user gesture, and reads no clock.
 For each out-of-window field, gather peer copies, discard any whose value **for
@@ -6981,7 +6996,9 @@ edit made while poisoned survives. An in-window field is never touched. An
 out-of-window `updatedAt` is rebuilt. A poisoned `updatedAt` never enters
 circulation. A quarantined record probes its last agreed hash before advertising it; an
 unavailable fallback omits the root and withholds its dependents. No-fallback
-withholding reaches the second hop. A program citing a quarantined venue still
+withholding reaches the second hop. A record over the blob size is held back
+the same way, while everything not citing it publishes (mutation: upload it —
+its `413` fails every pass). A program citing a quarantined venue still
 publishes.
 
 **Deletion.** Absence never deletes (mutation: make absence delete). A pending
@@ -7373,7 +7390,7 @@ blob the store refused; or count no stored blob — a full store reads as no
 progress). A `429` or `503` answering a batch stops the upload, and `400`,
 `404`, `405`, `413` and `501` fall back to single `PUT`s for the session
 (mutations: fall back on `429` — the next request meets the same limit; do not
-remember the fallback). A blob over the blob cap goes alone (mutation: batch it —
+remember the fallback). A blob over the blob cap is not sent at all (§6.9; mutation: batch it —
 its `413` refuses every blob beside it). The fallback is forgotten on a new
 store epoch and carried into the sync isolate. **A
 newer envelope is reported as `newerWireVersion`, a newer one that also adds

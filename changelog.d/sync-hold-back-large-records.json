@@ -1,0 +1,14 @@
+{
+  "id": "sync-hold-back-large-records",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "One item too large for the sync server, such as a dance with extremely long notes, no longer stops Device Sync. Everything else syncs, your other devices keep the last version of that item they were sent, and a notice under Device Sync names it so you can shorten it."
+    ]
+  },
+  "core": {
+    "added": [
+      "Add `maxSyncRecordBlobBytes`, `SyncReportCode.withheldTooLarge` and `SyncPublicationPlan.tooLarge`; `planSyncPublication` holds back a record whose blob is larger than a store accepts."
+    ]
+  }
+}

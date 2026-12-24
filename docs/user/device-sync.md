@@ -247,12 +247,20 @@ device stays until you close the app.
 
 ### Notices that need you
 
-Two notices are marked **Needs you**, and each has **Copy details** beside it.
+Three notices are marked **Needs you**, and each has **Copy details** beside it.
 
 - **Another device is using a newer version of the app.** Update the app on
   this device. Until you do, avoid editing the records the notice lists: this
   device still has its older copy, and an edit here can replace the other
   device's changes everywhere.
+- **Some items on this device hold too much to sync.** The notice names them.
+  Each is over the 1 MB the sync server accepts for one item, which usually
+  means very long notes. Everything else keeps syncing. Your other devices keep
+  the last version they were sent, or don't have the item at all, and then
+  anything that uses it, such as a program with that dance, waits too. Shorten
+  the item's notes or other long text and it syncs again. If the notice
+  names a dance or program you deleted, your other devices still have it: bring
+  it back, shorten it, and delete it again.
 - **Device … is syncing but isn't taking changes from this device.** The notice
   names the device by its tag and says how many changes it isn't taking. Your
   changes are safe here. Usually the other device needs an app update, or this
@@ -554,7 +562,10 @@ same problem. The reasons are:
 - **The sync server can't store more right now.** Turning on **Skip unused
   imported dances** can cut what this device uploads.
 - **Something this device tried to upload is larger than the sync server
-  accepts.** **Skip unused imported dances** may help here too.
+  accepts.** A single item that is too long doesn't stop a sync (see
+  [Notices that need you](#notices-that-need-you)), so this usually means the
+  library as a whole, or a server of your own with lower limits. **Skip unused
+  imported dances** may help here too.
 - **The sync server refused what this device sent.** On the Caller's Compendium
   server, this version of the app is newer than the server; your changes are
   saved here and sync once the server is updated. On your own server, update the

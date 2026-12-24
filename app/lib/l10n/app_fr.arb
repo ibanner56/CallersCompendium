@@ -1296,6 +1296,10 @@
   "@settingsSyncNoticeWithheldUnreadable": {
     "x-sourceSha256": "45fe046a8e986296c00a31c98d784abcd58e04c15f1b6d330e98dca3c6a832bf"
   },
+  "settingsSyncNoticeTooLarge": "Certains éléments de cet appareil sont trop volumineux pour être synchronisés ; vos autres appareils n’ont donc pas votre dernière version. Ce qui les utilise peut aussi rester en attente. Raccourcissez leurs notes ou d’autres textes longs pour les synchroniser à nouveau.",
+  "@settingsSyncNoticeTooLarge": {
+    "x-sourceSha256": "75abb2e6861e8f50edf5bc83676b9329f398b172f01184fb2347a7f7d1cafe2d"
+  },
   "settingsSyncNoticeSkippedRecord": "Certaines fiches provenant d’un autre appareil n’ont pas pu être utilisées et ont été ignorées. Vérifiez que vos autres appareils utilisent la même version de l’application, puis synchronisez à nouveau.",
   "@settingsSyncNoticeSkippedRecord": {
     "x-sourceSha256": "810e587b9c60b4b432183640a0295d35a70a59a9ce5f3825436d2b666600afd3"

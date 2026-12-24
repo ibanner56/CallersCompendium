@@ -2635,6 +2635,25 @@ class SyncCoordinator {
         resolveAlias: (address) => referenceAliases[address] ?? address,
         unavailableFallbackHashes: unavailableFallbackHashes,
       );
+      for (final address in publicationPlan.tooLarge) {
+        // A deletion with no agreed version left to delete concerns no other
+        // device, and there is nothing left here to shorten.
+        if (publication[address]!.isDeleted &&
+            !publicationPlan.manifestHashes.containsKey(address)) {
+          continue;
+        }
+        final count = publicationPlan.withheldDependentCounts[address] ?? 0;
+        planReports.add(
+          SyncReport(
+            code: SyncReportCode.withheldTooLarge,
+            kind: address.kind,
+            recordId: address.recordId,
+            message:
+                'Record held back: larger than a store accepts; ' // i18n-ignore: internal status
+                'database-FK dependents withheld: $count.', // i18n-ignore: internal status
+          ),
+        );
+      }
       final manifest = SyncManifest(
         deviceId: deviceId,
         epoch: metadata.epoch,
@@ -4076,13 +4095,9 @@ class SyncCoordinator {
           singles.addAll(uploads.sublist(index));
           break;
         }
-        // A blob over the size cap goes alone, so its `413` is the one a
-        // single upload gets rather than a refusal of the whole batch.
+        // Every blob here is within the store's size cap: a larger one was
+        // held back by `planSyncPublication`.
         final first = bodyAt(index);
-        if (first.length > syncMaxBlobResponseBytes) {
-          singles.add(uploads[index++]);
-          continue;
-        }
         final batch = [(hash: uploads[index++].hash, body: first)];
         var bytes = first.length;
         while (index < uploads.length &&
@@ -4090,10 +4105,7 @@ class SyncCoordinator {
           // A blob that does not fit is encoded again for the next batch:
           // cheaper than holding it.
           final body = bodyAt(index);
-          if (body.length > syncMaxBlobResponseBytes ||
-              bytes + body.length > syncBlobBatchMaxBlobBytes) {
-            break;
-          }
+          if (bytes + body.length > syncBlobBatchMaxBlobBytes) break;
           bytes += body.length;
           batch.add((hash: uploads[index++].hash, body: body));
         }

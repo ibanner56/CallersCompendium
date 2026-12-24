@@ -2,9 +2,8 @@ import 'sync_record_kind.dart';
 
 /// The non-fatal reasons a sync pass may leave one record unresolved.
 ///
-/// All but one name something about an *inbound* record or about the pass as a
-/// whole. [withheldUnreadableRecord] is the exception and is documented as one,
-/// so a future addition does not read the enum as uniformly inbound.
+/// Most name something about an *inbound* record or about the pass as a whole.
+/// Those about this device's own records say so.
 enum SyncReportCode {
   equalUpdatedAt,
   unseenLocalCreation,
@@ -42,6 +41,14 @@ enum SyncReportCode {
   /// read the row it would otherwise speak for. Reports carry `kind` and
   /// `recordId`, and always a null `peerId`.
   withheldUnreadableRecord,
+
+  /// A record on *this* device holds more than one blob may carry
+  /// (`maxSyncRecordBlobBytes`), so this version of it is held back and the
+  /// rest of the library syncs (spec §6.9). Other devices keep the version last
+  /// agreed with them, if there is one. Local: reports carry `kind` and
+  /// `recordId`, and a null `peerId`. It clears once the record is shortened. A
+  /// deleted record is reported only while another device may still hold it.
+  withheldTooLarge,
 
   /// A peer's manifest or record blob was written in an envelope version newer
   /// than this build understands (`SyncNewerWireVersionException`): another

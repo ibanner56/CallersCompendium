@@ -1852,6 +1852,101 @@ void main() {
     },
   );
 
+  group('a record larger than the store accepts', () {
+    final now = DateTime.utc(2026, 7, 15, 12);
+    SyncMergeCandidate large({DateTime? deletedAt}) =>
+        SyncMergeCandidate.fromBlob(
+          SyncRecordBlob(
+            kind: SyncRecordKind.choreographer,
+            id: 'author-large',
+            updatedAt: now,
+            deletedAt: deletedAt,
+            existenceAt: now,
+            body: {
+              'id': 'author-large',
+              'name': 'Author',
+              'notes': 'n' * maxSyncRecordBlobBytes,
+            },
+          ),
+        );
+    final other = SyncMergeCandidate.fromBlob(
+      _choreographer('author-b', 'Other', updatedAt: now),
+    );
+
+    Future<(SyncPassResult, _FakeTransport)> sync(
+      SyncMergeCandidate root, {
+      required bool agreed,
+    }) async {
+      final transport = _FakeTransport();
+      final records = {root.address: root, other.address: other};
+      final coordinator = SyncCoordinator(
+        syncId: 'configured',
+        deviceId: 'device-a',
+        store: _FakeStore(
+          snapshotBuilder: (_) => SyncCoordinatorSnapshot(
+            epoch: 'epoch-1',
+            previouslyUsed: false,
+            local: records,
+            publication: records,
+            baseline: {
+              if (agreed)
+                root.address: SyncBaselineEntry(
+                  kind: root.address.kind,
+                  recordId: root.address.recordId,
+                  wireHash: _hash('a'),
+                ),
+            },
+          ),
+        ),
+        transport: transport,
+        now: () => now,
+      );
+      addTearDown(coordinator.dispose);
+      return (await coordinator.syncNow(), transport);
+    }
+
+    Map<String, String>? publishedAuthors(_FakeTransport transport) =>
+        decodeSyncManifest(
+          utf8.decode(transport.manifestBodies.single),
+        ).records[SyncRecordKind.choreographer];
+
+    List<SyncReport> tooLarge(SyncPassResult result) => [
+      for (final report in result.reports)
+        if (report.code == SyncReportCode.withheldTooLarge) report,
+    ];
+
+    test('is held back and named while the rest syncs', () async {
+      final (result, transport) = await sync(large(), agreed: true);
+
+      expect(result.status, SyncPassStatus.completed);
+      expect(publishedAuthors(transport), {
+        'author-large': _hash('a'),
+        'author-b': other.wireHash,
+      });
+      final report = tooLarge(result).single;
+      expect(report.recordId, 'author-large');
+      expect(report.kind, SyncRecordKind.choreographer);
+      expect(report.peerId, isNull);
+    });
+
+    test('is left out when no version of it was ever agreed', () async {
+      final (result, transport) = await sync(large(), agreed: false);
+
+      expect(result.status, SyncPassStatus.completed);
+      expect(publishedAuthors(transport), {'author-b': other.wireHash});
+      expect(tooLarge(result), hasLength(1));
+    });
+
+    test('once deleted, is reported only if a device may hold it', () async {
+      final deleted = large(deletedAt: now);
+      final (shared, _) = await sync(deleted, agreed: true);
+      final (neverShared, _) = await sync(deleted, agreed: false);
+
+      expect(tooLarge(shared), hasLength(1));
+      expect(tooLarge(neverShared), isEmpty);
+    });
+  });
+
   test(
     'resolves an address from the peers that did not send it out of window',
     () async {
@@ -7310,29 +7405,40 @@ void main() {
       expect(transport.putBlobHashes, hasLength(3));
     });
 
-    test('a blob over the size cap goes alone, and batches carry on', () async {
-      final local = localLibrary(3);
-      final big = SyncMergeCandidate.fromBlob(
-        _tag('big-tag', 'x' * (syncMaxBlobResponseBytes + 1)),
-      );
-      final all = [...local, big];
-      final transport = transportFor(all);
-      final cache = SyncPeerManifestCache();
+    test(
+      'a blob over the size cap is not sent, and batches carry on',
+      () async {
+        final local = localLibrary(3);
+        final big = SyncMergeCandidate.fromBlob(
+          _tag('big-tag', 'x' * (syncMaxBlobResponseBytes + 1)),
+        );
+        final all = [...local, big];
+        final transport = transportFor(local);
+        final cache = SyncPeerManifestCache();
 
-      final result = await coordinatorFor(
-        all,
-        transport,
-        cache: cache,
-      ).syncNow();
+        final result = await coordinatorFor(
+          all,
+          transport,
+          cache: cache,
+        ).syncNow();
 
-      expect(result.status, SyncPassStatus.completed);
-      expect(transport.putBlobHashes, [big.wireHash]);
-      expect(
-        {for (final batch in transport.putBatchRequests) ...batch},
-        {for (final c in local) c.wireHash},
-      );
-      expect(cache.blobUploadBatchUnsupported, isFalse);
-    });
+        expect(result.status, SyncPassStatus.completed);
+        expect(transport.putBlobHashes, isEmpty);
+        expect(
+          [
+            for (final report in result.reports)
+              if (report.code == SyncReportCode.withheldTooLarge)
+                report.recordId,
+          ],
+          ['big-tag'],
+        );
+        expect(
+          {for (final batch in transport.putBatchRequests) ...batch},
+          {for (final c in local) c.wireHash},
+        );
+        expect(cache.blobUploadBatchUnsupported, isFalse);
+      },
+    );
 
     test('a batch carries at most 2 MB of blobs', () async {
       final large = [

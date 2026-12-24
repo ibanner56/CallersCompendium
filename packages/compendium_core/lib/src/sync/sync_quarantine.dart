@@ -254,6 +254,7 @@ class SyncPublicationPlan {
     required this.fallbackHashes,
     required this.withheldDependentCounts,
     required this.withheld,
+    this.tooLarge = const {},
   });
 
   final Map<SyncRecordAddress, String> manifestHashes;
@@ -262,8 +263,17 @@ class SyncPublicationPlan {
   final Set<String> fallbackHashes;
   final Map<SyncRecordAddress, int> withheldDependentCounts;
   final Set<SyncRecordAddress> withheld;
+
+  /// The records in [withheld] because their blob is larger than
+  /// [maxSyncRecordBlobBytes], so no store would take it (spec §6.9).
+  final Set<SyncRecordAddress> tooLarge;
 }
 
+/// What this device's manifest names and which blobs it uploads.
+///
+/// A quarantined record, and one too large to send, is not uploaded: the
+/// manifest names the version last agreed with another device instead, or, with
+/// none, leaves out the record and everything that cites it (spec §6.9).
 SyncPublicationPlan planSyncPublication({
   required Map<SyncRecordAddress, SyncMergeCandidate?> publication,
   required Map<SyncRecordAddress, SyncBaselineEntry> baseline,
@@ -271,26 +281,33 @@ SyncPublicationPlan planSyncPublication({
   SyncRecordAddress Function(SyncRecordAddress address)? resolveAlias,
   Set<String> unavailableFallbackHashes = const {},
 }) {
-  final initialQuarantine = syncQuarantinedAddresses(
-    publication,
-    windowEnd: windowEnd,
-  );
-  final noBaselineQuarantine = {
-    for (final address in initialQuarantine)
+  final tooLarge = {
+    for (final entry in publication.entries)
+      if (entry.value case final candidate?
+          when encodeSyncRecordBlobUtf8(candidate.blob).length >
+              maxSyncRecordBlobBytes)
+        entry.key,
+  };
+  final roots = {
+    ...syncQuarantinedAddresses(publication, windowEnd: windowEnd),
+    ...tooLarge,
+  };
+  final rootsWithoutFallback = {
+    for (final address in roots)
       if (!baseline.containsKey(address) ||
           unavailableFallbackHashes.contains(baseline[address]!.wireHash))
         address,
   };
   final withheld = {
-    ...initialQuarantine,
+    ...roots,
     ...syncQuarantineClosure(
       candidates: publication,
-      quarantined: noBaselineQuarantine,
+      quarantined: rootsWithoutFallback,
       resolveAlias: resolveAlias,
     ),
   };
   final withheldDependentCounts = <SyncRecordAddress, int>{
-    for (final root in noBaselineQuarantine)
+    for (final root in rootsWithoutFallback)
       root: syncQuarantineClosure(
         candidates: publication,
         quarantined: {root},
@@ -351,6 +368,7 @@ SyncPublicationPlan planSyncPublication({
     fallbackHashes: Set.unmodifiable(fallbackHashes),
     withheldDependentCounts: Map.unmodifiable(withheldDependentCounts),
     withheld: Set.unmodifiable(withheld),
+    tooLarge: Set.unmodifiable(tooLarge),
   );
 }
 
