@@ -319,11 +319,12 @@ country and square dance callers.
   Baby Rose") so the collection is never empty.
 - On iPhone and iPad, the camera is requested only when the user taps Take a
   photo in Add figures from text (open a dance, then Add figure > Add figures
-  from text...) or Scan a dance code in Import (Settings > General >
-  Import...). The photo is read on the device, to fill in the figures or to
-  open the dance a QR code holds, then deleted; it is never uploaded or saved
+  from text...) or in Import (Settings > General > Import... > From a photo
+  of text...), or Scan a dance code in Import. The photo is read on the
+  device, to fill in the text of a dance or to open the dance a QR code
+  holds, then deleted; it is never uploaded or saved
   to the photo library. The user can also choose an existing picture: From an
-  image... in Add figures from text (iPhone, iPad, Mac and Windows), or Dance
+  image... in either of those two sheets (iPhone, iPad, Mac and Windows), or Dance
   code from a picture... in Import. On iPhone and iPad this opens the system
   photo picker, which passes the app only the picture chosen, without
   photo-library access; the picture is read on the device and never uploaded,

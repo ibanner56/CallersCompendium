@@ -8630,6 +8630,26 @@
   "@importDanceCodePicture": {
     "x-sourceSha256": "be81c72bb0d507302ebe60ba264cb2761e661821bb7d098ec7c323bbbaca4e3c"
   },
+  "importPhotoText": "文字の写真から…",
+  "@importPhotoText": {
+    "x-sourceSha256": "9d68861cb57ce5ef42326f4243d95502a83e7c19fe11ce89a589b690c42fad9d"
+  },
+  "importPhotoTextTitle": "文字の写真からインポート",
+  "@importPhotoTextTitle": {
+    "x-sourceSha256": "bcc6d657ef268fbeb35181af18c4a906cfbb6888c6e3fa99b27c27aaaf76631f"
+  },
+  "importPhotoTextHelp": "手書きまたは印刷されたダンスを画像から読み取り、ここで文字を修正してください。1行目にタイトル、次に「Formation: Improper」のような詳細、その後にフィギュアを1行に1つ書きます。各フィギュアの行は「A1 (8) neighbor swing」のように、フレーズまたは拍数で始めます。別の画像の文字は最後に追加されます。空行は、別のダンスのタイトルの前にだけ入れてください。確認して承認するまで何も追加されません。",
+  "@importPhotoTextHelp": {
+    "x-sourceSha256": "24bc45ff40eb04ea3714f201572e33a83a176c7e5d19f5eeca64adb293517859"
+  },
+  "importPhotoTextFieldLabel": "ダンスのテキスト",
+  "@importPhotoTextFieldLabel": {
+    "x-sourceSha256": "eb09fd94e7a24c2298b192186fa2d79cc0dcaf1d43554c845d8beb27a1ba5b6d"
+  },
+  "importPhotoTextChosen": "写真の文字",
+  "@importPhotoTextChosen": {
+    "x-sourceSha256": "0941849d90e6e2bc90c75f3741ff516dfb3324c3b369c3ebaca07da1fde094d7"
+  },
   "importScanTooLarge": "この画像は{limit} MBを超えているため、読み取りませんでした。小さい画像を選んでください。",
   "@importScanTooLarge": {
     "x-sourceSha256": "1bb69766d216ed5cb9684a05e78700f2dbb36387e7357e871b9d03fec1dcb7ab"
@@ -15066,9 +15086,9 @@
   "@importTextMapTitle": {
     "x-sourceSha256": "51d6189c02562c2748d7e81b93a37a6c83fc22cd6b38375a3074171e93c79acd"
   },
-  "importTextMapIntro": "ファイル内の各ラベルが何を表すかを選んでください。どの項目にも割り当てられないラベルは、名前付きでコーリングノートに残ります。除外するには「無視」を選びます。確認して確定するまで何も追加されません。",
+  "importTextMapIntro": "テキスト内の各ラベルが何を表すかを選んでください。どの項目にも割り当てられないラベルは、名前付きでコーリングノートに残ります。除外するには「無視」を選びます。確認して確定するまで何も追加されません。",
   "@importTextMapIntro": {
-    "x-sourceSha256": "c164ccec57083360c7aeee87a0ad5beaeae0dc2c31076d3609876c69f715f269"
+    "x-sourceSha256": "c299043eebbde80a8e253f0f3a651ab7e8ed73912110094866957f7b34c44431"
   },
   "importTextDanceStartLabel": "各ダンスの始まり",
   "@importTextDanceStartLabel": {

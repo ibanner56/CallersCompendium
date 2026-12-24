@@ -781,7 +781,9 @@ The editors for [figure shorthands](#figure-shorthands), custom themes,
 [venues](./settings.md#venues) and [custom fields](./collection.md#make-your-own-fields)
 ask the same question when you leave one with changes: by Back, the back arrow,
 or a tap outside the venue or custom-field sheet. So does the
-[Add figures from text](#add-several-figures-at-once) sheet while its box holds text.
+[Add figures from text](#add-several-figures-at-once) sheet while its box holds text,
+and the import screen's [photo sheet](./imports.md#bring-in-a-dance-from-a-photo) once
+its text has changed.
 Those sheets do not close when swiped down, and their **Cancel** button closes
 them without asking.
 
@@ -901,6 +903,9 @@ can turn it on again in the Settings app, under **Caller's Compendium**.
 
 **From an image…** isn't offered on Android or Linux, and **Take a photo** is
 only on iPhone and iPad: you can still type or paste the figures.
+
+To bring in a whole new dance from a photo, with its title and details, see
+[Bring in a dance from a photo](./imports.md#bring-in-a-dance-from-a-photo).
 
 ### Free-text entry
 

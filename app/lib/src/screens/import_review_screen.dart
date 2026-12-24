@@ -45,6 +45,7 @@ import '../data/shorthand_mappings_scope.dart';
 import '../data/show_glossary_scope.dart';
 import '../data/sync_writer_lifecycle_scope.dart';
 import '../data/default_import_tags.dart';
+import '../data/text_recognition.dart';
 import '../data/title_list_import.dart';
 import '../data/venue_entity_mode_scope.dart';
 import '../diagnostics/error_log.dart';
@@ -52,6 +53,7 @@ import '../search/facet_labels.dart';
 import '../utils/undo_snack_bar.dart';
 import '../widgets/confirm_discard_changes.dart';
 import '../widgets/figure_diff_view.dart';
+import '../widgets/import_photo_text_sheet.dart';
 import '../widgets/notice_card.dart';
 import 'custom_fields_screen.dart' show showCustomFieldSharingNoticeOnce;
 import 'dance_editor_screen.dart';
@@ -379,8 +381,22 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   /// The name of the file behind [_payloadBytes] when it was chosen with
   /// **Choose file…** (#3131), for the chosen-file summary; `null` when the
-  /// picker gave none (a byte source's own picker).
+  /// picker gave none (a byte source's own picker) and for a photo's text
+  /// ([_photoText]).
   String? _payloadBytesName;
+
+  /// The text last taken from the **From a photo of text…** sheet, and the
+  /// bytes it was put in [_payloadBytes] as. Kept when the source changes, so
+  /// the caller's corrections are not lost and the sheet reopens with them;
+  /// dropped by Clear and by choosing a file instead.
+  ({String text, Uint8List bytes})? _photoText;
+
+  /// Whether the payload is [_photoText], so the screen names it a photo's
+  /// text rather than a file.
+  bool get _payloadIsPhotoText {
+    final photo = _photoText;
+    return photo != null && identical(photo.bytes, _payloadBytes);
+  }
 
   /// A text file chosen with **Choose file…** (#3131). Its text is planned in
   /// place of [_pasteController]'s, which stays empty and is switched off
@@ -471,7 +487,9 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// the decode [_plan] made for that text instead of silently committing the
   /// original shared bundle (issue #880).
   SharedBundleImport? get _effectiveSharedBundle {
-    if (_isPublishedImport) return null;
+    // A byte source plans its own bytes; the text box may still hold a bundle
+    // an earlier import left there.
+    if (_isPublishedImport || _isByteSource) return null;
     final sharedBundle = _seededBundle;
     if (sharedBundle != null && _textPayload == sharedBundle.json) {
       return sharedBundle;
@@ -970,6 +988,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       }
       if (usrBytes != null) {
         setState(() {
+          _photoText = null;
           _payloadBytes = usrBytes;
           _payloadBytesName = fileName;
           _usrArchive = null;
@@ -986,6 +1005,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       // emptied and switched off while the file is held.
       final generation = ++_textFileGeneration;
       setState(() {
+        _photoText = null;
         _pasteController.clear();
         _textFile = (
           name: fileName,
@@ -1089,6 +1109,41 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     });
   }
 
+  /// The source a photo's text is read by, the text file one, or null when
+  /// this screen does not offer it.
+  ImportSource? get _photoTextSource {
+    for (final source in widget.sources) {
+      if (source.kind == ImportSourceKind.textDocument) return source;
+    }
+    return null;
+  }
+
+  /// **From a photo of text…**: takes the text of a photo, corrected by
+  /// the user, from [ImportPhotoTextSheet] and reads it as a chosen text file
+  /// is read (#2330), so it goes through the same label mapping, review and
+  /// commit. Opened again while that text is kept ([_photoText]), the sheet
+  /// starts from it. Closing the sheet leaves the screen as it was.
+  Future<void> _importPhotoText(ImportSource source) async {
+    final text = await ImportPhotoTextSheet.show(
+      context,
+      initialText: _photoText?.text ?? '',
+    );
+    if (!mounted || text == null) return;
+    if (source != _selected) _switchSourceForPickedFile(source);
+    final bytes = utf8.encode(text);
+    setState(() {
+      _photoText = (text: text, bytes: bytes);
+      _payloadBytes = bytes;
+      _payloadBytesName = null;
+      _usrArchive = null;
+      _csvMapping = null;
+      _csvText = null;
+      _textSource = null;
+      _dropTextFile();
+    });
+    await _plan();
+  }
+
   /// Picks the raw bytes of a file for a byte source (Caller's Companion
   /// `.USR`, or a spreadsheet). Uses the screen-level [ImportReviewScreen.bytePicker]
   /// test seam when provided, else the selected source's own
@@ -1103,6 +1158,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
       final bytes = await picker();
       if (!mounted || bytes == null) return;
       setState(() {
+        _photoText = null;
         _payloadBytes = bytes;
         _payloadBytesName = null;
         _usrArchive = null;
@@ -4047,14 +4103,24 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   bool _askingToLeave = false;
 
-  /// Leaves once the user confirms discarding the review: through
+  /// Whether leaving now would throw away text corrected from a photo
+  /// ([_photoText]), which no file holds.
+  bool get _hasPhotoTextToLose =>
+      widget.isActive && _photoText != null && _phase != _Phase.committing;
+
+  bool get _asksBeforeLeaving => _hasReviewToLose || _hasPhotoTextToLose;
+
+  /// Leaves once the user confirms discarding the review, or a photo's text
+  /// ([_hasPhotoTextToLose]): through
   /// [ImportReviewScreen.onClose] when embedded (there is no route of its own
   /// to pop), otherwise by popping this route. A second back press while the
   /// question is up is ignored, so it cannot stack a second dialog.
   Future<void> _leaveReview() async {
     if (_askingToLeave) return;
     _askingToLeave = true;
-    final leave = await _confirmLeaveReview();
+    final leave = _hasReviewToLose
+        ? await _confirmLeaveReview()
+        : await confirmDiscardChanges(context) == DiscardChangesChoice.discard;
     _askingToLeave = false;
     if (!leave || !mounted) return;
     final onClose = widget.onClose;
@@ -4066,11 +4132,11 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   }
 
   /// The embedded Close button. It calls [ImportReviewScreen.onClose] directly,
-  /// which `PopScope` does not intercept, so it asks for itself during review.
+  /// which `PopScope` does not intercept, so it asks for itself.
   Future<void> _closeEmbedded() async {
     final onClose = widget.onClose;
     if (onClose == null) return;
-    if (_hasReviewToLose) {
+    if (_asksBeforeLeaving) {
       await _leaveReview();
     } else {
       onClose();
@@ -4090,12 +4156,12 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     //
     // Leaving mid-review would throw away the planned list (and the choices
     // made on it) silently, so a user-initiated back asks first; see
-    // [_confirmLeaveReview]. The input and planning phases hold nothing worth
-    // a prompt.
+    // [_confirmLeaveReview]. The earlier phases
+    // ask only while they hold a photo's text ([_hasPhotoTextToLose]).
     return PopScope(
-      canPop: _phase != _Phase.committing && !_hasReviewToLose,
+      canPop: _phase != _Phase.committing && !_asksBeforeLeaving,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _hasReviewToLose) unawaited(_leaveReview());
+        if (!didPop && _asksBeforeLeaving) unawaited(_leaveReview());
       },
       child: Scaffold(
         appBar: AppBar(
@@ -4274,14 +4340,29 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     label: Text(label),
   );
 
+  /// The **From a photo of text…** button, or null where the device can't
+  /// read a picture's text.
+  Widget? _photoTextButton(BuildContext context, {required bool busy}) {
+    final source = _photoTextSource;
+    if (source == null || TextRecognitionScope.of(context) == null) return null;
+    return OutlinedButton.icon(
+      key: const ValueKey('import-photo-text'),
+      onPressed: busy ? null : () => _importPhotoText(source),
+      icon: const Icon(Icons.document_scanner_outlined),
+      label: Text(AppLocalizations.of(context).importPhotoText),
+    );
+  }
+
   /// The summary a chosen file gets in place of its text (#3131), with the
   /// Restore dialog's content: the file's name (its kind when the picker gave
   /// none), its kind and size, how many dances it holds when that could be
-  /// counted, and Clear.
+  /// counted, and Clear. [title] replaces the kind as the heading when there is
+  /// no name.
   Widget _buildChosenFile(
     BuildContext context, {
     required String keyName,
     required String? name,
+    String? title,
     required int sizeBytes,
     ({int dances, int programs})? counts,
     required VoidCallback? onClear,
@@ -4317,7 +4398,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(name ?? kind, style: theme.textTheme.bodyLarge),
+        Text(name ?? title ?? kind, style: theme.textTheme.bodyLarge),
         Text(
           lines.join('\n'),
           style: theme.textTheme.bodyMedium?.copyWith(
@@ -4381,6 +4462,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
     // `_sourceUri` under the user, and so planning can't start on stale input.
     final busy = _picking || _fetching || _codeSource != null;
     final camera = PhotoCaptureScope.of(context);
+    final photoTextButton = _photoTextButton(context, busy: busy);
     final isUrlSource = _selected.urlBuilder != null;
     final titlePreflight = _isPastedTextSource
         ? preflightTitleList(_pasteController.text)
@@ -4497,6 +4579,11 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
               _ => l10n.importReviewChooseUsr,
             }),
           ),
+          if (_selected.kind == ImportSourceKind.textDocument &&
+              photoTextButton != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            photoTextButton,
+          ],
           if (_payloadBytes case final bytes?)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -4504,10 +4591,12 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 context,
                 keyName: 'import-usr-chosen',
                 name: _payloadBytesName,
+                title: _payloadIsPhotoText ? l10n.importPhotoTextChosen : null,
                 sizeBytes: bytes.length,
                 onClear: busy
                     ? null
                     : () => setState(() {
+                        _photoText = null;
                         _payloadBytes = null;
                         _payloadBytesName = null;
                         _usrArchive = null;
@@ -4624,6 +4713,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
                 label: l10n.importDanceCodePicture,
                 busy: busy,
               ),
+              ?photoTextButton,
             ],
           ),
           const SizedBox(height: 12),
@@ -6406,6 +6496,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
   /// reads "Try again"; a picked or shared file reads "Try another file". The
   /// Compendium JSON source takes all three, so its kind alone cannot decide.
   String _tryAgainLabel(AppLocalizations l10n) {
+    // Text from a photo is corrected again, not swapped for a file.
+    if (_payloadIsPhotoText) return l10n.commonTryAgain;
     // A `.USR` is only ever a picked file; a published collection keeps the
     // label it had before CS-05.
     if (_isByteSource || _isPublishedImport) {

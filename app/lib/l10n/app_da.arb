@@ -8630,6 +8630,26 @@
   "@importDanceCodePicture": {
     "x-sourceSha256": "be81c72bb0d507302ebe60ba264cb2761e661821bb7d098ec7c323bbbaca4e3c"
   },
+  "importPhotoText": "Fra et foto af tekst…",
+  "@importPhotoText": {
+    "x-sourceSha256": "9d68861cb57ce5ef42326f4243d95502a83e7c19fe11ce89a589b690c42fad9d"
+  },
+  "importPhotoTextTitle": "Importér fra et foto af tekst",
+  "@importPhotoTextTitle": {
+    "x-sourceSha256": "bcc6d657ef268fbeb35181af18c4a906cfbb6888c6e3fa99b27c27aaaf76631f"
+  },
+  "importPhotoTextHelp": "Læs en skrevet eller trykt dans fra et billede, og ret derefter teksten her. Skriv titlen på første linje, så detaljer som „Formation: Improper“ og derefter én figur pr. linje, der hver starter med en frase eller et antal taktslag, f.eks. „A1 (8) neighbor swing“. Teksten fra endnu et billede tilføjes til sidst. Brug kun tomme linjer før titlen på en ny dans. Intet tilføjes, før du har gennemgået og bekræftet.",
+  "@importPhotoTextHelp": {
+    "x-sourceSha256": "24bc45ff40eb04ea3714f201572e33a83a176c7e5d19f5eeca64adb293517859"
+  },
+  "importPhotoTextFieldLabel": "Dansens tekst",
+  "@importPhotoTextFieldLabel": {
+    "x-sourceSha256": "eb09fd94e7a24c2298b192186fa2d79cc0dcaf1d43554c845d8beb27a1ba5b6d"
+  },
+  "importPhotoTextChosen": "Tekst fra et foto",
+  "@importPhotoTextChosen": {
+    "x-sourceSha256": "0941849d90e6e2bc90c75f3741ff516dfb3324c3b369c3ebaca07da1fde094d7"
+  },
   "importScanTooLarge": "Dette billede er større end {limit} MB, så det blev ikke læst. Vælg et mindre.",
   "@importScanTooLarge": {
     "x-sourceSha256": "1bb69766d216ed5cb9684a05e78700f2dbb36387e7357e871b9d03fec1dcb7ab"
@@ -15066,9 +15086,9 @@
   "@importTextMapTitle": {
     "x-sourceSha256": "51d6189c02562c2748d7e81b93a37a6c83fc22cd6b38375a3074171e93c79acd"
   },
-  "importTextMapIntro": "Vælg, hvad hver betegnelse i din fil indeholder. En betegnelse, som intet felt tager, beholdes i callingnoterne med sit navn; vælg Ignorer for at udelade den. Intet tilføjes, før du gennemser og bekræfter.",
+  "importTextMapIntro": "Vælg, hvad hver betegnelse i teksten indeholder. En betegnelse, som intet felt tager, beholdes i callingnoterne med sit navn; vælg Ignorer for at udelade den. Intet tilføjes, før du gennemser og bekræfter.",
   "@importTextMapIntro": {
-    "x-sourceSha256": "c164ccec57083360c7aeee87a0ad5beaeae0dc2c31076d3609876c69f715f269"
+    "x-sourceSha256": "c299043eebbde80a8e253f0f3a651ab7e8ed73912110094866957f7b34c44431"
   },
   "importTextDanceStartLabel": "Hver dans starter ved",
   "@importTextDanceStartLabel": {
