@@ -16,12 +16,17 @@ import 'package:compendium_app/src/screens/dance_list_screen.dart';
 import 'package:compendium_app/src/screens/glossary/glossary_screen.dart';
 import 'package:compendium_app/src/screens/programs_list_screen.dart';
 import 'package:compendium_app/src/screens/programs_shell.dart';
+import 'package:compendium_app/src/screens/settings_screen.dart';
 import 'package:compendium_app/src/screens/sync_conflict_sheet.dart';
 import 'package:compendium_app/src/sync/sync_controller.dart';
 import 'package:compendium_app/src/sync/sync_coordinator.dart';
 import 'package:compendium_app/src/sync/sync_network.dart';
 import 'package:compendium_app/src/sync/sync_scope.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
+import 'package:compendium_app/src/utils/app_scaffold_messenger.dart';
+
+import 'package:compendium_app/src/widgets/notice_with_link.dart';
+import 'package:compendium_app/src/widgets/sync_now_action.dart';
 
 import '../support/l10n_harness.dart';
 import '../support/noop_sync_transport.dart';
@@ -76,6 +81,7 @@ Future<_Host> _pump(
   bool compact = false,
   Size size = const Size(600, 1200),
   ThemeData? theme,
+  Locale? locale,
   Future<void> Function(CompendiumRepositories repos)? seed,
   SyncPassResult passResult = const SyncPassResult(SyncPassStatus.completed),
   Future<void> Function(CompendiumRepositories repos)? duringPass,
@@ -121,6 +127,7 @@ Future<_Host> _pump(
   await tester.pumpWidget(
     MaterialApp(
       theme: theme,
+      locale: locale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) {
@@ -128,6 +135,8 @@ Future<_Host> _pump(
           repositories: repos,
           child: ActiveDialectScope(notifier: dialect, child: child!),
         );
+        // Above the navigator, as in `main.dart`.
+        wrapped = AppScaffoldMessenger(child: wrapped);
         if (scoped) {
           wrapped = SyncScope(controller: controller, child: wrapped);
         }
@@ -402,8 +411,8 @@ void main() {
         expect(host.passes, isEmpty);
         expect(
           find.text(
-            'You are on a mobile-data connection and Sync only on Wi-Fi is '
-            'on. Turn that setting off in Settings to sync now.',
+            'You are on a mobile-data connection, and Sync only on Wi-Fi is '
+            'on for this device.',
           ),
           findsOneWidget,
         );
@@ -411,6 +420,56 @@ void main() {
         // Only a *manual* attempt asks the setting to be surfaced, so this
         // fails if the glyph ever calls an automatic trigger instead.
         expect(host.controller.wifiSettingRequests.value, 1);
+      });
+
+      testWidgets('Sync settings opens the setting that stopped it (#3128)', (
+        tester,
+      ) async {
+        final host = await _pump(tester, build());
+        host.network.kind = SyncNetworkKind.metered;
+        await tester.tap(find.byKey(_glyph));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Sync settings'));
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(SettingsScreen, skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(find.text('Sync only on Wi-Fi').hitTestable(), findsOneWidget);
+      });
+
+      testWidgets('the message still closes by itself with its action', (
+        tester,
+      ) async {
+        final host = await _pump(tester, build());
+        host.network.kind = SyncNetworkKind.metered;
+        await tester.tap(find.byKey(_glyph));
+        await tester.pumpAndSettle();
+        expect(find.text('Sync settings'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 11));
+        await tester.pumpAndSettle();
+        expect(find.text('Sync settings'), findsNothing);
+      });
+
+      testWidgets('tapped three times it still says so once, and opens '
+          'Settings once', (tester) async {
+        final host = await _pump(tester, build());
+        host.network.kind = SyncNetworkKind.metered;
+        for (var i = 0; i < 3; i++) {
+          await tester.tap(find.byKey(_glyph));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.text('Sync settings'));
+        // A second press while the message goes out does nothing.
+        await tester.pump(const Duration(milliseconds: 20));
+        await tester.tap(find.text('Sync settings'), warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(find.text('Sync settings'), findsNothing);
+        expect(
+          find.byType(SettingsScreen, skipOffstage: false),
+          findsOneWidget,
+        );
       });
 
       testWidgets('offline it says so and runs nothing', (tester) async {
@@ -427,6 +486,7 @@ void main() {
           ),
           findsOneWidget,
         );
+        expect(find.text('Sync settings'), findsNothing);
       });
 
       testWidgets('with no coordinator it asks to connect a store', (
@@ -484,8 +544,8 @@ void main() {
         (
           'metered',
           SyncNetworkKind.metered,
-          'You are on a mobile-data connection and Sync only on Wi-Fi is on. '
-              'Turn that setting off in Settings to sync now.',
+          'You are on a mobile-data connection, and Sync only on Wi-Fi is on '
+              'for this device.',
         ),
       ]) {
         testWidgets('a $label outcome arriving after the app tree is gone '
@@ -529,6 +589,35 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     });
+  }
+
+  for (final locale in ['en', 'da', 'de', 'fr', 'ja', 'nl']) {
+    for (final scale in [1.0, 2.0, 3.12]) {
+      testWidgets('the Wi-Fi message and its button fit a phone in $locale at '
+          '${scale}x', (tester) async {
+        await loadBundledFonts(tester);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final host = await _pump(
+          tester,
+          Scaffold(appBar: AppBar(actions: const [SyncNowAction()])),
+          size: const Size(360, 740),
+          locale: Locale(locale),
+        );
+        host.network.kind = SyncNetworkKind.metered;
+        await tester.tap(find.byKey(_glyph));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final button = find.descendant(
+          of: find.byType(NoticeWithLink),
+          matching: find.byType(TextButton),
+        );
+        final rect = tester.getRect(button);
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(360));
+        expect(button.hitTestable(), findsOneWidget);
+      });
+    }
   }
 
   group('wide layout', () {

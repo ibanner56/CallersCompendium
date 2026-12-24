@@ -175,7 +175,8 @@ Once a device is connected, it syncs on its own:
 To sync straight away, choose the **Sync now** button. It is the sync icon at
 the top of **Collection**, **Programs** and the **Glossary**, and the **Sync
 now** row in **Device Sync**. If you are on mobile data with **Sync only on
-Wi-Fi** on, **Sync now** tells you so and points you to that setting. A sync
+Wi-Fi** on, **Sync now** tells you so. From the icon, **Sync settings** in that
+message takes you to the setting, which is for this device only. A sync
 that waited for Wi-Fi or a connection runs the next time sync is triggered, so
 you don't need to do anything.
 

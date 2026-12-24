@@ -1492,9 +1492,13 @@
   "@commonSyncNowTooltip": {
     "x-sourceSha256": "885e8f48bd70af10c21ee1046c5762dae06945145bf5c95885648e4ac308c0bf"
   },
-  "commonSyncMeteredBlocked": "Du bruger mobildata, og Synkronisér kun på Wi-Fi er slået til. Slå den indstilling fra i Indstillinger for at synkronisere nu.",
+  "commonSyncMeteredBlocked": "Du bruger mobildata, og Synkronisér kun på Wi-Fi er slået til for denne enhed.",
   "@commonSyncMeteredBlocked": {
-    "x-sourceSha256": "58892feca557fbd402da6e0e5a9b296ef98bd8f25852d66f29e32b1976923881"
+    "x-sourceSha256": "6bc6e393afa59e0a7f2bf2557d422439de424d67274fcb8fb311b8d3ddbd744c"
+  },
+  "commonSyncSettings": "Synkroniseringsindstillinger",
+  "@commonSyncSettings": {
+    "x-sourceSha256": "77b268e8c2115a6007f4b30842f1022407e8f951b29cf165f71317e2e13eb006"
   },
   "settingsSyncConnectTitle": "Forbind",
   "@settingsSyncConnectTitle": {
@@ -5804,6 +5808,14 @@
   "@danceMoreActions": {
     "x-sourceSha256": "f8d46c2570e70736d62beb6e2e8df321d7cb4842a2b894f2025c47b31871d9f1"
   },
+  "danceDialectMenuHeading": "Dialekt for alle danse af typen {danceType}",
+  "@danceDialectMenuHeading": {
+    "x-sourceSha256": "54408850863cb914598d61b12ad2067150c7e132e863e0f4fbe0c70afc7d1f76"
+  },
+  "danceManageDialects": "Administrer dialekter…",
+  "@danceManageDialects": {
+    "x-sourceSha256": "9aa9aadf722b55ab910b905e6d6628951406264caef89a91ca67f8967156abd0"
+  },
   "programsMoreActions": "Flere handlinger",
   "@programsMoreActions": {
     "x-sourceSha256": "f8d46c2570e70736d62beb6e2e8df321d7cb4842a2b894f2025c47b31871d9f1"
@@ -7073,6 +7085,14 @@
   "programsMatrixShowAllColumnsSemantic": "Vis alle kolonner",
   "@programsMatrixShowAllColumnsSemantic": {
     "x-sourceSha256": "87e6b9fe0c51b9ad481c1e47b40fbc5a13ea3464c5131908b81cb2b21cd33822"
+  },
+  "programsMatrixHiddenColumns": "{count, plural, =1{{count} kolonne er kun skjult i denne visning.} other{{count} kolonner er kun skjult i denne visning.}}",
+  "@programsMatrixHiddenColumns": {
+    "x-sourceSha256": "5e71e95981e7f3ae105a6471ed588fe7bdd95c3d385986eed183ec42e575a74e"
+  },
+  "programsMatrixChangeColumns": "Rediger kolonner for alle programmer",
+  "@programsMatrixChangeColumns": {
+    "x-sourceSha256": "b3e7a05d64ddec96bcd2d95c7069b1d0b9eda9ed43dcb774ddf74848b9473f59"
   },
   "programsMatrixHideAlternatesSemantic": "Skjul alternative rækker",
   "@programsMatrixHideAlternatesSemantic": {
@@ -12297,6 +12317,22 @@
   "recentlyDeletedEmptyDancesKept": "Ingen danse er slettet for nylig. Slettede danse bevares her, indtil du fjerner dem.",
   "@recentlyDeletedEmptyDancesKept": {
     "x-sourceSha256": "a3f3faea21c3f1c2176008ceae5166442771b15046aa305cba1dab9469e4c7a2"
+  },
+  "recentlyDeletedKeptDays": "Bevares i {days} dage",
+  "@recentlyDeletedKeptDays": {
+    "x-sourceSha256": "dc6a6e55a0d85f695cb0bd5822965d2313a40d2b5b49abf03494caeb531ed5ac"
+  },
+  "recentlyDeletedKeptDaysAllDevices": "Bevares i {days} dage på alle dine enheder",
+  "@recentlyDeletedKeptDaysAllDevices": {
+    "x-sourceSha256": "4af98489532ea26a696716aeb1889b13b9b6f62d371ce8062e4968ab1fa7ab5c"
+  },
+  "recentlyDeletedKeptUntilRemoved": "Bevares, indtil du fjerner dem",
+  "@recentlyDeletedKeptUntilRemoved": {
+    "x-sourceSha256": "592b9072bbb8c06a3b2e8f8ab63423a0737c58e9e7c42a36c1aeb12f539abaae"
+  },
+  "recentlyDeletedChangeRetention": "Rediger varigheden",
+  "@recentlyDeletedChangeRetention": {
+    "x-sourceSha256": "b9f9bd20a813dfd1a4b811cba56244fc250270b647cafca2f365aa0474b7c167"
   },
   "recentlyDeletedEmptyTitle": "Intet slettet",
   "@recentlyDeletedEmptyTitle": {

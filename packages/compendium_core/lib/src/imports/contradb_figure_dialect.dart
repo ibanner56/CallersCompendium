@@ -3257,17 +3257,23 @@ String? _hallFacing(_Scan s) {
 String? _hallEnder(_Scan s) {
   final save = s.pos;
   if (!s.eat('and')) return null;
-  if (s.eatPhrase('right hand high') && s.eatPhrase('left hand low')) {
-    return hallEnderRightHandHigh;
-  }
-  // The app's own display of the role2's ender (contra v42, #3191), which
-  // ContraDB does not have. A role term the same in singular and plural
+  // ContraDB's own wording names no one; the app's display names who raises
+  // the hand (contra v42, #3191). A role term the same in singular and plural
   // ("sheep") is canonicalized to the plural.
-  for (final role in const ['role2', 'role2s']) {
-    if (s.eatPhrase('middle $role right hand high') &&
+  final start = s.pos;
+  for (final (raiser, ender) in const [
+    ('', hallEnderRightHandHigh),
+    ('role1 ', hallEnderRightHandHigh),
+    ('role1s ', hallEnderRightHandHigh),
+    ('role2 ', hallEnderRightHandHighRole2),
+    ('role2s ', hallEnderRightHandHighRole2),
+  ]) {
+    if (s.eatPhrase('${raiser}right hand high') &&
         s.eatPhrase('left hand low')) {
-      return hallEnderRightHandHighRole2;
+      return ender;
     }
+    // Half the wording is not the ender, and its words stay in the note.
+    s.reset(start);
   }
   const enders = <String, String>{
     'turn as a couple': 'turnCouple',

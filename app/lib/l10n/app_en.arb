@@ -2125,9 +2125,13 @@
   "@commonSyncNowTooltip": {
     "description": "Tooltip of the toolbar button on the Collection, Programs and Glossary pages that starts a manual Device Sync pass. Shown only while Device Sync is on and paired."
   },
-  "commonSyncMeteredBlocked": "You are on a mobile-data connection and Sync only on Wi-Fi is on. Turn that setting off in Settings to sync now.",
+  "commonSyncMeteredBlocked": "You are on a mobile-data connection, and Sync only on Wi-Fi is on for this device.",
   "@commonSyncMeteredBlocked": {
-    "description": "Snackbar shown when the toolbar Sync now button is tapped on a metered connection. Unlike settingsSyncMeteredRouted it must not say the setting is 'below': the button lives outside Settings, so nothing is below it."
+    "description": "Snackbar shown when the toolbar Sync now button is tapped on a metered connection. Unlike settingsSyncMeteredRouted it must not say the setting is 'below': the button lives outside Settings, so nothing is below it. Its button, commonSyncSettings, opens the setting."
+  },
+  "commonSyncSettings": "Sync settings",
+  "@commonSyncSettings": {
+    "description": "Button in the commonSyncMeteredBlocked snackbar, after the message. Opens Settings ▸ Device Sync at Sync only on Wi-Fi."
   },
   "settingsSyncConnectTitle": "Connect",
   "@settingsSyncConnectTitle": {
@@ -7641,6 +7645,19 @@
   "@danceMoreActions": {
     "description": "Tooltip for the overflow (⋮) menu on the dance detail, dance editor, dance list and programs list screens."
   },
+  "danceDialectMenuHeading": "Dialect for every {danceType} dance",
+  "@danceDialectMenuHeading": {
+    "description": "Heading over the list of dialects in the dance page's ⋮ menu. Choosing one changes the active dialect for every dance of that type. {danceType} is a dance type's label, such as Contra or English (ECD).",
+    "placeholders": {
+      "danceType": {
+        "type": "String"
+      }
+    }
+  },
+  "danceManageDialects": "Manage dialects…",
+  "@danceManageDialects": {
+    "description": "Item under the list of dialects in the dance page's ⋮ menu. Opens Settings ▸ Dialect at the dialects of this dance's type."
+  },
   "programsMoreActions": "More actions",
   "@programsMoreActions": {
     "description": "Tooltip for the overflow (⋮) menu holding Mark all performed, Duplicate, Archive and Delete on the program builder's and summary's narrow toolbars."
@@ -9562,6 +9579,19 @@
   "programsMatrixShowAllColumnsSemantic": "Show all columns",
   "@programsMatrixShowAllColumnsSemantic": {
     "description": "Accessible label/tooltip for the control (next to the matrix PDF-export button) that restores every column hidden via the per-column hide glyph (#669)."
+  },
+  "programsMatrixHiddenColumns": "{count, plural, =1{{count} column hidden in this view only.} other{{count} columns hidden in this view only.}}",
+  "@programsMatrixHiddenColumns": {
+    "description": "Line above the matrix while columns are hidden with the eye in their headers. Hiding lasts only until this view closes and does not reach the PDF. Followed by the programsMatrixChangeColumns button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programsMatrixChangeColumns": "Change columns for all programs",
+  "@programsMatrixChangeColumns": {
+    "description": "Button after programsMatrixHiddenColumns. Opens the Matrix columns editor, whose changes apply to every program."
   },
   "programsMatrixHideAlternatesSemantic": "Hide alternate rows",
   "@programsMatrixHideAlternatesSemantic": {
@@ -17280,6 +17310,32 @@
   "recentlyDeletedEmptyDancesKept": "No recently deleted dances. Deleted dances are kept here until you remove them.",
   "@recentlyDeletedEmptyDancesKept": {
     "description": "Empty state for recently-deleted dances when there is no retention window."
+  },
+  "recentlyDeletedKeptDays": "Kept for {days} days",
+  "@recentlyDeletedKeptDays": {
+    "description": "Line above the list of recently deleted dances or programs: how long each is kept before it is removed for good. {days} is 30 or 90.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recentlyDeletedKeptDaysAllDevices": "Kept for {days} days on all your devices",
+  "@recentlyDeletedKeptDaysAllDevices": {
+    "description": "As recentlyDeletedKeptDays, while Device Sync is connected, when the time applies on every device. {days} is 30 or 90.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recentlyDeletedKeptUntilRemoved": "Kept until you remove them",
+  "@recentlyDeletedKeptUntilRemoved": {
+    "description": "Line above the list of recently deleted dances or programs when they are never removed automatically."
+  },
+  "recentlyDeletedChangeRetention": "Change how long",
+  "@recentlyDeletedChangeRetention": {
+    "description": "Button after the recentlyDeletedKept… lines. Opens the setting for how long recently deleted items are kept."
   },
   "recentlyDeletedEmptyTitle": "Nothing deleted",
   "@recentlyDeletedEmptyTitle": {

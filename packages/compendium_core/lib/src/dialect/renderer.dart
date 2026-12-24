@@ -244,12 +244,12 @@ class FigureRenderer {
   /// CallersBox-origin ender not present in ContraDB — which uses CallersBox's
   /// own "bend the line" phrasing (see `docs/research/callersbox.md`), the
   /// `face` ender (taxonomy v41, #2911), "and turn to face" plus whom in
-  /// [dialect]'s words, the `rightHandHighRole2` ender (taxonomy v42), which
-  /// puts who raises the hand before ContraDB's words, and a
+  /// [dialect]'s words, the `rightHandHigh` and `rightHandHighRole2` enders
+  /// (taxonomy v42), which put who raises the hand before ContraDB's words, and a
   /// Rory O'More's `twoPlaces` (taxonomy v40), which ContraDB does not have.
   /// The modifier phrases are fixed structural vocabulary, so they are
   /// dialect-independent, except `twoPlaces`, a `face` ender's dancer and
-  /// `rightHandHighRole2`, which name dancers in
+  /// the right-hand-high enders, which name dancers in
   /// [dialect]'s words; the rest of the dialect-aware part is the [_render]
   /// base, which already maps roles and move names under [dialect].
   String renderSummary(
@@ -520,11 +520,13 @@ class FigureRenderer {
               ? ' and turn to face'
               : ' and turn to face ${_displaySubject(whom, dialect)}';
         }
-        if (ender == hallEnderRightHandHighRole2) {
-          // v42 (#3191): who raises the hand, in [dialect]'s words. The plain
-          // ender keeps ContraDB's wording, which names no one.
-          return ' and middle ${_roleTerm('role2', dialect)} '
-              '${_hallEnderLabels[hallEnderRightHandHigh]}';
+        if (ender == hallEnderRightHandHigh ||
+            ender == hallEnderRightHandHighRole2) {
+          // v42 (#3191): who raises the hand, in [dialect]'s words, before
+          // ContraDB's wording, which names no one.
+          final role = ender == hallEnderRightHandHigh ? 'role1' : 'role2';
+          return ' and ${_roleTerm(role, dialect)} '
+              'right hand high, left hand low';
         }
         final label = ender is String ? _hallEnderLabels[ender] : null;
         return label == null ? '' : ' and $label';
@@ -3559,7 +3561,7 @@ class FigureRenderer {
 
   /// The words a picker shows for [token], a value of a param that is not a
   /// dancer: the dialect's role term where the value names a role
-  /// ("middle robin right hand high", "lark's place"), else the token
+  /// ("robin right hand high", "lark's place"), else the token
   /// humanized.
   static String choiceWords(String token, Dialect dialect) =>
       _squareRoleWords(token, dialect) ?? _humanize(token);
@@ -3867,7 +3869,8 @@ class FigureRenderer {
   /// CallersBox-origin ender absent from ContraDB, so it uses CallersBox's
   /// "bend the line" wording (`docs/research/callersbox.md`). `face` (v41,
   /// #2911), also CallersBox-origin, is absent too: its clause names a dancer,
-  /// so [_summarySuffix] builds it, as it does `rightHandHighRole2`'s (v42).
+  /// so [_summarySuffix] builds it, as it does the two right-hand-high
+  /// enders' (v42).
   static const Map<String, String> _hallEnderLabels = {
     'turnCouple': 'turn as a couple',
     'turnAlone': 'turn alone',
@@ -3875,7 +3878,6 @@ class FigureRenderer {
     'cozy': 'form a cozy line',
     'cloverleaf': 'bend into a cloverleaf',
     'threadNeedle': 'thread the needle',
-    hallEnderRightHandHigh: 'right hand high, left hand low',
     'slidingDoors': 'slide doors',
     'bendTheLine': 'bend the line',
   };

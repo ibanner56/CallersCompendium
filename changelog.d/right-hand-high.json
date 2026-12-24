@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "added": [
-      "Down the hall and up the hall can end with the middle robin raising the hand in \"right hand high, left hand low\". The plain ending now means the middle lark, including in the dances you already have. If one came from The Caller's Box and its note names the robin, import it again to correct it."
+      "Down the hall and up the hall can end \"robin right hand high, left hand low\". The ending that named no one now means the lark and says so, \"lark right hand high, left hand low\", including in the dances you already have. If one came from The Caller's Box and its note names the robin, import it again to correct it."
     ],
     "changed": [
       "The dance check now follows \"right hand high, left hand low\" at the end of a down or up the hall."
@@ -15,7 +15,8 @@
       "`FigureRenderer.choiceWords`: a non-dancer value's words, with the dialect's role term where the value names a role."
     ],
     "changed": [
-      "`CallersBoxAdapter` picks the right-hand-high ender by the role the line names, and keeps a line that names no role as its own figure."
+      "`CallersBoxAdapter` picks the right-hand-high ender by the role the line names, and `rightHandHigh` when it names none or both.",
+      "`FigureRenderer.renderSummary` and `FigureRenderer.choiceWords` name the role1 for `rightHandHigh` (\"lark right hand high, left hand low\")."
     ]
   },
   "rubric": {

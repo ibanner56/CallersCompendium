@@ -85,6 +85,7 @@ import 'recently_deleted_screen.dart';
 import '../widgets/export_guard.dart';
 import '../widgets/load_error_view.dart';
 import '../widgets/program_export_menu.dart';
+import '../widgets/matrix_with_hidden_columns_line.dart';
 import '../widgets/program_matrix_table.dart';
 import '../widgets/program_slot_list_editor.dart';
 import '../widgets/program_status_chip.dart';
@@ -4839,28 +4840,33 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
           ),
         ),
         Expanded(
-          child: ProgramMatrixTable(
-            key: const ValueKey('program-matrix-table'),
+          child: MatrixWithHiddenColumnsLine(
             matrix: matrix,
-            taxonomy: data.taxonomy,
-            dialect: _dialect,
-            config: _matrixColumnConfig,
-            omittedFreeTextCount: omittedFreeText,
-            altDanceIds: altDanceIds,
-            altRowIndices: altRowIndices,
-            showAlternates: _showMatrixAlternates,
-            showPhrases: _showMatrixPhrases,
             hiddenColumns: _hiddenMatrixColumns,
-            onHideColumn: (id) => setState(() => _hiddenMatrixColumns.add(id)),
-            dialectForColumn: (column) =>
-                dialects.columns[column.moveId] ?? _dialect,
-            formationLabelBuilder: (row) => formationDisplayLabel(
-              l10n,
-              row.formation,
-              FigureRenderer(shippedTaxonomies.anyForm),
-              dialects.rows[row.danceId] ?? _dialect,
-              canonicalizeDiscouragedTerms: CanonicalDiscouragedTermsScope.of(
-                context,
+            table: ProgramMatrixTable(
+              key: const ValueKey('program-matrix-table'),
+              matrix: matrix,
+              taxonomy: data.taxonomy,
+              dialect: _dialect,
+              config: _matrixColumnConfig,
+              omittedFreeTextCount: omittedFreeText,
+              altDanceIds: altDanceIds,
+              altRowIndices: altRowIndices,
+              showAlternates: _showMatrixAlternates,
+              showPhrases: _showMatrixPhrases,
+              hiddenColumns: _hiddenMatrixColumns,
+              onHideColumn: (id) =>
+                  setState(() => _hiddenMatrixColumns.add(id)),
+              dialectForColumn: (column) =>
+                  dialects.columns[column.moveId] ?? _dialect,
+              formationLabelBuilder: (row) => formationDisplayLabel(
+                l10n,
+                row.formation,
+                FigureRenderer(shippedTaxonomies.anyForm),
+                dialects.rows[row.danceId] ?? _dialect,
+                canonicalizeDiscouragedTerms: CanonicalDiscouragedTermsScope.of(
+                  context,
+                ),
               ),
             ),
           ),

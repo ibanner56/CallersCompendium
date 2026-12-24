@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/notice_with_link.dart';
 import 'undo_snack_bar.dart';
 
 /// The app's [ScaffoldMessenger]: the stock one, except that a plain notice
@@ -17,7 +18,8 @@ import 'undo_snack_bar.dart';
 /// latest.
 ///
 /// Only a *plain* notice folds: no action, and [SnackBar.content] a [Text]
-/// whose [Text.data] matches exactly. Two snackbars count as the same when
+/// whose [Text.data] matches exactly, or a [NoticeWithLink] with the same
+/// message and link, which goes to the same page each time. Two snackbars count as the same when
 /// they would read the same, whatever their keys. A snackbar with an action
 /// never folds, because pressing its action acts on one particular thing: an
 /// Undo prompt must instead say in its message which record it would bring
@@ -178,7 +180,11 @@ class AppScaffoldMessengerState extends ScaffoldMessengerState {
   static String? _plainText(SnackBar snackBar) {
     if (snackBar.action != null) return null;
     final content = snackBar.content;
-    return content is Text ? content.data : null;
+    return switch (content) {
+      Text() => content.data,
+      NoticeWithLink() => '${content.message}\n${content.linkLabel}',
+      _ => null,
+    };
   }
 }
 

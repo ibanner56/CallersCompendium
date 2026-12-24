@@ -591,8 +591,8 @@ final FigureRenderer _heyRenderer = FigureRenderer(contraTaxonomy);
 ///
 /// Dancer sets/pairs are dialect vocabulary and route through
 /// [FigureRenderer.displayToken]; every other kind is structural vocabulary and
-/// is humanized, but for a value that names a role (the hall ender
-/// `rightHandHighRole2`), which reads with the dialect's role term
+/// is humanized, but for a value that names a role (the hall enders
+/// `rightHandHigh` and `rightHandHighRole2`), which reads with the dialect's role term
 /// ([FigureRenderer.choiceWords]). The single-dancer identities (`twosRole2`) are dancer
 /// vocabulary too, and read as `<ordinal> <role term>` unless the dialect
 /// rewords them — before issue #832 they fell through to humanization and this

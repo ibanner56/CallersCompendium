@@ -43,6 +43,8 @@ import '../widgets/dance_export_actions.dart';
 import '../widgets/dance_export_menu.dart';
 import '../widgets/dance_row_chip_line.dart';
 import '../widgets/dialect_quick_switch.dart';
+import '../widgets/setting_link_line.dart';
+import 'settings/settings_links.dart';
 import '../widgets/choreography_check_chip.dart';
 import '../widgets/colour_dance_theme.dart';
 import '../widgets/figure_table.dart';
@@ -813,9 +815,8 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
     final l10n = AppLocalizations.of(context);
     // The dance's own form's dialects: switching here changes that form's
     // active dialect only (ADR-006 §9.1, point 1).
-    final controller = DialectLibraryScope.maybeOf(
-      context,
-    )?.forForm(detail.dance.form);
+    final form = detail.dance.form;
+    final controller = DialectLibraryScope.maybeOf(context)?.forForm(form);
     final activeDialectName = controller == null
         ? null
         : (controller.activeName ?? controller.active.name);
@@ -874,12 +875,32 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
       icon: const Icon(Icons.more_vert),
       itemBuilder: (context) => [
         if (controller != null) ...[
+          // Said here because Perform's list, which looks the same, changes
+          // that performance only (#3128).
+          PopupMenuHeading(
+            key: const ValueKey('dialect-menu-heading'),
+            text: l10n.danceDialectMenuHeading(danceFormLabel(l10n, form)),
+          ),
           for (final entry in controller.all)
             CheckedPopupMenuItem<void>(
               key: ValueKey('dialect-quick-switch-${entry.name}'),
               checked: entry.name == activeDialectName,
               onTap: () => controller.setActive(entry.name),
               child: Text(entry.name),
+            ),
+          if (settingsLinksAllowed(context))
+            PopupMenuItem<void>(
+              key: const ValueKey('manage-dialects'),
+              onTap: () => openSettingsAt(
+                navigator,
+                SettingsLink.dialects,
+                dialectForm: form,
+              ),
+              child: ListTile(
+                leading: const Icon(Icons.settings_outlined),
+                title: Text(l10n.danceManageDialects),
+                contentPadding: EdgeInsets.zero,
+              ),
             ),
           const PopupMenuDivider(),
         ],

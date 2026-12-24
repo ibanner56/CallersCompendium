@@ -1713,7 +1713,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get commonSyncMeteredBlocked =>
-      'Du nutzt mobile Daten und „Nur über WLAN synchronisieren“ ist an. Schalte diese Einstellung in den Einstellungen aus, um jetzt zu synchronisieren.';
+      'Du nutzt mobile Daten, und „Nur über WLAN synchronisieren“ ist für dieses Gerät an.';
+
+  @override
+  String get commonSyncSettings => 'Sync-Einstellungen';
 
   @override
   String get settingsSyncConnectTitle => 'Verbinden';
@@ -5902,6 +5905,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get danceMoreActions => 'Weitere Aktionen';
 
   @override
+  String danceDialectMenuHeading(String danceType) {
+    return 'Dialekt für alle Tänze vom Typ $danceType';
+  }
+
+  @override
+  String get danceManageDialects => 'Dialekte verwalten…';
+
+  @override
   String get programsMoreActions => 'Weitere Aktionen';
 
   @override
@@ -7244,6 +7255,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get programsMatrixShowAllColumnsSemantic => 'Alle Spalten anzeigen';
+
+  @override
+  String programsMatrixHiddenColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Spalten nur in dieser Ansicht ausgeblendet.',
+      one: '$count Spalte nur in dieser Ansicht ausgeblendet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMatrixChangeColumns => 'Spalten für alle Programme ändern';
 
   @override
   String get programsMatrixHideAlternatesSemantic =>
@@ -13145,6 +13170,23 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get recentlyDeletedEmptyDancesKept =>
       'Keine zuletzt gelöschten Tänze. Gelöschte Tänze werden hier aufbewahrt, bis du sie entfernst.';
+
+  @override
+  String recentlyDeletedKeptDays(int days) {
+    return '$days Tage lang aufbewahrt';
+  }
+
+  @override
+  String recentlyDeletedKeptDaysAllDevices(int days) {
+    return '$days Tage lang auf allen deinen Geräten aufbewahrt';
+  }
+
+  @override
+  String get recentlyDeletedKeptUntilRemoved =>
+      'Aufbewahrt, bis du sie entfernst';
+
+  @override
+  String get recentlyDeletedChangeRetention => 'Dauer ändern';
 
   @override
   String get recentlyDeletedEmptyTitle => 'Nichts gelöscht';
