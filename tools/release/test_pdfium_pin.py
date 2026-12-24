@@ -304,7 +304,8 @@ def test_verifier_rejects_an_unexpected_bundle_or_unpinned_arch() -> None:
         # the bytes match.
         renamed, _ = _bundled(tmp, "linux", b"good", name="libpdfium.so")
         _expect(_run_verifier(tmp, "linux", good + renamed), False, "expected only")
-        extra = 'list(APPEND printing_bundled_libraries "/elsewhere/libother.so")'
+        # Listed first, so the last name still matches and only the count is wrong.
+        extra = 'list(INSERT printing_bundled_libraries 0 "/elsewhere/libother.so")'
         _expect(_run_verifier(tmp, "linux", good + extra), False, "expected only")
         none = "unset(printing_bundled_libraries)"
         _expect(_run_verifier(tmp, "linux", good + none), False, "expected only")
