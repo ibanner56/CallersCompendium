@@ -1670,7 +1670,12 @@ void main() {
       final paste = find.byKey(const ValueKey('restore-paste-field'));
       await tester.ensureVisible(paste);
       await tester.pumpAndSettle();
-      expect(tester.getRect(paste).bottom, lessThanOrEqualTo(480));
+      expect(
+        tester.getRect(paste).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byKey(const ValueKey('restore-confirm'))).top,
+        ),
+      );
     });
 
     testWidgets('a chosen file survives a tap outside', (tester) async {

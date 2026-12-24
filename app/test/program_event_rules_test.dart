@@ -3,6 +3,7 @@
 // New rule… line, the Rules strip, slot markers that pair an icon with text and
 // name the rules to a screen reader, rules that need attention, and warnings
 // that never block saving.
+import 'package:compendium_app/src/widgets/text_action_tile.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -863,6 +864,14 @@ void main() {
       find.descendant(
         of: line,
         matching: find.text('1 rule not on this device'),
+      ),
+      findsOneWidget,
+    );
+    // The row that keeps room for its text at large text sizes.
+    expect(
+      find.ancestor(
+        of: find.byKey(const ValueKey('program-rules-remove-not-here')),
+        matching: find.byType(TextActionTile),
       ),
       findsOneWidget,
     );
