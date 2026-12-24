@@ -283,13 +283,12 @@ CsvValueVocabulary csvValueVocabulary(
         csvFold(l10n.commonFormationImproperFlag(formationShapeLabel(l10n, s))):
             s,
   },
-  ecdSetWords: (fields, phrase) {
+  ecdSetWords: (formation) {
     for (final l10n in languages) {
-      if (readFormationFact(l10n, fields, phrase) case final read?) {
-        return read;
-      }
+      final read = readFormationCellWords(l10n, formation);
+      if (read.fieldsJson != null) return read;
     }
-    return null;
+    return formation;
   },
   beatWords: {
     for (final l10n in languages)

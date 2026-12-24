@@ -351,6 +351,29 @@ void main() {
       expect(own.keepingFieldsOf(newer).fieldsJson, newer.fieldsJson);
     });
 
+    test('fields a source states against its own shape count for nothing', () {
+      final stale = Formation(
+        FormationShape.threeCoupleLongways,
+        improper: true,
+        fieldsJson: EcdFormationFields(shape: EcdSetShape.circle).encode(),
+      );
+      expect(stale.keepingFieldsOf(existing).ecdFields, _secondImproper);
+    });
+
+    test('a circle of trios becoming lines is no longer Sicilian', () {
+      EcdFormationFields trios(EcdSetShape shape, {bool sicilian = false}) =>
+          EcdFormationFields(
+            shape: shape,
+            unit: EcdSetUnit.trio,
+            sicilian: sicilian,
+            permutation: '21',
+          );
+      final merged = trios(EcdSetShape.longways).toFormation().keepingFieldsOf(
+        trios(EcdSetShape.circle, sicilian: true).toFormation(),
+      );
+      expect(merged.ecdFields, trios(EcdSetShape.longways));
+    });
+
     test('couples a source names replace the ones the dance named', () {
       final own = EcdFormationFields(
         shape: EcdSetShape.longways,

@@ -384,6 +384,19 @@ void main() {
             'Becket; a note',
           ),
           (longways(size: EcdSetSize.of(4), unit: EcdSetUnit.trio), null),
+          (longways(unit: EcdSetUnit.trio), 'a note'),
+          (
+            longways(unit: EcdSetUnit.trio, becket: EcdBecket.counterclockwise),
+            'Becket CCW; a note',
+          ),
+          (
+            longways(
+              size: EcdSetSize.unspecified,
+              minor: EcdMinorSet.two,
+              improper: [1],
+            ),
+            null,
+          ),
           (longways(size: EcdSetSize.of(6), unit: EcdSetUnit.person), null),
           (
             EcdFormationFields(
@@ -396,7 +409,9 @@ void main() {
           (
             EcdFormationFields(
               shape: EcdSetShape.circle,
+              setSize: EcdSetSize.many,
               unit: EcdSetUnit.trio,
+              minorSet: EcdMinorSet.two,
               sicilian: true,
             ),
             null,
@@ -404,7 +419,9 @@ void main() {
           (
             EcdFormationFields(
               shape: EcdSetShape.square,
+              setSize: EcdSetSize.of(4),
               unit: EcdSetUnit.person,
+              minorSet: EcdMinorSet.none,
             ),
             null,
           ),
@@ -440,49 +457,105 @@ void main() {
       expect(back.keepingFieldsOf(formation), formation);
     });
 
-    test('words that are not what the app writes stay in the detail', () {
-      final vocabulary = csvValueVocabulary([en]);
-      final longways = EcdFormationFields.ofFormation(
-        const Formation(FormationShape.longways),
-      );
-      for (final phrase in [
-        '8 couples or so',
-        '0 couples',
-        '120 couples',
-        'minor sets of 5',
-        '3s and 1s and 2s improper',
-        'finishing 3144',
-        'improper',
-        'Circle',
-        '',
+    test('words the app would not write there stay in the detail', () {
+      final read = csvValueVocabulary([en]).ecdSetWords!;
+      for (final (shape, improper, detail) in const [
+        // Not wordings of its own.
+        (FormationShape.longways, false, '8 couples or so'),
+        (FormationShape.longways, false, '0 couples'),
+        (FormationShape.longways, false, '120 couples'),
+        (FormationShape.longways, false, 'minor sets of 5'),
+        (FormationShape.longways, true, '3s and 1s improper'),
+        (FormationShape.longways, false, 'finishing 3144'),
+        (FormationShape.longways, false, 'Circle'),
+        (FormationShape.longways, false, '8 couples; a note'),
+        // They say no more than the shape.
+        (FormationShape.longways, false, 'for as many as will'),
+        (FormationShape.dupleMinor, false, 'minor sets of 2'),
+        (FormationShape.dupleMinor, true, '1s improper'),
+        (FormationShape.square, false, '4 couples'),
+        // They describe a set of another shape.
+        (FormationShape.longways, false, '4 couples'),
+        (FormationShape.longways, false, '1s improper'),
+        (FormationShape.other, false, 'Circle'),
       ]) {
-        expect(
-          vocabulary.ecdSetWords!(longways, phrase),
-          isNull,
-          reason: phrase,
-        );
+        final formation = Formation(shape, improper: improper, detail: detail);
+        expect(read(formation), formation, reason: detail);
       }
     });
 
-    test(
-      'words for a set the shape contradicts all stay in the detail',
-      () async {
-        const formation = Formation(
+    test('of two sizes, only the last can be the app\'s', () {
+      final read = csvValueVocabulary([en]).ecdSetWords!(
+        const Formation(
           FormationShape.longways,
-          detail: '4 couples; finishing 3142',
-        );
-        expect(
-          await _throughCsv(
-            formation,
-            l10n: en,
-            languages: [en],
-            renderer: plainRenderer,
-            lookups: lookups,
-          ),
-          formation,
-        );
-      },
-    );
+          detail: '8 couples; 10 couples',
+        ),
+      );
+      expect(read.fields.setSize, EcdSetSize.of(10));
+      expect(read.detail, '8 couples');
+    });
+
+    test('every set comes back: linked to its dance, as it was; on its own, as '
+        'the same cell', () {
+      final read = csvValueVocabulary([en]).ecdSetWords!;
+      String cell(Formation formation) =>
+          formationCellLabel(en, formation, detail: formation.detail);
+      for (final shape in ecdFormationShapes) {
+        final picked = EcdFormationFields.ofFormation(Formation(shape));
+        for (final size in [
+          EcdSetSize.unspecified,
+          EcdSetSize.many,
+          EcdSetSize.of(4),
+          EcdSetSize.of(8),
+        ]) {
+          for (final unit in EcdSetUnit.values) {
+            for (final minor in EcdMinorSet.values) {
+              for (final becket in [null, ...EcdBecket.values]) {
+                for (final (couples, order) in const [
+                  (<int>[], ''),
+                  ([1], ''),
+                  ([1, 3], '3142'),
+                ]) {
+                  final formation = picked
+                      .copyWith(
+                        setSize: size,
+                        unit: unit,
+                        minorSet: minor,
+                        becket: () => becket,
+                        improperCouples: couples,
+                        permutation: order,
+                      )
+                      .toFormation(detail: 'a note');
+                  final sent = Formation(
+                    formation.shape,
+                    improper: formation.improper,
+                    detail: cell(formation).split(' — ').last,
+                  );
+                  final back = read(sent);
+                  final reason = '$formation';
+                  expect(cell(back), cell(formation), reason: reason);
+                  expect(back.detail, formation.detail, reason: reason);
+                  final linked = back.keepingFieldsOf(formation);
+                  expect(linked.detail, formation.detail, reason: reason);
+                  // The words call a numbered set of no stated unit couples.
+                  final saysCouples =
+                      formation.shape == FormationShape.other &&
+                      unit == EcdSetUnit.unspecified &&
+                      size.count != null;
+                  expect(
+                    linked.fields,
+                    saysCouples
+                        ? formation.fields.copyWith(unit: EcdSetUnit.couple)
+                        : formation.fields,
+                    reason: reason,
+                  );
+                }
+              }
+            }
+          }
+        }
+      }
+    });
 
     for (final locale in AppLocalizations.supportedLocales) {
       test('in ${locale.toLanguageTag()}', () async {
