@@ -995,8 +995,8 @@ as a mixer. A dance typed Longways becomes a longways set, and a Becket one a
 longways set described as "Becket" ("Becket CCW" for counterclockwise), with
 its minor set and its direction filled in under
 [More about the set](./authoring.md#details); the text export doesn't give a
-direction, so that is left as not stated. A triplet, a quadruplet or another
-set marked Becket or Indecent keeps the word in its description.
+direction, so that is left as not stated. Any other set marked Becket or
+Indecent, such as a triplet, keeps the word in its description.
 A dance typed Sicilian Circle becomes a Sicilian circle. A formation stated
 Improper comes across with **Starts improper** whatever its shape, unless it
 is a square set, which keeps the word in its description, or a circle or

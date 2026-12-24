@@ -518,15 +518,21 @@ improper flag and the mixer flag already say, so those dances store no fields
 (§8.2). The exception is a **Becket**, which stores its minor set of 2 and its
 direction. The rest of this section is the **implementer's calls**.
 
-- **A Becket named only in words** (the text export, or a `.USR` description)
-  goes the way the words say, and otherwise states no direction. Words that
-  also name a triple minor give a minor set of 3, and ones that name a triplet
-  or quadruplet give none.
-- **A Becket or Indecent start on a triplet, a quadruplet, four facing four or
-  Other is kept as a word in the detail**, where it was dropped. Rejected: the
-  Becket field, which would store the shape as a plain longways (§8.2) and
-  show 1.0.0 less than the triplet it shows now.
+- **A Becket goes the way `Direction` says**, however the record names it, else
+  the way the words right beside "Becket" say. Failing both, a `.USR`'s Becket
+  start is clockwise (D7), and one named only in words, as in the text export,
+  states no direction.
+- **A Becket is a duple minor's unless the words name another set**: a triple
+  minor gives a minor set of 3, a triplet or quadruplet a set of 3 or 4. Words
+  the importer does not read leave the minor set unstated and stay in the
+  detail.
+- **A Becket or Indecent start on any other set is kept as a word in the
+  detail**, where all but a triple minor's was dropped. Only a longways set
+  takes it as a Becket. Rejected: the Becket field on a triplet, which would
+  store the shape as a plain longways (§8.2) and show 1.0.0 less than the
+  triplet it shows now.
 - **Four facing four stays the contra shape it is imported as.** D7 does not
   place it, and what it is in ECDDB's fields is not settled here.
-- **Dances imported before this are not changed.** Importing one again adds
-  what it did not state (§8.2).
+- **Dances imported before this are not changed.** Importing one again changes
+  the fields the source states (§8.2), its minor set included, and never turns
+  round a Becket whose direction the source does not give.
