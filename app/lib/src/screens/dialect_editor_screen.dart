@@ -236,6 +236,7 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
   /// changes what a condition tests. One that doesn't read stays as typed.
   void _reshowWordings({bool figuresOnly = false}) {
     final now = _wordsNow();
+    if (figuresOnly) _fillFigureWordings(now);
     void reshow(String id, TextEditingController controller, [String? branch]) {
       if (figuresOnly && !isUserFigureKey(gerundWordingTarget(id) ?? id)) {
         return;
@@ -267,7 +268,30 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
     }
   }
 
+  /// Rows for figures of your own started before the figures had loaded.
+  final Set<String> _unfilled = {};
+
+  /// Fills each row in [_unfilled] that is still empty with its figure's own
+  /// wording, in [dialect]'s words, now that the figure is known.
+  void _fillFigureWordings(Dialect dialect) {
+    final figures = UserFiguresScope.catalogOf(context);
+    _unfilled.removeWhere((id) {
+      final template = figures[id.substring(userFigureRefPrefix.length)]
+          ?.definition
+          ?.template;
+      if (template == null) return false;
+      final controller = _wordingCtrls[id];
+      if (controller != null && controller.text.isEmpty) {
+        final shown = _shownWording(id, template, dialect);
+        _shownWordings[_wordingKey(id)] = (stored: template, shown: shown);
+        controller.text = shown;
+      }
+      return true;
+    });
+  }
+
   void _syncFrom(Dialect d) {
+    _unfilled.clear();
     _role1Singular.text = d.roles['role1']?.singular ?? '';
     _role1Plural.text = d.roles['role1']?.plural ?? '';
     _role2Singular.text = d.roles['role2']?.singular ?? '';
@@ -588,9 +612,7 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
   /// inline and the editor stays open. Templates that omit available slots are
   /// saved only after the user confirms the affected figures.
   Future<void> _save() async {
-    final edited = _renderer.withoutStartingMoveWordings(
-      _withoutOwnWordings(_assemble()),
-    );
+    final edited = _cleaned(_assemble());
     final issues = edited.validate();
     _working = edited;
     final invalidMoveWordings = _invalidMoveWordingKeys();
@@ -753,9 +775,11 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
       final view = UserFiguresScope.catalogOf(
         context,
       )[moveId.substring(userFigureRefPrefix.length)];
+      final template = view?.definition?.template;
+      if (template == null) _unfilled.add(moveId);
       _wordingCtrls[moveId] = _wordingController(
         moveId,
-        view?.definition?.template ?? '',
+        template ?? '',
         dialect,
       );
       return;
@@ -869,7 +893,13 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
     _onEdited();
   }
 
-  bool get _isDirty => _assemble() != widget.initial;
+  /// Whether Save would store something else: a row still as it was started
+  /// (one a gerundive wording shows, #2996) is no change.
+  bool get _isDirty => _cleaned(_assemble()) != _cleaned(widget.initial);
+
+  /// [dialect] without the wordings Save leaves out, still as they started.
+  Dialect _cleaned(Dialect dialect) =>
+      _renderer.withoutStartingMoveWordings(_withoutOwnWordings(dialect));
 
   Future<void> _confirmExit() async {
     final l10n = AppLocalizations.of(context);

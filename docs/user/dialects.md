@@ -336,6 +336,10 @@ now. Choose **Word it yourself** and type your wording, such as "spinning".
   before or after it too.
 - Leave it empty, or choose **Use the app's wording**, to go back to the app's
   words.
+- The app's own words still show where yours would leave out what the figure is:
+  a mirror figure if your wording has no `{move}`, a cast of 0 places, a zig zag
+  with only one slide (a veer), and a roll away without a half sashay if your wording has no
+  `{stayPut}`.
 - A move with more than one version, such as **Promenade**, has one wording here
   for all of them.
 - It doesn't change how the move reads on a line of its own.

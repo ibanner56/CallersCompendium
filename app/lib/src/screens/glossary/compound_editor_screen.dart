@@ -1004,9 +1004,15 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
       // readable whatever its gerundive wording holds.
       if (_gerund.text.trim().isNotEmpty) {
         final gerundError = _wordingCheck(_gerund, dialect).error;
-        final message = gerundError == null
-            ? _unknownGerundSlots(l10n, figure.slots)
-            : wordingIssueMessage(l10n, gerundError);
+        // Its stored words can be longer than those typed, and a stored
+        // wording over the limit would be cut.
+        final tooLong =
+            (figure.gerundTemplate?.length ?? 0) > kMaxMoveWordingLength;
+        final message = gerundError != null
+            ? wordingIssueMessage(l10n, gerundError)
+            : tooLong
+            ? l10n.compoundEditorTooLong
+            : _unknownGerundSlots(l10n, figure.slots);
         if (message != null) {
           errors.add('${l10n.gerundWordingLabel}: $message');
         }
@@ -1900,9 +1906,12 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
               onOpen: () => setState(() => _gerundOpen = true),
               onChanged: () => _wordingEdited(_gerund),
               onRemove: () {
-                _gerund.clear();
-                _gerundOpen = false;
-                _edited();
+                final hadText = _gerund.text.trim().isNotEmpty;
+                setState(() {
+                  _gerund.clear();
+                  _gerundOpen = false;
+                });
+                if (hadText) _edited();
               },
             ),
           ],

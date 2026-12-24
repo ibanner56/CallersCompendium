@@ -129,7 +129,8 @@ template says what the default line says.
   **wording for the figure as a `modifier`'s child** ("ones lead up, *neighbor
   turning single*"; the maintainer's rulings of 23 December 2026, #2996), with
   the same slots and conditions as the plain wording. It replaces the child's
-  whole text, so nothing is added before or after it, and it goes before the
+  whole text, so nothing is added before or after it
+  (no dancers on a circle, "single file" or mirror split either), and it goes before the
   plain wording and the app's own form. One wording covers every branch of a
   move with branch wordings. It reaches a child that is a single figure, the
   first figure of a `meanwhile` child, and every figure of a `sequence` child;

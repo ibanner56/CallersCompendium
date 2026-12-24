@@ -427,6 +427,56 @@ void main() {
       expect(popped()!.moveWordings, {gerundKey: '{who} whooshing'});
     });
 
+    testWidgets('its figure\'s wording fills in when the figures load late', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        storeFigure: false,
+        initial: Dialect.larksRobins.copyWith(
+          name: 'Mine',
+          moveWordings: {gerundKey: '{who} whooshing'},
+        ),
+      );
+      await open(tester, 'dialect-wordings-toggle');
+      String plain() => tester
+          .widget<TextField>(find.byKey(ValueKey('dialect-wording-$key')))
+          .controller!
+          .text;
+      expect(plain(), '');
+      await tester.runAsync(() async {
+        await repositories.userGlossary.upsert(zoom());
+        await Future<void>.delayed(Duration.zero);
+      });
+      await tester.pumpAndSettle();
+      expect(plain(), '{who} {move} {hand}');
+    });
+
+    testWidgets('left untouched, a dialect with only these closes without '
+        'asking; edited, it asks', (tester) async {
+      for (final edit in [false, true]) {
+        await pump(
+          tester,
+          initial: Dialect.larksRobins.copyWith(
+            name: 'Mine',
+            moveWordings: {
+              gerundWordingKey('do_si_do'): 'turning back to back',
+              gerundWordingKey('promenade'): 'strolling',
+              gerundKey: '{who} whooshing',
+            },
+          ),
+        );
+        await open(tester, 'dialect-wordings-toggle');
+        if (edit) await type(tester, 'promenade', 'ambling');
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('dialect-exit-dialog')),
+          edit ? findsOneWidget : findsNothing,
+        );
+      }
+    });
+
     testWidgets('removing the move\'s row removes it too', (tester) async {
       final popped = await pump(
         tester,

@@ -293,7 +293,8 @@ final class UserFigureDefinition {
 
   /// The declared parameters the template never uses, by key. A parameter
   /// whose opposite is used counts as used, and so does one a condition
-  /// tests: it changes how the figure reads.
+  /// tests: it changes how the figure reads. One only [gerundTemplate] uses
+  /// is still unused: the figure's own line leaves it out.
   Set<String> get unusedParams {
     final used = {
       ...userFigureTemplateSlots(template),

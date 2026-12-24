@@ -2837,6 +2837,85 @@ void main() {
     });
   }
 
+  // One the English dialect words only for saying how another figure is danced
+  // (#2996) differs only where it reads that way.
+  for (final (where, build, shows)
+      in <(String, Figure Function(Figure), Matcher)>[
+        ('a line of its own', (f) => f, findsNothing),
+        (
+          'a modifier\'s core',
+          (f) => Figure.modifier(
+            figures: [
+              f,
+              Figure(move: 'swing'),
+            ],
+            beats: 8,
+          ),
+          findsNothing,
+        ),
+        (
+          'a modifier\'s child',
+          (f) => Figure.modifier(
+            figures: [
+              Figure(move: 'swing'),
+              f,
+            ],
+            beats: 8,
+          ),
+          findsOneWidget,
+        ),
+        (
+          'the second side of a meanwhile child',
+          (f) => Figure.modifier(
+            figures: [
+              Figure(move: 'swing'),
+              Figure.meanwhile(
+                figures: [
+                  Figure(move: 'swing'),
+                  f,
+                ],
+                beats: 8,
+              ),
+            ],
+            beats: 8,
+          ),
+          findsNothing,
+        ),
+      ]) {
+    testWidgets('the dialect toggle when a borrowed figure worded as a '
+        'modifier is $where', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(
+          id: 'd1',
+          figures: [
+            build(
+              Figure(
+                move: 'ecd_honor',
+                params: const {
+                  'who': ['partners'],
+                  'beats': 4,
+                },
+              ),
+            ),
+          ],
+        ),
+      );
+      await _pumpDetail(
+        tester,
+        repos,
+        'd1',
+        dialects: DialectsByForm({
+          DanceForm.contra: Dialect.canonical,
+          DanceForm.ecd: Dialect.canonical.copyWith(
+            moveWordings: {gerundWordingKey('ecd_honor'): 'bowing'},
+          ),
+        }),
+      );
+      expect(find.byKey(const ValueKey('dialect-toggle')), shows);
+    });
+  }
+
   // The Canonical switch changes what the page shows. The text a caller copies
   // or shares from the page stays in their active dialect, as the sharing guide
   // says ("Which words a dance export uses"). The wide export menu and the

@@ -322,6 +322,32 @@ void main() {
         }
       });
 
+      testWidgets('one whose stored words pass the limit stops Save', (
+        tester,
+      ) async {
+        final repos = await pump(tester, stored: [zoom()], initial: zoom());
+        await tester.tap(find.byKey(open));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(field), '${'larks ' * 80}end');
+        await tester.pumpAndSettle();
+        await save(tester);
+        expect((await stored(tester, repos)).gerundTemplate, isNull);
+        expect(find.byKey(field), findsOneWidget);
+      });
+
+      testWidgets('its field opened and closed is no change', (tester) async {
+        await pump(tester, stored: [zoom()], initial: zoom());
+        await tester.tap(find.byKey(open));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('gerund-remove-figure')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(field), findsNothing);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.byKey(const ValueKey('open')), findsOneWidget);
+      });
+
       testWidgets('one a newer version wrote is kept', (tester) async {
         final entry = worded(const {'v': 2});
         final repos = await pump(tester, stored: [entry], initial: entry);

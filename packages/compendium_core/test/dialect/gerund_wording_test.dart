@@ -107,6 +107,61 @@ void main() {
       );
     });
 
+    test('replaces the dancers, "single file" and mirror split a plain wording '
+        'has added', () {
+      final circle = testFigure(
+        move: 'circle',
+        params: const {'who': 'ones', 'singleFile': true},
+      );
+      final star = testFigure(move: 'star', params: const {'who': 'role1s'});
+      for (final (figure, id) in [(circle, 'circle'), (star, 'star')]) {
+        String reading(String wording) =>
+            child(figure, worded({gerundWordingKey(id): wording}));
+        expect(reading('spinning'), 'partner swing, spinning');
+        // Nothing of the caller's left is no wording, whatever is around it.
+        expect(
+          reading('{nope}'),
+          child(figure, Dialect.larksRobins),
+          reason: id,
+        );
+      }
+      final mirror = testFigure(
+        move: 'do_si_do',
+        params: const {
+          'who': 'neighbors',
+          'shoulder': mirrorSide,
+          'center': 'ones',
+        },
+      );
+      expect(child(mirror, Dialect.larksRobins), contains('ones split'));
+      expect(
+        child(mirror, worded({gerundWordingKey('do_si_do'): 'slow {move}'})),
+        'partner swing, slow mirror dosido',
+      );
+      expect(
+        child(mirror, worded({gerundWordingKey('do_si_do'): 'going round'})),
+        child(mirror, Dialect.larksRobins),
+        reason: 'it would lose the word "mirror"',
+      );
+    });
+
+    test('and in a square', () {
+      final renderer = FigureRenderer(taxonomyOf(DanceForm.square));
+      expect(
+        renderer.render(
+          Figure.modifier(
+            figures: [
+              testFigure(move: 'sq_swing'),
+              testFigure(move: 'sq_do_si_do'),
+            ],
+            beats: 8,
+          ),
+          worded({gerundWordingKey('sq_do_si_do'): 'spinning'}),
+        ),
+        endsWith(', spinning'),
+      );
+    });
+
     test('is not used on the figure\'s own line, a top-level meanwhile, or '
         'the canonical text', () {
       final renderer = FigureRenderer(taxonomyOf(DanceForm.contra));
@@ -288,6 +343,11 @@ void main() {
       expect(
         child(use, worded({key: '{who} whoosh'}), figures: figures),
         'partner swing, neighbor whoosh',
+      );
+      expect(
+        child(use, worded({key: '{who} {move} {hand}'}), figures: figures),
+        'partner swing, neighbor zooming right',
+        reason: 'a copy of the figure\'s own wording replaces nothing',
       );
     });
 

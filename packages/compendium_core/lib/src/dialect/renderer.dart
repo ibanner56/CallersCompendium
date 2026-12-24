@@ -986,6 +986,14 @@ class FigureRenderer {
         final keepsMirror =
             !readsAsMirror(def.id, params) ||
             (moveWords.isNotEmpty && unmarked.contains(moveWords));
+        if (keepsMirror && givenWording != null) {
+          // A gerundive wording (#2996) is the whole text: no split, "single
+          // file" or dancers are added to it.
+          final line = isEcdMove(def.id) ? ecdWordingLine(unmarked) : unmarked;
+          return figure.assumedSubject
+              ? _spliceAssumedSubjectMarker(line)
+              : _stripSubjectMark(line);
+        }
         if (keepsMirror) {
           final line = placedSplit
               ? unmarked
@@ -6083,7 +6091,8 @@ String? dialectUserFigureWording(
 /// can be used ([dialectUserFigureWording]'s rules).
 ///
 /// The figure's own is passed over in a dialect that words the figure itself:
-/// it was written to go with the wording that dialect replaced.
+/// it was written to go with the wording that dialect replaced. A copy of the
+/// figure's own wording, as the dialect editor starts one, replaces nothing.
 String? userFigureGerund(
   Dialect dialect,
   String id,
@@ -6091,7 +6100,8 @@ String? userFigureGerund(
 ) {
   final given = dialect.moveWordings[gerundWordingKey(userFigureKeyFor(id))];
   if (_fitsUserFigure(given, definition)) return given;
-  if (dialectUserFigureWording(dialect, id, definition) != null) return null;
+  final plain = dialectUserFigureWording(dialect, id, definition);
+  if (plain != null && plain.trim() != definition.template.trim()) return null;
   final own = definition.gerundTemplate;
   return _fitsUserFigure(own, definition) ? own : null;
 }
