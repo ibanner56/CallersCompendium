@@ -1728,7 +1728,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vous utilisez les données mobiles et « Synchroniser uniquement en Wi-Fi » est activé pour cet appareil.';
 
   @override
-  String get commonSyncSettings => 'Réglages de synchro';
+  String get commonSyncSettings => 'Paramètres de synchronisation';
 
   @override
   String get settingsSyncConnectTitle => 'Connecter';
@@ -13214,17 +13214,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String recentlyDeletedKeptDays(int days) {
-    return 'Conservation pendant $days jours';
+    return 'Conservés pendant $days jours';
   }
 
   @override
   String recentlyDeletedKeptDaysAllDevices(int days) {
-    return 'Conservation pendant $days jours sur tous vos appareils';
+    return 'Conservés pendant $days jours sur tous vos appareils';
   }
 
   @override
   String get recentlyDeletedKeptUntilRemoved =>
-      'Conservation jusqu’à ce que vous les supprimiez';
+      'Conservés jusqu’à ce que vous les supprimiez';
 
   @override
   String get recentlyDeletedChangeRetention => 'Modifier la durée';

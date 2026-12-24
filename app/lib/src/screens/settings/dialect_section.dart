@@ -21,9 +21,9 @@ import '../../theme/app_shapes.dart';
 /// [DialectLibraryScope]. Each dance form has its own dialects (ADR-006 §9.1,
 /// point 1).
 ///
-/// The selector starts on [initialForm], which a link from a dance of that form
-/// sets (#3128), and otherwise on contra, the form every dance was before other forms
-/// were offered (the implementer's call; the alternative, opening on the
+/// The selector starts on [initialForm], which a link from a dance of that
+/// form sets (#3128), and otherwise on contra, the form every dance was before
+/// other forms were offered (the implementer's call; the alternative, opening on the
 /// new-dance form setting as the glossary does, would make a contra-only
 /// caller who once chose English land on English dialects here).
 class DialectSection extends StatefulWidget {

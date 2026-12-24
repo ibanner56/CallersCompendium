@@ -12314,15 +12314,15 @@
   "@recentlyDeletedEmptyDancesKept": {
     "x-sourceSha256": "a3f3faea21c3f1c2176008ceae5166442771b15046aa305cba1dab9469e4c7a2"
   },
-  "recentlyDeletedKeptDays": "Werden {days} Tage lang behalten",
+  "recentlyDeletedKeptDays": "{days} Tage lang aufbewahrt",
   "@recentlyDeletedKeptDays": {
     "x-sourceSha256": "dc6a6e55a0d85f695cb0bd5822965d2313a40d2b5b49abf03494caeb531ed5ac"
   },
-  "recentlyDeletedKeptDaysAllDevices": "Werden auf allen deinen Geräten {days} Tage lang behalten",
+  "recentlyDeletedKeptDaysAllDevices": "{days} Tage lang auf allen deinen Geräten aufbewahrt",
   "@recentlyDeletedKeptDaysAllDevices": {
     "x-sourceSha256": "4af98489532ea26a696716aeb1889b13b9b6f62d371ce8062e4968ab1fa7ab5c"
   },
-  "recentlyDeletedKeptUntilRemoved": "Werden behalten, bis du sie entfernst",
+  "recentlyDeletedKeptUntilRemoved": "Aufbewahrt, bis du sie entfernst",
   "@recentlyDeletedKeptUntilRemoved": {
     "x-sourceSha256": "592b9072bbb8c06a3b2e8f8ab63423a0737c58e9e7c42a36c1aeb12f539abaae"
   },

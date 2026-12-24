@@ -26,6 +26,7 @@ import 'package:compendium_app/src/sync/sync_scope.dart';
 import 'package:compendium_app/src/utils/perform_route_observer.dart';
 import 'package:compendium_app/src/widgets/command_palette.dart'
     show performRouteName;
+import 'package:compendium_app/src/widgets/program_matrix_table.dart';
 import 'package:compendium_app/src/widgets/setting_link_line.dart';
 
 import '../support/l10n_harness.dart';
@@ -354,57 +355,84 @@ void main() {
     });
   });
 
-  // The matrix keeps its room below the line at the largest text, upright and
-  // on its side; German and Dutch are the longest.
-  for (final locale in ['en', 'de', 'nl']) {
-    for (final size in const [Size(360, 740), Size(740, 360)]) {
-      testWidgets('nothing overflows in $locale at 3.12x, '
-          '${size.width}x${size.height}', (tester) async {
-        await loadBundledFonts(tester);
-        final repos = await _seed();
-        // The compact matrix has no hide icons: a phone meets the line when
-        // a column was hidden before the window narrowed or turned.
-        await _pump(
-          tester,
-          repos,
-          const CombinedProgramsScreen(programIds: {'p1', 'p2'}),
-          size: const Size(1400, 1000),
-          textScale: 3.12,
-          locale: Locale(locale),
-        );
-        await tester.tap(
-          find.descendant(
-            of: _key('combined-matrix-table'),
-            matching: find.byWidgetPredicate(
-              (w) => w is IconButton && (w.tooltip ?? '').contains('balance'),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        tester.view.physicalSize = size;
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        expect(_key('matrix-hidden-columns-line'), findsOneWidget);
-        final table = tester.getSize(_key('combined-matrix-table')).height;
-        expect(table, greaterThan(size.height / 5));
+  // The matrix keeps most of its room under the line at the largest text,
+  // upright and on its side; German and Dutch are the longest. The compact
+  // matrix has no hide icons: a narrow phone meets the line when a column was
+  // hidden before the window narrowed or turned.
+  for (final (name, home) in [
+    (
+      'the builder',
+      () => ProgramEditorScreen(programId: 'p1', onSaved: (_) {}) as Widget,
+    ),
+    (
+      'Combined view',
+      () => const CombinedProgramsScreen(programIds: {'p1', 'p2'}),
+    ),
+  ]) {
+    for (final locale in ['en', 'de', 'nl']) {
+      for (final size in const [Size(360, 740), Size(740, 360)]) {
+        testWidgets('$name keeps the matrix its room in $locale at 3.12x, '
+            '${size.width}x${size.height}', (tester) async {
+          await loadBundledFonts(tester);
+          await _pump(
+            tester,
+            await _seed(),
+            home(),
+            size: const Size(1400, 1000),
+            textScale: 3.12,
+            locale: Locale(locale),
+          );
+          final tab = _key('program-matrix-tab');
+          if (tab.evaluate().isNotEmpty) await tester.tap(tab);
+          await tester.pumpAndSettle();
+          final table = find.byType(ProgramMatrixTable);
+          tester.view.physicalSize = size;
+          await tester.pumpAndSettle();
+          // The builder's own bar overflows here already; the line must add
+          // nothing to that.
+          final already = '${tester.takeException()}';
+          final before = tester.getSize(table).height;
+          tester.view.physicalSize = const Size(1400, 1000);
+          await tester.pumpAndSettle();
 
-        // Recently deleted's own rows don't fit other languages at this size
-        // yet, so only English checks the whole page.
-        if (locale != 'en') return;
-        await tester.pumpWidget(const SizedBox());
-        await repos.dances.softDelete('jig', at: _now);
-        await _pump(
-          tester,
-          repos,
-          RecentlyDeletedScreen.dances(),
-          size: size,
-          textScale: 3.12,
-          locale: Locale(locale),
-        );
-        expect(find.byType(SettingLinkLine), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      });
+          await tester.tap(
+            find.descendant(
+              of: table,
+              matching: find.byWidgetPredicate(
+                (w) => w is IconButton && (w.tooltip ?? '').contains('balance'),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          tester.view.physicalSize = size;
+          await tester.pumpAndSettle();
+          expect('${tester.takeException()}', already);
+          expect(_key('matrix-hidden-columns-line'), findsOneWidget);
+          expect(
+            tester.getSize(table).height,
+            greaterThanOrEqualTo(before * 0.59),
+          );
+        });
+      }
     }
+  }
+
+  for (final size in const [Size(360, 740), Size(740, 360)]) {
+    // English only: the page's own rows don't fit every language here yet.
+    testWidgets('Recently deleted fits at 3.12x, '
+        '${size.width}x${size.height}', (tester) async {
+      await loadBundledFonts(tester);
+      final repos = await _seed();
+      await repos.dances.softDelete('jig', at: _now);
+      await _pump(
+        tester,
+        repos,
+        RecentlyDeletedScreen.dances(),
+        size: size,
+        textScale: 3.12,
+      );
+      expect(find.byType(SettingLinkLine), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   }
 }

@@ -2123,11 +2123,11 @@
   },
   "commonSyncMeteredBlocked": "You are on a mobile-data connection, and Sync only on Wi-Fi is on for this device.",
   "@commonSyncMeteredBlocked": {
-    "description": "Snackbar shown when the toolbar Sync now button is tapped on a metered connection. Unlike settingsSyncMeteredRouted it must not say the setting is 'below': the button lives outside Settings, so nothing is below it. Its action, commonSyncSettings, opens the setting."
+    "description": "Snackbar shown when the toolbar Sync now button is tapped on a metered connection. Unlike settingsSyncMeteredRouted it must not say the setting is 'below': the button lives outside Settings, so nothing is below it. Its button, commonSyncSettings, opens the setting."
   },
   "commonSyncSettings": "Sync settings",
   "@commonSyncSettings": {
-    "description": "Action on the commonSyncMeteredBlocked snackbar. Opens Settings ▸ Device Sync at Sync only on Wi-Fi. Short: it sits beside the message."
+    "description": "Button in the commonSyncMeteredBlocked snackbar, after the message. Opens Settings ▸ Device Sync at Sync only on Wi-Fi."
   },
   "settingsSyncConnectTitle": "Connect",
   "@settingsSyncConnectTitle": {

@@ -13169,17 +13169,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String recentlyDeletedKeptDays(int days) {
-    return 'Werden $days Tage lang behalten';
+    return '$days Tage lang aufbewahrt';
   }
 
   @override
   String recentlyDeletedKeptDaysAllDevices(int days) {
-    return 'Werden auf allen deinen Geräten $days Tage lang behalten';
+    return '$days Tage lang auf allen deinen Geräten aufbewahrt';
   }
 
   @override
   String get recentlyDeletedKeptUntilRemoved =>
-      'Werden behalten, bis du sie entfernst';
+      'Aufbewahrt, bis du sie entfernst';
 
   @override
   String get recentlyDeletedChangeRetention => 'Dauer ändern';

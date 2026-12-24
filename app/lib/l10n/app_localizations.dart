@@ -2339,13 +2339,13 @@ abstract class AppLocalizations {
   /// **'Sync now'**
   String get commonSyncNowTooltip;
 
-  /// Snackbar shown when the toolbar Sync now button is tapped on a metered connection. Unlike settingsSyncMeteredRouted it must not say the setting is 'below': the button lives outside Settings, so nothing is below it. Its action, commonSyncSettings, opens the setting.
+  /// Snackbar shown when the toolbar Sync now button is tapped on a metered connection. Unlike settingsSyncMeteredRouted it must not say the setting is 'below': the button lives outside Settings, so nothing is below it. Its button, commonSyncSettings, opens the setting.
   ///
   /// In en, this message translates to:
   /// **'You are on a mobile-data connection, and Sync only on Wi-Fi is on for this device.'**
   String get commonSyncMeteredBlocked;
 
-  /// Action on the commonSyncMeteredBlocked snackbar. Opens Settings ▸ Device Sync at Sync only on Wi-Fi. Short: it sits beside the message.
+  /// Button in the commonSyncMeteredBlocked snackbar, after the message. Opens Settings ▸ Device Sync at Sync only on Wi-Fi.
   ///
   /// In en, this message translates to:
   /// **'Sync settings'**

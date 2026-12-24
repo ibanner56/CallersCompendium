@@ -26,7 +26,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/export_guard.dart';
 import '../widgets/load_error_view.dart';
 import '../widgets/program_export_menu.dart' show PdfLayouter;
-import '../widgets/matrix_hidden_columns_line.dart';
+import '../widgets/matrix_with_hidden_columns_line.dart';
 import '../widgets/program_matrix_table.dart';
 
 /// The combined view of several programs (#2349, Settings ▸ Experimental ▸
@@ -392,25 +392,28 @@ class _CombinedProgramsScreenState extends State<CombinedProgramsScreen> {
             ],
           ),
         ),
-        MatrixHiddenColumnsLine(matrix: matrix, hiddenColumns: _hiddenColumns),
         Expanded(
-          child: ProgramMatrixTable(
-            key: const ValueKey('combined-matrix-table'),
+          child: MatrixWithHiddenColumnsLine(
             matrix: matrix,
-            taxonomy: shippedTaxonomies.anyForm,
-            dialect: fallback,
-            config: ProgramMatrixColumnConfigScope.of(context),
-            omittedFreeTextCount: input.omittedFreeTextCount,
-            altRowIndices: input.altRowIndices,
-            showAlternates: _showAlternates,
-            showPhrases: _showPhrases,
             hiddenColumns: _hiddenColumns,
-            onHideColumn: (id) => setState(() => _hiddenColumns.add(id)),
-            dialectForColumn: (column) =>
-                dialects.columns[column.moveId] ?? fallback,
-            formationLabelBuilder: formationOf,
-            rowBlocks: input.programIndexByRow,
-            blockLabels: blockLabels,
+            table: ProgramMatrixTable(
+              key: const ValueKey('combined-matrix-table'),
+              matrix: matrix,
+              taxonomy: shippedTaxonomies.anyForm,
+              dialect: fallback,
+              config: ProgramMatrixColumnConfigScope.of(context),
+              omittedFreeTextCount: input.omittedFreeTextCount,
+              altRowIndices: input.altRowIndices,
+              showAlternates: _showAlternates,
+              showPhrases: _showPhrases,
+              hiddenColumns: _hiddenColumns,
+              onHideColumn: (id) => setState(() => _hiddenColumns.add(id)),
+              dialectForColumn: (column) =>
+                  dialects.columns[column.moveId] ?? fallback,
+              formationLabelBuilder: formationOf,
+              rowBlocks: input.programIndexByRow,
+              blockLabels: blockLabels,
+            ),
           ),
         ),
       ],

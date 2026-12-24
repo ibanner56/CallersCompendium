@@ -15,6 +15,7 @@ import '../sync/sync_controller.dart';
 import '../sync/sync_coordinator.dart'
     show SyncFailureCauseTier, SyncPassStatus;
 import '../sync/sync_scope.dart';
+import 'notice_with_link.dart';
 
 /// A toolbar button that starts a manual Device Sync pass from the Collection,
 /// Programs and Glossary pages: a second entry point to the one path Settings ▸ Sync
@@ -127,7 +128,7 @@ class _SyncNowActionState extends State<SyncNowAction> {
   /// then shows nothing reads as success to someone who never opens Settings.
   /// The metered wording differs from Settings' on purpose — that one points
   /// at a tile "below", and nothing is below a toolbar button, so this one's
-  /// action opens the setting instead (#3128).
+  /// link opens the setting instead (#3128).
   ///
   /// The messenger and localizations are resolved only after the await, and
   /// only if this button is still mounted: the outcome can arrive after the
@@ -191,15 +192,10 @@ class _SyncNowActionState extends State<SyncNowAction> {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
           key: const ValueKey('sync-now-action-message'),
-          content: Text(message),
-          // Long enough to read a reason and its advice.
-          duration: const Duration(seconds: 10),
-          // A snackbar with an action stays until closed unless told not to.
-          persist: false,
-          showCloseIcon: true,
-          action: offerSetting
-              ? SnackBarAction(
-                  label: l10n.commonSyncSettings,
+          content: offerSetting
+              ? NoticeWithLink(
+                  message: message,
+                  linkLabel: l10n.commonSyncSettings,
                   onPressed: () {
                     // Perform may have opened while the message showed.
                     if (navigator.mounted &&
@@ -208,7 +204,10 @@ class _SyncNowActionState extends State<SyncNowAction> {
                     }
                   },
                 )
-              : null,
+              : Text(message),
+          // Long enough to read a reason and its advice.
+          duration: const Duration(seconds: 10),
+          showCloseIcon: true,
         ),
       );
     }

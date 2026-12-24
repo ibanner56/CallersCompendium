@@ -267,8 +267,11 @@ class _RecentlyDeletedScreenState<T> extends State<RecentlyDeletedScreen<T>> {
       Navigator.of(context),
       SettingsLink.deletedItemsRetention,
     );
-    // The line and every countdown follow what was chosen there.
-    if (mounted) _loadRetention();
+    if (!mounted) return;
+    // The line and every countdown follow what was chosen there, and the list
+    // a backup restored there, which may have brought items back.
+    _loadRetention();
+    _reload();
   }
 
   @override

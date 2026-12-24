@@ -1492,7 +1492,7 @@
   "@commonSyncMeteredBlocked": {
     "x-sourceSha256": "6bc6e393afa59e0a7f2bf2557d422439de424d67274fcb8fb311b8d3ddbd744c"
   },
-  "commonSyncSettings": "Réglages de synchro",
+  "commonSyncSettings": "Paramètres de synchronisation",
   "@commonSyncSettings": {
     "x-sourceSha256": "77b268e8c2115a6007f4b30842f1022407e8f951b29cf165f71317e2e13eb006"
   },
@@ -12314,15 +12314,15 @@
   "@recentlyDeletedEmptyDancesKept": {
     "x-sourceSha256": "a3f3faea21c3f1c2176008ceae5166442771b15046aa305cba1dab9469e4c7a2"
   },
-  "recentlyDeletedKeptDays": "Conservation pendant {days} jours",
+  "recentlyDeletedKeptDays": "Conservés pendant {days} jours",
   "@recentlyDeletedKeptDays": {
     "x-sourceSha256": "dc6a6e55a0d85f695cb0bd5822965d2313a40d2b5b49abf03494caeb531ed5ac"
   },
-  "recentlyDeletedKeptDaysAllDevices": "Conservation pendant {days} jours sur tous vos appareils",
+  "recentlyDeletedKeptDaysAllDevices": "Conservés pendant {days} jours sur tous vos appareils",
   "@recentlyDeletedKeptDaysAllDevices": {
     "x-sourceSha256": "4af98489532ea26a696716aeb1889b13b9b6f62d371ce8062e4968ab1fa7ab5c"
   },
-  "recentlyDeletedKeptUntilRemoved": "Conservation jusqu’à ce que vous les supprimiez",
+  "recentlyDeletedKeptUntilRemoved": "Conservés jusqu’à ce que vous les supprimiez",
   "@recentlyDeletedKeptUntilRemoved": {
     "x-sourceSha256": "592b9072bbb8c06a3b2e8f8ab63423a0737c58e9e7c42a36c1aeb12f539abaae"
   },
