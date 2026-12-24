@@ -312,7 +312,17 @@ class _RowChoice {
   bool alsoTitleAndCredit = false;
 }
 
-class _ImportReviewScreenState extends State<ImportReviewScreen> {
+/// What [CollectionShell] can ask of an import open in its detail pane, before
+/// it puts something the user chose there instead.
+abstract interface class ImportReviewCommands {
+  /// Asks what the import's own Close button asks, when there is something to
+  /// lose. Completes true when the import may be closed; closing it is the
+  /// caller's to do.
+  Future<bool> confirmLeave();
+}
+
+class _ImportReviewScreenState extends State<ImportReviewScreen>
+    implements ImportReviewCommands {
   late final CompendiumRepositories _repos;
   bool _started = false;
 
@@ -4110,19 +4120,26 @@ class _ImportReviewScreenState extends State<ImportReviewScreen> {
 
   bool get _asksBeforeLeaving => _hasReviewToLose || _hasPhotoTextToLose;
 
-  /// Leaves once the user confirms discarding the review, or a photo's text
-  /// ([_hasPhotoTextToLose]): through
-  /// [ImportReviewScreen.onClose] when embedded (there is no route of its own
-  /// to pop), otherwise by popping this route. A second back press while the
-  /// question is up is ignored, so it cannot stack a second dialog.
-  Future<void> _leaveReview() async {
-    if (_askingToLeave) return;
+  /// A second request while the question is up is refused, so it cannot stack a
+  /// second dialog.
+  @override
+  Future<bool> confirmLeave() async {
+    if (!_asksBeforeLeaving) return true;
+    if (_askingToLeave) return false;
     _askingToLeave = true;
     final leave = _hasReviewToLose
         ? await _confirmLeaveReview()
         : await confirmDiscardChanges(context) == DiscardChangesChoice.discard;
     _askingToLeave = false;
-    if (!leave || !mounted) return;
+    return leave;
+  }
+
+  /// Leaves once the user confirms discarding the review, or a photo's text
+  /// ([_hasPhotoTextToLose]): through
+  /// [ImportReviewScreen.onClose] when embedded (there is no route of its own
+  /// to pop), otherwise by popping this route.
+  Future<void> _leaveReview() async {
+    if (!await confirmLeave() || !mounted) return;
     final onClose = widget.onClose;
     if (onClose != null) {
       onClose();

@@ -1424,7 +1424,10 @@ and the tools for choosing rows, such as **Set all matched dances to**.
 If you go back or close the screen while you are still deciding, the app asks
 **Discard this import?**, because leaving throws away the list and your choices
 on it. If you already brought dances in with **Import and edit**, the question
-says they stay in your collection. Choose **Keep reviewing** to stay.
+says they stay in your collection. Choose **Keep reviewing** to stay. Where the
+list and detail pane are side by side, the app asks the same if you choose a
+dance, an online result, **Manage custom fields** or **Recently deleted** in the
+list while the import is open.
 
 ![The import review screen listing each dance with its structured-figure count; each possible match offers to replace the existing dance with this version, import it as a duplicate, or skip it, and a Skip all possible matches button sits at the top](images/import-review.png)
 
@@ -1650,7 +1653,8 @@ import screen.
    updated.** confirms it. The preview shows the dance's own authors and
    interpreters, and the years it was composed and interpreted, because a
    re-import keeps them; the source's credit and years are not shown and are
-   not applied.
+   not applied. Beside the Collection list, if you open an import while the
+   dance is still being fetched, the preview shows once you close the import.
 
 If the source spells the title differently from your copy — `A-1 Reel` on The
 Caller's Box against your `A1 Reel` — the title search finds nothing. Choose
