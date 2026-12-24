@@ -308,28 +308,42 @@ void main() {
     expect(fieldText(tester), isEmpty);
   });
 
-  testWidgets('a shared file left in the text box does not take over', (
-    tester,
-  ) async {
-    final archive = CompendiumArchive(exportedAt: DateTime.utc(2026, 7, 15));
-    final repos = await pumpImport(
+  // The first needs no photo: any file chosen after such a shared file was
+  // refused as not a share file.
+  for (final fromPhoto in [false, true]) {
+    testWidgets('a shared file left in the text box does not take over '
+        '${fromPhoto ? "a photo's text" : 'a chosen text file'}', (
       tester,
-      recognizer: _FakeRecognizer(),
-      sharedBundle: SharedBundleImport(
-        json: encodeArchive(archive),
-        archive: archive,
-        entityCount: 0,
-      ),
-    );
-    await tap(tester, _key('import-back-to-input'));
-    await tap(tester, _open);
-    await tap(tester, _fromImage);
-    await tap(tester, _review);
-    await chooseType(tester);
-    await tap(tester, _key('csv-continue'));
-    await tap(tester, _key('import-commit-button'));
-    expect((await repos.dances.listAll()).single.title, "Rory's Reel");
-  });
+    ) async {
+      final archive = CompendiumArchive(exportedAt: DateTime.utc(2026, 7, 15));
+      final repos = await pumpImport(
+        tester,
+        recognizer: _FakeRecognizer(),
+        filePicker: () async => PickedImportFile(
+          name: 'rory.txt',
+          bytes: Uint8List.fromList(_cardText.codeUnits),
+        ),
+        sharedBundle: SharedBundleImport(
+          json: encodeArchive(archive),
+          archive: archive,
+          entityCount: 0,
+        ),
+      );
+      await tap(tester, _key('import-back-to-input'));
+      if (fromPhoto) {
+        await tap(tester, _open);
+        await tap(tester, _fromImage);
+        await tap(tester, _review);
+      } else {
+        await tap(tester, _key('import-choose-file'));
+        await tap(tester, _key('import-continue'));
+      }
+      await chooseType(tester);
+      await tap(tester, _key('csv-continue'));
+      await tap(tester, _key('import-commit-button'));
+      expect((await repos.dances.listAll()).single.title, "Rory's Reel");
+    });
+  }
 
   testWidgets('a picture with no text says so and imports nothing', (
     tester,
