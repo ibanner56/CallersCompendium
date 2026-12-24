@@ -54,8 +54,10 @@ node cards/render.js work/cards
 ```
 
 The last tune plays to its real ending, about 2 s before the video's. If the
-tour's length changes, move the later starts to match. The waltz's main strain
-starts at 0, 12.6, 86, 98.8, 172.6, 185.1 and 258.5 s: cut it just before one.
+tour's length changes, move the later starts to match and keep the track (690)
+at least 3 s longer than `tour_raw.mp4`. To cut the waltz elsewhere, cut just
+before a phrase: its main strain starts at 0, 12.6, 86, 98.8, 172.6, 185.1 and
+258.5 s, and the tour's cut is before the phrase at 197.6 s.
 
 The sync scenes use the real sync server: `l_sync_a` creates a store, `l_sync_b`
 joins it, and `l_sync_end` deletes it. Run `l_sync_end` after every `l_sync_a`

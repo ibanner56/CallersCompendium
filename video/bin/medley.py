@@ -5,8 +5,9 @@
 
 Plays FROM-TO (seconds) of FILE starting at START in the track. Tunes are
 matched in loudness, start and stop with short fades, and their tails may ring
-under the next one. LENGTH is the track's length; make it 2 s longer than the
-video, or bed.py starts the track again. The tour's list is in README.md.
+under the next one. LENGTH is the track's length; make it at least 3 s longer
+than the raw video, or bed.py starts the track again. The tour's list is in
+README.md.
 """
 import json, re, subprocess, sys
 import numpy as np
@@ -37,6 +38,7 @@ def main():
         t = np.arange(len(seg)) / SR
         seg *= np.clip(np.minimum(t / 0.02, (t[-1] - t) / 0.4), 0, 1)[:, None].astype(np.float32)
         i = int(at * SR)
+        seg = seg[:len(out) - i]      # rounding can leave one sample too many
         out[i:i + len(seg)] += seg
         print(f'{at:7.2f}-{at + b - a:7.2f}s  {gain:+5.1f} dB  {path}')
     peak = np.abs(out).max()
