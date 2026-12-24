@@ -1,0 +1,14 @@
+{
+  "id": "ecd-search-by-set",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "English dances: a **More about the set** filter finds dances by set size, by whether they are danced in couples, trios or single dancers, by minor set, by Becket and its direction, and by which couples start improper. A saved search that uses it can't be read by version 1.0.0, which keeps it and lists it as unreadable."
+    ]
+  },
+  "core": {
+    "added": [
+      "`EcdSetFilter` finds English dances by what their formation states, read through the new SQL function `cc_ecd_set`; `FacetSelections.ecdSet` holds the choices and a saved search stores them under `ecdSet`. `EcdSetSize.wireValue` and `EcdSetSize.fromWire` are public."
+    ]
+  }
+}

@@ -65,6 +65,7 @@ Future<ValueNotifier<Set<String>>> _pump(
       facets: facets,
       forms: has ? DanceForm.values : const [],
       formations: has ? const [FormationShape.becketCw] : const [],
+      ecdSet: has ? (EcdSetSelections()..sizes.add(EcdSetSize.many)) : null,
       progressions: has ? const [Progression.single] : const [],
       statuses: has ? const [DanceStatus.draft] : const [],
       levels: has ? DanceLevel.values : const [],

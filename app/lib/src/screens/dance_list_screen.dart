@@ -4340,6 +4340,7 @@ class _DanceListScreenState extends State<DanceListScreen>
       facets: _facets,
       forms: data.forms,
       formations: data.formations,
+      ecdSet: data.ecdSet,
       progressions: data.progressions,
       statuses: data.statuses,
       levels: data.levels,

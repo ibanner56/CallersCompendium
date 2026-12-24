@@ -319,6 +319,15 @@ When you want to slice your library by its properties rather than by words, open
 the **Filters** panel. It lets you narrow by:
 
 - **Type** and **Formation**
+- **More about the set** — for English dances: the set's size, whether it is
+  danced in couples, trios or single dancers, the couples in a minor set, a
+  Becket and which way it progresses, and the couples that start improper. It
+  goes by what the formation's name says as well as what you
+  [filled in yourself](./authoring.md#details), so a set size of **4** finds every
+  *Four-couple longways*. Choosing **1s** finds dances where the 1s start
+  improper, whether or not other couples do; **Not stated** finds those that
+  start improper without saying who. It appears once you have an English dance
+  whose formation says any of this.
 - **Progression**
 - **Status**, **Level**, and **Mixed level**
 - **Mixer**
@@ -357,7 +366,9 @@ Two simple rules govern how filters combine, and knowing them makes the panel
 predictable:
 
 - **Within one filter, choices are "any."** Ticking *Improper* and *Becket*
-  under Formation finds dances in **either** formation. The exceptions are
+  under Formation finds dances in **either** formation. Under **More about the
+  set** this goes for each heading, so *8* and *Trios* finds only sets of eight
+  trios. The exceptions are
   **Tunes** and **Tags**, described below.
 - **Across different filters, choices are "all."** Adding an author on top of
   those formations finds dances that match one of the formations **and** are by

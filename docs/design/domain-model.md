@@ -303,7 +303,8 @@ losing information. Each form offers its own shapes (`offeredFormationShapes`):
   It can also state what no shape does, such as which couples are improper or a
   set of eight (`Formation.fields`, ADR-009). The dance editor's **More about
   the set** panel sets that, and `formationSetLabel` adds it to the formation
-  wherever one is shown; search finds a formation by its shape only.
+  wherever one is shown; search finds a dance by its shape
+  (`FormationFilter`) or by any of these fields but the finishing order (`EcdSetFilter`).
 - **Square:** square set, circle (a Southern big circle or big set), other
   (ADR-007 §8.1).
 

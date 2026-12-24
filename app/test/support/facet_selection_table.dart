@@ -63,6 +63,10 @@ final builtInFacetSelections =
         select: (f) => f.musicalKeys.add('D minor'),
         held: (f) => f.musicalKeys.isNotEmpty,
       ),
+      CollectionFacetIds.ecdSet: (
+        select: (f) => f.ecdSet.sizes.add(EcdSetSize.of(8)),
+        held: (f) => f.ecdSet.isNotEmpty,
+      ),
       CollectionFacetIds.tempo: (
         select: (f) => f.setTempo(min: 100),
         held: (f) => f.hasTempo,
