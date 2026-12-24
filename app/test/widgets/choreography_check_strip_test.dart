@@ -270,28 +270,34 @@ void main() {
 
   test('the card tier reaches only what sits on the details card: every '
       'other status icon is as it was before the strip (#3082)', () {
-    // The default icon colour, pinned to its values on main before #3082,
-    // where the card tier would have moved it: the Archived chip's outline
-    // in eleven light palettes and Finalized's green in three.
+    // The default icon colour, pinned where the card tier moved it when #3082
+    // added that tier: the Archived chip's outline in eleven light palettes and
+    // Finalized's green in three. The values follow the palettes: they last
+    // moved, by a step or two, when the gallery was tuned to clear its bars as
+    // painted (#3104). Since then the outline clears 3:1 on the card as well in
+    // the five palettes not in [movedOnCard].
     ThemeData themeOf(String name) =>
         AppTheme.fromScheme(AppThemeSelection.values.byName(name).scheme!);
     const archived = {
-      'blulocoLight': 0xFF838487,
-      'githubLight': 0xFF858789,
-      'catppuccinLatte': 0xFF7E808A,
-      'gruvboxLight': 0xFF847E6C,
-      // Not 0xFF828580 from before #3082. Darkening this palette's onSurface
-      // (in #3082, then for focused rows' text; both maintainer-approved)
-      // moved its outline to 0xFF848580, which now clears 3:1 on its tint
-      // over the canvas and Low, so the icon is the outline itself. The card
-      // tier would make it 0xFF81837F.
-      'everforestLight': 0xFF848580,
-      'rosePineDawn': 0xFF86828C,
-      'ayuLight': 0xFF868789,
-      'tokyoNightLight': 0xFF737581,
-      'nordLight': 0xFF7A7D84,
-      'kanagawaLotus': 0xFF7F7D6F,
-      'vitesseLight': 0xFF878886,
+      'blulocoLight': 0xFF828386,
+      'githubLight': 0xFF848688,
+      'catppuccinLatte': 0xFF7D7F89,
+      'gruvboxLight': 0xFF837E6B,
+      'everforestLight': 0xFF83847F,
+      'rosePineDawn': 0xFF85818B,
+      'ayuLight': 0xFF858688,
+      'tokyoNightLight': 0xFF727480,
+      'nordLight': 0xFF797C83,
+      'kanagawaLotus': 0xFF7E7C6E,
+      'vitesseLight': 0xFF868785,
+    };
+    const movedOnCard = {
+      'catppuccinLatte',
+      'everforestLight',
+      'rosePineDawn',
+      'ayuLight',
+      'tokyoNightLight',
+      'kanagawaLotus',
     };
     for (final MapEntry(key: name, value: icon) in archived.entries) {
       final scheme = themeOf(name).colorScheme;
@@ -300,11 +306,23 @@ void main() {
         icon,
         reason: '$name Archived',
       );
+      // Where the two differ, the pin above would catch the card tier reaching
+      // the chip.
+      expect(
+        AppThemeExtension.statusIconColor(
+              scheme.outline,
+              scheme,
+              onContainer: true,
+            ).toARGB32() !=
+            icon,
+        movedOnCard.contains(name),
+        reason: '$name Archived on the card',
+      );
     }
     const finalized = {
       'light': 0xFF159641,
-      'rosePineDawn': 0xFF46925F,
-      'kanagawaLotus': 0xFF438A5A,
+      'rosePineDawn': 0xFF45905E,
+      'kanagawaLotus': 0xFF42895A,
     };
     for (final MapEntry(key: name, value: icon) in finalized.entries) {
       final theme = themeOf(name);
