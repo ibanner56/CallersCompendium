@@ -946,7 +946,8 @@ supply chain with signed provenance.
     (`compendium:shipped-file:sha256`). If the file is signed, the pinned hash
     is listed too (`compendium:shipped-file:sha256-before-signing`). The run
     fails if that file is anything other than the pinned library, with or
-    without a signature added. The installer is built from the same folder as
+    without a signature added; it does not check whose signature it is or that
+    it is valid. The installer is built from the same folder as
     the zip, but its copy is not hashed separately.
   - the **MSVC runtime DLLs** the Windows build ships app-local
     (`vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`). Their version
@@ -2321,8 +2322,9 @@ plugin's `linux/` and `windows/CMakeLists.txt` (the pin depends on
 works), and build on Windows before
 releasing. The new `pdfium.dll` must be unsigned with a PE header checksum of 0,
 as the pinned one is: `sha256_before_signing` in `tools/release/pdfium_pin.py`
-relies on it, and the release's SBOM step fails otherwise. A newer pdfium release also needs checking against the `printing`
-plugin's C++, which is written against this release's API.
+relies on it, and otherwise the SBOM step of a signed release fails. A newer
+pdfium release also needs checking against the `printing` plugin's C++, which is
+written against this release's API.
 
 ## Transient download failures in CI and release builds
 

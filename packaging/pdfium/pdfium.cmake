@@ -42,7 +42,9 @@
 #      relies on PRINTING_PDFIUM_DIR replacing the download, on
 #      printing_bundled_libraries naming what ships, and on download_project
 #      working in <build>/pdfium-download;
-#   2. download each pdfium-<os>-<arch>.tgz and record both hashes per target;
+#   2. download each pdfium-<os>-<arch>.tgz and record both hashes per target
+#      (the x64 pdfium.dll must be unsigned with a header checksum of 0, or
+#      the SBOM step of a signed release fails);
 #   3. replace app/assets/licenses/pdfium-LICENSE.txt with that release's
 #      LICENSE and update COMPENDIUM_PDFIUM_LICENSE_SHA256 (see below);
 #   4. run python3 tools/release/test_pdfium_pin.py.

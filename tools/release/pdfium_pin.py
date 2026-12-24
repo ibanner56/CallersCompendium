@@ -97,8 +97,9 @@ def sha256_before_signing(dll: bytes) -> str:
     Authenticode signing changes three things in a PE file: it appends the
     signature, points the header's certificate table entry at it, and writes
     the header checksum. This undoes all three, taking the original checksum
-    to be 0, which holds for the pinned pdfium. Raises ``ValueError`` if the
-    file carries no signature.
+    to be 0, which holds for the pinned pdfium. It does not check that the
+    signature is valid or whose it is. Raises ``ValueError`` if the file carries
+    no signature.
     """
     try:
         if dll[:2] != b"MZ":

@@ -503,6 +503,17 @@ def _signed_pdfium_cases() -> None:
         # 19. Unsigned: the shipped file is the pinned one, so one hash.
         assert windows_hashes([(member, dll)]) == {"sha256": pinned}
 
+        # Signed again: a different file, so not the same SBOM serial.
+        def serial() -> str:
+            return json.loads(out_path.read_text(encoding="utf-8"))["serialNumber"]
+
+        windows_hashes([(member, signed)])
+        first = serial()
+        windows_hashes([(member, signed)])
+        assert serial() == first
+        windows_hashes([(member, _sign(dll, b"timestamp" * 8))])
+        assert serial() != first
+
         # 20. Anything else stops the release instead of being listed.
         tampered = _fake_dll(b"evil" * 64)
         pe32 = bytearray(signed)

@@ -55,9 +55,10 @@ app is represented by ``metadata.component`` and the SDK versions by
 
 Determinism: components are sorted by purl and the ``serialNumber`` is a
 deterministic, content-addressed URN — a UUIDv5 over the app name, the version,
-the sorted component purls, and the SDK versions (never a random UUID and never
-the timestamp) — so re-runs against the same lockfile are byte-identical and
-diff cleanly. A ``serialNumber`` is emitted because ``actions/attest`` only
+the sorted components, and the SDK versions (never a random UUID and never the
+timestamp) — so re-runs against the same inputs (lockfile, pdfium pin, MSVC
+manifest and Windows zip) are byte-identical and diff cleanly. Signing the
+Windows build again changes the zip, and so the serial. A ``serialNumber`` is emitted because ``actions/attest`` only
 recognizes a document as CycloneDX when ``bomFormat``, ``specVersion`` **and**
 ``serialNumber`` are all present; omitting it makes the release ``Attest SBOM``
 step fail with "Unsupported SBOM format". The only time-varying field is
@@ -129,17 +130,17 @@ def _serial_number(
     ``actions/attest`` only recognizes a document as CycloneDX when
     ``bomFormat``, ``specVersion`` **and** ``serialNumber`` are all present, so
     this field is required for the release ``Attest SBOM`` step to succeed. It is
-    derived as a UUIDv5 over the app name, version, the (already-sorted) component
-    purls, and the SDK versions — never a random UUID and never the timestamp — so
-    the same resolved dependency set always yields the same serial and re-runs
-    stay byte-identical.
+    derived as a UUIDv5 over the app name, version, the (already-sorted)
+    components with everything recorded about them, and the SDK versions — never a
+    random UUID and never the timestamp — so the same inputs always yield the same
+    serial, and SBOMs that list different file hashes never share one.
     """
     canonical = "|".join(
         [
             "CycloneDX-SBOM",
             app_name,
             version,
-            ";".join(c["purl"] for c in components),
+            json.dumps(components, sort_keys=True),
             ";".join(f"{p['name']}={p['value']}" for p in sdk_properties),
         ]
     )
@@ -389,7 +390,7 @@ def build_sbom(
 
     components.extend(native or [])
 
-    # Deterministic ordering so re-runs against the same lockfile diff cleanly.
+    # Deterministic ordering so re-runs against the same inputs diff cleanly.
     components.sort(key=lambda c: c["purl"])
 
     # Record the real SDK versions (Dart/Flutter) as metadata properties instead
