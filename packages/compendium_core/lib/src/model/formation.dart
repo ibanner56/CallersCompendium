@@ -220,7 +220,8 @@ class Formation {
     // Nor does a Becket of no stated direction, whose words read as clockwise,
     // turn round one that has a direction.
     if (ecdFields case final source?
-        when source.becket == EcdBecket.unspecified &&
+        when existing.shape == shape &&
+            source.becket == EcdBecket.unspecified &&
             source.agreesWith(this)) {
       final way = existing.fields.becket;
       if (way != null && way != EcdBecket.unspecified) {

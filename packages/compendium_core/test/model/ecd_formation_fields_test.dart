@@ -338,6 +338,26 @@ void main() {
       );
     });
 
+    test('a Becket of no stated direction takes none from a set of another '
+        'shape', () {
+      EcdFormationFields becket(EcdSetShape shape, EcdBecket way) =>
+          EcdFormationFields(
+            shape: shape,
+            unit: EcdSetUnit.couple,
+            minorSet: EcdMinorSet.two,
+            becket: way,
+          );
+      final source = becket(
+        EcdSetShape.longways,
+        EcdBecket.unspecified,
+      ).toFormation();
+      final circle = becket(
+        EcdSetShape.circle,
+        EcdBecket.counterclockwise,
+      ).toFormation();
+      expect(source.keepingFieldsOf(circle), source);
+    });
+
     test('a source with fields of its own does not replace ones only a newer '
         'build can read', () {
       const newer = Formation(

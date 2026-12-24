@@ -1953,14 +1953,13 @@ Formation _mapEcdSet(CcDanceRecord record, bool usr, List<ImportIssue> issues) {
 /// than its longways shape does (ADR-009 D7): its minor set, and which way it
 /// progresses.
 ///
-/// A Becket is a duple minor's unless the source's words name another set. Words
-/// that say more than the importer reads ("Four facing four, Becket") leave the
-/// minor set unstated and stay in the detail.
+/// The words that name it are read whole or not at all ([_becketWordsOf]): ones
+/// that say more than a Becket, a direction and a set stay in the detail, and
+/// state no direction, and no minor set unless they name the set.
 Formation _ecdBecket(CcDanceRecord record, bool usr, Formation mapped) {
-  final own = (_sanitizeLine(record.formationOther) ?? '').toLowerCase();
   final column =
       usr && (record.contraForm?.trim().toLowerCase() ?? '') == 'becket';
-  final words = !usr
+  final naming = !usr
       ? _sanitizeLine(record.formation) ?? ''
       : [record.contraForm, record.formationFamily, record.formationOther]
             .map((text) => _sanitizeLine(text) ?? '')
@@ -1968,69 +1967,73 @@ Formation _ecdBecket(CcDanceRecord record, bool usr, Formation mapped) {
               (text) => text.toLowerCase().contains('becket'),
               orElse: () => '',
             );
-  final naming = words.toLowerCase();
-  final set = classifyFormationSetName(naming) ?? classifyFormationSetName(own);
+  final read = _becketWordsOf(naming);
+  // The caller's own words beside a Becket start may name its direction or
+  // set too. They are in the detail whatever they say.
+  final own = column ? _sanitizeLine(record.formationOther) ?? '' : '';
+  final set =
+      classifyFormationSetName(naming.toLowerCase()) ??
+      classifyFormationSetName(own.toLowerCase());
   final fields = EcdFormationFields.ofFormation(mapped);
-  final unread = naming.replaceAll(_becketOnly, '').isNotEmpty;
   final (size, minor) = switch (set?.shape) {
     FormationShape.tripleMinor => (EcdSetSize.many, EcdMinorSet.three),
     FormationShape.triplet => (EcdSetSize.of(3), EcdMinorSet.none),
     FormationShape.quadruplet => (EcdSetSize.of(4), EcdMinorSet.none),
-    _ when !unread => (EcdSetSize.many, EcdMinorSet.two),
+    _ when read.whole => (EcdSetSize.many, EcdMinorSet.two),
     _ => (fields.setSize, EcdMinorSet.unspecified),
   };
+  final direction = switch (usr
+      ? record.direction?.trim().toLowerCase()
+      : null) {
+    'ccw' => EcdBecket.counterclockwise,
+    'cw' => EcdBecket.clockwise,
+    _ => read.direction ?? _becketWordsOf(own).direction,
+  };
+  final detail = mapped.detail;
   return fields
       .copyWith(
         setSize: size,
         minorSet: minor,
-        becket: () => _ecdBecketDirection(record, usr, naming, column: column),
+        becket: () =>
+            direction ?? (column ? EcdBecket.clockwise : EcdBecket.unspecified),
       )
       .toFormation(
-        detail: unread && !(mapped.detail?.contains(words) ?? false)
-            ? [?mapped.detail, words].join('; ')
-            : mapped.detail,
+        detail: read.whole || (detail?.contains(naming) ?? false)
+            ? detail
+            : [?detail, naming].join('; '),
       );
 }
 
-/// Which way a Becket named in [naming] progresses: what a `.USR`'s `Direction`
-/// says, else what [naming] says right beside the word, else clockwise where
-/// the Becket is a `.USR`'s [column] (ADR-009 D7) and not stated anywhere else.
-EcdBecket _ecdBecketDirection(
-  CcDanceRecord record,
-  bool usr,
-  String naming, {
-  required bool column,
-}) {
-  switch (usr ? record.direction?.trim().toLowerCase() : null) {
-    case 'ccw':
-      return EcdBecket.counterclockwise;
-    case 'cw':
-      return EcdBecket.clockwise;
-  }
-  final said = _becketDirection.firstMatch(naming)?.group(1);
-  if (said == null) {
-    return column ? EcdBecket.clockwise : EcdBecket.unspecified;
-  }
-  return said == 'cw' || said == 'clockwise'
-      ? EcdBecket.clockwise
-      : EcdBecket.counterclockwise;
+/// Whether [text] says nothing but a Becket, one direction and a set, and the
+/// direction it says. Words that say anything else, or both directions, give
+/// none: "Becket; ladies turn clockwise" is not a Becket's direction.
+({bool whole, EcdBecket? direction}) _becketWordsOf(String text) {
+  var rest = text.toLowerCase();
+  final ccw = _ccwWords.hasMatch(rest);
+  rest = rest.replaceAll(_ccwWords, ' ');
+  final cw = _cwWords.hasMatch(rest);
+  rest = rest.replaceAll(_cwWords, ' ').replaceAll(_becketSetWords, ' ');
+  final whole = !(ccw && cw) && !_letterOrDigit.hasMatch(rest);
+  return (
+    whole: whole,
+    direction: !whole
+        ? null
+        : ccw
+        ? EcdBecket.counterclockwise
+        : cw
+        ? EcdBecket.clockwise
+        : null,
+  );
 }
 
-const String _turnWords =
-    r'ccw|cw|clockwise|(?:counter|anti)[\s\-\u2010-\u2015]*clockwise';
-
-/// A direction as the whole phrase after "Becket": "Becket CCW", "Becket (cw)",
-/// "Becket, anti-clockwise; long lines". One in the caller's further words
-/// ("Becket; ladies turn clockwise", "Becket, CW or CCW") is not read.
-final RegExp _becketDirection = RegExp(
-  'becket[\\s,:(\\-]*($_turnWords)\\s*(?:\$|[,;.)])',
+final RegExp _ccwWords = RegExp(
+  r'\b(?:ccw|(?:counter|anti)[\s\-\u2010-\u2015]*clockwise)\b',
 );
-
-/// What the fields hold of a formation text that names a Becket: the word, its
-/// direction and its set.
-final RegExp _becketOnly = RegExp(
-  '\\b(?:$_turnWords|becket|duple|triple|minor|triplet|quadruplet|formation|set)\\b|[^a-z0-9]',
+final RegExp _cwWords = RegExp(r'\b(?:cw|clockwise)\b');
+final RegExp _becketSetWords = RegExp(
+  r'\b(?:becket|(?:duple|triple)\s+minor|triplet|quadruplet|formation|set)\b',
 );
+final RegExp _letterOrDigit = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
 /// [formation] with a `.USR`'s Becket or Indecent start, where the set it was
 /// read as does not say it: only a duple minor's start is in its shape. The word
@@ -2045,23 +2048,28 @@ Formation _withEcdStart(CcDanceRecord record, bool usr, Formation formation) {
       formation.fields.becket != null) {
     return formation;
   }
-  final ccw = record.direction?.trim().toLowerCase() == 'ccw';
-  final word = low == 'becket' && ccw ? '$start CCW' : start!;
+  final longways = formation.shape == FormationShape.longways;
+  final direction = record.direction?.trim().toUpperCase();
+  // On a longways set the words are read, and "Becket" alone is clockwise.
+  final word =
+      low == 'becket' &&
+          (direction == 'CCW' || (direction == 'CW' && !longways))
+      ? '$start $direction'
+      : start!;
   final detail = formation.detail;
-  if (formation.shape == FormationShape.tripleMinor && detail != null) {
-    // Its detail already starts with the start.
-    return formation.copyWith(
-      detail: detail.replaceFirst(RegExp('^${RegExp.escape(start!)}'), word),
-    );
-  }
   // `Other` is the importer's own word for a set with no description.
-  final unsaid =
-      detail == null ||
-      (_sanitizeLine(record.formationOther) == null && detail == 'Other');
-  if (!unsaid && detail.toLowerCase().contains(word.toLowerCase())) {
+  if (detail == null ||
+      (_sanitizeLine(record.formationOther) == null && detail == 'Other')) {
+    return formation.copyWith(detail: word);
+  }
+  // A triple minor's detail may start with the start already.
+  final rest = formation.shape == FormationShape.tripleMinor
+      ? detail.replaceFirst(RegExp('^${RegExp.escape(start!)}(?:; |\$)'), '')
+      : detail;
+  if (!longways && rest.toLowerCase().contains(word.toLowerCase())) {
     return formation;
   }
-  return formation.copyWith(detail: unsaid ? word : '$word; $detail');
+  return formation.copyWith(detail: rest.isEmpty ? word : '$word; $rest');
 }
 
 /// Whether [record] states a start other than improper: a `.USR`

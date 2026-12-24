@@ -518,14 +518,17 @@ improper flag and the mixer flag already say, so those dances store no fields
 (§8.2). The exception is a **Becket**, which stores its minor set of 2 and its
 direction. The rest of this section is the **implementer's calls**.
 
-- **A Becket goes the way `Direction` says**, however the record names it, else
-  the way the words right beside "Becket" say. Failing both, a `.USR`'s Becket
-  start is clockwise (D7), and one named only in words, as in the text export,
-  states no direction.
+- **The words that name a Becket are read whole or not at all.** Where they say
+  only a Becket, one direction and a set ("Becket triplet, CCW"), the fields
+  take them. Where they say anything more ("Becket; ladies turn clockwise"),
+  they stay in the detail and give no direction, and no minor set unless they
+  name the set. Rejected: picking a direction out of longer text, which can
+  store the opposite of what it says.
+- **A Becket goes the way `Direction` says**, else the way those words say. A
+  `.USR`'s Becket start with neither is clockwise (D7), and that counts as
+  stated; one named only in words, as in the text export, states no direction.
 - **A Becket is a duple minor's unless the words name another set**: a triple
-  minor gives a minor set of 3, a triplet or quadruplet a set of 3 or 4. Words
-  the importer does not read leave the minor set unstated and stay in the
-  detail.
+  minor gives a minor set of 3, a triplet or quadruplet a set of 3 or 4.
 - **A Becket or Indecent start on any other set is kept as a word in the
   detail**, where all but a triple minor's was dropped. Only a longways set
   takes it as a Becket. Rejected: the Becket field on a triplet, which would

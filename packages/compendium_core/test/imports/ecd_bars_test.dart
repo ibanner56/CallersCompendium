@@ -1072,8 +1072,19 @@ void main() {
           'counter\u2011clockwise',
           'anti-clockwise',
           'anticlockwise',
+          'formation, CCW',
+          'duple minor (CCW)',
         ])
           ('Becket $way', many, EcdMinorSet.two, ccw, 'Becket CCW'),
+        ('CCW Becket', many, EcdMinorSet.two, ccw, 'Becket CCW'),
+        ('Becket triple minor CCW', many, EcdMinorSet.three, ccw, 'Becket CCW'),
+        (
+          'Becket CCW triplet',
+          EcdSetSize.of(3),
+          EcdMinorSet.none,
+          ccw,
+          'Becket CCW',
+        ),
         ('Triple minor, Becket', many, EcdMinorSet.three, unsaid, 'Becket'),
         (
           'Becket triplet',
@@ -1092,6 +1103,10 @@ void main() {
         for (final own in const [
           'Becket; ladies turn clockwise',
           'Becket, CW or CCW',
+          'Becket CCW/CW',
+          'Becket CCW, long waves',
+          'Triple Becket',
+          'Becket \u4e09',
           'Four facing four, Becket',
         ])
           (own, many, EcdMinorSet.unspecified, unsaid, 'Becket; $own'),
@@ -1122,6 +1137,31 @@ void main() {
           null,
           EcdBecket.clockwise,
           '3',
+        ),
+        (
+          'Duple Minor',
+          'Becket',
+          'Becket CCW',
+          null,
+          EcdBecket.counterclockwise,
+          '2',
+        ),
+        ('Duple Minor', 'Becket', 'CCW', 'CW', EcdBecket.clockwise, '2'),
+        (
+          'Duple Minor',
+          'Becket',
+          'men move clockwise',
+          'CCW',
+          EcdBecket.counterclockwise,
+          '2',
+        ),
+        (
+          'Duple Minor',
+          'Becket',
+          'ladies turn CCW',
+          null,
+          EcdBecket.clockwise,
+          '2',
         ),
       ]) {
         final formation = mapCallersCompanionDance(
@@ -1181,6 +1221,8 @@ void main() {
         ('Contra', 'Triple Minor', 'Becket', null, null, 'Becket'),
         ('Longways', '', 'Becket', 'CCW', 'own', 'Becket CCW; own'),
         ('Longways', '', 'Indecent', null, null, 'Indecent'),
+        ('Contra', 'Triplet', 'Becket', 'CW', null, 'Becket CW'),
+        ('Contra', 'Triple Minor Set', 'Becket', null, 'own', 'Becket; own'),
         ('Sicilian Circle', 'Duple Minor', 'Becket', null, null, 'Becket'),
         ('Circle Mixer', 'Duple Minor', 'Indecent', null, null, 'Indecent'),
         (
