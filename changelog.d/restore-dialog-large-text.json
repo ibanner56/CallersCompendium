@@ -1,0 +1,9 @@
+{
+  "id": "restore-dialog-large-text",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "In the Restore from a backup dialog, Choose file can be reached at the largest text sizes, and with the keyboard open on a small phone held upright. The dialog's title now scrolls with the rest instead of taking all the room."
+    ]
+  }
+}

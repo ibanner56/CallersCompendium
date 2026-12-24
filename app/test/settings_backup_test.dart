@@ -37,8 +37,11 @@ import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart' show NativeDatabase;
+import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
 import 'package:compendium_app/src/widgets/text_action_tile.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,6 +59,7 @@ import 'support/noop_sync_transport.dart';
 import 'support/pump_until.dart';
 import 'support/screen_size.dart';
 import 'support/text_scale.dart';
+import 'support/real_fonts.dart';
 
 /// Parks the write after the first [passes] inserts until released, so a
 /// restore can be frozen mid-`_load` (an in-memory DB otherwise finishes in one
@@ -113,17 +117,20 @@ Future<void> _pumpGeneral(
   DateFormatSetting dateFormat = DateFormatSetting.system,
   SyncController? sync,
   CsvExportDelivery csvExportDelivery = const CsvExportDelivery(),
+  ThemeData? theme,
 }) async {
   await setScreenSize(tester, surface);
   final dateFormatNotifier = ValueNotifier<DateFormatSetting>(dateFormat);
   addTearDown(dateFormatNotifier.dispose);
 
   final dialect = ValueNotifier<Dialect>(Dialect.larksRobins);
-  final theme = ValueNotifier<AppThemeSelection>(AppThemeSelection.system);
+  final themeSelection = ValueNotifier<AppThemeSelection>(
+    AppThemeSelection.system,
+  );
   final customThemes = CustomThemesController(repos.settings);
   await customThemes.load();
   addTearDown(dialect.dispose);
-  addTearDown(theme.dispose);
+  addTearDown(themeSelection.dispose);
   addTearDown(customThemes.dispose);
 
   // The scopes sit above the Navigator (as in the real app) so a narrow
@@ -132,7 +139,7 @@ Future<void> _pumpGeneral(
     Widget tree = RepositoriesScope(
       repositories: repos,
       child: AppThemeScope(
-        notifier: theme,
+        notifier: themeSelection,
         child: CustomThemesScope(
           controller: customThemes,
           child: ActiveDialectScope(
@@ -162,6 +169,7 @@ Future<void> _pumpGeneral(
 
   await tester.pumpWidget(
     MaterialApp(
+      theme: theme,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) =>
@@ -1620,8 +1628,14 @@ void main() {
     Future<void> openRestore(
       WidgetTester tester, {
       BackupPicker? picker,
+      ThemeData? theme,
     }) async {
-      await _pumpGeneral(tester, openTestRepositories(), picker: picker);
+      await _pumpGeneral(
+        tester,
+        openTestRepositories(),
+        picker: picker,
+        theme: theme,
+      );
       await tester.tap(find.byKey(const ValueKey('backup-restore-button')));
       await tester.pumpAndSettle();
     }
@@ -1648,6 +1662,71 @@ void main() {
       expect(find.byKey(dialog), findsOneWidget);
       expect(find.text('{"pasted": true}'), findsOneWidget);
     });
+
+    // The title scrolls too: fixed, it left nothing to scroll at these sizes,
+    // in the app's own theme and fonts.
+    for (final (what, size, scale, keyboard) in [
+      ('text at 200% and the keyboard', const Size(360, 640), 2.0, 260.0),
+      ('text at 312%', const Size(360, 640), 3.12, 0.0),
+      ('the keyboard open', const Size(320, 480), 1.0, 220.0),
+    ]) {
+      testWidgets('Choose file can be reached with $what', (tester) async {
+        await loadBundledFonts(tester);
+        var picked = 0;
+        await openRestore(
+          tester,
+          theme: AppTheme.light,
+          picker: () async {
+            picked++;
+            return null;
+          },
+        );
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = size
+          ..viewInsets = FakeViewPadding(bottom: keyboard);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.binding.setSurfaceSize(null);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        final choose = find.byKey(const ValueKey('restore-choose-file'));
+        await tester.ensureVisible(choose);
+        await tester.pumpAndSettle();
+        // A tap that something else covers, or that is scrolled out, misses.
+        await tester.tap(choose);
+        await tester.pumpAndSettle();
+        expect(picked, 1);
+      });
+    }
+
+    testWidgets('the title looks and is announced as a dialog title', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await openRestore(tester, theme: AppTheme.light);
+      final title = find.descendant(
+        of: find.byKey(dialog),
+        matching: find.text('Restore from a backup'),
+      );
+      final shown = tester
+          .renderObject<RenderParagraph>(
+            find.descendant(of: title, matching: find.byType(RichText)),
+          )
+          .text
+          .style!;
+      final expected = AppTheme.light.textTheme.headlineSmall!;
+      expect(shown.fontSize, expected.fontSize);
+      expect(shown.letterSpacing, expected.letterSpacing);
+      expect(shown.leadingDistribution, expected.leadingDistribution);
+      expect(
+        tester.getSemantics(title).flagsCollection.namesRoute,
+        defaultTargetPlatform == TargetPlatform.macOS,
+      );
+      semantics.dispose();
+    }, variant: TargetPlatformVariant.all());
 
     testWidgets('a chosen file scrolls on a small phone, not overflows', (
       tester,
