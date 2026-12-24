@@ -606,6 +606,7 @@ class FigureRenderer {
     bool forCanonical = false,
     bool canonicalizeDiscouragedTerms = false,
     void Function()? onWordingSetAside,
+    String? givenWording,
   }) => _withContainerTitle(
     _renderUntitled(
       figure,
@@ -615,6 +616,7 @@ class FigureRenderer {
       forCanonical: forCanonical,
       canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
       onWordingSetAside: onWordingSetAside,
+      givenWording: givenWording,
     ),
     figure,
     dialect,
@@ -627,6 +629,9 @@ class FigureRenderer {
   /// but the line read the default way instead (a mirror figure whose worded
   /// line lost the move name), so [renderSummary] dresses it as a default
   /// line.
+  ///
+  /// [givenWording] is read in place of the wording [dialect] has for the
+  /// figure ([_ownGerundive]).
   String _renderUntitled(
     Figure figure,
     Dialect dialect, {
@@ -635,11 +640,13 @@ class FigureRenderer {
     bool forCanonical = false,
     bool canonicalizeDiscouragedTerms = false,
     void Function()? onWordingSetAside,
+    String? givenWording,
   }) {
     if (figure.isCustom) {
       final live = _renderUserFigure(
         figure,
         dialect,
+        givenWording: givenWording,
         verbose: verbose,
         decimals: decimals,
         forCanonical: forCanonical,
@@ -814,7 +821,8 @@ class FigureRenderer {
     // stays byte-for-byte stable — EXCEPT for the three moves below that have
     // explicit canonical overrides.
     if (!forCanonical) {
-      final wording = _resolvedMoveWording(figure, dialect, def.id, params);
+      final wording =
+          givenWording ?? _resolvedMoveWording(figure, dialect, def.id, params);
       if (_isUsableMoveWording(wording)) {
         final displayBase = _displayBaseFor(figure, def);
         final wordingSlots = _renderTemplateSlots(
@@ -1557,6 +1565,14 @@ class FigureRenderer {
     required bool decimals,
     bool canonicalizeDiscouragedTerms = false,
   }) {
+    final own = _ownGerundive(
+      figure,
+      dialect,
+      verbose: verbose,
+      decimals: decimals,
+      canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+    );
+    if (own != null) return own;
     final rendered = _renderSummary(
       figure,
       dialect,
@@ -1653,6 +1669,76 @@ class FigureRenderer {
             : _gerundiveMoveName(figure.move, def.id, renderedName),
       ),
     );
+  }
+
+  /// [figure] as the caller worded it for a modifier's child (#2996), or null
+  /// when they did not, or when that wording can't be used here: the app's own
+  /// reading is shown then, so a bad one never blanks a line.
+  ///
+  /// It is [dialect]'s gerundive wording for the move ([gerundWordingKey]) or,
+  /// for a figure of the user's own, the dialect's, else the figure's
+  /// ([UserFigureDefinition.gerundTemplate]). It replaces the whole text, so
+  /// nothing a summary adds follows it. A figure with a wording of its own in
+  /// the dance keeps that.
+  String? _ownGerundive(
+    Figure figure,
+    Dialect dialect, {
+    required bool verbose,
+    required bool decimals,
+    required bool canonicalizeDiscouragedTerms,
+  }) {
+    if (figure.isContainer) return null;
+    final String wording;
+    if (figure.isCustom) {
+      final use = userFigureUseOf(figure);
+      final definition = use == null ? null : userFigures[use.id]?.definition;
+      if (definition == null) return null;
+      final given = userFigureGerund(dialect, use!.id, definition);
+      if (given == null) return null;
+      return _renderUserFigure(
+        figure,
+        dialect,
+        verbose: verbose,
+        decimals: decimals,
+        forCanonical: false,
+        canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+        givenWording: given,
+      );
+    } else {
+      final target = taxonomy.resolve(figure.move)?.id;
+      if (target == null) return null;
+      // As for a plain wording, an alias with its own dialect name takes only
+      // its own.
+      final moveId = _listedAsMove(figure.move) ? figure.move : target;
+      final given = dialect.moveWordings[gerundWordingKey(moveId)];
+      if (!_isUsableMoveWording(given) ||
+          !_wordingFitsMove(moveId, given!) ||
+          !_wordingFitsParams(
+            moveId,
+            taxonomy.effectiveParams(figure),
+            given,
+          ) ||
+          _renderWordingOverride(
+                figure,
+                dialect,
+                canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+              ) !=
+              null) {
+        return null;
+      }
+      wording = given;
+    }
+    var setAside = false;
+    final line = _render(
+      figure,
+      dialect,
+      verbose: verbose,
+      decimals: decimals,
+      canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+      onWordingSetAside: () => setAside = true,
+      givenWording: wording,
+    );
+    return setAside || line.trim().isEmpty ? null : line;
   }
 
   /// How an English movement whose name is not a verb reads as a
@@ -2288,14 +2374,24 @@ class FigureRenderer {
       return null;
     }
     if (isStartingMoveWording(moveId, legacy)) return null;
+    return _wordingFitsParams(moveId, params, legacy) ? legacy : null;
+  }
+
+  /// Whether [wording], for the whole move [moveId], can describe a figure
+  /// with these [params].
+  static bool _wordingFitsParams(
+    String moveId,
+    Map<String, Object?> params,
+    String wording,
+  ) {
     // A roll away without a half sashay (taxonomy v41, #2736) is a different
     // figure from the one a wording saved before v41 was written for: one
     // that does not say who stays put would show the line as a plain roll
     // away, so the default line, which does, is shown instead.
     if (moveId == 'roll_away' &&
         params['halfSashay'] == false &&
-        !_wordingSlotNames(legacy).contains('stayPut')) {
-      return null;
+        !_wordingSlotNames(wording).contains('stayPut')) {
+      return false;
     }
     // A veer, half a zig zag (#2919), is one slide and no zag, which no zig
     // zag wording describes: every one says "zig … zag …". The default line,
@@ -2303,14 +2399,14 @@ class FigureRenderer {
     // roll away above; rejected: a wording branch of its own, which a dialect
     // would have to write before a veer read right).
     if (moveId == 'zig_zag' && params['places'] == halfPlaceValue) {
-      return null;
+      return false;
     }
     // A loop, a cast of 0 places (v41), comes back to its own place, which a
     // cast wording written for a cast that travels does not say: it would
     // show "back" or "0 places". The default line, "role1s cast right", is
     // shown instead (the agent's call, as for the veer above).
-    if (moveId == 'cast' && params['places'] == 0) return null;
-    return legacy;
+    if (moveId == 'cast' && params['places'] == 0) return false;
+    return true;
   }
 
   static bool _isCompleteBranchWording(
@@ -3626,6 +3722,7 @@ class FigureRenderer {
     required bool decimals,
     required bool forCanonical,
     bool canonicalizeDiscouragedTerms = false,
+    String? givenWording,
   }) {
     final use = userFigureUseOf(figure);
     if (use == null || !use.attached) return null;
@@ -3692,6 +3789,7 @@ class FigureRenderer {
       beatsValue,
     );
     final template =
+        givenWording ??
         (forCanonical
             ? null
             : dialectUserFigureWording(dialect, use.id, definition)) ??
@@ -5976,31 +6074,55 @@ String? dialectUserFigureWording(
   UserFigureDefinition definition,
 ) {
   final wording = dialect.moveWordings[userFigureKeyFor(id)];
-  final nodes = wording == null ? null : parseStoredWording(wording);
-  if (wording == null ||
-      nodes == null ||
-      !FigureRenderer.isValidMoveWordingTemplate(wording) ||
-      !wordingConditionsFit(nodes, definition.wordingSubjects)) {
-    return null;
-  }
-  if (!definition.slots.containsAll(userFigureTemplateSlots(wording))) {
-    return null;
-  }
-  return wording;
+  return _fitsUserFigure(wording, definition) ? wording : null;
 }
 
-/// [dialect] without its name and wording for the figure of your own [id]
+/// How the figure of your own [id] reads as a modifier's child in [dialect]
+/// (#2996): the dialect's gerundive wording for it, else the figure's own
+/// ([UserFigureDefinition.gerundTemplate]), or null when neither is given or
+/// can be used ([dialectUserFigureWording]'s rules).
+///
+/// The figure's own is passed over in a dialect that words the figure itself:
+/// it was written to go with the wording that dialect replaced.
+String? userFigureGerund(
+  Dialect dialect,
+  String id,
+  UserFigureDefinition definition,
+) {
+  final given = dialect.moveWordings[gerundWordingKey(userFigureKeyFor(id))];
+  if (_fitsUserFigure(given, definition)) return given;
+  if (dialectUserFigureWording(dialect, id, definition) != null) return null;
+  final own = definition.gerundTemplate;
+  return _fitsUserFigure(own, definition) ? own : null;
+}
+
+/// Whether [wording] can stand for [definition]'s template: well formed, and
+/// using and testing only what the figure offers.
+bool _fitsUserFigure(String? wording, UserFigureDefinition definition) {
+  final nodes = wording == null ? null : parseStoredWording(wording);
+  return wording != null &&
+      nodes != null &&
+      FigureRenderer.isValidMoveWordingTemplate(wording) &&
+      wordingConditionsFit(nodes, definition.wordingSubjects) &&
+      definition.slots.containsAll(userFigureTemplateSlots(wording));
+}
+
+/// [dialect] without its name and wordings for the figure of your own [id]
 /// (#1023): what deleting the figure leaves of it (plan C9). The same
 /// instance when it has neither.
 Dialect dialectWithoutUserFigure(Dialect dialect, String id) {
   final key = userFigureKeyFor(id);
+  final gerund = gerundWordingKey(key);
   if (!dialect.moves.containsKey(key) &&
-      !dialect.moveWordings.containsKey(key)) {
+      !dialect.moveWordings.containsKey(key) &&
+      !dialect.moveWordings.containsKey(gerund)) {
     return dialect;
   }
   return dialect.copyWith(
     moves: {...dialect.moves}..remove(key),
-    moveWordings: {...dialect.moveWordings}..remove(key),
+    moveWordings: {...dialect.moveWordings}
+      ..remove(key)
+      ..remove(gerund),
   );
 }
 

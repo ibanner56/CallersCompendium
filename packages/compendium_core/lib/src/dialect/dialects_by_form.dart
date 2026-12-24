@@ -133,11 +133,13 @@ Dialect withBorrowedWording(
   final lenderOfKey = <String, DanceForm?>{};
   // The form that lends the figure [key] names to a dance of [form], or null
   // when [key] is not such a figure.
+  // A gerundive wording goes with its move.
   DanceForm? lenderOf(String key) => lenderOfKey.putIfAbsent(key, () {
-    if (isUserFigureKey(key)) return null;
-    final h = c.registry.formOfMoveId(key);
+    final id = gerundWordingTarget(key) ?? key;
+    if (isUserFigureKey(id)) return null;
+    final h = c.registry.formOfMoveId(id);
     if (!lenders.contains(h)) return null;
-    return c.isBorrowed(key, form) ? h : null;
+    return c.isBorrowed(id, form) ? h : null;
   });
 
   final moves = {

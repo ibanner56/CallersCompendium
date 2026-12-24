@@ -213,6 +213,7 @@ final class UserFigureDefinition {
   UserFigureDefinition({
     this.form = defaultGlossaryEntryForm,
     required this.template,
+    this.gerundTemplate,
     required this.defaultBeats,
     required List<UserFigureParam> params,
     this.copiedFrom,
@@ -226,6 +227,14 @@ final class UserFigureDefinition {
 
   /// The wording template, with role words as canonical tokens.
   final String template;
+
+  /// The wording the figure takes as a modifier's child ("ones lead up,
+  /// neighbor swizzling"), over the same slots and conditions as [template], or
+  /// null when it has none (#2996).
+  ///
+  /// It is kept as stored and never checked on reading: a bad one is left out
+  /// of a line ([userFigureGerund]) rather than making the figure unreadable.
+  final String? gerundTemplate;
 
   /// The beats a use takes until the dance states its own.
   final int defaultBeats;
@@ -302,6 +311,7 @@ final class UserFigureDefinition {
     ...extra,
     'form': form,
     'template': template,
+    if (gerundTemplate != null) _gerundTemplateKey: gerundTemplate,
     'defaultBeats': defaultBeats,
     'params': [for (final p in params) p.toJson()],
     if (copiedFrom != null) 'copiedFrom': copiedFrom,
@@ -318,9 +328,14 @@ Set<String> userFigureTemplateSlots(String template) => {
 Map<String, Object?> userFigurePayloadExtra(Object? payload) => {
   if (payload is Map)
     for (final entry in payload.entries)
-      if (entry.key is String && !_knownPayloadKeys.contains(entry.key))
+      if (entry.key is String &&
+          !_knownPayloadKeys.contains(entry.key) &&
+          // One this build can't read is carried through like an unknown key.
+          !(entry.key == _gerundTemplateKey && entry.value is String))
         entry.key as String: entry.value,
 };
+
+const String _gerundTemplateKey = 'gerundTemplate';
 
 const Set<String> _knownPayloadKeys = {
   'form',
@@ -418,6 +433,7 @@ UserFigureDefinition? decodeUserFigureDefinition(Object? raw) {
     final definition = UserFigureDefinition(
       form: form,
       template: sanitizeImportedText(template, allowLineBreaks: false),
+      gerundTemplate: _decodeGerund(raw[_gerundTemplateKey]),
       defaultBeats: defaultBeats,
       params: params,
       copiedFrom: copiedFrom as String?,
@@ -431,6 +447,15 @@ UserFigureDefinition? decodeUserFigureDefinition(Object? raw) {
     // A throw on hostile input is "not usable", never a crash.
     return null;
   }
+}
+
+String? _decodeGerund(Object? raw) {
+  if (raw is! String) return null;
+  final text = sanitizeImportedText(raw, allowLineBreaks: false).trim();
+  if (text.isEmpty) return null;
+  return text.length <= kMaxMoveWordingLength
+      ? text
+      : text.substring(0, kMaxMoveWordingLength);
 }
 
 UserFigureParam? _decodeParam(Object? raw) {
