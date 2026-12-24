@@ -14,6 +14,7 @@ void main() {
         expect(CollectionFacetIds.builtIns, [
           'form',
           'formation',
+          'ecd-set',
           'progression',
           'status',
           'level',
