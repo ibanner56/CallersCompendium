@@ -3227,7 +3227,7 @@ buys nothing and creates one more way for a conforming client to be turned away.
 | `304` | Manifest unchanged (`If-None-Match` matched). |
 | `400` | Malformed request. |
 | `401` | Missing or malformed `Authorization`. |
-| `403` | Sync ID fails the structural rule — four hyphen-separated words (see Security). |
+| `403` | Sync ID fails the structural rule — four hyphen-separated words (see Security) — or, since 2026-12-24, the operator has suspended it (sync-spec §7.6). |
 | `404` | No such blob, manifest or device. |
 | `409` | **Epoch mismatch** on a manifest `PUT`, *or* `POST /v1/store` against an ID that already has one. The first is always a fresh-attach trigger; the second is one only on the replacement path (§6.3 step 1), where the store can only be this device's own sync ID recreated — from pairing it is reported, never joined. |
 | `413` | Payload exceeds a cap. |
@@ -3242,7 +3242,9 @@ There is deliberately **no distinct "expired" status.** An earlier draft had a
 "expired" from "never existed" it would have to **remember reaped sync IDs**,
 which is the exact persistent-metadata-past-expiry problem used to rule out
 monotonic epochs. The same objection applies to both, and it was missed here
-first time.
+first time. (Since 2026-12-24 the server does keep the key of an ID the operator
+**suspends**, until the suspension is lifted; sync-spec §7.6. That is a deliberate
+act on one reported ID, not a record of every expired one.)
 
 The *second* reason given here has since expired, and is worth recording because
 it shows how an argument can survive losing a leg. It said a client would never
@@ -4250,6 +4252,8 @@ weekly persists indefinitely, and that is intended.
 Retention obligations are covered by two paths rather than by the sweeper alone
 — abandoned stores reap themselves, and an owner can wipe an active store at any
 time with `DELETE /v1/store`. Neither requires an operator to act on a request.
+Since 2026-12-24 a store the operator has suspended is the exception to both: it
+is not reaped, and only the operator can delete it (sync-spec §7.6).
 
 ### Garbage collection
 

@@ -77,13 +77,17 @@ const Duration requestPendingDeletionBudget = Duration(milliseconds: 50);
 /// The value is an implementer's choice, not a measured budget, and is
 /// deliberately short. The server is one isolate and sqlite3's API is
 /// synchronous, so a wait stalls *every* request, not just the one that hit the
-/// lock. The only competing writer is the operator's break-glass process, whose
-/// store-database work is read-only, so contention is rare; the wait exists to
-/// ride out a brief overlap, and bounds the stall a stuck lock can cause to a
-/// quarter second. Do not copy the client's 30 s here
-/// (`compendiumSqliteBusyTimeoutMs`): that trades a lost write for a frozen
-/// server.
+/// lock. The only competing writer is the operator's `--suspension` process,
+/// one short transaction per command (break-glass only reads the store
+/// database), so contention is rare; the wait exists to ride out a brief
+/// overlap, and bounds the stall a stuck lock can cause to a quarter second. Do
+/// not copy the client's 30 s here (`compendiumSqliteBusyTimeoutMs`): that
+/// trades a lost write for a frozen server.
 const int athenaeumSqliteBusyTimeoutMs = 250;
+
+/// How long the operator's `--suspension` process waits for the server's
+/// writes. It serves no requests, so waiting costs only the operator.
+const int operatorSqliteBusyTimeoutMs = 10000;
 
 final RegExp _deviceIdPattern = RegExp(r'^[A-Za-z0-9_-]{1,64}$');
 final RegExp _hashPattern = RegExp(r'^[0-9a-f]{64}$');
@@ -192,6 +196,35 @@ class AthenaeumStore {
       'PRAGMA busy_timeout = $athenaeumSqliteBusyTimeoutMs',
     );
     _createBreakGlassSchema(_breakGlassDatabase);
+  }
+
+  /// Opens the store for the operator's `--suspension` command, and nothing
+  /// else.
+  ///
+  /// Like [AthenaeumStore.breakGlass] it runs in a second process beside the
+  /// server, so none of the full constructor's startup work runs. It does write
+  /// `athenaeum.sqlite`, one short transaction per command, and waits
+  /// [operatorSqliteBusyTimeoutMs] for the server's writes: only the operator
+  /// waits, not a request. The break-glass log and diagnostics databases are
+  /// not opened.
+  ///
+  /// Throws if `athenaeum.sqlite` does not exist rather than creating one.
+  AthenaeumStore.suspensionOperator({required AthenaeumConfig config})
+    : config = config,
+      _database = sqlite3.sqlite3.open(
+        p.join(config.dataDirectory, 'athenaeum.sqlite'),
+        mode: sqlite3.OpenMode.readWrite,
+      ),
+      _breakGlassDatabase = sqlite3.sqlite3.openInMemory(),
+      _diagnosticDatabase = sqlite3.sqlite3.openInMemory(),
+      _deleteDirectory = _deleteDirectoryRecursively,
+      _deleteFile = _deleteFileSync,
+      _clock = DateTime.now,
+      _elapsed = _monotonicElapsed(),
+      operationalFailureSink = null,
+      quotaLimits = const AthenaeumQuotaLimits(),
+      diagnosticRowLimit = maxDiagnosticRows {
+    _database.execute('PRAGMA busy_timeout = $operatorSqliteBusyTimeoutMs');
   }
 
   final AthenaeumConfig config;
@@ -521,6 +554,109 @@ class AthenaeumStore {
     return StoreRow.fromRow(rows.single);
   }
 
+  /// When [idKey] was suspended, or null if it is not (spec §7.6).
+  DateTime? suspendedSince(String idKey) {
+    final rows = _database.select(
+      'SELECT suspended_at FROM suspended_stores WHERE id_key = ?',
+      [idKey],
+    );
+    if (rows.isEmpty) return null;
+    return DateTime.fromMillisecondsSinceEpoch(
+      (rows.single['suspended_at'] as int) * 1000,
+      isUtc: true,
+    );
+  }
+
+  /// Every suspension, oldest first: its number, when it began, and whether the
+  /// ID still has a store. Names no ID or key. Empty for a database no server
+  /// with suspensions has opened, which has no table for them.
+  List<({int number, DateTime since, bool hasStore})> suspensions() {
+    final table = _database.select(
+      "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+      "AND name = 'suspended_stores'",
+    );
+    if (table.isEmpty) return const [];
+    return [
+      for (final row in _database.select(
+        'SELECT s.number AS number, s.suspended_at AS since, '
+        't.id_key IS NOT NULL AS has_store '
+        'FROM suspended_stores s LEFT JOIN stores t ON t.id_key = s.id_key '
+        'ORDER BY s.number',
+      ))
+        (
+          number: row['number'] as int,
+          since: DateTime.fromMillisecondsSinceEpoch(
+            (row['since'] as int) * 1000,
+            isUtc: true,
+          ),
+          hasStore: row['has_store'] == 1,
+        ),
+    ];
+  }
+
+  /// The key of the suspension numbered [number]. Throws [StoreNotSuspended] if
+  /// there is none.
+  String suspendedKey(int number) {
+    final rows = _database.select(
+      'SELECT id_key FROM suspended_stores WHERE number = ?',
+      [number],
+    );
+    if (rows.isEmpty) throw const StoreNotSuspended();
+    return rows.single['id_key'] as String;
+  }
+
+  /// The number that names [idKey]'s suspension, or null if it has none.
+  int? suspensionNumber(String idKey) {
+    final rows = _database.select(
+      'SELECT number FROM suspended_stores WHERE id_key = ?',
+      [idKey],
+    );
+    return rows.isEmpty ? null : rows.single['number'] as int;
+  }
+
+  /// Refuses a write to a suspended store. Called inside the transaction that
+  /// writes, because the operator suspends from another process: a request
+  /// that was let in before then may still be waiting for its body.
+  void _refuseIfSuspended(String idKey) {
+    if (suspendedSince(idKey) != null) throw const StoreSuspended();
+  }
+
+  /// SQL for "the row [column] belongs to is kept as evidence": its store is
+  /// suspended and still exists. Once the operator deletes a suspended store,
+  /// its cleanup jobs run although its ID stays suspended.
+  static String _heldSql(String column) =>
+      'EXISTS (SELECT 1 FROM suspended_stores s '
+      'JOIN stores t ON t.id_key = s.id_key WHERE s.id_key = $column)';
+
+  bool _isHeld(String idKey) =>
+      _database.select('SELECT 1 WHERE ${_heldSql('?')}', [idKey]).isNotEmpty;
+
+  /// Suspends [idKey], whether or not it has a store. Returns false, changing
+  /// nothing, if it is suspended already.
+  bool suspend(String idKey) {
+    _database.execute(
+      'INSERT OR IGNORE INTO suspended_stores (id_key, suspended_at) '
+      'VALUES (?, ?)',
+      [idKey, _clock().millisecondsSinceEpoch ~/ 1000],
+    );
+    return _database.updatedRows > 0;
+  }
+
+  /// Lifts [idKey]'s suspension. Returns false if there was none. A store kept
+  /// through it starts its 30 days of disuse again, since no device could
+  /// reach it to keep it alive.
+  bool liftSuspension(String idKey) {
+    var lifted = false;
+    _inTransaction(() {
+      _database.execute('DELETE FROM suspended_stores WHERE id_key = ?', [
+        idKey,
+      ]);
+      lifted = _database.updatedRows > 0;
+      if (lifted) touch(idKey);
+    });
+    return lifted;
+  }
+
   StoreRow create(String idKey) {
     final now = _clock().millisecondsSinceEpoch ~/ 1000;
     final epoch = _randomEpoch();
@@ -528,6 +664,7 @@ class AthenaeumStore {
     try {
       _database.execute('BEGIN IMMEDIATE');
       inTransaction = true;
+      _refuseIfSuspended(idKey);
       final existing = lookup(idKey);
       if (existing != null) {
         _database.execute('ROLLBACK');
@@ -541,10 +678,13 @@ class AthenaeumStore {
       );
       _database.execute('COMMIT');
       inTransaction = false;
-    } on sqlite3.SqliteException {
+    } on Object {
       if (inTransaction) _database.execute('ROLLBACK');
       rethrow;
     }
+    // The operator's process may have deleted this ID's last store and queued
+    // its files, which this process's running total has not seen.
+    _pendingUsage.remove(idKey);
     return lookup(idKey)!;
   }
 
@@ -655,6 +795,7 @@ class AthenaeumStore {
     try {
       _database.execute('BEGIN IMMEDIATE');
       inTransaction = true;
+      _refuseIfSuspended(idKey);
       final current = lookup(idKey);
       if (current == null) throw const StoreMissing();
       if (current.epoch != epoch) throw const StoreEpochMismatch();
@@ -761,6 +902,7 @@ class AthenaeumStore {
 
   void deleteManifest(String idKey, String epoch, String deviceId) {
     _inTransaction(() {
+      _refuseIfSuspended(idKey);
       _database.execute(
         'DELETE FROM manifests WHERE id_key = ? AND epoch = ? AND device_id = ?',
         [idKey, epoch, deviceId],
@@ -820,6 +962,12 @@ class AthenaeumStore {
     try {
       _database.execute('BEGIN IMMEDIATE');
       inTransaction = true;
+      if (suspendedSince(idKey) != null) {
+        // A suspended store keeps everything it held, unreferenced or not.
+        _database.execute('ROLLBACK');
+        inTransaction = false;
+        return;
+      }
       // Reachability comes from `manifest_refs`, written at manifest PUT. A
       // stale row for a device keeps a blob alive, never the reverse.
       final stale = _database.select(
@@ -969,7 +1117,11 @@ class AthenaeumStore {
     final cutoff =
         current.subtract(storeDisuseTtl).millisecondsSinceEpoch ~/ 1000;
     final expired = _database
-        .select('SELECT id_key FROM stores WHERE last_seen < ?', [cutoff])
+        .select(
+          'SELECT id_key FROM stores WHERE last_seen < ? '
+          'AND id_key NOT IN (SELECT id_key FROM suspended_stores)',
+          [cutoff],
+        )
         .map((row) => row['id_key'] as String)
         .toList();
     for (final idKey in expired) {
@@ -1354,6 +1506,7 @@ class AthenaeumStore {
     try {
       _database.execute('BEGIN IMMEDIATE');
       inTransaction = true;
+      _refuseIfSuspended(idKey);
       final existing = blobRef(idKey, epoch, hash);
       if (existing != null) {
         file = blobFile(idKey, epoch, hash);
@@ -1466,6 +1619,7 @@ class AthenaeumStore {
     try {
       _database.execute('BEGIN IMMEDIATE');
       inTransaction = true;
+      _refuseIfSuspended(idKey);
       final current = lookup(idKey);
       if (current == null) throw const StoreEpochMismatch();
       var count =
@@ -1602,10 +1756,33 @@ class AthenaeumStore {
   /// [lastSeenBefore], a Unix time in seconds, deletes it only if it was last
   /// seen before then, read in the same transaction: the sweep's check, which
   /// a request between its slices may have made stale.
+  ///
+  /// Throws [StoreSuspended] for a suspended store, or leaves it alone when
+  /// [lastSeenBefore] is given. [deleteSuspendedStore] deletes one.
   void deleteStore(
     String idKey, {
     bool retryGlobal = true,
     int? lastSeenBefore,
+  }) => _deleteStore(
+    idKey,
+    retryGlobal: retryGlobal,
+    lastSeenBefore: lastSeenBefore,
+  );
+
+  /// Deletes a suspended store for the operator, leaving its ID suspended.
+  /// Returns false if the ID has no store. Throws [StoreNotSuspended], deleting
+  /// nothing, if it is not suspended.
+  ///
+  /// Only the rows go here. The queued directory jobs leave the files to the
+  /// server, whose process owns that cleanup and its accounting.
+  bool deleteSuspendedStore(String idKey) =>
+      _deleteStore(idKey, retryGlobal: false, forOperator: true);
+
+  bool _deleteStore(
+    String idKey, {
+    required bool retryGlobal,
+    int? lastSeenBefore,
+    bool forOperator = false,
   }) {
     late final String epoch;
     late final Set<String> epochs;
@@ -1613,6 +1790,14 @@ class AthenaeumStore {
     try {
       _database.execute('BEGIN IMMEDIATE');
       inTransaction = true;
+      final suspended = suspendedSince(idKey) != null;
+      if (forOperator && !suspended) throw const StoreNotSuspended();
+      if (!forOperator && suspended) {
+        if (lastSeenBefore == null) throw const StoreSuspended();
+        _database.execute('ROLLBACK');
+        inTransaction = false;
+        return false;
+      }
       final rows = _database.select(
         'SELECT epoch FROM stores WHERE id_key = ? '
         'AND (? IS NULL OR last_seen < ?)',
@@ -1621,7 +1806,7 @@ class AthenaeumStore {
       if (rows.isEmpty) {
         _database.execute('ROLLBACK');
         inTransaction = false;
-        return;
+        return false;
       }
       epoch = rows.single['epoch'] as String;
       epochs = <String>{
@@ -1659,6 +1844,7 @@ class AthenaeumStore {
         rethrow;
       }
     }
+    if (forOperator) return true;
     for (final queuedEpoch in epochs) {
       try {
         _retryPendingDirectory(idKey, queuedEpoch);
@@ -1679,6 +1865,7 @@ class AthenaeumStore {
         );
       }
     }
+    return true;
   }
 
   /// Runs up to [maxJobs] queued cleanup jobs, directory jobs first, and
@@ -1717,6 +1904,7 @@ class AthenaeumStore {
   }) sync* {
     final rows = _database.select(
       'SELECT id_key, epoch FROM deletion_jobs '
+      'WHERE NOT ${_heldSql('deletion_jobs.id_key')} '
       'ORDER BY queued_at, rowid LIMIT ?',
       [maxJobs],
     );
@@ -1747,8 +1935,9 @@ class AthenaeumStore {
     try {
       _database.execute('BEGIN IMMEDIATE');
       inTransaction = true;
-      if (!_directoryJobExists(idKey, epoch)) {
-        // Run since it was read: by a request between sweep slices.
+      if (_isHeld(idKey) || !_directoryJobExists(idKey, epoch)) {
+        // Suspended, or run by a request between sweep slices, since it was
+        // read.
         _database.execute('COMMIT');
         inTransaction = false;
         return true;
@@ -1824,6 +2013,7 @@ class AthenaeumStore {
   }) sync* {
     final rows = _database.select(
       'SELECT id_key, epoch, hash FROM blob_deletion_jobs '
+      'WHERE NOT ${_heldSql('blob_deletion_jobs.id_key')} '
       'ORDER BY queued_at, rowid LIMIT ?',
       [maxJobs],
     );
@@ -1853,8 +2043,9 @@ class AthenaeumStore {
         'WHERE id_key = ? AND epoch = ? AND hash = ?',
         [idKey, epoch, hash],
       ).isNotEmpty;
-      if (!jobExists) {
-        // Run since it was read: by a request between sweep slices.
+      if (!jobExists || _isHeld(idKey)) {
+        // Suspended, or run by a request between sweep slices, since it was
+        // read.
         _database.execute('COMMIT');
         inTransaction = false;
         return true;
@@ -2039,6 +2230,16 @@ class StoreAlreadyExists implements Exception {
   const StoreAlreadyExists(this.store);
 
   final StoreRow store;
+}
+
+/// The operator has suspended this sync ID (spec §7.6).
+class StoreSuspended implements Exception {
+  const StoreSuspended();
+}
+
+/// An operator command that only applies to a suspended sync ID.
+class StoreNotSuspended implements Exception {
+  const StoreNotSuspended();
 }
 
 class StoreEpochMismatch implements Exception {

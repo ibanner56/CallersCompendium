@@ -41,7 +41,8 @@ engine, the client and the Athenaeum server merged via #1328 and are reachable
 from Settings ▸ Device Sync; the beta and ship-gate checkpoints are still
 outstanding. It keeps the properties the
 original non-goal was protecting: no user accounts, no sign-in, no sync-store
-content we host surviving 30 days of disuse, and no **structured** venue address
+content we host surviving 30 days of disuse (unless the operator suspended the
+store, to report what it holds), and no **structured** venue address
 or contact field ever reaching our infrastructure. The qualifier is
 load-bearing: `venues.notes` is classified `shareable` and does travel, so a
 contact detail typed into a free-form note travels with the note. ADR-004

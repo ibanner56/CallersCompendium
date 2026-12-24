@@ -62,10 +62,10 @@ current one after the lookup. If either write fails it reads nothing. It never
 records the content. Then it writes the item's bytes to stdout:
 
 ```sh
-printf '%s\n' "$SYNC_ID" | docker exec -i athenaeum \
+printf '%s\n' "$SYNC_ID" | sudo docker exec -i athenaeum \
   /opt/athenaeum/bin/athenaeum --data-dir /var/lib/athenaeum --break-glass \
   --break-glass-device-id device-one > /secure/incident/manifest.bin
-printf '%s\n' "$SYNC_ID" | docker exec -i athenaeum \
+printf '%s\n' "$SYNC_ID" | sudo docker exec -i athenaeum \
   /opt/athenaeum/bin/athenaeum --data-dir /var/lib/athenaeum --break-glass \
   --break-glass-blob "$BLOB_HASH" > /secure/incident/blob.bin
 ```
@@ -134,6 +134,8 @@ charged against recreated-store quotas, and an epoch that gains a stale upload i
 preserved until its refs are gone. Store deletion also prioritizes all
 directories belonging to that store before background retries.
 Stores are reaped after 30 days without a request addressed to them by sync ID.
+A suspended store (*Suspending a sync ID*, below) is not reaped, and nothing in
+it is collected, until the suspension is lifted or the store is deleted.
 Unreferenced blobs remain temporary roots for 24 hours so an in-flight upload
 can be published safely; manifest publication collects expired blobs across all
 persisted epochs, and `DELETE /v1/store` bypasses that grace period. The
@@ -145,6 +147,30 @@ Ordinary diagnostic events become eligible for removal after 30 days and are
 removed by the next hourly sweep; failures that do not name an existing store
 are not persisted, and the diagnostic store is capped at 10,000 rows with a
 timestamp index.
+
+### Suspending a sync ID
+
+`--suspension <action>` acts on suspensions beside the running server, and exits.
+`start` refuses every request for a sync ID and keeps its store as it is; `lift`
+lets requests in again; `delete-store` deletes a suspended ID's store and leaves
+the ID refused; `status` changes nothing; `list` prints every suspension's
+number, its date and whether the ID has a store. `start` reads the sync ID from
+stdin. `status`, `lift` and `delete-store` do too, or take
+`--suspension-number <number>` instead, so the ID need not be kept:
+
+```sh
+printf '%s\n' "$SYNC_ID" | sudo docker exec -i athenaeum \
+  /opt/athenaeum/bin/athenaeum --data-dir /var/lib/athenaeum \
+  --suspension start
+```
+
+Each prints one line of JSON: for `list`, the suspensions; for the others, whether
+anything changed, the suspension's number and date, and the store's epoch, device
+IDs, sizes and dates. No action prints the sync ID, the derived key or content.
+The command exits `0` when it ran, `2` when it was not told which ID, and `1` for
+any failure, including `delete-store` for an ID that is not suspended. When and
+how to use it is in *Suspending a store* in the
+[operations guide](../docs/dev/athenaeum-operations.md#suspending-a-store).
 
 ## Load testing
 

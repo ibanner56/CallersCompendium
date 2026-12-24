@@ -39,11 +39,37 @@ Future<void> main(List<String> arguments) async {
     ..addFlag('break-glass', negatable: false)
     ..addOption('break-glass-device-id')
     ..addOption('break-glass-blob')
-    ..addOption('break-glass-epoch');
+    ..addOption('break-glass-epoch')
+    ..addOption(
+      'suspension',
+      allowed: [for (final action in SuspensionAction.values) action.option],
+      help:
+          'Act on the suspension of the sync ID read from stdin (list takes '
+          'none), beside the running server, and exit.',
+    )
+    ..addOption(
+      'suspension-number',
+      help:
+          'With --suspension status, lift or delete-store: act on the '
+          'suspension with this number, and read nothing from stdin.',
+    );
   // The three limit options fall back to environment variables of the same
   // meaning, so a deployment can set them in the env file the release deploy
   // keeps, rather than in container arguments it replaces.
   final options = parser.parse(arguments);
+  // Without its command, one of these would be ignored and a second server
+  // would open the live volume.
+  for (final (option, command, given) in [
+    ('suspension-number', 'suspension', options['suspension'] != null),
+    for (final option in ['device-id', 'blob', 'epoch'])
+      ('break-glass-$option', 'break-glass', options['break-glass'] as bool),
+  ]) {
+    if (options[option] != null && !given) {
+      stderr.writeln('--$option needs --$command');
+      exitCode = 2;
+      return;
+    }
+  }
   final pepper = options['pepper'] as String?;
   final config = AthenaeumConfig.fromEnvironment(
     dataDirectory: options['data-dir'] as String,
@@ -56,6 +82,36 @@ Future<void> main(List<String> arguments) async {
       options['max-large-bodies-per-ip'] as String,
     ),
   );
+  final suspension = options['suspension'] as String?;
+  if (suspension != null) {
+    if (options['break-glass'] as bool) {
+      stderr.writeln('--suspension and --break-glass are separate commands');
+      exitCode = 2;
+      return;
+    }
+    final action = SuspensionAction.values.singleWhere(
+      (action) => action.option == suspension,
+    );
+    final numberText = options['suspension-number'] as String?;
+    final number = numberText == null ? null : int.tryParse(numberText);
+    if (numberText != null && number == null) {
+      stderr.writeln('--suspension-number must be a number');
+      exitCode = 2;
+      return;
+    }
+    exitCode = runSuspension(
+      config,
+      action: action,
+      number: number,
+      syncIdLine: action == SuspensionAction.list || number != null
+          ? null
+          : stdin.readLineSync(),
+      output: stdout,
+      errors: stderr,
+    );
+    await stdout.flush();
+    return;
+  }
   if (options['break-glass'] as bool) {
     final read = _breakGlassRead(
       deviceId: options['break-glass-device-id'] as String?,

@@ -15,7 +15,7 @@
 
 ## Privacy Policy for Caller's Compendium
 
-**Effective date:** December 7, 2026 · **Last updated:** December 7, 2026
+**Effective date:** December 24, 2026 · **Last updated:** December 24, 2026
 
 Caller's Compendium ("the app") is a free, open-source, local-first application
 for dance callers, developed by Isaac Banner ("we," "us"). This policy explains
@@ -217,6 +217,15 @@ next hourly sweep; it retains a timestamp-only aggregate row after that, and
 for each item requested only its time and kind. Ordinary diagnostic events
 become eligible for removal after 30 days and are removed by the next hourly
 sweep. They contain no content or sync phrases.
+
+If we have reason to believe that content in a store is illegal or abusive, we
+may suspend that store. While it is suspended, no device can read, change or
+delete it, and we keep its content past the 30 days above, until we lift the
+suspension or delete the store. We may report the content to the authorities, or
+to an organization that receives such reports, and give them a copy where the
+law requires or allows it. After we delete a suspended store, we keep only its
+derived sync storage path and the date of the suspension, so that its sync
+phrase cannot be used again, until we lift the suspension.
 
 ### 8. Open source
 

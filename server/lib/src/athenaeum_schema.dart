@@ -69,6 +69,15 @@ const List<AthenaeumTableSchema> athenaeumTableSchemas = [
     'hash': 'TEXT NOT NULL',
     'queued_at': 'INTEGER NOT NULL',
   }, tableConstraint: 'PRIMARY KEY (id_key, epoch, hash)'),
+  // Sync IDs the operator has suspended (spec §7.6). A row outlives the
+  // deletion of the ID's store, so the ID stays refused until it is lifted. The
+  // operator can name a row by its number without holding the ID;
+  // AUTOINCREMENT, so a lifted suspension's number never names another.
+  AthenaeumTableSchema('suspended_stores', {
+    'number': 'INTEGER PRIMARY KEY AUTOINCREMENT',
+    'id_key': 'TEXT NOT NULL UNIQUE',
+    'suspended_at': 'INTEGER NOT NULL',
+  }),
 ];
 
 const List<AthenaeumTableSchema> breakGlassTableSchemas = [
