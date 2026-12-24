@@ -4899,7 +4899,10 @@ asked to shorten. Once it fits, it merges as any record does. A peer's deletion
 would then win on existence and discard the shortened text, so while the record
 is live and held back, and a peer's in-window tombstone carries an `existenceAt`
 no earlier than its own, this device MUST restamp its `existenceAt` to the
-greatest such value plus one tick, leaving `updatedAt`. A conflict choice (§6.6)
+greatest such value plus one tick, leaving `updatedAt`. A deletion first seen
+after the record fits merges as any other does. The restamp does not extend to
+records this one cites: a peer that also deleted one of those refuses it as an
+unresolved reference (§6.7). A conflict choice (§6.6)
 queued for the record is dropped; the merge raises it again if it still applies.
 Same-name reconciliation (§6.6) is not part of the merge table and still
 applies. Unlike a pass that refuses a peer's record, one that only holds its own
@@ -7019,8 +7022,8 @@ unavailable fallback omits the root and withholds its dependents. No-fallback
 withholding reaches the second hop. A record over the blob size is held back
 the same way, while everything not citing it publishes (mutation: upload it —
 its `413` fails every pass). A peer's edit does not replace it (mutation: leave
-it in the merge), and a peer's deletion does not take it once it is shortened
-(mutation: do not restamp `existenceAt`). Permanently deleting it leaves a tombstone, though this device
+it in the merge), and a peer's deletion seen while it is held back does not take
+it once it is shortened (mutation: do not restamp `existenceAt`). Permanently deleting it leaves a tombstone, though this device
 never agreed on a version (mutation: mark only what the manifest names). A
 program citing a quarantined venue still
 publishes.
