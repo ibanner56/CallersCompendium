@@ -39,13 +39,17 @@ def splice(x, spans):
 
 def ring_out(seg, keep, factor):
     """Stretch everything after the first `keep` samples, at the same pitch."""
+    lead, reach = SR // 10, SR // 100      # rubberband starts softly: feed it a lead-in and drop that part
     cmd = ['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-',
            '-af', f'rubberband=tempo={1 / factor:.6f}:transients=smooth:window=long', '-f', 'f32le', '-']
-    tail = np.frombuffer(subprocess.run(cmd, input=seg[keep - HALF:].tobytes(), capture_output=True, check=True).stdout,
+    tail = np.frombuffer(subprocess.run(cmd, input=seg[keep - lead:].tobytes(), capture_output=True, check=True).stdout,
                          np.float32).reshape(-1, 2)
+    want, at = seg[keep - HALF:keep + HALF], int(lead * factor) - HALF
+    at = max(range(at - reach, at + reach), key=lambda k: float((want * tail[k:k + 2 * HALF]).sum()))     # in phase
     ramp = np.linspace(0, 1, 2 * HALF, dtype=np.float32)[:, None]
-    cross = seg[keep - HALF:keep + HALF] * (1 - ramp) + tail[:2 * HALF] * ramp
-    return np.concatenate([seg[:keep - HALF], cross, tail[2 * HALF:]])
+    cross = want * (1 - ramp) + tail[at:at + 2 * HALF] * ramp
+    out = np.concatenate([seg[:keep - HALF], cross, tail[at + 2 * HALF:]])
+    return out[:keep + int((len(seg) - keep) * factor)]
 
 
 def main():
@@ -68,12 +72,12 @@ def main():
             sys.exit(f'{spec}: runs past the end of the recording ({have:.2f}s)')
         if any(a < half for a, _ in spans[1:]):
             sys.exit(f'{spec}: a repeat must start at least {half}s into the recording')
-        if ring != 1 and (held < 0.5 or not 1 < ring <= 4):
+        if m[3] and (held < 0.5 or not 1 < ring <= 4):
             sys.exit(f'{spec}: ~RING must be over 1 and at most 4, on a last span of at least 0.75s')
         if at + dur > length + 1e-6:
             sys.exit(f'{spec}: runs past the end of the track ({length}s)')
         seg = splice(x, spans)
-        if ring != 1:
+        if m[3]:
             seg = ring_out(seg, len(seg) - int(held * SR), ring)
         gain = TARGET - lufs(seg)
         seg *= 10 ** (gain / 20)

@@ -56,9 +56,10 @@ node cards/render.js work/cards
 Tunes change at 3:06 (Write a dance), 4:06 (English and square dances), 6:30
 (Perform mode) and 9:26 (Suggestions), repeating a verse where one is needed to
 fill the stretch. At 3:04 the waltz jumps to its own closing chord, held longer
-(`~3`), and Amy Waltz starts while it is still fading. The last tune plays to its real ending, about 2 s before the
-video's. If the tour's length changes, move the later starts to match and keep
-the track (690) at least 3 s longer than `tour_raw.mp4`.
+(`~3`), and Amy Waltz starts while it is still fading. The last tune plays to
+its real ending, about 2 s before the video's. If the tour's length changes,
+move the later starts to match and keep the track (690) at least 3 s longer
+than `tour_raw.mp4`.
 
 The sync scenes use the real sync server: `l_sync_a` creates a store, `l_sync_b`
 joins it, and `l_sync_end` deletes it. Run `l_sync_end` after every `l_sync_a`
@@ -102,8 +103,9 @@ dance file…".
   waltz to open and close (music/fetch.sh has the details). The maintainer chose
   these four, turned down Home Sweet Home and Homestyle Mandolin as the wrong
   vibe, wants tunes to change at chapter breaks, not in the middle of a topic,
-  and asked for the first waltz to ring on under the start of Amy Waltz. Check a licence at the performer's own page: a mirror listed Lucas
-  Gonze's non-commercial "Hollow Poplar" as CC BY.
+  and asked for the first waltz to ring on under the start of Amy Waltz. Check
+  a licence at the performer's own page: a mirror listed Lucas Gonze's
+  non-commercial "Hollow Poplar" as CC BY.
 - **Voice:** a faint small room (wet -22 dB, rt60 0.35, no warmth EQ) and a
   strong split-band de-esser, both chosen by the maintainer by ear. The 1.0
   pickups were recorded in a different room and are matched to the first
