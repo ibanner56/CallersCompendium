@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/recently_deleted_screen.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/widgets/text_action_tile.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,6 +33,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
+        theme: AppTheme.light,
         locale: locale,
         localizationsDelegates: testLocalizationsDelegates,
         supportedLocales: testSupportedLocales,
@@ -44,12 +48,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  void expectRoomForText(WidgetTester tester, Key button) {
+  void expectRoomForText(WidgetTester tester, Key button, double scale) {
     expect(tester.takeException(), isNull);
     final width = tester.view.physicalSize.width;
     expect(
       tester.getSize(find.text(title)).width,
-      greaterThanOrEqualTo(TextActionTile.minTextWidthPerTextScale),
+      // A literal, not the widget's own constant: a weaker constant must fail.
+      // Never more than a whole row has beside its padding and leading icon.
+      greaterThanOrEqualTo(math.min(96 * scale, width - 80)),
     );
     final rect = tester.getRect(find.byKey(button));
     expect(rect.left, greaterThanOrEqualTo(0));
@@ -78,18 +84,21 @@ void main() {
             scale: scale,
             locale: locale,
           );
-          expectRoomForText(tester, const ValueKey('restore-d'));
+          expectRoomForText(tester, const ValueKey('restore-d'), scale);
           final delete = find.byKey(const ValueKey('permanent-delete-d'));
           expect(tester.getRect(delete).right, lessThanOrEqualTo(width));
         }
       });
 
-      testWidgets('the Settings buttons in $locale at ${scale}x', (
-        tester,
-      ) async {
+      testWidgets('the other labels in $locale at ${scale}x', (tester) async {
         final l10n = lookupAppLocalizations(locale);
         for (final width in [320.0, 360.0]) {
-          for (final label in [l10n.commonCancel, l10n.backupFileClearAction]) {
+          for (final (label, filled) in [
+            (l10n.commonCancel, false),
+            (l10n.backupFileClearAction, false),
+            (l10n.commonRemove, false),
+            (l10n.settingsSyncConnectTitle, true),
+          ]) {
             await pump(
               tester,
               Scaffold(
@@ -97,6 +106,7 @@ void main() {
                   leading: const Icon(Icons.download_outlined),
                   title: const Text(title),
                   label: label,
+                  filled: filled,
                   buttonKey: const ValueKey('button'),
                   onPressed: () {},
                 ),
@@ -105,7 +115,7 @@ void main() {
               scale: scale,
               locale: locale,
             );
-            expectRoomForText(tester, const ValueKey('button'));
+            expectRoomForText(tester, const ValueKey('button'), scale);
           }
         }
       });
@@ -133,5 +143,33 @@ void main() {
       scale: 1,
     );
     expect(tester.widget<ListTile>(find.byType(ListTile)).trailing, isNotNull);
+  });
+
+  testWidgets('the button keeps keyboard focus when the layout changes', (
+    tester,
+  ) async {
+    Widget home() => Scaffold(
+      body: TextActionTile(
+        title: const Text(title),
+        label: 'Wiederherstellen',
+        buttonKey: const ValueKey('button'),
+        onPressed: () {},
+      ),
+    );
+    bool stacked() =>
+        tester.widget<ListTile>(find.byType(ListTile)).trailing == null;
+    await pump(tester, home(), width: 700, scale: 1);
+    expect(stacked(), isFalse);
+    final focus = Focus.of(tester.element(find.text('Wiederherstellen')));
+    focus.requestFocus();
+    await tester.pump();
+    expect(focus.hasPrimaryFocus, isTrue);
+
+    await pump(tester, home(), width: 320, scale: 2);
+    expect(stacked(), isTrue);
+    expect(
+      Focus.of(tester.element(find.text('Wiederherstellen'))).hasPrimaryFocus,
+      isTrue,
+    );
   });
 }

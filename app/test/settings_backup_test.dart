@@ -1649,6 +1649,27 @@ void main() {
       expect(find.text('{"pasted": true}'), findsOneWidget);
     });
 
+    testWidgets('a chosen file scrolls on a small phone, not overflows', (
+      tester,
+    ) async {
+      await openRestore(tester, picker: () async => 'not a backup');
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(320, 480);
+      addTearDown(tester.view.reset);
+      await tester.binding.setSurfaceSize(null);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('restore-choose-file')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('restore-file-clear')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      final paste = find.byKey(const ValueKey('restore-paste-field'));
+      await tester.ensureVisible(paste);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(paste).bottom, lessThanOrEqualTo(480));
+    });
+
     testWidgets('a chosen file survives a tap outside', (tester) async {
       await openRestore(tester, picker: () async => '{}');
       await tester.tap(find.byKey(const ValueKey('restore-choose-file')));

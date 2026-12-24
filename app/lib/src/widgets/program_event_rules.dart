@@ -22,6 +22,7 @@ import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import 'event_rule_text.dart';
 import 'program_slot_list_editor.dart' show SlotRuleMarker;
+import 'text_action_tile.dart';
 
 /// Checks a program's applied event rules whenever the program or the rules
 /// change (#2340), for the builder's Rules strip and slot markers.
@@ -1008,7 +1009,7 @@ class _RulesPickerState extends State<_RulesPicker> {
                             ),
                           ),
                         if (_notHere case final notHere when notHere.isNotEmpty)
-                          ListTile(
+                          TextActionTile(
                             key: const ValueKey('program-rules-not-here'),
                             leading: const Icon(Icons.cloud_off_outlined),
                             title: Text(
@@ -1019,13 +1020,11 @@ class _RulesPickerState extends State<_RulesPicker> {
                                   ? l10n.programTemplateRulesPickerNotHereHelp
                                   : l10n.programsRulesPickerNotHereHelp,
                             ),
-                            trailing: TextButton(
-                              key: const ValueKey(
-                                'program-rules-remove-not-here',
-                              ),
-                              onPressed: _removeNotHere,
-                              child: Text(l10n.commonRemove),
+                            buttonKey: const ValueKey(
+                              'program-rules-remove-not-here',
                             ),
+                            label: l10n.commonRemove,
+                            onPressed: _removeNotHere,
                           ),
                       ],
                     ),

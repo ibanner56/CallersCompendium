@@ -7,16 +7,14 @@ import '../theme/app_spacing.dart';
 /// A [ListTile] that ends in a labelled button, and optionally an icon button.
 ///
 /// `ListTile.trailing` keeps its natural width, so a long label at large text
-/// (German "Wiederherstellen") leaves the title nothing, and past the row's
-/// width the tile cannot lay out at all. This measures the label and keeps the
-/// button in the trailing slot while the text still gets
+/// (German "Wiederherstellen") leaves the title nothing. This measures the
+/// label and keeps the button in the trailing slot while the text still gets
 /// [minTextWidthPerTextScale]; otherwise the buttons go on their own line below
 /// the text, at the row's trailing edge.
 ///
-/// For a row that should look like a plain [ListTile] on a phone at normal text
-/// size. `SettingsActionRow` stacks by the row's width alone, so on a phone it
-/// always does.
-class TextActionTile extends StatelessWidget {
+/// `SettingsActionRow` does not measure: it stacks below a fixed row width for
+/// the text size, which a phone held upright never reaches.
+class TextActionTile extends StatefulWidget {
   const TextActionTile({
     required this.title,
     required this.label,
@@ -25,6 +23,7 @@ class TextActionTile extends StatelessWidget {
     this.leading,
     this.subtitle,
     this.iconAction,
+    this.filled = false,
     super.key,
   });
 
@@ -38,7 +37,8 @@ class TextActionTile extends StatelessWidget {
   static const double _leadingWidth = 40;
 
   static const double _minButtonWidth = 64;
-  static const double _buttonPadding = 24;
+  static const double _textButtonPadding = 24;
+  static const double _filledButtonPadding = 48;
 
   final Widget title;
   final Widget? subtitle;
@@ -54,39 +54,76 @@ class TextActionTile extends StatelessWidget {
   /// An [IconButton] after the labelled one.
   final Widget? iconAction;
 
+  /// Whether the button is a [FilledButton], for a row whose action is the one
+  /// to take, rather than a [TextButton].
+  final bool filled;
+
+  @override
+  State<TextActionTile> createState() => _TextActionTileState();
+}
+
+class _TextActionTileState extends State<TextActionTile> {
+  // Global, so the buttons keep their state, and the keyboard focus, when a
+  // rotation or a new text size moves them between the two layouts.
+  final _buttonSlot = GlobalKey();
+  final _iconSlot = GlobalKey();
+
   bool _fitsInline(BuildContext context, double width) {
+    final themed = widget.filled
+        ? FilledButtonTheme.of(context).style
+        : TextButtonTheme.of(context).style;
     var style =
-        TextButtonTheme.of(context).style?.textStyle?.resolve(const {}) ??
+        themed?.textStyle?.resolve(const {}) ??
         Theme.of(context).textTheme.labelLarge;
     if (MediaQuery.boldTextOf(context)) {
       style = style?.copyWith(fontWeight: FontWeight.bold);
     }
     final scaler = MediaQuery.textScalerOf(context);
     final painter = TextPainter(
-      text: TextSpan(text: label, style: style),
+      text: TextSpan(text: widget.label, style: style),
       textScaler: scaler,
       textDirection: Directionality.of(context),
       maxLines: 1,
     )..layout();
-    final button = math.max(_minButtonWidth, painter.width + _buttonPadding);
+    final button = math.max(
+      TextActionTile._minButtonWidth,
+      painter.width +
+          (widget.filled
+              ? TextActionTile._filledButtonPadding
+              : TextActionTile._textButtonPadding),
+    );
     painter.dispose();
     final text =
         width -
-        _tilePadding -
-        (leading == null ? 0 : _leadingWidth) -
+        TextActionTile._tilePadding -
+        (widget.leading == null ? 0 : TextActionTile._leadingWidth) -
         button -
-        (iconAction == null ? 0 : kMinInteractiveDimension);
-    return text >= minTextWidthPerTextScale * math.max(1, scaler.scale(1));
+        (widget.iconAction == null ? 0 : kMinInteractiveDimension);
+    return text >=
+        TextActionTile.minTextWidthPerTextScale * math.max(1, scaler.scale(1));
   }
 
   @override
   Widget build(BuildContext context) {
-    final button = TextButton(
-      key: buttonKey,
-      onPressed: onPressed,
-      child: Text(label),
+    final TextActionTile(:leading, :title, :subtitle) = widget;
+    final label = Text(widget.label);
+    final button = KeyedSubtree(
+      key: _buttonSlot,
+      child: widget.filled
+          ? FilledButton(
+              key: widget.buttonKey,
+              onPressed: widget.onPressed,
+              child: label,
+            )
+          : TextButton(
+              key: widget.buttonKey,
+              onPressed: widget.onPressed,
+              child: label,
+            ),
     );
-    final iconAction = this.iconAction;
+    final iconAction = widget.iconAction == null
+        ? null
+        : KeyedSubtree(key: _iconSlot, child: widget.iconAction!);
     return LayoutBuilder(
       builder: (context, constraints) {
         if (_fitsInline(context, constraints.maxWidth)) {
