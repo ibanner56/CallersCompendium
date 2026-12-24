@@ -11,11 +11,15 @@ import 'package:compendium_app/src/theme/color_schemes.dart';
 import 'package:compendium_app/src/theme/palette_schemes.dart';
 import 'package:compendium_app/src/theme/set_list_accents.dart';
 
-/// WCAG 2.x relative-luminance contrast ratio (mirrors the derivation helper
-/// and `high_contrast_theme_test.dart`).
+/// [c] at 8 bits a channel, as a screen paints it and a custom theme stores it.
+Color _painted(Color c) => Color(c.toARGB32());
+
+/// WCAG 2.x relative-luminance contrast ratio between two colours as painted.
+/// A derived colour is held in floating point, and rounding it can take a ratio
+/// that just clears its bar below it.
 double _contrast(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
+  final la = _painted(a).computeLuminance();
+  final lb = _painted(b).computeLuminance();
   final hi = math.max(la, lb);
   final lo = math.min(la, lb);
   return (hi + 0.05) / (lo + 0.05);
@@ -492,6 +496,13 @@ void main() {
       ).extension<AppThemeExtension>()!.statusBroken.toARGB32(),
       0xFFDE524A,
     );
+    // A copy made in 1.0 holds the error the palette had then.
+    expect(
+      GalleryPalettes.statusBrokenFor(
+        theme.withColor('error', const Color(0xFFD00C08)).toScheme(),
+      ),
+      const Color(0xFFDE524A),
+    );
     // Editing a role a derived Broken depends on hands the copy its own,
     // derived Broken; editing any other role keeps the coral. [nudged] is
     // the role's colour one step away in red.
@@ -526,7 +537,7 @@ void main() {
 
   test('Everforest Light keeps its coral Broken status colour', () {
     // Darkening this palette's onSurface for focused rows would otherwise
-    // let the Broken token be the raw error red (#D00C08). The maintainer
+    // let the Broken token be the raw error red (#CF0C08). The maintainer
     // chose to keep the coral it had before (2026-12-18). The contrast
     // checks above hold it to the same bars as every other token.
     final ext = AppTheme.fromScheme(
