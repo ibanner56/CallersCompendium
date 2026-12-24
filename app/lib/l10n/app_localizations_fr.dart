@@ -1512,7 +1512,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsSyncNoticeTooLarge =>
-      'Certains éléments de cet appareil sont trop volumineux pour être synchronisés ; vos autres appareils n’ont donc pas votre dernière version de ces éléments, et les modifications faites là-bas n’arrivent pas ici. Ce qui les utilise peut aussi rester en attente. Raccourcissez leurs notes ou d’autres textes longs pour les synchroniser à nouveau. Si vous avez supprimé une danse ou un programme, supprimez l’élément définitivement.';
+      'Certains éléments de cet appareil sont trop volumineux pour être synchronisés ; vos autres appareils n’ont donc pas votre dernière version de ces éléments, et les modifications faites là-bas n’arrivent pas ici. Ce qui les utilise peut aussi rester en attente. Raccourcissez leurs notes ou d’autres textes longs pour les synchroniser à nouveau. Si vous avez supprimé une danse ou un programme, supprimez l’élément définitivement.';
 
   @override
   String get settingsSyncNoticeSkippedRecord =>
