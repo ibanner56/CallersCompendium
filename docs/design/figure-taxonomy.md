@@ -83,7 +83,8 @@ searchKeywords: []         # other names a search finds it by
   a swing's partner, an allemande's corner). Its templates are contra-style.
   A selector that names a role (`headRole1s`, `rightHandRole2`) shows the
   dialect's role term (`squareRoleSelectorWords`, which also holds contra's
-  `prevRole1s` … `nextRole2s`, v40, and `rightHandHighRole2`, v42, and
+  `prevRole1s` … `nextRole2s`, v40, and `rightHandHigh` and
+  `rightHandHighRole2`, v42, and
   English's `endRole1s` … `middleRole2s`). `squareCallPrograms`
   records which calls CALLERLAB also lists, for a glossary label (ADR-007
   §5.2) that nothing shows yet.
@@ -3895,15 +3896,14 @@ of when it was written; the release tags say whether it still is.
     stated" form beside two new ones. Rejected at triage: a `raisedBy` param,
     a slot that means nothing beside the other enders.
   - **Canonical text is unchanged**, as for every hall ender. The display
-    summary reads ` and middle robin right hand high, left hand low` in the
-    dialect's role term, and the figure-text reader reads that back; the
-    picker's label is `middle robin right hand high`. The plain ender keeps
-    ContraDB's wording, which names no one, because a dance imported before
-    v42 may hold it for a role2 *(agent's calls)*.
+    summary reads ` and robin right hand high, left hand low`, or ` and lark
+    right hand high, left hand low` for the plain ender, in the dialect's role
+    terms *(the maintainer's ruling, 2026-12-24)*, and the figure-text reader
+    reads both back; the picker's labels are `robin right hand high` and `lark
+    right hand high`.
   - **Imports.** The Caller's Box line picks the value by the role it names;
-    one that names no role, or both, is no longer folded, since the plain
-    ender would say a role1 raises the hand *(agent's call; no record known
-    has such a line)*. ContraDB's `right-high` names no dancer and
+    one that names no role, or both, is `rightHandHigh`, the default *(the
+    maintainer's ruling, 2026-12-24)*. ContraDB's `right-high` names no dancer and
     imports as `rightHandHigh`. The repository has no ContraDB export; the
     ContraDB search leaves `rightHandHighRole2` out, as it does every value
     ContraDB has none for.

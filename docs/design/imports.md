@@ -3973,10 +3973,10 @@ has to be judged in its own context.
   `Form cozy line[: …]` / `Form cloverleaf[: …]` (→ `ender: cozy` /
   `cloverleaf`, the words after the colon kept as the note), hall +
   `<dancer> right hand high and left hand low || <dancer> turn alone`
-  (→ `ender: rightHandHigh` when the dancer raising the hand is a role1 and
+  (→ `ender: rightHandHigh` when the dancer raising the hand is a role1, or the
+  line names no role, such as `Twos right hand high …`, and
   `rightHandHighRole2` when a role2, taxonomy v42, #3191, the hand-high clause
-  kept as the note; a left hand high stays its own figure, and so does a line
-  that names no role, such as `Twos right hand high …`), hall + a counted facing line
+  kept as the note; a left hand high stays its own figure), hall + a counted facing line
   (→ `ender: face`, taxonomy v41, #2911; see "A hall walk's closing
   facing" below), hall + `Bend the line; face …` (→ `ender: bendTheLine`,
   the facing kept as the note, #2911), shoulder round + swing

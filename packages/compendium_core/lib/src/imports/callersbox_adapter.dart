@@ -2193,8 +2193,7 @@ class CallersBoxAdapter implements SourceAdapter {
   /// The words after the colon say how the shape is made, which the ender does
   /// not, so they are the note; the hand-high line's own words are its note,
   /// since they say which of the two dancers of the role raises the hand. A
-  /// left hand high is not this ender, and stays its own figure, as does a
-  /// hand-high line that names no role ([_rightHandHighEnder]).
+  /// left hand high is not this ender, and stays its own figure.
   static (String, String?)? _hallEnderLine(Figure line) {
     if (line.isCustom) {
       final text = '${line.params['text'] ?? ''}'.trim();
@@ -2215,8 +2214,7 @@ class CallersBoxAdapter implements SourceAdapter {
     final turn = line.subFigures.where((f) => f.move == 'turn_alone');
     if (hand.length != 1 || turn.length != 1) return null;
     final text = '${hand.single.params['text']}'.trim();
-    final ender = _rightHandHighEnder(text);
-    return ender == null ? null : (ender, text);
+    return (_rightHandHighEnder(text), text);
   }
 
   /// `Form cozy line` / `Form cloverleaf`, group 1 the shape, group 2 what
@@ -2234,15 +2232,13 @@ class CallersBoxAdapter implements SourceAdapter {
 
   /// The right-hand-high ender [text], a [_rightHandHighRe] line, states: the
   /// role2's for "Woman one" (scrubbed to `role2 one`) or "W1" (kept as
-  /// written), the plain one for a role1. Null when it names no role or both
-  /// ("Twos right hand high …"): the plain ender says a role1 raises the hand,
-  /// which such a line does not. No Caller's Box record known has one.
-  static String? _rightHandHighEnder(String text) =>
-      switch ((_role1DancerRe.hasMatch(text), _role2DancerRe.hasMatch(text))) {
-        (true, false) => hallEnderRightHandHigh,
-        (false, true) => hallEnderRightHandHighRole2,
-        _ => null,
-      };
+  /// written), else the plain one, for a role1 and as the default for a line that
+  /// names no role or both ("Twos right hand high …"; the maintainer's ruling,
+  /// 2026-12-24).
+  static String _rightHandHighEnder(String text) =>
+      _role2DancerRe.hasMatch(text) && !_role1DancerRe.hasMatch(text)
+      ? hallEnderRightHandHighRole2
+      : hallEnderRightHandHigh;
 
   static final RegExp _role1DancerRe = RegExp(
     r'\b(?:role1s?|M[LR]?[0-9]?)\b',

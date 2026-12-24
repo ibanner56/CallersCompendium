@@ -3260,13 +3260,17 @@ String? _hallEnder(_Scan s) {
   if (s.eatPhrase('right hand high') && s.eatPhrase('left hand low')) {
     return hallEnderRightHandHigh;
   }
-  // The app's own display of the role2's ender (contra v42, #3191), which
-  // ContraDB does not have. A role term the same in singular and plural
-  // ("sheep") is canonicalized to the plural.
-  for (final role in const ['role2', 'role2s']) {
-    if (s.eatPhrase('middle $role right hand high') &&
-        s.eatPhrase('left hand low')) {
-      return hallEnderRightHandHighRole2;
+  // The app's own display names who raises the hand (contra v42, #3191), which
+  // ContraDB does not. A role term the same in singular and plural ("sheep")
+  // is canonicalized to the plural.
+  for (final (role, ender) in const [
+    ('role1', hallEnderRightHandHigh),
+    ('role1s', hallEnderRightHandHigh),
+    ('role2', hallEnderRightHandHighRole2),
+    ('role2s', hallEnderRightHandHighRole2),
+  ]) {
+    if (s.eatPhrase('$role right hand high') && s.eatPhrase('left hand low')) {
+      return ender;
     }
   }
   const enders = <String, String>{

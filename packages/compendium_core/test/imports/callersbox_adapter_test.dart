@@ -1873,18 +1873,25 @@ void main() {
           });
         }
 
-        // Hypothetical wording: the plain ender would say the role1 in the
-        // middle raises the hand, which this does not.
-        test('a hand-high line naming no role is not folded', () async {
-          final figures = await figuresFor([
-            '(5) In a line of four, go down the hall (M2-W1-M1-W2)',
-            '(4) Twos right hand high and left hand low || Ones turn alone',
-          ]);
-          expect(figures, hasLength(2));
-          expect(figures.first.move, 'down_the_hall');
-          expect(figures.first.params['ender'], 'none');
-          expect(figures.last.move, 'meanwhile');
-        });
+        // Hypothetical wordings: the plain ender is the default for a line
+        // that does not pick one role (the maintainer, 2026-12-24).
+        for (final (dancer, other) in [
+          ('Twos', 'Ones'),
+          ('Man one and woman one', 'Twos'),
+        ]) {
+          test('$dancer right hand high is rightHandHigh by default', () async {
+            final figures = await figuresFor([
+              '(5) In a line of four, go down the hall (M2-W1-M1-W2)',
+              '(4) $dancer right hand high and left hand low || '
+                  '$other turn alone',
+            ]);
+            expect(figures, hasLength(1));
+            expect(figures.single.move, 'down_the_hall');
+            expect(figures.single.params['ender'], 'rightHandHigh');
+            expect(figures.single.params['beats'], 9);
+            expect(figures.single.note, contains('right hand high'));
+          });
+        }
 
         test('left hand high is not the rightHandHigh ender', () async {
           final figures = await figuresFor([
