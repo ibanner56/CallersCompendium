@@ -308,8 +308,8 @@ void main() {
     expect(fieldText(tester), isEmpty);
   });
 
-  // The first needs no photo: any file chosen after such a shared file was
-  // refused as not a share file.
+  // The first needs no photo: any file chosen after going back from a shared
+  // file was refused as not a share file.
   for (final fromPhoto in [false, true]) {
     testWidgets('a shared file left in the text box does not take over '
         '${fromPhoto ? "a photo's text" : 'a chosen text file'}', (
