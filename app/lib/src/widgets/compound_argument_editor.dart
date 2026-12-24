@@ -61,8 +61,9 @@ String? compoundShorthandValueText(
               const ParamSpec(ParamKind.dancerSet, defaultValue: null),
               dialect,
             ),
-          final String text => humanizeToken(
+          final String text => FigureRenderer.choiceWords(
             _renderer.renderFreeText(text, dialect),
+            dialect,
           ),
           true => l10n.commonYes,
           false => l10n.commonNo,

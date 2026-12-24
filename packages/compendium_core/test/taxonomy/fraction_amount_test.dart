@@ -14,8 +14,8 @@ void main() {
   Figure poussette(Map<String, Object?> params) =>
       testFigure(move: 'poussette', params: params);
 
-  test('contraTaxonomyVersion is 41', () {
-    expect(contraTaxonomyVersion, 41);
+  test('contraTaxonomyVersion is 42', () {
+    expect(contraTaxonomyVersion, 42);
   });
 
   group('the amount param', () {

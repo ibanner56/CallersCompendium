@@ -435,7 +435,6 @@ void main() {
     'moving': const DownTheHall(moving: HallMoving.center),
     'facing': const DownTheHall(facing: HallFacing.backward),
     'ender': const DownTheHall(ender: HallEnder.none),
-    'raisedBy': const DownTheHall(raisedBy: Role.lark),
   });
 
   checkValueSemantics(const UpTheHall(), const UpTheHall(), {
@@ -443,7 +442,6 @@ void main() {
     'moving': const UpTheHall(moving: HallMoving.center),
     'facing': const UpTheHall(facing: HallFacing.backward),
     'ender': const UpTheHall(ender: HallEnder.none),
-    'raisedBy': const UpTheHall(raisedBy: Role.lark),
   });
 
   test('the two hall figures travel opposite ways and are never equal', () {

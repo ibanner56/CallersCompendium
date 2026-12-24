@@ -34,6 +34,8 @@ import '../taxonomy/param_types.dart'
         ParamVocab,
         balanceFormationParam,
         hallEnderFace,
+        hallEnderRightHandHigh,
+        hallEnderRightHandHighRole2,
         hallFaceWhomParam,
         isAlongHallFacing,
         petronellaTwoPersonParam,
@@ -1629,8 +1631,8 @@ class CallersBoxAdapter implements SourceAdapter {
   ///    folds in as `ender: 'bendTheLine'` (upgrading the neutral `'none'`).
   ///  - a `Form cozy line`, `Form cloverleaf`, or right-hand-high-and-turn-
   ///    alone LINE immediately following a structured down/up the hall folds
-  ///    in as `ender: 'cozy'`, `'cloverleaf'` or `'rightHandHigh'`
-  ///    ([_hallEnderLine]);
+  ///    in as `ender: 'cozy'`, `'cloverleaf'`, `'rightHandHigh'` or
+  ///    `'rightHandHighRole2'` ([_hallEnderLine]);
   ///  - a balance-WAVE LINE immediately following a `pass_the_ocean` /
   ///    `form_short_waves` / `form_a_long_wave` / `form_long_waves` folds into
   ///    that move as `balance: true` with the summed beats (#577 — the reverse
@@ -2184,12 +2186,15 @@ class CallersBoxAdapter implements SourceAdapter {
   /// * `Form cozy line[: <how>]` is `cozy`;
   /// * `Form cloverleaf[: <how>]` is `cloverleaf`;
   /// * `<dancer> right hand high and left hand low || <dancer> turn alone`
-  ///   is `rightHandHigh`, which is that pair of actions.
+  ///   is `rightHandHigh`, which is that pair of actions, or
+  ///   `rightHandHighRole2` when the dancer raising the hand is a role2
+  ///   (taxonomy v42, #3191).
   ///
   /// The words after the colon say how the shape is made, which the ender does
   /// not, so they are the note; the hand-high line's own words are its note,
-  /// since they say which dancer raises the hand. A left hand high is not
-  /// this ender, and stays its own figure.
+  /// since they say which of the two dancers of the role raises the hand. A
+  /// left hand high is not this ender, and stays its own figure, as does a
+  /// hand-high line that names no role ([_rightHandHighEnder]).
   static (String, String?)? _hallEnderLine(Figure line) {
     if (line.isCustom) {
       final text = '${line.params['text'] ?? ''}'.trim();
@@ -2209,7 +2214,9 @@ class CallersBoxAdapter implements SourceAdapter {
     );
     final turn = line.subFigures.where((f) => f.move == 'turn_alone');
     if (hand.length != 1 || turn.length != 1) return null;
-    return ('rightHandHigh', '${hand.single.params['text']}'.trim());
+    final text = '${hand.single.params['text']}'.trim();
+    final ender = _rightHandHighEnder(text);
+    return ender == null ? null : (ender, text);
   }
 
   /// `Form cozy line` / `Form cloverleaf`, group 1 the shape, group 2 what
@@ -2222,6 +2229,27 @@ class CallersBoxAdapter implements SourceAdapter {
   /// One dancer's `right hand high and left hand low`.
   static final RegExp _rightHandHighRe = RegExp(
     r'^[a-z0-9 ]{1,40}\sright\s+hand\s+high\s+and\s+left\s+hand\s+low$',
+    caseSensitive: false,
+  );
+
+  /// The right-hand-high ender [text], a [_rightHandHighRe] line, states: the
+  /// role2's for "Woman one" (scrubbed to `role2 one`) or "W1" (kept as
+  /// written), the plain one for a role1. Null when it names no role or both
+  /// ("Twos right hand high …"): the plain ender says a role1 raises the hand,
+  /// which such a line does not. No Caller's Box record known has one.
+  static String? _rightHandHighEnder(String text) =>
+      switch ((_role1DancerRe.hasMatch(text), _role2DancerRe.hasMatch(text))) {
+        (true, false) => hallEnderRightHandHigh,
+        (false, true) => hallEnderRightHandHighRole2,
+        _ => null,
+      };
+
+  static final RegExp _role1DancerRe = RegExp(
+    r'\b(?:role1s?|M[LR]?[0-9]?)\b',
+    caseSensitive: false,
+  );
+  static final RegExp _role2DancerRe = RegExp(
+    r'\b(?:role2s?|W[LR]?[0-9]?)\b',
     caseSensitive: false,
   );
 

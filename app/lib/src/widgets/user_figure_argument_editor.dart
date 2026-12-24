@@ -56,8 +56,8 @@ class UserFigureArgumentEditor extends StatelessWidget {
 
   static final FigureRenderer _renderer = FigureRenderer(contraTaxonomy);
 
-  /// How [value] reads in the list: a flag's wording or its key, a dancer in
-  /// the dialect, any other value humanized.
+  /// How [value] reads in the list: a flag's wording or its key, a dancer or a
+  /// value that names a role in the dialect, any other value humanized.
   String _valueLabel(AppLocalizations l10n, Object? value) => switch (value) {
     true =>
       param.label == null
