@@ -15,7 +15,7 @@
       "`FigureRenderer.choiceWords`: a non-dancer value's words, with the dialect's role term where the value names a role."
     ],
     "changed": [
-      "`CallersBoxAdapter` picks the right-hand-high ender by the role the line names, and `rightHandHigh` when it names none.",
+      "`CallersBoxAdapter` picks the right-hand-high ender by the role the line names, and `rightHandHigh` when it names none or both.",
       "`FigureRenderer.renderSummary` and `FigureRenderer.choiceWords` name the role1 for `rightHandHigh` (\"lark right hand high, left hand low\")."
     ]
   },

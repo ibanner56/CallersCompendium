@@ -3974,7 +3974,7 @@ has to be judged in its own context.
   `cloverleaf`, the words after the colon kept as the note), hall +
   `<dancer> right hand high and left hand low || <dancer> turn alone`
   (→ `ender: rightHandHigh` when the dancer raising the hand is a role1, or the
-  line names no role, such as `Twos right hand high …`, and
+  line names no role, such as `Twos right hand high …`, or both, and
   `rightHandHighRole2` when a role2, taxonomy v42, #3191, the hand-high clause
   kept as the note; a left hand high stays its own figure), hall + a counted facing line
   (→ `ender: face`, taxonomy v41, #2911; see "A hall walk's closing

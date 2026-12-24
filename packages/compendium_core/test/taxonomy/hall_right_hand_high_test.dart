@@ -101,10 +101,12 @@ void main() {
 
     test('the canonical render does not change', () {
       // Like every hall ender, display-only: no FTS or dedupe change.
-      expect(
-        renderer.renderCanonical(hall('up_the_hall', 'rightHandHighRole2')),
-        renderer.renderCanonical(hall('up_the_hall', 'none')),
-      );
+      for (final ender in ['rightHandHigh', 'rightHandHighRole2']) {
+        expect(
+          renderer.renderCanonical(hall('up_the_hall', ender)),
+          renderer.renderCanonical(hall('up_the_hall', 'none')),
+        );
+      }
     });
   });
 }
