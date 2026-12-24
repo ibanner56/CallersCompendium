@@ -1491,6 +1491,32 @@ class AppLocalizationsDa extends AppLocalizations {
       'Nogle elementer på denne enhed indeholder for meget til at blive synkroniseret, så dine andre enheder har ikke din nyeste version af dem, og ændringer af dem på de andre enheder når ikke hertil. Det, der bruger dem, venter måske også. Forkort deres noter eller anden lang tekst for at synkronisere dem igen. Hvis du har slettet en dans eller et program, så slet elementet permanent.';
 
   @override
+  String settingsSyncNoticeOverLimitText(
+    int short,
+    int link,
+    int long,
+    int run,
+  ) {
+    final intl.NumberFormat shortNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shortString = shortNumberFormat.format(short);
+    final intl.NumberFormat linkNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String linkString = linkNumberFormat.format(link);
+    final intl.NumberFormat longNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String longString = longNumberFormat.format(long);
+    final intl.NumberFormat runNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String runString = runNumberFormat.format(run);
+
+    return 'Nogle elementer på denne enhed har tekst, der er for lang til at blive synkroniseret, eller som ligner et billede eller en fil gemt som tekst. Dine andre enheder har måske ikke din nyeste version af dem, og alt, der bruger dem, venter måske også. Forkort navne og anden kort tekst til $shortString tegn, noter til $longString og weblinks til $linkString, og fjern enhver række på mere end $runString bogstaver og tal uden mellemrum. Hvis du har slettet en dans eller et program, skal du slette det permanent.';
+  }
+
+  @override
   String get settingsSyncNoticeSkippedRecord =>
       'Nogle poster fra en anden enhed kunne ikke bruges og blev sprunget over. Tjek, at dine andre enheder kører den samme appversion, og synkronisér igen.';
 

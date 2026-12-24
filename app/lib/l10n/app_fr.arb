@@ -1300,6 +1300,10 @@
   "@settingsSyncNoticeTooLarge": {
     "x-sourceSha256": "7cfae9ae41e6f464bf775e44a1317e9cd706b81cea0d1ba6aaa712fedf75ce07"
   },
+  "settingsSyncNoticeOverLimitText": "Certains éléments de cet appareil contiennent un texte trop long pour être synchronisé, ou qui ressemble à une image ou à un fichier enregistré sous forme de texte. Vos autres appareils n’ont peut-être pas votre dernière version de ces éléments, et tout ce qui les utilise peut aussi attendre. Raccourcissez les noms et autres textes courts à {short} caractères, les notes à {long} et les liens web à {link}, et supprimez toute suite de plus de {run} lettres et chiffres sans espace. Si vous avez supprimé une danse ou un programme, supprimez-le définitivement.",
+  "@settingsSyncNoticeOverLimitText": {
+    "x-sourceSha256": "9c765634c0467bdcf0dabc9246c951be427b5d7f2ae94a7bab9267bad6d2d8eb"
+  },
   "settingsSyncNoticeSkippedRecord": "Certaines fiches provenant d’un autre appareil n’ont pas pu être utilisées et ont été ignorées. Vérifiez que vos autres appareils utilisent la même version de l’application, puis synchronisez à nouveau.",
   "@settingsSyncNoticeSkippedRecord": {
     "x-sourceSha256": "810e587b9c60b4b432183640a0295d35a70a59a9ce5f3825436d2b666600afd3"

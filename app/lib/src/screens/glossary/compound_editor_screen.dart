@@ -24,6 +24,7 @@ import '../../glossary/figure_titles.dart';
 import '../../widgets/confirm_discard_changes.dart';
 import '../../widgets/figure_list_editor.dart';
 import '../../widgets/gerund_wording_field.dart';
+import '../../widgets/synced_text_limit.dart';
 import '../../widgets/user_figure_argument_editor.dart';
 import '../../widgets/wording_condition_notes.dart';
 import 'custom_figure_detail.dart' show compoundParamKindLabel;
@@ -1824,6 +1825,7 @@ class _CompoundEditorScreenState extends State<CompoundEditorScreen> {
               _lineBreaks,
               replacementString: ' ',
             ),
+            ...kLongTextLimit,
           ],
           minLines: 1,
           maxLines: 3,

@@ -11,6 +11,7 @@ import '../screens/venue_editor_sheet.dart';
 import '../theme/app_spacing.dart';
 import 'link_typed_venues_offer.dart';
 import 'responsive_autocomplete.dart';
+import 'synced_text_limit.dart';
 
 /// A single-select picker over the reusable [Venue] records. Used by the
 /// program editor's "enriched" venue mode to choose (or inline-create) the
@@ -392,6 +393,7 @@ class _VenueAutocompleteState extends State<_VenueAutocomplete> {
         return TextField(
           key: const ValueKey('venue-picker-input'),
           controller: controller,
+          inputFormatters: kShortTextLimit,
           focusNode: focusNode,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(

@@ -9,6 +9,7 @@ import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import 'dirty_dialog_guard.dart';
 import 'app_dropdown_field.dart';
+import 'synced_text_limit.dart';
 
 /// The outcome of the batch edit-custom-field dialog: the chosen [def] plus
 /// either a type-respecting [value] to upsert across the selection, or
@@ -154,6 +155,7 @@ class _BatchCustomFieldDialogState extends State<_BatchCustomFieldDialog> {
         return TextField(
           key: ValueKey('batch-custom-field-value-${def.id}'),
           controller: _textController,
+          inputFormatters: kLongTextLimit,
           decoration: InputDecoration(
             labelText: def.label,
             isDense: true,
@@ -165,6 +167,7 @@ class _BatchCustomFieldDialogState extends State<_BatchCustomFieldDialog> {
         return TextField(
           key: ValueKey('batch-custom-field-value-${def.id}'),
           controller: _textController,
+          inputFormatters: kLongTextLimit,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(
             labelText: def.label,

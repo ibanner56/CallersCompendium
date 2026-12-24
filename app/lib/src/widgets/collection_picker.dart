@@ -54,6 +54,7 @@ import 'active_criteria_row.dart';
 import '../search/active_criteria.dart';
 import '../data/date_format_scope.dart';
 import '../data/regional_formats.dart';
+import 'synced_text_limit.dart';
 
 /// A reusable dance picker that reuses the Collection search stack (full-text
 /// search with **Search in** + [FacetPanel] + [ByPhrasePanel] +
@@ -1833,6 +1834,7 @@ class _CollectionPickerState extends State<CollectionPicker> {
     return TextField(
       key: const ValueKey('picker-search'),
       controller: _ftsController,
+      inputFormatters: kLongTextLimit,
       focusNode: _ftsFocusNode,
       onChanged: _onFtsChanged,
       onSubmitted: (_) => onSubmitted(),

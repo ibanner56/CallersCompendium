@@ -17,6 +17,7 @@ import '../data/repositories_scope.dart';
 import '../diagnostics/error_log.dart';
 import '../theme/app_spacing.dart';
 import '../utils/undo_snack_bar.dart';
+import '../widgets/synced_text_limit.dart';
 import 'import_review_screen.dart';
 import '../widgets/app_bar_text_action.dart';
 import '../widgets/load_error_view.dart';
@@ -579,6 +580,7 @@ class _PlaintextProgramImportScreenState
             TextField(
               key: const ValueKey('plaintext-import-title'),
               controller: _titleController,
+              inputFormatters: kShortTextLimit,
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: l10n.importProgramTitleLabel,

@@ -14,6 +14,7 @@ import '../widgets/collapsible_section.dart';
 import '../widgets/confirm_discard_changes.dart';
 import '../widgets/gerund_wording_field.dart';
 import '../widgets/section_header.dart';
+import '../widgets/synced_text_limit.dart';
 import '../widgets/wording_condition_notes.dart';
 import '../widgets/app_bar_text_action.dart';
 import '../widgets/app_dropdown_field.dart';
@@ -1157,6 +1158,7 @@ class _RoleTermsEditor extends StatelessWidget {
           child: TextField(
             key: ValueKey(singularKey),
             controller: singular,
+            inputFormatters: kShortTextLimit,
             decoration: InputDecoration(labelText: l10n.dialectEditorSingular),
             onChanged: (_) => onChanged(),
           ),
@@ -1166,6 +1168,7 @@ class _RoleTermsEditor extends StatelessWidget {
           child: TextField(
             key: ValueKey(pluralKey),
             controller: plural,
+            inputFormatters: kShortTextLimit,
             decoration: InputDecoration(labelText: l10n.dialectEditorPlural),
             onChanged: (_) => onChanged(),
           ),
@@ -1262,6 +1265,7 @@ class _MoveSubstitutionsEditor extends StatelessWidget {
                     child: TextField(
                       key: ValueKey('dialect-move-$id'),
                       controller: controllers[id],
+                      inputFormatters: kShortTextLimit,
                       decoration: InputDecoration(
                         labelText: label(id),
                         // A figure of your own has no side for a %S to fill
@@ -1601,6 +1605,7 @@ class _MoveWordingsEditor extends StatelessWidget {
           TextField(
             key: ValueKey('dialect-wording-$id'),
             controller: controller,
+            inputFormatters: kMoveWordingLimit,
             decoration: InputDecoration(
               labelText: l10n.dialectEditorMoveWordingLabel,
               hintText: renderer.moveWordingTemplate(id),
@@ -1724,6 +1729,7 @@ class _MoveWordingsEditor extends StatelessWidget {
           TextField(
             key: ValueKey('dialect-wording-$id'),
             controller: controller,
+            inputFormatters: kMoveWordingLimit,
             decoration: InputDecoration(
               labelText: l10n.dialectEditorMoveWordingLabel,
               hintText: definition == null
@@ -1928,6 +1934,7 @@ class _MoveWordingsEditor extends StatelessWidget {
           TextField(
             key: ValueKey('dialect-wording-$moveId-$branch'),
             controller: controller,
+            inputFormatters: kMoveWordingLimit,
             decoration: InputDecoration(
               labelText: l10n.dialectEditorMoveWordingLabel,
               hintText: renderer.moveWordingBranchTemplate(moveId, branch),
@@ -2107,6 +2114,7 @@ class _DancerSubstitutionsEditor extends StatelessWidget {
                     child: TextField(
                       key: ValueKey('dialect-dancer-$token'),
                       controller: controllers[token],
+                      inputFormatters: kShortTextLimit,
                       decoration: InputDecoration(
                         labelText: _dancerLabel(token),
                         hintText: l10n.dialectEditorDancerSubHint,
@@ -2181,6 +2189,7 @@ class _DiscouragedTermsEditor extends StatelessWidget {
                 child: TextField(
                   key: const ValueKey('dialect-discouraged-add'),
                   controller: input,
+                  inputFormatters: kShortTextLimit,
                   decoration: InputDecoration(
                     labelText: l10n.dialectEditorAddTermLabel,
                     isDense: true,

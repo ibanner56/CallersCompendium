@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../search/facet_labels.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/app_dropdown_field.dart';
+import '../../widgets/synced_text_limit.dart';
 
 class FieldLabel extends StatelessWidget {
   const FieldLabel(this.text, {super.key});
@@ -467,6 +468,7 @@ class TuneEditor extends StatelessWidget {
               child: TextField(
                 key: const ValueKey('tune-field'),
                 controller: controller,
+                inputFormatters: kShortTextLimit,
                 decoration: InputDecoration(
                   hintText: l10n.danceEditorAddTuneHint,
                   isDense: true,

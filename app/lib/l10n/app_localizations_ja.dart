@@ -1417,6 +1417,32 @@ class AppLocalizationsJa extends AppLocalizations {
       'このデバイス上の一部の項目は内容が多すぎて同期できません。そのため、他のデバイスには最新版がなく、他のデバイスで行ったそれらの項目への変更もここには届きません。それらを使っている項目も待機することがあります。メモなどの長いテキストを短くすると、再び同期されます。削除したダンスやプログラムの場合は、完全に削除してください。';
 
   @override
+  String settingsSyncNoticeOverLimitText(
+    int short,
+    int link,
+    int long,
+    int run,
+  ) {
+    final intl.NumberFormat shortNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shortString = shortNumberFormat.format(short);
+    final intl.NumberFormat linkNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String linkString = linkNumberFormat.format(link);
+    final intl.NumberFormat longNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String longString = longNumberFormat.format(long);
+    final intl.NumberFormat runNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String runString = runNumberFormat.format(run);
+
+    return 'このデバイス上の一部の項目に、長すぎて同期できないテキスト、または画像やファイルをテキストとして保存したように見えるテキストがあります。他のデバイスには最新版がない場合があり、それらを使う項目も待機することがあります。名前などの短いテキストは$shortString文字、メモは$longString文字、Webリンクは$linkString文字までに短くし、スペースなしで$runString文字を超えて続く英数字を削除してください。ダンスやプログラムを削除した場合は、完全に削除してください。';
+  }
+
+  @override
   String get settingsSyncNoticeSkippedRecord =>
       '別のデバイスからの一部のレコードは使用できず、スキップされました。他のデバイスが同じアプリのバージョンかどうか確認してから、もう一度同期してください。';
 

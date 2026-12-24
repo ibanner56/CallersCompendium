@@ -1501,6 +1501,32 @@ class AppLocalizationsNl extends AppLocalizations {
       'Sommige items op dit apparaat bevatten te veel om te synchroniseren, dus je andere apparaten hebben je nieuwste versie ervan niet, en wijzigingen die je daar aanbrengt komen hier niet aan. Wat ze gebruikt, wacht misschien ook. Kort de notities of andere lange tekst in om ze weer te synchroniseren. Heb je een dans of programma verwijderd, verwijder dat item dan permanent.';
 
   @override
+  String settingsSyncNoticeOverLimitText(
+    int short,
+    int link,
+    int long,
+    int run,
+  ) {
+    final intl.NumberFormat shortNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shortString = shortNumberFormat.format(short);
+    final intl.NumberFormat linkNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String linkString = linkNumberFormat.format(link);
+    final intl.NumberFormat longNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String longString = longNumberFormat.format(long);
+    final intl.NumberFormat runNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String runString = runNumberFormat.format(run);
+
+    return 'Sommige items op dit apparaat bevatten tekst die te lang is om te synchroniseren, of die lijkt op een afbeelding of bestand dat als tekst is opgeslagen. Je andere apparaten hebben je nieuwste versie ervan misschien niet, en alles wat ze gebruikt moet mogelijk ook wachten. Kort namen en andere korte tekst in tot $shortString tekens, notities tot $longString en weblinks tot $linkString, en verwijder elke reeks van meer dan $runString letters en cijfers zonder spatie. Als je een dans of programma hebt verwijderd, verwijder het dan definitief.';
+  }
+
+  @override
   String get settingsSyncNoticeSkippedRecord =>
       'Sommige records van een ander apparaat konden niet worden gebruikt en zijn overgeslagen. Controleer of je andere apparaten dezelfde app-versie gebruiken en synchroniseer opnieuw.';
 

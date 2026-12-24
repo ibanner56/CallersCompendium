@@ -18,6 +18,7 @@ import 'empty_state.dart';
 import 'event_rule_text.dart' show EventRuleName;
 import 'preview_hold_listener.dart';
 import '../theme/app_breakpoints.dart';
+import 'synced_text_limit.dart';
 
 /// Editable, reorderable list of a program's slots for the builder
 /// (`docs/design/ux.md` §4).
@@ -1712,6 +1713,7 @@ class _SlotEditDialogState extends State<_SlotEditDialog> {
               TextField(
                 key: const ValueKey('slot-edit-note'),
                 controller: _note,
+                inputFormatters: kLongTextLimit,
                 minLines: 1,
                 maxLines: 4,
                 onChanged: (_) {
@@ -1748,6 +1750,7 @@ class _SlotEditDialogState extends State<_SlotEditDialog> {
               TextField(
                 key: const ValueKey('slot-edit-guest'),
                 controller: _guest,
+                inputFormatters: kShortTextLimit,
                 decoration: InputDecoration(
                   labelText: l10n.programsGuestCallerLabel,
                   border: const OutlineInputBorder(),

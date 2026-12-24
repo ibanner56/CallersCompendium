@@ -1300,6 +1300,10 @@
   "@settingsSyncNoticeTooLarge": {
     "x-sourceSha256": "7cfae9ae41e6f464bf775e44a1317e9cd706b81cea0d1ba6aaa712fedf75ce07"
   },
+  "settingsSyncNoticeOverLimitText": "このデバイス上の一部の項目に、長すぎて同期できないテキスト、または画像やファイルをテキストとして保存したように見えるテキストがあります。他のデバイスには最新版がない場合があり、それらを使う項目も待機することがあります。名前などの短いテキストは{short}文字、メモは{long}文字、Webリンクは{link}文字までに短くし、スペースなしで{run}文字を超えて続く英数字を削除してください。ダンスやプログラムを削除した場合は、完全に削除してください。",
+  "@settingsSyncNoticeOverLimitText": {
+    "x-sourceSha256": "9c765634c0467bdcf0dabc9246c951be427b5d7f2ae94a7bab9267bad6d2d8eb"
+  },
   "settingsSyncNoticeSkippedRecord": "別のデバイスからの一部のレコードは使用できず、スキップされました。他のデバイスが同じアプリのバージョンかどうか確認してから、もう一度同期してください。",
   "@settingsSyncNoticeSkippedRecord": {
     "x-sourceSha256": "810e587b9c60b4b432183640a0295d35a70a59a9ce5f3825436d2b666600afd3"

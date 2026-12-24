@@ -33,6 +33,7 @@ import '../../widgets/move_autocomplete.dart';
 import '../../widgets/dirty_dialog_guard.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/settings_dropdown_row.dart';
+import '../../widgets/synced_text_limit.dart';
 import '../glossary/compound_editor_screen.dart';
 import '../dance_editor/phrase_groups_editor.dart';
 import 'default_import_tags_editor.dart';
@@ -1112,6 +1113,7 @@ class _AddLevelDialogState extends State<_AddLevelDialog> {
         title: Text(l10n.commonAdd),
         content: TextField(
           controller: _controller,
+          inputFormatters: kShortTextLimit,
           autofocus: true,
           decoration: InputDecoration(labelText: l10n.danceEditorLevelLabel),
           onSubmitted: (value) => Navigator.of(context).pop(value),
@@ -1400,6 +1402,7 @@ class _DifficultyLevelsEditorState extends State<DifficultyLevelsEditor> {
                 child: TextFormField(
                   key: ValueKey('difficulty-level-label-${level.id}'),
                   controller: labelController,
+                  inputFormatters: kShortTextLimit,
                   onChanged: (value) => _pendingLabels[level.id] = value,
                   onFieldSubmitted: (value) => _rename(level, value),
                   decoration: const InputDecoration(
@@ -1765,6 +1768,7 @@ class _DefaultsView extends StatelessWidget {
               child: TextField(
                 key: const ValueKey('defaults-program-caller'),
                 controller: programCallerController,
+                inputFormatters: kShortTextLimit,
                 onChanged: onDefaultProgramCallerChanged,
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
@@ -1784,6 +1788,7 @@ class _DefaultsView extends StatelessWidget {
               child: TextField(
                 key: const ValueKey('defaults-program-band'),
                 controller: programBandController,
+                inputFormatters: kShortTextLimit,
                 onChanged: onDefaultProgramBandChanged,
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
@@ -1937,6 +1942,7 @@ class _DefaultsView extends StatelessWidget {
               child: TextField(
                 key: const ValueKey('defaults-dance-phrase'),
                 controller: dancePhraseController,
+                inputFormatters: kShortTextLimit,
                 onChanged: onDefaultDancePhraseChanged,
                 decoration: InputDecoration(
                   labelText: l10n.settingsDefaultsPhraseLabel,

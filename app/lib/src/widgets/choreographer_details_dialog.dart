@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../theme/app_motion.dart';
 
 import 'dirty_dialog_guard.dart';
+import 'synced_text_limit.dart';
 
 /// A modal dialog for editing a [Choreographer]'s shared contact details.
 ///
@@ -143,6 +144,7 @@ class _ChoreographerDetailsDialogState
                 TextFormField(
                   key: const ValueKey('choreographer-name-field'),
                   controller: _nameController,
+                  inputFormatters: kShortTextLimit,
                   autofocus: true,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
@@ -157,6 +159,7 @@ class _ChoreographerDetailsDialogState
                 TextFormField(
                   key: const ValueKey('choreographer-website-field'),
                   controller: _websiteController,
+                  inputFormatters: kLinkLimit,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
                     labelText: l10n.danceEditorWebsiteLabel,
@@ -167,6 +170,7 @@ class _ChoreographerDetailsDialogState
                 TextFormField(
                   key: const ValueKey('choreographer-email-field'),
                   controller: _emailController,
+                  inputFormatters: kShortTextLimit,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
@@ -178,6 +182,7 @@ class _ChoreographerDetailsDialogState
                 TextFormField(
                   key: const ValueKey('choreographer-location-field'),
                   controller: _locationController,
+                  inputFormatters: kShortTextLimit,
                   textInputAction: TextInputAction.next,
                   decoration: InputDecoration(
                     labelText: l10n.danceEditorLocationPrivateLabel,
@@ -188,6 +193,7 @@ class _ChoreographerDetailsDialogState
                 TextFormField(
                   key: const ValueKey('choreographer-notes-field'),
                   controller: _notesController,
+                  inputFormatters: kLongTextLimit,
                   minLines: 2,
                   maxLines: 5,
                   decoration: InputDecoration(

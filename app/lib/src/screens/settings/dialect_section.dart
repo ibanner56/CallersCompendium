@@ -12,6 +12,7 @@ import '../../theme/keyboard_dismiss.dart';
 import '../../widgets/dirty_dialog_guard.dart';
 import '../../widgets/section_header.dart';
 import '../../search/facet_labels.dart';
+import '../../widgets/synced_text_limit.dart';
 import '../dialect_editor_screen.dart';
 import 'dance_details_section.dart';
 import '../../theme/app_shapes.dart';
@@ -549,6 +550,7 @@ class _DialectNameDialogState extends State<_DialectNameDialog> {
         content: TextField(
           key: const ValueKey('dialect-name-field'),
           controller: _controller,
+          inputFormatters: kShortTextLimit,
           autofocus: true,
           decoration: InputDecoration(labelText: l10n.settingsDialectNameLabel),
           onSubmitted: (_) => _submit(),

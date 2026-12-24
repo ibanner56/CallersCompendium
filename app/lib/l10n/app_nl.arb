@@ -1300,6 +1300,10 @@
   "@settingsSyncNoticeTooLarge": {
     "x-sourceSha256": "7cfae9ae41e6f464bf775e44a1317e9cd706b81cea0d1ba6aaa712fedf75ce07"
   },
+  "settingsSyncNoticeOverLimitText": "Sommige items op dit apparaat bevatten tekst die te lang is om te synchroniseren, of die lijkt op een afbeelding of bestand dat als tekst is opgeslagen. Je andere apparaten hebben je nieuwste versie ervan misschien niet, en alles wat ze gebruikt moet mogelijk ook wachten. Kort namen en andere korte tekst in tot {short} tekens, notities tot {long} en weblinks tot {link}, en verwijder elke reeks van meer dan {run} letters en cijfers zonder spatie. Als je een dans of programma hebt verwijderd, verwijder het dan definitief.",
+  "@settingsSyncNoticeOverLimitText": {
+    "x-sourceSha256": "9c765634c0467bdcf0dabc9246c951be427b5d7f2ae94a7bab9267bad6d2d8eb"
+  },
   "settingsSyncNoticeSkippedRecord": "Sommige records van een ander apparaat konden niet worden gebruikt en zijn overgeslagen. Controleer of je andere apparaten dezelfde app-versie gebruiken en synchroniseer opnieuw.",
   "@settingsSyncNoticeSkippedRecord": {
     "x-sourceSha256": "810e587b9c60b4b432183640a0295d35a70a59a9ce5f3825436d2b666600afd3"

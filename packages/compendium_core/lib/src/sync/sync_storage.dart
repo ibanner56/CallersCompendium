@@ -490,14 +490,17 @@ final class CompendiumSyncStorage
       deletedAt: row.deletedAt,
       existenceAt: row.existenceAt ?? row.updatedAt ?? _epoch,
     ).toBlob();
-    if (settingBlob == null || kept == null) return settingBlob;
-    return SyncRecordBlob(
-      kind: SyncRecordKind.setting,
-      id: row.key,
-      updatedAt: settingBlob.updatedAt,
-      deletedAt: settingBlob.deletedAt,
-      existenceAt: settingBlob.existenceAt,
-      body: mergeRetainedFields(settingBlob.body, kept),
+    if (settingBlob == null) return null;
+    if (kept == null) return publishableDeletedBlob(settingBlob);
+    return publishableDeletedBlob(
+      SyncRecordBlob(
+        kind: SyncRecordKind.setting,
+        id: row.key,
+        updatedAt: settingBlob.updatedAt,
+        deletedAt: settingBlob.deletedAt,
+        existenceAt: settingBlob.existenceAt,
+        body: mergeRetainedFields(settingBlob.body, kept),
+      ),
     );
   }
 
@@ -830,11 +833,11 @@ final class CompendiumSyncStorage
     }
 
     // Settings this build does not sync, kept whole for a newer version and
-    // shared back as they came (spec §6.7). They are this device's copy of
+    // shared back as they came (spec §6.7), a deletion's text cut (§6.9). They are this device's copy of
     // the record like any other, so they merge and publish as local.
     for (final row in retainedRows) {
       if (!row.wholeRecord) continue;
-      final blob = decodeSyncRecordBlob(row.payload);
+      final blob = publishableDeletedBlob(decodeSyncRecordBlob(row.payload));
       final address = (kind: row.kind, recordId: row.recordId);
       if (blob.kind != row.kind || blob.id != row.recordId) {
         throw StateError('kept record does not match its stored identity');
@@ -903,17 +906,19 @@ final class CompendiumSyncStorage
         updatedAt: blob.updatedAt,
         deletedAt: blob.deletedAt,
       );
-      final publicationBlob = identical(publicationBody, blob.body)
-          ? blob
-          : SyncRecordBlob(
-              v: blob.v,
-              kind: blob.kind,
-              id: blob.id,
-              updatedAt: blob.updatedAt,
-              deletedAt: blob.deletedAt,
-              existenceAt: blob.existenceAt,
-              body: publicationBody,
-            );
+      final publicationBlob = publishableDeletedBlob(
+        identical(publicationBody, blob.body)
+            ? blob
+            : SyncRecordBlob(
+                v: blob.v,
+                kind: blob.kind,
+                id: blob.id,
+                updatedAt: blob.updatedAt,
+                deletedAt: blob.deletedAt,
+                existenceAt: blob.existenceAt,
+                body: publicationBody,
+              ),
+      );
       publication[address] = SyncMergeCandidate(
         blob: publicationBlob,
         wireHash: sha256Hex(encodeSyncRecordBlobUtf8(publicationBlob)),
@@ -3562,7 +3567,7 @@ final class CompendiumSyncStorage
     for (final address in addresses) {
       final kept = keptRows[address];
       if (kept == null || !kept.wholeRecord) continue;
-      final blob = decodeSyncRecordBlob(kept.payload);
+      final blob = publishableDeletedBlob(decodeSyncRecordBlob(kept.payload));
       if (blob.kind != kept.kind || blob.id != kept.recordId) {
         throw StateError('kept record does not match its stored identity');
       }

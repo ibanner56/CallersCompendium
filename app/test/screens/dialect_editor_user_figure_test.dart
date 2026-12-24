@@ -465,6 +465,23 @@ void main() {
       expect(find.byKey(const ValueKey('dialect-exit-dialog')), findsOneWidget);
     });
 
+    testWidgets('one too long to keep whole says so and is not saved', (
+      tester,
+    ) async {
+      await pump(tester);
+      await open(tester, 'dialect-wordings-toggle');
+      await pick(tester, 'dialect-add-move-wording', 'do_si_do');
+      await openGerund(tester, 'do_si_do');
+      final error = find.byKey(const ValueKey('gerund-error-do_si_do'));
+      await type(tester, 'do_si_do', 'ab ' * (kMaxMoveWordingLength ~/ 3));
+      expect(error, findsNothing);
+      await type(tester, 'do_si_do', 'ab ' * kMaxMoveWordingLength);
+      expect(error, findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('dialect-editor-save')));
+      await tester.pumpAndSettle();
+      expect(find.byType(DialectEditorScreen), findsOneWidget);
+    });
+
     testWidgets('an untouched row follows its figure when that changes', (
       tester,
     ) async {

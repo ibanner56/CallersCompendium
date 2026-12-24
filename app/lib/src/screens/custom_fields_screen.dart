@@ -16,6 +16,7 @@ import '../widgets/confirm_discard_changes.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/load_error_view.dart';
 import '../widgets/app_dropdown_field.dart';
+import '../widgets/synced_text_limit.dart';
 import 'settings/settings_keys.dart';
 import '../widgets/adaptive_fab.dart';
 
@@ -638,6 +639,7 @@ class _CustomFieldFormState extends State<_CustomFieldForm> {
                 TextFormField(
                   key: const ValueKey('cf-label'),
                   controller: _labelController,
+                  inputFormatters: kShortTextLimit,
                   decoration: InputDecoration(
                     labelText: l10n.customFieldsLabelLabel,
                     border: const OutlineInputBorder(),
@@ -650,6 +652,7 @@ class _CustomFieldFormState extends State<_CustomFieldForm> {
                 TextFormField(
                   key: const ValueKey('cf-key'),
                   controller: _keyController,
+                  inputFormatters: kShortTextLimit,
                   enabled: _keyEditable,
                   decoration: InputDecoration(
                     labelText: l10n.customFieldsKeyLabel,

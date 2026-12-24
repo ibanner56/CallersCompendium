@@ -1515,6 +1515,32 @@ class AppLocalizationsFr extends AppLocalizations {
       'Certains éléments de cet appareil sont trop volumineux pour être synchronisés ; vos autres appareils n’ont donc pas votre dernière version de ces éléments, et les modifications faites là-bas n’arrivent pas ici. Ce qui les utilise peut aussi rester en attente. Raccourcissez leurs notes ou d’autres textes longs pour les synchroniser à nouveau. Si vous avez supprimé une danse ou un programme, supprimez l’élément définitivement.';
 
   @override
+  String settingsSyncNoticeOverLimitText(
+    int short,
+    int link,
+    int long,
+    int run,
+  ) {
+    final intl.NumberFormat shortNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shortString = shortNumberFormat.format(short);
+    final intl.NumberFormat linkNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String linkString = linkNumberFormat.format(link);
+    final intl.NumberFormat longNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String longString = longNumberFormat.format(long);
+    final intl.NumberFormat runNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String runString = runNumberFormat.format(run);
+
+    return 'Certains éléments de cet appareil contiennent un texte trop long pour être synchronisé, ou qui ressemble à une image ou à un fichier enregistré sous forme de texte. Vos autres appareils n’ont peut-être pas votre dernière version de ces éléments, et tout ce qui les utilise peut aussi attendre. Raccourcissez les noms et autres textes courts à $shortString caractères, les notes à $longString et les liens web à $linkString, et supprimez toute suite de plus de $runString lettres et chiffres sans espace. Si vous avez supprimé une danse ou un programme, supprimez-le définitivement.';
+  }
+
+  @override
   String get settingsSyncNoticeSkippedRecord =>
       'Certaines fiches provenant d’un autre appareil n’ont pas pu être utilisées et ont été ignorées. Vérifiez que vos autres appareils utilisent la même version de l’application, puis synchronisez à nouveau.';
 

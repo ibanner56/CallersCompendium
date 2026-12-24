@@ -11,6 +11,7 @@ import '../theme/app_spacing.dart';
 import '../theme/destructive_button_style.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/load_error_view.dart';
+import '../widgets/synced_text_limit.dart';
 import 'settings/sync_notice_labels.dart' show syncRecordKindLabel;
 
 /// Displays persisted sync decisions and exposes merge / keep-both actions for
@@ -390,6 +391,7 @@ class _DistinctNameDialogState extends State<_DistinctNameDialog> {
           key: _formKey,
           child: TextFormField(
             controller: _controller,
+            inputFormatters: kShortTextLimit,
             autofocus: true,
             decoration: InputDecoration(labelText: l10n.syncReviewNewNameLabel),
             validator: (value) {

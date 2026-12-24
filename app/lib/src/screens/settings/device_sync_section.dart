@@ -969,7 +969,9 @@ class _SyncNoticeTileState extends State<_SyncNoticeTile> {
             name = await lookupSyncNoticeRecordName(
               repositories,
               record,
-              includeDeleted: widget.group == SyncNoticeGroup.tooLargeLocal,
+              includeDeleted:
+                  widget.group == SyncNoticeGroup.tooLargeLocal ||
+                  widget.group == SyncNoticeGroup.overLimitTextLocal,
             );
           } on Object catch (e, st) {
             // The notice itself is what matters; a lookup that fails degrades

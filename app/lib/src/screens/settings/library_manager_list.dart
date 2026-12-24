@@ -10,6 +10,7 @@ import '../../utils/undo_snack_bar.dart';
 import '../../theme/destructive_button_style.dart';
 import '../../widgets/dirty_dialog_guard.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/synced_text_limit.dart';
 
 /// One entry of a [LibraryManagerList]: a tag, an author or a source.
 @immutable
@@ -436,6 +437,7 @@ class _RenameDialogState extends State<_RenameDialog> {
         content: TextField(
           key: const ValueKey('library-rename-field'),
           controller: _controller,
+          inputFormatters: kShortTextLimit,
           autofocus: true,
           decoration: InputDecoration(labelText: widget.fieldLabel),
           textInputAction: TextInputAction.done,

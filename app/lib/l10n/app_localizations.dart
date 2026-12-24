@@ -2057,6 +2057,17 @@ abstract class AppLocalizations {
   /// **'Some items on this device hold too much to sync, so your other devices don\'t have your latest version of them, and changes made to them there don\'t arrive here. Anything that uses them may wait too. Shorten their notes or other long text to sync them again. If you deleted a dance or program, delete it permanently.'**
   String get settingsSyncNoticeTooLarge;
 
+  /// Needs-you notice for items on THIS device with a text field over its sync limit, or with text that looks like encoded data (a long unbroken run of letters and digits). They are held back while everything else syncs. 'Delete it permanently' means recentlyDeletedDeleteConfirm in Recently deleted. Shown above a list naming the items. {short}: limit for names, titles and other one-line text. {long}: limit for notes and other long text. {link}: limit for web links. {run}: longest unbroken run allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items on this device have text that\'s too long to sync, or that looks like a picture or file saved as text. Your other devices may not have your latest version of them, and anything that uses them may wait too. Shorten names and other short text to {short} characters, notes to {long} and web links to {link}, and remove any run of more than {run} letters and numbers without a space. If you deleted a dance or program, delete it permanently.'**
+  String settingsSyncNoticeOverLimitText(
+    int short,
+    int link,
+    int long,
+    int run,
+  );
+
   /// Non-blocking notice covering every condition that leaves one INBOUND record unusable: malformed or non-canonical body, a non-shareable field, a missing or mismatched blob, an unresolved reference, or a quarantined implausible timestamp on a record received from a peer. Grouped deliberately — the spec requires the report not be a per-record prompt. A local record quarantined on this device uses settingsSyncNoticeQuarantinedLocal instead.
   ///
   /// In en, this message translates to:

@@ -85,6 +85,7 @@ import '../sync/sync_scope.dart';
 import '../widgets/sync_now_action.dart';
 import '../screens/custom_fields_screen.dart';
 import '../screens/recently_deleted_screen.dart';
+import '../widgets/synced_text_limit.dart';
 import 'repertoire_screen.dart';
 import 'settings/settings_links.dart';
 import 'dance_detail_screen.dart';
@@ -4133,6 +4134,7 @@ class _DanceListScreenState extends State<DanceListScreen>
     return TextField(
       key: const ValueKey('collection-search-field'),
       controller: _ftsController,
+      inputFormatters: kLongTextLimit,
       focusNode: _ftsFocusNode,
       onChanged: _onFtsChanged,
       onSubmitted: (_) => onSubmitted(),

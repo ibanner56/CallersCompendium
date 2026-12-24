@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme/app_spacing.dart';
+import 'synced_text_limit.dart';
 import 'wording_condition_notes.dart';
 
 /// How a figure reads when it says how another one is danced, and the caller's
@@ -82,6 +83,10 @@ class GerundWordingField extends StatelessWidget {
                       _lineBreaks,
                       replacementString: ' ',
                     ),
+                    // Not a wording's own limit: that is on the stored form,
+                    // which can be shorter than what is typed, and [check]
+                    // says when it is passed.
+                    ...kLongTextLimit,
                   ],
                   decoration: InputDecoration(
                     labelText: l10n.gerundWordingLabel,

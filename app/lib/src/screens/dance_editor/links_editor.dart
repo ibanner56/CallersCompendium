@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/responsive_autocomplete.dart';
+import '../../widgets/synced_text_limit.dart';
 import 'link_draft.dart';
 import '../../widgets/app_dropdown_field.dart';
 import 'name_picker.dart';
@@ -75,6 +76,7 @@ class LinksEditor extends StatelessWidget {
                       TextField(
                         key: ValueKey('link-url-${draft.id}'),
                         controller: draft.urlController,
+                        inputFormatters: kLinkLimit,
                         decoration: InputDecoration(
                           labelText: l10n.danceEditorUrlLabel,
                           isDense: true,
@@ -85,6 +87,7 @@ class LinksEditor extends StatelessWidget {
                       TextField(
                         key: ValueKey('link-label-${draft.id}'),
                         controller: draft.labelController,
+                        inputFormatters: kShortTextLimit,
                         decoration: InputDecoration(
                           labelText: l10n.danceEditorLabelOptional,
                           isDense: true,
@@ -184,6 +187,7 @@ class RelatedDancesEditor extends StatelessWidget {
                       TextField(
                         key: ValueKey('related-dance-note-${draft.id}'),
                         controller: draft.labelController,
+                        inputFormatters: kShortTextLimit,
                         decoration: InputDecoration(
                           labelText: l10n.danceEditorNoteOptionalLabel,
                           isDense: true,
@@ -367,6 +371,7 @@ class _RelatedDancePickerState extends State<_RelatedDancePicker> {
         return TextFormField(
           key: ValueKey('related-dance-target-${draft.id}'),
           controller: controller,
+          inputFormatters: kShortTextLimit,
           focusNode: focusNode,
           // Once Save has refused the row, it re-checks itself as it is
           // edited, so the message goes as soon as a dance is picked.
