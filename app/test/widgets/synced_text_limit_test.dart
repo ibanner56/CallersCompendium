@@ -67,6 +67,9 @@ String _arguments(String source, int open) {
 }
 
 void main() {
+  // The limiter listens for a composing field losing focus.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   TextEditingValue edit(
     List<TextInputFormatter> limit,
     String before,
@@ -187,6 +190,16 @@ void main() {
     undo.undo();
     await tester.pump(const Duration(seconds: 1));
     expect(controller.text, text);
+  }, variant: TargetPlatformVariant.all());
+
+  testWidgets('a replacement in text already too long goes in as far as it '
+      'fits the length it had', (tester) async {
+    final rest = 'r' * (maxSyncShortTextLength + 20);
+    final result = kShortTextLimit.single.formatEditUpdate(
+      TextEditingValue(text: 'word $rest'),
+      TextEditingValue(text: 'longer $rest'),
+    );
+    expect(result.text, 'long $rest');
   }, variant: TargetPlatformVariant.all());
 
   test('an emoji that replaces another is never cut in half', () {
