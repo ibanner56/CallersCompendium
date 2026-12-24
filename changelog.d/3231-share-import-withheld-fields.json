@@ -1,0 +1,14 @@
+{
+  "id": "3231-share-import-withheld-fields",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Importing a file another caller shared no longer brings in their pay, Perform dialect, star ratings or a venue's street address, which files from older versions could still hold. Replacing one of your dances with a shared version now always keeps your own star rating."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "A share import (CompendiumArchiveImporter, GenericJsonAdapter and the published-collection adapter) no longer stores the fields a share file leaves out: a program's pay, currency and dialect name, a dance's rating and a venue's address. A file's venue is still matched to the receiver's on the file's address first, but an imported venue has no address for a later file to match. Contact people a file carries are kept."
+    ]
+  }
+}

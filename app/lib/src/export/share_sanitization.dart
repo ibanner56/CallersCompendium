@@ -53,7 +53,8 @@ Choreographer sanitizeChoreographerForShare(Choreographer choreographer) =>
 /// field, on every field [sanitizeProgramForShare] strips, and on a figure's
 /// notes, which the archive's share-only figure writer leaves out.
 /// `test/privacy/share_bundle_egress_test.dart` checks each flagged field is
-/// absent from every share bundle that carries its record.
+/// absent from every share bundle that carries its record. An import drops the
+/// same fields from a file that carries them anyway (#3231).
 ///
 /// The dances CSV export (#2332) is the one output a user sends on that keeps
 /// the rating, by the maintainer's decision; it reads the rating from the

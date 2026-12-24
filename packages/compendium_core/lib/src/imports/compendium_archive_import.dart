@@ -69,8 +69,11 @@ class _DifficultyLevelImportLedger {
 /// the marks a Performed status stamped on its own), and the event date is
 /// cleared. Everything else — title, venue, band, host caller, notes, slot
 /// order, note-only slots ([ProgramSlot.text] with no dance), alternates,
-/// guest callers and planned minutes — is preserved as authored. Nothing is
-/// fabricated.
+/// guest callers and planned minutes — is preserved as authored, except what
+/// a share file leaves out (the registry's `notInShareFiles`): pay, its
+/// currency and the Perform dialect are dropped from a file that carries them
+/// anyway, as one from an older build can (maintainer decision, 2026-12-23,
+/// #3231). Nothing is fabricated.
 ///
 /// **Parse-never-fails:** a slot whose referenced dance has no entry in
 /// [danceIdByOriginalId] (a skipped row with no local dance, a failed record,
@@ -168,9 +171,6 @@ ArchiveProgramsResult buildArchivePrograms(
         notes: program.notes,
         status: ProgramStatus.draft,
         hideAlternates: program.hideAlternates,
-        dialectName: program.dialectName,
-        payMinorUnits: program.payMinorUnits,
-        payCurrency: program.payCurrency,
         // The times are kept, Arrive by included: the date changes between
         // events but the schedule usually does not, and a guest caller
         // receiving the program needs to know when to arrive (#2350).
@@ -507,6 +507,9 @@ class CompendiumArchiveImporter {
       //    shared bundles (which redact the address block) produce no fingerprint
       //    and this path is skipped for them — the accepted limitation documented
       //    in `venue_dedupe.dart` and `share_venue_dedupe_seam_test.dart`.
+      //    A venue an import stored has no address either (#3231), so it is
+      //    looked up with the one this file gives it, when the file names it by
+      //    provenance (`knownByFile` below).
       //
       // Both paths are strictly **repoint, never overwrite**: the matched venue's
       // fields are left untouched and it is NOT added to [insertedVenueIds], so
@@ -552,9 +555,44 @@ class CompendiumArchiveImporter {
       final canDedupe = archive.venues.any(
         (venue) => venueFingerprint(venue) != null,
       );
-      final venueIndex = canDedupe
-          ? VenueFingerprintIndex(await _venues.listAll())
-          : VenueFingerprintIndex();
+      final localVenues = canDedupe ? await _venues.listAll() : const <Venue>[];
+      final venueIndex = VenueFingerprintIndex(localVenues);
+      // The receiver's venues this file names by provenance, each as stored but
+      // with the locating fields it lacks taken from the file. An import stores
+      // no address, so without this a second id in the file for the same hall
+      // would mint a duplicate on every re-import. The stored name and any
+      // stored address still count, so a row does not match once its name or
+      // its address differs from the file's. (A hall that moved but kept its
+      // name still matches a row whose stored street, city and state do not say
+      // otherwise: nothing here can tell.) Live rows are seeded before the loop,
+      // so their place in the file does not matter; a deleted one joins when the
+      // loop restores it.
+      final knownByFile = VenueFingerprintIndex();
+      void addKnownByFile(Venue stored, Venue incoming) {
+        final located = stored.copyWith(
+          address1: stored.address1 ?? incoming.address1,
+          city: stored.city ?? incoming.city,
+          stateProv: stored.stateProv ?? incoming.stateProv,
+        );
+        // The file's own entry for the row must still be the same hall, or its
+        // address would be another hall's. Exact on purpose: a street or state
+        // the receiver added and the file's entry lacks costs the match, as a
+        // duplicate is easier to put right than a false merge.
+        if (venueFingerprint(located) == venueFingerprint(incoming)) {
+          knownByFile.add(stored.id, located);
+        }
+      }
+
+      if (canDedupe) {
+        final localById = {for (final venue in localVenues) venue.id: venue};
+        final seeded = <String>{};
+        for (final venue in archive.venues) {
+          // The first of a repeated id decides, as in the loop below.
+          if (!seeded.add(venue.id)) continue;
+          final stored = localById[existingVenueByExternalId[venue.id]];
+          if (stored != null) addKnownByFile(stored, venue);
+        }
+      }
       for (final venue in archive.venues) {
         final existingMapped = venueIdByOriginalId[venue.id];
         if (existingMapped != null) {
@@ -590,13 +628,16 @@ class CompendiumArchiveImporter {
           final restoredVenue = await _venues.getById(deletedProvenanceMatchId);
           if (restoredVenue != null) {
             venueIndex.add(deletedProvenanceMatchId, restoredVenue);
+            addKnownByFile(restoredVenue, venue);
           }
           continue;
         }
 
         // 2. Content-fingerprint match: new venue, but looks like one the
         //    receiver already holds (e.g. same address from a .USR import).
-        final matchedVenueId = venueIndex.matchFor(venue);
+        //    Matched on the file's address, which is then not stored.
+        final matchedVenueId =
+            venueIndex.matchFor(venue) ?? knownByFile.matchFor(venue);
         if (matchedVenueId != null) {
           // Dedupe: repoint the program to the existing venue. No insert, no
           // upsert, no mutation of the matched record, and — critically — not
@@ -1190,6 +1231,11 @@ class CompendiumArchiveImporter {
   /// intentionally cannot change the identity, so every field is copied here —
   /// mirroring [_rebuildProgramWithId]. Keep in sync with the [Venue] fields.
   ///
+  /// All but the seven address fields: a share file leaves them out, so one an
+  /// older build put in a file is not stored (maintainer decision, 2026-12-23,
+  /// #3231). The contact people are kept, since a sender includes them only on
+  /// purpose (the same decision).
+  ///
   /// Stamps import provenance keyed on [src]'s *original* bundle id (`src.id`
   /// before the remap), so re-importing the same bundle next time finds this
   /// venue by exact `(source, externalId)` match rather than minting a
@@ -1197,13 +1243,6 @@ class CompendiumArchiveImporter {
   Venue _venueWithId(Venue src, String id, {required DateTime now}) => Venue(
     id: id,
     name: src.name,
-    address1: src.address1,
-    address2: src.address2,
-    city: src.city,
-    stateProv: src.stateProv,
-    country: src.country,
-    postalCode: src.postalCode,
-    plus4: src.plus4,
     website: src.website,
     sponsor: src.sponsor,
     eventName: src.eventName,
