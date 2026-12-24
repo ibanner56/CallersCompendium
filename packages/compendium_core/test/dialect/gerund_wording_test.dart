@@ -183,9 +183,48 @@ void main() {
       }
     });
 
+    test('is not used for a figure it would misdescribe, as a plain wording '
+        'is not', () {
+      for (final (move, params) in [
+        ('roll_away', {'halfSashay': false}),
+        ('zig_zag', {'places': halfPlaceValue}),
+        ('cast', {'places': 0}),
+      ]) {
+        final figure = testFigure(move: move, params: params);
+        final dialect = worded({gerundWordingKey(move): 'wandering'});
+        expect(
+          child(figure, dialect),
+          child(figure, Dialect.larksRobins),
+          reason: move,
+        );
+        expect(
+          child(testFigure(move: move), dialect),
+          endsWith('wandering'),
+          reason: 'control: a plain $move',
+        );
+      }
+    });
+
     test('a figure worded in its dance keeps that wording', () {
       final reworded = doSiDo.copyWith(wordingOverride: 'dance about');
       expect(child(reworded, worded(gerund)), 'partner swing, dance about');
+      // Inside a group, where its move's name is still reworded.
+      final group = Figure.meanwhile(
+        figures: [
+          testFigure(
+            move: 'swing',
+            params: const {'who': 'neighbors'},
+          ).copyWith(wordingOverride: 'slow swing'),
+          testFigure(move: 'allemande'),
+        ],
+        beats: 8,
+      );
+      final before = child(group, Dialect.larksRobins);
+      expect(before, startsWith('partner swing, slow swinging while '));
+      expect(
+        child(group, worded({gerundWordingKey('swing'): '{who} twirling'})),
+        before,
+      );
     });
 
     test('round-trips, and an older build\'s reading keeps it', () {
