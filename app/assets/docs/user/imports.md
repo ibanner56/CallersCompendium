@@ -1424,7 +1424,10 @@ and the tools for choosing rows, such as **Set all matched dances to**.
 If you go back or close the screen while you are still deciding, the app asks
 **Discard this import?**, because leaving throws away the list and your choices
 on it. If you already brought dances in with **Import and edit**, the question
-says they stay in your collection. Choose **Keep reviewing** to stay.
+says they stay in your collection. Choose **Keep reviewing** to stay. Where the
+list and detail pane are side by side, the app asks the same if you choose a
+dance, an online result, **Manage custom fields** or **Recently deleted** in the
+list while the import is open.
 
 ![The import review screen listing each dance with its structured-figure count; each possible match offers to replace the existing dance with this version, import it as a duplicate, or skip it, and a Skip all possible matches button sits at the top](images/import-review.png)
 

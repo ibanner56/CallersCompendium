@@ -288,22 +288,54 @@ class _CollectionShellState extends State<CollectionShell> {
   DanceDetailData? _reimportPreview;
   ReimportFormChange? _reimportFormChange;
 
-  void _onSelectDance(String danceId) {
-    if (_importCommitInFlight) return;
+  /// The import open in the detail pane, when there is one.
+  ImportReviewCommands? get _openImport =>
+      _detailMode != _DetailMode.importReview
+      ? null
+      : switch (_importReviewKey.currentState) {
+          final ImportReviewCommands review => review,
+          _ => null,
+        };
+
+  /// Whether the user's own choice of something else for the detail pane may
+  /// replace what is there. An open import with something to lose asks first,
+  /// as its Close button does; one that is committing refuses.
+  Future<bool> _mayReplacePane() async {
+    if (_importCommitInFlight) return false;
+    final review = _openImport;
+    if (review == null || !review.hasWorkToLose) return true;
+    return await review.confirmLeave() && mounted && !_importCommitInFlight;
+  }
+
+  Future<void> _onSelectDance(String danceId) async {
+    if (!await _mayReplacePane()) return;
+    _landOn(danceId, closeImport: true);
+  }
+
+  /// Selects [danceId] and shows it in the detail pane, clearing any online
+  /// preview.
+  ///
+  /// Unless [closeImport], an import that is committing or has something to
+  /// lose stays open over it, and closing the import shows the dance. That is
+  /// for a dance that arrives without the user having chosen to leave the
+  /// import: a new dance saved while it is open, or a copy or import from the
+  /// pane that finishes after it was opened.
+  void _landOn(String danceId, {bool closeImport = false}) {
+    final keepImport =
+        !closeImport &&
+        _detailMode == _DetailMode.importReview &&
+        (_importCommitInFlight || (_openImport?.hasWorkToLose ?? false));
     setState(() {
       _selectedDanceId = danceId;
-      // A fresh local selection exits import mode and clears any online preview.
-      _detailMode = _DetailMode.none;
+      if (!keepImport) _detailMode = _DetailMode.none;
       _clearOnlinePreview();
     });
   }
 
   /// Called after a successful new-dance save, in either layout, to make the
   /// new dance the active one. Wide, it selects the dance so the detail pane
-  /// shows it, through [_onSelectDance]: creating a dance is a local selection
-  /// and carries the same contract — exits import mode, clears any online
-  /// preview. If the selection took, it then has the list scroll to the
-  /// dance's row ([DanceListCommands.revealDance]). Narrow, it pushes the dance's detail page, as a row tap and an
+  /// shows it, through [_landOn], and has the list scroll to the dance's row
+  /// ([DanceListCommands.revealDance]). Narrow, it pushes the dance's detail page, as a row tap and an
   /// online import do. It broadcasts nothing and reloads nothing: the list and
   /// the detail screen read the database directly, so the save reaches them on
   /// its own.
@@ -316,9 +348,8 @@ class _CollectionShellState extends State<CollectionShell> {
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;
     if (_wide) {
-      _onSelectDance(danceId);
-      // Not while an import is committing, which refuses the selection.
-      if (_selectedDanceId == danceId) _list?.revealDance(danceId);
+      _landOn(danceId);
+      _list?.revealDance(danceId);
       return;
     }
     // Under the page about to cover it, the list finds the new dance, or says
@@ -369,16 +400,16 @@ class _CollectionShellState extends State<CollectionShell> {
     );
   }
 
-  void _onCustomFields() {
-    if (_importCommitInFlight) return;
+  Future<void> _onCustomFields() async {
+    if (!await _mayReplacePane()) return;
     setState(() {
       _detailMode = _DetailMode.customFields;
       _clearOnlinePreview();
     });
   }
 
-  void _onRecentlyDeleted() {
-    if (_importCommitInFlight) return;
+  Future<void> _onRecentlyDeleted() async {
+    if (!await _mayReplacePane()) return;
     setState(() {
       _detailMode = _DetailMode.recentlyDeleted;
       _clearOnlinePreview();
@@ -428,6 +459,8 @@ class _CollectionShellState extends State<CollectionShell> {
         picker: widget.importPicker ?? pickImportFile,
       );
       if (!mounted || preview == null) return;
+      // An import may have been opened while the dance was being fetched.
+      if (!await _mayReplacePane() || !mounted) return;
       setState(() {
         _reimportTargetId = detail.dance.id;
         _reimportTargetUpdatedAt = detail.dance.updatedAt;
@@ -510,17 +543,7 @@ class _CollectionShellState extends State<CollectionShell> {
       );
       if (!mounted) return;
       if (result == DanceReimportResult.replaced) {
-        setState(() {
-          _selectedDanceId = target;
-          _detailMode = _DetailMode.none;
-          _onlinePreview = null;
-          _onlinePreviewLoading = false;
-          _onlinePreviewError = null;
-          _reimportTargetId = null;
-          _reimportTargetUpdatedAt = null;
-          _reimportPreview = null;
-          _reimportFormChange = null;
-        });
+        _landOn(target);
         _detailMessengerKey.currentState?.showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context).danceReimported)),
         );
@@ -559,7 +582,7 @@ class _CollectionShellState extends State<CollectionShell> {
   /// pane. Guarded by a sequence number so a slow fetch can't overwrite a newer
   /// selection.
   Future<void> _onSelectOnlineDance(OnlineSearchResultRow result) async {
-    if (_importCommitInFlight) return;
+    if (!await _mayReplacePane() || !mounted) return;
     final repos = RepositoriesScope.of(context);
     final l10n = AppLocalizations.of(context);
     final seq = ++_onlineSeq;
@@ -637,11 +660,7 @@ class _CollectionShellState extends State<CollectionShell> {
       // the auto-open can never fire for a multi-dance result (those go through
       // ImportReviewScreen, which keeps its result summary + Done affordance).
       if (result.danceCount == 1 && danceId != null) {
-        setState(() {
-          _selectedDanceId = danceId;
-          _detailMode = _DetailMode.none;
-          _clearOnlinePreview();
-        });
+        _landOn(danceId);
       }
       if (messenger != null) {
         showOnlineImportSnackBar(
@@ -701,11 +720,7 @@ class _CollectionShellState extends State<CollectionShell> {
   /// Selects the new id and scrolls the list to it once the copy reaches the
   /// list through its own stream.
   void _onNavigateTo(String danceId) {
-    setState(() {
-      _selectedDanceId = danceId;
-      _detailMode = _DetailMode.none;
-      _clearOnlinePreview();
-    });
+    _landOn(danceId);
     _list?.revealDance(danceId);
   }
 
