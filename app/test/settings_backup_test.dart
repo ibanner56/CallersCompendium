@@ -1659,7 +1659,10 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.binding.setSurfaceSize(null);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('restore-choose-file')));
+      final choose = find.byKey(const ValueKey('restore-choose-file'));
+      await tester.ensureVisible(choose);
+      await tester.pumpAndSettle();
+      await tester.tap(choose);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('restore-file-clear')), findsOneWidget);
       expect(tester.takeException(), isNull);
