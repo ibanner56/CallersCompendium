@@ -43,17 +43,19 @@ node cards/render.js work/cards
     --polish 1 --lift 4 --end-at 111.35 --end-fade 0.4 \
     --voice-room -22 --voice-rt60 0.35 --voice-warm 0 --deess 12 --deess-thr -37 --deess-ratio 8
 
-# The tour is longer than the tune, so the tune goes round again first; the rest is the same
+# The tour uses six tunes, changing close to the start of a sentence; the voice treatment is the same
 .venv/bin/python bin/assemble.py tour --length 679.6
-.venv/bin/python -I bin/loop_tune.py music/st-louis-waltz.mp3 work/tour-tune.wav 0-258.55 12.62-258.55 12.62-195
-.venv/bin/python -I bin/bed.py out/tour_raw.mp4 out/tour.mp4 work/tour-tune.wav \
-    --polish 1 --lift 4 --end-at 676.98 --end-fade 0.4 \
+.venv/bin/python -I bin/medley.py work/tour-music.wav 690 music/st-louis-waltz.mp3:0-197.5@0 music/home-sweet-home.mp3:0-75.6@198.2 \
+    music/frog-in-the-well.mp3:4.5-74.8@275 music/amy-waltz.mp3:0-52@347.4 music/homestyle-mandolin.mp3:0-33.6@400.3 \
+    music/adoro-te-devote.m4a:0.15-141.6@435.2 music/st-louis-waltz.mp3:172.5-272.45@577.65
+.venv/bin/python -I bin/bed.py out/tour_raw.mp4 out/tour.mp4 work/tour-music.wav \
+    --polish 1 --lift 4 --fade-out 1.5 \
     --voice-room -22 --voice-rt60 0.35 --voice-warm 0 --deess 12 --deess-thr -37 --deess-ratio 8
 ```
 
-The tune's main strain starts at 0, 12.6, 86, 98.8, 172.6, 185.1 and 258.5 s; join
-at those, and end just before one of them. If the tour's length changes, pick
-other spans so that a strain ends about 2.7 s before the video does.
+The last tune plays to its real ending, about 2 s before the video's. If the
+tour's length changes, move the later starts to match. The waltz's main strain
+starts at 0, 12.6, 86, 98.8, 172.6, 185.1 and 258.5 s: cut it just before one.
 
 The sync scenes use the real sync server: `l_sync_a` creates a store, `l_sync_b`
 joins it, and `l_sync_end` deletes it. Run `l_sync_end` after every `l_sync_a`
@@ -93,6 +95,10 @@ dance file…".
   starting at 0 under the title card, ending by letting a home (D major) chord
   ring and fading before the next phrase. The approved first cut ended at
   98.8 s; the longer 1.0 pitch ends on the equivalent chord before 111.35 s.
+  The tour changes tune instead of repeating one: the waltz opens and closes it,
+  with five other CC0 recordings between (music/fetch.sh lists them). Check a
+  licence at the performer's own page: a mirror listed one non-commercial track
+  as CC BY.
 - **Voice:** a faint small room (wet -22 dB, rt60 0.35, no warmth EQ) and a
   strong split-band de-esser, both chosen by the maintainer by ear. The 1.0
   pickups were recorded in a different room and are matched to the first

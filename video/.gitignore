@@ -6,6 +6,7 @@ out/
 deliver/
 music/*.mp3
 music/*.wav
+music/*.m4a
 teleprompter/teleprompter.html
 vo/
 node_modules/
