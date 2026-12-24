@@ -475,23 +475,23 @@ void main() {
       final place = squareTaxonomy
           .resolve('sq_promenade')!
           .params['destination']!;
-      for (final (dialect, term) in [
-        (larksRobins, 'robin'),
-        (gentsLadies, 'lady'),
+      for (final (dialect, role1, term) in [
+        (larksRobins, 'lark', 'robin'),
+        (gentsLadies, 'gent', 'lady'),
       ]) {
         expect(
+          figureParamChoiceLabel(l10n, ender, dialect, 'rightHandHigh'),
+          '$role1 right hand high',
+        );
+        expect(
           figureParamChoiceLabel(l10n, ender, dialect, 'rightHandHighRole2'),
-          'middle $term right hand high',
+          '$term right hand high',
         );
         expect(
           figureParamChoiceLabel(l10n, place, dialect, 'role2Place'),
           "$term's place",
         );
       }
-      expect(
-        figureParamChoiceLabel(l10n, ender, larksRobins, 'rightHandHigh'),
-        'right hand high',
-      );
     });
 
     test('labels the sentinel as the unstated state, never as its token', () {
