@@ -72,6 +72,11 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
+[InstallDelete]
+; Releases built with printing 5.x shipped pdfium under this name. It is now
+; pdfium_printing.dll, so an upgrade would leave the old file behind unused.
+Type: files; Name: "{app}\pdfium.dll"
+
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 

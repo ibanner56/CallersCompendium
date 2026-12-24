@@ -1,0 +1,12 @@
+{
+  "id": "printing-6",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "On an iPhone or iPad, calling cards printed one to a page now print in the middle of the paper, turned to match it, and shrink to fit if they're larger than the area your printer can print on."
+    ],
+    "fixed": [
+      "On an iPhone or iPad, choosing a different paper size in the print dialog should no longer make the dialog stop responding."
+    ]
+  }
+}

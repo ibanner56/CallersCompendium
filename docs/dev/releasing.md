@@ -2185,9 +2185,9 @@ runners:
   step also writes each DLL's file version and SHA-256 to `msvc-runtime.json`
   for the [SBOM](#software-bill-of-materials-sbom).
   `tools/release/test_release_windows_crt.py` pins this structure.
-- **pdfium (Linux and Windows)** — fetched by the `printing` plugin while CMake
-  configures the build, pinned and hash-checked by
-  `packaging/pdfium/pdfium.cmake`; see
+- **pdfium (Linux and Windows)** — used by the `printing` plugin; fetched,
+  pinned and hash-checked by `packaging/pdfium/pdfium.cmake` while CMake
+  configures the build; see
   [Pinned native dependencies](#pinned-native-dependencies).
 - **Windows zip** — PowerShell `Compress-Archive`.
 - **Windows installer** — Inno Setup (`ISCC.exe`, preinstalled on the runner)
@@ -2248,44 +2248,33 @@ each is pinned:
 
 | Component | Ships in | Pinned by | Verified by |
 | --- | --- | --- | --- |
-| pdfium (`bblanchon/pdfium-binaries` `chromium/5200`, PDFium 106.0.5200.0) | Linux and Windows builds | `packaging/pdfium/pdfium.cmake` | SHA-256 of the archive (fetched by us before the plugin runs) and of the plugin's copy and the bundled library, at CMake configure time; see the residual risk below |
+| pdfium (`bblanchon/pdfium-binaries` `chromium/5200`, PDFium 106.0.5200.0) | Linux and Windows builds | `packaging/pdfium/pdfium.cmake` | SHA-256 of the archive (fetched by us before the plugin runs) and of the bundled library, at CMake configure time |
 | MSVC runtime (`vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`) | Windows zip and installer | not pinned: the runner's Visual Studio redistributable (Microsoft-signed) | `dumpbin` import check and ship check in `release.yml`; versions and hashes recorded in the SBOM |
 
-**pdfium.** The `printing` plugin (5.15.1) downloads
+**pdfium.** Left alone, the `printing` plugin (6.0.0) downloads
 `pdfium-<os>-<arch>.tgz` from `bblanchon/pdfium-binaries` while CMake adds it,
-through `download_project` with no `URL_HASH`. Its only option is the
-`PDFIUM_VERSION` cache variable, which also accepts `latest`. We do not patch
-the pub cache or fork the plugin. Instead `app/linux/CMakeLists.txt` and
-`app/windows/CMakeLists.txt`:
+on Linux with no hash. Its `PRINTING_PDFIUM_DIR` option names an existing pdfium
+to use instead, so `app/linux/CMakeLists.txt` and `app/windows/CMakeLists.txt`:
 
 1. include `packaging/pdfium/pdfium.cmake` and call
    `compendium_pin_pdfium(linux|win)` before
-   `include(flutter/generated_plugins.cmake)`. This forces `PDFIUM_VERSION` and
-   `PDFIUM_ARCH` into the cache, so the plugin's own default and any
-   `-DPDFIUM_VERSION=latest` are ignored. It then downloads the same release
-   asset itself (`file(DOWNLOAD … EXPECTED_HASH SHA256=… TLS_VERIFY ON)` into
+   `include(flutter/generated_plugins.cmake)`. This downloads the pinned release
+   asset (`file(DOWNLOAD … EXPECTED_HASH SHA256=… TLS_VERIFY ON)` into
    `<build>/pdfium-preverify/`) and stops the configure step unless it matches
-   the pin. This matters because the plugin extracts its archive and
-   `include()`s the `PDFiumConfig.cmake` inside it at configure time: a check
-   only afterwards would let a swapped archive run its CMake first. A copy
-   that already matches is reused, so a reconfigure does not fetch again. The
-   function also sets `CMAKE_TLS_VERIFY` in the environment so the plugin's
-   own download (a child CMake process) verifies TLS on CMake 3.30 and later;
-2. call `compendium_verify_pdfium(linux|win)` straight after. It hashes the
-   archive the plugin downloaded and the library it is about to bundle
-   (`lib/libpdfium.so`, `bin/pdfium.dll`), and stops the configure step on a
-   version, hash or missing-file mismatch, before anything is compiled or
-   installed.
+   the pin. Only then does it extract the archive into
+   `<build>/pdfium-verified/`, check the library inside, and force
+   `PRINTING_PDFIUM_DIR` to that directory, overriding any
+   `-DPRINTING_PDFIUM_DIR` and the environment variable the plugin reads on
+   Linux. The order matters because on Windows the plugin `include()`s the
+   `PDFiumConfig.cmake` from the archive. A downloaded archive that already
+   matches is reused, so a reconfigure does not fetch again;
+2. call `compendium_verify_pdfium(linux|win)` straight after. It stops the
+   configure step if the plugin downloaded a pdfium of its own, or if the library
+   it is about to bundle does not have the expected name
+   (`lib/libpdfium_printing.so`, `pdfium_printing.dll`) and the pinned hash. The
+   SBOM takes the names from the same pin file.
 
-**Residual risk.** The plugin still downloads its own copy, with no hash, and
-`include()`s that copy's `PDFiumConfig.cmake` before step 2 runs. That copy is a
-second request for the same asset, seconds after ours matched the pin. A server
-that returns different bytes to the second request could still run CMake at
-configure time (on the release runner, before signing) before step 2 fails the
-build. Closing that completely needs a patched or vendored `printing` plugin,
-which we have not done.
-
-The pin keeps `chromium/5200`, the release printing 5.15.1 asks for by default,
+The pin keeps `chromium/5200`, the release printing 6.0.0 asks for by default,
 so it changes nothing the app does. pdfium-binaries publishes no checksums for
 that release, so the hashes were computed from the downloaded release assets
 (the comment in the pin file has the date and method). The Linux and Windows
@@ -2319,8 +2308,9 @@ tar -xzf pdfium-linux-x64.tgz LICENSE && sha256sum LICENSE
 Then update the values in `packaging/pdfium/pdfium.cmake`, replace the bundled
 licence with that `LICENSE` (re-encoded as UTF-8 if it is not already; see
 `license_bytes_for_bundle` in `tools/release/pdfium_pin.py`), re-read the new
-plugin's `linux/` and `windows/CMakeLists.txt` (the verifier depends on where
-`download_project` leaves the archive), and build on Windows before
+plugin's `linux/` and `windows/CMakeLists.txt` (the pin depends on
+`PRINTING_PDFIUM_DIR`, `printing_bundled_libraries` and where `download_project`
+works), and build on Windows before
 releasing. A newer pdfium release also needs checking against the `printing`
 plugin's C++, which is written against this release's API.
 

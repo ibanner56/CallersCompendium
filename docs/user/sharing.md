@@ -666,7 +666,9 @@ nothing.
 **One card per page.** Your system's print dialog opens on the card's own paper
 size, and each page it prints is one card. The cards stay the same if you pick
 other paper in the dialog, so load your printer with cards of that size, or
-save the PDF.
+save the PDF. On an iPhone or iPad, each card prints in the middle of the paper,
+turned to match it, and shrunk if it is larger than the area your printer can
+print on.
 
 **Several cards to a page.** Pick the paper you have in the print dialog. The
 cards are laid out on it side by side, as many to a page as fit, with short

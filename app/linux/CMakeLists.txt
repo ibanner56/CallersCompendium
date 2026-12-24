@@ -70,10 +70,10 @@ set_target_properties(${BINARY_NAME}
 )
 
 
-# The printing plugin downloads pdfium, and runs the CMake file inside it, while
-# it is added. Pin the release and fetch and hash-check that archive ourselves
-# before the plugins are added; check the plugin's copy and the library straight
-# after. See packaging/pdfium/pdfium.cmake for the remaining gap.
+# Left alone, the printing plugin downloads a pdfium while it is added. Fetch,
+# hash-check and extract the pinned release ourselves first and point the plugin
+# at that; check the library it bundles straight after. See
+# packaging/pdfium/pdfium.cmake.
 include("${CMAKE_CURRENT_SOURCE_DIR}/../../packaging/pdfium/pdfium.cmake")
 compendium_pin_pdfium(linux)
 
