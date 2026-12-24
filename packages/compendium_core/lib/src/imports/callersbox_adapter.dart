@@ -2233,8 +2233,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// The right-hand-high ender [text], a [_rightHandHighRe] line, states: the
   /// role2's for "Woman one" (scrubbed to `role2 one`) or "W1" (kept as
   /// written), else the plain one, for a role1 and as the default for a line that
-  /// names no role or both ("Twos right hand high …"; the maintainer's ruling,
-  /// 2026-12-24).
+  /// names no role ("Twos right hand high …"; the maintainer's ruling,
+  /// 2026-12-24). A line naming both roles takes the default too (agent's call).
   static String _rightHandHighEnder(String text) =>
       _role2DancerRe.hasMatch(text) && !_role1DancerRe.hasMatch(text)
       ? hallEnderRightHandHighRole2

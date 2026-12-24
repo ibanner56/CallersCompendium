@@ -3258,8 +3258,8 @@ String? _hallEnder(_Scan s) {
   final save = s.pos;
   if (!s.eat('and')) return null;
   // ContraDB's own wording names no one; the app's display names who raises
-  // the hand (contra v42, #3191). A role term the same in singular and plural ("sheep")
-  // is canonicalized to the plural.
+  // the hand (contra v42, #3191). A role term the same in singular and plural
+  // ("sheep") is canonicalized to the plural.
   final start = s.pos;
   for (final (raiser, ender) in const [
     ('', hallEnderRightHandHigh),

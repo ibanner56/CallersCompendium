@@ -3902,8 +3902,9 @@ of when it was written; the release tags say whether it still is.
     reads both back; the picker's labels are `robin right hand high` and `lark
     right hand high`.
   - **Imports.** The Caller's Box line picks the value by the role it names;
-    one that names no role, or both, is `rightHandHigh`, the default *(the
-    maintainer's ruling, 2026-12-24)*. ContraDB's `right-high` names no dancer and
+    one that names no role is `rightHandHigh`, the default *(the maintainer's
+    ruling, 2026-12-24)*, and so is one that names both *(agent's call; no
+    record known has such a line)*. ContraDB's `right-high` names no dancer and
     imports as `rightHandHigh`. The repository has no ContraDB export; the
     ContraDB search leaves `rightHandHighRole2` out, as it does every value
     ContraDB has none for.

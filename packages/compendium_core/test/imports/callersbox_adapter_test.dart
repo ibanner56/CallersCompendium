@@ -1874,7 +1874,8 @@ void main() {
         }
 
         // Hypothetical wordings: the plain ender is the default for a line
-        // that does not pick one role (the maintainer, 2026-12-24).
+        // that names no role (the maintainer, 2026-12-24), and for one that
+        // names both (agent's call).
         for (final (dancer, other) in [
           ('Twos', 'Ones'),
           ('Man one and woman one', 'Twos'),
