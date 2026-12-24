@@ -610,37 +610,6 @@ void main() {
     expect(await difficultyLevels.getById(level.id), isNull);
   });
 
-  test('undo restores an overwritten difficulty level definition', () async {
-    final level = DifficultyLevel(
-      id: 'custom-level',
-      label: 'Local',
-      position: 4,
-    );
-    await difficultyLevels.upsert(level, at: now);
-    await dances.create(
-      _dance(
-        'uses-local-level',
-        'Uses Local Level',
-      ).copyWith(difficultyLevelId: level.id),
-    );
-    final incoming = level.copyWith(label: 'Incoming', position: 0);
-    final archive = CompendiumArchive(
-      exportedAt: now,
-      difficultyLevels: [incoming],
-    );
-
-    final result = await importer.commit(
-      ImportBatchResult(records: const []),
-      archive,
-      now: now,
-      newId: sequentialIds('new'),
-    );
-    expect(await difficultyLevels.getById(level.id), incoming);
-
-    await importer.undo(result, now: () => now.add(const Duration(minutes: 1)));
-    expect(await difficultyLevels.getById(level.id), level);
-  });
-
   test(
     'reconciles archive levels onto live or tombstoned matching labels',
     () async {
@@ -684,112 +653,475 @@ void main() {
               .difficultyLevelId,
           local.id,
         );
-        expect(
-          await difficultyLevels.getById(local.id),
-          local.copyWith(position: 0),
-        );
+        expect(await difficultyLevels.getById(local.id), local);
         expect(await difficultyLevels.getById(incoming.id), isNull);
       }
     },
   );
 
-  test(
-    'failed shared import compensates difficulty levels written earlier',
-    () async {
-      final before = await difficultyLevels.listAll();
-      final archive = CompendiumArchive(
-        exportedAt: now,
-        difficultyLevels: [
-          DifficultyLevel(id: 'first-level', label: 'Duplicate', position: 0),
-          DifficultyLevel(id: 'second-level', label: 'Duplicate', position: 1),
-        ],
-      );
-
-      await expectLater(
-        importer.commit(
-          ImportBatchResult(records: const []),
-          archive,
-          now: now,
-          newId: sequentialIds('new'),
-        ),
-        throwsStateError,
-      );
-      expect(await difficultyLevels.listAll(), before);
-    },
-  );
-
-  test('undo restores difficulty levels after a label handoff', () async {
-    final levelA = await difficultyLevels.createCustom(
-      label: 'A',
-      position: 3,
-      newId: () => 'level-a',
-    );
-    final levelB = await difficultyLevels.createCustom(
-      label: 'B',
-      position: 4,
-      newId: () => 'level-b',
-    );
-    final archive = CompendiumArchive(
+  group("a shared file never changes the receiver's difficulty levels "
+      '(#3231)', () {
+    /// An archive with one dance per entry of [levelIdByDance], each at that
+    /// level, carrying [levels].
+    CompendiumArchive leveled(
+      List<DifficultyLevel> levels,
+      Map<String, String?> levelIdByDance, {
+      List<Program> programs = const [],
+    }) => CompendiumArchive(
       exportedAt: now,
-      difficultyLevels: [
-        levelA.copyWith(label: 'C', position: 3),
-        levelB.copyWith(label: 'A', position: 4),
+      difficultyLevels: levels,
+      dances: [
+        for (final MapEntry(:key, :value) in levelIdByDance.entries)
+          _dance(key, 'Dance $key').copyWith(difficultyLevelId: value),
       ],
+      programs: programs,
     );
 
-    final result = await importer.commit(
-      ImportBatchResult(records: const []),
+    Future<CompendiumArchiveImportResult> receive(
+      CompendiumArchive archive, {
+      String ids = 'new',
+    }) => importer.import(
+      encodeArchive(archive),
       archive,
       now: now,
-    );
-    expect(
-      await difficultyLevels.getById(levelA.id),
-      archive.difficultyLevels[0],
-    );
-    expect(
-      await difficultyLevels.getById(levelB.id),
-      archive.difficultyLevels[1],
+      newId: sequentialIds(ids),
+      newSlotId: sequentialIds('$ids-slot'),
     );
 
-    await importer.undo(result, now: () => now.add(const Duration(minutes: 1)));
-    expect(await difficultyLevels.getById(levelA.id), levelA);
-    expect(await difficultyLevels.getById(levelB.id), levelB);
-  });
+    Future<String?> levelOf(String title) async => (await dances.listAll())
+        .singleWhere((dance) => dance.title == title)
+        .difficultyLevelId;
 
-  test(
-    'late shared-import failure rolls back a difficulty label handoff',
-    () async {
-      final levelA = await difficultyLevels.createCustom(
-        label: 'A',
+    /// Every row as stored, with the stamps sync compares, so a write that
+    /// leaves the label and position alone still shows.
+    Future<List<Map<String, Object?>>> rows() async => [
+      for (final row
+          in await db
+              .customSelect('SELECT * FROM difficulty_levels ORDER BY id')
+              .get())
+        row.data,
+    ];
+
+    test('a stock level does not undo a rename and a move', () async {
+      final mine = DifficultyLevel(
+        id: DifficultyLevel.beginnerId,
+        label: 'Easy',
+        position: 5,
+      );
+      await difficultyLevels.upsert(mine);
+      final before = await rows();
+
+      await receive(
+        leveled([DifficultyLevel.beginner], {'a': DifficultyLevel.beginnerId}),
+      );
+
+      expect(await rows(), before);
+      expect(await levelOf('Dance a'), mine.id);
+    });
+
+    test(
+      'a level the sender renamed lands on the receiver\'s level of that id, '
+      'whose name stays',
+      () async {
+        final before = await rows();
+        await receive(
+          leveled(
+            [DifficultyLevel.beginner.copyWith(label: 'Kids', position: 9)],
+            {'a': DifficultyLevel.beginnerId},
+          ),
+        );
+        expect(await rows(), before);
+        expect(await levelOf('Dance a'), DifficultyLevel.beginnerId);
+      },
+    );
+
+    test('a label another of the receiver\'s levels holds does not fail the '
+        'import', () async {
+      await difficultyLevels.upsert(
+        DifficultyLevel.beginner.copyWith(label: 'Novice'),
+      );
+      final mine = await difficultyLevels.createCustom(
+        label: 'Beginner',
         position: 3,
-        newId: () => 'level-a',
+        newId: () => 'mine',
       );
-      final levelB = await difficultyLevels.createCustom(
-        label: 'B',
-        position: 4,
-        newId: () => 'level-b',
+      final before = await rows();
+
+      await receive(
+        leveled([DifficultyLevel.beginner], {'a': DifficultyLevel.beginnerId}),
       );
+
+      expect(await rows(), before);
+      // The id decides, not the label.
+      expect(await levelOf('Dance a'), DifficultyLevel.beginnerId);
+      expect(await levelOf('Dance a'), isNot(mine.id));
+    });
+
+    test('a sender who gave a stock label to a level of their own does not '
+        'fail the import', () async {
+      final before = await rows();
+      await receive(
+        leveled(
+          [
+            DifficultyLevel.beginner.copyWith(label: 'Easy'),
+            DifficultyLevel(id: 'theirs', label: 'Beginner', position: 3),
+          ],
+          {'a': DifficultyLevel.beginnerId, 'b': 'theirs'},
+        ),
+      );
+      expect(await rows(), before);
+      expect(await levelOf('Dance a'), DifficultyLevel.beginnerId);
+      expect(await levelOf('Dance b'), DifficultyLevel.beginnerId);
+    });
+
+    test('a new level goes after the receiver\'s levels, whatever its position '
+        'in the file', () async {
+      final before = await difficultyLevels.listAll();
+      final result = await receive(
+        leveled(
+          [
+            DifficultyLevel(id: 'x', label: 'First theirs', position: 0),
+            DifficultyLevel(id: 'y', label: 'Second theirs', position: 1),
+          ],
+          {'a': 'x', 'b': 'y'},
+        ),
+      );
+      final after = await difficultyLevels.listAll();
+      expect(after.take(before.length), before);
+      expect(
+        [for (final level in after.skip(before.length)) level.id],
+        ['x', 'y'],
+      );
+      expect(result.insertedDifficultyLevelIds, ['x', 'y']);
+      expect({for (final level in after) level.position}, hasLength(5));
+    });
+
+    test(
+      'a level no written dance uses is not added or brought back',
+      () async {
+        // Two dances the receiver already has, so the second file re-imports
+        // them, and one of their own that makes a row ambiguous.
+        await receive(
+          leveled(const [], {'known': null, 'known-2': null}),
+          ids: 'first',
+        );
+        await dances.create(_dance('mine', 'Dance other'));
+        await difficultyLevels.delete(DifficultyLevel.advancedId, at: now);
+        await difficultyLevels.delete(DifficultyLevel.intermediateId, at: now);
+        final before = await rows();
+
+        final archive = leveled(
+          [
+            DifficultyLevel.advanced,
+            DifficultyLevel.intermediate,
+            DifficultyLevel(id: 'unused', label: 'Unused', position: 4),
+            DifficultyLevel(id: 'reimported', label: 'Reimported', position: 5),
+          ],
+          {
+            'known': 'reimported',
+            'known-2': DifficultyLevel.advancedId,
+            'other': DifficultyLevel.intermediateId,
+          },
+        );
+        final plan = await importer.plan(encodeArchive(archive));
+        final session = await importer.commit(
+          plan,
+          archive,
+          now: now,
+          newId: sequentialIds('second'),
+          resolutions: {2: DedupeResolution.skip()},
+        );
+
+        expect(
+          [for (final record in session.danceSession.records) record.action],
+          [CommitAction.reimport, CommitAction.reimport, CommitAction.skip],
+        );
+        expect(await dances.listAll(), hasLength(3));
+        expect(await rows(), before);
+      },
+    );
+
+    test('a level only a failed row needed is taken back', () async {
+      final failing = CompendiumArchiveImporter(
+        ImportPipeline(_FailingCreateRepository(db, 'Dance b'), choreographers),
+        programs,
+        venues,
+        repositories: repositories,
+        difficultyLevels: difficultyLevels,
+      );
+      await difficultyLevels.delete(DifficultyLevel.advancedId, at: now);
+      final archive = leveled(
+        [
+          DifficultyLevel(id: 'kept', label: 'Kept', position: 4),
+          DifficultyLevel(id: 'dropped', label: 'Dropped', position: 5),
+          DifficultyLevel.advanced,
+        ],
+        {'a': 'kept', 'b': 'dropped'},
+      );
+      final withFailedRestore = CompendiumArchive(
+        exportedAt: now,
+        difficultyLevels: archive.difficultyLevels,
+        dances: [
+          ...archive.dances,
+          _dance(
+            'c',
+            'Dance b',
+          ).copyWith(difficultyLevelId: DifficultyLevel.advancedId),
+        ],
+      );
+
+      final plan = await failing.plan(encodeArchive(withFailedRestore));
+      final result = await failing.commit(
+        plan,
+        withFailedRestore,
+        now: now,
+        newId: sequentialIds('new'),
+      );
+
+      expect([for (final d in await dances.listAll()) d.title], ['Dance a']);
+      expect(await difficultyLevels.getById('kept'), isNotNull);
+      expect(await difficultyLevels.getById('dropped'), isNull);
+      expect(
+        await difficultyLevels.getById(DifficultyLevel.advancedId),
+        isNull,
+      );
+      expect(result.insertedDifficultyLevelIds, ['kept']);
+      expect(result.restoredDifficultyLevelIds, isEmpty);
+    });
+
+    test('a deleted level comes back under the receiver\'s own name, and undo '
+        'deletes it again', () async {
+      final mine = DifficultyLevel.advanced.copyWith(label: 'Hard');
+      await difficultyLevels.upsert(mine);
+      await difficultyLevels.delete(mine.id, at: now);
+
+      final result = await receive(
+        leveled([DifficultyLevel.advanced], {'a': DifficultyLevel.advancedId}),
+      );
+      expect(await difficultyLevels.getById(mine.id), mine);
+      expect(await levelOf('Dance a'), mine.id);
+      expect(result.restoredDifficultyLevelIds, [mine.id]);
+
+      await importer.undo(
+        result,
+        now: () => now.add(const Duration(minutes: 1)),
+      );
+      expect(await dances.listAll(), isEmpty);
+      expect(await difficultyLevels.getById(mine.id), isNull);
+      final row = (await difficultyLevels.listAllWithDeleted()).singleWhere(
+        (item) => item.level.id == mine.id,
+      );
+      expect(row, (level: mine, deleted: true));
+    });
+
+    test('a new level goes after a level the same file restores', () async {
+      final last = DifficultyLevel(id: 'mine', label: 'Mine', position: 9);
+      await difficultyLevels.upsert(last);
+      await difficultyLevels.delete(last.id, at: now);
+      await receive(
+        leveled(
+          [DifficultyLevel(id: 'club', label: 'Club', position: 0), last],
+          {'a': 'club', 'b': last.id},
+        ),
+      );
+      final after = await difficultyLevels.listAll();
+      expect([for (final level in after.skip(3)) level.id], ['mine', 'club']);
+      expect(after.last.position, greaterThan(last.position));
+    });
+
+    test('of two rows linked to one dance, only the level it ends at is '
+        'kept', () async {
+      await dances.create(_dance('mine', 'Dance mine'));
+      await difficultyLevels.delete(DifficultyLevel.advancedId, at: now);
       final archive = CompendiumArchive(
         exportedAt: now,
         difficultyLevels: [
-          levelA.copyWith(label: 'C', position: 3),
-          levelB.copyWith(label: 'A', position: 4),
+          DifficultyLevel(id: 'l1', label: 'One', position: 3),
+          DifficultyLevel.advanced,
+          DifficultyLevel(id: 'l2', label: 'Two', position: 4),
         ],
-        tags: [Tag(id: 'archive-tag', name: 'Archive tag')],
+        dances: [
+          for (final level in ['l1', DifficultyLevel.advancedId, 'l2'])
+            _dance(
+              'at-$level',
+              'Dance mine',
+            ).copyWith(difficultyLevelId: level),
+        ],
       );
+      final plan = await importer.plan(encodeArchive(archive));
+      final result = await importer.commit(
+        plan,
+        archive,
+        now: now,
+        newId: sequentialIds('new'),
+        resolutions: {
+          for (var i = 0; i < 3; i++) i: DedupeResolution.link('mine'),
+        },
+      );
+      expect(await dances.listAll(), hasLength(1));
+      expect(await levelOf('Dance mine'), 'l2');
+      expect(await difficultyLevels.getById('l1'), isNull);
+      expect(
+        await difficultyLevels.getById(DifficultyLevel.advancedId),
+        isNull,
+      );
+      expect(result.insertedDifficultyLevelIds, ['l2']);
+      expect(result.restoredDifficultyLevelIds, isEmpty);
+    });
+
+    test(
+      'levels that repeat a label within the file share one level',
+      () async {
+        final result = await receive(
+          leveled(
+            [
+              DifficultyLevel(id: 'nfc', label: 'Caf\u00e9', position: 0),
+              DifficultyLevel(id: 'nfd', label: 'Cafe\u0301', position: 1),
+              DifficultyLevel(id: 'x1', label: 'X', position: 2),
+              DifficultyLevel(id: 'x2', label: 'x', position: 3),
+            ],
+            {'a': 'nfc', 'b': 'nfd'},
+          ),
+        );
+        expect(await levelOf('Dance a'), 'nfc');
+        expect(await levelOf('Dance b'), 'nfc');
+        expect(result.insertedDifficultyLevelIds, ['nfc']);
+      },
+    );
+
+    test('a level at the highest position there is does not fail the '
+        'import', () async {
+      await difficultyLevels.upsert(
+        DifficultyLevel(id: 'max', label: 'Max', position: 0x7fffffffffffffff),
+      );
+      await receive(
+        leveled(
+          [DifficultyLevel(id: 'club', label: 'Club', position: 0)],
+          {'a': 'club'},
+        ),
+      );
+      expect(await levelOf('Dance a'), 'club');
+      // Nothing comes after it, so the two tie rather than the new one going
+      // before.
+      expect(
+        (await difficultyLevels.getById('club'))!.position,
+        0x7fffffffffffffff,
+      );
+    });
+
+    test('a label both a live and a deleted level hold means the live '
+        'one', () async {
+      // The repository refuses the second of two such labels, but rows from
+      // before labels were normalised can hold both spellings.
+      for (final (id, label, position) in [
+        ('gone-before', 'CAF\u00c9', 0),
+        ('live', 'Caf\u00e9', 3),
+        ('gone-after', 'Cafe\u0301', 9),
+      ]) {
+        await db.customStatement(
+          'INSERT INTO difficulty_levels (id, label, position) VALUES (?, ?, ?)',
+          [id, label, position],
+        );
+      }
+      await difficultyLevels.delete('gone-before', at: now);
+      await difficultyLevels.delete('gone-after', at: now);
+      final before = await rows();
+      await receive(
+        leveled(
+          [DifficultyLevel(id: 'theirs', label: 'caf\u00e9', position: 0)],
+          {'a': 'theirs'},
+        ),
+      );
+      expect(await rows(), before);
+      expect(await levelOf('Dance a'), 'live');
+    });
+
+    test('two levels of the file that mean one deleted level restore it '
+        'once', () async {
+      await difficultyLevels.delete(DifficultyLevel.advancedId, at: now);
+      final result = await receive(
+        leveled(
+          [
+            DifficultyLevel.advanced.copyWith(label: 'Hard'),
+            DifficultyLevel(id: 'theirs', label: 'Advanced', position: 3),
+          ],
+          {'a': DifficultyLevel.advancedId, 'b': 'theirs'},
+        ),
+      );
+      expect(await levelOf('Dance a'), DifficultyLevel.advancedId);
+      expect(await levelOf('Dance b'), DifficultyLevel.advancedId);
+      expect(result.restoredDifficultyLevelIds, [DifficultyLevel.advancedId]);
+    });
+
+    test(
+      'undo keeps an added or restored level a dance has since taken up',
+      () async {
+        await difficultyLevels.delete(DifficultyLevel.advancedId, at: now);
+        final result = await receive(
+          leveled(
+            [
+              DifficultyLevel.advanced,
+              DifficultyLevel(id: 'club', label: 'Club', position: 3),
+            ],
+            {'a': DifficultyLevel.advancedId, 'b': 'club'},
+          ),
+        );
+        await dances.create(
+          _dance('mine-1', 'Mine 1').copyWith(difficultyLevelId: 'club'),
+        );
+        await dances.create(
+          _dance(
+            'mine-2',
+            'Mine 2',
+          ).copyWith(difficultyLevelId: DifficultyLevel.advancedId),
+        );
+
+        await importer.undo(result);
+
+        expect(await difficultyLevels.getById('club'), isNotNull);
+        expect(
+          await difficultyLevels.getById(DifficultyLevel.advancedId),
+          isNotNull,
+        );
+      },
+    );
+
+    test('a failure after the dances leaves the levels as they were', () async {
+      await difficultyLevels.delete(DifficultyLevel.advancedId, at: now);
+      final before = await difficultyLevels.listAllWithDeleted();
+      final failing = CompendiumArchiveImporter(
+        pipeline,
+        _FailingSecondProgramCreateRepository(db),
+        venues,
+        repositories: repositories,
+        difficultyLevels: difficultyLevels,
+      );
+      Program program(String id) => Program(
+        id: id,
+        title: id,
+        slots: [ProgramSlot(id: 's-$id', position: 0, danceId: 'a')],
+        createdAt: now,
+        updatedAt: now,
+      );
+      final archive = leveled(
+        [
+          DifficultyLevel.advanced,
+          DifficultyLevel(id: 'club', label: 'Club', position: 3),
+        ],
+        {'a': DifficultyLevel.advancedId, 'b': 'club'},
+        programs: [program('p1'), program('p2')],
+      );
+      final plan = await failing.plan(encodeArchive(archive));
 
       await expectLater(
-        importer.commit(
-          ImportBatchResult(records: const []),
-          archive,
-          now: now,
-        ),
+        failing.commit(plan, archive, now: now, newId: sequentialIds('new')),
         throwsStateError,
       );
-      expect(await difficultyLevels.getById(levelA.id), levelA);
-      expect(await difficultyLevels.getById(levelB.id), levelB);
-    },
-  );
+
+      expect(await dances.listAll(), isEmpty);
+      expect(await difficultyLevels.listAllWithDeleted(), before);
+    });
+  });
 
   test(
     'remaps slot dance references to the newly-committed dance ids',
@@ -1125,63 +1457,6 @@ void main() {
     final restored = (await programs.listAll()).single;
     expect(restored.id, preImport.id);
     expect(restored.title, 'Original');
-  });
-
-  test('imports carry a program dialectName (issue #1554)', () async {
-    final d1 = _dance('orig-d1', 'Simplicity Swing');
-    final archive = CompendiumArchive(
-      exportedAt: DateTime.utc(2026, 7, 15),
-      dances: [d1],
-      programs: [
-        Program(
-          id: 'orig-dialect',
-          title: 'Spring Fling',
-          dialectName: 'Leads/Follows',
-          status: ProgramStatus.draft,
-          slots: [ProgramSlot(id: 'sl-1', position: 0, danceId: 'orig-d1')],
-          createdAt: DateTime.utc(2026, 4, 1),
-          updatedAt: DateTime.utc(2026, 4, 1),
-        ),
-      ],
-    );
-    await importer.import(
-      encodeArchive(archive),
-      archive,
-      now: now,
-      newId: sequentialIds('first'),
-      newSlotId: sequentialIds('first-slot'),
-    );
-    expect((await programs.listAll()).single.dialectName, 'Leads/Follows');
-  });
-
-  test('imports carry program pay (issue #1418)', () async {
-    final d1 = _dance('orig-d1', 'Simplicity Swing');
-    final archive = CompendiumArchive(
-      exportedAt: DateTime.utc(2026, 7, 15),
-      dances: [d1],
-      programs: [
-        Program(
-          id: 'orig-pay',
-          title: 'Spring Fling',
-          payMinorUnits: 25050,
-          payCurrency: 'USD',
-          status: ProgramStatus.draft,
-          slots: [ProgramSlot(id: 'sl-1', position: 0, danceId: 'orig-d1')],
-          createdAt: DateTime.utc(2026, 4, 1),
-          updatedAt: DateTime.utc(2026, 4, 1),
-        ),
-      ],
-    );
-    await importer.import(
-      encodeArchive(archive),
-      archive,
-      now: now,
-      newId: sequentialIds('first'),
-      newSlotId: sequentialIds('first-slot'),
-    );
-    final loaded = (await programs.listAll()).single;
-    expect(loaded.payMinorUnits, 25050);
-    expect(loaded.payCurrency, 'USD');
   });
 
   test(
@@ -1849,7 +2124,8 @@ void main() {
       final linked = await venues.getById(program.venueId!);
       expect(linked, isNotNull);
       expect(linked!.name, 'Guiding Star Grange');
-      expect(linked.city, 'Greenfield');
+      // The address stays behind (#3231).
+      expect(linked.city, isNull);
     });
 
     test(
@@ -2033,8 +2309,8 @@ void main() {
       're-importing a strong-key venue dedupes — no duplicate (#456)',
       () async {
         // Regression for #456: a strong-key venue (name + a locating field) is
-        // matched by content fingerprint on re-import, so the second import mints
-        // ZERO venues and points the new program copy at the venue already
+        // matched on re-import (by provenance since #899, as the address is not
+        // stored), so the second import mints ZERO venues and points the new program copy at the venue already
         // imported — no cross-import duplicate.
         final archive = bundleWithVenue(
           programVenueId: 'orig-v1',
@@ -2067,7 +2343,7 @@ void main() {
         final programsAfter = await programs.listAll();
         expect(programsAfter, hasLength(2));
         expect(result2.insertedProgramCount, 1);
-        // ...but the venue deduped by fingerprint: no new venue, one row total.
+        // ...but the venue deduped: no new venue, one row total.
         expect(result2.insertedVenueCount, 0);
         final venuesAfter = await venues.listAll();
         expect(venuesAfter, hasLength(1));
@@ -2111,6 +2387,182 @@ void main() {
         expect(await venues.listAll(), hasLength(1));
       },
     );
+
+    test('re-importing one hall listed under two ids adds no venue', () async {
+      // The second id has no provenance row of its own, and the stored venue
+      // has no address, so only the file's own addresses say they are one hall.
+      final archive = bundleWithVenue(
+        programVenueId: 'orig-v2',
+        venues: [
+          Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst'),
+          Venue(id: 'orig-v2', name: 'Town Hall', city: 'Amherst'),
+        ],
+      );
+      expect((await run(archive)).insertedVenueCount, 1);
+      final result = await importer.import(
+        encodeArchive(archive),
+        archive,
+        now: now,
+        newId: sequentialIds('second'),
+        newSlotId: sequentialIds('secondslot'),
+      );
+      expect(result.insertedVenueCount, 0);
+      final hall = (await venues.listAll()).single;
+      expect(
+        (await programs.listAll()).map((p) => p.venueId),
+        everyElement(hall.id),
+      );
+    });
+
+    test('a known hall is found whichever of its ids the file lists '
+        'first', () async {
+      await run(
+        bundleWithVenue(
+          programVenueId: 'orig-v5',
+          venues: [Venue(id: 'orig-v5', name: 'Town Hall', city: 'Amherst')],
+        ),
+      );
+      final hall = (await venues.listAll()).single;
+      final archive = bundleWithVenue(
+        programVenueId: 'orig-v3',
+        venues: [
+          Venue(id: 'orig-v3', name: 'Town Hall', city: 'Amherst'),
+          Venue(id: 'orig-v5', name: 'Town Hall', city: 'Amherst'),
+        ],
+      );
+      final result = await importer.import(
+        encodeArchive(archive),
+        archive,
+        now: now,
+        newId: sequentialIds('second'),
+        newSlotId: sequentialIds('secondslot'),
+      );
+      expect(result.insertedVenueCount, 0);
+      expect((await venues.listAll()).single, hall);
+      expect(
+        (await programs.listAll()).map((p) => p.venueId),
+        everyElement(hall.id),
+      );
+    });
+
+    test('a known id repeated with another address keeps the first', () async {
+      await run(
+        bundleWithVenue(
+          programVenueId: 'orig-v1',
+          venues: [Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst')],
+        ),
+      );
+      final known = (await venues.listAll()).single;
+      final archive = bundleWithVenue(
+        programVenueId: 'orig-v2',
+        venues: [
+          Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst'),
+          Venue(id: 'orig-v1', name: 'Town Hall', city: 'Greenfield'),
+          Venue(id: 'orig-v2', name: 'Town Hall', city: 'Greenfield'),
+          Venue(id: 'orig-v3', name: 'Town Hall', city: 'Amherst'),
+        ],
+      );
+      final result = await importer.import(
+        encodeArchive(archive),
+        archive,
+        now: now,
+        newId: sequentialIds('second'),
+        newSlotId: sequentialIds('secondslot'),
+      );
+      expect(result.insertedVenueCount, 1, reason: 'orig-v2, not orig-v3');
+      final program = await programs.getById(result.insertedProgramIds.single);
+      expect(program!.venueId, isNot(known.id));
+    });
+
+    test(
+      'a known venue the sender renamed gives its address to no other id',
+      () async {
+        await run(
+          bundleWithVenue(
+            programVenueId: 'orig-v1',
+            venues: [Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst')],
+          ),
+        );
+        final known = (await venues.listAll()).single;
+        final archive = bundleWithVenue(
+          programVenueId: 'orig-v2',
+          venues: [
+            Venue(id: 'orig-v1', name: 'Grange', city: 'Greenfield'),
+            Venue(id: 'orig-v2', name: 'Town Hall', city: 'Greenfield'),
+          ],
+        );
+        final result = await importer.import(
+          encodeArchive(archive),
+          archive,
+          now: now,
+          newId: sequentialIds('second'),
+          newSlotId: sequentialIds('secondslot'),
+        );
+        expect(result.insertedVenueCount, 1);
+        final program = await programs.getById(
+          result.insertedProgramIds.single,
+        );
+        expect(program!.venueId, isNot(known.id));
+      },
+    );
+
+    test('a venue is not taken for a known one the sender or the receiver has '
+        'since made another hall', () async {
+      Future<String> venueOfNewProgram(List<Venue> bundled, String ids) async {
+        final archive = bundleWithVenue(
+          programVenueId: 'orig-v2',
+          venues: bundled,
+        );
+        final result = await importer.import(
+          encodeArchive(archive),
+          archive,
+          now: now,
+          newId: sequentialIds(ids),
+          newSlotId: sequentialIds('$ids-slot'),
+        );
+        final program = await programs.getById(
+          result.insertedProgramIds.single,
+        );
+        return (await venues.getById(program!.venueId!))!.name;
+      }
+
+      await run(
+        bundleWithVenue(
+          programVenueId: 'orig-v1',
+          venues: [Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst')],
+        ),
+      );
+      // The sender made it another hall, and lists that hall twice.
+      expect(
+        await venueOfNewProgram([
+          Venue(id: 'orig-v1', name: 'Grange', city: 'Greenfield'),
+          Venue(id: 'orig-v2', name: 'Grange', city: 'Greenfield'),
+        ], 'second'),
+        'Grange',
+      );
+
+      // The receiver gave theirs another address.
+      final mine = (await venues.listAll()).singleWhere(
+        (v) => v.name == 'Town Hall',
+      );
+      await venues.upsert(mine.copyWith(city: 'Exampleton'));
+      final archive = bundleWithVenue(
+        programVenueId: 'orig-v3',
+        venues: [
+          Venue(id: 'orig-v1', name: 'Town Hall', city: 'Amherst'),
+          Venue(id: 'orig-v3', name: 'Town Hall', city: 'Amherst'),
+        ],
+      );
+      final result = await importer.import(
+        encodeArchive(archive),
+        archive,
+        now: now,
+        newId: sequentialIds('third'),
+        newSlotId: sequentialIds('third-slot'),
+      );
+      final program = await programs.getById(result.insertedProgramIds.single);
+      expect(program!.venueId, isNot(mine.id));
+    });
 
     test(
       're-import restores an exact soft-deleted venue before linking',
@@ -2332,11 +2784,16 @@ void main() {
         final archive = bundleWithVenue(
           programVenueId: 'B',
           venues: [
-            Venue(id: 'B', name: 'Guiding Star Grange', city: 'Greenfield'),
+            Venue(
+              id: 'B',
+              name: 'Guiding Star Grange',
+              city: 'Greenfield',
+              notes: 'Side door.',
+            ),
             // A fingerprint-equals B → dedupes onto B's minted row.
             Venue(id: 'A', name: 'Guiding Star Grange', city: 'Greenfield'),
             // A repeats with hijacked content: must NOT overwrite the row.
-            Venue(id: 'A', name: 'Evil Hall', city: 'Nowhere'),
+            Venue(id: 'A', name: 'Evil Hall', city: 'Nowhere', notes: 'Evil.'),
           ],
         );
         final result = await run(archive);
@@ -2345,7 +2802,7 @@ void main() {
         final all = await venues.listAll();
         expect(all, hasLength(1));
         expect(all.single.name, 'Guiding Star Grange', reason: 'not clobbered');
-        expect(all.single.city, 'Greenfield', reason: 'not clobbered');
+        expect(all.single.notes, 'Side door.', reason: 'not clobbered');
       },
     );
 
@@ -2355,8 +2812,8 @@ void main() {
       final archive = bundleWithVenue(
         programVenueId: 'orig-v1',
         venues: [
-          Venue(id: 'orig-v1', name: 'Guiding Star Grange', city: 'Greenfield'),
-          Venue(id: 'orig-v1', name: 'Guiding Star Grange', city: 'Amherst'),
+          Venue(id: 'orig-v1', name: 'Guiding Star Grange', notes: 'First.'),
+          Venue(id: 'orig-v1', name: 'Guiding Star Grange', notes: 'Last.'),
         ],
       );
       final result = await run(archive);
@@ -2364,7 +2821,7 @@ void main() {
       expect(result.insertedVenueCount, 1);
       final all = await venues.listAll();
       expect(all, hasLength(1));
-      expect(all.single.city, 'Amherst', reason: 'last-seen wins for a minter');
+      expect(all.single.notes, 'Last.', reason: 'last-seen wins for a minter');
     });
 
     test('undo after a dedupe deletes only newly-minted venues', () async {
@@ -2602,5 +3059,22 @@ class _FailingSecondProgramCreateRepository extends ProgramRepository {
       throw StateError('simulated later program persist failure');
     }
     return super.create(program, knownVenueIds: knownVenueIds);
+  }
+}
+
+/// Fails to create any dance titled [_failingTitle], so its import record is
+/// reported as failed while the rest of the batch commits.
+class _FailingCreateRepository extends DanceRepository {
+  _FailingCreateRepository(CompendiumDatabase db, this._failingTitle)
+    : super(db, contraTaxonomy);
+
+  final String _failingTitle;
+
+  @override
+  Future<void> create(Dance dance, {bool upgradeBorrowedTwins = true}) {
+    if (dance.title == _failingTitle) {
+      throw StateError('simulated dance write failure');
+    }
+    return super.create(dance, upgradeBorrowedTwins: upgradeBorrowedTwins);
   }
 }

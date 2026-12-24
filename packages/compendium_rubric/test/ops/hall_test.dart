@@ -360,14 +360,14 @@ void main() {
     });
   });
 
-  group('rightHandHigh — the dancers beside the raiser trade', () {
+  group('right hand high — the dancers beside the raiser trade', () {
     // From Hudson's grids for Quern of the Century (Caller's Box #9721,
     // 2026-12-21): "Man one right hand high and left hand low || Man two
     // turn alone" trades the two robins and leaves both larks in their
     // slots, everyone facing the other way.
     test('a lark in the middle: the robins trade', () {
       final after = applyOk(
-        const DownTheHall(ender: HallEnder.rightHandHigh, raisedBy: Role.lark),
+        const DownTheHall(ender: HallEnder.rightHandHigh),
         base(),
       );
       // Gathered as R1-A L2-B . R2-B L1-A; L2-B is the lark in the middle.
@@ -377,7 +377,7 @@ void main() {
 
     test('a robin in the middle: the larks trade', () {
       final after = applyOk(
-        const DownTheHall(ender: HallEnder.rightHandHigh, raisedBy: Role.robin),
+        const DownTheHall(ender: HallEnder.rightHandHighRole2),
         base(),
       );
       expect(after.toRolesNotation(), ['. . . . .', 'R1-A L1-A . R2-B L2-B']);
@@ -386,7 +386,7 @@ void main() {
 
     test('up the hall too', () {
       final after = applyOk(
-        const UpTheHall(ender: HallEnder.rightHandHigh, raisedBy: Role.lark),
+        const UpTheHall(ender: HallEnder.rightHandHigh),
         base(),
       );
       expect(after.dancers.values.map((d) => d.facing).toSet(), {Facing.down});
@@ -408,7 +408,7 @@ void main() {
           id: unfaced.stateOf(id).copyWith(facing: Facing.down),
       });
       final error = applyErr(
-        const DownTheHall(ender: HallEnder.rightHandHigh, raisedBy: Role.lark),
+        const DownTheHall(ender: HallEnder.rightHandHigh),
         line,
       );
       expect(error.kind, ErrorKind.unresolvableDancerSet, reason: '$line');
@@ -435,14 +435,6 @@ void main() {
         final error = applyErr(DownTheHall(ender: ender), base());
         expect(error.kind, ErrorKind.unsupportedParam, reason: ender.key);
       }
-    });
-
-    test('rightHandHigh is refused when nothing says who raises the hand', () {
-      final error = applyErr(
-        const DownTheHall(ender: HallEnder.rightHandHigh),
-        base(),
-      );
-      expect(error.kind, ErrorKind.unsupportedParam);
     });
 
     test('a pair relation as the leaders is refused', () {

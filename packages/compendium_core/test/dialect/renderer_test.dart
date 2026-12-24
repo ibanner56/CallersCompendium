@@ -1731,7 +1731,8 @@ void main() {
         expect(renderer.renderSummary(f, d), endsWith('and bend the line'));
       });
 
-      test('every hall ender maps to its ContraDB string', () {
+      test('every hall ender maps to its ContraDB string, the '
+          'right-hand-high one after who raises the hand', () {
         String s(String ender) => renderer.renderSummary(
           testFigure(move: 'down_the_hall', params: {'ender': ender}),
           d,
@@ -1742,7 +1743,7 @@ void main() {
         expect(s('threadNeedle'), endsWith('and thread the needle'));
         expect(
           s('rightHandHigh'),
-          endsWith('and right hand high, left hand low'),
+          endsWith('and role1 right hand high, left hand low'),
         );
         expect(s('slidingDoors'), endsWith('and slide doors'));
       });

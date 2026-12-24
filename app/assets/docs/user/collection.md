@@ -873,7 +873,7 @@ select them and use **Delete** at the bottom of **More batch actions** (see
 
 In **Recently deleted** you can also delete a dance permanently when you are
 sure. Anything left there is removed automatically after 30 days; you can
-choose a longer window, or never, in
+choose a longer window, or never, with **Change how long** above the list, or in
 [Settings ▸ General ▸ Recently deleted](./settings.md#recently-deleted).
 Programs work the same way: on the **Programs** page, open **⋮ More actions**
 and choose **Recently deleted**.

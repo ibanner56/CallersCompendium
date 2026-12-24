@@ -28,6 +28,7 @@ Find what you have in the left column, then follow the link.
 | A dance code (QR code) on someone's screen or in a picture | [Open a dance someone shows you as a code](#open-a-dance-someone-shows-you-as-a-code) |
 | A spreadsheet of your dances | [Bring in your own spreadsheet](#bring-in-your-own-spreadsheet) |
 | Dances typed up in a text or Markdown file | [Bring in dances you typed up](#bring-in-dances-you-typed-up) |
+| A dance on paper: an index card, a book page | [Bring in a dance from a photo](#bring-in-a-dance-from-a-photo) |
 | A Caller's Companion `.USR` library | [Bring your library across from Caller's Companion](#bring-your-library-across-from-callers-companion) |
 | A Dance Organiser database (`DanceOrg.mdb`) | [Bring your dances across from Dance Organiser](#bring-your-dances-across-from-dance-organiser) |
 | A set list you want as a program, or a ContraDB event | [Importing whole programs](#importing-whole-programs) |
@@ -822,6 +823,36 @@ A full backup saved with a `.csv`, `.txt` or `.md` name is sent to **Restore fro
 backup**, as a backup with any other name is, up to 50 MB. A larger one is too large
 for Restore.
 
+### Bring in a dance from a photo
+
+On iPhone, iPad, Mac and Windows you can import a dance from a photo of a
+card or a book page:
+
+1. Open **Import dances** and choose **From a photo of text…**. It is there when
+   **Source** is **The Caller's Box**, **ContraDB**, **a Caller's Compendium
+   JSON file** or **your own text or Markdown file**.
+2. Choose **From an image…** for a picture you already have or, on iPhone and
+   iPad, **Take a photo**. The text is read on your device and put in the box.
+   A second picture's text, such as the back of the card, goes after what is
+   there.
+3. Correct the text. The box is read as a text file is (above), so put the title
+   on the first line, details such as `by Pat Example` and `Formation: Improper`
+   under it, and then one figure per line. Start each figure's line with its
+   phrase or count (`A1`, `(8)`), and leave a blank line only before the title of
+   another dance.
+4. Choose **Review import**, then carry on from **Map labels**, step 4 above.
+
+To correct the text again, choose **Back** at the bottom of **Map labels**, then
+**From a photo of text…** once more: it opens with your text still in it. If you
+go back out of the import screen or close it instead, or tap outside the sheet,
+while it holds text you could lose, the app asks **Discard changes?** first.
+
+The picture is read once and not kept. Which pictures and languages can be read,
+and how the camera and your photos are used, is the same as for
+[reading figures from a picture](./authoring.md#read-the-figures-from-a-picture)
+in the dance editor. Use that instead to add figures to a dance you already have.
+Neither is offered on Android or Linux.
+
 ## Bring your library across from Caller's Companion
 
 Moving from [Caller's Companion](./glossary.md#callers-companion)? Caller's
@@ -1429,10 +1460,10 @@ watches for matches:
   created date and history) but replaces its content with the imported version,
   including its title, calling notes, tags, hook, walkthrough, status, links
   and source citations. Custom fields the import carries replace yours; the rest
-  of your custom fields are kept. Your star rating is kept whenever the
-  incoming file carries none, as share files and The Caller's Box never do; a
-  rating the file does carry replaces yours. The same goes for who
-  interpreted the dance and when, its other titles, its meter and key, its
+  of your custom fields are kept. Your star rating is kept unless you import a
+  spreadsheet or a Caller's Companion file that carries one, which replaces
+  yours; a rating in a shared file is ignored. Also kept, unless the incoming
+  version carries its own, are who interpreted the dance and when, its other titles, its meter and key, its
   Barnes reference and tempo (which stay only when the imported dance is an
   English dance), and a square's kind, repeat order, new partner, singing call and
   free-form setting. Before you commit, the review warns how many existing
@@ -1551,6 +1582,17 @@ form. Each such row says which of them it loses.
 A shared file carries the tags, custom fields and published sources its dances
 use. Those that only a re-imported or skipped dance needed are not added to
 your collection, and one you had deleted stays deleted.
+
+It carries their **difficulty levels** in the same way, and importing never
+renames or moves a level you already have. A dance at a level you have, even
+one you renamed, arrives at yours. A level you don't have is added after your
+own, and one you had deleted comes back with the name you gave it, only when a
+dance you import needs it.
+
+Some things in a shared file are never brought in, even if an older version of
+the app put them there: a program's **Pay** and **Perform dialect**, the
+sender's star **ratings**, and a venue's street address. A venue's contact
+people do come in, because the sender chose to include them.
 
 Dances already in your collection offer **Re-import onto "…"** and **Skip** in
 the review list, and **Skip** is the default, so choose **Re-import onto** on

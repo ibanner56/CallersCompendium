@@ -956,7 +956,11 @@ class _SyncNoticeTileState extends State<_SyncNoticeTile> {
         SyncNoticeRecordName name = const SyncNoticeRecordUnnamed();
         if (repositories != null) {
           try {
-            name = await lookupSyncNoticeRecordName(repositories, record);
+            name = await lookupSyncNoticeRecordName(
+              repositories,
+              record,
+              includeDeleted: widget.group == SyncNoticeGroup.tooLargeLocal,
+            );
           } on Object catch (e, st) {
             // The notice itself is what matters; a lookup that fails degrades
             // this record to its kind rather than hiding the whole line.

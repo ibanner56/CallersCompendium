@@ -1268,8 +1268,12 @@ class AppLocalizationsJa extends AppLocalizations {
       '合わせるとアプリで保持できる上限を超えるため、何も変更されていません。';
 
   @override
-  String get syncConflictCombineSnippetsChanged =>
-      '選択している間にスニペットが変更されたため、何も保存されていません。警告を確認して、もう一度選択してください。';
+  String get syncConflictVersionsChanged =>
+      '一部のバージョンが変更されたため、何も保存されていません。選択内容を確認して、もう一度保存してください。保存できない場合は、先に同期してください。';
+
+  @override
+  String get syncConflictNotApplied =>
+      '選択したバージョンの一つをこのデバイスに保存できなかったため、何も保存されていません。このデバイスにないものを参照している可能性があります。';
 
   @override
   String get syncConflictSaved => '選択を保存しました。';
@@ -1407,6 +1411,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsSyncNoticeWithheldUnreadable =>
       'このデバイス上の一部のダンスには、アプリが読み取れない保存済みのフィギュアまたはチューンが含まれているため、他のデバイスに送信されていません。何も削除されていません。いずれかを開いて、フィギュアまたはチューンを入力し直すと同期の対象になります。';
+
+  @override
+  String get settingsSyncNoticeTooLarge =>
+      'このデバイス上の一部の項目は内容が多すぎて同期できません。そのため、他のデバイスには最新版がなく、他のデバイスで行ったそれらの項目への変更もここには届きません。それらを使っている項目も待機することがあります。メモなどの長いテキストを短くすると、再び同期されます。削除したダンスやプログラムの場合は、完全に削除してください。';
 
   @override
   String get settingsSyncNoticeSkippedRecord =>
@@ -1610,7 +1618,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get commonSyncMeteredBlocked =>
-      'モバイルデータ通信中で、「Wi-Fi接続時のみ同期」がオンです。今すぐ同期するには、設定でこの設定をオフにしてください。';
+      'モバイルデータ通信中で、このデバイスでは「Wi-Fi接続時のみ同期」がオンです。';
+
+  @override
+  String get commonSyncSettings => '同期の設定';
 
   @override
   String get settingsSyncConnectTitle => '接続';
@@ -1851,6 +1862,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsAppLanguageSubtitle => 'アプリのインターフェース言語を選択してください。';
+
+  @override
+  String get settingsTranslationFeedbackTitle => '翻訳の誤りを知らせる';
+
+  @override
+  String get settingsTranslationFeedbackSubtitle =>
+      'アプリの翻訳は機械翻訳のため、文言に誤りや不自然な点がある場合があります。GitHubのフォームを開きます。';
 
   @override
   String get settingsAboutHelpHeader => 'ヘルプ';
@@ -5582,6 +5600,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceMoreActions => 'その他のアクション';
 
   @override
+  String danceDialectMenuHeading(String danceType) {
+    return '$danceTypeのすべてのダンスのダイアレクト';
+  }
+
+  @override
+  String get danceManageDialects => 'ダイアレクトを管理…';
+
+  @override
   String get programsMoreActions => 'その他のアクション';
 
   @override
@@ -6872,6 +6898,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get programsMatrixShowAllColumnsSemantic => 'すべての列を表示';
+
+  @override
+  String programsMatrixHiddenColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この表示でのみ$count列を非表示にしています。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMatrixChangeColumns => 'すべてのプログラムの列を変更';
 
   @override
   String get programsMatrixHideAlternatesSemantic => '代替行を非表示';
@@ -8564,6 +8603,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importDanceCodePicture => '画像からダンスのコード…';
+
+  @override
+  String get importPhotoText => '文字の写真から…';
+
+  @override
+  String get importPhotoTextTitle => '文字の写真からインポート';
+
+  @override
+  String get importPhotoTextHelp =>
+      '手書きまたは印刷されたダンスを画像から読み取り、ここで文字を修正してください。1行目にタイトル、次に「Formation: Improper」のような詳細、その後にフィギュアを1行に1つ書きます。各フィギュアの行は「A1 (8) neighbor swing」のように、フレーズまたは拍数で始めます。別の画像の文字は最後に追加されます。空行は、別のダンスのタイトルの前にだけ入れてください。確認して承認するまで何も追加されません。';
+
+  @override
+  String get importPhotoTextFieldLabel => 'ダンスのテキスト';
+
+  @override
+  String get importPhotoTextChosen => '写真の文字';
 
   @override
   String importScanTooLarge(int limit) {
@@ -12489,6 +12544,22 @@ class AppLocalizationsJa extends AppLocalizations {
       '最近削除したダンスはありません。削除したダンスは手動で削除するまでここに保持されます。';
 
   @override
+  String recentlyDeletedKeptDays(int days) {
+    return '$days日間保持されます';
+  }
+
+  @override
+  String recentlyDeletedKeptDaysAllDevices(int days) {
+    return 'すべてのデバイスで$days日間保持されます';
+  }
+
+  @override
+  String get recentlyDeletedKeptUntilRemoved => '手動で削除するまで保持されます';
+
+  @override
+  String get recentlyDeletedChangeRetention => '期間を変更';
+
+  @override
   String get recentlyDeletedEmptyTitle => '削除されたものはありません';
 
   @override
@@ -15238,7 +15309,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get importTextMapIntro =>
-      'ファイル内の各ラベルが何を表すかを選んでください。どの項目にも割り当てられないラベルは、名前付きでコーリングノートに残ります。除外するには「無視」を選びます。確認して確定するまで何も追加されません。';
+      'テキスト内の各ラベルが何を表すかを選んでください。どの項目にも割り当てられないラベルは、名前付きでコーリングノートに残ります。除外するには「無視」を選びます。確認して確定するまで何も追加されません。';
 
   @override
   String get importTextDanceStartLabel => '各ダンスの始まり';

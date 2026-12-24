@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/l10n/app_localizations.dart';
+import 'package:compendium_app/src/app_metadata.dart'
+    show kProjectEmail, kTranslationFeedbackFormUrl;
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/custom_date_pattern.dart';
@@ -18,6 +20,7 @@ import 'package:compendium_app/src/diagnostics/crash_reporter.dart';
 import 'package:compendium_app/src/diagnostics/error_log.dart';
 import 'package:compendium_app/src/screens/settings_screen.dart';
 
+import 'support/fake_url_launcher.dart';
 import 'support/test_repositories.dart';
 import 'support/l10n_harness.dart';
 import 'support/screen_size.dart';
@@ -43,6 +46,7 @@ Future<_RegionalNotifiers> _pumpRegional(
   CompendiumRepositories repos, {
   Size surface = const Size(1200, 1200),
   double textScale = 1,
+  Locale? appLocale,
 }) async {
   await setScreenSize(tester, surface);
 
@@ -76,6 +80,7 @@ Future<_RegionalNotifiers> _pumpRegional(
   // surface, where a section opens as a pushed route, still reaches them.
   await tester.pumpWidget(
     MaterialApp(
+      locale: appLocale,
       localizationsDelegates: testLocalizationsDelegates,
       supportedLocales: testSupportedLocales,
       builder: (context, child) {
@@ -177,6 +182,66 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  for (final appLocale in AppLocalizations.supportedLocales) {
+    testWidgets(
+      'Correct a translation opens the feedback form and an email, at '
+      '360x640 and 2x text (${appLocale.languageCode})',
+      (tester) async {
+        final launcher = installFakeUrlLauncher();
+        final semantics = tester.ensureSemantics();
+        final repos = openTestRepositories();
+        await _pumpRegional(
+          tester,
+          repos,
+          surface: const Size(360, 640),
+          textScale: 2,
+          appLocale: appLocale,
+        );
+        final l10n = await AppLocalizations.delegate.load(appLocale);
+
+        final form = find.byKey(
+          const ValueKey('regional-translation-feedback'),
+        );
+        final email = find.byKey(const ValueKey('regional-translation-email'));
+        for (final (row, text) in [
+          (form, l10n.settingsTranslationFeedbackSubtitle),
+          (email, l10n.appBootstrapEmailLink(kProjectEmail)),
+        ]) {
+          await tester.ensureVisible(row);
+          await tester.pumpAndSettle();
+          expect(
+            find.descendant(of: row, matching: find.text(text)),
+            findsOneWidget,
+          );
+          expect(
+            tester.getSemantics(row),
+            isSemantics(hasTapAction: true, isFocusable: true),
+          );
+          await tester.tap(row);
+          await tester.pumpAndSettle();
+        }
+        expect(tester.takeException(), isNull);
+        expect(launcher.launchedUrls, [
+          kTranslationFeedbackFormUrl,
+          'mailto:$kProjectEmail',
+        ]);
+        semantics.dispose();
+      },
+    );
+  }
+
+  test('the translation feedback form URL decodes to what the form shows', () {
+    // That the form and its field exist, and that the website links to the same
+    // URL, is checked by tools/site/test_render_user_docs.py, which also runs
+    // for a change to only those files.
+    final parameters = Uri.parse(kTranslationFeedbackFormUrl).queryParameters;
+    expect(parameters, {
+      'template': 'general_feedback.yml',
+      'title': '[Translation]: ',
+      'goal': 'Correct a translation. Language: ',
+    });
+  });
 
   testWidgets('the date-format dropdown shows the persisted value', (
     tester,

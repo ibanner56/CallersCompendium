@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:meta/meta.dart';
 
 import '../model/custom_field.dart';
@@ -42,20 +44,11 @@ class ArchiveProgramsResult {
   final List<ImportIssue> issues;
 }
 
+/// The difficulty levels a commit has written so far: those it created, and
+/// the receiver's own deleted ones it restored.
 class _DifficultyLevelImportLedger {
   final insertedIds = <String>[];
-  final priorStates = <({DifficultyLevel level, bool deleted})>[];
-  final _capturedIds = <String>{};
-}
-
-class _DifficultyLevelImportPlan {
-  const _DifficultyLevelImportPlan({
-    required this.levels,
-    required this.idRemap,
-  });
-
-  final List<DifficultyLevel> levels;
-  final Map<String, String> idRemap;
+  final restoredIds = <String>[];
 }
 
 /// Rebuilds the [archive]'s [Program]s for insertion into the live collection,
@@ -76,8 +69,11 @@ class _DifficultyLevelImportPlan {
 /// the marks a Performed status stamped on its own), and the event date is
 /// cleared. Everything else — title, venue, band, host caller, notes, slot
 /// order, note-only slots ([ProgramSlot.text] with no dance), alternates,
-/// guest callers and planned minutes — is preserved as authored. Nothing is
-/// fabricated.
+/// guest callers and planned minutes — is preserved as authored, except what
+/// a share file leaves out (the registry's `notInShareFiles`): pay, its
+/// currency and the Perform dialect are dropped from a file that carries them
+/// anyway, as one from an older build can (maintainer decision, 2026-12-23,
+/// #3231). Nothing is fabricated.
 ///
 /// **Parse-never-fails:** a slot whose referenced dance has no entry in
 /// [danceIdByOriginalId] (a skipped row with no local dance, a failed record,
@@ -175,9 +171,6 @@ ArchiveProgramsResult buildArchivePrograms(
         notes: program.notes,
         status: ProgramStatus.draft,
         hideAlternates: program.hideAlternates,
-        dialectName: program.dialectName,
-        payMinorUnits: program.payMinorUnits,
-        payCurrency: program.payCurrency,
         // The times are kept, Arrive by included: the date changes between
         // events but the schedule usually does not, and a guest caller
         // receiving the program needs to know when to arrive (#2350).
@@ -261,8 +254,7 @@ class CompendiumArchiveImportResult {
     List<String> insertedVenueIds = const [],
     List<String> restoredVenueIds = const [],
     List<String> insertedDifficultyLevelIds = const [],
-    List<({DifficultyLevel level, bool deleted})> difficultyLevelPriorStates =
-        const [],
+    List<String> restoredDifficultyLevelIds = const [],
   }) : programs = List.unmodifiable(programs),
        programIssues = List.unmodifiable(programIssues),
        insertedProgramIds = List.unmodifiable(insertedProgramIds),
@@ -271,8 +263,8 @@ class CompendiumArchiveImportResult {
        insertedDifficultyLevelIds = List.unmodifiable(
          insertedDifficultyLevelIds,
        ),
-       difficultyLevelPriorStates = List.unmodifiable(
-         difficultyLevelPriorStates,
+       restoredDifficultyLevelIds = List.unmodifiable(
+         restoredDifficultyLevelIds,
        );
 
   /// The dance-side session (inserted dance ids, updated-dance prior states,
@@ -301,14 +293,14 @@ class CompendiumArchiveImportResult {
   /// again on [undo] unless a surviving program references one.
   final List<String> restoredVenueIds;
 
-  /// Difficulty-level ids inserted by this import; hard-deleted on [undo]
-  /// after dependent dances have been reverted.
+  /// Ids of the difficulty levels this import added. Removed on [undo], after
+  /// the dances that use them, unless a surviving dance uses one.
   final List<String> insertedDifficultyLevelIds;
 
-  /// Difficulty-level rows overwritten or revived by this import, including
-  /// whether each row was tombstoned before the import.
-  final List<({DifficultyLevel level, bool deleted})>
-  difficultyLevelPriorStates;
+  /// Ids of the receiver's own deleted difficulty levels this import brought
+  /// back, under the receiver's label and position. Deleted again on [undo]
+  /// unless a surviving dance uses one.
+  final List<String> restoredDifficultyLevelIds;
 
   /// Non-fatal issues raised while rebuilding the programs (unresolved dance
   /// references, skipped empty slots) — never fatal.
@@ -410,6 +402,9 @@ class CompendiumArchiveImporter {
   /// A program slot for such a dance links to it instead of becoming a "not
   /// imported" placeholder. The dances it names are not written.
   ///
+  /// The archive's difficulty levels resolve to the receiver's own, whose label
+  /// and position never change; see [_commitDifficultyLevels].
+  ///
   /// [defaultTagIds] are the caller's default import tags: they are added to
   /// each dance this commit **creates**, next to the sender's own tags, as
   /// [ImportPipeline.commit] adds them. A dance it updates keeps its tags.
@@ -438,18 +433,22 @@ class CompendiumArchiveImporter {
     ShareMetadataImportResult? metadata;
     ImportSession? danceSession;
     try {
-      final difficultyPlan = await _planDifficultyLevels(archive);
-      await _commitDifficultyLevels(
-        difficultyPlan.levels,
+      final levelIdByArchiveId = await _commitDifficultyLevels(
+        archive,
+        only: {
+          for (final dance in _dancesToWrite(batch, resolutions))
+            ?dance.difficultyLevelId,
+        },
         ledger: difficultyLevels,
+        now: now,
       );
       metadata = await _commitMetadata(
         archive,
         now: now,
         newId: mintId,
-        only: _metadataNeededBy(batch, resolutions),
+        only: _metadataOf(_dancesToWrite(batch, resolutions)),
       );
-      var commitBatch = _remapDifficultyLevels(batch, difficultyPlan.idRemap);
+      var commitBatch = _remapDifficultyLevels(batch, levelIdByArchiveId);
       if (metadata != null) {
         commitBatch = _remapBatch(commitBatch, metadata);
       }
@@ -508,6 +507,9 @@ class CompendiumArchiveImporter {
       //    shared bundles (which redact the address block) produce no fingerprint
       //    and this path is skipped for them — the accepted limitation documented
       //    in `venue_dedupe.dart` and `share_venue_dedupe_seam_test.dart`.
+      //    A venue an import stored has no address either (#3231), so it is
+      //    looked up with the one this file gives it, when the file names it by
+      //    provenance (`knownByFile` below).
       //
       // Both paths are strictly **repoint, never overwrite**: the matched venue's
       // fields are left untouched and it is NOT added to [insertedVenueIds], so
@@ -553,9 +555,44 @@ class CompendiumArchiveImporter {
       final canDedupe = archive.venues.any(
         (venue) => venueFingerprint(venue) != null,
       );
-      final venueIndex = canDedupe
-          ? VenueFingerprintIndex(await _venues.listAll())
-          : VenueFingerprintIndex();
+      final localVenues = canDedupe ? await _venues.listAll() : const <Venue>[];
+      final venueIndex = VenueFingerprintIndex(localVenues);
+      // The receiver's venues this file names by provenance, each as stored but
+      // with the locating fields it lacks taken from the file. An import stores
+      // no address, so without this a second id in the file for the same hall
+      // would mint a duplicate on every re-import. The stored name and any
+      // stored address still count, so a row does not match once its name or
+      // its address differs from the file's. (A hall that moved but kept its
+      // name still matches a row whose stored street, city and state do not say
+      // otherwise: nothing here can tell.) Live rows are seeded before the loop,
+      // so their place in the file does not matter; a deleted one joins when the
+      // loop restores it.
+      final knownByFile = VenueFingerprintIndex();
+      void addKnownByFile(Venue stored, Venue incoming) {
+        final located = stored.copyWith(
+          address1: stored.address1 ?? incoming.address1,
+          city: stored.city ?? incoming.city,
+          stateProv: stored.stateProv ?? incoming.stateProv,
+        );
+        // The file's own entry for the row must still be the same hall, or its
+        // address would be another hall's. Exact on purpose: a street or state
+        // the receiver added and the file's entry lacks costs the match, as a
+        // duplicate is easier to put right than a false merge.
+        if (venueFingerprint(located) == venueFingerprint(incoming)) {
+          knownByFile.add(stored.id, located);
+        }
+      }
+
+      if (canDedupe) {
+        final localById = {for (final venue in localVenues) venue.id: venue};
+        final seeded = <String>{};
+        for (final venue in archive.venues) {
+          // The first of a repeated id decides, as in the loop below.
+          if (!seeded.add(venue.id)) continue;
+          final stored = localById[existingVenueByExternalId[venue.id]];
+          if (stored != null) addKnownByFile(stored, venue);
+        }
+      }
       for (final venue in archive.venues) {
         final existingMapped = venueIdByOriginalId[venue.id];
         if (existingMapped != null) {
@@ -591,13 +628,16 @@ class CompendiumArchiveImporter {
           final restoredVenue = await _venues.getById(deletedProvenanceMatchId);
           if (restoredVenue != null) {
             venueIndex.add(deletedProvenanceMatchId, restoredVenue);
+            addKnownByFile(restoredVenue, venue);
           }
           continue;
         }
 
         // 2. Content-fingerprint match: new venue, but looks like one the
         //    receiver already holds (e.g. same address from a .USR import).
-        final matchedVenueId = venueIndex.matchFor(venue);
+        //    Matched on the file's address, which is then not stored.
+        final matchedVenueId =
+            venueIndex.matchFor(venue) ?? knownByFile.matchFor(venue);
         if (matchedVenueId != null) {
           // Dedupe: repoint the program to the existing venue. No insert, no
           // upsert, no mutation of the matched record, and — critically — not
@@ -661,22 +701,27 @@ class CompendiumArchiveImporter {
         persisted[target.id] = target;
       }
 
-      // Metadata was committed only for the rows that write a dance (see
-      // [_metadataNeededBy]); what a row that then failed needed is taken
-      // back, as the `.USR` importer drops its unused definitions. Inside this
-      // try: a failure part-way is compensated with the rest, from a ledger
-      // that names only what is still there.
+      // Metadata and difficulty levels were committed only for the rows that
+      // write a dance (see [_dancesToWrite]); what a row that then failed
+      // needed is taken back, as the `.USR` importer drops its unused
+      // definitions. Inside this try: a failure part-way is compensated with
+      // the rest, from a ledger that names only what is still there.
       if (metadata != null) {
         await _metadata!.dropUnused(
           metadata,
-          used: _metadataUsedBy(
-            commitBatch,
-            committedDanceSession,
-            defaultTagIds: defaultTagIds,
+          used: _metadataOf(
+            _dancesWritten(commitBatch, committedDanceSession),
+            // A created dance also gets the default import tags.
+            extraTagIds: defaultTagIds,
           ),
           now: now,
         );
       }
+      await _dropUnusedDifficultyLevels(
+        difficultyLevels,
+        used: _levelsWritten(commitBatch, committedDanceSession),
+        now: now,
+      );
 
       // This writer is merge-like: it changes only the records carried by the
       // bundle, so pending deletions for unrelated local records remain valid.
@@ -709,7 +754,7 @@ class CompendiumArchiveImporter {
         insertedVenueIds: insertedVenueIds,
         restoredVenueIds: restoredVenueIds,
         insertedDifficultyLevelIds: difficultyLevels.insertedIds,
-        difficultyLevelPriorStates: difficultyLevels.priorStates,
+        restoredDifficultyLevelIds: difficultyLevels.restoredIds,
       );
     } catch (_) {
       // Compensate in reverse-dependency order: remove inserted programs first
@@ -733,95 +778,101 @@ class CompendiumArchiveImporter {
     }
   }
 
-  Future<_DifficultyLevelImportPlan> _planDifficultyLevels(
-    CompendiumArchive archive,
-  ) async {
-    if (archive.difficultyLevels.isEmpty) {
-      return const _DifficultyLevelImportPlan(levels: [], idRemap: {});
-    }
+  /// Resolves the [archive] levels named in [only] to levels of the receiver's,
+  /// adding or restoring what is missing, and returns each one's archive id
+  /// mapped to the receiver's.
+  ///
+  /// The receiver's definition always wins (maintainer decision, 2026-12-23,
+  /// #3231): a level is matched by id, then by label, and a match is used as
+  /// it is. Its label and position never change, and a deleted match is
+  /// restored under them, as the `.USR` importer restores one. The id comes
+  /// first because it, not the label, is a level's identity (ADR-005), so a
+  /// stock level the sender renamed lands on the receiver's stock level.
+  ///
+  /// A level with no match is added under its archive id, after the receiver's
+  /// levels: a label from outside has no trustworthy place on their scale
+  /// (ADR-005, "Rationale").
+  ///
+  /// [only] holds what the dances about to be written use (see
+  /// [_dancesToWrite]), so a level that only a skipped or re-imported row
+  /// carries is neither added nor restored.
+  Future<Map<String, String>> _commitDifficultyLevels(
+    CompendiumArchive archive, {
+    required Set<String> only,
+    required _DifficultyLevelImportLedger ledger,
+    required DateTime now,
+  }) async {
+    if (archive.difficultyLevels.isEmpty) return const {};
     final repository = _difficultyLevels;
     if (repository == null) {
       throw StateError(
         'difficulty-level repository is required to import a shared archive',
       );
     }
-    final existing = await repository.listAllWithDeleted();
-    final existingById = {for (final item in existing) item.level.id: item};
-    final existingByLabel = <String, DifficultyLevel>{
-      for (final item in existing)
-        _normalizeDifficultyLabel(item.level.label): item.level,
-    };
-    final archiveLabels = <String, String>{};
-    for (final level in archive.difficultyLevels) {
-      final normalizedLabel = _normalizeDifficultyLabel(level.label);
-      final priorId = archiveLabels[normalizedLabel];
-      if (priorId != null && priorId != level.id) {
-        throw StateError(
-          'difficulty level labels must be unique in a shared archive: '
-          '"${level.label}"',
-        );
-      }
-      archiveLabels[normalizedLabel] = level.id;
+    final byId = <String, ({DifficultyLevel level, bool deleted})>{};
+    final byLabel = <String, ({DifficultyLevel level, bool deleted})>{};
+    // The highest position there is has none after it; the two then tie.
+    int after(int position) => max(position, position + 1);
+    var nextPosition = 0;
+    for (final item in await repository.listAllWithDeleted()) {
+      byId[item.level.id] = item;
+      // Two rows can share a normalised label (sync-spec §4.1's carve-out);
+      // a live one is preferred.
+      final key = _normalizeDifficultyLabel(item.level.label);
+      final held = byLabel[key];
+      if (held == null || (held.deleted && !item.deleted)) byLabel[key] = item;
+      // Deleted levels count too: this import may restore one.
+      nextPosition = max(nextPosition, after(item.level.position));
     }
 
-    final idRemap = <String, String>{};
-    final levels = <DifficultyLevel>[];
-    final archiveIds = {for (final level in archive.difficultyLevels) level.id};
-    final planned = <DifficultyLevel>[];
+    final idByArchiveId = <String, String>{};
     for (final level in archive.difficultyLevels) {
-      final existingByIdEntry = existingById[level.id];
-      final existingByLabelEntry =
-          existingByLabel[_normalizeDifficultyLabel(level.label)];
-      final targetId =
-          existingByLabelEntry != null &&
-              existingByLabelEntry.id != level.id &&
-              existingByIdEntry == null &&
-              !archiveIds.contains(existingByLabelEntry.id)
-          ? existingByLabelEntry.id
-          : level.id;
-      idRemap[level.id] = targetId;
-      planned.add(
-        targetId == level.id
-            ? level
-            : DifficultyLevel(
-                id: targetId,
-                label: level.label,
-                position: level.position,
-              ),
-      );
+      if (!only.contains(level.id)) continue;
+      final match =
+          byId[level.id] ?? byLabel[_normalizeDifficultyLabel(level.label)];
+      if (match == null) {
+        final added = level.copyWith(position: nextPosition);
+        await repository.upsert(added, at: now);
+        ledger.insertedIds.add(added.id);
+        nextPosition = after(nextPosition);
+        idByArchiveId[level.id] = added.id;
+        // A later level of the file with the same label uses this one.
+        byLabel[_normalizeDifficultyLabel(added.label)] = (
+          level: added,
+          deleted: false,
+        );
+        continue;
+      }
+      final id = match.level.id;
+      idByArchiveId[level.id] = id;
+      if (match.deleted && !ledger.restoredIds.contains(id)) {
+        await repository.restore(id, at: now);
+        ledger.restoredIds.add(id);
+      }
     }
-    // Apply definitions that already have a receiver identity first. This
-    // frees their old label before a different archive ID is remapped onto it.
-    levels.addAll(planned.where((level) => existingById.containsKey(level.id)));
-    levels.addAll(
-      planned.where((level) => !existingById.containsKey(level.id)),
-    );
-    return _DifficultyLevelImportPlan(levels: levels, idRemap: idRemap);
+    return idByArchiveId;
   }
 
-  Future<void> _commitDifficultyLevels(
-    List<DifficultyLevel> levels, {
-    required _DifficultyLevelImportLedger ledger,
+  /// Takes back the levels in [ledger] that no written dance uses ([used]):
+  /// those only a row that then failed, or whose level a later row linked to
+  /// the same dance replaced, needed. Each leaves the ledger as it
+  /// goes, so a failure part-way leaves it naming what is still there.
+  Future<void> _dropUnusedDifficultyLevels(
+    _DifficultyLevelImportLedger ledger, {
+    required Set<String> used,
+    required DateTime now,
   }) async {
-    if (levels.isEmpty) return;
     final repository = _difficultyLevels;
-    if (repository == null) {
-      throw StateError(
-        'difficulty-level repository is required to import a shared archive',
-      );
+    if (repository == null) return;
+    for (final id in List.of(ledger.insertedIds)) {
+      if (used.contains(id) || await repository.isInUse(id)) continue;
+      await repository.hardDelete([id]);
+      ledger.insertedIds.remove(id);
     }
-    final existing = {
-      for (final item in await repository.listAllWithDeleted())
-        item.level.id: item,
-    };
-    for (final level in levels) {
-      final previous = existing[level.id];
-      if (previous == null) {
-        ledger.insertedIds.add(level.id);
-      } else if (ledger._capturedIds.add(level.id)) {
-        ledger.priorStates.add(previous);
-      }
-      await repository.upsert(level);
+    for (final id in List.of(ledger.restoredIds)) {
+      if (used.contains(id) || await repository.isInUse(id)) continue;
+      await repository.delete(id, at: now);
+      ledger.restoredIds.remove(id);
     }
   }
 
@@ -864,35 +915,73 @@ class CompendiumArchiveImporter {
       if (await repository.isInUse(id)) continue;
       await repository.hardDelete([id]);
     }
-    for (final prior in ledger.priorStates.reversed) {
-      if (prior.deleted && await repository.isInUse(prior.level.id)) continue;
-      await repository.upsert(prior.level, at: at);
-      if (prior.deleted) {
-        await repository.delete(prior.level.id, at: at);
-      }
+    for (final id in ledger.restoredIds) {
+      if (await repository.isInUse(id)) continue;
+      await repository.delete(id, at: at);
     }
   }
 
-  /// The archive tag, custom-field and source ids carried by the records of
-  /// [batch] that will write a dance (create, duplicate, variation or link, as
-  /// [resolveCommitAction] reads each with its [resolutions] entry). A
-  /// re-import writes none of a draft's tags, fields or citations (INTAKE-7),
-  /// and a skip writes nothing, so neither needs its metadata committed.
-  ({Set<String> tags, Set<String> fields, Set<String> sources})
-  _metadataNeededBy(
+  /// The draft dances of [batch] whose records will write a dance (create,
+  /// duplicate, variation or link, as [resolveCommitAction] reads each with
+  /// its [resolutions] entry). A re-import writes none of a draft's tags,
+  /// fields, citations or level (INTAKE-7), and a skip writes nothing, so
+  /// neither needs what its draft names committed.
+  Iterable<Dance> _dancesToWrite(
     ImportBatchResult batch,
     Map<int, DedupeResolution> resolutions,
-  ) {
-    final tags = <String>{};
-    final fields = <String>{};
-    final sources = <String>{};
+  ) sync* {
     for (var i = 0; i < batch.records.length; i++) {
       final record = batch.records[i];
       final (action, _) = resolveCommitAction(record.verdict, resolutions[i]);
       if (action == CommitAction.skip || action == CommitAction.reimport) {
         continue;
       }
-      final dance = record.draft.dance;
+      yield record.draft.dance;
+    }
+  }
+
+  /// The draft dances [session] wrote from [batch] (created, or replaced by a
+  /// link), leaving out what [_dancesToWrite] leaves out and any record that
+  /// failed. [ImportPipeline.commit] reports one record per record of [batch],
+  /// in order.
+  Iterable<Dance> _dancesWritten(
+    ImportBatchResult batch,
+    ImportSession session,
+  ) sync* {
+    for (var i = 0; i < session.records.length; i++) {
+      if (_wroteDance(session.records[i])) yield batch.records[i].draft.dance;
+    }
+  }
+
+  /// Whether [record] wrote its draft's tags, fields, citations and level.
+  bool _wroteDance(CommittedRecord record) =>
+      record.succeeded &&
+      record.action != CommitAction.skip &&
+      record.action != CommitAction.reimport;
+
+  /// The levels the dances [session] wrote from [batch] end at. Two rows can
+  /// link to one dance, which then has the later row's level.
+  Set<String> _levelsWritten(ImportBatchResult batch, ImportSession session) {
+    final levelIdByDanceId = <String, String?>{};
+    for (var i = 0; i < session.records.length; i++) {
+      final record = session.records[i];
+      final danceId = record.danceId;
+      if (danceId == null || !_wroteDance(record)) continue;
+      levelIdByDanceId[danceId] =
+          batch.records[i].draft.dance.difficultyLevelId;
+    }
+    return {...levelIdByDanceId.values.nonNulls};
+  }
+
+  /// The archive tag, custom-field and source ids [dances] carry.
+  ({Set<String> tags, Set<String> fields, Set<String> sources}) _metadataOf(
+    Iterable<Dance> dances, {
+    List<String> extraTagIds = const [],
+  }) {
+    final tags = <String>{...extraTagIds};
+    final fields = <String>{};
+    final sources = <String>{};
+    for (final dance in dances) {
       tags.addAll(dance.tagIds);
       fields.addAll([for (final value in dance.customFields) value.fieldId]);
       sources.addAll([
@@ -920,37 +1009,6 @@ class CompendiumArchiveImporter {
       );
     }
     return importer.commit(archive, now: now, newId: newId, only: only);
-  }
-
-  /// The tag, custom-field and source ids carried by the dances [session]
-  /// wrote from [batch] (created, or replaced by a link), plus
-  /// [defaultTagIds], which a created dance also gets. A re-import writes none
-  /// of a draft's tags, fields or citations (INTAKE-7), so its draft counts
-  /// for nothing; nor does a skipped or failed record. [ImportPipeline.commit]
-  /// reports one record per record of [batch], in order.
-  ({Set<String> tags, Set<String> fields, Set<String> sources}) _metadataUsedBy(
-    ImportBatchResult batch,
-    ImportSession session, {
-    required List<String> defaultTagIds,
-  }) {
-    final tags = <String>{...defaultTagIds};
-    final fields = <String>{};
-    final sources = <String>{};
-    for (var i = 0; i < session.records.length; i++) {
-      final record = session.records[i];
-      if (!record.succeeded ||
-          record.action == CommitAction.skip ||
-          record.action == CommitAction.reimport) {
-        continue;
-      }
-      final dance = batch.records[i].draft.dance;
-      tags.addAll(dance.tagIds);
-      fields.addAll([for (final value in dance.customFields) value.fieldId]);
-      sources.addAll([
-        for (final citation in dance.sourceCitations) citation.sourceId,
-      ]);
-    }
-    return (tags: tags, fields: fields, sources: sources);
   }
 
   ImportBatchResult _remapBatch(
@@ -1091,7 +1149,7 @@ class CompendiumArchiveImporter {
     await _undoDifficultyLevels(
       _DifficultyLevelImportLedger()
         ..insertedIds.addAll(result.insertedDifficultyLevelIds)
-        ..priorStates.addAll(result.difficultyLevelPriorStates),
+        ..restoredIds.addAll(result.restoredDifficultyLevelIds),
       at: undoAt,
     );
     result._undone = true;
@@ -1173,6 +1231,11 @@ class CompendiumArchiveImporter {
   /// intentionally cannot change the identity, so every field is copied here —
   /// mirroring [_rebuildProgramWithId]. Keep in sync with the [Venue] fields.
   ///
+  /// All but the seven address fields: a share file leaves them out, so one an
+  /// older build put in a file is not stored (maintainer decision, 2026-12-23,
+  /// #3231). The contact people are kept, since a sender includes them only on
+  /// purpose (the same decision).
+  ///
   /// Stamps import provenance keyed on [src]'s *original* bundle id (`src.id`
   /// before the remap), so re-importing the same bundle next time finds this
   /// venue by exact `(source, externalId)` match rather than minting a
@@ -1180,13 +1243,6 @@ class CompendiumArchiveImporter {
   Venue _venueWithId(Venue src, String id, {required DateTime now}) => Venue(
     id: id,
     name: src.name,
-    address1: src.address1,
-    address2: src.address2,
-    city: src.city,
-    stateProv: src.stateProv,
-    country: src.country,
-    postalCode: src.postalCode,
-    plus4: src.plus4,
     website: src.website,
     sponsor: src.sponsor,
     eventName: src.eventName,

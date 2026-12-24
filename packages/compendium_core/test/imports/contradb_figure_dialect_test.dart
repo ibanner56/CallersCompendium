@@ -778,6 +778,17 @@ void main() {
       expect(f.note, '- do not let go');
     });
 
+    test('half a right-hand-high ender keeps its words', () {
+      for (final raiser in ['', 'role1 ', 'role2 ']) {
+        for (final next in ['turn alone', 'bend into a ring']) {
+          final words = 'and ${raiser}right hand high, $next';
+          final f = _parse('down the hall $words');
+          expect(f.params['ender'], 'none', reason: words);
+          expect(f.note, words, reason: words);
+        }
+      }
+    });
+
     test('bend the line remains a ContraDB note', () {
       final f = _parse('down the hall and bend the line');
       expect(f.params['ender'], 'none');

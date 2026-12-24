@@ -1,0 +1,12 @@
+{
+  "id": "3128-settings-links",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "You can open the setting behind a control from where you use it: the matrix columns for every program while a column is hidden, a dance's dialects from its ⋮ menu, how long Recently deleted keeps items, and Sync only on Wi-Fi when it stops Sync now."
+    ],
+    "changed": [
+      "The list of dialects in a dance's ⋮ menu now says that your choice applies to every dance of that type."
+    ]
+  }
+}

@@ -183,7 +183,7 @@ class TextRecognitionScope extends InheritedWidget {
     required super.child,
   });
 
-  /// Null hides **From an image…**.
+  /// Null hides **From an image…**, and Import's **From a photo of text…**.
   final TextRecognitionService? service;
 
   /// Opens the picker and reads the chosen picture.

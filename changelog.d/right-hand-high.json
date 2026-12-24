@@ -2,14 +2,26 @@
   "id": "right-hand-high",
   "user_visible": true,
   "app": {
+    "added": [
+      "Down the hall and up the hall can end \"robin right hand high, left hand low\". The ending that named no one now means the lark and says so, \"lark right hand high, left hand low\", including in the dances you already have. If one came from The Caller's Box and its note names the robin, import it again to correct it."
+    ],
     "changed": [
-      "The dance check now follows \"right hand high, left hand low\" at the end of a down or up the hall, when the dance says who raises the hand."
+      "The dance check now follows \"right hand high, left hand low\" at the end of a down or up the hall."
+    ]
+  },
+  "core": {
+    "added": [
+      "Contra taxonomy v42: the hall `ender` value `rightHandHighRole2`, the middle role2 raising the hand. `rightHandHigh` is now the middle role1's (#3191).",
+      "`FigureRenderer.choiceWords`: a non-dancer value's words, with the dialect's role term where the value names a role."
+    ],
+    "changed": [
+      "`CallersBoxAdapter` picks the right-hand-high ender by the role the line names, and `rightHandHigh` when it names none or both.",
+      "`FigureRenderer.renderSummary` and `FigureRenderer.choiceWords` name the role1 for `rightHandHigh` (\"lark right hand high, left hand low\")."
     ]
   },
   "rubric": {
     "added": [
-      "The hall `rightHandHigh` ender: the dancer of the role named by the Rubric-only param `raisedBy` (`role1s` or `role2s`) in the middle of each line raises the hand, the dancers either side trade places, and the line ends facing the other way. Without `raisedBy` it stays deferred.",
-      "The Caller's Box bridge reads `raisedBy` from the record's \"Man/Woman (or Lark/Robin, Gent/Lady) right hand high and left hand low\" line; other wording, such as \"M1\", leaves the ender deferred."
+      "The hall `rightHandHigh` and `rightHandHighRole2` enders: the lark (or, for `rightHandHighRole2`, the robin) in the middle of each line raises the hand, the dancers either side trade places, and the line ends facing the other way."
     ]
   }
 }

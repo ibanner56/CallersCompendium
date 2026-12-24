@@ -1,0 +1,14 @@
+{
+  "id": "athenaeum-records-only",
+  "user_visible": false,
+  "core": {
+    "added": [
+      "Add `SyncWireField.type` (`SyncWireType`), the JSON type of each Device Sync wire path, `firstMistypedWirePath`, which names the first value in a record body of another type, and `isSyncWireTimestamp`."
+    ]
+  },
+  "server": {
+    "changed": [
+      "Blob uploads (`PUT /v1/blobs/{hash}` and `PUT /v1/blobs/batch`) that are not one whole Device Sync record, or that hold a value of the wrong JSON type, are refused with `422`. Before, a blob that did not look like a record, such as an image file, was stored unread. Every app release sends only whole records, so no client update is needed, and blobs already stored are still served. No wire version change."
+    ]
+  }
+}

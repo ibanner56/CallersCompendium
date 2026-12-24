@@ -1,0 +1,9 @@
+{
+  "id": "translation-corrections-note",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Settings ▸ General ▸ Language says that the app's translations are machine-generated, and Correct a translation opens a form where you can tell us what reads wrong. You can also email us from there."
+    ]
+  }
+}

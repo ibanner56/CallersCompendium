@@ -78,8 +78,9 @@ const List<String> squareSelectors = [
 ///
 /// Not only a square's: contra's `prevRole1s`, `prevRole2s`, `nextRole1s` and
 /// `nextRole2s` (taxonomy v40) are here too, and English's `endRole1s`,
-/// `endRole2s`, `middleRole1s` and `middleRole2s` (ECD taxonomy v3), because
-/// the renderer reads this one map for any figure.
+/// `endRole2s`, `middleRole1s` and `middleRole2s` (ECD taxonomy v3), and the
+/// contra hall enders `rightHandHigh` and `rightHandHighRole2` (taxonomy v42),
+/// because the renderer reads this one map for any figure.
 const Map<String, String> squareRoleSelectorWords = {
   'headRole1s': 'head {role1s}',
   'headRole2s': 'head {role2s}',
@@ -97,6 +98,8 @@ const Map<String, String> squareRoleSelectorWords = {
   'leftHandRole2': 'left-hand {role2}',
   'role1Place': "{role1}'s place",
   'role2Place': "{role2}'s place",
+  'rightHandHigh': '{role1} right hand high',
+  'rightHandHighRole2': '{role2} right hand high',
 };
 
 /// [token]'s words from [squareRoleSelectorWords], with each role filled in

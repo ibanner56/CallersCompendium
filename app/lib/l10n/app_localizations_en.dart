@@ -1322,8 +1322,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Together these would be more than the app can keep, so nothing was changed.';
 
   @override
-  String get syncConflictCombineSnippetsChanged =>
-      'Your snippets changed while you were choosing, so nothing was saved. Check the warning, then choose again.';
+  String get syncConflictVersionsChanged =>
+      'Some of these versions have changed, so nothing was saved. Check your choices and save again. If that fails, sync first.';
+
+  @override
+  String get syncConflictNotApplied =>
+      'This device couldn\'t store one of the versions you picked, so nothing was saved. It may refer to something this device doesn\'t have.';
 
   @override
   String get syncConflictSaved => 'Your choices are saved.';
@@ -1470,6 +1474,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSyncNoticeWithheldUnreadable =>
       'Some dances on this device have saved figures or tunes the app can\'t read, so they aren\'t being sent to your other devices. Nothing has been deleted — open one and enter its figures or tunes again to include it.';
+
+  @override
+  String get settingsSyncNoticeTooLarge =>
+      'Some items on this device hold too much to sync, so your other devices don\'t have your latest version of them, and changes made to them there don\'t arrive here. Anything that uses them may wait too. Shorten their notes or other long text to sync them again. If you deleted a dance or program, delete it permanently.';
 
   @override
   String get settingsSyncNoticeSkippedRecord =>
@@ -1681,7 +1689,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonSyncMeteredBlocked =>
-      'You are on a mobile-data connection and Sync only on Wi-Fi is on. Turn that setting off in Settings to sync now.';
+      'You are on a mobile-data connection, and Sync only on Wi-Fi is on for this device.';
+
+  @override
+  String get commonSyncSettings => 'Sync settings';
 
   @override
   String get settingsSyncConnectTitle => 'Connect';
@@ -1930,6 +1941,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsAppLanguageSubtitle =>
       'Choose the language of the app\'s interface.';
+
+  @override
+  String get settingsTranslationFeedbackTitle => 'Correct a translation';
+
+  @override
+  String get settingsTranslationFeedbackSubtitle =>
+      'Translations are machine-generated, so some wording may be wrong. Opens a form on GitHub.';
 
   @override
   String get settingsAboutHelpHeader => 'Help';
@@ -5802,6 +5820,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get danceMoreActions => 'More actions';
 
   @override
+  String danceDialectMenuHeading(String danceType) {
+    return 'Dialect for every $danceType dance';
+  }
+
+  @override
+  String get danceManageDialects => 'Manage dialects…';
+
+  @override
   String get programsMoreActions => 'More actions';
 
   @override
@@ -7130,6 +7156,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get programsMatrixShowAllColumnsSemantic => 'Show all columns';
+
+  @override
+  String programsMatrixHiddenColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count columns hidden in this view only.',
+      one: '$count column hidden in this view only.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMatrixChangeColumns => 'Change columns for all programs';
 
   @override
   String get programsMatrixHideAlternatesSemantic => 'Hide alternate rows';
@@ -8887,6 +8927,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importDanceCodePicture => 'Dance code from a picture…';
+
+  @override
+  String get importPhotoText => 'From a photo of text…';
+
+  @override
+  String get importPhotoTextTitle => 'Import from a photo of text';
+
+  @override
+  String get importPhotoTextHelp =>
+      'Read a written or printed dance from a picture, then correct the text here. Put the title on the first line, then details such as \"Formation: Improper\", then one figure per line, each starting with a phrase or a count, such as \"A1 (8) neighbor swing\". Another picture\'s text is added at the end. Leave a blank line only before the title of another dance. Nothing is added until you review and confirm.';
+
+  @override
+  String get importPhotoTextFieldLabel => 'Text of the dance';
+
+  @override
+  String get importPhotoTextChosen => 'Text from a photo';
 
   @override
   String importScanTooLarge(int limit) {
@@ -12964,6 +13020,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'No recently deleted dances. Deleted dances are kept here until you remove them.';
 
   @override
+  String recentlyDeletedKeptDays(int days) {
+    return 'Kept for $days days';
+  }
+
+  @override
+  String recentlyDeletedKeptDaysAllDevices(int days) {
+    return 'Kept for $days days on all your devices';
+  }
+
+  @override
+  String get recentlyDeletedKeptUntilRemoved => 'Kept until you remove them';
+
+  @override
+  String get recentlyDeletedChangeRetention => 'Change how long';
+
+  @override
   String get recentlyDeletedEmptyTitle => 'Nothing deleted';
 
   @override
@@ -15806,7 +15878,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importTextMapIntro =>
-      'Choose what each label in your file holds. A label no field takes is kept in the calling notes with its name; choose Ignore to leave it out. Nothing is added until you review and confirm.';
+      'Choose what each label in the text holds. A label no field takes is kept in the calling notes with its name; choose Ignore to leave it out. Nothing is added until you review and confirm.';
 
   @override
   String get importTextDanceStartLabel => 'Each dance starts at';

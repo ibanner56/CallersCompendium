@@ -2563,6 +2563,46 @@ beats change. The issue's own census, from the maintainer's mirror, counts
   updated program adds a new one beside the caller's copy rather than
   overwriting their date, marks and edits. Only a program id repeated within
   one file collapses onto the program that commit inserted.
+- Difficulty levels in a shared file (#3231). The receiver's own definition
+  always wins (maintainer decision, 2026-12-23): `CompendiumArchiveImporter`
+  matches each level by id, then by label (ignoring case and Unicode form), and
+  uses the match as it is, so an import never changes the label or position of a
+  level the receiver has. A deleted match is restored under the receiver's own
+  label and position. The id comes first because it is a level's identity
+  (ADR-005), so a stock level the sender renamed lands on the receiver's stock
+  level. Rejected: asking in the review, which needs new UI for a rare case. A
+  level with no match is added after the receiver's levels, not at the sender's
+  position (implementer's call: ADR-005 gives an outside label no trustworthy
+  place on the receiver's scale). If the receiver has a level at the highest
+  position an integer holds, the new one ties with it. When two levels of the
+  file have one label and the receiver has neither's id nor that label, the
+  second uses the one added for the first. Only the levels of dances the commit
+  writes are considered: like the tags, fields and sources, one that only a
+  skipped, re-imported or failed row carries is neither added nor restored, nor
+  is one that a later row linked to the same dance replaces. Undo removes the
+  levels it added and deletes again those it restored, unless a surviving dance
+  uses one; a level restored and then deleted again carries a new deletion time,
+  as in the `.USR` importer.
+- Fields a share file leaves out are not brought in either (#3231, maintainer
+  decision, 2026-12-23). A file from an older build, or one edited by hand, can
+  still carry them. `buildArchivePrograms` drops a program's pay, currency and
+  Perform dialect; `_venueWithId` drops a venue's seven address fields, after
+  the venue has been matched on them; and `GenericJsonAdapter.parse` drops a
+  dance's rating, which covers a file opened as dances alone too. So **Same
+  dance — replace** keeps the receiver's own rating. A venue contact person the
+  file carries is kept (the same decision): the sender ticked it. Rejected:
+  keeping the rating, and dropping or asking about the contacts. The
+  published-collection adapter drops a rating as well (implementer's call). The
+  codec is not where this happens, since backups use it too. The cost is venue
+  matching: an imported venue has no address to match on, so a later file that
+  names the same hall under an id no venue here was added for adds a second one,
+  as it already did for a file from a current build. Two ids for one hall within
+  a file still become one venue, unless the receiver has since renamed or moved
+  theirs, added a street or state the file's entry for it lacks, or deleted it
+  and the file lists the other id first. A second id for a hall the sender has
+  moved, under the same name, still joins the venue added for the old place
+  unless that one's stored street, city or state differs. The guard,
+  `share_import_ingress_test.dart`, takes its columns from the privacy registry.
 - Receive key. A received dance is stored under `(json, externalId)`, where the
   external id is the dance's **upstream** provenance namespaced by its source —
   `contradb:457` — because upstream sources hand out overlapping small integer
@@ -3002,6 +3042,16 @@ custom-field commit and the no-provenance rule).
 | reader: splitting, labels, figure lines; the file as CSV | `packages/compendium_core/lib/src/imports/text_document_adapter.dart` |
 | `Label: value` and `by Name` lines, shared with the Caller's Companion text adapter | `packages/compendium_core/lib/src/imports/label_lines.dart` |
 | source, picker, map-labels wiring | `app/lib/src/data/import_io.dart`, `app/lib/src/screens/import_review_screen.dart`, `app/lib/src/screens/import_csv_mapping.dart` |
+| the text of a photo as such a file: the sheet, and the picture buttons it shares with **Add figures from text** (#2326) | `app/lib/src/widgets/import_photo_text_sheet.dart`, `app/lib/src/widgets/picture_text_buttons.dart` |
+
+**From a photo of text…** (iPhone, iPad, Mac and Windows) has no reader of its
+own: the text recognized in a picture, once the caller has corrected it, is held
+as the bytes of a chosen file and enters at the map-labels step (Claude's call;
+the alternative, opening the dance editor with the figures filled in, would
+leave the title and details to be typed again). The review screen keeps the
+corrected text until it is cleared or a file is chosen instead, so the sheet
+can be reopened after Back, and Back and Close ask before leaving while it
+holds any.
 
 `readTextDocument` splits the text into `TextDocumentDance`s at a dance level:
 a heading level (1 for `#`) or 0 for titles after blank lines. The caller
@@ -3953,8 +4003,10 @@ has to be judged in its own context.
   `Form cozy line[: …]` / `Form cloverleaf[: …]` (→ `ender: cozy` /
   `cloverleaf`, the words after the colon kept as the note), hall +
   `<dancer> right hand high and left hand low || <dancer> turn alone`
-  (→ `ender: rightHandHigh`, the hand-high clause kept as the note; a left
-  hand high stays its own figure), hall + a counted facing line
+  (→ `ender: rightHandHigh` when the dancer raising the hand is a role1, or the
+  line names no role, such as `Twos right hand high …`, or both, and
+  `rightHandHighRole2` when a role2, taxonomy v42, #3191, the hand-high clause
+  kept as the note; a left hand high stays its own figure), hall + a counted facing line
   (→ `ender: face`, taxonomy v41, #2911; see "A hall walk's closing
   facing" below), hall + `Bend the line; face …` (→ `ender: bendTheLine`,
   the facing kept as the note, #2911), shoulder round + swing

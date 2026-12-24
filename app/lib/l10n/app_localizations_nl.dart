@@ -1339,8 +1339,12 @@ class AppLocalizationsNl extends AppLocalizations {
       'Samen zou dit meer zijn dan de app kan bewaren, dus er is niets gewijzigd.';
 
   @override
-  String get syncConflictCombineSnippetsChanged =>
-      'Je fragmenten zijn gewijzigd terwijl je koos, dus er is niets opgeslagen. Lees de waarschuwing en kies opnieuw.';
+  String get syncConflictVersionsChanged =>
+      'Sommige van deze versies zijn gewijzigd, dus er is niets opgeslagen. Controleer je keuzes en sla opnieuw op. Lukt dat niet, synchroniseer dan eerst.';
+
+  @override
+  String get syncConflictNotApplied =>
+      'Dit apparaat kon een van de gekozen versies niet opslaan, dus er is niets opgeslagen. Die verwijst mogelijk naar iets wat dit apparaat niet heeft.';
 
   @override
   String get syncConflictSaved => 'Je keuzes zijn opgeslagen.';
@@ -1491,6 +1495,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settingsSyncNoticeWithheldUnreadable =>
       'Sommige dansen op dit apparaat hebben opgeslagen figuren of melodieën die de app niet kan lezen, dus ze worden niet naar je andere apparaten gestuurd. Er is niets verwijderd — open er een en voer de figuren of melodieën opnieuw in om die dans mee te nemen.';
+
+  @override
+  String get settingsSyncNoticeTooLarge =>
+      'Sommige items op dit apparaat bevatten te veel om te synchroniseren, dus je andere apparaten hebben je nieuwste versie ervan niet, en wijzigingen die je daar aanbrengt komen hier niet aan. Wat ze gebruikt, wacht misschien ook. Kort de notities of andere lange tekst in om ze weer te synchroniseren. Heb je een dans of programma verwijderd, verwijder dat item dan permanent.';
 
   @override
   String get settingsSyncNoticeSkippedRecord =>
@@ -1706,7 +1714,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get commonSyncMeteredBlocked =>
-      'Je gebruikt mobiele data en “Alleen synchroniseren via wifi” staat aan. Zet die instelling uit in Instellingen om nu te synchroniseren.';
+      'Je gebruikt mobiele data en “Alleen synchroniseren via wifi” staat aan voor dit apparaat.';
+
+  @override
+  String get commonSyncSettings => 'Synchronisatie-instellingen';
 
   @override
   String get settingsSyncConnectTitle => 'Verbinden';
@@ -1956,6 +1967,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settingsAppLanguageSubtitle =>
       'Kies de taal van de app-interface.';
+
+  @override
+  String get settingsTranslationFeedbackTitle => 'Een vertaling verbeteren';
+
+  @override
+  String get settingsTranslationFeedbackSubtitle =>
+      'De vertalingen zijn machinaal gemaakt, dus sommige formuleringen kunnen onjuist zijn. Opent een formulier op GitHub.';
 
   @override
   String get settingsAboutHelpHeader => 'Help';
@@ -5874,6 +5892,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get danceMoreActions => 'Meer acties';
 
   @override
+  String danceDialectMenuHeading(String danceType) {
+    return 'Dialect voor alle dansen van het type $danceType';
+  }
+
+  @override
+  String get danceManageDialects => 'Dialecten beheren…';
+
+  @override
   String get programsMoreActions => 'Meer acties';
 
   @override
@@ -7212,6 +7238,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get programsMatrixShowAllColumnsSemantic => 'Alle kolommen tonen';
+
+  @override
+  String programsMatrixHiddenColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kolommen alleen in deze weergave verborgen.',
+      one: '$count kolom alleen in deze weergave verborgen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMatrixChangeColumns =>
+      'Kolommen voor alle programma\'s wijzigen';
 
   @override
   String get programsMatrixHideAlternatesSemantic =>
@@ -8980,6 +9021,22 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get importDanceCodePicture => 'Danscode uit een afbeelding…';
+
+  @override
+  String get importPhotoText => 'Uit een foto van tekst…';
+
+  @override
+  String get importPhotoTextTitle => 'Importeren uit een foto van tekst';
+
+  @override
+  String get importPhotoTextHelp =>
+      'Lees een geschreven of gedrukte dans uit een afbeelding en verbeter de tekst daarna hier. Zet de titel op de eerste regel, dan details zoals “Formation: Improper” en daarna één figuur per regel, waarbij elke regel begint met een frase of een aantal tellen, bijvoorbeeld “A1 (8) neighbor swing”. De tekst van een volgende afbeelding komt achteraan. Laat alleen vóór de titel van een andere dans een regel leeg. Er wordt niets toegevoegd totdat je controleert en bevestigt.';
+
+  @override
+  String get importPhotoTextFieldLabel => 'Tekst van de dans';
+
+  @override
+  String get importPhotoTextChosen => 'Tekst uit een foto';
 
   @override
   String importScanTooLarge(int limit) {
@@ -13091,6 +13148,23 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen onlangs verwijderde dansen. Verwijderde dansen worden hier bewaard totdat je ze permanent verwijdert.';
 
   @override
+  String recentlyDeletedKeptDays(int days) {
+    return 'Worden $days dagen bewaard';
+  }
+
+  @override
+  String recentlyDeletedKeptDaysAllDevices(int days) {
+    return 'Worden $days dagen bewaard op al je apparaten';
+  }
+
+  @override
+  String get recentlyDeletedKeptUntilRemoved =>
+      'Worden bewaard totdat je ze verwijdert';
+
+  @override
+  String get recentlyDeletedChangeRetention => 'Bewaartermijn wijzigen';
+
+  @override
   String get recentlyDeletedEmptyTitle => 'Niets verwijderd';
 
   @override
@@ -15958,7 +16032,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get importTextMapIntro =>
-      'Kies wat elk label in je bestand bevat. Een label dat bij geen enkel veld hoort, blijft met zijn naam in de callnotities staan; kies Negeren om het weg te laten. Er wordt niets toegevoegd voordat je hebt nagekeken en bevestigd.';
+      'Kies wat elk label in de tekst bevat. Een label dat bij geen enkel veld hoort, blijft met zijn naam in de callnotities staan; kies Negeren om het weg te laten. Er wordt niets toegevoegd voordat je hebt nagekeken en bevestigd.';
 
   @override
   String get importTextDanceStartLabel => 'Elke dans begint bij';

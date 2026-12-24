@@ -150,7 +150,7 @@
   },
   "appBootstrapEmailLink": "Email {address}",
   "@appBootstrapEmailLink": {
-    "description": "Button on every startup error screen, after Report a bug, that opens a new email to the project's address in the user's mail app, for someone who would rather not use GitHub. {address} is the email address itself and is never translated.",
+    "description": "Button on every startup error screen, after Report a bug, and row in Settings under Correct a translation, that opens a new email to the project's address in the user's mail app, for someone who would rather not use GitHub. {address} is the email address itself and is never translated.",
     "placeholders": {
       "address": {
         "type": "String",
@@ -1693,9 +1693,13 @@
   "@syncConflictCombineOverLimitError": {
     "description": "Shown when saving a combination failed because the app could not keep all of it: too many entries in the list."
   },
-  "syncConflictCombineSnippetsChanged": "Your snippets changed while you were choosing, so nothing was saved. Check the warning, then choose again.",
-  "@syncConflictCombineSnippetsChanged": {
-    "description": "Shown when saving a Combine both of walkthrough snippets was refused: when it was picked no older wordings would be lost, but the snippets have changed since and now some would. The option now shows the warning syncConflictCombineSnippetVersions, and the user has to pick it again."
+  "syncConflictVersionsChanged": "Some of these versions have changed, so nothing was saved. Check your choices and save again. If that fails, sync first.",
+  "@syncConflictVersionsChanged": {
+    "description": "Shown on the conflict screen when saving was refused because this device's copy or another device's version of one of the records changed after the user picked. A pick whose version is gone, and a Combine both made from a version that changed, are cleared; the other picks stay. Saving again works when a sync has already listed the new version; after an edit on this device it fails until the next sync."
+  },
+  "syncConflictNotApplied": "This device couldn't store one of the versions you picked, so nothing was saved. It may refer to something this device doesn't have.",
+  "@syncConflictNotApplied": {
+    "description": "Shown on the conflict screen when saving was refused although nothing had changed, usually because a picked version refers to a record, such as an author, that this device does not have. Also shown when choosing again after Undo, so it gives no advice to sync: closing the sheet to sync would end the Undo."
   },
   "syncConflictSaved": "Your choices are saved.",
   "@syncConflictSaved": {
@@ -1878,6 +1882,10 @@
   "settingsSyncNoticeWithheldUnreadable": "Some dances on this device have saved figures or tunes the app can't read, so they aren't being sent to your other devices. Nothing has been deleted — open one and enter its figures or tunes again to include it.",
   "@settingsSyncNoticeWithheldUnreadable": {
     "description": "Non-blocking notice for a dance on THIS device whose stored figures or tunes cannot be decoded, which is withheld from publication (spec §6.9). Every clause has to stay literally true of the behaviour. 'on this device' — the fault is a local row and no peer is involved, which is why this is NOT the skipped-record notice; that one tells the user to check another device's app version, which is the wrong device and the wrong remedy. 'figures or tunes' — both stored columns raise this, so naming only figures would be false for half the cases. 'aren't being sent' — the record is withheld from every publish and match path, so no peer's readable copy is overwritten. 'Nothing has been deleted' — the stored text is kept verbatim, and editing anything else about the dance does not replace it. The closing clause is the only remedy there is: unlike the quarantine notice no clock is involved and no later sync clears it, so this copy must not send the user to a settings screen. Do not name the collection row's badge text here — it is a separate string and the two would drift apart."
+  },
+  "settingsSyncNoticeTooLarge": "Some items on this device hold too much to sync, so your other devices don't have your latest version of them, and changes made to them there don't arrive here. Anything that uses them may wait too. Shorten their notes or other long text to sync them again. If you deleted a dance or program, delete it permanently.",
+  "@settingsSyncNoticeTooLarge": {
+    "description": "Needs-you notice for items on THIS device larger than the sync server accepts, held back while everything else syncs. Other devices keep the last version they were sent, or have none. 'Anything that uses them' covers, for example, a program whose dance was never sent. The last sentence means Delete permanently (recentlyDeletedDeleteConfirm) in Recently deleted, which empties the item so its deletion can sync. Shown above a list naming the items."
   },
   "settingsSyncNoticeSkippedRecord": "Some records from another device couldn't be used and were skipped. Check that your other devices are running the same app version, then sync again.",
   "@settingsSyncNoticeSkippedRecord": {
@@ -2117,9 +2125,13 @@
   "@commonSyncNowTooltip": {
     "description": "Tooltip of the toolbar button on the Collection, Programs and Glossary pages that starts a manual Device Sync pass. Shown only while Device Sync is on and paired."
   },
-  "commonSyncMeteredBlocked": "You are on a mobile-data connection and Sync only on Wi-Fi is on. Turn that setting off in Settings to sync now.",
+  "commonSyncMeteredBlocked": "You are on a mobile-data connection, and Sync only on Wi-Fi is on for this device.",
   "@commonSyncMeteredBlocked": {
-    "description": "Snackbar shown when the toolbar Sync now button is tapped on a metered connection. Unlike settingsSyncMeteredRouted it must not say the setting is 'below': the button lives outside Settings, so nothing is below it."
+    "description": "Snackbar shown when the toolbar Sync now button is tapped on a metered connection. Unlike settingsSyncMeteredRouted it must not say the setting is 'below': the button lives outside Settings, so nothing is below it. Its button, commonSyncSettings, opens the setting."
+  },
+  "commonSyncSettings": "Sync settings",
+  "@commonSyncSettings": {
+    "description": "Button in the commonSyncMeteredBlocked snackbar, after the message. Opens Settings ▸ Device Sync at Sync only on Wi-Fi."
   },
   "settingsSyncConnectTitle": "Connect",
   "@settingsSyncConnectTitle": {
@@ -2412,6 +2424,14 @@
   "settingsAppLanguageSubtitle": "Choose the language of the app's interface.",
   "@settingsAppLanguageSubtitle": {
     "description": "Subtitle for the app-language control."
+  },
+  "settingsTranslationFeedbackTitle": "Correct a translation",
+  "@settingsTranslationFeedbackTitle": {
+    "description": "Title of the row under App language that opens a form for reporting wrong or awkward wording in the app's translations. An action: the user is telling the project about it, not editing the text in the app."
+  },
+  "settingsTranslationFeedbackSubtitle": "Translations are machine-generated, so some wording may be wrong. Opens a form on GitHub.",
+  "@settingsTranslationFeedbackSubtitle": {
+    "description": "Subtitle of the Correct a translation row: why corrections are wanted, and that tapping opens a form on GitHub in the browser. A row to email the project follows it."
   },
   "settingsAboutHelpHeader": "Help",
   "@settingsAboutHelpHeader": {
@@ -7625,6 +7645,19 @@
   "@danceMoreActions": {
     "description": "Tooltip for the overflow (⋮) menu on the dance detail, dance editor, dance list and programs list screens."
   },
+  "danceDialectMenuHeading": "Dialect for every {danceType} dance",
+  "@danceDialectMenuHeading": {
+    "description": "Heading over the list of dialects in the dance page's ⋮ menu. Choosing one changes the active dialect for every dance of that type. {danceType} is a dance type's label, such as Contra or English (ECD).",
+    "placeholders": {
+      "danceType": {
+        "type": "String"
+      }
+    }
+  },
+  "danceManageDialects": "Manage dialects…",
+  "@danceManageDialects": {
+    "description": "Item under the list of dialects in the dance page's ⋮ menu. Opens Settings ▸ Dialect at the dialects of this dance's type."
+  },
   "programsMoreActions": "More actions",
   "@programsMoreActions": {
     "description": "Tooltip for the overflow (⋮) menu holding Mark all performed, Duplicate, Archive and Delete on the program builder's and summary's narrow toolbars."
@@ -9546,6 +9579,19 @@
   "programsMatrixShowAllColumnsSemantic": "Show all columns",
   "@programsMatrixShowAllColumnsSemantic": {
     "description": "Accessible label/tooltip for the control (next to the matrix PDF-export button) that restores every column hidden via the per-column hide glyph (#669)."
+  },
+  "programsMatrixHiddenColumns": "{count, plural, =1{{count} column hidden in this view only.} other{{count} columns hidden in this view only.}}",
+  "@programsMatrixHiddenColumns": {
+    "description": "Line above the matrix while columns are hidden with the eye in their headers. Hiding lasts only until this view closes and does not reach the PDF. Followed by the programsMatrixChangeColumns button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programsMatrixChangeColumns": "Change columns for all programs",
+  "@programsMatrixChangeColumns": {
+    "description": "Button after programsMatrixHiddenColumns. Opens the Matrix columns editor, whose changes apply to every program."
   },
   "programsMatrixHideAlternatesSemantic": "Hide alternate rows",
   "@programsMatrixHideAlternatesSemantic": {
@@ -11887,6 +11933,26 @@
   "importDanceCodePicture": "Dance code from a picture…",
   "@importDanceCodePicture": {
     "description": "Button in Import dances, on every platform, that opens the system file picker to choose a picture holding a dance's QR code (a saved photo, or a screenshot of another device's Show code screen). The code is read on the device and opens the same import review as a pasted dance link. The ellipsis means a picker opens."
+  },
+  "importPhotoText": "From a photo of text…",
+  "@importPhotoText": {
+    "description": "Button in Import dances, on iPhone, iPad, Mac and Windows, that opens the 'Import from a photo of text' sheet, where the text of a photo of a written or printed dance (an index card, a book page) is read on the device and imported. Sits beside 'Dance code from a picture…', which reads only QR codes. The ellipsis means a sheet opens."
+  },
+  "importPhotoTextTitle": "Import from a photo of text",
+  "@importPhotoTextTitle": {
+    "description": "Title of the sheet opened by 'From a photo of text…' in Import dances. It holds the buttons From an image… and (on iPhone and iPad) Take a photo, and a text box with the text read."
+  },
+  "importPhotoTextHelp": "Read a written or printed dance from a picture, then correct the text here. Put the title on the first line, then details such as \"Formation: Improper\", then one figure per line, each starting with a phrase or a count, such as \"A1 (8) neighbor swing\". Another picture's text is added at the end. Leave a blank line only before the title of another dance. Nothing is added until you review and confirm.",
+  "@importPhotoTextHelp": {
+    "description": "Help at the top of the 'Import from a photo of text' sheet. Keep the examples (Formation: Improper, A1 (8) neighbor swing) as written, in English."
+  },
+  "importPhotoTextFieldLabel": "Text of the dance",
+  "@importPhotoTextFieldLabel": {
+    "description": "Label of the multi-line text box in the 'Import from a photo of text' sheet, which holds the text read from the picture for the user to correct."
+  },
+  "importPhotoTextChosen": "Text from a photo",
+  "@importPhotoTextChosen": {
+    "description": "Heading of the card on the import screen that stands for the text taken from a photo, where a chosen file's name would be. Its size and a Clear button are beside it."
   },
   "importScanTooLarge": "This picture is larger than {limit} MB, so it wasn't read. Choose a smaller one.",
   "@importScanTooLarge": {
@@ -15028,31 +15094,31 @@
   },
   "figureTextSheetFromImage": "From an image…",
   "@figureTextSheetFromImage": {
-    "description": "Button in the Add figures from text sheet that opens the system picker to choose a picture (a photo of an index card or a book page) whose text is read on the device and put in the text box. Shown only on iOS, macOS and Windows."
+    "description": "Button in the Add figures from text sheet that opens the system picker to choose a picture (a photo of an index card or a book page) whose text is read on the device and put in the text box. Shown only on iOS, macOS and Windows. Also shown in Import's 'Import from a photo of text' sheet."
   },
   "figureTextSheetTakePhoto": "Take a photo",
   "@figureTextSheetTakePhoto": {
-    "description": "Button in the Add figures from text sheet, beside From an image…, that opens the camera to photograph an index card or a book page; the photo's text is read on the device and put in the text box, and the photo is not kept. Shown only on iPhone and iPad."
+    "description": "Button in the Add figures from text sheet, beside From an image…, that opens the camera to photograph an index card or a book page; the photo's text is read on the device and put in the text box, and the photo is not kept. Shown only on iPhone and iPad. Also shown in Import's 'Import from a photo of text' sheet."
   },
   "figureTextSheetCameraOff": "Camera access is off for Caller's Compendium. To take a photo, turn it on in the Settings app.",
   "@figureTextSheetCameraOff": {
-    "description": "Error under the Take a photo button on iPhone and iPad when the user has turned camera access off for the app (or a device policy has), so the camera did not open. Settings app is the iOS Settings app."
+    "description": "Error under the Take a photo button on iPhone and iPad when the user has turned camera access off for the app (or a device policy has), so the camera did not open. Settings app is the iOS Settings app. Also shown in Import's 'Import from a photo of text' sheet."
   },
   "figureTextSheetReadingImage": "Reading the picture…",
   "@figureTextSheetReadingImage": {
-    "description": "Label of the From an image… or Take a photo button while the chosen picture's or the new photo's text is being read on the device."
+    "description": "Label of the From an image… or Take a photo button while the chosen picture's or the new photo's text is being read on the device. Also shown in Import's 'Import from a photo of text' sheet."
   },
   "figureTextSheetImageUnavailable": "This device can't read text from pictures in the app's language or in English.",
   "@figureTextSheetImageUnavailable": {
-    "description": "Note under the disabled From an image… button when the device reads neither the app's language nor English."
+    "description": "Note under the disabled From an image… button when the device reads neither the app's language nor English. Also shown in Import's 'Import from a photo of text' sheet."
   },
   "figureTextSheetImageEnglishOnly": "This device reads pictures in English, not in the app's language.",
   "@figureTextSheetImageEnglishOnly": {
-    "description": "Note under the From an image… button when the device cannot read the app's language (for example Japanese on an older iOS or macOS, or on Windows without the Japanese language pack) but can read English."
+    "description": "Note under the From an image… button when the device cannot read the app's language (for example Japanese on an older iOS or macOS, or on Windows without the Japanese language pack) but can read English. Also shown in Import's 'Import from a photo of text' sheet."
   },
   "figureTextSheetImageTooLarge": "This picture is larger than {limit} MB, so it wasn't read. Choose a smaller one.",
   "@figureTextSheetImageTooLarge": {
-    "description": "Error under the From an image… button when the chosen file is over the size limit. Nothing is read.",
+    "description": "Error under the From an image… button when the chosen file is over the size limit. Nothing is read. Also shown in Import's 'Import from a photo of text' sheet.",
     "placeholders": {
       "limit": {
         "type": "int",
@@ -15063,19 +15129,19 @@
   },
   "figureTextSheetImageTooManyPixels": "This picture has too many pixels to read. Choose a smaller one, or crop it.",
   "@figureTextSheetImageTooManyPixels": {
-    "description": "Error under the From an image… button when the chosen picture's dimensions are over the limit. Nothing is read."
+    "description": "Error under the From an image… button when the chosen picture's dimensions are over the limit. Nothing is read. Also shown in Import's 'Import from a photo of text' sheet."
   },
   "figureTextSheetImageUnreadable": "This file isn't a picture this device can open.",
   "@figureTextSheetImageUnreadable": {
-    "description": "Error under the From an image… button when the chosen file cannot be decoded as an image."
+    "description": "Error under the From an image… button when the chosen file cannot be decoded as an image. Also shown in Import's 'Import from a photo of text' sheet."
   },
   "figureTextSheetImageNoText": "No text was found in this picture.",
   "@figureTextSheetImageNoText": {
-    "description": "Error under the From an image… button when recognition found no text. The text box is left as it was."
+    "description": "Error under the From an image… button when recognition found no text. The text box is left as it was. Also shown in Import's 'Import from a photo of text' sheet."
   },
   "figureTextSheetImageFailed": "The picture's text couldn't be read.",
   "@figureTextSheetImageFailed": {
-    "description": "Error under the From an image… button when the device's text recognition failed."
+    "description": "Error under the From an image… button when the device's text recognition failed. Also shown in Import's 'Import from a photo of text' sheet."
   },
   "danceEditorPasteAtEndOfFigureList": "Paste at end of figure list",
   "@danceEditorPasteAtEndOfFigureList": {
@@ -17264,6 +17330,32 @@
   "recentlyDeletedEmptyDancesKept": "No recently deleted dances. Deleted dances are kept here until you remove them.",
   "@recentlyDeletedEmptyDancesKept": {
     "description": "Empty state for recently-deleted dances when there is no retention window."
+  },
+  "recentlyDeletedKeptDays": "Kept for {days} days",
+  "@recentlyDeletedKeptDays": {
+    "description": "Line above the list of recently deleted dances or programs: how long each is kept before it is removed for good. {days} is 30 or 90.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recentlyDeletedKeptDaysAllDevices": "Kept for {days} days on all your devices",
+  "@recentlyDeletedKeptDaysAllDevices": {
+    "description": "As recentlyDeletedKeptDays, while Device Sync is connected, when the time applies on every device. {days} is 30 or 90.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "recentlyDeletedKeptUntilRemoved": "Kept until you remove them",
+  "@recentlyDeletedKeptUntilRemoved": {
+    "description": "Line above the list of recently deleted dances or programs when they are never removed automatically."
+  },
+  "recentlyDeletedChangeRetention": "Change how long",
+  "@recentlyDeletedChangeRetention": {
+    "description": "Button after the recentlyDeletedKept… lines. Opens the setting for how long recently deleted items are kept."
   },
   "recentlyDeletedEmptyTitle": "Nothing deleted",
   "@recentlyDeletedEmptyTitle": {
@@ -21387,9 +21479,9 @@
   "@importTextMapTitle": {
     "description": "Heading of the step where the caller chooses which dance field each label of their text file goes to (for example \"Formation:\" goes to Formation)."
   },
-  "importTextMapIntro": "Choose what each label in your file holds. A label no field takes is kept in the calling notes with its name; choose Ignore to leave it out. Nothing is added until you review and confirm.",
+  "importTextMapIntro": "Choose what each label in the text holds. A label no field takes is kept in the calling notes with its name; choose Ignore to leave it out. Nothing is added until you review and confirm.",
   "@importTextMapIntro": {
-    "description": "Introduction to the Map labels step of a text or Markdown file import."
+    "description": "Introduction to the Map labels step of a text or Markdown file import, or of text read from a photo; so it says 'the text', not 'your file'."
   },
   "importTextDanceStartLabel": "Each dance starts at",
   "@importTextDanceStartLabel": {

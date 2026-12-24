@@ -28,7 +28,7 @@ class AthenaeumQuotaLimits {
   final int maxDevices;
 }
 
-const int maxBlobBytes = 1024 * 1024;
+const int maxBlobBytes = maxSyncRecordBlobBytes;
 const int maxManifestBytes = 16 * 1024 * 1024;
 const int maxMissingHashes = 10000;
 

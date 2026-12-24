@@ -1152,9 +1152,13 @@
   "@syncConflictCombineOverLimitError": {
     "x-sourceSha256": "7b777da0a8a09aa2193881f20d2a21590f4d2d3afbdbabf946374a420e5af2a3"
   },
-  "syncConflictCombineSnippetsChanged": "Vos extraits ont changé pendant votre choix ; rien n’a été enregistré. Lisez l’avertissement, puis choisissez à nouveau.",
-  "@syncConflictCombineSnippetsChanged": {
-    "x-sourceSha256": "c5ea22e7fa7e5a070809214f108e856874bc37e868d6581511fbfbbffba592f1"
+  "syncConflictVersionsChanged": "Certaines de ces versions ont changé, donc rien n’a été enregistré. Vérifiez vos choix et enregistrez à nouveau. Si cela échoue, synchronisez d’abord.",
+  "@syncConflictVersionsChanged": {
+    "x-sourceSha256": "ad8d28fd0e8c421db59157cb161c546bcfa4739e4a46c77b4475446ee56f50d7"
+  },
+  "syncConflictNotApplied": "Cet appareil n’a pas pu enregistrer l’une des versions choisies, donc rien n’a été enregistré. Elle fait peut-être référence à un élément absent de cet appareil.",
+  "@syncConflictNotApplied": {
+    "x-sourceSha256": "f42482ec264b417834f8774266fb576237cfddfb084b0941b9d138f2769810d0"
   },
   "syncConflictSaved": "Vos choix sont enregistrés.",
   "@syncConflictSaved": {
@@ -1291,6 +1295,10 @@
   "settingsSyncNoticeWithheldUnreadable": "Certaines danses de cet appareil ont des figures ou des airs enregistrés que l’application ne peut pas lire ; elles ne sont donc pas envoyées à vos autres appareils. Rien n’a été supprimé — ouvrez-en une et saisissez à nouveau ses figures ou ses airs pour l’inclure.",
   "@settingsSyncNoticeWithheldUnreadable": {
     "x-sourceSha256": "45fe046a8e986296c00a31c98d784abcd58e04c15f1b6d330e98dca3c6a832bf"
+  },
+  "settingsSyncNoticeTooLarge": "Certains éléments de cet appareil sont trop volumineux pour être synchronisés ; vos autres appareils n’ont donc pas votre dernière version de ces éléments, et les modifications faites là-bas n’arrivent pas ici. Ce qui les utilise peut aussi rester en attente. Raccourcissez leurs notes ou d’autres textes longs pour les synchroniser à nouveau. Si vous avez supprimé une danse ou un programme, supprimez l’élément définitivement.",
+  "@settingsSyncNoticeTooLarge": {
+    "x-sourceSha256": "7cfae9ae41e6f464bf775e44a1317e9cd706b81cea0d1ba6aaa712fedf75ce07"
   },
   "settingsSyncNoticeSkippedRecord": "Certaines fiches provenant d’un autre appareil n’ont pas pu être utilisées et ont été ignorées. Vérifiez que vos autres appareils utilisent la même version de l’application, puis synchronisez à nouveau.",
   "@settingsSyncNoticeSkippedRecord": {
@@ -1484,9 +1492,13 @@
   "@commonSyncNowTooltip": {
     "x-sourceSha256": "885e8f48bd70af10c21ee1046c5762dae06945145bf5c95885648e4ac308c0bf"
   },
-  "commonSyncMeteredBlocked": "Vous utilisez les données mobiles et « Synchroniser uniquement en Wi-Fi » est activé. Désactivez-le dans les Paramètres pour synchroniser maintenant.",
+  "commonSyncMeteredBlocked": "Vous utilisez les données mobiles et « Synchroniser uniquement en Wi-Fi » est activé pour cet appareil.",
   "@commonSyncMeteredBlocked": {
-    "x-sourceSha256": "58892feca557fbd402da6e0e5a9b296ef98bd8f25852d66f29e32b1976923881"
+    "x-sourceSha256": "6bc6e393afa59e0a7f2bf2557d422439de424d67274fcb8fb311b8d3ddbd744c"
+  },
+  "commonSyncSettings": "Paramètres de synchronisation",
+  "@commonSyncSettings": {
+    "x-sourceSha256": "77b268e8c2115a6007f4b30842f1022407e8f951b29cf165f71317e2e13eb006"
   },
   "settingsSyncConnectTitle": "Connecter",
   "@settingsSyncConnectTitle": {
@@ -1767,6 +1779,14 @@
   "settingsAppLanguageSubtitle": "Choisissez la langue de l’interface de l’application.",
   "@settingsAppLanguageSubtitle": {
     "x-sourceSha256": "de31c0895fc03de63c9afcbd80770a686778ecb67d57b074fe93dd02497ae51f"
+  },
+  "settingsTranslationFeedbackTitle": "Corriger une traduction",
+  "@settingsTranslationFeedbackTitle": {
+    "x-sourceSha256": "6b6f6caeae01ba770f31e7fb1088000c815cd23494794943a2c12670eccd08ca"
+  },
+  "settingsTranslationFeedbackSubtitle": "Les traductions sont générées automatiquement ; certaines formulations peuvent donc être incorrectes. Ouvre un formulaire sur GitHub.",
+  "@settingsTranslationFeedbackSubtitle": {
+    "x-sourceSha256": "b851cbf1b8b9edb676a1b8f943a0d7b1577738c2639a253353e400c525ec9fd0"
   },
   "settingsAboutHelpHeader": "Aide",
   "@settingsAboutHelpHeader": {
@@ -5788,6 +5808,14 @@
   "@danceMoreActions": {
     "x-sourceSha256": "f8d46c2570e70736d62beb6e2e8df321d7cb4842a2b894f2025c47b31871d9f1"
   },
+  "danceDialectMenuHeading": "Dialecte de toutes les danses de type {danceType}",
+  "@danceDialectMenuHeading": {
+    "x-sourceSha256": "54408850863cb914598d61b12ad2067150c7e132e863e0f4fbe0c70afc7d1f76"
+  },
+  "danceManageDialects": "Gérer les dialectes…",
+  "@danceManageDialects": {
+    "x-sourceSha256": "9aa9aadf722b55ab910b905e6d6628951406264caef89a91ca67f8967156abd0"
+  },
   "programsMoreActions": "Plus d’actions",
   "@programsMoreActions": {
     "x-sourceSha256": "f8d46c2570e70736d62beb6e2e8df321d7cb4842a2b894f2025c47b31871d9f1"
@@ -7057,6 +7085,14 @@
   "programsMatrixShowAllColumnsSemantic": "Afficher toutes les colonnes",
   "@programsMatrixShowAllColumnsSemantic": {
     "x-sourceSha256": "87e6b9fe0c51b9ad481c1e47b40fbc5a13ea3464c5131908b81cb2b21cd33822"
+  },
+  "programsMatrixHiddenColumns": "{count, plural, =1{{count} colonne masquée dans cette vue uniquement.} other{{count} colonnes masquées dans cette vue uniquement.}}",
+  "@programsMatrixHiddenColumns": {
+    "x-sourceSha256": "5e71e95981e7f3ae105a6471ed588fe7bdd95c3d385986eed183ec42e575a74e"
+  },
+  "programsMatrixChangeColumns": "Modifier les colonnes pour tous les programmes",
+  "@programsMatrixChangeColumns": {
+    "x-sourceSha256": "b3e7a05d64ddec96bcd2d95c7069b1d0b9eda9ed43dcb774ddf74848b9473f59"
   },
   "programsMatrixHideAlternatesSemantic": "Masquer les lignes alternatives",
   "@programsMatrixHideAlternatesSemantic": {
@@ -8593,6 +8629,26 @@
   "importDanceCodePicture": "Code de danse depuis une image…",
   "@importDanceCodePicture": {
     "x-sourceSha256": "be81c72bb0d507302ebe60ba264cb2761e661821bb7d098ec7c323bbbaca4e3c"
+  },
+  "importPhotoText": "À partir d’une photo de texte…",
+  "@importPhotoText": {
+    "x-sourceSha256": "9d68861cb57ce5ef42326f4243d95502a83e7c19fe11ce89a589b690c42fad9d"
+  },
+  "importPhotoTextTitle": "Importer à partir d’une photo de texte",
+  "@importPhotoTextTitle": {
+    "x-sourceSha256": "bcc6d657ef268fbeb35181af18c4a906cfbb6888c6e3fa99b27c27aaaf76631f"
+  },
+  "importPhotoTextHelp": "Lisez une danse écrite ou imprimée à partir d’une image, puis corrigez le texte ici. Mettez le titre sur la première ligne, puis les détails comme « Formation: Improper », puis une figure par ligne, chacune commençant par une phrase ou un nombre de temps, par exemple « A1 (8) neighbor swing ». Le texte d’une autre image est ajouté à la fin. Ne laissez une ligne vide qu’avant le titre d’une autre danse. Rien n’est ajouté tant que vous n’avez pas vérifié et confirmé.",
+  "@importPhotoTextHelp": {
+    "x-sourceSha256": "24bc45ff40eb04ea3714f201572e33a83a176c7e5d19f5eeca64adb293517859"
+  },
+  "importPhotoTextFieldLabel": "Texte de la danse",
+  "@importPhotoTextFieldLabel": {
+    "x-sourceSha256": "eb09fd94e7a24c2298b192186fa2d79cc0dcaf1d43554c845d8beb27a1ba5b6d"
+  },
+  "importPhotoTextChosen": "Texte d’une photo",
+  "@importPhotoTextChosen": {
+    "x-sourceSha256": "0941849d90e6e2bc90c75f3741ff516dfb3324c3b369c3ebaca07da1fde094d7"
   },
   "importScanTooLarge": "Cette image dépasse {limit} Mo ; elle n’a pas été lue. Choisissez-en une plus petite.",
   "@importScanTooLarge": {
@@ -12282,6 +12338,22 @@
   "@recentlyDeletedEmptyDancesKept": {
     "x-sourceSha256": "a3f3faea21c3f1c2176008ceae5166442771b15046aa305cba1dab9469e4c7a2"
   },
+  "recentlyDeletedKeptDays": "Conservés pendant {days} jours",
+  "@recentlyDeletedKeptDays": {
+    "x-sourceSha256": "dc6a6e55a0d85f695cb0bd5822965d2313a40d2b5b49abf03494caeb531ed5ac"
+  },
+  "recentlyDeletedKeptDaysAllDevices": "Conservés pendant {days} jours sur tous vos appareils",
+  "@recentlyDeletedKeptDaysAllDevices": {
+    "x-sourceSha256": "4af98489532ea26a696716aeb1889b13b9b6f62d371ce8062e4968ab1fa7ab5c"
+  },
+  "recentlyDeletedKeptUntilRemoved": "Conservés jusqu’à ce que vous les supprimiez",
+  "@recentlyDeletedKeptUntilRemoved": {
+    "x-sourceSha256": "592b9072bbb8c06a3b2e8f8ab63423a0737c58e9e7c42a36c1aeb12f539abaae"
+  },
+  "recentlyDeletedChangeRetention": "Modifier la durée",
+  "@recentlyDeletedChangeRetention": {
+    "x-sourceSha256": "b9f9bd20a813dfd1a4b811cba56244fc250270b647cafca2f365aa0474b7c167"
+  },
   "recentlyDeletedEmptyTitle": "Rien de supprimé",
   "@recentlyDeletedEmptyTitle": {
     "x-sourceSha256": "fa589cb6139b3fa74547d0a2238ab91bbe378689dd6417603341cf19b7ad23a3"
@@ -15014,9 +15086,9 @@
   "@importTextMapTitle": {
     "x-sourceSha256": "51d6189c02562c2748d7e81b93a37a6c83fc22cd6b38375a3074171e93c79acd"
   },
-  "importTextMapIntro": "Choisissez ce que contient chaque étiquette de votre fichier. Une étiquette qu’aucun champ ne prend est conservée dans les notes d’appel avec son nom ; choisissez Ignorer pour la laisser de côté. Rien n’est ajouté tant que vous n’avez pas vérifié et confirmé.",
+  "importTextMapIntro": "Choisissez ce que contient chaque étiquette du texte. Une étiquette qu’aucun champ ne prend est conservée dans les notes d’appel avec son nom ; choisissez Ignorer pour la laisser de côté. Rien n’est ajouté tant que vous n’avez pas vérifié et confirmé.",
   "@importTextMapIntro": {
-    "x-sourceSha256": "c164ccec57083360c7aeee87a0ad5beaeae0dc2c31076d3609876c69f715f269"
+    "x-sourceSha256": "c299043eebbde80a8e253f0f3a651ab7e8ed73912110094866957f7b34c44431"
   },
   "importTextDanceStartLabel": "Chaque danse commence à",
   "@importTextDanceStartLabel": {

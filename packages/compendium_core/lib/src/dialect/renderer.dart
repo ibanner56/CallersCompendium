@@ -244,11 +244,12 @@ class FigureRenderer {
   /// CallersBox-origin ender not present in ContraDB — which uses CallersBox's
   /// own "bend the line" phrasing (see `docs/research/callersbox.md`), the
   /// `face` ender (taxonomy v41, #2911), "and turn to face" plus whom in
-  /// [dialect]'s words, and a
+  /// [dialect]'s words, the `rightHandHigh` and `rightHandHighRole2` enders
+  /// (taxonomy v42), which put who raises the hand before ContraDB's words, and a
   /// Rory O'More's `twoPlaces` (taxonomy v40), which ContraDB does not have.
   /// The modifier phrases are fixed structural vocabulary, so they are
-  /// dialect-independent, except `twoPlaces` and a `face` ender's dancer,
-  /// which name dancers in
+  /// dialect-independent, except `twoPlaces`, a `face` ender's dancer and
+  /// the right-hand-high enders, which name dancers in
   /// [dialect]'s words; the rest of the dialect-aware part is the [_render]
   /// base, which already maps roles and move names under [dialect].
   String renderSummary(
@@ -518,6 +519,14 @@ class FigureRenderer {
           return (whom == null || _isUnspecified(whom))
               ? ' and turn to face'
               : ' and turn to face ${_displaySubject(whom, dialect)}';
+        }
+        if (ender == hallEnderRightHandHigh ||
+            ender == hallEnderRightHandHighRole2) {
+          // v42 (#3191): who raises the hand, in [dialect]'s words, before
+          // ContraDB's wording, which names no one.
+          final role = ender == hallEnderRightHandHigh ? 'role1' : 'role2';
+          return ' and ${_roleTerm(role, dialect)} '
+              'right hand high, left hand low';
         }
         final label = ender is String ? _hallEnderLabels[ender] : null;
         return label == null ? '' : ' and $label';
@@ -2430,7 +2439,8 @@ class FigureRenderer {
           if (dancers)
             _dancerValueWords(token, dialect)
           else
-            WordingValueWords(token, _humanize(token), [
+            WordingValueWords(token, choiceWords(token, dialect), [
+              _humanize(token),
               _renderValue(name, token, spec, dialect, false, false, false),
             ]),
     ]);
@@ -3542,12 +3552,19 @@ class FigureRenderer {
         _humanize(value.toString());
   }
 
-  /// The words of a square token that names a role ("head larks" or
+  /// The words of a token in [squareRoleSelectorWords], one that names a role ("head larks" or
   /// "lark's place" with larks and robins; ADR-007 §5.5), with the dialect's
   /// role terms, or null
   /// for any other token. Under the canonical dialect the role token stays.
   static String? _squareRoleWords(String token, Dialect dialect) =>
       squareRoleTokenWords(token, (role) => _roleTerm(role, dialect));
+
+  /// The words a picker shows for [token], a value of a param that is not a
+  /// dancer: the dialect's role term where the value names a role
+  /// ("robin right hand high", "lark's place"), else the token
+  /// humanized.
+  static String choiceWords(String token, Dialect dialect) =>
+      _squareRoleWords(token, dialect) ?? _humanize(token);
 
   /// Formats swing's `prefix` choice as a modifier that reads naturally in
   /// front of the move name in the render template `{who} {prefix} {move}`:
@@ -3852,7 +3869,8 @@ class FigureRenderer {
   /// CallersBox-origin ender absent from ContraDB, so it uses CallersBox's
   /// "bend the line" wording (`docs/research/callersbox.md`). `face` (v41,
   /// #2911), also CallersBox-origin, is absent too: its clause names a dancer,
-  /// so [_summarySuffix] builds it.
+  /// so [_summarySuffix] builds it, as it does the two right-hand-high
+  /// enders' (v42).
   static const Map<String, String> _hallEnderLabels = {
     'turnCouple': 'turn as a couple',
     'turnAlone': 'turn alone',
@@ -3860,7 +3878,6 @@ class FigureRenderer {
     'cozy': 'form a cozy line',
     'cloverleaf': 'bend into a cloverleaf',
     'threadNeedle': 'thread the needle',
-    'rightHandHigh': 'right hand high, left hand low',
     'slidingDoors': 'slide doors',
     'bendTheLine': 'bend the line',
   };

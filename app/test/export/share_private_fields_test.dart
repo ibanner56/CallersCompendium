@@ -146,8 +146,8 @@ void main() {
   test(
     'the archive codec in share mode still carries them (import re-encodes)',
     () {
-      // Pins why the strip is not in the codec: import-side re-encodes use share
-      // mode and must not lose a rating the user is importing.
+      // Pins that the strip is not in the codec: the share bundles do it on the
+      // way out, and the importer on the way in (#3231).
       final json = encodeArchive(
         CompendiumArchive(exportedAt: _now, dances: [_dance()]),
         mode: ArchiveSerializationMode.share,

@@ -1380,9 +1380,10 @@ and it merges records **silently**.
 - **Serves** §7.2 (enforcement).
 - **Inherits** W2 (the same generated allow-list the client uses), W10.
 - **Produces** `422` for any blob carrying a key not classified `shareable` for
-  its kind; and the unknown-`v` rule — the key check applies regardless of `v`,
-  and a blob is **not** rejected merely for carrying a `v` the server does not
-  know.
+  its kind and, since 2026-12-23, for any blob that is not a whole, correctly
+  typed record (§7.2); and the unknown-`v` rule — these checks apply regardless
+  of `v`, and a blob is **not** rejected merely for carrying a `v` the server
+  does not know.
 - **Unblocks** nothing.
 - **Done when** the generated allow-list is proven by test and the unknown-`v`
   case is pinned.

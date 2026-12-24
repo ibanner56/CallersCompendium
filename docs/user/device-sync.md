@@ -175,7 +175,8 @@ Once a device is connected, it syncs on its own:
 To sync straight away, choose the **Sync now** button. It is the sync icon at
 the top of **Collection**, **Programs** and the **Glossary**, and the **Sync
 now** row in **Device Sync**. If you are on mobile data with **Sync only on
-Wi-Fi** on, **Sync now** tells you so and points you to that setting. A sync
+Wi-Fi** on, **Sync now** tells you so. From the icon, **Sync settings** in that
+message takes you to the setting, which is for this device only. A sync
 that waited for Wi-Fi or a connection runs the next time sync is triggered, so
 you don't need to do anything.
 
@@ -227,6 +228,8 @@ You might see a notice when:
   sent (check this device's date and time, then edit the item);
 - some dances here have figures or tunes the app can't read, so they aren't being
   sent (open one and enter its figures or tunes again; nothing is deleted);
+- something on this device is too large to sync, so it is held back until you
+  shorten it (see [Notices that need you](#notices-that-need-you));
 - another device uses a newer version of the app, and this device can't read
   some of what it shared;
 - records here carry details a newer version of the app added, which this
@@ -247,12 +250,28 @@ device stays until you close the app.
 
 ### Notices that need you
 
-Two notices are marked **Needs you**, and each has **Copy details** beside it.
+Three notices are marked **Needs you**, and each has **Copy details** beside it.
 
 - **Another device is using a newer version of the app.** Update the app on
   this device. Until you do, avoid editing the records the notice lists: this
   device still has its older copy, and an edit here can replace the other
   device's changes everywhere.
+- **Some items on this device hold too much to sync.** Each is over the 1 MB the
+  sync server accepts for one item, which usually means very long notes.
+  Everything else keeps syncing. Until you shorten the item's notes or other
+  long text:
+  - your other devices keep the last version they agreed on with this one, or
+    don't get the item at all;
+  - this device keeps your version, and doesn't take changes made to the item on
+    another device, which may say this device isn't taking its changes. Once you
+    shorten the item, the most recent edit wins. If another device deleted the
+    item, sync this device before you shorten it. Your version is then kept, and
+    usually comes back there. If you shorten it first, the deletion wins;
+  - anything that uses the item, such as a program with that dance, may wait too.
+
+  If you deleted the dance or program, your other devices still have it. Open
+  [Recently deleted](./settings.md#recently-deleted) and delete it permanently,
+  and the deletion syncs.
 - **Device … is syncing but isn't taking changes from this device.** The notice
   names the device by its tag and says how many changes it isn't taking. Your
   changes are safe here. Usually the other device needs an app update, or this
@@ -362,6 +381,11 @@ The other device may ask about that set once more at its next sync, because it
 can't tell your choice from an ordinary change. Keep the version you chose on the
 first device and neither asks again. This doesn't happen if you kept that
 device's own set.
+
+**If something changes while you choose.** When another device's version
+that you picked, or either of the two you're combining, has changed since the
+list was made, the app saves nothing. Check your choices and save again. If that
+fails, sync first.
 
 **Changing your mind.** After you save, a message offers **Undo** for a few
 seconds. It reopens the items you decided, and nothing changes until you
@@ -549,7 +573,10 @@ same problem. The reasons are:
 - **The sync server can't store more right now.** Turning on **Skip unused
   imported dances** can cut what this device uploads.
 - **Something this device tried to upload is larger than the sync server
-  accepts.** **Skip unused imported dances** may help here too.
+  accepts.** A single item that is too long doesn't stop a sync (see
+  [Notices that need you](#notices-that-need-you)), so this usually means the
+  library as a whole, or a server of your own with lower limits. **Skip unused
+  imported dances** may help here too.
 - **The sync server refused what this device sent.** On the Caller's Compendium
   server, this version of the app is newer than the server; your changes are
   saved here and sync once the server is updated. On your own server, update the

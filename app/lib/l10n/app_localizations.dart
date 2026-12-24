@@ -307,7 +307,7 @@ abstract class AppLocalizations {
   /// **'Report a bug'**
   String get appBootstrapBugReportLink;
 
-  /// Button on every startup error screen, after Report a bug, that opens a new email to the project's address in the user's mail app, for someone who would rather not use GitHub. {address} is the email address itself and is never translated.
+  /// Button on every startup error screen, after Report a bug, and row in Settings under Correct a translation, that opens a new email to the project's address in the user's mail app, for someone who would rather not use GitHub. {address} is the email address itself and is never translated.
   ///
   /// In en, this message translates to:
   /// **'Email {address}'**
@@ -1835,11 +1835,17 @@ abstract class AppLocalizations {
   /// **'Together these would be more than the app can keep, so nothing was changed.'**
   String get syncConflictCombineOverLimitError;
 
-  /// Shown when saving a Combine both of walkthrough snippets was refused: when it was picked no older wordings would be lost, but the snippets have changed since and now some would. The option now shows the warning syncConflictCombineSnippetVersions, and the user has to pick it again.
+  /// Shown on the conflict screen when saving was refused because this device's copy or another device's version of one of the records changed after the user picked. A pick whose version is gone, and a Combine both made from a version that changed, are cleared; the other picks stay. Saving again works when a sync has already listed the new version; after an edit on this device it fails until the next sync.
   ///
   /// In en, this message translates to:
-  /// **'Your snippets changed while you were choosing, so nothing was saved. Check the warning, then choose again.'**
-  String get syncConflictCombineSnippetsChanged;
+  /// **'Some of these versions have changed, so nothing was saved. Check your choices and save again. If that fails, sync first.'**
+  String get syncConflictVersionsChanged;
+
+  /// Shown on the conflict screen when saving was refused although nothing had changed, usually because a picked version refers to a record, such as an author, that this device does not have. Also shown when choosing again after Undo, so it gives no advice to sync: closing the sheet to sync would end the Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'This device couldn\'t store one of the versions you picked, so nothing was saved. It may refer to something this device doesn\'t have.'**
+  String get syncConflictNotApplied;
 
   /// Snackbar after saving conflict choices; its action reopens them to choose again.
   ///
@@ -2044,6 +2050,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some dances on this device have saved figures or tunes the app can\'t read, so they aren\'t being sent to your other devices. Nothing has been deleted — open one and enter its figures or tunes again to include it.'**
   String get settingsSyncNoticeWithheldUnreadable;
+
+  /// Needs-you notice for items on THIS device larger than the sync server accepts, held back while everything else syncs. Other devices keep the last version they were sent, or have none. 'Anything that uses them' covers, for example, a program whose dance was never sent. The last sentence means Delete permanently (recentlyDeletedDeleteConfirm) in Recently deleted, which empties the item so its deletion can sync. Shown above a list naming the items.
+  ///
+  /// In en, this message translates to:
+  /// **'Some items on this device hold too much to sync, so your other devices don\'t have your latest version of them, and changes made to them there don\'t arrive here. Anything that uses them may wait too. Shorten their notes or other long text to sync them again. If you deleted a dance or program, delete it permanently.'**
+  String get settingsSyncNoticeTooLarge;
 
   /// Non-blocking notice covering every condition that leaves one INBOUND record unusable: malformed or non-canonical body, a non-shareable field, a missing or mismatched blob, an unresolved reference, or a quarantined implausible timestamp on a record received from a peer. Grouped deliberately — the spec requires the report not be a per-record prompt. A local record quarantined on this device uses settingsSyncNoticeQuarantinedLocal instead.
   ///
@@ -2333,11 +2345,17 @@ abstract class AppLocalizations {
   /// **'Sync now'**
   String get commonSyncNowTooltip;
 
-  /// Snackbar shown when the toolbar Sync now button is tapped on a metered connection. Unlike settingsSyncMeteredRouted it must not say the setting is 'below': the button lives outside Settings, so nothing is below it.
+  /// Snackbar shown when the toolbar Sync now button is tapped on a metered connection. Unlike settingsSyncMeteredRouted it must not say the setting is 'below': the button lives outside Settings, so nothing is below it. Its button, commonSyncSettings, opens the setting.
   ///
   /// In en, this message translates to:
-  /// **'You are on a mobile-data connection and Sync only on Wi-Fi is on. Turn that setting off in Settings to sync now.'**
+  /// **'You are on a mobile-data connection, and Sync only on Wi-Fi is on for this device.'**
   String get commonSyncMeteredBlocked;
+
+  /// Button in the commonSyncMeteredBlocked snackbar, after the message. Opens Settings ▸ Device Sync at Sync only on Wi-Fi.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync settings'**
+  String get commonSyncSettings;
 
   /// Title of the button that opens Device Sync pairing when no store is connected.
   ///
@@ -2758,6 +2776,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose the language of the app\'s interface.'**
   String get settingsAppLanguageSubtitle;
+
+  /// Title of the row under App language that opens a form for reporting wrong or awkward wording in the app's translations. An action: the user is telling the project about it, not editing the text in the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct a translation'**
+  String get settingsTranslationFeedbackTitle;
+
+  /// Subtitle of the Correct a translation row: why corrections are wanted, and that tapping opens a form on GitHub in the browser. A row to email the project follows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations are machine-generated, so some wording may be wrong. Opens a form on GitHub.'**
+  String get settingsTranslationFeedbackSubtitle;
 
   /// About section header for the help/user-guide group.
   ///
@@ -8801,6 +8831,18 @@ abstract class AppLocalizations {
   /// **'More actions'**
   String get danceMoreActions;
 
+  /// Heading over the list of dialects in the dance page's ⋮ menu. Choosing one changes the active dialect for every dance of that type. {danceType} is a dance type's label, such as Contra or English (ECD).
+  ///
+  /// In en, this message translates to:
+  /// **'Dialect for every {danceType} dance'**
+  String danceDialectMenuHeading(String danceType);
+
+  /// Item under the list of dialects in the dance page's ⋮ menu. Opens Settings ▸ Dialect at the dialects of this dance's type.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage dialects…'**
+  String get danceManageDialects;
+
   /// Tooltip for the overflow (⋮) menu holding Mark all performed, Duplicate, Archive and Delete on the program builder's and summary's narrow toolbars.
   ///
   /// In en, this message translates to:
@@ -10702,6 +10744,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all columns'**
   String get programsMatrixShowAllColumnsSemantic;
+
+  /// Line above the matrix while columns are hidden with the eye in their headers. Hiding lasts only until this view closes and does not reach the PDF. Followed by the programsMatrixChangeColumns button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} column hidden in this view only.} other{{count} columns hidden in this view only.}}'**
+  String programsMatrixHiddenColumns(int count);
+
+  /// Button after programsMatrixHiddenColumns. Opens the Matrix columns editor, whose changes apply to every program.
+  ///
+  /// In en, this message translates to:
+  /// **'Change columns for all programs'**
+  String get programsMatrixChangeColumns;
 
   /// Accessible label/tooltip for the matrix control that hides alternate dance rows from the transient on-screen view.
   ///
@@ -13053,6 +13107,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dance code from a picture…'**
   String get importDanceCodePicture;
+
+  /// Button in Import dances, on iPhone, iPad, Mac and Windows, that opens the 'Import from a photo of text' sheet, where the text of a photo of a written or printed dance (an index card, a book page) is read on the device and imported. Sits beside 'Dance code from a picture…', which reads only QR codes. The ellipsis means a sheet opens.
+  ///
+  /// In en, this message translates to:
+  /// **'From a photo of text…'**
+  String get importPhotoText;
+
+  /// Title of the sheet opened by 'From a photo of text…' in Import dances. It holds the buttons From an image… and (on iPhone and iPad) Take a photo, and a text box with the text read.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from a photo of text'**
+  String get importPhotoTextTitle;
+
+  /// Help at the top of the 'Import from a photo of text' sheet. Keep the examples (Formation: Improper, A1 (8) neighbor swing) as written, in English.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a written or printed dance from a picture, then correct the text here. Put the title on the first line, then details such as \"Formation: Improper\", then one figure per line, each starting with a phrase or a count, such as \"A1 (8) neighbor swing\". Another picture\'s text is added at the end. Leave a blank line only before the title of another dance. Nothing is added until you review and confirm.'**
+  String get importPhotoTextHelp;
+
+  /// Label of the multi-line text box in the 'Import from a photo of text' sheet, which holds the text read from the picture for the user to correct.
+  ///
+  /// In en, this message translates to:
+  /// **'Text of the dance'**
+  String get importPhotoTextFieldLabel;
+
+  /// Heading of the card on the import screen that stands for the text taken from a photo, where a chosen file's name would be. Its size and a Clear button are beside it.
+  ///
+  /// In en, this message translates to:
+  /// **'Text from a photo'**
+  String get importPhotoTextChosen;
 
   /// Shown under the Scan a dance code and Dance code from a picture buttons when the photo or chosen file is over the size cap. Nothing is searched for a code or imported.
   ///
@@ -16380,67 +16464,67 @@ abstract class AppLocalizations {
   /// **'Add figures'**
   String get figureTextSheetAdd;
 
-  /// Button in the Add figures from text sheet that opens the system picker to choose a picture (a photo of an index card or a book page) whose text is read on the device and put in the text box. Shown only on iOS, macOS and Windows.
+  /// Button in the Add figures from text sheet that opens the system picker to choose a picture (a photo of an index card or a book page) whose text is read on the device and put in the text box. Shown only on iOS, macOS and Windows. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'From an image…'**
   String get figureTextSheetFromImage;
 
-  /// Button in the Add figures from text sheet, beside From an image…, that opens the camera to photograph an index card or a book page; the photo's text is read on the device and put in the text box, and the photo is not kept. Shown only on iPhone and iPad.
+  /// Button in the Add figures from text sheet, beside From an image…, that opens the camera to photograph an index card or a book page; the photo's text is read on the device and put in the text box, and the photo is not kept. Shown only on iPhone and iPad. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'Take a photo'**
   String get figureTextSheetTakePhoto;
 
-  /// Error under the Take a photo button on iPhone and iPad when the user has turned camera access off for the app (or a device policy has), so the camera did not open. Settings app is the iOS Settings app.
+  /// Error under the Take a photo button on iPhone and iPad when the user has turned camera access off for the app (or a device policy has), so the camera did not open. Settings app is the iOS Settings app. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'Camera access is off for Caller\'s Compendium. To take a photo, turn it on in the Settings app.'**
   String get figureTextSheetCameraOff;
 
-  /// Label of the From an image… or Take a photo button while the chosen picture's or the new photo's text is being read on the device.
+  /// Label of the From an image… or Take a photo button while the chosen picture's or the new photo's text is being read on the device. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'Reading the picture…'**
   String get figureTextSheetReadingImage;
 
-  /// Note under the disabled From an image… button when the device reads neither the app's language nor English.
+  /// Note under the disabled From an image… button when the device reads neither the app's language nor English. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'This device can\'t read text from pictures in the app\'s language or in English.'**
   String get figureTextSheetImageUnavailable;
 
-  /// Note under the From an image… button when the device cannot read the app's language (for example Japanese on an older iOS or macOS, or on Windows without the Japanese language pack) but can read English.
+  /// Note under the From an image… button when the device cannot read the app's language (for example Japanese on an older iOS or macOS, or on Windows without the Japanese language pack) but can read English. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'This device reads pictures in English, not in the app\'s language.'**
   String get figureTextSheetImageEnglishOnly;
 
-  /// Error under the From an image… button when the chosen file is over the size limit. Nothing is read.
+  /// Error under the From an image… button when the chosen file is over the size limit. Nothing is read. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'This picture is larger than {limit} MB, so it wasn\'t read. Choose a smaller one.'**
   String figureTextSheetImageTooLarge(int limit);
 
-  /// Error under the From an image… button when the chosen picture's dimensions are over the limit. Nothing is read.
+  /// Error under the From an image… button when the chosen picture's dimensions are over the limit. Nothing is read. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'This picture has too many pixels to read. Choose a smaller one, or crop it.'**
   String get figureTextSheetImageTooManyPixels;
 
-  /// Error under the From an image… button when the chosen file cannot be decoded as an image.
+  /// Error under the From an image… button when the chosen file cannot be decoded as an image. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'This file isn\'t a picture this device can open.'**
   String get figureTextSheetImageUnreadable;
 
-  /// Error under the From an image… button when recognition found no text. The text box is left as it was.
+  /// Error under the From an image… button when recognition found no text. The text box is left as it was. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'No text was found in this picture.'**
   String get figureTextSheetImageNoText;
 
-  /// Error under the From an image… button when the device's text recognition failed.
+  /// Error under the From an image… button when the device's text recognition failed. Also shown in Import's 'Import from a photo of text' sheet.
   ///
   /// In en, this message translates to:
   /// **'The picture\'s text couldn\'t be read.'**
@@ -18621,6 +18705,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No recently deleted dances. Deleted dances are kept here until you remove them.'**
   String get recentlyDeletedEmptyDancesKept;
+
+  /// Line above the list of recently deleted dances or programs: how long each is kept before it is removed for good. {days} is 30 or 90.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept for {days} days'**
+  String recentlyDeletedKeptDays(int days);
+
+  /// As recentlyDeletedKeptDays, while Device Sync is connected, when the time applies on every device. {days} is 30 or 90.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept for {days} days on all your devices'**
+  String recentlyDeletedKeptDaysAllDevices(int days);
+
+  /// Line above the list of recently deleted dances or programs when they are never removed automatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept until you remove them'**
+  String get recentlyDeletedKeptUntilRemoved;
+
+  /// Button after the recentlyDeletedKept… lines. Opens the setting for how long recently deleted items are kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Change how long'**
+  String get recentlyDeletedChangeRetention;
 
   /// Title of the empty Recently deleted lists (dances and programs).
   ///
@@ -22767,10 +22875,10 @@ abstract class AppLocalizations {
   /// **'Map labels'**
   String get importTextMapTitle;
 
-  /// Introduction to the Map labels step of a text or Markdown file import.
+  /// Introduction to the Map labels step of a text or Markdown file import, or of text read from a photo; so it says 'the text', not 'your file'.
   ///
   /// In en, this message translates to:
-  /// **'Choose what each label in your file holds. A label no field takes is kept in the calling notes with its name; choose Ignore to leave it out. Nothing is added until you review and confirm.'**
+  /// **'Choose what each label in the text holds. A label no field takes is kept in the calling notes with its name; choose Ignore to leave it out. Nothing is added until you review and confirm.'**
   String get importTextMapIntro;
 
   /// Label of the dropdown on the Map labels step of a text or Markdown file import that chooses where each dance in the file starts. Its choices are importTextDanceStartHeading for each heading level the file uses, and importTextDanceStartBlankLine. The app picks one first; changing it reads the file again.

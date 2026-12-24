@@ -75,8 +75,10 @@ void main() {
 
     await _pumpScreen(tester, repos);
 
-    expect(find.textContaining('Auto-deleted in'), findsOneWidget);
-    expect(find.textContaining('days'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'Auto-deleted in \d+ days')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('purge ETA reflects the configured 90-day retention (G.4)', (

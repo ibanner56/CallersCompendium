@@ -306,7 +306,10 @@ void main() {
       final batch = await importer.plan(
         _payload(
           dances: [
-            _dance('d1', walkthrough: 'Walk forward, turn, and return.'),
+            _dance(
+              'd1',
+              walkthrough: 'Walk forward, turn, and return.',
+            ).copyWith(rating: 5),
           ],
         ),
         metadata,
@@ -340,6 +343,7 @@ void main() {
 
       final dance = (await dances.listAll()).single;
       expect(dance.walkthrough, 'Walk forward, turn, and return.');
+      expect(dance.rating, isNull);
       expect(dance.provenance?.source, ProvenanceSource.publishedCollection);
       expect(dance.provenance?.externalId, 'book/d1');
       expect(dance.provenance?.sourceVersion, 'v1');

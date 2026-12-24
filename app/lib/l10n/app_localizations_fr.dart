@@ -1352,8 +1352,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ensemble, cela dépasserait ce que l’application peut conserver ; rien n’a été modifié.';
 
   @override
-  String get syncConflictCombineSnippetsChanged =>
-      'Vos extraits ont changé pendant votre choix ; rien n’a été enregistré. Lisez l’avertissement, puis choisissez à nouveau.';
+  String get syncConflictVersionsChanged =>
+      'Certaines de ces versions ont changé, donc rien n’a été enregistré. Vérifiez vos choix et enregistrez à nouveau. Si cela échoue, synchronisez d’abord.';
+
+  @override
+  String get syncConflictNotApplied =>
+      'Cet appareil n’a pas pu enregistrer l’une des versions choisies, donc rien n’a été enregistré. Elle fait peut-être référence à un élément absent de cet appareil.';
 
   @override
   String get syncConflictSaved => 'Vos choix sont enregistrés.';
@@ -1505,6 +1509,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsSyncNoticeWithheldUnreadable =>
       'Certaines danses de cet appareil ont des figures ou des airs enregistrés que l’application ne peut pas lire ; elles ne sont donc pas envoyées à vos autres appareils. Rien n’a été supprimé — ouvrez-en une et saisissez à nouveau ses figures ou ses airs pour l’inclure.';
+
+  @override
+  String get settingsSyncNoticeTooLarge =>
+      'Certains éléments de cet appareil sont trop volumineux pour être synchronisés ; vos autres appareils n’ont donc pas votre dernière version de ces éléments, et les modifications faites là-bas n’arrivent pas ici. Ce qui les utilise peut aussi rester en attente. Raccourcissez leurs notes ou d’autres textes longs pour les synchroniser à nouveau. Si vous avez supprimé une danse ou un programme, supprimez l’élément définitivement.';
 
   @override
   String get settingsSyncNoticeSkippedRecord =>
@@ -1721,7 +1729,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get commonSyncMeteredBlocked =>
-      'Vous utilisez les données mobiles et « Synchroniser uniquement en Wi-Fi » est activé. Désactivez-le dans les Paramètres pour synchroniser maintenant.';
+      'Vous utilisez les données mobiles et « Synchroniser uniquement en Wi-Fi » est activé pour cet appareil.';
+
+  @override
+  String get commonSyncSettings => 'Paramètres de synchronisation';
 
   @override
   String get settingsSyncConnectTitle => 'Connecter';
@@ -1975,6 +1986,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsAppLanguageSubtitle =>
       'Choisissez la langue de l’interface de l’application.';
+
+  @override
+  String get settingsTranslationFeedbackTitle => 'Corriger une traduction';
+
+  @override
+  String get settingsTranslationFeedbackSubtitle =>
+      'Les traductions sont générées automatiquement ; certaines formulations peuvent donc être incorrectes. Ouvre un formulaire sur GitHub.';
 
   @override
   String get settingsAboutHelpHeader => 'Aide';
@@ -5914,6 +5932,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceMoreActions => 'Plus d’actions';
 
   @override
+  String danceDialectMenuHeading(String danceType) {
+    return 'Dialecte de toutes les danses de type $danceType';
+  }
+
+  @override
+  String get danceManageDialects => 'Gérer les dialectes…';
+
+  @override
   String get programsMoreActions => 'Plus d’actions';
 
   @override
@@ -7260,6 +7286,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get programsMatrixShowAllColumnsSemantic =>
       'Afficher toutes les colonnes';
+
+  @override
+  String programsMatrixHiddenColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colonnes masquées dans cette vue uniquement.',
+      one: '$count colonne masquée dans cette vue uniquement.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMatrixChangeColumns =>
+      'Modifier les colonnes pour tous les programmes';
 
   @override
   String get programsMatrixHideAlternatesSemantic =>
@@ -9034,6 +9075,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importDanceCodePicture => 'Code de danse depuis une image…';
+
+  @override
+  String get importPhotoText => 'À partir d’une photo de texte…';
+
+  @override
+  String get importPhotoTextTitle => 'Importer à partir d’une photo de texte';
+
+  @override
+  String get importPhotoTextHelp =>
+      'Lisez une danse écrite ou imprimée à partir d’une image, puis corrigez le texte ici. Mettez le titre sur la première ligne, puis les détails comme « Formation: Improper », puis une figure par ligne, chacune commençant par une phrase ou un nombre de temps, par exemple « A1 (8) neighbor swing ». Le texte d’une autre image est ajouté à la fin. Ne laissez une ligne vide qu’avant le titre d’une autre danse. Rien n’est ajouté tant que vous n’avez pas vérifié et confirmé.';
+
+  @override
+  String get importPhotoTextFieldLabel => 'Texte de la danse';
+
+  @override
+  String get importPhotoTextChosen => 'Texte d’une photo';
 
   @override
   String importScanTooLarge(int limit) {
@@ -13176,6 +13233,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune danse récemment supprimée. Les danses supprimées sont conservées ici jusqu’à ce que vous les supprimiez.';
 
   @override
+  String recentlyDeletedKeptDays(int days) {
+    return 'Conservés pendant $days jours';
+  }
+
+  @override
+  String recentlyDeletedKeptDaysAllDevices(int days) {
+    return 'Conservés pendant $days jours sur tous vos appareils';
+  }
+
+  @override
+  String get recentlyDeletedKeptUntilRemoved =>
+      'Conservés jusqu’à ce que vous les supprimiez';
+
+  @override
+  String get recentlyDeletedChangeRetention => 'Modifier la durée';
+
+  @override
   String get recentlyDeletedEmptyTitle => 'Rien de supprimé';
 
   @override
@@ -16054,7 +16128,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importTextMapIntro =>
-      'Choisissez ce que contient chaque étiquette de votre fichier. Une étiquette qu’aucun champ ne prend est conservée dans les notes d’appel avec son nom ; choisissez Ignorer pour la laisser de côté. Rien n’est ajouté tant que vous n’avez pas vérifié et confirmé.';
+      'Choisissez ce que contient chaque étiquette du texte. Une étiquette qu’aucun champ ne prend est conservée dans les notes d’appel avec son nom ; choisissez Ignorer pour la laisser de côté. Rien n’est ajouté tant que vous n’avez pas vérifié et confirmé.';
 
   @override
   String get importTextDanceStartLabel => 'Chaque danse commence à';

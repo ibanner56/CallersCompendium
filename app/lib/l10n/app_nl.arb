@@ -1152,9 +1152,13 @@
   "@syncConflictCombineOverLimitError": {
     "x-sourceSha256": "7b777da0a8a09aa2193881f20d2a21590f4d2d3afbdbabf946374a420e5af2a3"
   },
-  "syncConflictCombineSnippetsChanged": "Je fragmenten zijn gewijzigd terwijl je koos, dus er is niets opgeslagen. Lees de waarschuwing en kies opnieuw.",
-  "@syncConflictCombineSnippetsChanged": {
-    "x-sourceSha256": "c5ea22e7fa7e5a070809214f108e856874bc37e868d6581511fbfbbffba592f1"
+  "syncConflictVersionsChanged": "Sommige van deze versies zijn gewijzigd, dus er is niets opgeslagen. Controleer je keuzes en sla opnieuw op. Lukt dat niet, synchroniseer dan eerst.",
+  "@syncConflictVersionsChanged": {
+    "x-sourceSha256": "ad8d28fd0e8c421db59157cb161c546bcfa4739e4a46c77b4475446ee56f50d7"
+  },
+  "syncConflictNotApplied": "Dit apparaat kon een van de gekozen versies niet opslaan, dus er is niets opgeslagen. Die verwijst mogelijk naar iets wat dit apparaat niet heeft.",
+  "@syncConflictNotApplied": {
+    "x-sourceSha256": "f42482ec264b417834f8774266fb576237cfddfb084b0941b9d138f2769810d0"
   },
   "syncConflictSaved": "Je keuzes zijn opgeslagen.",
   "@syncConflictSaved": {
@@ -1291,6 +1295,10 @@
   "settingsSyncNoticeWithheldUnreadable": "Sommige dansen op dit apparaat hebben opgeslagen figuren of melodieën die de app niet kan lezen, dus ze worden niet naar je andere apparaten gestuurd. Er is niets verwijderd — open er een en voer de figuren of melodieën opnieuw in om die dans mee te nemen.",
   "@settingsSyncNoticeWithheldUnreadable": {
     "x-sourceSha256": "45fe046a8e986296c00a31c98d784abcd58e04c15f1b6d330e98dca3c6a832bf"
+  },
+  "settingsSyncNoticeTooLarge": "Sommige items op dit apparaat bevatten te veel om te synchroniseren, dus je andere apparaten hebben je nieuwste versie ervan niet, en wijzigingen die je daar aanbrengt komen hier niet aan. Wat ze gebruikt, wacht misschien ook. Kort de notities of andere lange tekst in om ze weer te synchroniseren. Heb je een dans of programma verwijderd, verwijder dat item dan permanent.",
+  "@settingsSyncNoticeTooLarge": {
+    "x-sourceSha256": "7cfae9ae41e6f464bf775e44a1317e9cd706b81cea0d1ba6aaa712fedf75ce07"
   },
   "settingsSyncNoticeSkippedRecord": "Sommige records van een ander apparaat konden niet worden gebruikt en zijn overgeslagen. Controleer of je andere apparaten dezelfde app-versie gebruiken en synchroniseer opnieuw.",
   "@settingsSyncNoticeSkippedRecord": {
@@ -1484,9 +1492,13 @@
   "@commonSyncNowTooltip": {
     "x-sourceSha256": "885e8f48bd70af10c21ee1046c5762dae06945145bf5c95885648e4ac308c0bf"
   },
-  "commonSyncMeteredBlocked": "Je gebruikt mobiele data en “Alleen synchroniseren via wifi” staat aan. Zet die instelling uit in Instellingen om nu te synchroniseren.",
+  "commonSyncMeteredBlocked": "Je gebruikt mobiele data en “Alleen synchroniseren via wifi” staat aan voor dit apparaat.",
   "@commonSyncMeteredBlocked": {
-    "x-sourceSha256": "58892feca557fbd402da6e0e5a9b296ef98bd8f25852d66f29e32b1976923881"
+    "x-sourceSha256": "6bc6e393afa59e0a7f2bf2557d422439de424d67274fcb8fb311b8d3ddbd744c"
+  },
+  "commonSyncSettings": "Synchronisatie-instellingen",
+  "@commonSyncSettings": {
+    "x-sourceSha256": "77b268e8c2115a6007f4b30842f1022407e8f951b29cf165f71317e2e13eb006"
   },
   "settingsSyncConnectTitle": "Verbinden",
   "@settingsSyncConnectTitle": {
@@ -1767,6 +1779,14 @@
   "settingsAppLanguageSubtitle": "Kies de taal van de app-interface.",
   "@settingsAppLanguageSubtitle": {
     "x-sourceSha256": "de31c0895fc03de63c9afcbd80770a686778ecb67d57b074fe93dd02497ae51f"
+  },
+  "settingsTranslationFeedbackTitle": "Een vertaling verbeteren",
+  "@settingsTranslationFeedbackTitle": {
+    "x-sourceSha256": "6b6f6caeae01ba770f31e7fb1088000c815cd23494794943a2c12670eccd08ca"
+  },
+  "settingsTranslationFeedbackSubtitle": "De vertalingen zijn machinaal gemaakt, dus sommige formuleringen kunnen onjuist zijn. Opent een formulier op GitHub.",
+  "@settingsTranslationFeedbackSubtitle": {
+    "x-sourceSha256": "b851cbf1b8b9edb676a1b8f943a0d7b1577738c2639a253353e400c525ec9fd0"
   },
   "settingsAboutHelpHeader": "Help",
   "@settingsAboutHelpHeader": {
@@ -5788,6 +5808,14 @@
   "@danceMoreActions": {
     "x-sourceSha256": "f8d46c2570e70736d62beb6e2e8df321d7cb4842a2b894f2025c47b31871d9f1"
   },
+  "danceDialectMenuHeading": "Dialect voor alle dansen van het type {danceType}",
+  "@danceDialectMenuHeading": {
+    "x-sourceSha256": "54408850863cb914598d61b12ad2067150c7e132e863e0f4fbe0c70afc7d1f76"
+  },
+  "danceManageDialects": "Dialecten beheren…",
+  "@danceManageDialects": {
+    "x-sourceSha256": "9aa9aadf722b55ab910b905e6d6628951406264caef89a91ca67f8967156abd0"
+  },
   "programsMoreActions": "Meer acties",
   "@programsMoreActions": {
     "x-sourceSha256": "f8d46c2570e70736d62beb6e2e8df321d7cb4842a2b894f2025c47b31871d9f1"
@@ -7057,6 +7085,14 @@
   "programsMatrixShowAllColumnsSemantic": "Alle kolommen tonen",
   "@programsMatrixShowAllColumnsSemantic": {
     "x-sourceSha256": "87e6b9fe0c51b9ad481c1e47b40fbc5a13ea3464c5131908b81cb2b21cd33822"
+  },
+  "programsMatrixHiddenColumns": "{count, plural, =1{{count} kolom alleen in deze weergave verborgen.} other{{count} kolommen alleen in deze weergave verborgen.}}",
+  "@programsMatrixHiddenColumns": {
+    "x-sourceSha256": "5e71e95981e7f3ae105a6471ed588fe7bdd95c3d385986eed183ec42e575a74e"
+  },
+  "programsMatrixChangeColumns": "Kolommen voor alle programma's wijzigen",
+  "@programsMatrixChangeColumns": {
+    "x-sourceSha256": "b3e7a05d64ddec96bcd2d95c7069b1d0b9eda9ed43dcb774ddf74848b9473f59"
   },
   "programsMatrixHideAlternatesSemantic": "Alternatieve rijen verbergen",
   "@programsMatrixHideAlternatesSemantic": {
@@ -8593,6 +8629,26 @@
   "importDanceCodePicture": "Danscode uit een afbeelding…",
   "@importDanceCodePicture": {
     "x-sourceSha256": "be81c72bb0d507302ebe60ba264cb2761e661821bb7d098ec7c323bbbaca4e3c"
+  },
+  "importPhotoText": "Uit een foto van tekst…",
+  "@importPhotoText": {
+    "x-sourceSha256": "9d68861cb57ce5ef42326f4243d95502a83e7c19fe11ce89a589b690c42fad9d"
+  },
+  "importPhotoTextTitle": "Importeren uit een foto van tekst",
+  "@importPhotoTextTitle": {
+    "x-sourceSha256": "bcc6d657ef268fbeb35181af18c4a906cfbb6888c6e3fa99b27c27aaaf76631f"
+  },
+  "importPhotoTextHelp": "Lees een geschreven of gedrukte dans uit een afbeelding en verbeter de tekst daarna hier. Zet de titel op de eerste regel, dan details zoals “Formation: Improper” en daarna één figuur per regel, waarbij elke regel begint met een frase of een aantal tellen, bijvoorbeeld “A1 (8) neighbor swing”. De tekst van een volgende afbeelding komt achteraan. Laat alleen vóór de titel van een andere dans een regel leeg. Er wordt niets toegevoegd totdat je controleert en bevestigt.",
+  "@importPhotoTextHelp": {
+    "x-sourceSha256": "24bc45ff40eb04ea3714f201572e33a83a176c7e5d19f5eeca64adb293517859"
+  },
+  "importPhotoTextFieldLabel": "Tekst van de dans",
+  "@importPhotoTextFieldLabel": {
+    "x-sourceSha256": "eb09fd94e7a24c2298b192186fa2d79cc0dcaf1d43554c845d8beb27a1ba5b6d"
+  },
+  "importPhotoTextChosen": "Tekst uit een foto",
+  "@importPhotoTextChosen": {
+    "x-sourceSha256": "0941849d90e6e2bc90c75f3741ff516dfb3324c3b369c3ebaca07da1fde094d7"
   },
   "importScanTooLarge": "Deze afbeelding is groter dan {limit} MB en is dus niet gelezen. Kies een kleinere.",
   "@importScanTooLarge": {
@@ -12282,6 +12338,22 @@
   "@recentlyDeletedEmptyDancesKept": {
     "x-sourceSha256": "a3f3faea21c3f1c2176008ceae5166442771b15046aa305cba1dab9469e4c7a2"
   },
+  "recentlyDeletedKeptDays": "Worden {days} dagen bewaard",
+  "@recentlyDeletedKeptDays": {
+    "x-sourceSha256": "dc6a6e55a0d85f695cb0bd5822965d2313a40d2b5b49abf03494caeb531ed5ac"
+  },
+  "recentlyDeletedKeptDaysAllDevices": "Worden {days} dagen bewaard op al je apparaten",
+  "@recentlyDeletedKeptDaysAllDevices": {
+    "x-sourceSha256": "4af98489532ea26a696716aeb1889b13b9b6f62d371ce8062e4968ab1fa7ab5c"
+  },
+  "recentlyDeletedKeptUntilRemoved": "Worden bewaard totdat je ze verwijdert",
+  "@recentlyDeletedKeptUntilRemoved": {
+    "x-sourceSha256": "592b9072bbb8c06a3b2e8f8ab63423a0737c58e9e7c42a36c1aeb12f539abaae"
+  },
+  "recentlyDeletedChangeRetention": "Bewaartermijn wijzigen",
+  "@recentlyDeletedChangeRetention": {
+    "x-sourceSha256": "b9f9bd20a813dfd1a4b811cba56244fc250270b647cafca2f365aa0474b7c167"
+  },
   "recentlyDeletedEmptyTitle": "Niets verwijderd",
   "@recentlyDeletedEmptyTitle": {
     "x-sourceSha256": "fa589cb6139b3fa74547d0a2238ab91bbe378689dd6417603341cf19b7ad23a3"
@@ -15014,9 +15086,9 @@
   "@importTextMapTitle": {
     "x-sourceSha256": "51d6189c02562c2748d7e81b93a37a6c83fc22cd6b38375a3074171e93c79acd"
   },
-  "importTextMapIntro": "Kies wat elk label in je bestand bevat. Een label dat bij geen enkel veld hoort, blijft met zijn naam in de callnotities staan; kies Negeren om het weg te laten. Er wordt niets toegevoegd voordat je hebt nagekeken en bevestigd.",
+  "importTextMapIntro": "Kies wat elk label in de tekst bevat. Een label dat bij geen enkel veld hoort, blijft met zijn naam in de callnotities staan; kies Negeren om het weg te laten. Er wordt niets toegevoegd voordat je hebt nagekeken en bevestigd.",
   "@importTextMapIntro": {
-    "x-sourceSha256": "c164ccec57083360c7aeee87a0ad5beaeae0dc2c31076d3609876c69f715f269"
+    "x-sourceSha256": "c299043eebbde80a8e253f0f3a651ab7e8ed73912110094866957f7b34c44431"
   },
   "importTextDanceStartLabel": "Elke dans begint bij",
   "@importTextDanceStartLabel": {

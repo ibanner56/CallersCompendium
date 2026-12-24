@@ -86,8 +86,7 @@ import '../widgets/sync_now_action.dart';
 import '../screens/custom_fields_screen.dart';
 import '../screens/recently_deleted_screen.dart';
 import 'repertoire_screen.dart';
-import 'settings/settings_search.dart' show settingsSearchIndex;
-import 'settings_screen.dart' show SettingsScreen;
+import 'settings/settings_links.dart';
 import 'dance_detail_screen.dart';
 import 'dance_editor_screen.dart';
 import 'dance_reimport_flow.dart';
@@ -3745,15 +3744,8 @@ class _DanceListScreenState extends State<DanceListScreen>
   /// opens one, so Back returns to this list with its search and selection
   /// as they were. It reveals the group as a Settings search result does,
   /// and that reveal stops when the page is left.
-  Future<void> _openRowDisplay() => Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => SettingsScreen(
-        initialTarget: settingsSearchIndex.singleWhere(
-          (entry) => entry.id == 'collection.cardFields',
-        ),
-      ),
-    ),
-  );
+  Future<void> _openRowDisplay() =>
+      openSettingsAt(Navigator.of(context), SettingsLink.collectionCardFields);
 
   /// Opens the Repertoire page (#2357). A row there that stands for a set of
   /// dances comes back as a [RepertoireDrillDown], applied as this list's

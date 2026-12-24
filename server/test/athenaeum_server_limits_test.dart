@@ -10,6 +10,8 @@ import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:sqlite3/sqlite3.dart' as sqlite3;
 import 'package:test/test.dart';
 
+import 'support/test_record.dart';
+
 /// The server-wide limits of sync spec §5.4: large-body requests in flight,
 /// the free-space floor, and the per-address store-creation row.
 void main() {
@@ -287,7 +289,7 @@ void main() {
 
   group('free-space floor', () {
     const syncId = 'café-horse-battery-staple';
-    final blob = Uint8List.fromList(utf8.encode('blob-one'));
+    final blob = testRecord('one');
     final blobHash = sha256Hex(blob);
 
     Future<Response> send(
@@ -367,7 +369,7 @@ void main() {
       expect(probed, everyElement(dataDirectory.path));
 
       available = 999;
-      final other = Uint8List.fromList(utf8.encode('blob-two'));
+      final other = testRecord('two');
       final blobPut = await send(
         app,
         'PUT',

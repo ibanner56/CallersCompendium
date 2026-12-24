@@ -1330,8 +1330,12 @@ class AppLocalizationsDa extends AppLocalizations {
       'Tilsammen ville det være mere, end appen kan beholde, så intet blev ændret.';
 
   @override
-  String get syncConflictCombineSnippetsChanged =>
-      'Dine uddrag blev ændret, mens du valgte, så intet er gemt. Læs advarslen, og vælg igen.';
+  String get syncConflictVersionsChanged =>
+      'Nogle af disse versioner er blevet ændret, så intet er gemt. Se dine valg igennem, og gem igen. Hvis det ikke virker, så synkroniser først.';
+
+  @override
+  String get syncConflictNotApplied =>
+      'Denne enhed kunne ikke gemme en af de versioner, du valgte, så intet er gemt. Den henviser måske til noget, som denne enhed ikke har.';
 
   @override
   String get syncConflictSaved => 'Dine valg er gemt.';
@@ -1481,6 +1485,10 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get settingsSyncNoticeWithheldUnreadable =>
       'Nogle danse på denne enhed har gemte figurer eller melodier, som appen ikke kan læse, så de bliver ikke sendt til dine andre enheder. Intet er blevet slettet – åbn en af dem, og indtast dens figurer eller melodier igen for at få den med.';
+
+  @override
+  String get settingsSyncNoticeTooLarge =>
+      'Nogle elementer på denne enhed indeholder for meget til at blive synkroniseret, så dine andre enheder har ikke din nyeste version af dem, og ændringer af dem på de andre enheder når ikke hertil. Det, der bruger dem, venter måske også. Forkort deres noter eller anden lang tekst for at synkronisere dem igen. Hvis du har slettet en dans eller et program, så slet elementet permanent.';
 
   @override
   String get settingsSyncNoticeSkippedRecord =>
@@ -1693,7 +1701,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get commonSyncMeteredBlocked =>
-      'Du bruger mobildata, og Synkronisér kun på Wi-Fi er slået til. Slå den indstilling fra i Indstillinger for at synkronisere nu.';
+      'Du bruger mobildata, og Synkronisér kun på Wi-Fi er slået til for denne enhed.';
+
+  @override
+  String get commonSyncSettings => 'Synkroniseringsindstillinger';
 
   @override
   String get settingsSyncConnectTitle => 'Forbind';
@@ -1944,6 +1955,13 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get settingsAppLanguageSubtitle =>
       'Vælg sproget for appens grænseflade.';
+
+  @override
+  String get settingsTranslationFeedbackTitle => 'Ret en oversættelse';
+
+  @override
+  String get settingsTranslationFeedbackSubtitle =>
+      'Oversættelserne er maskingenererede, så nogle formuleringer kan være forkerte. Åbner en formular på GitHub.';
 
   @override
   String get settingsAboutHelpHeader => 'Hjælp';
@@ -5840,6 +5858,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceMoreActions => 'Flere handlinger';
 
   @override
+  String danceDialectMenuHeading(String danceType) {
+    return 'Dialekt for alle danse af typen $danceType';
+  }
+
+  @override
+  String get danceManageDialects => 'Administrer dialekter…';
+
+  @override
   String get programsMoreActions => 'Flere handlinger';
 
   @override
@@ -7173,6 +7199,21 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get programsMatrixShowAllColumnsSemantic => 'Vis alle kolonner';
+
+  @override
+  String programsMatrixHiddenColumns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kolonner er kun skjult i denne visning.',
+      one: '$count kolonne er kun skjult i denne visning.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programsMatrixChangeColumns =>
+      'Rediger kolonner for alle programmer';
 
   @override
   String get programsMatrixHideAlternatesSemantic => 'Skjul alternative rækker';
@@ -8931,6 +8972,22 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importDanceCodePicture => 'Dansekode fra et billede…';
+
+  @override
+  String get importPhotoText => 'Fra et foto af tekst…';
+
+  @override
+  String get importPhotoTextTitle => 'Importér fra et foto af tekst';
+
+  @override
+  String get importPhotoTextHelp =>
+      'Læs en skrevet eller trykt dans fra et billede, og ret derefter teksten her. Skriv titlen på første linje, så detaljer som „Formation: Improper“ og derefter én figur pr. linje, der hver starter med en frase eller et antal taktslag, f.eks. „A1 (8) neighbor swing“. Teksten fra endnu et billede tilføjes til sidst. Brug kun tomme linjer før titlen på en ny dans. Intet tilføjes, før du har gennemgået og bekræftet.';
+
+  @override
+  String get importPhotoTextFieldLabel => 'Dansens tekst';
+
+  @override
+  String get importPhotoTextChosen => 'Tekst fra et foto';
 
   @override
   String importScanTooLarge(int limit) {
@@ -13015,6 +13072,23 @@ class AppLocalizationsDa extends AppLocalizations {
       'Ingen danse er slettet for nylig. Slettede danse bevares her, indtil du fjerner dem.';
 
   @override
+  String recentlyDeletedKeptDays(int days) {
+    return 'Bevares i $days dage';
+  }
+
+  @override
+  String recentlyDeletedKeptDaysAllDevices(int days) {
+    return 'Bevares i $days dage på alle dine enheder';
+  }
+
+  @override
+  String get recentlyDeletedKeptUntilRemoved =>
+      'Bevares, indtil du fjerner dem';
+
+  @override
+  String get recentlyDeletedChangeRetention => 'Rediger varigheden';
+
+  @override
   String get recentlyDeletedEmptyTitle => 'Intet slettet';
 
   @override
@@ -15870,7 +15944,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get importTextMapIntro =>
-      'Vælg, hvad hver betegnelse i din fil indeholder. En betegnelse, som intet felt tager, beholdes i callingnoterne med sit navn; vælg Ignorer for at udelade den. Intet tilføjes, før du gennemser og bekræfter.';
+      'Vælg, hvad hver betegnelse i teksten indeholder. En betegnelse, som intet felt tager, beholdes i callingnoterne med sit navn; vælg Ignorer for at udelade den. Intet tilføjes, før du gennemser og bekræfter.';
 
   @override
   String get importTextDanceStartLabel => 'Hver dans starter ved';

@@ -22,6 +22,11 @@ import 'sync_record_kind.dart';
 import 'sync_retained_fields.dart';
 import 'wire_mapping.dart';
 
+/// The largest record blob a store accepts, in canonical UTF-8 bytes (sync-spec
+/// §5.4). The server refuses a larger one, and the client holds the record back
+/// rather than send it (§6.9).
+const int maxSyncRecordBlobBytes = 1024 * 1024;
+
 /// The record-blob and manifest envelope version defined by W3.
 ///
 /// Bump only when the current value has shipped in a release. While it has
@@ -714,6 +719,19 @@ void _validateBlobBody(
   );
   if (split.refusedPath case final path?) {
     throw SyncNewerFieldException(kind, path);
+  }
+}
+
+/// Whether [value] is a timestamp spelled exactly as [SyncRecordBlob.toJson]
+/// writes one. The server checks a blob's envelope with it.
+///
+/// Stricter than decoding one: [DateTime.tryParse] ignores every fraction digit
+/// past the sixth, so text of any length would otherwise pass as a time.
+bool isSyncWireTimestamp(Object? value) {
+  try {
+    return _timestampString(_parseTimestamp(value, 'timestamp')) == value;
+  } on FormatException {
+    return false;
   }
 }
 

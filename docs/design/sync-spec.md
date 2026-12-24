@@ -2142,7 +2142,7 @@ lives without stating what it must be leaves that ruling resting on a value a
 conforming server is free to hardcode.
 
 **Content types.** Every request and response body in §5.2 is JSON except a blob
-body, which is opaque octets. A client MUST send `application/json` on a JSON
+body, which is sent as octets and hashed as sent. A client MUST send `application/json` on a JSON
 request body and `application/octet-stream` on a blob `PUT`. A server MUST
 accept a `Content-Type` carrying parameters — `application/json; charset=utf-8`
 is the same media type — and MUST NOT reject on the parameter. A server MAY
@@ -2435,9 +2435,8 @@ request: a store that does not resolve is `404` and counts as a failed
 resolution (§5.4), and `429` and `5xx` mean what they mean elsewhere. A refused
 blob is never the response's status; it is a result inside a `200`.
 
-**A client sends a blob over the blob cap on its own**, with
-`PUT /v1/blobs/{hash}`, so that the refusal it meets is that blob's own `413`
-and not a refusal of every blob batched with it.
+**A client never sends a blob over the blob cap**: it holds the record back
+(§6.9), since one such blob refuses the whole batch with `413`.
 
 **A server without this route.** Apart from `429` and the `5xx` statuses other
 than `501` and `507`, a client MUST treat any non-success answer to this request,
@@ -2471,7 +2470,7 @@ malformed hash, and one that serves only the batch read answers `405`.
 | `409` | Conflict: a stale epoch on a manifest `PUT`, or a `POST /v1/store` against an `id_key` that already has one. |
 | `413` | Payload exceeds a cap. A `POST /v1/blobs/batch` naming more than 200 hashes is `413`; a *response* reaching its byte cap is not an error, and lists the rest as not sent (§5.2). A `PUT /v1/blobs/batch` carrying more than 50 blobs, or a blob over the blob cap, is `413`. |
 | `415` | Body media type is not the one the endpoint expects (optional; see §5.1). |
-| `422` | Payload rejected by the allow-list. In a `PUT /v1/blobs/batch` this and every other refusal of one blob is a result inside a `200` (§5.2). |
+| `422` | Payload is not a whole record, or was rejected by the allow-list (§7.2). In a `PUT /v1/blobs/batch` this and every other refusal of one blob is a result inside a `200` (§5.2). |
 | `429` | Rate limited. `Retry-After` set. Also a client holding its share of large-body requests in flight (§5.4). |
 | `503` | The server is handling as many large-body requests as it allows at once (§5.4). `Retry-After` set; transient. |
 | `507` | Store quota exhausted, or the server's storage below its free-space floor (§5.4). |
@@ -2526,7 +2525,7 @@ Every limit MUST be enforced before allocation, streaming-abort style.
 
 | Limit | Value |
 | --- | --- |
-| Blob size | 1 MB |
+| Blob size | 1 MB (1,048,576 bytes); a client holds back a larger record (§6.9) |
 | Manifest size | 16 MB |
 | Blobs per store | 100,000 |
 | Bytes per store (blobs and device manifests) | 250 MB |
@@ -2996,7 +2995,8 @@ republishes, which is an ordinary upload and needs no special path.
    chose the client's order (documentation audit, question 8).*
 7. **Immediately run one steady-state pass (§6.3).** Attach itself publishes
    nothing: it uploads blobs at step 4 and writes no manifest, so the
-   attach-only upload MUST NOT mark `published_records`. Until §6.3's final
+   attach-only upload MUST NOT mark `published_records`, except for the records
+   it holds back (§6.9, §6.15). Until §6.3's final
    snapshot is protected before its blob negotiation and its step 8 manifest
    runs, this device is absent from §5.2's `devices` list, no peer can see any
    record it holds, and by §7.3 the blobs it just uploaded are unreferenced
@@ -3107,7 +3107,8 @@ republishes, which is an ordinary upload and needs no special path.
    shared baseline entry, so it cannot hold in one column while the other
    column compares against that entry as `same` or `changed`.
 
-   A quarantined record MUST be excluded from this table entirely.
+   A quarantined record, and one held back as too large (§6.9), MUST be excluded
+   from this table entirely.
 
    The absent-from-baseline on **both** sides row exists because the two rows
    before it are otherwise both
@@ -3308,8 +3309,8 @@ republishes, which is an ordinary upload and needs no special path.
    inside it for what the batch applied (§6.7, *Derived indexes*).
 7. Recompute the local manifest from the post-apply state. Before any
    publication network request, a client relying on §3.1's forfeiture rule
-   MUST record every address named by this final manifest in
-   `published_records`. Then issue `POST /v1/blobs/missing`; `PUT` only what is
+   MUST record every address named by this final manifest, and every record held
+   back from it (§6.9, §6.15), in `published_records`. Then issue `POST /v1/blobs/missing`; `PUT` only what is
    missing from that final manifest. The marker protects a concurrent hard
    delete during blob negotiation and upload, even if either request fails.
 
@@ -3324,8 +3325,8 @@ republishes, which is an ordinary upload and needs no special path.
    interval; one that asks about every hash does.
 
    Upload with `PUT /v1/blobs/batch` (§5.2), up to 50 blobs and 2 MB of blob
-   bytes at a time, and with `PUT /v1/blobs/{hash}` for a blob over the blob cap
-   and against a server without the route. A blob a batch refuses is that
+   bytes at a time, and with `PUT /v1/blobs/{hash}` against a server without
+   the route. A blob over the blob cap is never sent (§6.9). A blob a batch refuses is that
    refusal of its single `PUT`, and stops the upload as it would; every blob
    the batch stored counts as stored, before the refusal or after it. A `429`,
    a `5xx` other than `501` and `507`, or a network failure answering the whole
@@ -4165,6 +4166,14 @@ accepted the loss (`SyncConflictDecision.dropSnippetVersions`). The app sets it
 only when the option showed the warning as the user picked it, so alternatives
 that arrive while the choice is open are not lost without a word. That check is
 the implementer's.
+*Amended 2026-12-23 (@ibanner56's decision to fix it; the mechanism is the
+implementer's):* a combination MUST name the two versions the user was shown, by
+wire hash (`SyncConflictDecision.combineOf`), and the write MUST refuse it,
+changing nothing, unless those are still the two on offer. Until then a version
+that arrived while the choice was open was combined as if the user had seen it,
+so an entry it newly clashed in kept this device's contents and lost the other
+device's without asking. An undo needs no such check: it holds the versions
+themselves.
 
 **Undo** (amended 2026-10-05, @ibanner56's ruling). Once written, a choice is
 the newest version everywhere, so the record cannot be returned to undecided.
@@ -4874,6 +4883,43 @@ sends the user to this device's clock — no clock is involved in this state.
 The report is **not** a per-record prompt, per the sizing rule in
 design/sync-implementation.md: the surface groups reports into conditions, and
 this is one condition however many records raise it.
+
+**A record larger than a store accepts is held back, not sent (amended
+2026-12-24).** A record whose blob is over §5.4's blob size MUST NOT be
+uploaded, and MUST be published as a quarantined one is: its manifest entry
+falls back to the last agreed wire hash, and with no usable fallback the record
+is omitted and the same foreign-key withholding fixpoint applies. Every other
+record publishes as usual. Before this, its `413` failed every pass, so one
+long note stopped the device sharing anything.
+
+It is also excluded from the merge table (§6.3 step 4), so no peer copy replaces
+it. Peers cannot see this device's version and go on editing the one they hold,
+so in the merge any edit there would win and erase the text the user is being
+asked to shorten. Once it fits, it merges as any record does. A peer's deletion
+would then win on existence and discard the shortened text, so while the record
+is live and held back, and a peer's in-window tombstone carries an `existenceAt`
+no earlier than its own, this device MUST restamp its `existenceAt` to the
+greatest such value plus one tick, leaving `updatedAt`. A deletion first seen
+after the record fits merges as any other does. The restamp does not extend to
+records this one cites: a peer that also deleted one of those refuses it as an
+unresolved reference (§6.7). A conflict choice (§6.6)
+queued for the record is dropped; the merge raises it again if it still applies.
+Same-name reconciliation (§6.6) is not part of the merge table and still
+applies. Unlike a pass that refuses a peer's record, one that only holds its own
+back does not republish an unchanged manifest (§6.3 step 8).
+
+A fallback hash MUST be one agreed for the record's own id. One agreed for an id
+since merged into it (§6.6) names a blob that carries the old id, which a peer
+refuses; it counts as no fallback. Every withheld record, a dependent included,
+MUST be recorded as published (§3.2) although no manifest names it: a peer may
+hold a version never agreed here, and a deletion that left no tombstone would
+bring that version back.
+
+It MUST be reported with a code of its own, carrying its kind and id and no peer
+id, and the notice MUST say that shortening it is the remedy. Its tombstone
+carries its body (§4.3) and so is held back too; a deleted record is reported
+only while a peer still publishes it live. Permanently deleting it empties the
+body, and the tombstone then publishes.
 
 **Repair** runs during a sync pass, not on a user gesture, and reads no clock.
 For each out-of-window field, gather peer copies, discard any whose value **for
@@ -5720,7 +5766,8 @@ example `last_used_dance_form`, `undo_prompt_seconds`, `show_program_pay` or
 `meter` or a program's `startMinute`), are sent from the first pass that
 writes them, and an older server refuses them the same way. So the server
 MUST be deployed before the first client build whose registry adds any
-shareable key, key prefix, field or record kind.
+shareable key, key prefix, field or record kind, or that writes an existing
+field as another JSON type.
 
 ## 7. Server conformance
 
@@ -5880,32 +5927,51 @@ drifts and is worse than useless.
 This is a second line of defence. The client serialiser is the control, and
 neither is sufficient alone.
 
-**Record-like envelope detection.** A JSON object whose top-level keys include
-`kind`, `id`, and `body` is a record-envelope candidate even when `v` or
-another required envelope key is absent. The server MUST reject (`422`) that
-candidate as an invalid record envelope rather than treating it as opaque.
-Unknown or duplicate envelope keys and malformed candidate content are likewise
-rejected before any blob is stored. This minimum-shape rule does not require
-the server to parse arbitrary non-record JSON or binary opaque blobs.
+**Only whole records are stored (amended 2026-12-23).** The server MUST reject
+(`422`), on both upload routes, any blob that is not one whole record. A record
+is a JSON object with exactly the envelope keys of §4.3, where:
+
+- `v` is an integer of 1 or more, `kind` is one the server knows, and `id` is
+  non-empty text;
+- `updatedAt` and `existenceAt`, and `deletedAt` unless null, are UTC times to
+  the second, spelled as §4.3 shows;
+- `body` is an object whose `id` is the envelope's or, for a setting, one with
+  a `value`;
+- every value in `body`, which may leave out keys an older client does not
+  write, is null or of the JSON type its path is declared with
+  in the wire mapping (`SyncWireType` in `wire_mapping.dart`).
+
+Before this, a blob that did not look like a record was stored unread, so a
+store could hold any file. The maintainer asked for the change to keep unlawful
+or malicious content off the server. What it does not do is judge text: a free
+text field still holds whatever its author typed, encoded data included, up to
+the blob cap (§5.4). Nor does it require canonical bytes (§4.1), so spacing
+between keys and a number's digits can carry data too: a `v` bump changes the
+canonical form, and a server must not refuse a blob for its `v`. Nor are types
+checked inside a dance's `figures`,
+`formation.fields` or a setting's `value`, whose shape the mapping does not
+describe. A blob stored before the server enforced this is still served and is
+collected under §7.3 like any other.
 
 **Deployment ordering.** Because that allow-list is generated from the client's
 registry and lives on the server, **the server MUST be deployed before any
 client emits a new `shareable` field, settings key or key prefix, or a new
-record kind** (§6.15, "Server"). Adding any of them does not bump `v` (§4.1 bumps only for a canonicalisation change), so nothing in the
+record kind, or writes an existing field as another JSON type** (§6.15,
+"Server"). Adding any of them does not bump `v` (§4.1 bumps only for a canonicalisation change), so nothing in the
 wire format signals the difference: a client shipping ahead of the server gets
 `422` on every affected blob, and `422` MUST be surfaced to the user and MUST
 NOT be retried (§5.3). This ordering constraint is load-bearing for every
 future vocabulary change and is the one part of the design a client-side
 revision cannot absorb on its own.
 
-**Unknown envelope `v`.** The server MUST apply the key check regardless of the
-value of `v`, and MUST NOT reject a blob solely because `v` is unknown to it —
+**Unknown envelope `v`.** The server MUST apply the checks above regardless of
+the value of `v`, and MUST NOT reject a blob solely because `v` is unknown to it —
 `v` is for the client, which refuses an unknown value rather than guessing
 (§4.3). Rejecting it server-side would force a server-first rollout for every
 wire bump, including bumps that do not touch the key vocabulary. A future `v`
-that changes body *structure* enough that the key check no longer applies is
-the exception, and MUST be deployed server-first for the same reason a new
-field is.
+that changes the envelope or body *structure* enough that those checks no longer
+apply is the exception, and MUST be deployed server-first for the same reason a
+new field is.
 
 **Manifests are the exception, and a manifest change is always server-first.**
 The blob tolerance above MUST NOT be extended to manifests. The server MUST
@@ -5915,12 +5981,13 @@ manifest carrying any top-level key outside `v`, `deviceId`, `epoch`,
 envelope — a `v` bump, an added key, a removed key — MUST be deployed to the
 server before any client emits it, exactly as a new `shareable` field must be.
 
-The asymmetry is not an inconsistency: the server *interprets* a manifest and
-does not interpret a blob. §7.3 reads `records` to decide which blobs are
+The asymmetry is not an inconsistency: the server checks a blob's shape and
+types but acts on nothing in it, while it *acts on* a manifest. §7.3 reads `records` to decide which blobs are
 reachable, so a tolerant server accepting a manifest whose `records` shape it
 does not understand would find no references in it and would collect live blobs
-once the grace window elapsed. Tolerance costs nothing on a blob the server
-only stores; on a manifest it is silent data loss on the server's own schedule.
+once the grace window elapsed. Tolerating an unknown `v` loses nothing on a
+blob the server only checks and stores; on a manifest it is silent data loss on
+the server's own schedule.
 Clients refuse an unknown manifest `v` too, so a manifest change is a
 coordinated break in both directions either way, and nothing is bought by
 loosening one end of it.
@@ -6952,7 +7019,13 @@ edit made while poisoned survives. An in-window field is never touched. An
 out-of-window `updatedAt` is rebuilt. A poisoned `updatedAt` never enters
 circulation. A quarantined record probes its last agreed hash before advertising it; an
 unavailable fallback omits the root and withholds its dependents. No-fallback
-withholding reaches the second hop. A program citing a quarantined venue still
+withholding reaches the second hop. A record over the blob size is held back
+the same way, while everything not citing it publishes (mutation: upload it —
+its `413` fails every pass). A peer's edit does not replace it (mutation: leave
+it in the merge), and a peer's deletion seen while it is held back does not take
+it once it is shortened (mutation: do not restamp `existenceAt`). Permanently deleting it leaves a tombstone, though this device
+never agreed on a version (mutation: mark only what the manifest names). A
+program citing a quarantined venue still
 publishes.
 
 **Deletion.** Absence never deletes (mutation: make absence delete). A pending
@@ -7344,7 +7417,7 @@ blob the store refused; or count no stored blob — a full store reads as no
 progress). A `429` or `503` answering a batch stops the upload, and `400`,
 `404`, `405`, `413` and `501` fall back to single `PUT`s for the session
 (mutations: fall back on `429` — the next request meets the same limit; do not
-remember the fallback). A blob over the blob cap goes alone (mutation: batch it —
+remember the fallback). A blob over the blob cap is not sent at all (§6.9; mutation: batch it —
 its `413` refuses every blob beside it). The fallback is forgotten on a new
 store epoch and carried into the sync isolate. **A
 newer envelope is reported as `newerWireVersion`, a newer one that also adds
@@ -7374,7 +7447,7 @@ holds it and the kept copy no longer wins** (mutation: keep putting the kept
 copy back — the user's edit to the now-synced field is shared with the old
 value). These are client-side and
 are grouped here rather than under **Server** because the server never parses
-record content beyond §7.2's key check — a server suite written from a list that
+record content beyond §7.2's checks — a server suite written from a list that
 included them would be testing rules its implementation is forbidden to have.
 
 **Server, `POST /v1/blobs/batch`.** Every requested hash is answered once, in
@@ -7393,10 +7466,18 @@ then costs what a single `GET` does; skip the per-store row; trim instead of
 refusing); a batch for a store that does not resolve costs only its request
 token (mutation: charge before the lookup).
 
+**Server, only whole records.** A blob that is not JSON, is JSON but not a
+record, lacks any envelope key, or carries a mistyped envelope or body value is
+`422` and is not stored, on both upload routes; the same record without the
+fault is `201`, at a known and at an unknown `v` (mutations: return early for a
+blob without `kind`, `id` and `body`; skip the type check; run it only for a
+known `v`). Every wire path admits the JSON type the codec writes there and
+refuses the others (mutation: declare a number field as text).
+
 **Server, `PUT /v1/blobs/batch`.** Each blob is answered in request order with
 the status its own `PUT` would get — `201`, `200` for a held hash, `422` for the
 allow-list and `400` for a body that does not hash to its frame (mutations:
-skip the hash check, or the allow-list — the batch then stores what a single
+skip the hash check, or the record check of §7.2 — the batch then stores what a single
 `PUT` refuses), and a held hash whose file was lost is written back. Once a new
 blob would pass the quota, it and every later new blob is `507` and the earlier
 ones are stored and charged (mutations: let a later, smaller blob in; stop

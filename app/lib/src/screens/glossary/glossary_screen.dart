@@ -392,7 +392,8 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
     final seed = userFigureSeedFromMove(
       shippedTaxonomies.forForm(form),
       entry.id,
-      choiceLabel: (_, value) => humanizeToken(value),
+      choiceLabel: (_, value) =>
+          FigureRenderer.choiceWords(value, Dialect.canonical),
       paramLabel: (key) => figureParamKeyLabel(l10n, key, moveId: entry.id),
     );
     if (seed == null) return;

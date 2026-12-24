@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:compendium_core/compendium_core.dart' show DanceForm;
 import 'package:flutter/services.dart' show KeyDownEvent;
 import 'package:material_ui/material_ui.dart';
 
@@ -54,11 +55,16 @@ class SettingsScreen extends StatefulWidget {
     this.isActive = true,
     this.commands,
     this.initialTarget,
+    this.initialDialectForm,
   });
 
   /// A transient navigation target for a pushed Settings page. Reuses search
   /// result reveal once, without changing the shell's default Settings page.
   final SettingsSearchEntry? initialTarget;
+
+  /// The dance type whose dialects the Dialect section shows first; Contra
+  /// when null.
+  final DanceForm? initialDialectForm;
 
   /// Whether Settings is the destination showing. The app shell keeps it
   /// mounted while another is selected; a section that shows data edited
@@ -252,7 +258,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       case SettingsSection.appearance:
         return const AppearanceSection();
       case SettingsSection.dialect:
-        return const DialectSection();
+        return DialectSection(initialForm: widget.initialDialectForm);
       case SettingsSection.general:
         return GeneralSection(
           backupSaver: widget.backupSaver,

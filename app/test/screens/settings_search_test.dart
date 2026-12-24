@@ -123,6 +123,16 @@ void main() {
     });
   });
 
+  test('"translate" and "email" find Correct a translation', () {
+    for (final query in ['translate', 'email']) {
+      expect(
+        searchSettings(l10n, query: query).map((e) => e.id),
+        contains('general.translationFeedback'),
+        reason: query,
+      );
+    }
+  });
+
   group('resultSubtitle', () {
     SettingsSearchEntry entry(String id) =>
         settingsSearchIndex.singleWhere((e) => e.id == id);
@@ -706,6 +716,8 @@ final _rowTitle = RegExp(
 
 /// Row titles in the pane sources that are deliberately not indexed, and why.
 const _notIndexed = <String, String>{
+  'appBootstrapEmailLink':
+      'the email alternative to Correct a translation, the row above it',
   // Group headings: the rows under them are indexed, with the heading's
   // words among their keywords.
   'settingsExperimentalRepertoireHeader': 'collapsible group heading',
