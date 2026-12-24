@@ -1296,9 +1296,9 @@
   "@settingsSyncNoticeWithheldUnreadable": {
     "x-sourceSha256": "45fe046a8e986296c00a31c98d784abcd58e04c15f1b6d330e98dca3c6a832bf"
   },
-  "settingsSyncNoticeTooLarge": "Einige Einträge auf diesem Gerät enthalten zu viel, um synchronisiert zu werden. Deine anderen Geräte haben deshalb nicht deine neueste Version davon. Was sie verwendet, wartet möglicherweise auch. Kürze ihre Notizen oder andere lange Texte, um sie wieder zu synchronisieren.",
+  "settingsSyncNoticeTooLarge": "Einige Einträge auf diesem Gerät enthalten zu viel, um synchronisiert zu werden. Deine anderen Geräte haben deshalb nicht deine neueste Version davon, und Änderungen daran auf anderen Geräten kommen hier nicht an. Was sie verwendet, wartet möglicherweise auch. Kürze ihre Notizen oder andere lange Texte, um sie wieder zu synchronisieren. Wenn du einen davon gelöscht hast, lösche ihn dauerhaft.",
   "@settingsSyncNoticeTooLarge": {
-    "x-sourceSha256": "75abb2e6861e8f50edf5bc83676b9329f398b172f01184fb2347a7f7d1cafe2d"
+    "x-sourceSha256": "24ac1726f541b514ed9ad6fe2366270a04092a5672134332afcf7c127d34d7eb"
   },
   "settingsSyncNoticeSkippedRecord": "Einige Einträge von einem anderen Gerät konnten nicht verwendet werden und wurden übersprungen. Prüfe, ob deine anderen Geräte dieselbe App-Version verwenden, und synchronisiere erneut.",
   "@settingsSyncNoticeSkippedRecord": {

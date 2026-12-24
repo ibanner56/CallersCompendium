@@ -1296,9 +1296,9 @@
   "@settingsSyncNoticeWithheldUnreadable": {
     "x-sourceSha256": "45fe046a8e986296c00a31c98d784abcd58e04c15f1b6d330e98dca3c6a832bf"
   },
-  "settingsSyncNoticeTooLarge": "Nogle elementer på denne enhed indeholder for meget til at blive synkroniseret, så dine andre enheder har ikke din nyeste version af dem. Det, der bruger dem, venter måske også. Forkort deres noter eller anden lang tekst for at synkronisere dem igen.",
+  "settingsSyncNoticeTooLarge": "Nogle elementer på denne enhed indeholder for meget til at blive synkroniseret, så dine andre enheder har ikke din nyeste version af dem, og ændringer af dem på de andre enheder når ikke hertil. Det, der bruger dem, venter måske også. Forkort deres noter eller anden lang tekst for at synkronisere dem igen. Hvis du har slettet et af dem, så slet det permanent.",
   "@settingsSyncNoticeTooLarge": {
-    "x-sourceSha256": "75abb2e6861e8f50edf5bc83676b9329f398b172f01184fb2347a7f7d1cafe2d"
+    "x-sourceSha256": "24ac1726f541b514ed9ad6fe2366270a04092a5672134332afcf7c127d34d7eb"
   },
   "settingsSyncNoticeSkippedRecord": "Nogle poster fra en anden enhed kunne ikke bruges og blev sprunget over. Tjek, at dine andre enheder kører den samme appversion, og synkronisér igen.",
   "@settingsSyncNoticeSkippedRecord": {

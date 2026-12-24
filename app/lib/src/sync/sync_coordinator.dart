@@ -1916,14 +1916,21 @@ class SyncCoordinator {
     var normalizedPendingLive = await _normalizeCandidates(
       snapshot.pendingLive,
     );
-    final normalizedBaseline = await _normalizeBaseline(
-      deferredBaseline == null
-          ? snapshot.baseline
-          : {
-              for (final entry in deferredBaseline)
-                (kind: entry.kind, recordId: entry.recordId): entry,
-            },
-    );
+    final agreedBaseline = deferredBaseline == null
+        ? snapshot.baseline
+        : {
+            for (final entry in deferredBaseline)
+              (kind: entry.kind, recordId: entry.recordId): entry,
+          };
+    final normalizedBaseline = await _normalizeBaseline(agreedBaseline);
+    // What a held-back record may fall back to. An entry filed here from a
+    // merged-away id is not one: its blob carries the old id, so a peer would
+    // refuse it under the surviving one.
+    final fallbackBaseline = {
+      for (final entry in normalizedBaseline.entries)
+        if (agreedBaseline[entry.key]?.wireHash == entry.value.wireHash)
+          entry.key: entry.value,
+    };
     var normalizedPending = await _normalizeAddresses(snapshot.pending);
     var normalizedPendingTombstones = <SyncRecordAddress, SyncMergeCandidate>{};
     Future<void> rebuildPendingViews() async {
@@ -2390,10 +2397,14 @@ class SyncCoordinator {
     // narrower reading left it filtered out of the local side but still merged,
     // so a peer's stale *live* copy won by default and silently reversed the
     // deletion.
-    final mergeQuarantined = syncQuarantinedAddresses(
-      mergeLocalCandidates,
-      windowEnd: windowEnd,
-    );
+    //
+    // A record too large to send is excluded with them. Other devices cannot
+    // see this device's copy and go on editing the old one, so any edit there
+    // would win and erase what the user is being asked to shorten.
+    final mergeExcluded = {
+      ...syncQuarantinedAddresses(mergeLocalCandidates, windowEnd: windowEnd),
+      ...syncTooLargeAddresses(mergeLocalCandidates),
+    };
     // Excluded from the merge table means excluded from `unresolved` as well as
     // from the local side. Dropping a root from `local` alone would leave the
     // engine deciding it with no local candidate, where a peer's copy wins
@@ -2401,7 +2412,7 @@ class SyncCoordinator {
     // its baseline entry is dropped.
     final mergeLocal = {
       for (final entry in mergeLocalCandidates.entries)
-        if (!mergeQuarantined.contains(entry.key)) entry.key: entry.value,
+        if (!mergeExcluded.contains(entry.key)) entry.key: entry.value,
     };
     // §6.9's inbound rejection is scoped to the offending blob: "one record
     // skipped, batch intact". Each peer's map is filtered on its own, which
@@ -2428,14 +2439,14 @@ class SyncCoordinator {
           ..removeWhere(
             (address, _) =>
                 normalizedPending.contains(address) ||
-                mergeQuarantined.contains(address),
+                mergeExcluded.contains(address),
           );
     final plan = _mergeEngine.plan(
       local: mergeLocal,
       baseline: mergeBaseline,
       peers: mergePeers,
       freshAttach: freshAttach,
-      unresolved: {...normalizedUnresolved, ...mergeQuarantined},
+      unresolved: {...normalizedUnresolved, ...mergeExcluded},
       decidedAgainst: await store.decidedAgainstHashes(),
       aliases: (await store.aliasMap()).links,
     );
@@ -2472,7 +2483,7 @@ class SyncCoordinator {
     // review refresh, so one pass leaves the queue matching what it found.
     await store.refreshConflictReviews(
       plan.reviews,
-      unevaluated: {...normalizedUnresolved, ...mergeQuarantined},
+      unevaluated: {...normalizedUnresolved, ...mergeExcluded},
     );
     final dedupe = freshAttach
         ? await store.deduplicateFreshAttach()
@@ -2519,9 +2530,6 @@ class SyncCoordinator {
       // continuation below: an upload failure returns before that runs, and a
       // held-back row never named by a publication could then be hard-deleted
       // without the tombstone the gate is only postponing (§6.15).
-      if (attachedHeldBack.isNotEmpty) {
-        await store.markPublished(attachedHeldBack);
-      }
       final attachedReferenceAliases = await _resolveReferenceAliases([
         attachedPublication,
       ]);
@@ -2531,6 +2539,10 @@ class SyncCoordinator {
         windowEnd: windowEnd,
         resolveAlias: (address) => attachedReferenceAliases[address] ?? address,
       );
+      final attachedProtect = {...attachedHeldBack, ...attachPlan.withheld};
+      if (attachedProtect.isNotEmpty) {
+        await store.markPublished(attachedProtect);
+      }
       // An address unresolved from *any* peer is skipped by the merge
       // (`SyncMergeEngine.plan`), so it was never decided and must not be
       // baselined — §6.3 step 5 leaves the baseline unadvanced precisely so the
@@ -2630,30 +2642,11 @@ class SyncCoordinator {
       final referenceAliases = await _resolveReferenceAliases([publication]);
       final publicationPlan = planSyncPublication(
         publication: publication,
-        baseline: normalizedBaseline,
+        baseline: fallbackBaseline,
         windowEnd: windowEnd,
         resolveAlias: (address) => referenceAliases[address] ?? address,
         unavailableFallbackHashes: unavailableFallbackHashes,
       );
-      for (final address in publicationPlan.tooLarge) {
-        // A deletion with no agreed version left to delete concerns no other
-        // device, and there is nothing left here to shorten.
-        if (publication[address]!.isDeleted &&
-            !publicationPlan.manifestHashes.containsKey(address)) {
-          continue;
-        }
-        final count = publicationPlan.withheldDependentCounts[address] ?? 0;
-        planReports.add(
-          SyncReport(
-            code: SyncReportCode.withheldTooLarge,
-            kind: address.kind,
-            recordId: address.recordId,
-            message:
-                'Record held back: larger than a store accepts; ' // i18n-ignore: internal status
-                'database-FK dependents withheld: $count.', // i18n-ignore: internal status
-          ),
-        );
-      }
       final manifest = SyncManifest(
         deviceId: deviceId,
         epoch: metadata.epoch,
@@ -2670,8 +2663,14 @@ class SyncCoordinator {
         // The initial plan is a conservative superset of any replan that
         // omits unavailable fallback hashes, so protect it before probing the
         // store. Held-back rows are protected too: they are only waiting
-        // (#709).
-        protect: [...addresses, ...heldBack],
+        // (#709). So is every withheld record: a peer may hold a version of
+        // it this device never agreed on, and a deletion that left no
+        // tombstone would bring that version back.
+        protect: {
+          ...addresses,
+          ...heldBack,
+          ...publicationPlan.withheld,
+        }.toList(growable: false),
         reports: planReports.reports,
       );
     }
@@ -2823,6 +2822,28 @@ class SyncCoordinator {
           unavailableFallbackHashes: fallbackProbe.unavailableFallbackHashes,
         );
       }
+    }
+    for (final address in publicationState.publicationPlan.tooLarge) {
+      // A deleted one is worth a notice only while another device still lists
+      // the record: its tombstone carries the whole body, so it is held back
+      // too and that device keeps showing the record.
+      if (publicationState.publication[address]!.isDeleted &&
+          !peerMaps.any((peer) => peer.containsKey(address))) {
+        continue;
+      }
+      final count =
+          publicationState.publicationPlan.withheldDependentCounts[address] ??
+          0;
+      reports.add(
+        SyncReport(
+          code: SyncReportCode.withheldTooLarge,
+          kind: address.kind,
+          recordId: address.recordId,
+          message:
+              'Record held back: larger than a store accepts; ' // i18n-ignore: internal status
+              'database-FK dependents withheld: $count.', // i18n-ignore: internal status
+        ),
+      );
     }
     for (final address in quarantinedLocal) {
       final count =

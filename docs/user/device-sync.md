@@ -227,6 +227,8 @@ You might see a notice when:
   sent (check this device's date and time, then edit the item);
 - some dances here have figures or tunes the app can't read, so they aren't being
   sent (open one and enter its figures or tunes again; nothing is deleted);
+- something on this device is too large to sync, so it is held back until you
+  shorten it (see [Notices that need you](#notices-that-need-you));
 - another device uses a newer version of the app, and this device can't read
   some of what it shared;
 - records here carry details a newer version of the app added, which this
@@ -253,14 +255,20 @@ Three notices are marked **Needs you**, and each has **Copy details** beside it.
   this device. Until you do, avoid editing the records the notice lists: this
   device still has its older copy, and an edit here can replace the other
   device's changes everywhere.
-- **Some items on this device hold too much to sync.** The notice names them.
-  Each is over the 1 MB the sync server accepts for one item, which usually
-  means very long notes. Everything else keeps syncing. Your other devices keep
-  the last version they were sent, or don't have the item at all, and then
-  anything that uses it, such as a program with that dance, waits too. Shorten
-  the item's notes or other long text and it syncs again. If the notice
-  names a dance or program you deleted, your other devices still have it: bring
-  it back, shorten it, and delete it again.
+- **Some items on this device hold too much to sync.** Each is over the 1 MB the
+  sync server accepts for one item, which usually means very long notes.
+  Everything else keeps syncing. Until you shorten the item's notes or other
+  long text:
+  - your other devices keep the last version they agreed on with this one, or
+    don't get the item at all;
+  - this device keeps your version, and doesn't take changes made to the item on
+    another device, which may say this device isn't taking its changes. Once you
+    shorten the item, the most recent edit wins;
+  - anything that uses the item, such as a program with that dance, may wait too.
+
+  If you deleted the dance or program, your other devices still have it. Open
+  [Recently deleted](./settings.md#recently-deleted) and delete it permanently,
+  and the deletion syncs.
 - **Device … is syncing but isn't taking changes from this device.** The notice
   names the device by its tag and says how many changes it isn't taking. Your
   changes are safe here. Usually the other device needs an app update, or this

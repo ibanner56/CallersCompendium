@@ -45,9 +45,10 @@ enum SyncReportCode {
   /// A record on *this* device holds more than one blob may carry
   /// (`maxSyncRecordBlobBytes`), so this version of it is held back and the
   /// rest of the library syncs (spec §6.9). Other devices keep the version last
-  /// agreed with them, if there is one. Local: reports carry `kind` and
-  /// `recordId`, and a null `peerId`. It clears once the record is shortened. A
-  /// deleted record is reported only while another device may still hold it.
+  /// agreed with them, if there is one, and their edits to it wait. Local:
+  /// reports carry `kind` and `recordId`, and a null `peerId`. It clears once
+  /// the record is shortened. A deleted record is reported only while another
+  /// device still lists it.
   withheldTooLarge,
 
   /// A peer's manifest or record blob was written in an envelope version newer

@@ -4890,13 +4890,23 @@ is omitted and the same foreign-key withholding fixpoint applies. Every other
 record publishes as usual. Before this, its `413` failed every pass, so one
 long note stopped the device sharing anything.
 
-Unlike a quarantined record it stays in the merge table: its timestamps are
-sound, so this device's copy still wins or loses to a peer's as any copy does.
+It is also excluded from the merge table (§6.3 step 4), so no peer copy replaces
+it. Peers cannot see this device's version and go on editing the one they hold,
+so in the merge any edit there would win and erase the text the user is being
+asked to shorten. Once it fits, it merges as any record does.
+
+A fallback hash MUST be one agreed for the record's own id. One agreed for an id
+since merged into it (§6.6) names a blob that carries the old id, which a peer
+refuses; it counts as no fallback. Every withheld record, a dependent included,
+MUST be recorded as published (§3.2) although no manifest names it: a peer may
+hold a version never agreed here, and a deletion that left no tombstone would
+bring that version back.
+
 It MUST be reported with a code of its own, carrying its kind and id and no peer
-id, and the notice MUST say that shortening it is the remedy. A deleted record is
-reported only when the manifest still names an agreed version, because its
-tombstone carries its body (§4.3) and so is held back too, and a peer may still
-show the record.
+id, and the notice MUST say that shortening it is the remedy. Its tombstone
+carries its body (§4.3) and so is held back too; a deleted record is reported
+only while a peer's manifest still lists it. Permanently deleting it empties the
+body, and the tombstone then publishes.
 
 **Repair** runs during a sync pass, not on a user gesture, and reads no clock.
 For each out-of-window field, gather peer copies, discard any whose value **for
@@ -6998,7 +7008,10 @@ circulation. A quarantined record probes its last agreed hash before advertising
 unavailable fallback omits the root and withholds its dependents. No-fallback
 withholding reaches the second hop. A record over the blob size is held back
 the same way, while everything not citing it publishes (mutation: upload it —
-its `413` fails every pass). A program citing a quarantined venue still
+its `413` fails every pass). A peer's edit does not replace it (mutation: leave
+it in the merge). Permanently deleting it leaves a tombstone, though this device
+never agreed on a version (mutation: mark only what the manifest names). A
+program citing a quarantined venue still
 publishes.
 
 **Deletion.** Absence never deletes (mutation: make absence delete). A pending

@@ -1488,7 +1488,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get settingsSyncNoticeTooLarge =>
-      'Nogle elementer på denne enhed indeholder for meget til at blive synkroniseret, så dine andre enheder har ikke din nyeste version af dem. Det, der bruger dem, venter måske også. Forkort deres noter eller anden lang tekst for at synkronisere dem igen.';
+      'Nogle elementer på denne enhed indeholder for meget til at blive synkroniseret, så dine andre enheder har ikke din nyeste version af dem, og ændringer af dem på de andre enheder når ikke hertil. Det, der bruger dem, venter måske også. Forkort deres noter eller anden lang tekst for at synkronisere dem igen. Hvis du har slettet et af dem, så slet det permanent.';
 
   @override
   String get settingsSyncNoticeSkippedRecord =>

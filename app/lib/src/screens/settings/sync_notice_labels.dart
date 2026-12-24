@@ -380,14 +380,24 @@ final class SyncNoticeRecordUnnamed extends SyncNoticeRecordName {
 /// Only the kinds a user browses by name are looked up. Everything else is
 /// [SyncNoticeRecordUnnamed] rather than [SyncNoticeRecordNotHere]: not
 /// looking is not evidence of absence.
+///
+/// [includeDeleted] also names a dance or program in Recently deleted, for a
+/// notice whose remedy is there.
 Future<SyncNoticeRecordName> lookupSyncNoticeRecordName(
   CompendiumRepositories repositories,
-  SyncNoticeRecord record,
-) async {
+  SyncNoticeRecord record, {
+  bool includeDeleted = false,
+}) async {
   final id = record.recordId;
   final String? name = switch (record.kind) {
-    SyncRecordKind.dance => (await repositories.dances.getById(id))?.title,
-    SyncRecordKind.program => (await repositories.programs.getById(id))?.title,
+    SyncRecordKind.dance => (await repositories.dances.getById(
+      id,
+      includeDeleted: includeDeleted,
+    ))?.title,
+    SyncRecordKind.program => (await repositories.programs.getById(
+      id,
+      includeDeleted: includeDeleted,
+    ))?.title,
     SyncRecordKind.choreographer => (await repositories.choreographers.getById(
       id,
     ))?.name,

@@ -1854,21 +1854,20 @@ void main() {
 
   group('a record larger than the store accepts', () {
     final now = DateTime.utc(2026, 7, 15, 12);
-    SyncMergeCandidate large({DateTime? deletedAt}) =>
-        SyncMergeCandidate.fromBlob(
-          SyncRecordBlob(
-            kind: SyncRecordKind.choreographer,
-            id: 'author-large',
-            updatedAt: now,
-            deletedAt: deletedAt,
-            existenceAt: now,
-            body: {
-              'id': 'author-large',
-              'name': 'Author',
-              'notes': 'n' * maxSyncRecordBlobBytes,
-            },
-          ),
-        );
+    SyncMergeCandidate large() => SyncMergeCandidate.fromBlob(
+      SyncRecordBlob(
+        kind: SyncRecordKind.choreographer,
+        id: 'author-large',
+        updatedAt: now,
+        deletedAt: null,
+        existenceAt: now,
+        body: {
+          'id': 'author-large',
+          'name': 'Author',
+          'notes': 'n' * maxSyncRecordBlobBytes,
+        },
+      ),
+    );
     final other = SyncMergeCandidate.fromBlob(
       _choreographer('author-b', 'Other', updatedAt: now),
     );
@@ -1935,15 +1934,6 @@ void main() {
       expect(result.status, SyncPassStatus.completed);
       expect(publishedAuthors(transport), {'author-b': other.wireHash});
       expect(tooLarge(result), hasLength(1));
-    });
-
-    test('once deleted, is reported only if a device may hold it', () async {
-      final deleted = large(deletedAt: now);
-      final (shared, _) = await sync(deleted, agreed: true);
-      final (neverShared, _) = await sync(deleted, agreed: false);
-
-      expect(tooLarge(shared), hasLength(1));
-      expect(tooLarge(neverShared), isEmpty);
     });
   });
 

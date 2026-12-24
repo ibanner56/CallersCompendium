@@ -1296,9 +1296,9 @@
   "@settingsSyncNoticeWithheldUnreadable": {
     "x-sourceSha256": "45fe046a8e986296c00a31c98d784abcd58e04c15f1b6d330e98dca3c6a832bf"
   },
-  "settingsSyncNoticeTooLarge": "Certains éléments de cet appareil sont trop volumineux pour être synchronisés ; vos autres appareils n’ont donc pas votre dernière version. Ce qui les utilise peut aussi rester en attente. Raccourcissez leurs notes ou d’autres textes longs pour les synchroniser à nouveau.",
+  "settingsSyncNoticeTooLarge": "Certains éléments de cet appareil sont trop volumineux pour être synchronisés ; vos autres appareils n’ont donc pas votre dernière version de ces éléments, et les modifications faites là-bas n’arrivent pas ici. Ce qui les utilise peut aussi rester en attente. Raccourcissez leurs notes ou d’autres textes longs pour les synchroniser à nouveau. Si vous en avez supprimé un, supprimez-le définitivement.",
   "@settingsSyncNoticeTooLarge": {
-    "x-sourceSha256": "75abb2e6861e8f50edf5bc83676b9329f398b172f01184fb2347a7f7d1cafe2d"
+    "x-sourceSha256": "24ac1726f541b514ed9ad6fe2366270a04092a5672134332afcf7c127d34d7eb"
   },
   "settingsSyncNoticeSkippedRecord": "Certaines fiches provenant d’un autre appareil n’ont pas pu être utilisées et ont été ignorées. Vérifiez que vos autres appareils utilisent la même version de l’application, puis synchronisez à nouveau.",
   "@settingsSyncNoticeSkippedRecord": {

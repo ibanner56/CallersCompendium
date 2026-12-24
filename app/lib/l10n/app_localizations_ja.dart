@@ -1414,7 +1414,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSyncNoticeTooLarge =>
-      'このデバイス上の一部の項目は内容が多すぎて同期できないため、他のデバイスには最新版がありません。それらを使っている項目も待機することがあります。メモなどの長いテキストを短くすると、再び同期されます。';
+      'このデバイス上の一部の項目は内容が多すぎて同期できません。そのため、他のデバイスには最新版がなく、他のデバイスで行ったそれらの項目への変更もここには届きません。それらを使っている項目も待機することがあります。メモなどの長いテキストを短くすると、再び同期されます。削除した項目の場合は、完全に削除してください。';
 
   @override
   String get settingsSyncNoticeSkippedRecord =>

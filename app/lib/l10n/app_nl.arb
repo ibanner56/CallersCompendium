@@ -1296,9 +1296,9 @@
   "@settingsSyncNoticeWithheldUnreadable": {
     "x-sourceSha256": "45fe046a8e986296c00a31c98d784abcd58e04c15f1b6d330e98dca3c6a832bf"
   },
-  "settingsSyncNoticeTooLarge": "Sommige items op dit apparaat bevatten te veel om te synchroniseren, dus je andere apparaten hebben je nieuwste versie ervan niet. Wat ze gebruikt, wacht misschien ook. Kort de notities of andere lange tekst in om ze weer te synchroniseren.",
+  "settingsSyncNoticeTooLarge": "Sommige items op dit apparaat bevatten te veel om te synchroniseren, dus je andere apparaten hebben je nieuwste versie ervan niet, en wijzigingen die je daar aanbrengt komen hier niet aan. Wat ze gebruikt, wacht misschien ook. Kort de notities of andere lange tekst in om ze weer te synchroniseren. Heb je er een verwijderd, verwijder die dan permanent.",
   "@settingsSyncNoticeTooLarge": {
-    "x-sourceSha256": "75abb2e6861e8f50edf5bc83676b9329f398b172f01184fb2347a7f7d1cafe2d"
+    "x-sourceSha256": "24ac1726f541b514ed9ad6fe2366270a04092a5672134332afcf7c127d34d7eb"
   },
   "settingsSyncNoticeSkippedRecord": "Sommige records van een ander apparaat konden niet worden gebruikt en zijn overgeslagen. Controleer of je andere apparaten dezelfde app-versie gebruiken en synchroniseer opnieuw.",
   "@settingsSyncNoticeSkippedRecord": {
