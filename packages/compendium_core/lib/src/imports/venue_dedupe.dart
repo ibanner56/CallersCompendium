@@ -82,10 +82,12 @@ String? _normalizeField(String? value) {
 ///
 /// This is a known, accepted limitation for the *fingerprint* path rather than
 /// an oversight, and it is pinned by `app/test/export/share_venue_dedupe_seam_test.dart`.
-/// Dedupe still works for venues that reach the importer with their address
-/// intact (a Caller's Companion `.USR` import, a backup restore, or any local
-/// venue already in the collection), as well as for re-imports of shared bundles
-/// that were imported after schema v26 (via the new provenance path).
+/// Dedupe still works between venues that have their address (typed in, or from
+/// a Caller's Companion `.USR` import or a backup restore), as well as for
+/// re-imports of shared bundles that were imported after schema v26 (via the new
+/// provenance path). A share import stores no address, even one an older build
+/// put in the file (#3231), so a venue it added matches here only once the
+/// receiver gives it one.
 ///
 /// Re-keying on fields that *do* still travel (`name` + `website`/`eventName`)
 /// would restore dedupe for bundles, but it weakens the key: two distinct halls

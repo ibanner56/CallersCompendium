@@ -13,7 +13,11 @@
   one when every dance is skipped. That was true when this was written. It no
   longer is: issue #3231 fixed it for shared files, on its own account and not
   as part of this proposal (`docs/design/imports.md`, "Difficulty levels in a
-  shared file"). The text below is left as written.
+  shared file"). The same issue made an import leave out the pay, currency,
+  Perform dialect, dance rating and venue address a file holds, so the Context
+  row on private fields and question 14 describe the code before it too; the
+  contact people a file carries are still kept. The text below is left as
+  written.
 - **Roadmap item**: none. Proposed for
   [issue 1423](https://github.com/ibanner56/CallersCompendium/issues/1423)
   ("[Feature]: Publish a dance or program to Athenaeum and import one by

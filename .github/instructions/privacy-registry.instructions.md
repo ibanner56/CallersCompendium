@@ -82,7 +82,8 @@ share mode the import-side re-encodes also use, and say so in the note
 its entry and add a `_ShareFileProbe` for it in
 `app/test/privacy/share_bundle_egress_test.dart`: that test checks only flagged
 fields, and fails on a flagged field without a probe (decision sheet question
-70).
+70). A share import must drop it too: core's
+`share_import_ingress_test.dart` fails until you add it there.
 
 Record **why** in the entry's `note`, and say who decided it if it was
 contested. `data_classification_note_test.dart` requires a non-empty note on
