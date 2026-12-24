@@ -345,7 +345,10 @@ now. Choose **Word it yourself** and type your wording, such as "spinning".
   for all of them.
 - It doesn't change how the move reads on a line of its own.
 - Removing the move's template removes this wording too.
-- A device on an older version of the app keeps this wording but doesn't show it.
+- A device on an older version of the app keeps this wording but never uses it in
+  a dance. Its dialect editor lists it as a template of its own, under a name
+  such as `gerund:do_si_do`; leave that one alone there, since changing or
+  removing it changes your wording on your other devices too.
 
 ### Your own figures
 

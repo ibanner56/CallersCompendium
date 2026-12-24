@@ -139,7 +139,9 @@ template says what the default line says.
   blank, or can't word the figure at hand (the cases where a plain wording is
   set aside, such as a mirror figure whose wording lacks `{move}`) is not used,
   and the figure reads as if there were none. Older builds keep the key, as
-  they keep every key, and never read it.
+  they keep every key, and never render it; their dialect editor lists it as a
+  move wording row labelled with the raw key, where it can be edited or
+  removed.
 - `moveWordingBranches` stores fixed branch-specific templates for
   `form_a_long_wave` (`inOnly`, `outOnly`, `inAndOut`, `neither`) and
   `promenade` (`ordinary`, `singleFile`). The editor reveals these branches only
