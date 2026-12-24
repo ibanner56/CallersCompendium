@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cut the recorded scenes and the narrator's lines into one video.
 
-  assemble.py pitch [OUT] [--length SECONDS]   (default OUT: out/pitch_raw.mp4)
+  assemble.py CUT [OUT] [--length SECONDS]   (CUT: pitch or tour; default OUT: out/CUT_raw.mp4)
 
 --length stretches the closing card so the whole video runs that long (for
 example, to let the music's last chord ring out over the end card); it never
@@ -20,6 +20,11 @@ start before the previous one has finished, it waits and a warning is printed:
 that means vo/pace.json (which paced the recording) disagreed with the takes,
 so re-record that scene. If the last line outlasts the footage, the last frame
 is held.
+
+Two more kinds of scene: `join` plays recordings one after the other as a single
+scene (a line can run across the join), and `pair` shows two devices side by
+side, taking turns.
+
 Without recorded lines (a rehearsal), silence of each line's estimated length
 from vo/pace.json stands in.
 
@@ -39,6 +44,13 @@ CUTS = {
               ('rec', 'p_collect'), ('rec', 'p_program'), ('rec', 'p_perform'),
               ('rec', 'p_dialect'), ('rec', 'p_more'),
               ('card', 'end', ['p_cta_1'])],
+    'tour': [('card', 'title', ['l_intro_1']),
+             ('rec', 'l_intro'), ('rec', 'l_tour'), ('rec', 'l_import'), ('rec', 'l_published'), ('rec', 'l_search_online'),
+             ('rec', 'l_dance'), ('join', ['l_share', 'l_share_b']), ('rec', 'l_author'), ('rec', 'l_types'), ('rec', 'l_find'),
+             ('rec', 'l_program'), ('rec', 'l_templates'), ('rec', 'l_perform'), ('rec', 'l_dialect'), ('rec', 'l_lab'),
+             ('rec', 'l_custom'), ('rec', 'l_exp'), ('rec', 'l_validate'), ('rec', 'l_suggest'), ('rec', 'l_weekend'),
+             ('rec', 'l_cards'), ('rec', 'l_sync'), ('pair', ['l_sync_a', 'l_sync_b']), ('rec', 'l_sync_backup'),
+             ('rec', 'l_outro'), ('card', 'end', ['l_outro_3'])],
 }
 
 
@@ -87,6 +99,8 @@ def keep_spans(marks, dur):
         elif m == 'cut_out' and open_cut is not None:
             spans.append((start, open_cut)); start = t - t0; open_cut = None
     stop = next((t - t0 for t, m in marks if m == 'stop'), dur)
+    if open_cut is not None:        # whatever follows a last, unclosed cut is off camera
+        stop = open_cut
     spans.append((start, min(stop, dur)))
     return t0, [(a, b) for a, b in spans if b - a > 0.05]
 
@@ -133,10 +147,61 @@ def card_scene(card, lines, tmp, out, extra=0.0):
     return total, [(lid, round(s, 2)) for lid, (_, s) in zip(lines, placed)]
 
 
-def rec_scene(scene, tmp, out):
-    src = os.path.join(V, 'work', 'rec', scene + '.mp4')
+def footage(scene):
+    return os.path.join(V, 'work', 'rec', scene + '.mp4'), cues(scene)
+
+
+def flat(scene, tmp, size):
+    """A recording with its cuts removed, scaled to fit [size]: (path, seconds, [(line, start)])."""
+    src, marks = footage(scene)
+    t0, spans = keep_spans(marks, probe_dur(src))
+    out = os.path.join(tmp, scene + '.flat.mp4')
+    sel = '+'.join(f'between(t,{x:.3f},{y:.3f})' for x, y in spans)
+    w, h = size
+    run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-an', '-vf',
+         f"select='{sel}',setpts=N/FRAME_RATE/TB,scale={w}:{h}:flags=lanczos:force_original_aspect_ratio=decrease:"
+         'force_divisible_by=2,setsar=1,format=yuv420p', '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '10', out])
+    lines = [(m.split()[1], to_output(t - t0, spans)) for t, m in marks if m.startswith('line ')]
+    return out, probe_dur(out), lines
+
+
+def as_marks(lines, total):
+    return [(0.0, 'ffstart')] + [(t, 'line ' + lid) for lid, t in lines] + [(total, 'stop')]
+
+
+def joined(scenes, tmp):
+    """Recordings one after the other as a single scene, so a line can run across the join."""
+    parts = [flat(s, tmp, (W, H)) for s in scenes]
+    lines, at = [], 0.0
+    for _, d, ls in parts:
+        lines += [(lid, at + t) for lid, t in ls]; at += d
+    out = os.path.join(tmp, '+'.join(scenes) + '.mp4')
+    run(['ffmpeg', '-v', 'error', '-y'] + [a for p, _, _ in parts for a in ('-i', p)] +
+        ['-filter_complex', ''.join(f'[{i}:v]' for i in range(len(parts))) + f'concat=n={len(parts)}:v=1[v]',
+         '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '10', out])
+    return out, as_marks(lines, at)
+
+
+PANE, PANE_GAP, PANE_BG = (912, 1000), 24, '0x26323d'    # two devices side by side, on a plain backdrop
+
+
+def paired(scenes, tmp):
+    """Two devices side by side, taking turns: the first plays while the second waits on its
+    first frame, then the first holds its last frame while the second plays."""
+    (a, da, la), (b, db, lb) = [flat(s, tmp, PANE) for s in scenes]
+    out = os.path.join(tmp, '+'.join(scenes) + '.mp4')
+    total = da + db
+    xa, xb = f'{W // 2 - PANE_GAP // 2}-w', f'{W // 2 + PANE_GAP // 2}'
+    run(['ffmpeg', '-v', 'error', '-y', '-i', a, '-i', b, '-filter_complex',
+         f'color=c={PANE_BG}:s={W}x{H}:r={FPS}:d={total:.3f}[bg];'
+         f'[0:v]tpad=stop_mode=clone:stop_duration={db:.3f}[a];[1:v]tpad=start_mode=clone:start_duration={da:.3f}[b];'
+         f'[bg][a]overlay=x={xa}:y=(H-h)/2[l];[l][b]overlay=x={xb}:y=(H-h)/2,format=yuv420p[v]',
+         '-map', '[v]', '-t', f'{total:.3f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '10', out])
+    return out, as_marks(la + [(lid, da + t) for lid, t in lb], total)
+
+
+def rec_scene(scene, src, marks, tmp, out):
     dur = probe_dur(src)
-    marks = cues(scene)
     t0, spans = keep_spans(marks, dur)
     kept = sum(b - a for a, b in spans)
     placed, last_end = [], 0.0
@@ -188,8 +253,10 @@ def main():
                 total, starts = card_scene(item[1], item[2], tmp, part, extra)
                 report.append(f'{at:6.1f}s  card {item[1]:<10} {total:5.1f}s')
             else:
-                total, starts, kept, hold = rec_scene(item[1], tmp, part)
-                report.append(f'{at:6.1f}s  {item[1]:<15} {total:5.1f}s  (footage {kept:.1f}s, held last frame {hold:.1f}s)')
+                kind, name = item[0], item[1] if item[0] == 'rec' else '+'.join(item[1])
+                src, marks = {'rec': footage, 'join': lambda x: joined(x, tmp), 'pair': lambda x: paired(x, tmp)}[kind](item[1])
+                total, starts, kept, hold = rec_scene(name, src, marks, tmp, part)
+                report.append(f'{at:6.1f}s  {name:<15} {total:5.1f}s  (footage {kept:.1f}s, held last frame {hold:.1f}s)')
             for lid, s in starts:
                 report.append(f'           {at + s:6.1f}s  {lid}')
             parts.append(part); at += total

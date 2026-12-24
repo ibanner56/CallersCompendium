@@ -42,7 +42,23 @@ node cards/render.js work/cards
 .venv/bin/python -I bin/bed.py out/pitch_raw.mp4 out/pitch.mp4 music/st-louis-waltz.mp3 \
     --polish 1 --lift 4 --end-at 111.35 --end-fade 0.4 \
     --voice-room -22 --voice-rt60 0.35 --voice-warm 0 --deess 12 --deess-thr -37 --deess-ratio 8
+
+# The tour is longer than the tune, so the tune goes round again first; the rest is the same
+.venv/bin/python bin/assemble.py tour --length 679.6
+.venv/bin/python -I bin/loop_tune.py music/st-louis-waltz.mp3 work/tour-tune.wav 0-258.55 12.62-258.55 12.62-195
+.venv/bin/python -I bin/bed.py out/tour_raw.mp4 out/tour.mp4 work/tour-tune.wav \
+    --polish 1 --lift 4 --end-at 676.98 --end-fade 0.4 \
+    --voice-room -22 --voice-rt60 0.35 --voice-warm 0 --deess 12 --deess-thr -37 --deess-ratio 8
 ```
+
+The tune's main strain starts at 0, 12.6, 86, 98.8, 172.6, 185.1 and 258.5 s; join
+at those, and end just before one of them. If the tour's length changes, pick
+other spans so that a strain ends about 2.7 s before the video does.
+
+The sync scenes use the real sync server: `l_sync_a` creates a store, `l_sync_b`
+joins it, and `l_sync_end` deletes it. Run `l_sync_end` after every `l_sync_a`
+(before recording it again, which would lose the phrase) and check that it says
+`ok`: until then the store is live, and its phrase is on screen in the video.
 
 `bin/estimate_pace.py` fills `vo/pace.json` with estimated line lengths, so the
 scenes can be rehearsed before the takes exist.

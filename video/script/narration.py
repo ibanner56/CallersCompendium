@@ -114,13 +114,13 @@ LONG = [
         ("l_perform_3", "Need a tempo? You can tap it out on the silent metronome. And when the walkthrough is done, one tap starts your dance clock."),
         ("l_perform_4", "If the floor isn't ready for the next dance that you have planned, swap in a better fit without stepping away from the stage. The swap opens already searching for dances like the one that you had planned, and the one you swapped out stays there as an alternate if you want to go back."),
     ]),
-    ("l_dialect", "Your dialect", "Settings, Dialect: a new Larks and Ravens dialect with its live preview, then Leads/Follows applied to a dance.", [
+    ("l_dialect", "Your dialect", "Settings, Dialect: a new Larks and Ravens dialect with its live preview, then applied to a dance, and chosen for a program.", [
         ("l_dialect_1", "Now, callers don't all use the same words, and Caller's Compendium doesn't make you."),
         ("l_dialect_2", "Your dialect sets the role names, how each figure is called, and which terms get flagged."),
         ("l_dialect_3", "Larks and Robins is the default, and Leads and Follows is built in. You can also build your own dialect, with a live preview as you go."),
         ("l_dialect_4", "Under the hood, every dance uses one standard vocabulary, so search keeps working and your library stays portable. Each type of dance has its own dialect, and a program can have its own set for a particular hall."),
     ]),
-    ("l_lab", "Glossary", "Settings, Glossary & custom figures: Show glossary on; the Glossary entry for petronella.", [
+    ("l_lab", "Glossary", "Settings, Glossary & custom figures: Show glossary on; the Glossary entry for dosido.", [
         ("l_lab_1", "In Settings, the Glossary and custom figures turns on two more tools."),
         ("l_lab_2", "The Glossary covers every figure the app knows, for contra, English and square dances: what they mean, and how they're danced, and what else it might be called. You can add your own notes to any of them."),
     ]),
@@ -139,7 +139,7 @@ LONG = [
         ("l_validate_3", "If a figure doesn't fit, or something's not quite right, tap the result, and the app explains what went wrong, and at which figure."),
         ("l_validate_4", "It's still learning, of course, so take it as a second pair of eyes, not a verdict on the dance."),
     ]),
-    ("l_suggest", "Experimental: Suggestions and Event rules", "Suggestions on; the program builder's dance list sorted by Suggested, with Why?; Event rules in Settings.", [
+    ("l_suggest", "Experimental: Suggestions and Event rules", "Suggestions on; the program builder's dance list sorted by Suggested, with Why?; then an event rule made from the builder's Rules button, and a program that breaks it.", [
         ("l_suggest_1", "Suggestions can rank the next dance for your program, weighing variety, formation, difficulty, and what you've called lately at that venue."),
         ("l_suggest_2", "Each suggestion tells you why it's there."),
         ("l_suggest_3", "Event rules let you write down your own programming guidelines, like at most one Becket dance in a row, and the program builder warns you when your program breaks one."),
