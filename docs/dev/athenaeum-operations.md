@@ -572,10 +572,10 @@ forwarder sends this kind too.
   If either write fails it exits `1` without reading anything. The audit never
   holds the item's content. It writes only the item's bytes to stdout:
   ```sh
-  printf '%s\n' "$SYNC_ID" | docker exec -i athenaeum \
+  printf '%s\n' "$SYNC_ID" | sudo docker exec -i athenaeum \
     /opt/athenaeum/bin/athenaeum --data-dir /var/lib/athenaeum --break-glass \
     --break-glass-device-id device-one > /secure/incident/manifest.bin
-  printf '%s\n' "$SYNC_ID" | docker exec -i athenaeum \
+  printf '%s\n' "$SYNC_ID" | sudo docker exec -i athenaeum \
     /opt/athenaeum/bin/athenaeum --data-dir /var/lib/athenaeum --break-glass \
     --break-glass-blob "$BLOB_HASH" > /secure/incident/blob.bin
   ```
@@ -612,13 +612,142 @@ forwarder sends this kind too.
   through the normal support process, explain that the server stores only a
   one-way derived key, and direct the user to create a new store.
 - **Removal request:** to act on a report of abusive or unwanted content, follow
-  *Removing a store* below.
+  *Removing a store* below. If the content may be illegal, suspend the store
+  first (*Suspending a store*).
+
+## Suspending a store
+
+Suspending stops a store from being used and keeps what it holds
+([sync-spec §7.6](../design/sync-spec.md#76-suspension)). Use it when content may
+be illegal, or whenever something must be kept or reported before it is deleted.
+It can be undone; deleting cannot.
+
+Every request for the sync ID is refused with `403`, so its devices stop syncing
+and nobody else can change, delete or recreate the store. The app says that the
+server didn't accept the sync phrase. Nothing in the store expires.
+
+Take the sync ID from the reporter as in step 1 of *Removing a store*. Run this in
+Bash on the host; it prompts for the sync ID without echoing it:
+
+```bash
+(
+  set +x
+  action='start'
+  printf 'Sync ID: ' >&2
+  IFS= read -rs sync_id
+  printf '\n' >&2
+  date -u +%Y-%m-%dT%H:%M:%SZ
+  printf '%s\n' "$sync_id" | sudo docker exec -i athenaeum \
+    /opt/athenaeum/bin/athenaeum --data-dir /var/lib/athenaeum \
+    --suspension "$action"
+)
+```
+
+It prints one line of JSON. **Check `store` first.** If it is null, the ID you
+typed has no store on this server and nothing was stopped. Unless the store was
+already deleted, the ID is probably mistyped: `lift` it, check it with the
+reporter, and start again. Then write down `number`. It names the suspension from
+now on, so the actions below do not need the sync ID:
+
+```bash
+sudo docker exec athenaeum \
+  /opt/athenaeum/bin/athenaeum --data-dir /var/lib/athenaeum \
+  --suspension list
+```
+
+```bash
+sudo docker exec athenaeum \
+  /opt/athenaeum/bin/athenaeum --data-dir /var/lib/athenaeum \
+  --suspension status --suspension-number 1
+```
+
+| Action | Effect |
+| --- | --- |
+| `list` | Prints the number of each suspension, when it began, and whether the ID has a store. Takes no number and no sync ID. |
+| `status` | Reports one suspension and changes nothing. |
+| `start` | Suspends the sync ID. It works for an ID that has no store, which stops one being created. Takes the sync ID, never a number. |
+| `lift` | Ends the suspension. A store that was kept is served again, and its 30 days without use start again. |
+| `delete-store` | Deletes a suspended ID's store. The ID stays refused until `lift`. This cannot be undone. The files go on a later request or in the hourly sweep, so check that sweep as step 3 of *Removing a store* says; what outlasts a deletion there outlasts this one too. |
+
+`status`, `lift` and `delete-store` also take the sync ID instead of a number, in
+the first block.
+
+A break-glass read still needs the sync ID, and the server cannot give it back.
+While the store is kept, keep the ID too, in a password manager or another place
+that only the operator can read, never in the ticket. **Once the store is deleted
+or the suspension is lifted, delete the ID everywhere you kept it.** The number is
+enough to lift a suspension later, and the privacy policy says that after a
+deletion only the derived path and the date are kept. If the reporter's message
+holds the ID, keep a copy with the ID removed and delete the original; for
+anything reported to the authorities, ask the lawyer before you delete it.
+
+In the output, `changed` says whether this run changed anything, `number` and
+`suspendedSince` are null when the ID is not suspended, and `store` is null when it
+has no store. There is no sync ID or content in it, but it does name the store's
+epoch and device IDs, so keep it in the restricted incident record, not in a
+public issue. After `suspension failed`, check the sync ID with the reporter if
+the error is a `FormatException`. For any other error, run `list` to see whether
+the action took effect, then try again.
+
+The server does not record who ran the command. Put the operator, the reason, the
+approval reference, the UTC time, the action and the suspension's number in the
+ticket, never the sync ID.
+
+An image older than this feature ignores suspensions. Read *Upgrade, rollback, and
+release order* before rolling back to one.
+
+## Reporting illegal content
+
+This is an operating procedure, not legal advice. Have a lawyer confirm, before
+it is needed, whether the operator of this server is a "provider" under
+[18 U.S.C. § 2258A](https://www.law.cornell.edu/uscode/text/18/2258A) and what
+the law where the operator lives adds. The notes on that section below were read
+from that page in December 2026.
+
+If the report is about **child sexual abuse material**:
+
+1. **Suspend the store first.** Do not delete it, and do not ask anyone to
+   delete it from the app.
+2. **Do not look for it, open it, copy it or forward it.** Do not put it in the
+   ticket, in email or in chat, and do not ask the reporter to send it. Having or
+   sending a copy can itself be a crime. Make a break-glass read only if the
+   lawyer or law enforcement says that it is needed, and record it as usual.
+3. **Report it promptly** to the NCMEC CyberTipline: <https://report.cybertip.org>,
+   or 1-800-843-5678 at any hour. Section 2258A requires a provider that has
+   actual knowledge of an apparent violation to report it "as soon as reasonably
+   possible"; it does not require a provider to search for violations (subsections
+   (a) and (f)). Outside the United States, also ask the national hotline or the
+   police; in the United Kingdom that is the
+   [Internet Watch Foundation](https://www.iwf.org.uk/report/). If a child may be
+   in danger now, call the police first.
+4. **Say what is known, and only that:** what the reporter described, when it was
+   reported, that the store is suspended, and its dates and sizes from `status`.
+   The server holds no name, account or email address for anyone. Any address in
+   the proxy's logs is separate, and expires; ask the lawyer at once whether to
+   keep those logs.
+5. **Keep the store suspended.** For a provider, a completed CyberTipline report
+   counts as a request to keep what the report contained for one year, in a secure
+   place that few people can reach (subsection (h)). Keeping the whole store is
+   this guide's precaution, not the statute's wording; the lawyer can say what must
+   be kept. Do not run `delete-store` before that year is
+   over and the lawyer or the investigating agency agrees. A backup of the volume
+   holds the same content, so restrict it the same way.
+6. **Tell nobody else what was reported.** That includes the reporter, the
+   store's users, and the public access record, which says only that a read
+   happened.
+
+For anything else that may be illegal, such as threats or stolen personal data:
+suspend the store, ask the lawyer, and report it to the police where that applies.
+For malware, or content that is unwanted but lawful, there may be nothing to
+keep: suspend it or go straight to *Removing a store*.
 
 ## Removing a store
 
 Use this when someone reports abusive or unwanted content in a store. It sends
 the same `DELETE /v1/store` that any holder of the sync ID can send, through the
-running server. There is no operator command for it. Never delete rows or files
+running server. A suspended store refuses that request; the operator deletes one
+with the `delete-store` action (*Suspending a store*) instead of the request in
+step 3. Never delete rows or files
 on the host by hand: the server owns both, and its cleanup records are what
 finish a deletion that fails part way.
 
@@ -657,7 +786,8 @@ break-glass read. Settle two things there:
   read, with its own approval, audit and access record (see *Break-glass* under
   *Operations*). Do not read a store only to delete it.
 - **Must anything be kept, or reported elsewhere, first?** Nothing can be
-  recovered from the server afterwards.
+  recovered from the server afterwards. If so, or if you are not sure, stop here
+  and suspend the store (*Suspending a store*, *Reporting illegal content*).
 
 Holding the sync ID is not proof that the store is the reporter's. Someone else
 may depend on it, and the server cannot tell you who.
@@ -700,7 +830,7 @@ ticket.
 | `DELETE 404` | No store has that sync ID on this server. It may be mistyped, already deleted, expired, or on another server. Check it with the reporter rather than trying variations, which would be searching for other people's stores. |
 | `DELETE 204`, then `GET 200` | Someone has already created the store again (see step 5). |
 | `DELETE 204`, then any other `GET` | The store was deleted; only the check failed. Run the block again **without** its `request DELETE` line: sending `DELETE` again could remove a store someone has created since. |
-| `DELETE 401` or `DELETE 403` | The sync ID was not sent, or is not four words joined by hyphens, or a proxy refused the request. Nothing was deleted. |
+| `DELETE 401` or `DELETE 403` | The sync ID was not sent, or is not four words joined by hyphens, or it is suspended, or a proxy refused the request. Nothing was deleted. |
 | `DELETE 429` | Rate-limited. Nothing was deleted. Wait a minute and run the block again. |
 | `DELETE 000` or `DELETE 5xx` | The result is unknown. If `GET` printed `404`, the store is gone. Otherwise run the block again without its `request DELETE` line, and send `DELETE` again only if that prints `GET 200`. |
 
@@ -739,8 +869,9 @@ read made in step 2 does.
 - Those devices stop syncing, and **Settings ▸ Device Sync** on them says that the
   store is no longer there. The app cannot tell deletion from expiry.
 - Anyone who has the sync ID can create the store again, and **Reconnect** in the
-  app does so and uploads that device's whole library. The server cannot block a
-  sync ID. If the store comes back, a new report starts again at step 1.
+  app does so and uploads that device's whole library. To prevent that, suspend
+  the sync ID (*Suspending a store*); it works after the store is gone too.
+  Otherwise, if the store comes back, a new report starts again at step 1.
 - If the store was the reporter's own, they should choose **Set up with a new
   phrase** on each of their devices, not **Reconnect**.
 
@@ -770,17 +901,38 @@ answers `507` from the moment the new container starts.
 
 Build a new immutable image tag, stop the old container, start the new tag with
 the same volume and pepper, and verify the HTTPS and plaintext probes before
-declaring success. To roll back, stop the new tag and restart the previous
-image; do not replace the volume or pepper. Keep the previous image until the
-post-upgrade retention and break-glass checks complete.
+declaring success. To roll back, first check for suspensions as below, then stop
+the new tag and restart the previous image; do not replace the volume or pepper.
+Keep the previous image until the post-upgrade retention and break-glass checks
+complete.
+
+**An image older than `--suspension` ignores suspensions.** It serves a suspended
+store again and removes it after 30 days without use, and it lets a device
+recreate a store that was deleted. Before rolling back to one, run the `list`
+action (*Suspending a store*). If the new container is stopped or keeps
+restarting, run it in a container of its own, with the new image's tag:
+
+```bash
+sudo docker run --rm --read-only \
+  --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+  --mount type=bind,src=/var/lib/athenaeum,dst=/var/lib/athenaeum \
+  --env-file /root/athenaeum.env \
+  callers-compendium-athenaeum:<new-version> \
+  --data-dir /var/lib/athenaeum --suspension list
+```
+
+An empty `suspensions` list means the rollback is safe in this respect. If it
+shows any, do not start the older image: fix the newer one, or leave the server
+stopped. If `list` fails, look in the incident tickets for a suspension that was
+never lifted, and treat one as if it had been listed.
 
 Startup indexes the blob references of any manifest the reference index does
 not cover ([sync-spec §7.3](../design/sync-spec.md#73-ttl-and-garbage-collection)).
 The first start of an image with the index reads every stored manifest body
 once, so it takes longer than later starts; afterwards it reads only manifests
 an earlier image wrote, which is what a rollback followed by a fresh upgrade
-leaves behind. Rolling back is safe without further steps: the earlier image
-ignores the index, and the next upgrade rebuilds whatever it changed.
+leaves behind. The index needs no further steps on a rollback: the earlier image
+ignores it, and the next upgrade rebuilds whatever it changed.
 
 An image older than the `break_glass_reads` table ignores that table, so while
 it runs its sweep does not null the table's `id_key`, epoch, device ID, or

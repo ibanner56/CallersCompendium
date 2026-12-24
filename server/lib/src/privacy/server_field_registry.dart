@@ -180,6 +180,28 @@ const Map<String, DataClassification> serverFieldClassifications = {
     subject: DataSubject.none,
     egress: EgressClass.deviceScoped,
   ),
+  'suspended_stores.number': DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.none,
+    egress: EgressClass.deviceScoped,
+    note:
+        'A counter that names the row to the operator, so nobody has to keep '
+        'the sync ID; derived from nothing.',
+  ),
+  'suspended_stores.id_key': DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.none,
+    egress: EgressClass.deviceScoped,
+    note:
+        'Same peppered store key as stores.id_key; kept until the operator '
+        'lifts the suspension, so a refused sync ID stays refused.',
+  ),
+  'suspended_stores.suspended_at': DataClassification(
+    term: DpvTerm.nonPersonal,
+    subject: DataSubject.none,
+    egress: EgressClass.deviceScoped,
+    note: 'When the operator suspended the sync ID; kept with the row.',
+  ),
   'break_glass_access.id_key': DataClassification(
     term: DpvTerm.nonPersonal,
     subject: DataSubject.none,

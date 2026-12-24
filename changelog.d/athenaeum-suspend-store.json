@@ -1,0 +1,9 @@
+{
+  "id": "athenaeum-suspend-store",
+  "user_visible": false,
+  "server": {
+    "added": [
+      "`--suspension start|lift|status|list|delete-store` lets the operator suspend one sync ID, read from stdin, beside the running server; `list` shows each suspension's number and date without naming the ID, and `--suspension-number` acts on one without it. Every request for a suspended ID is refused with `403`, which released apps already handle, and its store is kept past the 30 days without use until the suspension is lifted or the operator deletes the store. The ID stays refused after that until it is lifted. The new `suspended_stores` table is created on startup; an older image ignores it, so run `list` before rolling back, and do not roll back while it shows a suspension."
+    ]
+  }
+}

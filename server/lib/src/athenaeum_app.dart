@@ -408,6 +408,9 @@ class AthenaeumApp {
         }
         _logFailure(request, error);
         return _jsonResponse(error.status, {'error': error.message});
+      } on StoreSuspended {
+        // Suspended after this request was authenticated.
+        return _suspendedResponse(address);
       } on Object catch (error) {
         return _unexpectedFailure(error);
       }
@@ -517,6 +520,7 @@ class AthenaeumApp {
       if (body.isNotEmpty) {
         throw const _RequestFailure(400, 'store creation has no body');
       }
+      _refuseIfSuspended(identity.idKey);
       final existing = store.lookup(identity.idKey);
       if (existing != null) {
         return _failedResolution(request, 409, 'store already exists');
@@ -729,6 +733,7 @@ class AthenaeumApp {
         }
         hashes.add(value);
       }
+      _refuseIfSuspended(identity.idKey);
       return _jsonResponse(200, {
         'missing': store.missingBlobs(identity.idKey, current.epoch, hashes),
       });
@@ -875,6 +880,7 @@ class AthenaeumApp {
       }
       hashes.add(value);
     }
+    _refuseIfSuspended(identity.idKey);
     // The request token every request takes is already spent, from both
     // buckets; a batch then pays one more per [_blobBatchHashesPerToken]
     // hashes, or is refused whole (spec §5.4). Charged only now, once the
@@ -1217,10 +1223,13 @@ class AthenaeumApp {
       validateSyncId(decoded);
     } on FormatException {
       return _AuthResult.response(
-        _failureResponse(address, 403, 'invalid sync id structure'),
+        _failureResponse(address, 403, _refusedSyncId),
       );
     }
     final idKey = deriveIncomingSyncIdKey(decoded, config.pepper);
+    if (store.suspendedSince(idKey) != null) {
+      return _AuthResult.response(_suspendedResponse(address));
+    }
     final current = store.lookup(idKey);
     if (current != null) {
       if (!_requestBudget.allowStore(idKey)) {
@@ -1230,6 +1239,20 @@ class AthenaeumApp {
     }
     return _AuthResult.identity(_Identity(idKey, current));
   }
+
+  /// For a route that reads a body and then only answers from the store: the
+  /// operator may have suspended the ID while the body was on its way. Writes
+  /// are checked in the store, in their own transaction.
+  void _refuseIfSuspended(String idKey) {
+    if (store.suspendedSince(idKey) != null) throw const StoreSuspended();
+  }
+
+  /// The answer to every request for a suspended sync ID (spec §7.6). It is the
+  /// one a malformed ID gets, which every app release already handles.
+  Response _suspendedResponse(String address) =>
+      _failureResponse(address, 403, _refusedSyncId);
+
+  static const _refusedSyncId = 'invalid sync id structure';
 
   Response _failedResolution(Request request, int status, String message) =>
       _failureResponse(_clientAddressResolver(request), status, message);

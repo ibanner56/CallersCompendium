@@ -243,6 +243,10 @@ These bound every option below.
    break-glass access log and any diagnostic log follow their own disclosed
    retention, stated below and in spec §7.3–§7.4, because a record of access
    that a reap could destroy is not evidence. See Retention.
+   *Amended 2026-12-24, one exception, chosen by the maintainer: a store the
+   operator suspends (spec §7.6) is kept until the operator lifts the suspension
+   or deletes the store, and its sync ID stays refused after deletion. Content
+   that has to be reported must not expire first.*
 6. **No user accounts and no sign-in**, per the published policy.
 
 ## Decision
@@ -788,14 +792,16 @@ Two paths, together covering every case without us processing a request by hand:
 
 - **Abandoned stores reap themselves** after 30 days of disuse. No action by
   anyone.
-- **Active stores are wiped by their owner**, at any time, via wipe — which
+- **Active stores are wiped by their owner**, at any time unless the operator
+  has suspended the store (constraint 5), via wipe — which
   issues `DELETE /v1/store` and removes everything under the sync ID. This is
   distinct from detach, which only makes one device forget the sync ID and
   leaves every other device's data untouched.
 
 Stated precisely because the looser phrasing is tempting and wrong: this is a
 rolling TTL on *activity*, not an absolute age cap. A store synced weekly
-persists indefinitely. What holds is that nothing survives disuse and nothing
+persists indefinitely. What holds, except for a store the operator has suspended
+(constraint 5), is that nothing survives disuse and nothing
 requires us to act on a deletion request — not that no byte outlives 30 days.
 
 ### Scope of what syncs

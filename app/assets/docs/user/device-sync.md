@@ -582,7 +582,9 @@ same problem. The reasons are:
   saved here and sync once the server is updated. On your own server, update the
   server.
 - **The sync server didn't accept this device's sync phrase.** Check the phrase
-  and the server address against your other device.
+  and the server address against your other device. If both are right, whoever
+  runs the server may have suspended the phrase; your library on this device is
+  not affected.
 - **The sync server sent a reply this app couldn't use.** If you run your own
   server, check its address and version; otherwise update the app and try later.
 - **Couldn't read what one of your other devices last shared.** Open the app on

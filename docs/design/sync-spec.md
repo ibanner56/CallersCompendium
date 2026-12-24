@@ -2465,7 +2465,7 @@ malformed hash, and one that serves only the batch read answers `405`.
 | `304` | Manifest unchanged. |
 | `400` | Malformed request. |
 | `401` | Missing or malformed `Authorization`. |
-| `403` | Sync ID fails the structural rule (four hyphen-separated words). |
+| `403` | Sync ID fails the structural rule (four hyphen-separated words), or the operator has suspended it (§7.6). |
 | `404` | No such blob, manifest, device — or store. On a store-scoped request this is also the signal an enumerating client sees, and §5.4 budgets it. Not used by `DELETE /v1/manifests/{deviceId}`, which is idempotent — see below. On `POST /v1/blobs/batch` it means only that the store does not resolve: a blob the batch cannot serve is a *missing* frame inside a `200` (§5.2). The same holds for `PUT /v1/blobs/batch`. |
 | `409` | Conflict: a stale epoch on a manifest `PUT`, or a `POST /v1/store` against an `id_key` that already has one. |
 | `413` | Payload exceeds a cap. A `POST /v1/blobs/batch` naming more than 200 hashes is `413`; a *response* reaching its byte cap is not an error, and lists the rest as not sent (§5.2). A `PUT /v1/blobs/batch` carrying more than 50 blobs, or a blob over the blob cap, is `413`. |
@@ -2687,7 +2687,7 @@ qualify, and a server MUST count all four:
 | Outcome | What it reveals |
 | --- | --- |
 | `401` | The `Bearer` value was malformed (§5.1). |
-| `403` | The sync ID fails the structural rule (§8). |
+| `403` | The sync ID fails the structural rule (§8), or is suspended (§7.6). |
 | `404` on a store-scoped request | No store exists for this `id_key`. |
 | `409` on `POST /v1/store` | A store *does* exist for this `id_key`. |
 
@@ -5834,6 +5834,12 @@ CREATE TABLE indexed_manifests (
   etag TEXT NOT NULL,
   PRIMARY KEY (id_key, epoch, device_id)
 );
+-- Sync IDs the operator has suspended (§7.6).
+CREATE TABLE suspended_stores (
+  number       INTEGER PRIMARY KEY AUTOINCREMENT,
+  id_key       TEXT NOT NULL UNIQUE,
+  suspended_at INTEGER NOT NULL
+);
 ```
 
 Blobs MUST be namespaced per store **and per epoch**, on disk as well as in
@@ -6011,7 +6017,8 @@ A sweeper runs hourly:
 DELETE FROM stores WHERE last_seen < (now - 30 days);
 ```
 
-then cascades manifests, blob refs and blob files. `last_seen` is refreshed by
+then cascades manifests, blob refs and blob files. A suspended store is exempt
+from the sweep and from every collection below (§7.6). `last_seen` is refreshed by
 any request that resolves the store, making this a rolling TTL on activity.
 *Amended 2026-11-11: wording only ("any authenticated request"), following the
 maintainer's decision quoted at §6.14 item 2; the rule is unchanged.*
@@ -6065,7 +6072,8 @@ manifest naming a blob it lacks — that would make manifest `PUT` referentially
 interpret its own body, which §7.1 forbids, to catch a case the client already
 self-heals.
 
-**`DELETE /v1/store` is the one exception, and MUST delete unconditionally.** It
+**`DELETE /v1/store` is the one exception, and MUST delete unconditionally,
+unless the ID is suspended, when it is refused (§7.6).** It
 removes the store's blobs, manifests and rows immediately, grace window or not.
 The window exists to protect a blob whose manifest has not landed *yet*; a wiped
 store has no manifest coming, so retaining bytes there protects nothing and
@@ -6263,6 +6271,46 @@ not extend to a working self-hosted sync, and a non-default port is permitted
 on a user-configured endpoint — though redirects are followed only to the
 default port, so a server behind a non-default port MUST NOT rely on
 redirects.
+
+### 7.6 Suspension
+
+The operator can suspend one sync ID, for content that must stop travelling but
+must not be destroyed yet. `suspended_stores` holds the ID's `id_key`, the time,
+and a number that names the row, and nothing else. The number is a counter that
+is never reused, so the operator can lift a suspension or delete its store
+without keeping the ID, and an old number cannot act on another store. An ID may be suspended whether or not it has a store.
+
+While an ID is suspended:
+
+- **Every request for it is refused with `403`**, before the store is looked up:
+  `GET`, `POST` and `DELETE /v1/store` included, so nobody but the operator can
+  change, delete or recreate the store. The body is the one a malformed ID gets.
+  `403` is reused, rather than a new status added, because every released client
+  already stops on it and tells the user. Refusals are charged to the client
+  address's failure budget (§5.4), and do not refresh `last_seen`.
+- **Every write MUST check again inside its own transaction, and every other
+  request with a body once it has read it.** The operator's command is a second
+  process, so a request authenticated before the suspension can still be waiting
+  for its body. The sweep and the deletion retries check again in the same way.
+  A response already being sent is not cut off.
+- **Nothing the store holds is removed**: not by the 30-day sweep, not as an
+  unreferenced blob, and not by a deletion queued earlier. It is kept until the
+  operator lifts the suspension or deletes the store.
+
+**Deleting a suspended store does not lift the suspension.** Its rows go at
+once and its files through the ordinary cleanup, and the row in
+`suspended_stores` stays until the operator lifts it, so the store cannot be
+recreated from a device that still has its own copy.
+
+Lifting restores ordinary service. It sets a kept store's `last_seen` to the
+current time, because no request could refresh it meanwhile.
+
+The command runs beside the server against the live volume, with none of the
+startup work of §7.3, takes the sync ID on standard input or the suspension's
+number as an option, and MUST NOT print the ID, the `id_key`, or any content. One
+action lists the suspensions by number and date, so that an operator can see
+whether any exist before rolling back to a server that ignores them. Reading
+content is still a break-glass read (§7.4).
 
 ## 8. Security
 
@@ -7473,6 +7521,20 @@ fault is `201`, at a known and at an unknown `v` (mutations: return early for a
 blob without `kind`, `id` and `body`; skip the type check; run it only for a
 known `v`). Every wire path admits the JSON type the codec writes there and
 refuses the others (mutation: declare a number field as text).
+
+**Server, suspension (§7.6).** Every route answers `403` for a suspended ID and
+leaves its store as it was (mutation: check only store creation). An upload
+authenticated before the suspension whose body arrives after it stores nothing,
+for a blob, a batch and a manifest, and a `POST /v1/blobs/batch` or
+`POST /v1/blobs/missing` is refused (mutation: check only at authentication). A
+sweep long past the disuse TTL, and a restart, remove no store, blob or queued
+file (mutations: drop each exemption in turn). Nor does a sweep that had already
+listed them when the suspension came (mutation: drop the check in each
+deletion's transaction). A lifted suspension's number names
+no later one (mutation: number rows without `AUTOINCREMENT`). After the operator deletes the
+store its files are removed and `POST /v1/store` is still `403`; after a lift it
+is `201`. A lifted store survives the next sweep (mutation: keep its old
+`last_seen`).
 
 **Server, `PUT /v1/blobs/batch`.** Each blob is answered in request order with
 the status its own `PUT` would get — `201`, `200` for a held hash, `422` for the
