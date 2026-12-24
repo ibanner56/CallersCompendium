@@ -7248,7 +7248,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get programsMatrixChangeColumns =>
-      'Kolommen voor alle programma’s wijzigen';
+      'Kolommen voor alle programma\'s wijzigen';
 
   @override
   String get programsMatrixHideAlternatesSemantic =>

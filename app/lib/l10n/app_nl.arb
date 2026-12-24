@@ -7086,7 +7086,7 @@
   "@programsMatrixHiddenColumns": {
     "x-sourceSha256": "5e71e95981e7f3ae105a6471ed588fe7bdd95c3d385986eed183ec42e575a74e"
   },
-  "programsMatrixChangeColumns": "Kolommen voor alle programma’s wijzigen",
+  "programsMatrixChangeColumns": "Kolommen voor alle programma's wijzigen",
   "@programsMatrixChangeColumns": {
     "x-sourceSha256": "b3e7a05d64ddec96bcd2d95c7069b1d0b9eda9ed43dcb774ddf74848b9473f59"
   },
