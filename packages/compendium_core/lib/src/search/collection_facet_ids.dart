@@ -9,6 +9,7 @@
 abstract final class CollectionFacetIds {
   static const String form = 'form';
   static const String formation = 'formation';
+  static const String ecdSet = 'ecd-set';
   static const String progression = 'progression';
   static const String status = 'status';
   static const String level = 'level';
@@ -28,6 +29,7 @@ abstract final class CollectionFacetIds {
   static const List<String> builtIns = [
     form,
     formation,
+    ecdSet,
     progression,
     status,
     level,

@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 
 import '../model/custom_field.dart';
 import '../model/enums.dart';
+import '../model/ecd_formation_fields.dart';
 import '../model/formation.dart';
 import '../storage/calling_history_scope.dart';
 
@@ -184,6 +185,37 @@ class FormationFilter extends DanceFilter {
   const FormationFilter(this.shape);
 
   final FormationShape shape;
+}
+
+/// English dances by what their formation states beyond its shape (ADR-009): a
+/// dance matches when, for every field given here, it states one of the values.
+///
+/// A dance that stores only a shape matches by what the shape says, so a set of
+/// 4 finds a four-couple longways. One that does not state a field never
+/// matches a value of it, and a dance of another form never matches at all.
+@immutable
+class EcdSetFilter extends DanceFilter {
+  const EcdSetFilter({
+    this.sizes = const [],
+    this.units = const [],
+    this.minorSets = const [],
+    this.improperCouples = const [],
+    this.improperUnstated = false,
+    this.beckets = const [],
+  });
+
+  final List<EcdSetSize> sizes;
+  final List<EcdSetUnit> units;
+  final List<EcdMinorSet> minorSets;
+
+  /// Couples that start improper: a dance matches when any of them does.
+  final List<int> improperCouples;
+
+  /// Whether a dance that starts improper without saying which couples matches,
+  /// as one more value beside [improperCouples].
+  final bool improperUnstated;
+
+  final List<EcdBecket> beckets;
 }
 
 /// Dances with a given [Progression].

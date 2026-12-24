@@ -49,9 +49,12 @@ class EcdSetSize {
   final int? count;
   final String? _name;
 
-  Object get _json => count ?? _name!;
+  /// How the size is written in JSON: the number, `many` or `unspecified`.
+  Object get wireValue => count ?? _name!;
 
-  static EcdSetSize? _fromJson(Object? raw) => switch (raw) {
+  /// Reads [wireValue]; null (the key left out) is [unspecified]. Returns null
+  /// for anything else.
+  static EcdSetSize? fromWire(Object? raw) => switch (raw) {
     null || 'unspecified' => unspecified,
     'many' => many,
     final int n when n >= 1 && n <= kMaxEcdSetSize => EcdSetSize._(n, null),
@@ -66,7 +69,7 @@ class EcdSetSize {
   int get hashCode => Object.hash(count, _name);
 
   @override
-  String toString() => '$_json';
+  String toString() => '$wireValue';
 }
 
 /// The most units a set can be given, and the highest couple number that can
@@ -365,7 +368,7 @@ class EcdFormationFields {
   /// The fields that are stated, as JSON; an unstated field is left out.
   Map<String, Object?> toJson() => {
     if (shape != EcdSetShape.unspecified) 'shape': shape.name,
-    if (setSize != EcdSetSize.unspecified) 'setSize': setSize._json,
+    if (setSize != EcdSetSize.unspecified) 'setSize': setSize.wireValue,
     if (unit != EcdSetUnit.unspecified) 'unit': unit.name,
     if (minorSet != EcdMinorSet.unspecified) 'minorSet': minorSet.wireName,
     if (improperCouples.isNotEmpty) 'improperCouples': improperCouples,
@@ -387,7 +390,7 @@ class EcdFormationFields {
         : absent;
     final shape = named('shape', EcdSetShape.values, EcdSetShape.unspecified);
     final unit = named('unit', EcdSetUnit.values, EcdSetUnit.unspecified);
-    final size = EcdSetSize._fromJson(raw['setSize']);
+    final size = EcdSetSize.fromWire(raw['setSize']);
     final minor = raw.containsKey('minorSet')
         ? EcdMinorSet.values.firstWhereOrNull(
             (v) => v.wireName == raw['minorSet'],

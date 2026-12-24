@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../model/ecd_formation_fields.dart';
 import '../model/enums.dart';
 import '../model/formation.dart' show FormationShape;
 import '../storage/shareable_text.dart'
@@ -12,6 +13,7 @@ import 'builder_nodes.dart';
 import 'collection_panel_state.dart';
 import 'collection_search_state.dart';
 import 'collection_sort.dart';
+import 'ecd_set_filter.dart';
 import 'filter.dart';
 import 'search_clock.dart';
 import 'search_sort.dart';
@@ -452,6 +454,7 @@ CollectionPanelState _hydrate(
 const _facetKeys = {
   'forms',
   'formations',
+  'ecdSet',
   'progressions',
   'statuses',
   'levels',
@@ -476,6 +479,72 @@ const _facetKeys = {
   'numberValues',
 };
 
+/// Reads the **More about the set** choices, each list under the name the
+/// formation's own fields use ([EcdFormationFields.toJson]). A value that states
+/// nothing is not a choice, so it is refused, as is a map with none.
+void _readEcdSet(Object? v, EcdSetSelections set) {
+  const at = 'facets.ecdSet';
+  final m = _obj(v, at, const {
+    'setSize',
+    'unit',
+    'minorSet',
+    'improperCouples',
+    'improperUnstated',
+    'becket',
+  });
+  void each<T>(String key, Set<T> into, T? Function(Object? raw) read) {
+    if (!m.containsKey(key)) return;
+    final list = _list(m[key], '$at.$key');
+    for (var i = 0; i < list.length; i++) {
+      final value = list[i] == null ? null : read(list[i]);
+      if (value == null) _bad('$at.$key[$i]', 'not a choice');
+      into.add(value);
+    }
+  }
+
+  each('setSize', set.sizes, (raw) {
+    final size = EcdSetSize.fromWire(raw);
+    return size == EcdSetSize.unspecified ? null : size;
+  });
+  each(
+    'unit',
+    set.units,
+    (raw) => raw == EcdSetUnit.unspecified.name
+        ? null
+        : EcdSetUnit.values.asNameMap()[raw],
+  );
+  each(
+    'minorSet',
+    set.minorSets,
+    (raw) => EcdMinorSet.values
+        .where((v) => v != EcdMinorSet.unspecified && v.wireName == raw)
+        .firstOrNull,
+  );
+  each(
+    'improperCouples',
+    set.improperCouples,
+    (raw) => raw is int && raw >= 1 && raw <= kMaxEcdSetSize ? raw : null,
+  );
+  if (m.containsKey('improperUnstated')) {
+    set.improperUnstated = _bool(m['improperUnstated'], '$at.improperUnstated');
+  }
+  each('becket', set.beckets, (raw) => EcdBecket.values.asNameMap()[raw]);
+  if (set.isEmpty) _bad(at, 'no choice');
+}
+
+Map<String, Object?> _encodeEcdSet(EcdSetSelections set) => {
+  if (set.sizes.isNotEmpty)
+    'setSize': [for (final s in set.sortedSizes) s.wireValue],
+  if (set.units.isNotEmpty) 'unit': [for (final u in set.sortedUnits) u.name],
+  if (set.minorSets.isNotEmpty)
+    'minorSet': [for (final s in set.sortedMinorSets) s.wireName],
+  if (set.improperCouples.isNotEmpty)
+    'improperCouples': set.sortedImproperCouples,
+  if (set.improperUnstated) 'improperUnstated': true,
+  if (set.beckets.isNotEmpty)
+    'becket': [for (final b in set.sortedBeckets) b.name],
+};
+
 void _readFacets(Object? v, FacetSelections f, SavedSearchIdMapper map) {
   final m = _obj(v, 'facets', _facetKeys);
   void each(String key, void Function(Object? item, String at) add) {
@@ -491,6 +560,7 @@ void _readFacets(Object? v, FacetSelections f, SavedSearchIdMapper map) {
     'formations',
     (x, at) => f.formations.add(_enum(x, FormationShape.values, at)),
   );
+  if (m.containsKey('ecdSet')) _readEcdSet(m['ecdSet'], f.ecdSet);
   each(
     'progressions',
     (x, at) => f.progressions.add(_enum(x, Progression.values, at)),
@@ -792,6 +862,7 @@ Map<String, Object?> _encodeFacets(FacetSelections f, DateTime today) {
   return {
     if (f.forms.isNotEmpty) 'forms': _sortedNames(f.forms),
     if (f.formations.isNotEmpty) 'formations': _sortedNames(f.formations),
+    if (f.ecdSet.isNotEmpty) 'ecdSet': _encodeEcdSet(f.ecdSet),
     if (f.progressions.isNotEmpty) 'progressions': _sortedNames(f.progressions),
     if (f.statuses.isNotEmpty) 'statuses': _sortedNames(f.statuses),
     if (f.levels.isNotEmpty) 'levels': ids(f.levels),

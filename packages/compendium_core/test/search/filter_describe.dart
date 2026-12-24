@@ -16,6 +16,9 @@ String describeFilter(DanceFilter f) => switch (f) {
   TempoFilter() => 'tempo(${f.min}|${f.max})',
   FormFilter() => 'form(${f.form.name})',
   FormationFilter() => 'formation(${f.shape.name})',
+  EcdSetFilter() =>
+    'ecdSet(${f.sizes}|${f.units}|${f.minorSets}|${f.improperCouples}|'
+        '${f.improperUnstated}|${f.beckets})',
   ProgressionFilter() => 'progression(${f.progression.name})',
   StatusFilter() => 'status(${f.status.name})',
   LevelFilter() => 'level(${f.difficultyLevelId}|${f.op.name})',

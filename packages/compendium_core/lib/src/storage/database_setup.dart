@@ -1,5 +1,6 @@
 import 'package:sqlite3/common.dart';
 
+import '../search/ecd_set_filter.dart';
 import '../search/search_fold.dart';
 import 'calling_history_scope.dart';
 
@@ -29,7 +30,7 @@ const int compendiumSqliteBusyTimeoutMs = 30000;
 ///   writer at a time, so without a timeout a concurrent write fails instead of
 ///   waiting. See [compendiumSqliteBusyTimeoutMs].
 ///
-/// It also registers two SQL functions, which are likewise per connection.
+/// It also registers three SQL functions, which are likewise per connection.
 /// A typed-venue calling-history scope compiles to `cc_venue_key(text)`, so the
 /// scope folds a program's typed venue with the same Dart function the
 /// repeated-venues summary groups by ([callingHistoryVenueText]). A connection
@@ -37,7 +38,8 @@ const int compendiumSqliteBusyTimeoutMs = 30000;
 /// `cc_fold(text)` ([searchFoldSqlFunction]) folds accents, case and
 /// typographic punctuation for the meter, key, other-title and interpreter
 /// matches of an All fields, Title or Author search, which fail the same way
-/// without it. Test helpers
+/// without it. `cc_ecd_set` ([ecdSetSqlFunction]) reads what an English dance's
+/// formation states, for an `EcdSetFilter`. Test helpers
 /// and tools that search pass this setup too.
 ///
 /// Pass this as `DatabaseSetup` to `NativeDatabase`/`DriftNativeOptions`. It is
@@ -47,7 +49,7 @@ const int compendiumSqliteBusyTimeoutMs = 30000;
 ///
 /// In-memory databases (tests) cannot use WAL — sqlite reports `memory` and
 /// leaves the mode unchanged — so the journal-mode result is deliberately not
-/// asserted. The busy timeout and the function apply either way.
+/// asserted. The busy timeout and the functions apply either way.
 void applyCompendiumSqliteSetup(CommonDatabase database) {
   database.execute('PRAGMA journal_mode = WAL');
   database.execute('PRAGMA busy_timeout = $compendiumSqliteBusyTimeoutMs');
@@ -68,5 +70,12 @@ void applyCompendiumSqliteSetup(CommonDatabase database) {
       final text = arguments[0];
       return text is String ? foldForSearch(text.trim()) : null;
     },
+  );
+  database.createFunction(
+    functionName: ecdSetSqlFunction,
+    argumentCount: const AllowedArgumentCount(4),
+    deterministic: true,
+    function: (arguments) =>
+        ecdSetOfColumns(arguments[0], arguments[1], arguments[2], arguments[3]),
   );
 }
