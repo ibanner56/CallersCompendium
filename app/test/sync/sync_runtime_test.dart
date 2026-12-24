@@ -156,6 +156,31 @@ void main() {
       expect(sink.sources, ['sync_runtime.upgradeBorrowedTwinsAfterSyncApply']);
     });
 
+    test('leaves alone a dance whose same-second choice is waiting', () async {
+      await writePeerDance();
+      await repos.syncLocal.enqueueReview(
+        kind: SyncRecordKind.dance,
+        recordId: 'e',
+        counterpartId: 'theirs',
+        reason: syncConflictChoiceReason,
+        candidateBlob: '',
+        candidateHash: 'theirs',
+        queuedAt: created,
+      );
+      await syncAppliedKindsHandler(repos)({SyncRecordKind.dance});
+      expect(move(await stored()), 'circle');
+      expect((await stored()).updatedAt, created);
+
+      // Control: once nothing waits, the same call upgrades it.
+      await repos.syncLocal.deleteReview(
+        kind: SyncRecordKind.dance,
+        recordId: 'e',
+        counterpartId: 'theirs',
+      );
+      await syncAppliedKindsHandler(repos)({SyncRecordKind.dance});
+      expect(move(await stored()), 'ecd_circle');
+    });
+
     test('does nothing after a pass that applied no dance', () async {
       await writePeerDance();
       final changed = await upgradeBorrowedTwinsAfterSyncApply(repos, {
