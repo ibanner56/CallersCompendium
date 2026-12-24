@@ -300,6 +300,9 @@ gh run view <RUN_ID> --json jobs --jq '.jobs[] | {name,status,conclusion}'
 A red or unexpectedly skipped build, signing, `Create draft release` or
 `Verify artifact provenance` job is a failure: re-run failed jobs once
 (`gh run rerun <RUN_ID> --failed`) and treat it as real only if it reproduces.
+The exception is an error naming `pdfium_printing.dll` in the SBOM step of
+`Create draft release`: the packaged Windows zip does not hold the pinned
+pdfium, so report it and stop without a re-run.
 Do not change code, config or the tag to fix a build without asking me.
 
 Once the draft exists, `Deploy Athenaeum server` waits for the

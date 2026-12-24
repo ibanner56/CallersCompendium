@@ -2320,8 +2320,9 @@ licence with that `LICENSE` (re-encoded as UTF-8 if it is not already; see
 plugin's `linux/` and `windows/CMakeLists.txt` (the pin depends on
 `PRINTING_PDFIUM_DIR`, `printing_bundled_libraries` and where `download_project`
 works), and build on Windows before
-releasing. The new `pdfium.dll` must be unsigned with a PE header checksum of 0,
-as the pinned one is: `sha256_before_signing` in `tools/release/pdfium_pin.py`
+releasing. The new `pdfium.dll` must be unsigned, with a PE header checksum of 0
+and a size that is a multiple of 8 bytes (signing pads any other size), as the
+pinned one is: `sha256_before_signing` in `tools/release/pdfium_pin.py`
 relies on it, and otherwise the SBOM step of a signed release fails. A newer
 pdfium release also needs checking against the `printing` plugin's C++, which is
 written against this release's API.
