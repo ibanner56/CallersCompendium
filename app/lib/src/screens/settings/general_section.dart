@@ -1191,28 +1191,30 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
       child: AlertDialog(
         key: const ValueKey('restore-backup-dialog'),
         contentPadding: const EdgeInsets.all(AppSpacing.lg),
+        // The title scrolls with the rest: large text, a chosen file's row or
+        // the keyboard can outgrow a small phone, and a fixed title would leave
+        // nothing to scroll. Not `AlertDialog.scrollable`, which asks for the
+        // content's intrinsic height, and the file row's LayoutBuilder has none.
+        // The fixed width around it all is for the same reason.
         content: SizedBox(
           width: 420,
-          // The title scrolls with the rest: large text, a chosen file's row or
-          // the keyboard can outgrow a small phone, and a fixed title would
-          // leave nothing to scroll. Not `AlertDialog.scrollable`, which asks
-          // for the content's intrinsic height, and the file row's
-          // LayoutBuilder has none.
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Announced as `AlertDialog.title` is: it names the dialog on
-                // macOS only, where the dialog has no label of its own.
-                Semantics(
-                  namesRoute: defaultTargetPlatform == TargetPlatform.macOS,
-                  container: true,
-                  child: Text(
-                    l10n.backupRestoreTitle,
-                    style:
-                        DialogTheme.of(context).titleTextStyle ??
-                        Theme.of(context).textTheme.headlineSmall,
+                // As `AlertDialog.title` is: it replaces the body text's style,
+                // and names the dialog only on macOS. Elsewhere the dialog has a
+                // label, or (iOS) focus lands on the title, which would be said
+                // twice.
+                DefaultTextStyle(
+                  style:
+                      DialogTheme.of(context).titleTextStyle ??
+                      Theme.of(context).textTheme.headlineSmall!,
+                  child: Semantics(
+                    namesRoute: defaultTargetPlatform == TargetPlatform.macOS,
+                    container: true,
+                    child: Text(l10n.backupRestoreTitle),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
