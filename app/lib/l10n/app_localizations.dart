@@ -19462,6 +19462,42 @@ abstract class AppLocalizations {
   /// **'Preview: {preview}'**
   String dialectEditorMoveWordingPreview(String preview);
 
+  /// Help in the dialect editor and the custom figure editor for the wording a figure takes when it describes how another figure is danced. Keep the example in English: the app words figures in English in every language.
+  ///
+  /// In en, this message translates to:
+  /// **'“After another figure” is how a figure reads when it says how another one is danced, such as “ones lead up, neighbor turning single”.'**
+  String get gerundWordingHelp;
+
+  /// A live example of how a figure reads when it describes how another figure is danced.
+  ///
+  /// In en, this message translates to:
+  /// **'After another figure: {line}'**
+  String gerundWordingLine(String line);
+
+  /// Button under gerundWordingLine that opens a field for the caller's own wording.
+  ///
+  /// In en, this message translates to:
+  /// **'Word it yourself'**
+  String get gerundWordingOpen;
+
+  /// Label of the field gerundWordingOpen opens, and heading for that wording in a figure's details. Keep it short: it is cut off when it doesn't fit.
+  ///
+  /// In en, this message translates to:
+  /// **'After another figure'**
+  String get gerundWordingLabel;
+
+  /// Tooltip of the button that removes the caller's own wording and closes the field.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the app\'s wording'**
+  String get gerundWordingRemove;
+
+  /// Names a move's own wording for when it describes how another figure is danced, in a list of differences between two dialects or of wordings to fix.
+  ///
+  /// In en, this message translates to:
+  /// **'{move}, after another figure'**
+  String gerundWordingOf(String move);
+
   /// Action that independently clears all move wording templates.
   ///
   /// In en, this message translates to:

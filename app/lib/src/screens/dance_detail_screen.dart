@@ -1208,20 +1208,29 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
     final renderer = FigureRenderer(shippedTaxonomies.anyForm);
     final chosen = renderer.withoutStartingMoveWordings(chosenDialect);
     final shown = renderer.withoutStartingMoveWordings(shownDialect);
-    bool differs(String key) =>
+    // A gerundive wording (#2996) shows only below a modifier.
+    bool differs(String key, {required bool inModifier}) =>
+        (inModifier &&
+            chosen.moveWordings[gerundWordingKey(key)] !=
+                shown.moveWordings[gerundWordingKey(key)]) ||
         chosen.moves[key] != shown.moves[key] ||
         chosen.moveWordings[key] != shown.moveWordings[key] ||
         !mapEquals(
           chosen.moveWordingBranches[key],
           shown.moveWordingBranches[key],
         );
-    bool reworded(Figure figure) {
-      if (figure.isContainer) return figure.subFigures.any(reworded);
+    bool reworded(Figure figure, {bool inModifier = false}) {
+      if (figure.isContainer) {
+        return figure.subFigures.any(
+          (f) => reworded(f, inModifier: inModifier || figure.isModifier),
+        );
+      }
       if (!shippedCounterparts.isBorrowed(figure.move, dance.form)) {
         return false;
       }
       final id = shippedTaxonomies.anyForm.resolve(figure.move)?.id;
-      return differs(figure.move) || (id != null && differs(id));
+      return differs(figure.move, inModifier: inModifier) ||
+          (id != null && differs(id, inModifier: inModifier));
     }
 
     return switch (dance.figuresSource) {

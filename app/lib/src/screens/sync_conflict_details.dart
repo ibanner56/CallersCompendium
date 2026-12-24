@@ -551,6 +551,9 @@ class SyncConflictComparison extends StatelessWidget {
     AppLocalizations l10n,
     String key,
   ) {
+    if (gerundWordingTarget(key) case final target?) {
+      return l10n.gerundWordingOf(_dialectKeyName(context, l10n, target));
+    }
     if (!isUserFigureKey(key)) return key;
     final view = UserFiguresScope.catalogOf(
       context,
@@ -570,6 +573,9 @@ class SyncConflictComparison extends StatelessWidget {
     String stored,
     Dialect dialect,
   ) {
+    if (gerundWordingTarget(key) case final target?) {
+      return _dialectWording(context, target, stored, dialect);
+    }
     if (!isUserFigureKey(key)) {
       return wordingForEditing(
         stored,
@@ -914,6 +920,17 @@ class SyncConflictComparison extends StatelessWidget {
             ),
             _renderer.userFigureWordingVocabulary(figure, dialect),
           ),
+          if (figure.gerundTemplate case final gerund?)
+            l10n.syncConflictFieldValue(
+              l10n.gerundWordingLabel,
+              wordingForEditing(
+                mapUserFigureTemplateText(
+                  gerund,
+                  (text) => _renderer.renderFreeText(text, dialect),
+                ),
+                _renderer.userFigureWordingVocabulary(figure, dialect),
+              ),
+            ),
           if (figure.params.isNotEmpty)
             l10n.syncConflictFieldValue(
               l10n.compoundEditorParams,

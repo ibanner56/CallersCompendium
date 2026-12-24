@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../data/gerund_preview.dart';
 import '../data/user_figures_scope.dart';
 import '../data/validation_issue_labels.dart';
 import '../search/facet_labels.dart' show danceFormLabel;
@@ -11,6 +12,7 @@ import '../theme/app_spacing.dart';
 import '../theme/destructive_button_style.dart';
 import '../widgets/collapsible_section.dart';
 import '../widgets/confirm_discard_changes.dart';
+import '../widgets/gerund_wording_field.dart';
 import '../widgets/section_header.dart';
 import '../widgets/wording_condition_notes.dart';
 import '../widgets/app_bar_text_action.dart';
@@ -235,7 +237,9 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
   void _reshowWordings({bool figuresOnly = false}) {
     final now = _wordsNow();
     void reshow(String id, TextEditingController controller, [String? branch]) {
-      if (figuresOnly && !isUserFigureKey(id)) return;
+      if (figuresOnly && !isUserFigureKey(gerundWordingTarget(id) ?? id)) {
+        return;
+      }
       final key = _wordingKey(id, branch);
       final kept = _keptWording(key, controller.text);
       final read = _readWordings[key];
@@ -301,6 +305,16 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
         );
       }
       if (branches.isNotEmpty) _branchWordingCtrls[moveId] = branches;
+    }
+    // A move with only a gerundive wording (#2996) still shows its row, with
+    // the wording it would start from; Save leaves an untouched one out.
+    for (final key in d.moveWordings.keys) {
+      final target = gerundWordingTarget(key);
+      if (target != null &&
+          !_wordingCtrls.containsKey(target) &&
+          !_branchWordingCtrls.containsKey(target)) {
+        _startWording(target, d);
+      }
     }
     for (final c in _dancerCtrls.values) {
       c.dispose();
@@ -480,6 +494,8 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
   Map<String, String> _incompleteMoveWordings(Dialect dialect) {
     final incomplete = <String, String>{};
     for (final entry in dialect.moveWordings.entries) {
+      // A gerundive wording says only part of the move, often without its name.
+      if (gerundWordingTarget(entry.key) != null) continue;
       if (!FigureRenderer.isValidMoveWordingTemplate(entry.value)) continue;
       final missing =
           _renderer
@@ -533,15 +549,30 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
   /// the figure's wording would not reach this dialect.
   Dialect _withoutOwnWordings(Dialect dialect) {
     final userFigures = UserFiguresScope.catalogOf(context);
+    String? ownOf(String key) {
+      final target = gerundWordingTarget(key);
+      final id = target ?? key;
+      if (!isUserFigureKey(id)) return null;
+      final definition =
+          userFigures[id.substring(userFigureRefPrefix.length)]?.definition;
+      return (target == null
+              ? definition?.template
+              : definition?.gerundTemplate)
+          ?.trim();
+    }
+
+    bool isCopy(String key, String wording) {
+      if (ownOf(key) != wording.trim()) return false;
+      // Once the dialect words the figure, the figure's own gerundive is
+      // passed over, so the same text is then the caller's choice.
+      final target = gerundWordingTarget(key);
+      final plain = target == null ? null : dialect.moveWordings[target];
+      return plain == null || plain.trim() == ownOf(target!);
+    }
+
     final own = [
       for (final MapEntry(:key, :value) in dialect.moveWordings.entries)
-        if (isUserFigureKey(key) &&
-            userFigures[key.substring(userFigureRefPrefix.length)]
-                    ?.definition
-                    ?.template
-                    .trim() ==
-                value.trim())
-          key,
+        if (isCopy(key, value)) key,
     ];
     if (own.isEmpty) return dialect;
     return dialect.copyWith(
@@ -686,13 +717,19 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
   }
 
   /// A move's label, or a figure of your own's name (#1023).
-  String _label(String id) => _entryLabel(
-    id,
-    UserFiguresScope.catalogOf(context),
-    _working,
-    AppLocalizations.of(context),
-    _renderer,
-  );
+  String _label(String id) {
+    final l10n = AppLocalizations.of(context);
+    if (gerundWordingTarget(id) case final target?) {
+      return l10n.gerundWordingOf(_label(target));
+    }
+    return _entryLabel(
+      id,
+      UserFiguresScope.catalogOf(context),
+      _working,
+      l10n,
+      _renderer,
+    );
+  }
 
   /// The keys of the user's figures a dialect can name or word, while Custom
   /// Figures is on (#1023): each one whose definition decodes and is for this
@@ -708,46 +745,58 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
     );
   }
 
-  void _addMoveWording(String moveId) {
+  /// Gives [moveId] a wording row, or a row for each of its branches, filled
+  /// in with the text it starts from, shown in [dialect]'s words.
+  void _startWording(String moveId, Dialect dialect) {
     if (isUserFigureKey(moveId)) {
       // A figure of your own starts from its own wording.
       final view = UserFiguresScope.catalogOf(
         context,
       )[moveId.substring(userFigureRefPrefix.length)];
-      setState(() {
-        _wordingCtrls[moveId] = _wordingController(
-          moveId,
-          view?.definition?.template ?? '',
-          _working,
-        );
-      });
-      _onEdited();
+      _wordingCtrls[moveId] = _wordingController(
+        moveId,
+        view?.definition?.template ?? '',
+        dialect,
+      );
       return;
     }
-    setState(() {
-      final branches = _renderer.moveWordingBranchIds(moveId);
-      if (branches.isEmpty) {
-        _wordingCtrls[moveId] = TextEditingController(
-          text: _renderer.moveWordingTemplate(moveId) ?? '',
-        );
-      } else {
-        _branchWordingCtrls[moveId] = {
-          for (final branch in branches)
-            branch: TextEditingController(
-              text: _renderer.moveWordingBranchTemplate(moveId, branch) ?? '',
-            ),
-        };
-      }
-      _working = _assemble();
-      _issues = _working.validate();
-      _invalidMoveWordings = _invalidMoveWordingKeys();
-    });
+    final branches = _renderer.moveWordingBranchIds(moveId);
+    if (branches.isEmpty) {
+      _wordingCtrls[moveId] = TextEditingController(
+        text: _renderer.moveWordingTemplate(moveId) ?? '',
+      );
+    } else {
+      _branchWordingCtrls[moveId] = {
+        for (final branch in branches)
+          branch: TextEditingController(
+            text: _renderer.moveWordingBranchTemplate(moveId, branch) ?? '',
+          ),
+      };
+    }
+  }
+
+  void _addMoveWording(String moveId) {
+    setState(() => _startWording(moveId, _working));
+    _onEdited();
+  }
+
+  void _openGerund(String moveId) {
+    setState(
+      () => _wordingCtrls[gerundWordingKey(moveId)] = TextEditingController(),
+    );
+  }
+
+  void _removeGerund(String moveId) {
+    final key = gerundWordingKey(moveId);
+    _wordingCtrls.remove(key)?.dispose();
+    _forgetWording(key);
+    _onEdited();
   }
 
   void _removeMoveWording(String moveId) {
     _wordingCtrls.remove(moveId)?.dispose();
     _forgetWording(moveId);
-    _onEdited();
+    _removeGerund(moveId);
   }
 
   void _removeBranchMoveWording(String moveId) {
@@ -758,7 +807,7 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
         controller.dispose();
       }
     }
-    _onEdited();
+    _removeGerund(moveId);
   }
 
   void _restoreMoveWordings() {
@@ -964,6 +1013,8 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
         onAdd: _addMoveWording,
         onRemove: _removeMoveWording,
         onRemoveBranch: _removeBranchMoveWording,
+        onOpenGerund: _openGerund,
+        onRemoveGerund: _removeGerund,
         onRestoreDefaults: _confirmRestoreMoveWordings,
       ),
     ),
@@ -1213,6 +1264,9 @@ WordingVocabulary _wordingVocabulary(
   UserFigureCatalog userFigures,
   FigureRenderer renderer,
 ) {
+  if (gerundWordingTarget(id) case final target?) {
+    return _wordingVocabulary(target, dialect, userFigures, renderer);
+  }
   if (!isUserFigureKey(id)) {
     return renderer.moveWordingVocabulary(id, dialect);
   }
@@ -1310,6 +1364,8 @@ class _MoveWordingsEditor extends StatelessWidget {
     required this.onAdd,
     required this.onRemove,
     required this.onRemoveBranch,
+    required this.onOpenGerund,
+    required this.onRemoveGerund,
     required this.onRestoreDefaults,
   });
 
@@ -1320,6 +1376,8 @@ class _MoveWordingsEditor extends StatelessWidget {
   final ValueChanged<String> onAdd;
   final ValueChanged<String> onRemove;
   final ValueChanged<String> onRemoveBranch;
+  final ValueChanged<String> onOpenGerund;
+  final ValueChanged<String> onRemoveGerund;
   final VoidCallback onRestoreDefaults;
 
   /// A move's label, or a figure of your own's name.
@@ -1355,7 +1413,11 @@ class _MoveWordingsEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final configured = controllers.keys.toList().reversed;
+    // A gerundive wording is shown in its move's own row ([_gerundField]).
+    final configured = [
+      for (final id in controllers.keys)
+        if (gerundWordingTarget(id) == null) id,
+    ].reversed;
     final available = [
       for (final id in _dialectNameableMoveIds(renderer.taxonomy))
         if (!controllers.containsKey(id) && !branchControllers.containsKey(id))
@@ -1388,6 +1450,13 @@ class _MoveWordingsEditor extends StatelessWidget {
             child: Text(
               l10n.dialectEditorMoveWordingsForceHelp('{!hand}'),
               key: const ValueKey('dialect-wording-force-help'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(
+              l10n.gerundWordingHelp,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
@@ -1534,6 +1603,17 @@ class _MoveWordingsEditor extends StatelessWidget {
             key: ValueKey('dialect-wording-preview-$id'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
+          _gerundField(
+            context,
+            id,
+            _wordedFigure(
+              id,
+              renderer.taxonomy,
+              withWho: _usedSlots(gerundWordingKey(id)).contains('who'),
+            ),
+            renderer.moveWordingSlots(id),
+            l10n,
+          ),
         ],
       ),
     );
@@ -1574,14 +1654,7 @@ class _MoveWordingsEditor extends StatelessWidget {
     final preview = definition == null
         ? null
         : FigureRenderer(renderer.taxonomy, userFigures: userFigures).render(
-            userFigureUseFigure(
-              id: figureId,
-              args: {
-                for (final p in definition.params)
-                  if (p.defaultValue != null) p.key: p.defaultValue,
-              },
-              text: '',
-            ),
+            _userFigureUse(figureId, definition),
             dialect.copyWith(
               moveWordings: {...dialect.moveWordings, id: check.stored ?? ''},
             ),
@@ -1652,8 +1725,71 @@ class _MoveWordingsEditor extends StatelessWidget {
               key: ValueKey('dialect-wording-preview-$id'),
               style: theme.textTheme.bodySmall,
             ),
+          _gerundField(
+            context,
+            id,
+            definition == null ? null : _userFigureUse(figureId, definition),
+            known,
+            l10n,
+          ),
         ],
       ),
+    );
+  }
+
+  /// The slots the wording [key] uses as typed.
+  Set<String> _usedSlots(String key) => {
+    for (final match in RegExp(
+      r'\{!?(\w+)\}',
+    ).allMatches(controllers[key]?.text ?? ''))
+      match[1]!,
+  };
+
+  /// A use of the figure of your own [id] with its defaults.
+  static Figure _userFigureUse(String id, UserFigureDefinition definition) =>
+      userFigureUseFigure(
+        id: id,
+        args: {
+          for (final p in definition.params)
+            if (p.defaultValue != null) p.key: p.defaultValue,
+        },
+        text: '',
+      );
+
+  /// How [figure], the move or figure of your own [id], reads as a modifier's
+  /// child, and the caller's own wording for that (#2996), over its [known]
+  /// slots. No line is shown without a [figure].
+  Widget _gerundField(
+    BuildContext context,
+    String id,
+    Figure? figure,
+    Set<String> known,
+    AppLocalizations l10n,
+  ) {
+    final key = gerundWordingKey(id);
+    final unknown = _usedSlots(key).difference(known).toList()..sort();
+    return GerundWordingField(
+      id: id,
+      line: figure == null
+          ? null
+          : gerundPreview(
+              FigureRenderer(renderer.taxonomy, userFigures: userFigures),
+              figure,
+              dialect,
+            ),
+      controller: controllers[key],
+      vocabulary: _wordingVocabulary(id, dialect, userFigures, renderer),
+      check: _check(key, controllers[key]?.text ?? ''),
+      unknownSlots: unknown.isEmpty
+          ? null
+          : isUserFigureKey(id)
+          ? l10n.dialectEditorUserFigureWordingUnknownSlots(
+              [for (final slot in unknown) '{$slot}'].join(', '),
+            )
+          : l10n.dialectEditorMoveWordingUnknownSlots(unknown.join(', ')),
+      onOpen: () => onOpenGerund(id),
+      onChanged: onEdited,
+      onRemove: () => onRemoveGerund(id),
     );
   }
 
@@ -1693,6 +1829,16 @@ class _MoveWordingsEditor extends StatelessWidget {
         ),
         for (final entry in controllers.entries)
           _branchWordingRow(context, moveId, entry.key, entry.value, l10n),
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: _gerundField(
+            context,
+            moveId,
+            Figure(move: moveId),
+            renderer.moveWordingSlots(moveId),
+            l10n,
+          ),
+        ),
       ],
     );
   }

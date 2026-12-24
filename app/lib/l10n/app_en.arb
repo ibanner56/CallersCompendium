@@ -18004,6 +18004,42 @@
       }
     }
   },
+  "gerundWordingHelp": "“After another figure” is how a figure reads when it says how another one is danced, such as “ones lead up, neighbor turning single”.",
+  "@gerundWordingHelp": {
+    "description": "Help in the dialect editor and the custom figure editor for the wording a figure takes when it describes how another figure is danced. Keep the example in English: the app words figures in English in every language."
+  },
+  "gerundWordingLine": "After another figure: {line}",
+  "@gerundWordingLine": {
+    "description": "A live example of how a figure reads when it describes how another figure is danced.",
+    "placeholders": {
+      "line": {
+        "type": "String",
+        "example": "ones lead up, neighbor turning single"
+      }
+    }
+  },
+  "gerundWordingOpen": "Word it yourself",
+  "@gerundWordingOpen": {
+    "description": "Button under gerundWordingLine that opens a field for the caller's own wording."
+  },
+  "gerundWordingLabel": "After another figure",
+  "@gerundWordingLabel": {
+    "description": "Label of the field gerundWordingOpen opens, and heading for that wording in a figure's details. Keep it short: it is cut off when it doesn't fit."
+  },
+  "gerundWordingRemove": "Use the app's wording",
+  "@gerundWordingRemove": {
+    "description": "Tooltip of the button that removes the caller's own wording and closes the field."
+  },
+  "gerundWordingOf": "{move}, after another figure",
+  "@gerundWordingOf": {
+    "description": "Names a move's own wording for when it describes how another figure is danced, in a list of differences between two dialects or of wordings to fix.",
+    "placeholders": {
+      "move": {
+        "type": "String",
+        "example": "turn single"
+      }
+    }
+  },
   "dialectEditorMoveWordingsReset": "Reset move wording templates",
   "@dialectEditorMoveWordingsReset": {
     "description": "Action that independently clears all move wording templates."
