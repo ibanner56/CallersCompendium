@@ -452,6 +452,54 @@ void main() {
       expect(plain(), '{who} {move} {hand}');
     });
 
+    testWidgets('one that can\'t be read yet is not thrown away unasked', (
+      tester,
+    ) async {
+      await pump(tester);
+      await open(tester, 'dialect-wordings-toggle');
+      await pick(tester, 'dialect-add-move-wording', 'do_si_do');
+      await openGerund(tester, 'do_si_do');
+      await type(tester, 'do_si_do', 'turning past {who');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('dialect-exit-dialog')), findsOneWidget);
+    });
+
+    testWidgets('an untouched row follows its figure when that changes', (
+      tester,
+    ) async {
+      final popped = await pump(
+        tester,
+        initial: Dialect.larksRobins.copyWith(
+          name: 'Mine',
+          moveWordings: {gerundKey: '{who} whooshing'},
+        ),
+      );
+      await open(tester, 'dialect-wordings-toggle');
+      final changed = zoom();
+      await tester.runAsync(() async {
+        await repositories.userGlossary.upsert(
+          changed.copyWith(
+            payload: {
+              ...changed.payload! as Map<String, Object?>,
+              'template': '{move} past {who}',
+            },
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+      });
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(find.byKey(ValueKey('dialect-wording-$key')))
+            .controller!
+            .text,
+        '{move} past {who}',
+      );
+      await save(tester);
+      expect(popped()!.moveWordings, {gerundKey: '{who} whooshing'});
+    });
+
     testWidgets('left untouched, a dialect with only these closes without '
         'asking; edited, it asks', (tester) async {
       for (final edit in [false, true]) {

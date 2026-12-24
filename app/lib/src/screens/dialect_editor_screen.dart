@@ -236,7 +236,7 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
   /// changes what a condition tests. One that doesn't read stays as typed.
   void _reshowWordings({bool figuresOnly = false}) {
     final now = _wordsNow();
-    if (figuresOnly) _fillFigureWordings(now);
+    if (figuresOnly) _refillFigureWordings(now);
     void reshow(String id, TextEditingController controller, [String? branch]) {
       if (figuresOnly && !isUserFigureKey(gerundWordingTarget(id) ?? id)) {
         return;
@@ -268,30 +268,40 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
     }
   }
 
-  /// Rows for figures of your own started before the figures had loaded.
-  final Set<String> _unfilled = {};
+  /// The wording each row for a figure of your own was started from, by its
+  /// key: the figure's, or '' while the figure wasn't loaded.
+  final Map<String, String> _startedFrom = {};
 
-  /// Fills each row in [_unfilled] that is still empty with its figure's own
-  /// wording, in [dialect]'s words, now that the figure is known.
-  void _fillFigureWordings(Dialect dialect) {
+  /// Shows each row in [_startedFrom] still as it was started with its figure's
+  /// wording as it is now, in [dialect]'s words: the figures may load, or
+  /// change (a sync), while the editor is open, and the old wording left there
+  /// would be saved as the caller's.
+  void _refillFigureWordings(Dialect dialect) {
     final figures = UserFiguresScope.catalogOf(context);
-    _unfilled.removeWhere((id) {
+    for (final MapEntry(key: id, value: started)
+        in _startedFrom.entries.toList()) {
       final template = figures[id.substring(userFigureRefPrefix.length)]
           ?.definition
           ?.template;
-      if (template == null) return false;
+      if (template == null || template == started) continue;
       final controller = _wordingCtrls[id];
-      if (controller != null && controller.text.isEmpty) {
-        final shown = _shownWording(id, template, dialect);
-        _shownWordings[_wordingKey(id)] = (stored: template, shown: shown);
-        controller.text = shown;
+      final before = _shownWordings[_wordingKey(id)];
+      if (controller == null ||
+          before == null ||
+          before.stored != started ||
+          before.shown != controller.text) {
+        _startedFrom.remove(id);
+        continue;
       }
-      return true;
-    });
+      final shown = _shownWording(id, template, dialect);
+      _shownWordings[_wordingKey(id)] = (stored: template, shown: shown);
+      controller.text = shown;
+      _startedFrom[id] = template;
+    }
   }
 
   void _syncFrom(Dialect d) {
-    _unfilled.clear();
+    _startedFrom.clear();
     _role1Singular.text = d.roles['role1']?.singular ?? '';
     _role1Plural.text = d.roles['role1']?.plural ?? '';
     _role2Singular.text = d.roles['role2']?.singular ?? '';
@@ -775,13 +785,9 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
       final view = UserFiguresScope.catalogOf(
         context,
       )[moveId.substring(userFigureRefPrefix.length)];
-      final template = view?.definition?.template;
-      if (template == null) _unfilled.add(moveId);
-      _wordingCtrls[moveId] = _wordingController(
-        moveId,
-        template ?? '',
-        dialect,
-      );
+      final template = view?.definition?.template ?? '';
+      _startedFrom[moveId] = template;
+      _wordingCtrls[moveId] = _wordingController(moveId, template, dialect);
       return;
     }
     final branches = _renderer.moveWordingBranchIds(moveId);
@@ -894,8 +900,11 @@ class _DialectEditorScreenState extends State<DialectEditorScreen> {
   }
 
   /// Whether Save would store something else: a row still as it was started
-  /// (one a gerundive wording shows, #2996) is no change.
-  bool get _isDirty => _cleaned(_assemble()) != _cleaned(widget.initial);
+  /// (one a gerundive wording shows, #2996) is no change. A wording that
+  /// doesn't read isn't in the assembled dialect, so one counts on its own.
+  bool get _isDirty =>
+      _invalidMoveWordingKeys().isNotEmpty ||
+      _cleaned(_assemble()) != _cleaned(widget.initial);
 
   /// [dialect] without the wordings Save leaves out, still as they started.
   Dialect _cleaned(Dialect dialect) =>

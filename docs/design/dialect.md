@@ -573,7 +573,8 @@ free text (notes/custom) ──term regex (case-preserving)──▶ display tex
   (#2996): its wording as a `modifier`'s child, over the same slots as
   `template`. A dialect's `gerund:userFigure:<id>` goes before it, and a dialect
   that words the figure (`userFigure:<id>` in `moveWordings`) sets it aside: it
-  was written to go with the wording the dialect replaced (the agent's call).
+  was written to go with the wording the dialect replaced (the agent's call). A
+  copy of the figure's own `template` there replaces nothing, so it doesn't.
   One that doesn't read, or uses a slot the figure lacks, is not used and never
   makes the figure unreadable; the editor refuses to save one. It is not part
   of the canonical render, so stored lines and the index never change with it.
