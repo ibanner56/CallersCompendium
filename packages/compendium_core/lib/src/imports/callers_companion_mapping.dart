@@ -2044,12 +2044,24 @@ Formation _withEcdStart(CcDanceRecord record, bool usr, Formation formation) {
   final start = usr ? _sanitizeLine(record.contraForm) : null;
   final low = start?.toLowerCase();
   if (low != 'becket' && low != 'indecent') return formation;
-  if (formation.shape == FormationShape.dupleIndecent ||
-      formation.fields.becket != null) {
-    return formation;
+  if (formation.shape == FormationShape.dupleIndecent) return formation;
+  final direction = record.direction?.trim().toUpperCase();
+  if (formation.fields.becket != null) {
+    // A plain longways set whose own words start "Becket" goes the way
+    // `Direction` says; [_ecdBecket] has read it already for any other.
+    if (low != 'becket' ||
+        formation.fieldsJson != null ||
+        (direction != 'CCW' && direction != 'CW')) {
+      return formation;
+    }
+    return formation.copyWith(
+      detail: ecdDetailWithBecket(
+        formation.detail,
+        direction == 'CCW' ? EcdBecket.counterclockwise : EcdBecket.clockwise,
+      ),
+    );
   }
   final longways = formation.shape == FormationShape.longways;
-  final direction = record.direction?.trim().toUpperCase();
   // On a longways set the words are read, and "Becket" alone is clockwise.
   final word =
       low == 'becket' &&

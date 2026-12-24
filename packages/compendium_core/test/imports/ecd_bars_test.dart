@@ -1221,6 +1221,8 @@ void main() {
         ('Contra', 'Triple Minor', 'Becket', null, null, 'Becket'),
         ('Longways', '', 'Becket', 'CCW', 'own', 'Becket CCW; own'),
         ('Longways', '', 'Indecent', null, null, 'Indecent'),
+        ('Longways', '', 'Becket', 'CCW', 'Becket; x', 'Becket CCW; x'),
+        ('Longways', '', 'Becket', 'CW', 'Becket CCW', 'Becket'),
         ('Contra', 'Triplet', 'Becket', 'CW', null, 'Becket CW'),
         ('Contra', 'Triple Minor Set', 'Becket', null, 'own', 'Becket; own'),
         ('Sicilian Circle', 'Duple Minor', 'Becket', null, null, 'Becket'),
@@ -1252,7 +1254,9 @@ void main() {
         expect(
           formation.fields.becket,
           type == 'Longways' && start == 'Becket'
-              ? EcdBecket.counterclockwise
+              ? direction == 'CCW'
+                    ? EcdBecket.counterclockwise
+                    : EcdBecket.clockwise
               : null,
           reason: reason,
         );
