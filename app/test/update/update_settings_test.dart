@@ -318,7 +318,8 @@ void main() {
     testWidgets('a running download has a Cancel row that keeps room for its '
         'text', (tester) async {
       final repos = openTestRepositories();
-      final finish = Completer<DownloadOutcome>();
+      // Never completes, so the download stays running.
+      final running = Completer<DownloadOutcome>();
       final controller = build(
         repos,
         platform: UpdatePlatform.linux,
@@ -329,7 +330,7 @@ void main() {
               client,
               onProgress,
               cancelToken,
-            }) => finish.future,
+            }) => running.future,
       );
       addTearDown(controller.dispose);
 
@@ -345,8 +346,6 @@ void main() {
         find.ancestor(of: cancel, matching: find.byType(TextActionTile)),
         findsOneWidget,
       );
-      finish.complete(DownloadOutcome.success(File('unused')));
-      await tester.pumpAndSettle();
     });
 
     testWidgets('mobile never offers the download tile (link only)', (
