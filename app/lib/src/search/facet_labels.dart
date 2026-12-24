@@ -367,7 +367,7 @@ Formation readFormationCellWords(AppLocalizations l10n, Formation formation) {
         detail: rest.isEmpty ? null : rest,
         fieldsJson: fields.encode(),
       ).normalizedEcd();
-      if (read.fieldsJson != null && cell(read) == written) return read;
+      if (cell(read) == written) return read;
     }
   }
   return formation;
