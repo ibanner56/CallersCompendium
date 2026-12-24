@@ -22,6 +22,7 @@ import '../../theme/app_motion.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/notice_card.dart';
 import '../../widgets/section_header.dart';
+import '../../widgets/text_action_tile.dart';
 import '../sync_conflict_sheet.dart';
 import '../sync_review_screen.dart';
 import '../../theme/destructive_button_style.dart';
@@ -557,44 +558,53 @@ class _DeviceSyncSectionState extends State<DeviceSyncSection> {
                   final supportCode = needsYou
                       ? syncPassSupportCode(problem!)
                       : null;
+                  final leading = Icon(
+                    needsYou ? Icons.error_outline : Icons.info_outline,
+                    key: ValueKey(
+                      needsYou ? 'sync-status-needs-you' : 'sync-status-calm',
+                    ),
+                    color: needsYou ? theme.colorScheme.error : null,
+                  );
+                  final title = Text(
+                    transient
+                        ? l10n.settingsSyncStatusWaiting
+                        : failureText ?? _statusText(tileContext, controller),
+                  );
+                  final subtitle = subtitleLines.isEmpty
+                      ? null
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final (i, line) in subtitleLines.indexed)
+                              Padding(
+                                padding: EdgeInsets.only(
+                                  top: i == 0 ? 0 : AppSpacing.xxs,
+                                ),
+                                child: line,
+                              ),
+                          ],
+                        );
+                  if (!controller.paired) {
+                    return TextActionTile(
+                      key: const ValueKey('sync-status'),
+                      leading: leading,
+                      title: title,
+                      subtitle: subtitle,
+                      filled: true,
+                      buttonKey: const ValueKey('sync-connect'),
+                      label: l10n.settingsSyncConnectTitle,
+                      onPressed: () => showSyncPairingScreen(
+                        tileContext,
+                        backupSaver: widget.backupSaver,
+                      ),
+                    );
+                  }
                   return ListTile(
                     key: const ValueKey('sync-status'),
-                    leading: Icon(
-                      needsYou ? Icons.error_outline : Icons.info_outline,
-                      key: ValueKey(
-                        needsYou ? 'sync-status-needs-you' : 'sync-status-calm',
-                      ),
-                      color: needsYou ? theme.colorScheme.error : null,
-                    ),
-                    title: Text(
-                      transient
-                          ? l10n.settingsSyncStatusWaiting
-                          : failureText ?? _statusText(tileContext, controller),
-                    ),
-                    subtitle: subtitleLines.isEmpty
-                        ? null
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              for (final (i, line) in subtitleLines.indexed)
-                                Padding(
-                                  padding: EdgeInsets.only(
-                                    top: i == 0 ? 0 : AppSpacing.xxs,
-                                  ),
-                                  child: line,
-                                ),
-                            ],
-                          ),
-                    trailing: !controller.paired
-                        ? FilledButton(
-                            key: const ValueKey('sync-connect'),
-                            onPressed: () => showSyncPairingScreen(
-                              tileContext,
-                              backupSaver: widget.backupSaver,
-                            ),
-                            child: Text(l10n.settingsSyncConnectTitle),
-                          )
-                        : supportCode == null
+                    leading: leading,
+                    title: title,
+                    subtitle: subtitle,
+                    trailing: supportCode == null
                         ? null
                         : _CopyDetailsButton(
                             key: const ValueKey('sync-status-copy-details'),

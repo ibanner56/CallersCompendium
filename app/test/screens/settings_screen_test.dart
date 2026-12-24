@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:compendium_app/src/widgets/text_action_tile.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
@@ -4944,7 +4945,14 @@ void main() {
 
           expect(await repos.settings.contains('sync_id'), isFalse);
           expect(find.byKey(const ValueKey('sync-disconnect')), findsNothing);
-          expect(find.byKey(const ValueKey('sync-connect')), findsOneWidget);
+          expect(
+            // In the row that keeps room for its text at large text sizes.
+            find.ancestor(
+              of: find.byKey(const ValueKey('sync-connect')),
+              matching: find.byType(TextActionTile),
+            ),
+            findsOneWidget,
+          );
           expect(await repos.settings.get('sync_enabled'), isTrue);
           expect(find.text('Not connected to a store yet.'), findsOneWidget);
         });

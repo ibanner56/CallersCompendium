@@ -38,6 +38,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart' show NativeDatabase;
 import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
+import 'package:compendium_app/src/widgets/text_action_tile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1013,6 +1014,15 @@ void main() {
       isNotNull,
     );
 
+    // The row that keeps room for its text at large text sizes.
+    expect(
+      find.ancestor(
+        of: find.byKey(const ValueKey('restore-file-clear')),
+        matching: find.byType(TextActionTile),
+      ),
+      findsOneWidget,
+    );
+
     // Clear forgets the file and re-enables pasting.
     await tester.tap(find.byKey(const ValueKey('restore-file-clear')));
     await tester.pumpAndSettle();
@@ -1637,6 +1647,35 @@ void main() {
 
       expect(find.byKey(dialog), findsOneWidget);
       expect(find.text('{"pasted": true}'), findsOneWidget);
+    });
+
+    testWidgets('a chosen file scrolls on a small phone, not overflows', (
+      tester,
+    ) async {
+      await openRestore(tester, picker: () async => 'not a backup');
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(320, 480);
+      addTearDown(tester.view.reset);
+      await tester.binding.setSurfaceSize(null);
+      await tester.pumpAndSettle();
+      final choose = find.byKey(const ValueKey('restore-choose-file'));
+      await tester.ensureVisible(choose);
+      await tester.pumpAndSettle();
+      await tester.tap(choose);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('restore-file-clear')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      final paste = find.byKey(const ValueKey('restore-paste-field'));
+      await tester.ensureVisible(paste);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(paste).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byKey(const ValueKey('restore-confirm'))).top,
+        ),
+      );
     });
 
     testWidgets('a chosen file survives a tap outside', (tester) async {

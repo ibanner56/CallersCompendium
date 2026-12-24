@@ -1,0 +1,10 @@
+{
+  "id": "recently-deleted-large-text",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A long button label no longer squeezes a row's title to nothing at large text sizes, as German did in Recently deleted. The button moves below the title when it doesn't fit beside it. This covers Restore, Cancel on an update download, Clear on a chosen backup file, Connect in Device Sync, and Remove for event rules that aren't on this device.",
+      "On a small phone at normal text size, the Restore from backup dialog scrolls instead of running off the screen when you choose a file."
+    ]
+  }
+}

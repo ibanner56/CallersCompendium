@@ -7,6 +7,7 @@ import '../data/soft_delete_retention.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/load_error_view.dart';
 import '../widgets/setting_link_line.dart';
+import '../widgets/text_action_tile.dart';
 import '../diagnostics/error_log.dart';
 import '../sync/sync_scope.dart';
 import '../utils/confirm_delete.dart';
@@ -528,7 +529,7 @@ class _DeletedItemTile extends StatelessWidget {
       urgent = daysLeft <= 3;
     }
 
-    return ListTile(
+    return TextActionTile(
       title: Text(title),
       subtitle: Text(
         purgeLabel,
@@ -538,24 +539,17 @@ class _DeletedItemTile extends StatelessWidget {
               : theme.colorScheme.onSurfaceVariant,
         ),
       ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextButton(
-            key: ValueKey('restore-$id'),
-            onPressed: onRestore,
-            child: Text(l10n.recentlyDeletedRestore),
-          ),
-          IconButton(
-            key: ValueKey('permanent-delete-$id'),
-            tooltip: l10n.recentlyDeletedDeleteConfirm,
-            icon: Icon(
-              Icons.delete_forever_outlined,
-              color: theme.colorScheme.error,
-            ),
-            onPressed: onPermanentDelete,
-          ),
-        ],
+      buttonKey: ValueKey('restore-$id'),
+      label: l10n.recentlyDeletedRestore,
+      onPressed: onRestore,
+      iconAction: IconButton(
+        key: ValueKey('permanent-delete-$id'),
+        tooltip: l10n.recentlyDeletedDeleteConfirm,
+        icon: Icon(
+          Icons.delete_forever_outlined,
+          color: theme.colorScheme.error,
+        ),
+        onPressed: onPermanentDelete,
       ),
     );
   }

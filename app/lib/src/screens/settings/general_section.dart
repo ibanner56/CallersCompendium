@@ -47,6 +47,7 @@ import '../import_review_screen.dart';
 import '../published_collection_navigation.dart';
 import '../reparse_custom_figures_screen.dart';
 import '../../widgets/app_dropdown_field.dart';
+import '../../widgets/text_action_tile.dart';
 import 'regional_settings_tiles.dart';
 
 /// The General settings section: language and regional formats, app-wide
@@ -1162,16 +1163,14 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
     return Card(
       key: const ValueKey('restore-file-summary'),
       margin: EdgeInsets.zero,
-      child: ListTile(
+      child: TextActionTile(
         leading: const Icon(Icons.description_outlined),
         // Announced as it changes: reading, then the summary or the refusal
         // that explains why Replace is off.
         title: Semantics(liveRegion: true, child: Text(text)),
-        trailing: TextButton(
-          key: const ValueKey('restore-file-clear'),
-          onPressed: _clearFile,
-          child: Text(l10n.backupFileClearAction),
-        ),
+        buttonKey: const ValueKey('restore-file-clear'),
+        label: l10n.backupFileClearAction,
+        onPressed: _clearFile,
       ),
     );
   }
@@ -1193,47 +1192,52 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
         title: Text(l10n.backupRestoreTitle),
         content: SizedBox(
           width: 420,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.backupRestoreDialogBody),
-              // A restore is stamped at the backup's creation time, so on a
-              // paired device anything changed since on a synced device wins at
-              // the next sync and comes back (SYNC-1, sync-spec §6.11). Paired
-              // rather than enabled: turning sync back on later syncs the same.
-              if (SyncScope.maybeOf(context)?.paired ?? false) ...[
+          // A chosen file's row and large text can outgrow a small phone. Not
+          // `AlertDialog.scrollable`, which asks for the content's intrinsic
+          // height, and the file row's LayoutBuilder has none.
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.backupRestoreDialogBody),
+                // A restore is stamped at the backup's creation time, so on a
+                // paired device anything changed since on a synced device wins at
+                // the next sync and comes back (SYNC-1, sync-spec §6.11). Paired
+                // rather than enabled: turning sync back on later syncs the same.
+                if (SyncScope.maybeOf(context)?.paired ?? false) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    l10n.backupRestoreDialogSyncNote,
+                    key: const ValueKey('restore-sync-note'),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.md),
+                OutlinedButton.icon(
+                  key: const ValueKey('restore-choose-file'),
+                  onPressed: _picking ? null : _chooseFile,
+                  icon: const Icon(Icons.folder_open_outlined),
+                  label: Text(l10n.backupChooseFileAction),
+                ),
                 const SizedBox(height: AppSpacing.sm),
-                Text(
-                  l10n.backupRestoreDialogSyncNote,
-                  key: const ValueKey('restore-sync-note'),
+                if (holdsFile) ...[
+                  _fileSummary(l10n),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                TextField(
+                  key: const ValueKey('restore-paste-field'),
+                  controller: _controller,
+                  enabled: !holdsFile,
+                  minLines: 3,
+                  maxLines: 6,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    border: const OutlineInputBorder(),
+                    labelText: l10n.backupPasteJsonLabel,
+                  ),
                 ),
               ],
-              const SizedBox(height: AppSpacing.md),
-              OutlinedButton.icon(
-                key: const ValueKey('restore-choose-file'),
-                onPressed: _picking ? null : _chooseFile,
-                icon: const Icon(Icons.folder_open_outlined),
-                label: Text(l10n.backupChooseFileAction),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              if (holdsFile) ...[
-                _fileSummary(l10n),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-              TextField(
-                key: const ValueKey('restore-paste-field'),
-                controller: _controller,
-                enabled: !holdsFile,
-                minLines: 3,
-                maxLines: 6,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  border: const OutlineInputBorder(),
-                  labelText: l10n.backupPasteJsonLabel,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
         actions: [
