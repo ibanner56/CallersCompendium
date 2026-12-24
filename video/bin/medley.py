@@ -47,9 +47,15 @@ def main():
         raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'],
                              capture_output=True, check=True).stdout
         x = np.frombuffer(raw, np.float32).reshape(-1, 2)
-        if not (all(a + 0.05 < b <= len(x) / SR + 0.05 for a, b in spans) and at + dur <= length
-                and all(a >= HALF / SR for a, _ in spans[1:])):
-            sys.exit(f'{spec}: outside the recording ({len(x) / SR:.2f}s) or the track ({length}s)')
+        have, half = len(x) / SR, HALF / SR
+        if any(b - a < 0.05 for a, b in spans):
+            sys.exit(f'{spec}: every span must run forwards, for at least 0.05s')
+        if spans[-1][1] > have + 0.05 or any(b + half > have for _, b in spans[:-1]):
+            sys.exit(f'{spec}: runs past the end of the recording ({have:.2f}s)')
+        if any(a < half for a, _ in spans[1:]):
+            sys.exit(f'{spec}: a repeat must start at least {half}s into the recording')
+        if at + dur > length + 1e-6:
+            sys.exit(f'{spec}: runs past the end of the track ({length}s)')
         seg = splice(x, spans)
         gain = TARGET - lufs(seg)
         seg *= 10 ** (gain / 20)
