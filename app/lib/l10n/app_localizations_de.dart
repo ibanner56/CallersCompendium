@@ -1964,6 +1964,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle die Sprache der App-Oberfläche.';
 
   @override
+  String get settingsTranslationFeedbackTitle => 'Eine Übersetzung korrigieren';
+
+  @override
+  String get settingsTranslationFeedbackSubtitle =>
+      'Die Übersetzungen sind maschinell erstellt, daher können manche Formulierungen falsch sein. Öffnet ein Formular auf GitHub.';
+
+  @override
   String get settingsAboutHelpHeader => 'Hilfe';
 
   @override

@@ -1981,6 +1981,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez la langue de l’interface de l’application.';
 
   @override
+  String get settingsTranslationFeedbackTitle => 'Corriger une traduction';
+
+  @override
+  String get settingsTranslationFeedbackSubtitle =>
+      'Les traductions sont générées automatiquement ; certaines formulations peuvent donc être incorrectes. Ouvre un formulaire sur GitHub.';
+
+  @override
   String get settingsAboutHelpHeader => 'Aide';
 
   @override

@@ -91,6 +91,10 @@ deleted, Import, and Backup & restore.
   **System default**, the app uses your device's language if it is one of
   those, and English otherwise. It belongs to this device. Figure and call
   wording follow your [dialect](./dialects.md), not the app language.
+- **Correct a translation** — the German, French, Japanese, Danish and Dutch
+  translations are machine-generated, so some wording may be wrong. This opens
+  a feedback form on GitHub in your browser. If you'd rather not use GitHub,
+  choose **Email compendium@contra.dance** below it.
 
 ### Formats
 

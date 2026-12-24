@@ -800,7 +800,7 @@ class AthenaeumApp {
         throw const _RequestFailure(400, 'blob body hash does not match path');
       }
 
-      _validateBlobAllowList(body);
+      _validateRecordBlob(body);
 
       late final bool created;
       try {
@@ -961,7 +961,7 @@ class AthenaeumApp {
         continue;
       }
       try {
-        _validateBlobAllowList(blob);
+        _validateRecordBlob(blob);
       } on _RequestFailure catch (error) {
         statuses[index] = error.status;
         continue;
@@ -1453,68 +1453,81 @@ class AthenaeumApp {
     }
   }
 
-  static void _validateBlobAllowList(Uint8List body) {
+  /// Refuses a [body] that is not a whole Device Sync record (spec §7.2): a
+  /// JSON object with exactly the envelope keys, a kind this server knows, and
+  /// a body holding only that kind's `shareable` fields, each of the JSON type
+  /// the wire mapping declares.
+  ///
+  /// A key missing from that body is not refused, because older clients do not
+  /// write the newer ones. `v` is checked to be a version number but not which one: a server must
+  /// not refuse a blob only because its `v` is newer.
+  static void _validateRecordBlob(Uint8List body) {
     final envelope = _inspectBlobEnvelope(body);
-    if (!envelope.recognizable) return;
-    _validateJsonDepthBytes(body);
-    if (_hasDuplicateJsonKeys(body)) {
-      throw const _RequestFailure(
-        422,
-        'blob contains an invalid record envelope',
-      );
+    if (!envelope.recognizable) {
+      throw const _RequestFailure(422, 'blob is not a sync record');
     }
+    _validateJsonDepthBytes(body);
+    if (_hasDuplicateJsonKeys(body)) throw _invalidEnvelope;
 
     Object? decoded;
     try {
       decoded = jsonDecode(utf8.decode(body, allowMalformed: false));
     } on FormatException {
-      throw const _RequestFailure(
-        422,
-        'blob contains an invalid record envelope',
-      );
+      throw _invalidEnvelope;
     }
-    if (decoded is! Map ||
+    if (decoded is! Map<String, Object?> ||
         envelope.hasDuplicateKey ||
         envelope.hasUnknownKey ||
         envelope.keys.length != _blobEnvelopeKeys.length) {
-      throw const _RequestFailure(
-        422,
-        'blob contains an invalid record envelope',
-      );
+      throw _invalidEnvelope;
     }
 
-    final kindValue = decoded['kind'];
-    final idValue = decoded['id'];
-    final rawBody = decoded['body'];
-    if (kindValue is! String || rawBody is! Map) {
-      throw const _RequestFailure(
-        422,
-        'blob contains an invalid record envelope',
-      );
-    }
-    final recordBody = <String, Object?>{};
-    for (final entry in rawBody.entries) {
-      if (entry.key is! String) return;
-      recordBody[entry.key as String] = entry.value;
+    final {
+      'v': version,
+      'kind': kindValue,
+      'id': id,
+      'updatedAt': updatedAt,
+      'deletedAt': deletedAt,
+      'existenceAt': existenceAt,
+      'body': recordBody,
+    } = decoded;
+    if (version is! int ||
+        version < 1 ||
+        kindValue is! String ||
+        id is! String ||
+        id.isEmpty ||
+        !isSyncWireTimestamp(updatedAt) ||
+        !(deletedAt == null || isSyncWireTimestamp(deletedAt)) ||
+        !isSyncWireTimestamp(existenceAt) ||
+        recordBody is! Map<String, Object?>) {
+      throw _invalidEnvelope;
     }
 
     final kind = _recordKind(kindValue);
     if (kind == null) {
       throw const _RequestFailure(422, 'blob contains an unknown record kind');
     }
-    final String? settingsKey = idValue is String ? idValue : null;
-    if (kind == SyncRecordKind.setting && settingsKey == null) {
-      throw const _RequestFailure(422, 'blob contains an invalid settings key');
-    }
+    final isSetting = kind == SyncRecordKind.setting;
     final validation = validateShareableRecordBody(
       kind,
       recordBody,
-      settingsKey: kind == SyncRecordKind.setting ? settingsKey : null,
+      settingsKey: isSetting ? id : null,
     );
     if (!validation.isValid) {
       throw const _RequestFailure(422, 'blob contains a non-shareable field');
     }
+    if (isSetting ? !recordBody.containsKey('value') : recordBody['id'] != id) {
+      throw const _RequestFailure(422, 'blob body does not match its envelope');
+    }
+    if (firstMistypedWirePath(kind, recordBody) != null) {
+      throw const _RequestFailure(422, 'blob contains a mistyped field');
+    }
   }
+
+  static const _invalidEnvelope = _RequestFailure(
+    422,
+    'blob contains an invalid record envelope',
+  );
 
   static _BlobEnvelopeShape _inspectBlobEnvelope(Uint8List body) {
     String source;

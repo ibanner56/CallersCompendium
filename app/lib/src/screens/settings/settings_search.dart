@@ -152,12 +152,27 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
   // General
   // The Language and Formats groups (`RegionalSettingsTiles`), at the top of
   // the pane. They were the Language & region section, whose name searched for
-  // them, so "region" is a keyword of each.
+  // them, so "region" is a keyword of each setting.
   SettingsSearchEntry(
     'general.appLanguage',
     SettingsSection.general,
     (l) => l.settingsAppLanguageTitle,
     keywords: ['language', 'locale', 'translation', 'region', 'regional'],
+  ),
+  SettingsSearchEntry(
+    'general.translationFeedback',
+    SettingsSection.general,
+    (l) => l.settingsTranslationFeedbackTitle,
+    // 'email' finds the row under it, which is not indexed itself.
+    keywords: [
+      'language',
+      'translation',
+      'translate',
+      'feedback',
+      'wording',
+      'correction',
+      'email',
+    ],
   ),
   SettingsSearchEntry(
     'general.dateFormat',

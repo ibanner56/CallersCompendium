@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:callers_compendium_server/callers_compendium_server.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:shelf/shelf.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
+
+import 'support/test_record.dart';
 
 /// `PUT /v1/blobs/batch` (sync spec §5.2, §5.3, §5.4).
 void main() {
@@ -100,13 +101,13 @@ void main() {
 
   test('each blob gets the status a single PUT would give it, in request '
       'order', () async {
-    final fresh = utf8.encode('{"fresh":true}');
-    final held = utf8.encode('{"held":true}');
+    final fresh = testRecord('fresh');
+    final held = testRecord('held');
     app.store.putBlob(
       idKey: idKey,
       epoch: epoch,
       hash: sha256Hex(held),
-      body: Uint8List.fromList(held),
+      body: held,
     );
     // A recognisable record envelope with a key the allow-list refuses.
     final refused = utf8.encode(
@@ -121,21 +122,23 @@ void main() {
         'extra': true,
       }),
     );
-    final mislabelled = utf8.encode('{"mislabelled":true}');
+    final binary = [0xff, 0xd8, 0xff, 0xe0, 1, 2];
+    final mislabelled = testRecord('mislabelled');
     final body = [
-      ...frames([fresh, held, refused]),
+      ...frames([fresh, held, refused, binary]),
       ...frame(sha256Hex(utf8.encode('something else')), mislabelled),
     ];
 
     final response = await upload(body);
 
-    expect(await statuses(response), [201, 200, 422, 400]);
+    expect(await statuses(response), [201, 200, 422, 422, 400]);
     expect(app.store.blobRef(idKey, epoch, sha256Hex(fresh)), isNotNull);
     expect(
       app.store.blobFile(idKey, epoch, sha256Hex(fresh)).readAsBytesSync(),
       fresh,
     );
     expect(app.store.blobRef(idKey, epoch, sha256Hex(refused)), isNull);
+    expect(app.store.blobRef(idKey, epoch, sha256Hex(binary)), isNull);
   });
 
   test('past the quota every later new blob is 507, and the ones before it '
@@ -146,7 +149,7 @@ void main() {
       'athenaeum-blob-batch-upload-',
     );
     open(quota: const AthenaeumQuotaLimits(maxBlobs: 2));
-    final blobs = [for (var i = 0; i < 4; i++) utf8.encode('{"n":$i}')];
+    final blobs = [for (var i = 0; i < 4; i++) testRecord('$i')];
 
     final response = await upload(frames(blobs));
 
@@ -161,14 +164,9 @@ void main() {
 
   test('a held blob whose file was lost is written back, unless its size does '
       'not match the record', () async {
-    final lost = utf8.encode('{"lost":true}');
+    final lost = testRecord('lost');
     final hash = sha256Hex(lost);
-    app.store.putBlob(
-      idKey: idKey,
-      epoch: epoch,
-      hash: hash,
-      body: Uint8List.fromList(lost),
-    );
+    app.store.putBlob(idKey: idKey, epoch: epoch, hash: hash, body: lost);
     final file = app.store.blobFile(idKey, epoch, hash);
     file.deleteSync();
 
@@ -196,7 +194,7 @@ void main() {
     });
 
     test('when it is malformed', () async {
-      final blob = utf8.encode('{"a":1}');
+      final blob = testRecord('a');
       for (final body in [
         frames([blob, blob]),
         frame(sha256Hex(blob), blob).sublist(0, 40),
@@ -242,10 +240,7 @@ void main() {
   });
 
   test('accepts a gzip body compressed past 10×', () async {
-    final blobs = [
-      for (var i = 0; i < 20; i++)
-        utf8.encode(jsonEncode({'n': i, 'padding': 'a' * 2000})),
-    ];
+    final blobs = [for (var i = 0; i < 20; i++) testRecord('$i${'a' * 2000}')];
     final plain = frames(blobs);
     final compressed = gzip.encode(plain);
     expect(plain.length / compressed.length, greaterThan(10));
@@ -270,7 +265,7 @@ void main() {
       for (var i = 0; i < (1500 << 10) ~/ emptyMember.length; i++)
         ...emptyMember,
     ];
-    final blob = utf8.encode('{"n":1}');
+    final blob = testRecord('1');
 
     final afterMember = await upload(
       [
@@ -294,7 +289,7 @@ void main() {
   test(
     'refuses a gzip body cut short, and reads an empty one as empty',
     () async {
-      final whole = gzip.encode(frames([utf8.encode('{"n":1}')]));
+      final whole = gzip.encode(frames([testRecord('1')]));
       final cut = await upload(
         whole.sublist(0, whole.length - 4),
         headers: {'content-encoding': 'gzip'},
@@ -314,8 +309,7 @@ void main() {
     var now = DateTime.utc(2026, 10, 12);
     late AthenaeumApp limited;
     final full = [
-      for (var i = 0; i < syncBlobBatchMaxUploadBlobs; i++)
-        utf8.encode('{"n":$i}'),
+      for (var i = 0; i < syncBlobBatchMaxUploadBlobs; i++) testRecord('$i'),
     ];
 
     void limit(AthenaeumBudgetLimits limits) {
@@ -367,7 +361,7 @@ void main() {
       expect((await send(full)).statusCode, 200);
       final fresh = [
         for (var i = 0; i < syncBlobBatchMaxUploadBlobs; i++)
-          utf8.encode('{"fresh":$i}'),
+          testRecord('fresh $i'),
       ];
       // The request token leaves 2; the batch needs 5 more.
       final refused = await send(fresh);

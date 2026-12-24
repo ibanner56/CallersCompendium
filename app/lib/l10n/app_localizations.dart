@@ -307,7 +307,7 @@ abstract class AppLocalizations {
   /// **'Report a bug'**
   String get appBootstrapBugReportLink;
 
-  /// Button on every startup error screen, after Report a bug, that opens a new email to the project's address in the user's mail app, for someone who would rather not use GitHub. {address} is the email address itself and is never translated.
+  /// Button on every startup error screen, after Report a bug, and row in Settings under Correct a translation, that opens a new email to the project's address in the user's mail app, for someone who would rather not use GitHub. {address} is the email address itself and is never translated.
   ///
   /// In en, this message translates to:
   /// **'Email {address}'**
@@ -2764,6 +2764,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose the language of the app\'s interface.'**
   String get settingsAppLanguageSubtitle;
+
+  /// Title of the row under App language that opens a form for reporting wrong or awkward wording in the app's translations. An action: the user is telling the project about it, not editing the text in the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct a translation'**
+  String get settingsTranslationFeedbackTitle;
+
+  /// Subtitle of the Correct a translation row: why corrections are wanted, and that tapping opens a form on GitHub in the browser. A row to email the project follows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations are machine-generated, so some wording may be wrong. Opens a form on GitHub.'**
+  String get settingsTranslationFeedbackSubtitle;
 
   /// About section header for the help/user-guide group.
   ///
