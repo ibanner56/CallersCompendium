@@ -375,6 +375,20 @@ const String ecdMadRobinDoubleParam = 'double';
 /// would refuse.
 const String roryTwoPlacesParam = 'twoPlaces';
 
+/// The down/up the hall `ender` in which the **role1** in the middle of the
+/// line raises the right hand and lowers the left: the dancers either side of
+/// them trade places, and the line ends facing the other way.
+///
+/// It named no dancer before taxonomy v42 (#3191), which reads every stored
+/// one as the role1's, the maintainer's default. [hallEnderRightHandHighRole2]
+/// is the role2's.
+const String hallEnderRightHandHigh = 'rightHandHigh';
+
+/// [hallEnderRightHandHigh] with the **role2** in the middle of the line
+/// raising the hand (taxonomy v42, #3191). A peer on v41 does not know the
+/// value: its `validateFigure` reports `invalid_param_value`.
+const String hallEnderRightHandHighRole2 = 'rightHandHighRole2';
+
 /// The down/up the hall `ender` (taxonomy v41, #2911) for a line that turns
 /// at the end of its walk to face someone: The Caller's Box's counted
 /// `(2) Face neighbor` after `(6) In a line of four, go up the hall`. Whom it

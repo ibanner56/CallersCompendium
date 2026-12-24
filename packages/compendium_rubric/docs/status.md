@@ -951,6 +951,17 @@
 > alternate, six Dar Trek Voyager versions, Whitewater, Whitewater Roll,
 > Janet's Journey A), none lost, 2 in the core set.
 >
+> **Who raises the hand comes from the ender, not the note (2026-12-23)**:
+> `rightHandHigh` is the lark's and `rightHandHighRole2` (CallersCompendium
+> taxonomy v42, #3191) the robin's, on Hudson's rulings; the Caller's Box
+> bridge no longer reads the raiser from the figure's note (`fundamentals.md`
+> §10.17). The change is later than the measurement above, so the tables do
+> not count it. It was not run on the mirror. It was run on the 64 records The
+> Caller's Box's own figure search returned that day with a man's or woman's
+> "right hand high and left hand low || … turn alone" line, against `main` at
+> `fc815ce9d`: 39 compile before and after (29 of 48 naming a man, 10 of 16
+> naming a woman), and no record changes outcome.
+>
 > **A roll away where one dancer stays put is deferred when it comes
 > through the bridge (2026-12-23)**: the import reads "Partner roll away (M
 > roll R, W stay put)" as a `roll_away` whose `halfSashay` is false, and the
@@ -2090,10 +2101,10 @@ figures it holds and is not counted as a move. A refusal inside a
   they started, or in their partner's place after a `turnCouple`. Role-set
   leaders cannot trade, so their `turnCouple` stays deferred.
 - The `cozy`, `cloverleaf`, `threadNeedle` and `face`
-  (CallersCompendium v41, #2911) enders remain deferred. `rightHandHigh` is
-  built for the whole hands four (2026-12-22, fundamentals §10.17) when the
-  Rubric-only param `raisedBy` names the raiser's role, which the Caller's Box
-  bridge reads from the record's line; without it, it stays deferred.
+  (CallersCompendium v41, #2911) enders remain deferred. `rightHandHigh`
+  (the lark raises the hand) and `rightHandHighRole2` (the robin,
+  CallersCompendium v42, #3191) are built for the whole hands four
+  (2026-12-22, fundamentals §10.17).
 
 ### Other boundaries
 

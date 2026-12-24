@@ -1268,6 +1268,9 @@ final Map<String, _MoveMap> _moveMappings = {
   ]),
 };
 
+/// The hall enders read here: ContraDB's, and the taxonomy's
+/// `rightHandHighRole2` (v42, #3191). ContraDB's `right-high` names no dancer
+/// and is always the plain `rightHandHigh`.
 const Set<String> _downTheHallEnders = {
   'none',
   'turnCouple',
@@ -1276,6 +1279,7 @@ const Set<String> _downTheHallEnders = {
   'cozy',
   'cloverleaf',
   'threadNeedle',
-  'rightHandHigh',
+  hallEnderRightHandHigh,
+  hallEnderRightHandHighRole2,
   'slidingDoors',
 };
