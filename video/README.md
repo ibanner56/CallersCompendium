@@ -26,10 +26,15 @@ python3 bin/make_teleprompter.py          # -> teleprompter/teleprompter.html (t
 .venv/bin/python -I bin/room_stats.py REF.wav... -- OTHER.wav...   # compare two recording rooms
 .venv/bin/python -I bin/match_room.py --ref REF.wav... --fix NEW.wav...   # EQ + level-match NEW to REF
 
+.venv/bin/python -I script/word_times.py 0 1 > work/words.txt   # when each word is spoken, for timing on-screen beats
+
 # 3. Screen recordings (real app, virtual display, real pointer), paced by vo/pace.json
+bin/build_app.sh                # once, and after changing app/integration_test/
 bin/run_scene.sh repl base      # live session for building work/state/base or exploring (bin/repl.py)
 bin/record_pitch.sh             # every pitch scene, each from a fresh copy of work/state/base
+bin/record_tour.sh [SCENE...]   # tour scenes (steps in script/tour_scenes.py); JOBS=2 to rehearse two at a time
 bin/sheet.py p_collect          # contact sheet in work/chk/
+bin/linesheet.py l_tour         # the same through the cuts, each frame with the words spoken then (needs work/words.txt)
 
 # 4. Cut, then music and voice treatment
 node cards/render.js work/cards
@@ -50,6 +55,14 @@ dances), and the program "Saturday Contra Dance" on 9 January 2027 (13 dances,
 a break after slot 6, United We Dance as an alternate, matrix collisions after
 The Baby Rose and in the partner-swing run after the break). Fiddleheads,
 Petronella and Hull's Victory are held back for the on-camera title import.
+
+`work/state/tourbase` is `base` plus, built the same way: "December Contra
+Dance" (12 December 2026, Town Hall, performed) and "Sunday Contra Dance"
+(10 January 2027, Town Hall), the saved searches "Easy openers" and "Becket
+dances", the program template "Monthly contra dance" (its first slot filled
+from "Easy openers"), and the tags, ratings and planned minutes that
+`script/tag_base.py` writes. `assets/gigs.ics` is a made-up calendar for the
+"From calendar" import, which needs an https address.
 
 ## Decisions behind the settings
 

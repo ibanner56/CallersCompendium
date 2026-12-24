@@ -14,12 +14,16 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const String kVideoDir = String.fromEnvironment('VIDEO_DIR');
-const String kDisplay = String.fromEnvironment(
-  'VIDEO_DISPLAY',
-  defaultValue: ':99',
-);
-const int kScreenW = 2880, kScreenH = 1620;
+// Read when the app starts, so one build records every scene, on any display.
+final String kVideoDir = Platform.environment['VIDEO_DIR']!;
+final String kDisplay = Platform.environment['DISPLAY'] ?? ':99';
+// WIN_SIZE (such as 1360x1480) records a smaller window, for scenes that show
+// two devices side by side.
+final List<int> _size = (Platform.environment['WIN_SIZE'] ?? '2880x1620')
+    .split('x')
+    .map(int.parse)
+    .toList();
+final int kScreenW = _size[0], kScreenH = _size[1];
 
 double get _now => DateTime.now().microsecondsSinceEpoch / 1e6;
 
@@ -100,6 +104,7 @@ class Director {
     cue('line $id');
     final d = _pace[id] ?? 4.0; // as in assemble.py
     _gap = gap;
+    _lineStart = _now;
     _lineEnd = _now + d + gap;
     return d;
   }
@@ -112,6 +117,14 @@ class Director {
   }
 
   double _gap = 0.6;
+  double _lineStart = 0;
+
+  /// Waits until [secs] into the current line, so a beat lands on the word
+  /// that names it.
+  Future<void> untilInLine(double secs) async {
+    final left = _lineStart + secs - _now;
+    if (left > 0) await hold(left);
+  }
 
   // ---- recording ----------------------------------------------------------
 
@@ -136,7 +149,10 @@ class Director {
 
   void cutOut() {
     cue('cut_out');
-    if (_cutAt != null) _lineEnd += _now - _cutAt!;
+    if (_cutAt != null) {
+      _lineEnd += _now - _cutAt!;
+      _lineStart += _now - _cutAt!;
+    }
     _cutAt = null;
   }
 
@@ -303,6 +319,20 @@ class Director {
   Future<void> clickHere({double after = 0.8}) async {
     await _send('click');
     await hold(after);
+  }
+
+  /// Presses, drags by [by] over [secs] and lets go.
+  Future<void> drag(Offset by, {double secs = 1.0}) async {
+    final from = _pos, start = _now;
+    await _send('down');
+    await hold(0.35);
+    for (var k = 0.0; k < 1;) {
+      k = ((_now - start - 0.35) / secs).clamp(0.0, 1.0);
+      await _moveTo(from + by * dpr * k);
+      await t.pump();
+    }
+    await hold(0.3);
+    await _send('up');
   }
 
   /// Types like a person (about 14 characters a second).

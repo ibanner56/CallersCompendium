@@ -1,5 +1,5 @@
 // Intro-video scenes. Each scene is one testWidgets run, selected with
-// --dart-define=SCENE=<id>; the Director (director.dart) records it.
+// the SCENE environment variable; the Director (director.dart) records it.
 // Lives only on the intro-video branch; see video/README.md. Not for main.
 import 'dart:io';
 
@@ -11,7 +11,7 @@ import 'director.dart';
 import 'repl.dart';
 import 'pitch_scenes.dart';
 
-const String kScene = String.fromEnvironment('SCENE', defaultValue: 'probe');
+final String kScene = Platform.environment['SCENE'] ?? 'probe';
 
 typedef Scene = Future<void> Function(Director d);
 
@@ -33,14 +33,19 @@ void main() {
   binding.shouldPropagateDevicePointerEvents = true;
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   testWidgets(kScene, (t) async {
-    final scene = scenes[kScene];
+    // Scenes without Dart of their own are played from a step file.
+    final scene =
+        scenes[kScene] ??
+        (Platform.environment['SCENE_FILE'] == null ? null : play);
     if (scene == null) throw ArgumentError('unknown scene $kScene');
     final err = File('$kVideoDir/work/rec/$kScene.error');
     if (err.existsSync()) err.deleteSync();
     var code = 0;
     Director? d;
     try {
-      app.main(const []);
+      // OPEN_FILE starts the app as if that file had been opened with it.
+      final open = Platform.environment['OPEN_FILE'];
+      app.main([?open]);
       // The bootstrap (database open, seed, migrations) finishes on its own time.
       for (
         var i = 0;
