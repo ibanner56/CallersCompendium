@@ -295,10 +295,10 @@ class GalleryPalettes {
 
   /// Everforest Light — inspired, contrast-tuned (soft green).
   ///
-  /// onSurface is a little darker than Everforest's own fg (#5C6A72) so that
-  /// it still reads at 4.5:1 under the keyboard-focus overlay on every
-  /// surface tier the app draws on, a focused row in a modal sheet included
-  /// (`palette_contrast_test.dart`).
+  /// onSurface is a little darker than Everforest's own fg (#5C6A72). It was
+  /// darkened to read under the keyboard-focus fill of the time, a tint of
+  /// `primary`; `StateFills` now keeps text readable in every theme, and the
+  /// colour stays as shipped.
   static final ColorScheme everforestLight = _build(
     brightness: Brightness.light,
     surface: const Color(0xFFFDF6E3),

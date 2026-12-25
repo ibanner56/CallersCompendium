@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_shapes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/on_selection_fill.dart';
+import '../theme/state_fills.dart';
 
 /// How loudly a [NoticeCard] speaks.
 enum NoticeKind {
@@ -89,6 +90,11 @@ class NoticeCard extends StatelessWidget {
               color: foreground,
               child: _ButtonForeground(
                 color: foreground,
+                fills: StateFills.on(
+                  scheme,
+                  background: background,
+                  text: foreground,
+                ),
                 child: DefaultTextStyle.merge(
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: foreground,
@@ -122,12 +128,18 @@ class NoticeCard extends StatelessWidget {
 }
 
 /// Gives the [TextButton]s and [IconButton]s under [child] the foreground
-/// [color], keeping the rest of the theme's button styles (High contrast's
-/// focus outline, for one). A disabled button dims it, as Material's do.
+/// [color] and the hover, focus and pressed [fills], keeping the rest of the
+/// theme's button styles (High contrast's focus outline, for one). A disabled
+/// button dims it, as Material's do.
 class _ButtonForeground extends StatelessWidget {
-  const _ButtonForeground({required this.color, required this.child});
+  const _ButtonForeground({
+    required this.color,
+    required this.fills,
+    required this.child,
+  });
 
   final Color color;
+  final StateFills fills;
   final Widget child;
 
   @override
@@ -135,17 +147,23 @@ class _ButtonForeground extends StatelessWidget {
     final disabled = color.withValues(alpha: 0.38);
     return TextButtonTheme(
       data: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: color,
-          disabledForegroundColor: disabled,
-        ).merge(TextButtonTheme.of(context).style),
+        style:
+            TextButton.styleFrom(
+                  foregroundColor: color,
+                  disabledForegroundColor: disabled,
+                )
+                .copyWith(overlayColor: fills.overlay)
+                .merge(TextButtonTheme.of(context).style),
       ),
       child: IconButtonTheme(
         data: IconButtonThemeData(
-          style: IconButton.styleFrom(
-            foregroundColor: color,
-            disabledForegroundColor: disabled,
-          ).merge(IconButtonTheme.of(context).style),
+          style:
+              IconButton.styleFrom(
+                    foregroundColor: color,
+                    disabledForegroundColor: disabled,
+                  )
+                  .copyWith(overlayColor: fills.overlay)
+                  .merge(IconButtonTheme.of(context).style),
         ),
         child: child,
       ),

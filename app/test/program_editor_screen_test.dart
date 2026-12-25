@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:compendium_app/src/widgets/app_snack_bar_action.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:compendium_core/testing.dart' show testFigure;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -1195,7 +1196,7 @@ void main() {
       await _expandMoreDetails(tester);
       await tester.enterText(find.byKey(const ValueKey('program-pay')), 'lots');
       await tester.pump();
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
 
@@ -1237,7 +1238,7 @@ void main() {
       await tester.pumpAndSettle();
       await _expandMoreDetails(tester);
       delayed.programs.holdNextConditionalRollback();
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await delayed.programs.conditionalRollbackStarted;
       delayed.programs.holdNextRead();
       delayed.programs.releaseConditionalRollback();
@@ -3342,7 +3343,7 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await tester.pumpAndSettle();
 
       expect(shownStatus(tester), ProgramStatus.finalized);
@@ -3383,7 +3384,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(shownStatus(tester), ProgramStatus.performed);
 
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await tester.pumpAndSettle();
       expect(shownStatus(tester), ProgramStatus.draft);
     });
@@ -3399,7 +3400,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Finalized').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await tester.pumpAndSettle();
 
       expect(shownStatus(tester), ProgramStatus.finalized);
@@ -3418,7 +3419,7 @@ void main() {
         ProgramStatus.performed,
       );
 
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
 
@@ -3441,7 +3442,7 @@ void main() {
         ProgramStatus.performed,
       );
 
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
 
@@ -3469,7 +3470,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
 
@@ -3722,7 +3723,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await delayed.programs.writeStarted;
 
-    tester.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed.call();
+    tester
+        .widget<AppSnackBarAction>(find.byType(AppSnackBarAction))
+        .onPressed
+        .call();
     await tester.pump();
     delayed.programs.releaseWrite();
     await tester.pumpAndSettle();
@@ -3762,7 +3766,7 @@ void main() {
       await delayed.programs.writeStarted;
       delayed.programs.holdNextConditionalRollback();
       tester
-          .widget<SnackBarAction>(find.byType(SnackBarAction))
+          .widget<AppSnackBarAction>(find.byType(AppSnackBarAction))
           .onPressed
           .call();
       await tester.pump();
@@ -3814,7 +3818,10 @@ void main() {
     titleField.onChanged!('Later edit');
     await tester.pump(const Duration(milliseconds: 600));
     await delayed.programs.writeStarted;
-    tester.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed.call();
+    tester
+        .widget<AppSnackBarAction>(find.byType(AppSnackBarAction))
+        .onPressed
+        .call();
     delayed.programs.releaseWrite();
     await tester.pumpAndSettle();
 
@@ -3849,7 +3856,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await delayed.programs.writeStarted;
 
-    tester.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed.call();
+    tester
+        .widget<AppSnackBarAction>(find.byType(AppSnackBarAction))
+        .onPressed
+        .call();
     await tester.pump();
     delayed.programs.releaseWrite();
     await tester.pumpAndSettle();
@@ -3891,7 +3901,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byType(SnackBarAction), findsOneWidget);
+    expect(find.byType(AppSnackBarAction), findsOneWidget);
     tester
         .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
         .clearSnackBars();
@@ -3917,7 +3927,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(seconds: kUndoPromptDefaultSeconds + 1));
     await tester.pumpAndSettle();
-    expect(find.byType(SnackBarAction), findsNothing);
+    expect(find.byType(AppSnackBarAction), findsNothing);
 
     failing.programs.failWrites = true;
     await tester.tap(find.byKey(const ValueKey('save-program')));
@@ -3928,7 +3938,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byType(SnackBarAction), findsNothing);
+    expect(find.byType(AppSnackBarAction), findsNothing);
   });
 
   testWidgets('explicit Save invalidates bulk performed Undo', (tester) async {
@@ -3950,11 +3960,11 @@ void main() {
     await delayed.programs.writeStarted;
     await tester.pumpAndSettle();
 
-    expect(find.byType(SnackBarAction), findsNothing);
+    expect(find.byType(AppSnackBarAction), findsNothing);
     delayed.programs.releaseWrite();
     await tester.pumpAndSettle();
 
-    expect(find.byType(SnackBarAction), findsNothing);
+    expect(find.byType(AppSnackBarAction), findsNothing);
     final saved = await delayed.repos.programs.getById('p1');
     expect(saved!.slots.single.performedAt, isNotNull);
   });
@@ -4011,7 +4021,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('save-program')));
     await tester.pumpAndSettle();
 
-    expect(find.byType(SnackBarAction), findsOneWidget);
+    expect(find.byType(AppSnackBarAction), findsOneWidget);
     expect(
       find.text(
         'Couldn\'t save the program. Your changes are still here. Try again.',
@@ -4019,7 +4029,7 @@ void main() {
       findsOneWidget,
     );
     failing.programs.failWrites = false;
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await tester.pumpAndSettle();
 
     final saved = await failing.repos.programs.getById('p1');
@@ -4062,8 +4072,8 @@ void main() {
       delayed.programs.releaseWrite();
       await tester.pumpAndSettle();
 
-      expect(find.byType(SnackBarAction), findsOneWidget);
-      await tester.tap(find.byType(SnackBarAction));
+      expect(find.byType(AppSnackBarAction), findsOneWidget);
+      await tester.tap(find.byType(AppSnackBarAction));
       await tester.pumpAndSettle();
 
       final saved = await delayed.repos.programs.getById('p1');
@@ -4108,7 +4118,7 @@ void main() {
       await delayed.programs.writeStarted;
       await tester.pump();
 
-      expect(find.byType(SnackBarAction), findsNothing);
+      expect(find.byType(AppSnackBarAction), findsNothing);
       delayed.programs.releaseWrite();
       await tester.pumpAndSettle();
       expect(
@@ -4143,7 +4153,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('program-title')),
@@ -4180,7 +4190,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     delayed.programs.failNextRead = true;
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await tester.pumpAndSettle();
 
     expect(
@@ -4194,7 +4204,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byType(SnackBarAction), findsNothing);
+    expect(find.byType(AppSnackBarAction), findsNothing);
     expect(find.byKey(const ValueKey('save-program')), findsNothing);
     expect(find.byKey(const ValueKey('mark-all-performed')), findsNothing);
     expect(find.byKey(const ValueKey('duplicate-program')), findsNothing);
@@ -4225,7 +4235,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await tester.pump(const Duration(milliseconds: 600));
 
     final saved = await repos.programs.getById('p1');
@@ -4272,7 +4282,7 @@ void main() {
       );
       await tester.pump();
       tester
-          .widget<SnackBarAction>(find.byType(SnackBarAction))
+          .widget<AppSnackBarAction>(find.byType(AppSnackBarAction))
           .onPressed
           .call();
       delayed.programs.releaseWrite();
@@ -4312,7 +4322,7 @@ void main() {
       expect((await repos.programs.getById('p1'))!.venueId, 'v2');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await tester.pumpAndSettle();
       await _expandMoreDetails(tester);
 
@@ -4400,7 +4410,7 @@ void main() {
       await tester.pumpAndSettle();
       delayed.programs.failConditionalRollback = true;
       delayed.programs.failNextRead = true;
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await tester.pumpAndSettle();
 
       expect(
@@ -4445,13 +4455,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
       delayed.programs.failConditionalRollback = true;
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await tester.pumpAndSettle();
       expect(
         find.text('Couldn\'t undo that. The performed marks are still saved.'),
         findsOneWidget,
       );
-      expect(find.byType(SnackBarAction), findsNothing);
+      expect(find.byType(AppSnackBarAction), findsNothing);
 
       await tester.enterText(
         find.byKey(const ValueKey('program-title')),
@@ -4488,7 +4498,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     delayed.programs.holdNextConditionalRollback();
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await delayed.programs.conditionalRollbackStarted;
     final titleField = tester.widget<TextFormField>(
       find.byKey(const ValueKey('program-title')),
@@ -4528,7 +4538,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
     await tester.pump();
     delayed.programs.holdNextConditionalRollback();
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await delayed.programs.conditionalRollbackStarted;
     final titleField = tester.widget<TextFormField>(
       find.byKey(const ValueKey('program-title')),
@@ -4579,7 +4589,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('mark-all-performed')));
     await tester.pump();
     delayed.programs.holdNextConditionalRollback();
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await delayed.programs.conditionalRollbackStarted;
     final live = await delayed.repos.programs.getById('p1');
     final archivedAt = DateTime.utc(2030, 1, 1, 0, 0, 1);
@@ -4627,7 +4637,7 @@ void main() {
       'Before Undo',
     );
     delayed.programs.holdNextConditionalRollback();
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await delayed.programs.conditionalRollbackStarted;
     delayed.programs.holdNextRead();
     delayed.programs.releaseConditionalRollback();
@@ -4679,7 +4689,7 @@ void main() {
         'Before Undo',
       );
       delayed.programs.holdNextConditionalRollback();
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await delayed.programs.conditionalRollbackStarted;
       final laterPerformedAt = DateTime.utc(2030, 1, 1, 0, 0, 3);
       delayed.programs.holdNextRead();
@@ -4750,7 +4760,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
       delayed.programs.holdNextRead();
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await delayed.programs.readStarted;
       await tester.pump();
 
@@ -4805,7 +4815,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     delayed.programs.holdNextRead();
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await delayed.programs.readStarted;
     await tester.pump();
 
@@ -4863,7 +4873,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     delayed.programs.holdNextRead();
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await delayed.programs.readStarted;
     await tester.pump();
 
@@ -4911,7 +4921,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     delayed.programs.holdNextRead();
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await delayed.programs.readStarted;
     await tester.pump();
 
@@ -4961,7 +4971,7 @@ void main() {
     await tester.pumpAndSettle();
     delayed.programs.failConditionalRollback = true;
     delayed.programs.holdNextRead();
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await delayed.programs.readStarted;
     final titleField = tester.widget<TextFormField>(
       find.byKey(const ValueKey('program-title')),
@@ -5006,7 +5016,7 @@ void main() {
       remote!.copyWith(notes: 'Remote note', updatedAt: DateTime.now().toUtc()),
     );
     delayed.programs.failConditionalRollback = true;
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
 
@@ -5040,7 +5050,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
       delayed.programs.holdNextRead();
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await delayed.programs.readStarted;
       await delayed.repos.programs.softDelete(
         'p1',
@@ -5082,7 +5092,7 @@ void main() {
         'Local edit',
       );
       delayed.programs.holdNextRead();
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await delayed.programs.readStarted;
       await delayed.repos.programs.softDelete(
         'p1',
@@ -5131,7 +5141,7 @@ void main() {
       await tester.pumpAndSettle();
       delayed.programs.failConditionalRollback = true;
       delayed.venues.holdNextRead();
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await delayed.venues.readStarted;
 
       final slotEditor = tester.widget<ProgramSlotListEditor>(
@@ -5187,7 +5197,7 @@ void main() {
         'Local edit',
       );
       delayed.programs.holdNextRead();
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await delayed.programs.readStarted;
       await delayed.repos.programs.update(
         _program(
@@ -5243,7 +5253,7 @@ void main() {
       );
       delayed.programs.holdNextRead();
       delayed.venues.holdNextRead();
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await delayed.programs.readStarted;
       final remote = await delayed.repos.programs.getById('p1');
       await delayed.repos.programs.update(
@@ -5300,7 +5310,7 @@ void main() {
         'Local edit',
       );
       delayed.programs.holdNextRead();
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await delayed.programs.readStarted;
       await delayed.repos.programs.update(
         _program(

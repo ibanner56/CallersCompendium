@@ -2,6 +2,7 @@
 // changes and clears them; the summary shows them in the active locale's
 // clock; the linked venue's free-text time is only a hint; and a time synced
 // while the editor is open survives the editor's next save.
+import 'package:compendium_app/src/widgets/app_snack_bar_action.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -309,7 +310,7 @@ void main() {
 
     // Pick another start, then Undo before auto-commit stores the pick.
     await _typeTime(tester, 'start', 20, 0);
-    await tester.tap(find.byType(SnackBarAction));
+    await tester.tap(find.byType(AppSnackBarAction));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();
     expect(_fieldValue(tester, 'start'), '20:00');

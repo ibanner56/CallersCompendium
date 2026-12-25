@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_shapes.dart';
 import 'app_theme_extension.dart';
 import 'app_typography.dart';
+import 'state_fills.dart';
 
 /// App-level component sub-themes (UX-2, `ux-modernization.md` §5).
 ///
@@ -37,6 +38,7 @@ class ComponentThemes {
     this.bottomSheet = const BottomSheetThemeData(),
     this.popupMenu = const PopupMenuThemeData(),
     this.menu = const MenuThemeData(),
+    this.menuButton = const MenuButtonThemeData(),
     this.appBar = const AppBarTheme(),
     this.floatingActionButton = const FloatingActionButtonThemeData(),
     this.iconButton = const IconButtonThemeData(),
@@ -74,6 +76,7 @@ class ComponentThemes {
   final BottomSheetThemeData bottomSheet;
   final PopupMenuThemeData popupMenu;
   final MenuThemeData menu;
+  final MenuButtonThemeData menuButton;
   final AppBarTheme appBar;
   final FloatingActionButtonThemeData floatingActionButton;
   final IconButtonThemeData iconButton;
@@ -102,18 +105,24 @@ class ComponentThemes {
   factory ComponentThemes.forScheme(
     ColorScheme scheme,
     AppThemeExtension ext, {
+    required StateFills fills,
     bool highContrast = false,
   }) {
     final base = highContrast
         ? ComponentThemes._highContrast(scheme, ext)
         : ComponentThemes._standard(scheme, ext);
-    return base._withSharedComponents(scheme, highContrast: highContrast);
+    return base._withSharedComponents(
+      scheme,
+      fills: fills,
+      highContrast: highContrast,
+    );
   }
 
   // --- Both treatments: components Material otherwise leaves unthemed ----
 
   ComponentThemes _withSharedComponents(
     ColorScheme scheme, {
+    required StateFills fills,
     required bool highContrast,
   }) {
     // The one outline High contrast adds; none elsewhere.
@@ -166,8 +175,14 @@ class ComponentThemes {
       input: input,
       divider: divider,
       filledButton: filledButton,
-      outlinedButton: outlinedButton,
-      textButton: textButton,
+      // Labels on the row's own backgrounds, so they take the rows' fills:
+      // Material's are a tint of the label.
+      outlinedButton: OutlinedButtonThemeData(
+        style: outlinedButton.style?.copyWith(overlayColor: fills.overlay),
+      ),
+      textButton: TextButtonThemeData(
+        style: textButton.style?.copyWith(overlayColor: fills.overlay),
+      ),
       chip: chip,
       listTile: listTile,
       navigationRail: navigationRail,
@@ -189,6 +204,10 @@ class ComponentThemes {
         ),
       ),
       menu: MenuThemeData(style: menuStyle),
+      // Also a DropdownMenu's entries.
+      menuButton: MenuButtonThemeData(
+        style: ButtonStyle(overlayColor: fills.overlay),
+      ),
       // The closed field reads as the app's filled text field, and its value at
       // the weight typed text uses; Material's own default is an outlined
       // field.

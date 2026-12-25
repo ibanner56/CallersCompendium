@@ -5,6 +5,7 @@ import 'support/announcements.dart';
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:compendium_app/src/widgets/app_snack_bar_action.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
@@ -940,7 +941,7 @@ void main() {
         isNot(contains(DifficultyLevel.beginnerId)),
       );
 
-      await tester.tap(find.widgetWithText(SnackBarAction, l10n.commonUndo));
+      await tester.tap(find.widgetWithText(AppSnackBarAction, l10n.commonUndo));
       await tester.pumpAndSettle();
 
       expect(await repos.difficultyLevels.listAll(), before);
@@ -1003,7 +1004,7 @@ void main() {
             DifficultyLevel.beginnerId,
           );
           await tester.tap(
-            find.widgetWithText(SnackBarAction, l10n.commonUndo),
+            find.widgetWithText(AppSnackBarAction, l10n.commonUndo),
           );
           await tester.pumpAndSettle();
         } else {
@@ -1012,7 +1013,7 @@ void main() {
             findsOneWidget,
           );
           expect(
-            find.widgetWithText(SnackBarAction, l10n.commonUndo),
+            find.widgetWithText(AppSnackBarAction, l10n.commonUndo),
             findsNothing,
           );
         }
@@ -1048,7 +1049,10 @@ void main() {
       find.text(l10n.settingsDefaultsDifficultyLevelActionFailed),
       findsOneWidget,
     );
-    expect(find.widgetWithText(SnackBarAction, l10n.commonUndo), findsNothing);
+    expect(
+      find.widgetWithText(AppSnackBarAction, l10n.commonUndo),
+      findsNothing,
+    );
     expect(find.byType(AlertDialog), findsNothing);
   });
 

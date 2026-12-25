@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_spacing.dart';
+import '../theme/state_fills.dart';
 
 /// A snackbar's content: a message, then a button that goes to the page it is
 /// about (#3128).
 ///
-/// Used in place of [SnackBarAction], whose label never wraps and so runs off
+/// Used in place of a [SnackBarAction], whose label never wraps and so runs off
 /// a phone at large text. The button drops under the message here and wraps.
 /// Without an action the snackbar also closes by itself, and `AppScaffoldMessenger`
 /// folds a repeat of it: unlike an Undo, the link does the same thing each time.
@@ -44,9 +45,7 @@ class _NoticeWithLinkState extends State<NoticeWithLink> {
     children: [
       Text(widget.message),
       TextButton(
-        style: TextButton.styleFrom(
-          foregroundColor: Theme.of(context).colorScheme.inversePrimary,
-        ),
+        style: snackBarButtonStyle(Theme.of(context).colorScheme),
         onPressed: _press,
         child: Text(widget.linkLabel),
       ),

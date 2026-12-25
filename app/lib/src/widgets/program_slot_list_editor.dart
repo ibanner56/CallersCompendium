@@ -12,6 +12,7 @@ import '../theme/app_motion.dart';
 import '../theme/app_shapes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/set_list_accents.dart';
+import '../theme/state_fills.dart';
 import '../utils/slot_display_text.dart';
 import 'dirty_dialog_guard.dart';
 import 'empty_state.dart';
@@ -1238,9 +1239,7 @@ class _SlotTile extends StatelessWidget {
                         key: ValueKey('slot-$index-fill'),
                         style: targetForeground == null
                             ? null
-                            : TextButton.styleFrom(
-                                foregroundColor: targetForeground,
-                              ),
+                            : textButtonStyleIn(targetForeground),
                         onPressed: fill,
                         child: Text(
                           l10n.programsFillPlaceholderButton,

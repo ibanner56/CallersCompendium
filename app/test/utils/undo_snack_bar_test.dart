@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:compendium_app/src/data/undo_prompt_duration_scope.dart';
 import 'package:compendium_app/src/utils/app_scaffold_messenger.dart';
 import 'package:compendium_app/src/utils/undo_snack_bar.dart';
+import 'package:compendium_app/src/widgets/app_snack_bar_action.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -1073,7 +1074,7 @@ void main() {
 
       // Shown again without the original's keys.
       expect(find.byType(SnackBar), findsOneWidget);
-      await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+      await tester.tap(find.widgetWithText(AppSnackBarAction, 'Undo'));
       await tester.pumpAndSettle();
       expect(ran, ['A']);
       expect(gone, 0);
@@ -1114,7 +1115,7 @@ void main() {
       expect(find.text('B deleted.'), findsOneWidget);
       expect(find.text('Undo also reverses 1 earlier change.'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+      await tester.tap(find.widgetWithText(AppSnackBarAction, 'Undo'));
       await tester.pumpAndSettle();
       expect(ran, ['B', 'A']);
       expect(gone, 0);
@@ -1250,7 +1251,7 @@ void main() {
 
         expect(find.text('A deleted.'), findsOneWidget);
         expect(gone, 0);
-        await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+        await tester.tap(find.widgetWithText(AppSnackBarAction, 'Undo'));
         await tester.pumpAndSettle();
         expect(ran, ['A']);
         expect(gone, 0, reason: 'it ran');
@@ -1359,7 +1360,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Failed.'), findsNothing);
       expect(find.text('A deleted.'), findsOneWidget);
-      await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+      await tester.tap(find.widgetWithText(AppSnackBarAction, 'Undo'));
       await tester.pumpAndSettle();
       expect(ran, ['A']);
     });
@@ -1470,7 +1471,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.text('Failed.'), findsNothing);
           expect(find.text('A deleted.'), findsOneWidget);
-          await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+          await tester.tap(find.widgetWithText(AppSnackBarAction, 'Undo'));
           await tester.pumpAndSettle();
           expect(ran, ['A']);
         },
@@ -1520,7 +1521,7 @@ void main() {
         expect(find.text('B deleted.'), findsOneWidget);
         expect(find.textContaining('earlier change'), findsNothing);
         expect(gone, 1);
-        await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+        await tester.tap(find.widgetWithText(AppSnackBarAction, 'Undo'));
         await tester.pumpAndSettle();
         expect(ran, ['B']);
       });

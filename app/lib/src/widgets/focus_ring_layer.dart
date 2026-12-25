@@ -10,8 +10,9 @@ import '../theme/on_selection_fill.dart';
 /// the focused widget's own theme.
 ///
 /// Material's own focus cue is the theme's `focusColor`, a translucent fill
-/// that changes the focused pixels by roughly 1.2:1 — too faint to see across
-/// a room or to meet WCAG 2.4.13 (Focus Appearance). Buttons, chips and inputs
+/// (`StateFills.focus`) that changes the focused pixels' colour but hardly
+/// their brightness, since the text on it must stay readable — too faint to
+/// see across a room or to meet WCAG 2.4.13 (Focus Appearance). Buttons, chips and inputs
 /// can take a state-aware border from their themes, but [ListTile],
 /// [NavigationRail], [NavigationBar], [Checkbox], [Switch] and radio buttons
 /// cannot.

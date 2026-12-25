@@ -1,3 +1,4 @@
+import 'package:compendium_app/src/widgets/app_snack_bar_action.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -469,7 +470,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('venue-option-v2')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(SnackBarAction));
+      await tester.tap(find.byType(AppSnackBarAction));
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
 

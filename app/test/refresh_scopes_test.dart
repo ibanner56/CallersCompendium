@@ -1,3 +1,4 @@
+import 'package:compendium_app/src/widgets/app_snack_bar_action.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' as drift;
 import 'package:drift/native.dart';
@@ -562,7 +563,7 @@ void main() {
       find.text('Couldn\'t undo that. The performed marks are still saved.'),
       findsOneWidget,
     );
-    expect(find.byType(SnackBarAction), findsNothing);
+    expect(find.byType(AppSnackBarAction), findsNothing);
   });
 
   testWidgets(

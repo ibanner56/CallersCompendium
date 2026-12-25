@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../app_metadata.dart';
 import '../data/date_format_scope.dart';
 import '../data/regional_formats.dart';
+import '../theme/state_fills.dart';
 import '../utils/launch_external_url.dart';
 import 'update_controller.dart';
 import 'update_scope.dart';
@@ -76,7 +77,14 @@ class RetirementBanner extends StatelessWidget {
     // take that fill's own foreground (#3118): the theme's primary reads at
     // 1.30:1 on it in High contrast.
     final actionStyle = notice.isPast
-        ? TextButton.styleFrom(foregroundColor: scheme.onErrorContainer)
+        ? textButtonStyleIn(
+            scheme.onErrorContainer,
+            fills: StateFills.on(
+              scheme,
+              background: scheme.errorContainer,
+              text: scheme.onErrorContainer,
+            ),
+          )
         : null;
     return MaterialBanner(
       key: const ValueKey('retirement-banner'),

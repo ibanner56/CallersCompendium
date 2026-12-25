@@ -10,6 +10,7 @@ import '../search/facet_labels.dart' show danceFormLabel;
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import '../theme/destructive_button_style.dart';
+import '../theme/state_fills.dart';
 import '../widgets/collapsible_section.dart';
 import '../widgets/confirm_discard_changes.dart';
 import '../widgets/gerund_wording_field.dart';
@@ -1532,9 +1533,7 @@ class _MoveWordingsEditor extends StatelessWidget {
           for (final id in configured) _wordingRow(context, id, l10n),
           TextButton(
             key: const ValueKey('dialect-wordings-restore'),
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
+            style: textButtonStyleIn(Theme.of(context).colorScheme.error),
             onPressed: onRestoreDefaults,
             child: Text(l10n.dialectEditorMoveWordingsReset),
           ),
@@ -2210,9 +2209,7 @@ class _DiscouragedTermsEditor extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: TextButton(
               key: const ValueKey('dialect-discouraged-restore'),
-              style: TextButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.error,
-              ),
+              style: textButtonStyleIn(Theme.of(context).colorScheme.error),
               onPressed: onRestoreDefaults,
               child: Text(l10n.dialectEditorRestoreDefaults),
             ),

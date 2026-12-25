@@ -10,6 +10,8 @@ import '../../l10n/app_localizations.dart';
 import '../data/undo_prompt_duration_scope.dart';
 import '../diagnostics/error_log.dart';
 import '../theme/app_spacing.dart';
+import '../theme/state_fills.dart';
+import '../widgets/app_snack_bar_action.dart';
 
 /// Shows the app-wide "Undo" prompt as a **transient** SnackBar.
 ///
@@ -122,7 +124,7 @@ import '../theme/app_spacing.dart';
 /// still run.
 ///
 /// [key] is forwarded to the [SnackBar] and [actionKey] to its
-/// [SnackBarAction], so existing widget-test keys are kept. [onVisible] is
+/// [AppSnackBarAction], so existing widget-test keys are kept. [onVisible] is
 /// forwarded to the [SnackBar]: it runs once the prompt has come in, and
 /// again for each copy the messenger builds (see [_UndoPromptHold]).
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showUndoSnackBar(
@@ -331,7 +333,7 @@ class _UndoPrompt {
           onVisible?.call();
         },
         showCloseIcon: timeout == null,
-        action: SnackBarAction(
+        action: AppSnackBarAction(
           key: actionKey,
           label: newest.undoLabel,
           onPressed: undo,
@@ -1082,9 +1084,7 @@ class _UndoPromptContentState extends State<_UndoPromptContent> {
     // color its own action uses there, or they would barely read.
     return TextButtonTheme(
       data: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: Theme.of(context).colorScheme.inversePrimary,
-        ),
+        style: snackBarButtonStyle(Theme.of(context).colorScheme),
       ),
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,

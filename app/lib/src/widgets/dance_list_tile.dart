@@ -457,10 +457,10 @@ class DanceListTile extends StatelessWidget {
 
   /// The detail line's colour: the theme's secondary text colour where it
   /// reads at 4.5:1 on every background a row sits on (a screen, a surface,
-  /// a modal sheet), plain or under the keyboard-focus overlay; otherwise
-  /// the primary text colour. Several gallery palettes tune
-  /// `onSurfaceVariant` to only just clear 4.5:1 on `surface`, and the focus
-  /// tint takes it below (see `selected_row.dart`).
+  /// a modal sheet), plain or under the keyboard-focus fill; otherwise
+  /// the primary text colour. Every bundled theme reads there
+  /// (`state_fills_contrast_test.dart`); a custom theme's secondary text may
+  /// not, even at rest.
   static Color _detailColor(ThemeData theme) {
     final scheme = theme.colorScheme;
     final secondary = scheme.onSurfaceVariant;

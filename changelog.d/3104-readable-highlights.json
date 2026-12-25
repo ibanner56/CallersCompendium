@@ -1,0 +1,12 @@
+{
+  "id": "3104-readable-highlights",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Rows, menu entries, text buttons, outlined buttons and message buttons such as Undo now light up in one color per theme when you point at them, move to them with the keyboard, or press them, in place of a gray flash. In most themes it is a deeper shade of the theme's own background."
+    ],
+    "fixed": [
+      "Text stays readable on a row, a menu entry, a text or outlined button, or a message button while you point at it, focus it or hold it down, in every built-in theme. Before, it could fade almost into the highlight, most of all in dark themes. Themes you made yourself gain from this too, though one that mixes dark and pale text can still lose some contrast."
+    ]
+  }
+}

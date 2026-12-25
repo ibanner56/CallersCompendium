@@ -10,6 +10,7 @@ import '../data/calendar_import.dart' show undoCalendarImportDrafts;
 import '../data/calendar_startup.dart';
 import '../utils/l10n_joins.dart';
 import '../utils/undo_snack_bar.dart';
+import '../widgets/app_snack_bar_action.dart';
 
 /// Runs the startup calendar import at most once per launch (#2353), however
 /// many times the bootstrap tail is reached (a failed reset re-runs it).
@@ -149,7 +150,7 @@ void showCalendarStartupMessage({
         duration: const Duration(seconds: 10),
         showCloseIcon: true,
         behavior: SnackBarBehavior.floating,
-        action: SnackBarAction(
+        action: AppSnackBarAction(
           key: const ValueKey('calendar-startup-review-action'),
           label: l10n.calendarStartupReview,
           onPressed: openReview,
