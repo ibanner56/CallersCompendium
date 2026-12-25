@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../theme/on_selection_fill.dart';
+import '../theme/state_fills.dart';
 
 /// The Online search icon, on the toggle beside the search tools and on the
 /// search box while online, so the two read as one control. Shared by the
@@ -56,11 +57,18 @@ class OnlineSearchToggle extends StatelessWidget {
             // Compact, so it adds 40dp rather than 48 to a row that must still
             // hold Filters, By phrase and Advanced on a phone.
             visualDensity: VisualDensity.compact,
-            style: IconButton.styleFrom(
-              // Filled like an open tool's chip while online mode is on.
-              backgroundColor: enabled ? scheme.secondaryContainer : null,
-              foregroundColor: enabled ? scheme.onSecondaryContainer : null,
-            ),
+            style:
+                IconButton.styleFrom(
+                  // Filled like an open tool's chip while online mode is on.
+                  backgroundColor: enabled ? scheme.secondaryContainer : null,
+                  foregroundColor: enabled ? scheme.onSecondaryContainer : null,
+                ).copyWith(
+                  // Filled, it takes its fill's own: the rows' tint would make it
+                  // look switched off.
+                  overlayColor: enabled
+                      ? StateFills.onSelection(scheme).overlay
+                      : IconButtonTheme.of(context).style?.overlayColor,
+                ),
             onPressed: callback == null ? null : () => callback(!enabled),
           ),
         ),

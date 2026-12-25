@@ -19,6 +19,7 @@ import '../../search/collection_data.dart';
 import '../../search/event_rule_check.dart' show EventRuleAttention;
 import '../../theme/app_motion.dart';
 import '../../theme/app_spacing.dart';
+import '../../theme/state_fills.dart';
 import '../../utils/confirm_delete.dart';
 import '../../utils/slot_display_text.dart';
 import '../../utils/undo_snack_bar.dart';
@@ -568,6 +569,7 @@ class _ProgramTemplatesScreenState extends State<ProgramTemplatesScreen> {
                     : () => _moveBy(index, 1),
               ),
               PopupMenuButton<_TemplateAction>(
+                style: menuButtonStyle(context),
                 key: ValueKey('program-template-menu-${template.id}'),
                 tooltip: l10n.programTemplateActionsTooltip(name),
                 onSelected: (action) => switch (action) {

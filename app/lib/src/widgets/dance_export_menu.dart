@@ -7,6 +7,7 @@ import '../data/user_figures_scope.dart';
 import '../data/canonical_discouraged_terms_scope.dart';
 import '../export/json_export.dart';
 import '../export/share_file.dart';
+import '../theme/state_fills.dart';
 import 'dance_export_actions.dart';
 
 export 'dance_export_actions.dart' show PdfLayouter, ShareInvoker;
@@ -182,6 +183,7 @@ class DanceExportMenu extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final callingCards = CallingCardSettingsScope.of(context).enabled;
     return PopupMenuButton<_ExportAction>(
+      style: menuButtonStyle(context),
       key: const ValueKey('dance-export-menu'),
       tooltip: l10n.exportTooltip,
       icon: const Icon(Icons.ios_share),

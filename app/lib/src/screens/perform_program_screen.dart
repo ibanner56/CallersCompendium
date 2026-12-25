@@ -41,6 +41,7 @@ import '../theme/app_breakpoints.dart';
 import '../theme/app_theme_extension.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_shapes.dart';
+import '../theme/state_fills.dart';
 
 /// Full-screen, large-print Perform mode for a whole [Program]
 /// (`docs/design/ux.md` §5; ROADMAP 5.2 — program navigation).
@@ -2498,16 +2499,29 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
               isSelected: marked,
               icon: const Icon(Icons.music_note_outlined),
               selectedIcon: const Icon(Icons.music_note),
-              style: IconButton.styleFrom(
-                fixedSize: const Size(44, 44),
-                minimumSize: const Size(44, 44),
-                padding: EdgeInsets.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                shape: const CircleBorder(),
-                foregroundColor: marked ? scheme.onTertiary : scheme.onSurface,
-                backgroundColor: marked ? scheme.tertiary : Colors.transparent,
-                side: marked ? null : BorderSide(color: scheme.outline),
-              ),
+              style:
+                  IconButton.styleFrom(
+                    fixedSize: const Size(44, 44),
+                    minimumSize: const Size(44, 44),
+                    padding: EdgeInsets.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: const CircleBorder(),
+                    foregroundColor: marked
+                        ? scheme.onTertiary
+                        : scheme.onSurface,
+                    backgroundColor: marked
+                        ? scheme.tertiary
+                        : Colors.transparent,
+                    side: marked ? null : BorderSide(color: scheme.outline),
+                  ).copyWith(
+                    overlayColor: (marked
+                        ? StateFills.solid(
+                            scheme,
+                            background: scheme.tertiary,
+                            text: scheme.onTertiary,
+                          ).overlay
+                        : IconButtonTheme.of(context).style?.overlayColor),
+                  ),
               onPressed: _toggleDanceStart,
             ),
             ConstrainedBox(

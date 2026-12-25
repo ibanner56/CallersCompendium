@@ -37,6 +37,7 @@ import '../../diagnostics/error_log.dart';
 import '../../published_collections/published_collection_service.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/keyboard_dismiss.dart';
+import '../../theme/state_fills.dart';
 import '../../export/csv_export.dart';
 import '../../widgets/app_snack_bar_action.dart';
 import '../../widgets/dances_csv_export_action.dart';
@@ -919,6 +920,7 @@ class _GeneralView extends StatelessWidget {
         subtitle: Text(l10n.backupExportSubtitle),
         button: FilledButton.tonalIcon(
           key: const ValueKey('backup-export-button'),
+          style: tonalButtonStyle(Theme.of(context).colorScheme),
           onPressed: onExportBackup,
           icon: const Icon(Icons.file_upload_outlined),
           label: Text(l10n.backupExportAction),

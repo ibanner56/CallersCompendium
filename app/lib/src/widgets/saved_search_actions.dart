@@ -15,6 +15,7 @@ import '../screens/settings/event_rules_screen.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import '../theme/destructive_button_style.dart';
+import '../theme/state_fills.dart';
 import '../utils/confirm_delete.dart';
 import '../utils/l10n_joins.dart';
 import '../utils/undo_snack_bar.dart';
@@ -872,7 +873,14 @@ class _SavedSearchNoticeState extends State<SavedSearchNotice> {
               IconButton(
                 key: const ValueKey('saved-search-notice-close'),
                 tooltip: l10n.savedSearchNoticeClose,
-                color: scheme.onErrorContainer,
+                style: iconButtonStyleIn(
+                  scheme.onErrorContainer,
+                  fills: StateFills.on(
+                    scheme,
+                    background: scheme.errorContainer,
+                    text: scheme.onErrorContainer,
+                  ),
+                ),
                 icon: const Icon(Icons.close),
                 onPressed: onClose,
               ),

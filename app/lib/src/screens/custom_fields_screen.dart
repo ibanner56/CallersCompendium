@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../theme/state_fills.dart';
 import '../widgets/reorder_move_buttons.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:flutter/foundation.dart';
@@ -921,6 +922,11 @@ class _ChoicesEditorState extends State<_ChoicesEditor> {
             const SizedBox(width: 8),
             IconButton.filled(
               key: const ValueKey('add-choice'),
+              style: ButtonStyle(
+                overlayColor: StateFills.onPrimary(
+                  Theme.of(context).colorScheme,
+                ).overlay,
+              ),
               onPressed: () {
                 widget.onAdd(_controller.text);
                 _controller.clear();

@@ -52,6 +52,7 @@ import 'perform_program_screen.dart';
 import 'recently_deleted_screen.dart';
 import 'program_editor_screen.dart';
 import '../theme/app_breakpoints.dart';
+import '../theme/state_fills.dart';
 import '../widgets/adaptive_fab.dart';
 import '../utils/program_count_label.dart';
 import '../utils/program_bulk_mark.dart';
@@ -1250,57 +1251,61 @@ class _ProgramSummaryPaneState extends State<ProgramSummaryPane> {
   /// replace.
   Widget _secondaryActionsMenu(Program program) {
     final l10n = AppLocalizations.of(context);
-    return PopupMenuButton<void>(
-      key: const ValueKey('summary-actions-overflow'),
-      tooltip: l10n.programsMoreActions,
-      icon: const Icon(Icons.more_vert),
-      itemBuilder: (context) => [
-        if (program.slots.any((s) => s.danceId != null))
+    return Builder(
+      key: const ValueKey('summary-actions-overflow-context'),
+      builder: (barContext) => PopupMenuButton<void>(
+        style: menuButtonStyle(barContext),
+        key: const ValueKey('summary-actions-overflow'),
+        tooltip: l10n.programsMoreActions,
+        icon: const Icon(Icons.more_vert),
+        itemBuilder: (context) => [
+          if (program.slots.any((s) => s.danceId != null))
+            PopupMenuItem<void>(
+              key: const ValueKey('mark-all-performed'),
+              onTap: _markAllPerformed,
+              child: ListTile(
+                leading: const Icon(Icons.done_all),
+                title: Text(l10n.programsMarkAllPerformedTooltip),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
           PopupMenuItem<void>(
-            key: const ValueKey('mark-all-performed'),
-            onTap: _markAllPerformed,
+            key: const ValueKey('summary-duplicate'),
+            onTap: _duplicate,
             child: ListTile(
-              leading: const Icon(Icons.done_all),
-              title: Text(l10n.programsMarkAllPerformedTooltip),
+              leading: const Icon(Icons.copy_all_outlined),
+              title: Text(l10n.commonDuplicate),
               contentPadding: EdgeInsets.zero,
             ),
           ),
-        PopupMenuItem<void>(
-          key: const ValueKey('summary-duplicate'),
-          onTap: _duplicate,
-          child: ListTile(
-            leading: const Icon(Icons.copy_all_outlined),
-            title: Text(l10n.commonDuplicate),
-            contentPadding: EdgeInsets.zero,
-          ),
-        ),
-        PopupMenuItem<void>(
-          key: const ValueKey('summary-archive'),
-          onTap: program.isArchived ? _unarchive : _archive,
-          child: ListTile(
-            leading: Icon(
-              program.isArchived
-                  ? Icons.unarchive_outlined
-                  : Icons.archive_outlined,
+          PopupMenuItem<void>(
+            key: const ValueKey('summary-archive'),
+            onTap: program.isArchived ? _unarchive : _archive,
+            child: ListTile(
+              leading: Icon(
+                program.isArchived
+                    ? Icons.unarchive_outlined
+                    : Icons.archive_outlined,
+              ),
+              title: Text(
+                program.isArchived
+                    ? l10n.programsUnarchive
+                    : l10n.programsArchive,
+              ),
+              contentPadding: EdgeInsets.zero,
             ),
-            title: Text(
-              program.isArchived
-                  ? l10n.programsUnarchive
-                  : l10n.programsArchive,
+          ),
+          PopupMenuItem<void>(
+            key: const ValueKey('summary-delete'),
+            onTap: _delete,
+            child: ListTile(
+              leading: const Icon(Icons.delete_outline),
+              title: Text(l10n.commonDelete),
+              contentPadding: EdgeInsets.zero,
             ),
-            contentPadding: EdgeInsets.zero,
           ),
-        ),
-        PopupMenuItem<void>(
-          key: const ValueKey('summary-delete'),
-          onTap: _delete,
-          child: ListTile(
-            leading: const Icon(Icons.delete_outline),
-            title: Text(l10n.commonDelete),
-            contentPadding: EdgeInsets.zero,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

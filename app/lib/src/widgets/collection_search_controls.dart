@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../search/collection_query_labels.dart';
 import '../theme/app_spacing.dart';
+import '../theme/state_fills.dart';
 import 'app_dropdown_field.dart';
 
 // The Collection's search controls, shared with the program picker so the two
@@ -175,6 +176,7 @@ class CollectionSortMenuButton extends StatelessWidget {
     final suggested = this.suggested;
     final suggestedSelected = suggested?.selected ?? false;
     return PopupMenuButton<Object>(
+      style: menuButtonStyle(context),
       tooltip: l10n.collectionSortByTooltip(
         suggestedSelected
             ? l10n.collectionSortSuggested

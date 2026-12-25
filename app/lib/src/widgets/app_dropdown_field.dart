@@ -749,7 +749,7 @@ class _AppDropdownFieldState<T> extends FormFieldState<T> {
             padding: EdgeInsets.zero,
             minimumSize: const Size.square(_compactArrow),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
+          ).copyWith(overlayColor: theme.iconButtonTheme.style?.overlayColor),
         ),
         child: field,
       );

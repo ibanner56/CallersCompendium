@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_breakpoints.dart';
 import '../theme/app_spacing.dart';
+import '../theme/state_fills.dart';
 
 /// A screen's labelled floating button ("New dance", "Edit"), which folds to
 /// its icon alone in a short window ([AppBreakpoints.isShort]): a phone in
@@ -55,14 +56,22 @@ Widget adaptiveExtendedFab(
               label,
               constraints.maxWidth - insets.left - insets.right,
             );
-        return FloatingActionButton.extended(
-          key: key,
-          heroTag: heroTag,
-          onPressed: onPressed,
-          isExtended: !folded,
-          tooltip: folded ? (semanticLabel ?? label) : null,
-          icon: icon,
-          label: Text(label, semanticsLabel: semanticLabel),
+        final theme = Theme.of(context);
+        // Material takes the pressed highlight from the theme's, which is
+        // made for rows.
+        return Theme(
+          data: theme.copyWith(
+            highlightColor: StateFills.onFab(theme.colorScheme).pressed,
+          ),
+          child: FloatingActionButton.extended(
+            key: key,
+            heroTag: heroTag,
+            onPressed: onPressed,
+            isExtended: !folded,
+            tooltip: folded ? (semanticLabel ?? label) : null,
+            icon: icon,
+            label: Text(label, semanticsLabel: semanticLabel),
+          ),
         );
       },
     ),

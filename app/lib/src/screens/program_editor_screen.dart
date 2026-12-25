@@ -4473,58 +4473,62 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
   Widget _secondaryActionsMenu() {
     final l10n = AppLocalizations.of(context);
     final archived = _existing?.isArchived ?? false;
-    return PopupMenuButton<void>(
-      key: const ValueKey('program-actions-overflow'),
-      tooltip: l10n.programsMoreActions,
-      icon: const Icon(Icons.more_vert),
-      enabled: !_pickerImporting,
-      itemBuilder: (context) => [
-        if (_slots.any((s) => s.danceId != null))
+    return Builder(
+      key: const ValueKey('program-actions-overflow-context'),
+      builder: (barContext) => PopupMenuButton<void>(
+        style: menuButtonStyle(barContext),
+        key: const ValueKey('program-actions-overflow'),
+        tooltip: l10n.programsMoreActions,
+        icon: const Icon(Icons.more_vert),
+        enabled: !_pickerImporting,
+        itemBuilder: (context) => [
+          if (_slots.any((s) => s.danceId != null))
+            PopupMenuItem<void>(
+              key: const ValueKey('mark-all-performed'),
+              enabled: !_saving && !_pickerImporting,
+              onTap: _markAllPerformed,
+              child: ListTile(
+                leading: const Icon(Icons.done_all),
+                title: Text(l10n.programsMarkAllPerformedTooltip),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
           PopupMenuItem<void>(
-            key: const ValueKey('mark-all-performed'),
-            enabled: !_saving && !_pickerImporting,
-            onTap: _markAllPerformed,
+            key: const ValueKey('duplicate-program'),
+            enabled: !_pickerImporting && !_leaving,
+            onTap: _duplicate,
             child: ListTile(
-              leading: const Icon(Icons.done_all),
-              title: Text(l10n.programsMarkAllPerformedTooltip),
+              leading: const Icon(Icons.copy_all_outlined),
+              title: Text(l10n.commonDuplicate),
               contentPadding: EdgeInsets.zero,
             ),
           ),
-        PopupMenuItem<void>(
-          key: const ValueKey('duplicate-program'),
-          enabled: !_pickerImporting && !_leaving,
-          onTap: _duplicate,
-          child: ListTile(
-            leading: const Icon(Icons.copy_all_outlined),
-            title: Text(l10n.commonDuplicate),
-            contentPadding: EdgeInsets.zero,
-          ),
-        ),
-        PopupMenuItem<void>(
-          key: const ValueKey('archive-program'),
-          enabled: !_pickerImporting && !_leaving,
-          onTap: archived ? _unarchive : _archive,
-          child: ListTile(
-            leading: Icon(
-              archived ? Icons.unarchive_outlined : Icons.archive_outlined,
+          PopupMenuItem<void>(
+            key: const ValueKey('archive-program'),
+            enabled: !_pickerImporting && !_leaving,
+            onTap: archived ? _unarchive : _archive,
+            child: ListTile(
+              leading: Icon(
+                archived ? Icons.unarchive_outlined : Icons.archive_outlined,
+              ),
+              title: Text(
+                archived ? l10n.programsUnarchive : l10n.programsArchive,
+              ),
+              contentPadding: EdgeInsets.zero,
             ),
-            title: Text(
-              archived ? l10n.programsUnarchive : l10n.programsArchive,
+          ),
+          PopupMenuItem<void>(
+            key: const ValueKey('delete-program'),
+            enabled: !_pickerImporting && !_leaving,
+            onTap: _delete,
+            child: ListTile(
+              leading: const Icon(Icons.delete_outline),
+              title: Text(l10n.commonDelete),
+              contentPadding: EdgeInsets.zero,
             ),
-            contentPadding: EdgeInsets.zero,
           ),
-        ),
-        PopupMenuItem<void>(
-          key: const ValueKey('delete-program'),
-          enabled: !_pickerImporting && !_leaving,
-          onTap: _delete,
-          child: ListTile(
-            leading: const Icon(Icons.delete_outline),
-            title: Text(l10n.commonDelete),
-            contentPadding: EdgeInsets.zero,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

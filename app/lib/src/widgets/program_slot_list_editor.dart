@@ -1254,7 +1254,7 @@ class _SlotTile extends StatelessWidget {
                       onTarget(
                         IconButton(
                           key: ValueKey('slot-$index-view-details'),
-                          color: targetForeground,
+                          style: iconButtonStyleIn(targetForeground),
                           tooltip: l10n.viewDetails,
                           icon: const Icon(Icons.visibility_outlined, size: 18),
                           onPressed: onViewDanceDetails,
@@ -1263,7 +1263,7 @@ class _SlotTile extends StatelessWidget {
                     onTarget(
                       IconButton(
                         key: ValueKey('slot-$index-move-up'),
-                        color: targetForeground,
+                        style: iconButtonStyleIn(targetForeground),
                         tooltip: l10n.programsMoveSlotUp(title),
                         icon: const Icon(Icons.arrow_upward, size: 18),
                         onPressed: onMoveUp,
@@ -1272,7 +1272,7 @@ class _SlotTile extends StatelessWidget {
                     onTarget(
                       IconButton(
                         key: ValueKey('slot-$index-move-down'),
-                        color: targetForeground,
+                        style: iconButtonStyleIn(targetForeground),
                         tooltip: l10n.programsMoveSlotDown(title),
                         icon: const Icon(Icons.arrow_downward, size: 18),
                         onPressed: onMoveDown,
@@ -1283,7 +1283,7 @@ class _SlotTile extends StatelessWidget {
                     onTarget(
                       IconButton(
                         key: ValueKey('slot-$index-remove'),
-                        color: targetForeground,
+                        style: iconButtonStyleIn(targetForeground),
                         tooltip: l10n.programsCutSlot(title),
                         icon: const Icon(Icons.content_cut, size: 18),
                         onPressed: onRemove,
@@ -1292,6 +1292,7 @@ class _SlotTile extends StatelessWidget {
                   ],
                   onTarget(
                     PopupMenuButton<String>(
+                      style: menuButtonStyle(context),
                       key: ValueKey('slot-$index-menu'),
                       iconColor: targetForeground,
                       tooltip: l10n.programsMoreActionsForSlot(title),

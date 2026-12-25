@@ -11,6 +11,7 @@ import '../data/show_custom_figures_scope.dart';
 import '../editor/figure_draft.dart';
 import '../glossary/custom_figures.dart';
 import '../theme/app_spacing.dart';
+import '../theme/state_fills.dart';
 import '../utils/confirm_delete.dart';
 import '../utils/undo_snack_bar.dart';
 import '../widgets/compound_argument_editor.dart';
@@ -267,6 +268,7 @@ class _ShorthandRow extends StatelessWidget {
       subtitle: summary.isEmpty ? null : Text(summary),
       onTap: onEdit,
       trailing: PopupMenuButton<String>(
+        style: menuButtonStyle(context),
         key: ValueKey('shorthand-menu-${mapping.normalizedToken}'),
         tooltip: l10n.shorthandMappingsActionsTooltip,
         onSelected: (value) {
@@ -572,6 +574,7 @@ class _CompoundShorthandsSectionState
       ),
       onTap: () => _open(context, compoundIndex: index),
       trailing: PopupMenuButton<String>(
+        style: menuButtonStyle(context),
         key: ValueKey('compound-shorthand-menu-$key'),
         tooltip: l10n.shorthandMappingsActionsTooltip,
         onSelected: (value) => value == 'edit'
@@ -657,6 +660,7 @@ class _CompoundShorthandsSectionState
       ),
       onTap: () => _open(context, userFigureIndex: index),
       trailing: PopupMenuButton<String>(
+        style: menuButtonStyle(context),
         key: ValueKey('user-figure-shorthand-menu-$key'),
         tooltip: l10n.shorthandMappingsActionsTooltip,
         onSelected: (value) => value == 'edit'

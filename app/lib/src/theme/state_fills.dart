@@ -124,7 +124,10 @@ class StateFills {
     required Color background,
     required Color text,
   }) => _cached((scheme, background, text), () {
-    final highContrast = scheme == AppColorSchemes.highContrast;
+    // `OnSelectionFill` changes the outline alone.
+    final highContrast =
+        scheme.copyWith(outline: AppColorSchemes.highContrast.outline) ==
+        AppColorSchemes.highContrast;
     return _search(
       background: background,
       text: text,
@@ -145,12 +148,73 @@ class StateFills {
     );
   });
 
+  /// The fills for a button that is a solid [background] of its own, labelled
+  /// in [text]: a shade of its own color, deeper under a pale label and paler
+  /// under a dark one. Moving away from the label only adds contrast, so
+  /// nothing is searched for but strength ([_target]). Where the background is
+  /// already too near black or white for that to show, [StateFills.on].
+  factory StateFills.solid(
+    ColorScheme scheme, {
+    required Color background,
+    required Color text,
+  }) => _cached(('solid', scheme, background, text), () {
+    final dark = background.computeLuminance() < text.computeLuminance();
+    final own = toOklch(background);
+    final end = dark ? 0.0 : 1.0;
+    StateFills at(double way) => StateFills._of(
+      fromOklch(
+        own.lightness + (end - own.lightness) * way,
+        own.chroma,
+        own.hue,
+      ),
+      dark: dark,
+      strength: 1,
+    );
+    double seen(StateFills fills) =>
+        colorDifference(background, Color.alphaBlend(fills.focus, background));
+    var low = 0.0, high = 1.0;
+    for (var i = 0; i < 9; i++) {
+      final middle = (low + high) / 2;
+      if (seen(at(middle)) >= _target) {
+        high = middle;
+      } else {
+        low = middle;
+      }
+    }
+    final fills = at(high);
+    return seen(fills) >= _faint
+        ? fills
+        : StateFills.on(scheme, background: background, text: text);
+  });
+
+  /// The fills of a filled button.
+  factory StateFills.onPrimary(ColorScheme scheme) => StateFills.solid(
+    scheme,
+    background: scheme.primary,
+    text: scheme.onPrimary,
+  );
+
+  /// The fills of a tonal button or a selected segment.
+  factory StateFills.onSelection(ColorScheme scheme) => StateFills.on(
+    scheme,
+    background: scheme.secondaryContainer,
+    text: scheme.onSecondaryContainer,
+  );
+
+  /// The fills of a floating action button.
+  factory StateFills.onFab(ColorScheme scheme) => StateFills.on(
+    scheme,
+    background: scheme.primaryContainer,
+    text: scheme.onPrimaryContainer,
+  );
+
   static const double _aaaText = 7;
 
   /// How far the keyboard-focus fill should look from the background
   /// ([colorDifference]). The maintainer chose this strength ("Medium"), and
   /// the choice of hue, from renders of every theme (#3104, 2026-12-25).
-  /// High contrast asks for more and gets what 7:1 leaves.
+  /// High contrast asks for more and gets what 7:1 leaves, except on a
+  /// [StateFills.solid] button, which aims for the same as every theme.
   static const double _target = 8.5;
   static const double _highContrastTarget = 18;
 
@@ -310,8 +374,8 @@ class StateFills {
   int get hashCode => Object.hash(hover, focus, pressed);
 }
 
-/// The style for a [TextButton] or [MenuItemButton] labelled in [foreground] rather than the
-/// theme's `primary`.
+/// The style for a [TextButton] or [MenuItemButton] labelled in [foreground]
+/// rather than the theme's `primary`.
 ///
 /// Used in place of `TextButton.styleFrom(foregroundColor: …)`, which also
 /// sets the button's hover, focus and pressed fills to a tint of its label and
@@ -324,6 +388,33 @@ ButtonStyle textButtonStyleIn(Color foreground, {StateFills? fills}) =>
       ),
       overlayColor: fills?.overlay,
     );
+
+/// The style for an [IconButton] in [foreground] rather than the theme's
+/// `onSurfaceVariant`, for the reason [textButtonStyleIn] gives. A null
+/// [foreground] leaves the theme's.
+///
+/// Used in place of `IconButton(color: …)`, which sets the fills the same way.
+ButtonStyle iconButtonStyleIn(Color? foreground, {StateFills? fills}) =>
+    ButtonStyle(
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled) ? null : foreground,
+      ),
+      overlayColor: fills?.overlay,
+    );
+
+/// The style for a [PopupMenuButton] shown as an icon. It gives its button a
+/// color of its own, which would drop the icon button theme's fills.
+/// Pass a [context] from inside the app bar for a menu there, so that it matches
+/// the icons beside it. Give a `Builder` used for that a key: without one, an
+/// action added before it gives the menu a new state, which drops an open menu's
+/// choice and the keyboard focus.
+ButtonStyle menuButtonStyle(BuildContext context) =>
+    ButtonStyle(overlayColor: IconButtonTheme.of(context).style?.overlayColor);
+
+/// The hover, focus and pressed fills of a tonal [FilledButton], which would
+/// otherwise take the filled button's, made for another background.
+ButtonStyle tonalButtonStyle(ColorScheme scheme) =>
+    ButtonStyle(overlayColor: StateFills.onSelection(scheme).overlay);
 
 /// The style for a text button on a snackbar.
 ButtonStyle snackBarButtonStyle(ColorScheme scheme) => textButtonStyleIn(

@@ -25,6 +25,7 @@ import '../widgets/emphasis_text.dart';
 import '../widgets/import_gap_badge.dart';
 import '../widgets/program_status_chip.dart';
 import '../theme/app_breakpoints.dart';
+import '../theme/state_fills.dart';
 
 /// Shared large-print rendering for Performance mode (`docs/design/ux.md` §5).
 ///
@@ -1185,6 +1186,7 @@ class PerformOverflowMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<VoidCallback>(
+      style: menuButtonStyle(context),
       key: const ValueKey('perform-overflow-menu'),
       icon: const Icon(Icons.more_vert),
       tooltip: AppLocalizations.of(context).performMoreActions,

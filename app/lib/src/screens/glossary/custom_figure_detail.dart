@@ -19,6 +19,7 @@ import '../../glossary/user_figure_defaults.dart';
 import '../../search/facet_labels.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_spacing.dart';
+import '../../theme/state_fills.dart';
 import '../../utils/confirm_delete.dart';
 import 'compound_editor_screen.dart';
 import 'user_figure_switch_screen.dart';
@@ -845,6 +846,7 @@ class _GlossaryCustomFigureDetailState
             children: [
               FilledButton.tonalIcon(
                 key: const ValueKey('glossary-custom-edit'),
+                style: tonalButtonStyle(Theme.of(context).colorScheme),
                 icon: const Icon(Icons.edit_outlined),
                 label: Text(l10n.commonEdit),
                 onPressed: item.unsupported || _repos == null

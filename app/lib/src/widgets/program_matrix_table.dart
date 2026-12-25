@@ -10,6 +10,7 @@ import '../theme/app_shapes.dart';
 import '../theme/app_spacing.dart';
 import 'empty_state.dart';
 import '../theme/app_breakpoints.dart';
+import '../theme/state_fills.dart';
 
 /// Read-only **programming matrix** (moves × dances) for the Program builder's
 /// Matrix tab (`docs/design/ux.md` §4).
@@ -833,7 +834,9 @@ class _HideableColumnHeader extends StatelessWidget {
               key: ValueKey('program-matrix-hide-column-$columnIndex'),
               icon: const Icon(Icons.visibility_off_outlined),
               iconSize: 14,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              style: iconButtonStyleIn(
+                Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               tooltip: l10n.programsMatrixHideColumnSemantic(label),
               padding: EdgeInsets.zero,
               onPressed: onHide == null ? null : () => onHide!(),

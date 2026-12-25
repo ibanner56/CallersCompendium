@@ -136,8 +136,28 @@ text is safe.
 Snackbar buttons and buttons on notices and banners sit on other backgrounds,
 so they get a tint computed for theirs (`StateFills.on`). Material's
 `SnackBarAction` cannot be given one, so the app uses `AppSnackBarAction`.
-Filled, segmented and most icon buttons still paint Material's own fills. A
-button inside a hovered row lies on two hover fills, which the tint is not
+
+Buttons with a fill of their own have tints of their own too:
+
+- **Solid buttons** (Save, Delete, the marked dance start) light up in a shade
+  of their own colour, deeper under a pale label and paler under a dark one
+  (`StateFills.solid`; maintainer, 2026-12-25, chosen over a tint like the
+  pale fills', which turned them gray in some themes).
+- **Pale fills** (tonal buttons, a selected segment, the online search toggle
+  while on, the floating button) get a tint computed for their background
+  (`StateFills.on`). A selected segment does not share the unselected one's,
+  which made the two look alike.
+
+Icon buttons, menu buttons and unselected segments take the rows' tint. Buttons
+that Material builds and colours itself keep Material's fills. Action icons in
+an app bar stay at 3.3:1 or better, over the 3:1 an icon needs. These fall below
+3:1 in some themes while hovered, focused and pressed together:
+
+- the date picker's month arrows (most themes) and its pencil (half of them)
+- the time picker's keyboard button (five themes)
+- a snackbar's close button (two themes, at 2.9:1 or better)
+
+A button inside a hovered row lies on two hover fills, which the tint is not
 computed for: pressed, its label falls just short in four themes (4.48:1; in
 High contrast, just short of 7:1).
 `state_fills_contrast_test.dart` holds every bundled theme to these bars.

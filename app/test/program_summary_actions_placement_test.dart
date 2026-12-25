@@ -6,6 +6,7 @@ import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/data/active_dialect_scope.dart';
 import 'package:compendium_app/src/data/repositories_scope.dart';
 import 'package:compendium_app/src/screens/program_summary_screen.dart';
+import 'package:compendium_app/src/theme/app_theme.dart';
 
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
@@ -25,6 +26,7 @@ void main() {
     required Size size,
     required double textScale,
     required Widget Function() home,
+    ThemeData? theme,
   }) async {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -55,6 +57,7 @@ void main() {
     addTearDown(dialect.dispose);
     await tester.pumpWidget(
       MaterialApp(
+        theme: theme,
         localizationsDelegates: testLocalizationsDelegates,
         supportedLocales: testSupportedLocales,
         builder: (context, child) => MediaQuery(
@@ -81,6 +84,44 @@ void main() {
     'summary-duplicate',
     'summary-delete',
   ];
+
+  for (final bar in [true, false]) {
+    testWidgets('the overflow menu lights up like the Export button beside it, '
+        '${bar ? 'in the top bar' : 'in the pane'}', (tester) async {
+      await pump(
+        tester,
+        size: const Size(500, 900),
+        textScale: 1,
+        theme: AppTheme.light,
+        home: () => bar
+            ? const ProgramSummaryScreen(programId: 'p1')
+            : Scaffold(
+                body: ProgramSummaryPane(
+                  programId: 'p1',
+                  onOpenBuilder: () {},
+                  onDeleted: () {},
+                  onNavigateTo: (_) {},
+                ),
+              ),
+      );
+      Color? fill(String key, WidgetState state) {
+        final button = find.byKey(ValueKey(key));
+        expect(inAppBar(button), bar ? findsOneWidget : findsNothing);
+        final ink = find.descendant(of: button, matching: find.byType(InkWell));
+        return tester.widget<InkWell>(ink).overlayColor!.resolve({state});
+      }
+
+      for (final state in [
+        WidgetState.hovered,
+        WidgetState.focused,
+        WidgetState.pressed,
+      ]) {
+        final export = fill('program-export-menu', state);
+        expect(export, isNotNull);
+        expect(fill('summary-actions-overflow', state), export);
+      }
+    });
+  }
 
   // [width, textScale, expectsInlineIcons]: inline at 600 dp and up.
   for (final c in <(double, double, bool)>[

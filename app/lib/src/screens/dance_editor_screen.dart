@@ -40,6 +40,7 @@ import 'dance_editor/set_fields_tile.dart';
 import 'settings/library_manager_list.dart';
 import 'settings/settings_keys.dart';
 import '../theme/app_breakpoints.dart';
+import '../theme/state_fills.dart';
 
 /// Dance editor (`docs/design/ux.md` §3). Covers the metadata form — title,
 /// authors (with inline choreographer/tag creation), formation, form/type,
@@ -1449,22 +1450,28 @@ class _DanceEditorScreenState extends State<DanceEditorScreen> {
                     if (!widget.isNew &&
                         MediaQuery.sizeOf(context).width <
                             AppBreakpoints.compact)
-                      PopupMenuButton<void>(
-                        key: const ValueKey('dance-editor-actions-overflow'),
-                        tooltip: l10n.danceMoreActions,
-                        icon: const Icon(Icons.more_vert),
-                        itemBuilder: (context) => [
-                          PopupMenuItem<void>(
-                            key: const ValueKey('delete-dance'),
-                            enabled: !_deleting,
-                            onTap: _delete,
-                            child: ListTile(
-                              leading: const Icon(Icons.delete_outline),
-                              title: Text(l10n.danceEditorDeleteDanceTooltip),
-                              contentPadding: EdgeInsets.zero,
+                      Builder(
+                        key: const ValueKey(
+                          'dance-editor-actions-overflow-context',
+                        ),
+                        builder: (barContext) => PopupMenuButton<void>(
+                          style: menuButtonStyle(barContext),
+                          key: const ValueKey('dance-editor-actions-overflow'),
+                          tooltip: l10n.danceMoreActions,
+                          icon: const Icon(Icons.more_vert),
+                          itemBuilder: (context) => [
+                            PopupMenuItem<void>(
+                              key: const ValueKey('delete-dance'),
+                              enabled: !_deleting,
+                              onTap: _delete,
+                              child: ListTile(
+                                leading: const Icon(Icons.delete_outline),
+                                title: Text(l10n.danceEditorDeleteDanceTooltip),
+                                contentPadding: EdgeInsets.zero,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       )
                     else if (!widget.isNew)
                       IconButton(
