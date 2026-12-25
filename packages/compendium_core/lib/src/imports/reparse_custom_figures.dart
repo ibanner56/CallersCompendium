@@ -118,6 +118,9 @@ const int maxReparseTextLength = 2000;
 /// [phraseStructure]'s phrase at the beat it starts; with no
 /// [phraseStructure] it stays custom.
 ///
+/// A line that re-reads as a meanwhile no side of which reads as a figure
+/// stays the one custom it is.
+///
 /// [counterparts] is the shipped counterparts ([shippedCounterparts]) unless
 /// a test gives others: which forms lend to the dance, in what order, and
 /// which of their figures it shadows.
@@ -365,7 +368,8 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
   // a second would. A side is upgraded only to a figure here, never to a
   // container, so no deeper nesting is built; a side that reads only as a
   // container (a borrowed English sequence, `women set and turn single`) is
-  // left custom here and read by a second run, which has room for it.
+  // left custom here and, where another side read, read by a second run, which
+  // has room for it.
   final sides = replacement.isContainer
       ? _tryUpgradeContainer(
           replacement,
@@ -383,7 +387,17 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
           startBeat: startBeat,
         )
       : null;
-  return (figure: sides?.figure ?? replacement, count: 1);
+  final read = sides?.figure ?? replacement;
+  // A line no side of which reads as a figure stays the one line it is (the
+  // maintainer, 23 December 2026): split, it is still only text, and it may
+  // not be two groups at all (`"Tag the line": as couples, trade while facing
+  // down; individually, turn alone`). A side that reads only as a sequence is
+  // still text here and does not count: no line of the Caller's Box corpus has
+  // one beside a side of text.
+  if (read.isMeanwhile && read.subFigures.every((side) => side.isCustom)) {
+    return null;
+  }
+  return (figure: read, count: 1);
 }
 
 /// Returns a structured replacement for [figure] if it is an import-gap custom
