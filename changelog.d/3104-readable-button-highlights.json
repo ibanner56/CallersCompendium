@@ -1,0 +1,12 @@
+{
+  "id": "3104-readable-button-highlights",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "Filled buttons such as Save and Delete now light up in a deeper or paler shade of their own color when you point at them, move to them with the keyboard, or press them. Most icon buttons outside the top bar, option buttons and the floating button take a tint made for their background."
+    ],
+    "fixed": [
+      "The label or icon on filled and option buttons, the floating button and most icon buttons stays readable while you point at it, focus it or hold it down, in every built-in theme. Before, a pressed label could fade too far to read comfortably."
+    ]
+  }
+}

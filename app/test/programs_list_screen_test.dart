@@ -280,6 +280,27 @@ void main() {
   });
 
   for (final compact in [false, true]) {
+    testWidgets('a choice in the open ⋮ menu still counts when the first '
+        'program arrives (${compact ? 'compact' : 'wide'})', (tester) async {
+      final repos = openTestRepositories();
+      await _pump(tester, repos, compact: compact);
+      final more = find.byKey(const ValueKey('programs-more-actions'));
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+
+      await repos.programs.create(_program(id: 'p1', title: 'Barn Dance'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('programs-sort')), findsOneWidget);
+      await tester.tap(find.text('Show archived'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(more);
+      await tester.pumpAndSettle();
+      expect(find.text('Hide archived'), findsOneWidget);
+    });
+  }
+
+  for (final compact in [false, true]) {
     testWidgets('the ⋮ overflow is the last app-bar action '
         '(${compact ? 'compact' : 'wide'})', (tester) async {
       final repos = openTestRepositories();

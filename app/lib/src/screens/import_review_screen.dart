@@ -66,6 +66,7 @@ import '../theme/app_motion.dart';
 import '../theme/app_shapes.dart';
 import 'import_csv_mapping.dart';
 import '../theme/destructive_button_style.dart';
+import '../theme/state_fills.dart';
 import '../widgets/app_dropdown_field.dart';
 
 /// Soft threshold (issue #432) on the number of entities in a **shared** bundle
@@ -2386,6 +2387,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
               children: [
                 FilledButton.tonal(
                   key: const ValueKey('do-filter-select'),
+                  style: tonalButtonStyle(Theme.of(context).colorScheme),
                   onPressed: _danceOrganiserFilter.isEmpty
                       ? null
                       : () => _selectDanceOrganiserMatching(batch),
@@ -4776,6 +4778,7 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
               const SizedBox(width: 8),
               FilledButton.tonalIcon(
                 key: const ValueKey('import-fetch-url'),
+                style: tonalButtonStyle(Theme.of(context).colorScheme),
                 onPressed: busy ? null : _fetchFromUrl,
                 icon: _fetching
                     ? const SizedBox(

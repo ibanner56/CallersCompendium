@@ -47,6 +47,7 @@ import '../theme/app_motion.dart';
 import '../theme/app_spacing.dart';
 import '../theme/destructive_button_style.dart';
 import '../theme/keyboard_dismiss.dart';
+import '../theme/state_fills.dart';
 import '../utils/confirm_delete.dart';
 import '../utils/row_focus.dart';
 import '../utils/undo_snack_bar.dart';
@@ -2905,119 +2906,123 @@ class _DanceListScreenState extends State<DanceListScreen>
   }) {
     final tags = _data?.tags ?? const <Tag>[];
     final showRepertoire = ShowRepertoireScope.of(context);
-    return PopupMenuButton<Object>(
-      key: const ValueKey('collection-more-actions'),
-      tooltip: l10n.danceMoreActions,
-      icon: const Icon(Icons.more_vert),
-      onSelected: (action) {
-        if (action is _CollectionCompactSortAction) {
-          _selectSort(action.value);
-        } else if (action is _CollectionCompactGroupAction) {
-          _selectGroup(action.value);
-        } else if (action == _CollectionCompactAction.sortDirection) {
-          _toggleSortDirection();
-        } else if (action == _CollectionCompactAction.importDances) {
-          widget.onImport?.call();
-        } else if (action == _CollectionCompactAction.batchSelect) {
-          if (_results.isNotEmpty) _enterSelectionMode();
-        } else if (action == _CollectionCompactAction.manageCustomFields) {
-          _openCustomFields();
-        } else if (action == _CollectionCompactAction.rowDisplay) {
-          unawaited(_openRowDisplay());
-        } else if (action == _CollectionCompactAction.recentlyDeleted) {
-          _openRecentlyDeleted();
-        } else if (action == _CollectionCompactAction.repertoire) {
-          _openRepertoire();
-        } else if (action == _CollectionCompactAction.saveSearch) {
-          unawaited(_saveSearch());
-        } else if (action == _CollectionCompactAction.updateSavedSearch) {
-          unawaited(_updateSavedSearch());
-        } else if (action == _CollectionCompactAction.renameSavedSearch) {
-          unawaited(_renameSavedSearch());
-        } else if (action == _CollectionCompactAction.deleteSavedSearch) {
-          unawaited(_deleteSavedSearch());
-        }
-      },
-      itemBuilder: (context) => [
-        if (widget.onImport != null &&
-            !onBar.contains(_CollectionBarGlyph.importDances))
-          PopupMenuItem<Object>(
-            value: _CollectionCompactAction.importDances,
-            child: Text(l10n.importDances),
-          ),
-        PopupMenuItem<Object>(
-          key: const ValueKey('batch-select'),
-          // Selection is a local-collection feature (N4-1): not over online
-          // results.
-          enabled: !_onlineEnabled && _results.isNotEmpty,
-          value: _CollectionCompactAction.batchSelect,
-          child: Text(l10n.collectionSelectDancesTooltip),
-        ),
-        PopupMenuItem<Object>(
-          key: const ValueKey('manage-custom-fields'),
-          value: _CollectionCompactAction.manageCustomFields,
-          child: Text(l10n.collectionManageCustomFieldsTooltip),
-        ),
-        PopupMenuItem<Object>(
-          key: const ValueKey('collection-row-display'),
-          value: _CollectionCompactAction.rowDisplay,
-          child: Text(l10n.collectionRowDisplayMenuItem),
-        ),
-        PopupMenuItem<Object>(
-          key: const ValueKey('recently-deleted'),
-          value: _CollectionCompactAction.recentlyDeleted,
-          child: Text(l10n.collectionRecentlyDeletedTooltip),
-        ),
-        // Experimental (#2357): only while Settings ▸ Experimental ▸
-        // Repertoire is on. A pushed page, never a navigation destination.
-        if (showRepertoire)
-          PopupMenuItem<Object>(
-            key: const ValueKey('collection-repertoire'),
-            value: _CollectionCompactAction.repertoire,
-            child: Text(l10n.collectionRepertoireMenuItem),
-          ),
-        ..._savedSearchMenuItems(l10n),
-        if (hasDances && !onBar.contains(_CollectionBarGlyph.sort)) ...[
-          const PopupMenuDivider(),
-          PopupMenuItem<Object>(
-            enabled: false,
-            child: Text(
-              l10n.collectionSortByTooltip(collectionSortLabel(l10n, _sort)),
-            ),
-          ),
-          for (final option in _availableSorts)
+    return Builder(
+      key: const ValueKey('collection-more-actions-context'),
+      builder: (barContext) => PopupMenuButton<Object>(
+        style: menuButtonStyle(barContext),
+        key: const ValueKey('collection-more-actions'),
+        tooltip: l10n.danceMoreActions,
+        icon: const Icon(Icons.more_vert),
+        onSelected: (action) {
+          if (action is _CollectionCompactSortAction) {
+            _selectSort(action.value);
+          } else if (action is _CollectionCompactGroupAction) {
+            _selectGroup(action.value);
+          } else if (action == _CollectionCompactAction.sortDirection) {
+            _toggleSortDirection();
+          } else if (action == _CollectionCompactAction.importDances) {
+            widget.onImport?.call();
+          } else if (action == _CollectionCompactAction.batchSelect) {
+            if (_results.isNotEmpty) _enterSelectionMode();
+          } else if (action == _CollectionCompactAction.manageCustomFields) {
+            _openCustomFields();
+          } else if (action == _CollectionCompactAction.rowDisplay) {
+            unawaited(_openRowDisplay());
+          } else if (action == _CollectionCompactAction.recentlyDeleted) {
+            _openRecentlyDeleted();
+          } else if (action == _CollectionCompactAction.repertoire) {
+            _openRepertoire();
+          } else if (action == _CollectionCompactAction.saveSearch) {
+            unawaited(_saveSearch());
+          } else if (action == _CollectionCompactAction.updateSavedSearch) {
+            unawaited(_updateSavedSearch());
+          } else if (action == _CollectionCompactAction.renameSavedSearch) {
+            unawaited(_renameSavedSearch());
+          } else if (action == _CollectionCompactAction.deleteSavedSearch) {
+            unawaited(_deleteSavedSearch());
+          }
+        },
+        itemBuilder: (context) => [
+          if (widget.onImport != null &&
+              !onBar.contains(_CollectionBarGlyph.importDances))
             PopupMenuItem<Object>(
-              value: _CollectionCompactSortAction(option),
-              child: Text(collectionSortLabel(l10n, option)),
+              value: _CollectionCompactAction.importDances,
+              child: Text(l10n.importDances),
             ),
-        ],
-        if (hasDances && !onBar.contains(_CollectionBarGlyph.sortDirection))
           PopupMenuItem<Object>(
-            value: _CollectionCompactAction.sortDirection,
-            child: Text(
-              _sortDir == SortDirection.ascending
-                  ? l10n.collectionSortAscendingTooltip
-                  : l10n.collectionSortDescendingTooltip,
-            ),
-          ),
-        if (tags.isNotEmpty &&
-            !onBar.contains(_CollectionBarGlyph.groupBy)) ...[
-          const PopupMenuDivider(),
-          PopupMenuItem<Object>(
-            enabled: false,
-            child: Text(l10n.collectionGroupByHeader),
+            key: const ValueKey('batch-select'),
+            // Selection is a local-collection feature (N4-1): not over online
+            // results.
+            enabled: !_onlineEnabled && _results.isNotEmpty,
+            value: _CollectionCompactAction.batchSelect,
+            child: Text(l10n.collectionSelectDancesTooltip),
           ),
           PopupMenuItem<Object>(
-            value: const _CollectionCompactGroupAction(_noGroupSentinel),
-            child: Text(l10n.collectionGroupByNone),
+            key: const ValueKey('manage-custom-fields'),
+            value: _CollectionCompactAction.manageCustomFields,
+            child: Text(l10n.collectionManageCustomFieldsTooltip),
           ),
-          for (final tag in tags)
+          PopupMenuItem<Object>(
+            key: const ValueKey('collection-row-display'),
+            value: _CollectionCompactAction.rowDisplay,
+            child: Text(l10n.collectionRowDisplayMenuItem),
+          ),
+          PopupMenuItem<Object>(
+            key: const ValueKey('recently-deleted'),
+            value: _CollectionCompactAction.recentlyDeleted,
+            child: Text(l10n.collectionRecentlyDeletedTooltip),
+          ),
+          // Experimental (#2357): only while Settings ▸ Experimental ▸
+          // Repertoire is on. A pushed page, never a navigation destination.
+          if (showRepertoire)
             PopupMenuItem<Object>(
-              value: _CollectionCompactGroupAction(tag.id),
-              child: Text(tag.name),
+              key: const ValueKey('collection-repertoire'),
+              value: _CollectionCompactAction.repertoire,
+              child: Text(l10n.collectionRepertoireMenuItem),
             ),
+          ..._savedSearchMenuItems(l10n),
+          if (hasDances && !onBar.contains(_CollectionBarGlyph.sort)) ...[
+            const PopupMenuDivider(),
+            PopupMenuItem<Object>(
+              enabled: false,
+              child: Text(
+                l10n.collectionSortByTooltip(collectionSortLabel(l10n, _sort)),
+              ),
+            ),
+            for (final option in _availableSorts)
+              PopupMenuItem<Object>(
+                value: _CollectionCompactSortAction(option),
+                child: Text(collectionSortLabel(l10n, option)),
+              ),
+          ],
+          if (hasDances && !onBar.contains(_CollectionBarGlyph.sortDirection))
+            PopupMenuItem<Object>(
+              value: _CollectionCompactAction.sortDirection,
+              child: Text(
+                _sortDir == SortDirection.ascending
+                    ? l10n.collectionSortAscendingTooltip
+                    : l10n.collectionSortDescendingTooltip,
+              ),
+            ),
+          if (tags.isNotEmpty &&
+              !onBar.contains(_CollectionBarGlyph.groupBy)) ...[
+            const PopupMenuDivider(),
+            PopupMenuItem<Object>(
+              enabled: false,
+              child: Text(l10n.collectionGroupByHeader),
+            ),
+            PopupMenuItem<Object>(
+              value: const _CollectionCompactGroupAction(_noGroupSentinel),
+              child: Text(l10n.collectionGroupByNone),
+            ),
+            for (final tag in tags)
+              PopupMenuItem<Object>(
+                value: _CollectionCompactGroupAction(tag.id),
+                child: Text(tag.name),
+              ),
+          ],
         ],
-      ],
+      ),
     );
   }
 
@@ -3080,37 +3085,41 @@ class _DanceListScreenState extends State<DanceListScreen>
         : tags.where((t) => t.id == _groupTagId).firstOrNull;
     final isActive = activeTag != null;
 
-    return PopupMenuButton<String>(
-      key: const ValueKey('collection-group-by'),
-      tooltip: isActive
-          ? l10n.collectionGroupByCategoryActiveTooltip(activeTag.name)
-          : l10n.collectionGroupByCategoryTooltip,
-      initialValue: _groupTagId ?? _noGroupSentinel,
-      icon: Icon(isActive ? Icons.category : Icons.category_outlined),
-      onSelected: (value) {
-        // A null-valued PopupMenuItem is treated as a *cancel* by
-        // PopupMenuButton (onSelected never fires), so "No grouping" carries a
-        // non-null sentinel that we map back to null here.
-        _selectGroup(value);
-      },
-      itemBuilder: (context) => [
-        PopupMenuItem<String>(
-          value: _noGroupSentinel,
-          child: Text(l10n.collectionGroupByNone),
-        ),
-        const PopupMenuDivider(),
-        // A non-interactive header labelling the tag list below as the set of
-        // categories to group by.
-        PopupMenuItem<String>(
-          enabled: false,
-          child: Text(
-            l10n.collectionGroupByHeader,
-            style: Theme.of(context).textTheme.labelSmall,
+    return Builder(
+      key: const ValueKey('collection-group-by-context'),
+      builder: (barContext) => PopupMenuButton<String>(
+        style: menuButtonStyle(barContext),
+        key: const ValueKey('collection-group-by'),
+        tooltip: isActive
+            ? l10n.collectionGroupByCategoryActiveTooltip(activeTag.name)
+            : l10n.collectionGroupByCategoryTooltip,
+        initialValue: _groupTagId ?? _noGroupSentinel,
+        icon: Icon(isActive ? Icons.category : Icons.category_outlined),
+        onSelected: (value) {
+          // A null-valued PopupMenuItem is treated as a *cancel* by
+          // PopupMenuButton (onSelected never fires), so "No grouping" carries a
+          // non-null sentinel that we map back to null here.
+          _selectGroup(value);
+        },
+        itemBuilder: (context) => [
+          PopupMenuItem<String>(
+            value: _noGroupSentinel,
+            child: Text(l10n.collectionGroupByNone),
           ),
-        ),
-        for (final tag in tags)
-          PopupMenuItem<String>(value: tag.id, child: Text(tag.name)),
-      ],
+          const PopupMenuDivider(),
+          // A non-interactive header labelling the tag list below as the set of
+          // categories to group by.
+          PopupMenuItem<String>(
+            enabled: false,
+            child: Text(
+              l10n.collectionGroupByHeader,
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+          ),
+          for (final tag in tags)
+            PopupMenuItem<String>(value: tag.id, child: Text(tag.name)),
+        ],
+      ),
     );
   }
 
@@ -3203,109 +3212,113 @@ class _DanceListScreenState extends State<DanceListScreen>
           icon: const Icon(Icons.signal_cellular_alt),
           onPressed: canAct ? _batchSetLevel : null,
         ),
-        PopupMenuButton<_BatchMoreAction>(
-          key: const ValueKey('batch-more'),
-          // With Select all in the menu, the menu must open on an empty
-          // selection; its other entries are disabled individually.
-          enabled: canAct || (!selectAllOnBar && selectAllEnabled),
-          tooltip: l10n.collectionBatchMore,
-          icon: const Icon(Icons.more_vert),
-          onSelected: (action) {
-            switch (action) {
-              case _BatchMoreAction.selectAll:
-                _toggleSelectAll();
-              case _BatchMoreAction.setRating:
-                _batchSetRating();
-              case _BatchMoreAction.setStatus:
-                _batchSetStatus();
-              case _BatchMoreAction.addTunes:
-                _batchAddTunes();
-              case _BatchMoreAction.clearTunes:
-                _batchClearTunes();
-              case _BatchMoreAction.editCustomField:
-                _batchCustomField();
-              case _BatchMoreAction.printCallingCards:
-                _batchPrintCallingCards();
-              case _BatchMoreAction.exportCsv:
-                _batchExportCsv();
-              case _BatchMoreAction.delete:
-                _batchDelete();
-            }
-          },
-          itemBuilder: (_) => [
-            if (!selectAllOnBar) ...[
+        Builder(
+          key: const ValueKey('batch-more-context'),
+          builder: (barContext) => PopupMenuButton<_BatchMoreAction>(
+            style: menuButtonStyle(barContext),
+            key: const ValueKey('batch-more'),
+            // With Select all in the menu, the menu must open on an empty
+            // selection; its other entries are disabled individually.
+            enabled: canAct || (!selectAllOnBar && selectAllEnabled),
+            tooltip: l10n.collectionBatchMore,
+            icon: const Icon(Icons.more_vert),
+            onSelected: (action) {
+              switch (action) {
+                case _BatchMoreAction.selectAll:
+                  _toggleSelectAll();
+                case _BatchMoreAction.setRating:
+                  _batchSetRating();
+                case _BatchMoreAction.setStatus:
+                  _batchSetStatus();
+                case _BatchMoreAction.addTunes:
+                  _batchAddTunes();
+                case _BatchMoreAction.clearTunes:
+                  _batchClearTunes();
+                case _BatchMoreAction.editCustomField:
+                  _batchCustomField();
+                case _BatchMoreAction.printCallingCards:
+                  _batchPrintCallingCards();
+                case _BatchMoreAction.exportCsv:
+                  _batchExportCsv();
+                case _BatchMoreAction.delete:
+                  _batchDelete();
+              }
+            },
+            itemBuilder: (_) => [
+              if (!selectAllOnBar) ...[
+                PopupMenuItem(
+                  key: const ValueKey('batch-select-all-menu'),
+                  value: _BatchMoreAction.selectAll,
+                  enabled: selectAllEnabled,
+                  child: Text(selectAllLabel),
+                ),
+                const PopupMenuDivider(),
+              ],
               PopupMenuItem(
-                key: const ValueKey('batch-select-all-menu'),
-                value: _BatchMoreAction.selectAll,
-                enabled: selectAllEnabled,
-                child: Text(selectAllLabel),
+                key: const ValueKey('batch-set-rating'),
+                value: _BatchMoreAction.setRating,
+                enabled: canAct,
+                child: Text(l10n.collectionSetRating),
               ),
+              PopupMenuItem(
+                key: const ValueKey('batch-set-status'),
+                value: _BatchMoreAction.setStatus,
+                enabled: canAct,
+                child: Text(l10n.collectionSetStatus),
+              ),
+              // Groups follow `bulk-selection.md` "Selection bar layout": Details,
+              // Other, then (added by their own branches) Programs and Delete.
               const PopupMenuDivider(),
-            ],
-            PopupMenuItem(
-              key: const ValueKey('batch-set-rating'),
-              value: _BatchMoreAction.setRating,
-              enabled: canAct,
-              child: Text(l10n.collectionSetRating),
-            ),
-            PopupMenuItem(
-              key: const ValueKey('batch-set-status'),
-              value: _BatchMoreAction.setStatus,
-              enabled: canAct,
-              child: Text(l10n.collectionSetStatus),
-            ),
-            // Groups follow `bulk-selection.md` "Selection bar layout": Details,
-            // Other, then (added by their own branches) Programs and Delete.
-            const PopupMenuDivider(),
-            PopupMenuItem(
-              key: const ValueKey('batch-add-tunes'),
-              value: _BatchMoreAction.addTunes,
-              enabled: canAct,
-              child: Text(l10n.collectionAddTunes),
-            ),
-            PopupMenuItem(
-              key: const ValueKey('batch-clear-tunes'),
-              value: _BatchMoreAction.clearTunes,
-              enabled: canAct,
-              child: Text(l10n.collectionClearTunes),
-            ),
-            PopupMenuItem(
-              key: const ValueKey('batch-edit-custom-field'),
-              value: _BatchMoreAction.editCustomField,
-              enabled: canAct,
-              child: Text(l10n.collectionEditCustomField),
-            ),
-            // Export changes nothing, so it has its own group after the
-            // edits (`bulk-selection.md`, "Selection bar layout"). Calling
-            // cards are offered only while their experimental setting is on,
-            // as in the Export menus.
-            const PopupMenuDivider(),
-            if (callingCards)
               PopupMenuItem(
-                key: const ValueKey('batch-print-calling-cards'),
-                value: _BatchMoreAction.printCallingCards,
+                key: const ValueKey('batch-add-tunes'),
+                value: _BatchMoreAction.addTunes,
                 enabled: canAct,
-                child: Text(l10n.collectionPrintCallingCards),
+                child: Text(l10n.collectionAddTunes),
               ),
-            PopupMenuItem(
-              key: const ValueKey('batch-export-csv'),
-              value: _BatchMoreAction.exportCsv,
-              enabled: canAct,
-              child: Text(l10n.collectionExportCsv),
-            ),
-            // Delete is last, in its own group and the error colour, so it
-            // never sits beside an edit (`bulk-selection.md`, Q4 "Delete").
-            const PopupMenuDivider(),
-            PopupMenuItem(
-              key: const ValueKey('batch-delete'),
-              value: _BatchMoreAction.delete,
-              enabled: canAct,
-              child: _BatchDeleteLabel(
-                label: l10n.commonDelete,
+              PopupMenuItem(
+                key: const ValueKey('batch-clear-tunes'),
+                value: _BatchMoreAction.clearTunes,
                 enabled: canAct,
+                child: Text(l10n.collectionClearTunes),
               ),
-            ),
-          ],
+              PopupMenuItem(
+                key: const ValueKey('batch-edit-custom-field'),
+                value: _BatchMoreAction.editCustomField,
+                enabled: canAct,
+                child: Text(l10n.collectionEditCustomField),
+              ),
+              // Export changes nothing, so it has its own group after the
+              // edits (`bulk-selection.md`, "Selection bar layout"). Calling
+              // cards are offered only while their experimental setting is on,
+              // as in the Export menus.
+              const PopupMenuDivider(),
+              if (callingCards)
+                PopupMenuItem(
+                  key: const ValueKey('batch-print-calling-cards'),
+                  value: _BatchMoreAction.printCallingCards,
+                  enabled: canAct,
+                  child: Text(l10n.collectionPrintCallingCards),
+                ),
+              PopupMenuItem(
+                key: const ValueKey('batch-export-csv'),
+                value: _BatchMoreAction.exportCsv,
+                enabled: canAct,
+                child: Text(l10n.collectionExportCsv),
+              ),
+              // Delete is last, in its own group and the error colour, so it
+              // never sits beside an edit (`bulk-selection.md`, Q4 "Delete").
+              const PopupMenuDivider(),
+              PopupMenuItem(
+                key: const ValueKey('batch-delete'),
+                value: _BatchMoreAction.delete,
+                enabled: canAct,
+                child: _BatchDeleteLabel(
+                  label: l10n.commonDelete,
+                  enabled: canAct,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

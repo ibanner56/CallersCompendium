@@ -8,6 +8,7 @@ import '../data/regional_formats.dart';
 import '../data/venue_label.dart';
 import '../theme/app_spacing.dart';
 import '../theme/selected_row.dart';
+import '../theme/state_fills.dart';
 import 'calendar_flag_label.dart';
 import 'program_status_chip.dart';
 import 'right_click_menu.dart';
@@ -143,7 +144,7 @@ class ProgramListTile extends StatelessWidget {
         ),
       ),
       isThreeLine: true,
-      trailing: selectionMode ? null : _buildTrailing(l10n),
+      trailing: selectionMode ? null : _buildTrailing(context, l10n),
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -160,13 +161,13 @@ class ProgramListTile extends StatelessWidget {
   /// Trailing content: the row action overflow (⋮) menu when any action
   /// callback is wired, followed by the drill-in chevron; the chevron alone
   /// when no actions are provided.
-  Widget _buildTrailing(AppLocalizations l10n) {
+  Widget _buildTrailing(BuildContext context, AppLocalizations l10n) {
     final hasActions =
         onDelete != null || onDuplicate != null || _archiveAction != null;
     if (!hasActions) return const Icon(Icons.chevron_right);
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: [_actionsMenu(l10n), const Icon(Icons.chevron_right)],
+      children: [_actionsMenu(context, l10n), const Icon(Icons.chevron_right)],
     );
   }
 
@@ -174,8 +175,9 @@ class ProgramListTile extends StatelessWidget {
   /// row actions without a swipe. Each item is a first-class [PopupMenuItem]
   /// with an icon+text [ListTile] so its label is announced by assistive tech;
   /// the button itself is labelled by its [PopupMenuButton.tooltip].
-  Widget _actionsMenu(AppLocalizations l10n) {
+  Widget _actionsMenu(BuildContext context, AppLocalizations l10n) {
     return PopupMenuButton<_ProgramRowAction>(
+      style: menuButtonStyle(context),
       key: _actionsMenuKey,
       tooltip: l10n.collectionRowActionsSemantic(program.title),
       icon: const Icon(Icons.more_vert),

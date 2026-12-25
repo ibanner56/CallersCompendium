@@ -9,6 +9,7 @@ import '../theme/app_motion.dart';
 import '../widgets/dirty_dialog_guard.dart';
 import '../theme/app_spacing.dart';
 import '../theme/destructive_button_style.dart';
+import '../theme/state_fills.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/load_error_view.dart';
 import '../widgets/synced_text_limit.dart';
@@ -278,6 +279,7 @@ class _SyncReviewScreenState extends State<SyncReviewScreen> {
                   children: [
                     FilledButton.tonal(
                       key: ValueKey('sync-review-merge-$key'),
+                      style: tonalButtonStyle(Theme.of(context).colorScheme),
                       onPressed: anyBusy
                           ? null
                           : () => _resolve(item, SyncReviewAction.merge),

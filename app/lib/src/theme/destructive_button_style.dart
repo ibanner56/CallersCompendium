@@ -20,6 +20,12 @@ ButtonStyle destructiveFilledButtonStyle(ColorScheme scheme) =>
     FilledButton.styleFrom(
       backgroundColor: scheme.error,
       foregroundColor: scheme.onError,
+    ).copyWith(
+      overlayColor: StateFills.solid(
+        scheme,
+        background: scheme.error,
+        text: scheme.onError,
+      ).overlay,
     );
 
 /// The style for a [TextButton] that takes a destructive action while a safer

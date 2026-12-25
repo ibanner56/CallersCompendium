@@ -1,22 +1,29 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:compendium_app/l10n/app_localizations.dart';
 import 'package:compendium_app/src/data/app_theme_scope.dart';
 import 'package:compendium_app/src/data/custom_theme.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/theme/app_theme_extension.dart';
+import 'package:compendium_app/src/theme/destructive_button_style.dart';
 import 'package:compendium_app/src/theme/oklch.dart';
 import 'package:compendium_app/src/theme/palette_schemes.dart';
 import 'package:compendium_app/src/theme/state_fills.dart';
 import 'package:compendium_app/src/theme/wcag.dart';
+import 'package:compendium_app/src/widgets/adaptive_fab.dart';
+import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
 import 'package:compendium_app/src/widgets/app_snack_bar_action.dart';
 import 'package:compendium_app/src/widgets/notice_card.dart';
 import 'package:compendium_app/src/widgets/notice_with_link.dart';
+import 'package:compendium_app/src/widgets/online_search_toggle.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../support/l10n_harness.dart';
 
 /// Text stays readable while its control is hovered, focused or pressed, in
 /// every bundled theme (#3104).
@@ -48,14 +55,78 @@ _Fills _rowFills(ThemeData t) => (
 
 /// A button's fills: Material asks its overlay for each state, and draws the
 /// pressed one as both the highlight and the ripple.
-_Fills _buttonFills(ButtonStyle style) {
-  Color at(WidgetState state) => style.overlayColor!.resolve({state})!;
+_Fills _buttonFills(ButtonStyle style, {Set<WidgetState> also = const {}}) {
+  Color at(WidgetState state) => style.overlayColor!.resolve({...also, state})!;
   return (
     hover: at(WidgetState.hovered),
     focus: at(WidgetState.focused),
     highlight: at(WidgetState.pressed),
     ripple: at(WidgetState.pressed),
   );
+}
+
+/// The floating button's fills. Its highlight is not in the theme: the pixel
+/// test below checks the app's own button paints this one.
+_Fills _fabFills(ThemeData t) => (
+  hover: t.floatingActionButtonTheme.hoverColor!,
+  focus: t.floatingActionButtonTheme.focusColor!,
+  highlight: StateFills.onFab(t.colorScheme).pressed,
+  ripple: t.floatingActionButtonTheme.splashColor!,
+);
+
+/// The buttons with a fill of their own.
+List<({String name, Color background, Color label, _Fills fills})>
+_filledButtons(ThemeData t) {
+  final s = t.colorScheme;
+  return [
+    (
+      name: 'filled button',
+      background: s.primary,
+      label: s.onPrimary,
+      fills: _buttonFills(t.filledButtonTheme.style!),
+    ),
+    (
+      name: 'Delete button',
+      background: s.error,
+      label: s.onError,
+      fills: _buttonFills(destructiveFilledButtonStyle(s)),
+    ),
+    (
+      name: 'marked dance start',
+      background: s.tertiary,
+      label: s.onTertiary,
+      fills: _buttonFills(
+        ButtonStyle(
+          overlayColor: StateFills.solid(
+            s,
+            background: s.tertiary,
+            text: s.onTertiary,
+          ).overlay,
+        ),
+      ),
+    ),
+    (
+      name: 'tonal button',
+      background: s.secondaryContainer,
+      label: s.onSecondaryContainer,
+      fills: _buttonFills(tonalButtonStyle(s)),
+    ),
+    (
+      name: 'selected segment',
+      background: s.secondaryContainer,
+      label: s.onSecondaryContainer,
+      fills: _buttonFills(
+        t.segmentedButtonTheme.style!,
+        also: {WidgetState.selected},
+      ),
+    ),
+    (
+      name: 'floating button',
+      background: s.primaryContainer,
+      label: s.onPrimaryContainer,
+      fills: _fabFills(t),
+    ),
+  ];
 }
 
 /// Every combination a control paints, in paint order.
@@ -156,6 +227,8 @@ List<_Case> _casesFor(
         ('outlined button', theme.outlinedButtonTheme.style!, s.primary),
         ('menu entry', theme.menuButtonTheme.style!, s.onSurface),
         ('Delete menu entry', theme.menuButtonTheme.style!, s.error),
+        ('segment', theme.segmentedButtonTheme.style!, s.onSurface),
+        ('icon button', theme.iconButtonTheme.style!, s.onSurfaceVariant),
       ])
         read(button, color, tier, background, _buttonFills(style)),
     ],
@@ -187,6 +260,8 @@ List<_Case> _casesFor(
             bar: bar,
             over: token.withValues(alpha: AppThemeExtension.statusTintAlpha),
           ),
+    for (final b in _filledButtons(theme))
+      read(b.name, b.label, 'its fill', b.background, b.fills),
     // A DropdownMenu's highlighted entry: the SDK gives it a background of
     // its own, and the focus fill for every state.
     (
@@ -276,8 +351,40 @@ void main() {
         greaterThan(3),
         reason: 'pressed on a snackbar',
       );
+      for (final b in _filledButtons(theme)) {
+        double onFill(List<Color> layers) =>
+            colorDifference(b.background, _painted(b.background, layers));
+        expect(onFill([b.fills.focus]), greaterThan(4), reason: b.name);
+        expect(
+          onFill([b.fills.ripple, b.fills.highlight]),
+          greaterThan(4),
+          reason: '${b.name}, pressed',
+        );
+      }
     });
   }
+
+  // The rows' tint, used on a selected segment too, made the two look alike.
+  test('a selected segment still looks selected under every fill', () {
+    for (final selection in _pinned) {
+      final theme = _themeOf(selection);
+      final s = theme.colorScheme;
+      final style = theme.segmentedButtonTheme.style!;
+      final on = _states(_buttonFills(style, also: {WidgetState.selected}));
+      final off = _states(_buttonFills(style));
+      final rest = colorDifference(s.secondaryContainer, s.surface);
+      for (final state in on.keys) {
+        expect(
+          colorDifference(
+            _painted(s.secondaryContainer, on[state]!),
+            _painted(s.surface, off[state]!),
+          ),
+          greaterThan(math.min(rest, 5) * 0.9),
+          reason: '${selection.name}, $state',
+        );
+      }
+    }
+  });
 
   test("this measurement fails Material's own fills", () {
     final theme = ThemeData(colorScheme: AppTheme.dark.colorScheme);
@@ -446,6 +553,91 @@ void main() {
     }
   });
 
+  testWidgets('controls that set their own style keep the fills made for '
+      'them', (tester) async {
+    for (final selection in [
+      AppThemeSelection.light,
+      AppThemeSelection.kanagawaLotus,
+      AppThemeSelection.highContrast,
+    ]) {
+      final theme = _themeOf(selection);
+      final s = theme.colorScheme;
+      final row = _buttonFills(theme.iconButtonTheme.style!);
+      for (final (what, expected, control) in [
+        (
+          'online search, on',
+          _buttonFills(tonalButtonStyle(s)),
+          OnlineSearchToggle(enabled: true, onChanged: (_) {}),
+        ),
+        (
+          'online search, off',
+          row,
+          OnlineSearchToggle(enabled: false, onChanged: (_) {}),
+        ),
+        (
+          'a menu button',
+          row,
+          Builder(
+            builder: (context) => PopupMenuButton<int>(
+              style: menuButtonStyle(context),
+              itemBuilder: (_) => const [],
+            ),
+          ),
+        ),
+        (
+          "a compact dropdown's arrow",
+          row,
+          AppDropdownField<int>(
+            value: 1,
+            compact: true,
+            entries: const [AppDropdownEntry(value: 1, label: 'One')],
+            onChanged: (_) {},
+          ),
+        ),
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            key: UniqueKey(),
+            theme: theme,
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: Center(child: control)),
+          ),
+        );
+        await tester.pump();
+        final overlay = tester
+            .widget<InkWell>(
+              find
+                  .descendant(
+                    of: find.byType(IconButton),
+                    matching: find.byType(InkWell),
+                  )
+                  .first,
+            )
+            .overlayColor!;
+        for (final (state, fill) in [
+          (WidgetState.hovered, expected.hover),
+          (WidgetState.focused, expected.focus),
+          (WidgetState.pressed, expected.highlight),
+        ]) {
+          expect(
+            overlay.resolve({state}),
+            fill,
+            reason: '${selection.name}, $what, $state',
+          );
+        }
+      }
+    }
+  });
+
+  test('High contrast keeps its own bar under OnSelectionFill', () {
+    final s = AppTheme.highContrast.colorScheme;
+    expect(
+      StateFills.onSelection(s.copyWith(outline: s.onSecondaryContainer)),
+      StateFills.onSelection(s),
+    );
+  });
+
   // The contrast tests rest on how Material lays the fills. A Flutter
   // upgrade that changed it would leave those tests green and wrong.
   testWidgets('Material paints the fills the way these tests add them up', (
@@ -497,6 +689,7 @@ void main() {
     ]) {
       final theme = _themeOf(selection);
       final s = theme.colorScheme;
+      final filled = {for (final b in _filledButtons(theme)) b.name: b.fills};
       for (final (what, ground, fills, build) in [
         (
           'row',
@@ -516,6 +709,72 @@ void main() {
           ),
         ),
         (
+          'icon button',
+          s.surface,
+          _buttonFills(theme.iconButtonTheme.style!),
+          (FocusNode n) =>
+              IconButton(focusNode: n, onPressed: () {}, icon: const Text('A')),
+        ),
+        (
+          'filled button',
+          s.primary,
+          filled['filled button']!,
+          (FocusNode n) => FilledButton(
+            focusNode: n,
+            onPressed: () {},
+            child: const Text('A'),
+          ),
+        ),
+        (
+          'Delete button',
+          s.error,
+          filled['Delete button']!,
+          (FocusNode n) => FilledButton(
+            style: destructiveFilledButtonStyle(s),
+            focusNode: n,
+            onPressed: () {},
+            child: const Text('A'),
+          ),
+        ),
+        (
+          'tonal button',
+          s.secondaryContainer,
+          filled['tonal button']!,
+          (FocusNode n) => FilledButton.tonal(
+            style: tonalButtonStyle(s),
+            focusNode: n,
+            onPressed: () {},
+            child: const Text('A'),
+          ),
+        ),
+        (
+          'selected segment',
+          s.secondaryContainer,
+          filled['selected segment']!,
+          (FocusNode n) => SegmentedButton<int>(
+            expandedInsets: EdgeInsets.zero,
+            showSelectedIcon: false,
+            segments: const [ButtonSegment(value: 0, label: Text('A'))],
+            selected: const {0},
+            onSelectionChanged: (_) {},
+          ),
+        ),
+        (
+          'floating button',
+          s.primaryContainer,
+          filled['floating button']!,
+          (FocusNode n) => Builder(
+            builder: (context) => adaptiveExtendedFab(
+              context,
+              key: const ValueKey('fab'),
+              heroTag: 'fab',
+              onPressed: () {},
+              icon: const Text('A'),
+              label: 'New',
+            ),
+          ),
+        ),
+        (
           'snackbar button',
           s.inverseSurface,
           _buttonFills(snackBarButtonStyle(s)),
@@ -532,14 +791,18 @@ void main() {
               child: Material(
                 color: ground,
                 child: Center(
-                  child: SizedBox(width: 300, height: 60, child: build(node)),
+                  // A tooltip's own long press would hold back the tap.
+                  child: TooltipVisibility(
+                    visible: false,
+                    child: SizedBox(width: 300, height: 60, child: build(node)),
+                  ),
                 ),
               ),
             ),
           ),
         );
         await settle();
-        const at = Offset(320, 160);
+        const at = Offset(320, 150);
         Future<void> expectPainted(String state) async {
           final expected = _painted(ground, _states(fills)[state]!);
           final actual = await pixelAt(at);
@@ -566,7 +829,7 @@ void main() {
         await expectPainted('hover');
         await mouse.moveTo(Offset.zero);
         await settle();
-        final focused = what == 'snackbar button'
+        final focused = node.context == null
             ? Focus.of(tester.element(find.text('A')))
             : node;
         focused.requestFocus();

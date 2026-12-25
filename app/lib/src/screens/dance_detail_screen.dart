@@ -60,6 +60,7 @@ import 'perform_dance_screen.dart';
 import 'program_summary_screen.dart';
 import '../widgets/provenance_labels.dart';
 import '../theme/app_breakpoints.dart';
+import '../theme/state_fills.dart';
 import '../widgets/adaptive_fab.dart';
 
 /// Dance detail / card (`docs/design/ux.md` §2): header (title, authors,
@@ -869,164 +870,171 @@ class _DanceDetailScreenState extends State<DanceDetailScreen> {
       height: 1,
     );
 
-    return PopupMenuButton<void>(
-      key: const ValueKey('dance-actions-overflow'),
-      tooltip: l10n.danceMoreActions,
-      icon: const Icon(Icons.more_vert),
-      itemBuilder: (context) => [
-        if (controller != null) ...[
-          // Said here because Perform's list, which looks the same, changes
-          // that performance only (#3128).
-          PopupMenuHeading(
-            key: const ValueKey('dialect-menu-heading'),
-            text: l10n.danceDialectMenuHeading(danceFormLabel(l10n, form)),
-          ),
-          for (final entry in controller.all)
-            CheckedPopupMenuItem<void>(
-              key: ValueKey('dialect-quick-switch-${entry.name}'),
-              checked: entry.name == activeDialectName,
-              onTap: () => controller.setActive(entry.name),
-              child: Text(entry.name),
+    return Builder(
+      key: const ValueKey('dance-actions-overflow-context'),
+      builder: (barContext) => PopupMenuButton<void>(
+        style: menuButtonStyle(barContext),
+        key: const ValueKey('dance-actions-overflow'),
+        tooltip: l10n.danceMoreActions,
+        icon: const Icon(Icons.more_vert),
+        itemBuilder: (context) => [
+          if (controller != null) ...[
+            // Said here because Perform's list, which looks the same, changes
+            // that performance only (#3128).
+            PopupMenuHeading(
+              key: const ValueKey('dialect-menu-heading'),
+              text: l10n.danceDialectMenuHeading(danceFormLabel(l10n, form)),
             ),
-          if (settingsLinksAllowed(context))
-            PopupMenuItem<void>(
-              key: const ValueKey('manage-dialects'),
-              onTap: () => openSettingsAt(
-                navigator,
-                SettingsLink.dialects,
-                dialectForm: form,
+            for (final entry in controller.all)
+              CheckedPopupMenuItem<void>(
+                key: ValueKey('dialect-quick-switch-${entry.name}'),
+                checked: entry.name == activeDialectName,
+                onTap: () => controller.setActive(entry.name),
+                child: Text(entry.name),
               ),
+            if (settingsLinksAllowed(context))
+              PopupMenuItem<void>(
+                key: const ValueKey('manage-dialects'),
+                onTap: () => openSettingsAt(
+                  navigator,
+                  SettingsLink.dialects,
+                  dialectForm: form,
+                ),
+                child: ListTile(
+                  leading: const Icon(Icons.settings_outlined),
+                  title: Text(l10n.danceManageDialects),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+            const PopupMenuDivider(),
+          ],
+          if (!wide) ...[
+            PopupMenuItem<void>(
+              key: const ValueKey('overflow-share-dance'),
+              onTap: () => exportActions.shareText(messenger, l10n),
               child: ListTile(
-                leading: const Icon(Icons.settings_outlined),
-                title: Text(l10n.danceManageDialects),
+                leading: const Icon(Icons.mail_outline),
+                title: Text(l10n.exportShareDanceText),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
-          const PopupMenuDivider(),
-        ],
-        if (!wide) ...[
-          PopupMenuItem<void>(
-            key: const ValueKey('overflow-share-dance'),
-            onTap: () => exportActions.shareText(messenger, l10n),
-            child: ListTile(
-              leading: const Icon(Icons.mail_outline),
-              title: Text(l10n.exportShareDanceText),
-              contentPadding: EdgeInsets.zero,
-            ),
-          ),
-          PopupMenuItem<void>(
-            key: const ValueKey('overflow-share-dance-bundle'),
-            onTap: () => exportActions.shareBundle(
-              messenger,
-              l10n,
-              origin: centerOrigin,
-            ),
-            child: ListTile(
-              leading: Icon(
-                isBundleShareUnsupported()
-                    ? Icons.save_alt_outlined
-                    : Icons.share_outlined,
-              ),
-              title: Text(
-                isBundleShareUnsupported()
-                    ? l10n.exportSaveDanceBundle
-                    : l10n.exportShareDanceBundle,
-              ),
-              contentPadding: EdgeInsets.zero,
-            ),
-          ),
-          PopupMenuItem<void>(
-            key: const ValueKey('overflow-show-code'),
-            onTap: () => exportActions.showCode(navigator, messenger, l10n),
-            child: ListTile(
-              leading: const Icon(Icons.qr_code_2),
-              title: Text(l10n.exportShowCode),
-              contentPadding: EdgeInsets.zero,
-            ),
-          ),
-          PopupMenuItem<void>(
-            key: const ValueKey('overflow-copy-dance'),
-            onTap: () => exportActions.copyText(messenger, l10n),
-            child: ListTile(
-              leading: const Icon(Icons.copy_outlined),
-              title: Text(l10n.exportCopyDance),
-              contentPadding: EdgeInsets.zero,
-            ),
-          ),
-          PopupMenuItem<void>(
-            key: const ValueKey('overflow-share-dance-json'),
-            onTap: () {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) {
-                  // The State's context, not the popup item's: the item's route
-                  // has popped by now, and the choice dialog needs a live one.
-                  exportActions.exportJson(
-                    this.context,
-                    messenger,
-                    l10n,
-                    origin: centerOrigin,
-                  );
-                }
-              });
-            },
-            child: ListTile(
-              leading: const Icon(Icons.data_object_outlined),
-              title: Text(l10n.exportShareDanceJson),
-              contentPadding: EdgeInsets.zero,
-            ),
-          ),
-          PopupMenuItem<void>(
-            key: const ValueKey('overflow-export-pdf'),
-            onTap: () => exportActions.exportPdf(messenger, l10n),
-            child: ListTile(
-              leading: const Icon(Icons.picture_as_pdf_outlined),
-              title: Text(l10n.exportPrintPdf),
-              contentPadding: EdgeInsets.zero,
-            ),
-          ),
-          if (callingCards.enabled)
             PopupMenuItem<void>(
-              key: const ValueKey('overflow-calling-card'),
-              onTap: () =>
-                  exportActions.printCallingCard(messenger, l10n, callingCards),
+              key: const ValueKey('overflow-share-dance-bundle'),
+              onTap: () => exportActions.shareBundle(
+                messenger,
+                l10n,
+                origin: centerOrigin,
+              ),
               child: ListTile(
-                leading: const Icon(Icons.style_outlined),
-                title: Text(l10n.exportPrintCallingCard),
+                leading: Icon(
+                  isBundleShareUnsupported()
+                      ? Icons.save_alt_outlined
+                      : Icons.share_outlined,
+                ),
+                title: Text(
+                  isBundleShareUnsupported()
+                      ? l10n.exportSaveDanceBundle
+                      : l10n.exportShareDanceBundle,
+                ),
                 contentPadding: EdgeInsets.zero,
               ),
             ),
-        ],
-        if (!wide) const PopupMenuDivider(),
-        if (widget.onReimport != null)
+            PopupMenuItem<void>(
+              key: const ValueKey('overflow-show-code'),
+              onTap: () => exportActions.showCode(navigator, messenger, l10n),
+              child: ListTile(
+                leading: const Icon(Icons.qr_code_2),
+                title: Text(l10n.exportShowCode),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+            PopupMenuItem<void>(
+              key: const ValueKey('overflow-copy-dance'),
+              onTap: () => exportActions.copyText(messenger, l10n),
+              child: ListTile(
+                leading: const Icon(Icons.copy_outlined),
+                title: Text(l10n.exportCopyDance),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+            PopupMenuItem<void>(
+              key: const ValueKey('overflow-share-dance-json'),
+              onTap: () {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) {
+                    // The State's context, not the popup item's: the item's route
+                    // has popped by now, and the choice dialog needs a live one.
+                    exportActions.exportJson(
+                      this.context,
+                      messenger,
+                      l10n,
+                      origin: centerOrigin,
+                    );
+                  }
+                });
+              },
+              child: ListTile(
+                leading: const Icon(Icons.data_object_outlined),
+                title: Text(l10n.exportShareDanceJson),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+            PopupMenuItem<void>(
+              key: const ValueKey('overflow-export-pdf'),
+              onTap: () => exportActions.exportPdf(messenger, l10n),
+              child: ListTile(
+                leading: const Icon(Icons.picture_as_pdf_outlined),
+                title: Text(l10n.exportPrintPdf),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+            if (callingCards.enabled)
+              PopupMenuItem<void>(
+                key: const ValueKey('overflow-calling-card'),
+                onTap: () => exportActions.printCallingCard(
+                  messenger,
+                  l10n,
+                  callingCards,
+                ),
+                child: ListTile(
+                  leading: const Icon(Icons.style_outlined),
+                  title: Text(l10n.exportPrintCallingCard),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+          ],
+          if (!wide) const PopupMenuDivider(),
+          if (widget.onReimport != null)
+            PopupMenuItem<void>(
+              key: const ValueKey('reimport-dance'),
+              onTap: () => widget.onReimport!(detail),
+              child: ListTile(
+                leading: const Icon(Icons.refresh),
+                title: Text(l10n.danceReimport),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
           PopupMenuItem<void>(
-            key: const ValueKey('reimport-dance'),
-            onTap: () => widget.onReimport!(detail),
+            key: const ValueKey('duplicate-dance'),
+            onTap: _duplicate,
             child: ListTile(
-              leading: const Icon(Icons.refresh),
-              title: Text(l10n.danceReimport),
+              leading: const Icon(Icons.copy_all_outlined),
+              title: Text(l10n.danceDuplicateTooltip),
               contentPadding: EdgeInsets.zero,
             ),
           ),
-        PopupMenuItem<void>(
-          key: const ValueKey('duplicate-dance'),
-          onTap: _duplicate,
-          child: ListTile(
-            leading: const Icon(Icons.copy_all_outlined),
-            title: Text(l10n.danceDuplicateTooltip),
-            contentPadding: EdgeInsets.zero,
+          PopupMenuItem<void>(
+            key: const ValueKey('delete-dance'),
+            enabled: !_deleting,
+            onTap: _delete,
+            child: ListTile(
+              leading: const Icon(Icons.delete_outline),
+              title: Text(l10n.danceDeleteTooltip),
+              contentPadding: EdgeInsets.zero,
+            ),
           ),
-        ),
-        PopupMenuItem<void>(
-          key: const ValueKey('delete-dance'),
-          enabled: !_deleting,
-          onTap: _delete,
-          child: ListTile(
-            leading: const Icon(Icons.delete_outline),
-            title: Text(l10n.danceDeleteTooltip),
-            contentPadding: EdgeInsets.zero,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

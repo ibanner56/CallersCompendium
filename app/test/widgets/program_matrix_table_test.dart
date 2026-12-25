@@ -136,7 +136,9 @@ void main() {
       expect(fade.opacity.value, 1.0);
     }
     expect(
-      tester.widget<IconButton>(eye).color,
+      IconTheme.of(
+        tester.element(find.descendant(of: eye, matching: find.byType(Icon))),
+      ).color,
       Theme.of(tester.element(eye)).colorScheme.onSurfaceVariant,
     );
   });

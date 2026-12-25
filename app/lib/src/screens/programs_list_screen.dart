@@ -18,6 +18,7 @@ import '../export/program_calendar_export.dart';
 import '../search/program_sort.dart';
 import '../search/program_sort_labels.dart';
 import '../theme/app_spacing.dart';
+import '../theme/state_fills.dart';
 import '../utils/confirm_delete.dart';
 import '../utils/row_focus.dart';
 import '../utils/undo_snack_bar.dart';
@@ -969,70 +970,85 @@ class _ProgramsListScreenState extends State<ProgramsListScreen> {
                 if (_programs != null) ...[
                   // Overflow ⋮ goes last, as on every other app bar.
                   if (searchPrograms == null)
-                    PopupMenuButton<_ProgramImportSource>(
-                      key: const ValueKey('programs-import'),
-                      tooltip: l10n.importProgramTooltip,
-                      icon: const Icon(Icons.file_download_outlined),
-                      onSelected: (source) => switch (source) {
-                        _ProgramImportSource.plaintext =>
-                          _openPlaintextImport(),
-                        _ProgramImportSource.contraDb => _openContraDbImport(),
-                        _ProgramImportSource.calendar => _openCalendarImport(),
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          key: const ValueKey('programs-import-plaintext'),
-                          value: _ProgramImportSource.plaintext,
-                          child: ListTile(
-                            leading: const Icon(Icons.playlist_add),
-                            title: Text(l10n.importFromTitleList),
-                            contentPadding: EdgeInsets.zero,
+                    Builder(
+                      key: const ValueKey('programs-import-context'),
+                      builder: (barContext) =>
+                          PopupMenuButton<_ProgramImportSource>(
+                            style: menuButtonStyle(barContext),
+                            key: const ValueKey('programs-import'),
+                            tooltip: l10n.importProgramTooltip,
+                            icon: const Icon(Icons.file_download_outlined),
+                            onSelected: (source) => switch (source) {
+                              _ProgramImportSource.plaintext =>
+                                _openPlaintextImport(),
+                              _ProgramImportSource.contraDb =>
+                                _openContraDbImport(),
+                              _ProgramImportSource.calendar =>
+                                _openCalendarImport(),
+                            },
+                            itemBuilder: (context) => [
+                              PopupMenuItem(
+                                key: const ValueKey(
+                                  'programs-import-plaintext',
+                                ),
+                                value: _ProgramImportSource.plaintext,
+                                child: ListTile(
+                                  leading: const Icon(Icons.playlist_add),
+                                  title: Text(l10n.importFromTitleList),
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                              ),
+                              PopupMenuItem(
+                                key: const ValueKey('programs-import-contradb'),
+                                value: _ProgramImportSource.contraDb,
+                                child: ListTile(
+                                  leading: const Icon(
+                                    Icons.cloud_download_outlined,
+                                  ),
+                                  title: Text(l10n.importFromContraDb),
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                              ),
+                              PopupMenuItem(
+                                key: const ValueKey('programs-import-calendar'),
+                                value: _ProgramImportSource.calendar,
+                                child: ListTile(
+                                  leading: const Icon(Icons.event_outlined),
+                                  title: Text(l10n.importFromCalendar),
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        PopupMenuItem(
-                          key: const ValueKey('programs-import-contradb'),
-                          value: _ProgramImportSource.contraDb,
-                          child: ListTile(
-                            leading: const Icon(Icons.cloud_download_outlined),
-                            title: Text(l10n.importFromContraDb),
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                        PopupMenuItem(
-                          key: const ValueKey('programs-import-calendar'),
-                          value: _ProgramImportSource.calendar,
-                          child: ListTile(
-                            leading: const Icon(Icons.event_outlined),
-                            title: Text(l10n.importFromCalendar),
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                      ],
                     ),
                   // Nothing to sort until there is a program.
                   if (_programs!.isNotEmpty) ...[
-                    PopupMenuButton<ProgramSort>(
-                      key: const ValueKey('programs-sort'),
-                      tooltip: l10n.programsSortByTooltip(
-                        programSortLabel(l10n, _sort),
+                    Builder(
+                      key: const ValueKey('programs-sort-context'),
+                      builder: (barContext) => PopupMenuButton<ProgramSort>(
+                        style: menuButtonStyle(barContext),
+                        key: const ValueKey('programs-sort'),
+                        tooltip: l10n.programsSortByTooltip(
+                          programSortLabel(l10n, _sort),
+                        ),
+                        initialValue: _sort,
+                        icon: const Icon(Icons.sort),
+                        onSelected: (value) {
+                          setState(() {
+                            _sortUserSet = true;
+                            _sort = value;
+                            _sortDir = value.defaultDirection;
+                          });
+                          _persistLastUsedSort();
+                        },
+                        itemBuilder: (context) => [
+                          for (final option in ProgramSort.values)
+                            PopupMenuItem(
+                              value: option,
+                              child: Text(programSortLabel(l10n, option)),
+                            ),
+                        ],
                       ),
-                      initialValue: _sort,
-                      icon: const Icon(Icons.sort),
-                      onSelected: (value) {
-                        setState(() {
-                          _sortUserSet = true;
-                          _sort = value;
-                          _sortDir = value.defaultDirection;
-                        });
-                        _persistLastUsedSort();
-                      },
-                      itemBuilder: (context) => [
-                        for (final option in ProgramSort.values)
-                          PopupMenuItem(
-                            value: option,
-                            child: Text(programSortLabel(l10n, option)),
-                          ),
-                      ],
                     ),
                     IconButton(
                       key: const ValueKey('programs-sort-direction'),
@@ -1058,31 +1074,40 @@ class _ProgramsListScreenState extends State<ProgramsListScreen> {
                   if (searchPrograms != null)
                     _buildCompactMoreActions(l10n)
                   else
-                    PopupMenuButton<_ProgramsCompactAction>(
-                      key: const ValueKey('programs-more-actions'),
-                      tooltip: l10n.danceMoreActions,
-                      icon: const Icon(Icons.more_vert),
-                      onSelected: (action) => switch (action) {
-                        _ProgramsCompactAction.toggleArchived =>
-                          _toggleShowArchived(),
-                        _ProgramsCompactAction.exportCalendar =>
-                          _exportCalendar(),
-                        _ProgramsCompactAction.exportCsv => _exportCsv(),
-                        _ProgramsCompactAction.selectPrograms =>
-                          _enterSelectionMode(),
-                        _ => _openRecentlyDeleted(),
-                      },
-                      itemBuilder: (context) => [
-                        ?_selectProgramsMenuItem(l10n),
-                        _exportCalendarMenuItem(l10n),
-                        _exportCsvMenuItem(l10n),
-                        _showArchivedMenuItem(l10n),
-                        PopupMenuItem(
-                          key: const ValueKey('programs-recently-deleted'),
-                          value: _ProgramsCompactAction.recentlyDeleted,
-                          child: Text(l10n.collectionRecentlyDeletedTooltip),
-                        ),
-                      ],
+                    Builder(
+                      key: const ValueKey('programs-more-actions-context'),
+                      builder: (barContext) =>
+                          PopupMenuButton<_ProgramsCompactAction>(
+                            style: menuButtonStyle(barContext),
+                            key: const ValueKey('programs-more-actions'),
+                            tooltip: l10n.danceMoreActions,
+                            icon: const Icon(Icons.more_vert),
+                            onSelected: (action) => switch (action) {
+                              _ProgramsCompactAction.toggleArchived =>
+                                _toggleShowArchived(),
+                              _ProgramsCompactAction.exportCalendar =>
+                                _exportCalendar(),
+                              _ProgramsCompactAction.exportCsv => _exportCsv(),
+                              _ProgramsCompactAction.selectPrograms =>
+                                _enterSelectionMode(),
+                              _ => _openRecentlyDeleted(),
+                            },
+                            itemBuilder: (context) => [
+                              ?_selectProgramsMenuItem(l10n),
+                              _exportCalendarMenuItem(l10n),
+                              _exportCsvMenuItem(l10n),
+                              _showArchivedMenuItem(l10n),
+                              PopupMenuItem(
+                                key: const ValueKey(
+                                  'programs-recently-deleted',
+                                ),
+                                value: _ProgramsCompactAction.recentlyDeleted,
+                                child: Text(
+                                  l10n.collectionRecentlyDeletedTooltip,
+                                ),
+                              ),
+                            ],
+                          ),
                     ),
                 ],
               ],
@@ -1148,12 +1173,16 @@ class _ProgramsListScreenState extends State<ProgramsListScreen> {
         ),
         // Show archived stays reachable while selecting, so an archived
         // program can be added to the set (#2349), as the type chips stay.
-        PopupMenuButton<_ProgramsCompactAction>(
-          key: const ValueKey('programs-selection-more'),
-          tooltip: l10n.danceMoreActions,
-          icon: const Icon(Icons.more_vert),
-          onSelected: (_) => _toggleShowArchived(),
-          itemBuilder: (context) => [_showArchivedMenuItem(l10n)],
+        Builder(
+          key: const ValueKey('programs-selection-more-context'),
+          builder: (barContext) => PopupMenuButton<_ProgramsCompactAction>(
+            style: menuButtonStyle(barContext),
+            key: const ValueKey('programs-selection-more'),
+            tooltip: l10n.danceMoreActions,
+            icon: const Icon(Icons.more_vert),
+            onSelected: (_) => _toggleShowArchived(),
+            itemBuilder: (context) => [_showArchivedMenuItem(l10n)],
+          ),
         ),
       ],
     );
@@ -1262,54 +1291,58 @@ class _ProgramsListScreenState extends State<ProgramsListScreen> {
   }
 
   Widget _buildCompactMoreActions(AppLocalizations l10n) {
-    return PopupMenuButton<_ProgramsCompactAction>(
-      key: const ValueKey('programs-more-actions'),
-      tooltip: l10n.danceMoreActions,
-      icon: const Icon(Icons.more_vert),
-      onSelected: (action) {
-        switch (action) {
-          case _ProgramsCompactAction.importPlaintext:
-            _openPlaintextImport();
-          case _ProgramsCompactAction.importContraDb:
-            _openContraDbImport();
-          case _ProgramsCompactAction.importCalendar:
-            _openCalendarImport();
-          case _ProgramsCompactAction.exportCalendar:
-            _exportCalendar();
-          case _ProgramsCompactAction.toggleArchived:
-            _toggleShowArchived();
-          case _ProgramsCompactAction.exportCsv:
-            _exportCsv();
-          case _ProgramsCompactAction.recentlyDeleted:
-            _openRecentlyDeleted();
-          case _ProgramsCompactAction.selectPrograms:
-            _enterSelectionMode();
-        }
-      },
-      itemBuilder: (context) => [
-        ?_selectProgramsMenuItem(l10n),
-        PopupMenuItem(
-          value: _ProgramsCompactAction.importPlaintext,
-          child: Text(l10n.importProgramFromTitleList),
-        ),
-        PopupMenuItem(
-          value: _ProgramsCompactAction.importContraDb,
-          child: Text(l10n.importProgramFromContraDb),
-        ),
-        PopupMenuItem(
-          key: const ValueKey('programs-import-calendar'),
-          value: _ProgramsCompactAction.importCalendar,
-          child: Text(l10n.importProgramFromCalendar),
-        ),
-        _exportCalendarMenuItem(l10n),
-        _exportCsvMenuItem(l10n),
-        _showArchivedMenuItem(l10n),
-        PopupMenuItem(
-          key: const ValueKey('programs-recently-deleted'),
-          value: _ProgramsCompactAction.recentlyDeleted,
-          child: Text(l10n.collectionRecentlyDeletedTooltip),
-        ),
-      ],
+    return Builder(
+      key: const ValueKey('programs-more-actions-context'),
+      builder: (barContext) => PopupMenuButton<_ProgramsCompactAction>(
+        style: menuButtonStyle(barContext),
+        key: const ValueKey('programs-more-actions'),
+        tooltip: l10n.danceMoreActions,
+        icon: const Icon(Icons.more_vert),
+        onSelected: (action) {
+          switch (action) {
+            case _ProgramsCompactAction.importPlaintext:
+              _openPlaintextImport();
+            case _ProgramsCompactAction.importContraDb:
+              _openContraDbImport();
+            case _ProgramsCompactAction.importCalendar:
+              _openCalendarImport();
+            case _ProgramsCompactAction.exportCalendar:
+              _exportCalendar();
+            case _ProgramsCompactAction.toggleArchived:
+              _toggleShowArchived();
+            case _ProgramsCompactAction.exportCsv:
+              _exportCsv();
+            case _ProgramsCompactAction.recentlyDeleted:
+              _openRecentlyDeleted();
+            case _ProgramsCompactAction.selectPrograms:
+              _enterSelectionMode();
+          }
+        },
+        itemBuilder: (context) => [
+          ?_selectProgramsMenuItem(l10n),
+          PopupMenuItem(
+            value: _ProgramsCompactAction.importPlaintext,
+            child: Text(l10n.importProgramFromTitleList),
+          ),
+          PopupMenuItem(
+            value: _ProgramsCompactAction.importContraDb,
+            child: Text(l10n.importProgramFromContraDb),
+          ),
+          PopupMenuItem(
+            key: const ValueKey('programs-import-calendar'),
+            value: _ProgramsCompactAction.importCalendar,
+            child: Text(l10n.importProgramFromCalendar),
+          ),
+          _exportCalendarMenuItem(l10n),
+          _exportCsvMenuItem(l10n),
+          _showArchivedMenuItem(l10n),
+          PopupMenuItem(
+            key: const ValueKey('programs-recently-deleted'),
+            value: _ProgramsCompactAction.recentlyDeleted,
+            child: Text(l10n.collectionRecentlyDeletedTooltip),
+          ),
+        ],
+      ),
     );
   }
 

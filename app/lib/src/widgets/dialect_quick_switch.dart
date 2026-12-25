@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../data/dialect_library_scope.dart';
 import '../search/facet_labels.dart' show danceFormLabel;
+import '../theme/state_fills.dart';
 
 /// A compact app-bar control for switching the active dialect of one dance
 /// form mid-session (`docs/design/ux.md` §6 — per-gig quick switching). Lists
@@ -60,11 +61,11 @@ class DialectQuickSwitch extends StatelessWidget {
       key: const ValueKey('dialect-quick-switch'),
       icon: const Icon(Icons.groups_outlined),
       style: sessionLocal == null
-          ? null
+          ? menuButtonStyle(context)
           : IconButton.styleFrom(
               minimumSize: const Size(44, 44),
               visualDensity: VisualDensity.standard,
-            ),
+            ).copyWith(overlayColor: menuButtonStyle(context).overlayColor),
       tooltip: sessionLocal == null
           ? l10n.commonSwitchDialectTooltip
           : l10n.performDialectSwitchTooltip(active, formLabel),

@@ -8,6 +8,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/keyboard_dismiss.dart';
 import '../../utils/undo_snack_bar.dart';
 import '../../theme/destructive_button_style.dart';
+import '../../theme/state_fills.dart';
 import '../../widgets/dirty_dialog_guard.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/synced_text_limit.dart';
@@ -347,6 +348,7 @@ class _LibraryManagerListState extends State<LibraryManagerList> {
       subtitle: _EntrySubtitle(entry),
       onTap: () => _openSheet(entry),
       trailing: PopupMenuButton<LibraryManagerAction>(
+        style: menuButtonStyle(context),
         key: ValueKey('$prefix-actions-${entry.id}'),
         tooltip: l10n.libraryManagerActionsTooltip(entry.name),
         onSelected: (action) => action.onSelected(),

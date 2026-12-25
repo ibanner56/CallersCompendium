@@ -16,6 +16,7 @@ import '../theme/app_motion.dart';
 import '../theme/app_shapes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/color_schemes.dart';
+import '../theme/state_fills.dart';
 import '../utils/confirm_delete.dart';
 import '../utils/undo_snack_bar.dart';
 import '../widgets/adaptive_fab.dart';
@@ -827,6 +828,7 @@ class _CustomThemeCard extends StatelessWidget {
                         ),
                       ),
                       PopupMenuButton<String>(
+                        style: menuButtonStyle(context),
                         key: ValueKey('custom-menu-${theme.id}'),
                         tooltip: l10n.settingsAppearanceThemeActionsTooltip,
                         onSelected: (value) {

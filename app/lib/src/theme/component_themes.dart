@@ -161,6 +161,8 @@ class ComponentThemes {
     // High contrast included, and a custom theme's scrim colour does not tint
     // it.
     const barrier = Colors.black54;
+    final fab = StateFills.onFab(scheme);
+    final selected = StateFills.onSelection(scheme).overlay;
 
     return ComponentThemes(
       card: card,
@@ -174,7 +176,13 @@ class ComponentThemes {
       ),
       input: input,
       divider: divider,
-      filledButton: filledButton,
+      // A tonal button wears another fill but reads this theme too, so it is
+      // given its own style ([tonalButtonStyle]).
+      filledButton: FilledButtonThemeData(
+        style: filledButton.style?.copyWith(
+          overlayColor: StateFills.onPrimary(scheme).overlay,
+        ),
+      ),
       // Labels on the row's own backgrounds, so they take the rows' fills:
       // Material's are a tint of the label.
       outlinedButton: OutlinedButtonThemeData(
@@ -233,7 +241,11 @@ class ComponentThemes {
         // the bar and page share one colour.
         shape: highContrast ? Border(bottom: side) : null,
       ),
+      // Its pressed highlight has no setting here: see `adaptiveExtendedFab`.
       floatingActionButton: FloatingActionButtonThemeData(
+        hoverColor: fab.hover,
+        focusColor: fab.focus,
+        splashColor: fab.pressed,
         shape: RoundedRectangleBorder(
           borderRadius: AppShapes.borderRadiusLarge,
           side: side,
@@ -249,6 +261,7 @@ class ComponentThemes {
             RoundedRectangleBorder(borderRadius: AppShapes.borderRadiusSmall),
           ),
           side: controlSide,
+          overlayColor: fills.overlay,
         ),
       ),
       segmentedButton: SegmentedButtonThemeData(
@@ -257,6 +270,15 @@ class ComponentThemes {
             RoundedRectangleBorder(borderRadius: AppShapes.borderRadiusSmall),
           ),
           side: controlSide,
+          // A selected segment is filled, and the rows' tint would take it
+          // back to the color of an unselected one.
+          overlayColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                (states.contains(WidgetState.selected)
+                        ? selected
+                        : fills.overlay)
+                    .resolve(states),
+          ),
         ),
       ),
       expansionTile: ExpansionTileThemeData(

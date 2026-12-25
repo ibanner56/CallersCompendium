@@ -13,6 +13,7 @@ import '../models/dance_list_entry.dart';
 import '../search/facet_labels.dart';
 import '../theme/app_spacing.dart';
 import '../theme/selected_row.dart';
+import '../theme/state_fills.dart';
 import '../theme/wcag.dart';
 import 'dance_form_avatar.dart';
 import 'dance_row_chip_line.dart';
@@ -393,7 +394,7 @@ class DanceListTile extends StatelessWidget {
               ),
             ),
       isThreeLine: false,
-      trailing: selectionMode ? null : _buildTrailing(l10n),
+      trailing: selectionMode ? null : _buildTrailing(context, l10n),
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
@@ -623,7 +624,7 @@ class DanceListTile extends StatelessWidget {
   /// Trailing content for a normal (non-selection) row: the row action overflow
   /// (⋮) menu when any action callback is wired, followed by the optional
   /// drill-in chevron. Returns null when neither is needed.
-  Widget? _buildTrailing(AppLocalizations l10n) {
+  Widget? _buildTrailing(BuildContext context, AppLocalizations l10n) {
     final hasActions =
         onDelete != null ||
         onDuplicate != null ||
@@ -632,10 +633,10 @@ class DanceListTile extends StatelessWidget {
     if (!hasActions) {
       return showChevron ? const Icon(Icons.chevron_right) : null;
     }
-    if (!showChevron) return _actionsMenu(l10n);
+    if (!showChevron) return _actionsMenu(context, l10n);
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: [_actionsMenu(l10n), const Icon(Icons.chevron_right)],
+      children: [_actionsMenu(context, l10n), const Icon(Icons.chevron_right)],
     );
   }
 
@@ -643,9 +644,10 @@ class DanceListTile extends StatelessWidget {
   /// without a swipe. Each item is a first-class [PopupMenuItem] with an
   /// icon+text [ListTile] so its label is announced by assistive tech; the
   /// button itself is labelled by its [PopupMenuButton.tooltip].
-  Widget _actionsMenu(AppLocalizations l10n) {
+  Widget _actionsMenu(BuildContext context, AppLocalizations l10n) {
     final dance = entry.dance;
     return PopupMenuButton<_DanceRowAction>(
+      style: menuButtonStyle(context),
       key: _actionsMenuKey,
       tooltip: l10n.collectionRowActionsSemantic(dance.title),
       icon: const Icon(Icons.more_vert),

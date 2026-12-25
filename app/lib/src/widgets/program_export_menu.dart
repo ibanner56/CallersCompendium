@@ -25,6 +25,7 @@ import '../export/json_export.dart';
 import '../export/share_sanitization.dart';
 import '../export/share_file.dart';
 import '../search/facet_labels.dart';
+import '../theme/state_fills.dart';
 import '../utils/safe_name.dart';
 import '../utils/slot_dance_title.dart';
 import 'calling_card_print.dart';
@@ -831,6 +832,7 @@ class ProgramExportMenu extends StatelessWidget {
     final callingCards =
         danceFor != null && CallingCardSettingsScope.of(context).enabled;
     return PopupMenuButton<_ExportAction>(
+      style: menuButtonStyle(context),
       key: const ValueKey('program-export-menu'),
       tooltip: l10n.exportTooltip,
       icon: const Icon(Icons.ios_share),

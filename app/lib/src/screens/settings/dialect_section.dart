@@ -16,6 +16,7 @@ import '../../widgets/synced_text_limit.dart';
 import '../dialect_editor_screen.dart';
 import 'dance_details_section.dart';
 import '../../theme/app_shapes.dart';
+import '../../theme/state_fills.dart';
 
 /// The Dialect settings section: a dance-form selector over the library
 /// manager of the chosen form's dialects, read live from
@@ -440,6 +441,7 @@ class _DialectRow extends StatelessWidget {
       ),
       subtitle: _dialectSubtitle(dialect),
       secondary: PopupMenuButton<String>(
+        style: menuButtonStyle(context),
         key: ValueKey('dialect-menu-${dialect.name}'),
         tooltip: l10n.settingsDialectActionsTooltip,
         onSelected: (value) {
