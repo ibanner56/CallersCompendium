@@ -21,6 +21,17 @@ core version. They are left that way deliberately — do not renumber them.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-25
+
+### Added
+
+- Add `FigureRenderer.isStartingMoveWording` and `FigureRenderer.withoutStartingMoveWordings`, which tell and drop a dialect's move wordings still as the editor started them.
+
+### Fixed
+
+- `FigureRenderer` reads a dialect's move wording that is exactly the text the editor starts it from as no wording, so summaries keep the words they add and a modifier's child keeps its own form.
+- Applying a synced record overlays key by key only through a container of the wire mapping (`overlaySyncBody`). A field that is one value and holds an object, such as a setting's `value`, replaces the stored one instead of keeping the keys the other device removed.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added

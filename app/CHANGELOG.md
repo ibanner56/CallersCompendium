@@ -36,6 +36,13 @@ from that tag, so new entries need no visible or manually maintained suffix.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-25
+
+### Fixed
+
+- Adding a move wording template to a dialect and saving it unchanged no longer alters how the move reads. Before, some moves lost words (a petronella lost its "balance &", long lines their "forward & back"), and some English country dance moves read oddly when they described another figure ("mad robining" in place of "with a mad robin"). Dialects you saved this way in version 1.0.0 read correctly again, and a template you never changed isn't kept the next time you save the dialect.
+- Device Sync: deleting a walkthrough snippet, resetting a formation's color or clearing a filter in a saved search on one device now does the same on your others. Before, the others kept it, and you were asked to choose which version to keep, even when only one had changed. Update all your devices: one still on 1.0.0 can bring the old entry back.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added
