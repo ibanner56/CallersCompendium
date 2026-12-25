@@ -1,0 +1,14 @@
+{
+  "id": "recheck-keeps-unread-while-lines",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Re-check unrecognized figures no longer splits a line into two figures danced at once when neither is recognized, as it did with `\"Tag the line\": as couples, trade while facing down`. The line stays as it was."
+    ]
+  },
+  "core": {
+    "fixed": [
+      "`reparseImportGapFigures` leaves a line as it is when it would read as a meanwhile whose sides are all custom."
+    ]
+  }
+}

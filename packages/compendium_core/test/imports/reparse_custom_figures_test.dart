@@ -310,6 +310,37 @@ void main() {
         expect(f.params['beats'], 8);
       });
 
+      test('a line no side of which reads stays the one line it is', () {
+        for (final line in [
+          // Caller's Box 11951, 17498 and 6591.
+          '"Tag the line": as couples, trade while facing down; '
+              'individually, turn alone',
+          'Bouquet waltz: Partners basket swing while rings orbit '
+              'counterclockwise 1/2; face next',
+          'Stomp; stomp; stomp while falling back from partner',
+          // 13271, as a build with no meanwhile stored its `||` line.
+          'Others arch || Ones lead down to bottom',
+        ]) {
+          final original = importGap(line, beats: 4);
+          final result = reparseImportGapFigures([original]);
+          expect(result.upgradedCount, 0, reason: line);
+          expect(result.figures.single, same(original), reason: line);
+        }
+        // 317: one side reads, so the line is still two.
+        final split = reparseImportGapFigures([
+          importGap(
+            'Partner right shoulder round 1 & 3/4, while falling back from '
+            'center',
+            beats: 12,
+          ),
+        ]).figures.single;
+        expect(split.isMeanwhile, isTrue);
+        expect(split.subFigures.map((s) => s.move), [
+          'shoulder_round',
+          'custom',
+        ]);
+      });
+
       test('a `||` line that still degrades entirely to custom (7+ sides) '
           'stays import-gap, unchanged (idempotent safety net)', () {
         final line = List.filled(7, 'Circle left').join(' || ');
