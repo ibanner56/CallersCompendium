@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 
 /// "Timing only", under the dance-start toggle in Perform's footer (#3130).
+///
+/// The footer's height comes from `_danceStartHeight` in
+/// `perform_program_screen.dart`, which measures this text in this style:
+/// change the two together.
 class DanceStartCaption extends StatelessWidget {
   const DanceStartCaption({super.key});
 

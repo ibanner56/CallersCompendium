@@ -477,6 +477,11 @@ void main() {
     for (final s in _selections) {
       await tester.pumpWidget(_app(s, _bannerAlone));
       expect(
+        tester.widget<Material>(banner).color,
+        _themeFor(s).colorScheme.secondaryContainer,
+        reason: '${s.name}: the fill the checks below judge against',
+      );
+      expect(
         find.descendant(
           of: banner,
           matching: find.byKey(const ValueKey('insertion-banner-cancel')),
