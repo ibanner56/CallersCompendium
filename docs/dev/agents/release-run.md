@@ -756,6 +756,11 @@ Authorized separately; `git push origin <tag>`, the tag alone, never `--tags`.
   without asking. If the re-run waits for an approval, report that and wait. If
   it fails again, report the exact error and stop; do not change code,
   configuration or the tag to make a build pass.
+- If `publish_draft` fails in `Generate CycloneDX SBOM` with an error naming
+  `pdfium_printing.dll`, do not re-run it: the packaged Windows zip does not
+  hold the pinned pdfium, and a re-run reads the same zip. Report the exact
+  error and stop
+  ([Software Bill of Materials](../releasing.md#software-bill-of-materials-sbom)).
 - The workflow leaves a draft release. Report
   `gh release view <tag> --json isDraft,isPrerelease,tagName,name,assets`: the
   title should be the codename; a beta is a prerelease; and the channel
