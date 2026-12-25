@@ -1,0 +1,14 @@
+{
+  "id": "asides-kept-as-notes",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Words or codes in brackets that the app doesn't read are no longer lost when you type or paste a figure, import it from Caller's Companion or a spreadsheet, or use Re-check unrecognized figures: they become the figure's note. `Cross trails (PR, NL)` keeps \"PR, NL\", and `[Groups of three (ones+M2, threes+W2)] Star right 1` keeps who stars with whom. A line with a range before it and a hand after it, such as `(1-4) Ones pass through across (1R)`, is now a figure with the range as its note, where it was an unrecognized figure."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`parseFigureLinesFanOut` and `parseFigureLineFanOut` keep each bracketed aside the line reads the same without as the note of the figure, or the side of a meanwhile, it is written on, and read a line without the range it starts with; a line with more than eight asides becomes custom. The Caller's Box import, which does not read through them, is unchanged."
+    ]
+  }
+}

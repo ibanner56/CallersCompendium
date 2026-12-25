@@ -846,8 +846,8 @@ List<Figure> _parseLine(
         ? foldEcdFacings(counted, _splitClauses(trimmed))
         : counted;
   }
-  // A stray count keeps the line out of the parser, which would drop the
-  // number: it is kept whole as a custom.
+  // A stray count keeps the line out of the parser, which would take the
+  // number for a note: it is kept whole as a custom.
   final result = split.hasStrayCount
       ? [_typedCustom(trimmed, split.beats)]
       : _parseSplit(
@@ -979,7 +979,7 @@ Figure _placeClauseCount(
 /// A free-text custom keeps its count in its text and in its beats; peeling the
 /// count the beats already state lets the line upgrade once the parser learns
 /// it. A stray count (see [_BeatSplit.hasStrayCount]) keeps the line custom,
-/// since the recogniser would drop the number.
+/// since the recogniser would take the number for a note.
 ///
 /// Only the unit-less counts are read here (`_reparseCounts`): this also runs
 /// over customs that came from imports, so a `beats` unit (#1826) is left to
@@ -1079,11 +1079,15 @@ List<Figure> _parseSplit(
   // read `once` and keep `and a half` as a note, so this cannot wait for a
   // miss. Only a reading that accounts for the whole line is taken, so the
   // rewrite never changes a line the grammar already read, or the user's
-  // words in a note.
+  // words after it. (An amount spelled out in an aside is kept in figures.)
   final rewritten = rewriteTypedSpellings(split.text);
   if (!identical(rewritten, split.text)) {
     final read = attempt(rewritten);
-    if (!missed(read) && !_anyNote(read)) return read;
+    // An aside kept as a note leaves no word of the line itself unread.
+    if (!missed(read) &&
+        !_anyNote(attempt(rewritten.replaceAll(bracketedAside, '')))) {
+      return read;
+    }
   }
   final raw = attempt(split.text);
   if (raw.isEmpty) return raw;

@@ -1038,7 +1038,8 @@ three quarters`), or another move after a comma, `and` or `then` (`partners
 balance and swing, end facing down`), the whole line is kept as an unrecognized
 figure, marked unparsed. Otherwise you would get a figure with the wrong beats
 or turn, with the rest hidden in its note. Use the leading `16 neighbors swing`
-form to set the beats.
+form to set the beats. Words or codes in brackets that the app doesn't
+read are kept as the note too: `cross trails (PR, NL)` has the note "PR, NL".
 
 #### English figures on a line
 

@@ -942,8 +942,8 @@ StructuredDraft csvRowToDraft(
     if (borrowed != null && !isBorrowedFacingLine(danceForm, borrowed)) {
       return borrowed;
     }
-    // A square row's sides stay as they were read: its first lender is
-    // contra's grammar, whose line reader drops an aside it does not read.
+    // A square row's sides stay as they were read (ADR-010 §9, "Per-side
+    // borrowing in every import").
     if (danceForm != DanceForm.contra) return figures;
     // A contra row's line that is not borrowed whole has each unread side of
     // a meanwhile (`A || B`, `A while B`) read the same way on its own by

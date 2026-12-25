@@ -1116,12 +1116,9 @@ void main() {
       );
     });
 
-    test("a square row's sides stay as they were read: its first lender "
-        "is contra's grammar, whose line reader drops an aside it does not "
-        'read', () async {
-      // Not corpus wording, but for the arch line. Controls: the same sides
-      // are read in a contra row, and contra's line reader reads the waved
-      // side without keeping its `(2H)`.
+    test("a square row's sides stay as they were read", () async {
+      // Not corpus wording, but for the arch line. Control: the same sides
+      // are read in a contra row.
       const called = 'A1  (32) Ones zork || Grand square';
       expect(moves(await imported(DanceForm.contra, called)), [
         'meanwhile(custom, sq_grand_square)',
@@ -1130,9 +1127,6 @@ void main() {
         'meanwhile(ecd_arch, custom)',
       ]);
       const waved = 'Men walk forward; form long wave in center (2H)';
-      final dropped = parseFigureLinesFanOut(waved, beats: 0);
-      expect(moves(dropped), ['form_a_long_wave']);
-      expect(dropped.single.note, isNull);
 
       expect(moves(await imported(DanceForm.square, called)), [
         'meanwhile(custom, custom)',
@@ -2729,21 +2723,15 @@ void main() {
         expect(tcbImported([line]), read);
       });
 
-      test("a square dance's sides stay as they were read: its first "
-          "lender is contra's grammar, whose line reader drops an aside it "
-          'does not read', () {
-        // Not corpus wording, but for the arch line. Controls: the same
-        // sides are read in a contra dance, and contra's line reader reads
-        // the waved side without keeping its `(2H)`.
+      test("a square dance's sides stay as they were read", () {
+        // Not corpus wording, but for the arch line. Control: the same sides
+        // are read in a contra dance.
         const lines = ['(32) Ones zork || Grand square', '(8) $archLine'];
         expect(moves(figures(imported('Contra', lines))), [
           'meanwhile(custom, sq_grand_square)',
           'meanwhile(ecd_arch, custom)',
         ]);
         const waved = 'Men walk forward; form long wave in center (2H)';
-        final dropped = parseFigureLinesFanOut(waved, beats: 0);
-        expect(moves(dropped), ['form_a_long_wave']);
-        expect(dropped.single.note, isNull);
 
         final dance = imported('Square', [
           ...lines,
