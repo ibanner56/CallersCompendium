@@ -1,0 +1,16 @@
+{
+  "id": "english-facing-clause-fold",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "In an English figure line, a `;` part that only says which way to face now belongs to the figure before it: `Fall back; face down` is one fall back that ends facing down, not a fall back and a separate face figure. A figure with no end facing of its own keeps the words as its note. This applies when you type a figure, add figures from text, import a dance or re-check unrecognized figures, and to an English figure borrowed into a contra dance. In a square dance, where such a line was kept as text, it is now the figure."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`readEcdLineFigures`, `recognizeEcdLine` and free-text entry fold a `;` clause that is only a facing into the figure before it (`foldEcdFacings`): its `endFacing`, or its note where it takes none or states one. A facing with its own dancers, count or aside, or after a sequence, stays an `ecd_face`.",
+      "`danceToPlainText` still joins a stored `ecd_face` that shares the count of the figure before it.",
+      "`readFigureTextLine` gives a card line's count to the one English figure its `;` clauses read as."
+    ]
+  }
+}

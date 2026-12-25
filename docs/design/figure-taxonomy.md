@@ -4259,7 +4259,9 @@ bumps](#dance-links-and-taxonomy-bumps)).
       are "face ...", "turn to face ..." and "turn and face ..." on their
       own. Custom words are not read: "and face the music" stays unread.
       "Turn single right face P" now reads as a turn single ending facing
-      partners rather than one with that note.
+      partners rather than one with that note. A `;` clause that is only a
+      facing ("fall back; face down") belongs to the figure before it
+      (imports.md, *End facing*).
     - **Keys.** `figureSnippetSignature` leaves out an unstated `endFacing`
       on the 39 movements that gain it, and adds the two new params only
       when their value reads them, so no figure a v1 build stored changes
