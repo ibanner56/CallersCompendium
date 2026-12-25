@@ -3232,8 +3232,8 @@ republishes, which is an ordinary upload and needs no special path.
    cleared (a restore, a file import, a fresh attach) until a pass has read
    the other copy again.
    *Decided by Isaac (maintainer), 2026-12-24 (#3163): fix the queued case,
-   accept the unfetched one. The cleared-queue case was found afterwards and
-   is not part of that decision.*
+   accept the unfetched one; 2026-12-25 (#3163): accept the cleared-queue
+   one as a known limit.*
 
    One tick is one second (§2), so this is reachable in ordinary use: bulk
    imports, fresh attaches, and concurrent repairs (§6.9) all produce edits that

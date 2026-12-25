@@ -277,10 +277,10 @@ class ArchiveRestorer {
       // queued, and can still settle the tie. The dance is upgraded at its
       // next save, or after a sync pass that applies a dance while no choice
       // waits. Such an edit this device had not been asked about still loses
-      // (accepted by the maintainer, #3163). A dance the upgrade cannot write
-      // keeps the archive's figures, reported to [onRecoverableError], and is
-      // upgraded at its next save or after the next sync pass that applies a
-      // dance.
+      // (the maintainer accepted both limits, #3163). A dance the upgrade
+      // cannot write keeps the archive's figures, reported to
+      // [onRecoverableError], and is upgraded at its next save or after the
+      // next sync pass that applies a dance.
       final upgradable = restoredDanceIds.difference(awaitingChoice);
       if (upgradable.isNotEmpty) {
         await _repos.dances.upgradeBorrowedTwinsInStore(
