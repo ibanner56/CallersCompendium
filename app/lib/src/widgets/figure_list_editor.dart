@@ -31,6 +31,7 @@ import 'synced_text_limit.dart';
 import 'user_figure_use_editor.dart';
 import '../theme/app_motion.dart';
 import '../theme/app_shapes.dart';
+import '../theme/state_fills.dart';
 
 /// Move id of the placeholder "stand still" figure that seeds new dances while
 /// Free-text entry is off (see `defaultNewDanceFigureTemplate`). Activating
@@ -2945,9 +2946,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
             size: 18,
             color: theme.colorScheme.error,
           ),
-          style: MenuItemButton.styleFrom(
-            foregroundColor: theme.colorScheme.error,
-          ),
+          style: textButtonStyleIn(theme.colorScheme.error),
           child: Text(l10n.commonDelete),
         ),
       ],

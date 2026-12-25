@@ -115,9 +115,35 @@ is co-owned with Phase 5 Perform mode.
 | focus ring `#FFD54A` / surface (≥3:1) | focus | 14.22 |
 | outline `#FFF3EC` / surface (≥3:1) | borders | 18.44 |
 
-**Keyboard focus.** Material's focus cue is a translucent fill of
-the focus colour (about 1.2:1 against the unfocused state), too faint to find
-across a room. `FocusRingLayer` draws the theme's `focusRing` at
+**Hover, focus and pressed fills.** A hovered, keyboard-focused or pressed row,
+menu entry or text button paints a translucent fill behind its text (`StateFills`, #3104).
+Material's own fills pull the background toward the text, so the app computes
+one tint for each theme and uses it, at different strengths, for all of them.
+The tint is chosen so that text stays at 4.5:1 (7:1 in High contrast) and
+borders and status icons at 3:1 under every combination of the fills. A custom
+theme's colours that miss their bar at rest are made no worse, unless the theme
+mixes dark text on some backgrounds with pale text on others: then only its main
+text is safe.
+
+- **Colour** (maintainer, 2026-12-25): the theme's own background colour,
+  deepened. Where that would be too faint to notice (Light, Noctis) or the
+  background is gray, it is the focus ring's colour. High contrast always uses
+  its ring's.
+- **Strength** (maintainer, 2026-12-25): "Medium" of the three compared. Every
+  theme aims for the same visible difference (CIEDE2000 8.5 for focus), and
+  gets less where its text leaves no room.
+
+Snackbar buttons and buttons on notices and banners sit on other backgrounds,
+so they get a tint computed for theirs (`StateFills.on`). Material's
+`SnackBarAction` cannot be given one, so the app uses `AppSnackBarAction`.
+Filled, segmented and most icon buttons still paint Material's own fills. A
+button inside a hovered row lies on two hover fills, which the tint is not
+computed for: pressed, its label falls just short in four themes (4.48:1; in
+High contrast, just short of 7:1).
+`state_fills_contrast_test.dart` holds every bundled theme to these bars.
+
+**Keyboard focus.** The focus fill changes a control's colour more than its
+brightness, and is too faint to find across a room. `FocusRingLayer` draws the theme's `focusRing` at
 `focusRingWidth` (2px primary; 3px yellow `#FFD54A` in HC) as an outline 2px outside the
 keyboard-focused control, above every route, for every control including those
 whose Material themes cannot draw one (list tiles, navigation rail/bar,
@@ -535,8 +561,10 @@ requested; it's a natural extension of the same registry.
   accents at 3:1 on the surface and card tier. The test measures colours as
   painted, at 8 bits a channel; gallery colours are derived in floating point,
   so they are tuned slightly above each bar (4.54 and 3.04) to still clear it
-  once rounded. User-made custom themes are
-  checked only by the theme editor's advisory badges (§4B).
+  once rounded. The same text and borders are
+  held to the same bars while a control is hovered, focused or pressed (§1b).
+  User-made custom themes are checked only by the theme editor's advisory
+  badges (§4B).
 - Several famous themes are **below AA on some pairings** (Solarized is
   intentionally low-contrast; Monokai comments; low-emphasis text on many dark
   themes). Policy: **preserve the identity hue, tune the tone** until the pairing

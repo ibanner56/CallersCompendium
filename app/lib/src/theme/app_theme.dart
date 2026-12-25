@@ -6,10 +6,12 @@ import 'app_theme_extension.dart';
 import 'app_typography.dart';
 import 'color_schemes.dart';
 import 'component_themes.dart';
+import 'state_fills.dart';
 
 /// Assembles the app's [ThemeData] from the design-system foundation:
 /// palette "Hearth" [ColorScheme]s, the Fraunces/Atkinson [TextTheme],
-/// adaptive density, a visible keyboard-focus color, the shared component
+/// adaptive density, the hover, focus and pressed fills ([StateFills]), the
+/// shared component
 /// sub-themes ([ComponentThemes]), and the semantic [AppThemeExtension] (which
 /// carries the spacing/shape/status/focus-ring tokens for widgets to read).
 ///
@@ -74,9 +76,16 @@ class AppTheme {
       highContrast: highContrast,
     );
 
+    final fills = StateFills.forScheme(
+      scheme,
+      extension,
+      highContrast: highContrast,
+    );
+
     final components = ComponentThemes.forScheme(
       scheme,
       extension,
+      fills: fills,
       highContrast: highContrast,
     );
 
@@ -86,12 +95,13 @@ class AppTheme {
       textTheme: textTheme,
       // Compact on desktop, comfortable on touch — chosen per platform.
       visualDensity: VisualDensity.adaptivePlatformDensity,
-      // Keyboard focus must be visible on every interactive element
-      // (accessibility-baseline). A tinted focus overlay makes traversal clear;
-      // high-contrast uses a stronger, high-visibility tint of the focus ring.
-      focusColor: highContrast
-          ? extension.focusRing.withValues(alpha: 0.30)
-          : scheme.primary.withValues(alpha: 0.14),
+      // What a row paints behind its text while hovered, focused or pressed.
+      // FocusRingLayer, not the focus fill, is what makes keyboard focus easy
+      // to find.
+      hoverColor: fills.hover,
+      focusColor: fills.focus,
+      highlightColor: fills.pressed,
+      splashColor: fills.pressed,
       cardTheme: components.card,
       dialogTheme: components.dialog,
       inputDecorationTheme: components.input,
@@ -107,6 +117,7 @@ class AppTheme {
       bottomSheetTheme: components.bottomSheet,
       popupMenuTheme: components.popupMenu,
       menuTheme: components.menu,
+      menuButtonTheme: components.menuButton,
       appBarTheme: components.appBar,
       floatingActionButtonTheme: components.floatingActionButton,
       iconButtonTheme: components.iconButton,

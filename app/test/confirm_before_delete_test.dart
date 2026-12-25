@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:compendium_app/src/widgets/app_snack_bar_action.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -751,7 +752,7 @@ void main() {
       await deleteViaMenu(tester, 'dance-actions-d2', 'dance-action-delete');
 
       // Keyboard-focus the snackbar's Undo, as Tab would, then press it.
-      final undo = find.byType(SnackBarAction);
+      final undo = find.byType(AppSnackBarAction);
       Focus.maybeOf(tester.element(find.text('Undo')))!.requestFocus();
       await tester.pump();
       await tester.tap(undo);

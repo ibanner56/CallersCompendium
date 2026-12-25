@@ -1,3 +1,4 @@
+import 'package:compendium_app/src/widgets/app_snack_bar_action.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -328,7 +329,10 @@ void main() {
                     SnackBar(
                       content: const Text('Deleted.'),
                       persist: true,
-                      action: SnackBarAction(label: 'Undo', onPressed: () {}),
+                      action: AppSnackBarAction(
+                        label: 'Undo',
+                        onPressed: () {},
+                      ),
                     ),
                   ),
                   child: const Text('Delete'),
@@ -341,7 +345,7 @@ void main() {
       );
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
-      await tabTo(tester, find.widgetWithText(SnackBarAction, 'Undo'));
+      await tabTo(tester, find.widgetWithText(AppSnackBarAction, 'Undo'));
       final painter = tester
           .widgetList<CustomPaint>(find.byType(CustomPaint))
           .map((p) => p.painter)

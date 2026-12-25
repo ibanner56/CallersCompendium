@@ -5,6 +5,7 @@
 // Duplicate and Delete into "⋮"; each slot row keeps only its drag handle and
 // "⋮". Before this, the builder's title got 32dp, a slot title 8dp, and an
 // alternate slot row overflowed by 24dp.
+import 'package:compendium_app/src/widgets/app_snack_bar_action.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -282,14 +283,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(_key('mark-all-performed'));
     await tester.pumpAndSettle();
-    expect(find.byType(SnackBarAction), findsOneWidget);
+    expect(find.byType(AppSnackBarAction), findsOneWidget);
 
     // The Undo lives in the app-wide messenger, so without withdrawing it, it
     // would sit over Perform and could take back marks Perform has built on.
     await tester.tap(_key('summary-perform'));
     await tester.pumpAndSettle();
     expect(find.byType(PerformProgramScreen), findsOneWidget);
-    expect(find.byType(SnackBarAction), findsNothing);
+    expect(find.byType(AppSnackBarAction), findsNothing);
   });
 
   group('the summary\'s floating Edit program', () {

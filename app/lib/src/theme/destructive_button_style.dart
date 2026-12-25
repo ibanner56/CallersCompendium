@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'state_fills.dart';
+
 /// The style for the confirm button of a dialog whose action deletes, wipes,
 /// resets, replaces or discards the user's data: a [FilledButton] in the theme's `error` /
 /// `onError` pair.
@@ -26,4 +28,4 @@ ButtonStyle destructiveFilledButtonStyle(ColorScheme scheme) =>
 ///
 /// The label must still name the action; colour is additive only.
 ButtonStyle destructiveTextButtonStyle(ColorScheme scheme) =>
-    TextButton.styleFrom(foregroundColor: scheme.error);
+    textButtonStyleIn(scheme.error);

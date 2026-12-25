@@ -21,6 +21,7 @@ import '../data/require_event_date_for_history_scope.dart';
 import '../data/require_performed_for_history_scope.dart';
 import '../search/event_rule_check.dart';
 import '../search/saved_search_context.dart';
+import '../theme/state_fills.dart';
 import '../widgets/program_event_rules.dart';
 import '../data/program_templates.dart';
 import '../data/editor_draft_shutdown_scope.dart';
@@ -2874,9 +2875,7 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
                 key: const ValueKey('insertion-banner-cancel'),
                 // The banner's own foreground: the theme's primary is not
                 // legible on its fill in every theme (#3118).
-                style: TextButton.styleFrom(
-                  foregroundColor: colors.onSecondaryContainer,
-                ),
+                style: textButtonStyleIn(colors.onSecondaryContainer),
                 onPressed: _cancelInsertion,
                 child: Text(l10n.commonCancel),
               ),

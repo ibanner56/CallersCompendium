@@ -38,6 +38,7 @@ import '../../published_collections/published_collection_service.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/keyboard_dismiss.dart';
 import '../../export/csv_export.dart';
+import '../../widgets/app_snack_bar_action.dart';
 import '../../widgets/dances_csv_export_action.dart';
 import '../../utils/l10n_joins.dart';
 import '../../widgets/section_header.dart';
@@ -482,7 +483,7 @@ class _GeneralSectionState extends State<GeneralSection> {
       SnackBar(
         content: Text(l10n.backupRestoreSettingsFailed),
         duration: const Duration(days: 365),
-        action: SnackBarAction(
+        action: AppSnackBarAction(
           label: l10n.backupRestoreSettingsRetryAction,
           onPressed: () {
             unawaited(
