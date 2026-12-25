@@ -22,6 +22,7 @@ import 'package:compendium_app/src/theme/on_selection_fill.dart';
 import 'package:compendium_app/src/theme/wcag.dart';
 import 'package:compendium_app/src/widgets/focus_ring_layer.dart';
 import 'package:compendium_app/src/widgets/command_palette.dart';
+import 'package:compendium_app/src/widgets/insertion_banner.dart';
 import 'package:compendium_app/src/widgets/notice_card.dart';
 import 'package:compendium_app/src/widgets/online_search_toggle.dart';
 import 'package:compendium_app/src/widgets/dance_form_icon.dart';
@@ -228,6 +229,22 @@ Dance _dance(String id, String title) => Dance(
   createdAt: _now,
   updatedAt: _now,
 );
+
+/// The insertion banner with nothing of the builder round it, naming the slot
+/// the builder's test names.
+final _bannerAlone = Scaffold(
+  body: InsertionBanner(
+    targetTitle: 'Chorus Jig',
+    after: false,
+    onCancel: () {},
+  ),
+);
+
+/// What [region] paints: its own fill, then every glyph in it.
+List<Object?> _paintedIn(WidgetTester tester, Finder region) => [
+  tester.widget<Material>(region).color,
+  ..._glyphsIn(tester, region),
+];
 
 final _selectedTile = find.byWidgetPredicate(
   (w) => w is ListTile && w.selected,
@@ -450,9 +467,31 @@ void main() {
     expect(failures, isEmpty);
   });
 
+  // The banner by itself in every theme; the test after this one holds it to
+  // what the whole builder shows.
   testWidgets('program builder: the insertion banner, Cancel included', (
     tester,
   ) async {
+    final banner = find.byKey(const ValueKey('insertion-banner'));
+    final failures = <String>[];
+    for (final s in _selections) {
+      await tester.pumpWidget(_app(s, _bannerAlone));
+      expect(
+        find.descendant(
+          of: banner,
+          matching: find.byKey(const ValueKey('insertion-banner-cancel')),
+        ),
+        findsOneWidget,
+      );
+      _checkLegible(tester, banner, _fill(s), s.name, failures);
+      _checkRingAndOutline(tester, banner, _fill(s), s.name, failures);
+    }
+    expect(failures, isEmpty);
+  });
+
+  // The whole screen is slow to build, so it is built for a few themes only.
+  testWidgets('program builder: the banner on the screen paints as it does '
+      'by itself', (tester) async {
     tester.view.physicalSize = const Size(1200, 2000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -474,7 +513,14 @@ void main() {
     );
     final banner = find.byKey(const ValueKey('insertion-banner'));
     final failures = <String>[];
-    for (final s in _selections) {
+    for (final s in const [
+      AppThemeSelection.light,
+      AppThemeSelection.dark,
+      AppThemeSelection.highContrast,
+    ]) {
+      await tester.pumpWidget(_app(s, _bannerAlone));
+      final alone = _paintedIn(tester, banner);
+      await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
         _app(
           s,
@@ -487,13 +533,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('slot-1-add-before')));
       await tester.pumpAndSettle();
-      expect(
-        find.descendant(
-          of: banner,
-          matching: find.byKey(const ValueKey('insertion-banner-cancel')),
-        ),
-        findsOneWidget,
-      );
+      expect(_paintedIn(tester, banner), alone, reason: s.name);
       _checkLegible(tester, banner, _fill(s), s.name, failures);
       _checkRingAndOutline(tester, banner, _fill(s), s.name, failures);
       // A fresh screen for the next theme.
