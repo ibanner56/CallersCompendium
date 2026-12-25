@@ -758,22 +758,28 @@ such a unit and reads it in one of three ways, in order:
   `(4) Right-hand star left` child, which contradicts itself, stays
   whole-custom).
 
-**The dance's lenders (ADR-010) are asked last.** Before the whole-custom
-fallback, a parent that reads as another form's figures is those figures,
-the decomposition in the first one's note as for a known parent (`Women
-chevron:` is ECD's chevron). Failing that, the children are read again
-with the lenders reading whole each one contra's grammar leaves as text,
-as a line of its own is read (`readTcbBorrowedFigures`): if they all read
-now, the block is its children under its name, as an unknown parent whose
-children all structure is. `(8) Hey 1/2 with phantoms:` over `(4) Partner
-pass right` and `(4) Turn single left` is a sequence titled with the name,
-of contra's pass by and ECD's turn single. A lender's reading of a child
-is taken only when its figures count what the child counts, so the
-block's total stays the source's: English reads `(0) Twos arch, ones lead
-up to place` with a count of its own, and a block with that child keeps
-the fallback. Because the lenders come last, a block that read without
-them keeps that reading *(agent's calls, recorded in ADR-010 §9, "Steps
-under a title in the Caller's Box import")*: a title contra reads
+**The dance's lenders (ADR-010) are asked last.** Before the
+whole-custom fallback, a parent that reads as another form's figures is
+those figures, the decomposition in the first one's note as for a known
+parent (`Women chevron:` is ECD's chevron). Failing that, the children
+are read again with the lenders reading whole each one contra's grammar
+leaves as text, as a line of its own is read (`readTcbBorrowedFigures`):
+if they all read now and can be one sequence titled with the block's
+name, the block is that sequence, and otherwise it stays the one text
+figure, never its children one by one (the maintainer, 25 December
+2026). The sequence is made before the cross-line merge, so no line
+beside the block folds into a child of it, and the phrase-length check
+above is not made; no block of the corpus fails it *(agent's calls)*.
+`(8) Hey 1/2 with phantoms:` over `(4) Partner pass right` and `(4) Turn
+single left` is a sequence titled with the name, of contra's pass by and
+ECD's turn single. A lender's reading of a child is taken only when its
+figures count what the child counts, so the block's total stays the
+source's: English reads `(0) Twos arch, ones lead up to place` with a
+count of its own, and a block with that child keeps the fallback, as
+`Modified corner trade 4 (Colonnade):` does, whose children are
+sequences themselves. Because the lenders come last, a block that read
+without them keeps that reading *(agent's calls, recorded in ADR-010 §9,
+"Steps under a title in the Caller's Box import")*: a title contra reads
 (`Modified ladies chain:`) keeps contra's figure.
 
 **An unread side of a child.** In a block read as its children, whether

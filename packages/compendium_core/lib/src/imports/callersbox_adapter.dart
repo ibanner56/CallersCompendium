@@ -74,7 +74,8 @@ import '../taxonomy/param_types.dart'
 /// else falls back to one [customFigure] with the parent text and the
 /// children in its note, unless the parent reads as figures borrowed from
 /// English dances, or the children all read once the dance's lenders read
-/// the ones that are still text (ADR-010 §4.4). See `docs/design/imports.md`
+/// the ones that are still text and make one titled sequence (ADR-010 §4.4,
+/// §9). See `docs/design/imports.md`
 /// §1 and §"Shared free-text figure parser".
 ///
 /// ## Dialect scrubbing (the headline ask)
@@ -374,7 +375,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// beats, so folding it forward moves no beat across the boundary.
   ///
   /// [structure] is the dance's phrase structure: a named compound longer
-  /// than the phrase it starts in is not grouped ([_groupNamedCompounds]).
+  /// than the phrase it starts in is not grouped ([_groupNamedCompounds]). One
+  /// the dance's lenders read is not checked ([_tryParseCompound]).
   List<Figure> _parseFigures(
     Object? phrases, {
     required PhraseStructure structure,
@@ -726,8 +728,9 @@ class CallersBoxAdapter implements SourceAdapter {
   ///   ([readTcbBorrowedFigures], ADR-010 §4.4) is those figures instead, the
   ///   children in the first one's note, as for a known parent. Failing
   ///   that, a block whose children all read once the dance's lenders read
-  ///   the ones still unread is those children, as an unknown parent whose
-  ///   children all structure is. The lenders come last, so a block that
+  ///   the ones still unread is one sequence of those children titled with
+  ///   its name, and stays the custom figure where it cannot be one. The
+  ///   lenders come last, so a block that
   ///   had a reading without them keeps it; in a block read as its
   ///   children, an unread side of a child that is a meanwhile may now be
   ///   a lender's figure.
@@ -855,14 +858,24 @@ class CallersBoxAdapter implements SourceAdapter {
         }
         // Last, the children with the lenders reading the ones still
         // unread: tried after every reading the block had before, so none of
-        // those changes.
+        // those changes. That reading is taken only as one sequence titled
+        // with the block's name (the maintainer, 25 December 2026), never as
+        // the loose children. It is made here, before the cross-line merge,
+        // since a fold with a line beside the block would leave it loose
+        // (agent's call, ADR-010 §9), and so before the check of the phrase's
+        // length, which no block of the corpus fails.
         final lent = _structuredCompoundChildren(
           childTexts,
           childBeats,
           borrow: true,
         );
         if (lent != null) {
-          return _childrenCompound(lent, parsed, parentBeats, i);
+          final block = _childrenCompound(lent, parsed, parentBeats, i);
+          final named = block.named;
+          final sequence = named == null
+              ? null
+              : _namedSequence(named, block.figures, 0);
+          if (sequence != null) return _Compound([sequence], i);
         }
         base = parsed; // unknown parent → already-scrubbed custom fallback
       } else {
@@ -1195,7 +1208,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// Each unread side of a child that is a meanwhile is read by the dance's
   /// lenders, as a `||` line of its own has its sides read
   /// ([_withBorrowedSides], ADR-010 §4.4). The figures the block puts in the
-  /// phrase take every such reading. The children kept for the titled
+  /// phrase take every such reading (a block the lenders helped read puts only
+  /// its titled sequence there, [_tryParseCompound]). The children kept for the titled
   /// sequence the block may become ([_groupNamedCompounds]) take a side only
   /// where it reads as one figure: a side that reads as a sequence (`Women
   /// set and turn single`) would sit below a meanwhile below that titled
@@ -4395,7 +4409,8 @@ class CallersBoxAdapter implements SourceAdapter {
 
 /// The result of reading a TCB compound figure: the [figures] the parent + its
 /// indented children map to — exactly one when the block collapses to the
-/// parent (known parent, or an unstructurable decomposition), or the structured
+/// parent (known parent, or an unstructurable decomposition) or is one titled
+/// sequence of children the dance's lenders helped read, or the structured
 /// children when TCB's own decomposition is preferred (#295) — and [nextIndex],
 /// the index of the first line AFTER the consumed block, so the caller resumes
 /// there. [named] is set for the #295 reading, whose block
@@ -4409,7 +4424,8 @@ class _Compound {
 }
 
 /// A compound block read as its structured children (#295), remembered so it
-/// can become one sequence titled [name] after the cross-line merge.
+/// can become one sequence titled [name] after the cross-line merge, or at
+/// once when the dance's lenders helped read it.
 ///
 /// [emitted] are the exact figure objects the block put in the phrase (the
 /// first carrying [name] as its note); [children] are the same figures with

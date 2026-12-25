@@ -2082,8 +2082,8 @@ void main() {
         }
       });
 
-      test('a block stays flat, its name on the first step, where a step '
-          'reads as a sequence', () {
+      test('a block that cannot be one sequence stays one text figure with '
+          'its steps in the note', () {
         // Caller's Box dance 15823. Control: English reads the step as a
         // sequence, and a sequence holds no sequence.
         const step = 'Ones arch, men trade by right';
@@ -2092,18 +2092,51 @@ void main() {
         ]);
 
         final figures = imported(
-          block('(8) Modified corner trade 4 (Colonnade):', [
+          block('(16) Modified corner trade 4 (Colonnade):', [
+            '(4) $step',
+            '(4) Ones arch, women trade by right',
             '(4) $step',
             '(4) Ones arch, women trade by right',
           ]),
         );
-        expect(moves(figures), [
-          'sequence(ecd_arch, ecd_change_places)',
-          'sequence(ecd_arch, ecd_change_places)',
+        expect(moves(figures), ['custom']);
+        expect(
+          figures.single.params['text'],
+          'Modified corner trade 4 (Colonnade)',
+        );
+        expect(
+          figures.single.note,
+          '(4) Ones arch, role1s trade by right; '
+          '(4) Ones arch, role2s trade by right; '
+          '(4) Ones arch, role1s trade by right; '
+          '(4) Ones arch, role2s trade by right',
+        );
+        expect(figures.single.beats, 16);
+      });
+
+      test('a line after the block is not folded into its last step', () {
+        // Caller's Box dance 16661. Control: the same line folds into a
+        // figure that is no step of a block.
+        const wave = '(0) Form wave of two';
+        expect(moves(imported(['(4) Turn single left', wave])), [
+          'ecd_turn_single',
         ]);
-        expect(figures.first.note, 'Modified corner trade 4 (Colonnade)');
-        expect(figures.last.note, isNull);
-        expect(figures.map((f) => f.beats), [4, 4]);
+
+        final figures = imported([
+          ...block('(16) Hey with phantoms:', [
+            '(4) Partner pass right',
+            '(4) Turn single left',
+            '(4) Partner pass right',
+            '(4) Turn single left',
+          ]),
+          wave,
+        ]);
+        expect(moves(figures), [
+          'sequence(pass_by, ecd_turn_single, pass_by, ecd_turn_single)',
+          'custom',
+        ]);
+        expect(figures.first.containerTitle, 'Hey with phantoms');
+        expect(figures.last.params['text'], 'Form wave of two');
       });
 
       test('a reading the block had is kept: a title contra reads, a title '
