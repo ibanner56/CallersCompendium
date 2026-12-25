@@ -14,7 +14,7 @@ library;
 const String kAppName = "Caller's Compendium";
 
 /// Marketing version, always bare (no beta suffix). Mirror the exact `version:` in `app/pubspec.yaml`.
-const String kAppVersion = '1.0.0';
+const String kAppVersion = '1.0.1';
 
 /// Human-facing release codename.
 ///
