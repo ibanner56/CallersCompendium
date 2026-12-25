@@ -666,7 +666,8 @@ it) against `origin/main` and every `origin/release/*`:
 A tag `meta` refuses has built nothing: delete it, from `origin` too, and push
 it again once fixed. These checks count every release tag on `origin`, so a
 stray one blocks others (a stray `vX.Y.1-beta` refuses `vX.Y.0`). Run the same
-check on the local tag first:
+check on the local tag first, in a full clone (`git fetch --unshallow origin` in
+a shallow one, where it can fail for want of a merge base):
 
 ```sh
 git fetch origin

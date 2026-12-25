@@ -53,6 +53,58 @@ here derives: a new codename, the reason for a `Not carried:` line, the store
 baseline. Never guess one. The codename of a tag that already exists is read
 from the tag.
 
+## When `gh pr` and `gh release` are refused
+
+Claude Code cloud sessions refuse GraphQL, so `gh pr …` and `gh release view`
+fail there with HTTP 403. `gh run …` and `gh api` REST calls work. Use these
+instead of the commands in the sections below; the conditions each section sets
+on the output still apply.
+
+```sh
+repo=repos/ibanner56/CallersCompendium
+
+# gh pr view <PR>, and its files
+gh api "$repo/pulls/<PR>" --jq '{state, merged_at, merge_commit_sha, head: .head.sha, base: .base.ref, mergeable, labels: [.labels[].name], author: .user.login}'
+gh api --paginate "$repo/pulls/<PR>/files?per_page=100" --jq '.[].filename'
+
+# gh pr checks <PR>. The exit status says nothing about the checks: read every conclusion
+gh api --paginate "$repo/commits/<HEAD_SHA>/check-runs?per_page=100" --jq '.check_runs[] | "\(.name): \(.status) \(.conclusion)"'
+
+# gh pr checks <PR> --watch, in the background. It ends when Merge gate has finished and no check
+# is pending, or at the deadline; then list the checks as above
+deadline=$(( $(date +%s) + 7200 ))
+while [ "$(date +%s)" -lt "$deadline" ]; do
+  pending="$(gh api "$repo/commits/<HEAD_SHA>/check-runs?per_page=100" --jq 'if any(.check_runs[]; .name == "Merge gate") then [.check_runs[] | select(.status != "completed")] | length else "no Merge gate yet" end')"
+  [ "$pending" = "0" ] && break
+  sleep 60
+done
+
+# gh pr list --state open
+gh api --paginate "$repo/pulls?state=open&per_page=100" --jq '.[] | {number, title, base: .base.ref}'
+
+# gh pr list --state all --search '"<TITLE>" in:title'. A closed pull request merged only if merged_at is set; its base is in pulls/<PR>
+gh api -X GET search/issues -f q='repo:ibanner56/CallersCompendium is:pr in:title "<TITLE>"' -f sort=created --jq '.items[] | {number, title, state, merged_at: .pull_request.merged_at}'
+
+# gh pr create, gh pr edit --add-label, gh pr edit --remove-label
+gh api "$repo/pulls" -f title='<TITLE>' -f head=<BRANCH> -f base=<LINE> -F body=@<FILE> --jq '{number, author: .user.login}'
+gh api "$repo/issues/<PR>/labels" -f 'labels[]=review: claude' --jq '.[].name'
+gh api -X DELETE "$repo/issues/<PR>/labels/review%3A%20claude"
+
+# gh pr merge <PR> --squash --match-head-commit <HEAD_SHA>  (Gate 1 only)
+gh api -X PUT "$repo/pulls/<PR>/merge" -f merge_method=squash -f sha=<HEAD_SHA>
+
+# gh release view <TAG>: list the releases, because releases/tags/<TAG> does not return a draft.
+# No output proves there is no draft only if `gh api "$repo" --jq .permissions.push` prints true
+gh api --paginate "$repo/releases?per_page=100" --jq '.[] | select(.tag_name == "<TAG>") | {id, draft, prerelease, published_at, name, tag_name, target_commitish, assets: [.assets[].name]}'
+
+# gh release edit <TAG> --draft=false  (Gate 3 only), with the id from the listing. Send the tag too, as gh
+# does so that the release keeps it, and confirm that tag_name is <TAG> in the output
+gh api -X PATCH "$repo/releases/<RELEASE_ID>" -f tag_name='<TAG>' -F draft=false --jq '{draft, tag_name, html_url}'
+```
+
+If one of these is refused too, report the exact error and stop; the maintainer
+can run the command from their own machine.
+
 ## Help
 
 ```
