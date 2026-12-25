@@ -525,8 +525,8 @@ def check(tag: str, commit: str, dispatch_ref: str | None) -> list[str]:
             remedy = (
                 "Cherry-pick each onto this line (git cherry-pick -x), or, for a fix "
                 "that does not apply here, add a 'Not carried: <sha> <reason>' line to "
-                "the tag message; then delete the tag and push it again (a tag meta "
-                "refuses has built nothing)"
+                "the tag message; then create the tag again, replacing it on origin if "
+                "it was pushed (a tag meta refuses has built nothing)"
             )
         else:
             remedy = (

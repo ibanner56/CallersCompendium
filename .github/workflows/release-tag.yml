@@ -1,0 +1,118 @@
+# Creates and pushes a release tag, for the release run's tag gate
+# (docs/dev/agents/release-gates.md, "Gate 2"). A Claude Code cloud session's
+# git proxy accepts branch pushes only, so a session cannot push the tag itself.
+#
+# WHY a deploy key and not GITHUB_TOKEN: GitHub starts no workflow for a tag
+# pushed with GITHUB_TOKEN, so release.yml would never run. The key is a secret
+# of the `release-tag` environment, which only `main` may use and which waits
+# for the maintainer. Setup: docs/dev/releasing.md, "The release-tag workflow".
+#
+# `check` holds no credential beyond read access, and alone runs the tagged
+# commit's own tools. `push` repeats, after the approval, every check that
+# origin can have changed while it waited.
+name: Release tag
+run-name: ${{ inputs.replaces && 'REPLACE tag' || 'Tag' }} ${{ inputs.tag }} at ${{ inputs.commit }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, vX.Y.Z or vX.Y.Z-beta
+        required: true
+        type: string
+      commit:
+        description: Full SHA of the release preparation's merge commit
+        required: true
+        type: string
+      codename:
+        description: Release codename
+        required: true
+        type: string
+      not_carried:
+        description: "Exemptions, one 'Not carried: <sha> <reason>' per line (usually blank; several need the API)"
+        required: false
+        type: string
+      replaces:
+        description: Recovery only. Full SHA of the tag object on origin to replace
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-tag
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TAG: ${{ inputs.tag }}
+  COMMIT: ${{ inputs.commit }}
+  CODENAME: ${{ inputs.codename }}
+  NOT_CARRIED: ${{ inputs.not_carried }}
+  REPLACES: ${{ inputs.replaces }}
+  GIT_COMMITTER_NAME: github-actions[bot]
+  GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+
+jobs:
+  check:
+    name: Check the tag
+    if: github.repository == 'ibanner56/CallersCompendium'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a run from main
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::dispatch this workflow from main, not $GITHUB_REF"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Create and check the tag without pushing it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          published="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false) | .tag_name')"
+          python3 tools/release/push_release_tag.py --tag "$TAG" --commit "$COMMIT" \
+            --codename "$CODENAME" --not-carried "$NOT_CARRIED" --replaces "$REPLACES" \
+            <<< "$published" | tee checked.txt
+          { echo '```text'; cat checked.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  push:
+    name: Push the tag
+    needs: check
+    runs-on: ubuntu-latest
+    environment: release-tag
+    steps:
+      # An empty ssh-key makes checkout fall back to GITHUB_TOKEN silently.
+      - name: Require the deploy key
+        env:
+          HAS_KEY: ${{ secrets.RELEASE_TAG_DEPLOY_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::error::the release-tag environment has no RELEASE_TAG_DEPLOY_KEY secret"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          ssh-key: ${{ secrets.RELEASE_TAG_DEPLOY_KEY }}
+      - name: Check the tag again and push it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          published="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false) | .tag_name')"
+          python3 tools/release/push_release_tag.py --tag "$TAG" --commit "$COMMIT" \
+            --codename "$CODENAME" --not-carried "$NOT_CARRIED" --replaces "$REPLACES" \
+            --push <<< "$published"

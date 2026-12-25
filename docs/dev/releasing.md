@@ -441,15 +441,18 @@ no-op and produces no Android artifact.
    `meta` asks only that the tagged commit is on the line.
 
    Tagging a pre-merge SHA points the release at a tree with pending fragments,
-   so the `meta` gate fails before builds. If the tag is already pushed, delete
-   and re-push it at the right commit before the draft is published.
+   so the `meta` gate fails before builds. If the tag is already pushed,
+   replace it at the right commit before the draft is published
+   ([The release-tag workflow](#the-release-tag-workflow)).
 4. Choose the release codename. Every new tag carries either the previous
    release's codename or a new one; the `meta` job fails a tag from v0.4.0 on
    that is not annotated with exactly one `Release codename:` line. The codename
    is stored in the annotated tag, so it survives workflow retries and can be
    carried forward without relying on a local prompt or a mutable release title.
    Use a short title (80 characters or fewer, with no control characters), then
-   tag and push. The only accepted tags are stable `vX.Y.Z` and bare beta
+   tag and push. Agent sessions push through
+   [the release-tag workflow](#the-release-tag-workflow); the commands below are
+   for a maintainer's own clone. The only accepted tags are stable `vX.Y.Z` and bare beta
    `vX.Y.Z-beta`; beta creates a GitHub prerelease. **Name the commit
    explicitly** — a bare `git tag v0.2.0` tags whatever `HEAD` happens to be,
    which is the PR's topic branch if you never switched off it:
@@ -514,6 +517,57 @@ Runs are serialized **per target tag**: a tag push and a recovery dispatch for t
 same tag share one concurrency group and queue rather than racing on the draft.
 (GitHub keeps only one *pending* run per group, so a third run queued behind an
 in-flight one replaces the second.)
+
+## The release-tag workflow
+
+`.github/workflows/release-tag.yml` creates and pushes a release tag. It exists
+because a Claude Code cloud session's git proxy accepts branch pushes only, so
+a release run there could not pass its tag gate. It is dispatched from `main`
+with the tag, the commit and the codename, plus any `Not carried:` lines.
+
+1. **`Check the tag`** has read access only. It builds the annotated tag and
+   refuses it if `meta`'s line, version or changelog checks would, if a
+   published release uses it, or if `origin` already has it. It runs the line
+   and changelog checks with the tagged commit's own copy of the tools, as the
+   release run will. The run's summary shows the commit and the message.
+2. **`Push the tag`** waits for the `release-tag` environment approval, repeats
+   the checks that `origin` can have changed since, pushes the tag alone and
+   reads it back. It does not run the tagged commit's tools, because it holds
+   the deploy key.
+
+To replace a tag that `meta` refused, `replaces` names the tag object `origin`
+holds now; the push fails if that has changed. The workflow cannot delete a tag
+without replacing it, and neither can a cloud session: that is the
+maintainer's, from their own clone. The checks are in
+`tools/release/push_release_tag.py`.
+
+### Maintainer: the `release-tag` environment (one-time)
+
+The tag is pushed with a deploy key because GitHub starts no workflow for a tag
+pushed with the built-in `GITHUB_TOKEN`: `release.yml` would never run.
+
+1. Create a key pair on your own machine, with no passphrase:
+
+   ```sh
+   ssh-keygen -t ed25519 -N '' -C release-tag -f release-tag-key
+   ```
+
+2. **Settings → Deploy keys → Add deploy key**: paste `release-tag-key.pub` and
+   tick **Allow write access**.
+3. **Settings → Environments → New environment**, `release-tag` (it already
+   exists, with no rules, if the workflow ran before this setup): add yourself
+   under **Required reviewers**, leave **Prevent self-review** off (a session
+   dispatches as you), and under **Deployment branches and tags** allow the
+   branch `main` only.
+4. Only then, in that environment, add the secret `RELEASE_TAG_DEPLOY_KEY` with the whole
+   contents of `release-tag-key`. Use an environment secret, not a repository
+   secret, which any workflow on any branch could read.
+5. Delete both key files.
+
+The key can write to the repository, not only create tags, so the environment's
+approval and its `main`-only rule are what protect it. The rulesets on `main`
+and the lines still apply to it unless deploy keys are on their bypass list. To
+revoke it, delete the deploy key.
 
 ## Release lines
 
@@ -663,8 +717,9 @@ it) against `origin/main` and every `origin/release/*`:
   line's next version, a re-soak beta or a patch. An abandoned stable's
   CHANGELOG section reaches no release notes, so fold it into the next draft.
 
-A tag `meta` refuses has built nothing: delete it, from `origin` too, and push
-it again once fixed. These checks count every release tag on `origin`, so a
+A tag `meta` refuses has built nothing: once fixed, replace it
+([The release-tag workflow](#the-release-tag-workflow)), or delete it from
+`origin` if no tag should take its place. These checks count every release tag on `origin`, so a
 stray one blocks others (a stray `vX.Y.1-beta` refuses `vX.Y.0`). Run the same
 check on the local tag first, in a full clone (`git fetch --unshallow origin` in
 a shallow one, where it can fail for want of a merge base):

@@ -421,10 +421,10 @@ def _ports_and_recovery(repo: Repo) -> None:
     repo.remote_ref("release/1.0")
     pushed = repo.check("v1.1.0-beta")
     _refused(pushed, "a tag push lacking the later patch", "fix: urgent")
-    assert "push it again" in pushed.stderr and "draft" not in pushed.stderr, pushed.stderr
+    assert "create the tag again" in pushed.stderr and "draft" not in pushed.stderr, pushed.stderr
     recovery = repo.check("v1.1.0-beta", "--dispatch-ref", "refs/heads/main")
     _refused(recovery, "a recovery lacking the later patch", "fix: urgent")
-    assert "keep the tag" in recovery.stderr and "push it again" not in recovery.stderr, recovery.stderr
+    assert "keep the tag" in recovery.stderr and "create the tag again" not in recovery.stderr, recovery.stderr
 
     # A preparation PR whose squash also carries a pick of a fix main never got.
     repo.git("checkout", "--quiet", "-b", "topic", v100)

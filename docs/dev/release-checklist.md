@@ -29,7 +29,8 @@ pass before tagging.
  tag ranked between them) with the reason. `meta` refuses the tag otherwise.
 - [ ] `release_lines.py check` passes on the local tag before you push it
  ([What `meta` enforces](releasing.md#what-meta-enforces)); after the push, a
- refusal means deleting and re-pushing the tag (a recovery's refusal means
+ refusal means replacing the tag
+ ([The release-tag workflow](releasing.md#the-release-tag-workflow); a recovery's refusal means
  abandoning the version instead).
 - [ ] A stable promoting a re-soak (`vX.Y.1` after `vX.Y.1-beta`): the draft's
  notes carry `X.Y.0`'s section too, under "Also in X.Y.1".

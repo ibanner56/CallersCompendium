@@ -2,7 +2,7 @@
 applyTo:
   - "packaging/**"
   - "tools/release/**"
-  - ".github/workflows/release.yml"
+  - ".github/workflows/release*.yml"
   - ".github/workflows/pages-site.yml"
   - ".github/workflows/pages-sig-gate.yml"
   - ".github/ISSUE_TEMPLATE/**"

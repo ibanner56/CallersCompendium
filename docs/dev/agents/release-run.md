@@ -167,13 +167,25 @@ Run and quote:
   `https://github.com/ibanner56/CallersCompendium.git` (or the SSH form). If
   other remotes exist, you still push only to `origin`: the Claude review
   workflow skips a pull request whose head is a fork.
-- `gh api user --jq .login` must print `ibanner56`. Every commit, tag, pull
-  request, label and comment is authored by that account.
+- `gh api user --jq .login` must print `ibanner56`. Every commit, pull
+  request, label and comment is authored by that account; the release tag's
+  tagger is `github-actions[bot]`, because a workflow creates it.
 - `git config user.name` and `git config user.email` should be the
   maintainer's, as on their own commits
   (`git log -1 --format='%an <%ae>' <previous-tag>`). A mismatch is not a stop:
   set them in this checkout or worktree (`git config`, no `--global`) when you
   start editing, and note it.
+- The tag gate's route works from this session. Both must hold, or the release
+  would stop after its pull request has merged:
+  - `gh api repos/ibanner56/CallersCompendium/actions/workflows/release-tag.yml --jq .state`
+    prints `active`.
+  - `gh api -X POST repos/ibanner56/CallersCompendium/actions/workflows/release-tag.yml/dispatches -f ref=no-such-branch`
+    fails with `No ref found` (HTTP 422). It starts nothing. A 403 means this
+    session may not start workflows.
+
+  Neither shows that the `release-tag` environment and its key are set up; ask
+  the maintainer if no release has used the workflow yet
+  ([The release-tag workflow](../releasing.md#the-release-tag-workflow)).
 
 For a release on a `release/X.Y` line, also:
 
@@ -289,7 +301,7 @@ One row per step, in execution order:
   the draft release (the planned gates in [Gates](#gates); the recovery gate
   appears only if needed).
 - `human`: the maintainer acts in GitHub and you wait for them to tell you it
-  is done: approving the `release-signing`, `release-server`,
+  is done: approving the `release-tag`, `release-signing`, `release-server`,
   `release-publication` and `release-manifest` environments. You never approve
   these yourself.
 - `no`: everything else, including running gates and preflight, committing,
@@ -585,8 +597,9 @@ without asking. There are three planned gates and one recovery gate:
 3. **Publishing (undrafting) the GitHub release.**
 4. *Recovery:* changing a pushed tag in any way: deleting it, re-pushing it,
    moving it or re-annotating it (`git push origin :refs/tags/…`, `--force`,
-   `--force-with-lease`). [../releasing.md](../releasing.md) describes
-   delete-and-re-push as the recovery for a tag `meta` refused, which has built
+   `--force-with-lease`, or the `Release tag` workflow's `replaces` input).
+   [../releasing.md](../releasing.md) describes
+   replacing the tag as the recovery for a tag `meta` refused, which has built
    nothing; it is still a gate. A general instruction such as "fix it" is not
    authorization for it: past sessions rewrote a remote tag on exactly those
    words. Propose the exact commands and the evidence, including that no
@@ -607,10 +620,12 @@ Also never, without explicit instruction:
   makes the cherry-picks;
 - writing a `Not carried:` line into a tag message;
 - `gh pr merge --auto` or `--admin`;
-- approving a GitHub deployment environment (`release-signing`,
+- approving a GitHub deployment environment (`release-tag`, `release-signing`,
   `release-server`, `release-publication`, `release-manifest`);
 - dispatching `release.yml` (a recovery of an existing tag is a release
-  operation), or deleting a release or a draft.
+  operation), or deleting a release or a draft;
+- dispatching `release-tag.yml` outside gate 2, or with `replaces` outside
+  gate 4.
 
 When you reach a gate: state what you are about to do, the exact command, and
 the evidence that it is safe (quoted outputs), then end your turn. Resume only
@@ -659,7 +674,8 @@ What each authorization covers, so you neither stop short nor run on:
   tag in the same turn, and run the line check on it (creating the local tag is
   part of this authorization; pushing it is not), then stop at the tag-push
   gate.
-- Tag-push gate → push the tag, find the run, and for a minor's first beta
+- Tag-push gate → dispatch the `Release tag` workflow, report its `release-tag`
+  wait, check the tag it pushed, find the release run, and for a minor's first beta
   create the line once `meta` has succeeded. Report the `release-signing` wait,
   and after the maintainer approves it watch the run through to the draft, then
   report the `release-server` wait and, after that approval, confirm
@@ -717,7 +733,9 @@ Then stop at the tag-push gate.
 
 ## After the tag push
 
-Authorized separately; `git push origin <tag>`, the tag alone, never `--tags`.
+Authorized separately. The `Release tag` workflow pushes it, never
+`git push`, which a cloud session's proxy refuses:
+[Gate 2](release-gates.md#gate-2-push-the-tag) has the commands.
 
 - Find the run:
   `gh run list --workflow release.yml --limit 3 --json databaseId,status,conclusion,headSha,event`
