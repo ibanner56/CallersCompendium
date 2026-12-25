@@ -181,6 +181,13 @@ line where two things happen at once (`A || B` in a Caller's Box dance, `A
 while B` in a ContraDB one) that is not taken whole has each side tried on
 its own the same way. Whatever is not taken is kept as text, as before.
 
+In a contra dance from The Caller's Box, ContraDB, Caller's Companion, a
+spreadsheet, or a text file or photo, a line that only says which way the
+dancers face, such as `Face partner`, is not a figure of its own. With no
+beats, it says how the figure above it ends, or becomes that figure's note.
+With beats, it ends a walk down or up the hall. Otherwise it is kept as text:
+with beats after any other figure, for example, or with nothing above it.
+
 To have every dance you import tagged automatically, with a "no card" tag for
 example, choose the tags under **Settings ▸ Defaults ▸ Import defaults**. See
 [Settings](./settings.md#import-defaults).
@@ -617,16 +624,19 @@ How the values come in:
   editor reads them. A line its own type can't read is tried as another
   type's figures, as a typed line is (see
   [Free-text entry](./authoring.md#free-text-entry)): `siding` in a contra
-  dance is the English siding. In a contra dance, a line where two things
-  happen at once (`A || B` or `A while B`) that is not taken whole has each
-  side tried on its own the same way. In a square dance, a line that is just a
-  square call's name, such as `grand square (16 beats)` or `allemande left`,
-  is that square call, as a typed line is (and so is the one longer line
-  [Free-text entry](./authoring.md#free-text-entry) names); its other lines are tried as
-  contra and then English figures, and stay as written when what they read
-  is a figure squares have one of their own for (`partner swing`). Figures in your active [dialect](./dialects.md), as the
-  app's own export writes them (such as `follows chain` in Leads/Follows), are
-  read with that dialect's role words.
+  dance is the English siding. A line that only says which way the dancers face
+  is not, in a contra dance: see
+  [Import a dance by link or ID](#import-a-dance-by-link-or-id). In a contra
+  dance, a line where two things happen at once (`A || B` or `A while B`) that
+  is not taken whole has each side tried on its own the same way. In a square
+  dance, a line that is just a square call's name, such as `grand square (16
+  beats)` or `allemande left`, is that square call, as a typed line is (and so
+  is the one longer line [Free-text entry](./authoring.md#free-text-entry)
+  names); its other lines are tried as contra and then English figures, and
+  stay as written when what they read is a figure squares have one of their own
+  for (`partner swing`). Figures in your active [dialect](./dialects.md), as
+  the app's own export writes them (such as `follows chain` in Leads/Follows),
+  are read with that dialect's role words.
 - **Type** is read as the app names it (**Contra**, **English (ECD)**,
   **Square**), in your language or in English, or as `English` or `ECD`. A
   row that doesn't say is English when its formation is one only English
@@ -934,18 +944,20 @@ those figures, sharing the line's beats. A line its own type can't read is
 tried as another type's figures, as a typed line is (see
 [Free-text entry](./authoring.md#free-text-entry)): "Robins cross Right
 shoulder" in a contra dance is the English cross, and "Box circulate" in an
-English dance is the contra box circulate. In a contra dance, a line where
-two things happen at once ("A || B" or "A while B") that is not taken whole
-has each side tried on its own the same way, but a side that only says which
-way its dancers face ("Men face down") stays as written. In a square dance, a line that
-is just a square call's name, such as "(16) Grand square" or "(8) Allemande
-left", comes across as that square call, as a typed line does (and so does
-the one longer line [Free-text entry](./authoring.md#free-text-entry) names); the square's
-other lines are tried as contra and then English figures, so "(8) California
-twirl" is the contra figure, and stay as written when what they read is a
-figure squares have one of their own for, such as "(8) Swing partner". Anything
-the app cannot represent faithfully is kept word for word as text rather than
-guessed at.
+English dance is the contra box circulate. A line that only says which way the
+dancers face is not, in a contra dance: see
+[Import a dance by link or ID](#import-a-dance-by-link-or-id). In a contra
+dance, a line where two things happen at once ("A || B" or "A while B") that is
+not taken whole has each side tried on its own the same way, but a side that
+only says which way its dancers face ("Men face down") stays as written. In a
+square dance, a line that is just a square call's name, such as "(16) Grand
+square" or "(8) Allemande left", comes across as that square call, as a typed
+line does (and so does the one longer line [Free-text
+entry](./authoring.md#free-text-entry) names); the square's other lines are
+tried as contra and then English figures, so "(8) California twirl" is the
+contra figure, and stay as written when what they read is a figure squares have
+one of their own for, such as "(8) Swing partner". Anything the app cannot
+represent faithfully is kept word for word as text rather than guessed at.
 
 The app also reads Caller's Companion's abbreviations and wording. "Circle L",
 "pass R shoulder" and "alle R 1.5" keep their direction, shoulder and hand;

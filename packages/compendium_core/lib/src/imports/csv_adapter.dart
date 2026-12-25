@@ -26,6 +26,7 @@ import '../storage/shareable_text.dart' show normalizeShareableText;
 import '../taxonomy/param_types.dart' show ParamKind, ParamSpec;
 import 'author_tokenizer.dart';
 import 'borrowed_figure_reading.dart';
+import 'callersbox_adapter.dart' show addContraLine;
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
 import 'ecd_bars.dart'
     show ecdBeatsPerBar, ecdMeterForBars, ecdPhraseStructureFor;
@@ -938,7 +939,9 @@ StructuredDraft csvRowToDraft(
       counterparts: counterparts,
       reader,
     );
-    if (borrowed != null) return borrowed;
+    if (borrowed != null && !isBorrowedFacingLine(danceForm, borrowed)) {
+      return borrowed;
+    }
     // A square row's sides stay as they were read: its first lender is
     // contra's grammar, whose line reader drops an aside it does not read.
     if (danceForm != DanceForm.contra) return figures;
@@ -980,19 +983,24 @@ StructuredDraft csvRowToDraft(
     );
   }
 
-  final figures = <Figure>[
-    for (final line in figureLines)
-      ..._withNote(switch ((readOrBorrow(line.text), line.parts)) {
-        // A one-line cell read whole that reads with a custom reads part by
-        // part, as before. One that reads in full stays whole, though it may
-        // give fewer figures than parts: a clause read as a note (`…; face
-        // down`) is the reading the line means.
-        (final whole, final parts?) when whole.any((f) => f.isCustom) => [
-          for (final part in parts) ...readOrBorrow(part),
-        ],
-        (final whole, _) => whole,
-      }, line.note),
-  ];
+  final figures = <Figure>[];
+  for (final line in figureLines) {
+    final read = _withNote(switch ((readOrBorrow(line.text), line.parts)) {
+      // A one-line cell read whole that reads with a custom reads part by
+      // part, as before. One that reads in full stays whole, though it may
+      // give fewer figures than parts: a clause read as a note (`…; face
+      // down`) is the reading the line means.
+      (final whole, final parts?) when whole.any((f) => f.isCustom) => [
+        for (final part in parts) ...readOrBorrow(part),
+      ],
+      (final whole, _) => whole,
+    }, line.note);
+    if (danceForm == DanceForm.contra) {
+      addContraLine(figures, read);
+    } else {
+      figures.addAll(read);
+    }
+  }
 
   final callingNotes = [...notes, ...keptNotes].join('\n\n');
   final dance = Dance(

@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "In a contra dance, a side of a line where two things happen at once that only says which way its dancers face is kept as written instead of becoming the English figure face, whether you import the line, type it or use Re-check unrecognized figures: `Ones fall back || [Twos and threes] face neighbor` comes in as an English fall back beside those words. A line that says only that on every side, `Men face down || Women face up`, is kept as one line; importing from The Caller's Box, when the line has no beats of its own it becomes the note of the figure before it, if there is one."
+      "In a contra dance, a side of a line where two things happen at once that only says which way its dancers face is kept as written instead of becoming the English figure face, whether you import the line, type it or use Re-check unrecognized figures: `Ones fall back || [Twos and threes] face neighbor` comes in as an English fall back beside those words. A line that says only that on every side, `Men face down || Women face up`, is kept as one line; when you import a dance and that line has no beats of its own, it becomes the note of the figure before it, if there is one."
     ]
   },
   "core": {

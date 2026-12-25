@@ -19,6 +19,7 @@ import '../util/uuid.dart';
 import 'author_tokenizer.dart';
 import 'beat_implied_balance.dart';
 import 'borrowed_figure_reading.dart';
+import 'callersbox_adapter.dart' show addContraLine;
 import 'callers_companion_comma_split.dart';
 import 'callers_companion_title_tail.dart';
 import 'callers_companion_user_fields.dart';
@@ -834,19 +835,27 @@ CcDanceMapping mapCallersCompanionDance(
       // `A while B`) read the same way on its own ([withBorrowedSides]). A
       // square dance's sides stay as they were read: its first lender is
       // contra's grammar, whose line reader drops an aside it does not read.
-      figures.addAll(
-        leavesLineUnread(own)
-            ? readUnreadLine(
-                    form,
-                    line: line,
-                    counterparts: counterparts,
-                    readAs,
-                  ) ??
-                  (form == DanceForm.contra
-                      ? withBorrowedSides(own, readSide)
-                      : own)
-            : own,
-      );
+      // A contra dance's line that only says which way the dancers face is
+      // not borrowed ([isBorrowedFacingLine]).
+      var read = own;
+      if (leavesLineUnread(own)) {
+        final borrowed = readUnreadLine(
+          form,
+          line: line,
+          counterparts: counterparts,
+          readAs,
+        );
+        if (borrowed != null && !isBorrowedFacingLine(form, borrowed)) {
+          read = borrowed;
+        } else if (form == DanceForm.contra) {
+          read = withBorrowedSides(own, readSide);
+        }
+      }
+      if (form == DanceForm.contra) {
+        addContraLine(figures, read);
+      } else {
+        figures.addAll(read);
+      }
     }
     final beats = figures
         .skip(firstFigure)

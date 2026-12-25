@@ -1801,15 +1801,9 @@ class CallersBoxAdapter implements SourceAdapter {
         // TCB writes a hall's closing turn to face someone as a counted line
         // of its own, `(2) Face neighbor` (taxonomy v41, #2911).
         if (!nextHeld && _isHall(current)) {
-          final facing = _hallFacingLine(current, next);
-          if (facing != null) {
-            final folded = _foldEnderIntoHall(current, next, hallEnderFace);
-            merged.add(
-              folded.copyWith(
-                params: {...folded.params, hallFaceWhomParam: ?facing.whom},
-                note: combineFigureNotes(folded.note, facing.note),
-              ),
-            );
+          final faced = _foldFacingIntoHall(current, next);
+          if (faced != null) {
+            merged.add(faced);
             i += 2;
             continue;
           }
@@ -2089,6 +2083,18 @@ class CallersBoxAdapter implements SourceAdapter {
     }
     final note = rest.join('; ');
     return '${note[0].toLowerCase()}${note.substring(1)}';
+  }
+
+  /// [hall] with the counted facing [line] after it as its `face` ender
+  /// ([_hallFacingLine]), or null when [line] is no such line.
+  static Figure? _foldFacingIntoHall(Figure hall, Figure line) {
+    final facing = _isHall(hall) ? _hallFacingLine(hall, line) : null;
+    if (facing == null) return null;
+    final folded = _foldEnderIntoHall(hall, line, hallEnderFace);
+    return folded.copyWith(
+      params: {...folded.params, hallFaceWhomParam: ?facing.whom},
+      note: combineFigureNotes(folded.note, facing.note),
+    );
   }
 
   /// Whom a counted `Face <x>` line after a hall walk faces, and the note it
@@ -4471,6 +4477,37 @@ List<Figure> _withBorrowedSides(List<Figure> figures, DanceForm? danceForm) =>
       (text, beats) =>
           readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm),
     );
+
+/// Adds [line], the figures one line of a contra dance gave the ContraDB,
+/// Caller's Companion or spreadsheet import, to [figures]. A line left as text
+/// that only says which way the dancers face (`Face partner`,
+/// [isTcbFacingStatement]) is folded into the figure above it where the
+/// Caller's Box import folds one: with no count, as that figure's `endFacing`
+/// or note; with one, only as a hall walk's `face` ender. A line that also
+/// holds a note or a progression mark is not folded, so neither is lost. The
+/// figure above may be the last of the phrase before *(agent's call: one of
+/// the corpus's facing lines with no count starts a phrase after a figure,
+/// dance 16919's)*.
+void addContraLine(List<Figure> figures, List<Figure> line) {
+  if (figures.isNotEmpty &&
+      line.length == 1 &&
+      line.single.isCustom &&
+      isTcbFacingStatement(line.single.params['text'] as String? ?? '') &&
+      line.single.note == null &&
+      !line.single.progression) {
+    final folded =
+        CallersBoxAdapter._foldFacingStarFormingIntoPrevious(
+          figures.last,
+          line.single,
+        ) ??
+        CallersBoxAdapter._foldFacingIntoHall(figures.last, line.single);
+    if (folded != null) {
+      figures.last = folded;
+      return;
+    }
+  }
+  figures.addAll(line);
+}
 
 /// The figures [text], a Caller's Box line of [beats] beats (its `(beats)`
 /// prefix taken off) that the import's own reading left unrecognized, gives
