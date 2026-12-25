@@ -21,6 +21,7 @@ import '../theme/app_motion.dart';
 import '../utils/undo_snack_bar.dart';
 import '../widgets/colour_dance_theme.dart';
 import '../widgets/dialect_quick_switch.dart';
+import '../widgets/perform_captions.dart';
 import '../widgets/tap_tempo_metronome.dart';
 import '../utils/slot_dance_title.dart';
 import 'perform_a11y_prefs.dart';
@@ -2528,16 +2529,7 @@ class _PerformProgramScreenState extends State<PerformProgramScreen>
               constraints: const BoxConstraints(
                 maxWidth: _danceStartCaptionMaxWidth,
               ),
-              child: ExcludeSemantics(
-                child: Text(
-                  l10n.performDanceStartCaption,
-                  key: const ValueKey('perform-dance-start-caption'),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurface,
-                  ),
-                ),
-              ),
+              child: ExcludeSemantics(child: const DanceStartCaption()),
             ),
           ],
         ),

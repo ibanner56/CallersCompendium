@@ -12,6 +12,7 @@ import 'package:compendium_app/src/search/collection_data.dart';
 import 'package:compendium_app/src/theme/app_theme.dart';
 import 'package:compendium_app/src/theme/color_schemes.dart';
 import 'package:compendium_app/src/theme/wcag.dart';
+import 'package:compendium_app/src/widgets/perform_captions.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:material_ui/material_ui.dart';
@@ -330,69 +331,128 @@ void main() {
     });
   });
 
-  testWidgets('both captions read at AA in every shipped palette and the '
-      'stage theme', (tester) async {
-    final themes = <String, (ThemeData, bool)>{
-      'stage': (AppTheme.light, true),
-      'system light': (AppTheme.light, false),
-      'system dark': (AppTheme.dark, false),
-      'high contrast': (AppTheme.highContrast, false),
-      for (final selection in AppThemeSelection.values)
-        if (selection.scheme case final scheme?)
-          selection.name: (
-            scheme == AppColorSchemes.highContrast
-                ? AppTheme.highContrast
-                : AppTheme.fromScheme(scheme),
-            false,
-          ),
-    };
-    expect(themes.length, greaterThan(30));
-    Color textColour(ValueKey<String> key) => tester
+  /// A caption's text colour and the fill it is on: the first opaque colour
+  /// painted inside [surface].
+  ({Color text, Color fill}) colours(
+    WidgetTester tester,
+    ValueKey<String> caption,
+    Type surface,
+  ) {
+    final text = tester
         .renderObject<RenderParagraph>(
-          find.descendant(of: find.byKey(key), matching: find.byType(RichText)),
+          find.descendant(
+            of: find.byKey(caption),
+            matching: find.byType(RichText),
+          ),
         )
         .text
         .style!
         .color!;
-    // The surface's own opaque fill: the first painted colour inside it.
-    Color fill(Finder surface) {
-      final painted = find.descendant(
-        of: surface,
-        matching: find.byWidgetPredicate(
-          (w) =>
-              (w is Material && (w.color?.a ?? 0) == 1) ||
-              (w is PhysicalShape && w.color.a == 1),
-        ),
-      );
-      final widget = tester.widget(painted.first);
-      return widget is Material
-          ? widget.color!
-          : (widget as PhysicalShape).color;
-    }
+    final painted = tester.widget(
+      find
+          .descendant(
+            of: find.byType(surface),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  (w is Material && (w.color?.a ?? 0) == 1) ||
+                  (w is PhysicalShape && w.color.a == 1),
+            ),
+          )
+          .first,
+    );
+    return (
+      text: text,
+      fill: painted is Material
+          ? painted.color!
+          : (painted as PhysicalShape).color,
+    );
+  }
 
-    for (final MapEntry(key: name, value: (theme, stage)) in themes.entries) {
-      await _pumpPerform(tester, theme: theme, stageMode: stage);
-      expect(
-        Wcag.contrastRatio(
-          textColour(_timingCaption),
-          fill(find.byType(BottomAppBar)),
+  void expectReadable(({Color text, Color fill}) c, String what) => expect(
+    Wcag.contrastRatio(c.text, c.fill),
+    greaterThanOrEqualTo(Wcag.aaText),
+    reason: what,
+  );
+
+  /// Both captions on the surfaces Perform puts them on, and nothing else.
+  Future<void> pumpCaptions(WidgetTester tester, ThemeData theme) =>
+      tester.pumpWidget(
+        MaterialApp(
+          // A fresh tree per theme, with no change of theme to animate.
+          key: UniqueKey(),
+          theme: theme,
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: testSupportedLocales,
+          home: Scaffold(
+            bottomNavigationBar: const BottomAppBar(child: DanceStartCaption()),
+            bottomSheet: BottomSheet(
+              onClosing: () {},
+              builder: (_) => const AdjustKeepsCaption(),
+            ),
+          ),
         ),
-        greaterThanOrEqualTo(Wcag.aaText),
-        reason: '$name: "Timing only" on the footer',
       );
+
+  // The captions by themselves in every palette; the test after this one
+  // holds them to what the whole screen shows.
+  testWidgets('both captions read at AA in every shipped palette', (
+    tester,
+  ) async {
+    final themes = <String, ThemeData>{
+      'system light': AppTheme.light,
+      'system dark': AppTheme.dark,
+      for (final selection in AppThemeSelection.values)
+        if (selection.scheme case final scheme?)
+          selection.name: scheme == AppColorSchemes.highContrast
+              ? AppTheme.highContrast
+              : AppTheme.fromScheme(scheme),
+    };
+    expect(themes.length, greaterThan(30));
+    for (final MapEntry(key: name, value: theme) in themes.entries) {
+      await pumpCaptions(tester, theme);
+      expectReadable(
+        colours(tester, _timingCaption, BottomAppBar),
+        '$name: "Timing only" on the footer',
+      );
+      expectReadable(
+        colours(tester, _adjustCaption, BottomSheet),
+        '$name: the Adjust caption on the sheet',
+      );
+    }
+  });
+
+  // The whole screen is slow to build, so it is built for a few themes only.
+  testWidgets('both captions on the screen paint as they do by themselves, '
+      'and read at AA in the stage theme', (tester) async {
+    for (final (name, theme, stage) in [
+      ('light', AppTheme.light, false),
+      ('dark', AppTheme.dark, false),
+      ('high contrast', AppTheme.highContrast, false),
+      ('stage', AppTheme.light, true),
+    ]) {
+      await _pumpPerform(tester, theme: theme, stageMode: stage);
+      final timing = colours(tester, _timingCaption, BottomAppBar);
       await tester.tap(find.byKey(const ValueKey('perform-adjust')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('adjust-mark-performed')));
       await tester.pumpAndSettle();
-      expect(
-        Wcag.contrastRatio(
-          textColour(_adjustCaption),
-          fill(find.byType(BottomSheet)),
-        ),
-        greaterThanOrEqualTo(Wcag.aaText),
-        reason: '$name: the Adjust caption on the sheet',
-      );
+      final adjust = colours(tester, _adjustCaption, BottomSheet);
+      expectReadable(timing, '$name: "Timing only" on the footer');
+      expectReadable(adjust, '$name: the Adjust caption on the sheet');
       // A fresh tree for the next theme.
+      await tester.pumpWidget(const SizedBox());
+      if (stage) continue;
+      await pumpCaptions(tester, theme);
+      expect(
+        colours(tester, _timingCaption, BottomAppBar),
+        timing,
+        reason: '$name: "Timing only"',
+      );
+      expect(
+        colours(tester, _adjustCaption, BottomSheet),
+        adjust,
+        reason: '$name: the Adjust caption',
+      );
       await tester.pumpWidget(const SizedBox());
     }
   });

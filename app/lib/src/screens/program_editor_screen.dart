@@ -22,6 +22,7 @@ import '../data/require_performed_for_history_scope.dart';
 import '../search/event_rule_check.dart';
 import '../search/saved_search_context.dart';
 import '../theme/state_fills.dart';
+import '../widgets/insertion_banner.dart';
 import '../widgets/program_event_rules.dart';
 import '../data/program_templates.dart';
 import '../data/editor_draft_shutdown_scope.dart';
@@ -59,7 +60,6 @@ import '../theme/app_motion.dart';
 import '../theme/app_shapes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/keyboard_dismiss.dart';
-import '../theme/on_selection_fill.dart';
 import '../utils/confirm_delete.dart';
 import '../utils/safe_name.dart';
 import '../utils/scroll_to_error.dart';
@@ -2841,48 +2841,10 @@ class _ProgramEditorScreenState extends State<ProgramEditorScreen>
     if (insertion == null || targetTitle == null) {
       return const SizedBox.shrink();
     }
-    final colors = Theme.of(context).colorScheme;
-    return Material(
-      key: const ValueKey('insertion-banner'),
-      color: colors.secondaryContainer,
-      child: OnSelectionFill(
-        color: colors.onSecondaryContainer,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.xs,
-          ),
-          child: Row(
-            children: [
-              Icon(
-                insertion.after
-                    ? Icons.vertical_align_bottom
-                    : Icons.vertical_align_top,
-                color: colors.onSecondaryContainer,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  insertion.after
-                      ? l10n.programsAddingAfterBanner(targetTitle)
-                      : l10n.programsAddingBeforeBanner(targetTitle),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colors.onSecondaryContainer,
-                  ),
-                ),
-              ),
-              TextButton(
-                key: const ValueKey('insertion-banner-cancel'),
-                // The banner's own foreground: the theme's primary is not
-                // legible on its fill in every theme (#3118).
-                style: textButtonStyleIn(colors.onSecondaryContainer),
-                onPressed: _cancelInsertion,
-                child: Text(l10n.commonCancel),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return InsertionBanner(
+      targetTitle: targetTitle,
+      after: insertion.after,
+      onCancel: _cancelInsertion,
     );
   }
 

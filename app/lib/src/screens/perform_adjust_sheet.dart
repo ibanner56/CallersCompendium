@@ -18,6 +18,7 @@ import '../data/venue_label.dart';
 import '../theme/app_spacing.dart';
 import '../utils/slot_dance_title.dart';
 import '../widgets/collection_picker.dart';
+import '../widgets/perform_captions.dart';
 import '../widgets/picker_suggestions.dart';
 import '../widgets/synced_text_limit.dart';
 import 'perform_swap_sheet.dart';
@@ -699,13 +700,7 @@ class _PerformAdjustSheetState extends State<PerformAdjustSheet> {
             AppSpacing.md,
             AppSpacing.sm,
           ),
-          child: Text(
-            l10n.performAdjustKeepsCaption,
-            key: const ValueKey('adjust-keeps-caption'),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
+          child: const AdjustKeepsCaption(),
         ),
       ],
     );
