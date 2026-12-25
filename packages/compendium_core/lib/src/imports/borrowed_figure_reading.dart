@@ -25,7 +25,10 @@ bool leavesLineUnread(Iterable<Figure> figures) => figures.any(
 /// reads, every figure (each leaf of a container) is a figure of [lender]'s
 /// own taxonomy that resolves there, and none of them is shadowed in the
 /// dance ([FigureCounterparts.isShadowed]). An empty reading, a custom line
-/// anywhere in it, or a figure of a third form is not taken.
+/// anywhere in it, or a figure of a third form is not taken, nor is a
+/// meanwhile with a facing side ([isBorrowedFacing]): the text export writes
+/// Caller's Box 4492's line as `ones fall back while [Twos and threes] face
+/// neighbor`, which [withBorrowedSides] then reads side by side.
 bool takesBorrowedReading(
   List<Figure> figures,
   DanceForm danceForm,
@@ -37,7 +40,9 @@ bool takesBorrowedReading(
   if (lenderTaxonomy == null || figures.isEmpty) return false;
   bool takes(Figure f) {
     if (f.isContainer) {
-      return f.subFigures.isNotEmpty && f.subFigures.every(takes);
+      return f.subFigures.isNotEmpty &&
+          f.subFigures.every(takes) &&
+          !(f.isMeanwhile && f.subFigures.any(isBorrowedFacing));
     }
     return !f.isCustom &&
         c.registry.formOfMoveId(f.move) == lender &&
@@ -214,7 +219,8 @@ List<Figure>? readUnreadLine(
 /// figures (`Women set; turn single`), or not at all, stays custom, where
 /// Re-check, which reads a side as one line, may join them in a sequence
 /// *(agent's call: the side's reading is the import's, and this rule takes
-/// it whole or not at all)*. Only an import-gap custom side that uses no
+/// it whole or not at all)*, and so does a side that only says which way its
+/// dancers face ([isBorrowedFacing]). Only an import-gap custom side that uses no
 /// figure of your own is read, as Re-check reads one. A `;` clause or a
 /// sequence's step is not a side *(agent's call: the ruling was about `||`
 /// lines)*.
@@ -250,6 +256,7 @@ Figure _borrowedSide(
   final borrowed = readSide(text, side.beats);
   if (borrowed == null || borrowed.length != 1) return side;
   final read = borrowed.single;
+  if (isBorrowedFacing(read)) return side;
   if (read.isContainer &&
       (read.isMeanwhile ||
           read.subFigures.any((step) => step.isContainer) ||
@@ -258,6 +265,13 @@ Figure _borrowedSide(
   }
   return read;
 }
+
+/// Whether [read], a side of a dance that borrows from English, is English's
+/// `face` step. A contra dance has no such figure, so a side that only says
+/// which way its dancers face (`Ones fall back || [Twos and threes] face
+/// neighbor`) stays text (the maintainer, 25 December 2026), here and in
+/// Re-check.
+bool isBorrowedFacing(Figure read) => read.move == 'ecd_face';
 
 /// A bracketed aside, and the word `loop` ([readBorrowedFigures]).
 final RegExp _aside = RegExp(r'\([^()]*\)|\[[^\[\]]*\]');

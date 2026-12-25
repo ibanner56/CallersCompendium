@@ -28,6 +28,7 @@ import 'import_error.dart';
 import 'raw_record.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
+import 'while_container.dart' show everySideFaces;
 import '../taxonomy/contra_taxonomy.dart' show contraTaxonomy;
 import '../taxonomy/param_types.dart'
     show
@@ -1222,7 +1223,7 @@ class CallersBoxAdapter implements SourceAdapter {
               beats: parentBeats,
               emitted: emitted,
               children: withBorrowedSides(children, (text, beats) {
-                final read = _readTcbBorrowedFigures(
+                final read = readTcbBorrowedFigures(
                   text,
                   beats: beats,
                   danceForm: danceForm,
@@ -1573,7 +1574,8 @@ class CallersBoxAdapter implements SourceAdapter {
   /// `Face <x>` that [current]'s `endFacing` holds becomes that param
   /// ([tcbWithEndFacing]), anything else its note. Such a line must have no
   /// top-level `;`, `||` or `//` and no `while` *(agent's call, as for the
-  /// facing star)*. A counted facing line is not this fold's: after a hall
+  /// facing star)*, but for a `||` line whose every side is a facing
+  /// ([everySideFaces]). A counted facing line is not this fold's: after a hall
   /// walk it becomes the walk's `face` ender ([_hallFacingLine], #2911), and
   /// after any other figure it stays custom.
   static Figure? _foldFacingStarFormingIntoPrevious(
@@ -1591,7 +1593,8 @@ class CallersBoxAdapter implements SourceAdapter {
     if (!_formFacingStarLine.hasMatch(text)) {
       if (!isTcbFacingOrFormingStatement(text) ||
           hasTopLevelSeparator(text, ';') ||
-          hasTopLevelSeparator(text, '||') ||
+          (hasTopLevelSeparator(text, '||') &&
+              !everySideFaces(splitTopLevel(text, '||'))) ||
           hasTopLevelSeparator(text, '//') ||
           _whileWord.hasMatch(text)) {
         return null;
@@ -4461,18 +4464,12 @@ bool balanceStatesShape(Figure balance) {
 
 /// [figures] with each unread side of a meanwhile read on its own as
 /// figures borrowed from another form ([withBorrowedSides]), as
-/// [readTcbBorrowedFigures] reads a line. A side that only says which way
-/// its dancers face goes to the lenders too, which a line does not: `Men
-/// face down || Women face up` is ECD's face twice. The rulings that keep a
-/// facing line out of borrowing place a line with no `||` by the figure
-/// before it, as that figure's note or `endFacing`; a `||` line comes in as
-/// a meanwhile, each side a figure of its own, and Re-check, which reads
-/// each stored side on its own, borrows such a side.
+/// [readTcbBorrowedFigures] reads a line.
 List<Figure> _withBorrowedSides(List<Figure> figures, DanceForm? danceForm) =>
     withBorrowedSides(
       figures,
       (text, beats) =>
-          _readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm),
+          readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm),
     );
 
 /// The figures [text], a Caller's Box line of [beats] beats (its `(beats)`
@@ -4510,42 +4507,30 @@ List<Figure>? readTcbBorrowedFigures(
       CallersBoxAdapter._formFacingStarLine.hasMatch(scrubbed)) {
     return null;
   }
-  return _readTcbBorrowedFigures(
-    text,
-    beats: beats,
-    danceForm: danceForm,
+  return readUnreadLine(
+    danceForm,
+    line: text,
     counterparts: counterparts,
+    (grammar) => switch (grammar.form) {
+      DanceForm.ecd => readEcdLineFigures(text, beats: beats),
+      DanceForm.contra => withBeatImpliedBalance(
+        text,
+        parseFigureLines(
+          text,
+          beats: beats,
+          frontEnd: tcbFigureFrontEnd,
+          laterClausesShareLineCount: true,
+        ),
+      ),
+      // No square grammar yet (ADR-007 §9, phase 3): the line is read by the
+      // square-call name reader, or not at all.
+      DanceForm.square => [
+        ?readTypedSquareCall(
+          text,
+          beats: beats,
+          registry: (counterparts ?? shippedCounterparts).registry,
+        ),
+      ],
+    },
   );
 }
-
-List<Figure>? _readTcbBorrowedFigures(
-  String text, {
-  required int beats,
-  required DanceForm? danceForm,
-  FigureCounterparts? counterparts,
-}) => readUnreadLine(
-  danceForm,
-  line: text,
-  counterparts: counterparts,
-  (grammar) => switch (grammar.form) {
-    DanceForm.ecd => readEcdLineFigures(text, beats: beats),
-    DanceForm.contra => withBeatImpliedBalance(
-      text,
-      parseFigureLines(
-        text,
-        beats: beats,
-        frontEnd: tcbFigureFrontEnd,
-        laterClausesShareLineCount: true,
-      ),
-    ),
-    // No square grammar yet (ADR-007 §9, phase 3): the line is read by the
-    // square-call name reader, or not at all.
-    DanceForm.square => [
-      ?readTypedSquareCall(
-        text,
-        beats: beats,
-        registry: (counterparts ?? shippedCounterparts).registry,
-      ),
-    ],
-  },
-);

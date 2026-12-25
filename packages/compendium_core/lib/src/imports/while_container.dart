@@ -4,6 +4,7 @@ import '../taxonomy/taxonomy.dart';
 import 'callersbox_figure_dialect.dart'
     show
         forwardAndBackSideFrontEnd,
+        isTcbFacingStatement,
         lineWithTrailingFacings,
         tcbFigureFrontEnd,
         tcbNamedModifier;
@@ -60,6 +61,17 @@ Figure? whileModifierContainer(
     progression: progression,
   );
 }
+
+/// Whether every one of [sides], the parts of a `||` or `while` line, only
+/// says which way its dancers face: `Men face down || Women face up` (the
+/// Caller's Box 18327 and 18328). Nothing is danced on either side, so the
+/// line is one line of text and not two sides of text, as the Caller's Box
+/// import keeps the same words joined by a comma *(agent's call, from the maintainer's ruling of 23
+/// December 2026 that the Caller's Box import makes such a line the note of
+/// the figure before it, "text when it is first")*.
+bool everySideFaces(List<String> sides, {String Function(String)? scrub}) =>
+    sides.length > 1 &&
+    sides.every((s) => isTcbFacingStatement((scrub ?? scrubFigureText)(s)));
 
 /// One side of a meanwhile (`A || B`, `A while B`) or of a `while` modifier,
 /// read with [frontEnd] as [parseFigureLine] reads it. A side that reads as

@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "changed": [
-      "Importing a contra dance from ContraDB, Caller's Companion, a spreadsheet or a text file now reads each side of a line where two things happen at once (`A || B` or `A while B`; in a ContraDB dance, `A while B`) as another dance type's figure when the dance's own type can't read it, as importing an `A || B` line from The Caller's Box and typing a line already did. `Men allemande left 1/2 || Women turn single right` comes in as an allemande beside the English turn single; a side nothing reads is still kept as written."
+      "Importing a contra dance from ContraDB, Caller's Companion, a spreadsheet or a text file now reads each side of a line where two things happen at once (`A || B` or `A while B`; in a ContraDB dance, `A while B`) as another dance type's figure when the dance's own type can't read it, as importing an `A || B` line from The Caller's Box and typing a line already did. `Men allemande left 1/2 || Women turn single right` comes in as an allemande beside the English turn single; a side nothing reads, or that only says which way its dancers face, is still kept as written."
     ]
   },
   "core": {

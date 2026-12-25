@@ -294,6 +294,9 @@ FigureReparseOutcome _reparseImportGapFigures(
     // single`) are not affected.
     final declined =
         replacement == null ||
+        (!figure.isSequence &&
+            borrowFor != DanceForm.ecd &&
+            isBorrowedFacing(replacement)) ||
         (replacement.isContainer &&
             (containerDepth >= kMaxContainerDepth ||
                 !_isLegalContainerChild(figure, replacement) ||
