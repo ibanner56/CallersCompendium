@@ -390,7 +390,8 @@ couples, `improperUnstated`, Becket and its direction, Sicilian and
 permutation. A dance stores, backs up, shares and syncs them.
 
 Stage 2a (23 December 2026) sets and shows them (§8.4), and stage 2b
-(24 December 2026) finds dances by them (§8.5). No import writes them.
+(24 December 2026) finds dances by them (§8.5). Of the imports, only a
+spreadsheet writes them, from the words this app's own export uses (§8.4).
 
 | Later stage | What it adds |
 | --- | --- |
@@ -419,9 +420,12 @@ Stage 2a (23 December 2026) sets and shows them (§8.4), and stage 2b
   or holding a value only a newer version knows. Dropping them on arrival
   would leave two devices holding different versions of a dance under one
   `updatedAt`, which Device Sync can only ask the user to settle.
-- **An import that says no more than the shape does not remove fields** that
-  still agree with it, by D9's rule that `unspecified` never overwrites a
-  stated value.
+- **An import changes only the fields it states beyond the shape**, where the
+  dance's own still agree with it, by D9's rule that `unspecified` never
+  overwrites a stated value. What the source's shape implies by itself, such
+  as a longways set being for as many as will, does not count as stated.
+  Fields only a newer version can read are kept whole. Where the two together
+  would describe another shape, the import's formation is taken whole.
 - **The Becket words stay in the detail (D4).** The direction has its field,
   and `detail` still starts "Becket" or "Becket CCW", because 1.0.0 shows
   only the detail. A Becket longways of any size derives `longways` for the
@@ -464,16 +468,25 @@ These are the **implementer's calls** too.
 - **A formation is shown as its shape, then what the shape leaves out**, as in
   "Longways, 8 couples, 1s and 3s improper". A spreadsheet cell keeps the shape
   as every version writes it, with the rest as words in the detail, so the file
-  still imports; the import has no fields to put them in. Linked to the dance
-  it came from, such a row leaves those words in the detail beside the fields;
-  a later export does not add them again.
+  still imports into 1.0.0, which leaves the words there. This version reads
+  them back into the fields, in the app's language or English, only where the
+  result would be written as the same cell; otherwise they stay in the detail,
+  as a caller's own words do. What the words leave out reads as the shape's
+  name says it: "no minor sets" and a Becket's unstated direction are not
+  stated in the file, a longways set of no stated size reads as one for as
+  many as will unless its minor sets show otherwise, and a numbered set of no
+  stated unit reads as couples. A Becket in a circle or a square stays a word.
 - **Only an English dance is shown by its fields** (`Dance.shownFormation`):
   1.0.0 can change a dance's type and leave them behind.
 - **Two versions that read alike in a sync conflict say which field differs**,
-  since the label leaves out "no minor sets" and a Becket's direction.
-- **Couples are not checked against the set size**, so a set made smaller can
-  still name the 5s until they are unchosen. The numbered-place checks (§4) are
-  a later stage.
+  since the label leaves out "no minor sets", a Becket's direction and whether
+  a numbered set's unit is stated.
+- **A set smaller than its couple numbers is noted, not refused**: the panel
+  says which of the improper couples and the finishing order a set of that size
+  does not have. Rejected: dropping them when the size changes, which would
+  lose them to a slip, and refusing to save, which would stop a dance being
+  kept as its source gives it. The numbered-place checks (§4) are a later
+  stage.
 - **A dance whose shape English does not offer**, such as one an old import
   left, does not show the panel until its formation is changed: the fields
   cannot say such a shape, and setting one would lose it. Nor does one whose

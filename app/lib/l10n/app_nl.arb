@@ -10162,6 +10162,10 @@
   "@danceEditorImproperCouplesNotStated": {
     "x-sourceSha256": "092c7790e00761880fee96e5bd17bc5c17aee2a296d985232d0c29ce5b0e8039"
   },
+  "danceEditorCouplesBeyondSet": "Niet in een set van {count}: {couples}.",
+  "@danceEditorCouplesBeyondSet": {
+    "x-sourceSha256": "9ecea1e2cb896c008f36653c48a24fee2554f013056d9f28de1acecad4ff6b4a"
+  },
   "danceEditorFinishingOrder": "Eindvolgorde",
   "@danceEditorFinishingOrder": {
     "x-sourceSha256": "01ad4932b54726372a03b9237fc5cb589eabc9917e5aa3b957f11311f1f1077b"

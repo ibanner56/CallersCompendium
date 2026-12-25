@@ -10245,6 +10245,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'インプロパーで始まりますが、どのカップルかは記載されていません。';
 
   @override
+  String danceEditorCouplesBeyondSet(int count, String couples) {
+    return '大きさ$countのセットにはありません：$couples。';
+  }
+
+  @override
   String get danceEditorFinishingOrder => '終了時の順番';
 
   @override

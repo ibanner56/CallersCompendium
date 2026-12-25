@@ -197,10 +197,17 @@ class CsvValueVocabulary {
     this.barWords = const {},
     this.levels = const {},
     this.dialects,
+    this.ecdSetWords,
   });
 
   final Map<String, DanceForm> forms;
   final Map<String, FormationShape> formations;
+
+  /// Reads the words this app's export writes in an English formation's detail
+  /// for what its set states beyond its shape, such as `8 couples` (ADR-009
+  /// §8.4), back into its fields; any other formation comes back as it is. Null
+  /// leaves the words in the detail.
+  final Formation Function(Formation formation)? ecdSetWords;
 
   /// Formation names with the improper flag an English dance can carry
   /// (`Longways improper`), read as that shape with the flag set.
@@ -790,6 +797,9 @@ StructuredDraft csvRowToDraft(
   // migrated from a contra shape (ADR-006 §12, F5) comes back as it was.
   if (form == null && danceForm == DanceForm.ecd && formation != null) {
     formation = ecdFormationFromContra(formation);
+  }
+  if (danceForm == DanceForm.ecd && formation != null) {
+    formation = vocab.ecdSetWords?.call(formation) ?? formation;
   }
   // Only an English dance keeps a Barnes reference; another form's is kept in
   // the notes rather than dropped by the dance.

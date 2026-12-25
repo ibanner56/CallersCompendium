@@ -209,24 +209,41 @@ class Formation {
   }
 
   /// This formation, from an edit or a source that may not know the fields,
-  /// with those of [existing] where they described it and still describe this
-  /// one: saying less does not take away what the dance states (ADR-009 D9).
-  /// Fields this build cannot read are kept while the shape, the improper flag
-  /// and the Becket words are unchanged.
+  /// over [existing], the one the dance has. Where the fields of [existing]
+  /// described it and still describe this one, they are kept except for what
+  /// this one states beyond its shape: saying less does not take away what the
+  /// dance states (ADR-009 D9). Where the two together describe another shape,
+  /// this one is taken whole. Fields of [existing] this build cannot read are
+  /// kept while the shape, the improper flag and the Becket words are
+  /// unchanged.
   Formation keepingFieldsOf(Formation existing) {
-    if (fieldsJson != null || existing.fieldsJson == null) return this;
-    final own = existing.ecdFields;
-    final describes = own == null
-        ? EcdFormationFields.sameBasis(this, existing)
-        : own.agreesWith(existing) && own.agreesWith(this);
-    return describes
-        ? Formation(
-            shape,
-            detail: detail,
-            improper: improper,
-            fieldsJson: existing.fieldsJson,
-          )
-        : this;
+    if (existing.fieldsJson == null) return this;
+    Formation holding(String fieldsJson) => Formation(
+      shape,
+      detail: detail,
+      improper: improper,
+      fieldsJson: fieldsJson,
+    );
+    final was = existing.ecdFields;
+    if (was == null) {
+      return EcdFormationFields.sameBasis(this, existing)
+          ? holding(existing.fieldsJson!)
+          : this;
+    }
+    if (!was.agreesWith(existing) || !was.agreesWith(this)) return this;
+    final own = ecdFields;
+    // Fields that no longer describe this formation are ignored on read, so it
+    // states no more than its shape.
+    if (fieldsJson == null || (own != null && !own.agreesWith(this))) {
+      return holding(existing.fieldsJson!);
+    }
+    if (own == null) return this;
+    // A set of trios or single dancers is named by its set, not its shape.
+    final both = own.over(
+      was,
+      reading: EcdFormationFields.ofFormation(copyWith(shape: own.namedShape)),
+    );
+    return both.agreesWith(this) ? holding(both.encode()) : this;
   }
 
   /// This formation with [detail] left out, for a reader that shows it apart.

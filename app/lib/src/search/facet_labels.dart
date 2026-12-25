@@ -257,8 +257,9 @@ String formationSetLabel(AppLocalizations l10n, Formation formation) {
 /// The formation as a spreadsheet cell the CSV import reads back
 /// (`_formationOf` in csv_adapter.dart): the stored shape as every version
 /// writes it, then the detail, and what [formationSetLabel] would add after
-/// it as words. The import keeps those words in the detail, having no fields
-/// to put them in, so any the detail already holds are not added again.
+/// it as words, which the import reads back into the fields
+/// ([readFormationCellWords]). Any the detail already holds, as an import by version
+/// 1.0.0 leaves them, are not added again.
 String formationCellLabel(
   AppLocalizations l10n,
   Formation formation, {
@@ -298,7 +299,9 @@ List<String> _setFacts(AppLocalizations l10n, EcdFormationFields fields) {
   final count = fields.setSize.count;
   return [
     if (count != null &&
-        (fields.setSize != named.setSize || fields.unit != named.unit))
+        (fields.setSize != named.setSize ||
+            (fields.unit != named.unit &&
+                fields.unit != EcdSetUnit.unspecified)))
       switch (fields.unit) {
         EcdSetUnit.trio => l10n.commonFormationSetOfTrios(count),
         EcdSetUnit.person => l10n.commonFormationSetOfPeople(count),
@@ -316,16 +319,152 @@ List<String> _setFacts(AppLocalizations l10n, EcdFormationFields fields) {
         l10n.commonFormationMinorSets(size),
     if (_namesImproperCouples(fields))
       l10n.commonFormationCouplesImproper(
-        _coupleList(l10n, fields.improperCouples),
+        coupleListLabel(l10n, fields.improperCouples),
       ),
     if (fields.permutation.isNotEmpty)
       l10n.commonFormationFinishing(fields.permutation),
   ];
 }
 
+/// [formation], as the CSV import reads a cell of [formationCellLabel]'s, with
+/// the words that say what its set states beyond its shape read back into its
+/// fields, and the rest left as the detail.
+///
+/// Those words come last in the detail. They are read only where the result
+/// would be written as the very same cell, so a caller's own words stay:
+/// `Square — 4 couples` says no more than the shape and is never written, and
+/// of `8 couples; 10 couples` only the last can be the app's.
+Formation readFormationCellWords(AppLocalizations l10n, Formation formation) {
+  final detail = formation.detail;
+  if (detail == null || formation.fieldsJson != null) return formation;
+  String cell(Formation of) =>
+      csvFold(formationCellLabel(l10n, of, detail: of.detail));
+  final written = cell(formation);
+  final phrases = detail.split('; ');
+  // A shape's name and one phrase for each of [_setFacts] is the most there is.
+  final first = phrases.length > 6 ? phrases.length - 6 : 0;
+  for (var typed = first; typed < phrases.length; typed++) {
+    final rest = phrases.take(typed).join('; ');
+    // What a shape's name says of the size, then no stated size: the words of
+    // a set of none differ where the name implies one, as `Longways` implies as
+    // many as will.
+    for (final sizeStated in const [true, false]) {
+      EcdFormationFields? fields = _impliedBy(formation, sizeStated);
+      for (final phrase in phrases.skip(typed)) {
+        if (fields == null) break;
+        fields = _withFormationFact(l10n, fields, phrase, sizeStated);
+      }
+      if (fields == null) continue;
+      // The shape of a set of trios or single dancers in lines is not
+      // `longways`, where the words alone would say it is a Becket.
+      if (fields.shape == EcdSetShape.longways &&
+          formation.shape == FormationShape.other) {
+        fields = fields.copyWith(becket: () => ecdBecketOf(rest));
+      }
+      final read = Formation(
+        formation.shape,
+        improper: formation.improper,
+        detail: rest.isEmpty ? null : rest,
+        fieldsJson: fields.encode(),
+      ).normalizedEcd();
+      if (cell(read) == written) return read;
+    }
+  }
+  return formation;
+}
+
+/// What [formation]'s shape says by itself, without its size unless
+/// [sizeStated].
+EcdFormationFields _impliedBy(Formation formation, bool sizeStated) {
+  final fields = EcdFormationFields.ofFormation(formation);
+  return sizeStated ? fields : fields.copyWith(setSize: EcdSetSize.unspecified);
+}
+
+/// [fields] with the fact [phrase] states in the words of [l10n], or null when
+/// it is not one of the wordings of [_setFacts] or a shape's name. The numbers
+/// in [phrase] are put into each wording in turn.
+EcdFormationFields? _withFormationFact(
+  AppLocalizations l10n,
+  EcdFormationFields fields,
+  String phrase,
+  bool sizeStated,
+) {
+  final said = csvFold(phrase);
+  bool says(String words) => csvFold(words) == said;
+  final digits = [
+    for (final match in RegExp('[0-9]+').allMatches(phrase)) match[0]!,
+  ];
+  final numbers = [
+    for (final text in digits)
+      if (int.tryParse(text) case final number?
+          when number >= 1 && number <= kMaxEcdSetSize)
+        number,
+  ];
+  if (numbers.length == 1) {
+    final number = numbers.single;
+    for (final (unit, words) in [
+      (EcdSetUnit.couple, l10n.commonFormationSetOfCouples(number)),
+      (EcdSetUnit.trio, l10n.commonFormationSetOfTrios(number)),
+      (EcdSetUnit.person, l10n.commonFormationSetOfPeople(number)),
+    ]) {
+      if (says(words)) {
+        return fields.copyWith(setSize: EcdSetSize.of(number), unit: unit);
+      }
+    }
+    for (final minor in EcdMinorSet.values) {
+      if (minor.wireName == '$number' &&
+          says(l10n.commonFormationMinorSets(number))) {
+        return fields.copyWith(minorSet: minor);
+      }
+    }
+  }
+  if (numbers.isNotEmpty &&
+      numbers.length == digits.length &&
+      says(
+        l10n.commonFormationCouplesImproper(coupleListLabel(l10n, numbers)),
+      )) {
+    return fields.copyWith(improperCouples: numbers);
+  }
+  if (digits.length == 1 &&
+      isEcdPermutation(digits.single) &&
+      says(l10n.commonFormationFinishing(digits.single))) {
+    return fields.copyWith(permutation: digits.single);
+  }
+  if (says(l10n.commonFormationAsManyAsWill)) {
+    return fields.copyWith(setSize: EcdSetSize.many);
+  }
+  if (says(l10n.commonFormationTrios)) {
+    return fields.copyWith(unit: EcdSetUnit.trio);
+  }
+  if (says(l10n.commonFormationSingleDancers)) {
+    return fields.copyWith(unit: EcdSetUnit.person);
+  }
+  // A set of trios or of single dancers is stored as `other`, and its shape is
+  // one of the words.
+  if (fields.shape == EcdSetShape.other) {
+    for (final shape in const [
+      FormationShape.longways,
+      FormationShape.circle,
+      FormationShape.sicilianCircle,
+      FormationShape.square,
+    ]) {
+      if (says(formationShapeLabel(l10n, shape))) {
+        // It is the first of the words, and the ones after it leave out what
+        // the name says by itself, such as as many as will.
+        return _impliedBy(
+          Formation(shape),
+          sizeStated,
+        ).copyWith(improperUnstated: fields.improperUnstated);
+      }
+    }
+  }
+  return null;
+}
+
 /// Everything a formation's fields state, each with its field's name in the
 /// editor, for two versions [formationLabel] words alike: it leaves out what
-/// goes without saying, such as "No minor sets", and a Becket's direction.
+/// goes without saying, such as "No minor sets", a Becket's direction and
+/// whether a numbered set's unit is stated.
 List<String> formationFieldTexts(AppLocalizations l10n, Formation formation) {
   final fields = formation.fields;
   final notStated = l10n.danceEditorSetNotStated;
@@ -340,7 +479,7 @@ List<String> formationFieldTexts(AppLocalizations l10n, Formation formation) {
           l10n.danceEditorImproperCouples,
           fields.improperCouples.isEmpty
               ? notStated
-              : _coupleList(l10n, fields.improperCouples),
+              : coupleListLabel(l10n, fields.improperCouples),
         ),
     ])
       l10n.syncConflictFieldValue(name, value),
@@ -377,7 +516,7 @@ String becketLabel(AppLocalizations l10n, EcdBecket? becket) =>
     };
 
 /// Couples by number as callers write them: "1s", "1s and 3s", "1s, 2s and 4s".
-String _coupleList(AppLocalizations l10n, List<int> couples) {
+String coupleListLabel(AppLocalizations l10n, List<int> couples) {
   final names = [
     for (final couple in couples) l10n.commonFormationCouplesNumbered(couple),
   ];

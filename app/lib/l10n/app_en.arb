@@ -14050,6 +14050,20 @@
   "@danceEditorImproperCouplesNotStated": {
     "description": "Note under the couple chips when Starts improper is on and no couple is chosen."
   },
+  "danceEditorCouplesBeyondSet": "Not in a set of {count}: {couples}.",
+  "@danceEditorCouplesBeyondSet": {
+    "description": "Note under the couple chips, or under the Finishing order field, when they name couples the chosen set size is too small to have. {couples} is a list such as '5s and 6s' (commonFormationCouplesPair).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      },
+      "couples": {
+        "type": "String",
+        "example": "5s and 6s"
+      }
+    }
+  },
   "danceEditorFinishingOrder": "Finishing order",
   "@danceEditorFinishingOrder": {
     "description": "Label of the text field for the order an English set's couples finish in, typed as couple numbers such as 3142."
