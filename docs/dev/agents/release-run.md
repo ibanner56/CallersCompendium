@@ -159,6 +159,10 @@ Run and quote:
   error on some other remote-tracking branch is not a failure (quote it and
   continue) as long as `git rev-parse origin/<line>` equals
   `git ls-remote origin refs/heads/<line>`.
+- `git rev-parse --is-shallow-repository` must print `false`. A cloud session's
+  clone can start shallow; run `git fetch --unshallow origin` first. In a
+  shallow clone `release_lines.py check` can exit `2` with an empty
+  `git merge-base … failed:` message, and that is not a refusal.
 - `git remote get-url origin` must be
   `https://github.com/ibanner56/CallersCompendium.git` (or the SSH form). If
   other remotes exist, you still push only to `origin`: the Claude review
@@ -967,8 +971,9 @@ Facts about this repository, learned from real failures on this task:
   fail with 403; `check_pr_review_gates.py` answers its thread and closing
   checks from REST there and says so
   ([merging.md](merging.md#when-graphql-is-refused-claude-code-cloud-sessions)).
-  Use the `gh api` REST equivalent of a command that fails, and if a check
-  cannot run, say so at the gate rather than skipping it silently.
+  Use the REST equivalent of a command that fails
+  ([release-gates.md](release-gates.md#when-gh-pr-and-gh-release-are-refused)
+  lists them), and if a check cannot run, say so at the gate rather than skipping it silently.
 - Never work on `main` or a `release/X.Y` line directly, and never create a
   second release or publish the Pages manifest by hand.
 

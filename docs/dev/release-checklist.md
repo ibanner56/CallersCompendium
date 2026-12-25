@@ -14,7 +14,10 @@ pass before tagging.
  5-platform Build matrix (android/ios/linux/macos/windows). (The **Schema
  migration gate** is `pull_request`-only — `ci.yml` runs it with
  `if: github.event_name == 'pull_request'` — so it shows on the merged PR, not
- on the main commit itself.)
+ on the main commit itself.) A `release/X.Y` line gets no CI run on a push:
+ `ci.yml` runs on pushes to `main` only. There, the evidence is the checks on the
+ release's prep PR, and the tag's own run repeats the reusable checks before it
+ builds anything.
 - [ ] No open PR is intended for this release but still unmerged (or consciously cut).
 - [ ] You are tagging the release's own line
  ([releasing.md → Release lines](releasing.md#release-lines)): `main` for a
