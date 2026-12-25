@@ -4125,8 +4125,8 @@ class DanceRepository {
   /// outranks it and nobody is asked: the maintainer accepted that on #3163
   /// (24 December 2026). The same holds for a choice whose queue was cleared
   /// (a restore, a file import, joining a store) until a sync pass reads the
-  /// other device's copy and queues it again; that case is not part of what
-  /// was accepted.
+  /// other device's copy and queues it again, which the maintainer accepted
+  /// too (#3163, 25 December 2026).
   ///
   /// Stamps are whole seconds, so a human edit
   /// stamped in the same second as the upgrade ties with it instead; sync
