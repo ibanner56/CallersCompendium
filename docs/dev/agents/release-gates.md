@@ -114,7 +114,8 @@ can run the command from their own machine.
 /release-gate merge           Gate 1: squash-merge the release-prep PR into its line
                               if its review gates pass, then create and verify the
                               LOCAL annotated tag. Stops before pushing it.
-/release-gate tag             Gate 2: push the tag and find the release run. For a
+/release-gate tag             Gate 2: start the workflow that pushes the tag, report its
+                              release-tag approval, then find the release run. For a
                               minor's first beta, also create its release/X.Y line at
                               the tagged commit once meta is green. Reports the
                               release-signing approval and watches to the draft.
@@ -124,7 +125,7 @@ can run the command from their own machine.
                               verify Pages after you approve them. For a release
                               tagged on a release/X.Y line, opens the changelog
                               forward-port PR into main.
-/release-gate retag           Recovery: delete and re-push a bad remote tag. Only
+/release-gate retag           Recovery: replace a bad remote tag. Only
                               while the draft is unpublished and nothing has been
                               uploaded to a store.
 /release-gate store-notes [baseline]
@@ -132,7 +133,7 @@ can run the command from their own machine.
                               v0.7.0-beta, plus App Store notes for a stable.
                               Asks for the baseline if omitted.
 
-Environment approvals (release-signing, release-server, release-publication,
+Environment approvals (release-tag, release-signing, release-server, release-publication,
 release-manifest) are always yours to click in GitHub. No gate approves them.
 Cherry-picks onto a release/X.Y line are yours too.
 ```
@@ -151,6 +152,8 @@ Cherry-picks onto a release/X.Y line are yours too.
    - the local tag: `git rev-list -n1 <TAG>` and
      `git for-each-ref --format='%(contents)' refs/tags/<TAG>`;
    - the remote tag: `git ls-remote --tags origin <TAG>`;
+   - any `Release tag` run for this tag, waiting or failed: the run listing under
+     [Gate 2](#gate-2-push-the-tag);
    - for a minor's first beta, its line:
      `git ls-remote --heads origin release/X.Y`;
    - the release run:
@@ -173,7 +176,7 @@ Cherry-picks onto a release/X.Y line are yours too.
    |---|---|
    | release pull request open, and `check_pr_review_gates.py all` passes on its head | `merge` |
    | pull request merged, no local tag at its merge commit | `merge` (only its tag step is left) |
-   | local tag verified at the merge commit, tag not on the remote | `tag` |
+   | local tag verified at the merge commit, tag not on the remote, no `Release tag` run for it in progress or waiting | `tag` |
    | a minor's first beta: tag pushed, `meta` green, its line not on the remote | `tag` (only its line step is left) |
    | tag pushed, draft exists, `build`, `publish_draft`, `verify` and `deploy_server` green | `publish` |
    | release published, `<LINE>` is `release/X.Y`, and no forward-port pull request exists for the tag | `publish` (only its forward-port step is left) |
@@ -182,7 +185,8 @@ Cherry-picks onto a release/X.Y line are yours too.
    If the state is anywhere else, there is no gate to offer: say what is being
    waited on and stop. Examples: checks or the review still pending, a review
    gate failing on the release pull request (say which: the session does not
-   merge it), the run waiting for an environment approval, a job red, the tag
+   merge it), the release run or a `Release tag` run waiting for an environment
+   approval, a job red, the tag
    missing or wrong. If
    the evidence shows that the remote tag needs replacing, say so and point to
    `/release-gate retag`. Never offer the recovery gate through this mode.
@@ -300,19 +304,53 @@ check must pass. `git log` lists what has merged since the preparation: on
 `main` tell me and carry on, on a `release/X.Y` line it must print nothing. If
 anything differs, stop and tell me; do not retag, move, or force anything.
 
-Resuming: if `ls-remote` already shows the tag, and its commit and message are
-the ones you verified, this gate pushed it before. Do not push again; carry on
-from finding the run.
+Resuming: look for an earlier dispatch too, with the run listing below. If a
+`Release tag` run for this tag has not finished, whether queued, running or
+waiting for approval, do not dispatch another. Carry on from it only if its
+title is exactly `Tag <TAG> at <SHA>` and the message its `Check the tag` job
+printed (`gh run view <that run's id> --log`) is the one you verified.
+Otherwise tell me to reject or cancel it, and stop. If `ls-remote` already shows the tag, the
+fetch above may have failed with `would clobber existing tag`, because the
+pushed tag is a different object from your local one. Do not push again; carry
+on from "take the pushed tag", and stop if its commit or message is not the
+one you verified.
 
-Then push the tag alone, not `--tags`, nothing else:
+Then have the `Release tag` workflow push it. A cloud session's git proxy
+refuses every tag push, so all sessions use this one route
+([The release-tag workflow](../releasing.md#the-release-tag-workflow)). It
+makes its own tag from these values and does not see your local one, so pass
+exactly what you verified. Add
+`-f "inputs[not_carried]=Not carried: <sha> <my reason>"` only if I gave you
+exemptions, with one line per exemption:
 
 ```
-git push origin <TAG>
+gh api -X POST repos/ibanner56/CallersCompendium/actions/workflows/release-tag.yml/dispatches -f ref=main -f "inputs[tag]=<TAG>" -f "inputs[commit]=<SHA>" -f "inputs[codename]=<CODENAME>"
+gh api "repos/ibanner56/CallersCompendium/actions/workflows/release-tag.yml/runs?event=workflow_dispatch&per_page=3" --jq '.workflow_runs[] | {id, display_title, status, conclusion, created_at, html_url}'
 ```
 
-If the push is rejected, report the exact error and stop.
+The run is the one titled `Tag <TAG> at <SHA>` that was created after your
+dispatch; it can take a few seconds to appear. Dispatch once: if you cannot
+find it, look again rather than dispatching again. Its `Check the tag` job must
+succeed; if it fails, report its error and stop. `Push the tag` then waits for
+the **`release-tag`** environment approval. Give me the run's link and wait;
+do not approve it yourself.
 
-Then find the run and confirm it is for this commit:
+After I approve and the job succeeds, take the pushed tag in place of your
+local one and check it:
+
+```
+git fetch origin "+refs/tags/<TAG>:refs/tags/<TAG>"
+git rev-list -n1 <TAG>
+git for-each-ref --format='%(contents)' refs/tags/<TAG>
+```
+
+They must print `<SHA>` and the message you verified. If I reject the approval,
+or this release is put off, the waiting run must be rejected or cancelled:
+until then it holds up every later tag. If the workflow is
+refused or fails, report the exact error and stop. Do not create the tag
+through the API or by any other route; I can push it from my own clone.
+
+Then find the release run and confirm it is for this commit:
 
 ```
 gh run list --workflow release.yml --limit 3 --json databaseId,status,conclusion,headSha,event
@@ -445,14 +483,16 @@ a `meta` refusal), the draft is still unpublished, and nothing has been
 uploaded to a store.
 
 Authorized: replace tag <TAG> on the remote. (Only this wording, or
-`/release-gate retag`, authorizes it; "fix it" does not.) Delete it and push a
+`/release-gate retag`, authorizes it; "fix it" does not.) Replace it with a
 corrected annotated tag at <SHA>, with exactly one
 `Release codename: <CODENAME>` line and every `Not carried:` line I gave you
 for this release. Nothing else.
 
 First show me:
 
-- the current remote tag target (`git ls-remote --tags origin <TAG>`) and its
+- the current remote tag object and target (`git ls-remote origin
+  'refs/tags/<TAG>' 'refs/tags/<TAG>^{}'`: the line without `^{}` is the tag object, `<OLD_TAG_OBJECT>`
+  below) and its
   message (`git for-each-ref --format='%(contents)' refs/tags/<TAG>`);
 - the commit and the whole message you will push instead;
 - the state of any release run and draft for this tag. No run may still be in
@@ -484,12 +524,17 @@ python3 tools/release/release_lines.py check --tag <TAG> --commit "$(git rev-par
 The line check reads the local tag's message, so it must run on the
 replacement, not before it. If the SHA, the message or the check is wrong, stop
 and tell me: the remote tag is still the old one. Only when all three are
-right:
+right, run the `Release tag` workflow as in [Gate 2](#gate-2-push-the-tag), with one
+more input, and follow it the same way through my approval and the check of the
+pushed tag:
 
 ```
-git push origin :refs/tags/<TAG>
-git push origin <TAG>
+gh api -X POST repos/ibanner56/CallersCompendium/actions/workflows/release-tag.yml/dispatches -f ref=main -f "inputs[tag]=<TAG>" -f "inputs[commit]=<SHA>" -f "inputs[codename]=<CODENAME>" -f "inputs[replaces]=<OLD_TAG_OBJECT>"
 ```
+
+Its run is titled `REPLACE tag <TAG> at <SHA>`. Add `inputs[not_carried]` as in Gate 2 if I gave you exemptions. It replaces the tag in one push, and only if `origin` still holds
+`<OLD_TAG_OBJECT>`. It refuses a tag whose release is published. It does not
+look for a run in progress or a store upload: that is what you showed me above.
 
 Then continue as after Gate 2 (find the new run, report `release-signing`,
 wait, stop at the draft). The publish gate still stands.
@@ -554,6 +599,10 @@ Every value the session reports is re-derivable in one command.
   commit, which is on `origin/<LINE>` (on a `release/X.Y` line, its tip); the
   annotation has exactly one codename line; `git ls-remote --tags origin <TAG>`
   is empty; `release_lines.py check` passes on the local tag.
+- **Before approving `release-tag`:** the run's summary shows the tag, the
+  commit and the whole message; they match what the session echoed. A run that
+  would overwrite an existing tag is titled `REPLACE tag …` and its summary says
+  `REPLACES`: approve that only after releasing the recovery gate.
 - **Before Gate 3:** `Verify artifact provenance` and `Deploy Athenaeum server`
   green; the expected manifests and their `.sig` files present; the release
   body matches the CHANGELOG section (read it on the release page), including

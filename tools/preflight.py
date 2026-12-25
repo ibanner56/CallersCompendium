@@ -858,6 +858,7 @@ STEPS: tuple[Step, ...] = (
             py("tools/release/test_release_workflow_recovery.py"),
             py("tools/release/test_release_lines.py"),
             py("tools/release/test_release_meta_lines.py"),
+            py("tools/release/test_push_release_tag.py"),
             py("tools/release/test_forward_port_changelog.py"),
             py("tools/release/test_deploy_athenaeum.py"),
             py("tools/release/test_release_windows_crt.py"),
