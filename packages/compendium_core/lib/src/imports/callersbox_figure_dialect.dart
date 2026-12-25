@@ -1619,8 +1619,15 @@ bool isTcbFacingOrFormingStatement(String scrubbed) {
   final text = scrubbed.trim();
   if (text.isEmpty || text.length > kMaxClauseNote) return false;
   if (_formShapeRe.hasMatch(text)) return !_formWaveOfFourRe.hasMatch(text);
-  if (_andWordRe.hasMatch(text)) return false;
-  return _facingStatementRe.hasMatch(text);
+  return isTcbFacingStatement(text);
+}
+
+/// The facing half of [isTcbFacingOrFormingStatement]: `role1s face down`.
+bool isTcbFacingStatement(String scrubbed) {
+  final text = scrubbed.trim();
+  return text.length <= kMaxClauseNote &&
+      !_andWordRe.hasMatch(text) &&
+      _facingStatementRe.hasMatch(text);
 }
 
 /// [text], a line or one side of a meanwhile or a part of a `while`
@@ -1936,6 +1943,7 @@ final RegExp _numberedRoleRe = RegExp(r'^(?:prev|next)Role([12])s$');
 ///   (OWASP #591): a hostile line with many `||` separators degrades safely
 ///   to the unchanged whole-custom line rather than fanning out unboundedly
 ///   or throwing;
+/// - sides that all only say which way their dancers face ([everySideFaces]);
 /// - a side that is empty after scrubbing (defensive; `_splitTopLevel`
 ///   already trims, so this is a residual guard against a side that is
 ///   entirely stripped by [scrubFigureText]'s sanitisation).
@@ -1982,7 +1990,8 @@ Figure? meanwhileFromDoublePipe(
   final sides = _splitTopLevel(rawText, '||');
   if (sides.length < 2 ||
       sides.length > kMaxMeanwhileSides ||
-      sides.any((s) => s.isEmpty)) {
+      sides.any((s) => s.isEmpty) ||
+      everySideFaces(sides, scrub: scrub)) {
     return null;
   }
   final safeBeats = beats < 0 ? 0 : beats;

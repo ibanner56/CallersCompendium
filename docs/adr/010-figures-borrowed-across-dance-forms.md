@@ -1563,10 +1563,10 @@ imports on `main`, and this step does not change the English reader. Two
 things differ by import. The Caller's Box import keeps a line that only
 says which way dancers face out of borrowing
 (`isTcbFacingOrFormingStatement`), where these three imports borrow `Men
-face down` as ECD's face; as a side every import borrows it ("A facing
-side in the Caller's Box import", below). And the ContraDB import's own grammar is ContraDB's reader, for a
-side as for a row: words it does not read go to the lenders, though
-contra's typed grammar has a figure for them. `Ones lead up (past
+face down` as ECD's face; as a side no import borrows it ("A facing side
+of a meanwhile", below). And the ContraDB import's own grammar is
+ContraDB's reader, for a side as for a row: words it does not read go to
+the lenders, though contra's typed grammar has a figure for them. `Ones lead up (past
 threes)` beside a `while` is ECD's lead from that import, as the row
 alone already was, where Re-check reads a stored side of those words as
 contra's up the hall. The rejected alternatives read every import's
@@ -1734,37 +1734,46 @@ the call, each note the gloss word for word and each count kept; the
 differently. Counted as the survey counts (its exclusions leave 11,208
 dances), custom lines fall from 7,946 to 7,914.
 
-**A facing side in the Caller's Box import.** *The maintainer asked* (22
-December 2026, in the direction that resumed the Caller's Box import
-survey, quoted in the pull request that made this change) that a known
-gap be closed: the facing side that Re-check borrows and the import
-kept as text. An unread side of a meanwhile now goes to the dance's
-lenders in the Caller's Box import whatever it says, a statement of
-which way its dancers face included: `Men face down || Women face up`
-is ECD's face twice, as the other imports and Re-check already read it.
-A side no lender reads stays text, as before: English reads no facing
-in `Face across` or `Others face up`, and no lender reads a shape
-(`Form a ring`). A facing line of its own is still not borrowed there.
-The maintainer's rulings of 11 and 12 December 2026 place such a line
-by the figure before it (that figure's note or `endFacing`, a hall
-walk's `face` ender, or custom text). The fold that carries them out
-takes a line with no `||`; a `||` line has always come in as a
-meanwhile, each side a figure of its own, so the rulings place no side.
-*Agent's call*, which reverses for a side the agent's call of 13
-December 2026 that kept facing statements out of borrowing whole or as
-a side. The rejected alternative made Re-check stop borrowing a stored
-facing side, which takes away a reading Re-check gives and leaves the
-other three imports borrowing it. Left open: whether a 0-count line
-whose every side is a facing (`(0) Men face down || Women face up`)
-should be the note of the figure before it, as the same words joined by
-a comma are. Four of the corpus's five sides are in two such lines,
-each the first line of its dance, where no figure comes before.
+**A facing side of a meanwhile.** *The maintainer ruled* (25 December
+2026, in the import survey's decision sheet, quoted in the pull request
+that made this change) that a side of a contra dance's line that only
+says which way its dancers face goes back to text: `Ones fall back ||
+[Twos and threes] face neighbor` is ECD's fall back beside a side of
+text. A contra dance has no `face` figure, so none is made of a side by
+any import, by typing the line, or by Re-check on a stored side. Nor is a
+line borrowed whole when a side of the borrowed meanwhile would be a
+facing: English reads all of `ones fall back while [Twos and threes] face
+neighbor`, which is how the text export writes that line, and its sides
+are read one by one instead. The ruling undoes #3254, which had the
+Caller's Box import read a facing side as ECD's `face`, and also the same
+reading on the other surfaces and, for a facing after a bracketed word,
+in that import before #3254. A `face` figure already stored on a side
+stays as it is.
+*The maintainer also ruled* (23 December 2026, on the same sheet) that a
+Caller's Box line whose every side is a facing (`(0) Men face down ||
+Women face up`) is the note of the figure before it, as the same words
+joined by a comma are, and text when it is the first figure. *Agent's
+calls:* that text is the whole line in one figure, not a meanwhile of two
+texts, since nothing is danced on either side; and typed entry and the
+other imports keep such a line, with a `||` or a `while`, as one text too
+(but not pasted from the app's dance card, whose `(0 beats)` typed entry
+leaves in the words of the first side). An English dance's side is its own
+`face`, as before, and so is `Face down` typed as a line of its own in a
+contra dance.
 *Measured* on the full-permission Caller's Box corpus (the survey's
-copy, 11,499 dances), read by the Caller's Box import: three dances
-change (16206, 18327 and 18328), five sides in all that were text and
-are now ECD's face, each with its dancers and the way they face; no
-other dance reads differently. Counted as the survey counts (its
-exclusions leave 11,208 dances), custom lines fall from 7,914 to 7,909.
+copy, 11,499 dances), read by the Caller's Box import: five dances change
+(4492, 16206, 18327, 18328 and 18360). Three keep their meanwhile with
+the facing side as text, and two, each with the line first in its dance,
+have it as one line of text. No corpus dance has such a line after a
+figure. Counted as the survey counts (its exclusions leave 11,208
+dances), custom lines rise from 7,883 to 7,888. Those dances' three
+lines, as The Caller's Box writes them and as the text export writes
+them (five wordings), are the only two-part lines that typed entry and
+the spreadsheet and Caller's Companion imports read differently. That
+was checked on the corpus's 1,281 distinct lines with a `||` or a
+`while` and on the 1,246 the text export writes for its dances, imported
+before this change or with it. The ContraDB import, which does not split
+at `||`, differs only on the exported ones with a `while`.
 
 **Steps under a title in the Caller's Box import.** *The maintainer
 asked* (22 December 2026, in the direction that resumed the Caller's Box
@@ -1863,7 +1872,7 @@ tracked those of 12 to 14 December 2026):
 | Squares 4 | Squares become a borrowing form (the flip) | #3035 | `c04f03b7b` | 14 Dec 2026 |
 | Sides, every import | Per-side borrowing in the ContraDB, Caller's Companion and spreadsheet imports | #3249 | `fa3f34573` | 23 Dec 2026 |
 | Sweep a quarter, glossed | The Caller's Box's glossed sweep a quarter reads as the square call | #3252 | `ac5437292` | 23 Dec 2026 |
-| Facing sides | The Caller's Box import borrows a facing side of a meanwhile | #3254 | `88f26f240` | 23 Dec 2026 |
+| Facing sides | The Caller's Box import borrows a facing side of a meanwhile (undone since: "A facing side of a meanwhile") | #3254 | `88f26f240` | 23 Dec 2026 |
 | Steps under a title | The Caller's Box import sends a titled block's text steps, and the unread sides of its steps, to the lenders | #3257 | `1908eda86` | 23 Dec 2026 |
 | A facing after a `;` | The English reader makes a clause that is only a facing part of the figure before it | #3320 | `508ce4df5` | 25 Dec 2026 |
 

@@ -570,12 +570,10 @@ is.
   read again: this import's own facing rulings place it (a note, the figure
   before it's `endFacing`, a hall walk's `face` ender, or custom text), ahead
   of ECD's `face` step. A facing joined to a move (`Face neighbor and fall
-  back`) is not such a line, and may be borrowed. One side of a meanwhile
-  that only says which way its dancers face goes to the lenders as any
-  unread side does (`Men face down || Women face up` is ECD's face
-  twice): those rulings place a line, and a `||` line comes in as a
-  meanwhile with each side a figure of its own (ADR-010 §9, "A facing
-  side in the Caller's Box import").
+  back`) is not such a line, and may be borrowed. A side of a meanwhile that
+  only says which way its dancers face stays text, and a line whose every
+  side does (`Men face down || Women face up`) is placed as one facing line
+  is (ADR-010 §9, "A facing side of a meanwhile").
   Long-tail/complex notation that no reader covers (a hey pass list with a code
   that names no modelled dancer, say) falls to unrecognized figures —
   refined iteratively; parser coverage is measured against the full corpus and
@@ -2023,15 +2021,20 @@ form short waves. The others can be notes".
   one figure (`lineWithTrailingFacings`); a side that would be two figures
   (`Men orbit clockwise 1/4; form wave of four`) stays custom, since a side
   holds one figure *(agent's calls)*.
-- **A side that is only a facing** (`Men face down || Women face up`)
-  is not a line, so nothing above places it: the import reads it as any
-  unread side, by the dance's lenders (ADR-010 §9, "A facing side in the
-  Caller's Box import"). Where English reads the words it is ECD's `face`
-  (`face up`, `face out`, `face partner`, with dancers or without). A
-  facing English does not read (`Face across`, `Others face up`) stays
-  custom, and so does a side that only names a shape (`Form a ring`): no
-  lender reads one.
-- **Parity.** Typed entry and CSV import read these lines through
+- **A side that is only a facing** (`Ones fall back || [Twos and threes]
+  face neighbor`) stays custom in a contra dance, from every import, typed
+  and in Re-check: the lenders do not make ECD's `face` of it (the
+  maintainer, 25 December 2026; ADR-010 §9, "A facing side of a
+  meanwhile"). A side that only names a shape (`Form a ring`) stays custom
+  too: no lender reads one.
+- **A line whose every side is a facing** (`(0) Men face down || Women face
+  up`) is one line and not a meanwhile (`everySideFaces`): with no count it
+  is the note of the figure before it, under the rules above, and custom
+  text when no figure comes before it (the maintainer, 23 December 2026).
+  Typed entry and the other imports keep it as one custom line, with a
+  `while` too *(agent's call)*, but not a line pasted from the app's dance
+  card with `(0 beats)`, which becomes a meanwhile of two texts.
+- **Parity.** Typed entry and CSV import read a line's trailing clauses through
   `parseFigureLines`, as the import does. Re-check's single-line reader does
   not split at `;`, so Re-check tries `lineWithTrailingFacings` first on
   every stored custom line and side *(agent's call)*, requiring the move

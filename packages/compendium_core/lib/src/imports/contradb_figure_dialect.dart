@@ -258,6 +258,7 @@ Figure? parseContraDbFigureLine(
   // i.e. one side empty) → decline the fan-out and keep the original
   // whole-line result (today's unchanged behaviour).
   if (sides == null || sides.any((s) => s.isEmpty)) return whole;
+  if (everySideFaces(sides, scrub: scrub)) return whole;
 
   final safeBeats = beats < 0 ? 0 : beats;
   final figures = <Figure>[];

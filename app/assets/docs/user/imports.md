@@ -936,7 +936,8 @@ tried as another type's figures, as a typed line is (see
 shoulder" in a contra dance is the English cross, and "Box circulate" in an
 English dance is the contra box circulate. In a contra dance, a line where
 two things happen at once ("A || B" or "A while B") that is not taken whole
-has each side tried on its own the same way. In a square dance, a line that
+has each side tried on its own the same way, but a side that only says which
+way its dancers face ("Men face down") stays as written. In a square dance, a line that
 is just a square call's name, such as "(16) Grand square" or "(8) Allemande
 left", comes across as that square call, as a typed line does (and so does
 the one longer line [Free-text entry](./authoring.md#free-text-entry) names); the square's
