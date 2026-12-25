@@ -938,11 +938,17 @@ supply chain with signed provenance.
   fetch or copy outside pub, so the SBOM adds them itself:
   - **pdfium**, one component per shipped build (`linux-x64`, `win-x64`), with
     the pinned version, the SHA-256 and URL of the release archive, and the
-    file name and SHA-256 of the library in the bundle. The Windows hash is from
-    before the release signs the bundle's DLLs, so a signed `pdfium_printing.dll`
-    does not match it. Read from
+    file name and SHA-256 of the library in the bundle. Read from
     `packaging/pdfium/pdfium.cmake`, the same pin the build verifies (see
-    [Pinned native dependencies](#pinned-native-dependencies)).
+    [Pinned native dependencies](#pinned-native-dependencies)). Signing changes
+    the Windows library's hash, so `publish_draft` passes the packaged zip to
+    `gen_sbom.py --windows-zip`, which hashes `pdfium_printing.dll` inside it
+    (`compendium:shipped-file:sha256`). If the file is signed, the pinned hash
+    is listed too (`compendium:shipped-file:sha256-before-signing`). The run
+    fails if that file is anything other than the pinned library, with or
+    without a signature added; it does not check whose signature it is or that
+    it is valid. The installer is built from the same folder as
+    the zip, but its copy is not hashed separately.
   - the **MSVC runtime DLLs** the Windows build ships app-local
     (`vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`). Their version
     is whatever the runner's Visual Studio carries, so the Windows leg writes
@@ -958,7 +964,7 @@ supply chain with signed provenance.
   --json` dumps the resolved graph, and `tools/release/gen_sbom.py` turns it into
   the SBOM, adding the native components above. Output is deterministic
   (components sorted by purl; only `metadata.timestamp` varies), so re-runs
-  against the same lockfile and MSVC manifest diff cleanly.
+  against the same lockfile, MSVC manifest and Windows zip diff cleanly.
 - **Where it lands.** It's uploaded as a release asset, its checksum is included
   in `SHA256SUMS`, and it is **cryptographically attested** with
   `actions/attest` with `sbom-path` (keyless GitHub OIDC — same trust model as
@@ -971,7 +977,8 @@ flutter pub get --enforce-lockfile
 dart pub deps --json > /tmp/deps.json
 python3 tools/release/gen_sbom.py \
   --deps /tmp/deps.json --version 0.1.0 --output /tmp/sbom-0.1.0.cdx.json
-# (add --msvc-runtime <msvc-runtime.json> to list the MSVC runtime too)
+# (add --msvc-runtime <msvc-runtime.json> to list the MSVC runtime too, and
+#  --windows-zip <CallersCompendium-…-windows-x64.zip> for the signed pdfium hash)
 python3 tools/release/test_gen_sbom.py            # assert-based unit tests
 ```
 
@@ -2313,8 +2320,12 @@ licence with that `LICENSE` (re-encoded as UTF-8 if it is not already; see
 plugin's `linux/` and `windows/CMakeLists.txt` (the pin depends on
 `PRINTING_PDFIUM_DIR`, `printing_bundled_libraries` and where `download_project`
 works), and build on Windows before
-releasing. A newer pdfium release also needs checking against the `printing`
-plugin's C++, which is written against this release's API.
+releasing. The new `pdfium.dll` must be unsigned, with a PE header checksum of 0
+and a size that is a multiple of 8 bytes (signing pads any other size), as the
+pinned one is: `sha256_before_signing` in `tools/release/pdfium_pin.py`
+relies on it, and otherwise the SBOM step of a signed release fails. A newer
+pdfium release also needs checking against the `printing` plugin's C++, which is
+written against this release's API.
 
 ## Transient download failures in CI and release builds
 

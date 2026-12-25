@@ -532,7 +532,10 @@ requested; it's a natural extension of the same registry.
   surface-container tier (cards, menus, dialogs, the filled-input fill); the
   input and chip border (`outline`) at 3:1 on the same tiers; the SnackBar
   action (`inversePrimary`) on `inverseSurface`; and the set-list formation
-  accents at 3:1 on the surface and card tier. User-made custom themes are
+  accents at 3:1 on the surface and card tier. The test measures colours as
+  painted, at 8 bits a channel; gallery colours are derived in floating point,
+  so they are tuned slightly above each bar (4.54 and 3.04) to still clear it
+  once rounded. User-made custom themes are
   checked only by the theme editor's advisory badges (§4B).
 - Several famous themes are **below AA on some pairings** (Solarized is
   intentionally low-contrast; Monokai comments; low-emphasis text on many dark

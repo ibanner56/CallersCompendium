@@ -24,9 +24,14 @@ import 'package:material_ui/material_ui.dart';
 class GalleryPalettes {
   const GalleryPalettes._();
 
-  // WCAG AA targets.
-  static const double _text = 4.5; // body text & icons
-  static const double _nonText = 3.0; // large text & non-text UI (borders)
+  // The ratios colours are tuned to: WCAG AA's 4.5 for body text and icons and
+  // 3.0 for large text and non-text UI (borders), plus a little. A colour is
+  // tuned in floating point but painted, and copied into a custom theme, at 8
+  // bits a channel, and that rounding takes up to about 0.04 off a ratio.
+  // These are the smallest hundredths at which every pair still clears its bar
+  // as painted.
+  static const double _text = 4.54;
+  static const double _nonText = 3.04;
 
   // ---- Light palettes -----------------------------------------------------
 
@@ -516,26 +521,33 @@ class GalleryPalettes {
   ///
   /// Everforest Light's Broken was this coral until its onSurface was
   /// darkened for focused rows; derived from the darker onSurface it would
-  /// be the raw error red (#D00C08). The maintainer chose to keep the coral
+  /// be the raw error red (#CF0C08). The maintainer chose to keep the coral
   /// (2026-12-18). It still passes through the same easing and contrast
   /// checks as a derived token (`palette_contrast_test.dart`).
   ///
   /// The palette is recognised by the roles a derived Broken depends on, at
   /// 8 bits, rather than by `==`: a custom theme copied from it (which stores
   /// 8-bit roles over Material's defaults) keeps the coral until one of
-  /// those roles is edited.
+  /// those roles is edited. A copy made in 1.0 holds the error that palette
+  /// had then, one step redder, so that one is recognised too.
   static Color? statusBrokenFor(ColorScheme scheme) {
     final ours = _brokenInputs(everforestLight);
     final theirs = _brokenInputs(scheme);
     for (var i = 0; i < ours.length; i++) {
       if (ours[i] != theirs[i]) return null;
     }
-    return const Color(0xFFDE524A);
+    final error = scheme.error.toARGB32();
+    return error == everforestLight.error.toARGB32() ||
+            error == _everforestLightErrorIn1_0
+        ? const Color(0xFFDE524A)
+        : null;
   }
 
+  static const int _everforestLightErrorIn1_0 = 0xFFD00C08;
+
+  /// The roles a derived Broken depends on, besides `error`.
   static List<int> _brokenInputs(ColorScheme s) => [
     s.brightness.index,
-    s.error.toARGB32(),
     s.onSurface.toARGB32(),
     s.surface.toARGB32(),
     s.surfaceContainerLow.toARGB32(),

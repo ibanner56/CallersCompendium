@@ -1,0 +1,9 @@
+{
+  "id": "over-long-title-typing",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Tapping a word in a group title or program template name that is already too long no longer deletes the end of that word, and shortening one can be undone."
+    ]
+  }
+}
