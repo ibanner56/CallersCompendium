@@ -1017,9 +1017,19 @@ void main() {
         );
         expect(
           formation,
-          Formation(FormationShape.longways, detail: detail),
+          EcdFormationFields(
+            shape: EcdSetShape.longways,
+            setSize: EcdSetSize.many,
+            unit: EcdSetUnit.couple,
+            minorSet: EcdMinorSet.two,
+            becket: direction == 'CCW'
+                ? EcdBecket.counterclockwise
+                : EcdBecket.clockwise,
+          ).toFormation(),
           reason: '$direction',
         );
+        expect(formation.shape, FormationShape.longways);
+        expect(formation.detail, detail);
         expect(ecdFormationShapes, contains(formation.shape));
       }
       // A Becket's ring is still four dancers: "half way" is two places.
@@ -1042,6 +1052,243 @@ void main() {
               .single;
       expect(circle.move, 'ecd_circle');
       expect(circle.params['places'], 2);
+    });
+
+    test('an English Becket named only in words says no more than they do '
+        '(ADR-009 D7)', () {
+      const many = EcdSetSize.many;
+      const ccw = EcdBecket.counterclockwise;
+      const cw = EcdBecket.clockwise;
+      const unsaid = EcdBecket.unspecified;
+      for (final (words, size, minor, becket, detail) in [
+        ('Becket', many, EcdMinorSet.two, unsaid, 'Becket'),
+        ('Duple minor Becket', many, EcdMinorSet.two, unsaid, 'Becket'),
+        ('Becket, CCW', many, EcdMinorSet.two, ccw, 'Becket CCW'),
+        ('Becket (CW)', many, EcdMinorSet.two, cw, 'Becket'),
+        for (final way in const [
+          'counter-clockwise',
+          'counterclockwise',
+          'counter - clockwise',
+          'counter\u2011clockwise',
+          'anti-clockwise',
+          'anticlockwise',
+          'formation, CCW',
+          'duple minor (CCW)',
+        ])
+          ('Becket $way', many, EcdMinorSet.two, ccw, 'Becket CCW'),
+        ('CCW Becket', many, EcdMinorSet.two, ccw, 'Becket CCW'),
+        ('Becket triple minor CCW', many, EcdMinorSet.three, ccw, 'Becket CCW'),
+        (
+          'Becket CCW triplet',
+          EcdSetSize.of(3),
+          EcdMinorSet.none,
+          ccw,
+          'Becket CCW',
+        ),
+        ('Triple minor, Becket', many, EcdMinorSet.three, unsaid, 'Becket'),
+        (
+          'Becket triplet',
+          EcdSetSize.of(3),
+          EcdMinorSet.none,
+          unsaid,
+          'Becket',
+        ),
+        (
+          'Becket quadruplet',
+          EcdSetSize.of(4),
+          EcdMinorSet.none,
+          unsaid,
+          'Becket',
+        ),
+        for (final own in const [
+          'Becket; ladies turn clockwise',
+          'Becket, CW or CCW',
+          'Becket CCW/CW',
+          'Becket CCW, long waves',
+          'Triple Becket',
+          'Becket \u4e09',
+          'Four facing four, Becket',
+        ])
+          (own, many, EcdMinorSet.unspecified, unsaid, 'Becket; $own'),
+      ]) {
+        final formation = mapCallersCompanionDance(
+          CcDanceRecord(name: 'B', type: 'English', formation: words),
+        ).dance.formation;
+        expect(formation.shape, FormationShape.longways, reason: words);
+        expect(formation.detail, detail, reason: words);
+        expect(formation.fields.setSize, size, reason: words);
+        expect(formation.fields.minorSet, minor, reason: words);
+        expect(formation.fields.becket, becket, reason: words);
+      }
+    });
+
+    test('a .USR Becket takes its Direction however it is named, and its set '
+        'from the words', () {
+      for (final (family, start, own, direction, becket, minor) in const [
+        (null, null, 'Becket', 'CCW', EcdBecket.counterclockwise, '2'),
+        (null, 'Becket CCW', null, null, EcdBecket.counterclockwise, '2'),
+        (null, 'Becket formation', null, 'CW', EcdBecket.clockwise, '2'),
+        ('Becket CCW', null, null, null, EcdBecket.counterclockwise, '2'),
+        (null, null, 'Becket', null, EcdBecket.unspecified, '2'),
+        (
+          'Duple Minor',
+          'Becket',
+          'Triple minor',
+          null,
+          EcdBecket.clockwise,
+          '3',
+        ),
+        (
+          'Duple Minor',
+          'Becket',
+          'Becket CCW',
+          null,
+          EcdBecket.counterclockwise,
+          '2',
+        ),
+        ('Duple Minor', 'Becket', 'CCW', 'CW', EcdBecket.clockwise, '2'),
+        (
+          'Duple Minor',
+          'Becket',
+          'men move clockwise',
+          'CCW',
+          EcdBecket.counterclockwise,
+          '2',
+        ),
+        (
+          'Duple Minor',
+          'Becket',
+          'ladies turn CCW',
+          null,
+          EcdBecket.clockwise,
+          '2',
+        ),
+      ]) {
+        final formation = mapCallersCompanionDance(
+          CcDanceRecord(
+            name: 'B',
+            type: 'Contra',
+            formationFamily: family,
+            contraForm: start,
+            formationOther: own,
+            direction: direction,
+            fromUsrColumns: true,
+          ),
+          englishDances: true,
+        ).dance.formation;
+        final reason = '$family $start $own $direction';
+        expect(formation.fields.becket, becket, reason: reason);
+        expect(formation.fields.minorSet.wireName, minor, reason: reason);
+      }
+    });
+
+    test('only a Becket holds more than its shape says (ADR-009 D7)', () {
+      for (final (family, start, type) in const [
+        ('Duple Minor', 'Proper', 'Contra'),
+        ('Duple Minor', 'Improper', 'Contra'),
+        ('Triple Minor', 'Improper', 'Contra'),
+        ('Triplet', 'Improper', 'Contra'),
+        ('Quadruplet', 'Proper', 'Contra'),
+        ('Square', 'Improper', 'Contra'),
+        ('Duple Minor', 'Improper', 'Sicilian Circle'),
+        ('Duple Minor', 'Improper', 'Circle Mixer'),
+        ('Other', 'Improper', 'Contra'),
+      ]) {
+        final formation = mapCallersCompanionDance(
+          CcDanceRecord(
+            name: 'D',
+            type: type,
+            formationFamily: family,
+            contraForm: start,
+            fromUsrColumns: true,
+          ),
+          englishDances: true,
+        ).dance.formation;
+        expect(formation.fieldsJson, isNull, reason: '$type $family $start');
+      }
+    });
+
+    test('a Becket or Indecent start its shape does not say is kept', () {
+      for (final (type, family, start, direction, own, detail) in const [
+        ('Contra', 'Triplet', 'Becket', null, 'own', 'Becket; own'),
+        ('Contra', 'Quadruplet', 'Becket', 'CCW', 'own', 'Becket CCW; own'),
+        ('Contra', 'Triplet', 'Indecent', null, 'own', 'Indecent; own'),
+        ('Contra', 'Triplet', 'Proper', null, 'own', 'own'),
+        ('Contra', 'Four Facing Four', 'Becket', null, null, 'Becket'),
+        ('Contra', 'Other', 'Becket', null, null, 'Becket'),
+        ('Contra', 'Other', 'Becket', null, 'Becket hexagon', 'Becket hexagon'),
+        ('Contra', 'Triple Minor', 'Becket', 'CCW', 'own', 'Becket CCW; own'),
+        ('Contra', 'Triple Minor', 'Becket', null, null, 'Becket'),
+        ('Longways', '', 'Becket', 'CCW', 'own', 'Becket CCW; own'),
+        ('Longways', '', 'Indecent', null, null, 'Indecent'),
+        ('Longways', '', 'Becket', 'CCW', 'Becket; x', 'Becket CCW; x'),
+        ('Longways', '', 'Becket', 'CW', 'Becket CCW', 'Becket'),
+        ('Contra', 'Triplet', 'Becket', 'CW', null, 'Becket CW'),
+        ('Contra', 'Triple Minor Set', 'Becket', null, 'own', 'Becket; own'),
+        ('Sicilian Circle', 'Duple Minor', 'Becket', null, null, 'Becket'),
+        ('Circle Mixer', 'Duple Minor', 'Indecent', null, null, 'Indecent'),
+        (
+          'Scatter Mixer',
+          'Duple Minor',
+          'Becket',
+          null,
+          null,
+          'Becket; Scatter mixer',
+        ),
+      ]) {
+        final formation = mapCallersCompanionDance(
+          CcDanceRecord(
+            name: 'D',
+            type: type,
+            formationFamily: family,
+            contraForm: start,
+            direction: direction,
+            formationOther: own,
+            fromUsrColumns: true,
+          ),
+          englishDances: true,
+        ).dance.formation;
+        final reason = '$type $family $start $direction $own';
+        expect(formation.detail, detail, reason: reason);
+        // Only a longways set takes the word as a Becket.
+        expect(
+          formation.fields.becket,
+          type == 'Longways' && start == 'Becket'
+              ? direction == 'CCW'
+                    ? EcdBecket.counterclockwise
+                    : EcdBecket.clockwise
+              : null,
+          reason: reason,
+        );
+      }
+    });
+
+    test('importing a Becket again keeps the direction and the rest of what '
+        'the dance states', () {
+      final incoming = mapCallersCompanionDance(
+        CcDanceRecord(name: 'B', type: 'English', formation: 'Becket'),
+      ).dance.formation;
+      for (final way in [EcdBecket.clockwise, EcdBecket.counterclockwise]) {
+        final stated = EcdFormationFields(
+          shape: EcdSetShape.longways,
+          setSize: EcdSetSize.of(8),
+          unit: EcdSetUnit.couple,
+          becket: way,
+          permutation: '21',
+        );
+        final again = incoming.keepingFieldsOf(stated.toFormation());
+        expect(again.ecdFields, stated.copyWith(minorSet: EcdMinorSet.two));
+        // One from before an import filled these in.
+        final before = Formation(
+          FormationShape.longways,
+          detail: way == EcdBecket.clockwise ? 'Becket' : 'Becket CCW',
+        );
+        final kept = incoming.keepingFieldsOf(before);
+        expect(before.fieldsJson, isNull);
+        expect(kept.fields.becket, way);
+        expect(kept.fields.minorSet, EcdMinorSet.two);
+        expect(kept.detail, before.detail);
+      }
     });
 
     test('an English scatter mixer is another formation that mixes', () {

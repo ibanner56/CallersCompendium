@@ -390,12 +390,9 @@ couples, `improperUnstated`, Becket and its direction, Sicilian and
 permutation. A dance stores, backs up, shares and syncs them.
 
 Stage 2a (23 December 2026) sets and shows them (§8.4), and stage 2b
-(24 December 2026) finds dances by them (§8.5). Of the imports, only a
-spreadsheet writes them, from the words this app's own export uses (§8.4).
-
-| Later stage | What it adds |
-| --- | --- |
-| 3 | The Caller's Companion projections that say more than today's shapes do (D7) |
+(24 December 2026) finds dances by them (§8.5). A spreadsheet import writes
+them, from the words this app's own export uses (§8.4). Stage 3 (24 December
+2026) writes them from Caller's Companion (§8.6).
 
 ### 8.2 Where it differs from §2
 
@@ -513,3 +510,32 @@ These are the **implementer's calls**, except where one says otherwise.
 - **A saved search keeps the choices under one optional key.** The maintainer
   approved this on 23 December 2026: 1.0.0 lists a search that uses it as
   unreadable and keeps it, and every other saved search is unchanged.
+
+### 8.6 Caller's Companion
+
+Every row of D7's Caller's Companion table but one says what a shape, the
+improper flag and the mixer flag already say, so those dances store no fields
+(§8.2). The exception is a **Becket**, which stores its minor set of 2 and its
+direction. The rest of this section is the **implementer's calls**.
+
+- **The words that name a Becket are read whole or not at all.** Where they say
+  only a Becket, one direction and a set ("Becket triplet, CCW"), the fields
+  take them. Where they say anything more ("Becket; ladies turn clockwise"),
+  they stay in the detail and give no direction, and no minor set unless they
+  name the set. Rejected: picking a direction out of longer text, which can
+  store the opposite of what it says.
+- **A Becket goes the way `Direction` says**, else the way those words say. A
+  `.USR`'s Becket start with neither is clockwise (D7), and that counts as
+  stated; one named only in words, as in the text export, states no direction.
+- **A Becket is a duple minor's unless the words name another set**: a triple
+  minor gives a minor set of 3, a triplet or quadruplet a set of 3 or 4.
+- **A Becket or Indecent start on any other set is kept as a word in the
+  detail**, where all but a triple minor's was dropped. Only a longways set
+  takes it as a Becket. Rejected: the Becket field on a triplet, which would
+  store the shape as a plain longways (§8.2) and show 1.0.0 less than the
+  triplet it shows now.
+- **Four facing four stays the contra shape it is imported as.** D7 does not
+  place it, and what it is in ECDDB's fields is not settled here.
+- **Dances imported before this are not changed.** Importing one again changes
+  the fields the source states (§8.2), its minor set included, and never turns
+  round a Becket whose direction the source does not give.

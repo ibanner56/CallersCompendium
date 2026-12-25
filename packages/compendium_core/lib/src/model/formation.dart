@@ -217,6 +217,20 @@ class Formation {
   /// kept while the shape, the improper flag and the Becket words are
   /// unchanged.
   Formation keepingFieldsOf(Formation existing) {
+    // Nor does a Becket of no stated direction, whose words read as clockwise,
+    // turn round one that has a direction.
+    if (ecdFields case final source?
+        when existing.shape == shape &&
+            source.becket == EcdBecket.unspecified &&
+            source.agreesWith(this)) {
+      final way = existing.fields.becket;
+      if (way != null && way != EcdBecket.unspecified) {
+        return source
+            .copyWith(becket: () => way)
+            .toFormation(detail: detail)
+            .keepingFieldsOf(existing);
+      }
+    }
     if (existing.fieldsJson == null) return this;
     Formation holding(String fieldsJson) => Formation(
       shape,

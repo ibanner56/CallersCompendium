@@ -5212,10 +5212,12 @@ string still takes any "square"), so an unknown family is kept as its `cc_unmapp
   `longways` with the detail "Becket" or "Becket CCW" before any detail it
   had (the maintainer, 27 November 2026; `ecdFormationFromContra`, so the
   dance editor's change of Type from contra to English reads it the same
-  way). Its ring is still a Becket's four dancers: `ecdRingDancers` reads a
-  longways set whose detail starts "Becket" as four, so "half way" is two
-  places on import and in free-text entry, which takes the formation detail
-  too.
+  way). Here it also states its minor set and direction in the formation's
+  fields (ADR-009 §8.6), and a Becket or Indecent start of any other set
+  stays as a word in the detail (implementer's call). Its ring is still a
+  Becket's four dancers: `ecdRingDancers` reads a longways set whose detail
+  starts "Becket" as four, so "half way" is two places on import and in
+  free-text entry, which takes the formation detail too.
   A Becket starts with partners side by side, neither proper nor improper, so
   its **Starts improper** stays off (implementer's call). A stated
   "Improper" turns **Starts improper** on every shape but a square set,
