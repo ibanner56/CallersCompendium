@@ -29,8 +29,15 @@ changed for it is Dart source: the files that import a changed file, however
 indirectly, plus those that read the source tree for themselves
 (`tools/ci/select_dart_tests.py`). Any other input -- a pubspec, an ARB file,
 an asset, a fixture, Markdown inside the package -- runs the whole suite, as
-does a change that every test file imports. A coverage floor is measured over
-a whole suite, so it is left to CI when part of one ran.
+does a change that every test file imports.
+
+The core and app suites run without coverage unless `--all` is given: collecting
+it nearly doubles a small app test file's time (incidents.md, "A full preflight
+took 47 minutes"), and only the coverage floors read it. The floors are left to
+the pull request's CI, which measures them over the whole suites. A change to a
+script that collects or checks a suite's coverage does collect it for that
+suite, as does naming the floor beside its suite with `--only`, when the suite
+runs whole.
 
 Which suites run is narrower than CI in one way, on purpose: a change to
 compendium_core is followed into compendium_core's suite only. The app, the
@@ -41,12 +48,14 @@ leaving the app suite, which depends on it, to CI.
 
 A step left out prints `omit` and its reason, and counts as neither passed nor
 skipped; a suite run in part says how many of its test files ran. `--all` turns
-all of this off and runs every step whole, as does a run that cannot tell what
-changed (no `origin/main`, no merge base in a shallow clone), finds no change
-at all, or finds a change to what does the scoping (this file, the test-file
-selector, CI's classifier). `--base REF` compares against another ref. `--only` runs the steps it
-names whatever changed; a suite among them still runs in part when a default
-run would run it in part, unless `--all` is given too.
+all of this off and runs every step whole, with coverage, as does a run that
+finds a change to what does the scoping (this file, the test-file selector,
+CI's classifier). A run that cannot tell what changed (no `origin/main`, no
+merge base in a shallow clone) or finds no change at all runs every step whole
+but the coverage floors. `--base REF` compares against another ref. `--only`
+runs the steps it names whatever changed; a suite among them still runs in part
+when a default run would run it in part, unless `--all` is given too, and a
+coverage floor named beside a suite that runs in part is left out.
 
 The Python gates run several at a time, one per CPU up to eight
 (`PREFLIGHT_GATE_JOBS` overrides; 1 runs them one after another). The
@@ -67,8 +76,8 @@ failed, named by file (`tools/ci/failing_tests.py`, which every test run goes
 through, as CI's do), and that list is shown whole between the two excerpts
 however long it is, so a red suite does not have to be rerun in parts to find
 what failed. Nothing is retried: a red step is reported as
-it failed. The one exception is inside `core-tests`, whose driver runs the
-whole suite again, up to its `MAX_RUNS` runs in all, while a run's only
+it failed. The one exception is inside `core-tests` when it collects coverage,
+where its driver runs the whole suite again, up to its `MAX_RUNS` runs in all, while a run's only
 failures are files whose VM connection dropped while they loaded (#2702).
 
 Missing toolchains are visibly skipped by default, so cloud and local sessions
@@ -264,6 +273,24 @@ SCOPING_TOOLS = frozenset(
     }
 )
 
+# What collects and checks each suite's coverage. A change to one of these runs
+# that suite with coverage: without it, the run would not reach what changed.
+# CI's table routes each to its suite, which it runs whole, not being Dart.
+COVERAGE_TOOLS = {
+    "core-tests": frozenset(
+        {
+            b"tools/ci/run_core_tests_with_coverage.py",
+            b"tools/ci/check_core_coverage.py",
+        }
+    ),
+    "app-tests": frozenset(
+        {
+            b"tools/ci/run_app_tests_with_coverage.py",
+            b"tools/ci/check_app_coverage.py",
+        }
+    ),
+}
+
 # The workspace's packages (the root pubspec's `workspace:` list less
 # packages/compendium_rubric, whose step runs its suite whole; test_preflight.py
 # holds this to that). Their Dart files are the import graph a
@@ -289,11 +316,12 @@ COMMAND_CHARACTERS = command_characters(os.name == "nt")
 
 @dataclass(frozen=True)
 class Suite:
-    """A package's test files, for a step that can run only some of them."""
+    """A package's test files, for a step that can run only some of them, or
+    all of them without collecting coverage."""
 
     # The package, from the repository root; its tests are under `test/`.
     directory: str
-    # Runs the test files named after it...
+    # Runs the test files named after it, or every one when none is...
     runner: tuple[str, ...]
     # ...as paths relative to this directory, where it is run ("" is the root).
     run_from: str
@@ -337,11 +365,12 @@ class Step:
     # their own on a Markdown-only pull request.
     scope: str = ALWAYS
     # Set on a step that runs a package's test suite: `commands` runs all of
-    # it, and this says how to run part.
+    # it, and this says how to run part, or all without coverage.
     suite: Suite | None = None
-    # Set on a step that reads what the named suite step leaves behind when it
-    # runs whole (its coverage report), and so means nothing after part of one.
-    whole: str | None = None
+    # Set on a step that reads the coverage report the named suite step's
+    # `commands` leave behind. A run that collects no coverage for that suite
+    # leaves this step out (`without_coverage`).
+    coverage_of: str | None = None
     # Variables set for every command the step runs, whole or in part, on top
     # of preflight's own environment.
     env: tuple[tuple[str, str], ...] = ()
@@ -957,7 +986,7 @@ STEPS: tuple[Step, ...] = (
     ),
     Step(
         "core-tests",
-        "compendium_core suite with CI-equivalent LCOV generation",
+        "compendium_core suite (with CI-equivalent LCOV when coverage is collected)",
         (fvm_py("tools/ci/run_core_tests_with_coverage.py", "-j", str(TEST_JOBS)),),
         fast=False,
         scope=CORE,
@@ -977,7 +1006,7 @@ STEPS: tuple[Step, ...] = (
         fast=False,
         scope=CORE,
         needs_binary="fvm",
-        whole="core-tests",
+        coverage_of="core-tests",
     ),
     Step(
         "rubric-tests",
@@ -1011,8 +1040,8 @@ STEPS: tuple[Step, ...] = (
         fast=False,
         scope=APP,
         needs_binary="fvm",
-        # The coverage wrapper sets it too, for CI; a run of part of the
-        # suite calls `flutter test` directly, so the step carries it as well.
+        # The coverage wrapper sets it too, for CI; a run without coverage
+        # calls `flutter test` directly, so the step carries it as well.
         env=(("TZ", TEST_TZ),),
         suite=Suite(
             "app",
@@ -1027,7 +1056,7 @@ STEPS: tuple[Step, ...] = (
         fast=False,
         scope=APP,
         needs_binary="fvm",
-        whole="app-tests",
+        coverage_of="app-tests",
     ),
     Step(
         "app-week-strip-tz",
@@ -1319,6 +1348,8 @@ class Plan:
     narrowed: Mapping[str, Step] = field(default_factory=dict)
     # Step name -> which part, for a narrowed step.
     parts: Mapping[str, str] = field(default_factory=dict)
+    # The suite steps the change asks for coverage from (COVERAGE_TOOLS).
+    coverage: frozenset[str] = frozenset()
 
 
 NOT_ROUTED = "no changed path routes to it"
@@ -1330,13 +1361,15 @@ CORE_LEFT_TO_CI = (
     "; what changed in the packages it depends on is followed into this suite by CI only"
 )
 NOTHING_REACHED = "no test file imports what changed"
-PART_RAN = "{step} does not run its whole suite; the pull request's CI measures this over all of it"
+COVERAGE_LEFT_TO_CI = (
+    "{step} is not run with coverage: the pull request's CI measures this (--all does here)"
+)
 
 
 def plan(steps: Sequence[Step], base_ref: str, named: bool = False) -> Plan:
     """How this run is scoped to what differs from `base_ref`.
 
-    Anything short of a known, non-empty change leaves the run as it is. An
+    Anything short of a known, non-empty change leaves no step out here. An
     empty one is treated like an unknown one, as `classify_changes.py` refuses
     to skip validation for a pull request with no changed paths: a tree
     identical to its branch point is someone checking the toolchain or `main`
@@ -1347,18 +1380,26 @@ def plan(steps: Sequence[Step], base_ref: str, named: bool = False) -> Plan:
     left out for the change not routing to it, and a suite the change does not
     route to runs whole; one it does route to runs in part as it would have,
     which after a change to one of SCOPING_TOOLS is whole as well.
+
+    That last kind of change asks for coverage from every suite, which makes it
+    the run `--all` gives; one to COVERAGE_TOOLS asks for its own suite's. What
+    a run without coverage does is `without_coverage`'s.
     """
     try:
         base, paths = changed_paths(base_ref)
     except ChangesUnknown as error:
-        return Plan(f"every step: cannot tell what changed ({error})")
+        return Plan(f"every step but the coverage floors: cannot tell what changed ({error})")
     if not paths:
-        return Plan(f"every step: nothing differs from {base_ref} at {base[:10]}")
+        return Plan(
+            "every step but the coverage floors: "
+            f"nothing differs from {base_ref} at {base[:10]}"
+        )
     scoping = sorted(os.fsdecode(path) for path in paths if path in SCOPING_TOOLS)
     if scoping:
         return Plan(
             f"every step: {', '.join(scoping)} changed, and a run scoped by what "
-            "changed is no evidence for the steps it leaves out"
+            "changed is no evidence for the steps it leaves out",
+            coverage=frozenset(COVERAGE_TOOLS),
         )
     here, ci_only = scopes_for(paths)
     omitted = {
@@ -1403,9 +1444,6 @@ def plan(steps: Sequence[Step], base_ref: str, named: bool = False) -> Plan:
             if any(_upstream_of(step.scope, path) for path in paths)
             else ""
         )
-    for step in steps:
-        if step.whole in narrowed or omitted.get(step.whole) == NOTHING_REACHED:
-            omitted[step.name] = PART_RAN.format(step=step.whole)
     selected = [scope for scope in SCOPE_CI_OUTPUT if scope in here]
     return Plan(
         f"{len(paths)} path(s) differ from {base_ref} at {base[:10]}: "
@@ -1413,7 +1451,43 @@ def plan(steps: Sequence[Step], base_ref: str, named: bool = False) -> Plan:
         omitted,
         narrowed,
         parts,
+        frozenset(
+            name for name, tools in COVERAGE_TOOLS.items() if tools.intersection(paths)
+        ),
     )
+
+
+def without_coverage(
+    steps: Sequence[Step], omitted: Mapping[str, str], covered: Iterable[str] = ()
+) -> tuple[list[Step], dict[str, str]]:
+    """`steps` with each suite that has a coverage floor running all of its
+    tests without collecting coverage, and `omitted` with those floors added.
+    The suites named in `covered` are left as they are, and so are their floors.
+
+    A floor whose suite is not among `steps` (`--only app-coverage`) stays, and
+    reads whatever report an earlier run left. With none, the app's fails and
+    core's passes, as `check_core_coverage.py` takes that for a package with no
+    tests. A floor already left out keeps its reason.
+    """
+    names = {step.name for step in steps}.difference(covered)
+    floors = {
+        step.name: step.coverage_of for step in steps if step.coverage_of in names
+    }
+    measured = {step.coverage_of for step in STEPS if step.coverage_of}
+    plain = [
+        dataclasses.replace(
+            step,
+            commands=(*step.suite.first, step.suite.runner),
+            cwd=ROOT / step.suite.run_from,
+        )
+        if step.suite and step.name in measured.intersection(names)
+        else step
+        for step in steps
+    ]
+    left = {
+        name: COVERAGE_LEFT_TO_CI.format(step=suite) for name, suite in floors.items()
+    }
+    return plain, {**left, **omitted}
 
 
 def _failure_excerpt(step: Step, output: str) -> str:
@@ -2036,6 +2110,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             if step.name in scoped.parts and step.name not in scoped.omitted:
                 print(f"note {step.name:16} {scoped.parts[step.name]}", flush=True)
     omitted = scoped.omitted
+    if not args.all:
+        # A floor named with `--only` is a request for what it reads. A suite
+        # that runs in part has no report a floor could be held to.
+        named = {step.coverage_of for step in steps} if args.only else set()
+        steps, omitted = without_coverage(
+            steps,
+            omitted,
+            (scoped.coverage | named).difference(scoped.narrowed, omitted),
+        )
 
     if args.list:
         for step in steps:
@@ -2141,7 +2224,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if omitted or in_part:
         counts += (
             f", {len(omitted)} omitted, {in_part} run in part "
-            "(--all runs every step whole)"
+            "(--all runs every step whole, with coverage)"
         )
     if failures:
         print(f"FAIL: {', '.join(failures)} ({ran} passed, {counts})")

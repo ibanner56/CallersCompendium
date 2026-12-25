@@ -3162,7 +3162,7 @@ def test_an_unknown_change_runs_every_step() -> None:
         with changes_for_test(error="git merge-base: fatal: bad ref"):
             code, output = invoke()
     assert code == 1 and "FAIL core-step" in output, output
-    assert "every step: cannot tell what changed (git merge-base: fatal: bad ref)" in output
+    assert "every step but the coverage floors: cannot tell what changed (git merge-base: fatal: bad ref)" in output
 
 
 def test_a_change_to_what_scopes_the_run_runs_every_step() -> None:
@@ -3247,7 +3247,7 @@ def test_no_change_at_all_runs_every_step() -> None:
         with changes_for_test(()):
             code, output = invoke()
     assert code == 1 and "FAIL core-step" in output, output
-    assert "every step: nothing differs from origin/main" in output, output
+    assert "every step but the coverage floors: nothing differs from origin/main" in output, output
 
 
 def test_require_available_does_not_fail_an_omitted_step() -> None:
@@ -3536,25 +3536,106 @@ def test_a_suite_s_first_commands_run_whatever_is_chosen() -> None:
         assert ran(log) == ["first app", "part app test/home_test.dart"], ran(log)
 
 
-def test_a_coverage_floor_is_left_out_when_part_of_its_suite_ran() -> None:
-    def steps(log):
-        floor = preflight.Step(
-            "app-floor", "test floor", (MUST_NOT_RUN,), scope="app", whole="app-tests"
-        )
-        return steps_for_test(suite_step(log), floor)
+def floor_step(command=NOOP):
+    return preflight.Step(
+        "app-floor", "test floor", (command,), scope="app", coverage_of="app-tests"
+    )
 
-    reason = preflight.PART_RAN.format(step="app-tests")
-    with tree_for_test() as log, steps(log):
-        with changes_for_test(HOME_CHANGE):
+
+def test_a_run_without_all_collects_no_coverage() -> None:
+    """The step's own command is the one that collects coverage ("whole" in
+    the log); the suite's runner ("part") does not. The first is used, and the
+    floor checked, for `--all`, for a change to what scopes the run or to what
+    collects or checks this suite's coverage, and for a floor that is named."""
+    reason = preflight.COVERAGE_LEFT_TO_CI.format(step="app-tests")
+    whole = HOME_CHANGE + (b"app/pubspec.yaml",)
+    scoping = HOME_CHANGE + (b"tools/preflight.py",)
+    wrapper = (b"tools/ci/run_app_tests_with_coverage.py",)
+    core_wrapper = b"tools/ci/run_core_tests_with_coverage.py"
+    unknown = {"error": "git merge-base: fatal: bad ref"}
+    for name, args, change, expected, floor in (
+        ("in part", (), (HOME_CHANGE,), ["part app test/home_test.dart"], False),
+        ("not reached", (), ((b"app/lib/unused.dart",),), [], False),
+        ("whole", (), (whole,), ["part app"], False),
+        ("no change", (), ((),), ["part app"], False),
+        ("unknown change", (), unknown, ["part app"], False),
+        ("suite named", ("--only", "app-tests"), (whole,), ["part app"], None),
+        ("floor named", ("--only", "app-tests", "app-floor"), (whole,), ["whole checkout"], True),
+        (
+            "floor named, suite in part",
+            ("--only", "app-tests", "app-floor"),
+            (HOME_CHANGE,),
+            ["part app test/home_test.dart"],
+            False,
+        ),
+        ("its wrapper", (), (wrapper,), ["whole checkout"], True),
+        ("its floor script", (), ((b"tools/ci/check_app_coverage.py",),), ["whole checkout"], True),
+        ("core's wrapper", (), (whole + (core_wrapper,),), ["part app"], False),
+        ("all", ("--all",), (HOME_CHANGE,), ["whole checkout"], True),
+        ("scoping tool", (), (scoping,), ["whole checkout"], True),
+    ):
+        with tree_for_test() as log, steps_for_test(suite_step(log), floor_step()):
+            changes = (
+                changes_for_test(**change)
+                if isinstance(change, dict)
+                else changes_for_test(*change)
+            )
+            with changes:
+                code, output = invoke(*args)
+            assert code == 0 and ran(log) == expected, (name, output, ran(log))
+            assert ("ok   app-floor" in output) == (floor is True), (name, output)
+            left = f"omit app-floor        {reason}" in output
+            assert left == (floor is False), (name, output)
+
+
+def test_coverage_tools_are_what_the_suites_and_floors_run() -> None:
+    """COVERAGE_TOOLS is a list someone has to keep: held to the scripts the
+    real steps run, and to CI's table sending each to that suite."""
+    run: dict[str, set[bytes]] = {}
+    for step in preflight.STEPS:
+        suite = step.coverage_of or step.name
+        if suite in {s.coverage_of for s in preflight.STEPS if s.coverage_of}:
+            (command,) = step.commands
+            (script,) = [Path(word) for word in command if word.endswith(".py")]
+            run.setdefault(suite, set()).add(script.as_posix().encode())
+    assert run == {name: set(tools) for name, tools in preflight.COVERAGE_TOOLS.items()}
+    scopes = {step.name: step.scope for step in preflight.STEPS}
+    for name, tools in preflight.COVERAGE_TOOLS.items():
+        for tool in tools:
+            assert scopes[name] in preflight.scopes_for((tool,))[0], (name, tool)
+
+
+def test_a_floor_named_without_its_suite_reads_the_report_there_is() -> None:
+    with steps_for_test(floor_step(MUST_NOT_RUN)):
+        code, output = invoke("--only", "app-floor")
+    assert code == 1 and "FAIL app-floor" in output, output
+
+
+def test_a_floor_no_changed_path_routes_to_keeps_that_reason() -> None:
+    with tree_for_test() as log, steps_for_test(suite_step(log), floor_step()):
+        with changes_for_test((b"server/lib/a.dart",)):
             code, output = invoke()
-        assert code == 0 and f"omit app-floor        {reason}" in output, output
-        with changes_for_test((b"app/lib/unused.dart",)):
-            code, output = invoke()
-        assert code == 0 and f"omit app-floor        {reason}" in output, output
-        # Control: after the whole suite, the floor is checked.
-        with changes_for_test(HOME_CHANGE + (b"app/pubspec.yaml",)):
-            code, output = invoke()
-        assert code == 1 and "FAIL app-floor" in output, output
+    assert code == 0 and f"omit app-floor        {preflight.NOT_ROUTED}" in output, output
+
+
+def test_no_suite_collects_coverage_without_all() -> None:
+    """The real steps: with a floor to read it, a suite's own command is the
+    coverage wrapper, and `without_coverage` leaves neither that nor a
+    coverage flag."""
+    steps, omitted = preflight.without_coverage(preflight.STEPS, {})
+    assert sorted(omitted) == ["app-coverage", "core-coverage"], omitted
+    before = {step.name: step for step in preflight.STEPS}
+    for step in steps:
+        if step.name in omitted:
+            continue
+        if step.name in ("app-tests", "core-tests"):
+            assert "with_coverage" in str(before[step.name].commands), step.name
+            assert "coverage" not in str(step.commands), step.commands
+            assert step.commands == (step.suite.runner,), step.commands
+            assert step.cwd == ROOT / step.suite.run_from, step.cwd
+            assert step.env == before[step.name].env, step.env
+        else:
+            assert step == before[step.name], step.name
 
 
 def test_a_core_change_does_not_choose_another_suite_s_test_files() -> None:
@@ -3828,11 +3909,11 @@ def test_every_suite_step_can_run_part_of_the_suite_it_runs_whole() -> None:
     ), server.commands
     assert server.cwd == ROOT / server.suite.run_from, (server.cwd, server.suite.run_from)
     for step in preflight.STEPS:
-        if step.whole is not None:
-            assert step.whole in suites, (step.name, step.whole)
-            assert names.index(step.whole) < names.index(step.name), step.name
-            assert step.scope == suites[step.whole].scope, step.name
-    assert sorted(step.name for step in preflight.STEPS if step.whole) == [
+        if step.coverage_of is not None:
+            assert step.coverage_of in suites, (step.name, step.coverage_of)
+            assert names.index(step.coverage_of) < names.index(step.name), step.name
+            assert step.scope == suites[step.coverage_of].scope, step.name
+    assert sorted(step.name for step in preflight.STEPS if step.coverage_of) == [
         "app-coverage",
         "core-coverage",
     ]

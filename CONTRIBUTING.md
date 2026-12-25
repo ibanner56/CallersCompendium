@@ -105,7 +105,8 @@ and must satisfy the [accessibility baseline](docs/research/accessibility-baseli
 CI holds a line-coverage floor on both packages, generated sources excluded:
 `compendium_core` at 80% (`tools/ci/check_core_coverage.py`) and the app at 90%
 (`tools/ci/check_app_coverage.py`, which fails when the report is missing or
-empty rather than skipping). Both gate only what the tests load, so a file no
+empty rather than skipping). Locally, `tools/preflight.py` checks them with
+`--all`; most default runs leave them to CI. Both gate only what the tests load, so a file no
 test imports is not measured. The floors are a backstop, not the target: raise
 one when the measured number rises, and do not lower one to land a change.
 
