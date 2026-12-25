@@ -928,3 +928,41 @@ ending by an error of its own ends by the signal, raised once the wait is
 over.
 
 Rule: [verification.md](verification.md#what-a-default-run-selects).
+
+Coverage was taken up after that. The maintainer reported that preflight took
+an hour, and a run of every step took 57 min 58 s. Measured on the same kind of
+host (4 CPUs, 15 GB), at 4 test processes, on `90dd0ae` or on it with this
+change applied, which touches no Dart:
+
+| run | wall |
+| --- | --- |
+| `app-tests`, whole (646 files, 13,035 tests), with coverage | 2332s |
+| the same, no coverage | 1686s |
+| `core-tests`, whole, with coverage | 805s |
+| the same, no coverage | 117s |
+| 15 of its files, a 1-in-40 sample less one slow file, no coverage | 26.7s, 26.2s |
+| the same 15, with coverage | 50.0s |
+| the same 15, no coverage, split over two `flutter test` runs of 2 processes | 28.7s |
+| the same 15, no coverage, bundled into four files | 25.7s |
+
+So coverage was about 22 of the 58 minutes. Each figure is one run, but for the
+two of the sample. Compiling, which `flutter test`
+does one file at a time, was 215s of the 1686s, which is why splitting and
+bundling gained nothing. In `compendium_core`, collecting coverage is also what
+opens the connection that drops (#2702) and makes `core-tests` run its suite
+again; a sample of its files hit that on the one attempt made with coverage.
+Whether the 805s holds such a rerun is not known: a step that passes does not
+show its output.
+
+The maintainer was asked whether default runs should skip coverage, with `--all`
+and CI keeping it, and answered "skip coverage in default runs" (the pull
+request that added this paragraph quotes the exchange). Four readings of that
+are the authoring session's. A change to one of `SCOPING_TOOLS` still
+collects it, since the maintainer's earlier answer gives that change the `--all`
+run (rejected: skipping it there too). A run that cannot tell what changed, or
+finds no change, skips it (rejected: keeping it, which would leave a shallow
+clone's default run as slow as before). A change to a script that collects or
+checks a suite's coverage collects it for that suite: an independent review
+found the first version running the whole suite for such a change without
+running the script. And `--only` with a floor and its suite collects it, as the
+floor was asked for by name.

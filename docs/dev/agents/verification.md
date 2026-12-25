@@ -151,9 +151,17 @@ suite step runs.
   tree by a route `names_the_tree` does not recognise, and a declaration the
   scanner misreads without noticing. Nothing in CI compares the scanner with
   the Dart analyzer; the pull request's whole-suite run is what catches either.
-- **A coverage floor is not checked after part of a suite.** `core-coverage`
-  and `app-coverage` measure a whole run, so they print `omit` and the pull
-  request's CI checks them.
+- **A default run collects no coverage.** `core-tests` and `app-tests` run
+  without it, whole or in part, because collecting it nearly doubles a small
+  app test file's time. The coverage floors, `core-coverage` and
+  `app-coverage`, print `omit` and the pull request's CI checks them: a change
+  that drops coverage below a floor fails there, not here. `--all` collects it.
+  So does a change to what does the scoping (below); a change to a script that
+  collects or checks a suite's coverage, for that suite; and naming a floor
+  beside its suite with `--only`, unless the suite runs in part. That default
+  runs skip coverage is the maintainer's decision, and the exceptions are the
+  authoring session's
+  ([incidents.md](incidents.md#a-full-preflight-took-47-minutes)).
 - **Which suites run is narrower than CI in one way.** The app, the server and
   `compendium_rubric` depend on `compendium_core`, so CI runs their suites for
   a core change, and the app depends on `compendium_rubric`, so CI runs the
@@ -170,13 +178,15 @@ suite step runs.
   and the last line counts the steps run in part. `skip` still means a gate
   that could not run for want of a toolchain, and `--require-available` fails
   on a `skip` and not on an `omit`.
-- **Everything runs, and whole,** with `--all`; when the change cannot be told
-  (no `origin/main`, or no merge base because a shallow clone ends before the
-  branch point); when nothing differs at all; and when the change is to what
-  does the scoping: `tools/preflight.py`, `tools/ci/select_dart_tests.py` or
-  `tools/ci/classify_changes.py`. For the last three, the first line of the
-  run says which applied.
-- `--only` runs the steps it names whatever changed. A suite among them still
+- **Everything runs, whole and with coverage,** with `--all`, and when the
+  change is to what does the scoping: `tools/preflight.py`,
+  `tools/ci/select_dart_tests.py` or `tools/ci/classify_changes.py`.
+  Everything but the coverage floors runs, and whole, when the change cannot
+  be told (no `origin/main`, or no merge base because a shallow clone ends
+  before the branch point) and when nothing differs at all. Except with
+  `--all`, the first line of the run says which applied.
+- `--only` runs the steps it names whatever changed, except a coverage floor
+  named beside a suite that runs in part, which prints `omit`. A suite among them still
   runs in part when a default run would have run it in part, and whole when a
   default run would have run every step: beside a change to one of the three
   scoping files, `--only app-tests` is the whole app suite. `--only app-tests
