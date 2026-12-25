@@ -6,7 +6,7 @@ import '../model/dance.dart';
 import '../model/enums.dart' show DanceForm;
 import '../model/figure.dart';
 import '../imports/ecd_figure_parser.dart'
-    show ecdRingDancers, readEcdLineFigures;
+    show ecdRingDancers, foldEcdFacings, readEcdLineFigures;
 import '../imports/figure_front_end_fan_out.dart' show parseFigureLinesFanOut;
 import '../model/phrase_structure.dart';
 import '../taxonomy/taxonomy_registry.dart';
@@ -206,7 +206,9 @@ String danceToPlainText(
 /// this export ([dance]'s form's reader: [readEcdLineFigures] for an English
 /// dance, the fan-out for any other; the first figure's count shared; and
 /// again in [dialect]'s role words when it does not read as written), as
-/// [figures]' moves, one figure each and none unrecognized. A figure whose text holds a
+/// [figures]' moves, one figure each and none unrecognized (in an English
+/// dance, a stored facing counts as part of the figure before it, as the
+/// reader takes it: [foldEcdFacings]). A figure whose text holds a
 /// comma or a dash (a hey's `… - rights in center`, a mad robin's `…, role1s
 /// in front`) can read alone but not beside another, and a custom figure's
 /// text reads back as a custom, so those keep a line of their own.
@@ -241,11 +243,16 @@ bool _readsBackJoined(
     final again = parse(canonicalizeText(joined, dialect));
     if (!again.any((f) => f.isCustom)) read = again;
   }
-  if (read.length != figures.length || read.any((f) => f.isCustom)) {
+  // An earlier build stored `fall back; face down` as a fall back and a `face`
+  // figure sharing its count. The pair stays on one line.
+  final stored = dance.form == DanceForm.ecd
+      ? foldEcdFacings(figures, texts)
+      : figures;
+  if (read.length != stored.length || read.any((f) => f.isCustom)) {
     return false;
   }
   String id(String move) => shippedTaxonomies.anyForm.resolve(move)?.id ?? move;
-  for (final (i, f) in figures.indexed) {
+  for (final (i, f) in stored.indexed) {
     if (id(read[i].move) != id(f.move)) return false;
   }
   return true;
@@ -265,7 +272,7 @@ bool _readsBackJoined(
 /// after one that stores no count, when it would be a free-form dance's only
 /// line (an unlabelled one-line cell a spreadsheet import splits at its
 /// `;`s), or when the joined line would not read back as
-/// the same figures ([_readsBackJoined]). They are worded in [content]'s dialect, exactly as
+/// those figures, compared as [_readsBackJoined] does. They are worded in [content]'s dialect, exactly as
 /// [danceToPlainText] words them: that renderer writes these lines under its
 /// Figures heading, and the dances CSV export (#2332) writes them in its Figures
 /// cell, so the two cannot drift.

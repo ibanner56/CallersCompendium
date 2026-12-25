@@ -842,6 +842,8 @@ List<Figure> _parseLine(
     // as its beats.
     return counted.isEmpty
         ? [_typedCustom(trimmed, _typedBeats(trimmed, split, taxonomy))]
+        : _isEcd(taxonomy)
+        ? foldEcdFacings(counted, _splitClauses(trimmed))
         : counted;
   }
   // A stray count keeps the line out of the parser, which would drop the
@@ -881,7 +883,7 @@ List<Figure> _parseLine(
   // unless it is one clause of a longer line, which leaves a clause
   // beats-absent.
   // Both read contra's moves, which an ECD line never holds.
-  if (_isEcd(taxonomy)) return result;
+  if (_isEcd(taxonomy)) return foldEcdFacings(result, _splitClauses(trimmed));
   final balanced = withBeatImpliedBalance(trimmed, result);
   return clause ? balanced : withBalancedBoxBeats(trimmed, balanced);
 }

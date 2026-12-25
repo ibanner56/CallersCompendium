@@ -839,7 +839,8 @@ whose lines read `A1  partner swing; cast down (8 beats)`, comes in as the
 card meant it: the count is the line's, so two figures written on one line
 share it, and a progression mark `¶` at the end is kept. That reading applies
 to a line written the card's way (a phrase label, two spaces, and a count in
-beats at the end) when it gives one figure for each part between the `;`s.
+beats at the end) when it gives one figure for each part between the `;`s, or
+one English figure for them all (`A1  fall back; face down (4 beats)`).
 Any other line keeps the Move box's reading, where a count at the end of a `;`
 line is the last figure's own.
 
@@ -1105,7 +1106,7 @@ it. It reads callers' shorthand too:
 Several sentences on a line are one figure made of those figures in order,
 under the line's count: `Partners set. Turn single right.` is a set and a turn
 single. A sentence takes no dancers from the one before it. (Parts split by `;`
-are still a figure each.) A line with a `:` is kept as
+are still a figure each, except a part that is only a facing, below.) A line with a `:` is kept as
 you typed it, because a `:` usually follows a name or a heading.
 `1s cross as 2s cast up as 3s set` is three groups dancing at once, and so is
 `As 1s cast down, 2s lead up` for two.
@@ -1119,7 +1120,11 @@ follow it: `and face up`, `and face partner`, `end facing first corners` or
 `ending facing out` (`turn single right face P` ends facing partners). A
 movement with no end facing of its own, such as a set, takes `and face ...`
 as a step of its own, so `Partners set and face partner` is a set, then a
-face. `All face up` and `Turn to face partner` are a face step too. Words the
+face. `All face up` and `Turn to face partner` are a face step too. After a
+`;`, a facing on its own belongs to the figure before it: `Fall back; face
+down` is a fall back that ends facing down, and `Go forward; face partner` has
+the note "face partner". It is a face step if it says who faces (`Ones lead up;
+all face up`) or has its own count (`Fall back; face down (4)`). Words the
 app can't name (`and face the music`) leave the line as you typed it; you
 can pick "custom" in the figure's editor and type them there. A turn single
 saved by an earlier version with the note "end facing partners" or "end
@@ -1176,8 +1181,9 @@ of the phrase structure, as the **Bars** field does.
 #### Several figures on one line
 
 A `;` between figures makes a list, and each part is read as its own figure:
-`circle left 3/4; turn alone` gives two figures, in order. A count stays with
-the part it follows: `circle left (8); turn alone` gives the circle 8 beats, and
+`circle left 3/4; turn alone` gives two figures, in order. (A part that is only
+a facing, such as `; face down`, belongs to the figure before it.) A count stays
+with the part it follows: `circle left (8); turn alone` gives the circle 8 beats, and
 `circle left; turn alone (4)` gives the turn 4. In a contra dance, when a line
 has two parts and only the second isn't a figure, it can become the first
 figure's note, as words after a figure do (see

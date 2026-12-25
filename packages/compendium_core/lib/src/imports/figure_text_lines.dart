@@ -1,3 +1,4 @@
+import '../dialect/ecd_display.dart' show isEcdMove;
 import '../model/figure.dart';
 import '../taxonomy/taxonomy_registry.dart' show shippedTaxonomies;
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
@@ -108,10 +109,10 @@ class FigureTextLine {
 /// figure with no count of its own shares it (stores 0), where typed entry
 /// would give a count at the end of a `;` line to the last figure (#1870); and
 /// its progression mark, which typed entry does not read, goes on its last
-/// figure. That reading is taken only where it gives one figure per `;` clause;
-/// otherwise (a shorthand that gives several
-/// figures, a clause with its own count) the line is read as typed, as any
-/// other line is.
+/// figure. That reading is taken only where it gives one figure per `;` clause,
+/// or one English figure for them all (`fall back; face down`: a facing is part
+/// of the figure before it); otherwise (a shorthand that gives several figures,
+/// a clause with its own count) the line is read as typed, as any other line is.
 List<Figure> readFigureTextLine(
   FigureTextLine line,
   List<Figure> Function(String text) parse,
@@ -124,7 +125,8 @@ List<Figure> readFigureTextLine(
   // this also turns away a card line of several clauses with one it cannot
   // read. A one-clause card line it cannot read is a custom with the line's
   // count and progression mark.
-  if (figures.length != splitTopLevel(cardText, ';').length) {
+  if (figures.length != splitTopLevel(cardText, ';').length &&
+      !(figures.length == 1 && isEcdMove(figures.single.move))) {
     return parse(line.text);
   }
   return [

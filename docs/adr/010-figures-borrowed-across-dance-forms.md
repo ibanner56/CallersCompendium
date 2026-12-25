@@ -1827,6 +1827,18 @@ already read them. No other dance reads differently. The survey's exclusions (11
 the phantom dances; counted that way, custom lines fall from 7,893 to
 7,883: four blocks and the six sides.
 
+**A facing after a `;` in the English reader.** English's reader made a
+`face` figure of its own of the last clause of `Fall back; face down`, so a
+dance that borrowed the line got two figures for one. The maintainer ruled
+(25 December 2026) that such a step becomes the end facing of the step before
+it when that figure can hold one and states none, and its note otherwise.
+*Measured* on the same corpus: seven dances change (11609, 13888, 17235,
+17276, 17277, 17316 and 17353). In 17276 and 17277 the block `Modified petit
+fours` had five figures for its four steps, so it came in flat; it is one
+sequence under its title again. No line becomes text or stops being text.
+The reader's rule, and what stays a step, is in
+[imports.md](../design/imports.md) (*End facing*).
+
 ### What landed where
 
 Every step above, with its pull request and squash commit on `main`

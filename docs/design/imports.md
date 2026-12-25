@@ -2980,7 +2980,9 @@ join check (`_readsBackJoined`) reads its joined line as the row's own
 grammar reads a line, as written and then with those role words, and asks
 no lender: an English dance's with `readEcdLineFigures`, the English reader the
 import uses, with the dance's ring size and meter, and any other's with the
-fan-out. A free-form dance's lines carry no label, so a joined line that would
+fan-out. An English dance stored with a `face` figure that shares the count of
+the figure before it still joins: the line now reads back as the one figure
+(*End facing*). A free-form dance's lines carry no label, so a joined line that would
 be its only line, a one-line cell the import splits at its `;`s, stays one line
 a figure; among other lines it joins, which a cell with line breaks reads back. A Level cell
 resolves through `CsvValueVocabulary.levels`, the caller's configured levels by
@@ -3859,7 +3861,8 @@ has to be judged in its own context.
   without its count, so typed entry gives it to the first figure, a later
   figure with no count stores 0, and the mark goes on the last figure. That
   reading is taken only where it gives one figure per top-level `;` part and
-  no custom; otherwise (a shorthand of several figures, a clause with its own
+  no custom, or one English figure for them all (`A1  fall back; face down (4
+  beats)`); otherwise (a shorthand of several figures, a clause with its own
   count) the line is read as typed (#1870 gives a `;` line's trailing count to
   its last clause). A card in another language, or a square's unlabelled
   card, is read as typed.
@@ -4874,6 +4877,15 @@ ECD dance.
   words (`and face the music`) are not read, so such a line stays unread
   (implementer's call: a free-text tail would swallow whatever follows the
   facing).
+  A `;` clause that is only a facing belongs to the figure before it (the
+  maintainer, 25 December 2026; `foldEcdFacings`): it is that figure's
+  `endFacing` where the figure takes one and states none (`fall back; face
+  down`), and otherwise its note (`go forward; face partner`). A clause that
+  names its dancers (`ones lead up; all face up`), or has a count or an aside
+  of its own (`women cast back; face P2 (form two circles)`), is still a
+  `face` step, and so is a facing after a sequence, which leaves no one
+  figure to take it (*agent's calls*). The rule holds wherever the English
+  reader reads a line, in an English dance or one that borrows it.
 - **Heys by their number of dancers** (#2873, ECD taxonomy v2). `hey for`,
   `hey of`, `reel of` or `reel for`, followed by `three`, `four`, `five` or
   `six` or the numeral, is that hey (`straight hey` is a hey for four too).
@@ -4950,8 +4962,7 @@ ECD dance.
     dancers (`N2 neighbor courtesy turn`, `partners courtesy turn, face N2`)
     were among them until the ECD reader took them in its own grammar
     (below, #2981). Typed with `;`, `ones courtesy
-    turn; face down` is two rows, a courtesy turn and a `face` step, where
-    contra's reading kept one courtesy turn.
+    turn; face down` is one courtesy turn that ends facing down.
 - **Loop, draw and hole-in-the-wall** (#2967) are read as movements the
   taxonomy already has, on every path that uses the ECD grammar.
   - `loop right`, `1s loop left` (also `clockwise`, `counterclockwise`) is a

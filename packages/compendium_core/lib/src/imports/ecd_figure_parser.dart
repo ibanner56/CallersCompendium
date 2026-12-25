@@ -545,6 +545,7 @@ Figure? _recognizeEcdLine(
           beats < 0 ? 0 : beats,
           ringDancers: ringDancers,
           asideSides: asideSides,
+          clauses: splitTopLevel(scrubbed, ';'),
         );
       } catch (e, st) {
         // The containers' own refusal ([isContainerRefusal]) is a miss, not a
@@ -684,12 +685,15 @@ Figure? _withFigureEightStart(Figure read, int beats, {bool ending = false}) {
 /// count [beats], in order, as steps joined by `then` are (§5.4), with a
 /// sentence's own sequence opened into it; a sentence is read on its own, so
 /// a later one takes no dancers from an earlier one. A line of more steps than
-/// a sequence holds ([kMaxSequenceFigures]) is not read.
+/// a sequence holds ([kMaxSequenceFigures]) is not read. Where the sentences
+/// are the line's `;` [clauses], one that is only a facing is the facing of
+/// the figure before it ([foldEcdFacings]).
 Figure? _readSentences(
   List<_Sentence> sentences,
   int beats, {
   required int? ringDancers,
   required Set<String> asideSides,
+  required List<String> clauses,
 }) {
   _Reader reader(_Sentence sentence) => _Reader(
     sentence.tokens,
@@ -698,21 +702,71 @@ Figure? _readSentences(
     stops: sentence.stops,
   );
   if (sentences.length == 1) return reader(sentences.single).readLine(beats);
-  final figures = <Figure>[];
+  final reads = <Figure>[];
   for (final sentence in sentences) {
     final read = reader(sentence).readLine(0);
     if (read == null) return null;
+    reads.add(read);
+  }
+  final figures = <Figure>[];
+  for (final read in foldEcdFacings(reads, clauses)) {
     if (read.move == sequenceMove) {
       figures.addAll(read.subFigures);
     } else {
       figures.add(read);
     }
   }
+  if (figures.length == 1) {
+    return beats > 0 ? _withSpan(figures.single, beats) : figures.single;
+  }
   if (figures.length > _maxSteps) return null;
   final span = beats > 0 ? beats : figures.map(_beatsOf).fold(0, _sum);
   if (!_beatsInRange(span)) return null;
   return Figure.sequence(figures: figures, beats: span);
 }
+
+/// [figures], read one for each of a line's `;` [clauses], with a clause that
+/// is only a facing ([_isFacingOnly]) made the end facing of the figure
+/// before it, or that figure's note where it holds no end facing or states
+/// one: `fall back; face down` is one fall back that ends facing down, as
+/// `fall back and face down` is, and `go forward; face partner` is noted
+/// "face partner" (maintainer decision, 25 December 2026). A facing that names
+/// its own dancers (`; all face up`), or has a count or an aside of its own
+/// (`; face P2 (form two circles)`), stays a step, as does one after a
+/// sequence.
+List<Figure> foldEcdFacings(List<Figure> figures, List<String> clauses) {
+  if (figures.length != clauses.length) return figures;
+  final out = <Figure>[];
+  for (final (i, figure) in figures.indexed) {
+    // The line read whole has lifted its asides off its figures by now.
+    if (out.isEmpty ||
+        out.last.isSequence ||
+        !_isFacingOnly(figure) ||
+        _bracketGroup.hasMatch(clauses[i])) {
+      out.add(figure);
+      continue;
+    }
+    final before = out.last;
+    final facing = {...figure.params}..remove('beats');
+    final ending = before.copyWith(params: {...before.params, ...facing});
+    final holds =
+        !before.params.containsKey('endFacing') &&
+        !ecdTaxonomy
+            .validateFigure(ending)
+            .any((issue) => issue.severity == ValidationSeverity.error);
+    out.last = holds
+        ? ending
+        : before.copyWith(note: combineFigureNotes(before.note, clauses[i]));
+  }
+  return out;
+}
+
+/// Whether [figure] is a `face` figure that names no dancers of its own and
+/// has no count ([foldEcdFacings]).
+bool _isFacingOnly(Figure figure) =>
+    figure.move == 'ecd_face' &&
+    !figure.params.containsKey('who') &&
+    figure.beats == 0;
 
 // ---------------------------------------------------------------------------
 // Lexing.
@@ -4723,7 +4777,8 @@ Figure _withSpan(Figure container, int beats) =>
 /// counted `;` line (#2602), and unlike the editor, a later figure with no
 /// count of its own stores 0, sharing the line's count (a sequence keeps the
 /// span it is read with). Any clause that does not read leaves the line's
-/// whole reading, one figure.
+/// whole reading, one figure. A clause that is only a facing is the facing of
+/// the figure before it ([foldEcdFacings]).
 List<Figure> readEcdLineFigures(
   String text, {
   int beats = 0,
@@ -4766,8 +4821,9 @@ List<Figure> readEcdLineFigures(
   }
   // Each clause read on its own may name the figure before it again.
   if (_namedFigureRepeats(figures)) return [whole];
+  final folded = foldEcdFacings(figures, clauses);
   if (progression) {
-    figures.last = figures.last.copyWith(progression: true);
+    folded.last = folded.last.copyWith(progression: true);
   }
-  return figures;
+  return folded;
 }
