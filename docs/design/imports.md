@@ -3903,9 +3903,9 @@ has to be judged in its own context.
   the ContraDB reading splits a row at `while` alone, and the Caller's Box
   import a line at `||` alone (an `A while B` line its reading does not
   cover, `Neighbor do-si-do while ones arch`, stays one custom figure,
-  which Re-check may then split, when a side of it then reads). Re-check
-  leaves a stored line as it is when no side of it reads, by the maintainer's
-  ruling of 23 December 2026: `"Tag the line": as couples, trade while facing
+  which Re-check may then split, when a side of it then reads as a figure).
+  Re-check leaves a stored line as it is when no side of it reads as one, by
+  the maintainer's ruling of 23 December 2026: `"Tag the line": as couples, trade while facing
   down; individually, turn alone`, and a `||` line an early beta stored whole,
   `Others arch || Ones lead down to bottom`, which an import now makes a
   meanwhile of two texts. An English dance's line does not

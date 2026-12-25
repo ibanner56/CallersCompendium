@@ -118,8 +118,8 @@ const int maxReparseTextLength = 2000;
 /// [phraseStructure]'s phrase at the beat it starts; with no
 /// [phraseStructure] it stays custom.
 ///
-/// A line that re-reads as a meanwhile no side of which reads stays the one
-/// custom it is.
+/// A line that re-reads as a meanwhile no side of which reads as a figure
+/// stays the one custom it is.
 ///
 /// [counterparts] is the shipped counterparts ([shippedCounterparts]) unless
 /// a test gives others: which forms lend to the dance, in what order, and
@@ -388,10 +388,12 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
         )
       : null;
   final read = sides?.figure ?? replacement;
-  // A line no side of which reads stays the one line it is (the maintainer,
-  // 23 December 2026): split, it is still only text, and it may not be two
-  // groups at all (`"Tag the line": as couples, trade while facing down;
-  // individually, turn alone`).
+  // A line no side of which reads as a figure stays the one line it is (the
+  // maintainer, 23 December 2026): split, it is still only text, and it may
+  // not be two groups at all (`"Tag the line": as couples, trade while facing
+  // down; individually, turn alone`). A side that reads only as a sequence is
+  // still text here and does not count: no line of the Caller's Box corpus has
+  // one beside a side of text.
   if (read.isMeanwhile && read.subFigures.every((side) => side.isCustom)) {
     return null;
   }
