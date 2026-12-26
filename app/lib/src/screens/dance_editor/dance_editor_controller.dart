@@ -686,12 +686,10 @@ class DanceEditorController extends ChangeNotifier {
     for (final draft in figureDrafts) {
       final compound = draft.compound;
       if (compound == null) continue;
-      if (expandPlaceholder(compound, resolveCompound) case final expanded?) {
-        compound.beats = CompoundDefinition.beatsOf(
-          expanded,
-          shippedTaxonomies.anyForm,
-        );
-      }
+      compound.count(
+        expandPlaceholder(compound, resolveCompound),
+        shippedTaxonomies.anyForm,
+      );
     }
   }
 
@@ -3322,7 +3320,9 @@ class DanceEditorController extends ChangeNotifier {
   /// The rows for [figures] parsed from one `;` clause of a shorthand line
   /// (#1866), built as [insertFreeTextFigures] builds them but not inserted:
   /// the caller places them with the line's other clauses through
-  /// [placeShorthandDrafts], all or none.
+  /// [placeShorthandDrafts], all or none. A custom figure has its default count
+  /// already ([FigureDraft.seedTextCount]), because the clauses and lines
+  /// after it are read from where it ends.
   List<FigureDraft> draftsForFreeTextFigures(List<Figure> figures) {
     final drafts = [
       for (final figure in figures)
@@ -3333,6 +3333,9 @@ class DanceEditorController extends ChangeNotifier {
           requireStatedParams: true,
         ),
     ];
+    for (final draft in drafts) {
+      draft.seedTextCount(figureTaxonomy);
+    }
     _markEnteredNew(drafts);
     _renderDraftTextRecursively(drafts);
     return drafts;
@@ -3398,10 +3401,7 @@ class DanceEditorController extends ChangeNotifier {
     );
     final expanded = expandPlaceholder(compound, resolveCompound);
     if (expanded == null) return null;
-    compound.beats = CompoundDefinition.beatsOf(
-      expanded,
-      shippedTaxonomies.anyForm,
-    );
+    compound.count(expanded, shippedTaxonomies.anyForm);
     return FigureDraft(compound: compound);
   }
 

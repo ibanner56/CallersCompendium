@@ -610,13 +610,7 @@ List<SectionedFigure> deriveSections(
     final figure = figures[i];
     // One list element, one advance. For a container this is the shared count,
     // counted once (no double-count from its children).
-    final place = figure.isStep
-        ? walk.step(
-            figure.beats,
-            phraseLabel: figure.phraseLabel,
-            uncounted: figure.isUncounted,
-          )
-        : walk.line(endsPassage: figure.lineKind != FigureLineKind.diagram);
+    final place = walk.figure(figure);
     result.add(
       SectionedFigure(
         index: i,
@@ -641,7 +635,12 @@ List<SectionedFigure> deriveSections(
   if (issues != null &&
       !freeForm &&
       figures.any((figure) => figure.isStep) &&
-      TuneCount(beats, structure, hasHeading: hasHeading).warns) {
+      TuneCount(
+        beats,
+        structure,
+        hasHeading: hasHeading,
+        moved: walk.moved,
+      ).warns) {
     issues.add(
       ValidationIssue(
         severity: ValidationSeverity.warning,
@@ -651,7 +650,11 @@ List<SectionedFigure> deriveSections(
         message:
             'figures total $beats beats; '
             'structure expects ${structure.totalBeats}',
-        data: {'actual': beats, 'expected': structure.totalBeats},
+        data: {
+          'actual': beats,
+          'expected': structure.totalBeats,
+          if (walk.moved) 'moved': true,
+        },
       ),
     );
   }
@@ -664,24 +667,36 @@ List<SectionedFigure> deriveSections(
 @immutable
 class TuneCount {
   /// [beats] counted against [structure], in a dance that has a heading or not.
-  TuneCount(this.beats, PhraseStructure structure, {required this.hasHeading})
-    : expected = structure.totalBeats;
+  TuneCount(
+    this.beats,
+    PhraseStructure structure, {
+    required this.hasHeading,
+    required this.moved,
+  }) : expected = structure.totalBeats;
 
   /// The count of [figures], or null when none of them is a step, so that there
   /// is nothing to count.
-  static TuneCount? of(List<Figure> figures, PhraseStructure structure) =>
-      figures.any((figure) => figure.isStep)
-      ? TuneCount(
-          figures.fold(0, (sum, figure) => sum + figure.countedBeats),
-          structure,
-          hasHeading: figures.any(
-            (figure) => figure.lineKind == FigureLineKind.heading,
-          ),
-        )
-      : null;
+  static TuneCount? of(List<Figure> figures, PhraseStructure structure) {
+    if (!figures.any((figure) => figure.isStep)) return null;
+    final walk = TuneWalk(structure);
+    figures.forEach(walk.figure);
+    return TuneCount(
+      figures.fold(0, (sum, figure) => sum + figure.countedBeats),
+      structure,
+      hasHeading: figures.any(
+        (figure) => figure.lineKind == FigureLineKind.heading,
+      ),
+      moved: walk.moved,
+    );
+  }
 
   /// What the dance's steps come to.
   final int beats;
+
+  /// Whether an author's label has moved a step in the tune ([TuneWalk.moved]).
+  /// Then [beats] can't be read in bars from the top of a tune whose phrases
+  /// differ in beats per bar: the steps' own bars can come to another number.
+  final bool moved;
 
   /// One time through the structure, in beats.
   final int expected;

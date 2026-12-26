@@ -348,10 +348,10 @@ class DanceEditorForm extends StatelessWidget {
   /// then [parseFreeTextFigureEntry]), whether or not Free-text entry is on.
   /// Builds rows without placing them, so the sheet can preview them on every
   /// change and the dance changes only on **Add figures**. Each line is placed
-  /// after the lines before it, so a bar range counts from where it will
-  /// start. Contra and square dances, whose phrases are unnamed, drop a
-  /// leading `A1`…`C2` phrase label first (but not a `C1`/`C2` corner code,
-  /// `C2 corner …`); English dances keep it, because
+  /// after the lines before it, or where its own marks put it ([TuneWalk]), so
+  /// a bar range counts from where it will start. Contra and square dances,
+  /// whose phrases are unnamed, drop a leading `A1`…`C2` phrase label first (but
+  /// not a `C1`/`C2` corner code, `C2 corner …`); English dances keep it, because
   /// the parser reads `A1 1-8 lead up`.
   FigureTextReading _readFigureText(BuildContext context, String text) {
     final split = splitFigureTextLines(
@@ -377,23 +377,38 @@ class DanceEditorForm extends StatelessWidget {
     goPast(controller.figureDrafts);
     final lines = <FigureTextLineReading>[];
     for (final line in split.lines) {
-      final reading = _readFigureLine(
+      final uncounted = line.uncounted;
+      // The line's own label where its first step, of [beats] beats, needs it.
+      String? labelFor(int beats) {
+        final label = line.phraseLabel;
+        final needed =
+            label != null &&
+            walk.needsLabel(label, beats, uncounted: uncounted);
+        return needed ? label : null;
+      }
+
+      // Read as a line whose first step has [beats] beats.
+      FigureTextLineReading read(int beats) => _readFigureLine(
         line,
         ownShorthands: ownShorthands,
         timing: timing,
-        lineStart: timing == null ? 0 : walk.nextStart().beat,
+        lineStart: timing == null
+            ? 0
+            : walk
+                  .nextStart(phraseLabel: labelFor(beats), uncounted: uncounted)
+                  .beat,
       );
+      var reading = read(1);
+      // Only a step with none is placed otherwise ([TunePlace.labelAt]).
+      if (timing != null && reading.drafts.firstOrNull?.firstBeats == 0) {
+        reading = read(0);
+      }
       lines.add(reading);
       if (reading.drafts.firstOrNull case final first? when line.line == null) {
         for (final draft in reading.drafts) {
-          draft.uncounted = line.uncounted;
+          draft.uncounted = uncounted;
         }
-        if (line.phraseLabel case final label?
-            when walk.needsLabel(
-              label,
-              first.beats,
-              uncounted: line.uncounted,
-            )) {
+        if (labelFor(first.firstBeats) case final label?) {
           first.phraseLabel = label;
         }
       }

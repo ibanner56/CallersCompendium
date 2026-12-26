@@ -153,6 +153,24 @@ void main() {
           validationIssueMessage(l10n, i),
           'The figures total 66 beats; the phrase structure expects 64.',
         );
+        // As it is where a label has moved a step between phrases whose bars
+        // differ.
+        final moved = issue('phrase_underflow', {
+          'actual': 28,
+          'expected': 40,
+          'moved': true,
+        });
+        final mixed = BarTiming.byPhrase(
+          PhraseStructure.parse('A:2*4*3 + B:1*8*2'),
+        );
+        expect(
+          validationIssueMessage(l10n, moved, timing: mixed),
+          'The figures total 28 beats; the phrase structure expects 40.',
+        );
+        expect(
+          validationIssueMessage(l10n, moved, timing: const BarTiming.fixed(2)),
+          'The figures total 14 bars; the phrase structure expects 20 bars.',
+        );
       });
 
       test('a sequence longer than a phrase', () {

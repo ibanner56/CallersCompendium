@@ -1301,7 +1301,7 @@ class _FigureListEditorState extends State<FigureListEditor>
         }
         final label = widget.freeForm
             ? null
-            : places[i].labelAt(places[i].beat, draft.beats);
+            : places[i].labelAt(places[i].beat, draft.firstBeats);
         labels[draft.id] = label;
         sectionStart[draft.id] = label != null && label != lastLabel;
         lastLabel = label;
@@ -1586,6 +1586,7 @@ class _FigureListEditorState extends State<FigureListEditor>
                     totalBeats,
                     widget.phraseStructure,
                     hasHeading: hasHeading,
+                    moved: walk.moved,
                   ),
             keyPrefix: widget.keyPrefix,
           ),
@@ -2084,38 +2085,9 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     _showWordingOverride =
         widget.draft.wordingOverride?.trim().isNotEmpty ?? false;
     _showSnippet = _resolvedSnippet().trim().isNotEmpty;
-    // Seed beats for custom figures loaded from data that predates #795.
-    // Old custom figures carry no 'beats' key; the editor would display
-    // the taxonomy default but toFigure() would persist nothing — leaving
-    // figure.beats to read 0 downstream. Seed the draft now so the
-    // displayed value and the saved value agree from the first render.
-    // beatsTouched stays false: this is a default fill, not a user override.
-    // A heading, a comment or a diagram takes no time, so it gets none.
-    if (widget.draft.move == customMove &&
-        !widget.draft.isLine &&
-        !widget.draft.params.containsKey('beats')) {
-      final def = widget.taxonomy.resolve(customMove);
-      if (def?.params['beats'] case final beatsSpec?) {
-        widget.draft.params['beats'] = beatsSpec.defaultValue;
-      }
-    }
-    _seedSequenceStepBeats();
-  }
-
-  /// A free-text step of a sequence saved before #795 carries no count, which
-  /// the step would show as the default but save as nothing, undercounting the
-  /// sequence. Seed it here, before the first build, so the total already
-  /// agrees; seeding is not an edit, so it reports nothing to the host.
-  void _seedSequenceStepBeats() {
-    // A sequence with a span of its own lets its steps go untimed.
-    if (widget.draft.sequenceSpanStated) return;
-    final beatsSpec = widget.taxonomy.resolve(customMove)?.params['beats'];
-    if (beatsSpec == null) return;
-    for (final step in widget.draft.sequenceFigures ?? const <FigureDraft>[]) {
-      if (step.move == customMove && !step.params.containsKey('beats')) {
-        step.params['beats'] = beatsSpec.defaultValue;
-      }
-    }
+    // Before the first build, so the total already agrees. It is not an edit,
+    // so it reports nothing to the host.
+    widget.draft.seedTextCount(widget.taxonomy);
   }
 
   /// The snippet text currently shown for this figure: the per-dance override
@@ -2214,9 +2186,7 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     final compound = widget.draft.compound;
     final resolve = widget.resolveCompound;
     if (compound == null || resolve == null) return;
-    if (expandPlaceholder(compound, resolve) case final expanded?) {
-      compound.beats = CompoundDefinition.beatsOf(expanded, widget.taxonomy);
-    }
+    compound.count(expandPlaceholder(compound, resolve), widget.taxonomy);
   }
 
   /// The user's compounds and new figures as move-picker options, named in
@@ -6305,7 +6275,10 @@ class _BeatSummary extends StatelessWidget {
     // In bars for an English dance, where both totals come to whole or half
     // bars from the top, as the phrase warning reads them; else in beats
     // (pre-release audit finding GAPE-02).
-    final timing = BarTimingScope.maybeOf(context)?.timing;
+    final timing = countTiming(
+      BarTimingScope.maybeOf(context)?.timing,
+      moved: count?.moved ?? false,
+    );
     final totalBars = timing?.barsTextAt(0, totalBeats);
     final expectedBars = expectedBeats == null
         ? null

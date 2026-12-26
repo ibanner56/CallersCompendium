@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../search/facet_labels.dart';
+import 'tune_count_labels.dart';
 
 /// Localized presentation of core [ValidationIssue]s (and the phrase-structure
 /// [FormatException]) rendered in the editors.
@@ -56,7 +57,9 @@ const String otherFormFiguresValidationCode = 'other_form_figures';
 /// from where it starts: a total from the start of the dance, a sequence's
 /// from the sequence's `startBeat`, and a phrase's length from the start of
 /// that phrase (`limitStart`), so that where the phrases differ in beats per
-/// bar each reads in the bars of its own part of the tune.
+/// bar each reads in the bars of its own part of the tune. A total that has no
+/// one part of it, since an author's label has `moved` a step, reads in beats
+/// there ([countTiming]).
 String validationIssueMessage(
   AppLocalizations l10n,
   ValidationIssue issue, {
@@ -93,10 +96,11 @@ String? _localizedValidation(
   // read them in beats: without a timing, or where any of them is no whole
   // number of half bars, so that one message never mixes the two.
   List<String>? inBars(List<({int? start, int beats})> counts) {
-    if (timing == null) return null;
+    final readable = countTiming(timing, moved: data['moved'] == true);
+    if (readable == null) return null;
     String? one(int? start, int beats) {
       if (start == null) return null;
-      final bars = timing.barsTextAt(start, beats);
+      final bars = readable.barsTextAt(start, beats);
       return bars == null
           ? null
           : l10n.danceFigureBars(bars.text, bars.halfBars, bars.halfBars ~/ 2);

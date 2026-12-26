@@ -118,11 +118,11 @@ searchKeywords: []         # other names a search finds it by
   (`stepMarkParams`, `model/step_marks.dart`) as a container's title is. No
   taxonomy declares them, so no picker or search offers them. `validateFigure`
   accepts them on any move, and reports `invalid_param_value` for an `uncounted`
-  that isn't `true` or `false` or a `phraseLabel` that isn't one line of text of
-  at most 50 characters. A borrowed figure with either still upgrades to its
-  twin (ADR-010 §4.6), and whatever rewrites a stored step as another keeps both
-  (`StepMarks.withMarksOf`). A figure shorthand and a combination of your own
-  can't hold either.
+  that isn't `true` (a stored `false` is dropped when a dance is read) or a
+  `phraseLabel` that isn't one line of text of at most 50 characters. A borrowed
+  figure with either still upgrades to its twin (ADR-010 §4.6), and whatever
+  rewrites a stored step as another keeps both (`StepMarks.withMarksOf`). A
+  figure shorthand and a combination of your own can't hold either.
 - **A use of a figure of your own** (#1023) is a `custom` figure with three
   more params: `userFigure` (the glossary entry's id), `userFigureArgs` (every
   argument by parameter key, scalars only) and `userFigureCheck` (the first

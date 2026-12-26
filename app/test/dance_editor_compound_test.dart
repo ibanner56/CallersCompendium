@@ -195,7 +195,7 @@ void main() {
       final repos = openTestRepositories();
       await repos.userGlossary.upsert(entry());
       final controller = await loaded(repos);
-      final stale = placeholder()..compound!.beats = 3;
+      final stale = placeholder()..compound!.figureBeats = [3];
       controller.figureDrafts.add(stale);
       final snapshot = controller.captureSnapshot();
       controller.figureDrafts.clear();
@@ -204,6 +204,92 @@ void main() {
       expect(controller.figureDrafts.single.compound!.beats, 8);
       expect(controller.figureDrafts.single.beats, 8);
     });
+
+    test(
+      'rows around a placeholder are where the saved dance has them',
+      () async {
+        final repos = openTestRepositories();
+        Figure pullBy(int beats) => testFigure(
+          move: 'pull_by',
+          params: {'who': 'neighbors', 'hand': 'right', 'beats': beats},
+        );
+        // One that opens with a figure of no beats, which is in the phrase that
+        // has just ended.
+        final opensWithNone = UserGlossaryEntry(
+          id: 'none',
+          kindName: UserGlossaryEntryKind.compound.name,
+          name: 'late pull',
+          definition: 'Two pull-bys.',
+          description: '',
+          payload: CompoundDefinition(
+            params: const [],
+            bindings: const [],
+            figures: [pullBy(0), pullBy(8)],
+          ).toJson(),
+          createdAt: created,
+        );
+        await repos.userGlossary.upsert(entry(beats: 8));
+        await repos.userGlossary.upsert(opensWithNone);
+        final controller = await loaded(repos);
+        FigureDraft swing({bool uncounted = false}) =>
+            FigureDraft(move: 'swing', params: {'who': 'partners', 'beats': 8})
+              ..uncounted = uncounted;
+        controller.figureDrafts.addAll([
+          placeholder(),
+          swing(uncounted: true),
+          swing(),
+          placeholder()
+            ..uncounted = true
+            ..phraseLabel = 'A2',
+          swing(uncounted: true),
+          placeholder()..phraseLabel = 'B2',
+          swing(uncounted: true),
+          swing(),
+          swing(),
+          FigureDraft(
+            compound: CompoundPlaceholder(id: 'none', name: 'late pull'),
+          ),
+          swing(uncounted: true),
+        ]);
+        controller.applyRestoredDraft(controller.captureSnapshot());
+
+        const structure = PhraseStructure.standard;
+        List<(int, String)> rows() {
+          final walk = TuneWalk(structure);
+          return [
+            for (final draft in controller.figureDrafts)
+              if (walkDraft(walk, draft) case final place)
+                (place.beat, place.labelAt(place.beat, draft.firstBeats)),
+          ];
+        }
+
+        List<(int, String)> saved() => [
+          for (final section in deriveSections(
+            figuresOf(controller.buildDance()),
+            structure,
+          ))
+            (section.startBeat, section.label),
+        ];
+
+        // The first figure Save writes for each row, a placeholder's being the
+        // first of its four or two.
+        const first = [0, 4, 5, 6, 10, 11, 15, 16, 17, 18, 20];
+        final expanded = saved();
+        expect(expanded, hasLength(first.last + 1));
+        expect(rows(), [for (final i in first) expanded[i]]);
+        expect(rows()[1], (16, 'A2'), reason: 'its last figure is in A2');
+
+        // Deleted, each is one figure with the count it had.
+        await repos.userGlossary.delete('grl');
+        await repos.userGlossary.delete('none');
+        await pumpEventQueue();
+        expect(controller.resolveCompound('grl'), isNull);
+        expect(controller.figureDrafts.first.beats, 32);
+        expect(saved(), hasLength(first.length));
+        expect(rows(), saved());
+        expect(rows()[1], (0, 'A1'));
+      },
+    );
 
     test('a duplicated placeholder keeps its values', () async {
       final repos = openTestRepositories();

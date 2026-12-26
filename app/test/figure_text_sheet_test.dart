@@ -34,6 +34,7 @@ const _lines = [
 Future<CompendiumRepositories> _repos({
   required bool freeText,
   DanceForm form = DanceForm.contra,
+  String phraseStructure = '',
   List<Figure> figures = const [],
 }) async {
   final repos = openTestRepositories();
@@ -43,6 +44,7 @@ Future<CompendiumRepositories> _repos({
       id: 'd1',
       title: 'Test',
       form: form,
+      phraseStructure: phraseStructure,
       figures: figures,
       createdAt: _now,
       updatedAt: _now,
@@ -581,6 +583,94 @@ void main() {
         ('swing', false, null),
       ],
     );
+  });
+
+  testWidgets("a bar range counts from the step's own place in the tune", (
+    tester,
+  ) async {
+    // Bars of 3 beats in A, and of 2 in B.
+    final repos = await _repos(
+      freeText: false,
+      form: DanceForm.ecd,
+      phraseStructure: 'A:2*4*3 + B:1*8*2',
+    );
+    await _pumpEditor(tester, repos);
+    await _openSheet(tester);
+    await _enterSheetText(
+      tester,
+      [
+        '1-4 lead up',
+        '[B]  1-4 set (4 bars)',
+        // After four bars of B, not at its start.
+        '[B]  5-8 lead up (4 bars)',
+        // Over again from the start of B, though the count is past its end.
+        '1-4 set (4 bars, not counted)',
+        '1-4 lead up',
+        // A phrase of 3 beats a bar, and then the one after it.
+        '[A2+B]  1-4 set (4 bars)',
+        '[A2+B]  5-8 lead up (4 bars)',
+      ].join('\n'),
+    );
+    await _tapAdd(tester);
+    expect(
+      [
+        for (final figure in await _saveAndRead(tester, repos))
+          (figure.beats, figure.isUncounted, figure.phraseLabel),
+      ],
+      [
+        (12, false, null),
+        (8, false, 'B'),
+        (8, false, null),
+        (8, true, null),
+        (12, false, null),
+        (12, false, 'A2+B'),
+        (8, false, null),
+      ],
+    );
+  });
+
+  testWidgets('a line kept as text counts as it is saved, for its own label and '
+      'for the lines after it', (tester) async {
+    for (final (structure, text, figures) in [
+      (
+        '4*8*2',
+        '1-8 lead up\n[A1]  nobody reads this (4 bars)',
+        [('ecd_lead', 16, null), (customMove, 8, 'A1')],
+      ),
+      // The set starts B, where four bars are 8 beats.
+      (
+        'A:2*4*3 + B:1*8*2',
+        '1-4 lead up\n5-7 lead up\nnobody reads this\n1-4 set',
+        [
+          ('ecd_lead', 12, null),
+          ('ecd_lead', 9, null),
+          (customMove, 8, null),
+          ('ecd_set', 8, null),
+        ],
+      ),
+      // Too long from the start of A, where the label puts it, if not from the
+      // end of it.
+      (
+        'A:1*8*4 + B:1*8*2',
+        '1-8 lead up\n[A]  1-23 circle left (4 bars)',
+        [('ecd_lead', 32, null), (customMove, 8, 'A')],
+      ),
+    ]) {
+      final repos = await _repos(
+        freeText: false,
+        form: DanceForm.ecd,
+        phraseStructure: structure,
+      );
+      await _pumpEditor(tester, repos);
+      await _openSheet(tester);
+      await _enterSheetText(tester, text);
+      await _tapAdd(tester);
+      expect([
+        for (final figure in await _saveAndRead(tester, repos))
+          (figure.move, figure.beats, figure.phraseLabel),
+      ], figures);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('text with a heading and no figure can be added', (tester) async {

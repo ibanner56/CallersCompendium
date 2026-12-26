@@ -242,6 +242,11 @@ keeps today's warning.
   the dance's page under the figures, always, not only when it is uneven.
   Rejected: on the page only when something is left over, which would read as
   the warning this replaces.
+- **In beats where a label has moved a step** (§6) and the tune's phrases differ
+  in beats per bar (`TuneCount.moved`). The count read in bars from the top of
+  the tune can be another number than the steps' own bars come to. Rejected:
+  adding up each step's bars, since what is over or missing has no place in the
+  tune to be read from.
 - **Less than once through** says what is missing, "28 bars, 4 bars less than
   once through the tune".
 - **Another form's dance** says "phrase structure" where an English one says

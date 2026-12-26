@@ -312,8 +312,10 @@ Under the figure list the app shows a running **Total** against what the dance's
 or **Under by** when the two disagree. An English dance's Total and its
 difference are in bars, as its figures are, wherever both the figures and the
 phrase structure come to whole or half bars from the top; otherwise they are in
-beats. It is a nudge, not a rule — you can save a
-dance whose beats do not add up, and sometimes that is the honest transcription.
+beats. They are in beats too where the phrases differ in beats to the bar and
+the phrase label of a figure that counts has moved it out of its turn. It is a
+nudge, not a rule — you can save a dance whose beats do not add up, and sometimes
+that is the honest transcription.
 A saved dance whose beats do not add up shows the same warning above its figures
 on the dance's page, because the section labels (A1, A2, B1, B2) are then worked
 out from the wrong total. Perform and printing do not show it.

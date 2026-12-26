@@ -353,6 +353,20 @@ void main() {
       expect(_fieldText(tester, 'figure-2-beats'), '3½');
     });
 
+    testWidgets('the total is in beats where a label has moved a step', (
+      tester,
+    ) async {
+      final drafts = [_step('ecd_lead', 12), _step('ecd_lead', 16)];
+      await _pump(tester, drafts, structure: structure);
+      expect(find.text('Total: 10 / 16 bars'), findsOneWidget);
+
+      // 4 bars of A and 8 of B: 12, which the 28 beats from the top don't say.
+      drafts.last.phraseLabel = 'B';
+      await _pump(tester, drafts, structure: structure);
+      expect(find.text('Total: 28 / 40 beats'), findsOneWidget);
+      expect(find.text('Under by 12 beats'), findsOneWidget);
+    });
+
     testWidgets('a step starts where the steps before it end', (tester) async {
       // 18 beats of other figures put the sequence at the end of A2: its
       // first step runs 18-24 and the next starts in B, in bars of 2.

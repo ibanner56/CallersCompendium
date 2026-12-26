@@ -124,6 +124,21 @@ class TuneWalk {
   /// Where the next step of the passage under way starts, or null outside one.
   TunePlace? _passage;
 
+  /// Whether an author's label has put a counted step somewhere other than where
+  /// the one before it ended. The dance's count is then not how far through the
+  /// tune it is ([TuneCount.moved]).
+  bool get moved => _moved;
+  bool _moved = false;
+
+  /// The place of [figure], the next of a dance's own list, and goes on past it.
+  TunePlace figure(Figure figure) => figure.isStep
+      ? step(
+          figure.beats,
+          phraseLabel: figure.phraseLabel,
+          uncounted: figure.isUncounted,
+        )
+      : line(endsPassage: figure.lineKind != FigureLineKind.diagram);
+
   /// The place of the next step, of [beats] beats, with the author's
   /// [phraseLabel] if it has one, and goes on past it.
   TunePlace step(int beats, {String? phraseLabel, bool uncounted = false}) {
@@ -132,6 +147,7 @@ class TuneWalk {
       _passage = place._after(beats);
     } else {
       _passage = null;
+      _moved = _moved || place.beat != _counted.beat;
       _passageStart = place._phraseStart(beats);
       _counted = place._after(beats);
     }

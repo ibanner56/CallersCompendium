@@ -661,10 +661,28 @@ class FigureDraft {
     }
   }
 
+  /// Gives this row, if it is a custom figure that carries no count, the
+  /// default one of [taxonomy], and so each such step of a sequence. The row
+  /// shows that count, so it is saved too, not left to read as 0 (#795). A
+  /// heading, a comment or a diagram takes no time, and a sequence with a span
+  /// of its own lets its steps go untimed, so those get none. The count isn't
+  /// one the user typed, so [beatsTouched] stays as it is.
+  void seedTextCount(Taxonomy taxonomy) {
+    final beats = taxonomy.resolve(customMove)?.params['beats']?.defaultValue;
+    if (beats == null || isLine || sequenceSpanStated) return;
+    for (final row in [this, ...?sequenceFigures]) {
+      if (row.move == customMove) row.params.putIfAbsent('beats', () => beats);
+    }
+  }
+
   /// Whether this ordinary row states no timing: a step of a sequence with
   /// a span, entered without bars of its own ([stepStatesTiming]).
   bool get untimed =>
       !isContainerDraft && compound == null && params['beats'] is! int;
+
+  /// The count of the first figure Save writes for this row, which its phrase
+  /// label goes by ([TunePlace.labelAt]).
+  int get firstBeats => compound?.figureBeats.first ?? beats;
 
   /// The draft's beat count. A compound placeholder's is the count its
   /// expansion last had ([CompoundPlaceholder.beats]); a sequence's is its
@@ -1181,8 +1199,9 @@ class CompoundPlaceholder {
     required this.id,
     required this.name,
     Map<String, Object?>? args,
-    this.beats = 0,
-  }) : args = args ?? <String, Object?>{};
+    int beats = 0,
+  }) : args = args ?? <String, Object?>{},
+       figureBeats = [beats];
 
   /// The compound's glossary entry id ([UserGlossaryEntry.id]).
   final String id;
@@ -1197,14 +1216,28 @@ class CompoundPlaceholder {
   /// The beats of the expansion when the row last expanded, so a fallback, the
   /// phrase labels and the beat total have a count while the compound cannot
   /// be read.
-  int beats;
+  int get beats => figureBeats.fold(0, (sum, beats) => sum + beats);
+
+  /// [beats], figure by figure, because Save writes the figures and what
+  /// follows them goes by where the last one is ([walkDraft]). One count for
+  /// the whole row while it has not expanded ([count]).
+  List<int> figureBeats;
+
+  /// Takes the counts of [expanded], this compound's figures now. Null when it
+  /// cannot be read: its count stays, as that of the one figure Save writes.
+  void count(List<Figure>? expanded, Taxonomy taxonomy) => figureBeats = [
+    if (expanded == null)
+      beats
+    else
+      for (final figure in expanded)
+        CompoundDefinition.beatsOf([figure], taxonomy),
+  ];
 
   CompoundPlaceholder copy() => CompoundPlaceholder(
     id: id,
     name: name,
     args: Map<String, Object?>.of(args),
-    beats: beats,
-  );
+  )..figureBeats = figureBeats;
 }
 
 /// The beats at which each child of [container], a group draft, starts, its
@@ -1225,17 +1258,26 @@ List<int> childStartBeatsOfDraft(FigureDraft container, int containerStart) {
 }
 
 /// Goes past [draft], a row of a dance's own list, and gives its place in the
-/// tune, as `deriveSections` places the figure Save writes for it. A row Save
-/// writes no figure for ([FigureDraft.savesAsFigure]) takes no time.
-TunePlace walkDraft(TuneWalk walk, FigureDraft draft) => !draft.savesAsFigure
-    ? walk.nextStart()
-    : draft.isLine
-    ? walk.line(endsPassage: draft.lineKind != FigureLineKind.diagram)
-    : walk.step(
-        draft.beats,
-        phraseLabel: draft.phraseLabel,
-        uncounted: draft.uncounted,
-      );
+/// tune, as `deriveSections` places the figure Save writes for it: the first,
+/// where it writes several ([FigureDraft.toFigures]). A row Save writes no
+/// figure for ([FigureDraft.savesAsFigure]) takes no time.
+TunePlace walkDraft(TuneWalk walk, FigureDraft draft) {
+  if (!draft.savesAsFigure) return walk.nextStart();
+  if (draft.isLine) {
+    return walk.line(endsPassage: draft.lineKind != FigureLineKind.diagram);
+  }
+  final uncounted = draft.uncounted;
+  final figureBeats = draft.compound?.figureBeats ?? [draft.beats];
+  final place = walk.step(
+    figureBeats.first,
+    phraseLabel: draft.phraseLabel,
+    uncounted: uncounted,
+  );
+  for (final beats in figureBeats.skip(1)) {
+    walk.step(beats, uncounted: uncounted);
+  }
+  return place;
+}
 
 /// The beat at which a figure placed after [drafts] starts in [structure]
 /// ([walkDraft]). A bar range in an English dance whose phrases differ in beats

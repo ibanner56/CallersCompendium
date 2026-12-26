@@ -74,6 +74,29 @@ void main() {
       ]);
     });
 
+    test('says that the count has moved, where it has', () {
+      final structure = PhraseStructure.standard;
+      for (final (figures, moved) in [
+        ([step(8), step(16, label: 'A2')], true),
+        ([step(8), step(0, label: 'A2')], true),
+        ([step(8), step(16, label: 'A2'), step(16)], true),
+        // Where the step would have been, and a label that names no phrase.
+        ([step(16), step(16, label: 'A2')], false),
+        ([step(16), step(16, label: 'Tag')], false),
+        // A passage left out of the count moves nothing.
+        ([step(16), step(16, label: 'B2', uncounted: true)], false),
+        ([step(8), headingLine('Part 2'), step(16)], false),
+      ]) {
+        final issues = <ValidationIssue>[];
+        deriveSections(figures, structure, issues: issues);
+        expect(TuneCount.of(figures, structure)!.moved, moved);
+        // A dance with a heading has no warning to say it.
+        if (figures.every((figure) => figure.isStep)) {
+          expect(issues.single.data['moved'], moved ? true : null);
+        }
+      }
+    });
+
     test('that names a phrase stays in the same time through', () {
       final twice = [
         for (var i = 0; i < 4; i++) step(16),

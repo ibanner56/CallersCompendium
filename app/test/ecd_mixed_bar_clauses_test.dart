@@ -60,6 +60,24 @@ void main() {
     beats: beats,
   );
 
+  /// A combination of a figure of no beats and one of 8.
+  final late = UserGlossaryEntry(
+    id: 'late-id',
+    kindName: UserGlossaryEntryKind.compound.name,
+    name: 'late lead',
+    definition: 'Wait, then lead.',
+    description: '',
+    payload: CompoundDefinition(
+      params: const [],
+      bindings: const [],
+      figures: [
+        for (final beats in [0, 8])
+          Figure(move: 'balance_the_ring', params: {'beats': beats}),
+      ],
+    ).toJson(),
+    createdAt: created,
+  );
+
   group('typing a `;` line in a mixed-meter English dance', () {
     Future<CompendiumRepositories> pump(
       WidgetTester tester, {
@@ -94,6 +112,15 @@ void main() {
         for (final s in shorthands) {
           await controller.upsertUserFigure(s);
         }
+        await repos.userGlossary.upsert(late);
+        await controller.upsertCompound(
+          CompoundShorthand(
+            token: 'LATE',
+            compoundId: late.id,
+            compoundName: late.name,
+            args: const {},
+          ),
+        );
       });
       final dialect = ValueNotifier<Dialect>(Dialect.larksRobins);
       final glossary = ValueNotifier<bool>(true);
@@ -203,5 +230,33 @@ void main() {
       // start: 18 + 4 = 22, so 5 beats, not from 18 + 6 + 4 = 28 (4 beats).
       expect([for (final f in figures) f.params['beats']], [18, 4, 5]);
     });
+
+    // At the end of A2 a step with no beats is still in it, and one with some
+    // starts B. So the label "A2" moves the second back, and not the first.
+    for (final (line, beats, label) in [
+      ('[A2]  1-4 set (4 bars)', [18, 6, 12], 'A2'),
+      ('[A2]  zm; 1-4 set (4 bars)', [18, 6, 0, 8], null),
+      ('[A2]  late; 1-4 set (4 bars)', [18, 6, 0, 8, 8], null),
+    ]) {
+      testWidgets('a pasted line goes by the count of its first step: $line', (
+        tester,
+      ) async {
+        final repos = await pump(tester, shorthands: [shorthand(beats: 0)]);
+        await tester.tap(find.byKey(const ValueKey('figure-add')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('figure-add-from-text')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const ValueKey('figure-text-sheet-field')),
+          '3-4 lead up\n$line',
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('figure-text-sheet-add')));
+        await tester.pumpAndSettle();
+        final figures = await saved(tester, repos);
+        expect([for (final f in figures) f.beats], beats);
+        expect(figures[2].phraseLabel, label);
+      });
+    }
   });
 }
