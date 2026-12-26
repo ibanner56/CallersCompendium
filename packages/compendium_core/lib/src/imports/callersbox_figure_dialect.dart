@@ -186,6 +186,8 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     // An arch and dive by any two groups (the maintainer's ruling, 25
     // December 2026).
     _tcbArchAndDive,
+    // `In a line of four, go up the hall (backwards)`: the walk's own `facing`.
+    _tcbHallBackwards,
     // `N2 Men allemande left 3/4` is `next role1s allemande left 3/4`;
     // `N2 Men roll away neighbor` is `role1s` rolling away `nextNeighbors`;
     // anything else is read as `Men … [with N2]`. It reads the rest of the
@@ -405,8 +407,8 @@ final RegExp _tcbCommaShiftRe = RegExp(
 ///   trade #729 made for annotations. Every clause outside the allowlist still
 ///   collapses the whole line (`…; bend the line`, and every unapproved
 ///   `form <formation>` label) here; a relational trailer (`…; separate`,
-///   `. Others follow`) on a line left custom is then the figure's note
-///   ([tcbFigureWithTrailerNote], S8). Exact approved formation labels
+///   `. Others follow`) on a line left custom is then the figure's note, and a
+///   hall walk's bend its ender ([tcbFigureWithTrailerNote], S8). Exact approved formation labels
 ///   use the note fallback, and `fall back` is consumed only after an approved
 ///   parent move. The note is the
 ///   SCRUBBED clause, so it is canonical (`; face women` is stored as
@@ -537,7 +539,7 @@ List<Figure> parseFigureLines(
   }
   // S8 (the maintainer's request, 2026-12-12): a line that stays custom but
   // is one figure and a relational trailer is that figure, the trailer its
-  // note ([tcbFigureWithTrailerNote]). Not with the batch D qualifier
+  // note, or a hall walk's ender ([tcbFigureWithTrailerNote]). Not with the batch D qualifier
   // readings off: that reading promises how a `;` line read before them.
   if (identical(frontEnd, tcbFigureFrontEnd) &&
       !_qualifierNotesOff &&
@@ -8771,7 +8773,8 @@ List<String> _trailerClauses(String trailer) {
 ///   position shapes ([_trailerIsRelational]), an allowlist, so any other
 ///   trailing clause keeps its line as it was and no figure is buried in a
 ///   note (`role1s go forward; turn alone; return` declines);
-/// - a swing with a manner is read first ([_swingWithManner]);
+/// - a swing with a manner is read first ([_swingWithManner]), and a hall walk
+///   that ends with the bend or a word on how it goes ([_hallWithTail]);
 /// - a line with `continued` declines: it marks the rest of a figure begun
 ///   in the phrase before (the maintainer confirmed, 2026-12-12).
 ///
@@ -8790,14 +8793,16 @@ Figure? tcbFigureWithTrailerNote(
   final text = (scrub ?? scrubFigureText)(rawText).trim();
   if (text.isEmpty || text.length > _maxTrailerLine) return null;
   if (_continuedRe.hasMatch(text)) return null;
-  final swing = _swingWithManner(
-    text,
-    beats: beats,
-    progression: progression,
-    taxonomy: taxonomy,
-    scrub: scrub,
-  );
-  if (swing != null) return swing;
+  for (final reader in const [_swingWithManner, _hallWithTail]) {
+    final read = reader(
+      text,
+      beats: beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      scrub: scrub,
+    );
+    if (read != null) return read;
+  }
   final cuts = _topLevelTrailerCuts(text);
   for (final (start, end) in cuts.reversed) {
     final head = text.substring(0, start).trim();
@@ -8849,6 +8854,87 @@ Figure? _swingWithManner(
     note: combineFigureNotes(m[2]!.toLowerCase(), swing.note),
   );
 }
+
+/// A walk up or down the hall whose line ends with the bend, `In a line of four,
+/// go up the hall (backwards); bend the line`: the walk with that ender, as when
+/// the bend is a line of its own. Or whose last words say how or how far it goes
+/// (`to new neighbors`, `, hopping`): the walk with those words as its note. The
+/// maintainer, 25 December 2026: "Lines of four up or down the hall are the
+/// standard down/up the hall. Lines of three stay custom", which no walk reads.
+/// The order of the dancers (`(M1-W1-M2-W2)`), which a walk's own reading leaves
+/// out, is kept in the note *(agent's call: these lines were text that held it)*.
+Figure? _hallWithTail(
+  String text, {
+  required int beats,
+  required bool progression,
+  required Taxonomy? taxonomy,
+  required String Function(String)? scrub,
+}) {
+  final m = _hallTailRe.firstMatch(text);
+  if (m == null) return null;
+  final read = parseFigureLines(
+    m[1]!,
+    beats: beats,
+    progression: progression,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: tcbFigureFrontEnd,
+  );
+  if (read.length != 1) return null;
+  final hall = read.single;
+  if (!_formationPrefixHallMoves.contains(hall.move)) return null;
+  return hall.copyWith(
+    params: {...hall.params, if (m[2] == null) 'ender': 'bendTheLine'},
+    note: combineFigureNotes(
+      combineFigureNotes(_hallOrderRe.firstMatch(m[1]!)?[1], hall.note),
+      m[2],
+    ),
+  );
+}
+
+/// `(backwards)` on a walk up or down the hall, as the walk's `facing: backward`
+/// (dance 1013), which a note only repeated. The rest of the line is read through
+/// every other entry of [tcbFigureFrontEnd]. Other words about going backwards,
+/// `(ones backwards, twos forwards)`, have no field and stay the note.
+FigureMatch? _tcbHallBackwards(String scrubbed) {
+  if (!_backwardsRe.hasMatch(scrubbed)) return null;
+  final text = scrubbed.replaceFirst(_backwardsRe, '').trim();
+  FigureMatch? walk;
+  for (final pre in tcbFigureFrontEnd.preRecognizers) {
+    if (identical(pre, _tcbHallBackwards)) continue;
+    walk = pre(text);
+    if (walk != null) break;
+  }
+  walk ??= recognizeSharedFigureLine(
+    text,
+    recognitionNormalize: _tcbRecognitionNormalize,
+  );
+  if (walk == null || !_formationPrefixHallMoves.contains(walk.moveId)) {
+    return null;
+  }
+  return FigureMatch(
+    walk.moveId,
+    params: {...walk.params, 'facing': 'backward'},
+    note: walk.note,
+    assumedSubject: walk.assumedSubject,
+  );
+}
+
+final RegExp _backwardsRe = RegExp(r'\s*\(backwards\)', caseSensitive: false);
+
+/// The order the dancers stand in, `(M1-W1-M2-W2)`.
+final RegExp _hallOrderRe = RegExp(r'\(([MW]\d(?:-[MW]\d){1,7})\)');
+
+/// Group 1 the walk with its brackets, group 2 its last words where they are not
+/// the bend. Bounded, no nesting.
+final RegExp _hallTailRe = RegExp(
+  r'^(.{0,60}\bgo\s+(?:up|down)\s+the\s+hall'
+  r'(?:\s*(?:\([^()]{1,80}\)|\[[^\[\]]{1,80}\])){0,3})'
+  r'(?:;\s*bend\s+the\s+line|'
+  r',?\s+(to\s+new\s+neighbors|to\s+bottom|hopping|'
+  r'in\s+shoulder/waist\s+position\s+with\s+partner))$',
+  caseSensitive: false,
+);
 
 /// Group 1 the word `swing`, group 2 the manner after it, up to a bracket, a `;`
 /// or the end of the line.

@@ -850,8 +850,8 @@ it is the first *(agent's call)*.
   that progresses: the source's own flags, or, when it flags none, the one the
   assumed-progression rule below places (and, on its N2 retry, the later ones
   N3 and N4 place). The bridge *adds* other fields, these among them: a hall figure whose note
-  is "backwards" (Caller's Box "go up the hall (backwards)", which the import
-  keeps only as a note) gets `facing: backward`, unless it states a facing or
+  is "backwards" (Caller's Box "go up the hall (backwards)", which an older
+  import kept only as a note) gets `facing: backward`, unless it states a facing or
   is led by part of the set *(agent's call, 2026-11-24)*; and a swing whose note
   is "face up" or "finish proper" (Caller's Box "Ones swing; face up") gets
   `endFacing: up`, unless it states one *(agent's call, 2026-11-24)*. A

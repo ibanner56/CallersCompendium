@@ -3192,7 +3192,8 @@ To be defined later with worked examples.
   - `facing` — choice `{forward, forwardThenBackward, backward}`, default `forward`. Sets the
     **ending facing** (below); does not affect position, since travel is inert.
     Caller's Box writes a line backing along the hall as "go up the hall (backwards)", which
-    the import keeps only as the note `backwards`; the bridge reads a note with that clause,
+    the import states as `backward`. An older import kept it only as the note
+    `backwards`, and dances still hold it so; the bridge reads a note with that clause,
     on a figure stating no `facing` and led by the whole hands four, as `backward`, inside a
     container too *(agent's call, 2026-11-24)*.
   - `ender` — choice, default `turnCouple`. 8 of 12 values implemented (below).

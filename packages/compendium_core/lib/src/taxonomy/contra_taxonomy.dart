@@ -84,7 +84,7 @@ const _downTheHallEnders = [
   hallEnderRightHandHigh,
   hallEnderRightHandHighRole2,
   'slidingDoors',
-  // v10: TCB writes the bend-the-line as a separate following line; the
+  // v10: TCB usually writes the bend-the-line as a separate following line; the
   // CallersBox cross-line merge folds it into a preceding hall as this ender.
   'bendTheLine',
   // v41 (#2911): the line turns to face someone (`hallFaceWhomParam` says

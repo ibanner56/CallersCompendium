@@ -1,0 +1,16 @@
+{
+  "id": "hall-line-of-four",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A line of four that goes up or down the hall and bends on the same line, like `In a line of four, go up the hall (backwards); bend the line`, now imports from The Caller's Box as up the hall ending with the bend, not as text.",
+      "A hall walk marked `(backwards)` on The Caller's Box, like `In a line of four, go up the hall (backwards)`, now imports facing backward instead of keeping the word only as a note."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The Caller's Box figure front end reads a hall walk whose line ends with the bend, or with how or how far the line goes.",
+      "The Caller's Box figure front end reads `(backwards)` on `up_the_hall` and `down_the_hall` as `facing: backward`, not as the note."
+    ]
+  }
+}
