@@ -13,6 +13,7 @@ import '../../model/enums.dart';
 import '../../model/figure_source.dart';
 import '../../model/tunes_source.dart';
 import '../../model/figure.dart';
+import '../../model/figure_line.dart';
 import '../../model/formation.dart';
 import '../../model/partial_date.dart';
 import '../../model/phrase_structure.dart';
@@ -1474,6 +1475,14 @@ class DanceRepository {
     for (var i = 0; i < danceFigures.length; i++) {
       final figure = danceFigures[i];
       final section = sectioned[i].label;
+      // A heading, a comment or a diagram isn't danced (ADR-014 §7): its words
+      // are findable as text, and it gets no row and no group, so a figure
+      // search skips it and the steps either side of it are neighbours.
+      if (!figure.isStep) {
+        final words = figure.lineText.trim();
+        if (words.isNotEmpty) canonicalTexts.add(words);
+        continue;
+      }
       // Flatten a structural container recursively to leaf rows so
       // `filterByMove` matches each constituent without trying to JSON-encode
       // in-memory nested Figure values. The top-level container remains in FTS

@@ -39,6 +39,7 @@ import '../model/dance.dart';
 import '../model/difficulty_level.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
+import '../model/figure_line.dart';
 import '../model/figure_source.dart';
 import '../model/formation.dart' show FormationShape;
 import '../model/phrase_structure.dart';
@@ -152,6 +153,9 @@ class SwapKeepSeed {
     final groups = <({List<Figure> leaves, String section})>[];
     for (var i = 0; i < decoded.length; i++) {
       final figure = decoded[i];
+      // The index leaves out a line that isn't a step, so a search can't ask
+      // for one, and the figures either side of it are neighbours.
+      if (!figure.isStep) continue;
       final steps = figure.subFigures;
       if (figure.isSequence && steps.isNotEmpty) {
         var beat = sectioned[i].startBeat;

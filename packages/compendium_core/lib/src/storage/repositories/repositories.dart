@@ -2132,12 +2132,15 @@ class CompendiumRepositories {
     });
   }
 
-  /// Recomputes `dance_figures.section` for all dances using the corrected
-  /// zero-beat phrase-boundary rule (#844), if this has not already been done.
+  /// Rebuilds every dance's derived rows by the current rules for them, if this
+  /// has not already been done: the zero-beat phrase-boundary rule (#844), and
+  /// the one that leaves headings, comments and diagrams out of `dance_figures`
+  /// (ADR-014 §7).
   ///
-  /// Guarded by [sectionRuleVersionKey] so it runs at most once per database.
-  /// The marker is written *after* a rebuild completes — an interrupted rebuild
-  /// leaves the key absent and the sweep retries on the next open.
+  /// Guarded by [sectionRuleVersionKey] so it runs at most once per database
+  /// for each [kSectionRuleVersion]. The marker is written *after* a rebuild
+  /// completes, so an interrupted one leaves it as it was and the sweep retries
+  /// on the next open.
   ///
   /// [alreadyRebuilt] should be true when the caller already ran a full
   /// [runDerivedRebuild] earlier in this call (e.g. for [derivedRebuildRequiredKey]).

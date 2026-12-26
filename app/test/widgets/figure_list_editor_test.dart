@@ -2506,6 +2506,94 @@ void main() {
     expect(find.text('Under by 56 beats'), findsOneWidget);
   });
 
+  testWidgets('a heading takes no time in the total or the phrases', (
+    tester,
+  ) async {
+    // Given a count by a build that takes it for a step.
+    FigureDraft heading(String text) => FigureDraft(
+      move: customMove,
+      params: {'text': text, 'beats': 8, lineKindParam: 'heading'},
+    );
+    FigureDraft swing() => FigureDraft(move: 'swing', params: {'beats': 16});
+    final drafts = [heading('Part 1'), swing(), heading('Part 2'), swing()];
+    await _pump(tester, drafts);
+
+    expect(find.text('Total: 32 / 64 beats'), findsOneWidget);
+    // The second swing starts A2, not eight or sixteen beats further on.
+    expect(find.text('A1'), findsOneWidget);
+    expect(find.text('A2'), findsOneWidget);
+    expect(find.text('B1'), findsNothing);
+    // And it is the swing that starts it, not the heading above the swing.
+    expect(
+      tester.getTopLeft(find.text('A2')).dy,
+      greaterThan(tester.getTopLeft(find.text('Part 2')).dy),
+    );
+  });
+
+  testWidgets('rewording a heading gives it no count', (tester) async {
+    final drafts = [
+      FigureDraft(
+        move: customMove,
+        params: {'text': 'Part 1', lineKindParam: 'heading'},
+      ),
+      FigureDraft(move: customMove, params: {'text': 'Rest'}),
+    ];
+    await _pump(tester, drafts);
+    for (final i in [0, 1]) {
+      await _openFigure(tester, i);
+      await tester.enterText(find.byKey(ValueKey('figure-$i-text')), 'Part 2');
+      await tester.pumpAndSettle();
+      expect(drafts[i].params['text'], 'Part 2');
+    }
+    expect(drafts.first.params, isNot(contains('beats')));
+    // The control: a free-text step has one.
+    expect(drafts.last.params, contains('beats'));
+  });
+
+  for (final kind in [modifierMove, sequenceMove]) {
+    testWidgets('a heading made into a $kind keeps its words, as free text', (
+      tester,
+    ) async {
+      final drafts = [
+        FigureDraft(
+          move: customMove,
+          params: {'text': 'Part 1', 'beats': 0, lineKindParam: 'heading'},
+        ),
+      ];
+      await _pump(tester, drafts);
+      await _selectMove(tester, 0, kind, kind);
+      final child = drafts.single.containerChildren!.first;
+      expect(child.params['text'], 'Part 1');
+      expect(child.isLine, isFalse);
+      expect(child.params, isNot(contains(lineKindParam)));
+    });
+  }
+
+  testWidgets('a list of headings alone shows no total', (tester) async {
+    await _pump(tester, [
+      FigureDraft(
+        move: customMove,
+        params: {'text': 'Part 1', 'beats': 0, lineKindParam: 'heading'},
+      ),
+    ]);
+    expect(find.text('Part 1'), findsOneWidget);
+    expect(find.byKey(const ValueKey('figure-beats-total')), findsNothing);
+  });
+
+  testWidgets('opening a heading stored without a count gives it none', (
+    tester,
+  ) async {
+    FigureDraft text(String? kind) => FigureDraft(
+      move: customMove,
+      params: {'text': 'Part 1', lineKindParam: ?kind},
+    );
+    final drafts = [text('heading'), text(null)];
+    await _pump(tester, drafts);
+    expect(drafts.first.params, isNot(contains('beats')));
+    // The control: a free-text step stored without one gets the default.
+    expect(drafts.last.params, contains('beats'));
+  });
+
   testWidgets('editing beats updates the running total', (tester) async {
     final drafts = <FigureDraft>[FigureDraft()];
     await _pump(tester, drafts);

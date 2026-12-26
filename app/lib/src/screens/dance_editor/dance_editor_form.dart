@@ -2044,7 +2044,9 @@ Future<void> _fillWalkthroughFromSnippets(
   final messenger = ScaffoldMessenger.of(context);
   final library = snippetLib.library;
   // Compound placeholders contribute the steps of the figures they expand to.
-  final figures = controller.builtFigures;
+  // A heading, a comment or a diagram is no figure to teach (ADR-014 §7), as
+  // in core's assembleWalkthrough.
+  final figures = controller.builtFigures.steps;
   final lines = <String>[];
   for (final figure in figures) {
     final text = resolveFigureSnippet(figure, library, taxonomy);

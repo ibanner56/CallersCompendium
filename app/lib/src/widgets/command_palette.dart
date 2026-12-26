@@ -230,7 +230,7 @@ class _CommandPaletteState extends State<CommandPalette> {
         facts[dance.id] = _DanceFacts(
           authors: authors,
           figureCount: switch (dance.figuresSource) {
-            DecodedFigures(:final figures) => figures.length,
+            DecodedFigures(:final steps) => steps.length,
             UnreadableFigures() => null,
           },
           source: dance.provenance?.source,

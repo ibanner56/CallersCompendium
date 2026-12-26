@@ -69,7 +69,9 @@ lives in the core package; all access through repositories.*
   1. `dances.figures_json` — authoritative ordered figure list (named params,
      schemaVersion) for lossless load/save.
   2. `dance_figures` — derived, rebuilt on every dance write: one row per
-     figure for indexed structural search.
+     figure for indexed structural search. A heading, a comment or a diagram
+     (ADR-014) has none, and only its words are indexed, in the full-text
+     tables ([search.md](search.md#headings-comments-and-diagrams-have-no-row-adr-014-7)).
   3. `dance_fts` — FTS5 virtual table over canonical text for full-text search.
   Derived tables are rebuildable from `figures_json` at any time (integrity
   check + repair on migration). One more input since #1023: a use of a figure

@@ -779,6 +779,51 @@ void main() {
     expect(find.textContaining('without saving this dance'), findsOneWidget);
   });
 
+  testWidgets('filling the walkthrough leaves out a heading', (tester) async {
+    final repos = openTestRepositories();
+    final snippets = WalkthroughSnippetLibraryController(
+      _SnippetSettings(repos.db),
+    );
+    addTearDown(snippets.dispose);
+    await repos.dances.create(
+      _dance(
+        id: 'd1',
+        figures: [
+          testFigure(
+            move: customMove,
+            params: const {'text': 'Part 1', lineKindParam: 'heading'},
+            walkthroughOverride: 'Teach this first.',
+          ),
+          Figure(move: 'swing', walkthroughOverride: 'Swing on.'),
+          testFigure(
+            move: customMove,
+            params: const {'text': 'Rest', 'beats': 8},
+            walkthroughOverride: 'Catch your breath.',
+          ),
+        ],
+      ),
+    );
+    await _pumpEditor(
+      tester,
+      repos,
+      danceId: 'd1',
+      snippetController: snippets,
+    );
+    final fill = find.byKey(const ValueKey('fill-walkthrough-from-snippets'));
+    await tester.ensureVisible(fill);
+    await tester.tap(fill);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(const ValueKey('walkthrough-field')),
+          )
+          .controller!
+          .text,
+      'Swing on.\n\nCatch your breath.',
+    );
+  });
+
   testWidgets('walkthrough round-trips on save', (tester) async {
     final repos = openTestRepositories();
     await repos.dances.create(_dance(id: 'd1', title: 'Original'));

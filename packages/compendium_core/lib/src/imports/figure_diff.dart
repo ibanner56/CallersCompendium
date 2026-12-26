@@ -5,6 +5,7 @@ import 'package:collection/collection.dart';
 import '../dialect/dialect.dart';
 import '../dialect/renderer.dart';
 import '../model/figure.dart';
+import '../model/figure_line.dart';
 import '../model/phrase_structure.dart';
 import '../taxonomy/container_destination.dart';
 import '../taxonomy/param_types.dart';
@@ -344,14 +345,18 @@ const ListEquality<String> _stringListEquality = ListEquality<String>();
 /// lifting a step's destination onto its group instead was rejected because
 /// a contra cast stores `allImproper` on the step too, and a contra dance
 /// whose steps were kept in separate rows would stop matching.
+///
+/// A heading, a comment or a diagram is left out, as a note is: two versions
+/// that differ only by such lines are the same dance (ADR-014 §7).
 List<Figure> _comparableFigures(List<Figure> figures, Taxonomy taxonomy) => [
   for (final figure in [
-    for (final stored in figures) _withDestinationOnLastStep(stored, taxonomy),
+    for (final stored in figures.steps)
+      _withDestinationOnLastStep(stored, taxonomy),
   ])
     if (figure.isSequence &&
         figure.subFigures.isNotEmpty &&
         statedContainerDestination(figure) == null)
-      ...figure.subFigures
+      for (final child in figure.subFigures) child.asStep
     else
       figure,
 ];

@@ -116,6 +116,7 @@ export 'src/model/ecd_formation_fields.dart';
 export 'src/model/enums.dart';
 export 'src/model/event_rule.dart';
 export 'src/model/figure.dart';
+export 'src/model/figure_line.dart';
 export 'src/model/figure_source.dart';
 export 'src/model/tunes_source.dart';
 export 'src/model/formation.dart';

@@ -100,6 +100,30 @@ void main() {
     });
   });
 
+  test('a heading\'s leftover count does not decide the unit of a card, nor '
+      'show on it', () async {
+    // 3/4: 21 beats is 7 bars, but 8 is no whole number of half bars.
+    Dance headed(FigureLineKind? kind) => _english().copyWith(
+      meter: '3/4',
+      phraseStructure: '2*24*3',
+      figures: [
+        testFigure(
+          move: customMove,
+          params: {'text': 'Part 1', 'beats': 8, lineKindParam: ?kind?.name},
+        ),
+        testFigure(move: 'ecd_siding', params: const {'beats': 21}),
+      ],
+    );
+    final text = await _card(headed(FigureLineKind.heading));
+    expect(text, contains('7'));
+    expect(text, isNot(contains('21')));
+    expect(text, isNot(contains('8')));
+    // The control: a free-text step's count does both.
+    final plain = await _card(headed(null));
+    expect(plain, contains('21'));
+    expect(plain, contains('8'));
+  });
+
   Dance mixed(List<int> beats) => _english().copyWith(
     phraseStructure: 'A:2*4*3 + B:1*8*2',
     figures: [

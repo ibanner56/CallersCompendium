@@ -1180,7 +1180,7 @@ class _FigureListEditorState extends State<FigureListEditor>
     var start = FigureStartScope.startOf(context);
     for (final draft in drafts) {
       starts[draft.id] = start;
-      if (draft.savesAsFigure) start += draft.beats;
+      if (draft.savesAsFigure) start += draft.countedBeats;
     }
     final labels = <String, String?>{};
     final sectionStart = <String, bool>{};
@@ -1199,13 +1199,14 @@ class _FigureListEditorState extends State<FigureListEditor>
         }
         final label = widget.freeForm
             ? null
-            : labelForFigure(beat, draft.beats, widget.phraseStructure);
+            : labelForFigure(beat, draft.countedBeats, widget.phraseStructure);
         labels[draft.id] = label;
         sectionStart[draft.id] = label != null && label != lastLabel;
         lastLabel = label;
-        beat += draft.beats;
-        totalBeats += draft.beats;
-        placedCount++;
+        beat += draft.countedBeats;
+        totalBeats += draft.countedBeats;
+        // Headings alone are no dance that is short of beats.
+        if (!draft.isLine) placedCount++;
       }
     }
 
@@ -1888,8 +1889,12 @@ class _FigureDraftCard extends StatefulWidget {
 void _initializeContainer(FigureDraft draft, String kind) {
   if (draft.isContainerDraft) return;
   // A compound placeholder cannot be a container's child (#709): the
-  // container starts with an empty one instead.
-  final core = draft.clone()..compound = null;
+  // container starts with an empty one instead. A heading, a comment or a
+  // diagram keeps its words, as free text: in a container it would be a step
+  // (ADR-014 §3.1).
+  final core = draft.clone()
+    ..compound = null
+    ..params.removeWhere((key, _) => figureLineParams.contains(key));
   final beats = draft.beats;
   final beatsTouched = draft.beatsTouched;
   draft.move = null;
@@ -1961,7 +1966,9 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // figure.beats to read 0 downstream. Seed the draft now so the
     // displayed value and the saved value agree from the first render.
     // beatsTouched stays false: this is a default fill, not a user override.
+    // A heading, a comment or a diagram takes no time, so it gets none.
     if (widget.draft.move == customMove &&
+        !widget.draft.isLine &&
         !widget.draft.params.containsKey('beats')) {
       final def = widget.taxonomy.resolve(customMove);
       if (def?.params['beats'] case final beatsSpec?) {
@@ -2207,7 +2214,9 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
     // longer a parser-assumed default (#460): drop the non-authoritative marker.
     if (key == 'who') draft.assumedSubject = false;
     final move = draft.move;
-    if (move == null) {
+    // A heading, a comment or a diagram has no count, so no rule may give it
+    // one when its words change (ADR-014 §3.1).
+    if (move == null || draft.isLine) {
       draft.params[key] = value;
       return;
     }

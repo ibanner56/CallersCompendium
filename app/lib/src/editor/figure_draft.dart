@@ -494,9 +494,11 @@ class FigureDraft {
   /// introduce a third container level.
   ///
   /// A compound placeholder never can: it stands for several figures, which
-  /// are not one side or one modifier child (#709).
+  /// are not one side or one modifier child (#709). Nor can a heading, a
+  /// comment or a diagram, which only the dance's own list holds: inside a
+  /// group it would read as a step (ADR-014 §3.1).
   bool canNestInContainer(String parentKind) {
-    if (isCompoundPlaceholder) return false;
+    if (isCompoundPlaceholder || isLine) return false;
     final kind = containerKind;
     if (kind == null) return true;
     return kind != parentKind && !hasNestedContainer;
@@ -635,6 +637,20 @@ class FigureDraft {
     return (params['beats'] as int?) ?? 0;
   }
 
+  /// The beats this row adds to its dance: [beats] for a step, and none for a
+  /// heading, a comment or a diagram ([FigureLines.countedBeats]). For a row of
+  /// the dance's own list only: inside a group every row is a step.
+  int get countedBeats => isLine ? 0 : beats;
+
+  /// Whether this row of the dance's own list is a heading, a comment or a
+  /// diagram, not a step ([FigureLines.isStep]).
+  bool get isLine =>
+      move == customMove &&
+      !Figure(
+        move: customMove,
+        params: {lineKindParam: params[lineKindParam]},
+      ).isStep;
+
   /// The count a group's sides call for (AUTH-11): a modifier group's core's,
   /// since the other figures say how the core is danced, or while the core
   /// has none yet the longest side's; a meanwhile group's longest side's,
@@ -718,7 +734,8 @@ class FigureDraft {
       note.trim().isNotEmpty;
 
   /// Whether Save writes this row as a figure (or keeps its note as one), so
-  /// that its beats count towards where the figures after it start. A row
+  /// that its beats count towards where the figures after it start
+  /// ([countedBeats]). A row
   /// with no move and no note, a group short of two sides, or a modifier group
   /// with a blank core builds no figure, and counting its beats would put a
   /// figure the saved dance lacks into the count.
@@ -948,7 +965,10 @@ class FigureDraft {
       final figure =
           toFigure(canonicalizeNote: canonicalizeNote) ??
           (keepsNoteWithoutMove ? _bestEffortFigure(canonicalizeNote) : null);
-      return [?figure];
+      // A diagram with neither a picture nor a caption holds nothing, and
+      // would be an empty line on every screen (ADR-014 §3.4).
+      if (figure == null || figure.isEmptyDiagram) return const [];
+      return [figure];
     }
     final expanded = expandPlaceholder(compound, resolveCompound);
     if (expanded == null) {
@@ -1080,7 +1100,7 @@ List<int> childStartBeatsOfDraft(FigureDraft container, int containerStart) {
 int figureStartBeat(Iterable<FigureDraft> drafts) {
   var beat = 0;
   for (final draft in drafts) {
-    if (draft.savesAsFigure) beat += draft.beats;
+    if (draft.savesAsFigure) beat += draft.countedBeats;
   }
   return beat;
 }
@@ -1207,6 +1227,9 @@ FigureBarsRescale rescaleFigureBars(
 
   var (rowFrom, rowTo) = (0, 0);
   for (final draft in drafts) {
+    // A heading, a comment or a diagram has no time to convert, whatever count
+    // an older build gave it.
+    if (draft.isLine) continue;
     final span = collect(draft, rowFrom, rowTo);
     if (span == null) return FigureBarsRescale.notExact;
     if (draft.savesAsFigure) {

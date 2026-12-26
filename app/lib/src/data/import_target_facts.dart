@@ -58,7 +58,7 @@ Future<ImportTargetFacts?> loadImportTargetFacts(
   return ImportTargetFacts(
     authorNames: names,
     figureCount: switch (dance.figuresSource) {
-      DecodedFigures(:final figures) => figures.length,
+      DecodedFigures(:final steps) => steps.length,
       UnreadableFigures() => null,
     },
     source: dance.provenance?.source,

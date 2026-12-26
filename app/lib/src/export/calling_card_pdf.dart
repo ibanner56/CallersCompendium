@@ -614,8 +614,12 @@ class _CardBuilder {
             sections.every(
               (section) => section.every(
                 (sf) =>
-                    sf.figure.beats <= 0 ||
-                    barTiming.barsTextAt(sf.startBeat, sf.figure.beats) != null,
+                    sf.figure.countedBeats <= 0 ||
+                    barTiming.barsTextAt(
+                          sf.startBeat,
+                          sf.figure.countedBeats,
+                        ) !=
+                        null,
               ),
             )
         ? barTiming
@@ -673,11 +677,12 @@ class _CardBuilder {
 
   /// A figure's count as the card's count column shows it: its bars, counted
   /// from where it starts ([startBeat]), where the card is counted in bars by
-  /// [timing], else its beats, and nothing for a figure with no count.
+  /// [timing], else its beats, and nothing for a figure with no count or a
+  /// line that isn't a step.
   static String _countText(Figure figure, BarTiming? timing, int startBeat) {
-    if (figure.beats <= 0) return '';
-    final bars = timing?.barsTextAt(startBeat, figure.beats);
-    return bars?.text ?? '${figure.beats}';
+    final beats = figure.countedBeats;
+    if (beats <= 0) return '';
+    return timing?.barsTextAt(startBeat, beats)?.text ?? '$beats';
   }
 
   pw.Widget _figureLine(

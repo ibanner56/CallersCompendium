@@ -1,6 +1,9 @@
 # ADR-014: Lines that aren't steps, and steps left out of the count
 
-- **Status**: Accepted (26 December 2026). Not implemented.
+- **Status**: Accepted (26 December 2026). The lines of §3.1 and §3.4 can be
+  stored, and everything that counts, times, searches or compares figures skips
+  them (§10, 1.1). Nothing in the app makes or draws one yet, and the rest is
+  not implemented.
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: @ibanner56
@@ -196,8 +199,10 @@ stands.
 *Author's call:* a diagram line with no picture shows its caption. One with
 neither isn't saved, and a source's line that is wholly empty isn't imported,
 because it holds nothing. Rejected: keeping it, which would leave an empty line
-on every screen. A source's line that held only an embedded image isn't empty:
-it leaves an import gap, as ADR-012 D5 decided.
+on every screen. One with a note or teaching text of its own is kept, since
+dropping it would lose words (author's call, made while building this). A
+source's line that held only an embedded image isn't empty: it leaves an import
+gap, as ADR-012 D5 decided.
 
 ## 4. One time through the music
 
@@ -502,9 +507,6 @@ these lines and labels from the start.
 
 ## 11. Not established
 
-- **An older release.** The behaviour of a build without this was read from,
-  and run on, today's code, which also doesn't know these params. No released
-  build was tried.
 - **Any screen.** The labels and totals were simulated. Nothing was built.
 - **The labels of a passage left out of the count** (§6, rule 5). The test behind
   rule 3 counted every step, so it doesn't cover them. A label an import stores
@@ -518,6 +520,22 @@ these lines and labels from the start.
   26 December 2026 the maintainer asked for a question to go with that: how
   Take a Dance's team would mark a passage danced to music already used
   (ADR-006 §11).
+
+One thing listed here at first has since been tried. **An older release** was
+opened with these lines on 26 December 2026: the dance editor of 1.0.0 (tag
+`v1.0.0`), in a widget test, with an invented dance that held a heading, a
+comment and a diagram of several rows.
+
+- Each line showed as a free-text figure of "0 bars". The diagram showed its
+  caption, not its picture.
+- Editing the heading's words and the caption, then saving, kept each
+  `lineKind`, and kept `drawing` exactly, with its spaces at the ends of lines,
+  a tab, blank lines and the role words in it. The role words typed in the
+  caption were replaced, as in any free text.
+- Giving the heading 4 bars stored `beats: 8` beside its marker. That is the
+  count §3.1 says a build with this feature ignores.
+- *Not tried:* choosing another move for the line there. From reading the code,
+  that clears its params, so the marker and the picture are lost.
 
 ## 12. Revisit triggers
 

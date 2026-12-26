@@ -204,14 +204,22 @@ bool marksProgression(core.Dance dance) =>
 /// [dance] with its last top-level figure marked as the progression. A
 /// marked `sequence` hands the mark to its last child ([dancedFigures]).
 core.Dance _withLastMarked(core.Dance dance) {
-  final figures = decodedFigures(dance);
-  if (figures == null || figures.isEmpty) return dance;
+  final last = _lastFigureOf(dance);
+  if (last == null) return dance;
   return dance.copyWith(
     figures: [
-      ...figures.take(figures.length - 1),
-      figures.last.copyWith(progression: true),
+      for (final (index, figure) in decodedFigures(dance)!.indexed)
+        index == last ? figure.copyWith(progression: true) : figure,
     ],
   );
+}
+
+/// The index of [dance]'s last top-level figure that is danced: a heading, a
+/// comment or a diagram after it isn't one. Null when it has none, or its
+/// figures cannot be decoded.
+int? _lastFigureOf(core.Dance dance) {
+  final last = decodedFigures(dance)?.lastIndexWhere((f) => f.isStep) ?? -1;
+  return last < 0 ? null : last;
 }
 
 /// The [Verification] a finished [run] of [dance] reports. [lastAssumed]
@@ -225,7 +233,7 @@ Verification verificationOf(
 }) {
   int? line(int? danced) =>
       danced == null ? null : topLevelFigureOf(dance, danced);
-  final figureCount = decodedFigures(dance)?.length ?? 0;
+  final last = _lastFigureOf(dance);
   // The harness guesses a progression only when no danced figure is marked,
   // so a run of a marked dance never guesses; were it to, its result would
   // be the guess's and is not reported as the dance's.
@@ -236,8 +244,8 @@ Verification verificationOf(
       figure: line(run.stoppedAt),
     ),
     // The one accepted gap *(user-ruled 2026-12-13)*.
-    DanceOutcome.compiled when lastAssumed && !guessed && figureCount > 0 =>
-      WorksIfProgressionAssumed([figureCount - 1]),
+    DanceOutcome.compiled when lastAssumed && !guessed && last != null =>
+      WorksIfProgressionAssumed([last]),
     DanceOutcome.compiled || DanceOutcome.mismatch || DanceOutcome.figureRefused
         when lastAssumed || guessed =>
       const CannotCheckYet(CannotCheckReason.progressionNotMarked),
@@ -277,14 +285,16 @@ Verification verificationOf(
 }
 
 /// The top-level figure of [dance] that holds position [danced] in
-/// [dancedFigures]: a sequence's children all map to the sequence's line.
-/// Null when [danced] is past the end or the figures cannot be decoded.
+/// [dancedFigures]: a sequence's children all map to the sequence's line, and
+/// a heading, a comment or a diagram holds no position. Null when [danced] is
+/// past the end or the figures cannot be decoded.
 @visibleForTesting
 int? topLevelFigureOf(core.Dance dance, int danced) {
   final figures = decodedFigures(dance);
   if (figures == null || danced < 0) return null;
   var position = 0;
   for (final (index, figure) in figures.indexed) {
+    if (!figure.isStep) continue;
     final width = figure.isSequence && figure.subFigures.isNotEmpty
         ? figure.subFigures.length
         : 1;

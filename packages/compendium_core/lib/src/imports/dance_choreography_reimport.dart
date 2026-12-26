@@ -61,7 +61,9 @@ Dance withReimportedChoreography(
   bool alsoTitleAndCredit = false,
 }) {
   final incomingFigures = switch (incoming.figuresSource) {
-    DecodedFigures(:final figures) when figures.isNotEmpty => figures,
+    // Headings and comments alone are no transcription to replace one with.
+    DecodedFigures(:final figures, :final steps) when steps.isNotEmpty =>
+      figures,
     _ => null,
   };
   final keepsForm = incomingFigures == null && incoming.form != existing.form;

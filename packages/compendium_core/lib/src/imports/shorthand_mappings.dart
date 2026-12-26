@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 
 import '../model/figure.dart';
+import '../model/figure_line.dart';
 import '../serialization/figure_codec.dart';
 import '../taxonomy/taxonomy.dart';
 import '../validation/validation.dart';
@@ -320,6 +321,9 @@ class ShorthandMappings {
     // every build's reading the same. Shorthands for those figures are to
     // get a key of their own.
     if (hasUserFigureReferenceKeys(figure)) return false;
+    // Nor does a heading, a comment or a diagram (ADR-014 §3.1), for the same
+    // reason: only a dance's own list holds one.
+    if (figure.hasLineParams) return false;
     final issues = taxonomy.validateFigure(figure);
     return !issues.any((i) => i.severity == ValidationSeverity.error);
   }

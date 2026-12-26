@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 
 import '../model/enums.dart';
 import '../model/figure.dart';
+import '../model/figure_line.dart';
 import '../validation/validation.dart';
 import 'mirror_figures.dart';
 import 'move_def.dart';
@@ -717,6 +718,23 @@ class Taxonomy {
     }
     for (final entry in figure.params.entries) {
       if (def.id == customMove && userFigureReferenceKeys.contains(entry.key)) {
+        continue;
+      }
+      // A heading, a comment or a diagram (ADR-014) is a custom figure with
+      // one or two more keys. A kind this build doesn't know is accepted: a
+      // newer build wrote it, and it reads as plain free text.
+      if (def.id == customMove && figureLineParams.contains(entry.key)) {
+        final value = entry.value;
+        if (value is! String ||
+            (entry.key == drawingParam && value.length > kMaxDrawingLength)) {
+          issues.add(
+            ValidationIssue(
+              severity: ValidationSeverity.error,
+              code: 'invalid_param_value',
+              message: 'a line has a malformed "${entry.key}"',
+            ),
+          );
+        }
         continue;
       }
       final spec = def.params[entry.key];

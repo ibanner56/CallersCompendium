@@ -124,13 +124,37 @@ decide what counts and override all four.
 ```
 - `custom` move: `{move: "custom", params: {text: "...", beats: n}}` — the
   searchable free-text fallback; text is canonicalized on input.
-- **Decided, not built**
-  ([ADR-014](../adr/014-lines-that-are-not-steps.md)): a `custom` entry with a
-  `lineKind` param (`heading`, `comment` or `diagram`, the last with its picture
-  in `drawing`) is a line that isn't a step and takes no time; and any top-level step may carry `uncounted` (left out
-  of the dance's length) and `phraseLabel` (its author's phrase label). Today
-  these are unknown params: a heading is one more free-text figure, and every
-  step counts.
+- **Lines that aren't steps**
+  ([ADR-014](../adr/014-lines-that-are-not-steps.md) §3): a `custom` entry with
+  a `lineKind` param is a `heading`, a `comment` or a `diagram`:
+  `{move: "custom", params: {text: "Part 2", beats: 0, lineKind: "heading"}}`.
+  A diagram also has its picture in `drawing` (up to `kMaxDrawingLength`,
+  **4,000** UTF-16 units), and its `text` is the caption, or exactly "Diagram"
+  when there is none. Only `text` follows role words: `drawing` is never
+  reworded or trimmed.
+  - **`FigureLines.isStep` is the one test for "is this a step"**
+    (`model/figure_line.dart`), with `figures.steps` for a list of the steps
+    alone. Whatever counts, times, searches or compares figures asks it.
+    `app/test/figure_line_readers_test.dart` counts, file by file, where the
+    app, core and Rubric read a dance's whole list by name, and fails when a
+    count changes. It doesn't follow a list that is handed on.
+  - **The marker decides, not the beats**: such a line takes no time even with a
+    count from an older build (`countedBeats`), and never moves a later step.
+    A `lineKind` this build doesn't know reads as plain free text.
+  - Only a dance's own top-level list has these lines. In a container, a
+    shorthand, a compound or a figure of your own the marker is ignored
+    (`FigureLines.asStep` for a child read on its own). The editor won't group
+    a line with the row after it, and turning one into a container keeps its
+    words as a free-text figure.
+  - A diagram with no picture, caption, note or teaching text holds nothing, so
+    the editor doesn't save it and an import drops it
+    (`withoutEmptyDiagrams`), a share file's included. Restoring a backup and
+    Device Sync copy every line, that one too.
+  - Nothing in the app makes one of these lines yet, and every screen and
+    export still shows one as free text (#3333, #3335 and #3336).
+- **Decided, not built** (ADR-014 §5 and §6): any top-level step may carry
+  `uncounted` (left out of the dance's length) and `phraseLabel` (its author's
+  phrase label). Today these are unknown params, and every step counts.
 - `meanwhile` container (#590): `{move: "meanwhile", params: {beats: n,
   figures: [<sub-figure>, …]}}` — a first-class **simultaneity** figure. It
   groups **≥2** concurrent sub-figures (nested in `params['figures']`, each
@@ -224,7 +248,8 @@ decide what counts and override all four.
   read as one. When two dances' figures are compared
   (`figuresCanonicallyIdentical`, `diffFigures`), a top-level sequence counts
   as its steps, so grouping or naming figures alone never makes a dance a
-  "variation" (the maintainer's decision, made with container titles). A
+  "variation" (the maintainer's decision, made with container titles). Headings,
+  comments and diagrams are left out of that comparison, as notes are. A
   sequence with a destination (below) stands whole, since where the group
   ends belongs to no one step.
 

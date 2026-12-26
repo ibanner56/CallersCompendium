@@ -252,7 +252,7 @@ class SuggestionCandidate {
   /// are sent to a [SuggestionWorker] again.
   factory SuggestionCandidate.fromDance(Dance dance) {
     final figures = switch (dance.figuresSource) {
-      DecodedFigures(:final figures) => figures,
+      DecodedFigures(:final steps) => steps,
       UnreadableFigures() => const <Figure>[],
     };
     return SuggestionCandidate(
