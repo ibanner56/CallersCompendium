@@ -210,23 +210,23 @@ void main() {
       (1520, ['(4) Balance diagonal wave of four (1CCL,1R)']),
       (19081, ['(1) Turn alone; form cloverleaf']),
       (
-        10158,
-        [
-          '(6) Women allemande left 1 // Men allemande right 1 || Women star '
-              'left 3/4 // Men star right 3/4',
-        ],
-      ),
-      (
         17913,
         ['(4) Ones cast down || Twos lead up; cloverleaf turn single (ML,WR)'],
       ),
-      // The import reads a group's slide on a line of its own, not on a side.
+      // The slide reads and the walk doesn't.
       (
         12330,
         [
           '(4) Women balance long wave in center (N1WL)',
           '(4) Women slide right (past W) || Men walk forward; form '
               'interlocking long waves',
+        ],
+      ),
+      // A side of two steps, which on a line of its own is two figures.
+      (
+        317,
+        [
+          '(2) Women allemande left 1/4 || Men cast clockwise; form wave of four',
         ],
       ),
     ]) {
@@ -241,19 +241,6 @@ void main() {
         expect(outcome.figures, same(imported));
       });
     }
-
-    test("the import keeps a group's slide on a side as text", () {
-      // Dance 12330: on a line of its own the same words are a Rory O'More.
-      const slide = 'Women slide right (past W)';
-      const balance = '(4) Women balance long wave in center (N1WL)';
-      const other = 'Men walk forward; form interlocking long waves';
-      final sides = callersBoxImport([
-        balance,
-        '(4) $slide || $other',
-      ]).last.subFigures;
-      expect(sides.first.isCustom, isTrue);
-      expect(callersBoxImport([balance, '(4) $slide']).last.isCustom, isFalse);
-    });
 
     test('a line is read by what the line before it has just become', () {
       // Dance 11689, both lines as an early version kept them.
@@ -296,7 +283,15 @@ void main() {
       (3977, ['(4) Ones allemande left 5/8']),
       (17523, ['(2) Ones arch, twos dive (all backwards)']),
       (8143, ['(0) Turn alone (all)']),
+      (
+        10158,
+        [
+          '(6) Women allemande left 1 // Men allemande right 1 || Women star '
+              'left 3/4 // Men star right 3/4',
+        ],
+      ),
       // Read in the import's pass over the whole dance.
+      (244, ['(4) Men slide right (past M) || Women slide left (past W)']),
       (5493, ['(4) Ones balance wave of two (1R)']),
       (
         14634,

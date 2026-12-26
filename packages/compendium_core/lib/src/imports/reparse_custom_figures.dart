@@ -16,7 +16,11 @@ import '../taxonomy/taxonomy_registry.dart' show TaxonomyRegistry;
 import 'beat_implied_balance.dart';
 import 'borrowed_figure_reading.dart';
 import 'callersbox_adapter.dart'
-    show readTcbBorrowedFigures, readTcbLineAfter, readTcbStoredLineAfter;
+    show
+        readTcbBorrowedFigures,
+        readTcbLineAfter,
+        readTcbStoredLineAfter,
+        withoutUnstatedWaveBalance;
 import 'callersbox_figure_dialect.dart';
 import 'callersbox_wave_balance.dart' show tcbFormsWave;
 import 'contradb_figure_dialect.dart'
@@ -807,9 +811,6 @@ Figure? _callersBoxFigure(
 }) {
   final Figure? read;
   if (side) {
-    // An either-or in a line of sides may be about more than its side, so the
-    // import does not read one there.
-    if (hasTopLevelSeparator(line.text, '//')) return null;
     read = parseMeanwhileSide(
       line.text,
       taxonomy: taxonomy,
@@ -826,10 +827,12 @@ Figure? _callersBoxFigure(
     );
     read = figures.length == 1 ? figures.single : null;
   }
-  if (after == null || read == null || !read.isCustom) return read;
-  return side
+  final figure = after == null || read == null || !read.isCustom
+      ? read
+      : side
       ? readTcbLineAfter(read, after.previous, side: true)
       : readTcbStoredLineAfter(read, after.previous);
+  return figure == null ? null : withoutUnstatedWaveBalance(figure);
 }
 
 /// Combines the [original] custom figure's note with the newly structured

@@ -1,0 +1,18 @@
+{
+  "id": "callers-box-side-as-line",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "When you import from The Caller's Box, half of a line where two things happen at once now reads whenever the same words read as one figure on a line of their own. `Men slide right (past M) || Women slide left (past W)` comes in as two Rory O'Mores instead of two lines of text. Re-check unrecognized figures reads the ones you already have."
+    ],
+    "fixed": [
+      "A long wave in the center from The Caller's Box, like `Men walk forward; form long wave in center`, no longer shows a balance its line doesn't state. The balance on the next line is the only one. A dance you already have keeps the extra balance until you import it again or edit the figure."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The Caller's Box import reads a `||` side that it left as text as a line of its own, where that gives one figure, and Re-check of a Caller's Box dance reads a stored side the same way.",
+      "`CallersBoxAdapter` sets `balance: false` on a `form_a_long_wave` whose line states no balance (`withoutUnstatedWaveBalance`)."
+    ]
+  }
+}

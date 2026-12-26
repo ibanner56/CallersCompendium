@@ -368,7 +368,7 @@ void main() {
       ]);
       final wave = figures.singleWhere((f) => f.move == 'form_a_long_wave');
       expect(wave.beats, 2);
-      expect(wave.params.containsKey('balance'), isFalse);
+      expect(wave.params['balance'], isFalse);
       expect(figures.last.isCustom, isTrue);
     });
 
@@ -445,7 +445,7 @@ void main() {
         '(4) Men walk forward; form long wave in center',
         '(4) Men balance long wave in center (WL)',
       ]);
-      expect(figures[0].params.containsKey('balance'), isFalse);
+      expect(figures[0].params['balance'], isFalse);
       expect(figures[1].isCustom, isTrue);
     });
 
@@ -455,7 +455,7 @@ void main() {
         '(4) Men walk forward; form long wave in center',
         '(4) Men balance long wave in center (R;L)',
       ]);
-      expect(figures[0].params.containsKey('balance'), isFalse);
+      expect(figures[0].params['balance'], isFalse);
       expect(figures[1].isCustom, isTrue);
     });
 
@@ -468,6 +468,91 @@ void main() {
       ]);
       expect(figures[0].params['balance'], isTrue);
       expect(figures[1].isCustom, isTrue);
+    });
+  });
+  group('a side of a meanwhile that nothing else reads', () {
+    test('is what the same words are on a line of their own', () async {
+      // Dances 244, 331, 1235, 10158 and 18770, each side with one that reads
+      // or stays text beside it.
+      for (final (line, moves) in [
+        (
+          '(4) Men slide right (past M) || Women slide left (past W)',
+          ['rory_o_more', 'rory_o_more'],
+        ),
+        (
+          '(4) Men walk forward; form long wave in center || Women stay',
+          ['form_a_long_wave', 'custom'],
+        ),
+        (
+          '(4) Ones cast down || Twos lead up; turn as couples',
+          ['cast', 'up_the_hall'],
+        ),
+        (
+          '(6) Women allemande left 1 // Men allemande right 1 || Women star '
+              'left 3/4 // Men star right 3/4',
+          ['allemande', 'star'],
+        ),
+        (
+          '(4) Ones arch, fours dive || Threes cast down to bottom, following '
+              'twos',
+          ['custom', 'cast'],
+        ),
+      ]) {
+        final sides = (await _import([line])).single.subFigures;
+        expect([for (final side in sides) side.move], moves, reason: line);
+        for (final (i, text) in line.substring(4).split(' || ').indexed) {
+          if (sides[i].isCustom) continue;
+          final alone = (await _import([text])).single;
+          expect(sides[i].move, alone.move, reason: text);
+          expect(sides[i].note, alone.note, reason: text);
+          expect(
+            {...sides[i].params}..remove('beats'),
+            {...alone.params}..remove('beats'),
+            reason: text,
+          );
+        }
+      }
+    });
+
+    test('balances a centre wave only on the line that says so', () async {
+      // Dance 331's second half of A2, then dance 135's A1 into A2.
+      final sides = await _import([
+        '(4) Men walk forward; form long wave in center || Women stay',
+        '(4) Balance interlocking long waves in center',
+      ]);
+      expect(sides.first.subFigures.first.params['balance'], isFalse);
+      expect(sides.last.params['balance'], isTrue);
+      final lines = await _import([
+        '(4) Men balance long wave in center',
+        '(4) Women walk forward; form long wave in center || Men fall back',
+      ]);
+      expect(lines.last.move, 'form_a_long_wave');
+      expect(lines.last.params['balance'], isFalse);
+      // A balance on the next line is the wave's own (dance 331).
+      final joined = await _import([
+        '(4) Women walk forward; form long wave in center',
+        '(4) Women balance long wave in center',
+      ]);
+      expect(joined.single.params['balance'], isTrue);
+    });
+
+    test('stays text where that is more than one figure', () async {
+      // Dance 317's side of two steps, and dance 1834's list of passes.
+      for (final (line, text) in [
+        (
+          '(2) Women allemande left 1/4 || Men cast clockwise; form wave of four',
+          'role1s cast clockwise; form wave of four',
+        ),
+        (
+          '(10) Square through 4 (PR;NL;PR;NL) || Grand right and left '
+              '(PR;C3L;C2R;C1L)',
+          'Grand right and left (PR;C3L;C2R;C1L)',
+        ),
+      ]) {
+        final sides = (await _import([line])).single.subFigures;
+        expect(sides.first.isCustom, isFalse, reason: line);
+        expect(sides.last.params['text'], text);
+      }
     });
   });
 }

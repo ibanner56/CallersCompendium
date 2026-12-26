@@ -3500,7 +3500,7 @@ class CallersBoxAdapter implements SourceAdapter {
             f,
       );
     }
-    return out;
+    return [for (final f in out) withoutUnstatedWaveBalance(f)];
   }
 
   /// Whether a side of the meanwhile [f] is a centre-wave balance that
@@ -3526,9 +3526,10 @@ class CallersBoxAdapter implements SourceAdapter {
   /// would at the top level (dance 11689, `Men walk forward; form long wave
   /// in center` / `Men balance long wave in center || Women shift left`).
   /// *(Agent's call, 2026-12-10. The alternative, no figure before a side,
-  /// would read that balance and state the wave's balance twice.)* The
-  /// interlocking-waves and slide readings are not applied to a side: no
-  /// corpus side was measured for them.
+  /// would make that balance a figure beside the wave it belongs to.)* A side
+  /// neither reads is then read as a line of its own ([_sideAsLine]). The
+  /// interlocking-waves reading is not applied to a side: no corpus side was
+  /// measured for it.
   static Figure? _meanwhileRoleBalances(Figure f, Figure? previous) {
     if (f.move != meanwhileMove) return null;
     var changed = false;
@@ -4495,13 +4496,64 @@ List<Figure> _withBorrowedSides(List<Figure> figures, DanceForm? danceForm) =>
 Figure? readTcbLineAfter(Figure line, Figure? previous, {bool side = false}) {
   if (side) {
     return CallersBoxAdapter._roleBalanceInCentreWave(line, previous) ??
-        tcbRoleBalanceInWaveOfTwo(line);
+        tcbRoleBalanceInWaveOfTwo(line) ??
+        _sideAsLine(line, previous);
   }
   return CallersBoxAdapter._roleBalanceInCentreWave(line, previous) ??
       CallersBoxAdapter._interlockingLongWavesBalance(line, previous) ??
       tcbRoleBalanceInWaveOfTwo(line) ??
       tcbPairBalanceInWaveOfTwo(line) ??
       CallersBoxAdapter._oneRoleSlideAsRory(line, previous);
+}
+
+/// [side], a side of a meanwhile left as text, as the import reads the same words
+/// on a line of their own after the figure [previous], where that gives one
+/// figure: `Men slide right (past M) || Women slide left (past W)` is two Rory
+/// O'Mores (dance 244), and `Twos lead up; turn as couples` up the hall ending
+/// with the turn (dance 1235). The maintainer's ruling, 23 December 2026. Null for
+/// a side of several figures (`Men orbit clockwise 1/4; form wave of four`), whose
+/// later steps would be figures of their own, and for a list of passes
+/// ([isPassListSequence]), which a side has no count to divide among.
+Figure? _sideAsLine(Figure side, Figure? previous) {
+  final text = side.params['text'];
+  if (!side.isCustom ||
+      side.customOrigin != CustomOrigin.importGap ||
+      text is! String) {
+    return null;
+  }
+  var read = parseFigureLines(text, frontEnd: tcbFigureFrontEnd);
+  // Steps the import joins into one figure (`lead up; turn as couples`).
+  if (read.length > 1) read = CallersBoxAdapter._mergeCrossLineFigures(read);
+  if (read.length != 1 || isPassListSequence(read.single)) return null;
+  return read.single.isCustom
+      ? CallersBoxAdapter._oneRoleSlideAsRory(side, previous)
+      : read.single;
+}
+
+/// [f] with `balance: false` on a long wave in the center, its own or that of a
+/// side or a step, whose line states no balance. The move's default is a balance,
+/// and the Caller's Box writes one on the next line: without this, dance 331's
+/// `Men walk forward; form long wave in center || Women stay` balanced the wave,
+/// and so did the line after it. The import runs it last, once a balance has been
+/// joined to the wave it belongs to.
+Figure withoutUnstatedWaveBalance(Figure f) {
+  var changed = false;
+  final read = <Figure>[];
+  for (final part in f.subFigures) {
+    final stated = withoutUnstatedWaveBalance(part);
+    if (!identical(stated, part)) changed = true;
+    read.add(stated);
+  }
+  final unstated =
+      f.move == 'form_a_long_wave' && !f.params.containsKey('balance');
+  if (!changed && !unstated) return f;
+  return f.copyWith(
+    params: {
+      ...f.params,
+      if (changed) 'figures': List<Figure>.unmodifiable(read),
+      if (unstated) 'balance': false,
+    },
+  );
 }
 
 /// [line], a stored line the Caller's Box reading of one line leaves as text, as
