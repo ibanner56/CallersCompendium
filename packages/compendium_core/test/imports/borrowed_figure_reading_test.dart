@@ -2471,19 +2471,104 @@ void main() {
         ]);
       });
 
-      test("a side ContraDB's own reading leaves unread is the lenders' to "
-          "read, as such a row is, though contra's typed grammar would "
-          'read it', () {
-        // Not corpus wording. ContraDB's reader is the dance's own grammar
-        // in this import, for a row and for a side: words it does not read
-        // go to the lenders, though contra's typed grammar, which Re-check
-        // reads a stored side with, has a figure for them.
-        const side = 'Ones lead up (past threes)';
-        expect(moves(parseFigureLinesFanOut(side, beats: 8)), ['up_the_hall']);
-        expect(moves(imported([(8, side)])), ['ecd_lead']);
-        final read = imported([(8, 'men zork while $side')]);
-        expect(moves(read), ['meanwhile(custom, ecd_lead)']);
-        expect(read.single.subFigures.last.note, 'past threes');
+      test("contra's typed grammar reads a row, or a side, before the lenders "
+          'do', () {
+        // Lines of dances 1259 and 20251 in The Caller's Box's words, since no
+        // ContraDB corpus is held. English reads both, as a lead and a change
+        // of places.
+        for (final (line, move, note) in [
+          ('Ones lead up (past twos)', 'up_the_hall', 'past twos'),
+          ('[Groups of four] Men trade by left', 'pass_by', 'Groups of four'),
+        ]) {
+          expect(moves(contraDbRead(line)), ['custom'], reason: line);
+          expect(moves(readEcdLineFigures(line, beats: 8)), [
+            startsWith('ecd_'),
+          ], reason: line);
+          final row = imported([(8, line)]).single;
+          expect((row.move, row.note), (move, note));
+          expect(row.beats, 8);
+          final side = imported([
+            (8, 'men zork while $line'),
+          ]).single.subFigures.last;
+          expect((side.move, side.note), (move, note));
+          expect(side.params.containsKey('beats'), isFalse);
+        }
+      });
+
+      test("a row only contra's typed grammar reads is its figure, with the "
+          'balance its count implies', () {
+        // Dance 6551's line.
+        const line = '[Ones and threes] Square through 4 (PR;NL;PR;NL)';
+        expect(moves(contraDbRead(line)), ['custom']);
+        final figure = imported([(16, line)]).single;
+        expect(figure.move, 'square_through');
+        expect(figure.params['balance'], isTrue);
+        expect(figure.note, 'Ones and threes');
+        expect(figure.progression, isFalse);
+        expect(imported([(16, '$line ⁋')]).single.progression, isTrue);
+      });
+
+      test('a move and the way its dancers face after it are one figure', () {
+        // Dances 10256 and 16824. English reads the second as a lead.
+        for (final (line, move, facing) in [
+          ('Neighbor swing; face across', 'swing', 'in'),
+          ('Lead up; face partner', 'up_the_hall', null),
+        ]) {
+          expect(moves(contraDbRead(line)), ['custom'], reason: line);
+          final row = imported([(8, line)]).single;
+          expect((row.move, row.beats), (move, 8));
+          expect(row.params['endFacing'], facing);
+          expect(row.note, facing == null ? 'face partner' : null);
+          // The mark of a row that progresses, which no page held here has on
+          // such a row, is the figure's.
+          expect(imported([(8, '$line ⁋')]).single, _progressing(row));
+          final stored = customFigure(
+            line,
+            beats: 8,
+            origin: CustomOrigin.importGap,
+          );
+          expect(
+            reparseImportGapFigures([
+              _progressing(stored),
+            ], taxonomy: contra).figures.single,
+            _progressing(row),
+          );
+        }
+      });
+
+      test('words in brackets beside such a facing are kept, by the import and '
+          'by Re-check', () {
+        // Dance 12616's line.
+        const line =
+            'In a line of four, go up the hall (M2-W1-W2-M1); face neighbor';
+        final row = imported([(4, line)]).single;
+        expect((row.move, row.beats), ('up_the_hall', 4));
+        expect(row.note, 'face neighbor; M2-W1-W2-M1');
+        final stored = customFigure(
+          line,
+          beats: 4,
+          origin: CustomOrigin.importGap,
+        );
+        expect(
+          reparseImportGapFigures([stored], taxonomy: contra).figures.single,
+          row,
+        );
+      });
+
+      test("a row contra's typed grammar reads but for a turn amount stays "
+          'text', () {
+        // Dance 1595's line: read, its amount would be a note.
+        const line = 'N1 women allemande left 1 & 2/3';
+        expect(moves(parseFigureLinesFanOut(line)), ['allemande']);
+        expect(moves(imported([(8, line)])), ['custom']);
+      });
+
+      test("a star promenade it does not read stays text, since ContraDB's "
+          "dancer is the center and contra's typed grammar's is not", () {
+        // Dance 14556's line.
+        const line = 'Neighbor star promenade 1/2 (MR)';
+        expect(moves(parseFigureLinesFanOut(line)), ['star_promenade']);
+        expect(moves(imported([(8, line)])), ['custom']);
       });
 
       test('a row a lender reads whole is borrowed whole, before its sides '
@@ -3054,3 +3139,5 @@ void main() {
     });
   });
 }
+
+Figure _progressing(Figure figure) => figure.copyWith(progression: true);

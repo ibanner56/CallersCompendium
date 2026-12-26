@@ -1,0 +1,16 @@
+{
+  "id": "contradb-custom-rows",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Importing a dance from ContraDB now reads a custom move's words as contra figures where the app can, as Re-check unrecognized figures does: `Ones lead up (past twos)` is up the hall, not a lead borrowed from English country dance, and `Neighbor swing; face across` is a swing, no longer left as text.",
+      "Re-check unrecognized figures keeps a line's words in brackets when a facing follows them (`In a line of four, go up the hall (M2-W1-W2-M1); face neighbor`), the range of beats at its start, and the mark of a line that progresses."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`ContraDbHtmlAdapter` tries contra's typed grammar on a row, or a side of a `while` row, that ContraDB's own reader leaves unread, before the lenders.",
+      "`parseFigureLines` puts the progression of a line split at `;` on its last figure, also when the last clause is that figure's facing or note."
+    ]
+  }
+}

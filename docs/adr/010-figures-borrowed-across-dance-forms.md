@@ -1518,17 +1518,17 @@ side deciding and a shadowed reading giving none. `Men allemande left 1/2
 || Women turn single right` is now contra's allemande beside ECD's turn
 single from the Caller's Companion and spreadsheet imports, and a ContraDB
 row `neighbors balance while ones turn single right` is a balance beside
-ECD's turn single. (The ContraDB reading splits a row at `while` alone, so
-a ContraDB row holding `||` reads as it did.) The meanwhile keeps the
+ECD's turn single. (ContraDB's own reading splits a row at `while` alone; one
+holding `||` is a meanwhile where contra's typed grammar reads it as one.) The
+meanwhile keeps the
 line's count and its progression mark, and a borrowed side is given no
 count from the line, as the side read beside it is given none. Re-check,
 which reads each stored side on its own and with no dialect, made the same
 figures of the corpus's lines ("Checked before and after", below), and
 finds no side left to borrow in them but one whose steps a `;` separates.
 The two are not one reader. They can differ on a side that opens or ends
-with a count in brackets, on a side whose steps a `;` separates, on a side
-that reads only in a caller's dialect and, in the ContraDB import, on a
-side contra's typed grammar reads (each below).
+with a count in brackets, on a side whose steps a `;` separates, and on a
+side that reads only in a caller's dialect (each below).
 
 *Agent's call:* each import reads a side with the lenders' readers it
 reads a whole line with, given the side's words, so a side a lender reads
@@ -1563,17 +1563,16 @@ as text. A whole line of those words reads so from each of the four
 imports on `main`, and this step does not change the English reader. None
 of the four borrows a line, or a side, that only says which way dancers
 face ("A facing line in the other imports" and "A facing side of a
-meanwhile", below). One thing differs by import. The ContraDB import's
-own grammar is ContraDB's reader, for a side as for a row: words it does not read go to
-the lenders, though contra's typed grammar has a figure for them. `Ones lead up (past
-threes)` beside a `while` is ECD's lead from that import, as the row
-alone already was, where Re-check reads a stored side of those words as
-contra's up the hall. The rejected alternatives read every import's
-sides with one shared reader, which would read a side otherwise than the
-same words as a whole line of the same file, or kept Caller's
-Companion's joined reading of a `;` side, which read a side otherwise
-than the other three imports do: `Women set (4); turn single right (4)`
-was one sequence with one `4` there and text in the others.
+meanwhile", below). *The maintainer ruled (23 December 2026)* that the ContraDB
+import, whose own reader is ContraDB's, tries contra's typed grammar on words
+that reader leaves unread before it asks the lenders, for a row and for a side:
+`Ones lead up (past twos)` is contra's up the hall from every import and from
+Re-check, where a ContraDB row or side of those words had been ECD's lead. The
+rejected alternatives read every import's sides with one shared reader, which
+would read a side otherwise than the same words as a whole line of the same
+file, or kept Caller's Companion's joined reading of a `;` side, which read a
+side otherwise than the other three imports do: `Women set (4); turn single
+right (4)` was one sequence with one `4` there and text in the others.
 *Agent's call:* a count a borrowed side's own words state is read as the
 Caller's Box import already read it on a side: `Women turn single right
 (4)` beside the line's `(8)` is the turn single with `4` kept as its
@@ -1900,11 +1899,10 @@ alternative had each import track where its phrases start for that one line.
 dance, as a spreadsheet row (a column for each phrase, and one cell of the
 app's own text export) and as the rows of a ContraDB page, in The Caller's
 Box's words, since the survey has no ContraDB pages. ECD's `face` figures fall
-from 79 to 4, from 141 to 4, from 21 to 0 and from 80 to 5. Of the lines that
+from 79 to 4, from 141 to 4, from 21 to 0 and from 80 to 4. Of the lines that
 only say which way dancers face, 110, 155, 1 and 14 join the figure above, and
 the others are text. The `face` figures left are dance 18837's four
-`Face neighbor; clap (own knees; …)`, where a clap follows the face, and from
-the ContraDB page dance 12401's `Ones lead up; all face up`.
+`Face neighbor; clap (own knees; …)`, where a clap follows the face.
 
 **Re-check of a Caller's Box dance.** *The maintainer ruled* (23 December 2026,
 in the import survey's decision sheet, quoted in the pull request that made this
@@ -1948,6 +1946,7 @@ tracked those of 12 to 14 December 2026):
 | A titled block | A titled block of the Caller's Box that only a lender reads whole is taken as one titled sequence, or stays one line of text with its steps in the note | #3326 | `03cdce9e7` | 26 Dec 2026 |
 | Words in brackets | Typed entry, Re-check and the Caller's Companion and spreadsheet imports keep a bracketed aside they read past as a note, on its side in a meanwhile | #3327 | `74626e79f` | 26 Dec 2026 |
 | Counts | A bracketed count after a figure, or after a side of a meanwhile, is that figure's, a borrowed side has none it does not state, and the text export writes a side's own | #3328 | `0899acf70` | 26 Dec 2026 |
+| Re-check of a Caller's Box dance | Re-check reads the dance's stored text as its import does, so it finds nothing right after an import | #3329 | `481c25648` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

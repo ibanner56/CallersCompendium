@@ -9,10 +9,12 @@ import '../model/formation.dart';
 import '../taxonomy/figure_counterparts.dart';
 import '../util/text_sanitizer.dart';
 import 'author_tokenizer.dart';
+import 'beat_implied_balance.dart';
 import 'borrowed_figure_reading.dart';
 import 'callersbox_adapter.dart' show addContraLine;
 import 'contradb_figure_dialect.dart';
 import 'ecd_figure_parser.dart' show readEcdLineFigures;
+import 'figure_front_end_fan_out.dart' show parseTypedFigureLine;
 import 'figure_parser.dart';
 import 'figure_text_scrub.dart';
 import 'free_text_entry.dart' show readTypedSquareCall;
@@ -273,8 +275,9 @@ class ContraDbHtmlAdapter implements SourceAdapter {
   /// figure's progression flag. A row with no usable figure cell or only blank
   /// figure text is **skipped** (there is nothing to store); every remaining row
   /// is routed through the parser — recognised moves become structured figures,
-  /// a row that reads as figures borrowed from another form becomes those
-  /// ([readContraDbBorrowedFigures]), a `while` row not borrowed whole has
+  /// a row they do not read is read with contra's typed grammar
+  /// ([_contraFigure]) and then as figures borrowed from another form
+  /// ([readContraDbBorrowedFigures]), a `while` row neither reads whole has
   /// each unread side read so on its own ([withBorrowedSides]), and the rest
   /// fall back to [customFigure]
   /// (the parse-never-fails invariant —
@@ -326,31 +329,41 @@ class ContraDbHtmlAdapter implements SourceAdapter {
       // Beats: the balance takes 4, the wave formation takes the remainder (0
       // for the typical 4-beat row — a formation, like form_long_waves).
       // Progression rides the trailing balance (end of the phrase).
-      // A row ContraDB's reading leaves unrecognized is read as every text
-      // import reads such a line ([readContraDbBorrowedFigures]): as figures
-      // borrowed from another form, kept only when the whole row reads and
-      // none of them is shadowed in a contra dance (ADR-010 §4.4). A row
-      // not borrowed whole has each unread side of its `while` read the
-      // same way on its own ([withBorrowedSides]); the row's count and
+      // A row ContraDB's reading leaves unrecognized is read with contra's
+      // typed grammar ([_contraFigure]), and then as every text import reads
+      // such a line ([readContraDbBorrowedFigures]): as figures borrowed from
+      // another form, kept only when the whole row reads and none of them is
+      // shadowed in a contra dance (ADR-010 §4.4). A row neither reads whole
+      // has each unread side of its `while` read the same way on its own
+      // ([withBorrowedSides]); the row's count and
       // progression mark stay on the meanwhile. A row that only says which way
       // the dancers face is not borrowed ([isBorrowedFacingLine]).
       List<Figure>? borrowed;
       if (leavesLineUnread([figure])) {
-        borrowed = readContraDbBorrowedFigures(
+        final typed = _contraFigure(
           scrubbed,
           beats: beats,
           progression: hasProgression,
-          danceForm: danceForm,
         );
+        borrowed = typed != null
+            ? [typed]
+            : readContraDbBorrowedFigures(
+                scrubbed,
+                beats: beats,
+                progression: hasProgression,
+                danceForm: danceForm,
+              );
         if (borrowed == null || isBorrowedFacingLine(danceForm, borrowed)) {
-          borrowed = withBorrowedSides(
-            [figure],
-            (side, sideBeats) => readContraDbBorrowedFigures(
-              side,
-              beats: sideBeats,
-              danceForm: danceForm,
-            ),
-          );
+          borrowed = withBorrowedSides([figure], (side, sideBeats) {
+            final typed = _contraFigure(side, beats: sideBeats);
+            return typed != null
+                ? [typed]
+                : readContraDbBorrowedFigures(
+                    side,
+                    beats: sideBeats,
+                    danceForm: danceForm,
+                  );
+          });
         }
       }
       if (borrowed != null) {
@@ -587,6 +600,22 @@ class ContraDbHtmlAdapter implements SourceAdapter {
     0,
     isUtc: true,
   );
+}
+
+/// [text], a ContraDB row or a side of one that the import's own reading left
+/// unrecognized, as contra's typed grammar reads it whole, or null (the
+/// maintainer, 23 December 2026). A star promenade is not read: typed, its
+/// subject is the dancer picked up, and in ContraDB's words the center.
+Figure? _contraFigure(String text, {int beats = 0, bool progression = false}) {
+  if (mentionsStarPromenade(text)) return null;
+  final read = parseTypedFigureLine(
+    text,
+    beats: beats,
+    progression: progression,
+  );
+  return read == null || leavesLineUnread([read])
+      ? null
+      : beatImpliedBalance(text, read);
 }
 
 /// The figures [scrubbed], the text of a ContraDB row of [beats] beats that
