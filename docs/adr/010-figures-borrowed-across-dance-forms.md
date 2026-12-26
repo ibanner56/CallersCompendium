@@ -1592,19 +1592,20 @@ reads the same side.
 and spreadsheet imports read them before this change: as text, which
 Re-check reads as it did. A square dance's first lender is contra's
 grammar, and the reader of it those imports have is the one that reads a
-line (`parseFigureLinesFanOut`). That reader reads past a bracketed aside
-it does not take for a note, one with no lower-case letter among them,
+line (`parseFigureLinesFanOut`). That reader then read past a bracketed
+aside it did not take for a note, one with no lower-case letter among them,
 without keeping it: `Men walk forward; form long wave in center (2H)` is
-contra's long wave, and the `2H` is gone, as a `(4)` would be. Those
+contra's long wave, and the `2H` was gone, as a `(4)` would be. Those
 imports read a contra dance's whole line so before this change (`(8)
-California twirl (4)` from Caller's Companion keeps only the 8), and
+California twirl (4)` from Caller's Companion kept only the 8), and
 free-text entry a square dance's side, which is not changed here; on a
 side from these imports it would be new, and words they kept until now
 would be lost. The rejected alternatives asked contra's grammar only for
 a side that holds no number in brackets, which leaves the other asides
 that reader drops, or asked a square dance's other lender alone, which
-changes which lender decides a side. A square dance's sides can follow
-once that reader keeps what it reads past.
+changes which lender decides a side. That reader now keeps what it reads
+past ([imports.md](../design/imports.md), "Annotations the readers read
+past"), so a square dance's sides could follow; they are still text.
 *Agent's call:* the dance's own reading of a side is left as it was,
 which is stricter than its reading of a line (a balance or a swing with
 words after it, or an either-or, stays custom as a side), and a limit of
@@ -1925,6 +1926,7 @@ tracked those of 12 to 14 December 2026):
 | A facing after a `;` | The English reader makes a clause that is only a facing part of the figure before it | #3320 | `508ce4df5` | 25 Dec 2026 |
 | A facing side | A side that is only a facing stays text in a contra dance, and a line whose every side is one is one line | #3324 | `c36d3937b` | 25 Dec 2026 |
 | A facing line in the other imports | The ContraDB, Caller's Companion and spreadsheet imports fold a contra dance's facing line into the figure above it, and Re-check leaves a stored one as text | #3325 | `89676bfd9` | 26 Dec 2026 |
+| A titled block | A titled block of the Caller's Box that only a lender reads whole is taken as one titled sequence, or stays one line of text with its steps in the note | #3326 | `03cdce9e7` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

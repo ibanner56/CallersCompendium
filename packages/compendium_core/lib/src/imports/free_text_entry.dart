@@ -846,8 +846,8 @@ List<Figure> _parseLine(
         ? foldEcdFacings(counted, _splitClauses(trimmed))
         : counted;
   }
-  // A stray count keeps the line out of the parser, which would drop the
-  // number: it is kept whole as a custom.
+  // A stray count keeps the line out of the parser, which would take the
+  // number for a note: it is kept whole as a custom.
   final result = split.hasStrayCount
       ? [_typedCustom(trimmed, split.beats)]
       : _parseSplit(
@@ -979,7 +979,7 @@ Figure _placeClauseCount(
 /// A free-text custom keeps its count in its text and in its beats; peeling the
 /// count the beats already state lets the line upgrade once the parser learns
 /// it. A stray count (see [_BeatSplit.hasStrayCount]) keeps the line custom,
-/// since the recogniser would drop the number.
+/// since the recogniser would take the number for a note.
 ///
 /// Only the unit-less counts are read here (`_reparseCounts`): this also runs
 /// over customs that came from imports, so a `beats` unit (#1826) is left to
@@ -1061,16 +1061,20 @@ List<Figure> _parseSplit(
   // pre-fan-out CallersBox fallback). Only the TCB attempt `;`-splits, so a
   // `;`-compound still resolves through it, and it also builds a top-level
   // `||` into a meanwhile.
-  List<Figure> attempt(String text) => parseFigureLinesFanOut(
-    text,
-    beats: split.beats,
-    taxonomy: taxonomy,
-    demoteNoteTails: true,
-    // A balance-wave line reads as an import reads it (#3023), each line on
-    // its own: nothing here sees the figure before it, so a balance typed
-    // straight after a wave-forming figure is read as typed.
-    frontEnds: readsWaveBalance ? typedFigureFrontEnds : figureFanOutFrontEnds,
-  );
+  List<Figure> attempt(String text, {bool keepAsides = true}) =>
+      parseFigureLinesFanOut(
+        text,
+        beats: split.beats,
+        taxonomy: taxonomy,
+        demoteNoteTails: true,
+        keepAsides: keepAsides,
+        // A balance-wave line reads as an import reads it (#3023), each line on
+        // its own: nothing here sees the figure before it, so a balance typed
+        // straight after a wave-forming figure is read as typed.
+        frontEnds: readsWaveBalance
+            ? typedFigureFrontEnds
+            : figureFanOutFrontEnds,
+      );
   // A container counts as a miss when nothing inside it was read
   // (`leads swing while follows chain` as typed is two unread halves).
   bool missed(Iterable<Figure> fs) =>
@@ -1079,11 +1083,11 @@ List<Figure> _parseSplit(
   // read `once` and keep `and a half` as a note, so this cannot wait for a
   // miss. Only a reading that accounts for the whole line is taken, so the
   // rewrite never changes a line the grammar already read, or the user's
-  // words in a note.
+  // words after it. (An amount spelled out in an aside is kept in figures.)
   final rewritten = rewriteTypedSpellings(split.text);
   if (!identical(rewritten, split.text)) {
-    final read = attempt(rewritten);
-    if (!missed(read) && !_anyNote(read)) return read;
+    final read = attempt(rewritten, keepAsides: false);
+    if (!missed(read) && !_anyNote(read)) return attempt(rewritten);
   }
   final raw = attempt(split.text);
   if (raw.isEmpty) return raw;
@@ -1098,7 +1102,10 @@ List<Figure> _parseSplit(
   // whole line (#2121). So a line read as typed keeps that reading unless the
   // role words account for all of it.
   final rawMissed = missed(raw);
-  if (!rawMissed && _readsWholeLine(raw)) return raw;
+  // An aside the readers read past is a note, and no word of the line unread.
+  bool readsWhole(String text) =>
+      _readsWholeLine(attempt(text, keepAsides: false));
+  if (!rawMissed && readsWhole(split.text)) return raw;
   final tried = {split.text};
   final readTexts = <String>[];
   for (final retry in [
@@ -1109,7 +1116,7 @@ List<Figure> _parseSplit(
     readTexts.add(retry);
     final retried = attempt(retry);
     if (missed(retried)) continue;
-    if (rawMissed || _readsWholeLine(retried)) return retried;
+    if (rawMissed || readsWhole(retry)) return retried;
   }
   if (!rawMissed) return raw;
   // Last, the line as a move's name (`hey.`, `mad robin`), alone or after a

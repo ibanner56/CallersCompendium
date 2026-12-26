@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 import '../model/figure.dart';
 import '../taxonomy/contra_taxonomy.dart';
 import '../taxonomy/param_types.dart';
@@ -817,6 +819,109 @@ Figure? parseFigureLineFanOut(
   List<FigureFrontEnd>? frontEnds,
   bool demoteNoteTails = false,
 }) {
+  final read = _withAsidesReadPast(
+    rawText,
+    (text) {
+      final figure = _lineFanOut(
+        text,
+        beats: beats,
+        progression: progression,
+        taxonomy: taxonomy,
+        frontEnds: frontEnds,
+        demoteNoteTails: demoteNoteTails,
+      );
+      return figure == null ? const [] : [figure];
+    },
+    beats: beats,
+    progression: progression,
+  );
+  return read.isEmpty ? null : read.single;
+}
+
+/// What [read] gives for [rawText], with each bracketed aside it reads past
+/// kept as the note of the figure, or the side of a meanwhile, it is written
+/// on: `Cross trails (PR, NL)` is the cross trails with the note `PR, NL` (the
+/// maintainer, 23 December 2026). The readers keep most asides in words
+/// themselves. They leave out one that looks like the Caller's Box's hand and
+/// pass codes (a rule measured on the Caller's Box, whose import does not read
+/// through here), one with brackets inside it, and some that stand beside one
+/// they read (`[Ones and threes] Partner balance (RH)`).
+///
+/// An aside is read past when the line reads the same without it, so not when
+/// the line, or its side, is left unread and keeps its words, asides and all.
+/// The line is read once more for each aside, so one with more than
+/// [_maxAsides] becomes text.
+List<Figure> _withAsidesReadPast(
+  String rawText,
+  List<Figure> Function(String text) read, {
+  required int beats,
+  required bool progression,
+}) {
+  final figures = read(rawText);
+  final asides = _bracketedAside.allMatches(rawText).toList();
+  if (asides.isEmpty || figures.isEmpty) return figures;
+  if (asides.length > _maxAsides) {
+    return [_demotedCustom(rawText, beats, progression)];
+  }
+  // A range at the start (`(1-4) Pass through across (PR)`) keeps the reader
+  // from an aside it knows, so the line is read without it.
+  final range = _leadingRange.firstMatch(rawText);
+  if (range != null) {
+    final rest = _withAsidesReadPast(
+      rawText.substring(range.end),
+      read,
+      beats: beats,
+      progression: progression,
+    );
+    if (rest.isEmpty || rest.first.isCustom) return figures;
+    final note = combineFigureNotes(range.group(1), rest.first.note);
+    return [rest.first.copyWith(note: note), ...rest.skip(1)];
+  }
+  final out = [...figures];
+  for (final aside in asides) {
+    final without = rawText.replaceRange(aside.start, aside.end, '');
+    if (!const ListEquality<Figure>().equals(read(without), figures)) continue;
+    final body = rawText.substring(aside.start + 1, aside.end - 1);
+    Figure noted(Figure f) =>
+        f.copyWith(note: combineFigureNotes(f.note, scrubFigureText(body)));
+    final clauseEnd = rawText.indexOf(';', aside.end);
+    final at = out.length == 1 || clauseEnd < 0
+        ? out.length - 1
+        : read(rawText.substring(0, clauseEnd)).length.clamp(1, out.length) - 1;
+    final sides = [...out[at].subFigures];
+    final side = '||'.allMatches(rawText.substring(0, aside.start)).length;
+    if (out[at].isMeanwhile && side < sides.length) {
+      sides[side] = noted(sides[side]);
+      out[at] = out[at].copyWith(
+        params: {
+          ...out[at].params,
+          'figures': List<Figure>.unmodifiable(sides),
+        },
+      );
+    } else {
+      out[at] = noted(out[at]);
+    }
+  }
+  return out;
+}
+
+const int _maxAsides = 8;
+
+/// A bracketed aside, round or square, with any brackets inside it.
+final RegExp _bracketedAside = RegExp(
+  r'\((?:[^()\[\]]|\([^()]*\)|\[[^\[\]]*\])*\)'
+  r'|\[(?:[^()\[\]]|\([^()]*\)|\[[^\[\]]*\])*\]',
+);
+final RegExp _leadingRange = RegExp(r'^\s*\((\d+-\d+)\)\s*');
+
+Figure? _lineFanOut(
+  String rawText, {
+  required int beats,
+  required bool progression,
+  required Taxonomy? taxonomy,
+  required List<FigureFrontEnd>? frontEnds,
+  required bool demoteNoteTails,
+}) {
   final fes = (frontEnds == null || frontEnds.isEmpty)
       ? figureFanOutFrontEnds
       : frontEnds;
@@ -918,6 +1023,10 @@ Figure? parseFigureLineFanOut(
 ///
 /// [laterClausesShareLineCount] is passed to [parseFigureLines]: true for an
 /// importer whose source states one count for a whole `;` line.
+///
+/// [keepAsides] false leaves out the asides the readers read past
+/// ([_withAsidesReadPast]): free-text entry chooses between two readings of a
+/// line by which leaves a note, and such an aside is no word left unread.
 List<Figure> parseFigureLinesFanOut(
   String rawText, {
   int beats = 0,
@@ -926,6 +1035,35 @@ List<Figure> parseFigureLinesFanOut(
   List<FigureFrontEnd>? frontEnds,
   bool demoteNoteTails = false,
   bool laterClausesShareLineCount = false,
+  bool keepAsides = true,
+}) {
+  List<Figure> read(String text) => _linesFanOut(
+    text,
+    beats: beats,
+    progression: progression,
+    taxonomy: taxonomy,
+    frontEnds: frontEnds,
+    demoteNoteTails: demoteNoteTails,
+    laterClausesShareLineCount: laterClausesShareLineCount,
+  );
+  return keepAsides
+      ? _withAsidesReadPast(
+          rawText,
+          read,
+          beats: beats,
+          progression: progression,
+        )
+      : read(rawText);
+}
+
+List<Figure> _linesFanOut(
+  String rawText, {
+  required int beats,
+  required bool progression,
+  required Taxonomy? taxonomy,
+  required List<FigureFrontEnd>? frontEnds,
+  required bool demoteNoteTails,
+  required bool laterClausesShareLineCount,
 }) {
   final fes = (frontEnds == null || frontEnds.isEmpty)
       ? figureFanOutFrontEnds

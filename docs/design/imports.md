@@ -1672,6 +1672,23 @@ merge is lossless:
   Unterminated or empty brackets and purely-numeric annotations are skipped. A
   line the pre-recognizer can't fully resolve falls through untouched — never a
   half-structured figure, never a throw.
+- **Annotations the readers read past.** The Caller's Box import drops an
+  annotation it cannot decode that has no lower-case letter: a hand or pass code
+  (#744's shape rule, measured on that corpus). Typed entry, Re-check and the
+  Caller's Companion and spreadsheet imports read through the same readers, and
+  there it is the caller's own words, so `parseFigureLinesFanOut` and
+  `parseFigureLineFanOut` keep one as the note of the figure, or the side of a
+  meanwhile, it is written on: `Cross trails (PR, NL)` keeps `PR, NL` (the
+  maintainer, 23 December 2026). It is one the line reads the same without, so
+  one with brackets inside it (`[Groups of three (ones+M2, threes+W2)]`) is
+  kept too, and one the readers leave out beside another they read (`[Ones and
+  threes] Partner balance (RH)`; the Caller's Box import still drops that one).
+  A range at the start is taken off before the rest is read, and is the note:
+  with it there, `(1-4) Ones pass through across (1R)` was text, since the
+  readers take a hand code only on a line with nothing else in brackets. (A
+  range on a line an English dance lends is read as its bars.) A line with more
+  than eight asides becomes text, which bounds the re-reading *(agent's call; no
+  line of the corpus has more than five besides its count)*.
 
 #### Mirror figures (#2829, taxonomy v41)
 
@@ -3918,9 +3935,8 @@ has to be judged in its own context.
   (ADR-010 §4.4); in a square dance as a square call's name and then by
   its lenders, in free-text entry, the Dance Organiser import and Re-check
   (ADR-010 §9). The Caller's Companion and spreadsheet imports leave a
-  square dance's sides as text: contra's grammar is a square dance's first
-  lender, and the reader of it they have drops an aside it does not read
-  (ADR-010 §9, "Per-side borrowing in every import"). Which lines a path
+  square dance's sides as text (ADR-010 §9, "Per-side borrowing in every
+  import"). Which lines a path
   splits is its own reading's:
   the ContraDB reading splits a row at `while` alone, and the Caller's Box
   import a line at `||` alone (an `A while B` line its reading does not

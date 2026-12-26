@@ -833,8 +833,8 @@ CcDanceMapping mapCallersCompanionDance(
       // dancers to count a circle's places by. A contra dance's line that
       // is not borrowed whole has each unread side of a meanwhile (`A || B`,
       // `A while B`) read the same way on its own ([withBorrowedSides]). A
-      // square dance's sides stay as they were read: its first lender is
-      // contra's grammar, whose line reader drops an aside it does not read.
+      // square dance's sides stay as they were read (ADR-010 §9, "Per-side
+      // borrowing in every import").
       // A contra dance's line that only says which way the dancers face is
       // not borrowed ([isBorrowedFacingLine]).
       var read = own;

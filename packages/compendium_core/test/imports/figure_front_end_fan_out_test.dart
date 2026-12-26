@@ -332,7 +332,7 @@ void main() {
       expect(f.move, 'swing');
       expect(f.params['who'], 'neighbors');
       expect(f.params['prefix'], 'balance');
-      expect(f.note, isNull);
+      expect(f.note, 'NR');
     });
 
     test('a single line with a real fractional-places move prefers the clean '
@@ -673,6 +673,161 @@ void main() {
         );
         expect(parseFigureLineFanOut(line, beats: 8)!.isCustom, isTrue);
       }
+    });
+  });
+
+  group('an aside the readers read past', () {
+    Figure one(String line) => parseFigureLinesFanOut(line).single;
+
+    test('is the note of its figure', () {
+      // A beta tester's Caller's Companion library, which read as a cross
+      // trails that says nothing of its passes.
+      final trails = one('Cross trails (PR, NL)');
+      expect(trails.move, 'cross_trails');
+      expect(trails.note, 'PR, NL');
+      // Caller's Box wording, as typed or pasted: dance 4008, whose couples
+      // turn by different amounts, and dance 3084.
+      expect(
+        one('Neighbor allemande left (M1+W2 1 & 1/4, W1+M2 3/4)').note,
+        'M1+W2 1 & 1/4, W1+M2 3/4',
+      );
+      expect(
+        one('In a line of four, go down the hall (M1-W2-M2-W1)').note,
+        'M1-W2-M2-W1',
+      );
+      expect(
+        parseFigureLineFanOut('Cross trails (PR, NL)')!.note,
+        'PR, NL',
+        reason: "Re-check's reader keeps it too",
+      );
+    });
+
+    test('is kept beside one the reader takes', () {
+      // Dance 18731: the hand is read, and the place was lost.
+      final balance = one('Neighbor balance (RH) (on side)');
+      expect(balance.params['hand'], 'right');
+      expect(balance.note, 'on side');
+    });
+
+    test('is kept whole when it holds brackets, or stands in square ones', () {
+      // Dances 18781, 8144 and 7962.
+      expect(
+        one('[Groups of three (ones+M2, threes+W2)] Star right 1').note,
+        'Groups of three (ones+M2, threes+W2)',
+      );
+      expect(
+        one(
+          '[Groups of three] Circle left [(M1 or W1)+twos, (W1 or M1)+threes]',
+        ).note,
+        'Groups of three; (M1 or W1)+twos, (W1 or M1)+threes',
+      );
+      final balance = one('[Ones and threes] Partner balance (RH)');
+      expect(balance.params['hand'], 'right');
+      expect(balance.note, 'Ones and threes');
+    });
+
+    test('that is a range at the start does not hide another', () {
+      // Dance 11917.
+      final pass = one('(1-4) Pass through across (PR)');
+      expect(pass.params['who'], 'partners');
+      expect(pass.note, '1-4');
+      // Dance 14372, which was text with the range before it.
+      final ones = one('(1-4) Ones pass through across (1R)');
+      expect(ones.params['who'], 'ones');
+      expect(ones.params['shoulder'], 'right');
+      expect(ones.note, '1-4');
+    });
+
+    test('says the roles as the rest of the line does', () {
+      // Dance 6846.
+      expect(
+        one('[Groups of three (man and two other women)] Star right 1').note,
+        'Groups of three (role1 and two other role2s)',
+      );
+    });
+
+    test('does not make the corpus line with the most of them text', () {
+      // Dance 204, which has five.
+      final meanwhile = one(
+        '[W1+M2] Balance long wave in center (R;L) || '
+        '[M1+W2] Balance wave of two (L;R) [with N3]',
+      );
+      expect(meanwhile.isMeanwhile, isTrue);
+    });
+
+    test('goes on the clause it is written on', () {
+      // Dance 18868.
+      final figures = parseFigureLinesFanOut(
+        'Pass through across (PR); turn alone (MR,WL)',
+      );
+      expect(figures.map((f) => f.move), ['pass_through', 'turn_alone']);
+      expect(figures.map((f) => f.note), [null, 'MR,WL']);
+      // Dance 15486's A1 typed as one line: the form line is a note of the
+      // shoulder round, so there is one figure fewer than there are clauses.
+      expect(
+        parseFigureLinesFanOut(
+          'Neighbor right shoulder round 1 & 1/4; form line of four; '
+          'In a line of four, go down the hall (M1-W2-W1-M2); Turn alone',
+        ).map((f) => f.note),
+        ['form line of four', 'M1-W2-W1-M2', null],
+      );
+    });
+
+    test('goes on the side it is written on', () {
+      // Dance 10768.
+      final both = one('Men go forward || Women turn alone (R)');
+      expect(both.isMeanwhile, isTrue);
+      expect(both.note, isNull);
+      expect(both.subFigures.map((f) => f.note), [null, 'R']);
+      // As the text export writes that figure. ContraDB's reader, tried first,
+      // keeps the brackets.
+      final exported = one('role1s forward while role2s turn alone (R)');
+      expect(exported.isMeanwhile, isTrue);
+      expect(exported.note, isNull);
+      expect(exported.subFigures.map((f) => f.note), [null, '(R)']);
+      // Dance 18295, whose other side is not read.
+      final centers = one('Centers turn alone (R) || Ends walk forward');
+      expect(centers.subFigures.first.note, 'R');
+      expect(centers.subFigures.last.isCustom, isTrue);
+    });
+
+    test("does not stop a line being read by its role words' meaning", () {
+      // Dance 10768's line in other role words: as typed, `ravens turn alone`
+      // is not read.
+      final both = parseFreeTextFigureEntry(
+        'larks go forward || ravens turn alone (R)',
+        dialect: Dialect.larksRobins,
+      ).single;
+      expect(both.subFigures.last.move, 'turn_alone');
+      expect(both.subFigures.last.params['who'], 'role2s');
+      expect(both.subFigures.last.note, 'R');
+    });
+
+    test('is not repeated when the reader takes it', () {
+      // Dance 15543.
+      final pass = one('Pass through across (PR)');
+      expect(pass.params['who'], 'partners');
+      expect(pass.note, isNull);
+    });
+
+    test('stays in the words of a line that is not read', () {
+      // Dance 17613.
+      final unread = one('Grand right and left (R;L;R;L)');
+      expect(unread.params['text'], 'Grand right and left (R;L;R;L)');
+      expect(unread.note, isNull);
+    });
+
+    test('leaves a spelled-out amount read', () {
+      final typed = parseFreeTextFigureEntry(
+        'neighbors allemande left once and a half (2H)',
+      ).single;
+      expect(typed.params['travel'], 1.5);
+      expect(typed.note, '2H');
+    });
+
+    test('leaves a line stuffed with asides as text', () {
+      final line = 'Partner swing ${List.filled(9, '(X)').join(' ')}';
+      expect(one(line).params['text'], line);
     });
   });
 }
