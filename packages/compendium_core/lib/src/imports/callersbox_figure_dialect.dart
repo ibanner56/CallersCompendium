@@ -1225,10 +1225,6 @@ List<Figure> _parseFigureLinesUntrailed(
     final f = parseFigureLine(
       clauses[i],
       beats: clauseBeats,
-      // Progression is a whole-line marker; conventionally the dance progresses
-      // at the end of the sequence, so it rides on the last clause. (CallersBox
-      // never sets it, so this is defensive.)
-      progression: progression && i == clauses.length - 1,
       taxonomy: taxonomy,
       scrub: scrub,
       frontEnd: frontEnd,
@@ -1265,6 +1261,10 @@ List<Figure> _parseFigureLinesUntrailed(
           tcb: identical(frontEnd, tcbFigureFrontEnd),
         );
   if (split == null) return wholeAsList();
+  // Progression is a whole-line marker; the dance progresses at the end of the
+  // line, so it rides on the last figure, which the last clause may be a note
+  // of. (The Caller's Box never sets it.)
+  if (progression) split.last = split.last.copyWith(progression: true);
   return laterClausesShareLineCount
       ? _laterClausesShareLineCount(split, beats, taxonomy)
       : split;

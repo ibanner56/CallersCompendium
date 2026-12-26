@@ -136,7 +136,7 @@ bool _noteSwallowedCompound(String? note) =>
 /// `;`, so a top-level `;`/`||` in their note still means the front-end absorbed
 /// compound/simultaneity source syntax it must not represent as one figure.
 ///
-/// With [demoteNoteTails] (free-text entry and the re-parse upgrade), a
+/// With [demoteNoteTails] (free-text entry and [parseTypedFigureLine]), a
 /// note-bearing result with any note that passes [_noteIsLeftover] is also
 /// [_AttemptTier.none].
 _AttemptTier _classify(
@@ -773,10 +773,10 @@ Figure? _attemptLine(
 /// [figureFanOutFrontEnds] precedence list by default) and returning the
 /// best structured (non-custom) [Figure].
 ///
-/// This is the single-line orchestrator used by the reparse-customs upgrade
-/// path: it never `;`-splits a line into several figures (matching that
-/// path's historical single-line behaviour; a TCB slice and its `; …
-/// give-and-take` is one modifier, [tcbNamedModifier]), though it DOES fan a top-level `||`/`while` simultaneity line
+/// This is the single-line orchestrator behind [parseTypedFigureLine]: it never
+/// `;`-splits a line into several figures (a TCB slice and its `; …
+/// give-and-take` is one modifier, [tcbNamedModifier]), though it DOES fan a
+/// top-level `||`/`while` simultaneity line
 /// into a [Figure.meanwhile] container — see [_attemptLine]. Each front-end
 /// is tried in precedence order via [_attemptLine] and its result is ranked
 /// with the [_AttemptTier] two-tier rule:
@@ -810,7 +810,7 @@ Figure? _attemptLine(
 /// than silently dropping a non-empty line.
 ///
 /// [demoteNoteTails] has the same opt-in meaning as on [parseFigureLinesFanOut]
-/// (free-text entry and the reparse upgrade only; imports keep `false`).
+/// (free-text entry, and [parseTypedFigureLine]'s readers).
 Figure? parseFigureLineFanOut(
   String rawText, {
   int beats = 0,
@@ -836,6 +836,55 @@ Figure? parseFigureLineFanOut(
     progression: progression,
   );
   return read.isEmpty ? null : read.single;
+}
+
+/// [text] as one figure, read with typed entry's rules, for a reader that keeps
+/// one figure for a line (Re-check, and the ContraDB import for a custom move's
+/// words): a move with the facing or shape clauses after it
+/// ([lineWithTrailingFacings], since [parseFigureLineFanOut] never splits at
+/// `;`), its bracketed asides kept as [withAsidesReadPast] keeps them, or the
+/// line whole. Custom or null where a leftover in its note keeps the line text
+/// (`demoteNoteTails`), and where typed entry would make several figures of it.
+Figure? parseTypedFigureLine(
+  String text, {
+  int beats = 0,
+  bool progression = false,
+  Taxonomy? taxonomy,
+  List<FigureFrontEnd>? frontEnds,
+}) {
+  final withFacings = withAsidesReadPast(
+    text,
+    (text) => [
+      ?lineWithTrailingFacings(
+        text,
+        beats: beats,
+        progression: progression,
+        taxonomy: taxonomy,
+        // The move must read on its own as the reader below would read it, or
+        // this would undo the demotion of a leftover.
+        firstClauseReads: (clause) {
+          final head = parseFigureLineFanOut(
+            clause,
+            taxonomy: taxonomy,
+            demoteNoteTails: true,
+          );
+          return head != null && !head.isCustom;
+        },
+      ),
+    ],
+    beats: beats,
+    progression: progression,
+  );
+  return withFacings.isNotEmpty
+      ? withFacings.single
+      : parseFigureLineFanOut(
+          text,
+          beats: beats,
+          progression: progression,
+          taxonomy: taxonomy,
+          demoteNoteTails: true,
+          frontEnds: frontEnds,
+        );
 }
 
 /// What [read] gives for [rawText], with each count written after a figure
@@ -1111,8 +1160,9 @@ Figure? _lineFanOut(
 /// [figureFanOutFrontEnds] — see [parseFigureLineFanOut] for the rationale — so
 /// an empty set never silently turns a real line into "nothing to insert".
 ///
-/// [demoteNoteTails] is OPT-IN. Free-text entry and the "Re-parse custom
-/// figures" upgrade (`reparse_custom_figures.dart`) pass it; imports keep
+/// [demoteNoteTails] is OPT-IN. Free-text entry, the "Re-parse custom
+/// figures" upgrade (`reparse_custom_figures.dart`) and the ContraDB import, for
+/// the words of a custom move, pass it; the other imports keep
 /// `false`. The re-parse upgrade passes it deliberately: a custom that
 /// free-text entry demoted carries the same `CustomOrigin.importGap` as an
 /// import-gap custom, so the upgrade cannot tell them apart and must apply the
@@ -1123,7 +1173,8 @@ Figure? _lineFanOut(
 /// falls to the custom fallback, instead of becoming a structured figure with
 /// the wrong beats and the rest of the line hidden in a note
 /// (`ladies chain over and back`, `neighbors swing 16`, `petronella twice`). It defaults to false
-/// because source-rendered imports (ContraDB HTML, `.USR`, CallersBox)
+/// because source-rendered text (a ContraDB row its own reader reads, `.USR`,
+/// CallersBox)
 /// legitimately rely on the note tail, and changing it there would churn the
 /// import fixtures.
 ///

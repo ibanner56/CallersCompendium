@@ -596,9 +596,6 @@ Figure? _upgradeFromLine(
   final starPromenade = mentionsStarPromenade(line.text);
   if (starPromenade && !_readsStarPromenadeSubject(source)) return null;
 
-  // Otherwise a move with trailing facing or shape clauses reads as the
-  // Caller's Box importer reads it ([lineWithTrailingFacings]): the
-  // single-line reader below never splits at `;`.
   final read = source == ProvenanceSource.callersbox
       ? _callersBoxLine(
           line,
@@ -615,36 +612,18 @@ Figure? _upgradeFromLine(
           progression: figure.progression,
           taxonomy: taxonomy,
         )
-      : lineWithTrailingFacings(
-              line.text,
-              beats: line.beats,
-              progression: figure.progression,
-              taxonomy: taxonomy,
-              // The move itself must read as the reader below would read
-              // it, or this would undo the demotion described there.
-              firstClauseReads: (clause) {
-                final head = parseFigureLineFanOut(
-                  clause,
-                  taxonomy: taxonomy,
-                  demoteNoteTails: true,
-                );
-                return head != null && !head.isCustom;
-              },
-            ) ??
-            parseFigureLineFanOut(
-              line.text,
-              beats: line.beats,
-              progression: figure.progression,
-              taxonomy: taxonomy,
-              // Same rule as free-text entry: a saved import-gap custom
-              // whose line only parses with a leftover move/`and back`/number
-              // note must stay custom, or this upgrade would undo the
-              // demotion that made it one.
-              demoteNoteTails: true,
-              frontEnds: !side && _readsWaveBalance(after)
-                  ? typedFigureFrontEnds
-                  : figureFanOutFrontEnds,
-            );
+      // Same rule as free-text entry: a saved import-gap custom whose line only
+      // parses with a leftover move/`and back`/number note must stay custom, or
+      // this upgrade would undo the demotion that made it one.
+      : parseTypedFigureLine(
+          line.text,
+          beats: line.beats,
+          progression: figure.progression,
+          taxonomy: taxonomy,
+          frontEnds: !side && _readsWaveBalance(after)
+              ? typedFigureFrontEnds
+              : figureFanOutFrontEnds,
+        );
   // A side of a meanwhile, or a part of a modifier, reads a forward and back
   // as an import now reads that side ([forwardAndBackSide], #2808), so a
   // side stored before then as custom text is upgraded too.

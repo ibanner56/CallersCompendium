@@ -1306,21 +1306,20 @@ declines the collapse.
   normal visitor sees), parsed by `ContraDbHtmlAdapter`. ContraDB serves **no
   JSON** (`dances/N.json` → HTTP 406, no public API), so the rendered page is the
   only path a user can actually reach; they import a dance by pasting its URL.
-  The adapter walks the dance table rows into `(section-label, beats, figure-text)`
-  and routes each figure line through the shared free-text parser. A row it
-  leaves unrecognized is read with the ECD grammar, as a figure borrowed into
-  the dance (a ContraDB dance is a contra dance), and then as a square
-  call's name, and kept only under ADR-010 §4.4's rule
-  (`readContraDbBorrowedFigures`; squares lend since ADR-010 §9, "the
+  The adapter walks the dance table rows into `(section-label, beats,
+  figure-text)` and routes each figure line through ContraDB's own reader. A row
+  it leaves unrecognized, as a custom move's words often are, is read with
+  contra's typed grammar, as Re-check reads a line, if that reads all of it
+  (the maintainer, 23 December 2026); a star promenade is not, since its dancer
+  is the center in ContraDB's words. A row still unread is read with the ECD
+  grammar, as a figure borrowed into the dance (a ContraDB dance is a contra
+  dance), and then as a square call's name, and kept only under ADR-010 §4.4's
+  rule (`readContraDbBorrowedFigures`; squares lend since ADR-010 §9, "the
   flip"). A row that only says which way the dancers face is not borrowed: it
   joins the figure above or stays text (*End facing*, "The other imports"). A
   row not borrowed whole that reads as a meanwhile (`A while B`) has each side
-  its own reading left unread read the same way (`withBorrowedSides`); the
-  row's count and progression mark stay on the meanwhile. ContraDB's reader is
-  the dance's own grammar here, for a side as for a row: words it does not read
-  go to the lenders, though contra's typed grammar, which Re-check reads a
-  stored side with, has a figure for them (`Ones lead up (past threes)` is
-  ECD's lead).
+  its own reading left unread read the same way (`withBorrowedSides`); the row's
+  count and progression mark stay on the meanwhile.
   Formation text is normalized before classification; recognized formation text
   is stored as shape only unless the page's optional
   `div.dance-show-preamble` supplies normalized `Formation.detail`, or the name
@@ -3967,7 +3966,7 @@ has to be judged in its own context.
   square dance's sides as text (ADR-010 §9, "Per-side borrowing in every
   import"). Which lines a path
   splits is its own reading's:
-  the ContraDB reading splits a row at `while` alone, and the Caller's Box
+  ContraDB's own reading splits a row at `while` alone, and the Caller's Box
   import a line at `||` alone (an `A while B` line its reading does not
   cover, `Neighbor do-si-do while ones arch`, stays one custom figure,
   as Re-check keeps it in a Caller's Box dance; in any other it may split it,
