@@ -1,7 +1,9 @@
 import '../dialect/ecd_display.dart' show isEcdMove;
 import '../model/figure.dart';
+import '../model/figure_line.dart';
 import '../taxonomy/taxonomy_registry.dart' show shippedTaxonomies;
 import 'callersbox_figure_dialect.dart' show splitTopLevel;
+import 'figure_line_text.dart' show readFigureLineText;
 import 'free_text_entry.dart' show maxFreeTextEntryLength;
 
 /// A phrase label at the start of a line (`A1`…`C2`), with an optional
@@ -60,11 +62,17 @@ class FigureTextLine {
     this.sharedBeats,
     this.cardText,
     this.progression = false,
+    this.line,
   });
 
   /// What the parser reads: the trimmed line, with any phrase label that
-  /// [splitFigureTextLines] dropped removed.
+  /// [splitFigureTextLines] dropped removed. For a [line], its words as they
+  /// were written, to list it by: they are not read as a figure.
   final String text;
+
+  /// The heading, comment or diagram written here as this app's text export
+  /// writes one (ADR-014 §3), or null for a line that is a step.
+  final Figure? line;
 
   /// The phrase label dropped from the line's start, or null when none was.
   final String? label;
@@ -88,14 +96,17 @@ class FigureTextLine {
       other.label == label &&
       other.sharedBeats == sharedBeats &&
       other.cardText == cardText &&
-      other.progression == progression;
+      other.progression == progression &&
+      other.line == line;
 
   @override
   int get hashCode =>
-      Object.hash(text, label, sharedBeats, cardText, progression);
+      Object.hash(text, label, sharedBeats, cardText, progression, line);
 
   @override
-  String toString() => sharedBeats == null
+  String toString() => line != null
+      ? 'FigureTextLine($line)'
+      : sharedBeats == null
       ? 'FigureTextLine($label, $text)'
       : 'FigureTextLine($label, $cardText, $sharedBeats beats'
             '${progression ? ', ¶' : ''})';
@@ -113,10 +124,13 @@ class FigureTextLine {
 /// or one English figure for them all (`fall back; face down`: a facing is part
 /// of the figure before it); otherwise (a shorthand that gives several figures,
 /// a clause with its own count) the line is read as typed, as any other line is.
+///
+/// A heading, a comment or a diagram ([FigureTextLine.line]) is itself.
 List<Figure> readFigureTextLine(
   FigureTextLine line,
   List<Figure> Function(String text) parse,
 ) {
+  if (line.line case final written?) return [written];
   final beats = line.sharedBeats;
   final cardText = line.cardText;
   if (beats == null || cardText == null) return parse(line.text);
@@ -169,7 +183,10 @@ class FigureTextLines {
 }
 
 /// Splits [text] typed or pasted into the **Add figures from text** sheet
-/// (#2326) into figure lines: one per non-empty line, trimmed. A line that is
+/// (#2326) into figure lines: one per non-empty line, trimmed. A heading, a
+/// comment or a diagram written as this app's text export writes one is one
+/// entry however many lines it takes ([readFigureLineText], which [words]
+/// is for). A line that is
 /// only a phrase label (`A1`) is skipped. With [dropPhraseLabels] (contra
 /// and square dances), a leading `A1`…`C2` label is dropped so the parser
 /// sees the line without it. English dances keep the label, because the
@@ -186,14 +203,28 @@ class FigureTextLines {
 FigureTextLines splitFigureTextLines(
   String text, {
   required bool dropPhraseLabels,
+  String Function(String text) words = _asWritten,
 }) {
   if (text.length > maxFigureTextLength) {
     return const FigureTextLines._([], FigureTextRefusal.tooLong);
   }
   final lines = <FigureTextLine>[];
-  for (final raw in text.split(_lineBreak)) {
-    final trimmed = raw.trim();
+  final raws = text.split(_lineBreak);
+  for (var i = 0; i < raws.length; i++) {
+    final trimmed = raws[i].trim();
     if (trimmed.isEmpty) continue;
+    final written = readFigureLineText(raws, i, words: words);
+    if (written != null) {
+      final listed = readFigureLineText(raws, i, words: _asWritten)?.line;
+      i = written.end - 1;
+      final line = written.line;
+      if (line == null) continue;
+      if (lines.length == maxFigureTextLines) {
+        return const FigureTextLines._([], FigureTextRefusal.tooManyLines);
+      }
+      lines.add(FigureTextLine(text: listed?.lineText ?? '', line: line));
+      continue;
+    }
     // A line that is only a phrase label (a card's `A1` heading) names no
     // figure, in any form.
     final (label, rest) = splitPhraseLabel(trimmed);
@@ -224,6 +255,8 @@ FigureTextLines splitFigureTextLines(
   }
   return FigureTextLines._(lines, null);
 }
+
+String _asWritten(String text) => text;
 
 /// `C1 corner …` or `C2 corners …`: a corner dancer's code, which is also a
 /// phrase label's spelling.

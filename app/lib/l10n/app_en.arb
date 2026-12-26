@@ -2483,9 +2483,9 @@
   "@settingsAboutFontsHeader": {
     "description": "About section header for the bundled-typeface attribution group."
   },
-  "settingsAboutFontsBody": "This app bundles the following typefaces under the SIL Open Font License 1.1. Their full license texts are available under \"View licenses\" below.",
+  "settingsAboutFontsBody": "This app bundles the following typefaces, each under the license named with it. The full license texts are available under \"View licenses\" below.",
   "@settingsAboutFontsBody": {
-    "description": "Paragraph introducing the bundled fonts. 'SIL Open Font License 1.1' is a proper noun kept verbatim; “View licenses” refers to the tile of the same name."
+    "description": "Paragraph introducing the bundled fonts, listed below it with the license of each; “View licenses” refers to the tile of the same name."
   },
   "settingsAboutFontFrauncesSubtitle": "SIL Open Font License 1.1 · © The Fraunces Project Authors — display and headings",
   "@settingsAboutFontFrauncesSubtitle": {
@@ -2498,6 +2498,10 @@
   "settingsAboutFontRobotoSubtitle": "SIL Open Font License 1.1 · © The Roboto Project Authors — fallback",
   "@settingsAboutFontRobotoSubtitle": {
     "description": "Attribution subtitle for the Roboto typeface: its license, copyright, and role in the app. License name and copyright are proper nouns kept verbatim."
+  },
+  "settingsAboutFontDejaVuSubtitle": "Bitstream Vera license · © Bitstream, Inc. and Tavmjong Bah — diagrams",
+  "@settingsAboutFontDejaVuSubtitle": {
+    "description": "Attribution subtitle for the DejaVu Sans Mono typeface: its license, copyright, and role in the app (the pictures of position diagrams). License name and copyright are proper nouns kept verbatim."
   },
   "settingsAboutThemesHeader": "Themes",
   "@settingsAboutThemesHeader": {
@@ -15065,6 +15069,17 @@
       }
     }
   },
+  "figureTextSheetLinesSummary": "{count, plural, =1{1 heading, comment or diagram to add} other{{count} headings, comments and diagrams to add}}",
+  "@figureTextSheetLinesSummary": {
+    "description": "Live count in the Add figures from text sheet, after figureTextSheetSummary: how many lines of the text are a heading, a comment or a diagram rather than a figure. Not shown when there are none.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "2"
+      }
+    }
+  },
   "figureTextSheetUnrecognizedSummary": "{count, plural, =1{1 line isn't recognized. It will be added as an unrecognized figure with its text, for you to fix.} other{{count} lines aren't recognized. They will be added as unrecognized figures with their text, for you to fix.}}",
   "@figureTextSheetUnrecognizedSummary": {
     "description": "Shown under the live count of the Add figures from text sheet when some lines did not match any known figure. Such a line is still added, as an unrecognized figure that keeps the typed text.",
@@ -15202,6 +15217,183 @@
   "danceEditorCustomFigureName": "Unrecognized figure",
   "@danceEditorCustomFigureName": {
     "description": "Fallback display name for a custom figure with no text."
+  },
+  "danceFigureDiagram": "diagram: {words}",
+  "@danceFigureDiagram": {
+    "description": "A position diagram among a dance's figures, as a screen reader hears it on the dance page and in Perform: {words} is its caption, or the picture's characters when it has none.",
+    "placeholders": {
+      "words": {
+        "type": "String",
+        "example": "Facing down in lines of four"
+      }
+    }
+  },
+  "danceLineNamed": "{kind, select, heading{Heading: {words}} comment{Comment: {words}} other{Diagram: {words}}}",
+  "@danceLineNamed": {
+    "description": "A heading, a comment or a diagram among a dance's figures, named by what it is and its words, where it is listed as plain text (comparing two devices' versions of a dance). {kind} is heading, comment or diagram, never shown.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "heading"
+      },
+      "words": {
+        "type": "String",
+        "example": "Part 2"
+      }
+    }
+  },
+  "danceLineKind": "{kind, select, heading{Heading} comment{Comment} other{Diagram}}",
+  "@danceLineKind": {
+    "description": "What a line among a dance's figures that isn't a figure is: the heading of a part, a comment, or a position diagram. The label of the field that holds a heading's or a comment's words, and the name of a diagram with no caption. {kind} is heading, comment or diagram, never shown.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "heading"
+      }
+    }
+  },
+  "danceEditorAddHeading": "Add heading",
+  "@danceEditorAddHeading": {
+    "description": "Menu item in the dance editor's figure list that adds a heading, the title of a part of the dance such as \"Part 2\"."
+  },
+  "danceEditorAddComment": "Add comment",
+  "@danceEditorAddComment": {
+    "description": "Menu item in the dance editor's figure list that adds a comment, a remark on a line of its own between the figures."
+  },
+  "danceEditorAddDiagram": "Add diagram",
+  "@danceEditorAddDiagram": {
+    "description": "Menu item in the dance editor's figure list that adds a diagram, a picture of where the dancers stand made of typed characters."
+  },
+  "danceEditorEmptyLine": "{kind, select, heading{(empty heading)} comment{(empty comment)} other{(empty diagram)}}",
+  "@danceEditorEmptyLine": {
+    "description": "Row text for a heading, a comment or a diagram that nothing has been typed in yet. {kind} is heading, comment or diagram, never shown.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "heading"
+      }
+    }
+  },
+  "danceEditorLineHelper": "{kind, select, heading{Names a part of the dance, such as \"Part 2\". It takes no time.} other{A remark on a line of its own. It takes no time.}}",
+  "@danceEditorLineHelper": {
+    "description": "Help under the text field of a heading or a comment in the dance editor. {kind} is heading or comment, never shown.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "heading"
+      }
+    }
+  },
+  "danceEditorDiagramCaptionLabel": "Caption (optional)",
+  "@danceEditorDiagramCaptionLabel": {
+    "description": "Label of the field for the caption shown above a diagram's picture."
+  },
+  "danceEditorDiagramPictureLabel": "Picture",
+  "@danceEditorDiagramPictureLabel": {
+    "description": "Label of the field in which a diagram's picture is typed, with letters, spaces and arrows."
+  },
+  "danceEditorDiagramPictureHelper": "Every character is equally wide, so you can line dancers up with spaces.",
+  "@danceEditorDiagramPictureHelper": {
+    "description": "Help under the field in which a diagram's picture is typed."
+  },
+  "danceEditorLineSummarySemantic": "{kind, select, heading{Heading: {words}} comment{Comment: {words}} other{Diagram: {words}}}{hasNote, select, yes{, note: {note}} other{}}. Row {position} of {total}.",
+  "@danceEditorLineSummarySemantic": {
+    "description": "Composite screen-reader label for the row of a heading, a comment or a diagram in the dance editor's figure list, with its place among all the rows. {kind} is heading, comment or diagram, never shown.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "heading"
+      },
+      "words": {
+        "type": "String",
+        "example": "Part 2"
+      },
+      "hasNote": {
+        "type": "String",
+        "example": "no"
+      },
+      "note": {
+        "type": "String",
+        "example": "give weight"
+      },
+      "position": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "danceEditorAddedLineAnnouncement": "{kind, select, heading{Added a heading.} comment{Added a comment.} other{Added a diagram.}}",
+  "@danceEditorAddedLineAnnouncement": {
+    "description": "Screen-reader announcement after a heading, a comment or a diagram is added in the dance editor. {kind} is heading, comment or diagram, never shown.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "heading"
+      }
+    }
+  },
+  "danceEditorTextLinesAddedAnnouncement": "{count, plural, =1{Added 1 heading, comment or diagram.} other{Added {count} headings, comments and diagrams.}}",
+  "@danceEditorTextLinesAddedAnnouncement": {
+    "description": "Screen-reader announcement after the Add figures from text sheet added lines that are headings, comments or diagrams, spoken after danceEditorFreeTextFinishedAnnouncement when it added figures too.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "2"
+      }
+    }
+  },
+  "danceEditorEditingLineAnnouncement": "{kind, select, heading{Editing heading} comment{Editing comment} other{Editing diagram}}{hasName, select, yes{, {name}} other{}}.",
+  "@danceEditorEditingLineAnnouncement": {
+    "description": "Screen-reader announcement when the row of a heading, a comment or a diagram opens for editing. {kind} is heading, comment or diagram, never shown. {hasName} is yes when it has words, never shown.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "heading"
+      },
+      "hasName": {
+        "type": "String",
+        "example": "yes"
+      },
+      "name": {
+        "type": "String",
+        "example": "Part 2"
+      }
+    }
+  },
+  "danceEditorCollapsedLineAnnouncement": "{kind, select, heading{Collapsed heading.} comment{Collapsed comment.} other{Collapsed diagram.}}",
+  "@danceEditorCollapsedLineAnnouncement": {
+    "description": "Screen-reader announcement when the row of a heading, a comment or a diagram closes. {kind} is heading, comment or diagram, never shown.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "heading"
+      }
+    }
+  },
+  "danceEditorDeletedLineAnnouncement": "{kind, select, heading{Deleted heading. Undo available.} comment{Deleted comment. Undo available.} other{Deleted diagram. Undo available.}}",
+  "@danceEditorDeletedLineAnnouncement": {
+    "description": "Screen-reader announcement after a heading, a comment or a diagram is deleted. {kind} is heading, comment or diagram, never shown.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "heading"
+      }
+    }
+  },
+  "danceEditorDuplicatedLineAnnouncement": "{kind, select, heading{Duplicated heading.} comment{Duplicated comment.} other{Duplicated diagram.}}",
+  "@danceEditorDuplicatedLineAnnouncement": {
+    "description": "Screen-reader announcement after a heading, a comment or a diagram is duplicated. {kind} is heading, comment or diagram, never shown.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "heading"
+      }
+    }
   },
   "danceEditorEmptyFigureSummary": "(empty — choose a move)",
   "@danceEditorEmptyFigureSummary": {

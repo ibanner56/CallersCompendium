@@ -21,6 +21,7 @@ import 'package:compendium_app/src/theme/app_theme_extension.dart';
 import 'package:compendium_app/src/widgets/choreography_check_chip.dart';
 import 'package:compendium_app/src/widgets/program_status_chip.dart';
 
+import '../support/figure_lines.dart';
 import '../support/l10n_harness.dart';
 
 final _l10n = AppLocalizationsEn();
@@ -547,6 +548,40 @@ void main() {
         );
       }
     });
+  });
+
+  testWidgets('a figure is numbered without the headings and comments before '
+      'it (ADR-014)', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: testSupportedLocales,
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    // Free form, so its figures have no phrases to be named by.
+    final dance = _dance('d').copyWith(
+      form: DanceForm.square,
+      squareKind: SquareKind.patter,
+      figures: [
+        headingLine('Opener'),
+        Figure(move: 'swing', params: const {'beats': 8}),
+        commentLine('All home'),
+        Figure(move: 'circle', params: const {'beats': 8}),
+      ],
+    );
+    expect(dance.isFreeForm, isTrue);
+    final named = [
+      for (final index in [1, 3])
+        describeCheckedFigure(context, dance, Dialect.larksRobins, index),
+    ];
+    expect(named, [startsWith('Figure 1: '), startsWith('Figure 2: ')]);
   });
 
   test('the check applies to contra dances only', () {

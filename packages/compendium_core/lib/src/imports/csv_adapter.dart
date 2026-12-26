@@ -33,6 +33,8 @@ import 'ecd_bars.dart'
 import 'ecd_figure_parser.dart' show ecdRingDancers, readEcdLineFigures;
 import 'ecd_formation.dart' show ecdFormationFromContra;
 import 'figure_front_end_fan_out.dart';
+import 'figure_line_text.dart'
+    show opensFigureLine, opensHeading, readFigureLineText;
 import 'figure_text_scrub.dart' show scrubFigureText;
 import 'free_text_entry.dart' show maxFreeTextEntryLength, readTypedSquareCall;
 import 'raw_record.dart';
@@ -1009,8 +1011,34 @@ StructuredDraft csvRowToDraft(
     );
   }
 
+  /// Whether a one-line cell that opens with a mark is a list of figures: a
+  /// part after the first is one the app knows.
+  bool listsFigures(_FigureLine line) =>
+      line.rows != null &&
+      (line.parts ?? const <String>[])
+          .skip(1)
+          .any(
+            (part) =>
+                !opensFigureLine(part) &&
+                readOrBorrow(part).any((figure) => !figure.isCustom),
+          );
+
   final figures = <Figure>[];
-  for (final line in figureLines) {
+  for (final line in [
+    for (final line in figureLines)
+      if (listsFigures(line)) ..._partLines(line.parts!) else line,
+  ]) {
+    if (line.rows case final rows?) {
+      // The words of a heading, a comment or a caption are the caller's, so
+      // their role words are read in the caller's dialect, as a figure's are.
+      final read = readFigureLineText(
+        rows,
+        0,
+        words: (text) => canonicalizeText(text, dialect ?? Dialect.canonical),
+      );
+      if (read?.line case final written?) figures.add(written);
+      continue;
+    }
     final read = _withNote(switch ((readOrBorrow(line.text), line.parts)) {
       // A one-line cell read whole that reads with a custom reads part by
       // part, as before. One that reads in full stays whole, though it may
@@ -1170,11 +1198,31 @@ bool _englishOnly(FormationShape? shape) =>
     !offeredFormationShapes(DanceForm.square).contains(shape);
 
 /// A figure line and its note; [parts] are the `;`-parts of a one-line cell
-/// read whole, to read instead if the whole does not read in full.
-typedef _FigureLine = ({String text, String? note, List<String>? parts});
+/// read whole, to read instead if the whole does not read in full. [rows] are
+/// the lines of a heading, a comment or a diagram written as this app's
+/// export writes one ([readFigureLineText]), whose words are read once the
+/// row's dialect is known; the text and note are then empty.
+typedef _FigureLine = ({
+  String text,
+  String? note,
+  List<String>? parts,
+  List<String>? rows,
+});
+
+_FigureLine _stepLine(String text, {String? note, List<String>? parts}) =>
+    (text: text, note: note, parts: parts, rows: null);
+
+/// The [parts] of a one-line cell, a line each.
+List<_FigureLine> _partLines(List<String> parts) => [
+  for (final part in parts)
+    opensFigureLine(part)
+        ? (text: '', note: null, parts: null, rows: [part])
+        : _stepLine(part),
+];
 
 /// The figure lines in one figures cell: one per line, or the `;`-separated
-/// parts of a cell with no line breaks.
+/// parts of a cell with no line breaks. A heading, a comment or a diagram
+/// written as this app's export writes one is one entry, in either.
 ///
 /// A line indented further than the figure line above it is that figure's
 /// note, as this app's own export writes a note (`    end facing down`), not
@@ -1185,6 +1233,21 @@ typedef _FigureLine = ({String text, String? note, List<String>? parts});
 /// both.
 List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
   if (!cell.contains('\n') && !cell.contains('\r')) {
+    final parts = [
+      for (final part in _cellParts(cell))
+        if (part.trim().isNotEmpty) part.trim(),
+    ];
+    if (opensFigureLine(cell)) {
+      // `— Part 1 —; swing` starts with a whole heading, so it is a list.
+      if (parts.length > 1 && opensHeading(parts.first)) {
+        return _partLines(parts);
+      }
+      // `» All home; and rest` is one comment. Where a part after the first is
+      // a figure the app knows, the cell is a list ([csvRowToDraft]).
+      return [
+        (text: '', note: null, parts: parts, rows: [cell]),
+      ];
+    }
     // The export's own line (`A1  partner swing; cast down (8 beats)`, a
     // dance whose figures are that one line) is read whole, so its count is
     // the line's (#2602); not several labelled lines joined by `;`, nor a line
@@ -1198,49 +1261,50 @@ List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
         })) {
       // Whether it reads whole is known only once the row's form and dialect
       // are ([csvRowToDraft]'s figures), so its parts go with it.
-      return [
-        (
-          text: cell.trim(),
-          note: null,
-          parts: [
-            for (final part in _cellParts(cell))
-              if (part.trim().isNotEmpty) part.trim(),
-          ],
-        ),
-      ];
+      return [_stepLine(cell.trim(), parts: parts)];
     }
-    return [
-      for (final part in _cellParts(cell))
-        if (part.trim().isNotEmpty)
-          (text: part.trim(), note: null, parts: null),
-    ];
+    return _partLines(parts);
   }
   final lines = <_FigureLine>[];
   var figureIndent = 0;
   var figureCounted = false;
-  for (final line in cell.split(_lineBreak)) {
+  final written = cell.split(_lineBreak);
+  for (var i = 0; i < written.length; i++) {
+    final line = written[i];
     final text = line.trim();
     if (text.isEmpty) continue;
     final indent = line.length - line.trimLeft().length;
     final counted = _endsWithExportCount(text, vocab);
+    // Before the marks below, since a figure's note may start with one.
     if (lines.isNotEmpty &&
         figureCounted &&
         !counted &&
         indent > figureIndent) {
       final figure = lines.last;
-      lines.last = (
-        text: figure.text,
-        note: _joinNotes(figure.note, text),
+      lines.last = _stepLine(figure.text, note: _joinNotes(figure.note, text));
+      continue;
+    }
+    // A heading, a comment or a diagram, and any note of its own. An indented
+    // line after it that is not marked as its note is a figure.
+    if (readFigureLineText(written, i, words: _asWritten) case final read?) {
+      lines.add((
+        text: '',
+        note: null,
         parts: null,
-      );
+        rows: written.sublist(i, read.end),
+      ));
+      figureCounted = false;
+      i = read.end - 1;
       continue;
     }
     figureIndent = indent;
     figureCounted = counted;
-    lines.add((text: text, note: null, parts: null));
+    lines.add(_stepLine(text));
   }
   return lines;
 }
+
+String _asWritten(String text) => text;
 
 /// Whether [line] ends with a count as this app's export writes one, in beats
 /// or bars (`(16 beats)`, `(1½ bars) ¶`). A line past

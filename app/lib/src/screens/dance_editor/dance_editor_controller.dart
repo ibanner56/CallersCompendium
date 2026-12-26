@@ -1464,13 +1464,13 @@ class DanceEditorController extends ChangeNotifier {
       for (final (index, figure) in figures.indexed) {
         _flagSequenceSpans(
           figure,
-          index + 1,
+          figures.stepNumber(index),
           sections[index].startBeat,
           issues,
         );
       }
       final rowOfFigure = [
-        for (final (row, draft) in figureDrafts.indexed)
+        for (final (row, draft) in figureDrafts.where((d) => !d.isLine).indexed)
           for (final _ in draft.toFigures(resolveCompound: resolveCompound))
             row + 1,
       ];
@@ -1483,7 +1483,9 @@ class DanceEditorController extends ChangeNotifier {
       // last good phrase warnings rather than clearing them.
     }
     _warnings = [
-      for (final (index, draft) in figureDrafts.indexed)
+      // Numbered as every other warning numbers a figure: without the
+      // headings, comments and diagrams.
+      for (final (index, draft) in figureDrafts.where((d) => !d.isLine).indexed)
         if (draft.isIncomplete)
           ValidationIssue(
             severity: ValidationSeverity.warning,
@@ -3201,6 +3203,18 @@ class DanceEditorController extends ChangeNotifier {
     scheduleAutosave();
     _notify();
     return group.id;
+  }
+
+  /// Adds a blank heading, comment or diagram at the end of the list (ADR-014).
+  /// It takes no time, so it changes no count or phrase.
+  Future<String?> addLine(FigureLineKind kind) async {
+    if (_disposed) return null;
+    final line = FigureDraft.line(kind);
+    figureDrafts.add(line);
+    pushUndoNow();
+    scheduleAutosave();
+    _notify();
+    return line.id;
   }
 
   /// Inserts the figure(s) parsed from one free-text entry line at the end of

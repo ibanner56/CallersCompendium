@@ -1139,7 +1139,8 @@ What you're running, and where it comes from.
 - **License** — the app is free software under **AGPL-3.0-only**, with **View
   source on GitHub**.
 - **Fonts** — Fraunces, Atkinson Hyperlegible and Roboto, under the SIL Open
-  Font License 1.1.
+  Font License 1.1, and DejaVu Sans Mono, which draws a dance's diagrams, under
+  the Bitstream Vera license.
 - **Themes** and **Dance data** — credits for the editor-inspired theme palettes
   and for The Caller's Box (CC BY-NC).
 - **View licenses** — the full license texts: the bundled fonts, `fmptools`

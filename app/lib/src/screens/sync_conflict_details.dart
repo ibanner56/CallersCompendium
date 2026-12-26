@@ -832,8 +832,8 @@ class SyncConflictComparison extends StatelessWidget {
     final renderer = UserFiguresScope.rendererOf(context);
     final mineDialect = _bodyDialect(context, _local);
     final theirDialect = _bodyDialect(context, other);
-    final mine = _sectionedLines(_local, mineDialect, renderer);
-    final theirs = _sectionedLines(other, theirDialect, renderer);
+    final mine = _sectionedLines(l10n, _local, mineDialect, renderer);
+    final theirs = _sectionedLines(l10n, other, theirDialect, renderer);
     if (mine == null || theirs == null) {
       return [_note(context, l10n.syncConflictFiguresUnreadable)];
     }
@@ -981,8 +981,9 @@ class SyncConflictComparison extends StatelessWidget {
     final figure = line.figure;
     final beats = figure.params['beats'];
     return [
-      line.text,
-      if (beats is int) l10n.danceFigureBeats(beats),
+      // Two diagrams may differ only in their pictures.
+      [line.text, ...figure.drawingRows].join('\n'),
+      if (beats is int && figure.isStep) l10n.danceFigureBeats(beats),
       if (figure.note case final note? when note.trim().isNotEmpty)
         l10n.danceFigureNote(renderer.renderFreeText(note, dialect)),
       if (figure.walkthroughOverride case final text?
@@ -994,8 +995,10 @@ class SyncConflictComparison extends StatelessWidget {
   }
 
   /// The dance's figures as section-labelled lines, or null when they cannot
-  /// be read.
+  /// be read. A heading, a comment or a diagram has no section, as it has none
+  /// on the dance page, and is named by what it is.
   List<_FigureLine>? _sectionedLines(
+    AppLocalizations l10n,
     Map<String, Object?>? body,
     Dialect dialect,
     FigureRenderer renderer,
@@ -1029,8 +1032,17 @@ class SyncConflictComparison extends StatelessWidget {
     return [
       for (final s in sections)
         (
-          section: s.label.isEmpty ? null : s.label,
-          text: renderer.renderSummary(s.figure, dialect),
+          section: s.label.isEmpty || !s.figure.isStep ? null : s.label,
+          text: switch (s.figure.lineKind) {
+            null => renderer.renderSummary(s.figure, dialect),
+            final kind => switch (s.figure.lineText.trim()) {
+              '' => l10n.danceLineKind(kind.name),
+              final words => l10n.danceLineNamed(
+                kind.name,
+                renderer.renderFreeText(words, dialect),
+              ),
+            },
+          },
           data: canonicalJson(figureToJson(s.figure)),
           figure: s.figure,
         ),

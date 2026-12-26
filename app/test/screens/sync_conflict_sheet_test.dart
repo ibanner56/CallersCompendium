@@ -14,6 +14,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/figure_lines.dart';
 import '../support/l10n_harness.dart';
 import '../support/test_repositories.dart';
 
@@ -998,6 +999,44 @@ void main() {
       expect(find.text('This device: circle left 3 places'), findsOneWidget);
       expect(find.text('Another device: star left 4 places'), findsOneWidget);
       expect(find.text('A1'), findsNothing);
+    });
+
+    testWidgets('headings, comments and diagrams are named by what they are, '
+        'under no section and with no count (ADR-014)', (tester) async {
+      final repos = await _pump(tester, size: const Size(400, 1400));
+      await tester.runAsync(
+        () => _queueDanceTie(
+          repos,
+          local: [
+            headingLine('Part 2'),
+            diagramLine('x  o', caption: 'The end'),
+            diagramLine('x'),
+            commentLine('All home'),
+          ],
+          remote: [
+            commentLine('Part 2'),
+            diagramLine('o  x', caption: 'The end'),
+            headingLine('Encore'),
+            commentLine('All home', note: 'role1s rest'),
+          ],
+        ),
+      );
+      await _open(tester);
+      for (final line in [
+        'This device: Heading: Part 2',
+        'Another device: Comment: Part 2',
+        // Alike but for the picture, so the picture is shown.
+        'This device: Diagram: The end\nx  o',
+        'Another device: Diagram: The end\no  x',
+        'This device: Diagram',
+        'Another device: Heading: Encore',
+        'This device: Comment: All home',
+        'Another device: Comment: All home · note: larks rest',
+      ]) {
+        expect(find.text(line), findsOneWidget, reason: line);
+      }
+      expect(find.text('A1'), findsNothing);
+      expect(find.textContaining('0 beats'), findsNothing);
     });
 
     testWidgets('a formation that differs only in what the shape leaves out '

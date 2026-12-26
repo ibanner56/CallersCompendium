@@ -8,6 +8,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import 'calling_card_highlight.dart';
 import 'calling_card_layout.dart';
+import 'pdf_diagram.dart';
 import 'program_pdf.dart';
 
 /// One card to print: a dance, the display strings the app resolved for it,
@@ -585,19 +586,28 @@ class _CardBuilder {
       : renderer.renderFreeText(text, dialect);
 
   /// The phrase / beats / figure table: one group per phrase, its label
-  /// centred beside its figures, thin lines between phrases.
+  /// centred beside its figures, thin lines between phrases. A part's heading
+  /// is across the card, above its first phrase; a comment or a diagram is in
+  /// the group of the phrase it is in, or across the card before the first one.
   pw.Widget? _figures(CallingCardBlock b) {
     if (content.figures.isEmpty) return null;
-    final sections = <List<SectionedFigure>>[];
-    for (final sf in deriveSections(
+    final sectioned = deriveSections(
       content.figures,
       entry.dance.phraseStructure,
       freeForm: entry.dance.isFreeForm,
-    )) {
-      if (sections.isEmpty || sections.last.first.label != sf.label) {
-        sections.add([sf]);
+    );
+    final headings = phraseHeadings(sectioned);
+    final sections = <({String? label, List<SectionedFigure> lines})>[];
+    bool isPart(SectionedFigure sf) =>
+        sf.figure.lineKind == FigureLineKind.heading;
+    for (final (i, sf) in sectioned.indexed) {
+      if (sections.isEmpty ||
+          headings[i] != null ||
+          isPart(sf) ||
+          isPart(sections.last.lines.last)) {
+        sections.add((label: headings[i], lines: [sf]));
       } else {
-        sections.last.add(sf);
+        sections.last.lines.add(sf);
       }
     }
     final s = b.size;
@@ -611,22 +621,18 @@ class _CardBuilder {
     // differ in beats per bar it is in the bars of its own phrase.
     final timing =
         barTiming != null &&
-            sections.every(
-              (section) => section.every(
-                (sf) =>
-                    sf.figure.countedBeats <= 0 ||
-                    barTiming.barsTextAt(
-                          sf.startBeat,
-                          sf.figure.countedBeats,
-                        ) !=
-                        null,
-              ),
+            sectioned.every(
+              (sf) =>
+                  sf.figure.countedBeats <= 0 ||
+                  barTiming.barsTextAt(sf.startBeat, sf.figure.countedBeats) !=
+                      null,
             )
         ? barTiming
         : null;
     final rows = <pw.Widget>[];
     for (var i = 0; i < sections.length; i++) {
-      if (i > 0 && b.dividers) {
+      final afterPart = i > 0 && isPart(sections[i - 1].lines.last);
+      if (i > 0 && b.dividers && !afterPart) {
         rows.add(
           pw.Container(
             height: 0.6,
@@ -642,13 +648,13 @@ class _CardBuilder {
         pw.Row(
           crossAxisAlignment: pw.CrossAxisAlignment.center,
           children: [
-            // A free-form dance (ADR-007 §8.1) is one section with no label,
-            // so it gives the column no width.
-            if (b.phrases && section.first.label.isNotEmpty)
+            // A free-form dance (ADR-007 §8.1) has no labels, so it gives the
+            // column no width.
+            if (section.label case final label? when b.phrases)
               pw.SizedBox(
                 width: s * 2.4,
                 child: pw.Text(
-                  section.first.label,
+                  label,
                   style: pw.TextStyle(
                     fontSize: s * 1.05,
                     fontWeight: pw.FontWeight.bold,
@@ -660,8 +666,11 @@ class _CardBuilder {
               child: pw.Column(
                 crossAxisAlignment: pw.CrossAxisAlignment.stretch,
                 children: [
-                  for (final sf in section)
-                    _figureLine(b, sf.figure, timing, sf.startBeat),
+                  for (final sf in section.lines)
+                    if (sf.figure.isStep)
+                      _figureLine(b, sf.figure, timing, sf.startBeat)
+                    else
+                      _lineOfItsOwn(b, sf.figure),
                 ],
               ),
             ),
@@ -675,10 +684,54 @@ class _CardBuilder {
     );
   }
 
+  /// A part's heading, a comment or a diagram (ADR-014): the heading bold and
+  /// larger than a phrase's label, the comment in italics, the diagram's
+  /// caption above its picture. None of them has a count.
+  pw.Widget _lineOfItsOwn(CallingCardBlock b, Figure line) {
+    final s = b.size;
+    final kind = line.lineKind;
+    final text = _renderFree(line.lineText.trim());
+    final note = line.note?.trim() ?? '';
+    return pw.Padding(
+      padding: pw.EdgeInsets.symmetric(vertical: s * 0.08),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+        children: [
+          if (text.isNotEmpty)
+            pw.Text(
+              text,
+              style: switch (kind) {
+                FigureLineKind.heading => _style(b, size: s * 1.2, bold: true),
+                FigureLineKind.diagram => pw.TextStyle(
+                  fontSize: s * 0.85,
+                  color: _muted,
+                ),
+                _ => _style(b).copyWith(fontStyle: pw.FontStyle.italic),
+              },
+            ),
+          ...pdfDiagramRows(
+            line.drawingRows,
+            fontSize: s * 0.85,
+            color: _style(b).color,
+          ),
+          if (b.figureNotes && note.isNotEmpty) _note(b, note),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _note(CallingCardBlock b, String note) => pw.Text(
+    _renderFree(note),
+    style: pw.TextStyle(
+      fontSize: b.size * 0.8,
+      fontStyle: pw.FontStyle.italic,
+      color: _muted,
+    ),
+  );
+
   /// A figure's count as the card's count column shows it: its bars, counted
   /// from where it starts ([startBeat]), where the card is counted in bars by
-  /// [timing], else its beats, and nothing for a figure with no count or a
-  /// line that isn't a step.
+  /// [timing], else its beats, and nothing for a figure with no count.
   static String _countText(Figure figure, BarTiming? timing, int startBeat) {
     final beats = figure.countedBeats;
     if (beats <= 0) return '';
@@ -744,15 +797,7 @@ class _CardBuilder {
                   )
                 else
                   pw.Text('${_render(figure)}$marker', style: _style(b)),
-                if (b.figureNotes && note.isNotEmpty)
-                  pw.Text(
-                    _renderFree(note),
-                    style: pw.TextStyle(
-                      fontSize: s * 0.8,
-                      fontStyle: pw.FontStyle.italic,
-                      color: _muted,
-                    ),
-                  ),
+                if (b.figureNotes && note.isNotEmpty) _note(b, note),
               ],
             ),
           ),

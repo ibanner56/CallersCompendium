@@ -74,7 +74,12 @@ class FigureDraft {
 
   factory FigureDraft._fromFigure(Figure figure) => FigureDraft(
     move: figure.move,
-    params: Map<String, Object?>.of(figure.params),
+    params: {
+      ...figure.params,
+      // A diagram with no caption stores a word in its place, which the draft
+      // leaves out and [_canonicalParams] puts back.
+      if (figure.lineKind == FigureLineKind.diagram) 'text': figure.lineText,
+    },
     note: figure.note ?? '',
     progression: figure.progression,
     schemaVersion: figure.schemaVersion,
@@ -84,15 +89,30 @@ class FigureDraft {
     walkthroughOverride: figure.walkthroughOverride,
     wordingOverride: figure.wordingOverride,
     meanwhileSides: figure.isMeanwhile
-        ? [for (final side in figure.subFigures) FigureDraft.fromFigure(side)]
+        ? [for (final side in figure.subFigures) FigureDraft._fromChild(side)]
         : null,
     modifierFigures: figure.isModifier
-        ? [for (final child in figure.subFigures) FigureDraft.fromFigure(child)]
+        ? [for (final child in figure.subFigures) FigureDraft._fromChild(child)]
         : null,
     sequenceFigures: figure.isSequence
-        ? [for (final child in figure.subFigures) FigureDraft.fromFigure(child)]
+        ? [for (final child in figure.subFigures) FigureDraft._fromChild(child)]
         : null,
   );
+
+  /// A row inside a group. It is a step there whatever an older build put in it,
+  /// so a diagram with no caption shows the word stored for it, as its text.
+  factory FigureDraft._fromChild(Figure child) {
+    final draft = FigureDraft.fromFigure(child);
+    if (child.lineKind == FigureLineKind.diagram) {
+      draft.params['text'] = child.params['text'];
+    }
+    return draft;
+  }
+
+  /// A blank row for a heading, a comment or a diagram of the dance's own list
+  /// ([figureLineOf]).
+  factory FigureDraft.line(FigureLineKind kind) =>
+      FigureDraft.fromFigure(figureLineOf(kind));
 
   /// Seeds a draft from a figure parsed out of a free-text entry line (#419).
   ///
@@ -644,12 +664,39 @@ class FigureDraft {
 
   /// Whether this row of the dance's own list is a heading, a comment or a
   /// diagram, not a step ([FigureLines.isStep]).
-  bool get isLine =>
-      move == customMove &&
-      !Figure(
-        move: customMove,
-        params: {lineKindParam: params[lineKindParam]},
-      ).isStep;
+  bool get isLine => lineKind != null;
+
+  /// What kind of line this row of the dance's own list is, or null for a step
+  /// ([FigureLines.lineKind]).
+  FigureLineKind? get lineKind => move == customMove
+      ? Figure(
+          move: customMove,
+          params: {lineKindParam: params[lineKindParam]},
+        ).lineKind
+      : null;
+
+  /// A heading's or a comment's words, or a diagram's caption, as typed.
+  ///
+  /// Unlike [FigureLines.lineText], a caption that so far reads "Diagram" is
+  /// that word, not a missing caption: it may be the start of "Diagram of the
+  /// hey", and a field shown `''` in its place would lose it.
+  String get lineText => switch (params['text']) {
+    final String text when isLine => text,
+    _ => '',
+  };
+
+  set lineText(String text) => params['text'] = text;
+
+  /// A diagram's picture as typed, or `''`: spaces alone too, which draw
+  /// nothing and aren't saved, but may be the indent of the next character.
+  String get drawing => switch (params[drawingParam]) {
+    final String drawing when lineKind == FigureLineKind.diagram => drawing,
+    _ => '',
+  };
+
+  set drawing(String drawing) => drawing.isEmpty
+      ? params.remove(drawingParam)
+      : params[drawingParam] = clampDrawing(drawing);
 
   /// The count a group's sides call for (AUTH-11): a modifier group's core's,
   /// since the other figures say how the core is danced, or while the core
@@ -736,10 +783,14 @@ class FigureDraft {
   /// Whether Save writes this row as a figure (or keeps its note as one), so
   /// that its beats count towards where the figures after it start
   /// ([countedBeats]). A row
-  /// with no move and no note, a group short of two sides, or a modifier group
+  /// with no move and no note, a heading, a comment or a diagram with nothing in
+  /// it, a group short of two sides, or a modifier group
   /// with a blank core builds no figure, and counting its beats would put a
   /// figure the saved dance lacks into the count.
-  bool get savesAsFigure => toFigure() != null || keepsNoteWithoutMove;
+  bool get savesAsFigure => switch (toFigure()) {
+    null => keepsNoteWithoutMove,
+    final figure => !figure.isEmptyLine,
+  };
 
   /// Whether Save leaves this row out although it is more than a blank row
   /// (AUTH-2): a group that is not complete (a meanwhile, modifier or sequence
@@ -800,6 +851,11 @@ class FigureDraft {
       if (text.isNotEmpty) {
         copy['text'] = canonicalizeNote(text);
       }
+    }
+    // A diagram's two parts as a dance stores them ([figureLineOf]).
+    if (lineKind == FigureLineKind.diagram) {
+      if (lineText.trim().isEmpty) copy['text'] = uncaptionedDiagramText;
+      if (drawing.trim().isEmpty) copy.remove(drawingParam);
     }
     // A `custom` formation's words (a forward and back's, #2808, or a
     // balance's shape, #2809) are one line of figure text too, stored with their role words canonical (`robins` as `role2s`), as
@@ -965,9 +1021,10 @@ class FigureDraft {
       final figure =
           toFigure(canonicalizeNote: canonicalizeNote) ??
           (keepsNoteWithoutMove ? _bestEffortFigure(canonicalizeNote) : null);
-      // A diagram with neither a picture nor a caption holds nothing, and
-      // would be an empty line on every screen (ADR-014 §3.4).
-      if (figure == null || figure.isEmptyDiagram) return const [];
+      // A heading or a comment with no words, or a diagram with neither a
+      // picture nor a caption, holds nothing, and would be an empty line on
+      // every screen (ADR-014 §3.4).
+      if (figure == null || figure.isEmptyLine) return const [];
       return [figure];
     }
     final expanded = expandPlaceholder(compound, resolveCompound);

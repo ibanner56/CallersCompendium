@@ -89,6 +89,30 @@ notes*, and so on — follow the app's language setting, not your dialect, and s
 does the punctuation after them (in Japanese, a full-width colon:
 `フレーズ：AAB`).
 
+### Headings, comments and diagrams in text
+
+A PDF or a calling card prints a dance's
+[headings, comments and diagrams](./authoring.md#headings-comments-and-diagrams)
+as a heading, a line in italics and a picture. Text you share or copy, and the
+[dances spreadsheet](#export-dances-as-a-spreadsheet-csv), mark them, in any
+language:
+
+```
+— Part 2 —
+» All home
+┌ Facing down in lines of four
+│   ↓ M1 W1 M2 W2 ↓
+└
+```
+
+The first is a heading and the second a comment, and a `│` line after either is
+more of it. `┌` starts a diagram, with its caption if it has one, each `│` line
+is a row of its picture, and `└` ends it. Bring the text back in, with
+[a text file](./imports.md#bring-in-dances-you-typed-up),
+[a spreadsheet](./imports.md#bring-in-your-own-spreadsheet) or
+[Add figures from text](./authoring.md#add-several-figures-at-once), and each
+comes back as what it was. You can type the same marks in a file of your own.
+
 A dance *file* (**Share dance file** or **Export dance as JSON**) is different: it
 carries the dance itself rather than your wording of it, so it opens in the
 recipient's own dialect.

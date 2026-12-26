@@ -56,8 +56,10 @@ up to as you go.
 ### Type and press Enter
 
 Figure entry is keyboard-first. Choose **Add figure** (or **Add first figure** on
-an empty dance). When the dance can also hold a meanwhile, a modifier or a
-sequence, the button opens a small menu: press Space or Enter on it and focus
+an empty dance). The button opens a small menu, which also adds a
+[group](#group-figures), several figures from text, and
+[a heading, a comment or a diagram](#headings-comments-and-diagrams): press
+Space or Enter on it and focus
 lands on **Add figure**. Press Enter to choose it, use the up and down arrow keys
 to reach the other choices, and press Escape to close the menu.
 
@@ -255,6 +257,46 @@ points appear between the rows — before the first figure, after any figure, an
 at the end of the list — so you can drop it exactly where you want. Every move,
 duplication, and deletion is announced for screen readers, and deletions can be
 undone.
+
+### Headings, comments and diagrams
+
+Some lines of a dance aren't steps. The **Add figure** menu adds three kinds, in
+a dance of any type:
+
+| Choose | For | It shows as |
+|---|---|---|
+| **Add heading** | The name of a part, such as "Part 2" or "Break" | A heading over the figures that follow |
+| **Add comment** | A remark that belongs between two figures, such as "All home" or "Three times in all" | A line of its own, in italics |
+| **Add diagram** | A picture of where the dancers stand, typed in characters | A picture in which every character is equally wide, with its caption above it |
+
+They take no time. The dance's **Total** and its phrase labels (A1, A2, B1, B2)
+leave them out, and so do the program matrix, figure search and the numbers
+that **Warnings** gives figures. A phrase's label is shown again on the first
+figure after a heading.
+
+Type a heading or a comment in its one field, which takes line breaks and the
+same **bold** and underline marks as an
+[unrecognized figure](#unrecognized-figure). The words stay as you write them,
+capitals included, except that role words are saved and shown in your dialect
+as they are there. To say something about one figure, use its **Add note**
+instead: the note moves and is deleted with the figure.
+
+A diagram has two fields:
+
+- **Caption (optional)**: what the picture shows, such as "Facing down in lines
+  of four". A screen reader reads the caption out, or the picture's characters
+  when there is no caption.
+- **Picture**: line the dancers up with spaces. Its spacing is kept as you type
+  it, up to 4,000 characters, and its letters don't follow your dialect. A
+  picture wider than the screen scrolls sideways; a printed one is made smaller
+  to fit the page.
+
+You move, cut, duplicate and delete these lines as you do figures. They can't be
+put in a group, or marked as the progression. One left empty isn't saved.
+
+A version of the app without this feature shows a heading or a comment as an
+unrecognized figure, and a diagram as its caption, without the picture. If you
+edit the dance there, all three are kept, unless you choose a move for one.
 
 ### Keep an eye on the beats
 
@@ -825,7 +867,10 @@ Each line is read as the Move box reads a line you type with
 [Free-text entry](#free-text-entry) on, with your
 [shorthands](#figure-shorthands) and your dialect, whether Free-text entry is
 on or not. Blank lines are skipped, and so is a line that is only a phrase
-label, such as an `A1` heading. In a contra or square dance a phrase label such
+label, such as an `A1` heading.
+[Headings, comments and diagrams](./sharing.md#headings-comments-and-diagrams-in-text)
+written as this app's text exports write them come in as what they are. In a
+contra or square dance a phrase label such
 as `A1` or `B2` at the start of a line is left out, so `A1 (8) Ladies chain`
 reads as `(8) Ladies chain`. A `C1` or `C2` followed by "corner", as The
 Caller's Box writes a corner dancer (`C2 corner allemande left 1`), is kept, so
@@ -844,8 +889,8 @@ one English figure for them all (`A1  fall back; face down (4 beats)`).
 Any other line keeps the Move box's reading, where a count at the end of a `;`
 line is the last figure's own.
 
-As you type, the sheet shows how many figures each line gives and marks the
-lines it does not recognize. Those are still added, each as an
+As you type, the sheet shows how many figures each line gives, or that it is a
+heading, a comment or a diagram, and marks the lines it does not recognize. Those are still added, each as an
 [unrecognized figure](#unrecognized-figure) that keeps its text, for you to
 fix. **Add figures** adds them all at the end of the figure list as one step,
 so a single Undo takes them out again. **Cancel** adds nothing. Nothing is

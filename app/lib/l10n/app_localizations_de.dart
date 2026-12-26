@@ -2028,7 +2028,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsAboutFontsBody =>
-      'Diese App bündelt die folgenden Schriftarten unter der SIL Open Font License 1.1. Ihre vollständigen Lizenztexte sind unter „Lizenzen ansehen“ unten verfügbar.';
+      'Diese App bündelt die folgenden Schriftarten, jede unter der bei ihr genannten Lizenz. Die vollständigen Lizenztexte sind unter „Lizenzen ansehen“ unten verfügbar.';
 
   @override
   String get settingsAboutFontFrauncesSubtitle =>
@@ -2041,6 +2041,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsAboutFontRobotoSubtitle =>
       'SIL Open Font License 1.1 · © The Roboto Project Authors – Fallback';
+
+  @override
+  String get settingsAboutFontDejaVuSubtitle =>
+      'Bitstream-Vera-Lizenz · © Bitstream, Inc. und Tavmjong Bah – Diagramme';
 
   @override
   String get settingsAboutThemesHeader => 'Designs';
@@ -11476,6 +11480,22 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String figureTextSheetLinesSummary(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString Überschriften, Kommentare und Diagramme zum Hinzufügen',
+      one: '1 Überschrift, Kommentar oder Diagramm zum Hinzufügen',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String figureTextSheetUnrecognizedSummary(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -11610,6 +11630,165 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get danceEditorCustomFigureName => 'Nicht erkannte Figur';
+
+  @override
+  String danceFigureDiagram(String words) {
+    return 'Diagramm: $words';
+  }
+
+  @override
+  String danceLineNamed(String kind, String words) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Überschrift: $words',
+      'comment': 'Kommentar: $words',
+      'other': 'Diagramm: $words',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceLineKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Überschrift',
+      'comment': 'Kommentar',
+      'other': 'Diagramm',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorAddHeading => 'Überschrift hinzufügen';
+
+  @override
+  String get danceEditorAddComment => 'Kommentar hinzufügen';
+
+  @override
+  String get danceEditorAddDiagram => 'Diagramm hinzufügen';
+
+  @override
+  String danceEditorEmptyLine(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '(leere Überschrift)',
+      'comment': '(leerer Kommentar)',
+      'other': '(leeres Diagramm)',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorLineHelper(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading':
+          'Benennt einen Teil des Tanzes, z. B. „Part 2“. Braucht keine Zeit.',
+      'other': 'Eine Bemerkung in einer eigenen Zeile. Braucht keine Zeit.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorDiagramCaptionLabel => 'Bildunterschrift (optional)';
+
+  @override
+  String get danceEditorDiagramPictureLabel => 'Zeichnung';
+
+  @override
+  String get danceEditorDiagramPictureHelper =>
+      'Alle Zeichen sind gleich breit, sodass du die Tanzenden mit Leerzeichen ausrichten kannst.';
+
+  @override
+  String danceEditorLineSummarySemantic(
+    String kind,
+    String words,
+    String hasNote,
+    String note,
+    int position,
+    int total,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Überschrift: $words',
+      'comment': 'Kommentar: $words',
+      'other': 'Diagramm: $words',
+    });
+    String _temp1 = intl.Intl.selectLogic(hasNote, {
+      'yes': ', Notiz: $note',
+      'other': '',
+    });
+    return '$_temp0$_temp1. Zeile $position von $total.';
+  }
+
+  @override
+  String danceEditorAddedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Überschrift hinzugefügt.',
+      'comment': 'Kommentar hinzugefügt.',
+      'other': 'Diagramm hinzugefügt.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorTextLinesAddedAnnouncement(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString Überschriften, Kommentare und Diagramme hinzugefügt.',
+      one: '1 Überschrift, Kommentar oder Diagramm hinzugefügt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorEditingLineAnnouncement(
+    String kind,
+    String hasName,
+    String name,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Überschrift wird bearbeitet',
+      'comment': 'Kommentar wird bearbeitet',
+      'other': 'Diagramm wird bearbeitet',
+    });
+    String _temp1 = intl.Intl.selectLogic(hasName, {
+      'yes': ', $name',
+      'other': '',
+    });
+    return '$_temp0$_temp1.';
+  }
+
+  @override
+  String danceEditorCollapsedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Überschrift eingeklappt.',
+      'comment': 'Kommentar eingeklappt.',
+      'other': 'Diagramm eingeklappt.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorDeletedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Überschrift gelöscht. Rückgängig verfügbar.',
+      'comment': 'Kommentar gelöscht. Rückgängig verfügbar.',
+      'other': 'Diagramm gelöscht. Rückgängig verfügbar.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorDuplicatedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': 'Überschrift dupliziert.',
+      'comment': 'Kommentar dupliziert.',
+      'other': 'Diagramm dupliziert.',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get danceEditorEmptyFigureSummary => '(leer – Bewegung auswählen)';

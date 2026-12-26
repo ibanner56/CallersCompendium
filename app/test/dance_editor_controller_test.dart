@@ -12,6 +12,7 @@ import 'package:compendium_app/src/data/validation_issue_labels.dart';
 import 'package:compendium_app/src/screens/dance_editor/dance_editor_controller.dart';
 
 import 'support/fake_clock.dart';
+import 'support/figure_lines.dart';
 import 'support/test_repositories.dart';
 import 'support/new_dance_draft.dart';
 import 'figures_support.dart';
@@ -4767,6 +4768,28 @@ void main() {
         FigureDraft(modifierFigures: [FigureDraft(), swing()]),
       ]);
       expect(incompletePositions(controller), [1]);
+    });
+
+    test('no warning counts a heading, a comment or a diagram, or is about '
+        'one', () async {
+      final controller = await withRows([
+        FigureDraft.fromFigure(headingLine('Part 1')),
+        FigureDraft(meanwhileSides: [swing(), FigureDraft()]),
+        FigureDraft.fromFigure(commentLine('All home')),
+        // Longer than its phrase of 16.
+        FigureDraft(sequenceFigures: [for (var i = 0; i < 3; i++) swing()]),
+        FigureDraft.line(FigureLineKind.comment),
+        FigureDraft.fromFigure(diagramLine('x')),
+        FigureDraft(meanwhileSides: [swing(), FigureDraft()]),
+      ]);
+      expect(incompletePositions(controller), [1, 3]);
+      expect(
+        [
+          for (final w in controller.warnings)
+            if (w.code == 'sequence_exceeds_phrase') w.data['position'],
+        ],
+        [2],
+      );
     });
 
     test('a phrase warning numbers the same rows, not the figures Save '

@@ -276,6 +276,22 @@ void main() {
     });
   });
 
+  test('a diagram an older build put in a group shows its stored word', () {
+    // Inside a group it is a step, so its text is what it reads.
+    final group = Figure.sequence(
+      figures: [
+        figureLineOf(FigureLineKind.diagram, drawing: 'x o'),
+        Figure(move: 'swing', params: const {'beats': 8}),
+      ],
+      beats: 8,
+    );
+    final child = FigureDraft.fromFigure(group).sequenceFigures!.first;
+    expect(child.params['text'], uncaptionedDiagramText);
+    // The control: on the dance's own list it has no caption.
+    final row = FigureDraft.fromFigure(group.subFigures.first);
+    expect(row.params['text'], isEmpty);
+  });
+
   group('FigureDraft.toFigure wordingOverride on a custom figure', () {
     test('a custom leaf draft drops a stale override', () {
       final draft = FigureDraft(move: customMove, params: {'text': 'my call'})

@@ -328,6 +328,21 @@ void main() {
         expect(issues.first.severity, ValidationSeverity.warning);
       });
 
+      test('a heading, a comment or a diagram takes no number', () {
+        final issues = crossings([
+          figureLineOf(FigureLineKind.heading, text: 'Part 1'),
+          fig(12),
+          figureLineOf(FigureLineKind.comment, text: 'All home'),
+          figureLineOf(FigureLineKind.diagram, drawing: 'x'),
+          fig(8),
+          fig(44),
+        ]);
+        expect(issues.map((i) => i.data), [
+          {'position': 2, 'label': 'A1'},
+          {'position': 3, 'label': 'A2'},
+        ]);
+      });
+
       test('follows a structure of other phrase lengths', () {
         expect(crossings([fig(8), fig(8)], '4*4*2'), isEmpty);
         expect(crossings([fig(4), fig(8)], '4*4*2').single.data, {

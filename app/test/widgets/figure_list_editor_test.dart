@@ -2550,25 +2550,6 @@ void main() {
     expect(drafts.last.params, contains('beats'));
   });
 
-  for (final kind in [modifierMove, sequenceMove]) {
-    testWidgets('a heading made into a $kind keeps its words, as free text', (
-      tester,
-    ) async {
-      final drafts = [
-        FigureDraft(
-          move: customMove,
-          params: {'text': 'Part 1', 'beats': 0, lineKindParam: 'heading'},
-        ),
-      ];
-      await _pump(tester, drafts);
-      await _selectMove(tester, 0, kind, kind);
-      final child = drafts.single.containerChildren!.first;
-      expect(child.params['text'], 'Part 1');
-      expect(child.isLine, isFalse);
-      expect(child.params, isNot(contains(lineKindParam)));
-    });
-  }
-
   testWidgets('a list of headings alone shows no total', (tester) async {
     await _pump(tester, [
       FigureDraft(

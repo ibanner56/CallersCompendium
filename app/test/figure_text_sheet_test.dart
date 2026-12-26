@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'figures_support.dart';
 import 'support/announcements.dart';
+import 'support/figure_lines.dart';
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
 
@@ -498,6 +499,65 @@ void main() {
       expect(find.byKey(field), findsNothing);
       expect(find.byKey(const ValueKey('discard-confirm')), findsNothing);
     });
+  });
+
+  testWidgets('headings, comments and diagrams are read as an export writes '
+      'them (ADR-014)', (tester) async {
+    final announcements = recordAnnouncements();
+    final repos = await _repos(freeText: false);
+    await _pumpEditor(tester, repos);
+    await _openSheet(tester);
+    // "ns" is a shorthand of the user's own, and "robins" a word for a role
+    // that the active dialect calls "follows".
+    await _enterSheetText(
+      tester,
+      ['— ns —', '» the robins rest', '┌', '│ leads  ns', '└', 'ns'].join('\n'),
+    );
+    Finder inLine(int line, String text) => find.descendant(
+      of: find.byKey(ValueKey('figure-text-sheet-line-$line')),
+      matching: find.textContaining(text),
+    );
+    expect(inLine(0, 'Heading'), findsOneWidget);
+    expect(inLine(0, 'ns'), findsOneWidget);
+    expect(inLine(1, 'Comment'), findsOneWidget);
+    expect(inLine(2, 'Diagram'), findsOneWidget);
+    // With no caption, the picture itself says which diagram it is.
+    expect(inLine(2, 'leads  ns'), findsOneWidget);
+    expect(inLine(3, '1 figure'), findsOneWidget);
+    // Shown in the words typed, and as something the app could read.
+    expect(inLine(1, 'the robins rest'), findsOneWidget);
+    expect(find.byIcon(Icons.help_outline), findsNothing);
+    // Only the swing is counted as a figure.
+    expect(find.text('1 figure to add'), findsOneWidget);
+    expect(
+      find.text('3 headings, comments and diagrams to add'),
+      findsOneWidget,
+    );
+    await _tapAdd(tester);
+    expect(
+      announcements,
+      contains('Added 1 figure. Added 3 headings, comments and diagrams.'),
+    );
+    expect(find.text('the follows rest'), findsOneWidget);
+    expect(await _saveAndRead(tester, repos), [
+      headingLine('ns'),
+      commentLine('the role2s rest'),
+      diagramLine('leads  ns'),
+      Figure(move: 'swing', params: const {'who': 'neighbors', 'beats': 16}),
+    ]);
+  });
+
+  testWidgets('text with a heading and no figure can be added', (tester) async {
+    final announcements = recordAnnouncements();
+    final repos = await _repos(freeText: false);
+    await _pumpEditor(tester, repos);
+    await _openSheet(tester);
+    await _enterSheetText(tester, '— Part 2 —');
+    expect(find.text('No figures to add yet'), findsNothing);
+    expect(find.text('1 heading, comment or diagram to add'), findsOneWidget);
+    await _tapAdd(tester);
+    expect(announcements, contains('Added 1 heading, comment or diagram.'));
+    expect(await _saveAndRead(tester, repos), [headingLine('Part 2')]);
   });
 
   testWidgets('one Undo takes out every figure the sheet added', (

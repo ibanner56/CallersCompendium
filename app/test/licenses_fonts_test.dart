@@ -8,7 +8,8 @@ import 'package:compendium_app/src/licenses.dart';
 /// Every bundled font's licence text must reach the in-app licence page.
 ///
 /// The OFL requires the licence to travel with each bundled font. Adding a
-/// `assets/fonts/<Family>-OFL.txt` file is not enough: it must also be declared
+/// `assets/fonts/<Family>-OFL.txt` file (`-LICENSE.txt` for a font under
+/// another licence) is not enough: it must also be declared
 /// under `flutter/assets` in `pubspec.yaml` (else `rootBundle` cannot load it)
 /// and listed in `_bundledFontLicenses` (else `showLicensePage` never shows
 /// it). Nothing else checks either, so a new font could ship without its
@@ -26,7 +27,7 @@ void main() {
       Directory('assets/fonts')
           .listSync()
           .whereType<File>()
-          .where((f) => f.path.endsWith('-OFL.txt'))
+          .where((f) => f.path.endsWith('.txt'))
           .toList()
         ..sort((a, b) => a.path.compareTo(b.path));
   String assetPath(File f) => 'assets/fonts/${f.uri.pathSegments.last}';
@@ -39,7 +40,8 @@ void main() {
   test('every bundled font file has a licence file', () {
     // Start from the fonts, not the licence files: a font added without its
     // licence leaves `licenseFiles` unchanged and would pass every other test
-    // here. The licence is `<Family>-OFL.txt`, the family being the filename
+    // here. The licence is `<Family>-OFL.txt`, or `<Family>-LICENSE.txt` for
+    // one that is not the OFL, the family being the filename
     // up to the first `-`; a font subsetted from another family's source
     // names that family explicitly.
     const licenceFamilyAlias = {'ProgramMatrixMarkers': 'NotoSansSymbols2'};
@@ -53,8 +55,12 @@ void main() {
     final licences = licenseFiles.map((f) => f.uri.pathSegments.last).toSet();
     for (final font in fonts) {
       final family = font.split('-').first;
-      final licence = '${licenceFamilyAlias[family] ?? family}-OFL.txt';
-      expect(licences, contains(licence), reason: '$font has no licence file');
+      final name = licenceFamilyAlias[family] ?? family;
+      expect(
+        licences,
+        anyOf(contains('$name-OFL.txt'), contains('$name-LICENSE.txt')),
+        reason: '$font has no licence file',
+      );
     }
   });
 

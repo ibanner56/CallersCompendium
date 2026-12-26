@@ -355,6 +355,7 @@ class DanceEditorForm extends StatelessWidget {
     final split = splitFigureTextLines(
       text,
       dropPhraseLabels: !controller.offersNamedPhrases,
+      words: (text) => canonicalizeText(text, dialect),
     );
     final refusal = split.refusal;
     if (refusal != null) return FigureTextReading.refused(refusal);
@@ -387,7 +388,9 @@ class DanceEditorForm extends StatelessWidget {
     final text = line.text;
     // As [_shorthandSubmit]: a plain shorthand that is the whole line wins
     // before the compound and own-figure shorthands.
-    if (ownShorthands && shorthandMappings?.resolve(text) == null) {
+    if (line.line == null &&
+        ownShorthands &&
+        shorthandMappings?.resolve(text) == null) {
       final draft = _shorthandDraft(text);
       final drafts = draft != null
           ? [draft]
@@ -646,6 +649,7 @@ class DanceEditorForm extends StatelessWidget {
                         onAddMeanwhile: controller.addMeanwhile,
                         onAddModifier: controller.addModifier,
                         onAddSequence: controller.addSequence,
+                        onAddLine: controller.addLine,
                         freeTextEntry: freeTextEntry,
                         shorthandMappings: shorthandMappings,
                         canonicalizeDiscouragedTerms:
