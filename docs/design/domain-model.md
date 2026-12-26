@@ -159,8 +159,9 @@ decide what counts and override all four.
     first step, and again the first step after a heading, never one of these
     lines. `FigureSteps.stepNumber` is a figure's number, with these lines left
     out.
-  - The editor makes them, one at a time or from pasted text. Turning a stored free-text line into
-    one (#3335) and reading a Markdown heading as one (#3336) aren't built.
+  - The editor makes them, one at a time or from pasted text, and the text
+    import makes a heading of a Markdown heading over figures. Turning a stored
+    free-text line into one (#3335) isn't built.
 - **Decided, not built** (ADR-014 §5 and §6): any top-level step may carry
   `uncounted` (left out of the dance's length) and `phraseLabel` (its author's
   phrase label). Today these are unknown params, and every step counts.

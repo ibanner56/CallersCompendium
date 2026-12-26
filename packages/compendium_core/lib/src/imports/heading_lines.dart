@@ -1,0 +1,62 @@
+/// Whether [text] says only the name or number of a part of a dance
+/// (`Part 2`, `First figure`, `Chorus`, `II`), as a heading over the part's
+/// steps does (ADR-014 §7).
+///
+/// The whole text must be one, so a step that only begins like one
+/// (`Part 2: lead up a double`, `First couple cast`) isn't, nor is
+/// `Figure 8`, which is a step's name. In a heading of a file ([asTitle]) it is
+/// the eighth figure. English words only, which is what the sites and books an
+/// import reads are written in.
+bool namesDancePart(String text, {bool asTitle = false}) {
+  // Longer than any name below.
+  if (text.length > 60) return false;
+  final words = text
+      .replaceAll(_emphasisMarks, '')
+      .replaceAll(_spaces, ' ')
+      .trim();
+  if (!asTitle && _figureEight.hasMatch(words)) return false;
+  return _partName.hasMatch(words) || _romanNumeral.hasMatch(words);
+}
+
+/// Whether [text], a heading of a file, gives a part its number (`Part 2`,
+/// `Second Figure`) or says it is the first or the last (`Introduction`), so
+/// that one like it again is in another dance. A chorus may come round again.
+bool numbersDancePart(String text) =>
+    namesDancePart(text, asTitle: true) && !_returning.hasMatch(text);
+
+final RegExp _returning = RegExp(
+  r'\b(?:chorus|coda|ending|progression)\b',
+  caseSensitive: false,
+);
+
+final RegExp _emphasisMarks = RegExp('[*_]');
+final RegExp _spaces = RegExp(r'\s+');
+
+const String _ordinal =
+    '(?:first|second|third|fourth|fifth|sixth|seventh|eighth'
+    '|1st|2nd|3rd|[4-8]th)';
+
+const String _number =
+    r'(?:[ivx]{1,4}|\d{1,2}|[a-d]|one|two|three|four|five|six|seven|eight)';
+
+final RegExp _figureEight = RegExp(
+  r'^fig(?:ure |\. ?| )(?:8|eight)\b',
+  caseSensitive: false,
+);
+
+/// A numbered part, or a part of a dance by its name.
+final RegExp _partName = RegExp(
+  '^(?:'
+  '(?:(?:part|figure|section|fig) |fig\\. ?)$_number'
+  '|(?:the )?$_ordinal (?:part|figure|introduction|chorus|progression)'
+  r'|(?:introduction|intro|chorus|coda|finale|outro|ending)(?: \d)?'
+  ') ?[:.]?'
+  r'$',
+  caseSensitive: false,
+);
+
+/// A Roman numeral up to twelve alone on its line, in capitals: a small `x` or
+/// `v` may be a mark.
+final RegExp _romanNumeral = RegExp(
+  r'^(?:I{1,3}|IV|VI{0,3}|IX|XI{0,2}) ?[:.]?$',
+);

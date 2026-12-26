@@ -171,7 +171,10 @@ void main() {
     await tester.pumpAndSettle();
     final dance = (await tester.runAsync(repos.dances.listAll))!.single;
     expect(dance.title, "Rory's Reel");
-    expect(figuresOf(dance), hasLength(2));
+    // The part that isn't the list of figures keeps its heading.
+    final [swing, heading, longLines] = figuresOf(dance);
+    expect([swing.move, longLines.move], ['swing', 'long_lines']);
+    expect(heading, figureLineOf(FigureLineKind.heading, text: 'Variations'));
   });
 
   testWidgets('a label the caller mapped keeps its choice when the file is '

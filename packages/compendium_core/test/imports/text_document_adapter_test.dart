@@ -263,6 +263,613 @@ void main() {
     });
   });
 
+  group('a heading inside a dance (ADR-014 §7)', () {
+    List<String> figures(String body, {int danceLevel = 1}) => readTextDocument(
+      '# Winter Reel\nFormation: Improper\n\n$body',
+      danceLevel: danceLevel,
+    ).single.figureLines;
+
+    test('with figures under it is a heading in its place', () {
+      final dance = readTextDocument(
+        '# Winter Reel\n\n## Figures\n\n### Part 1\n- A1 (8) swing\n'
+        '- A2 (8) hey\n\n### Part 2\nSlower.\n- A1 (8) circle\n\n'
+        '## Notes\nWatch it.\n',
+        danceLevel: 1,
+      ).single;
+      expect(dance.figureLines, [
+        '— Part 1 —',
+        'A1 (8) swing',
+        'A2 (8) hey',
+        '— Part 2 —',
+        'A1 (8) circle',
+      ]);
+      expect(dance.notes, ['Slower.', 'Watch it.']);
+    });
+
+    test('that names the list or a phrase is left out', () {
+      for (final name in [
+        'Figures',
+        'The Figures:',
+        '**Instructions**',
+        'Dance',
+        'A1',
+        'a2.',
+        '(B1)',
+        'B',
+        'B1 & B2',
+        'A1-A2',
+        'B1 and B2',
+        'A1A2',
+        'AABB',
+        'Figurer',
+        'Anleitung',
+        'Les figures',
+        'Aanwijzingen',
+        'フィギュア',
+        // Its length, or how the list is phrased, names no part either.
+        'A1 (16)',
+        'A1 (8 bars)',
+        'A1: 16 counts',
+        'B2 - 16 counts',
+        'A1 16',
+        'Phrase B2',
+        '[B2]',
+        'A 1',
+        'A 1 & A 2',
+        'A1 x2',
+        'A1 (x2)',
+        'A1 (2×)',
+        '(16 bars)',
+        'Figures (AABB)',
+        // Nor does one with no word.
+        '---',
+        '…',
+        '- ' * 40,
+        'A1: (16)',
+        'A1 - (16)',
+        'A1 (bars 1-8)',
+        'B2 (1–8)',
+        'A1（16）',
+        'A1 und A2',
+        'B1 og B2',
+        'A1 et A2',
+        'A1 en A2',
+        'A1、A2',
+        'Caller’s notes',
+        'ノート：',
+        'A1 (16 beats, 8 bars)',
+        'A1 (twice)',
+        'A1 x 2',
+        'B2 (8 Takte)',
+        'A1（8小節）',
+        'Phrases A1 and A2',
+        'Dance (AABB)',
+        'Figures (A1 A2 B1 B2)',
+        'Moves (32 bars)',
+        'A1 (1 beat)',
+        'A1 (16 cts.)',
+        'A1 (8 measures)',
+        'A1 (2 times)',
+        'A1 (times 2)',
+        // Danish
+        'A1 (16 taktslag)',
+        'A1 (16 slag)',
+        'A1 (1 takt)',
+        'A1 (8 takter)',
+        'A1 (1 gang)',
+        'A1 (2 gange)',
+        // German
+        'A1 (1 Schlag)',
+        'A1 (16 Schläge)',
+        'A1 (16 Zählzeiten)',
+        'A1 (2 mal)',
+        // French
+        'A1 (1 mesure)',
+        'A1 (16 temps)',
+        'A1 (2 fois)',
+        // Dutch
+        'A1 (1 maat)',
+        'A1 (8 maten)',
+        'A1 (1 tel)',
+        'A1 (16 tellen)',
+        'A1 (2 keer)',
+        'A1 (2 maal)',
+        // Japanese
+        'A1（16拍）',
+        'A1（16カウント）',
+        'A1（2回）',
+        'A1（1〜8小節）',
+        'A1（1～8小節）',
+        'Figures (ABAB)',
+        'Figures (AABA)',
+        'Figures (A A B B)',
+        'Figures (A1-B2)',
+        'Figures (A1/A2/B1/B2)',
+        'Figures (A1 & B1)',
+        'Figures (A1+A2, B1+B2)',
+        'Figures (AABB, 32 bars)',
+        'Dance (AABB x3)',
+      ]) {
+        expect(figures('### $name\n- swing\n'), ['swing'], reason: name);
+      }
+      // Near misses are parts of the dance.
+      for (final name in [
+        'Figure 2',
+        'Part A',
+        'Dance on',
+        'Bad',
+        'A5',
+        'Ad',
+        'Figure (2)',
+        'Figure (A)',
+        'Dance (A)',
+        'Figures (A–C)',
+        'Figures (D–F)',
+        'Figure (A & B)',
+        'Figure (A, B)',
+        'Figure (A/B)',
+        'Figures (C D)',
+        'Dance (CD 2)',
+        '(1)',
+        'B2 (gang 2)',
+        'A1 (keer 2)',
+        'B2 (last time)',
+        'A1 (part 2)',
+        'A1 (1-8, slowly)',
+        'Part 2 (16 bars)',
+        'A new figure',
+        'The second time, first couples cast as the others fall back a double',
+        'Figures (part 2)',
+        'Moves (2nd half)',
+        'The figures (men only)',
+        'A1 (2nd)',
+        'B1 - 2 stars',
+        'A1 (4 only)',
+        'A1 - bar 2 swing',
+        'A1 (bars 1-8 only)',
+      ]) {
+        expect(figures('### $name\n- swing\n'), [
+          '— $name —',
+          'swing',
+        ], reason: name);
+      }
+    });
+
+    test(
+      "over the dance's notes is left out, so it isn't over the figures",
+      () {
+        for (final name in ['Notes', 'Teaching tips:', 'Musik', 'メモ']) {
+          expect(
+            figures('## $name\n- an easy one\n## Figures\n- A1 (8) swing\n'),
+            ['an easy one', 'A1 (8) swing'],
+            reason: name,
+          );
+          expect(figures('## $name\n- an easy one\n### A1\n- swing\n'), [
+            'an easy one',
+            'swing',
+          ], reason: name);
+        }
+        expect(figures('## Notes on Part 2\n- swing\n'), [
+          '— Notes on Part 2 —',
+          'swing',
+        ]);
+      },
+    );
+
+    test('over the list or the notes is kept after a part it ends', () {
+      expect(
+        figures(
+          '## Introduction\n- honours\n## Figures\n- lead up\n'
+          '## Notes\n- an easy one\n',
+        ),
+        [
+          '— Introduction —',
+          'honours',
+          '— Figures —',
+          'lead up',
+          '— Notes —',
+          'an easy one',
+        ],
+      );
+      expect(
+        figures(
+          '## Opener\n- honours\n## Figure\n- heads lead\n## Middle break\n'
+          '- allemande\n## Figure\n- sides lead\n',
+        ).where((line) => line.startsWith('—')),
+        ['— Opener —', '— Figure —', '— Middle break —', '— Figure —'],
+      );
+      // Under a part that goes on, it is left out still.
+      expect(
+        figures(
+          '## Part 1\n### Heads lead\n- swing\n## Part 2\n### Figures\n- hey\n'
+          '### Notes\n- an easy one\n',
+        ),
+        [
+          '— Part 1 —',
+          '— Heads lead —',
+          'swing',
+          '— Part 2 —',
+          'hey',
+          'an easy one',
+        ],
+      );
+      // A phrase beside its part is a phrase of it.
+      expect(figures('### Part 1\n- walk\n### A2\n- swing\n'), [
+        '— Part 1 —',
+        'walk',
+        'swing',
+      ]);
+    });
+
+    test('over the notes is kept after the innermost part it ends', () {
+      expect(
+        figures(
+          '## Introduction\n### First Figure\n- walk\n### Notes\n- smile\n',
+        ),
+        ['— Introduction —', '— First Figure —', 'walk', '— Notes —', 'smile'],
+      );
+    });
+
+    test('with no figure under it is left out, its lines kept', () {
+      final dance = readTextDocument(
+        '# Winter Reel\n## Source\nMy notebook.\n## Figures\n- swing\n'
+        '## Afterwards\nThank the band.\n',
+        danceLevel: 1,
+      ).single;
+      expect(dance.figureLines, ['swing']);
+      expect(dance.notes, ['My notebook.', 'Thank the band.']);
+    });
+
+    test('over a deeper one comes first, and one beside it replaces it', () {
+      expect(figures('## Part 1\n### A1\n- swing\n'), ['— Part 1 —', 'swing']);
+      expect(
+        figures('## Part 1\n### Heads lead\n- swing\n### Sides lead\n- hey'),
+        ['— Part 1 —', '— Heads lead —', 'swing', '— Sides lead —', 'hey'],
+      );
+      expect(figures('## Part 1\n## Part 2\n- swing\n'), [
+        '— Part 2 —',
+        'swing',
+      ]);
+      expect(figures('### Part 1\n## Part 2\n- swing\n'), [
+        '— Part 2 —',
+        'swing',
+      ]);
+    });
+
+    test('is over the comments, diagrams and dashed headings below it', () {
+      expect(
+        figures('## Part 1\n» All home\n- swing\n## Part 2\n— Slowly —\n- hey'),
+        [
+          '— Part 1 —',
+          '» All home',
+          'swing',
+          '— Part 2 —',
+          '— Slowly —',
+          'hey',
+        ],
+      );
+    });
+
+    test('leaves a marked line above it where it was', () {
+      ({List<String> figures, List<String> notes}) read(String body) {
+        final dance = readTextDocument(
+          '# Winter Reel\nFormation: Improper\n\n$body',
+          danceLevel: 1,
+        ).single;
+        return (figures: dance.figureLines, notes: dance.notes);
+      }
+
+      for (final (heading, line) in [
+        ('### A1', null),
+        ('## Figures', null),
+        ('## Notes', null),
+        ('## Slower', '— Slower —'),
+      ]) {
+        final dance = read('- swing\n\n— Part 2 —\n\n$heading\n- hey');
+        expect(dance.figures, [
+          'swing',
+          '— Part 2 —',
+          ?line,
+          'hey',
+        ], reason: heading);
+        expect(dance.notes, isEmpty, reason: heading);
+      }
+      // The heading it stood above has no figure of its own.
+      for (final next in ['## Part 3', '### A1\n## A2', '## Part 3\n## A1']) {
+        expect(
+          read('- swing\n\n— Slowly —\n### Part 2\n$next\n- hey').figures,
+          ['swing', '— Slowly —', if (next == '## Part 3') '— Part 3 —', 'hey'],
+          reason: next,
+        );
+      }
+      // Nor has any other.
+      final last = read('- swing\n\n— Slowly —\n## Afterwards\nThank them.');
+      expect(last.figures, ['swing']);
+      expect(last.notes, ['— Slowly —', 'Thank them.']);
+      expect(read('- swing\n\n— Slowly —\n## Afterwards').notes, [
+        '— Slowly —',
+      ]);
+      // Words under the heading show it to be a note, as with no heading there.
+      for (final heading in ['', '## Variations\n']) {
+        for (final (words, notes) in [
+          ('Try these slowly.', ['Try these slowly.']),
+          ('Tune: any reel', <String>[]),
+        ]) {
+          final credit = read(
+            '- swing\n\n— Pat Example —\n\n$heading$words\n\n- hey',
+          );
+          expect(credit.notes, ['— Pat Example —', ...notes]);
+          expect(credit.figures, [
+            'swing',
+            if (heading.isNotEmpty) '— Variations —',
+            'hey',
+          ]);
+        }
+      }
+      // Above the first figure it is a credit.
+      for (final heading in ['## Part 1', '### A1']) {
+        final dance = read('— Pat Example —\n$heading\n- swing');
+        expect(dance.notes, ['— Pat Example —'], reason: heading);
+        expect(dance.figures, [
+          if (heading == '## Part 1') '— Part 1 —',
+          'swing',
+        ]);
+      }
+    });
+
+    test('is one in a dance above the first # heading too', () {
+      final dance = readTextDocument(
+        'Winter Reel\nTune: any reel\n\n### Figures\n- walk\n\n'
+        '### Part 2\nSlower.\n- hey\nand home\n\n### After\nThank them.\n'
+        '# The Paper Lantern\n- balance\n',
+        danceLevel: 1,
+      ).first;
+      expect(dance.title, 'Winter Reel');
+      expect(dance.figureLines, [
+        'walk',
+        // There, a line after the figures goes on with them, wherever it is.
+        '— Part 2 —',
+        'Slower.',
+        'hey',
+        'and home',
+        '— After —',
+        'Thank them.',
+      ]);
+      expect(dance.notes, isEmpty);
+    });
+
+    test(
+      'is over a line marked as an export marks one, under a list label',
+      () {
+        expect(
+          figures('- walk\n\n### Part 2\nFigures:\n» All home\n- swing\n'),
+          ['walk', '— Part 2 —', '» All home', 'swing'],
+        );
+      },
+    );
+
+    test('is over a list its label opens', () {
+      expect(
+        figures('## Part 1\nFigures:\njoin hands\n— Slowly —\ncircle left'),
+        ['— Part 1 —', 'join hands', '— Slowly —', 'circle left'],
+      );
+    });
+
+    test('at the level the dances start at is a title still', () {
+      expect(
+        [
+          for (final dance in readTextDocument(
+            '# Winter Reel\n- swing\n\n# Part 2\n- hey\n',
+          ))
+            '${dance.title}: ${dance.figureLines.join(', ')}',
+        ],
+        ['Winter Reel: swing', 'Part 2: hey'],
+      );
+    });
+  });
+
+  group('one # dance in parts', () {
+    List<String> titles(String text) => [
+      for (final dance in readTextDocument(text)) dance.title,
+    ];
+
+    test('is one dance, whatever level its parts are at', () {
+      for (final hashes in ['##', '###']) {
+        final dance = readTextDocument(
+          '# Winter Reel\n\n$hashes Part 1\n- A1 (8) swing\n'
+          '\n$hashes Part 2\n- A1 (8) hey\n\n$hashes Notes\nWatch it.\n',
+        ).single;
+        expect(dance.title, 'Winter Reel');
+        expect(dance.figureLines, [
+          '— Part 1 —',
+          'A1 (8) swing',
+          '— Part 2 —',
+          'A1 (8) hey',
+        ]);
+        expect(dance.notes, ['Watch it.']);
+      }
+      expect(
+        titles(
+          '# Winter Reel\n## Figures\n- A1 (8) swing\n## Second Figure\n'
+          '### Slower\n- A1 (8) hey\n',
+        ),
+        ['Winter Reel'],
+      );
+    });
+
+    test('is one dance beside others, and with deeper headings first', () {
+      expect(
+        titles(
+          '# Winter Reel\n## Part 1\n(8) Swing\n## Part 2\n(8) Hey\n'
+          '# The Paper Lantern\n(8) Balance\n',
+        ),
+        ['Winter Reel', 'The Paper Lantern'],
+      );
+      expect(
+        titles(
+          '# Winter Reel\n#### Slower\n(8) Swing\n## Part 1\n(8) Circle\n'
+          '## Part 2\n(8) Hey\n',
+        ),
+        ['Winter Reel'],
+      );
+    });
+
+    test('is one dance with an eighth figure', () {
+      final parts = [for (var i = 1; i <= 8; i++) '## Figure $i\n(8) Swing\n'];
+      expect(titles('# Winter Reel\n${parts.join()}'), ['Winter Reel']);
+    });
+
+    test('is one dance with lines of prose between its figures', () {
+      // Nothing is danced under this one.
+      expect(
+        titles(
+          '# Winter Reel\n### Part 1\n(8) Swing\n\nThank the band.\n\n'
+          '### Part 2\n(8) Hey\n',
+        ),
+        ['Winter Reel'],
+      );
+      // Under a ## heading, no title after a blank line starts a dance.
+      expect(
+        titles(
+          '# Winter Reel\n## Part 1\n(8) Swing\n\nSlower now\n(8) Circle\n'
+          '## Part 2\n(8) Hey\n',
+        ),
+        ['Winter Reel'],
+      );
+      // Details after a blank line, above the figures or below them.
+      expect(
+        titles(
+          '# Winter Reel\n\nFor three couples\nFormation: longways\n\n'
+          '### Part 1\n(8) Swing\n### Part 2\n(8) Hey\n\n'
+          'Tune: any reel\nSource: a friend\n',
+        ),
+        ['Winter Reel'],
+      );
+    });
+
+    test('is not guessed where a title after a blank line starts a dance', () {
+      const others = '\nThe Paper Lantern\nA1 Hey\n\nTin Kettle\nA1 Hey\n';
+      for (final (file, dances) in [
+        (
+          '# Winter Reel\nA1 Circle\n\n### Part 2\nA1 Swing\n$others',
+          ['Winter Reel', 'Part 2', 'The Paper Lantern', 'Tin Kettle'],
+        ),
+        (
+          '# My dances\n$others### Chorus\nA2 Swing\n',
+          ['The Paper Lantern', 'Tin Kettle', 'Chorus'],
+        ),
+        (
+          '# Winter Reel\nA1 Circle\n\nTin Kettle: Revisited\nA1 Hey\n\n'
+              '### Chorus\nA2 Swing\n',
+          ['Winter Reel', 'Tin Kettle: Revisited', 'Chorus'],
+        ),
+        // Neither details nor figures of their own: the parts start again.
+        (
+          '# My dances\n\nThe Paper Lantern\n\n### Part 1\n- lead up\n'
+              '### Part 2\n- circle\n\nTin Kettle\n\n### Part 1:\n- hey\n',
+          ['The Paper Lantern', 'Part 1', 'Part 2', 'Tin Kettle', 'Part 1:'],
+        ),
+        // As a second introduction or a second ending of the dance does.
+        for (final part in ['Introduction', 'Intro', 'Finale', 'Outro'])
+          (
+            '# My dances\n\nThe Paper Lantern\n\n### $part\n- lead up\n'
+                '### Chorus\n- circle\n\nTin Kettle\n\n### $part.\n'
+                '- hey\n### Chorus\n- circle\n',
+            [
+              'The Paper Lantern',
+              part,
+              'Chorus',
+              'Tin Kettle',
+              '$part.',
+              'Chorus',
+            ],
+          ),
+        // Figures only under the parts, so the second title shows it.
+        (
+          '# My dances\n\nThe Paper Lantern\nFormation: longways\n\n'
+              '### Part 1\n- lead up\n\nTin Kettle\nFormation: becket\n\n'
+              '### Chorus\n- circle\n',
+          ['The Paper Lantern', 'Part 1', 'Tin Kettle', 'Chorus'],
+        ),
+      ]) {
+        expect(titles(file), dances);
+        expect(detectTextDocumentDanceLevel(file), 0);
+      }
+    });
+
+    test('is one dance where only a part with no number comes again', () {
+      for (final mark in ['##', '###']) {
+        for (final part in [
+          'Chorus',
+          'Coda',
+          'Ending',
+          'The first progression',
+        ]) {
+          expect(
+            titles(
+              '# Winter Reel\n$mark Part 1\n- swing\n$mark $part\n- hey\n'
+              '$mark Part 2\n- circle\n$mark $part\n- hey\n',
+            ),
+            ['Winter Reel'],
+            reason: '$mark $part',
+          );
+        }
+      }
+    });
+
+    test('is one dance by its outer parts, whatever is inside them', () {
+      expect(
+        titles(
+          '# Winter Reel\n### Part 1\n- walk\n## Part 1\n- swing\n'
+          '## Part 2\n- circle\n',
+        ),
+        ['Winter Reel'],
+      );
+      expect(
+        titles(
+          '# Winter Reel\n### Figure 1\n- walk\n### Figure 1\n- hey\n'
+          '## Part 2\n- swing\n### Figure 1\n- circle\n',
+        ),
+        ['Winter Reel'],
+      );
+    });
+
+    test('is not guessed where the file is too long to look for titles', () {
+      // Split at its titles it has too many dances, so it is refused, not read
+      // as one.
+      final others = [
+        for (var i = 0; i <= kMaxTextDocumentDances; i++) 'Dance $i',
+      ].join('\n\n');
+      final file = '# My dances\n### Part 1\n- walk\n\n$others';
+      expect(detectTextDocumentDanceLevel(file), 0);
+      expect(
+        () => readTextDocument(file),
+        throwsA(isA<TextDocumentReadException>()),
+      );
+    });
+
+    test('is not guessed with no # heading over the parts', () {
+      expect(titles('## Part 1\n(8) Swing\n## Part 2\n(8) Hey\n'), [
+        'Part 1',
+        'Part 2',
+      ]);
+    });
+
+    test('is not guessed from a heading that may be a title', () {
+      expect(
+        titles(
+          '# My dances\n## Winter Reel\n(8) Swing\n### Part 2\n(8) Hey\n'
+          '## Chorus\n(8) Balance\n',
+        ),
+        ['Winter Reel', 'Chorus'],
+      );
+      expect(titles('# My dances\n## Notes\n(8) Swing\n## A1\n(8) Balance\n'), [
+        'Notes',
+        'A1',
+      ]);
+    });
+  });
+
   group('a line marked as an export marks one (ADR-014)', () {
     ({List<(String, String)> labels, List<String> notes, List<String> figures})
     only(String text, {int? danceLevel}) {
@@ -357,6 +964,54 @@ void main() {
           [line, 'A1 swing'],
         );
       }
+    });
+
+    test('is a note above a heading of a dance above the first #', () {
+      const rest = '\n\n# Spring Reel\nA1 swing\n\n# Summer Reel\nA1 hey';
+      for (final line in ['— Pat Example —', '» An easy one']) {
+        for (final heading in ['## Figures', '### A1', '## Part 1']) {
+          final dance = readTextDocument(
+            'Winter Reel\n$line\n\n$heading\n- walk\n- hey$rest',
+          ).first;
+          expect(dance.notes, [line], reason: heading);
+          expect(dance.figureLines, [
+            if (heading == '## Part 1') '— Part 1 —',
+            'walk',
+            'hey',
+          ]);
+        }
+      }
+    });
+
+    test('above the first # is over a line straight under the details', () {
+      final dance = readTextDocument(
+        'Winter Reel\n## Part 1\nFormation: longways\n— Slowly —\n- hey\n\n'
+        '# Spring Reel\nA1 swing\n\n# Summer Reel\nA1 hey',
+      ).first;
+      expect(dance.notes, isEmpty);
+      expect(dance.figureLines, ['— Part 1 —', '— Slowly —', 'hey']);
+    });
+
+    test('a list above the first # ends at a heading', () {
+      final dance = readTextDocument(
+        'Winter Reel\nFigures:\nby Pat Example\n## Afterwards\nThank them.\n'
+        '- hey\n\n# Spring Reel\nA1 swing\n\n# Summer Reel\nA1 hey',
+      ).first;
+      // Still one of the details at the top.
+      expect(dance.labels, [('Figures', ''), ('Authors', 'Pat Example')]);
+      expect(dance.notes, ['Thank them.']);
+      expect(dance.figureLines, ['— Afterwards —', 'hey']);
+    });
+
+    test('a name under a heading above the first # makes no dance', () {
+      const about = 'My dance notes\n\n## About\nby Pat Example';
+      final dance = readTextDocument(
+        '$about\n\n# The Paper Lantern\n- balance\n',
+        danceLevel: 1,
+      ).single;
+      expect(dance.title, 'The Paper Lantern');
+      expect(dance.notes, ['My dance notes', '## About', 'by Pat Example']);
+      expect(dance.labels, isEmpty);
     });
 
     test('in dashes goes with the line straight under it', () {
@@ -659,7 +1314,7 @@ void main() {
       );
       final dance = readTextDocument(parts, danceLevel: 1).single;
       expect(dance.title, "Rory's Reel");
-      expect(dance.figureLines, ['(8) Swing', '(8) Gypsy']);
+      expect(dance.figureLines, ['(8) Swing', '— Variations —', '(8) Gypsy']);
     });
 
     test('## headings chosen: # sections are left out', () {
@@ -698,6 +1353,42 @@ void main() {
   });
 
   group('caps', () {
+    test('lines held above nested headings with no figure stay in order', () {
+      final dance = readTextDocument(
+        '# One\n- walk\n\n— x —\n\n### P\n\n— y —\n\n#### Q\n\n— z —\n\n'
+        '### R\n- hey\n',
+        danceLevel: 1,
+      ).single;
+      expect(dance.notes, isEmpty);
+      expect(dance.figureLines, [
+        'walk',
+        '— x —',
+        '— y —',
+        '— z —',
+        '— R —',
+        'hey',
+      ]);
+    });
+
+    // This pins the output, not the time, as the next test does: the lines held
+    // above a heading were once copied at every heading after it (over a minute
+    // for twice as many), and are now handed on.
+    test('many lines held above many headings all stay, in order', () {
+      const count = 20000;
+      final held = [for (var i = 0; i < count; i++) '— Line $i —'];
+      final headings = [
+        for (var i = 0; i < count; i++) '${'#' * (3 + i % 3)} P$i',
+      ];
+      final dance = readTextDocument(
+        '# One\n- walk\n\n${held.join('\n')}\n${headings.join('\n')}\n- hey',
+        danceLevel: 1,
+      ).single;
+      expect(dance.notes, isEmpty);
+      expect(dance.figureLines.first, 'walk');
+      expect(dance.figureLines.sublist(1, count + 1), held);
+      expect(dance.figureLines.last, 'hey');
+    });
+
     // Every paragraph is folded into the one dance, in order, near the dance
     // cap. This pins the output, not the time: the fold was once a `removeAt`
     // per paragraph, quadratic in their number (about two seconds for this
@@ -921,6 +1612,60 @@ void main() {
       final batch = await plan(fixture('three_dances.md'));
       expect(batch.errors, isEmpty);
       expect(batch.records, hasLength(3));
+    });
+
+    test("a dance's one line reads the same under a heading", () async {
+      Future<List<Figure>> figures(String heading, String line) async {
+        final batch = await plan('# Winter Reel\n$heading$line\n');
+        final dance = batch.records.single.draft.dance;
+        return (dance.figuresSource as DecodedFigures).figures;
+      }
+
+      const list = '- Neighbor swing; long lines; mystery spiral';
+      final alone = await figures('', list);
+      expect(
+        [for (final f in alone) f.move],
+        ['swing', 'long_lines', 'custom'],
+      );
+      final [heading, ...under] = await figures('### Part 1\n', list);
+      expect(heading, figureLineOf(FigureLineKind.heading, text: 'Part 1'));
+      expect(under, alone);
+      // Its parts stay above the line that follows them.
+      expect(await figures('### Part 1\n', '$list\n» All home'), [
+        heading,
+        ...alone,
+        figureLineOf(FigureLineKind.comment, text: 'All home'),
+      ]);
+      // Nor does it matter that the line would read whole: each part has its
+      // count.
+      for (final line in [
+        '- balance (4); swing (12)',
+        '- (4) neighbor balance; (12) neighbor swing; face down',
+        '- (8) long lines; (8) circle left 3 places; face partner',
+      ]) {
+        final alone = await figures('', line);
+        expect(alone.fold(0, (sum, f) => sum + f.beats), 16, reason: line);
+        final under = await figures('### Part 1\n', line);
+        expect(under.skip(1), alone, reason: line);
+      }
+      // One the export wrote is a step of its own: the free text of one figure
+      // keeps its `;`.
+      for (final line in [
+        '- A1  wander off; find a friend (8 beats)',
+        '- circle left; mystery; swing (0 beats)',
+      ]) {
+        final [_, only, ...rest] = await figures('### Part 1\n', line);
+        expect(only.move, 'custom');
+        expect(only.params['text'], contains(';'));
+        expect(rest, isEmpty);
+      }
+      // Joined as the export joins an unlabelled line, under its count.
+      const joined = '- partner swing; long lines (16 beats)';
+      final whole = await figures('### Part 1\n', joined);
+      final beside = await figures('### Part 1\n', '- circle left\n$joined');
+      expect(whole.skip(1), beside.skip(2));
+      // Split at the `;`, the count would be the second figure's.
+      expect([for (final f in whole.skip(1)) f.beats], [16, 0]);
     });
 
     test('the plain-text fixture plans the same dances', () async {

@@ -796,7 +796,15 @@ How the file is read:
 - **Where a dance starts.** The app guesses, and you can change its guess in
   **Each dance starts at** (step 4). Headings at the chosen level start dances
   and are their titles. A deeper heading (`## Figures`, `## Notes` under a `#`
-  dance) is a part of the dance, and its lines come in with it. A shallower
+  dance) is a part of the dance, and its lines come in with it. If it has
+  figures under it, it comes in as a
+  [heading](./authoring.md#headings-comments-and-diagrams) above them, such as
+  `### Part 2`, unless it only names the list (`## Figures`), a phrase
+  (`### A1`) or your notes (`## Notes`). After another part, such as
+  `## Introduction`, the list and the notes keep their heading too, so that what
+  is under them doesn't read as that part. If the parts of one dance come in as
+  dances of their own, choose the heading level of its title in **Each dance
+  starts at**. A shallower
   heading with no figures under it, such as `# My dances` at the top or
   `# Squares` above a group, is a title for the file and is left out; any
   details or text under it go into the calling notes of the dance after it.
