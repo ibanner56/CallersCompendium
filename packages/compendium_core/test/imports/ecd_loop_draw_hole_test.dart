@@ -255,7 +255,7 @@ void main() {
       staysCustom('M draw W back');
       staysCustom('1s draw 2s down');
       staysCustom('1s draw 2s with both hands');
-      // Only a cast reads a bare `to the top` as where it ends.
+      // Only a cast or a lead reads a bare `to the top` as where it ends.
       staysCustom('draw partner to the top');
     });
   });
