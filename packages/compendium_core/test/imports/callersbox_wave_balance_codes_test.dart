@@ -153,7 +153,7 @@ void main() {
       test('"${pair[1]}" after "${pair[0]}" is not folded and lost', () async {
         final figures = await _figuresFor(pair);
         expect(figures, hasLength(2));
-        expect(figures.first.params.containsKey('balance'), isFalse);
+        expect(figures.first.params['balance'], isNot(isTrue));
         expect(figures.first.beats, 4 * (pair[0].startsWith('(8)') ? 2 : 1));
         final balance = figures.last;
         expect(balance.beats, 4);

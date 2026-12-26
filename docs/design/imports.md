@@ -5885,13 +5885,38 @@ not re-measured here.
 
 The two balance readings also apply to each side of a `||` meanwhile
 (`Women balance long wave in center (L;R) || Men balance wave of two (R;L)`,
-dance 2478); a side neither reading covers stays custom. The figure before a
+dance 2478). The figure before a
 side is the figure before the meanwhile, never a sibling: the sides happen at
 the same time. So a side's centre-wave balance straight after the same role's
 `form long wave in center`, not yet balanced, stays custom, as it would at the top level
 *(agent's call, 2026-12-10; the alternative, no figure before a side, would
-read that balance after a wave that already states one)*. The interlocking and
-slide readings are not applied to a side.
+make that balance a figure beside the wave it belongs to)*. The interlocking
+reading is not applied to a side.
+
+A long wave in the center whose line states no balance is stored with `balance:
+false` (`withoutUnstatedWaveBalance`), as a slide is, since the move's default is
+a balance and the Caller's Box writes one on the next line: dance 331's `Men walk
+forward; form long wave in center || Women stay`, then `Balance interlocking long
+waves in center`, is balanced once. The import does this last, when a balance has
+been joined to the wave it belongs to, and Re-check of a Caller's Box dance does
+it too *(agent's call; it also corrects 35 waves in 32 dances the import already
+read, such as dance 135's)*.
+
+**A side as a line of its own.** *The maintainer ruled* (23 December 2026) that a
+side left as text is read again as the import reads the same words on a line of
+their own, where that gives one figure or one sequence: `Men slide right (past M)
+|| Women slide left (past W)` (dance 244) is two Rory O'Mores, `Twos lead up; turn
+as couples` (dance 1235) up the hall ending with the turn, `Men walk forward; form
+long wave in center || Women stay` (dance 331) a long wave beside the text, and an
+either-or (`Women allemande left 1 // Men allemande right 1`, dance 10158) its
+first choice with the other as the note. It runs after the two balance readings
+and after a lender has been asked, with the same figure before it, and Re-check
+of a Caller's Box dance reads a stored side the same way (`_sideAsLine`).
+*Agent's calls:* a side of several figures stays text (`Men cast clockwise; form
+wave of four`, dance 317) rather than being made one sequence, which the ruling
+would allow, and so does a list of passes (`Grand right and left
+(PR;C3L;C2R;C1L)`, dance 1834), which a side has no count to divide among.
+*Measured* on the corpus: 43 dances, 55 lines.
 
 **A centre wave formed after a role's clause.** In `Men allemande left 1 &
 3/4; form long wave in center` (dance 135) the wave clause names no dancers.
