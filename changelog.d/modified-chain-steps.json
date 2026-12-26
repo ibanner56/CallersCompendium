@@ -1,0 +1,14 @@
+{
+  "id": "modified-chain-steps",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "When you import from The Caller's Box, a chain it calls modified now comes in as the steps it lists, under its own name, when the app can read them all: `Modified ladies chain` over `Partner pull by right` and `Turn single left` is a pull by and a turn single, where it was a chain with the steps in its note. A chevron with its steps listed does the same."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The Caller's Box import reads the steps under a title with the lenders before it takes a title that reads only with a qualifier, or as a lender's figure."
+    ]
+  }
+}

@@ -749,7 +749,8 @@ one pull request per step, in this order. The four steps of 23 December
    dialect: the Caller's Box on each `(beats)` line, on a compound's
    heading that does not read as its steps (`readTcbBorrowedFigures`) and,
    since "Steps under a title in the Caller's Box import" below, on each
-   text step of a compound that has no other reading,
+   text step of a compound whose title contra does not read, or reads only
+   with a qualifier,
    ContraDB on each row (`readContraDbBorrowedFigures`), and Caller's
    Companion on each body line, with its contra reading or its English one
    (`mapCallersCompanionDance`). Each of them, like free-text entry, the
@@ -1844,18 +1845,21 @@ and a block whose steps all read that way is one sequence under its
 title. In a block read as its steps, by contra alone or with the
 lenders, each unread side of a step that is a meanwhile goes to the
 lenders as a `||` line's side does. The lenders read no step under a
-title that reads, nor in a block kept as one custom figure: there the
-steps are the figure's note.
-*Agent's call:* the lenders read a step that is text only after every
-reading the block had before has been tried, so none of those changes.
-A title contra reads keeps contra's figure (`Modified ladies chain:`
-stays the chain marked modified, its steps in the note), a title a
-lender reads keeps the lender's (`Women chevron:` stays ECD's chevron),
-and steps contra's grammar reads are the block as they were. The
-rejected alternative let the lenders read steps before those readings
-were tried; measured on the corpus it turns 19 chains marked modified
-and two chevrons into their steps, which changes readings that exist. A
-step that only says which way its dancers face is not borrowed whole,
+title contra reads with no qualifier, nor in a block kept as one custom
+figure: there the steps are the figure's note.
+*The maintainer ruled* (23 December 2026, in the import survey's decision
+sheet) that the lenders read the steps before a title marked with a
+qualifier is taken for that figure: "The modified chains are likely better
+entered as their parts rather than losing information by calling them
+chains". So `Modified ladies chain:` over `Partner pull by right` and
+`Turn single left` is those steps under its name, no longer the chain
+marked modified with the steps in its note. The same goes for a title read
+as a lender's figure *(agent's call, for the same reason)*: dance 8220's
+`Women chevron:` is its trade and fall back, no longer ECD's chevron. Where a step does not read, the title keeps its
+own reading (`P1 partner right shoulder siding:` is ECD's siding).
+*Measured* on the corpus above: 19 chains in 13 dances and dance 8220's
+two chevrons change, and no other line reads differently. As first
+merged (#3257), those titles kept their own reading. A step that only says which way its dancers face is not borrowed whole,
 as a line of its own is not, and a block with a step no lender takes
 stays one custom figure with its steps in the note.
 *Agent's call:* a lender's reading of a step is taken only when its
@@ -1999,6 +2003,7 @@ tracked those of 12 to 14 December 2026):
 | A turn's bare number | The English reader takes a bare `1` or `2` after a turn as times round, so a contra dance borrows `Partner arm right 1` | #3346 | `c4b54c649` | 26 Dec 2026 |
 | The broken circle | The Caller's Box's `Broken circle left 1/4 (…)` reads as the square call sweep a quarter | #3347 | `c1edd61b7` | 26 Dec 2026 |
 | A side as its own line | A Caller's Box `||` side left as text reads as the same words on a line of their own, where that gives one figure | #3348 | `6dcc3785a` | 26 Dec 2026 |
+| A `while` line | A Caller's Box `A while B` line reads as the two at once where both sides read | #3349 | `89e061ae1` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

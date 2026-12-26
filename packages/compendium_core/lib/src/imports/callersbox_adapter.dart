@@ -727,16 +727,13 @@ class CallersBoxAdapter implements SourceAdapter {
   /// - **Anything else** — one [customFigure] with the parent text and the
   ///   parent's beats, children in the note. This is the fallback whenever ANY
   ///   child fails to structure, so a block is never half-structured. A
-  ///   parent that reads as figures borrowed from English dances
-  ///   ([readTcbBorrowedFigures], ADR-010 §4.4) is those figures instead, the
-  ///   children in the first one's note, as for a known parent. Failing
-  ///   that, a block whose children all read once the dance's lenders read
-  ///   the ones still unread is one sequence of those children titled with
-  ///   its name, and stays the custom figure where it cannot be one. The
-  ///   lenders come last, so a block that
-  ///   had a reading without them keeps it; in a block read as its
-  ///   children, an unread side of a child that is a meanwhile may now be
-  ///   a lender's figure.
+  ///   block whose children all read once the dance's lenders read the ones
+  ///   still unread is one sequence of those children titled with its name
+  ///   instead (never the loose children). Failing that, a parent that reads
+  ///   as figures borrowed from English dances ([readTcbBorrowedFigures],
+  ///   ADR-010 §4.4) is those figures, the children in the first one's note,
+  ///   as for a known parent. In a block read as its children, an unread side
+  ///   of a child that is a meanwhile may be a lender's figure.
   ///
   /// Returns `null` when [start] is not a compound parent, so the caller parses
   /// the line normally. Tolerant of untrusted input: a missing/non-numeric beat,
@@ -819,16 +816,21 @@ class CallersBoxAdapter implements SourceAdapter {
       // through in a triangle:`) is a known parent only when its children do
       // not all read: a block whose children all read stays the sequence
       // titled with its name, as it was before those readings *(agent's
-      // call, 2026-12-11; see parseTcbFigureLineWithoutQualifierNotes)*.
+      // call, 2026-12-11; see parseTcbFigureLineWithoutQualifierNotes)*. So is
+      // one whose children read with the lenders, since a chain marked modified
+      // loses what its steps say (the maintainer, 23 December 2026).
       if (parsed != null && !parsed.isCustom) {
         final plain = parseTcbFigureLineWithoutQualifierNotes(
           parentText,
           beats: parentBeats,
         );
-        if (plain != null &&
-            plain.isCustom &&
-            _structuredCompoundChildren(childTexts, childBeats) != null) {
-          parsed = plain;
+        if (plain != null && plain.isCustom) {
+          if (_structuredCompoundChildren(childTexts, childBeats) != null) {
+            parsed = plain;
+          } else if (_lentCompound(plain, childTexts, childBeats)
+              case final f?) {
+            return _Compound([f], i);
+          }
         }
       }
       if (parsed != null &&
@@ -845,8 +847,13 @@ class CallersBoxAdapter implements SourceAdapter {
         if (children != null) {
           return _childrenCompound(children, parsed, parentBeats, i);
         }
-        // A parent the Caller's Box reading leaves unrecognized may read as
-        // figures borrowed from English dances (ADR-010 §4.4), which carry
+        // Then the children with the lenders reading the ones still unread, as
+        // under a title marked with a qualifier above.
+        if (_lentCompound(parsed, childTexts, childBeats) case final f?) {
+          return _Compound([f], i);
+        }
+        // Last, a parent the Caller's Box reading leaves unrecognized may read
+        // as figures borrowed from English dances (ADR-010 §4.4), which carry
         // the decomposition as the known parent's figure does.
         final borrowed = readTcbBorrowedFigures(
           parentText,
@@ -858,27 +865,6 @@ class CallersBoxAdapter implements SourceAdapter {
             _withDecompositionNote(borrowed.first, childTexts),
             ...borrowed.skip(1),
           ], i);
-        }
-        // Last, the children with the lenders reading the ones still
-        // unread: tried after every reading the block had before, so none of
-        // those changes. That reading is taken only as one sequence titled
-        // with the block's name (the maintainer, 25 December 2026), never as
-        // the loose children. It is made here, before the cross-line merge,
-        // since a fold with a line beside the block would leave it loose
-        // (agent's call, ADR-010 §9), and so before the check of the phrase's
-        // length, which no block of the corpus fails.
-        final lent = _structuredCompoundChildren(
-          childTexts,
-          childBeats,
-          borrow: true,
-        );
-        if (lent != null) {
-          final block = _childrenCompound(lent, parsed, parentBeats, i);
-          final named = block.named;
-          final sequence = named == null
-              ? null
-              : _namedSequence(named, block.figures, 0);
-          if (sequence != null) return _Compound([sequence], i);
         }
         base = parsed; // unknown parent → already-scrubbed custom fallback
       } else {
@@ -899,6 +885,30 @@ class CallersBoxAdapter implements SourceAdapter {
     }
 
     return _Compound([_withDecompositionNote(base, childTexts)], i);
+  }
+
+  /// The block [parent] heads as one sequence titled with its name, its children
+  /// read with the lenders where contra leaves one unread, or null. Never the
+  /// loose children (the maintainer, 25 December 2026). It is made here, before
+  /// the cross-line merge, since a fold with a line beside the block would leave
+  /// it loose (agent's call, ADR-010 §9), and so before the check of the
+  /// phrase's length, which no block of the corpus fails.
+  Figure? _lentCompound(
+    Figure parent,
+    List<String> childTexts,
+    List<int> childBeats,
+  ) {
+    final children = _structuredCompoundChildren(
+      childTexts,
+      childBeats,
+      borrow: true,
+    );
+    if (children == null) return null;
+    final block = _childrenCompound(children, parent, parent.beats, 0);
+    return switch (block.named) {
+      final named? => _namedSequence(named, block.figures, 0),
+      null => null,
+    };
   }
 
   /// [base] with a compound's source decomposition, its [childTexts]
@@ -1134,11 +1144,13 @@ class CallersBoxAdapter implements SourceAdapter {
   /// itself a `;`-compound splits with the source total preserved on its first
   /// clause, exactly as it would as a top-level line.
   ///
-  /// With [borrow], which the caller sets once the block has no other
-  /// reading, a child that reading leaves as text goes whole to the dance's
-  /// lenders, as a line of its own does ([_lentStep], ADR-010 §4.4). A child
-  /// that is a meanwhile with an unread side counts as structured either
-  /// way; [_childrenCompound] has the lenders read that side.
+  /// With [borrow], a child contra leaves as text goes whole to the dance's
+  /// lenders, as a line of its own does ([_lentStep], ADR-010 §4.4). The caller
+  /// sets it once contra has left a child unread, under a title contra does not
+  /// read or reads only with a qualifier, and before it takes that title with
+  /// the qualifier or as a lender's figure (ADR-010 §9). A child that is a
+  /// meanwhile with an unread side counts as structured either way;
+  /// [_childrenCompound] has the lenders read that side.
   List<Figure>? _structuredCompoundChildren(
     List<String> childTexts,
     List<int> childBeats, {

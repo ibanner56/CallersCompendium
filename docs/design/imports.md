@@ -759,16 +759,19 @@ such a unit and reads it in one of three ways, in order:
   `(4) Right-hand star left` child, which contradicts itself, stays
   whole-custom).
 
-**The dance's lenders (ADR-010) are asked last.** Before the
-whole-custom fallback, a parent that reads as another form's figures is
-those figures, the decomposition in the first one's note as for a known
-parent (`Women chevron:` is ECD's chevron). Failing that, the children
-are read again with the lenders reading whole each one contra's grammar
-leaves as text, as a line of its own is read (`readTcbBorrowedFigures`):
-if they all read now and can be one sequence titled with the block's
-name, the block is that sequence, and otherwise it stays the one text
-figure, never its children one by one (the maintainer, 25 December
-2026). The sequence is made before the cross-line merge, so no line
+**The dance's lenders (ADR-010).** Under a parent contra does not read, or
+reads only by keeping a qualifier as its note (`Modified ladies chain:`), the
+children are read again with the lenders reading whole each one contra's grammar
+leaves as text, as a line of its own is read (`readTcbBorrowedFigures`): if they
+all read now and can be one sequence titled with the block's name, the block is
+that sequence, never its children one by one (the maintainer, 25 December
+2026). So a chain marked modified over `Partner pull by right` and `Turn single
+left` is those two steps under its name (the maintainer, 23 December 2026: "The
+modified chains are likely better entered as their parts rather than losing
+information by calling them chains"). Failing that, a parent that reads as
+another form's figures is those figures, the decomposition in the first one's
+note as for a known parent (`P1 partner right shoulder siding:` is ECD's
+siding), and otherwise the block is the one text figure. The sequence is made before the cross-line merge, so no line
 beside the block folds into a child of it, and the phrase-length check
 above is not made; no block of the corpus fails it *(agent's calls)*.
 `(8) Hey 1/2 with phantoms:` over `(4) Partner pass right` and `(4) Turn
@@ -778,10 +781,9 @@ figures count what the child counts, so the block's total stays the
 source's: English reads `(0) Twos arch, ones lead up to place` with a
 count of its own, and a block with that child keeps the fallback, as
 `Modified corner trade 4 (Colonnade):` does, whose children are
-sequences themselves. Because the lenders come last, a block that read
-without them keeps that reading *(agent's calls, recorded in ADR-010 §9,
-"Steps under a title in the Caller's Box import")*: a title contra reads
-(`Modified ladies chain:`) keeps contra's figure.
+sequences themselves *(agent's calls, recorded in ADR-010 §9, "Steps under a
+title in the Caller's Box import")*. A title contra reads with no qualifier
+keeps contra's figure.
 
 **An unread side of a child.** In a block read as its children, whether
 contra reads them all or the lenders read some, a child that is a
@@ -793,13 +795,13 @@ sequence, a side is taken only where it reads as one figure. A side that
 reads as a sequence (`Women set and turn single`) would sit deeper than
 the model holds and cost the block its title, so it stays text there, as
 Re-check leaves it; a block that stays flat takes it. The lenders read
-no child under a title that reads, nor in a block kept as one custom
-figure: there the children are the figure's note.
+no child under a title contra reads with no qualifier, nor in a block kept
+as one custom figure: there the children are the figure's note.
 
 **A parent that reads only by a T6 batch D note** (`Modified right and left
 through with partner:`, `As threesomes, right and left through with
-partners:`) is a known parent only when its children do not all structure:
-then the move, with `modified` (or the prefix) and the decomposition as its
+partners:`) is a known parent only when its children do not all structure,
+with the lenders (above) or without: then the move, with `modified` (or the prefix) and the decomposition as its
 note, replaces the whole-custom fallback above. When every child structures,
 the block keeps the titled sequence it had, so the batch costs no structured
 child *(agent's call; the rejected alternative let the note reading collapse
