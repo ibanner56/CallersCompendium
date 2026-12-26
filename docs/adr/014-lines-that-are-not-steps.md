@@ -163,6 +163,11 @@ This needs care where a label is printed when it differs from the last one:
 giving these lines an empty label would print the phrase's label again after
 every comment in the middle of a phrase.
 
+*Author's call:* a label also prints on the first step of a passage left out of
+the count (§5), and on the first counted step after it, even when it is the same
+as the last one printed. Another B2 usually follows the dance's own B2, and
+would otherwise show no label.
+
 ### 3.4 Diagrams
 
 *The maintainer decided* (D4) that a diagram line is stored this way. It has
@@ -182,10 +187,11 @@ save applies with its spacing and line breaks intact. So an older build now
 shows the caption, where the reserved move would have shown the word
 "diagram", and the app has one way to store these lines instead of two.
 
-*Author's call:* the caption moves from the figure's note, where ADR-012 had it,
-to `text`. A `text` of exactly "Diagram" means there is no caption, so a build
-with this feature shows and reads out only the picture's own name. The rest of
-ADR-012 stands.
+*Adopted.* The caption moves from the figure's note, where ADR-012 had it, to
+`text`. *Author's call:* a `text` of exactly "Diagram" means there is no
+caption. A build with this feature then shows only the picture, and a screen
+reader hears its characters, as ADR-012 §7 describes. The rest of ADR-012
+stands.
 
 ## 4. One time through the music
 
@@ -249,12 +255,14 @@ extra param was not upgraded to `ecd_swing`.
 - **Both are read only at the top level of a dance**, and mean nothing on a
   heading, comment or diagram.
 - **Grouping.** The editor groups steps into a container only when all of them
-  are left out of the count, or none is. The group takes the mark and the first
-  step's label, and ungrouping gives them back. Rejected: a group holding a
-  marked step, which would count it again without saying so. A build without this
-  can still make such a group, and the step then counts.
-- **A free-form square** shows no phrase labels and no count. The mark and the
-  label are kept there, and neither changes what is shown.
+  are left out of the count, or none is, and only the first has a stored label.
+  The group takes the mark and that label, and ungrouping gives them back. Where
+  two versions are compared step by step, a marked group's steps count as marked.
+  Rejected: a group holding a marked step, which would count it again without
+  saying so. A build without this can still make such a group, and the step then
+  counts.
+- **A free-form square** shows a total but no phrase labels. A marked step is
+  left out of the total. A stored label is kept and not shown.
 
 ## 6. An author's phrase label
 
@@ -286,21 +294,28 @@ through the tune its count has reached.
    first of them.
 2. **Any other label** (`A3`, `Tag`) doesn't move the place, because the tune
    has no such phrase to carry on from. After it, labels go on as they would
-   have without it. This is an exception to D3's wording, for the maintainer to
-   confirm.
+   have without it. D3 has later labels carry on from a stored one, and here the
+   tune gives nothing to carry on from. Rejected: guessing the next label from
+   the name. In the sources A4 follows A3 most often, but B3 or A1 can too.
 3. **A stored label holds** for the steps after it until the count reaches the
-   next phrase or another label is stored. So a step with no count keeps the
-   label above it, and the second step of an `A3` phrase still reads A3.
+   next phrase or another label is stored. One for several phrases holds to the
+   end of the last. So a step with no count keeps the label above it, and the
+   second step of an `A3` phrase still reads A3.
    Rejected: showing a label on its own step only. Tried on about 1,400
    instruction sets, that gave a later step the wrong label in about 4% of
    them, and holding the label in about 1%.
 4. **An import stores a label on any step that would otherwise show a different
    one from the source**, including a step the source leaves unlabelled. That
-   covers the last 1%.
+   covers the last 1%. It compares them after the person importing has said which
+   passages are left out of the count.
 5. **A passage left out of the count has a place of its own**, and follows the
-   same rules. It starts at the beginning of the phrase that the step before it
-   is in, or of the tune when nothing comes before it. The counted steps after
-   it are not affected.
+   same rules. A passage is a run of marked steps, and a heading, a comment or a
+   counted step ends it. It starts at the beginning of the phrase that the last
+   counted step before it is in, or of the tune when there is none. So two
+   endings in a row both start at B2. The counted steps after it are not
+   affected. Marking a passage in the editor works the labels out again: it
+   stores none, and keeps those already stored. Rejected: letting a passage run
+   on across a comment, which would label the second of two endings A1.
 6. **At most 50 characters on one line**, the length Take a Dance allows.
    Rejected: accepting only names like `B2`, which would lose "2nd A1".
 
@@ -319,7 +334,7 @@ label the app works out can't. That is the cost of D3.
 | --- | --- | --- |
 | Total and phrase labels | Takes no time | Takes no time in the dance; has a place of its own (§6) |
 | Text search | Finds the words of a heading, a comment and a caption | Found |
-| Figure search | Skipped | Found, under the label it shows |
+| Figure search | Skipped | Found, under the label it shows (see below) |
 | "X then Y" search | Skipped: the steps on either side are neighbours | Read in list order (see below) |
 | Program matrix | Skipped | In the matrix, but never marked as the dance's first figure (author's call) |
 | Matrix collisions, bars, and warnings about crossing a phrase | Skipped | Use the passage's own place (author's call, see below) |
@@ -334,12 +349,16 @@ label the app works out can't. That is the cost of D3.
 - **"X then Y" is not exact around a passage left out of the count.** It pairs
   the passage's first and last steps with the counted steps beside them, and
   misses the join between the counted steps on either side, or from the last back
-  to the first. *Author's call:* accept this. Rejected: exact pairing, which
-  needs another column in the index for about 2% of dances.
+  to the first. *Adopted:* accept this. Exact pairing needs another column in the
+  index, for about 2% of dances.
+- **Searching by phrase.** *Author's call:* the list of phrases to search in also
+  offers stored labels that no phrase structure gives, such as A3. Today it
+  offers only those a structure can have.
 - **Timing inside a passage left out of the count.** The matrix compares when
   two neighbouring dances use a figure, a step's bars depend on where it starts
   when the tune's meter changes, and the editor warns about a call that crosses a
-  phrase or a sequence longer than one. Each uses the passage's own place.
+  phrase or a sequence longer than one. Each uses the passage's own place, in the
+  same time through as the last counted step before it.
   Rejected: leaving the passage out of collisions, which would hide a clash in
   one that is danced every second time.
 - **Duplicates.** Every line stays in the fingerprint, so that all builds agree
@@ -373,8 +392,9 @@ line has a "Make this a heading" action. *Author's call:* the same action offers
 
 **Alternatives already stored**, as free text or as steps, stay as they are and
 keep counting until someone marks them. *Author's call:* the app doesn't look
-for them. Rejected: offering to mark them, because the test above for repeated
-labels is wrong about half the time.
+for them. Rejected: offering to mark them. The test above reads the source's phrase
+labels, and a stored dance doesn't have them, because today's importers drop
+them.
 
 **Privacy.** There is no new column or setting for the lines, the mark or the
 label: they travel inside `dances.figures_json` and take its classification.
@@ -400,7 +420,8 @@ The heading style is a new setting, and is classified when it is added.
   which steps those are, and swap them. It would need links between steps, which
   an older build that moves a step would break, and someone to supply them:
   sources give a label and a sentence. The label and the words say it to a
-  reader, though not to the app.
+  reader, though not to the app. Nesting the alternative inside the step it
+  replaces would survive a move, but an older build would hide its words.
 - **A condition on a step** ("2nd and 4th times"). Only Perform would use it, for
   a few dozen dances at most, and the heading or comment already says it. It can
   be added to a marked step later.
@@ -464,6 +485,9 @@ these lines and labels from the start.
   and run on, today's code, which also doesn't know these params. No released
   build was tried.
 - **Any screen.** The labels and totals were simulated. Nothing was built.
+- **The labels of a passage left out of the count** (§6, rule 5). The test behind
+  rule 3 counted every step, so it doesn't cover them. A label an import stores
+  makes up for a wrong one.
 - **How text and spreadsheet exports hold a comment, a drawing, the "not
   counted" mark or a stored label**, so that an import reads them back. A
   heading can be recognised by its words. This is for the export work (1.2,

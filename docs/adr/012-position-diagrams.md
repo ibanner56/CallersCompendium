@@ -267,8 +267,8 @@ be a lady, a lark or a lead), and ASCII spellings for the arrows.
 
 *The maintainer decided* on 26 December 2026 that a diagram line is stored like
 a heading or a comment
-([ADR-014](014-lines-that-are-not-steps.md) §3.4, D4 there). It is a `custom`
-entry in `figures` with `beats: 0` and three params: `lineKind: diagram`,
+([ADR-014](014-lines-that-are-not-steps.md) §3.4, D4 there). As adopted there,
+it is a `custom` entry in `figures` with `beats: 0` and three params: `lineKind: diagram`,
 `drawing` for the picture, and `text` for its caption, or the word "Diagram"
 when it has none. It keeps its place through every edit to the sequence with no
 bookkeeping. No key is added to a figure and no schema version changes. This
