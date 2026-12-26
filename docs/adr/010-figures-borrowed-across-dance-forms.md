@@ -1266,8 +1266,8 @@ active dialect's name for one, as contra's typed names are read
 (`figureFromWholeTypedName`: case, `&`, hyphens and an ending full stop
 ignored), and `readTypedSquareCall` reads it with a count typed on it
 (`allemande left (8)`); nothing else on the line is read: no dancer before
-the name, no direction, no `;` clauses (but for one glossed heading, "The
-Caller's Box's glossed sweep a quarter", below). In a square dance every
+the name, no direction, no `;` clauses (but for "The Caller's Box's glossed
+sweep a quarter" and its "broken circle", below). In a square dance every
 path reads
 the line as a square call's name first, before contra's grammar
 (`readSquareDanceLine`; free-text entry and Re-check after the user's
@@ -1754,6 +1754,19 @@ the call, each note the gloss word for word and each count kept; the
 differently. Counted as the survey counts (its exclusions leave 11,208
 dances), custom lines fall from 7,946 to 7,914.
 
+**The Caller's Box's broken circle.** *The maintainer ruled* (23 December
+2026, in the import survey's decision sheet) that the Caller's Box's broken
+circle a quarter round is the square call `sq_sweep_a_quarter`, its direction
+and gloss kept as the note until the call has a direction and an amount:
+`Broken circle left 1/4 (women draw neighbor clockwise 1/4)` (dance 2052) is
+the call with the note `Broken circle left; role2s draw neighbor clockwise
+1/4`. `readSquareCallName` reads it, so every path does. The rest of the
+ruling is that the other broken circles wait for those parameters: a half or
+three quarters round, and those of lines of three. The bracketed aside one line
+has after the gloss (`[with N2]`, dance 15453) is in the note too. *Measured* on
+the corpus above: 12 lines, each in a dance of its own, now read as the call,
+and no other line reads differently.
+
 **A facing side of a meanwhile.** *The maintainer ruled* (25 December
 2026, in the import survey's decision sheet, quoted in the pull request
 that made this change) that a side of a contra dance's line that only
@@ -1963,6 +1976,7 @@ tracked those of 12 to 14 December 2026):
 | ContraDB's free-text moves | A `custom` move's words are read by contra's typed grammar before a lender's | #3330 | `7ec76106d` | 26 Dec 2026 |
 | A spreadsheet's sides | A contra spreadsheet row's sides are read by contra in the caller's dialect before a lender | #3342 | `d3d994e94` | 26 Dec 2026 |
 | Re-check in the caller's dialect | Re-check reads a stored line or side again in the role words of the dialect chosen for the dance's form, when the stored words don't read | #3344 | `05f033d7e` | 26 Dec 2026 |
+| A turn's bare number | The English reader takes a bare `1` or `2` after a turn as times round, so a contra dance borrows `Partner arm right 1` | #3346 | `c4b54c649` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

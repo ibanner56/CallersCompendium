@@ -7,6 +7,7 @@ import '../dialect/dialect.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
 import '../taxonomy/taxonomy_registry.dart';
+import 'figure_text_scrub.dart' show scrubFigureText;
 import 'typed_figure_names.dart';
 
 /// The square call [text] names, when the whole of [text] is the name of a
@@ -31,7 +32,10 @@ import 'typed_figure_names.dart';
 /// clockwise 1/4 around group of four`), is `sq_sweep_a_quarter` with the
 /// gloss kept as its note, and so is the name with that gloss in brackets
 /// after it, which is how the text export writes the note of one side of a
-/// line (ADR-010 §9, "The Caller's Box's glossed sweep a quarter").
+/// line (ADR-010 §9, "The Caller's Box's glossed sweep a quarter"). So is its
+/// broken circle a quarter round (`Broken circle left 1/4 (women draw neighbor
+/// clockwise 1/4)`), which is that call, the rest of the line kept as the note
+/// (ADR-010 §9, "The Caller's Box's broken circle").
 ///
 /// The squares' own taxonomy comes from [registry] (the shipped one unless a
 /// test gives another); a registry with none for squares reads nothing.
@@ -56,6 +60,16 @@ Figure? readSquareCallName(
       return call.copyWith(note: gloss.replaceAll(_spacesRe, ' '));
     }
   }
+  final broken = _brokenCircleRe.firstMatch(text.trim());
+  if (broken != null) {
+    return figureFromWholeTypedName(
+      _sweepAQuarterName,
+      beats: beats,
+      taxonomy: squares,
+    )?.copyWith(
+      note: scrubFigureText([broken[1], broken[2], ?broken[3]].join('; ')),
+    );
+  }
   return figureFromWholeTypedName(
     text,
     beats: beats,
@@ -65,6 +79,17 @@ Figure? readSquareCallName(
 }
 
 const String _sweepAQuarter = 'sq_sweep_a_quarter';
+const String _sweepAQuarterName = 'sweep a quarter';
+
+/// The Caller's Box's broken circle a quarter round: its name and direction
+/// (group 1), the gloss that says who draws whom (group 2), and dance 15453's
+/// `[with N2]` (group 3).
+final RegExp _brokenCircleRe = RegExp(
+  r'^(broken circle (?:left|right)) 1/4 '
+  r'\(([^\s()]+ draw (?:partner|neighbor) (?:counter)?clockwise 1/4)\)'
+  r'(?: \[(with [^\s\[\]]+)\])?$',
+  caseSensitive: false,
+);
 
 /// A name (group 1) and then the gloss The Caller's Box writes after its
 /// sweep a quarter, which says who shifts and which way: one of its four

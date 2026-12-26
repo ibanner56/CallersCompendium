@@ -174,7 +174,8 @@ square call's name, as a line you type is (see
 [Free-text entry](./authoring.md#free-text-entry)): `Robins cross right
 shoulder` becomes the English cross, and The Caller's Box's `Sweep a
 quarter: With partner, shift clockwise 1/4 around group of four` becomes
-the square call sweep a quarter with the explanation as its note. It is
+the square call sweep a quarter with the explanation as its note, as does its
+`Broken circle left 1/4 (women draw neighbor clockwise 1/4)`. It is
 taken only when the whole line
 reads as that type's figures and contra has no figure like any of them. A
 line where two things happen at once (`A || B` in a Caller's Box dance, `A
@@ -634,7 +635,7 @@ How the values come in:
   is not taken whole has each side tried on its own the same way. In a square
   dance, a line that is just a square call's name, such as `grand square (16
   beats)` or `allemande left`, is that square call, as a typed line is (and so
-  is the one longer line [Free-text entry](./authoring.md#free-text-entry)
+  are the two longer lines [Free-text entry](./authoring.md#free-text-entry)
   names); its other lines are tried as contra and then English figures, and
   stay as written when what they read is a figure squares have one of their own
   for (`partner swing`). Figures in your active [dialect](./dialects.md), as
@@ -956,7 +957,7 @@ not taken whole has each side tried on its own the same way, but a side that
 only says which way its dancers face ("Men face down") stays as written. In a
 square dance, a line that is just a square call's name, such as "(16) Grand
 square" or "(8) Allemande left", comes across as that square call, as a typed
-line does (and so does the one longer line [Free-text
+line does (and so do the two longer lines [Free-text
 entry](./authoring.md#free-text-entry) names); the square's other lines are
 tried as contra and then English figures, so "(8) California twirl" is the
 contra figure, and stay as written when what they read is a figure squares have
