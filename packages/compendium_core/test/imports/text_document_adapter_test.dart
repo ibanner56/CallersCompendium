@@ -390,7 +390,9 @@ void main() {
         'Figures (AABB, 32 bars)',
         'Dance (AABB x3)',
       ]) {
-        expect(figures('### $name\n- swing\n'), ['swing'], reason: name);
+        final read = figures('### $name\n- swing\n');
+        expect(read.last, 'swing', reason: name);
+        expect(read.where((line) => line.startsWith('—')), isEmpty);
       }
       // Near misses are parts of the dance.
       for (final name in [
@@ -435,6 +437,117 @@ void main() {
       }
     });
 
+    test('or a line that starts with a label past B2 is a figure', () {
+      final dance = readTextDocument(
+        'Winter Reel\n\nA1 set\n\nA3 cast off\n\nB3: hum\n\nD1\nhey\n\n'
+        'A1 & A2\nlead up\nB\nfall back\n',
+      ).single;
+      expect(dance.title, 'Winter Reel');
+      expect(dance.figureLines, [
+        'A1 set',
+        'A3 cast off',
+        'B3: hum',
+        'D1',
+        'hey',
+        'A1 & A2',
+        'lead up',
+        'B',
+        'fall back',
+      ]);
+      expect(figures('A1\nset\nturn\n'), ['A1', 'set', 'turn']);
+      // A tune's key is written as a phrase is, so a letter alone is one only
+      // among the figures, and not under a label.
+      final keyed = readTextDocument(
+        '# Winter Reel\n\nKey:\nD\nFormation: Longways\n\nA1 set\nB\nhum\n\n'
+        'Key:\nD\n\n## Second key\n\nA\n\n- hey\n**Key:**\nC\nB1:\nB\nset\n',
+        danceLevel: 1,
+      ).single;
+      expect(keyed.figureLines, [
+        'A1 set',
+        'B',
+        'hum',
+        '— Second key —',
+        'hey',
+        '**Key:**',
+        'B1:',
+        'B',
+        'set',
+      ]);
+      expect(keyed.notes, ['D', 'D', 'A', 'C']);
+      expect(figures('- hum\n\nFigures:\nA\nset\n'), ['hum', 'A', 'set']);
+      expect(keyed.labels, [
+        ('Key', ''),
+        ('Formation', 'Longways'),
+        ('Key', ''),
+      ]);
+      // The control: a title that only looks a little like one.
+      expect(
+        [
+          for (final dance in readTextDocument(
+            'A3cast\n\nA1 set\n\nA Tin Kettle\n\nA1 hum\n',
+          ))
+            dance.title,
+        ],
+        ['A3cast', 'A Tin Kettle'],
+      );
+    });
+
+    test('that names a phrase labels the figures under it', () {
+      for (final (name, label) in [
+        ('A1', 'A1'),
+        ('a2.', 'A2'),
+        ('**(B1)**', 'B1'),
+        ('B', 'B'),
+        ('B1 and B2:', 'B1 & B2'),
+        ('A1、A2', 'A1 & A2'),
+        ('A 1 & A 2', 'A1 & A2'),
+        ('B1-B2', 'B1-B2'),
+        ('Phrases A1, A2', 'A1, A2'),
+        ('A1 (16)', 'A1'),
+        ('B2 – 16 counts', 'B2'),
+        ('B1 B2', 'B1 & B2'),
+        ('B1B2 (16)', 'B1 & B2'),
+        ('A B', 'A & B'),
+        ('A1-2', 'A1-2'),
+        ('A1+2', 'A1+2'),
+        ('A1 & 2 (16)', 'A1 & 2'),
+        ('A1 and 2', 'A1 & 2'),
+        ('A1 - 8', 'A1'),
+        ('A 4 bars', 'A'),
+        ('A 2', 'A2'),
+        // The whole tune, the list and a length name no phrase.
+        ('AABB', null),
+        ('Figures', null),
+        ('(16 bars)', null),
+      ]) {
+        expect(figures('### $name\n- swing\n- hey\n'), [
+          ?label,
+          'swing',
+          'hey',
+        ], reason: name);
+      }
+      // One with words of its own is a heading, which the spreadsheet import
+      // reads the label from.
+      expect(figures('### B2\n- swing\n### B2 (last time)\n- hey\n'), [
+        'B2',
+        'swing',
+        '— B2 (last time) —',
+        'hey',
+      ]);
+      // Under the headings it is in, and only until a heading beside it.
+      expect(
+        figures('### A1\n#### Slowly\n- swing\n### A2\n### Part 2\n- hey\n'),
+        ['— Slowly —', 'A1', 'swing', '— Part 2 —', 'hey'],
+      );
+      // Straight above the step, not above the lines that are no step.
+      expect(
+        figures(
+          '### A1\n- swing\n### A2\n» All home\n┌\n│ x o\n└\n- hey\n- walk\n',
+        ),
+        ['A1', 'swing', '» All home', '┌', '│ x o', '└', 'A2', 'hey', 'walk'],
+      );
+    });
+
     test(
       "over the dance's notes is left out, so it isn't over the figures",
       () {
@@ -446,6 +559,7 @@ void main() {
           );
           expect(figures('## $name\n- an easy one\n### A1\n- swing\n'), [
             'an easy one',
+            'A1',
             'swing',
           ], reason: name);
         }
@@ -497,6 +611,7 @@ void main() {
       expect(figures('### Part 1\n- walk\n### A2\n- swing\n'), [
         '— Part 1 —',
         'walk',
+        'A2',
         'swing',
       ]);
     });
@@ -521,7 +636,11 @@ void main() {
     });
 
     test('over a deeper one comes first, and one beside it replaces it', () {
-      expect(figures('## Part 1\n### A1\n- swing\n'), ['— Part 1 —', 'swing']);
+      expect(figures('## Part 1\n### A1\n- swing\n'), [
+        '— Part 1 —',
+        'A1',
+        'swing',
+      ]);
       expect(
         figures('## Part 1\n### Heads lead\n- swing\n### Sides lead\n- hey'),
         ['— Part 1 —', '— Heads lead —', 'swing', '— Sides lead —', 'hey'],
@@ -560,7 +679,7 @@ void main() {
       }
 
       for (final (heading, line) in [
-        ('### A1', null),
+        ('### A1', 'A1'),
         ('## Figures', null),
         ('## Notes', null),
         ('## Slower', '— Slower —'),
@@ -575,10 +694,14 @@ void main() {
         expect(dance.notes, isEmpty, reason: heading);
       }
       // The heading it stood above has no figure of its own.
-      for (final next in ['## Part 3', '### A1\n## A2', '## Part 3\n## A1']) {
+      for (final (next, line) in [
+        ('## Part 3', '— Part 3 —'),
+        ('### A1\n## A2', 'A2'),
+        ('## Part 3\n## A1', 'A1'),
+      ]) {
         expect(
           read('- swing\n\n— Slowly —\n### Part 2\n$next\n- hey').figures,
-          ['swing', '— Slowly —', if (next == '## Part 3') '— Part 3 —', 'hey'],
+          ['swing', '— Slowly —', line, 'hey'],
           reason: next,
         );
       }
@@ -611,7 +734,7 @@ void main() {
         final dance = read('— Pat Example —\n$heading\n- swing');
         expect(dance.notes, ['— Pat Example —'], reason: heading);
         expect(dance.figures, [
-          if (heading == '## Part 1') '— Part 1 —',
+          heading == '## Part 1' ? '— Part 1 —' : 'A1',
           'swing',
         ]);
       }
@@ -976,6 +1099,7 @@ void main() {
           expect(dance.notes, [line], reason: heading);
           expect(dance.figureLines, [
             if (heading == '## Part 1') '— Part 1 —',
+            if (heading == '### A1') 'A1',
             'walk',
             'hey',
           ]);

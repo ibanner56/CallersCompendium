@@ -74,6 +74,37 @@ void main() {
       ]);
     });
 
+    test('a copy goes on from the same place, and leaves the walk there', () {
+      final walk = TuneWalk(PhraseStructure.standard)
+        ..step(8)
+        ..step(8, phraseLabel: 'A2')
+        ..step(8, uncounted: true);
+      (int, int, String, bool, int) state(TuneWalk walk) => (
+        walk.nextStart().beat,
+        walk.nextStart(uncounted: true).beat,
+        walk.nextStart().labelAt(walk.nextStart().beat, 0),
+        walk.moved,
+        walk.leftOut.length,
+      );
+      final before = state(walk);
+      expect(before, (24, 24, 'A2', true, 1));
+      final copy = walk.copy();
+      expect(state(copy), before);
+      copy.step(8, uncounted: true);
+      expect(state(copy).$2, 32, reason: 'the passage goes on');
+      copy
+        ..step(16)
+        ..step(8, uncounted: true);
+      expect(state(walk), before);
+      expect(state(copy), isNot(before));
+      // With no passage under way, the next one starts where it would have.
+      final counted = TuneWalk(PhraseStructure.standard)
+        ..step(16)
+        ..step(8);
+      expect(state(counted.copy()), state(counted));
+      expect(state(counted).$2, 16);
+    });
+
     test('says that the count has moved, where it has', () {
       final structure = PhraseStructure.standard;
       for (final (figures, moved) in [

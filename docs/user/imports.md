@@ -632,8 +632,8 @@ How the values come in:
   count is left to the move's usual length, as the sheet does not say how the
   dance's phrases count their bars. A line that starts with a numbered dancer, such as `N2 swing`, keeps the dancer, unless
   it is written as a phrase label is, with two spaces after it, a `:` or a
-  `.`. A named phrase's label on its own, such as `B` followed by two spaces
-  as the app's export writes it, is left out too. An English dance's figures
+  `.`. A named phrase's label is one letter, such as `B`, followed by two spaces
+  as the app's export writes it. An English dance's figures
   are read as English figures (`partners set`, `turn single`), as the dance
   editor reads them. A line its own type can't read is tried as another
   type's figures, as a typed line is (see
@@ -652,6 +652,24 @@ How the values come in:
   the app's own export writes them (such as `follows chain` in Leads/Follows),
   are read with that dialect's role words, and so is each side of a contra line
   where two things happen at once.
+- **Phrase labels** stay with an English dance's figures. The app works labels
+  out from the beats, so it keeps one of yours only where it would show another
+  (see [A phrase label of your own](./authoring.md#a-phrase-label-of-your-own)).
+  A label can start a figure's line (`A1 lead up`) or the heading above it (`B2
+  (last time)`), stand alone on a line above it, or name its column. A figure with
+  no label goes on under the last one, up to the next heading. `C1` or `C2` with
+  only a space after it may be a couple (`C1 cast off`), so unless your other
+  labels show a C part it stays in the figure's words: write `C1:` for the phrase.
+  In a contra or square dance, labels are left out. A label alone on a line is
+  never a figure.
+- **Figures that may not count.** Under a heading or a comment such as `Last
+  time`, an English dance may use a phrase of the tune again. Those figures may
+  be danced in place of figures above them, as another ending is, or be more of the
+  dance. The app can't tell which, so the dance has a checkbox, such as **Leave
+  these 3 figures out of the count**. Tick it if they are danced in place of
+  others (see
+  [Figures that aren't counted](./authoring.md#figures-that-arent-counted)). They
+  count unless you do.
 - **Type** is read as the app names it (**Contra**, **English (ECD)**,
   **Square**), in your language or in English, or as `English` or `ECD`. A
   row that doesn't say is English when its formation is one only English
@@ -805,7 +823,9 @@ How the file is read:
   figures under it, it comes in as a
   [heading](./authoring.md#headings-comments-and-diagrams) above them, such as
   `### Part 2`, unless it only names the list (`## Figures`), a phrase
-  (`### A1`) or your notes (`## Notes`). After another part, such as
+  (`### A1`, which an English dance keeps as the
+  [phrase label](./authoring.md#a-phrase-label-of-your-own) of the figures under
+  it) or your notes (`## Notes`). After another part, such as
   `## Introduction`, the list and the notes keep their heading too, so that what
   is under them doesn't read as that part. If the parts of one dance come in as
   dances of their own, choose the heading level of its title in **Each dance

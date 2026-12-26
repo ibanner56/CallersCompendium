@@ -14,6 +14,10 @@ int? partHeadingNumber(String text) => switch (_partNumberOf(text)) {
   _ => null,
 };
 
+/// Whether a heading starts by numbering its part (`Part 2`, `II: slower`), or
+/// giving it a letter. Like [partHeadingNumber], in English only.
+bool startsNumberedPart(String text) => _partNumberOf(text) != null;
+
 /// The part number a heading starts with, and whether it says nothing else;
 /// null when it starts with none. A part with a letter (`Part A`) has the
 /// number 0, which is in no run.

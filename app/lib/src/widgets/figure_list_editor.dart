@@ -1352,6 +1352,11 @@ class _FigureListEditorState extends State<FigureListEditor>
         labels[draft.id] = label;
         sectionStart[draft.id] =
             headings.step(label ?? '', uncounted: draft.uncounted) != null;
+        // The row shows only the first label of a combination that goes on into
+        // another phrase, so the next row shows its own, whichever it is.
+        if (phraseLabelsOf(draft, places[i]).length > 1) {
+          headings.step('', uncounted: draft.uncounted);
+        }
         totalBeats += draft.countedBeats;
         // Headings alone are no dance that is short of beats, so lines aren't
         // counted here.

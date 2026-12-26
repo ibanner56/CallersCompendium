@@ -14,13 +14,13 @@ import '../model/custom_field.dart';
 import '../model/dance.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
+import '../model/figure_line.dart';
 import '../model/formation.dart';
 import '../model/partial_date.dart';
 import '../model/phrase_structure.dart' show PhraseStructure;
 import '../model/bar_timing.dart' show BarTiming;
 import '../model/step_marks.dart';
 import '../model/tune_place.dart' show withNeededPhraseLabels;
-import '../taxonomy/dance_vocabulary.dart' show dancerWords;
 import '../taxonomy/figure_counterparts.dart';
 import '../taxonomy/taxonomy.dart' show Taxonomy;
 import '../taxonomy/taxonomy_registry.dart' show TaxonomyRegistry;
@@ -39,6 +39,7 @@ import 'figure_line_text.dart'
     show opensFigureLine, opensHeading, readFigureLineText, readStepMarks;
 import 'figure_text_scrub.dart' show scrubFigureText;
 import 'free_text_entry.dart' show maxFreeTextEntryLength, readTypedSquareCall;
+import 'phrase_label_text.dart';
 import 'raw_record.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
@@ -321,38 +322,8 @@ const Set<String> _tuneSeparators = {'\n', ';'};
 /// A line break of any style.
 final RegExp _lineBreak = RegExp(r'\r\n|\r|\n');
 
-/// A leading phrase label, as this app's own export writes one (`A1  …`).
-final RegExp _phraseLabel = RegExp(r'^([A-Za-z][0-9]{1,2})([:.]?)(\s+)');
-
-/// [line] without a leading phrase label (`A1 `, `B2: `, the export's
-/// `A1  `). A numbered dancer (`N2 swing`, `P3`, `S1`, `M1`) is not a label
-/// unless it is written as one, with a `:` or `.` or the export's two spaces:
-/// only a structure of 25 or more unnamed phrases runs to an M, N, P, S or W
-/// label, which the export writes with two spaces, and dropping a dancer would
-/// read `N2 swing` as a partner swing.
-String _withoutPhraseLabel(String line) {
-  // A named phrase played once (`A:1*8*3`) is labelled by its name alone,
-  // which the export writes with two spaces after it (`B  circle left`); with
-  // one, `A` may be the article.
-  final named = _namedPhraseLabel.firstMatch(line);
-  if (named != null) return line.substring(named.end);
-  final label = _phraseLabel.firstMatch(line);
-  if (label == null) return line;
-  final writtenAsLabel =
-      label.group(2)!.isNotEmpty || label.group(3)!.length > 1;
-  if (!writtenAsLabel &&
-      dancerWords.containsKey(label.group(1)!.toLowerCase())) {
-    return line;
-  }
-  return line.substring(label.end);
-}
-
 /// A phrase label as the export writes one: the label and exactly two spaces.
 final RegExp _exportLabel = RegExp(r'^\s*(?:[A-Za-z][0-9]{1,2}|[ABC]) {2}\S');
-
-/// A named phrase's label alone (`A`, `B`, `C`, the names a phrase structure
-/// takes), as the export writes it: then exactly two spaces.
-final RegExp _namedPhraseLabel = RegExp(r'^[ABC] {2}(?=\S)');
 
 /// [cell]'s `;`-parts, outside brackets ([splitTopLevel]), so a hey's
 /// `(PR;WL;NR;ML)` stays whole; at every `;` when a bracket is left open,
@@ -836,7 +807,10 @@ StructuredDraft csvRowToDraft(
   final statedBeatsPerBar = beatsPerBar?.$3;
 
   for (final phrase in phraseLines.keys.toList()..sort()) {
-    figureLines.addAll(phraseLines[phrase]!);
+    // Each phrase's column is headed by its label, as a line of its own.
+    figureLines
+      ..add(_stepLine(phrase))
+      ..addAll(phraseLines[phrase]!);
   }
   // A count in bars is read in beats only by a beats per bar the row states
   // (#2970), or else a meter it states, one bar length throughout (an
@@ -887,13 +861,24 @@ StructuredDraft csvRowToDraft(
     return again.any((f) => f.isCustom) ? figures : again;
   }
 
+  // Whether [_figuresOf] drops the label a line starts with: an English dance's
+  // is read off before the line is, and what follows one in brackets is the
+  // step's words.
+  var labelled = danceForm != DanceForm.ecd;
+
   // [text] read with the ECD grammar when [english] is given, else contra's.
   List<Figure> readAs(
     String text,
     ({int? ringDancers, String meter})? english,
   ) => inDialect(
     text,
-    (text) => _figuresOf(text, vocab, timing: timing, english: english),
+    (text) => _figuresOf(
+      text,
+      vocab,
+      timing: timing,
+      english: english,
+      labelled: labelled,
+    ),
   );
 
   List<Figure> read(String text) {
@@ -909,6 +894,7 @@ StructuredDraft csvRowToDraft(
       canonicalizeText(text, dialect),
       vocab,
       timing: timing,
+      labelled: labelled,
     );
     // A line that reads in full there is one reading, not sides to match: the
     // app words a box circulate and a long wave with a `while` of their own
@@ -920,7 +906,13 @@ StructuredDraft csvRowToDraft(
     // its own would no longer be beside the other side (`leads allemande right
     // 3/4; finish in N1 neighbor's place while follows cast right`).
     if (!text.contains(';') && again.length == 1 && again.single.isCustom) {
-      return _figuresOf(text, vocab, timing: timing, unread: true);
+      return _figuresOf(
+        text,
+        vocab,
+        timing: timing,
+        unread: true,
+        labelled: labelled,
+      );
     }
     return _withUnreadSidesOf(figures, again, dialect) ?? figures;
   }
@@ -951,6 +943,7 @@ StructuredDraft csvRowToDraft(
           vocab,
           timing: timing,
           squareCall: (dialect: dialect, registry: squareRegistry),
+          labelled: labelled,
         ),
       };
   List<Figure> readOrBorrow(String text) {
@@ -1018,6 +1011,11 @@ StructuredDraft csvRowToDraft(
     );
   }
 
+  // Only an English dance keeps its source's phrase labels (ADR-014 §6), so
+  // there they are read off a line before the line is. In another form
+  // [_figuresOf] drops them.
+  final keepsLabels = danceForm == DanceForm.ecd;
+
   /// Whether a one-line cell that opens with a mark is a list of figures: a
   /// part after the first is one the app knows.
   bool listsFigures(_FigureLine line) =>
@@ -1027,14 +1025,62 @@ StructuredDraft csvRowToDraft(
           .any(
             (part) =>
                 !opensFigureLine(part) &&
-                readOrBorrow(part).any((figure) => !figure.isCustom),
+                readOrBorrow(
+                  keepsLabels
+                      ? splitEnglishPhraseLabel(part, codesArePhrases: true).$2
+                      : part,
+                ).any((figure) => !figure.isCustom),
           );
 
-  final figures = <Figure>[];
-  for (final line in [
+  final entries = [
     for (final line in figureLines)
-      if (listsFigures(line)) ..._partLines(line.parts!) else line,
-  ]) {
+      if (listsFigures(line))
+        ..._partLines(line.parts!)
+      else if (keepsLabels)
+        ..._atPhraseLabels(line, vocab)
+      else
+        line,
+  ];
+  final codesArePhrases = keepsLabels
+      ? englishCodesArePhrases([
+          for (final entry in entries)
+            if (entry.rows case final rows?)
+              opensHeading(rows.first) ? null : const []
+            else
+              entry.parts ?? [entry.text],
+        ])
+      : const <bool>[];
+  final figures = <Figure>[];
+  // The label on a line or in a heading that the next step is under.
+  String? above;
+  for (final (i, line) in entries.indexed) {
+    // What [text] reads as, its first figure with the phrase label it starts
+    // with or is under.
+    List<Figure> withLabel(String text) {
+      if (!keepsLabels) return readOrBorrow(text);
+      final (own, rest) = line.marks.phraseLabel != null
+          ? (null, text)
+          : splitEnglishPhraseLabel(text, codesArePhrases: codesArePhrases[i]);
+      return withStepMarksOn(
+        readOrBorrow(rest),
+        uncounted: false,
+        phraseLabel: own ?? above,
+      );
+    }
+
+    List<Figure> step(List<Figure> read) {
+      if (read.isNotEmpty) above = null;
+      return read;
+    }
+
+    List<Figure> readPart(String part) {
+      if (phraseLabelAlone(part) case final alone?) {
+        above = alone;
+        return const [];
+      }
+      return step(withLabel(part));
+    }
+
     if (line.rows case final rows?) {
       // The words of a heading, a comment or a caption are the caller's, so
       // their role words are read in the caller's dialect, as a figure's are.
@@ -1043,24 +1089,37 @@ StructuredDraft csvRowToDraft(
         0,
         words: (text) => canonicalizeText(text, dialect ?? Dialect.canonical),
       );
-      if (read?.line case final written?) figures.add(written);
+      if (read?.line case final written?) {
+        figures.add(written);
+        if (written.lineKind == FigureLineKind.heading) {
+          above = phraseLabelOfHeading(written.lineText) ?? above;
+        }
+      }
       continue;
     }
-    final unmarked = _withNote(switch ((readOrBorrow(line.text), line.parts)) {
+    if (phraseLabelAlone(line.text) case final alone?) {
+      above = alone;
+      continue;
+    }
+    labelled = !keepsLabels && line.marks.phraseLabel == null;
+    final unmarked = _withNote(switch ((withLabel(line.text), line.parts)) {
       // A one-line cell read whole that reads with a custom reads part by
       // part, as before. One that reads in full stays whole, though it may
       // give fewer figures than parts: a clause read as a note (`…; face
       // down`) is the reading the line means.
       (final whole, final parts?) when whole.any((f) => f.isCustom) => [
-        for (final part in parts) ...readOrBorrow(part),
+        for (final part in parts) ...readPart(part),
       ],
-      (final whole, _) => whole,
+      (final whole, _) => step(whole),
     }, line.note);
-    final read = withStepMarksOn(
-      unmarked,
-      uncounted: line.marks.uncounted,
-      phraseLabel: line.marks.phraseLabel,
-    );
+    final read = line.marks == _noMarks
+        ? unmarked
+        : withStepMarksOn(
+            unmarked,
+            uncounted: line.marks.uncounted,
+            phraseLabel:
+                line.marks.phraseLabel ?? unmarked.firstOrNull?.phraseLabel,
+          );
     if (danceForm == DanceForm.contra) {
       addContraLine(figures, read);
     } else {
@@ -1114,8 +1173,9 @@ StructuredDraft csvRowToDraft(
     createdAt: DateTime.utc(1970),
     updatedAt: DateTime.utc(1970),
   );
-  return StructuredDraft(
-    dance: figures.any((figure) => figure.phraseLabel != null)
+  final hasLabels = figures.any((figure) => figure.phraseLabel != null);
+  final draft = StructuredDraft(
+    dance: hasLabels && english == null
         ? dance.copyWith(
             figures: withNeededPhraseLabels(
               figures,
@@ -1127,7 +1187,12 @@ StructuredDraft csvRowToDraft(
     issues: issues,
     authorNames: authors,
     interpreterNames: interpreters,
+    labelledFigures: hasLabels && english != null
+        ? withoutEmptyLines(figures)
+        : null,
   );
+  // Every step counts until the person importing says otherwise.
+  return draft.leavingOut(const {});
 }
 
 /// A date cell as the export writes one (`1951`, `1951-03`, `1951-03-14`),
@@ -1264,7 +1329,8 @@ List<_FigureLine> _partLines(List<String> parts) => [
 /// both.
 ///
 /// Where one figure line is all there is but headings, comments and diagrams, it
-/// is a list of its parts, as a cell with no line breaks is. Not one that ends
+/// is a list of its parts, as a cell with no line breaks is. A phrase label on a
+/// line of its own is no figure line. Not one that ends
 /// with a count as the export writes it: the export joins a free-text step's own
 /// `;` there too.
 List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
@@ -1297,21 +1363,31 @@ List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
     // that does not read whole, which reads part by part as before.
     if (_exportLabel.hasMatch(cell) &&
         _endsWithExportCount(cell, vocab) &&
-        !_cellParts(cell).skip(1).any((part) {
-          final trimmed = part.trimLeft();
-          return _phraseLabel.hasMatch(trimmed) ||
-              _namedPhraseLabel.hasMatch(trimmed);
-        })) {
+        !_cellParts(
+          cell,
+        ).skip(1).any((part) => startsLikePhraseLabel(part.trimLeft()))) {
       // Whether it reads whole is known only once the row's form and dialect
       // are ([csvRowToDraft]'s figures), so its parts go with it.
       return [_stepLine(cell.trim(), parts: parts)];
     }
     return _partLines(parts);
   }
+  final written = cell.split(_lineBreak);
+  // A line that is all there is but phrase labels reads as it does alone.
+  final filled = written.where((line) => line.trim().isNotEmpty).toList();
+  final others = filled.where((line) => phraseLabelAlone(line) == null);
+  if (others.length == 1 && filled.length > 1) {
+    return [
+      for (final line in filled)
+        if (phraseLabelAlone(line) != null)
+          _stepLine(line.trim())
+        else
+          ..._figureLinesOf(line.trim(), vocab),
+    ];
+  }
   final lines = <_FigureLine>[];
   var figureIndent = 0;
   var figureCounted = false;
-  final written = cell.split(_lineBreak);
   for (var i = 0; i < written.length; i++) {
     final line = written[i];
     if (line.trim().isEmpty) continue;
@@ -1354,7 +1430,7 @@ List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
   }
   final steps = [
     for (final (i, line) in lines.indexed)
-      if (line.rows == null) i,
+      if (line.rows == null && phraseLabelAlone(line.text) == null) i,
   ];
   if (steps case [final at] when lines.length > 1) {
     final text = lines[at].text;
@@ -1363,6 +1439,22 @@ List<_FigureLine> _figureLinesOf(String cell, CsvValueVocabulary vocab) {
     }
   }
   return lines;
+}
+
+/// An English dance's [line], or a line for each piece of it that starts with a
+/// phrase label of its own (`A1 lead up; B1 set`).
+List<_FigureLine> _atPhraseLabels(_FigureLine line, CsvValueVocabulary vocab) {
+  if (line.rows != null || line.parts != null || line.marks != _noMarks) {
+    return [line];
+  }
+  final pieces = splitAtPhraseLabels(
+    line.text,
+    endsWithCount: (text) => _endsWithExportCount(text, vocab),
+  );
+  return [
+    for (final piece in pieces.take(pieces.length - 1)) _stepLine(piece),
+    _stepLine(pieces.last, note: line.note),
+  ];
 }
 
 /// The `;`-parts of a one-line [cell], without the blank ones.
@@ -1422,7 +1514,8 @@ String _joinNotes(String? earlier, String note) =>
 
 /// One figure line through the shared fan-out, with a leading phrase label,
 /// a leading `(8)` count, or this app's own trailing `(16 beats) ¶` read off
-/// first.
+/// first. An English dance's line has had its label read off already, so it is
+/// not [labelled]: what it starts with now may be a dancer.
 ///
 /// A line longer than typed entry takes ([maxFreeTextEntryLength]) is kept as
 /// its text without being read: the figure parser's work grows faster than the
@@ -1450,13 +1543,14 @@ List<Figure> _figuresOf(
   ({int? ringDancers, String meter})? english,
   ({Dialect? dialect, TaxonomyRegistry registry})? squareCall,
   bool unread = false,
+  bool labelled = true,
 }) {
   if (line.length > maxFreeTextEntryLength) {
     return squareCall != null
         ? const []
         : [customFigure(line, origin: CustomOrigin.importGap)];
   }
-  var text = _withoutPhraseLabel(line);
+  var text = labelled ? splitSourcePhraseLabel(line).$2 : line;
   if (english != null) {
     // An English line whose clauses state their own counts is read clause by
     // clause, each its own line, as Caller's Companion's English import reads
@@ -1469,7 +1563,13 @@ List<Figure> _figuresOf(
     if (_clausesStateOwnCounts(clauses, vocab)) {
       final figures = [
         for (final clause in clauses)
-          ..._figuresOf(clause, vocab, timing: timing, english: english),
+          ..._figuresOf(
+            clause,
+            vocab,
+            timing: timing,
+            english: english,
+            labelled: labelled,
+          ),
       ];
       if (marked && figures.isNotEmpty) {
         figures.last = figures.last.copyWith(progression: true);
