@@ -2225,11 +2225,7 @@ void main() {
         expect(moves([sequence]), ['sequence(ecd_arch, ecd_lead)']);
         expect(sequence.beats, isNot(0));
         const twoCounts = 'Fall back; men turn single left while women set';
-        final two = readTcbBorrowedFigures(
-          twoCounts,
-          beats: 4,
-          danceForm: DanceForm.contra,
-        )!;
+        final two = imported(['(4) $twoCounts']);
         expect(moves(two), [
           'ecd_fall_back',
           'meanwhile(ecd_turn_single, ecd_set)',

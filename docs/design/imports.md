@@ -6140,8 +6140,8 @@ grammar leaves as text, and for a side of one. Each part between `;`s is read by
 contra's grammar, then by the lenders, and every part must be exactly one figure:
 
 - A step that names no dancers has the last couples or role named, where it reads
-  with them: the ones who lead down are the ones who cast up. Partners and neighbors
-  are not carried on *(agent's call)*: `Partner swing (in center); change places`
+  with them: the ones who lead down are the ones who cast up. Partners, neighbors
+  and two groups named together are not carried on *(agent's call)*: `Partner swing (in center); change places`
   (dance 17511) does not say who changes places, and neither does the sequence.
 - Which way the dancers face (`face up`, dance 10795) goes with the step before, and
   steps the import joins across lines (`Ones lead up (past twos); turn alone`, dance

@@ -40,11 +40,8 @@ List<Figure> _recheck(List<Figure> figures, {Taxonomy? taxonomy}) =>
     ).figures;
 
 /// What the import kept a line as before it read one of steps.
-Figure _text(String text, int beats) => Figure(
-  move: customMove,
-  customOrigin: CustomOrigin.importGap,
-  params: {'text': text, 'beats': beats},
-);
+Figure _text(String text, int beats) =>
+    customFigure(text, beats: beats, origin: CustomOrigin.importGap);
 
 String _words(Figure f) => [
   FigureRenderer(
@@ -237,6 +234,26 @@ void main() {
     });
   });
 
+  test('two groups named together are not carried on as the first of them', () {
+    // Not corpus wording. Dance 8143's `Twos and threes turn alone; …` names two.
+    final steps = _import(['(8) Ones and twos lead down; turn alone']);
+    expect(steps.single.isSequence, isTrue);
+    expect(steps.single.subFigures.last.move, 'turn_alone');
+    expect(steps.single.subFigures.last.params['who'], isNot('ones'));
+  });
+
+  test(
+    'a line English reads as a sequence and another figure still imports',
+    () {
+      // Not corpus wording. A sequence can't hold the first of them.
+      final figures = _import([
+        '(8) Twos arch, ones lead up to place; turn single',
+      ]);
+      expect(figures.first.isSequence, isTrue);
+      expect(figures.last.move, 'ecd_turn_single');
+    },
+  );
+
   group('`turn right` turns the dancers, not each other by the hand', () {
     for (final (id, line) in const [
       ('15495', '(4) Partner lead down; turn right'),
@@ -295,14 +312,7 @@ void main() {
       expect(side.isSequence, isTrue);
       final stored = Figure.meanwhile(
         beats: 2,
-        figures: [
-          Figure(
-            move: customMove,
-            customOrigin: CustomOrigin.importGap,
-            params: const {'text': 'Ones fall back; ones cast down'},
-          ),
-          other,
-        ],
+        figures: [_text('Ones fall back; ones cast down', 0), other],
       );
       expect(_recheck([stored]), read);
     });

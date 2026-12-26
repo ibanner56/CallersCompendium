@@ -4716,9 +4716,10 @@ Figure? _sideAsLine(Figure side, Figure? previous) {
 /// where there are more than a sequence holds.
 ///
 /// A step that names no dancers is danced by the last couples or role named, where it
-/// reads so: the ones cast up. Partners or neighbors are not carried on, as the next
-/// step may not be theirs: `Partner swing (in center); change places` (dance 17511)
-/// does not say who changes places *(agent's call)*. A clause that only says which way the dancers face goes with the step before it, as
+/// reads so: the ones cast up. Partners, neighbors and two groups named together are
+/// not carried on, as the next step may not be theirs: `Partner swing (in center);
+/// change places` (dance 17511) does not say who changes places *(agent's call)*. A
+/// clause that only says which way the dancers face goes with the step before it, as
 /// such a line of no beats does. Steps the import joins into one figure across lines
 /// (`Ones lead up (past twos); turn alone`, dance 18263) are that figure.
 ///
@@ -4752,7 +4753,10 @@ Figure? readTcbSteps(
       readTcbBorrowedFigures(text, beats: 0, danceForm: danceForm);
   if (steps == null || steps.length < 2) return null;
   final joined = CallersBoxAdapter._mergeCrossLineFigures(steps);
-  if (joined.length > kMaxSequenceFigures) return null;
+  // A sequence can't hold a sequence, nor a side's sequence a meanwhile.
+  if (joined.length > kMaxSequenceFigures || joined.any((f) => f.isContainer)) {
+    return null;
+  }
   if (joined case [final figure]) {
     return beats > 0
         ? figure.copyWith(params: {...figure.params, 'beats': beats})
@@ -4798,7 +4802,7 @@ List<Figure>? _readTcbSteps(List<String> clauses, DanceForm? danceForm) {
         continue;
       }
     }
-    final named = _stepDancersRe.firstMatch(clause)?[0];
+    final named = _stepDancersRe.firstMatch(clause);
     final step =
         (named == null && dancers != null ? read('$dancers $clause') : null) ??
         read(clause);
@@ -4807,13 +4811,15 @@ List<Figure>? _readTcbSteps(List<String> clauses, DanceForm? danceForm) {
       return null;
     }
     steps.add(step);
-    dancers = named ?? dancers;
+    if (named != null) dancers = named[2] == null ? named[1] : null;
   }
   return steps;
 }
 
+/// The couples or role a step names, and whether it names others with them (`Twos and
+/// threes turn alone; …`, dance 8143), which are not carried on.
 final RegExp _stepDancersRe = RegExp(
-  r'^(?:ones|twos|threes|role1s|role2s)\b',
+  r'^(ones|twos|threes|role1s|role2s)\b(,| and\b)?',
   caseSensitive: false,
 );
 
