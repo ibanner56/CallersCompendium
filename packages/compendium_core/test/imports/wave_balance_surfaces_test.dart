@@ -135,7 +135,10 @@ void main() {
         test('"$line"', () async {
           final imported = await _imported(line);
           expect(imported.single.isCustom, isTrue, reason: 'import keeps text');
-          // Neither later surface may read a code the import left as text: it
+          // Re-check reads a Caller's Box dance's line as that import does (the
+          // maintainer, 23 December 2026).
+          expect(_rechecked(line).single.isCustom, isTrue);
+          // Neither other surface may read a code the import left as text: it
           // is what the shared grammar made of the line before the front end
           // existed (the balance of everyone with the line's words as the
           // note, or text), so a wave figure or a wrong pair balance here
@@ -150,10 +153,13 @@ void main() {
                 ? customFigure(line, beats: 4, origin: CustomOrigin.importGap)
                 : shared,
           ];
-          for (final read in [_typed(line), _rechecked(line)]) {
+          final rechecked = _rechecked(
+            line,
+            source: ProvenanceSource.callersCompanion,
+          );
+          for (final read in [_typed(line), rechecked]) {
             expect(_shape(read), _shape(before), reason: _describe(read));
           }
-          expect(_shape(_typed(line)), _shape(_rechecked(line)));
         });
       }
     },
@@ -245,21 +251,28 @@ void main() {
           final imported = await importedLines([forming, balance]);
           expect(imported, hasLength(2));
           expect(imported.last.isCustom, isTrue, reason: _describe(imported));
-          final rechecked = reparseImportGapFigures(
-            imported,
-            taxonomy: contraTaxonomy,
-            source: ProvenanceSource.callersbox,
-          ).figures;
-          expect(
-            rechecked.last.move,
-            isNot(anyOf('form_short_waves', 'form_long_waves')),
-            reason: _describe(rechecked),
-          );
-          expect(
-            rechecked.where((f) => f.move == 'form_long_waves').length,
-            lessThanOrEqualTo(1),
-            reason: _describe(rechecked),
-          );
+          // In a Caller's Box dance, which that import's reader reads, and in
+          // any other.
+          for (final source in [
+            ProvenanceSource.callersbox,
+            ProvenanceSource.callersCompanion,
+          ]) {
+            final rechecked = reparseImportGapFigures(
+              imported,
+              taxonomy: contraTaxonomy,
+              source: source,
+            ).figures;
+            expect(
+              rechecked.last.move,
+              isNot(anyOf('form_short_waves', 'form_long_waves')),
+              reason: '$source: ${_describe(rechecked)}',
+            );
+            expect(
+              rechecked.where((f) => f.move == 'form_long_waves').length,
+              lessThanOrEqualTo(1),
+              reason: '$source: ${_describe(rechecked)}',
+            );
+          }
         });
       }
 

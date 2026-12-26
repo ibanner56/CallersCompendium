@@ -1,0 +1,14 @@
+{
+  "id": "recheck-callers-box-lines",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "Re-check unrecognized figures now reads a dance from The Caller's Box with that import's own reader. Straight after an import it no longer offers to change lines the import left as text, such as `Women swing; finish next to partner`, and in an older dance it finds what the import has learned to read since."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`reparseImportGapFigures` reads a Caller's Box dance's line with that import's reader (`parseFigureLines` or `parseMeanwhileSide` with `tcbFigureFrontEnd`, then `readTcbStoredLineAfter` or `readTcbLineAfter`, both new) instead of the fan-out, and keeps the words in brackets it leaves out (`withAsidesReadPast`)."
+    ]
+  }
+}

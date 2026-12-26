@@ -3025,8 +3025,9 @@ of when it was written; the release tags say whether it still is.
       provenance, since its text does not say whose wording it is. A ContraDB
       dance's line is read as the ContraDB import reads it
       (`parseContraDbFigureLine(…, fromContraDb: true)`: the subject is the
-      `center`, `who` is unspecified), and a Caller's Box or Caller's Companion
-      dance's line through the fan-out, which reads the subject as `who`. A
+      `center`, `who` is unspecified), a Caller's Box dance's with that
+      import's reader and a Caller's Companion dance's through the fan-out,
+      which both read the subject as `who`. A
       dance from any other source (CSV, JSON, a published collection) or with
       none keeps the line custom. The maintainer's ruling on #2891, which
       retires #2789's acceptance criterion 5 (a stored ContraDB custom
@@ -3328,8 +3329,8 @@ of when it was written; the release tags say whether it still is.
       either reads it as a forward and back (`Ones forward and back while twos
       balance`; `Gentlespoons star promenade … while …` stays custom, as the
       ContraDB front end leaves it; Re-check reads a stored star promenade
-      side only in a Caller's Box or Caller's Companion dance, through the
-      fan-out, #2891). A forward and back core with a `roll
+      side only in a Caller's Box or Caller's Companion dance, #2891). A
+      forward and back core with a `roll
       away` or `give and take` after `while` is a modifier, as before. A typed `ring of six` is the
       `custom` formation, while the Caller's Box's `In a ring of six` keeps
       `inARing` with its note: two forms of one shape, the agent's call (the
@@ -3777,7 +3778,8 @@ of when it was written; the release tags say whether it still is.
       column, so no registry entry is added.
     - Migration: none, and no rebuild. A new move changes no stored figure;
       Re-check unrecognized figures reads lines already imported as
-      custom, as typed entry reads them, comma tails included; a long `(…)`
+      custom, as typed entry reads them, comma tails included (a Caller's Box
+      dance's as that import reads them); a long `(…)`
       annotation (lines 6879 and 6880) stays custom there, though an import
       reads it. **Older devices
       (v40)** show a synced grand chain by its raw ID, as an unknown move

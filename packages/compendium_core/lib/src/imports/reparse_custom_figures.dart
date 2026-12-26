@@ -11,12 +11,14 @@ import '../taxonomy/taxonomy.dart';
 import '../taxonomy/taxonomy_registry.dart' show TaxonomyRegistry;
 import 'beat_implied_balance.dart';
 import 'borrowed_figure_reading.dart';
+import 'callersbox_adapter.dart'
+    show readTcbBorrowedFigures, readTcbLineAfter, readTcbStoredLineAfter;
 import 'callersbox_figure_dialect.dart';
 import 'callersbox_wave_balance.dart' show tcbFormsWave;
 import 'contradb_figure_dialect.dart'
     show mentionsStarPromenade, parseContraDbFigureLine;
 import 'ecd_bars.dart';
-import 'while_container.dart' show forwardAndBackSide;
+import 'while_container.dart' show forwardAndBackSide, parseMeanwhileSide;
 import 'ecd_figure_parser.dart';
 import 'figure_front_end_fan_out.dart';
 import 'free_text_entry.dart';
@@ -35,7 +37,9 @@ const int maxReparseTextLength = 2000;
 /// Box reading of a move with trailing facing or shape clauses
 /// ([lineWithTrailingFacings]), over the stored text of
 /// every [CustomOrigin.importGap] custom figure in [figures], upgrading in place
-/// any that now map to a structured taxonomy move.
+/// any that now map to a structured taxonomy move. In a Caller's Box dance
+/// ([source]) that import's own reader reads the line instead
+/// ([_callersBoxLine]).
 ///
 /// This is the local-first heart of issue #417: an import-gap custom only ever
 /// existed because the parser could not map its source line at import time
@@ -45,6 +49,13 @@ const int maxReparseTextLength = 2000;
 /// (which would lose their tags, ratings, notes, etc.).
 ///
 /// Contract:
+/// - A Caller's Box dance's line is read with that import's reader, so a dance
+///   just imported from there has nothing to upgrade, and one imported earlier
+///   gains what the import has learned since (the maintainer, 23 December 2026).
+///   A line typed into such a dance is read so too: the stored text does not say
+///   it was typed. One that import's own grammar reads as two figures, or a
+///   balance it joins to the wave before, stays text, since a stored line cannot
+///   do either *(agent's calls)*.
 /// - Only figures with `isCustom && customOrigin == CustomOrigin.importGap` are
 ///   ever considered. [CustomOrigin.userEntered] customs and structured figures
 ///   pass through byte-identical — this is the whole point of the #398 flag.
@@ -84,9 +95,10 @@ const int maxReparseTextLength = 2000;
 ///   dance's line is read as a ContraDB import reads it
 ///   ([parseContraDbFigureLine] with `fromContraDb`), and kept custom unless
 ///   that reading is one star promenade with no note, from a line that is not
-///   a side ([_contraDbStarPromenadeLine]); a Caller's Box or
-///   Caller's Companion dance's through the fan-out, which reads the subject
-///   as `who`; any other source, or none, leaves it custom.
+///   a side ([_contraDbStarPromenadeLine]); a Caller's Box dance's as that
+///   import reads it and a Caller's Companion dance's through the fan-out, which
+///   both read the subject as `who`; any other source, or none, leaves it
+///   custom.
 /// - A trail buddy is read by the dance's [formation] (taxonomy v41, #2907;
 ///   [trailBuddyDancerSet]) in a Caller's Box dance alone: `trailBuddies` in
 ///   a four-face-four or three-face-three, `shadows` in any other formation
@@ -173,12 +185,16 @@ FigureReparseOutcome _reparseImportGapFigures(
 
   for (var i = 0; i < figures.length; i++) {
     final figure = figures[i];
+    final after = (
+      previous: i == 0 ? null : rewritten?[i - 1] ?? figures[i - 1],
+    );
     final result = figure.isContainer
         ? _tryUpgradeContainer(
             figure,
             taxonomy,
             borrowFor: borrowFor,
             counterparts: counterparts,
+            after: figure.isMeanwhile ? after : null,
             containerDepth: 1,
             meter: meter,
             timing: timing,
@@ -191,12 +207,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             taxonomy,
             borrowFor: borrowFor,
             counterparts: counterparts,
-            // A balance-wave line is read as an import reads it, but only as
-            // a top-level figure that does not follow a wave-forming one:
-            // the import keeps such a line as text rather than double the
-            // formation (#3023).
-            waveBalance:
-                i == 0 || !tcbFormsWave(rewritten?[i - 1] ?? figures[i - 1]),
+            after: after,
             meter: meter,
             timing: timing,
             phraseStructure: phraseStructure,
@@ -237,6 +248,7 @@ FigureReparseOutcome _reparseImportGapFigures(
   Taxonomy? taxonomy, {
   DanceForm? borrowFor,
   FigureCounterparts? counterparts,
+  _After? after,
   required int containerDepth,
   String? meter,
   BarTiming? timing,
@@ -278,6 +290,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             // modifier on a fresh import (`whileModifierContainer`), so Re-check does
             // not rebuild one.
             side: !figure.isSequence,
+            after: after,
             meter: meter,
             timing: timing,
             phraseStructure: phraseStructure,
@@ -340,7 +353,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
   FigureCounterparts? counterparts,
   bool allowContainerReplacement = true,
   bool side = false,
-  bool waveBalance = false,
+  _After? after,
   String? meter,
   BarTiming? timing,
   PhraseStructure? phraseStructure,
@@ -353,7 +366,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
     borrowFor: borrowFor,
     counterparts: counterparts,
     side: side,
-    waveBalance: waveBalance,
+    after: after,
     meter: meter,
     timing: timing,
     phraseStructure: phraseStructure,
@@ -365,7 +378,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
     return null;
   }
   // A line read as a meanwhile or modifier can leave a side custom that the
-  // reading of a stored side upgrades (a Caller's Box `… star promenade …
+  // reading of a stored side upgrades (a Caller's Companion `… star promenade …
   // while …` line, whose star promenade side the ContraDB front end in the
   // fan-out leaves custom, #2891). Read its sides now, so one run finds what
   // a second would. A side is upgraded only to a figure here, never to a
@@ -382,6 +395,7 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
           // for a second run (#3158).
           borrowFor: borrowFor,
           counterparts: counterparts,
+          after: replacement.isMeanwhile ? after : null,
           containerDepth: kMaxContainerDepth,
           meter: meter,
           timing: timing,
@@ -424,7 +438,7 @@ Figure? _tryUpgrade(
   DanceForm? borrowFor,
   FigureCounterparts? counterparts,
   bool side = false,
-  bool waveBalance = false,
+  _After? after,
   String? meter,
   BarTiming? timing,
   PhraseStructure? phraseStructure,
@@ -459,7 +473,7 @@ Figure? _tryUpgrade(
       line,
       taxonomy,
       side: side,
-      waveBalance: waveBalance,
+      after: after,
       meter: meter,
       timing: timing,
       phraseStructure: phraseStructure,
@@ -498,6 +512,20 @@ Figure? _tryUpgrade(
   }
   final own = readWith(taxonomy);
   if (own != null) return own;
+  if (side && source == ProvenanceSource.callersbox) {
+    // As that import borrows a side: where it reads as one figure.
+    final borrowed = readTcbBorrowedFigures(
+      line.text,
+      beats: line.beats,
+      danceForm: borrowFor,
+      counterparts: counterparts,
+    );
+    if (borrowed == null || borrowed.length != 1) return null;
+    return borrowed.single.copyWith(
+      note: _mergeNotes(figure.note, borrowed.single.note),
+      walkthroughOverride: figure.walkthroughOverride,
+    );
+  }
   return readUnreadLine(
     borrowFor,
     line: line.text,
@@ -527,7 +555,7 @@ Figure? _upgradeFromLine(
   ({String text, int beats}) line,
   Taxonomy? taxonomy, {
   required bool side,
-  required bool waveBalance,
+  required _After? after,
   String? meter,
   BarTiming? timing,
   PhraseStructure? phraseStructure,
@@ -571,7 +599,15 @@ Figure? _upgradeFromLine(
   // Otherwise a move with trailing facing or shape clauses reads as the
   // Caller's Box importer reads it ([lineWithTrailingFacings]): the
   // single-line reader below never splits at `;`.
-  final read = starPromenade && source == ProvenanceSource.contradb
+  final read = source == ProvenanceSource.callersbox
+      ? _callersBoxLine(
+          line,
+          side: side,
+          after: after,
+          progression: figure.progression,
+          taxonomy: taxonomy,
+        )
+      : starPromenade && source == ProvenanceSource.contradb
       ? _contraDbStarPromenadeLine(
           line.text,
           side: side,
@@ -605,10 +641,7 @@ Figure? _upgradeFromLine(
               // note must stay custom, or this upgrade would undo the
               // demotion that made it one.
               demoteNoteTails: true,
-              // A balance-wave line reads as an import reads it (#3023), when
-              // [waveBalance] says it is a top-level line the import would
-              // read.
-              frontEnds: waveBalance
+              frontEnds: !side && _readsWaveBalance(after)
                   ? typedFigureFrontEnds
                   : figureFanOutFrontEnds,
             );
@@ -651,6 +684,86 @@ Figure? _upgradeFromLine(
     note: _mergeNotes(figure.note, parsed.note),
     walkthroughOverride: figure.walkthroughOverride,
   );
+}
+
+/// Where a stored line stands: [previous] is the figure before it or, for a
+/// side of a meanwhile, before the meanwhile; null at the start of the dance.
+/// A line with no such place is a step of a sequence or a part of a modifier.
+typedef _After = ({Figure? previous});
+
+/// Whether a balance-wave line is read as a wave: not straight after a figure
+/// that forms one, which would double the formation (#3023). A Caller's Box
+/// dance's line is read by [_callersBoxLine] instead.
+bool _readsWaveBalance(_After? after) {
+  if (after == null) return false;
+  final previous = after.previous;
+  return previous == null || !tcbFormsWave(previous);
+}
+
+/// A Caller's Box dance's stored [line] read as that import reads it (the
+/// maintainer, 23 December 2026): as a line of its own, or as a [side] of a
+/// meanwhile, then as its passes over the lines together read one left as text
+/// ([readTcbStoredLineAfter], [readTcbLineAfter]). Null where the import's own
+/// grammar reads more than one figure in the line, which one stored figure
+/// cannot become. Words in brackets that reader leaves out (`(W1 to M3, W2 to
+/// M2, W3 to M1)`) are kept as a note ([withAsidesReadPast]): the stored text is
+/// their only copy.
+Figure? _callersBoxLine(
+  ({String text, int beats}) line, {
+  required bool side,
+  required _After? after,
+  required bool progression,
+  Taxonomy? taxonomy,
+}) {
+  final figures = withAsidesReadPast(
+    line.text,
+    (text) => [
+      ?_callersBoxFigure(
+        (text: text, beats: line.beats),
+        side: side,
+        after: after,
+        progression: progression,
+        taxonomy: taxonomy,
+      ),
+    ],
+    beats: line.beats,
+    progression: progression,
+  );
+  return figures.length == 1 ? figures.single : null;
+}
+
+Figure? _callersBoxFigure(
+  ({String text, int beats}) line, {
+  required bool side,
+  required _After? after,
+  required bool progression,
+  required Taxonomy? taxonomy,
+}) {
+  final Figure? read;
+  if (side) {
+    // An either-or in a line of sides may be about more than its side, so the
+    // import does not read one there.
+    if (hasTopLevelSeparator(line.text, '//')) return null;
+    read = parseMeanwhileSide(
+      line.text,
+      taxonomy: taxonomy,
+      scrub: null,
+      frontEnd: tcbFigureFrontEnd,
+    );
+  } else {
+    final figures = parseFigureLines(
+      line.text,
+      beats: line.beats,
+      progression: progression,
+      taxonomy: taxonomy,
+      frontEnd: tcbFigureFrontEnd,
+    );
+    read = figures.length == 1 ? figures.single : null;
+  }
+  if (after == null || read == null || !read.isCustom) return read;
+  return side
+      ? readTcbLineAfter(read, after.previous, side: true)
+      : readTcbStoredLineAfter(read, after.previous);
 }
 
 /// Combines the [original] custom figure's note with the newly structured
@@ -712,8 +825,9 @@ Figure? _contraDbStarPromenadeLine(
 }
 
 /// Whether the re-check reads a star promenade line of a dance from [source]
-/// (#2891): ContraDB's by its own reading, and The Caller's Box's and Caller's
-/// Companion's by the fan-out, whose grammar puts the dancer picked up first.
+/// (#2891): ContraDB's by its own reading, The Caller's Box's by that import's
+/// reader and Caller's Companion's by the fan-out, which both put the dancer
+/// picked up first.
 bool _readsStarPromenadeSubject(ProvenanceSource? source) => switch (source) {
   ProvenanceSource.contradb ||
   ProvenanceSource.callersbox ||
