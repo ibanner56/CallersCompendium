@@ -1301,9 +1301,9 @@ List<Figure> _parseFigureLinesUntrailed(
 /// tries every front end (`parseFigureLinesFanOut`) also reaches: typing a
 /// figure, call shorthands, CSV import, Caller's Companion import, and the
 /// plain-text export's check that joined figures read back *(agent's call,
-/// 2026-12-11: the wording means the same wave wherever it is read)*. Re-check does not: it reads one line whole
-/// (`parseFigureLineFanOut`), never `;`-splitting it, so this reading never
-/// runs there.
+/// 2026-12-11: the wording means the same wave wherever it is read)*. Re-check
+/// does not: a line this reads is two figures, which one stored line cannot
+/// become.
 Figure _tcbCentreWaveTakesSubject(Figure wave, Figure previous) {
   if (wave.move != 'form_a_long_wave' || wave.params.containsKey('who')) {
     return wave;
@@ -1651,7 +1651,8 @@ bool isTcbFacingStatement(String scrubbed) {
 ///   read as two stays text *(agent's call: the alternative, splitting a
 ///   side, is a shape the container cannot hold)*;
 /// - Re-check (`reparseImportGapFigures`) tries it first on every stored
-///   custom line and side, because its single-line reader never splits at
+///   custom line and side of a dance from anywhere but The Caller's Box, whose
+///   own reader is used there, because its single-line reader never splits at
 ///   `;`, so that a line stored before this reads as an import now reads it
 ///   *(agent's call)*. Re-check passes [firstClauseReads], so the move must
 ///   read on its own as typed entry reads it (`demoteNoteTails`): `Partner

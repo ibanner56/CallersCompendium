@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:compendium_core/compendium_core.dart';
 import 'package:test/test.dart';
 import 'package:compendium_core/testing.dart';
@@ -12,7 +14,231 @@ Figure importGap(String text, {int beats = 0, bool progression = false}) =>
       origin: CustomOrigin.importGap,
     );
 
+/// The dance the Caller's Box import makes of [lines], each `(beats) text`.
+Dance callersBoxDance(List<String> lines) => CallersBoxAdapter()
+    .parse(
+      RawRecord(
+        source: ProvenanceSource.callersbox,
+        externalId: '1',
+        permission: 'full',
+        payload: jsonEncode({
+          'ID': '1',
+          'Name': 'Test',
+          'Permission': 'full',
+          'phrases': [
+            {'name': 'A1', 'figures': lines},
+          ],
+        }),
+      ),
+    )
+    .dance;
+
+List<Figure> callersBoxImport(List<String> lines) =>
+    (callersBoxDance(lines).figuresSource as DecodedFigures).figures;
+
+FigureReparseOutcome recheckCallersBox(List<Figure> figures) =>
+    reparseImportGapFigures(
+      figures,
+      taxonomy: contraTaxonomy,
+      source: ProvenanceSource.callersbox,
+      formation: FormationShape.dupleImproper,
+      phraseStructure: PhraseStructure.standard,
+    );
+
 void main() {
+  group("a Caller's Box dance is re-checked as its import reads it", () {
+    // Lines of the Caller's Box, with the number of a dance each is in. Each
+    // has words the import keeps as text and another reader makes a figure of.
+    for (final (id, lines) in const [
+      (4936, ['(12) Women swing; finish next to partner']),
+      (8152, ['(10) Ladies chain to neighbor N2 with power turn']),
+      (11851, ['(4) Threes arch, ones dive (all backwards)']),
+      (1520, ['(4) Balance diagonal wave of four (1CCL,1R)']),
+      (19081, ['(1) Turn alone; form cloverleaf']),
+      (
+        10158,
+        [
+          '(6) Women allemande left 1 // Men allemande right 1 || Women star '
+              'left 3/4 // Men star right 3/4',
+        ],
+      ),
+      (
+        17913,
+        ['(4) Ones cast down || Twos lead up; cloverleaf turn single (ML,WR)'],
+      ),
+      // The import reads a group's slide on a line of its own, not on a side.
+      (
+        12330,
+        [
+          '(4) Women balance long wave in center (N1WL)',
+          '(4) Women slide right (past W) || Men walk forward; form '
+              'interlocking long waves',
+        ],
+      ),
+    ]) {
+      test('nothing is found right after the import of dance $id', () {
+        final imported = callersBoxImport(lines);
+        expect(
+          imported.expand((f) => [f, ...f.subFigures]).any((f) => f.isCustom),
+          isTrue,
+        );
+        final outcome = recheckCallersBox(imported);
+        expect(outcome.upgradedCount, 0);
+        expect(outcome.figures, same(imported));
+      });
+    }
+
+    test("the import keeps a group's slide on a side as text", () {
+      // Dance 12330: on a line of its own the same words are a Rory O'More.
+      const slide = 'Women slide right (past W)';
+      const balance = '(4) Women balance long wave in center (N1WL)';
+      const other = 'Men walk forward; form interlocking long waves';
+      final sides = callersBoxImport([
+        balance,
+        '(4) $slide || $other',
+      ]).last.subFigures;
+      expect(sides.first.isCustom, isTrue);
+      expect(callersBoxImport([balance, '(4) $slide']).last.isCustom, isFalse);
+    });
+
+    test('a line is read by what the line before it has just become', () {
+      // Dance 11689, both lines as an early version kept them.
+      const lines = [
+        'Women walk forward; form long wave in center',
+        'Women balance long wave in center || Men shift left',
+      ];
+      final read = recheckCallersBox([
+        importGap(lines.first, beats: 2),
+        importGap(lines.last, beats: 4),
+      ]).figures;
+      expect(
+        read,
+        callersBoxImport(['(2) ${lines.first}', '(4) ${lines.last}']),
+      );
+    });
+
+    test('a stored side is read by the figure before its meanwhile', () {
+      // Dance 14634's line, as versions that split it kept both sides as text.
+      const line =
+          'Men balance long wave in center || Women balance wave of two';
+      final stored = Figure.meanwhile(
+        figures: [for (final side in line.split(' || ')) importGap(side)],
+        beats: 4,
+      );
+      final read = recheckCallersBox([stored]).figures.single;
+      final imported = callersBoxImport(['(4) $line']).single;
+      expect(
+        [for (final side in read.subFigures) (side.move, side.params['who'])],
+        [
+          for (final side in imported.subFigures)
+            (side.move, side.params['who']),
+        ],
+      );
+      expect(read.subFigures.any((f) => !f.isCustom), isTrue);
+    });
+
+    // What an earlier version left as text, and today's import reads.
+    for (final (id, lines) in const [
+      (3977, ['(4) Ones allemande left 5/8']),
+      (17523, ['(2) Ones arch, twos dive (all backwards)']),
+      (8143, ['(0) Turn alone (all)']),
+      // Read in the import's pass over the whole dance.
+      (5493, ['(4) Ones balance wave of two (1R)']),
+      (
+        14634,
+        ['(4) Men balance long wave in center || Women balance wave of two'],
+      ),
+      // A second balance of a wave, and one the wave before it doesn't take.
+      (
+        3455,
+        [
+          '(4) Balance wave of four (SRNL,1R)',
+          '(4) Balance wave of four (SRNL,1R)',
+        ],
+      ),
+      (
+        15233,
+        [
+          '(4) Balance long wave (ones face in)',
+          '(4) Balance long wave (ones face in)',
+        ],
+      ),
+      (
+        16971,
+        [
+          '(4) Ones walk forward; form long wave in center',
+          '(4) Balance long wave (1R)',
+        ],
+      ),
+      // A balance of a wave the line before it formed.
+      (
+        11689,
+        [
+          '(2) Women walk forward; form long wave in center',
+          '(4) Women balance long wave in center || Men shift left',
+        ],
+      ),
+    ]) {
+      test(
+        'the last line of dance $id becomes what the import makes of it',
+        () {
+          final imported = callersBoxImport(lines);
+          final last = lines.last.substring(4);
+          final outcome = recheckCallersBox([
+            ...imported.take(imported.length - 1),
+            importGap(last, beats: imported.last.beats),
+          ]);
+          final read = outcome.figures.last;
+          expect(read.isCustom, isFalse);
+          expect(read.move, imported.last.move);
+          expect(read.params, imported.last.params);
+          expect(read.note, imported.last.note);
+        },
+      );
+    }
+
+    test('words in brackets the import leaves out are kept as a note', () {
+      // Dances 10488 and 1482.
+      final chain = recheckCallersBox([
+        importGap(
+          'Grand ladies chain two places to corner (W1 to M3, W2 to M2, W3 to '
+          'M1)',
+          beats: 8,
+        ),
+      ]).figures.single;
+      expect(chain.move, 'grand_chain');
+      expect(chain.note, 'to corner; W1 to M3, W2 to M2, W3 to M1');
+      final sides = recheckCallersBox([
+        importGap(
+          '[Ones and threes] Neighbor balance (RH) || Twos balance (RH)',
+          beats: 4,
+        ),
+      ]).figures.single.subFigures;
+      expect(sides.map((f) => f.params['hand']), ['right', 'right']);
+      expect(sides.map((f) => f.note), ['Ones and threes', null]);
+    });
+
+    test('a balance the import joins to the wave before it stays text', () {
+      // Dance 442.
+      const balance = 'Balance wave of four (NR,WL)';
+      final wave = callersBoxImport(['(4) Pass the ocean']);
+      expect(
+        callersBoxImport(['(4) Pass the ocean', '(4) $balance']),
+        hasLength(1),
+      );
+      final stored = [...wave, importGap(balance, beats: 4)];
+      expect(recheckCallersBox(stored).figures, same(stored));
+    });
+
+    test('a line the import makes two figures of stays text', () {
+      // Dance 11456.
+      const line = 'Ones arch, twos dive; ones turn alone';
+      expect(callersBoxImport(['(2) $line']), hasLength(2));
+      final stored = [importGap(line, beats: 2)];
+      expect(recheckCallersBox(stored).figures, same(stored));
+    });
+  });
+
   group('reparseImportGapFigures', () {
     test('upgrades an import-gap custom whose text now parses structured', () {
       final result = reparseImportGapFigures([importGap('Neighbor swing')]);

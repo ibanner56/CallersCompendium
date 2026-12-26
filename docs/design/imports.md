@@ -2012,7 +2012,8 @@ two, and the Caller's Box reading, with its hand or subject (`Ones balance
 distinct wordings with a top-level `//` (beat count removed; the same 66 in
 full-permission dances), the import reads 38 with no custom part (counted
 2026-12-11), and CSV import reads all 38 as the import does. Typed entry
-and Re-check keep the leftover rule (#1971), which keeps custom a line whose
+and Re-check (of a dance not from The Caller's Box) keep the leftover rule
+(#1971), which keeps custom a line whose
 note names a move or a turn amount: 11 of the 38 (`Partner allemande left 1
 // Partner allemande left 1 & 1/2 (dancer's choice)`, `Circle left 3/4 //
 Circle right 3/4`) and `Right and left through in a triangle (pull right by
@@ -3972,7 +3973,8 @@ has to be judged in its own context.
   the ContraDB reading splits a row at `while` alone, and the Caller's Box
   import a line at `||` alone (an `A while B` line its reading does not
   cover, `Neighbor do-si-do while ones arch`, stays one custom figure,
-  which Re-check may then split, when a side of it then reads as a figure).
+  as Re-check keeps it in a Caller's Box dance; in any other it may split it,
+  when a side of it then reads as a figure).
   Re-check leaves a stored line as it is when no side of it reads as one, by
   the maintainer's ruling of 23 December 2026: `"Tag the line": as couples, trade while facing
   down; individually, turn alone`, and a `||` line an early beta stored whole,
@@ -5344,13 +5346,58 @@ the dance its ECD shape. The maintainer retired it (12 December 2026, ADR-010
   `ecdTwinOfContraMove` remains, in `figure_counterparts.dart`, as the
   contra-to-ECD conversion of one figure with no bar length;
 - Re-check reads an import-gap line with the dance's own grammar and then the
-  other borrowing forms' (ADR-010 §4.4, §9).
+  other borrowing forms' (ADR-010 §4.4, §9). In a dance from The Caller's Box
+  its own grammar is that import's (*Re-check of a Caller's Box dance*, below).
 
 Re-reading a contra move's words with the ECD grammar, and converting a
 contra shape to its ECD one across the collection, are retired with it: such
 a move stays a borrowed contra figure, and a dance's shape changes when its
 Type changes in the editor (`ecdFormationFromContra`) or when the caller
 changes its formation.
+
+#### Re-check of a Caller's Box dance
+
+Re-check reads a stored line of a Caller's Box dance with that import's own
+reader (the maintainer, 23 December 2026; `_callersBoxLine` in
+`reparse_custom_figures.dart`): a line through `parseFigureLines` with
+`tcbFigureFrontEnd`, a side of a meanwhile through `parseMeanwhileSide`, and
+what they leave as text as the import's passes over the lines together read it,
+by the figure before it (`readTcbStoredLineAfter`, `readTcbLineAfter`). So it
+finds nothing in a dance just imported, and in one imported earlier finds what
+the import has learned since. It had read these lines as it reads any other
+dance's, and offered to change 538 figures in 360 of the full-permission
+corpus's 11,499 dances straight after their import: `Women swing; finish next to
+partner` (dance 4936), which the import keeps as text, became a swing with a
+note.
+
+Where this document says what Re-check makes of a line through the fan-out or
+with typed entry's rules, it is of a dance from anywhere else.
+
+In a dance an earlier version imported, Re-check does not always make of a line
+what importing it again would:
+
+- A stored line is one figure and can't join another. One the import's own
+  grammar makes two figures of (`Circle left 3/4; form wave of four`, dance
+  10229) stays text, and so does a balance it joins to the wave before
+  (`Balance wave of four (NR,WL)` after `Pass the ocean`, dance 442). The
+  import doesn't join the two across the start of a phrase; Re-check doesn't
+  look where a phrase starts, so that balance stays text too (dance 13631). A
+  swing the import joins to the balance before is read on its own (`Partner
+  swing; ones face down, others face across`, dance 10592): a balance and then
+  a swing. A line only the English grammar reads, as two figures (`Ones lead
+  up; cross over`, dance 15380), becomes one sequence of them, as in any other
+  dance.
+- Words in brackets the import leaves out (`(W1 to M3, W2 to M2, W3 to M1)`,
+  dance 10488) are kept as a note: the stored text is their only copy.
+- A role's cast back keeps the shoulder it states or none (`Women cast back`,
+  dance 10270): the assumed one is the import's alone, by the maintainer's
+  ruling (#770).
+- A titled block kept as one line of text (`Hey with phantoms:`, dance 16661)
+  stays text, and so does a line no side of which reads (above).
+
+The first two are the agent's calls. So is reading a line typed into a Caller's
+Box dance and left as text with the same reader: the stored text does not say
+that it was typed.
 
 #### Parse cost: what is cached, and what must stay true
 
@@ -5775,7 +5822,8 @@ issue does not record it)*.
     `Balance wave of four` or `Balance long wave` with no code is not read
     (typed, it stays text, as it did). A line the decoders leave custom
     (`1CC`, `for all in center`, a `?` code, a mixer `P4`) is not given a wave
-    reading: the import keeps it text and typed entry and Re-check read it as
+    reading: the import keeps it text, as Re-check does in a Caller's Box dance,
+    and typed entry and Re-check of any other dance read it as
     they did, which is the shared grammar's balance of everyone with the
     line's words as the note, or text, so those surfaces still differ from
     the import there *(agent's call; rejected: reading the bare lines too, which
@@ -5783,12 +5831,13 @@ issue does not record it)*.
   - Re-check reads it on a top-level figure only, and not straight after a
     figure that forms a wave (`pass_the_ocean`, `form_short_waves`,
     `form_a_long_wave`, `form_long_waves`, or a custom line that leads with
-    `form` and names a wave): the import keeps such a balance as text rather
-    than put a second formation after the first, and Re-check, which sees the
-    stored figures, does the same, leaving it as the shared grammar reads it.
-    A side of a meanwhile is not read either, as in the import
-    *(agent's call; rejected: reading the line wherever Re-check finds it,
-    which built the doubled formation the import refuses)*.
+    `form` and names a wave), where the shared grammar reads it: the import joins
+    most such balances to that figure, which a stored line cannot do. A side of a
+    meanwhile is not read either, as in the import *(agent's call; rejected:
+    reading the line wherever Re-check finds it, which built a second formation
+    after the first)*. In a Caller's Box dance the import's own pass decides
+    instead, so a balance it would not join is read there (above, *Re-check of a
+    Caller's Box dance*).
   - Typed entry reads each line on its own and has no figure before it, so a
     balance typed or pasted straight after `Pass the ocean` is a wave
     figure of its own: the user wrote both lines, and the guard the import and

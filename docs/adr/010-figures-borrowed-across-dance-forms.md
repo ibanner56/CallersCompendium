@@ -1550,7 +1550,8 @@ Its own reading makes one sequence, with one `4` for its note, of `Women
 set (4); turn single right (4)`; the shared reader reads those words as
 two figures, which is no side, so that side stays text from the four
 imports. `Twos lead up; turn single` stays text so too, and Re-check
-then joins it. Not every side whose steps a `;` separates stays text:
+then joins it, except in a Caller's Box dance ("Re-check of a Caller's Box
+dance", below). Not every side whose steps a `;` separates stays text:
 the shared reader reads `Women set; turn single right;` and `1-4 Women
 set; turn single right` whole, as one sequence, and each of the four
 imports then has that sequence (a test holds them to one reading of
@@ -1905,6 +1906,16 @@ the others are text. The `face` figures left are dance 18837's four
 `Face neighbor; clap (own knees; …)`, where a clap follows the face, and from
 the ContraDB page dance 12401's `Ones lead up; all face up`.
 
+**Re-check of a Caller's Box dance.** *The maintainer ruled* (23 December 2026,
+in the import survey's decision sheet, quoted in the pull request that made this
+change) that Re-check reads a Caller's Box dance's stored line with that
+import's own reader, so that it finds nothing after a fresh import and picks up
+only what a later version's import learns. A side of a meanwhile is borrowed as
+that import borrows one: only where it reads as one figure, so 17913's
+`Twos lead up; cloverleaf turn single (ML,WR)` stays text. What it reads, its
+limits and its measure are in [imports.md](../design/imports.md), "Re-check of a
+Caller's Box dance".
+
 ### What landed where
 
 Every step above, with its pull request and squash commit on `main`
@@ -1936,6 +1947,7 @@ tracked those of 12 to 14 December 2026):
 | A facing line in the other imports | The ContraDB, Caller's Companion and spreadsheet imports fold a contra dance's facing line into the figure above it, and Re-check leaves a stored one as text | #3325 | `89676bfd9` | 26 Dec 2026 |
 | A titled block | A titled block of the Caller's Box that only a lender reads whole is taken as one titled sequence, or stays one line of text with its steps in the note | #3326 | `03cdce9e7` | 26 Dec 2026 |
 | Words in brackets | Typed entry, Re-check and the Caller's Companion and spreadsheet imports keep a bracketed aside they read past as a note, on its side in a meanwhile | #3327 | `74626e79f` | 26 Dec 2026 |
+| Counts | A bracketed count after a figure, or after a side of a meanwhile, is that figure's, a borrowed side has none it does not state, and the text export writes a side's own | #3328 | `0899acf70` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked
