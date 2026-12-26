@@ -3839,7 +3839,8 @@ Which is which, derived from the code rather than from memory:
   and a ricochet by the ones or twos (`2 ricochet`) as it reads one by the
   men or women. The ricochet slots count the centre passes: the odd places
   in the list when its first pass is by a pair that can ricochet (`role1s`,
-  `role2s`, `ones`, `twos`), the even places when only its second is
+  `role2s`, `ones`, `twos`, `firstCorners`, `secondCorners`), the even places
+  when only its second is
   (`Ricochet hey (NR;2 ricochet;NR;1L)`, `rico1`) *(the agent's call,
   matching how the display names a hey's ricochets, and confirmed by the
   maintainer on 2026-12-10; the rejected alternative left those lines
@@ -3872,16 +3873,26 @@ Which is which, derived from the code rather than from memory:
   gives them (`with first contra corners (W1+W3)`, agent's call). A
   diagonal before it is noted by `_tcbDiagonalPrefix`, since the move has
   no `where`. These stay `custom`: a pass code with no dancer (`N6`, `?R`,
-  a bare `L`, `TB`, `O`), a compound code (`SRN2R`, `1CL`, `1SR`,
+  a bare `L`, `TB`, `O`), a compound code (`SRN2R`, `1SR`,
   `W1+M2R`); an `A // B (dancer's choice)` cell (every one in the corpus
   also carries a `?` code); a hey past one whole hey whose list leaves no
   pass after the first eight; prose in or after the
-  list (`(role1s begin by looping left)`, `W ricochet to the left across
-  the set`); `Ricochet hey 1/8 (W ricochet)`; a bare `Women ricochet`;
+  list (`W ricochet to the left across the set`), other than the remarks
+  that follow; `Ricochet hey 1/8 (W ricochet)`; a bare `Women ricochet`;
   `Double dolphin hey`; a dolphin hey started by `center two`; and a
   dolphin hey whose starters include the dancer they pass (`twos pass M2R
   to begin`, the agent's call; the maintainer agreed on 2026-12-10, reading
-  it as likely a transcription error). `parseFigureLines` also keeps
+  it as likely a transcription error). `1C` and `2C` in a hey's list are the
+  first and second corners (`Hey 1/2 (PR;2CL;SRNR;1CL)`, dance 4284), the
+  meaning the maintainer gave them on a wave of four on 2026-12-14, and they
+  can ricochet (`Ricochet hey 1/2 (2CL;PR;1C ricochet)`, dance 7116). A
+  remark after the list that says how the hey begins or where it leaves the
+  dancers is the hey's note: `(role1s begin by looping left)`, `finish
+  progressed`, `finish in column of four`, `stay with N2`, `form left diagonal
+  wave of four`. Any other clause keeps the line `custom`, so no figure is
+  hidden in a note: `role2 one go down between twos` (dance 5035) and `form
+  wave of four without hands (PR,ML)` (dance 10414), which is the figure form
+  short waves *(agent's calls)*. `parseFigureLines` also keeps
   `Ones right shoulder round 1; woman one face out` as the shoulder round
   with the note `role2 one face out` (a two-clause line only, after a
   shoulder round only). `Ones do a right-hand Women chain to neighbor`
@@ -6048,7 +6059,10 @@ as `who`, the slide's side, the bracket as the note, and `balance: false`
 stated (the move's default is a balance, which this line does not have). It
 is the slide the balance-wave fold reads, under the same rules: the bracket
 names no one, `each other`, or a dancer of that role, and a couple's
-(`Ones slide right (past P)`) names their partner. The fold still takes the
+(`Ones slide right (past P)`) names their partner. `;` clauses after the slide
+that only say which way the dancers face or what they form join the note
+(`Men slide right (past M); face next; form diamond`, dance 150, *agent's
+call*). The fold still takes the
 slide when a balance wave precedes it. The slide stays custom straight after
 a wave whose stated centre is other dancers *(agent's call)*. The pass runs
 with the centre-wave balances above, over the whole dance.

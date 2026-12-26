@@ -1520,7 +1520,7 @@ const int _maxNoteFallbackClauses = 8;
 ///   to original place` is not a clause note here; after a star, hey,
 ///   dolphin hey or swing it is the figure's note through
 ///   [tcbFigureWithTrailerNote] (S8, 2026-12-12), on a line this leaves
-///   custom. A cast is a
+///   custom, and after a hey so is `finish progressed`. A cast is a
 ///   move, never commentary: since taxonomy v40 (#770) such a clause reads as
 ///   a `cast` figure of its own, so it must not be swept into a note.
 /// - **`role2s turn around` (132) and `role1s turn around` (96) are NOT
@@ -6971,7 +6971,8 @@ const Set<String> _filler = {'your', 'the', 'a', 'an'};
 ///   reads a whole list of them after `In columns across the hall,`, with no
 ///   `who`, by the maintainer's ruling of 2026-12-11). Two exceptions sit
 ///   outside this map: the hey decoders ([_hey], and [_eighthHey] for its
-///   single cell) read `SRN`/`SRN1` as `sameRoles` (see [_heyPassPeople]), and
+///   single cell) read `SRN`/`SRN1` as `sameRoles`, and `1C`/`2C` as
+///   `firstCorners`/`secondCorners` (see [_heyPassPeople]), and
 ///   the Caller's Box adapter reads `SRN` as `sameRoles` on a wave of four's
 ///   sides (#3023, `_wavePairFor` in `callersbox_wave_balance`). Every other
 ///   `SR*` code, and every other decoder, still declines.
@@ -8050,18 +8051,23 @@ FigureMatch? _hey(String scrubbed) {
 }
 
 /// The pairs whose pass through the centre of a hey can be a ricochet.
-const Set<String> _heyRicochetPairs = {'role1s', 'role2s', 'ones', 'twos'};
+const Set<String> _heyRicochetPairs = {
+  'role1s',
+  'role2s',
+  'ones',
+  'twos',
+  'firstCorners',
+  'secondCorners',
+};
 
 /// The pairs the hey's display takes as the centre pair when one makes the
 /// first pass (`Renderer`'s pair tokens): [_heyRicochetPairs], the threes,
-/// fours and fives, and the first and second corners.
+/// fours and fives.
 const Set<String> _heyDisplayCentrePairs = {
   ..._heyRicochetPairs,
   'threes',
   'fours',
   'fives',
-  'firstCorners',
-  'secondCorners',
 };
 
 /// The other centre pair of a hey's [_heyRicochetPairs].
@@ -8070,6 +8076,8 @@ const Map<String, String> _heyOtherPair = {
   'role2s': 'role1s',
   'ones': 'twos',
   'twos': 'ones',
+  'firstCorners': 'secondCorners',
+  'secondCorners': 'firstCorners',
 };
 
 /// The dancers a pass-list [cell] names, whatever its marker: a shoulder, a
@@ -8130,7 +8138,7 @@ const String _partialLastPassNote = 'last pass partial';
 final RegExp _heyTrailingBracketRe = RegExp(r'^(.*?)\s*\[([^\[\]]{1,120})\]$');
 
 /// A hey pass-list people code: [tcbPassPerson], plus the same-role neighbour
-/// codes only a hey uses.
+/// and contra corner codes only a hey reads through this map.
 ///
 /// `SRN` (and `SRN1`, the same dancer) is "same-role neighbours", so
 /// `Hey (1R;SRNL;2R;NL)` is "ones pass right, same-role neighbours pass left,
@@ -8138,12 +8146,19 @@ final RegExp _heyTrailingBracketRe = RegExp(r'^(.*?)\s*\[([^\[\]]{1,120})\]$');
 /// out of [tcbPassPeople] on purpose: that map also feeds the grand right and
 /// left and wave decoders, and nobody has said what the code means there.
 /// *(Agent's call.)*
+///
+/// `1C` and `2C` are the first and second corners, as the maintainer ruled on
+/// 2026-12-14 of the same codes on a wave of four: `Hey (1CR;SRNL;2CR;PL;…)`
+/// (dance 10692) is danced with first corners passing right in the centre,
+/// then second corners. *(Reading a hey's by it is the agent's call.)*
 String? _heyPassPeople(String code) =>
     tcbPassPerson(code) ?? _heyOnlyPassPeople[code];
 
 const Map<String, String> _heyOnlyPassPeople = {
   'srn': 'sameRoles',
   'srn1': 'sameRoles',
+  '1c': 'firstCorners',
+  '2c': 'secondCorners',
 };
 
 // --- `Dolphin hey (ones pass W2L to begin)` ----------------------------------
@@ -8654,6 +8669,21 @@ final RegExp _returnClauseRe = RegExp(
   caseSensitive: false,
 );
 
+/// A trailer clause that says how a hey begins or where it leaves the
+/// dancers, and names no figure: `role1s begin by looping left`, `finish
+/// progressed`, `finish in column of four`, `stay with N2`, `form left
+/// diagonal wave of four` (a note after an allemande too,
+/// [_tcbHostTailNote]). Read only after a hey. A plain `form wave of four`
+/// is the figure form short waves, so it is not one, and neither is what one
+/// dancer does next (`role2 one go down between twos`).
+final RegExp _heyRemarkRe = RegExp(
+  '^(?:$_trailerDancers\\s+begin\\s+by\\s+looping\\s+(?:left|right)|'
+  r'finish\s+(?:progressed|in\s+column\s+of\s+four)|'
+  '(?:stay\\s+with\\s+$_trailerDancers)|'
+  r'form\s+left\s+diagonal\s+wave\s+of\s+four)$',
+  caseSensitive: false,
+);
+
 /// A trailer clause that only says whom a dancer passes or what the lines
 /// do: `past threes`, `in center`, `inverting lines`, `next empty
 /// position`, `polka step`.
@@ -8767,7 +8797,8 @@ const Set<String> _returnHeads = {'star', 'hey', 'dolphin_hey', 'swing'};
 /// whole trailer is one return to a place after a figure in [_returnHeads]
 /// ([_returnClauseRe]), or every clause is a follow after a figure in
 /// [_followHeads] ([_followClauseRe]), a separate ([_separateClauseRe]) or a
-/// position ([_positionClauseRe]), with at least one follow or separate. A
+/// position ([_positionClauseRe]), with at least one follow or separate, or,
+/// after a hey, every clause is a remark on the hey ([_heyRemarkRe]). A
 /// clause the reader takes as a figure declines however it is worded: a
 /// backstop, as no clause on the allowlist reads as one today.
 bool _trailerIsRelational(
@@ -8788,6 +8819,7 @@ bool _trailerIsRelational(
   if (clauses.length == 1 && _returnClauseRe.hasMatch(clauses.single)) {
     return _returnHeads.contains(head.move);
   }
+  if (head.move == 'hey' && clauses.every(_heyRemarkRe.hasMatch)) return true;
   var relational = false;
   for (final c in clauses) {
     if (_followClauseRe.hasMatch(c)) {

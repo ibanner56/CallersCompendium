@@ -2611,6 +2611,10 @@ class CallersBoxAdapter implements SourceAdapter {
   /// ([_groupSlideWho]). A group spelling that cannot be read that way keeps
   /// the `twoPlaces` reading.
   ///
+  /// `;` clauses after the slide that only say which way the dancers face or what
+  /// they form join the note: `Women slide right (past W); face next; form
+  /// diamond` (dance 10465).
+  ///
   /// Read as the slide of a balance-wave pair ([_foldBalanceWaveIntoRory]).
   /// A group's own slide standing alone is read by [_oneRoleSlideAsRory]
   /// (maintainer's ruling, 2026-12-10); the longer slide alone stays custom.
@@ -2619,9 +2623,12 @@ class CallersBoxAdapter implements SourceAdapter {
     if (!f.isCustom) return null;
     final text = f.params['text'];
     if (text is! String) return null;
-    final trimmed = text.trim();
-    final long = _longSlideRe.firstMatch(trimmed);
-    final group = long == null ? _groupSlideRe.firstMatch(trimmed) : null;
+    final [line, ...after] = [
+      for (final clause in splitTopLevel(text, ';')) clause.trim(),
+    ];
+    if (!after.every(isTcbFacingOrFormingStatement)) return null;
+    final long = _longSlideRe.firstMatch(line);
+    final group = long == null ? _groupSlideRe.firstMatch(line) : null;
     if (long == null && group == null) return null;
     final slide = long != null ? long[1]! : group![2]!;
     final named = (long != null ? long[2]! : group![1]!).toLowerCase();
@@ -2637,7 +2644,10 @@ class CallersBoxAdapter implements SourceAdapter {
       slide: slide.toLowerCase(),
       twoPlaces: who == null ? named : null,
       who: who,
-      note: note == null || note.isEmpty ? null : note,
+      note: combineFigureNotes(
+        note == null || note.isEmpty ? null : note,
+        after.isEmpty ? null : after.join('; '),
+      ),
     );
   }
 

@@ -190,6 +190,24 @@ void main() {
       });
     }
 
+    test('what the dancers face or form after the slide is its note', () async {
+      // Dance 150: the men's slide is into the diamond the next line
+      // balances.
+      final figures = await _import([
+        '(4) Men balance long wave in center',
+        '(4) Men slide right (past M); face next; form diamond',
+        '(4) Balance diamond [with N3, partner]',
+      ]);
+      expect(figures, hasLength(3));
+      final slide = figures[1];
+      expect(slide.move, 'rory_o_more');
+      expect(slide.params['who'], 'role1s');
+      expect(slide.params['slide'], 'right');
+      expect(slide.params['balance'], isFalse);
+      expect(slide.beats, 4);
+      expect(slide.note, 'past M; face next; form diamond');
+    });
+
     test('after a balance wave, the balanced fold still wins', () async {
       final figures = await _import([
         '(4) Balance wave of four (NL,WR)',
