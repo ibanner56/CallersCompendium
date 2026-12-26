@@ -132,7 +132,7 @@ class StructuredDraft {
     List<String> interpreterNames = const [],
     this.difficultyLevelLabel,
     this.difficultyLevelIdIsCanonical = false,
-  }) : dance = _withoutEmptyDiagrams(dance),
+  }) : dance = _withoutEmptyLines(dance),
        quality =
            quality ??
            ParseQuality.ofFigures(switch (dance.figuresSource) {
@@ -143,16 +143,15 @@ class StructuredDraft {
        authorNames = List.unmodifiable(authorNames),
        interpreterNames = List.unmodifiable(interpreterNames);
 
-  /// [dance] without a diagram that holds neither a picture nor a caption,
+  /// [dance] without a heading, a comment or a diagram that holds nothing,
   /// which no source's import keeps (ADR-014 §3.4). Done here, before a draft
   /// is compared, reviewed or committed, so every importer agrees.
-  static Dance _withoutEmptyDiagrams(Dance dance) =>
-      switch (dance.figuresSource) {
-        DecodedFigures(:final figures)
-            when figures.any((figure) => figure.isEmptyDiagram) =>
-          dance.copyWith(figures: withoutEmptyDiagrams(figures)),
-        _ => dance,
-      };
+  static Dance _withoutEmptyLines(Dance dance) => switch (dance.figuresSource) {
+    DecodedFigures(:final figures)
+        when figures.any((figure) => figure.isEmptyLine) =>
+      dance.copyWith(figures: withoutEmptyLines(figures)),
+    _ => dance,
+  };
 
   /// The parsed dance. Figures that could not be structured are present as
   /// [customMove] figures carrying their beats + text (the parse-never-fails

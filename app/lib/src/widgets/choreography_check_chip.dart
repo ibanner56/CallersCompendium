@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:compendium_core/compendium_core.dart'
-    show Dance, Dialect, ParseQuality, Progression;
+    show Dance, Dialect, FigureSteps, ParseQuality, Progression;
 import 'package:compendium_rubric/compendium_rubric.dart'
     show
         CannotCheckReason,
@@ -32,7 +32,8 @@ typedef FigureDescriber = String? Function(int figure);
 /// Names top-level figure [index] (counted from 0) of [dance] for the
 /// check's sheet, in the words the figure table uses for it (the dialect,
 /// discouraged terms, decimal turns and capitals settings), under its phrase
-/// part (A2), or by its number when the dance has no parts, with its note on a
+/// part (A2), or by its number when the dance has no parts (headings, comments
+/// and diagrams not counted), with its note on a
 /// line below, as the table has it: the note can hold the very words the check
 /// can't read ("around the major set"). Null when [dance] has no such figure.
 String? describeCheckedFigure(
@@ -41,7 +42,8 @@ String? describeCheckedFigure(
   Dialect dialect,
   int index,
 ) {
-  final section = dance.sectionedFigures
+  final sections = dance.sectionedFigures;
+  final section = sections
       .where((section) => section.index == index)
       .firstOrNull;
   if (section == null) return null;
@@ -62,7 +64,10 @@ String? describeCheckedFigure(
     capitalize: CapitalizeFiguresScope.of(context),
   );
   final named = section.label.isEmpty
-      ? l10n.danceCheckFigureNumbered(index + 1, text)
+      ? l10n.danceCheckFigureNumbered(
+          sections.map((section) => section.figure).stepNumber(index),
+          text,
+        )
       : l10n.danceCheckFigureInPart(section.label, text);
   final canonicalTerms = CanonicalDiscouragedTermsScope.of(context);
   final note = emphasisPlainText(

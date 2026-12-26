@@ -7,9 +7,11 @@ import '../model/bar_count.dart';
 import '../model/dance.dart';
 import '../model/enums.dart' show DanceForm;
 import '../model/figure.dart';
+import '../model/figure_line.dart';
 import '../imports/ecd_figure_parser.dart'
     show ecdRingDancers, foldEcdFacings, readEcdLineFigures;
 import '../imports/figure_front_end_fan_out.dart' show parseFigureLinesFanOut;
+import '../imports/figure_line_text.dart' show figureLineToText;
 import '../model/phrase_structure.dart';
 import '../taxonomy/taxonomy_registry.dart';
 import 'dance_card_content.dart';
@@ -113,6 +115,9 @@ import 'export_labels.dart';
 /// Sources:
 /// <one resolved citation per line>
 /// ```
+/// Above, below or between the figures, a heading reads `— Part 2 —`, a comment
+/// `» All home`, and a diagram has its rows marked ([figureLineToText]).
+///
 /// Absent parts are omitted. A dance with no figures renders the header (and
 /// notes, if any) only.
 String danceToPlainText(
@@ -304,7 +309,7 @@ String _withSideCounts(
   return back ? written : text;
 }
 
-/// The figure lines of [dance]'s card: by default one per figure with its
+/// The figure lines of [dance]'s card: by default one per step with its
 /// phrase label (none for a free-form dance), beat or bar count and
 /// progression mark, each followed by its indented note when it
 /// has one.
@@ -326,7 +331,11 @@ String _withSideCounts(
 /// With [compact] (the set-list layout, [danceToPlainText]'s
 /// `compactFigures`) the beat and bar counts are left off, and each phrase label gets
 /// a line of its own, written once above the figures that start in that
-/// phrase.
+/// phrase, and again after a heading ([phraseHeadings]).
+///
+/// A heading, a comment or a diagram is written with no label and no count, as
+/// [figureLineToText] writes one, in both layouts, and an import reads it back
+/// as what it was (ADR-014 §7).
 ///
 /// With [mixedMeterInBeats] (the dances CSV export) an English dance whose
 /// phrases differ in meter counts its figures in beats rather than in each
@@ -360,9 +369,17 @@ List<String> danceCardFigureLines(
   String render(Figure figure) => canonicalizeDiscouragedTerms
       ? renderer.renderSummaryWithCanonicalDiscouragedTerms(figure, cardDialect)
       : renderer.renderSummary(figure, cardDialect);
-  // Each line's figures: the first, then any that share its count.
+  String words(String text) => canonicalizeDiscouragedTerms
+      ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(text, cardDialect)
+      : renderer.renderFreeText(text, cardDialect);
+  // Each line's figures: the first, then any that share its count. A heading, a
+  // comment or a diagram is a group of its own, and has no text here.
   final groups = <List<({SectionedFigure sf, String text})>>[];
   for (final sf in sectioned) {
+    if (!sf.figure.isStep) {
+      groups.add([(sf: sf, text: '')]);
+      continue;
+    }
     var text = render(sf.figure);
     if (!compact) {
       text = _withSideCounts(sf.figure, text, render, cardDialect, dance);
@@ -371,6 +388,7 @@ List<String> danceCardFigureLines(
     final previous = group?.last;
     final shares =
         previous != null &&
+        previous.sf.figure.isStep &&
         sf.figure.params['beats'] == 0 &&
         // A line of a figure with no stored count reads back with none, as
         // its two lines would; joined, it would only read `(0 beats)`.
@@ -405,9 +423,13 @@ List<String> danceCardFigureLines(
         for (final g in only) [g],
       ]);
   }
-  String? previousLabel;
-  for (final group in groups) {
+  final headings = phraseHeadings([for (final group in groups) group.first.sf]);
+  for (final (i, group) in groups.indexed) {
     final sf = group.first.sf;
+    if (!sf.figure.isStep) {
+      lines.addAll(figureLineToText(sf.figure, words: words));
+      continue;
+    }
     final last = group.last.sf.figure;
     final text = group.map((g) => g.text).join('; ');
     final marker = last.progression ? ' ¶' : '';
@@ -415,10 +437,7 @@ List<String> danceCardFigureLines(
     if (compact) {
       // The compact layout heads each phrase with its label on a line of its
       // own; no column alignment, which a proportional font would not keep.
-      if (sf.label.isNotEmpty && sf.label != previousLabel) {
-        lines.add(sf.label);
-      }
-      previousLabel = sf.label;
+      if (headings[i] case final label?) lines.add(label);
       lines.add('$text$marker');
     } else {
       final lead = sf.label.isEmpty ? '' : '${sf.label}  ';
@@ -428,13 +447,7 @@ List<String> danceCardFigureLines(
     }
     final note = last.note?.trim();
     if (note != null && note.isNotEmpty) {
-      final renderedNote = canonicalizeDiscouragedTerms
-          ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(
-              note,
-              cardDialect,
-            )
-          : renderer.renderFreeText(note, cardDialect);
-      lines.add('    $renderedNote');
+      lines.add('    ${words(note)}');
     }
   }
   return lines;

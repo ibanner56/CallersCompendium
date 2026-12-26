@@ -22,6 +22,7 @@ import '../theme/app_typography.dart';
 import '../theme/set_list_accents.dart';
 import '../widgets/formation_color_badge.dart';
 import '../widgets/emphasis_text.dart';
+import '../widgets/figure_line_view.dart';
 import '../widgets/import_gap_badge.dart';
 import '../widgets/program_status_chip.dart';
 import '../theme/app_breakpoints.dart';
@@ -1626,7 +1627,8 @@ class _SectionTitle extends StatelessWidget {
 /// Large-print, section-grouped figure list. Section derivation, beats and the
 /// progression marker come from the core [deriveSections]; each figure's text
 /// comes from [FigureRenderer.render] under the active [dialect], mirroring the
-/// correctness path of the read-only detail table.
+/// correctness path of the read-only detail table. A heading, a comment or a
+/// diagram (ADR-014) is a line of its own ([FigureLineView]).
 class _Figures extends StatelessWidget {
   const _Figures({
     required this.figures,
@@ -1669,21 +1671,29 @@ class _Figures extends StatelessWidget {
     final canonicalDiscouragedTerms = CanonicalDiscouragedTermsScope.of(
       context,
     );
+    String substitute(String text) => canonicalDiscouragedTerms
+        ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(text, dialect)
+        : renderer.renderFreeText(text, dialect);
     final children = <Widget>[];
-    String? lastLabel;
-    for (final sf in sectioned) {
-      // A free-form dance's figures have no label, so no heading.
-      if (sf.label != lastLabel && sf.label.isNotEmpty) {
+    final lineStyles = _lineStyles(theme);
+    final headings = phraseHeadings(sectioned);
+    for (final (i, sf) in sectioned.indexed) {
+      if (headings[i] case final label?) {
+        final afterHeading =
+            i > 0 && sectioned[i - 1].figure.lineKind == FigureLineKind.heading;
         children.add(
           Padding(
             padding: EdgeInsets.only(
-              top: lastLabel == null ? 0 : AppSpacing.lg * chromeScale,
+              top: i == 0
+                  ? 0
+                  : (afterHeading ? AppSpacing.xs : AppSpacing.lg) *
+                        chromeScale,
               bottom: AppSpacing.xs * chromeScale,
             ),
             child: Semantics(
               header: true,
               child: Text(
-                sf.label,
+                label,
                 style: theme.textTheme.headlineMedium
                     ?.merge(AppTypography.performSectionHeader)
                     .copyWith(
@@ -1694,11 +1704,25 @@ class _Figures extends StatelessWidget {
             ),
           ),
         );
-        lastLabel = sf.label;
       }
-      String substitute(String text) => canonicalDiscouragedTerms
-          ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(text, dialect)
-          : renderer.renderFreeText(text, dialect);
+      if (sf.figure.lineKind != null) {
+        children.add(
+          FigureLineView(
+            line: sf.figure,
+            substitute: substitute,
+            styles: lineStyles,
+            verticalPadding: AppSpacing.xs * chromeScale,
+            headingSpace: i == 0 ? 0 : AppSpacing.lg * chromeScale,
+            minPictureSize: _osBodySize(context),
+            scaleText: (style, child) => _atLeastOsBodySize(
+              context,
+              fontSize: style?.fontSize,
+              child: child,
+            ),
+          ),
+        );
+        continue;
+      }
       // Custom-figure text is user-authored, so it may carry inline emphasis
       // markup. Parse the RAW text into styled spans and dialect-substitute
       // each span individually — stripping the delimiters BEFORE substitution
@@ -1762,6 +1786,36 @@ class _Figures extends StatelessWidget {
       children: children,
     );
   }
+}
+
+/// How Perform draws a line that isn't a step: a part's heading larger than a
+/// phrase's label and in the colour of the text, a comment in the steps' size
+/// and in italics.
+FigureLineStyles _lineStyles(ThemeData theme) {
+  final body = theme.textTheme.headlineSmall?.merge(AppTypography.performBody);
+  final small = theme.textTheme.titleMedium?.copyWith(
+    color: theme.colorScheme.onSurfaceVariant,
+  );
+  return (
+    heading: theme.textTheme.headlineLarge
+        ?.merge(AppTypography.performSectionHeader)
+        .copyWith(
+          fontSize: theme.textTheme.headlineLarge?.fontSize,
+          fontWeight: FontWeight.bold,
+        ),
+    comment: body?.copyWith(fontStyle: FontStyle.italic),
+    caption: small,
+    picture: body,
+    note: small?.copyWith(fontStyle: FontStyle.italic),
+  );
+}
+
+/// The app's OS-scaled body text size, which no text of the card is drawn
+/// smaller than ([_atLeastOsBodySize]), or null outside a card.
+double? _osBodySize(BuildContext context) {
+  final osScale = _OsTextScale.maybeOf(context);
+  if (osScale == null) return null;
+  return osScale * (Theme.of(context).textTheme.bodyLarge?.fontSize ?? 16);
 }
 
 /// Upper bound on the text scale of a figure row's beats label (UX4-2).

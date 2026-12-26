@@ -515,8 +515,9 @@ class SectionedFigure {
 ///
 /// A heading, a comment or a diagram ([FigureLines.isStep]) takes no time,
 /// whatever count an older build gave it, so it never moves a later step into
-/// another phrase and never adds a warning. Its [SectionedFigure.label] is the
-/// phrase it sits in, as a zero-beat figure's is.
+/// another phrase, never adds a warning, and isn't counted in the `position`
+/// a warning gives a later step. Its [SectionedFigure.label] is the phrase it
+/// sits in, as a zero-beat figure's is; what is printed is [phraseHeadings]'s.
 ///
 /// Each `sequence` container, top-level or nested, whose count is longer than
 /// the phrase it starts in ([sequenceExceedsPhrase]) also adds a
@@ -557,6 +558,9 @@ List<SectionedFigure> deriveSections(
   }
   final result = <SectionedFigure>[];
   var beat = 0;
+  // Which step it is, from 0: a warning numbers a figure as anyone counting the
+  // dance's figures would ([FigureSteps.stepNumber]).
+  var step = 0;
   for (var i = 0; i < figures.length; i++) {
     final startBeat = beat;
     result.add(
@@ -569,14 +573,15 @@ List<SectionedFigure> deriveSections(
     );
     if (!figures[i].isStep) continue;
     if (issues != null && checkPhraseFill) {
-      _flagPhraseCrossing(figures[i], i, beat, structure, issues);
+      _flagPhraseCrossing(figures[i], step, beat, structure, issues);
     }
     // One list element → one beat advance. For a container this is the
     // shared count, counted once (no double-count from its children).
     beat += figures[i].beats;
     if (issues != null) {
-      _flagLongSequences(figures[i], i, startBeat, structure, issues);
+      _flagLongSequences(figures[i], step, startBeat, structure, issues);
     }
+    step++;
   }
   if (issues != null &&
       figures.any((figure) => figure.isStep) &&
@@ -595,6 +600,31 @@ List<SectionedFigure> deriveSections(
     );
   }
   return result;
+}
+
+/// The phrase label to print above each of [sections], as [deriveSections]
+/// gave them, or null where none goes: one above the first step of a phrase,
+/// and again above the first step after a heading (ADR-014 §3.3).
+///
+/// A heading, a comment or a diagram never has one, and a comment or a
+/// diagram in the middle of a phrase never makes the phrase's label print
+/// again. Whatever prints labels reads them here, rather than watching for a
+/// [SectionedFigure.label] that differs from the last, which would give a
+/// heading the label of the phrase before it. All null in a free-form dance,
+/// whose figures have no label; never empty.
+List<String?> phraseHeadings(List<SectionedFigure> sections) {
+  final headings = <String?>[];
+  var last = '';
+  for (final section in sections) {
+    if (!section.figure.isStep) {
+      if (section.figure.lineKind == FigureLineKind.heading) last = '';
+      headings.add(null);
+      continue;
+    }
+    headings.add(section.label == last ? null : section.label);
+    last = section.label;
+  }
+  return headings;
 }
 
 /// The beats at which each child of [container] starts, [containerStart] being

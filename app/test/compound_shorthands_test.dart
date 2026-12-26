@@ -19,6 +19,7 @@ import 'package:compendium_app/src/widgets/compound_argument_editor.dart';
 import 'package:compendium_app/src/widgets/app_dropdown_field.dart';
 
 import 'figures_support.dart';
+import 'support/figure_lines.dart';
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
 
@@ -316,6 +317,23 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('figure-text-sheet-add')));
       await tester.pumpAndSettle();
       expect(await saved(tester, repos), typed);
+    });
+
+    testWidgets('the sheet leaves a heading\'s words alone, though they are a '
+        'compound shorthand (ADR-014)', (tester) async {
+      final repos = await pump(tester, compounds: [shorthand()]);
+      await tester.tap(find.byKey(const ValueKey('figure-add')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('figure-add-from-text')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('figure-text-sheet-field')),
+        '— GRL —',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('figure-text-sheet-add')));
+      await tester.pumpAndSettle();
+      expect(await saved(tester, repos), [headingLine('GRL')]);
     });
 
     testWidgets('typed into an existing row, one whose figure is gone is read '

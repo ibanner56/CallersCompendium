@@ -128,7 +128,6 @@ void main() {
     'programsFillSearchUnreadable': 'Sie: they, it or its',
     'savedSearchInUseBody': 'Sie: they, it or its',
     'savedSearchUnreadableBody': 'Sie: they, it or its',
-    'settingsAboutFontsBody': 'Ihre: they, it or its',
     'settingsSyncNoticeAwaitingDevice': 'Sie: they, it or its',
     'settingsSyncNoticeKeptNewerItems': 'Sie: they, it or its',
     'settingsSyncNoticePeerNotTaking': 'Sie: they, it or its',

@@ -162,6 +162,11 @@ flutter:
     # (see program_pdf.dart). Hiragana, Katakana, CJK/fullwidth punctuation and
     # the JIS X 0208 level 1 kanji; not a Flutter `fonts:` family.
     - assets/fonts/NotoSansJP-Regular-Subset.ttf
+    # Static `fonttools subset` of DejaVu Sans Mono (its own permissive
+    # licence, not the OFL), for a diagram's picture: the Flutter `fonts:`
+    # family below on screen, and loaded by path for the PDFs (see
+    # AppTypography.diagramFamily and program_pdf.dart).
+    - assets/fonts/DejaVuSansMono-Regular-Subset.ttf
     # Bundled font license texts, loaded at runtime via LicenseRegistry so
     # they appear in showLicensePage (Settings ▸ About ▸ View licenses).
     - assets/fonts/Fraunces-OFL.txt
@@ -169,6 +174,7 @@ flutter:
     - assets/fonts/Roboto-OFL.txt
     - assets/fonts/NotoSansSymbols2-OFL.txt
     - assets/fonts/NotoSansJP-OFL.txt
+    - assets/fonts/DejaVuSansMono-LICENSE.txt
     # License text of the `fmptools` project that fmp_reader.dart and scsu.dart
     # are ported from (MIT — the notice must ship with the port, #1392). Loaded
     # the same way, via licenses.dart.
@@ -226,3 +232,6 @@ flutter:
     - family: Roboto # fallback
       fonts:
         - asset: assets/fonts/Roboto-VariableFont.ttf
+    - family: DejaVuSansMono # a diagram's picture only
+      fonts:
+        - asset: assets/fonts/DejaVuSansMono-Regular-Subset.ttf

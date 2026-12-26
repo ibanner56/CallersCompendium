@@ -115,17 +115,66 @@ extension FigureLines on Figure {
     return raw is String && raw.trim().isNotEmpty ? raw : '';
   }
 
-  /// Whether this is a diagram that holds nothing: no picture, no caption and
-  /// no note or teaching text either. It is neither saved nor imported
-  /// (ADR-014 §3.4).
-  bool get isEmptyDiagram =>
-      lineKind == FigureLineKind.diagram &&
+  /// The rows of [drawing] as a screen or a page draws them, one line of text
+  /// each: a tab goes on to the next multiple of eight characters, any kind of
+  /// space takes the width of one, and blank rows above and below the picture
+  /// are left out. Empty when there is no picture. The stored picture stays as
+  /// it was typed.
+  List<String> get drawingRows {
+    if (drawing.isEmpty) return const [];
+    final rows = [for (final row in drawing.split(_lineBreak)) _drawnRow(row)];
+    bool drawn(String row) => row.trim().isNotEmpty;
+    return rows.sublist(rows.indexWhere(drawn), rows.lastIndexWhere(drawn) + 1);
+  }
+
+  /// Whether this is a line that holds nothing: a heading or a comment with no
+  /// words, or a diagram with neither a picture nor a caption, and no note or
+  /// teaching text either. It is neither saved nor imported (ADR-014 §3.4).
+  bool get isEmptyLine =>
+      lineKind != null &&
       drawing.isEmpty &&
       [
         lineText,
         note,
         walkthroughOverride,
       ].every((words) => words == null || words.trim().isEmpty);
+}
+
+/// A line of [kind] as a dance stores it (ADR-014 §3.1): [text] is a heading's
+/// or a comment's words, or a diagram's caption, and [drawing] a diagram's
+/// picture. It has no beats and no origin: a line is stored as typed by the
+/// user, even one that came from an import.
+///
+/// A diagram given no caption stores [uncaptionedDiagramText], and [drawing]
+/// is cut to the length a drawing may have ([clampDrawing]). Nothing else is
+/// changed: role words are the caller's to replace, in [text] only.
+Figure figureLineOf(
+  FigureLineKind kind, {
+  String text = '',
+  String drawing = '',
+}) {
+  final isDiagram = kind == FigureLineKind.diagram;
+  return Figure(
+    move: customMove,
+    params: {
+      'text': isDiagram && text.trim().isEmpty ? uncaptionedDiagramText : text,
+      'beats': 0,
+      lineKindParam: kind.name,
+      if (isDiagram && drawing.isNotEmpty) drawingParam: clampDrawing(drawing),
+    },
+  );
+}
+
+final RegExp _lineBreak = RegExp('\r\n|[\n\r\u2028\u2029\u0085]');
+final RegExp _space = RegExp(r'\s');
+
+String _drawnRow(String row) {
+  final drawn = StringBuffer();
+  for (final (i, part) in row.split('\t').indexed) {
+    if (i > 0) drawn.write(' ' * (8 - drawn.length % 8));
+    drawn.write(part.replaceAll(_space, ' '));
+  }
+  return drawn.toString();
 }
 
 /// The steps of a dance's own figure list.
@@ -135,15 +184,21 @@ extension FigureSteps on Iterable<Figure> {
     for (final figure in this)
       if (figure.isStep) figure,
   ];
+
+  /// The number of the step at [index] of this list, as anyone counting the
+  /// dance's figures would give it: from 1, and not counting a heading, a
+  /// comment or a diagram before it.
+  int stepNumber(int index) =>
+      take(index + 1).where((figure) => figure.isStep).length;
 }
 
-/// [figures] as they are saved and imported: without a diagram that holds
-/// nothing ([FigureLines.isEmptyDiagram]). [figures] itself when it has none.
-List<Figure> withoutEmptyDiagrams(List<Figure> figures) =>
-    figures.any((figure) => figure.isEmptyDiagram)
+/// [figures] as they are saved and imported: without a line that holds nothing
+/// ([FigureLines.isEmptyLine]). [figures] itself when it has none.
+List<Figure> withoutEmptyLines(List<Figure> figures) =>
+    figures.any((figure) => figure.isEmptyLine)
     ? [
         for (final figure in figures)
-          if (!figure.isEmptyDiagram) figure,
+          if (!figure.isEmptyLine) figure,
       ]
     : figures;
 

@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import 'bar_timing.dart';
 import 'emphasis_text.dart';
 import 'figure_count.dart';
+import 'figure_line_view.dart';
 import '../data/verbose_figure_rendering_scope.dart';
 import '../data/capitalize_figures_scope.dart';
 import '../data/decimal_turns_scope.dart';
@@ -29,6 +30,9 @@ import 'warnings_card.dart';
 /// With [freeForm] (free-form patter, ADR-007 §8.1) there are no sections:
 /// the figures follow one another with no phrase headings and no phrase
 /// warning.
+///
+/// A heading, a comment or a diagram among the figures (ADR-014) is a line of
+/// its own ([FigureLineView]) with no count and no phrase heading.
 ///
 /// The table is display-only; the dance detail view shows it.
 class FigureTable extends StatelessWidget {
@@ -114,17 +118,30 @@ class FigureTable extends StatelessWidget {
         ? renderer.renderFreeTextWithCanonicalDiscouragedTerms(text, dialect)
         : renderer.renderFreeText(text, dialect);
 
-    String? lastLabel;
-    var isFirstRowInSection = true;
-    for (final sf in sectioned) {
-      if (sf.label != lastLabel) {
-        // A free-form dance's figures have no label, so no heading.
-        if (sf.label.isNotEmpty) rows.add(_SectionHeader(label: sf.label));
-        lastLabel = sf.label;
-        isFirstRowInSection = true;
+    final lineStyles = figureTableLineStyles(theme);
+    final headings = phraseHeadings(sectioned);
+    // A line between two rows of a phrase, and none beside a heading.
+    var needsDivider = false;
+    for (final (i, sf) in sectioned.indexed) {
+      if (headings[i] case final label?) {
+        rows.add(_SectionHeader(label: label));
+        needsDivider = false;
       }
-      if (!isFirstRowInSection) {
+      final kind = sf.figure.lineKind;
+      if (needsDivider && kind != FigureLineKind.heading) {
         rows.add(const Divider(height: 1));
+      }
+      needsDivider = kind != FigureLineKind.heading;
+      if (kind != null) {
+        rows.add(
+          FigureLineView(
+            line: sf.figure,
+            substitute: substitute,
+            styles: lineStyles,
+            headingSpace: i == 0 ? AppSpacing.xxs : AppSpacing.md,
+          ),
+        );
+        continue;
       }
       final text = renderSummary(sf.figure, decimals: decimals);
       // A note and a custom figure's own text are the caller's words, so they
@@ -156,11 +173,25 @@ class FigureTable extends StatelessWidget {
           ),
         ),
       );
-      isFirstRowInSection = false;
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: rows);
   }
+}
+
+/// How the dance page draws a line that isn't a step: a heading larger than a
+/// phrase's label and in the colour of the text, so a part is told from a
+/// phrase, and a comment in italics, as a figure's note is.
+FigureLineStyles figureTableLineStyles(ThemeData theme) {
+  final muted = theme.colorScheme.onSurfaceVariant;
+  final text = theme.textTheme;
+  return (
+    heading: text.titleLarge,
+    comment: text.bodyLarge?.copyWith(fontStyle: FontStyle.italic),
+    caption: text.bodyMedium?.copyWith(color: muted),
+    picture: text.bodyLarge,
+    note: text.bodySmall?.copyWith(fontStyle: FontStyle.italic, color: muted),
+  );
 }
 
 class _SectionHeader extends StatelessWidget {

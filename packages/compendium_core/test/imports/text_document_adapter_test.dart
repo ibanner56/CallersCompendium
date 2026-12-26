@@ -263,6 +263,289 @@ void main() {
     });
   });
 
+  group('a line marked as an export marks one (ADR-014)', () {
+    ({List<(String, String)> labels, List<String> notes, List<String> figures})
+    only(String text, {int? danceLevel}) {
+      final dance = readTextDocument(text, danceLevel: danceLevel).single;
+      return (
+        labels: dance.labels,
+        notes: dance.notes,
+        figures: dance.figureLines,
+      );
+    }
+
+    for (final title in ['Winter Reel', '# Winter Reel']) {
+      test('is a credit above the details of "$title"', () {
+        final dance = only(
+          '$title\n— Pat Example —\nFormation: Improper\n\nA1 swing\nA2 hey',
+        );
+        expect(dance.labels, [('Formation', 'Improper')]);
+        expect(dance.notes, ['— Pat Example —']);
+        expect(dance.figures, ['A1 swing', 'A2 hey']);
+      });
+    }
+
+    test('is a credit when nothing but notes is under it', () {
+      final dance = only(
+        '# Winter Reel\nA1 swing\n\nEnd facing down.\n— Pat Example —',
+      );
+      expect(dance.notes, ['End facing down.', '— Pat Example —']);
+      expect(dance.figures, ['A1 swing']);
+    });
+
+    test('is a heading above a figure, and in a run of figures', () {
+      final dance = only(
+        '# Winter Reel\nFormation: Improper\n\n— Part 1 —\n'
+        'A1 swing\n— Part 2 —\nand again',
+        danceLevel: 1,
+      );
+      expect(dance.notes, isEmpty);
+      expect(dance.figures, [
+        '— Part 1 —',
+        'A1 swing',
+        '— Part 2 —',
+        'and again',
+      ]);
+    });
+
+    test('is a heading with a blank line on either side, by its figures', () {
+      final dance = only(
+        '# Winter Reel\nA1 swing\n\n— Part 2 —\n\nA1 hey\n\nSmile.',
+        danceLevel: 1,
+      );
+      expect(dance.figures, ['A1 swing', '— Part 2 —', 'A1 hey']);
+      expect(dance.notes, ['Smile.']);
+    });
+
+    test('after a blank line under the figures keeps all of its words', () {
+      for (final added in [
+        ['— Part 2 —', '│ slower'],
+        ['» Music: slow', '│ to the end'],
+      ]) {
+        final dance = only(
+          '# Winter Reel\nA1 swing\n\n${added.join('\n')}',
+          danceLevel: 1,
+        );
+        expect(dance.figures, ['A1 swing', ...added]);
+        expect(dance.labels, isEmpty);
+        expect(dance.notes, isEmpty);
+      }
+    });
+
+    test('is a heading with more of its words under it', () {
+      final dance = only(
+        '# Winter Reel\nFormation: Improper\n— Part 1 —\n│ first time\nA1 swing',
+      );
+      expect(dance.figures, ['— Part 1 —', '│ first time', 'A1 swing']);
+    });
+
+    test('is a note above the figures of a dance above the first heading', () {
+      const rest = '\n\n# Spring Reel\nA1 swing\n\n# Summer Reel\nA1 hey';
+      for (final line in ['— Pat Example —', '» An easy one']) {
+        final dance = readTextDocument(
+          'Winter Reel\n$line\n\nA1 swing\n\nand again$rest',
+        ).first;
+        expect(dance.title, 'Winter Reel');
+        expect(dance.notes, [line]);
+        // Above the first heading, a blank line ends no run of figures.
+        expect(dance.figureLines, ['A1 swing', 'and again']);
+        // The control: straight above the first.
+        expect(
+          readTextDocument(
+            'Winter Reel\n$line\nA1 swing$rest',
+          ).first.figureLines,
+          [line, 'A1 swing'],
+        );
+      }
+    });
+
+    test('in dashes goes with the line straight under it', () {
+      expect(
+        only(
+          '# Winter Reel\nA1 swing\n\n— Part 2 —\ncircle left\nA2 hey',
+          danceLevel: 1,
+        ).figures,
+        ['A1 swing', '— Part 2 —', 'circle left', 'A2 hey'],
+      );
+    });
+
+    test('is a note above the first figure, unless straight above it', () {
+      for (final line in ['— Pat Example —', '» An easy one', '┌ Our hall']) {
+        for (final (between, labels, notes) in [
+          ('\n', const <(String, String)>[], const <String>[]),
+          ('## Figures\n', const <(String, String)>[], const <String>[]),
+          (
+            'Formation: Improper\nby Pat Example\n',
+            const [('Formation', 'Improper')],
+            // As in any file, a `by` line below a note is a note.
+            const ['by Pat Example'],
+          ),
+          ('Smile.\n', const <(String, String)>[], const ['Smile.']),
+        ]) {
+          final reason = '"$line" then "$between"';
+          final dance = only(
+            '# Winter Reel\n$line\n${between}A1 swing\nA2 hey',
+            danceLevel: 1,
+          );
+          expect(dance.notes, [line, ...notes], reason: reason);
+          expect(dance.labels, labels, reason: reason);
+          expect(dance.figures, ['A1 swing', 'A2 hey'], reason: reason);
+        }
+        // The control: straight above it.
+        expect(only('# Winter Reel\n$line\nA1 swing', danceLevel: 1).figures, [
+          line,
+          'A1 swing',
+        ]);
+      }
+    });
+
+    test(
+      'in dashes twice above the first figure is a credit and a heading',
+      () {
+        final dance = only(
+          '# Winter Reel\n— Pat Example —\n— Part 1 —\n» Slowly\nA1 swing',
+          danceLevel: 1,
+        );
+        expect(dance.notes, ['— Pat Example —']);
+        expect(dance.figures, ['— Part 1 —', '» Slowly', 'A1 swing']);
+      },
+    );
+
+    test('a whole diagram above the first figure stays together', () {
+      const drawing = ['┌ Facing down', '│  x o', '└', '    » as before'];
+      final dance = only(
+        '# Winter Reel\n${drawing.join('\n')}\nA1 swing',
+        danceLevel: 1,
+      );
+      expect(dance.figures, [...drawing, 'A1 swing']);
+      expect(
+        only(
+          '# Winter Reel\n${drawing.join('\n')}\nSmile.\n- swing',
+          danceLevel: 1,
+        ).notes,
+        [...drawing, 'Smile.'],
+      );
+    });
+
+    test('is with the figures under any name for their list', () {
+      final dance = only(
+        '# Winter Reel\nInstructions:\nall join hands\n1 & 3 lead right\n'
+        '- swing\n2. star left\n— Opener —\n'
+        'circle left: once\n\nMusic: slow',
+        danceLevel: 1,
+      );
+      expect(dance.figures, [
+        'all join hands',
+        '1 & 3 lead right',
+        // Without its list marker, as any figure line.
+        'swing',
+        'star left',
+        '— Opener —',
+        'circle left: once',
+      ]);
+      expect(dance.labels, [('Instructions', ''), ('Music', 'slow')]);
+    });
+
+    test('below a blank line under the list leaves the list as it was', () {
+      final dance = only(
+        '# Winter Reel\nFigures:\nWait 8.\n\n— Part 1 —\nA1 swing',
+        danceLevel: 1,
+      );
+      expect(dance.notes, ['Wait 8.']);
+      expect(dance.figures, ['— Part 1 —', 'A1 swing']);
+    });
+
+    test('leaves a list with none of them as it was', () {
+      // Without a mark or a phrase label, nothing shows them to be figures.
+      final dance = only(
+        '# Winter Reel\nFigures:\nall join hands\nMusic: slow\n\n'
+        'Notes:\nSmile.',
+        danceLevel: 1,
+      );
+      expect(dance.figures, isEmpty);
+      expect(dance.notes, ['all join hands', 'Smile.']);
+      expect(dance.labels, [('Figures', ''), ('Music', 'slow'), ('Notes', '')]);
+      final labelled = only(
+        '# Winter Reel\nFigures:\nWait 8.\nA1 swing\nand again',
+        danceLevel: 1,
+      );
+      expect(labelled.notes, ['Wait 8.']);
+      expect(labelled.figures, ['A1 swing', 'and again']);
+    });
+
+    test('is a note under any other label with no value', () {
+      final dance = only(
+        '# Winter Reel\nNotes:\n— Slow tempo —\nKeep it smooth.\n'
+        'Tell them to listen.\n\nA1 swing',
+        danceLevel: 1,
+      );
+      expect(dance.notes, [
+        '— Slow tempo —',
+        'Keep it smooth.',
+        'Tell them to listen.',
+      ]);
+      expect(dance.figures, ['A1 swing']);
+    });
+
+    test('in a dance above the first heading, a blank line ends the list', () {
+      final dances = readTextDocument(
+        'Winter Reel\nFigures:\ncircle left\n\n» All home\n'
+        'Music: slow\n\n# Spring Reel\nA1 swing\n\n# Summer Reel\nA1 hey',
+      );
+      expect(dances.first.title, 'Winter Reel');
+      expect(dances.first.figureLines, isEmpty);
+      expect(dances.first.notes, ['circle left', '» All home']);
+      expect(dances.first.labels, [('Figures', ''), ('Music', 'slow')]);
+    });
+
+    test('under a # title does not make a section a dance', () {
+      for (final line in ['» an easy set', '┌ our hall']) {
+        final dances = readTextDocument(
+          // One section alone has a figure, so a figure or a detail under the
+          // title would make the file one dance.
+          '# Reels\n$line\n\n## Winter Reel\nTo come.\n\n'
+          '## Spring Reel\nA1 hey',
+        );
+        expect(
+          [for (final dance in dances) dance.title],
+          ['Winter Reel', 'Spring Reel'],
+        );
+        expect(dances.first.notes, [line, 'To come.']);
+      }
+    });
+
+    test('is a heading under a label with no value, whatever is next', () {
+      // As this app exports a square whose figures have no phrase labels.
+      final dance = only(
+        'Winter Reel\nFormation: Square\n\nFigures:\n— Opener —\n'
+        'partner swing (8 beats)',
+      );
+      expect(dance.figures, ['— Opener —', 'partner swing (8 beats)']);
+    });
+
+    for (final (kind, figures) in [
+      ('bulleted', '- swing\n- hey'),
+      ('labelled', 'A1 swing\nA2 hey'),
+    ]) {
+      test('under a file\'s title leaves its $kind dances as they were', () {
+        String file(String subtitle) =>
+            '# Winter dances\n$subtitle\n## Dance one\n$figures\n'
+            '## Dance two\n$figures';
+        final dances = readTextDocument(file('— for the January ball —'));
+        expect(
+          [for (final dance in dances) dance.title],
+          ['Dance one', 'Dance two'],
+        );
+        expect(dances.first.notes, ['— for the January ball —']);
+        // The control: a subtitle with no dashes.
+        expect(
+          [for (final d in readTextDocument(file('for the ball'))) d.title],
+          ['Dance one', 'Dance two'],
+        );
+      });
+    }
+  });
+
   group('guessing where dances start', () {
     List<String> titles(String text) => [
       for (final d in readTextDocument(text)) d.title,

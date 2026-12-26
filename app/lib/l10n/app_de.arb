@@ -1820,9 +1820,9 @@
   "@settingsAboutFontsHeader": {
     "x-sourceSha256": "3680fcad01f4bfc678163dfbc491364f806ab832b75b1a04756709e42da8af7a"
   },
-  "settingsAboutFontsBody": "Diese App bündelt die folgenden Schriftarten unter der SIL Open Font License 1.1. Ihre vollständigen Lizenztexte sind unter „Lizenzen ansehen“ unten verfügbar.",
+  "settingsAboutFontsBody": "Diese App bündelt die folgenden Schriftarten, jede unter der bei ihr genannten Lizenz. Die vollständigen Lizenztexte sind unter „Lizenzen ansehen“ unten verfügbar.",
   "@settingsAboutFontsBody": {
-    "x-sourceSha256": "86b818b9b63cc6518218f7c1fb1c08ef083ffece9c761f394701e3234e5cbafe"
+    "x-sourceSha256": "bf67dfc21d1b6387635d2f5530ad1179a5500ce5185e72ca00b5802d58859922"
   },
   "settingsAboutFontFrauncesSubtitle": "SIL Open Font License 1.1 · © The Fraunces Project Authors – Display und Überschriften",
   "@settingsAboutFontFrauncesSubtitle": {
@@ -1835,6 +1835,10 @@
   "settingsAboutFontRobotoSubtitle": "SIL Open Font License 1.1 · © The Roboto Project Authors – Fallback",
   "@settingsAboutFontRobotoSubtitle": {
     "x-sourceSha256": "dfae03bcf4d2a253c0d73e26704c0c9143cd53e8c9ca747d19f3ae2b4cbbaa5d"
+  },
+  "settingsAboutFontDejaVuSubtitle": "Bitstream-Vera-Lizenz · © Bitstream, Inc. und Tavmjong Bah – Diagramme",
+  "@settingsAboutFontDejaVuSubtitle": {
+    "x-sourceSha256": "dd5c0a24b3690297b248fce3bcb79f2e0c401d7bafda3319a1d88677e9687851"
   },
   "settingsAboutThemesHeader": "Designs",
   "@settingsAboutThemesHeader": {
@@ -10834,6 +10838,10 @@
   "@figureTextSheetSummary": {
     "x-sourceSha256": "8d628e840de30c093887423e7f1d919896e3bb934d2e8856bdf02ba9d3673733"
   },
+  "figureTextSheetLinesSummary": "{count, plural, =1{1 Überschrift, Kommentar oder Diagramm zum Hinzufügen} other{{count} Überschriften, Kommentare und Diagramme zum Hinzufügen}}",
+  "@figureTextSheetLinesSummary": {
+    "x-sourceSha256": "f3796470c5c7002eed3ab2f923304269bf0b634f5a92d11c7d31d3e328f28c0f"
+  },
   "figureTextSheetUnrecognizedSummary": "{count, plural, =1{1 Zeile wird nicht erkannt. Sie wird als nicht erkannte Figur mit ihrem Text hinzugefügt, damit du sie korrigieren kannst.} other{{count} Zeilen werden nicht erkannt. Sie werden als nicht erkannte Figuren mit ihrem Text hinzugefügt, damit du sie korrigieren kannst.}}",
   "@figureTextSheetUnrecognizedSummary": {
     "x-sourceSha256": "c8437f40374bbc82b0a64d4ff94ab7ce5f2748c5d770c23cdbf0dc43431520ac"
@@ -10929,6 +10937,78 @@
   "danceEditorCustomFigureName": "Nicht erkannte Figur",
   "@danceEditorCustomFigureName": {
     "x-sourceSha256": "40c9fa51157047c4c812c3343c465ecf0e0d770b363875750dcf9f3af3b18f5e"
+  },
+  "danceFigureDiagram": "Diagramm: {words}",
+  "@danceFigureDiagram": {
+    "x-sourceSha256": "15d10628bafaba54b0eee00376aef644194d8b1abf3a32153dcd1af523347f6f"
+  },
+  "danceLineNamed": "{kind, select, heading{Überschrift: {words}} comment{Kommentar: {words}} other{Diagramm: {words}}}",
+  "@danceLineNamed": {
+    "x-sourceSha256": "73fd196648852e5fd5e50eb293190087194a93327fd014295a0fb883dc2ca206"
+  },
+  "danceLineKind": "{kind, select, heading{Überschrift} comment{Kommentar} other{Diagramm}}",
+  "@danceLineKind": {
+    "x-sourceSha256": "03f8b33b994b347527c84da2ed988644ce0d7c2d522810d40ae4992b7729e534"
+  },
+  "danceEditorAddHeading": "Überschrift hinzufügen",
+  "@danceEditorAddHeading": {
+    "x-sourceSha256": "207f03e551395b5a80dd47437dc0d7c6f023f0bf3f82f5413c13e9d687b155d6"
+  },
+  "danceEditorAddComment": "Kommentar hinzufügen",
+  "@danceEditorAddComment": {
+    "x-sourceSha256": "c4d891e9a87e535fcc311265211693d1de8e459fc37632231be8fa1dbcd00364"
+  },
+  "danceEditorAddDiagram": "Diagramm hinzufügen",
+  "@danceEditorAddDiagram": {
+    "x-sourceSha256": "8f4a07bc70a392624404a417efc66b4573e97ec1d08403e80ffadd4a1617af55"
+  },
+  "danceEditorEmptyLine": "{kind, select, heading{(leere Überschrift)} comment{(leerer Kommentar)} other{(leeres Diagramm)}}",
+  "@danceEditorEmptyLine": {
+    "x-sourceSha256": "68a66e2e7eaebe51f7c8c7e283cef08c9f472f605bee084218fed87b020d8b9d"
+  },
+  "danceEditorLineHelper": "{kind, select, heading{Benennt einen Teil des Tanzes, z. B. „Part 2“. Braucht keine Zeit.} other{Eine Bemerkung in einer eigenen Zeile. Braucht keine Zeit.}}",
+  "@danceEditorLineHelper": {
+    "x-sourceSha256": "db5f0943629c02dd81961479181a2dda8555ba6db7645511762114cef13633d8"
+  },
+  "danceEditorDiagramCaptionLabel": "Bildunterschrift (optional)",
+  "@danceEditorDiagramCaptionLabel": {
+    "x-sourceSha256": "a5665337e8cfae070faacf52bc8b137d20432f24ba6f50f21f9adc26236985bd"
+  },
+  "danceEditorDiagramPictureLabel": "Zeichnung",
+  "@danceEditorDiagramPictureLabel": {
+    "x-sourceSha256": "9a1c54f55e7cfb1cc2cdad2991525037bc475a509fa37262e123c44e958d2d36"
+  },
+  "danceEditorDiagramPictureHelper": "Alle Zeichen sind gleich breit, sodass du die Tanzenden mit Leerzeichen ausrichten kannst.",
+  "@danceEditorDiagramPictureHelper": {
+    "x-sourceSha256": "5eea449137b072b629cb8e31de10a77f9bcdfea32a9e348c696020e510d643b5"
+  },
+  "danceEditorLineSummarySemantic": "{kind, select, heading{Überschrift: {words}} comment{Kommentar: {words}} other{Diagramm: {words}}}{hasNote, select, yes{, Notiz: {note}} other{}}. Zeile {position} von {total}.",
+  "@danceEditorLineSummarySemantic": {
+    "x-sourceSha256": "842babb6b1cec3546190abba85f7585320da23be3b5403465a9e0210b13a84f6"
+  },
+  "danceEditorAddedLineAnnouncement": "{kind, select, heading{Überschrift hinzugefügt.} comment{Kommentar hinzugefügt.} other{Diagramm hinzugefügt.}}",
+  "@danceEditorAddedLineAnnouncement": {
+    "x-sourceSha256": "dab72e550252e86f6edccdcc00de33224fe21b94da76c3a47c5e6172a9924d49"
+  },
+  "danceEditorTextLinesAddedAnnouncement": "{count, plural, =1{1 Überschrift, Kommentar oder Diagramm hinzugefügt.} other{{count} Überschriften, Kommentare und Diagramme hinzugefügt.}}",
+  "@danceEditorTextLinesAddedAnnouncement": {
+    "x-sourceSha256": "a9d3ffcf6c3d0532130ce1923ff48cac978ba5a6c5756aa6fedab8b32e7eb486"
+  },
+  "danceEditorEditingLineAnnouncement": "{kind, select, heading{Überschrift wird bearbeitet} comment{Kommentar wird bearbeitet} other{Diagramm wird bearbeitet}}{hasName, select, yes{, {name}} other{}}.",
+  "@danceEditorEditingLineAnnouncement": {
+    "x-sourceSha256": "a7078d116b5f0ee415eefdf73de0b1a516c54ab6d65551150aa068315739b2fd"
+  },
+  "danceEditorCollapsedLineAnnouncement": "{kind, select, heading{Überschrift eingeklappt.} comment{Kommentar eingeklappt.} other{Diagramm eingeklappt.}}",
+  "@danceEditorCollapsedLineAnnouncement": {
+    "x-sourceSha256": "e81fe14a94d006436b5c71fab8756182304647bc43672f9eb20cb549d8b0e617"
+  },
+  "danceEditorDeletedLineAnnouncement": "{kind, select, heading{Überschrift gelöscht. Rückgängig verfügbar.} comment{Kommentar gelöscht. Rückgängig verfügbar.} other{Diagramm gelöscht. Rückgängig verfügbar.}}",
+  "@danceEditorDeletedLineAnnouncement": {
+    "x-sourceSha256": "32eeb4105086fea0d2bc74fd3a14f4dc2064d4850ddd1938ec1b0ad1cd99afa4"
+  },
+  "danceEditorDuplicatedLineAnnouncement": "{kind, select, heading{Überschrift dupliziert.} comment{Kommentar dupliziert.} other{Diagramm dupliziert.}}",
+  "@danceEditorDuplicatedLineAnnouncement": {
+    "x-sourceSha256": "2949c007162aacc1e452a04904c1248201a13d5976e5a6ac2c65cc94621863ba"
   },
   "danceEditorEmptyFigureSummary": "(leer – Bewegung auswählen)",
   "@danceEditorEmptyFigureSummary": {

@@ -1,8 +1,9 @@
 # ADR-012: Position diagrams between a dance's figures
 
 - **Status**: Proposed (22 December 2026, narrowed 23 December 2026). A
-  diagram line can be stored, as ADR-014 §3.4 has it. Nothing makes or draws
-  one yet. As first written, this record also proposed a crib
+  diagram line and stage 1 of §3.4, its monospace display, are built, with the
+  line stored as ADR-014 §3.4 has it. As first written, this record also
+  proposed a crib
   notation for whole dances. That is a different need, and the maintainer
   split it out (§2, D6) into
   [ADR-013](013-crib-text-for-a-whole-dance.md). How a diagram line is stored
@@ -182,8 +183,11 @@ callers already have.
 details are the author's calls.
 
 1. **Monospace text.** Shown as written, without wrapping, scrolling
-   sideways when it is wider than the screen, at the user's text size.
-   Print and PDF export use a monospace face. This stage needs no parser.
+   sideways when it is wider than the screen, at the user's text size. Perform
+   first makes it smaller, down to the device's own text size (author's call).
+   Print and PDF export use a monospace face, and make a picture wider than
+   its column smaller, since paper doesn't scroll (author's call, made while
+   building this). This stage needs no parser.
    The line's caption (§5) also serves as the picture's spoken alternative.
 2. **A diagram the app has read** (§4). Three things follow, for a diagram
    that reads completely:

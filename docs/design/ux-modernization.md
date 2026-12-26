@@ -191,6 +191,14 @@ edge swipe back lives in that transition builder.
   Institute for low-vision legibility. Directly serves the older-caller audience
   and the accessibility baseline; crisp small, scales without bound in Perform.
 
+- **A diagram's picture: DejaVu Sans Mono** (`AppTypography.diagram`), on
+  screen and in print. Its columns must line up, so every character needs one
+  width, and it has the arrows, box lines and music notes that pictures use. The
+  app bundles a subset, under the Bitstream Vera license. (An implementation
+  choice for [#3333](https://github.com/ibanner56/CallersCompendium/issues/3333),
+  not the maintainer's. Rejected: the device's own fixed-width font, which
+  differs from one device to the next and isn't there for print.)
+
 Proposed M3 `TextTheme` (sizes in logical px):
 
 | Style | Family / weight | display | headline | title | body | label |

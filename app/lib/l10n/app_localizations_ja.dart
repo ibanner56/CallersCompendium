@@ -1921,7 +1921,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsAboutFontsBody =>
-      'このアプリにはSIL Open Font License 1.1のもとで以下のフォントが含まれています。ライセンス全文は「ライセンスを見る」から確認できます。';
+      'このアプリには以下のフォントが、それぞれに記載のライセンスのもとで含まれています。ライセンス全文は「ライセンスを見る」から確認できます。';
 
   @override
   String get settingsAboutFontFrauncesSubtitle =>
@@ -1934,6 +1934,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsAboutFontRobotoSubtitle =>
       'SIL Open Font License 1.1 · © The Roboto Project Authors — フォールバック';
+
+  @override
+  String get settingsAboutFontDejaVuSubtitle =>
+      'Bitstream Veraライセンス · © Bitstream, Inc.、Tavmjong Bah — 図';
 
   @override
   String get settingsAboutThemesHeader => 'テーマ';
@@ -10916,6 +10920,20 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String figureTextSheetLinesSummary(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '追加する見出し・コメント・図：$countString件',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String figureTextSheetUnrecognizedSummary(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -11041,6 +11059,162 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get danceEditorCustomFigureName => '認識できないフィギュア';
+
+  @override
+  String danceFigureDiagram(String words) {
+    return '図：$words';
+  }
+
+  @override
+  String danceLineNamed(String kind, String words) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '見出し：$words',
+      'comment': 'コメント：$words',
+      'other': '図：$words',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceLineKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '見出し',
+      'comment': 'コメント',
+      'other': '図',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorAddHeading => '見出しを追加';
+
+  @override
+  String get danceEditorAddComment => 'コメントを追加';
+
+  @override
+  String get danceEditorAddDiagram => '図を追加';
+
+  @override
+  String danceEditorEmptyLine(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '（空の見出し）',
+      'comment': '（空のコメント）',
+      'other': '（空の図）',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorLineHelper(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '「Part 2」のように、ダンスの一部に名前を付けます。時間には数えません。',
+      'other': '独立した行に書くひとことです。時間には数えません。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorDiagramCaptionLabel => 'キャプション（任意）';
+
+  @override
+  String get danceEditorDiagramPictureLabel => '図の内容';
+
+  @override
+  String get danceEditorDiagramPictureHelper =>
+      'どの文字も同じ幅なので、スペースでダンサーの位置をそろえられます。';
+
+  @override
+  String danceEditorLineSummarySemantic(
+    String kind,
+    String words,
+    String hasNote,
+    String note,
+    int position,
+    int total,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '見出し：$words',
+      'comment': 'コメント：$words',
+      'other': '図：$words',
+    });
+    String _temp1 = intl.Intl.selectLogic(hasNote, {
+      'yes': '、ノート：$note',
+      'other': '',
+    });
+    return '$_temp0$_temp1。$total行中$position行目。';
+  }
+
+  @override
+  String danceEditorAddedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '見出しを追加しました。',
+      'comment': 'コメントを追加しました。',
+      'other': '図を追加しました。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorTextLinesAddedAnnouncement(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '見出し・コメント・図を$countString件追加しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorEditingLineAnnouncement(
+    String kind,
+    String hasName,
+    String name,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '見出し',
+      'comment': 'コメント',
+      'other': '図',
+    });
+    String _temp1 = intl.Intl.selectLogic(hasName, {
+      'yes': '「$name」',
+      'other': '',
+    });
+    return '$_temp0$_temp1を編集中。';
+  }
+
+  @override
+  String danceEditorCollapsedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '見出しを折り畳みました。',
+      'comment': 'コメントを折り畳みました。',
+      'other': '図を折り畳みました。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorDeletedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '見出しを削除しました。元に戻せます。',
+      'comment': 'コメントを削除しました。元に戻せます。',
+      'other': '図を削除しました。元に戻せます。',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorDuplicatedLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'heading': '見出しを複製しました。',
+      'comment': 'コメントを複製しました。',
+      'other': '図を複製しました。',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get danceEditorEmptyFigureSummary => '（空 — ムーブを選択してください）';

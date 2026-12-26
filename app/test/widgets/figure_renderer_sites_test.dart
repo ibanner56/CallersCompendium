@@ -45,10 +45,11 @@ const Map<String, int> _allowed = {
   // Free text, and a combination's or a shorthand's own figures, which are
   // built-in moves only; a dance's figures go to the live renderer.
   'lib/src/screens/sync_conflict_details.dart': 1,
-  // The editor's own text round trip, move names, parameter editors, and
-  // previews of a built-in move or its wording; a row's summary is live.
+  // The editor's own text round trip, move names, parameter editors, the words
+  // of a heading, a comment or a diagram, and previews of a built-in move or its
+  // wording; a row's summary is live.
   'lib/src/screens/dance_editor/dance_editor_controller.dart': 1,
-  'lib/src/widgets/figure_list_editor.dart': 9,
+  'lib/src/widgets/figure_list_editor.dart': 10,
   // Built-in moves' names in the picker: the dance's own form's, and those
   // borrowed from another form (ADR-010 §4.3), which need that form's
   // taxonomy to be named.

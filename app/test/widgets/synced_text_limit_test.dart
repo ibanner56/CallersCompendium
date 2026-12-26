@@ -264,6 +264,7 @@ void main() {
       r'maxLength:(?!\s*null)|inputFormatters: (?:k(?:Short|Long)TextLimit|'
       r'kLinkLimit|limit\b)|\.\.\.kLongTextLimit|LengthLimit\w*\('
       r'|_nameLengthLimit|LimitInputFormatter\(|_CodeUnitLimitFormatter\('
+      r'|SyncedTextLimit\('
       r'|AlternateTitlesInputFormatter\(|FilteringTextInputFormatter\.digits',
     );
     final unlimited = <String>{};

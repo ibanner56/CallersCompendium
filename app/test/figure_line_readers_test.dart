@@ -74,8 +74,8 @@ const Map<String, ({int reads, String because})> _known = {
     because: 'shows every line',
   ),
   'app/lib/src/export/program_figure_widgets.dart': (
-    reads: 4,
-    because: 'shows every line, and names the phrases it falls in',
+    reads: 2,
+    because: 'shows every line, and prints phrase labels by phraseHeadings',
   ),
   'app/lib/src/export/program_pdf.dart': (
     reads: 1,
@@ -99,7 +99,9 @@ const Map<String, ({int reads, String because})> _known = {
   ),
   'app/lib/src/widgets/choreography_check_chip.dart': (
     reads: 1,
-    because: 'names the figure the check stopped at, by its place in the list',
+    because:
+        'names the figure the check stopped at, found by its place in the '
+        'list and numbered among the steps',
   ),
   'app/lib/src/widgets/figure_table.dart': (
     reads: 1,
@@ -141,7 +143,7 @@ const Map<String, ({int reads, String because})> _known = {
   ),
   'packages/compendium_core/lib/src/imports/structured_draft.dart': (
     reads: 2,
-    because: 'counts steps, and drops a diagram that holds nothing',
+    because: 'counts steps, and drops a line that holds nothing',
   ),
   'packages/compendium_core/lib/src/search/swap_keep.dart': (
     reads: 2,
