@@ -2746,6 +2746,30 @@ void main() {
         expect(joined.figures.single.subFigures.last.beats, 0);
       });
 
+      test('Re-check gives a side read as a sequence the count its text '
+          'states', () {
+        // Not corpus wording: no side in the corpus states a count.
+        const words = 'role2s set and turn single';
+        Figure stored(String text) => Figure.meanwhile(
+          figures: [
+            Figure(move: 'cast', params: const {'who': 'ones'}),
+            customFigure(text, origin: CustomOrigin.importGap),
+          ],
+          beats: 8,
+        );
+        for (final (text, beats) in [(words, 0), ('$words (4)', 4)]) {
+          final read = reparseImportGapFigures([
+            stored(text),
+          ], taxonomy: contra).figures;
+          expect(moves(read), [
+            'meanwhile(cast, sequence(ecd_set, ecd_turn_single))',
+          ], reason: text);
+          final side = read.single.subFigures.last;
+          expect(side.beats, beats, reason: text);
+          expect(side.note, isNull, reason: text);
+        }
+      });
+
       test('a side that states a count of its own has it as its beats', () {
         // Not corpus wording, as for the spreadsheet.
         const line = '(8) Men zork || Women turn single right (4)';

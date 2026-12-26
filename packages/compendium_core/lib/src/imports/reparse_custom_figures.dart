@@ -308,13 +308,7 @@ FigureReparseOutcome _reparseImportGapFigures(
     }
     if (declined) continue;
     newChildren ??= List<Figure>.of(children);
-    // A sequence made of a side has the side's own count, as an import gives
-    // it (the maintainer, 23 December 2026), not the lender's default.
-    newChildren[i] = !figure.isSequence && replacement.isSequence
-        ? replacement.copyWith(
-            params: {...replacement.params, 'beats': child.beats},
-          )
-        : replacement;
+    newChildren[i] = replacement;
     upgraded += result!.count;
   }
   if (newChildren == null) return null;
@@ -459,18 +453,27 @@ Figure? _tryUpgrade(
   final line = splitForReparse(text, beats);
   if (line == null) return null;
 
-  Figure? readWith(Taxonomy? taxonomy) => _upgradeFromLine(
-    figure,
-    line,
-    taxonomy,
-    side: side,
-    waveBalance: waveBalance,
-    meter: meter,
-    timing: timing,
-    phraseStructure: phraseStructure,
-    source: source,
-    startBeat: startBeat,
-  );
+  Figure? readWith(Taxonomy? taxonomy) {
+    final read = _upgradeFromLine(
+      figure,
+      line,
+      taxonomy,
+      side: side,
+      waveBalance: waveBalance,
+      meter: meter,
+      timing: timing,
+      phraseStructure: phraseStructure,
+      source: source,
+      startBeat: startBeat,
+    );
+    // A sequence made of a side has the side's own count, stored or stated in
+    // its words, as an import gives it (the maintainer, 23 December 2026), not
+    // the lender's default.
+    return side && read != null && read.isSequence
+        ? read.copyWith(params: {...read.params, 'beats': line.beats})
+        : read;
+  }
+
   // A square call's name, read as free-text entry reads one (ADR-010 §9),
   // without a dialect, which Re-check does not read with: the note, the
   // walkthrough and the progression mark the custom carries go with it, as
