@@ -1,0 +1,14 @@
+{
+  "id": "callers-box-while-line",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "When you import from The Caller's Box, a line that says one thing happens while another does now comes in as the two figures, when the app can read both. `Neighbor do-si-do while ones arch` is a do si do and an arch at the same time, instead of a line of text. Re-check unrecognized figures reads the ones you already have."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The Caller's Box import, and Re-check of a Caller's Box dance, read an `A while B` line as a meanwhile or a `while` modifier where both sides read; a clause after it that only says a facing or a formation is its note."
+    ]
+  }
+}

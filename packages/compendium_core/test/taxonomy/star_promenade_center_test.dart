@@ -511,29 +511,26 @@ void main() {
       'role1s swing while role2s star promenade right ½',
     ]) {
       test('a `while` line upgrades in one run: $text', () {
-        // The Caller's Box import keeps the line as text, so Re-check of a
-        // dance from there does too (the maintainer, 23 December 2026).
-        final kept = reparseImportGapFigures(
-          [importGapLine(text)],
-          taxonomy: contraTaxonomy,
-          source: ProvenanceSource.callersbox,
-        );
-        expect(kept.upgradedCount, 0);
-        final first = reparseImportGapFigures(
-          [importGapLine(text)],
-          taxonomy: contraTaxonomy,
-          source: ProvenanceSource.callersCompanion,
-        );
-        expect(first.upgradedCount, 1);
-        final sides = first.figures.single.subFigures;
-        expect(sides.where((f) => f.move == 'star_promenade'), hasLength(1));
-        expect(sides.where((f) => f.isCustom), isEmpty);
-        final second = reparseImportGapFigures(
-          first.figures,
-          taxonomy: contraTaxonomy,
-          source: ProvenanceSource.callersCompanion,
-        );
-        expect(second.upgradedCount, 0);
+        for (final source in [
+          ProvenanceSource.callersCompanion,
+          ProvenanceSource.callersbox,
+        ]) {
+          final first = reparseImportGapFigures(
+            [importGapLine(text)],
+            taxonomy: contraTaxonomy,
+            source: source,
+          );
+          expect(first.upgradedCount, 1, reason: source.name);
+          final sides = first.figures.single.subFigures;
+          expect(sides.where((f) => f.move == 'star_promenade'), hasLength(1));
+          expect(sides.where((f) => f.isCustom), isEmpty);
+          final second = reparseImportGapFigures(
+            first.figures,
+            taxonomy: contraTaxonomy,
+            source: source,
+          );
+          expect(second.upgradedCount, 0, reason: source.name);
+        }
       });
     }
 

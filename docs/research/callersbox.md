@@ -107,8 +107,8 @@ B2: (8) Ladies chain to neighbor / (8) Star left 1
   three-face-three and `shadows` in any other stated formation.
 - Operators: `;` then · `,`/`||` while (a literal `while` also appears in
   prose, e.g. `long lines … while N2 neighbor roll away (…)`; the importer reads
-  the core+modifier pairings, #1415, and `<role> balance while <move>` as a
-  meanwhile) · `[]` who does it · `()` detail ·
+  the core+modifier pairings, #1415, and as a meanwhile `<role> balance while
+  <move>` and any line both sides of which read) · `[]` who does it · `()` detail ·
   `~` partial hey pass (on a hey's last pass the importer keeps it as the note
   `last pass partial`) · `//` either-or (the importer reads the first
   alternative and keeps the rest as its note) · `&` in fractions (`1 & 1/2`) ·

@@ -425,8 +425,9 @@ final RegExp _tcbCommaShiftRe = RegExp(
 ///   A top-level `while` line whose sides are a `long_lines`,
 ///   `forward_and_back` or `slice` core and a `roll_away`/`give_and_take`
 ///   modifier becomes a [Figure.modifier] — see
-///   [modifierFromWhile]. Any other `while` line is left exactly as before
-///   (custom), unlike `||`, which always builds a meanwhile.
+///   [modifierFromWhile]. Any other `while` line is custom here, unlike `||`,
+///   which always builds a meanwhile; the Caller's Box import then reads one
+///   whose sides both read ([readTcbWhileLine]).
 /// - **Lossless beats.** [deriveSections] sums each figure's `beats`
 ///   cumulatively to place section labels, so a split MUST preserve the source
 ///   line's TOTAL beats exactly — no more (double-count) and no less (section
@@ -463,8 +464,7 @@ final RegExp _tcbCommaShiftRe = RegExp(
 ///   do si do, star and allemande lists are the coordinator's proposed
 ///   readings, approved for the batch.
 /// - **T6 batch D: `<role> balance while <move>` is a meanwhile** of the two
-///   when both read ([balanceWhileMeanwhile], Caller's Box only); any other
-///   `while` line is unchanged.
+///   when both read ([balanceWhileMeanwhile], Caller's Box only).
 /// - **A bare `walk forward` clause reads with the clause AFTER it (#733).**
 ///   TCB's `[<dancer>] walk forward; form <formation>` states the inbound
 ///   travel and its destination formation as two clauses of one figure, so the
@@ -2119,7 +2119,8 @@ Figure? grandRightAndLeftWithFacingTail(
 /// its own explicit simultaneity marker and always builds a meanwhile, whereas a
 /// literal `while` only structures when [whileModifierContainer] recognizes the
 /// pairing. Any other `while` line (`larks X while robins Y`, a reversed pair, a
-/// side that stays custom) is left exactly as it was.
+/// side that stays custom) is left as it is, for [readTcbWhileLine] to read in
+/// the Caller's Box import.
 ///
 /// - The split is on the FIRST top-level `while` only ([splitTopLevelOnWord]),
 ///   so a `while` inside `(W roll L, M side-step R)` is never a boundary and
