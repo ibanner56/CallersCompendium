@@ -27,8 +27,8 @@ Each decision says who made it:
 
 - **The maintainer decided** marks a direction the maintainer gave on 22 or
   23 December 2026, in the discussion that commissioned this record or in
-  answer to its questions. §2 quotes each one. One in §5 is from 26 December
-  2026, and ADR-014 records it.
+  answer to its questions. §2 quotes each one. Two are from 26 December 2026:
+  one in §5, which ADR-014 records, and the answer to question 2 in §9.
 - **Author's call** marks a choice the author of this record made, with the
   alternative it rejected. The maintainer reviews these in the pull request.
 - **Not established** marks something this record depends on and the author
@@ -374,7 +374,7 @@ Rejected:
 ## 9. Questions for the maintainer
 
 Neither holds up the first change, which is the diagram line and monospace
-display.
+display. The first is open.
 
 1. **Role letters.** Once the app can read a diagram, should it show the
    reader's own role letters in place of `M` and `W`, where the two role
@@ -382,5 +382,6 @@ display.
    the app words every figure for the reader, and a diagram in other
    letters beside them is harder to follow.
 2. **Asking Take a Dance.** Should their team be asked whether positions
-   are the gap they meant? The author recommends yes. Whether and when to
-   contact them is the maintainer's to decide.
+   are the gap they meant? The author recommended yes. *The maintainer decided*
+   on 26 December 2026 that they should, along with the other questions for them
+   (ADR-006 §11). When to contact them is the maintainer's to decide.

@@ -1949,6 +1949,17 @@ Partial answers help:
 - Describe Pothooks, the Exwood hey, the Schiehallion reel, the
   cloverleaf hey, the pivot, the Morris hey and the Shetland reel, and say
   what "Presence" and "Hullichan" mean (§9.8).
+- Answer the questions about formations
+  ([ADR-009 §6](009-ecd-formations-aligned-with-ecddb.md#6-questions-for-ecddb)).
+- If you told us that this app has a gap in diagrams: did you mean pictures of
+  where the dancers stand, or something else
+  ([ADR-012 §1.1](012-position-diagrams.md#11-the-gap) says what we saw)? That
+  record and the next call ECDDB by the name of its site, Take a Dance.
+- Say how you would mark a passage danced to music the dance has already used,
+  such as another ending, or what to do the 2nd and 4th times. This app will
+  keep those steps where they are written, marked so that they don't add to the
+  dance's length
+  ([ADR-014 §5](014-lines-that-are-not-steps.md#5-steps-left-out-of-the-count)).
 - Where ECDDB's own model decides something differently, please say so.
   The aim is to align with it (§2).
 
@@ -2145,8 +2156,11 @@ The maintainer answered §9.5 with
 phrase structure is one time through the music. A step may keep its author's
 phrase label where the app's would differ, an exception to §5.5. In §9.7,
 commentary lines and position diagrams can be lines of their own. §11 no longer
-asks about headings and alternatives. Nothing is implemented yet, and the
-taxonomy doesn't change.
+asks how the app should hold headings and alternatives. It now asks what gap in
+diagrams was meant, and how ECDDB would mark a passage danced to music already
+used, both included at the maintainer's request, and it points to ADR-009's
+questions.
+Nothing is implemented yet, and the taxonomy doesn't change.
 
 ### What changed when the Glossary's questions were answered (22 December 2026)
 

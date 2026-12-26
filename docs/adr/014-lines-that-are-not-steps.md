@@ -21,7 +21,7 @@
   adopted in D1.
 - **Author's call** marks a detail settled while this record was written, with
   the alternative it rejected. The maintainer reviews these in the pull
-  request.
+  request, and where one has since been confirmed, the text says so.
 - **Not established** marks something this record depends on and nobody has
   checked.
 
@@ -193,6 +193,12 @@ caption. A build with this feature then shows only the picture, and a screen
 reader hears its characters, as ADR-012 §7 describes. The rest of ADR-012
 stands.
 
+*Author's call:* a diagram line with no picture shows its caption. One with
+neither isn't saved, and a source's line that is wholly empty isn't imported,
+because it holds nothing. Rejected: keeping it, which would leave an empty line
+on every screen. A source's line that held only an embedded image isn't empty:
+it leaves an import gap, as ADR-012 D5 decided.
+
 ## 4. One time through the music
 
 *The maintainer decided* (D2) that an English dance's phrase structure describes
@@ -216,7 +222,10 @@ keeps today's warning.
 - **English dances only.** F4 is a rule for English dances, so this is too.
   Contra and squares keep their structures, where a tune played twice carries on
   to C and D. Rejected: changing every form, which the question didn't ask. The
-  count as information applies in any form that shows a count.
+  maintainer confirmed this on 26 December 2026, after D2.
+- **The count as information** applies in any form that shows a count. Rejected:
+  English only, which would keep a wrong warning in another form's dance with
+  headings.
 - **Structures already joined with `+` for several parts** still work, and
   nothing converts them. Rejected: converting them, because the app can't tell a
   second part from a longer tune.
@@ -296,7 +305,8 @@ through the tune its count has reached.
    has no such phrase to carry on from. After it, labels go on as they would
    have without it. D3 has later labels carry on from a stored one, and here the
    tune gives nothing to carry on from. Rejected: guessing the next label from
-   the name. In the sources A4 follows A3 most often, but B3 or A1 can too.
+   the name. In the sources A4 follows A3 most often, but B3 or A1 can too. The
+   maintainer confirmed this rule on 26 December 2026, after D3.
 3. **A stored label holds** for the steps after it until the count reaches the
    next phrase or another label is stored. One for several phrases holds to the
    end of the last. So a step with no count keeps the label above it, and the
@@ -376,11 +386,12 @@ their own (ADR-007 Q6).
 already has a field on an English formation (ADR-009).
 
 **Import.** *Adopted.* One line in the source becomes one line in the dance, in
-its place. A Markdown heading inside a dance, which the text importer leaves
-out today, becomes a heading line when figures follow it. *Author's call:* one
-that only names the list ("Figures", "Instructions") or a phrase ("A1") is
-still left out, since it isn't a part of the dance. An import never marks a step as left out of
-the count by itself. It asks: a test for phrase labels that come round again
+its place (a diagram line that is wholly empty is left out: §3.4). A Markdown
+heading inside a dance, which the text importer leaves out today, becomes a
+heading line when figures follow it. *Author's call:* one that only names the
+list ("Figures", "Instructions") or a phrase ("A1") is still left out, since it
+isn't a part of the dance. An import never marks a step as left out of the
+count by itself. It asks: a test for phrase labels that come round again
 flagged about 30 of Take a Dance's sets, and was right about half the time.
 
 **Lines already stored as free text.** *Adopted.* Re-check offers to turn the
@@ -457,24 +468,34 @@ The heading style is a new setting, and is classified when it is added.
 ## 10. Order of work
 
 *The maintainer decided* the order of the three pieces (D1). How each is split
-is a proposal. None of these is filed as an issue: each needs the maintainer's
-approval (D6).
+was the author's proposal. The maintainer approved the nine issues on
+26 December 2026 before they were filed, as D6 asked, and each item names its
+own.
 
 1. **Lines that aren't steps**
-   1. The `lineKind` and `drawing` params, one shared test for "is this a
+   1. [#3332](https://github.com/ibanner56/CallersCompendium/issues/3332):
+      the `lineKind` and `drawing` params, one shared test for "is this a
       step", and that test in the count, the index, the matrix, "X then Y",
       comparison, the walkthrough and Rubric.
-   2. Display: the editor, the dance page, Perform, print, PDF and text export.
-   3. The count as information in a dance with a heading, and one time through
+   2. [#3333](https://github.com/ibanner56/CallersCompendium/issues/3333):
+      display in the editor, the dance page, Perform, print, PDF and text export.
+   3. [#3334](https://github.com/ibanner56/CallersCompendium/issues/3334):
+      the count as information in a dance with a heading, and one time through
       as the structure (§4), with the user guide.
-   4. Converting stored lines: Re-check's offer, and "Make this a heading".
-   5. The text importer keeps a Markdown heading that starts a part.
+   4. [#3335](https://github.com/ibanner56/CallersCompendium/issues/3335):
+      converting stored lines: Re-check's offer, and "Make this a heading".
+   5. [#3336](https://github.com/ibanner56/CallersCompendium/issues/3336):
+      the text importer keeps a Markdown heading that starts a part.
 2. **Steps left out of the count, and authors' labels**
-   1. `uncounted` and `phraseLabel`, defined for every step, in the count, the
+   1. [#3337](https://github.com/ibanner56/CallersCompendium/issues/3337):
+      `uncounted` and `phraseLabel`, defined for every step, in the count, the
       labels, the index, the matrix and comparison.
-   2. The editor: marking a passage, editing a label, and grouping.
-   3. Import: asking about passages that may not count, and storing labels.
-3. **The heading style setting.**
+   2. [#3338](https://github.com/ibanner56/CallersCompendium/issues/3338):
+      the editor: marking a passage, editing a label, and grouping.
+   3. [#3339](https://github.com/ibanner56/CallersCompendium/issues/3339):
+      import: asking about passages that may not count, and storing labels.
+3. **The heading style setting**
+   ([#3340](https://github.com/ibanner56/CallersCompendium/issues/3340)).
 
 A Take a Dance importer isn't designed yet (ADR-009 §5). When it is, it writes
 these lines and labels from the start.
@@ -493,7 +514,10 @@ these lines and labels from the start.
   heading can be recognised by its words. This is for the export work (1.2,
   2.1) to design.
 - **What Take a Dance's team thinks.** ADR-006 §9.5 planned to ask them first.
-  The maintainer decided to rule now and tell them afterwards (D5).
+  The maintainer decided to rule now and tell them afterwards (D5). On
+  26 December 2026 the maintainer asked for a question to go with that: how
+  Take a Dance's team would mark a passage danced to music already used
+  (ADR-006 §11).
 
 ## 12. Revisit triggers
 

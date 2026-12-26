@@ -351,6 +351,10 @@ Editing a formation by hand makes it `entered`.
 
 ## 6. Questions for ECDDB
 
+The other questions for ECDDB are listed in
+[ADR-006 §11](006-english-country-dance-canonical-grammar.md#11-how-to-respond),
+which points here for these.
+
 1. **A blank minor set.** Is a many-couple longways with no minor set a
    duple minor by convention (D8)? Most many-couple longways dances state
    the 2, so are the blanks deliberate, or entries left incomplete? And how does ECDDB
