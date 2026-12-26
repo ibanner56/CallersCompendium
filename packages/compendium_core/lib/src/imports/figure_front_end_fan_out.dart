@@ -852,7 +852,7 @@ List<Figure> _withCountsAfter(
   bool keepAsides = true,
 }) {
   List<Figure> readAt(String text, int beats) => keepAsides
-      ? _withAsidesReadPast(
+      ? withAsidesReadPast(
           text,
           (text) => read(text, beats),
           beats: beats,
@@ -954,7 +954,7 @@ final RegExp _countAfter = RegExp(
 /// the line, or its side, is left unread and keeps its words, asides and all.
 /// The line is read once more for each aside, so one with more than
 /// [_maxAsides] becomes text.
-List<Figure> _withAsidesReadPast(
+List<Figure> withAsidesReadPast(
   String rawText,
   List<Figure> Function(String text) read, {
   required int beats,
@@ -970,7 +970,7 @@ List<Figure> _withAsidesReadPast(
   // from an aside it knows, so the line is read without it.
   final range = _leadingRange.firstMatch(rawText);
   if (range != null) {
-    final rest = _withAsidesReadPast(
+    final rest = withAsidesReadPast(
       rawText.substring(range.end),
       read,
       beats: beats,
@@ -1131,7 +1131,7 @@ Figure? _lineFanOut(
 /// importer whose source states one count for a whole `;` line.
 ///
 /// [keepAsides] false leaves out the asides the readers read past
-/// ([_withAsidesReadPast]): free-text entry chooses between two readings of a
+/// ([withAsidesReadPast]): free-text entry chooses between two readings of a
 /// line by which leaves a note, and such an aside is no word left unread.
 List<Figure> parseFigureLinesFanOut(
   String rawText, {

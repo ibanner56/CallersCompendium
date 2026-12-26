@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:meta/meta.dart';
-
 import '../model/dance.dart';
 import '../model/dance_link.dart';
 import '../model/enums.dart';
@@ -3497,11 +3495,7 @@ class CallersBoxAdapter implements SourceAdapter {
         previous = out.last;
       }
       out.add(
-        _roleBalanceInCentreWave(f, previous) ??
-            _interlockingLongWavesBalance(f, previous) ??
-            tcbRoleBalanceInWaveOfTwo(f) ??
-            tcbPairBalanceInWaveOfTwo(f) ??
-            _oneRoleSlideAsRory(f, previous) ??
+        readTcbLineAfter(f, previous) ??
             _meanwhileRoleBalances(f, previous) ??
             f,
       );
@@ -3540,9 +3534,7 @@ class CallersBoxAdapter implements SourceAdapter {
     var changed = false;
     final read = <Figure>[];
     for (final side in f.subFigures) {
-      final balance =
-          _roleBalanceInCentreWave(side, previous) ??
-          tcbRoleBalanceInWaveOfTwo(side);
+      final balance = readTcbLineAfter(side, previous, side: true);
       if (balance != null) changed = true;
       read.add(balance ?? side);
     }
@@ -4494,6 +4486,37 @@ List<Figure> _withBorrowedSides(List<Figure> figures, DanceForm? danceForm) =>
           readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm),
     );
 
+/// [line], a line the Caller's Box reading of one line left as text, as that
+/// import reads it in its pass over the whole dance, after the figure
+/// [previous]: a group's balance in a centre wave or a wave of two, or its own
+/// slide. Null where that pass leaves it as text. A [side] of a meanwhile takes
+/// only the readings a side was measured for, and [previous] is then the figure
+/// before the meanwhile.
+Figure? readTcbLineAfter(Figure line, Figure? previous, {bool side = false}) {
+  if (side) {
+    return CallersBoxAdapter._roleBalanceInCentreWave(line, previous) ??
+        tcbRoleBalanceInWaveOfTwo(line);
+  }
+  return CallersBoxAdapter._roleBalanceInCentreWave(line, previous) ??
+      CallersBoxAdapter._interlockingLongWavesBalance(line, previous) ??
+      tcbRoleBalanceInWaveOfTwo(line) ??
+      tcbPairBalanceInWaveOfTwo(line) ??
+      CallersBoxAdapter._oneRoleSlideAsRory(line, previous);
+}
+
+/// [line], a stored line the Caller's Box reading of one line leaves as text, as
+/// that import reads it after the figure [previous] once it has joined the lines
+/// that belong together: a balance of a wave where it stands (`Balance wave of
+/// four (NR,WL)`), then what [readTcbLineAfter] reads. Null where it stays text,
+/// and where the import joins it to [previous], which a stored line cannot do.
+Figure? readTcbStoredLineAfter(Figure line, Figure? previous) {
+  final lines = [?previous, line];
+  final joined = CallersBoxAdapter._mergeCrossLineFigures(lines);
+  if (joined.length != lines.length) return null;
+  final read = joined.last;
+  return read.isCustom ? readTcbLineAfter(line, previous) : read;
+}
+
 /// Adds [line], the figures one line of a contra dance gave the ContraDB,
 /// Caller's Companion or spreadsheet import, to [figures]. A line left as text
 /// that only says which way the dancers face (`Face partner`,
@@ -4553,7 +4576,7 @@ List<Figure>? readTcbBorrowedFigures(
   String text, {
   required int beats,
   required DanceForm? danceForm,
-  @visibleForTesting FigureCounterparts? counterparts,
+  FigureCounterparts? counterparts,
 }) {
   final scrubbed = scrubFigureText(text);
   if (isTcbFacingOrFormingStatement(scrubbed) ||
