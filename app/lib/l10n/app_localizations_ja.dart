@@ -11543,6 +11543,56 @@ class AppLocalizationsJa extends AppLocalizations {
       'ムーブ名は点線の下線、役割名は下線、非推奨の用語は取り消し線で表示されます';
 
   @override
+  String danceCountTimesThrough(String structure, String count, int times) {
+    final intl.NumberFormat timesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String timesString = timesNumberFormat.format(times);
+
+    String _temp0 = intl.Intl.selectLogic(structure, {
+      'tune': 'チューン',
+      'other': 'フレーズ構造',
+    });
+    String _temp1 = intl.Intl.pluralLogic(
+      times,
+      locale: localeName,
+      other: '$timesString回分',
+    );
+    return '$count（$_temp0$_temp1）';
+  }
+
+  @override
+  String danceCountOverTimesThrough(
+    String structure,
+    String count,
+    String extra,
+    int times,
+  ) {
+    final intl.NumberFormat timesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String timesString = timesNumberFormat.format(times);
+
+    String _temp0 = intl.Intl.selectLogic(structure, {
+      'tune': 'チューン',
+      'other': 'フレーズ構造',
+    });
+    String _temp1 = intl.Intl.pluralLogic(
+      times,
+      locale: localeName,
+      other: '$timesString回分',
+    );
+    return '$count（$_temp0$_temp1より$extra多い）';
+  }
+
+  @override
+  String danceCountUnderOnce(String structure, String count, String missing) {
+    String _temp0 = intl.Intl.selectLogic(structure, {
+      'tune': 'チューン',
+      'other': 'フレーズ構造',
+    });
+    return '$count（${_temp0}1回分より$missing少ない）';
+  }
+
+  @override
   String danceEditorBeatTotalFreeForm(int total) {
     String _temp0 = intl.Intl.pluralLogic(
       total,

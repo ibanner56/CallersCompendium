@@ -13,6 +13,7 @@ import 'package:compendium_app/src/screens/dance_detail_screen.dart';
 import 'package:compendium_app/src/widgets/figure_table.dart';
 import 'package:compendium_app/src/widgets/selectable_content.dart';
 
+import 'support/figure_lines.dart';
 import 'support/l10n_harness.dart';
 import 'support/test_repositories.dart';
 
@@ -188,6 +189,41 @@ void main() {
         expect(lines.last, 'with your neighbor');
         expect(lines[lines.length - 2].toLowerCase(), contains('swing'));
         expect(copied, isNot(contains('8 beats')));
+      },
+    );
+
+    _testOn(
+      TargetPlatform.linux,
+      'the count under a dance with a heading ends its line in a copy',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: testLocalizationsDelegates,
+            supportedLocales: testSupportedLocales,
+            home: Scaffold(
+              body: SelectableContent(
+                child: Column(
+                  children: [
+                    FigureTable(
+                      figures: [headingLine('Part 1'), figure],
+                      phraseStructure: PhraseStructure.parse('1*2*4'),
+                      renderer: FigureRenderer(contraTaxonomy),
+                      dialect: Dialect.larksRobins,
+                    ),
+                    const Text('Calling notes'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        final copied = await _copyAll(tester, find.text('Calling notes'));
+        expect(copied.split('\n').skip(1), [
+          contains('swing'),
+          'with your neighbor',
+          '8 beats, once through the phrase structure',
+          'Calling notes',
+        ]);
       },
     );
 

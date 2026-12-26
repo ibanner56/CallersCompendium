@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:compendium_app/src/widgets/figure_table.dart';
 import 'package:compendium_app/src/widgets/warnings_card.dart';
+import '../support/figure_lines.dart';
 import '../support/l10n_harness.dart';
 
 /// The dance detail view shows the editor's beat-mismatch warning, in the
@@ -14,6 +15,7 @@ Future<void> _pump(
   WidgetTester tester,
   List<Figure> figures, {
   bool checkPhraseFill = false,
+  bool freeForm = false,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -27,6 +29,7 @@ Future<void> _pump(
             renderer: FigureRenderer(contraTaxonomy),
             dialect: Dialect.larksRobins,
             checkPhraseFill: checkPhraseFill,
+            freeForm: freeForm,
           ),
         ),
       ),
@@ -56,6 +59,42 @@ void main() {
 
   testWidgets('a dance whose beats add up shows none', (tester) async {
     await _pump(tester, [for (var i = 0; i < 8; i++) _swing(8)]);
+    expect(find.byType(WarningsCard), findsNothing);
+  });
+
+  // ADR-014 §4.
+  testWidgets('a dance with a heading says how many times through instead', (
+    tester,
+  ) async {
+    final count = find.byKey(const ValueKey('figure-table-tune-count'));
+    final eight = [for (var i = 0; i < 8; i++) _swing(8)];
+
+    await _pump(tester, [headingLine('Part 1'), ...eight, _swing(8)]);
+    expect(find.byType(WarningsCard), findsNothing);
+    expect(count, findsOneWidget);
+    expect(
+      find.text(
+        '72 beats, 8 beats more than once through the phrase structure',
+      ),
+      findsOneWidget,
+    );
+
+    await _pump(tester, [headingLine('Part 1'), ...eight]);
+    expect(
+      find.text('64 beats, once through the phrase structure'),
+      findsOneWidget,
+    );
+
+    // Neither a comment nor a dance with no lines has it, whatever it warns.
+    await _pump(tester, [commentLine('Slowly'), ...eight, _swing(8)]);
+    expect(count, findsNothing);
+    expect(find.byType(WarningsCard), findsOneWidget);
+    // Nor has a free-form square, which has no phrases to count against.
+    await _pump(tester, [headingLine('Break'), ...eight], freeForm: true);
+    expect(count, findsNothing);
+    // Nor has one with nothing to count.
+    await _pump(tester, [headingLine('Part 1')]);
+    expect(count, findsNothing);
     expect(find.byType(WarningsCard), findsNothing);
   });
 

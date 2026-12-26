@@ -1,6 +1,7 @@
 import 'package:compendium_app/src/data/aggressive_beats_update_scope.dart';
 import 'package:compendium_app/src/editor/figure_draft.dart';
 import 'package:compendium_app/src/widgets/bar_timing.dart';
+import 'package:compendium_app/src/widgets/figure_count.dart';
 import 'package:compendium_app/src/widgets/figure_list_editor.dart';
 import 'package:compendium_core/compendium_core.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,9 @@ class _Host extends StatefulWidget {
 class _HostState extends State<_Host> {
   late final _aggressive = ValueNotifier(widget.aggressiveBeats);
 
+  PhraseStructure get _structure =>
+      widget.structure ?? PhraseStructure.parse('4*8*${widget.beatsPerBar}');
+
   @override
   void dispose() {
     _aggressive.dispose();
@@ -52,16 +56,18 @@ class _HostState extends State<_Host> {
             timing: widget.structure == null
                 ? BarTiming.fixed(widget.beatsPerBar)
                 : BarTiming.byPhrase(widget.structure!),
-            child: SequenceSpanScope(
-              child: FigureListEditor(
-                drafts: widget.drafts,
-                taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
-                phraseStructure:
-                    widget.structure ??
-                    PhraseStructure.parse('4*8*${widget.beatsPerBar}'),
-                onChanged: () => setState(() {}),
-                onAdd: () => setState(() => widget.drafts.add(FigureDraft())),
-                onDelete: (d) => setState(() => widget.drafts.remove(d)),
+            child: FigureCountScope(
+              form: DanceForm.ecd,
+              structure: _structure,
+              child: SequenceSpanScope(
+                child: FigureListEditor(
+                  drafts: widget.drafts,
+                  taxonomy: shippedTaxonomies.forForm(DanceForm.ecd),
+                  phraseStructure: _structure,
+                  onChanged: () => setState(() {}),
+                  onAdd: () => setState(() => widget.drafts.add(FigureDraft())),
+                  onDelete: (d) => setState(() => widget.drafts.remove(d)),
+                ),
               ),
             ),
           ),
@@ -569,6 +575,25 @@ void main() {
       expect(find.text('Total: 8 / 32 bars'), findsOneWidget);
       expect(find.text('Under by 24 bars'), findsOneWidget);
       expect(find.textContaining('beats'), findsNothing);
+    });
+
+    testWidgets('with a heading the total is how many times through the tune, '
+        'in bars (ADR-014 §4)', (tester) async {
+      await _pump(tester, [
+        FigureDraft(
+          move: customMove,
+          params: {
+            'text': 'Part 1',
+            'beats': 0,
+            lineKindParam: FigureLineKind.heading.name,
+          },
+        ),
+        for (var i = 0; i < 9; i++) _step('ecd_lead', 24),
+      ]);
+      expect(
+        find.text('72 bars, 8 bars more than twice through the tune'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a total over by half a bar says so in bars', (tester) async {

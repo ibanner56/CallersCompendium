@@ -506,7 +506,8 @@ class SectionedFigure {
 /// Returns the sectioned figures; any mismatch between total figure beats and
 /// the structure's total is appended to [issues] as a **warning**, never an
 /// error — real dances bend phrasing, and choreography validation proper is a
-/// later milestone.
+/// later milestone. A dance with a heading has no such warning
+/// ([TuneCount.warns]).
 ///
 /// A structural container figure (#590) is a single flat list element, so it
 /// contributes its **shared** beats (`params['beats']`, read via [Figure.beats])
@@ -558,6 +559,7 @@ List<SectionedFigure> deriveSections(
   }
   final result = <SectionedFigure>[];
   var beat = 0;
+  var hasHeading = false;
   // Which step it is, from 0: a warning numbers a figure as anyone counting the
   // dance's figures would ([FigureSteps.stepNumber]).
   var step = 0;
@@ -571,7 +573,10 @@ List<SectionedFigure> deriveSections(
         label: labelForFigure(beat, figures[i].countedBeats, structure),
       ),
     );
-    if (!figures[i].isStep) continue;
+    if (!figures[i].isStep) {
+      if (figures[i].lineKind == FigureLineKind.heading) hasHeading = true;
+      continue;
+    }
     if (issues != null && checkPhraseFill) {
       _flagPhraseCrossing(figures[i], step, beat, structure, issues);
     }
@@ -585,7 +590,7 @@ List<SectionedFigure> deriveSections(
   }
   if (issues != null &&
       figures.any((figure) => figure.isStep) &&
-      beat != structure.totalBeats) {
+      TuneCount(beat, structure, hasHeading: hasHeading).warns) {
     issues.add(
       ValidationIssue(
         severity: ValidationSeverity.warning,
@@ -600,6 +605,50 @@ List<SectionedFigure> deriveSections(
     );
   }
   return result;
+}
+
+/// What a dance's count of beats comes to against its [PhraseStructure], one
+/// time through the music (ADR-014 §4): the one rule for whether the count is
+/// wrong, which [deriveSections], the editor and the dance's page all read.
+@immutable
+class TuneCount {
+  /// [beats] counted against [structure], in a dance that has a heading or not.
+  TuneCount(this.beats, PhraseStructure structure, {required this.hasHeading})
+    : expected = structure.totalBeats;
+
+  /// The count of [figures], or null when none of them is a step, so that there
+  /// is nothing to count.
+  static TuneCount? of(List<Figure> figures, PhraseStructure structure) =>
+      figures.any((figure) => figure.isStep)
+      ? TuneCount(
+          figures.fold(0, (sum, figure) => sum + figure.countedBeats),
+          structure,
+          hasHeading: figures.any(
+            (figure) => figure.lineKind == FigureLineKind.heading,
+          ),
+        )
+      : null;
+
+  /// What the dance's steps come to.
+  final int beats;
+
+  /// One time through the structure, in beats.
+  final int expected;
+
+  /// Whether a heading divides the dance into parts. Its count is then
+  /// information, not a warning: each part may be danced to its own time
+  /// through, and may leave out what it repeats.
+  final bool hasHeading;
+
+  /// Whether the count is worth a warning.
+  bool get warns => !hasHeading && beats != expected;
+
+  /// How many whole times through the structure [beats] fill, 0 when they are
+  /// short of one.
+  int get times => beats ~/ expected;
+
+  /// The beats after the last whole time through.
+  int get beatsOver => beats - times * expected;
 }
 
 /// The phrase label to print above each of [sections], as [deriveSections]

@@ -311,6 +311,13 @@ A saved dance whose beats do not add up shows the same warning above its figures
 on the dance's page, because the section labels (A1, A2, B1, B2) are then worked
 out from the wrong total. Perform and printing do not show it.
 
+A dance with a [heading](#headings-comments-and-diagrams) has no such warning.
+Its parts may each go through the tune, so the editor says how many times
+through the figures come to, and what is left over, such as **64 bars, twice
+through the tune** or **72 bars, 8 bars more than twice through the tune**. The
+dance's page says the same under the figures. In a contra or a square dance it
+says **through the phrase structure**, which can hold a tune played twice.
+
 In a square dance, **Warnings**, in the editor and on the dance's page, also
 names a figure that starts in one phrase and runs past its end, such as a
 16-beat promenade starting halfway through A1: the calls of each phrase should
@@ -342,6 +349,17 @@ turns into its English twin, nor a **stand still** row, such as those a new
 dance starts with. A square dance you have just changed from contra, or
 one imported before squares could borrow figures, can show this warning
 for the contra swings, circles and promenades it holds.
+
+#### An English dance in several parts
+
+Enter the phrase structure of **one time through the music**, not of the whole
+dance. For three parts to an AABB tune, give the four phrases A1 A2 B1 B2 alone,
+and add a heading above each part. The labels then start again at A1 in each part, as
+English sources write them, as long as each part's figures fill the tune.
+
+Use `+` only for the phrases of the one tune that differ in length or in beats
+per bar. A dance you entered earlier with one structure for all its parts still
+works, and nothing changes it.
 
 ### Check the choreography as you go
 
@@ -552,7 +570,10 @@ same way (see **Phrase structure** below).
   jig has 3 beats in a bar. **Add row** adds another run, and **×** removes a
   row. A line under the rows lists the labels the phrases get and the beats in
   all: 8 phrases are labeled A1 A2 B1 B2 C1 C2 D1 D2, so a tune played twice
-  carries on to C and D. Each number is 1 to 1000; while one is left empty or
+  carries on to C and D. For an English dance in several parts, write the tune
+  once instead: see
+  [An English dance in several parts](#an-english-dance-in-several-parts).
+  Each number is 1 to 1000; while one is left empty or
   past that, the dance keeps its last valid structure, and **Save** saves that.
   The rows and the field show the same structure, so you can use either; a
   row with a number missing waits for it, and the structure stays as it was.

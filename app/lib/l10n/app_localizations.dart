@@ -17115,6 +17115,29 @@ abstract class AppLocalizations {
   /// **'Move names get a dotted underline, role terms an underline, and discouraged terms a strikethrough'**
   String get danceEditorLingoStylingHelper;
 
+  /// The count of a dance divided by headings, as plain information under its figures and in the editor: {count} is danceFigureBars or danceFigureBeats, and {times} how many whole times through its phrase structure that is. {structure} is "tune" for an English country dance, whose phrase structure is one time through the tune; another dance's may be more than that. For "phrase structure" use the words of danceEditorPhraseStructureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}, {times, plural, =1{once} =2{twice} other{{times} times}} through {structure, select, tune{the tune} other{the phrase structure}}'**
+  String danceCountTimesThrough(String structure, String count, int times);
+
+  /// As danceCountTimesThrough, where the count is more than a whole number of times through. {extra} is the rest, as danceFigureBars or danceFigureBeats.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}, {extra} more than {times, plural, =1{once} =2{twice} other{{times} times}} through {structure, select, tune{the tune} other{the phrase structure}}'**
+  String danceCountOverTimesThrough(
+    String structure,
+    String count,
+    String extra,
+    int times,
+  );
+
+  /// As danceCountTimesThrough, where the count is less than one time through. {missing} is what it is short by, as danceFigureBars or danceFigureBeats.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}, {missing} less than once through {structure, select, tune{the tune} other{the phrase structure}}'**
+  String danceCountUnderOnce(String structure, String count, String missing);
+
   /// Total figure beats of a free-form square (ADR-007 §8.1), which has no phrase structure to measure against, so no expected total is shown.
   ///
   /// In en, this message translates to:

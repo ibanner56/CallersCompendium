@@ -2012,8 +2012,8 @@ an all-English evening.
 - **F4. Dances in several parts** use one phrase structure joined with `+`,
   with section labels derived as they are today. No part grouping is added.
   *Replaced on 26 December 2026 by
-  [ADR-014](014-lines-that-are-not-steps.md) §4 (the maintainer's decision;
-  not implemented):* the structure is one time through the music, and `+`
+  [ADR-014](014-lines-that-are-not-steps.md) §4 (the maintainer's
+  decision):* the structure is one time through the music, and `+`
   joins only the strains and meters of that one tune. English sources start the phrase labels again
   in each part, which F4 couldn't show.
 - **F5. ECD dances already imported** with contra moves are left as they

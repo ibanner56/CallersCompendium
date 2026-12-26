@@ -3,7 +3,8 @@
 - **Status**: Accepted (26 December 2026). The lines of §3.1 and §3.4 are
   built: they are stored, everything that counts, times, searches or compares
   figures skips them, and the editor, the dance page, Perform, print and the
-  exports write and show them (§10, 1.1 and 1.2). The rest is not implemented.
+  exports write and show them (§10, 1.1 and 1.2). So is §4 (§10, 1.3). The rest
+  is not implemented.
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: @ibanner56
@@ -233,9 +234,19 @@ keeps today's warning.
 - **The count as information** applies in any form that shows a count. Rejected:
   English only, which would keep a wrong warning in another form's dance with
   headings.
+- **Where it shows** (`TuneCount`): in the editor in place of the total, and on
+  the dance's page under the figures, always, not only when it is uneven.
+  Rejected: on the page only when something is left over, which would read as
+  the warning this replaces.
+- **Less than once through** says what is missing, "28 bars, 4 bars less than
+  once through the tune".
+- **Another form's dance** says "phrase structure" where an English one says
+  "tune". A contra's eight phrases may be a tune played twice, so "once through
+  the tune" could be wrong there. Rejected: the same words for every form.
 - **Structures already joined with `+` for several parts** still work, and
-  nothing converts them. Rejected: converting them, because the app can't tell a
-  second part from a longer tune.
+  nothing converts them. With headings, such a dance reads "once through
+  the tune" for all its parts together. Rejected: converting them, because the app
+  can't tell a second part from a longer tune.
 
 ## 5. Steps left out of the count
 
@@ -520,7 +531,7 @@ these lines and labels from the start.
 
 ## 11. Not established
 
-- **Any screen of §4 to §6.** The labels and totals were simulated, and nothing
+- **Any screen of §5 and §6.** The labels and totals were simulated, and nothing
   of those sections is built.
 - **The labels of a passage left out of the count** (§6, rule 5). The test behind
   rule 3 counted every step, so it doesn't cover them. A label an import stores

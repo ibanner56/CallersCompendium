@@ -15905,6 +15905,66 @@
   "@danceEditorLingoStylingHelper": {
     "description": "Helper text explaining lingo-aware styling in a custom figure text field."
   },
+  "danceCountTimesThrough": "{count}, {times, plural, =1{once} =2{twice} other{{times} times}} through {structure, select, tune{the tune} other{the phrase structure}}",
+  "@danceCountTimesThrough": {
+    "description": "The count of a dance divided by headings, as plain information under its figures and in the editor: {count} is danceFigureBars or danceFigureBeats, and {times} how many whole times through its phrase structure that is. {structure} is \"tune\" for an English country dance, whose phrase structure is one time through the tune; another dance's may be more than that. For \"phrase structure\" use the words of danceEditorPhraseStructureLabel.",
+    "placeholders": {
+      "structure": {
+        "type": "String",
+        "example": "tune"
+      },
+      "count": {
+        "type": "String",
+        "example": "64 bars"
+      },
+      "times": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "2"
+      }
+    }
+  },
+  "danceCountOverTimesThrough": "{count}, {extra} more than {times, plural, =1{once} =2{twice} other{{times} times}} through {structure, select, tune{the tune} other{the phrase structure}}",
+  "@danceCountOverTimesThrough": {
+    "description": "As danceCountTimesThrough, where the count is more than a whole number of times through. {extra} is the rest, as danceFigureBars or danceFigureBeats.",
+    "placeholders": {
+      "structure": {
+        "type": "String",
+        "example": "tune"
+      },
+      "count": {
+        "type": "String",
+        "example": "64 bars"
+      },
+      "extra": {
+        "type": "String",
+        "example": "8 bars"
+      },
+      "times": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "2"
+      }
+    }
+  },
+  "danceCountUnderOnce": "{count}, {missing} less than once through {structure, select, tune{the tune} other{the phrase structure}}",
+  "@danceCountUnderOnce": {
+    "description": "As danceCountTimesThrough, where the count is less than one time through. {missing} is what it is short by, as danceFigureBars or danceFigureBeats.",
+    "placeholders": {
+      "structure": {
+        "type": "String",
+        "example": "tune"
+      },
+      "count": {
+        "type": "String",
+        "example": "64 bars"
+      },
+      "missing": {
+        "type": "String",
+        "example": "8 bars"
+      }
+    }
+  },
   "danceEditorBeatTotalFreeForm": "{total, plural, =1{Total: 1 beat} other{Total: {total} beats}}",
   "@danceEditorBeatTotalFreeForm": {
     "description": "Total figure beats of a free-form square (ADR-007 §8.1), which has no phrase structure to measure against, so no expected total is shown.",

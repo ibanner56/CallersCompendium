@@ -5,6 +5,7 @@ import 'package:compendium_core/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/figure_lines.dart';
 import '../support/l10n_harness.dart';
 
 /// The dance detail view times an English dance's figures in bars, and every
@@ -15,6 +16,7 @@ Future<void> _pump(
   String phrase, {
   List<int> beats = const [6, 3],
   String meter = '',
+  bool heading = false,
 }) async {
   final dance = Dance(
     id: 'd',
@@ -35,6 +37,7 @@ Future<void> _pump(
             dance,
             child: FigureTable(
               figures: [
+                if (heading) headingLine('Part 1'),
                 for (final (i, b) in beats.indexed)
                   testFigure(
                     move: i.isEven ? 'ecd_lead' : 'ecd_set',
@@ -66,6 +69,34 @@ void main() {
     await _pump(tester, DanceForm.ecd, '4*8*4');
     expect(find.text('1½ bars'), findsOneWidget);
     expect(find.text('3 beats'), findsOneWidget);
+  });
+
+  testWidgets('an English dance with a heading counts its bars', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      DanceForm.ecd,
+      '4*8*3',
+      beats: [48, 48, 48, 48, 24],
+      heading: true,
+    );
+    expect(
+      find.text('72 bars, 8 bars more than twice through the tune'),
+      findsOneWidget,
+    );
+    // Eight phrases of another form may be the tune played twice.
+    await _pump(
+      tester,
+      DanceForm.contra,
+      '8*8*2',
+      beats: [for (var i = 0; i < 8; i++) 16],
+      heading: true,
+    );
+    expect(
+      find.text('128 beats, once through the phrase structure'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a contra dance shows beats', (tester) async {

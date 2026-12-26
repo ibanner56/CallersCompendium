@@ -1,0 +1,17 @@
+{
+  "id": "3334-count-as-information",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "In a dance with a heading, the count of beats or bars is information instead of a warning. The editor and the dance's page say how many times through the phrase structure the figures come to, and what is left over, such as \"72 bars, 8 bars more than twice through the tune\". A dance with no heading warns as before."
+    ]
+  },
+  "core": {
+    "added": [
+      "`TuneCount` says what a count comes to against a `PhraseStructure`: whether it is worth a warning, how many times through it is, and what is over (ADR-014 §4)."
+    ],
+    "changed": [
+      "`deriveSections` and `Dance.validate` no longer give a dance with a heading a `phrase_overflow` or `phrase_underflow` warning."
+    ]
+  }
+}
