@@ -27,14 +27,14 @@ import 'typed_figure_names.dart';
 /// *(agent's call: keywords hold legacy and loose words, which contra's
 /// typed-name reader does not read either)*.
 ///
-/// One line that is more than a name is read: the Caller's Box's sweep a
+/// Two lines that are more than a name are read. The Caller's Box's sweep a
 /// quarter, a heading and a gloss (`Sweep a quarter: With partner, shift
 /// clockwise 1/4 around group of four`), is `sq_sweep_a_quarter` with the
 /// gloss kept as its note, and so is the name with that gloss in brackets
 /// after it, which is how the text export writes the note of one side of a
-/// line (ADR-010 §9, "The Caller's Box's glossed sweep a quarter"). So is its
-/// broken circle a quarter round (`Broken circle left 1/4 (women draw neighbor
-/// clockwise 1/4)`), which is that call, the rest of the line kept as the note
+/// line (ADR-010 §9, "The Caller's Box's glossed sweep a quarter"). Its broken
+/// circle a quarter round (`Broken circle left 1/4 (women draw neighbor
+/// clockwise 1/4)`) is that call too, the rest of the line kept as the note
 /// (ADR-010 §9, "The Caller's Box's broken circle").
 ///
 /// The squares' own taxonomy comes from [registry] (the shipped one unless a

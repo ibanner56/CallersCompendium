@@ -74,9 +74,9 @@ const int maxReparseTextLength = 2000;
 ///   `siding` in a contra dance becomes ECD's siding, and `California
 ///   twirl` in a square dance contra's. Squares lend a line only when
 ///   [readSquareCallName] reads it (ADR-010 §9): a square call's name, or
-///   the one glossed line that reader reads.
+///   one of the two longer lines that reader reads.
 /// - In a square dance, a line [readSquareCallName] reads (a square call's
-///   name, or the one glossed line) is upgraded to that call (ADR-010 §9),
+///   name, or one of those two) is upgraded to that call (ADR-010 §9),
 ///   until squares have a grammar of their own (ADR-007 §9, phase 3); of
 ///   contra's grammar the
 ///   square dance's own reading keeps only what fits a square dance
