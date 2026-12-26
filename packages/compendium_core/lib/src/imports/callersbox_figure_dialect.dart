@@ -7943,14 +7943,9 @@ FigureMatch? _hey(String scrubbed) {
   // agent's call, matching how the display names a hey's ricochets (the
   // first pair-token pass is the centre pair), and the maintainer confirmed
   // it on 2026-12-10; the rejected alternative left every such line custom.
-  // `null` when neither pass is such a pair, and when the first pass is by
-  // another pair the display takes as the centre
-  // (a first pass by the first corners, C1R): a ricochet then would be shown
-  // as theirs.
+  // `null` when neither pass is such a pair.
   final firstCenter = _heyRicochetPair(cells[0])
       ? 1
-      : _heyDisplayCentrePairs.contains(_heyCellPeople(cells[0]))
-      ? null
       : cells.length > 1 && _heyRicochetPair(cells[1])
       ? 2
       : null;
@@ -7966,8 +7961,9 @@ FigureMatch? _hey(String scrubbed) {
     if (cell.endsWith('ricochet')) {
       final people = cell.substring(0, cell.length - 'ricochet'.length).trim();
       final who = _heyPassPeople(people);
-      // Only a centre pair ricochets — the roles, or the ones and twos
-      // (`2 ricochet`, maintainer's ruling, 2026-12-10 survey row 12) — never
+      // Only a centre pair ricochets — the roles, the ones and twos
+      // (`2 ricochet`, maintainer's ruling, 2026-12-10 survey row 12), or the
+      // first and second corners (`1C ricochet`, agent's call) — never
       // neighbor/partner/etc.
       if (!_heyRicochetPairs.contains(who)) return null;
       // Only a centre pass can ricochet; enumerate them in order (the 1st,
@@ -8050,7 +8046,8 @@ FigureMatch? _hey(String scrubbed) {
   );
 }
 
-/// The pairs whose pass through the centre of a hey can be a ricochet.
+/// The pairs whose pass through the centre of a hey can be a ricochet: every
+/// pair a pass code names that the hey's display takes as the centre pair.
 const Set<String> _heyRicochetPairs = {
   'role1s',
   'role2s',
@@ -8058,16 +8055,6 @@ const Set<String> _heyRicochetPairs = {
   'twos',
   'firstCorners',
   'secondCorners',
-};
-
-/// The pairs the hey's display takes as the centre pair when one makes the
-/// first pass (`Renderer`'s pair tokens): [_heyRicochetPairs], the threes,
-/// fours and fives.
-const Set<String> _heyDisplayCentrePairs = {
-  ..._heyRicochetPairs,
-  'threes',
-  'fours',
-  'fives',
 };
 
 /// The other centre pair of a hey's [_heyRicochetPairs].
@@ -8672,8 +8659,7 @@ final RegExp _returnClauseRe = RegExp(
 /// A trailer clause that says how a hey begins or where it leaves the
 /// dancers, and names no figure: `role1s begin by looping left`, `finish
 /// progressed`, `finish in column of four`, `stay with N2`, `form left
-/// diagonal wave of four` (a note after an allemande too,
-/// [_tcbHostTailNote]). Read only after a hey. A plain `form wave of four`
+/// diagonal wave of four`. Read only after a hey. A plain `form wave of four`
 /// is the figure form short waves, so it is not one, and neither is what one
 /// dancer does next (`role2 one go down between twos`).
 final RegExp _heyRemarkRe = RegExp(
