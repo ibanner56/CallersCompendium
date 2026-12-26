@@ -3736,7 +3736,8 @@ _Match? _californiaTwirl(List<String> w) {
 /// So only the complementary `ones`/`twos` pairing structures, where the divers
 /// follow from `who` and nothing the line said is lost. Any other diver
 /// (`Ones arch, threes dive`, `Ones arch, role2 two dive`), the same pair on
-/// both sides, or any further word declines to custom.
+/// both sides, or any further word declines here. The Caller's Box front end reads
+/// two whole groups first, with the divers as the note (`_tcbArchAndDive`).
 _Match? _archAndDive(List<String> w) {
   if (w.length != 4 || w[1] != 'arch' || w[3] != 'dive') return null;
   const other = {'ones': 'twos', 'twos': 'ones'};

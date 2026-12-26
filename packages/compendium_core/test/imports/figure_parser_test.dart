@@ -1360,8 +1360,8 @@ void main() {
         'Partner swing; fall back',
         'Partner swing; bend the line',
         // `return to place` is allowlisted as an EXACT phrase, so its
-        // neighbouring wordings are not swept in.
-        'Partner swing; finish improper',
+        // neighbouring wordings are not swept in (dance 16834).
+        'Partner swing (in center); finish indecent',
       ]) {
         final fs = _parseLines(line, beats: 8);
         expect(fs, hasLength(1), reason: line);
@@ -1841,10 +1841,30 @@ void main() {
       expect(fs.map((f) => f.params['who']), ['twos', 'ones']);
     });
 
-    // The move has no slot for the divers, so only the complementary
-    // ones/twos pairing (where the divers follow from `who`) structures.
+    // The move has no slot for the divers, so any others are the note (the
+    // maintainer, 25 December 2026). Dances 10804, 17495, 2096, 3550 and 11815.
+    for (final (line, who, note) in <(String, String, String?)>[
+      ('Ones arch, threes dive', 'ones', 'threes dive'),
+      ('Threes arch, fours dive', 'threes', 'fours dive'),
+      ('Centers arch, ends dive', 'centers', 'ends dive'),
+      ('Men arch, women dive (across the set)', 'role1s', 'across the set'),
+      ('Women arch, men dive (women backwards)', 'role2s', 'role2s backwards'),
+    ]) {
+      test('"$line" → arch_and_dive who=$who, note "$note"', () {
+        final f = _parseLine(line, beats: 4)!;
+        expect(f.move, 'arch_and_dive');
+        expect(f.params, {'who': who, 'beats': 4});
+        expect(f.note, note);
+      });
+    }
+
+    // A dive by one dancer, or one that says more than the move does, stays
+    // custom (dances 61, 4367, 3956 and 14466).
     for (final line in [
-      'Ones arch, threes dive',
+      'Ones arch, man two dive',
+      'Twos arch, ones dive and cross over',
+      'Ones arch, man two dive to progressed place',
+      'Ones and centers arch, twos dive',
       'Ones arch, woman two dive',
       'Ones arch, ones dive',
       'Keeping hands joined, twos arch, ones dive',

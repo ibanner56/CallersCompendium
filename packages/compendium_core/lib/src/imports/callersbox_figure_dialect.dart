@@ -62,8 +62,8 @@ import 'recognizer_guard.dart';
 /// four T6 batch D entries after it (`_tcbModified`, `_tcbFormationPrefix`,
 /// `_tcbCentreWaveOfRole`, `_tcbTriangleRightLeftThrough`) each read a line
 /// only when every other entry and the shared grammar leave it unread, so
-/// they can take nothing from the entries below. The next thirty-nine
-/// entries (through
+/// they can take nothing from the entries below. The entries after them
+/// (through
 /// `_singleFileCircleRecognizer`) all anchor on a move keyword (or, for
 /// `_tcbNumberedRolePair`, `_tcbBracketedRolePair`, `_asCouplesDoSiDo`,
 /// `_tcbDiagonalPrefix`, `_tcbNumberedCorner` and `_tcbGroupForwardAndBack`,
@@ -183,6 +183,9 @@ final FigureFrontEnd tcbFigureFrontEnd = FigureFrontEnd(
     _tcbPullByTurning,
     _tcbMadRobinAround,
     _tcbSliceQualifier,
+    // An arch and dive by any two groups (the maintainer's ruling, 25
+    // December 2026).
+    _tcbArchAndDive,
     // `N2 Men allemande left 3/4` is `next role1s allemande left 3/4`;
     // `N2 Men roll away neighbor` is `role1s` rolling away `nextNeighbors`;
     // anything else is read as `Men … [with N2]`. It reads the rest of the
@@ -1514,13 +1517,14 @@ const int _maxNoteFallbackClauses = 8;
 ///   `endFacing` rather than a note ([tcbWithEndFacing], 2026-12-12).
 /// - **`finish proper` — 137**, and **`return to place` — 235.** Matched as
 ///   EXACT phrases, not prefixes. That is what keeps out the neighbouring
-///   wordings the maintainer did NOT rule on here (`finish improper`,
-///   `finish progressed`, `finish next to partner`, `finish with …`) and,
+///   wordings the maintainer did NOT rule on here (`finish across from shadow`,
+///   and `finish improper` or `finish next to partner`, which are a note after a
+///   swing only, [_swingRemarkRe]) and,
 ///   deliberately, the whole `cast up/down/back to place` family. `return
 ///   to original place` is not a clause note here; after a star, hey,
 ///   dolphin hey or swing it is the figure's note through
 ///   [tcbFigureWithTrailerNote] (S8, 2026-12-12), on a line this leaves
-///   custom, and after a hey so is `finish progressed`. A cast is a
+///   custom, and after a hey or a swing so is `finish progressed`. A cast is a
 ///   move, never commentary: since taxonomy v40 (#770) such a clause reads as
 ///   a `cast` figure of its own, so it must not be swept into a note.
 /// - **`role2s turn around` (132) and `role1s turn around` (96) are NOT
@@ -8360,6 +8364,37 @@ FigureMatch? _tcbSliceQualifier(String scrubbed) {
   });
 }
 
+/// The Caller's Box's `Threes arch, fours dive`: an `arch_and_dive` by the
+/// group that arches (the maintainer, 25 December 2026). The move has no slot
+/// for the group that dives, so it is the note, except where it is the other
+/// role. The ones and twos are left to [recognizeSharedFigureLine], which reads
+/// them with no note for the same reason. Only two whole groups are read: a dive
+/// by one dancer or to a stated place (`Ones arch, role2 two dive to original
+/// place`) says more than the move does *(agent's call)*.
+FigureMatch? _tcbArchAndDive(String scrubbed) {
+  if (_qualifierNotesOff) return null;
+  final m = _archAndDiveRe.firstMatch(scrubbed.trim());
+  if (m == null) return null;
+  final archers = m[1]!.toLowerCase();
+  final divers = m[2]!.toLowerCase();
+  if (const {'ones', 'twos'}.containsAll({archers, divers})) return null;
+  final roles = archers.startsWith('role') && divers.startsWith('role');
+  return FigureMatch(
+    'arch_and_dive',
+    params: {'who': archers},
+    note: combineFigureNotes(roles ? null : '$divers dive', m[3]),
+  );
+}
+
+/// Group 1 the group that arches, group 2 the group that dives, group 3 the
+/// words of a bracket after them. Bounded, no nesting.
+final RegExp _archAndDiveRe = RegExp(
+  r'^(role1s|role2s|ones|twos|threes|fours|fives|centers)\s+arch,\s+'
+  r'(role1s|role2s|ones|twos|threes|fours|fives|ends)\s+dive'
+  r'(?:\s*\(([^()]{1,80})\))?$',
+  caseSensitive: false,
+);
+
 /// Group 1 the qualifier before, group 2 `slice left` or `slice right`, group 3 the `with
 /// …` after. Bounded, no nesting.
 final RegExp _sliceQualifierRe = RegExp(
@@ -8670,6 +8705,16 @@ final RegExp _heyRemarkRe = RegExp(
   caseSensitive: false,
 );
 
+/// A trailer clause that says where a swing leaves the dancers: `finish next
+/// to partner`, `finish improper`, `finish with ones on right`. Read only after
+/// a swing.
+final RegExp _swingRemarkRe = RegExp(
+  r'^finish\s+(?:next\s+to\s+partner|improper|progressed|'
+  r'with\s+(?:ones|twos|role[12])\s+on\s+(?:left|right)|'
+  r"in\s+other\s+person's\s+starting\s+place)$",
+  caseSensitive: false,
+);
+
 /// A trailer clause that only says whom a dancer passes or what the lines
 /// do: `past threes`, `in center`, `inverting lines`, `next empty
 /// position`, `polka step`.
@@ -8723,6 +8768,7 @@ List<String> _trailerClauses(String trailer) {
 ///   position shapes ([_trailerIsRelational]), an allowlist, so any other
 ///   trailing clause keeps its line as it was and no figure is buried in a
 ///   note (`role1s go forward; turn alone; return` declines);
+/// - a swing with a manner is read first ([_swingWithManner]);
 /// - a line with `continued` declines: it marks the rest of a figure begun
 ///   in the phrase before (the maintainer confirmed, 2026-12-12).
 ///
@@ -8741,6 +8787,14 @@ Figure? tcbFigureWithTrailerNote(
   final text = (scrub ?? scrubFigureText)(rawText).trim();
   if (text.isEmpty || text.length > _maxTrailerLine) return null;
   if (_continuedRe.hasMatch(text)) return null;
+  final swing = _swingWithManner(
+    text,
+    beats: beats,
+    progression: progression,
+    taxonomy: taxonomy,
+    scrub: scrub,
+  );
+  if (swing != null) return swing;
   final cuts = _topLevelTrailerCuts(text);
   for (final (start, end) in cuts.reversed) {
     final head = text.substring(0, start).trim();
@@ -8763,6 +8817,46 @@ Figure? tcbFigureWithTrailerNote(
   return null;
 }
 
+/// A Caller's Box swing with a manner, `Women swing cross-armed`, `Partner swing
+/// counterclockwise (in center)`, `Ones swing, shifting down to bottom`: the
+/// swing with the manner as its note (the maintainer, 25 December 2026), or null.
+/// The line without the manner is read as any line is, and must be one swing: a
+/// swing that forms a wave (`Neighbor swing cross-armed; form wave of four`)
+/// stays text *(agent's call: that wave would be a step with no beats)*.
+Figure? _swingWithManner(
+  String text, {
+  required int beats,
+  required bool progression,
+  required Taxonomy? taxonomy,
+  required String Function(String)? scrub,
+}) {
+  final m = _swingMannerRe.firstMatch(text);
+  if (m == null) return null;
+  final read = parseFigureLines(
+    text.replaceRange(m.start, m.end, m[1]!),
+    beats: beats,
+    progression: progression,
+    taxonomy: taxonomy,
+    scrub: scrub,
+    frontEnd: tcbFigureFrontEnd,
+  );
+  if (read.length != 1 || read.single.move != 'swing') return null;
+  final swing = read.single;
+  return swing.copyWith(
+    note: combineFigureNotes(m[2]!.toLowerCase(), swing.note),
+  );
+}
+
+/// Group 1 the word `swing`, group 2 the manner after it, up to a bracket, a `;`
+/// or the end of the line.
+final RegExp _swingMannerRe = RegExp(
+  r'\b(swing),?\s+'
+  r'(cross-armed(?:\s+counterclockwise|\s+to\s+place)?|counterclockwise|'
+  r'trading\s+places|shifting\s+(?:up|down|left|right)(?:\s+to\s+bottom)?|'
+  r'shifting\s+to\s+bottom)(?=\s*(?:$|[;(\[]))',
+  caseSensitive: false,
+);
+
 /// The figures dancers can follow, along their path: a cast, a lead up or
 /// down the hall, a figure eight *(agent's call)*.
 const Set<String> _followHeads = {
@@ -8784,7 +8878,8 @@ const Set<String> _returnHeads = {'star', 'hey', 'dolphin_hey', 'swing'};
 /// ([_returnClauseRe]), or every clause is a follow after a figure in
 /// [_followHeads] ([_followClauseRe]), a separate ([_separateClauseRe]) or a
 /// position ([_positionClauseRe]), with at least one follow or separate, or,
-/// after a hey, every clause is a remark on the hey ([_heyRemarkRe]). A
+/// after a hey or a swing, every clause is a remark on it ([_heyRemarkRe],
+/// [_swingRemarkRe]). A
 /// clause the reader takes as a figure declines however it is worded: a
 /// backstop, as no clause on the allowlist reads as one today.
 bool _trailerIsRelational(
@@ -8806,6 +8901,9 @@ bool _trailerIsRelational(
     return _returnHeads.contains(head.move);
   }
   if (head.move == 'hey' && clauses.every(_heyRemarkRe.hasMatch)) return true;
+  if (head.move == 'swing' && clauses.every(_swingRemarkRe.hasMatch)) {
+    return true;
+  }
   var relational = false;
   for (final c in clauses) {
     if (_followClauseRe.hasMatch(c)) {

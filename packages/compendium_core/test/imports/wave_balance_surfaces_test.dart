@@ -128,6 +128,23 @@ void main() {
     });
   });
 
+  group("codes no wave move holds are the note of everyone's balance, in the "
+      'import, typed entry and Re-check alike', () {
+    for (final line in waveBalanceNoteLines) {
+      test('"$line"', () async {
+        final imported = await _imported(line);
+        expect(imported.single.move, 'balance');
+        for (final read in [
+          _typed(line),
+          _rechecked(line),
+          _rechecked(line, source: ProvenanceSource.callersCompanion),
+        ]) {
+          expect(_shape(read), _shape(imported), reason: _describe(read));
+        }
+      });
+    }
+  });
+
   group(
     'a line no reading holds is read alike by typed entry and Re-check',
     () {

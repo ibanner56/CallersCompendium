@@ -731,21 +731,24 @@ void main() {
       });
     });
 
-    for (final line in const [
-      // Same hand twice: not a long wave's two hands.
-      '(4) Balance long wave (N2R,N1R, women face in)',
+    // Codes that are no long wave's two hands are the note of everyone's balance
+    // (the maintainer, 25 December 2026). Only the third is corpus wording.
+    for (final (line, codes) in const [
+      // Same hand twice.
+      ('(4) Balance long wave (N2R,N1R, women face in)', '(N2R,N1R, role2s'),
       // The same pair twice.
-      '(4) Balance long wave (NR,NL, women face in)',
+      ('(4) Balance long wave (NR,NL, women face in)', '(NR,NL, role2s'),
       // A people code that names no pair we model (dance 12454).
-      '(4) Balance long wave (P0L,P-1R, women face in)',
+      ('(4) Balance long wave (P0L,P-1R, women face in)', '(P0L,P-1R, role2s'),
       // No facing.
-      '(4) Balance long wave (N2R,N1L)',
+      ('(4) Balance long wave (N2R,N1L)', '(N2R,N1L)'),
     ]) {
-      test('"$line" stays text', () async {
+      test('"$line" is a balance with its codes as the note', () async {
         final figures = await _import({
           'A1': ['(12) Partner swing', line],
         });
-        expect(figures.last.isCustom, isTrue);
+        expect(figures.map((f) => f.move), ['swing', 'balance']);
+        expect(figures.last.note, startsWith('long wave $codes'));
       });
     }
   });

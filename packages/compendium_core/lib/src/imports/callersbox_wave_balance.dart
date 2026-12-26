@@ -140,7 +140,7 @@ String _customText(Figure f) {
 /// reuses that single lookup ([tcbPassPerson]) rather than duplicating it —
 /// and a code it names no set for (`C4`+, out-of-range partner/neighbor/
 /// shadow codes, phantoms, `TB` with no formation stated, …) keeps the line
-/// custom, exactly as it does everywhere else.
+/// from reading as a wave, as it does everywhere else.
 const Map<String, String> tcbWaveRoleCodes = {
   'm': 'role1s',
   'w': 'role2s',
@@ -150,7 +150,7 @@ const Map<String, String> tcbWaveRoleCodes = {
 
 /// The corner pairs a wave's CENTRE can be (`1C`, `2C`): the first and the
 /// second corners (maintainer, 2026-12-14, #3023). The contra corners `1CC`
-/// and `2CC` are not defined and stay custom. A centre only: on the sides
+/// and `2CC` are not defined, so no wave move holds them. A centre only: on the sides
 /// `C1`–`C3` are the square corners ([tcbPassPeople]).
 const Map<String, String> _waveCornerCodes = {
   '1c': 'firstCorners',
@@ -291,7 +291,9 @@ final RegExp _pairBalanceInWaveOfTwoRe = RegExp(
 );
 
 /// The structured wave-formation figure for a balance-a-wave line, or `null`
-/// when the line cannot be mapped with full confidence (then it stays custom).
+/// when the line cannot be mapped with full confidence (then no wave figure
+/// holds it, and the importer may still read it as everyone's balance,
+/// `_balanceInNamedShape`).
 ///
 /// Recognised shapes, all carrying the line's OWN beats unchanged:
 ///  * `Balance wave of four[ (<pair><H>, <role><H'>)]` →

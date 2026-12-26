@@ -63,8 +63,9 @@ const int maxReparseTextLength = 2000;
 ///   gains what the import has learned since (the maintainer, 23 December 2026).
 ///   A line typed into such a dance is read so too: the stored text does not say
 ///   it was typed. One that import's own grammar reads as two figures, or a
-///   balance it joins to the wave before, stays text, since a stored line cannot
-///   do either *(agent's calls)*.
+///   balance it joins to the wave before or, where its codes don't decode, to
+///   the slide after, stays text, since a stored line cannot do either
+///   *(agent's calls)*.
 /// - Only figures with `isCustom && customOrigin == CustomOrigin.importGap` are
 ///   ever considered. [CustomOrigin.userEntered] customs and structured figures
 ///   pass through byte-identical — this is the whole point of the #398 flag.
@@ -231,7 +232,10 @@ FigureReparseOutcome _reparseImportGapFigures(
     // A heading, a comment or a diagram is no unread step (ADR-014 §3.1), so
     // it is never read as one, whatever origin it was stored with.
     if (!figure.isStep) continue;
-    final after = (previous: previous);
+    final after = (
+      previous: previous,
+      next: figures.skip(i + 1).where((f) => f.isStep).firstOrNull,
+    );
     final result = figure.isContainer
         ? _tryUpgradeContainer(
             figure,
@@ -772,8 +776,9 @@ Figure? _upgradeFromLine(
 
 /// Where a stored line stands: [previous] is the step before it or, for a
 /// side of a meanwhile, before the meanwhile; null at the start of the dance.
+/// [next] is the step after it, or after the meanwhile, as stored.
 /// A line with no such place is a step of a sequence or a part of a modifier.
-typedef _After = ({Figure? previous});
+typedef _After = ({Figure? previous, Figure? next});
 
 /// Whether a balance-wave line is read as a wave: not straight after a figure
 /// that forms one, which would double the formation (#3023). A Caller's Box
@@ -845,7 +850,7 @@ Figure? _callersBoxFigure(
       ? read
       : side
       ? readTcbLineAfter(read, after.previous, side: true)
-      : readTcbStoredLineAfter(read, after.previous);
+      : readTcbStoredLineAfter(read, after.previous, after.next);
   return figure == null ? null : withoutUnstatedWaveBalance(figure);
 }
 

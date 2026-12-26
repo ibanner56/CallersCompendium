@@ -204,9 +204,9 @@ void main() {
     // Lines of the Caller's Box, with the number of a dance each is in. Each
     // has words the import keeps as text and another reader makes a figure of.
     for (final (id, lines) in const [
-      (4936, ['(12) Women swing; finish next to partner']),
+      (16834, ['(8) Partner swing (in center); finish indecent']),
       (8152, ['(10) Ladies chain to neighbor N2 with power turn']),
-      (11851, ['(4) Threes arch, ones dive (all backwards)']),
+      (4367, ['(4) Twos arch, ones dive and cross over']),
       (1520, ['(4) Balance diagonal wave of four (1CCL,1R)']),
       (19081, ['(1) Turn alone; form cloverleaf']),
       (
@@ -276,6 +276,23 @@ void main() {
         ],
       );
       expect(read.subFigures.any((f) => !f.isCustom), isTrue);
+    });
+
+    test('a balance stays text before the slide it is one figure with', () {
+      // Dance 4571, as every release up to 1.0 stored it: the import makes the two
+      // lines one Rory O'More.
+      final stored = [
+        importGap('Balance wave of four (PR,?L)', beats: 4),
+        Figure(
+          move: 'slide_along_set',
+          params: const {'slide': 'right', 'beats': 4},
+          note: 'past P',
+        ),
+      ];
+      expect(recheckCallersBox(stored).upgradedCount, 0);
+      // With no slide after it, it is a balance (dance 352).
+      final alone = importGap('Balance wave of four (PL,?R)', beats: 4);
+      expect(recheckCallersBox([alone]).figures.single.move, 'balance');
     });
 
     // What an earlier version left as text, and today's import reads.

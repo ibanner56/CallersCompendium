@@ -3,7 +3,7 @@
   "user_visible": true,
   "app": {
     "fixed": [
-      "Re-check unrecognized figures now reads a dance from The Caller's Box with that import's own reader. Straight after an import it no longer offers to change lines the import left as text, such as `Women swing; finish next to partner`, and in an older dance it finds what the import has learned to read since."
+      "Re-check unrecognized figures now reads a dance from The Caller's Box with that import's own reader. Straight after an import it no longer offers to change lines the import left as text, such as `Ladies chain to partner with power turn (along the set)`, and in an older dance it finds what the import has learned to read since."
     ]
   },
   "core": {

@@ -97,17 +97,34 @@ const waveOfTwoLines = <(String, String, String, String)>[
   ),
 ];
 
-/// What no reading holds yet: the import keeps each as custom text, whole, and
-/// typed entry and Re-check give it no wave reading (they read it as the shared
-/// grammar always did).
-const waveBalanceTextLines = <String>[
-  // An unknown dancer, a mixer partner, `ON2`, a phantom.
+/// A balance in a long wave or a wave of four whose codes no wave move holds:
+/// everyone's balance, with the shape and the codes as its note (the maintainer,
+/// 25 December 2026).
+const waveBalanceNoteLines = <String>[
+  // An unknown dancer, a mixer partner, `ON2`.
   'Balance wave of four (PL,?R)',
   'Balance wave of four (PR,?L)',
   'Balance wave of four (NR,?L)',
   'Balance wave of four (ON2R,WL)',
   'Balance long wave (P9R,P10L, role2s face in)',
   'Balance long wave (P0L,P-1R, role2s face in)',
+  // A contra corner (dances 2091 and 3691).
+  'Balance wave of four (2CCL,1R)',
+  'Balance long wave (1CCR, twos face in)',
+  // A role's code is a wave's centre, never a hold along the side.
+  'Balance long wave (PR,WL)',
+  'Balance long wave (PR,ML)',
+  // `SRN` is read as a wave of four's sides only.
+  'Balance long wave (SRNR,C2L)',
+  // A second parenthetical.
+  'Balance wave of four (N2L,MR) (L;R)',
+  'Balance long wave (P1R, role2s face in) (L;R)',
+];
+
+/// What no reading holds yet: the import keeps each as custom text, whole, and
+/// typed entry and Re-check give it no wave reading (they read it as the shared
+/// grammar always did).
+const waveBalanceTextLines = <String>[
   'Balance wave of two (PhR)',
   'Balance wave of two (P0R)',
   'Balance wave of two (P4L)',
@@ -119,28 +136,22 @@ const waveBalanceTextLines = <String>[
   'Balance wave of two (ON2R)',
   'Balance wave of two (PR) (L;R)',
   'Balance wave of two (PR, role2s face sideways)',
-  // A shape the move lacks an axis or a name for.
+  // A shape the move lacks an axis or a name for, and that the balance's note
+  // ruling leaves out: its shape is not one the app has *(which shapes those
+  // are: agent's call)*.
   'Balance circular wave of four (PR,NL, role1s face in)',
   'Balance circular wave of four (PR,NL, role2s face in)',
   'Balance diagonal wave of four (N1/N2L,1R)',
   'Balance diagonal wave of four (2CCL,1R)',
   'Balance diagonal wave of four (SRNL,1R) [with ones, M2, and N2 W2]',
-  // `1CC` and `2CC` (contra corners): the maintainer will rule (2026-12-14).
-  'Balance wave of four (SRNR,1CCL)',
-  'Balance wave of four (SRNL,2CCR)',
-  'Balance long wave (1CCR, twos face in)',
   // `for all in center`: the 2026-11-23 ruling, re-affirmed 2026-12-11.
   'Balance long wave for all in center',
   'Balance long wave for all in center (PR)',
-  // A role's code is a wave's centre, never a hold along the side.
-  'Balance long wave (PR,WL)',
-  'Balance long wave (PR,ML)',
-  // `SRN` is read as a wave of four's sides only.
-  'Balance long wave (SRNR,C2L)',
-  // A second parenthetical: not ruled.
-  'Balance wave of four (N2L,MR) (L;R)',
-  'Balance long wave (P1R, role2s face in) (L;R)',
-  // A bare balance names nothing.
+  // A phantom, or dancers who are not everyone (dances 17266 and 3442).
+  'Balance wave of four (Phantom R, phantoms L in center) [with partner]; face '
+      'partner',
+  '[Ones and twos] Balance wave of four (NL,1R)',
+  // A bare balance names nothing but the shape (dances 8160 and 10634).
   'Balance long wave',
   // `TB` names a dancer by the dance's formation, which these records state
   // none of (a stated one reads: see the trail buddy group).
