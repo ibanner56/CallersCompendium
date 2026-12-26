@@ -6061,8 +6061,8 @@ class _ImportReviewScreenState extends State<ImportReviewScreen>
     final quality = draft.quality;
     final label = switch (draft.dance.figuresSource) {
       UnreadableFigures() => l10n.danceFiguresUnreadable,
-      DecodedFigures(:final figures)
-          when figures.isEmpty && quality.totalFigures == 0 =>
+      DecodedFigures(:final steps)
+          when steps.isEmpty && quality.totalFigures == 0 =>
         l10n.importReviewNoFigures,
       DecodedFigures() =>
         quality.isFullyCustom

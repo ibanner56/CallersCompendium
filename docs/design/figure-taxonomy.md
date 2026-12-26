@@ -103,13 +103,19 @@ searchKeywords: []         # other names a search finds it by
 - **`custom`** is a first-class move: `{text, beats}`; its text is
   dialect-processed and FTS-indexed. `contra corners` and `turn alone` embed an
   optional custom sub-text the same way.
-- **Decided, not built: lines that aren't steps**
-  ([ADR-014](../adr/014-lines-that-are-not-steps.md)). `custom` will also take
-  `lineKind` (`heading`, `comment`, `diagram`) and, for a diagram, `drawing`.
-  Every move will take `uncounted` and `phraseLabel`, defined once for all of
-  them as a container's title is. Until then `validateFigure` reports each as
-  `unknown_param`, and one on a borrowed figure stops its silent upgrade
-  (ADR-010 §4.6).
+- **Lines that aren't steps**
+  ([ADR-014](../adr/014-lines-that-are-not-steps.md) §3). `custom` also takes
+  `lineKind` (`heading`, `comment` or `diagram`) and, for a diagram, `drawing`.
+  They are not in the move's declared params, so no picker or search offers
+  them, and `validateFigure` accepts them on `custom` alone. A `lineKind` it
+  doesn't know is no issue (a newer build's kind reads as free text), but one
+  that isn't text, or a `drawing` that isn't text or is over its limit, is
+  `invalid_param_value`. A figure shorthand can't hold either key. What the
+  lines mean is in [domain-model.md](domain-model.md#figure-value-object-not-a-table-per-move).
+- **Decided, not built** (ADR-014 §5 and §6): every move will take `uncounted`
+  and `phraseLabel`, defined once for all of them as a container's title is.
+  Until then `validateFigure` reports each as `unknown_param`, and one on a
+  borrowed figure stops its silent upgrade (ADR-010 §4.6).
 - **A use of a figure of your own** (#1023) is a `custom` figure with three
   more params: `userFigure` (the glossary entry's id), `userFigureArgs` (every
   argument by parameter key, scalars only) and `userFigureCheck` (the first

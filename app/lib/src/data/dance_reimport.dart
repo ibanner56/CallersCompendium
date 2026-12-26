@@ -79,7 +79,8 @@ ReimportFormChange? reimportFormChange(Dance existing, Dance incoming) {
   );
 }
 
-/// Whether [draft] decoded to an empty figure list.
+/// Whether [draft] decoded to a figure list with nothing to dance: empty, or
+/// headings, comments and diagrams alone.
 ///
 /// Linking such a draft onto an existing dance (an import's "same dance"
 /// link) would erase its transcription, so every surface that offers a link
@@ -90,7 +91,8 @@ ReimportFormChange? reimportFormChange(Dance existing, Dance incoming) {
 /// through as is (`ImportPipeline` copies the draft's `figuresSource` whole).
 bool draftHasNoFigures(StructuredDraft draft) =>
     switch (draft.dance.figuresSource) {
-      DecodedFigures(:final figures) => figures.isEmpty,
+      // Headings and comments alone are no transcription either.
+      DecodedFigures(:final steps) => steps.isEmpty,
       UnreadableFigures() => false,
     };
 

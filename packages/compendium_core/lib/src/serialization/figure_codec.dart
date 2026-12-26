@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../model/figure.dart';
+import '../model/figure_line.dart';
 import '../taxonomy/param_types.dart' show ParamVocab;
 
 /// JSON (de)serialization for [Figure] lists — the `figures_json` format.
@@ -22,7 +23,10 @@ import '../taxonomy/param_types.dart' show ParamVocab;
 /// their children in `params['figures']`; those children are (de)serialized
 /// recursively through this same codec and the shared beat count lives in
 /// `params['beats']`. A container's optional title is `params['title']`
-/// ([containerTitleKey]), written only when present. This is all additive — there is **no**
+/// ([containerTitleKey]), written only when present. A heading, a comment or a
+/// diagram (ADR-014) is a `custom` entry with a `params['lineKind']`, and a
+/// diagram's picture is `params['drawing']` ([lineKindParam],
+/// [drawingParam]). This is all additive — there is **no**
 /// `figureSchemaVersion` bump. Decoding is tolerant: unknown keys are ignored (so files written by newer
 /// app versions still load), a missing `schemaVersion` is treated as version 1,
 /// a missing/unknown `customOrigin` decodes as `userEntered`, and a
@@ -180,7 +184,10 @@ Figure _figureFromJson(Map<String, Object?> json, int depth) {
             params.map((k, v) => MapEntry(k.toString(), v)),
             depth,
           )
-        : _withoutPreV41HalfSashay(move, decodedParams),
+        : _withClampedDrawing(
+            move,
+            _withoutPreV41HalfSashay(move, decodedParams),
+          ),
     note: note as String?,
     progression: progression,
     customOrigin: customOrigin,
@@ -188,6 +195,22 @@ Figure _figureFromJson(Map<String, Object?> json, int depth) {
     walkthroughOverride: walkthroughOverride,
     wordingOverride: wordingOverride,
   );
+}
+
+/// [params] of a figure of [move] with a diagram's picture ([drawingParam])
+/// cut to its limit, so an oversized one from an untrusted file cannot fail a
+/// decode; within the limit it is left exactly as it is.
+Map<String, Object?> _withClampedDrawing(
+  String move,
+  Map<String, Object?> params,
+) {
+  final drawing = params[drawingParam];
+  if (move != customMove ||
+      drawing is! String ||
+      drawing.length <= kMaxDrawingLength) {
+    return params;
+  }
+  return {...params, drawingParam: clampDrawing(drawing)};
 }
 
 /// The key a v41 build writes beside a roll away's `halfSashay: false`, and

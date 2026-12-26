@@ -1,7 +1,8 @@
 # ADR-012: Position diagrams between a dance's figures
 
-- **Status**: Proposed (22 December 2026, narrowed 23 December 2026). No
-  implementation exists. As first written, this record also proposed a crib
+- **Status**: Proposed (22 December 2026, narrowed 23 December 2026). A
+  diagram line can be stored, as ADR-014 §3.4 has it. Nothing makes or draws
+  one yet. As first written, this record also proposed a crib
   notation for whole dances. That is a different need, and the maintainer
   split it out (§2, D6) into
   [ADR-013](013-crib-text-for-a-whole-dance.md). How a diagram line is stored
@@ -276,8 +277,8 @@ replaces D3, a reserved structural move of its own. The rest of this section is
 the author's calls.
 
 **What a build without this feature does with it.** Checked by running the core
-code of `main` at `0899acf70`, which has no diagram line. No released build was
-tried:
+code of `main` at `0899acf70`, which has no diagram line. ADR-014 §11 has what
+the released 1.0.0 did with one, which was the same:
 
 - Device Sync applies the record. It refuses a dance only for a figure
   key, a `customOrigin` or a figure `schemaVersion` it does not know

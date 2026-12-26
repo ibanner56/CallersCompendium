@@ -2404,6 +2404,11 @@ Iterable<String> _movesIn(core.Figure figure) => [
 /// is left in place and refused by the parser, rather than silently
 /// vanishing.
 ///
+/// A heading, a comment or a diagram (`compendium_core`'s `isStep`) isn't
+/// danced, so it is left out: a dance with one is checked as the same dance
+/// without it, instead of being turned away as holding free text (the main
+/// repository's ADR-014 §7).
+///
 /// Every figure index reported downstream counts positions in this list, not
 /// the source's lines.
 ///
@@ -2428,13 +2433,14 @@ List<core.Figure>? dancedFigures(core.Dance dance) {
   final figures = decodedFigures(dance);
   if (figures == null) return null;
   return [
-    for (final figure in figures)
+    for (final figure in figures.steps)
       if (figure.isSequence && figure.subFigures.isNotEmpty)
         for (final (i, child) in _openChainChildren(figure).indexed)
+          // In a sequence a marked child is a step like any other (`asStep`).
           _hoistProgression(
             figure.progression && i == figure.subFigures.length - 1
-                ? child.copyWith(progression: true)
-                : child,
+                ? child.asStep.copyWith(progression: true)
+                : child.asStep,
           )
       else
         _hoistProgression(figure),

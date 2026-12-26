@@ -1,0 +1,347 @@
+import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
+import 'package:test/test.dart';
+
+import '../figure_lines_support.dart';
+
+/// A heading, a comment and a diagram (ADR-014 §3.1): how the model tells one
+/// from a step, places it, checks it and stores it.
+void main() {
+  final swing = Figure(move: 'swing', params: const {'beats': 16});
+  final circle = Figure(move: 'circle', params: const {'beats': 8});
+  final star = Figure(move: 'star', params: const {'beats': 8});
+
+  group('telling a line from a step', () {
+    test('each kind is read from its stored name, and is not a step', () {
+      expect(headingLine('Part 2').lineKind, FigureLineKind.heading);
+      expect(commentLine('All home').lineKind, FigureLineKind.comment);
+      expect(diagramLine('x o').lineKind, FigureLineKind.diagram);
+      for (final kind in FigureLineKind.values) {
+        expect(figureLine(kind, 'words').isStep, isFalse, reason: kind.name);
+      }
+      // The names are stored, so renaming one loses every line already saved.
+      expect(FigureLineKind.values.map((k) => k.name), [
+        'heading',
+        'comment',
+        'diagram',
+      ]);
+      expect((lineKindParam, drawingParam), ('lineKind', 'drawing'));
+    });
+
+    test('a figure, a plain free-text line and a group are steps', () {
+      for (final figure in [
+        swing,
+        customFigure('weave the ring', beats: 8),
+        Figure.meanwhile(figures: [circle, star], beats: 8),
+      ]) {
+        expect(figure.isStep, isTrue, reason: figure.move);
+        expect(figure.countedBeats, figure.beats);
+        expect(figure.lineText, '');
+        expect(figure.drawing, '');
+        expect(figure.isEmptyDiagram, isFalse);
+      }
+    });
+
+    test('a kind this build does not know, and one on another move, is a '
+        'step', () {
+      final unknown = testFigure(
+        move: customMove,
+        params: const {'text': 'Encore', 'beats': 4, lineKindParam: 'chorus'},
+      );
+      expect(unknown.lineKind, isNull);
+      expect(unknown.isStep, isTrue);
+      expect(unknown.countedBeats, 4);
+      // invalid-fixture: a kind that is not text, as a damaged file could hold
+      final notText = Figure(
+        move: customMove,
+        params: const {'text': 'Encore', lineKindParam: 7},
+      );
+      expect(notText.isStep, isTrue);
+      // invalid-fixture: the marker on a move that is not free text
+      final onSwing = Figure(
+        move: 'swing',
+        params: const {'beats': 8, lineKindParam: 'heading'},
+      );
+      expect(onSwing.isStep, isTrue);
+    });
+
+    test('the marker decides, not the beats', () {
+      final counted = headingLine('Part 2', beats: 8);
+      expect(counted.isStep, isFalse);
+      expect(counted.countedBeats, 0);
+      expect(customFigure('Part 2').isStep, isTrue);
+    });
+
+    test('a diagram without a caption has no words of its own', () {
+      expect(diagramLine('x o').lineText, '');
+      expect(diagramLine('x o', caption: 'The start').lineText, 'The start');
+      // Only a diagram's: the word is a heading's or a comment's own.
+      expect(headingLine(uncaptionedDiagramText).lineText, 'Diagram');
+    });
+
+    test('a diagram holds nothing only with neither picture nor caption', () {
+      expect(diagramLine('').isEmptyDiagram, isTrue);
+      expect(diagramLine(' \n\t ').isEmptyDiagram, isTrue);
+      expect(diagramLine('', caption: '  ').isEmptyDiagram, isTrue);
+      expect(diagramLine('', caption: 'The start').isEmptyDiagram, isFalse);
+      expect(diagramLine('x').isEmptyDiagram, isFalse);
+      // Words of its own are something it holds.
+      final bare = diagramLine('');
+      expect(bare.copyWith(note: 'Set the lines').isEmptyDiagram, isFalse);
+      expect(
+        bare.copyWith(walkthroughOverride: 'Set the lines').isEmptyDiagram,
+        isFalse,
+      );
+      expect(bare.copyWith(note: '  ').isEmptyDiagram, isTrue);
+      // A heading's words are its own business.
+      expect(headingLine('').isEmptyDiagram, isFalse);
+      final kept = [swing, diagramLine('x'), headingLine('Part 2')];
+      expect(withoutEmptyDiagrams(kept), same(kept));
+      expect(withoutEmptyDiagrams([swing, diagramLine(''), circle]), [
+        swing,
+        circle,
+      ]);
+    });
+
+    test('a line lifted out of a container is a step', () {
+      final step = headingLine('Part 2', beats: 4).asStep;
+      expect(step, customFigure('Part 2', beats: 4));
+      expect(diagramLine('x').asStep.params, isNot(contains(drawingParam)));
+      expect(swing.asStep, same(swing));
+    });
+
+    test('a list gives its steps', () {
+      expect(
+        [headingLine('Part 1'), swing, commentLine('All home'), circle].steps,
+        [swing, circle],
+      );
+      final source = DecodedFigures([headingLine('Part 1'), swing]);
+      expect(source.steps, [swing]);
+      expect(source.figures, hasLength(2));
+    });
+  });
+
+  group('a line takes no time', () {
+    // The stored count is one an older build, which takes the line for a
+    // step, may have given it.
+    for (final beats in [0, 8]) {
+      test('and never moves a later step, stored with $beats beats', () {
+        final lines = [
+          headingLine('Part 1', beats: beats),
+          circle, // A1, 0
+          commentLine('All face out', beats: beats),
+          star, // A1, 8
+          diagramLine('x o', beats: beats),
+          swing, // A2, 16
+          commentLine('All home', beats: beats),
+        ];
+        final sections = deriveSections(lines, PhraseStructure.standard);
+        expect(
+          [for (final s in sections) s.startBeat],
+          [0, 0, 8, 8, 16, 16, 32],
+        );
+        expect(
+          [for (final s in sections.where((s) => s.figure.isStep)) s.label],
+          ['A1', 'A1', 'A2'],
+        );
+        // The phrase each line sits in, as a zero-beat figure's is.
+        expect(
+          [for (final s in sections.where((s) => !s.figure.isStep)) s.label],
+          ['A1', 'A1', 'A1', 'A2'],
+        );
+        // Every entry keeps its place in the list.
+        expect([for (final s in sections) s.index], [0, 1, 2, 3, 4, 5, 6]);
+      });
+
+      test('nor in a dance without phrases, stored with $beats beats', () {
+        final sections = deriveSections(
+          [circle, headingLine('Break', beats: beats), star],
+          PhraseStructure.standard,
+          freeForm: true,
+        );
+        expect([for (final s in sections) s.startBeat], [0, 8, 8]);
+      });
+
+      test('and adds no warning, stored with $beats beats', () {
+        List<String> codes(List<Figure> figures) {
+          final issues = <ValidationIssue>[];
+          deriveSections(
+            figures,
+            PhraseStructure.standard,
+            issues: issues,
+            checkPhraseFill: true,
+          );
+          return [for (final issue in issues) issue.code];
+        }
+
+        final full = [swing, swing, swing, swing];
+        expect(codes(full), isEmpty);
+        expect(
+          codes([
+            headingLine('Part 1', beats: beats),
+            swing,
+            commentLine('All home', beats: beats),
+            swing,
+            swing,
+            swing,
+            diagramLine('x o', beats: beats),
+          ]),
+          isEmpty,
+        );
+        // A dance of headings alone is not a dance that is short of beats.
+        expect(codes([headingLine('Part 1', beats: beats)]), isEmpty);
+        expect(codes([swing]), ['phrase_underflow']);
+      });
+    }
+
+    test("a dance's own warnings read it the same", () {
+      Dance dance(List<Figure> figures) => Dance(
+        id: 'd1',
+        title: 'The Paper Lantern',
+        form: DanceForm.ecd,
+        figures: figures,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      );
+      Iterable<String> codes(Dance dance) =>
+          dance.validate().map((issue) => issue.code);
+      expect(
+        codes(
+          dance([headingLine('Part 1', beats: 8), swing, swing, swing, swing]),
+        ),
+        isEmpty,
+      );
+    });
+  });
+
+  group('checking a line against the taxonomy', () {
+    List<String> codes(Figure figure, [Taxonomy? taxonomy]) => [
+      for (final issue in (taxonomy ?? contraTaxonomy).validateFigure(figure))
+        issue.code,
+    ];
+
+    test('each kind is valid in every form, and so is one not known yet', () {
+      for (final taxonomy in [
+        contraTaxonomy,
+        for (final form in DanceForm.values) shippedTaxonomies.forForm(form),
+      ]) {
+        expect(codes(headingLine('Part 2'), taxonomy), isEmpty);
+        expect(codes(commentLine('All home'), taxonomy), isEmpty);
+        expect(codes(diagramLine(sampleDrawing), taxonomy), isEmpty);
+        expect(
+          codes(
+            testFigure(
+              move: customMove,
+              params: const {'text': 'Encore', lineKindParam: 'chorus'},
+            ),
+            taxonomy,
+          ),
+          isEmpty,
+        );
+      }
+    });
+
+    test('a kind or a drawing that is not text, and a drawing over the limit, '
+        'is an error', () {
+      Figure custom(Map<String, Object?> extra) =>
+          // invalid-fixture: the caller passes a value that is not text
+          Figure(move: customMove, params: {'text': 'x', ...extra});
+      expect(codes(custom({lineKindParam: 3})), ['invalid_param_value']);
+      expect(codes(custom({drawingParam: 3})), ['invalid_param_value']);
+      expect(codes(diagramLineOf(kMaxDrawingLength)), isEmpty);
+      expect(codes(diagramLineOf(kMaxDrawingLength + 1)), [
+        'invalid_param_value',
+      ]);
+    });
+
+    test('the keys stay unknown on any other move', () {
+      expect(
+        codes(
+          // invalid-fixture: both keys on a move that is not free text
+          Figure(
+            move: 'swing',
+            params: const {lineKindParam: 'heading', drawingParam: 'x'},
+          ),
+        ),
+        ['unknown_param', 'unknown_param'],
+      );
+    });
+
+    test('a shorthand never holds one', () {
+      List<Object?> entry(Figure figure) => [
+        {
+          'token': 'p2',
+          'figures': [figureToJson(figure)],
+        },
+      ];
+      final plain = ShorthandMappings.decode(
+        entry(customFigure('weave the ring')),
+        taxonomy: contraTaxonomy,
+      );
+      final heading = ShorthandMappings.decode(
+        entry(headingLine('Part 2')),
+        taxonomy: contraTaxonomy,
+      );
+      // The control: the same entry without the marker is kept.
+      expect(plain.mappings, hasLength(1));
+      expect(heading.mappings, isEmpty);
+    });
+  });
+
+  group('storing a line', () {
+    test('keeps every kind and the drawing exactly', () {
+      final figures = [
+        headingLine('Part 2'),
+        commentLine('All home'),
+        diagramLine(sampleDrawing, caption: 'The start'),
+        diagramLine(sampleDrawing),
+      ];
+      final back = decodeFigures(encodeFigures(figures));
+      expect(back, figures);
+      expect(back[2].drawing, sampleDrawing);
+      expect(
+        [for (final f in back) f.customOrigin],
+        [for (final _ in figures) CustomOrigin.userEntered],
+      );
+    });
+
+    test('keeps a kind this build does not know', () {
+      final unknown = testFigure(
+        move: customMove,
+        params: const {'text': 'Encore', lineKindParam: 'chorus'},
+      );
+      expect(decodeFigures(encodeFigures([unknown])), [unknown]);
+    });
+
+    test('cuts an oversized drawing at a whole character, and only a '
+        "diagram's own key", () {
+      final long = '${'x' * (kMaxDrawingLength - 1)}\u{1F483}tail';
+      final figure = figureFromJson({
+        'move': customMove,
+        'params': {
+          'text': 'Diagram',
+          lineKindParam: 'diagram',
+          drawingParam: long,
+        },
+      });
+      expect(figure.drawing, 'x' * (kMaxDrawingLength - 1));
+      expect(contraTaxonomy.validateFigure(figure), isEmpty);
+      final elsewhere = figureFromJson({
+        'move': 'swing',
+        'params': {drawingParam: long},
+      });
+      expect(elsewhere.params[drawingParam], long);
+    });
+  });
+}
+
+/// A diagram whose drawing is [length] characters long.
+// invalid-fixture: a length over the limit is what the caller is testing
+Figure diagramLineOf(int length) => Figure(
+  move: customMove,
+  params: {
+    'text': uncaptionedDiagramText,
+    lineKindParam: FigureLineKind.diagram.name,
+    drawingParam: 'x' * length,
+  },
+);

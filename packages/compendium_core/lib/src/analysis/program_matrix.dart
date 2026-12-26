@@ -45,6 +45,7 @@ import '../dialect/dialect.dart';
 import '../dialect/renderer.dart';
 import '../model/dance.dart';
 import '../model/figure.dart';
+import '../model/figure_line.dart';
 import '../model/figure_source.dart';
 import '../model/formation.dart';
 import '../model/phrase_structure.dart';
@@ -965,6 +966,10 @@ _RoutedDance _routeFigures({
   int? section,
   int? alternateGroup,
 }) {
+  // A heading, a comment or a diagram isn't danced (ADR-014 §7): it takes no
+  // cell and no time, is never the dance's first figure, and doesn't part the
+  // figures either side of it.
+  danceFigures = danceFigures.steps;
   final compoundIds = {for (final compound in config.compound) compound.id};
   final rowMoves = <String>{};
   final columnKeys = <String>{};
@@ -1151,11 +1156,11 @@ MatrixRow buildMatrixRowFromFigures({
 /// [config] applies the app-wide [MatrixColumnConfig] (issue #935): matching
 /// parameterized columns replace built-in membership; matching compound
 /// sequences add present-only boolean columns; and hidden/reordered ids are
-/// transformed at display time. Compound matching scans each dance's original
-/// [Dance.figuresSource] for a strictly-adjacent run and never changes the routed
-/// first figure. Presence, program-debut, collision, and first-figure analysis
-/// are computed over every routed/custom column and are independent of display
-/// hiding/reordering. [MatrixColumnConfig.renames] is a label-only override
+/// transformed at display time. Compound matching scans each dance's own
+/// figures, as stored and without its headings, comments and diagrams, for a
+/// strictly-adjacent run and never changes the routed first figure. Presence,
+/// program-debut, collision, and first-figure analysis are computed over every
+/// routed/custom column and are independent of display hiding/reordering. [MatrixColumnConfig.renames] is a label-only override
 /// applied by [matrixColumnLabel].
 /// [config] defaults to [MatrixColumnConfig.empty], which reproduces the matrix
 /// exactly as it built before this config existed.

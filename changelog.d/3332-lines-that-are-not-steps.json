@@ -1,0 +1,17 @@
+{
+  "id": "3332-lines-that-are-not-steps",
+  "user_visible": false,
+  "core": {
+    "added": [
+      "Store a dance's headings, comments and diagrams as `custom` entries with a `lineKind` param, and a diagram's picture as `drawing` (ADR-014): `FigureLineKind`, `FigureLines` (`isStep`, `countedBeats`, `lineText`, `drawing`), `FigureSteps.steps` and `DecodedFigures.steps`. `validateFigure` accepts both params on `custom`. No schema, archive or backup version changes."
+    ],
+    "changed": [
+      "Leave those lines out of a dance's beats and phrase labels, the `dance_figures` index, the program matrix, suggestions, the walkthrough, version comparison and Re-check. Full-text search still finds their words. `kSectionRuleVersion` is now `'2'`, so each device rebuilds its derived rows once."
+    ]
+  },
+  "rubric": {
+    "changed": [
+      "Leave a dance's headings, comments and diagrams (ADR-014) out of the check, so one no longer stops it as free text. A result still names a figure by its place in the whole list."
+    ]
+  }
+}

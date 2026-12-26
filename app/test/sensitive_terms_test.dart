@@ -10,6 +10,34 @@ import 'support/test_repositories.dart';
 /// user-content source is collected, and — crucially — collection is
 /// fail-closed so a read error can never silently leave content un-redacted.
 void main() {
+  test('collects the words of a diagram, whole and by row', () async {
+    final repos = openTestRepositories();
+    await repos.dances.create(
+      Dance(
+        id: 'd1',
+        title: 'Lantern Reel',
+        figures: [
+          testFigure(
+            move: customMove,
+            params: const {
+              'text': 'Where Marigold stands',
+              lineKindParam: 'diagram',
+              drawingParam: '  Marigold   x\n  x   Peregrine  ',
+            },
+          ),
+        ],
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      ),
+    );
+    final terms = await collectSensitiveTerms(repos);
+    expect(terms, contains('Where Marigold stands'));
+    expect(terms, contains('Marigold   x\n  x   Peregrine'));
+    // As a failed statement echoes it, with the line break escaped.
+    expect(terms, contains('Marigold   x'));
+    expect(terms, contains('x   Peregrine'));
+  });
+
   test('collects every promised user-content source', () async {
     final repos = openTestRepositories();
 

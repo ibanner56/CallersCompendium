@@ -27,7 +27,8 @@ String? resolveFigureSnippet(
 
 /// Assembles a plain-text walkthrough draft for [dance] from its per-figure
 /// snippets (#411), in figure order, joined by [separator] (blank line by
-/// default). Figures with no resolved snippet contribute nothing.
+/// default). Figures with no resolved snippet contribute nothing, and neither
+/// does a heading, a comment or a diagram, which isn't a step (ADR-014 §7).
 ///
 /// The result is an editable free-text string suitable for seeding
 /// [Dance.walkthrough]; it is soft-clamped to [kMaxWalkthroughLength] so a
@@ -42,7 +43,7 @@ String assembleWalkthrough({
 }) {
   final lines = <String>[];
   for (final figure in switch (dance.figuresSource) {
-    DecodedFigures(:final figures) => figures,
+    DecodedFigures(:final steps) => steps,
     UnreadableFigures() => const <Figure>[],
   }) {
     final text = resolveFigureSnippet(figure, library, taxonomy);
@@ -63,7 +64,7 @@ bool danceHasAssemblableWalkthrough(
   Taxonomy taxonomy,
 ) {
   for (final figure in switch (dance.figuresSource) {
-    DecodedFigures(:final figures) => figures,
+    DecodedFigures(:final steps) => steps,
     UnreadableFigures() => const <Figure>[],
   }) {
     if (resolveFigureSnippet(figure, library, taxonomy) != null) return true;

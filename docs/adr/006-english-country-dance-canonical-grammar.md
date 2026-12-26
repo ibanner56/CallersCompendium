@@ -1545,7 +1545,7 @@ The taxonomy had not been released, so its version 1 was amended in place
 
 **Status: answered on 26 December 2026**, in
 [ADR-014](014-lines-that-are-not-steps.md), which has the rejected options and
-the reasons. Nothing is implemented yet. In short:
+the reasons, and whose status line says what is implemented. In short:
 
 - **Headings, comments and diagrams** become lines in the figure list that take
   no time and aren't steps.

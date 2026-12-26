@@ -192,11 +192,17 @@ const String purgeCorruptionRepairDoneKey = '__purge_corruption_repair_done__';
 /// *next* phrase; the fix attributes it to the *preceding* one. Existing rows
 /// carry the wrong label and must be recomputed.
 ///
-/// Value `'1'` means the recomputation has run. [CompendiumRepositories.
+/// The value names the rules the rows were built with, so raising it rebuilds
+/// them once more on every device: `'1'` is the zero-beat rule above, and
+/// `'2'` leaves headings, comments and diagrams out of the index (ADR-014 §7),
+/// for a dance that reached a device before the build that knows them.
+///
+/// The current value means the recomputation has run. [CompendiumRepositories.
 /// ensureMigrated] writes this key *after* [DanceRepository.rebuildAllDerived]
-/// succeeds, so a crash between them leaves the key absent and the rebuild
-/// retries on the next open. On a fresh install the collection is empty;
-/// the rebuild runs but produces no rows and the key is written immediately.
+/// succeeds, so a crash between them leaves the key absent, or with the value
+/// of the older rules, and the rebuild retries on the next open. On a fresh
+/// install the collection is empty; the rebuild runs but produces no rows and
+/// the key is written immediately.
 ///
 /// Deliberately a settings-marker rather than a schema bump: no column shape
 /// is changing, only values. #837 set the schema floor at v11; a no-DDL bump
@@ -204,7 +210,7 @@ const String purgeCorruptionRepairDoneKey = '__purge_corruption_repair_done__';
 const String sectionRuleVersionKey = '__section_rule_version__';
 
 /// The value written to [sectionRuleVersionKey] once the rebuild has run.
-const String kSectionRuleVersion = '1';
+const String kSectionRuleVersion = '2';
 
 /// Settings key for the one-time inverse-pair move-id normalisation (#870).
 /// Written after a successful pass so it runs at most once per database.

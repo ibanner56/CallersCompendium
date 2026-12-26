@@ -73,6 +73,43 @@ void main() {
     return false;
   }
 
+  test('opening and saving a dance keeps its headings, comments and diagrams '
+      'as they are', () async {
+    final repos = openTestRepositories();
+    Figure line(String kind, String text, [String? drawing]) => testFigure(
+      move: customMove,
+      params: {
+        'text': text,
+        'beats': 0,
+        lineKindParam: kind,
+        drawingParam: ?drawing,
+      },
+    );
+    final figures = [
+      line('heading', 'Part 1: role1s active'),
+      testFigure(move: 'swing', params: const {'who': 'partners', 'beats': 16}),
+      line('comment', 'All home'),
+      // Its letters are role words and its spaces are the picture.
+      line('diagram', 'Diagram', '  Lark   Robin \n x  o\t\n '),
+      // Holds nothing, so it isn't written back (ADR-014 §3.4).
+      line('diagram', 'Diagram', ' \n '),
+    ];
+    final dance = sampleDance().copyWith(figures: figures);
+    await repos.dances.create(dance);
+    final controller = DanceEditorController(
+      repositories: repos,
+      danceId: dance.id,
+      dialects: DialectsByForm.all(Dialect.larksRobins),
+      debounce: testDebounce,
+    );
+    addTearDown(controller.dispose);
+    await controller.load(dance: dance, fieldDefs: const []);
+    expect(
+      (controller.buildDance().figuresSource as DecodedFigures).figures,
+      figures.take(4),
+    );
+  });
+
   for (final existing in [false, true]) {
     test(
       'roll away restore, save and two reopens (${existing ? 'existing' : 'new'} dance)',

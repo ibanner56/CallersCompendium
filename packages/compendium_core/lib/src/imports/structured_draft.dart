@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 
 import '../model/dance.dart';
 import '../model/figure.dart';
+import '../model/figure_line.dart';
 import '../model/figure_source.dart';
 import 'raw_record.dart';
 
@@ -83,11 +84,16 @@ class ParseQuality {
 
   /// Computes the quality of an already-built figure list recursively: a
   /// top-level figure counts as custom if it is directly custom, or if any
-  /// descendant of any structural container kind is custom.
-  factory ParseQuality.ofFigures(List<Figure> figures) => ParseQuality(
-    totalFigures: figures.length,
-    customFigures: figures.where((f) => _containsCustomFigure(f)).length,
-  );
+  /// descendant of any structural container kind is custom. A heading, a
+  /// comment or a diagram is neither a figure nor a line the import failed to
+  /// read, so it isn't counted (ADR-014 §1).
+  factory ParseQuality.ofFigures(List<Figure> figures) {
+    final steps = figures.steps;
+    return ParseQuality(
+      totalFigures: steps.length,
+      customFigures: steps.where(_containsCustomFigure).length,
+    );
+  }
 
   static bool _containsCustomFigure(Figure figure) =>
       figure.isCustom ||
@@ -118,7 +124,7 @@ class ParseQuality {
 @immutable
 class StructuredDraft {
   StructuredDraft({
-    required this.dance,
+    required Dance dance,
     required this.raw,
     ParseQuality? quality,
     List<ImportIssue> issues = const [],
@@ -126,7 +132,8 @@ class StructuredDraft {
     List<String> interpreterNames = const [],
     this.difficultyLevelLabel,
     this.difficultyLevelIdIsCanonical = false,
-  }) : quality =
+  }) : dance = _withoutEmptyDiagrams(dance),
+       quality =
            quality ??
            ParseQuality.ofFigures(switch (dance.figuresSource) {
              DecodedFigures(:final figures) => figures,
@@ -135,6 +142,17 @@ class StructuredDraft {
        issues = List.unmodifiable(issues),
        authorNames = List.unmodifiable(authorNames),
        interpreterNames = List.unmodifiable(interpreterNames);
+
+  /// [dance] without a diagram that holds neither a picture nor a caption,
+  /// which no source's import keeps (ADR-014 §3.4). Done here, before a draft
+  /// is compared, reviewed or committed, so every importer agrees.
+  static Dance _withoutEmptyDiagrams(Dance dance) =>
+      switch (dance.figuresSource) {
+        DecodedFigures(:final figures)
+            when figures.any((figure) => figure.isEmptyDiagram) =>
+          dance.copyWith(figures: withoutEmptyDiagrams(figures)),
+        _ => dance,
+      };
 
   /// The parsed dance. Figures that could not be structured are present as
   /// [customMove] figures carrying their beats + text (the parse-never-fails

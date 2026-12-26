@@ -184,6 +184,98 @@ void main() {
     });
   });
 
+  group('a row that is a heading, a comment or a diagram (ADR-014)', () {
+    FigureDraft line(String kind, {int beats = 8, String? drawing}) =>
+        FigureDraft(
+          move: customMove,
+          params: {
+            'text': 'Part 1',
+            'beats': beats,
+            lineKindParam: kind,
+            drawingParam: ?drawing,
+          },
+        );
+
+    test('takes no time, whatever count it was stored with', () {
+      for (final kind in FigureLineKind.values) {
+        final row = line(kind.name, drawing: 'x o');
+        expect(row.isLine, isTrue, reason: kind.name);
+        expect(row.countedBeats, 0, reason: kind.name);
+        expect(
+          figureStartBeat([
+            row,
+            FigureDraft(move: 'swing', params: {'beats': 16}),
+            row,
+          ]),
+          16,
+          reason: kind.name,
+        );
+      }
+      // The controls: a kind this build does not know, and plain free text.
+      expect(line('chorus').countedBeats, 8);
+      expect(
+        FigureDraft(
+          move: customMove,
+          params: {'text': 'Rest', 'beats': 4},
+        ).countedBeats,
+        4,
+      );
+    });
+
+    test('cannot go into a group, where it would be a step', () {
+      final swing = FigureDraft(move: 'swing', params: {'beats': 8});
+      final heading = line('heading', beats: 0);
+      for (final kind in [meanwhileMove, modifierMove, sequenceMove]) {
+        expect(
+          FigureDraft.canGroup(kind, heading, swing, sequenceBeatLimit: 64),
+          isFalse,
+        );
+        expect(
+          FigureDraft.canGroup(kind, swing, heading, sequenceBeatLimit: 64),
+          isFalse,
+        );
+        expect(
+          FigureDraft.canGroup(kind, swing, swing, sequenceBeatLimit: 64),
+          isTrue,
+        );
+      }
+    });
+
+    test('saves as it was, and a diagram that holds nothing is not saved', () {
+      const drawing = '\n  Lark   Robin \n x  o\t\n ';
+      String canonicalize(String text) =>
+          canonicalizeText(text, Dialect.larksRobins);
+      final figures = FigureDraft(
+        move: customMove,
+        params: {
+          'text': 'Robins cross',
+          'beats': 0,
+          lineKindParam: 'diagram',
+          drawingParam: drawing,
+        },
+      ).toFigures(resolveCompound: (_) => null, canonicalizeNote: canonicalize);
+      // The caption is stored in role tokens, as a note is; the picture is
+      // the letters that were typed.
+      expect(figures.single.lineText, canonicalize('Robins cross'));
+      expect(figures.single.lineText, isNot('Robins cross'));
+      expect(figures.single.drawing, drawing);
+
+      FigureDraft diagram(String text, String drawing) => FigureDraft(
+        move: customMove,
+        params: {'text': text, lineKindParam: 'diagram', drawingParam: drawing},
+      );
+      List<Figure> saved(FigureDraft row) =>
+          row.toFigures(resolveCompound: (_) => null);
+      expect(saved(diagram(uncaptionedDiagramText, '  \n ')), isEmpty);
+      expect(saved(diagram(uncaptionedDiagramText, 'x')), hasLength(1));
+      expect(saved(diagram('The start', '')), hasLength(1));
+      // A note is words someone wrote, so the line holding it is kept.
+      final noted = diagram(uncaptionedDiagramText, '')
+        ..note = 'Set the lines first';
+      expect(saved(noted).single.note, 'Set the lines first');
+    });
+  });
+
   group('FigureDraft.toFigure wordingOverride on a custom figure', () {
     test('a custom leaf draft drops a stale override', () {
       final draft = FigureDraft(move: customMove, params: {'text': 'my call'})
@@ -755,6 +847,23 @@ void main() {
       expect(inOther(0, 2, 3), 0);
       expect(inOther(32, 2, 4), 64);
       expect(inOther(64, 2, 3), isNull);
+    });
+
+    test('a heading has no count to change, so it holds none back', () {
+      final heading = FigureDraft(
+        move: customMove,
+        params: {'text': 'Part 1', 'beats': 3, lineKindParam: 'heading'},
+      );
+      final rows = [heading, row(8)];
+      expect(
+        rescaleFigureBars(
+          rows,
+          from: BarTiming.fixed(2),
+          to: BarTiming.fixed(3),
+        ),
+        FigureBarsRescale.rescaled,
+      );
+      expect([for (final r in rows) r.params['beats']], [3, 12]);
     });
 
     test('changes every count or none', () {

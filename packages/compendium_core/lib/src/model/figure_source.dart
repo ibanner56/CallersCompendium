@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 
 import 'figure.dart';
+import 'figure_line.dart';
 
 const ListEquality<Object?> _listEq = ListEquality<Object?>();
 
@@ -80,6 +81,11 @@ final class DecodedFigures extends FigureSource {
   /// between two [Dance]s (as `copyWith` and `duplicate` may) cannot let one
   /// mutate the other's transcription.
   final List<Figure> figures;
+
+  /// [figures] without the headings, comments and diagrams among them
+  /// (ADR-014 §3): what anything that counts or searches a dance's figures
+  /// reads. A reader that shows or rewrites every line keeps [figures].
+  late final List<Figure> steps = List.unmodifiable(figures.steps);
 
   @override
   bool operator ==(Object other) =>

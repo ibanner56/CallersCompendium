@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 
 import '../validation/validation.dart';
 import 'figure.dart';
+import 'figure_line.dart';
 
 /// Musical phrase structure of a dance.
 ///
@@ -512,6 +513,11 @@ class SectionedFigure {
 /// exactly **once** — the loop never recurses into its children, so a child's
 /// own beats can never leak into the cumulative total.
 ///
+/// A heading, a comment or a diagram ([FigureLines.isStep]) takes no time,
+/// whatever count an older build gave it, so it never moves a later step into
+/// another phrase and never adds a warning. Its [SectionedFigure.label] is the
+/// phrase it sits in, as a zero-beat figure's is.
+///
 /// Each `sequence` container, top-level or nested, whose count is longer than
 /// the phrase it starts in ([sequenceExceedsPhrase]) also adds a
 /// `sequence_exceeds_phrase` warning. A nested one starts where
@@ -545,7 +551,7 @@ List<SectionedFigure> deriveSections(
       unlabelled.add(
         SectionedFigure(index: i, figure: figure, startBeat: start, label: ''),
       );
-      start += figure.beats;
+      start += figure.countedBeats;
     }
     return unlabelled;
   }
@@ -558,9 +564,10 @@ List<SectionedFigure> deriveSections(
         index: i,
         figure: figures[i],
         startBeat: beat,
-        label: labelForFigure(beat, figures[i].beats, structure),
+        label: labelForFigure(beat, figures[i].countedBeats, structure),
       ),
     );
+    if (!figures[i].isStep) continue;
     if (issues != null && checkPhraseFill) {
       _flagPhraseCrossing(figures[i], i, beat, structure, issues);
     }
@@ -571,7 +578,9 @@ List<SectionedFigure> deriveSections(
       _flagLongSequences(figures[i], i, startBeat, structure, issues);
     }
   }
-  if (issues != null && figures.isNotEmpty && beat != structure.totalBeats) {
+  if (issues != null &&
+      figures.any((figure) => figure.isStep) &&
+      beat != structure.totalBeats) {
     issues.add(
       ValidationIssue(
         severity: ValidationSeverity.warning,

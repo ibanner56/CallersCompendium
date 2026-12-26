@@ -520,6 +520,18 @@ distinct paths, because `FigureNot` lives in `FigureQuery`, not `DanceFilter`:
 Dance-level boolean negation of any *other* predicate stays `NotFilter(<child>)` →
 `NOT (<child>)` (see Combinators below).
 
+#### Headings, comments and diagrams have no row (ADR-014 §7)
+
+A line that isn't a step (`FigureLines.isStep`) gets no `dance_figures` row and
+takes no `group_idx`, so a figure search and the program matrix never find it,
+and the steps on either side of it are neighbours to `ThenFilter`. Its words,
+which are a heading's or a comment's text or a diagram's caption, go into
+`dance_fts.figures_text` and `dance_substring_fts.figures_text` in their place,
+so a text search finds them. The word "Diagram" on one with no caption, and the
+picture itself, are not indexed. A dance that reached a device before the build
+that knows these lines has rows for them, so that build rebuilds the derived
+rows once (`kSectionRuleVersion` `'2'`).
+
 #### Structural containers are flattened per leaf constituent (#590/#1198)
 
 A structural container figure holds ≥2 children. The indexer
@@ -738,6 +750,8 @@ derivation logic:
   Exception: a zero-beat figure at a phrase boundary (beat > 0) is attributed to
   the preceding phrase — it sits between two phrases and musically belongs with
   the one that just ended. A zero-beat figure at beat 0 stays in the first phrase.
+  A heading, a comment or a diagram adds no beats, whatever count it was stored
+  with, so it never moves a later figure into another phrase.
 
 `_rebuildDerived` iterates `dance.sectionedFigures` (instead of `figures`
 alone) and writes `section: Value(sectioned.label)` into each

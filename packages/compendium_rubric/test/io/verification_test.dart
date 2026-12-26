@@ -98,6 +98,126 @@ DanceRun _run(
 
 void main() {
   group('a stored dance', () {
+    group('with headings, comments and diagrams', () {
+      // A line that isn't a step (the main repository's ADR-014), with the
+      // count an older build may have stored.
+      core.Figure line(core.FigureLineKind kind, String text) =>
+          core_test.testFigure(
+            move: core.customMove,
+            params: {
+              'text': text,
+              'beats': 8,
+              core.lineKindParam: kind.name,
+              if (kind == core.FigureLineKind.diagram)
+                core.drawingParam: 'x o\no x',
+            },
+          );
+      final heading = line(core.FigureLineKind.heading, 'Part 1');
+      final comment = line(core.FigureLineKind.comment, 'All home');
+      final diagram = line(core.FigureLineKind.diagram, 'Diagram');
+
+      test('is checked as the dance without them', () async {
+        final dance = await _onceMoreWithFeeling();
+        final figures = _figures(dance);
+        final lined = dance.copyWith(
+          figures: [
+            heading,
+            figures.first,
+            comment,
+            ...figures.skip(1),
+            diagram,
+            comment,
+          ],
+        );
+        expect(dancedFigures(lined), dancedFigures(dance));
+        expect(
+          verifyDance(dance),
+          WorksIfProgressionAssumed([figures.length - 1]),
+        );
+        // The last figure danced, at its own place in the longer list: not
+        // the comment that ends it.
+        expect(
+          verifyDance(lined),
+          WorksIfProgressionAssumed([figures.length + 1]),
+        );
+        expect(
+          (lined.figuresSource as core.DecodedFigures).figures[figures.length +
+              1],
+          figures.last,
+        );
+        // Nor is it read as free text the check cannot follow.
+        final run = runStoredDance(lined);
+        expect(run.outcome, DanceOutcome.compiled);
+        expect(run.customFigures, 0);
+      });
+
+      test('reads one inside a sequence as the step it is there', () async {
+        // As an older build leaves a heading it grouped with the next figure.
+        final dance = await _onceMoreWithFeeling();
+        final figures = _figures(dance);
+        CannotCheckYet check(core.Figure first) =>
+            verifyDance(
+                  dance.copyWith(
+                    figures: [
+                      core.Figure.sequence(
+                        figures: [first, figures.first],
+                        beats: 8 + figures.first.beats,
+                      ),
+                      ...figures.skip(1),
+                    ],
+                  ),
+                )
+                as CannotCheckYet;
+        expect(check(heading), check(heading.asStep));
+        expect(check(heading).reason, CannotCheckReason.freeText);
+        expect(check(heading).figure, 0);
+      });
+
+      test('names a refusing line by its place in the whole list', () async {
+        final dance = await _onceMoreWithFeeling();
+        final figures = _figures(dance);
+        final rotated = [
+          figures.last.copyWith(progression: true),
+          ...figures.take(figures.length - 1),
+        ];
+        final plain = verifyDance(dance.copyWith(figures: rotated));
+        final lined = verifyDance(
+          dance.copyWith(figures: [heading, comment, ...rotated]),
+        );
+        expect(
+          (lined as FigureDidNotFit).figure,
+          (plain as FigureDidNotFit).figure! + 2,
+        );
+      });
+
+      test('names the free-text line, not a heading before it', () async {
+        final dance = await _onceMoreWithFeeling();
+        final figures = _figures(dance);
+        expect(
+          verifyDance(
+            dance.copyWith(
+              figures: [
+                heading,
+                core.customFigure('weave the ring', beats: 8),
+                ...figures.skip(1),
+              ],
+            ),
+          ),
+          isA<CannotCheckYet>()
+              .having((v) => v.reason, 'reason', CannotCheckReason.freeText)
+              .having((v) => v.figure, 'figure', 1),
+        );
+      });
+
+      test('alone has no figures to check', () async {
+        final dance = await _onceMoreWithFeeling();
+        expect(
+          verifyDance(dance.copyWith(figures: [heading, comment])),
+          verifyDance(dance.copyWith(figures: [])),
+        );
+      });
+    });
+
     test('compiles as the import does, with the same assumption', () async {
       final dance = await _onceMoreWithFeeling();
       final last = _figures(dance).length - 1;
@@ -547,6 +667,20 @@ void main() {
   });
 
   group('figure indexes are the lines the app lists', () {
+    test('a heading holds no position', () async {
+      final dance = await _onceMoreWithFeeling();
+      final figures = _figures(dance);
+      final heading = core_test.testFigure(
+        move: core.customMove,
+        params: const {'text': 'Part 1', core.lineKindParam: 'heading'},
+      );
+      final lined = dance.copyWith(
+        figures: [heading, figures.first, heading, ...figures.skip(1)],
+      );
+      expect(topLevelFigureOf(lined, 0), 1);
+      expect(topLevelFigureOf(lined, 1), 3);
+    });
+
     test('a sequence\'s children all report the sequence\'s line', () async {
       final dance = await _onceMoreWithFeeling();
       final figures = _figures(dance);

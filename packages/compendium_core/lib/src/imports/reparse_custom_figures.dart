@@ -1,6 +1,7 @@
 import '../model/bar_timing.dart';
 import '../model/enums.dart';
 import '../model/figure.dart';
+import '../model/figure_line.dart';
 import '../model/formation.dart';
 import '../model/phrase_structure.dart';
 import '../storage/figure_reparse.dart';
@@ -182,12 +183,16 @@ FigureReparseOutcome _reparseImportGapFigures(
   var upgraded = 0;
   // Where the next figure starts: each earlier figure's beats as re-read.
   var startBeat = 0;
+  // The step before this one, as re-read: what a line follows is what was
+  // danced, whatever heading or comment stands between.
+  Figure? previous;
 
   for (var i = 0; i < figures.length; i++) {
     final figure = figures[i];
-    final after = (
-      previous: i == 0 ? null : rewritten?[i - 1] ?? figures[i - 1],
-    );
+    // A heading, a comment or a diagram is no unread step (ADR-014 §3.1), so
+    // it is never read as one, whatever origin it was stored with.
+    if (!figure.isStep) continue;
+    final after = (previous: previous);
     final result = figure.isContainer
         ? _tryUpgradeContainer(
             figure,
@@ -215,7 +220,8 @@ FigureReparseOutcome _reparseImportGapFigures(
             startBeat: startBeat,
           );
     final replacement = result?.figure;
-    startBeat += (replacement ?? figure).beats;
+    previous = replacement ?? figure;
+    startBeat += previous.beats;
     if (replacement == null) continue;
     rewritten ??= List<Figure>.of(figures);
     rewritten[i] = replacement;
@@ -665,7 +671,7 @@ Figure? _upgradeFromLine(
   );
 }
 
-/// Where a stored line stands: [previous] is the figure before it or, for a
+/// Where a stored line stands: [previous] is the step before it or, for a
 /// side of a meanwhile, before the meanwhile; null at the start of the dance.
 /// A line with no such place is a step of a sequence or a part of a modifier.
 typedef _After = ({Figure? previous});

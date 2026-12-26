@@ -744,7 +744,8 @@ such a unit and reads it in one of three ways, in order:
   sequence as its steps, so the import review shows no change and an
   unattended program import reuses the dance rather than saving a variation.
   That is the maintainer's decision, recorded in the pull request that added
-  container titles; see `_comparableFigures` in `figure_diff.dart`. Two
+  container titles; see `_comparableFigures` in `figure_diff.dart`, which also
+  leaves out headings, comments and diagrams (ADR-014 §7). Two
   unattended paths compare the exact choreography fingerprint instead, in
   which the name moved from the first step's note to the sequence's title,
   so they still see the two as different: Device Sync's fresh-attach dedupe
