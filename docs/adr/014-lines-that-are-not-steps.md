@@ -194,8 +194,10 @@ reader hears its characters, as ADR-012 §7 describes. The rest of ADR-012
 stands.
 
 *Author's call:* a diagram line with no picture shows its caption. One with
-neither isn't saved or imported, because it holds nothing. Rejected: keeping it,
-which would leave an empty line on every screen.
+neither isn't saved, and a source's line that is wholly empty isn't imported,
+because it holds nothing. Rejected: keeping it, which would leave an empty line
+on every screen. A source's line that held only an embedded image isn't empty:
+it leaves an import gap, as ADR-012 D5 decided.
 
 ## 4. One time through the music
 
@@ -215,13 +217,15 @@ don't come to a whole number of times through, often for good reasons, such as
 a coda or later parts that write out only what changes. A dance with no heading
 keeps today's warning.
 
-*Author's calls.* The maintainer confirmed the first on 26 December 2026, after
-D2:
+*Author's calls:*
 
 - **English dances only.** F4 is a rule for English dances, so this is too.
   Contra and squares keep their structures, where a tune played twice carries on
   to C and D. Rejected: changing every form, which the question didn't ask. The
-  count as information applies in any form that shows a count.
+  maintainer confirmed this on 26 December 2026, after D2.
+- **The count as information** applies in any form that shows a count. Rejected:
+  English only, which would keep a wrong warning in another form's dance with
+  headings.
 - **Structures already joined with `+` for several parts** still work, and
   nothing converts them. Rejected: converting them, because the app can't tell a
   second part from a longer tune.
@@ -382,11 +386,12 @@ their own (ADR-007 Q6).
 already has a field on an English formation (ADR-009).
 
 **Import.** *Adopted.* One line in the source becomes one line in the dance, in
-its place. A Markdown heading inside a dance, which the text importer leaves
-out today, becomes a heading line when figures follow it. *Author's call:* one
-that only names the list ("Figures", "Instructions") or a phrase ("A1") is
-still left out, since it isn't a part of the dance. An import never marks a step as left out of
-the count by itself. It asks: a test for phrase labels that come round again
+its place (a diagram line that is wholly empty is left out: §3.4). A Markdown
+heading inside a dance, which the text importer leaves out today, becomes a
+heading line when figures follow it. *Author's call:* one that only names the
+list ("Figures", "Instructions") or a phrase ("A1") is still left out, since it
+isn't a part of the dance. An import never marks a step as left out of the
+count by itself. It asks: a test for phrase labels that come round again
 flagged about 30 of Take a Dance's sets, and was right about half the time.
 
 **Lines already stored as free text.** *Adopted.* Re-check offers to turn the
@@ -463,8 +468,9 @@ The heading style is a new setting, and is classified when it is added.
 ## 10. Order of work
 
 *The maintainer decided* the order of the three pieces (D1). How each is split
-was the author's proposal. The maintainer approved filing the nine issues on
-26 December 2026 (D6), and each item names its own.
+was the author's proposal. The maintainer approved the nine issues on
+26 December 2026 before they were filed, as D6 asked, and each item names its
+own.
 
 1. **Lines that aren't steps**
    1. [#3332](https://github.com/ibanner56/CallersCompendium/issues/3332):
@@ -509,8 +515,9 @@ these lines and labels from the start.
   2.1) to design.
 - **What Take a Dance's team thinks.** ADR-006 §9.5 planned to ask them first.
   The maintainer decided to rule now and tell them afterwards (D5). On
-  26 December 2026 they added a question for that team: how it would mark a
-  passage danced to music already used (ADR-006 §11).
+  26 December 2026 the maintainer asked for a question to go with that: how
+  Take a Dance's team would mark a passage danced to music already used
+  (ADR-006 §11).
 
 ## 12. Revisit triggers
 

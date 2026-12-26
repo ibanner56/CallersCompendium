@@ -27,8 +27,8 @@ Each decision says who made it:
 
 - **The maintainer decided** marks a direction the maintainer gave on 22 or
   23 December 2026, in the discussion that commissioned this record or in
-  answer to its questions. §2 quotes each one. One in §5 is from 26 December
-  2026, and ADR-014 records it.
+  answer to its questions. §2 quotes each one. Two are from 26 December 2026:
+  one in §5, which ADR-014 records, and the answer to question 2 in §9.
 - **Author's call** marks a choice the author of this record made, with the
   alternative it rejected. The maintainer reviews these in the pull request.
 - **Not established** marks something this record depends on and the author
