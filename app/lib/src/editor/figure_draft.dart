@@ -675,6 +675,40 @@ class FigureDraft {
         ).lineKind
       : null;
 
+  /// Whether this row of the dance's own list is free text that could be made a
+  /// heading or a comment ([makeLine]): not one already, nor a use of one of the
+  /// user's own figures, whose text is that figure's wording.
+  bool get isFreeTextStep =>
+      move == customMove &&
+      !isLine &&
+      !isContainerDraft &&
+      userFigureUseOf(Figure(move: customMove, params: params))?.attached !=
+          true;
+
+  /// Makes this free-text row a heading or a comment ([figureAsLine]): it keeps
+  /// its words and note, with its walkthrough step after the note, and loses its
+  /// count and progression mark, which such a line has no place for.
+  void makeLine(FigureLineKind kind) {
+    final line = figureAsLine(
+      Figure(
+        move: customMove,
+        params: {'text': params['text']},
+        note: note,
+        walkthroughOverride: walkthroughOverride,
+      ),
+      kind,
+    );
+    note = line.note ?? '';
+    walkthroughOverride = line.walkthroughOverride;
+    params
+      ..clear()
+      ..addAll(line.params);
+    beatsTouched = true;
+    progression = false;
+    wordingOverride = null;
+    customOrigin = line.customOrigin;
+  }
+
   /// A heading's or a comment's words, or a diagram's caption, as typed.
   ///
   /// Unlike [FigureLines.lineText], a caption that so far reads "Diagram" is

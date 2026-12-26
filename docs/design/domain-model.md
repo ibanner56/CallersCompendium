@@ -160,8 +160,9 @@ decide what counts and override all four.
     lines. `FigureSteps.stepNumber` is a figure's number, with these lines left
     out.
   - The editor makes them, one at a time or from pasted text, and the text
-    import makes a heading of a Markdown heading over figures. Turning a stored
-    free-text line into one (#3335) isn't built.
+    import makes a heading of a Markdown heading over figures. `figureAsLine`
+    makes one of a stored free-text step, in the editor's row menu and in
+    Re-check (`readsAsHeading`, `DanceRepository.applyImportRecheck`).
 - **Decided, not built** (ADR-014 §5 and §6): any top-level step may carry
   `uncounted` (left out of the dance's length) and `phraseLabel` (its author's
   phrase label). Today these are unknown params, and every step counts.

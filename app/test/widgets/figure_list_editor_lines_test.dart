@@ -231,6 +231,97 @@ void main() {
     });
   });
 
+  group('making one of a free-text row', () {
+    Dance imported() => paperLantern().copyWith(
+      figures: [
+        leadStep(),
+        customFigure(
+          'All home',
+          beats: 12,
+          origin: CustomOrigin.importGap,
+        ).copyWith(
+          note: 'smile',
+          walkthroughOverride: 'Wave to them.',
+          progression: true,
+        ),
+        setStep(24),
+      ],
+    );
+
+    for (final (kind, said) in [
+      (FigureLineKind.heading, 'Made this a heading.'),
+      (FigureLineKind.comment, 'Made this a comment.'),
+    ]) {
+      testWidgets('a ${kind.name} keeps its words, note and walkthrough '
+          'step', (tester) async {
+        final announcements = recordAnnouncements();
+        final repos = await _open(tester, imported());
+        final before = figuresOf(imported());
+        await _choose(tester, 1, 'make-${kind.name}');
+        expect(announcements, contains(said));
+        // It isn't one that can be made one again, or carry the progression.
+        await _tap(tester, 'figure-1-menu');
+        for (final gone in [
+          'make-heading',
+          'make-comment',
+          'toggle-progression',
+        ]) {
+          expect(_key('figure-1-$gone'), findsNothing);
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        final made = figureLineOf(
+          kind,
+          text: 'All home',
+        ).copyWith(note: 'smile; Wave to them.');
+        expect(await _save(tester, repos, imported()), [
+          before[0],
+          made,
+          before[2],
+        ]);
+        expect(made.customOrigin, CustomOrigin.userEntered);
+      });
+    }
+
+    testWidgets('undo brings the row back', (tester) async {
+      final repos = await _open(tester, imported());
+      await _choose(tester, 1, 'make-heading');
+      expect(_labels(tester, 3)[1], isNull);
+      await tester.tap(_key('undo-button'));
+      await tester.pumpAndSettle();
+      expect(await _save(tester, repos, imported()), figuresOf(imported()));
+    });
+
+    testWidgets('is offered for free text alone', (tester) async {
+      final own = customFigure('Chorus');
+      await _open(
+        tester,
+        paperLantern().copyWith(
+          figures: [
+            leadStep(),
+            // A use of one of the user's own figures.
+            own.copyWith(
+              params: {
+                ...own.params,
+                userFigureRefKey: 'mine',
+                userFigureArgsKey: const <String, Object?>{},
+                userFigureCheckKey: userFigureTextCheck('Chorus'),
+              },
+            ),
+          ],
+        ),
+      );
+      for (final row in [0, 1]) {
+        await _tap(tester, 'figure-$row-menu');
+        expect(_key('figure-$row-duplicate'), findsOneWidget);
+        expect(_key('figure-$row-make-heading'), findsNothing);
+        expect(_key('figure-$row-make-comment'), findsNothing);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+      }
+    });
+  });
+
   group('rows', () {
     testWidgets('have no count or phrase label, and a heading brings the label '
         'back for the step under it', (tester) async {

@@ -4,7 +4,8 @@
   built: they are stored, everything that counts, times, searches or compares
   figures skips them, and the editor, the dance page, Perform, print and the
   exports write and show them (§10, 1.1 and 1.2). So is §4 (§10, 1.3), and the
-  text importer keeps a Markdown heading over figures (§10, 1.5). The rest is not
+  stored lines can be made headings and comments (§10, 1.4), and the text
+  importer keeps a Markdown heading over figures (§10, 1.5). The rest is not
   implemented.
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
@@ -430,7 +431,15 @@ ones that read as headings into heading lines, and changes nothing silently.
 The pattern tried recognised about 92% of real headings. Its only matches among
 about 13,000 steps were headings that had been entered as steps. Any other
 line has a "Make this a heading" action. *Author's call:* the same action offers
-"comment".
+"comment". *Author's calls*, made while building it: Re-check offers only lines
+an import left unread, each with a checkbox, and in English only, the language
+of the sites it reads. "Figure 8" is never offered, since it is a step's name.
+Nor is a line with a count, unless it is the 8 beats the dance editor fills in
+for a line with none: that one's checkbox starts unchecked, with the count
+shown, where the others start checked. The editor's action works on any
+free-text line, in any language and with a count, which it drops. Either way a
+walkthrough step written for the line goes into its note, since the walkthrough
+skips these lines.
 
 **Alternatives already stored**, as free text or as steps, stay as they are and
 keep counting until someone marks them. *Author's call:* the app doesn't look

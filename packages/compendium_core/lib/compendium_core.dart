@@ -72,6 +72,7 @@ export 'src/imports/ecd_formation.dart';
 export 'src/imports/figure_parser.dart';
 export 'src/imports/figure_front_end_fan_out.dart';
 export 'src/imports/figure_line_text.dart';
+export 'src/imports/heading_lines.dart';
 export 'src/imports/figure_text_lines.dart';
 export 'src/imports/figure_text_scrub.dart';
 export 'src/imports/free_text_entry.dart'

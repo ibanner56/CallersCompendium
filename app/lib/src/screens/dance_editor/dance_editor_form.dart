@@ -650,6 +650,7 @@ class DanceEditorForm extends StatelessWidget {
                         onAddModifier: controller.addModifier,
                         onAddSequence: controller.addSequence,
                         onAddLine: controller.addLine,
+                        onMakeLine: controller.makeLine,
                         freeTextEntry: freeTextEntry,
                         shorthandMappings: shorthandMappings,
                         canonicalizeDiscouragedTerms:

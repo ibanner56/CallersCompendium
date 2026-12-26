@@ -116,6 +116,7 @@ class FigureListEditor extends StatefulWidget {
     this.onAddModifier,
     this.onAddSequence,
     this.onAddLine,
+    this.onMakeLine,
     this.allowAdding = true,
     this.allowDuplicating = true,
     this.showPhraseStructure = true,
@@ -359,6 +360,10 @@ class FigureListEditor extends StatefulWidget {
   /// (ADR-014). Wired only where the rows are a dance's own list: no group,
   /// shorthand, compound or default figure can hold such a line.
   final Future<String?> Function(FigureLineKind kind)? onAddLine;
+
+  /// Makes a free-text row a heading or a comment (ADR-014 §7). Wired where
+  /// [onAddLine] is, and for the same reason.
+  final void Function(FigureDraft draft, FigureLineKind kind)? onMakeLine;
 
   /// Whether list-level insertion affordances are available.
   final bool allowAdding;
@@ -1200,6 +1205,12 @@ class _FigureListEditorState extends State<FigureListEditor>
     _announce(announcement);
   }
 
+  void _makeLine(FigureDraft draft, FigureLineKind kind) {
+    widget.onMakeLine!(draft, kind);
+    _announce(_l10n.danceEditorMadeLineAnnouncement(kind.name));
+    _rowFocusNode(draft.id).requestFocus();
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context); // AutomaticKeepAliveClientMixin
@@ -1433,6 +1444,9 @@ class _FigureListEditorState extends State<FigureListEditor>
           sequenceMove,
           draft,
         ),
+        onMakeLine: widget.onMakeLine == null || !draft.isFreeTextStep
+            ? null
+            : (kind) => _makeLine(draft, kind),
         onUngroupContainer:
             widget.onUngroupContainer == null || !draft.isContainerDraft
             ? null
@@ -1847,6 +1861,7 @@ class _FigureDraftCard extends StatefulWidget {
     this.onConvertToMeanwhile,
     this.onConvertToModifier,
     this.onConvertToSequence,
+    this.onMakeLine,
     this.onUngroupContainer,
     this.phraseStructure = PhraseStructure.standard,
     this.keyPrefix = 'figure',
@@ -1976,6 +1991,9 @@ class _FigureDraftCard extends StatefulWidget {
   final VoidCallback? onConvertToMeanwhile;
   final VoidCallback? onConvertToModifier;
   final VoidCallback? onConvertToSequence;
+
+  /// Makes this row a heading or a comment. Null for any row but free text.
+  final ValueChanged<FigureLineKind>? onMakeLine;
   final VoidCallback? onUngroupContainer;
 
   /// The enclosing dance's phrase structure: a sequence's steps must fit in
@@ -3106,6 +3124,20 @@ class _FigureDraftCardState extends State<_FigureDraftCard> {
               _ => l10n.danceEditorUngroupMeanwhile,
             }),
           ),
+        if (widget.onMakeLine case final makeLine?) ...[
+          MenuItemButton(
+            key: _key('make-heading'),
+            onPressed: () => makeLine(FigureLineKind.heading),
+            leadingIcon: const Icon(Icons.title, size: 18),
+            child: Text(l10n.danceEditorMakeHeading),
+          ),
+          MenuItemButton(
+            key: _key('make-comment'),
+            onPressed: () => makeLine(FigureLineKind.comment),
+            leadingIcon: const Icon(Icons.notes, size: 18),
+            child: Text(l10n.danceEditorMakeComment),
+          ),
+        ],
         // Progression is a figure's: a heading, a comment or a diagram has none.
         if (!draft.isLine)
           MenuItemButton(

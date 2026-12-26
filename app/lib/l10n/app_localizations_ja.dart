@@ -11095,6 +11095,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceEditorAddDiagram => '図を追加';
 
   @override
+  String get danceEditorMakeHeading => '見出しにする';
+
+  @override
+  String get danceEditorMakeComment => 'コメントにする';
+
+  @override
+  String danceEditorMadeLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'comment': 'コメントにしました。',
+      'other': '見出しにしました。',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String danceEditorEmptyLine(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'heading': '（空の見出し）',
@@ -12477,6 +12492,77 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0をアップグレード';
   }
+
+  @override
+  String get reparseHeadingsTitle => '見出しと思われる行';
+
+  @override
+  String get reparseHeadingsBody =>
+      'チェックを付けた行は、そのダンスの見出しになります。見出しは時間を取らず、再確認の対象にもなりません。実際に踊る内容の行はチェックを外してください。拍数のある行は、見出しには拍数がないため、最初はチェックが外れています。';
+
+  @override
+  String get reparseMakeChanges => '変更する';
+
+  @override
+  String get reparseConfirmChangesTitle => 'この変更を行いますか？';
+
+  @override
+  String reparseConfirmHeadings(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString行が見出しになります。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reparseHeadingsCheckAll => 'すべてチェック';
+
+  @override
+  String get reparseHeadingsUncheckAll => 'すべてチェックを外す';
+
+  @override
+  String reparseConfirmUpgrades(int figureCount, int danceCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount件のダンス',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      figureCount,
+      locale: localeName,
+      other: '$figureCount件のフィギュア',
+    );
+    return '$_temp0内の$_temp1をアップグレードします。';
+  }
+
+  @override
+  String get reparseConfirmRest => 'ダンスのその他の内容はそのまま保持されます。';
+
+  @override
+  String get reparseNothingChangedSnack => '何も変更されませんでした。';
+
+  @override
+  String reparseHeadingsSnack(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString行を見出しにしました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reparseChangesFailed => '変更できませんでした。もう一度お試しください。';
 
   @override
   String get reparseEmptyTitle => 'アップグレードするものがありません';

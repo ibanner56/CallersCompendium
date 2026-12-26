@@ -165,6 +165,24 @@ Figure figureLineOf(
   );
 }
 
+/// [figure], a free-text step of a dance's own list, as a line of [kind]: its
+/// words and its note, with no count, progression mark or origin
+/// ([figureLineOf]). The words stay as they are stored. A step of the
+/// walkthrough written for it goes after its note, since a walkthrough has no
+/// step for a line and would leave it out.
+Figure figureAsLine(Figure figure, FigureLineKind kind) {
+  assert(figure.isCustom, 'Only a free-text line can be made one.');
+  final text = figure.params['text'];
+  final note = [
+    for (final words in [figure.note, figure.walkthroughOverride])
+      if (words?.trim() case final words? when words.isNotEmpty) words,
+  ].join('; ');
+  return figureLineOf(
+    kind,
+    text: text is String ? text : '',
+  ).copyWith(note: note.isEmpty ? null : note);
+}
+
 final RegExp _lineBreak = RegExp('\r\n|[\n\r\u2028\u2029\u0085]');
 final RegExp _space = RegExp(r'\s');
 

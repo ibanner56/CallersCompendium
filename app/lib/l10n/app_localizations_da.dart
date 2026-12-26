@@ -11565,6 +11565,21 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorAddDiagram => 'Tilføj diagram';
 
   @override
+  String get danceEditorMakeHeading => 'Gør til overskrift';
+
+  @override
+  String get danceEditorMakeComment => 'Gør til kommentar';
+
+  @override
+  String danceEditorMadeLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'comment': 'Gjort til kommentar.',
+      'other': 'Gjort til overskrift.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String danceEditorEmptyLine(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'heading': '(tom overskrift)',
@@ -13000,6 +13015,83 @@ class AppLocalizationsDa extends AppLocalizations {
     );
     return 'Opgradér $_temp0';
   }
+
+  @override
+  String get reparseHeadingsTitle => 'Linjer, der ligner overskrifter';
+
+  @override
+  String get reparseHeadingsBody =>
+      'Hver markeret linje bliver til en overskrift i sin dans. Så tager den ingen tid, og en ny kontrol lader den være. Fjern markeringen ved linjer, der skal danses. En linje med et antal taktslag er ikke markeret fra start, for det har en overskrift ikke.';
+
+  @override
+  String get reparseMakeChanges => 'Foretag ændringer';
+
+  @override
+  String get reparseConfirmChangesTitle => 'Vil du foretage disse ændringer?';
+
+  @override
+  String reparseConfirmHeadings(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString linjer bliver til overskrifter.',
+      one: '1 linje bliver til en overskrift.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reparseHeadingsCheckAll => 'Markér alle';
+
+  @override
+  String get reparseHeadingsUncheckAll => 'Fjern alle markeringer';
+
+  @override
+  String reparseConfirmUpgrades(int figureCount, int danceCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      figureCount,
+      locale: localeName,
+      other: '$figureCount figurer',
+      one: '1 figur',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount danse',
+      one: '1 dans',
+    );
+    return '$_temp0 i $_temp1 bliver opgraderet.';
+  }
+
+  @override
+  String get reparseConfirmRest =>
+      'Alt andet i dine danse forbliver, som det er.';
+
+  @override
+  String get reparseNothingChangedSnack => 'Intet blev ændret.';
+
+  @override
+  String reparseHeadingsSnack(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString linjer blev til overskrifter.',
+      one: '1 linje blev til en overskrift.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reparseChangesFailed =>
+      'Kunne ikke foretage ændringerne. Prøv igen.';
 
   @override
   String get reparseEmptyTitle => 'Intet at opgradere';

@@ -11666,6 +11666,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get danceEditorAddDiagram => 'Diagramm hinzufügen';
 
   @override
+  String get danceEditorMakeHeading => 'In Überschrift umwandeln';
+
+  @override
+  String get danceEditorMakeComment => 'In Kommentar umwandeln';
+
+  @override
+  String danceEditorMadeLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'comment': 'In einen Kommentar umgewandelt.',
+      'other': 'In eine Überschrift umgewandelt.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String danceEditorEmptyLine(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'heading': '(leere Überschrift)',
@@ -13112,6 +13127,89 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0 aktualisieren';
   }
+
+  @override
+  String get reparseHeadingsTitle => 'Zeilen, die wie Überschriften aussehen';
+
+  @override
+  String get reparseHeadingsBody =>
+      'Jede ausgewählte Zeile wird in ihrem Tanz zu einer Überschrift, braucht dann keine Zeit und bleibt bei einer erneuten Prüfung unverändert. Entferne das Häkchen bei Zeilen, die getanzt werden. Eine Zeile mit Schlägen ist anfangs nicht ausgewählt, weil eine Überschrift keine hat.';
+
+  @override
+  String get reparseMakeChanges => 'Änderungen vornehmen';
+
+  @override
+  String get reparseConfirmChangesTitle => 'Diese Änderungen vornehmen?';
+
+  @override
+  String reparseConfirmHeadings(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Zeilen werden zu Überschriften.',
+      one: '1 Zeile wird zu einer Überschrift.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reparseHeadingsCheckAll => 'Alle auswählen';
+
+  @override
+  String get reparseHeadingsUncheckAll => 'Keine auswählen';
+
+  @override
+  String reparseConfirmUpgrades(int figureCount, int danceCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      figureCount,
+      locale: localeName,
+      other: '$figureCount Figuren',
+      one: '1 Figur',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount Tänzen',
+      one: '1 Tanz',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      figureCount,
+      locale: localeName,
+      other: 'werden',
+      one: 'wird',
+    );
+    return '$_temp0 in $_temp1 $_temp2 aktualisiert.';
+  }
+
+  @override
+  String get reparseConfirmRest =>
+      'Alles andere in deinen Tänzen bleibt unverändert.';
+
+  @override
+  String get reparseNothingChangedSnack => 'Es wurde nichts geändert.';
+
+  @override
+  String reparseHeadingsSnack(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Zeilen sind jetzt Überschriften.',
+      one: '1 Zeile ist jetzt eine Überschrift.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reparseChangesFailed =>
+      'Die Änderungen konnten nicht vorgenommen werden. Versuche es erneut.';
 
   @override
   String get reparseEmptyTitle => 'Nichts zu aktualisieren';

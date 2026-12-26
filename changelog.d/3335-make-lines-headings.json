@@ -1,0 +1,14 @@
+{
+  "id": "3335-make-lines-headings",
+  "user_visible": true,
+  "app": {
+    "added": [
+      "Turn a line of text you already have into a heading or a comment: choose \"Make this a heading\" or \"Make this a comment\" in its menu in the dance editor. Re-check unrecognized figures, in Settings, also lists the imported lines that read as headings, such as \"Part 2\", and makes the ones you check headings."
+    ]
+  },
+  "core": {
+    "added": [
+      "`figureAsLine` makes a free-text step a heading or a comment, and `readsAsHeading` says whether an unread imported line reads as a heading (ADR-014 §7). `DanceRepository.previewImportGapReparse` can offer such lines (`isHeading`), and `applyImportRecheck` applies the ones accepted together with the upgrades."
+    ]
+  }
+}

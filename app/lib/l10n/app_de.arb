@@ -10962,6 +10962,18 @@
   "@danceEditorAddDiagram": {
     "x-sourceSha256": "8f4a07bc70a392624404a417efc66b4573e97ec1d08403e80ffadd4a1617af55"
   },
+  "danceEditorMakeHeading": "In Überschrift umwandeln",
+  "@danceEditorMakeHeading": {
+    "x-sourceSha256": "ea8f629faabde666029b0df33fcdc03a034e48f5354a91cffde260b959db2714"
+  },
+  "danceEditorMakeComment": "In Kommentar umwandeln",
+  "@danceEditorMakeComment": {
+    "x-sourceSha256": "b0e46a67fa3c4887214194fd408eb53839d6b0d999f6782d91555fd4f23ea62e"
+  },
+  "danceEditorMadeLineAnnouncement": "{kind, select, comment{In einen Kommentar umgewandelt.} other{In eine Überschrift umgewandelt.}}",
+  "@danceEditorMadeLineAnnouncement": {
+    "x-sourceSha256": "01e5ee0a2a2493c6597e757e084c570caa31938c2ec0db390f14a42553838545"
+  },
   "danceEditorEmptyLine": "{kind, select, heading{(leere Überschrift)} comment{(leerer Kommentar)} other{(leeres Diagramm)}}",
   "@danceEditorEmptyLine": {
     "x-sourceSha256": "68a66e2e7eaebe51f7c8c7e283cef08c9f472f605bee084218fed87b020d8b9d"
@@ -12073,6 +12085,54 @@
   "reparseUpgradeButton": "{danceCount, plural, =1{1 Tanz} other{{danceCount} Tänze}} aktualisieren",
   "@reparseUpgradeButton": {
     "x-sourceSha256": "d2809540e93bba422ed680f5259c97858f796e18ed6822198a5299032089ee9d"
+  },
+  "reparseHeadingsTitle": "Zeilen, die wie Überschriften aussehen",
+  "@reparseHeadingsTitle": {
+    "x-sourceSha256": "895516c12d3147006ed25556bb6c29241a712e6d40ba8865fd5c117c5b515425"
+  },
+  "reparseHeadingsBody": "Jede ausgewählte Zeile wird in ihrem Tanz zu einer Überschrift, braucht dann keine Zeit und bleibt bei einer erneuten Prüfung unverändert. Entferne das Häkchen bei Zeilen, die getanzt werden. Eine Zeile mit Schlägen ist anfangs nicht ausgewählt, weil eine Überschrift keine hat.",
+  "@reparseHeadingsBody": {
+    "x-sourceSha256": "e684ab33b9a24ca8fed6ba363fdb84450c95b5b9bb174c12ac6334efeffdb9d7"
+  },
+  "reparseMakeChanges": "Änderungen vornehmen",
+  "@reparseMakeChanges": {
+    "x-sourceSha256": "3566cb095669f1b7d80a7e5a5147079bf8ca207c8dae33c1dc0196c15cc4ba3e"
+  },
+  "reparseConfirmChangesTitle": "Diese Änderungen vornehmen?",
+  "@reparseConfirmChangesTitle": {
+    "x-sourceSha256": "ffb54117de23ccc3fc27eb782b8bf351631d8f15a404ee1f7cd985f06f8002a7"
+  },
+  "reparseConfirmHeadings": "{count, plural, =1{1 Zeile wird zu einer Überschrift.} other{{count} Zeilen werden zu Überschriften.}}",
+  "@reparseConfirmHeadings": {
+    "x-sourceSha256": "b9eebc8a4e876106a5333387e201a47502db563f897d608453f9d570fb5c2f01"
+  },
+  "reparseHeadingsCheckAll": "Alle auswählen",
+  "@reparseHeadingsCheckAll": {
+    "x-sourceSha256": "b9e81709a10d66c8455136d3285dffe7a36775ce3c1dc7cc85cf3e0ac1e3bc5a"
+  },
+  "reparseHeadingsUncheckAll": "Keine auswählen",
+  "@reparseHeadingsUncheckAll": {
+    "x-sourceSha256": "5383c8c3a606e9d04d22287e2e328394a6a8916d55385aba2daa9ad3663c3fbf"
+  },
+  "reparseConfirmUpgrades": "{figureCount, plural, =1{1 Figur} other{{figureCount} Figuren}} in {danceCount, plural, =1{1 Tanz} other{{danceCount} Tänzen}} {figureCount, plural, =1{wird} other{werden}} aktualisiert.",
+  "@reparseConfirmUpgrades": {
+    "x-sourceSha256": "3c1b5424c132fe4978763c19ae2f975aec22f13fef38c986463ecaf2f45298d5"
+  },
+  "reparseConfirmRest": "Alles andere in deinen Tänzen bleibt unverändert.",
+  "@reparseConfirmRest": {
+    "x-sourceSha256": "5058fc9ed812c9b3f6c07a2821a5c3bacbaef0ba5d487b6d4f21dee14364f203"
+  },
+  "reparseNothingChangedSnack": "Es wurde nichts geändert.",
+  "@reparseNothingChangedSnack": {
+    "x-sourceSha256": "54ca5460e9428a6bbc2affca9c79d4f9bca39167d74939e8eb2109dbb3aa32ca"
+  },
+  "reparseHeadingsSnack": "{count, plural, =1{1 Zeile ist jetzt eine Überschrift.} other{{count} Zeilen sind jetzt Überschriften.}}",
+  "@reparseHeadingsSnack": {
+    "x-sourceSha256": "726f4bc22c8742e55811a26a0717bace4b3a258d6389bf290207140ac366cbfc"
+  },
+  "reparseChangesFailed": "Die Änderungen konnten nicht vorgenommen werden. Versuche es erneut.",
+  "@reparseChangesFailed": {
+    "x-sourceSha256": "6cf60ecc1836ea0817af7ad9d30c1d1391daffb45c961d8845bf33af7a4d0709"
   },
   "reparseEmptyTitle": "Nichts zu aktualisieren",
   "@reparseEmptyTitle": {

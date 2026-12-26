@@ -31,6 +31,11 @@ class FigureReparseOutcome {
   bool get changed => upgradedCount > 0;
 }
 
+/// A line of a dance's own list that Re-check offers to make a heading: its
+/// place in the list and the line as the scan found it, by which it is known
+/// again when the offer is taken.
+typedef HeadingOffer = ({int index, Figure line});
+
 /// A re-parse of a figure list, supplied by the caller of the repository's
 /// reparse methods (`reparseImportGapFigures` from the imports layer in the
 /// app). Injected so `storage/` does not import `imports/`. [meter],

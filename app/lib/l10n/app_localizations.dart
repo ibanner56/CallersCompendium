@@ -16631,6 +16631,24 @@ abstract class AppLocalizations {
   /// **'Add diagram'**
   String get danceEditorAddDiagram;
 
+  /// Menu item of a free-text row in the dance editor's figure list. It turns the row, such as an imported "Part 2", into a heading: the title of a part of the dance, which takes no time.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this a heading'**
+  String get danceEditorMakeHeading;
+
+  /// Menu item of a free-text row in the dance editor's figure list, beside danceEditorMakeHeading. It turns the row, such as an imported "All home", into a comment: a remark between the figures, which takes no time.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this a comment'**
+  String get danceEditorMakeComment;
+
+  /// Screen-reader announcement after a free-text row is made a heading or a comment. {kind} is heading or comment, never shown.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, comment{Made this a comment.} other{Made this a heading.}}'**
+  String danceEditorMadeLineAnnouncement(String kind);
+
   /// Row text for a heading, a comment or a diagram that nothing has been typed in yet. {kind} is heading, comment or diagram, never shown.
   ///
   /// In en, this message translates to:
@@ -18330,6 +18348,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upgrade {danceCount, plural, =1{1 dance} other{{danceCount} dances}}'**
   String reparseUpgradeButton(int danceCount);
+
+  /// Heading, on the Re-check unrecognized figures screen, over a list of imported lines such as "Part 2" with a checkbox each.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines that read as headings'**
+  String get reparseHeadingsTitle;
+
+  /// Explanation under reparseHeadingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Each checked line becomes a heading in its dance. It then takes no time, and re-checking leaves it alone. Uncheck any line that is something to dance. A line with a count starts unchecked, because a heading has none.'**
+  String get reparseHeadingsBody;
+
+  /// Button, on the Re-check unrecognized figures screen and in its confirmation, when lines are to become headings, whether or not figures are upgraded too.
+  ///
+  /// In en, this message translates to:
+  /// **'Make changes'**
+  String get reparseMakeChanges;
+
+  /// Title of the confirmation when lines are to become headings, whether or not figures are upgraded too.
+  ///
+  /// In en, this message translates to:
+  /// **'Make these changes?'**
+  String get reparseConfirmChangesTitle;
+
+  /// Sentence in the confirmation saying how many lines become headings. It may follow reparseConfirmUpgrades.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line becomes a heading.} other{{count} lines become headings.}}'**
+  String reparseConfirmHeadings(int count);
+
+  /// Button under reparseHeadingsBody that checks every line in the list. Shown when none is checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Check all'**
+  String get reparseHeadingsCheckAll;
+
+  /// Button under reparseHeadingsBody that unchecks every line in the list. Shown when any is checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncheck all'**
+  String get reparseHeadingsUncheckAll;
+
+  /// First sentence of the confirmation when figures are upgraded and lines become headings too. reparseConfirmHeadings follows it.
+  ///
+  /// In en, this message translates to:
+  /// **'{figureCount, plural, =1{1 figure} other{{figureCount} figures}} in {danceCount, plural, =1{1 dance} other{{danceCount} dances}} will be upgraded.'**
+  String reparseConfirmUpgrades(int figureCount, int danceCount);
+
+  /// Last sentence of the confirmation when lines become headings, after reparseConfirmHeadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else in your dances stays as it is.'**
+  String get reparseConfirmRest;
+
+  /// Message when lines were to become headings but each had changed since the scan, so none was made one.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was changed.'**
+  String get reparseNothingChangedSnack;
+
+  /// Message after lines were made headings. It may follow reparseUpgradedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Made 1 line a heading.} other{Made {count} lines headings.}}'**
+  String reparseHeadingsSnack(int count);
+
+  /// Error message when making lines headings, or upgrading figures along with it, failed. Nothing was changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t make the changes. Try again.'**
+  String get reparseChangesFailed;
 
   /// Title of the empty state when no custom figures can be upgraded.
   ///
