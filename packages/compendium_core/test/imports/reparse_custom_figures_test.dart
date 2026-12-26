@@ -209,10 +209,6 @@ void main() {
       (4367, ['(4) Twos arch, ones dive and cross over']),
       (1520, ['(4) Balance diagonal wave of four (1CCL,1R)']),
       (19081, ['(1) Turn alone; form cloverleaf']),
-      (
-        17913,
-        ['(4) Ones cast down || Twos lead up; cloverleaf turn single (ML,WR)'],
-      ),
       // The slide reads and the walk doesn't.
       (
         12330,

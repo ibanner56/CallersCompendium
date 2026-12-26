@@ -5546,9 +5546,7 @@ what importing it again would:
   is a balanced wave beside the slide, as it was. A
   swing the import joins to the balance before is read on its own (`Partner
   swing; ones face down, others face across`, dance 10592): a balance and then
-  a swing. A line only the English grammar reads, as two figures (`Ones lead
-  up; cross over`, dance 15380), becomes one sequence of them, as in any other
-  dance.
+  a swing.
 - Words in brackets the import leaves out (`(W1 to M3, W2 to M2, W3 to M1)`,
   dance 10488) are kept as a note: the stored text is their only copy.
 - A role's cast back keeps the shoulder it states or none (`Women cast back`,
@@ -6129,11 +6127,52 @@ either-or (`Women allemande left 1 // Men allemande right 1`, dance 10158) its
 first choice with the other as the note. It runs after the two balance readings
 and after a lender has been asked, with the same figure before it, and Re-check
 of a Caller's Box dance reads a stored side the same way (`_sideAsLine`).
-*Agent's calls:* a side of several figures stays text (`Men cast clockwise; form
-wave of four`, dance 317) rather than being made one sequence, which the ruling
-would allow, and so does a list of passes (`Grand right and left
-(PR;C3L;C2R;C1L)`, dance 1834), which a side has no count to divide among.
+A side of several figures is one sequence of them, as a line is (next). *Agent's
+call:* a list of passes stays text (`Grand right and left (PR;C3L;C2R;C1L)`, dance
+1834), since a side has no count to divide among them.
 *Measured* on the corpus: 43 dances, 55 lines.
+
+**A line of steps.** *The maintainer ruled* (26 December 2026) that a line with
+several figures imports as one sequence: `(8) Ones lead down through twos; separate;
+cast up to place` (dance 985) is an English lead, a square's separate and a contra
+cast, in one figure of 8 beats. `readTcbSteps` does it for a line that contra's
+grammar leaves as text, and for a side of one. Each part between `;`s is read by
+contra's grammar, then by the lenders, and every part must be exactly one figure:
+
+- A step that names no dancers has the last couples or role named, where it reads
+  with them: the ones who lead down are the ones who cast up. Partners and neighbors
+  are not carried on *(agent's call)*: `Partner swing (in center); change places`
+  (dance 17511) does not say who changes places, and neither does the sequence.
+- Which way the dancers face (`face up`, dance 10795) goes with the step before, and
+  steps the import joins across lines (`Ones lead up (past twos); turn alone`, dance
+  18263) are one figure.
+- A line English alone reads whole, as several figures, is one sequence of them too
+  (`Face neighbor; clap (own knees; own knees; own knees; self; self; self)`, dance
+  18837).
+- A line contra reads as figures of its own (`Circle left 3/4; form wave of four`,
+  dance 10229) keeps them.
+
+*Agent's calls*, each taken over reading more lines:
+
+- The first step holds the line's beats and the others 0, as a line's later figures
+  do. A contra sequence is the sum of its steps (ADR-006 §5.5), so steps with no
+  count get their moves' usual ones when the dance is next saved, and an 8-beat line
+  becomes 16. Rejected: a count of the sequence's own, which contra does not have.
+- The line stays text where a step forms a wave (`Ones cast off; go forward; form long
+  wave in center`, dance 10701), since the next line's balance is that wave's and the
+  wave would come twice; where a facing would be a step beside contra's figure (`Middle couple
+  face up; ladies chain to neighbor`, dance 6565); where a step would keep its dancers
+  only as its note (`Men turn single right; walk forward to neighbor`, dance 5915); and
+  where there are more steps than a sequence holds.
+- A `turn right` or `turn left` with no hand is the dancers' own turn, so it is not
+  read as English's hand turn (`Partner lead down; turn right`, dance 15495) and the
+  line stays text.
+
+Re-check reads a stored line or side of text the same way, while the dance is a
+contra: another form's dance does not take contra's own figures as steps. A step in a
+titled block is not read so: its figures are the block's own steps. *Measured* on the
+corpus: 95 dances; 107 lines and sides of text are read, 18 lines that were two loose
+figures are one sequence, and the five body turns that were hand turns are text.
 
 **A centre wave formed after a role's clause.** In `Men allemande left 1 &
 3/4; form long wave in center` (dance 135) the wave clause names no dancers.

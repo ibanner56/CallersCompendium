@@ -1,0 +1,15 @@
+{
+  "id": "one-line-steps",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A line of several figures from The Caller's Box, like `(8) Ones lead down through twos; separate; cast up to place`, now imports as one sequence of 8 beats when every step reads, not as text or as a figure followed by one with no beats.",
+      "`Turn right` or `turn left` with no hand, like `Partner lead down; turn right`, no longer imports from The Caller's Box as a turn by the hand."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The Caller's Box adapter and Re-check read a line, or a side of a meanwhile, whose every `;` step reads as one figure as one `sequence` whose first step holds the line's beats."
+    ]
+  }
+}

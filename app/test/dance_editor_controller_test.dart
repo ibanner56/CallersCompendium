@@ -111,6 +111,54 @@ void main() {
     );
   });
 
+  test("opening and saving a Caller's Box dance keeps the beats of a line of "
+      'steps', () async {
+    // Dances 985 and 7217.
+    final imported = CallersBoxAdapter()
+        .parse(
+          RawRecord(
+            source: ProvenanceSource.callersbox,
+            externalId: '985',
+            permission: 'full',
+            payload: jsonEncode({
+              'ID': '985',
+              'Name': 'Steps',
+              'Permission': 'full',
+              'phrases': [
+                {
+                  'name': 'A1',
+                  'figures': [
+                    '(8) Ones lead down through twos; separate; cast up to '
+                        'place',
+                    '(8) Men cast right; orbit clockwise 1/2 || Women turn '
+                        'single right',
+                  ],
+                },
+              ],
+            }),
+          ),
+        )
+        .dance;
+    final figures = (imported.figuresSource as DecodedFigures).figures;
+    expect(figures.first.isSequence, isTrue);
+    expect(figures.last.subFigures.first.isSequence, isTrue);
+    final repos = openTestRepositories();
+    final dance = sampleDance().copyWith(figures: figures);
+    await repos.dances.create(dance);
+    final controller = DanceEditorController(
+      repositories: repos,
+      danceId: dance.id,
+      dialects: DialectsByForm.all(Dialect.larksRobins),
+      debounce: testDebounce,
+    );
+    addTearDown(controller.dispose);
+    await controller.load(dance: dance, fieldDefs: const []);
+    expect(
+      (controller.buildDance().figuresSource as DecodedFigures).figures,
+      figures,
+    );
+  });
+
   for (final existing in [false, true]) {
     test(
       'roll away restore, save and two reopens (${existing ? 'existing' : 'new'} dance)',

@@ -1480,16 +1480,16 @@ void main() {
       expect(joined.note, '4');
     });
 
-    test('these sides whose steps a `;` separates read the same from '
-        'every import: text where the English reader reads two figures, '
-        'one sequence where it reads the side whole', () async {
+    test('these sides whose steps a `;` separates are one sequence from every '
+        'import where the English reader reads the side whole, and from the '
+        "Caller's Box where it reads two figures", () async {
       // Not corpus wording. The cell's second line keeps the spreadsheet
       // import from reading the cell as one line, which it would split at
       // its `;`.
-      Future<void> expectAlike(String side, String reading) async {
+      Future<List<Figure>> expectAlike(String side, String reading) async {
         final line = '(8) Men zork || $side';
-        final fromCallersBox = tcbImported([line]);
-        expect(moves(fromCallersBox), [
+        final fromContraDb = contraDbImported([(8, 'Men zork while $side')]);
+        expect(moves(fromContraDb), [
           'meanwhile(custom, $reading)',
         ], reason: side);
         final sheet = await imported(
@@ -1497,18 +1497,14 @@ void main() {
           'A1  $line\nA2  (8) Neighbor swing',
         );
         expect(moves(sheet), hasLength(2), reason: side);
-        expect(sheet.first, fromCallersBox.single, reason: side);
+        expect(sheet.first, fromContraDb.single, reason: side);
         expect(
           (ccImported('Contra', [line]).figuresSource as DecodedFigures)
               .figures,
-          fromCallersBox,
+          fromContraDb,
           reason: side,
         );
-        expect(
-          contraDbImported([(8, 'Men zork while $side')]),
-          fromCallersBox,
-          reason: side,
-        );
+        return fromContraDb;
       }
 
       for (final side in [
@@ -1517,12 +1513,22 @@ void main() {
       ]) {
         await expectAlike(side, 'custom');
       }
+      // The maintainer, 26 December 2026, of the Caller's Box's lines of several
+      // figures: "Import as one sequence".
+      expect(
+        moves(tcbImported(['(8) Men zork || Twos lead up; turn single'])),
+        ['meanwhile(custom, sequence(up_the_hall, ecd_turn_single))'],
+      );
       for (final side in [
         'Women set; turn single right;',
         '1-4 Women set; turn single right',
         '(1-4) Women set; turn single right',
       ]) {
-        await expectAlike(side, 'sequence(ecd_set, ecd_turn_single)');
+        final read = await expectAlike(
+          side,
+          'sequence(ecd_set, ecd_turn_single)',
+        );
+        expect(tcbImported(['(8) Men zork || $side']), read, reason: side);
       }
     });
 
@@ -1722,17 +1728,31 @@ void main() {
       expect(figures.single.note, contains('(2) role2s zork'));
     });
 
-    test('keeps a line whose ECD reading holds a shadowed figure', () {
-      // Control: ECD reads the whole line, its swing shadowed by contra's.
-      expect(moves(tcbRead(shadowedLine)), ['custom']);
-      expect(moves(readEcdLineFigures(shadowedLine, beats: 4)), [
-        'ecd_swing',
-        'ecd_fall_back',
-      ]);
-      expect(counterparts.isShadowed('ecd_swing', DanceForm.contra), isTrue);
+    test(
+      'takes contra\'s figure, not the English one it shadows, for a step of a '
+      'line',
+      () {
+        // Control: ECD reads the whole line, its swing shadowed by contra's.
+        expect(moves(tcbRead(shadowedLine)), ['custom']);
+        expect(moves(readEcdLineFigures(shadowedLine, beats: 4)), [
+          'ecd_swing',
+          'ecd_fall_back',
+        ]);
+        expect(counterparts.isShadowed('ecd_swing', DanceForm.contra), isTrue);
 
-      expect(moves(imported(['(8) $shadowedLine'])), ['custom']);
-    });
+        expect(
+          readTcbBorrowedFigures(
+            shadowedLine,
+            beats: 8,
+            danceForm: DanceForm.contra,
+          ),
+          isNull,
+        );
+        expect(moves(imported(['(8) $shadowedLine'])), [
+          'sequence(swing, ecd_fall_back)',
+        ]);
+      },
+    );
 
     test(
       "reads a numbered dancer's code through English's grammar (#2981)",
@@ -1782,7 +1802,8 @@ void main() {
         ]);
       });
 
-      test('a side that reads only as several figures stays custom', () {
+      test('a side that reads only as several figures is one sequence of them '
+          '(the maintainer, 26 December 2026)', () {
         // Not corpus wording. Control: English reads the side as two steps.
         const side = 'Women set; turn single';
         expect(
@@ -1790,23 +1811,23 @@ void main() {
           hasLength(2),
         );
         expect(moves(imported(['(4) Men allemande left 1/2 || $side'])), [
-          'meanwhile(allemande, custom)',
+          'meanwhile(allemande, sequence(ecd_set, ecd_turn_single))',
         ]);
       });
 
-      test('a `;` line with an unread clause is not a meanwhile: it stays '
-          'one custom figure', () {
-        // Not corpus wording. Control: English reads the clause alone, but
-        // the Caller's Box reading keeps the line whole, and the line as a
-        // whole holds a swing, which contra's shadows, so it is not borrowed.
+      test('a `;` line is not a meanwhile: its steps are one sequence', () {
+        // Not corpus wording. Control: English reads the clause alone, but the
+        // line as a whole holds a swing, which contra's shadows, so it is not
+        // borrowed.
         const clause = 'Women turn single right';
+        const line = 'Partner swing; $clause';
         expect(
-          readTcbBorrowedFigures(clause, beats: 4, danceForm: DanceForm.contra),
-          hasLength(1),
+          readTcbBorrowedFigures(line, beats: 8, danceForm: DanceForm.contra),
+          isNull,
         );
-        final figures = imported(['(8) Partner swing; $clause']);
-        expect(moves(figures), ['custom']);
-        expect(figures.last.params.containsKey('figures'), isFalse);
+        expect(moves(imported(['(8) $line'])), [
+          'sequence(swing, ecd_turn_single)',
+        ]);
       });
 
       test('a side that reads as one sequence is that sequence', () {
@@ -2076,8 +2097,6 @@ void main() {
           // A lender reads one side; the other stays text, or is contra's.
           'Men zork || Women turn single right',
           'Men trade || Women turn single right',
-          // English reads two steps.
-          'Women set; turn single',
         ]) {
           final alone = imported(['(4) $line']);
           // Control: the lenders read something in the line.
@@ -2101,6 +2120,18 @@ void main() {
           expect(steps.last.move, 'swing', reason: line);
           recheckFindsNothing(lines, figures);
         }
+      });
+
+      test('a step that is two figures gives the block both', () {
+        // Not corpus wording. On a line of its own it is one sequence, which a
+        // block's sequence cannot hold.
+        final lines = block('(8) Fancy thing:', [
+          '(4) Women set; turn single',
+          '(4) Neighbor swing',
+        ]);
+        final figures = imported(lines);
+        expect(moves(figures), ['sequence(ecd_set, ecd_turn_single, swing)']);
+        recheckFindsNothing(lines, figures);
       });
 
       test('a step contra reads keeps contra\'s reading in a block the '
@@ -2194,7 +2225,11 @@ void main() {
         expect(moves([sequence]), ['sequence(ecd_arch, ecd_lead)']);
         expect(sequence.beats, isNot(0));
         const twoCounts = 'Fall back; men turn single left while women set';
-        final two = imported(['(4) $twoCounts']);
+        final two = readTcbBorrowedFigures(
+          twoCounts,
+          beats: 4,
+          danceForm: DanceForm.contra,
+        )!;
         expect(moves(two), [
           'ecd_fall_back',
           'meanwhile(ecd_turn_single, ecd_set)',
@@ -2345,7 +2380,14 @@ void main() {
         // with a swing contra's shadows; the third only says which way to
         // face, which a line of its own does not borrow.
         expect(moves(imported(['(4) Robins zork'])), ['custom']);
-        expect(moves(imported(['(4) $shadowedLine'])), ['custom']);
+        expect(
+          readTcbBorrowedFigures(
+            shadowedLine,
+            beats: 4,
+            danceForm: DanceForm.contra,
+          ),
+          isNull,
+        );
         expect(
           readTcbBorrowedFigures(
             'Face partner',
@@ -2933,8 +2975,8 @@ void main() {
         );
       });
 
-      test('these `;` sides stay text, as every other import keeps them, '
-          'though this import reads such a line as one sequence', () {
+      test("these `;` sides stay text, as ContraDB's import keeps them, though "
+          'this import reads such a line as one sequence', () {
         // Not corpus wording. Control: read as a line, these steps are one
         // sequence with one note, which the second `now` repeats.
         final whole = figures(
@@ -2955,7 +2997,6 @@ void main() {
             'role2s $side',
             reason: side,
           );
-          expect(read, tcbImported([line]), reason: side);
           expect(
             read,
             contraDbImported([(8, 'Men zork while Women $side')]),

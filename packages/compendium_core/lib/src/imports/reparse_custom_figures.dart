@@ -17,8 +17,10 @@ import 'beat_implied_balance.dart';
 import 'borrowed_figure_reading.dart';
 import 'callersbox_adapter.dart'
     show
+        isTcbBodyTurn,
         readTcbBorrowedFigures,
         readTcbLineAfter,
+        readTcbSteps,
         readTcbStoredLineAfter,
         readTcbWhileLine,
         withoutUnstatedWaveBalance;
@@ -608,19 +610,36 @@ Figure? _tryUpgrade(
   }
   final own = readWith(taxonomy);
   if (own != null) return own;
-  if (side && source == ProvenanceSource.callersbox) {
-    // As that import borrows a side: where it reads as one figure.
+  final callersBox = source == ProvenanceSource.callersbox;
+  Figure? asRead(Figure? read) => read?.copyWith(
+    note: _mergeNotes(figure.note, read.note),
+    walkthroughOverride: figure.walkthroughOverride,
+    progression: figure.progression,
+  );
+  // Another form's dance does not take contra's own figures as steps: its lenders'
+  // figures must not be ones the dance has its own of (ADR-010 §4.4).
+  Figure? steps() => callersBox && borrowFor == DanceForm.contra
+      ? readTcbSteps(line.text, beats: line.beats, danceForm: borrowFor)
+      : null;
+  if (side && callersBox) {
+    // As that import borrows a side: where it reads as one figure, or, in a
+    // meanwhile that is a line of its own, as the steps of one sequence.
     final borrowed = readTcbBorrowedFigures(
       line.text,
       beats: line.beats,
       danceForm: borrowFor,
       counterparts: counterparts,
     );
-    if (borrowed == null || borrowed.length != 1) return null;
-    return borrowed.single.copyWith(
-      note: _mergeNotes(figure.note, borrowed.single.note),
-      walkthroughOverride: figure.walkthroughOverride,
-    );
+    if (borrowed?.length == 1) return asRead(borrowed!.single);
+    return after == null ? null : asRead(steps());
+  }
+  // A line contra reads as figures of their own (`Ones arch, twos dive; ones turn
+  // alone`, dance 11456) is no sequence on import, and stays text here.
+  if (callersBox &&
+      leavesLineUnread(
+        parseFigureLines(line.text, frontEnd: tcbFigureFrontEnd),
+      )) {
+    if (asRead(steps()) case final read?) return read;
   }
   final borrowed = readUnreadLine(
     borrowFor,
@@ -629,6 +648,11 @@ Figure? _tryUpgrade(
     (lender) {
       switch (lender.form) {
         case DanceForm.contra || DanceForm.ecd:
+          if (callersBox &&
+              lender.form == DanceForm.ecd &&
+              isTcbBodyTurn(line.text)) {
+            return null;
+          }
           final read = readWith(lender);
           return read == null ? null : [read];
         // No square grammar yet (ADR-007 §9, phase 3): the line is read by
@@ -641,18 +665,9 @@ Figure? _tryUpgrade(
       }
     },
   )?.single;
-  if (borrowed != null || side || source != ProvenanceSource.callersbox) {
-    return borrowed;
-  }
-  final sides = readTcbWhileLine(
-    line.text,
-    beats: line.beats,
-    danceForm: borrowFor,
-  );
-  return sides?.copyWith(
-    note: _mergeNotes(figure.note, sides.note),
-    walkthroughOverride: figure.walkthroughOverride,
-    progression: figure.progression,
+  if (borrowed != null || side || !callersBox) return borrowed;
+  return asRead(
+    readTcbWhileLine(line.text, beats: line.beats, danceForm: borrowFor),
   );
 }
 
