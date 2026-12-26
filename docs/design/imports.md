@@ -5346,7 +5346,8 @@ the dance its ECD shape. The maintainer retired it (12 December 2026, ADR-010
   tables change (`upgradeBorrowedTwins`, ADR-010 §4.6).
   `ecdTwinOfContraMove` remains, in `figure_counterparts.dart`, as the
   contra-to-ECD conversion of one figure with no bar length;
-- Re-check reads an import-gap line with the dance's own grammar and then the
+- Re-check reads an import-gap line with the dance's own grammar, as stored and
+  then in the dance's dialect (the maintainer, 23 December 2026), and then the
   other borrowing forms' (ADR-010 §4.4, §9). In a dance from The Caller's Box
   its own grammar is that import's (*Re-check of a Caller's Box dance*, below).
 
