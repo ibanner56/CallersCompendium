@@ -1680,13 +1680,14 @@ in the Caller's Box's men/women words, which a sheet reads alike in every
 dialect. Its 3,057 lines that name a role, reworded to Leads/Follows and
 read in a Leads/Follows sheet, gain a borrowed side on 60 lines (149
 uses), each the reading the import and then Re-check gave before. On 17
-of those (26 uses) a lender has a side contra's grammar reads in
-canonical words (`Leads trade by right || Follows trade by right` is
+of those (26 uses) a lender had a side contra's grammar reads in
+canonical words (`Leads trade by right || Follows trade by right` was
 ECD's change places twice, and contra's pass by twice in canonical
-words), and about 400 other lines keep a side as text that reads in
+words), and about 400 other lines kept a side as text that reads in
 canonical words, as they did before this change (between 362 and 424
-lines, by how a line's sides are matched between its two readings). Those are
-now read in the caller's dialect (above).
+lines, by how a line's sides are matched between its two readings). Both
+are now read in the caller's dialect first (above), so that example is
+contra's pass by twice.
 
 **The Caller's Box's glossed sweep a quarter.** *The maintainer asked* (22
 December 2026, in the direction that resumed the Caller's Box import
