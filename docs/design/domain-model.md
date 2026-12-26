@@ -126,8 +126,8 @@ decide what counts and override all four.
   searchable free-text fallback; text is canonicalized on input.
 - **Decided, not built**
   ([ADR-014](../adr/014-lines-that-are-not-steps.md)): a `custom` entry with a
-  `lineKind` param (`heading`, `comment` or `diagram`) is a line that isn't a
-  step and takes no time; and any top-level step may carry `uncounted` (left out
+  `lineKind` param (`heading`, `comment` or `diagram`, the last with its picture
+  in `drawing`) is a line that isn't a step and takes no time; and any top-level step may carry `uncounted` (left out
   of the dance's length) and `phraseLabel` (its author's phrase label). Today
   these are unknown params: a heading is one more free-text figure, and every
   step counts.
@@ -292,6 +292,8 @@ decide what counts and override all four.
   `deriveSections`, so the pair never double-counts on screen or in export.
 - Section labels (A1/B2…) are **derived** from cumulative beats +
   phraseStructure, not stored — keeps reordering/beat edits consistent.
+  Decided, not built: a step may keep its author's label where the derived one
+  would differ ([ADR-014](../adr/014-lines-that-are-not-steps.md) §6).
 
 ### Formation
 Canonical enum (`FormationShape`) **plus** an optional free-text `detail`.

@@ -6,7 +6,9 @@
   split it out (§2, D6) into
   [ADR-013](013-crib-text-for-a-whole-dance.md). How a diagram line is stored
   (D3, §5) was replaced on 26 December 2026 by
-  [ADR-014](014-lines-that-are-not-steps.md).
+  [ADR-014](014-lines-that-are-not-steps.md). The maintainer has decided the
+  line, its storage and monospace display (D1, D2, D4, and ADR-014's D4).
+  Reading positions (§4, and stage 2 of §3.4) is still only proposed.
 - **Roadmap item**: none yet.
 - **Deciders**: @ibanner56
 - **Relates to**:

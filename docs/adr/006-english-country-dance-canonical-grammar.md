@@ -470,7 +470,8 @@ other points below are this ADR's proposal.
   the figures agree. The phrase structure records
   the number of phrases, bars per phrase and beats per bar for each part of
   the tune: for example `4*8*3` for four 8-bar phrases in triple time. A
-  tune whose meter changes is several components joined with `+`. A dance in
+  tune whose meter or phrase length changes is several components joined with
+  `+`. A dance in
   several parts keeps the structure of one time through the music
   ([ADR-014](014-lines-that-are-not-steps.md) §4, which replaces §12.1 F4).
   Each bar is as long as the part of
@@ -2001,8 +2002,8 @@ an all-English evening.
   with section labels derived as they are today. No part grouping is added.
   *Replaced on 26 December 2026 by
   [ADR-014](014-lines-that-are-not-steps.md) §4 (the maintainer's decision;
-  not implemented):* the structure is one time through the music, and `+` is
-  for music that itself changes. English sources start the phrase labels again
+  not implemented):* the structure is one time through the music, and `+`
+  joins only the strains and meters of that one tune. English sources start the phrase labels again
   in each part, which F4 couldn't show.
 - **F5. ECD dances already imported** with contra moves are left as they
   are, and still display through the contra taxonomy (§5.1). A migration

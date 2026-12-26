@@ -3143,7 +3143,8 @@ figures, or that each start with `Formation:` or a `by` line, are dances
 under a file title, even one with an `Author:` line). Otherwise `##` headings
 are the dances. A heading deeper than the dance level is a section of the
 dance, left out with its lines kept (decided, not built: one with figures
-under it becomes a heading line, unless it only names the list,
+under it becomes a heading line; one that only names the list or a phrase, such
+as `### A1`, stays left out, the ADR author's call,
 [ADR-014](../adr/014-lines-that-are-not-steps.md) §7); a heading shallower than it with no
 figure under it is the file's title or a section of the file, and is
 dropped, its details (as `Label: value`) and notes carried into the leading

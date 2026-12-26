@@ -75,8 +75,9 @@ Checked by running the core code of `main` at `0899acf70`, except where noted.
   A2 B1 B2. It also warns that the count is wrong. With the three parts joined
   by `+`, as ADR-006 F4 asked, there is no warning, and the second part is
   labelled C1 to D2.
-- **A line of no beats takes the label of the phrase before it.** The text
-  export prints a heading as `B2  Part 2 (0 bars)`, under the wrong phrase.
+- **A line of no beats that falls between two phrases takes the label of the
+  first.** The text export prints a heading as `B2  Part 2 (0 bars)`, under the
+  wrong phrase.
 - **Extra `params` on a figure survive.** Device Sync accepts them, and the
   codec keeps them. A share file keeps them too (from reading
   `_sanitizeFigureJson`).
@@ -94,12 +95,14 @@ sent six numbered questions, each with a recommendation, and answered on
 
 | | Question | Answer |
 | --- | --- | --- |
-| **D1** | Adopt the second proposal? Heading, comment and diagram lines for every dance form, then steps left out of the count, then a setting for heading style. | Yes |
-| **D2** | Change F4, so that a dance's tune structure is one time through the music? | Yes |
-| **D3** | Keep an author's phrase label where the app's would differ: (a) on any step, or (b) only on steps left out of the count? | (a) |
+| **D1** | Adopt the second proposal? Heading, comment and diagram lines for every dance form, then steps left out of the count, then a setting for heading style. The stored names (`lineKind`, `drawing`, `uncounted`, `phraseLabel`) are hard to change once released. | Yes |
+| **D2** | Change F4, so that a dance's tune structure is one time through the music? The stated cost: two copies of a dance entered under different rules won't match as duplicates. | Yes |
+| **D3** | Keep an author's phrase label where the app's would differ: (a) on any step, with later labels carrying on from it, or (b) only on steps left out of the count? | (a) |
 | **D4** | Store diagrams the same way, replacing ADR-012's D3? | Yes |
 | **D5** | Ask Take a Dance's team before this is final: (a) yes, or (b) rule now and tell them afterwards? | (b) |
 | **D6** | Write up the ruling, with a list of implementation issues to approve before any is filed? | Yes |
+
+The answers follow the recommendations, except D5, where (a) was recommended.
 
 F4 and ADR-012's D3 were earlier decisions of the maintainer's. Before the
 proposals were written, the maintainer said that such decisions about English
@@ -123,12 +126,12 @@ dance's `figures`, with no beats and one more param, `lineKind`:
 beside `params`, and no schema version changes. Nothing records what kind of
 heading it is, or its number.
 
-*Adopted.* Such a line is stored as typed by the user, never as an import gap
-(`CustomOrigin.importGap`). Re-check re-reads import gaps, and in a test it
-turned a few comments into steps and dropped their marker.
-
 *Author's calls:*
 
+- **Such a line is stored as typed by the user**, even when it was imported.
+  Rejected: marking an imported one as an import gap
+  (`CustomOrigin.importGap`). Re-check re-reads import gaps, and in a test it
+  turned a few comments into steps and dropped their marker.
 - **A `lineKind` this build doesn't know** is read as a plain free-text line,
   so a kind added later is shown rather than hidden.
 - **The marker decides, not the beats.** A marked line takes no time even if
@@ -178,14 +181,19 @@ In a test a drawing of several rows came through the codec and the clean-up a
 save applies with its spacing and line breaks intact. So an older build now
 shows the caption, where the reserved move would have shown the word
 "diagram", and the app has one way to store these lines instead of two.
-Everything else in ADR-012 stands.
+
+*Author's call:* the caption moves from the figure's note, where ADR-012 had it,
+to `text`. A `text` of exactly "Diagram" means there is no caption, so a build
+with this feature shows and reads out only the picture's own name. The rest of
+ADR-012 stands.
 
 ## 4. One time through the music
 
-*The maintainer decided* (D2) that a dance's phrase structure describes **one
-time through the music**. A dance in three parts to an AABB tune has the
-structure AABB. Components are joined with `+` only where the music itself
-changes, such as a tune whose meter changes. This replaces ADR-006 F4.
+*The maintainer decided* (D2) that an English dance's phrase structure describes
+**one time through the music**. A dance in three parts to an AABB tune has the
+structure AABB. `+` still joins the strains of one tune, its phrases of
+different lengths, and a change of meter. It no longer adds another part of the
+dance. This replaces ADR-006 F4.
 
 The reason is §1.2: English sources start the labels again in each part, and
 F4's structure can't.
@@ -193,11 +201,19 @@ F4's structure can't.
 *Adopted.* In a dance with a heading, the count is information, not a warning:
 "64 bars, twice through the tune", or "8 bars more than twice through". A
 warning would be wrong too often: about a quarter of the dances with headings
-don't come to a whole number of times through, mostly for good reasons, such as
+don't come to a whole number of times through, often for good reasons, such as
 a coda or later parts that write out only what changes. A dance with no heading
 keeps today's warning.
 
-Structures already joined with `+` still work, and nothing converts them.
+*Author's calls:*
+
+- **English dances only.** F4 is a rule for English dances, so this is too.
+  Contra and squares keep their structures, where a tune played twice carries on
+  to C and D. Rejected: changing every form, which the question didn't ask. The
+  count as information applies in any form that shows a count.
+- **Structures already joined with `+` for several parts** still work, and
+  nothing converts them. Rejected: converting them, because the app can't tell a
+  second part from a longer tune.
 
 ## 5. Steps left out of the count
 
@@ -228,8 +244,17 @@ makes `validateFigure` report an error, and stops the silent upgrade of a
 borrowed figure (ADR-010 §4.6): in an English dance a contra `swing` with an
 extra param was not upgraded to `ecd_swing`.
 
-*Author's calls:* both are read only at the top level of a dance, and on a
-heading, comment or diagram they mean nothing.
+*Author's calls:*
+
+- **Both are read only at the top level of a dance**, and mean nothing on a
+  heading, comment or diagram.
+- **Grouping.** The editor groups steps into a container only when all of them
+  are left out of the count, or none is. The group takes the mark and the first
+  step's label, and ungrouping gives them back. Rejected: a group holding a
+  marked step, which would count it again without saying so. A build without this
+  can still make such a group, and the step then counts.
+- **A free-form square** shows no phrase labels and no count. The mark and the
+  label are kept there, and neither changes what is shown.
 
 ## 6. An author's phrase label
 
@@ -248,24 +273,40 @@ two differ. Working them out fails in three ways that §1.2's sources show:
 Take a Dance keeps a label on each line, and ADR-009 D1 says its records must
 come in without loss.
 
-*Adopted.* Labels after a stored one carry on from it. Simulated on five
-dances whose worked-out labels were wrong, this gave the source's own labels.
-Four needed one to three stored labels each, and the fifth, which numbers
-through to A5, needed nine.
+*The maintainer decided* (D3) that later labels carry on from a stored one.
+Simulated on five dances whose worked-out labels were wrong, this gave the
+source's own labels, and most needed one to three stored labels.
 
-*Author's calls:*
+*Author's calls*, the rules that make this exact. A step's **place** is how far
+through the tune its count has reached.
 
-- **When the label names a phrase of the tune** (`B2`), the steps after it
-  carry on from the start of that phrase. A label for several phrases (`A1+2`)
-  counts as its first. Any other label (`A3`, `Tag`) is shown, and the steps
-  after it are labelled as if it weren't there.
-- **On steps left out of the count,** the label belongs to that passage. A step
-  with none continues the one before it, and the counted steps after the
-  passage are not affected. So a label is stored where a phrase starts, as a
-  page prints it. Rejected: a label on every step of the passage, which says
-  the same thing many times and can disagree with itself.
-- **At most 50 characters on one line**, the length Take a Dance allows.
-  Rejected: accepting only names like `B2`, which would lose "2nd A1".
+1. **A label that names a phrase of the tune** (`B2`) moves the place to the
+   start of that phrase, and later steps are labelled from there. A label for
+   several phrases (`A1+2`) is shown as written, and moves the place to the
+   first of them.
+2. **Any other label** (`A3`, `Tag`) doesn't move the place, because the tune
+   has no such phrase to carry on from. After it, labels go on as they would
+   have without it. This is an exception to D3's wording, for the maintainer to
+   confirm.
+3. **A stored label holds** for the steps after it until the count reaches the
+   next phrase or another label is stored. So a step with no count keeps the
+   label above it, and the second step of an `A3` phrase still reads A3.
+   Rejected: showing a label on its own step only. Tried on about 1,400
+   instruction sets, that gave a later step the wrong label in about 4% of
+   them, and holding the label in about 1%.
+4. **An import stores a label on any step that would otherwise show a different
+   one from the source**, including a step the source leaves unlabelled. That
+   covers the last 1%.
+5. **A passage left out of the count has a place of its own**, and follows the
+   same rules. It starts at the beginning of the phrase that the step before it
+   is in, or of the tune when nothing comes before it. The counted steps after
+   it are not affected.
+6. **At most 50 characters on one line**, the length Take a Dance allows.
+   Rejected: accepting only names like `B2`, which would lose "2nd A1".
+
+*Not established:* whether the importers that read phrase labels today and drop
+them (text and spreadsheets) should store one by rule 4. That is for the work in
+§10, item 2.3.
 
 A stored label can go stale when someone changes the steps above it, and a
 label the app works out can't. That is the cost of D3.
@@ -276,23 +317,31 @@ label the app works out can't. That is the cost of D3.
 
 | Part | Heading, comment, diagram | Step left out of the count |
 | --- | --- | --- |
-| Total and phrase labels | Takes no time | Takes no time; shows its own label |
+| Total and phrase labels | Takes no time | Takes no time in the dance; has a place of its own (§6) |
 | Text search | Finds the words of a heading, a comment and a caption | Found |
 | Figure search | Skipped | Found, under the label it shows |
 | "X then Y" search | Skipped: the steps on either side are neighbours | Read in list order (see below) |
-| Program matrix; first and last figure | Skipped | In the matrix; never the first or last figure (author's call) |
+| Program matrix | Skipped | In the matrix, but never marked as the dance's first figure (author's call) |
+| Matrix collisions, bars, and warnings about crossing a phrase | Skipped | Use the passage's own place (author's call, see below) |
 | Rubric (ADR-008) | Skipped, so such a line no longer stops the check | Left out of the check (author's call) |
-| Comparing two versions | Ignored, as notes are | The mark is a difference; the label alone isn't |
+| Comparing two versions | Ignored, as notes are | The mark is a difference; the label alone isn't (author's call) |
 | Duplicate detection | Part of the fingerprint, on every build | Part of the fingerprint |
 | Display, Perform, PDF and print | A heading as a heading, a comment in its own style, a diagram in a monospace font | In place, with its label |
 | Text export | On a line of its own, with no count | With its label |
 | Device Sync, backup, share file | Kept | Kept |
 | A build without this | Shows the words, or a diagram's caption, as a free-text line | Counts the step, as today; keeps the mark |
 
-- **"X then Y" is not exact around a passage left out of the count.** It can
-  pair the last step before the passage with the first step in it, and it can
-  miss the join from the last counted step back to the first. *Adopted:* exact
-  pairing needs another column in the index, for about 2% of dances.
+- **"X then Y" is not exact around a passage left out of the count.** It pairs
+  the passage's first and last steps with the counted steps beside them, and
+  misses the join between the counted steps on either side, or from the last back
+  to the first. *Author's call:* accept this. Rejected: exact pairing, which
+  needs another column in the index for about 2% of dances.
+- **Timing inside a passage left out of the count.** The matrix compares when
+  two neighbouring dances use a figure, a step's bars depend on where it starts
+  when the tune's meter changes, and the editor warns about a call that crosses a
+  phrase or a sequence longer than one. Each uses the passage's own place.
+  Rejected: leaving the passage out of collisions, which would hide a clash in
+  one that is danced every second time.
 - **Duplicates.** Every line stays in the fingerprint, so that all builds agree
   (ADR-012 §5). Two copies of a dance that differ only by a heading are then
   two dances to duplicate detection, though comparing them finds no difference.
@@ -304,14 +353,14 @@ label the app works out can't. That is the cost of D3.
 heading can name a break whose calls were copied in. Breaks stay records of
 their own (ADR-007 Q6).
 
-**Who leads the next time through** is a comment line. A finishing order
+**Who leads the next time through** is a comment line (*adopted*). A finishing order
 already has a field on an English formation (ADR-009).
 
 **Import.** *Adopted.* One line in the source becomes one line in the dance, in
 its place. A Markdown heading inside a dance, which the text importer leaves
 out today, becomes a heading line when figures follow it. *Author's call:* one
-that only names the list ("Figures", "Instructions") is still left out, since
-it isn't a part of the dance. An import never marks a step as left out of
+that only names the list ("Figures", "Instructions") or a phrase ("A1") is
+still left out, since it isn't a part of the dance. An import never marks a step as left out of
 the count by itself. It asks: a test for phrase labels that come round again
 flagged about 30 of Take a Dance's sets, and was right about half the time.
 
@@ -319,7 +368,13 @@ flagged about 30 of Take a Dance's sets, and was right about half the time.
 ones that read as headings into heading lines, and changes nothing silently.
 The pattern tried recognised about 92% of real headings. Its only matches among
 about 13,000 steps were headings that had been entered as steps. Any other
-line has a "Make this a heading" action.
+line has a "Make this a heading" action. *Author's call:* the same action offers
+"comment".
+
+**Alternatives already stored**, as free text or as steps, stay as they are and
+keep counting until someone marks them. *Author's call:* the app doesn't look
+for them. Rejected: offering to mark them, because the test above for repeated
+labels is wrong about half the time.
 
 **Privacy.** There is no new column or setting for the lines, the mark or the
 label: they travel inside `dances.figures_json` and take its classification.
@@ -341,6 +396,14 @@ The heading style is a new setting, and is classified when it is added.
 - **A switch on the heading** that leaves everything below it out of the count.
   Deleting a heading would then change the length of the dance, and a comment,
   which opens these passages as often, couldn't have one.
+- **An alternative attached to the steps it replaces.** The app could then say
+  which steps those are, and swap them. It would need links between steps, which
+  an older build that moves a step would break, and someone to supply them:
+  sources give a label and a sentence. The label and the words say it to a
+  reader, though not to the app.
+- **A condition on a step** ("2nd and 4th times"). Only Perform would use it, for
+  a few dozen dances at most, and the heading or comment already says it. It can
+  be added to a marked step later.
 - **Named spans kept beside the figure list.** An older build that reorders
   figures would leave them pointing at the wrong ones, which is why ADR-012
   rejected the same shape for diagrams.
@@ -350,8 +413,8 @@ The heading style is a new setting, and is classified when it is added.
 - **A new key beside `params`.** Device Sync on an older build refuses a dance
   with a figure key it doesn't know.
 - **Turning the phrase labels back to A1 at every numbered heading.** Tried on
-  the headed sets with full counts, it corrected seven and broke six, in which
-  a part is one strain of the tune.
+  the headed sets with full counts, it broke about as many as it corrected:
+  those in which a part is one strain of the tune.
 
 ## 9. Consequences
 
@@ -359,12 +422,14 @@ The heading style is a new setting, and is classified when it is added.
 - Every place that lists or counts figures has to ask whether a line is a step,
   and whether it counts. One that forgets shows a heading as a step.
 - Two copies of a dance entered under F4 and under D2 have different phrase
-  structures, so duplicate detection treats them as two dances.
+  structures, so duplicate detection treats them as two dances. The maintainer
+  was told this cost before deciding D2.
 - Devices on different versions can show different totals for a dance with a
   step left out of the count.
 - "Part 2" and "Second Figure" stay different words unless the reader turns on
   the setting.
-- The app knows that a step isn't counted, not why.
+- The app knows that a step isn't counted, not why, and not which steps it
+  replaces.
 - Perform can't say "3rd time through" or hide what doesn't apply.
 
 ## 10. Order of work
@@ -376,7 +441,7 @@ approval (D6).
 1. **Lines that aren't steps**
    1. The `lineKind` and `drawing` params, one shared test for "is this a
       step", and that test in the count, the index, the matrix, "X then Y",
-      comparison and Rubric.
+      comparison, the walkthrough and Rubric.
    2. Display: the editor, the dance page, Perform, print, PDF and text export.
    3. The count as information in a dance with a heading, and one time through
       as the structure (§4), with the user guide.
@@ -384,9 +449,9 @@ approval (D6).
    5. The text importer keeps a Markdown heading that starts a part.
 2. **Steps left out of the count, and authors' labels**
    1. `uncounted` and `phraseLabel`, defined for every step, in the count, the
-      labels, the index and comparison.
-   2. The editor: marking a passage, and editing a label.
-   3. Import questions about passages that may not count.
+      labels, the index, the matrix and comparison.
+   2. The editor: marking a passage, editing a label, and grouping.
+   3. Import: asking about passages that may not count, and storing labels.
 3. **The heading style setting.**
 
 A Take a Dance importer isn't designed yet (ADR-009 §5). When it is, it writes
