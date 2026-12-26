@@ -218,12 +218,21 @@ void main() {
     });
   });
 
-  // The fold never overwrites an ender the hall line states. A walk whose own
-  // line ends with the bend states one (dance 1421, below), but no corpus dance
-  // follows such a line with a facing line, so no test here shows that guard.
-  // `… go down the hall (backwards); turn alone` reads as the hall and a separate
-  // turn alone, which the turn-alone fold takes, and a figure a fold made is not
-  // offered to another.
+  // The fold never overwrites an ender the hall line states (agent's call).
+  // Each line is a corpus line (the walk is dance 4564's, the facing dance
+  // 10090's), but no corpus dance writes the second after the first.
+  test('a facing after a walk whose own line states an ender', () async {
+    final figures = await _import({
+      'A1': [
+        '(4) In a line of four, go up the hall; bend the line',
+        '(2) Face neighbor',
+      ],
+    });
+    expect(figures.map((f) => f.move), ['up_the_hall', 'custom']);
+    expect(figures.first.params['ender'], 'bendTheLine');
+    expect(figures.last.params['text'], 'Face neighbor');
+    expect(_total(figures), 6);
+  });
 
   group('a bend the line with a facing after it folds as bendTheLine', () {
     for (final (id, line, note) in const [
