@@ -420,7 +420,8 @@ The heading style is a new setting, and is classified when it is added.
 
 - The app can tell a heading from a line it failed to read.
 - Every place that lists or counts figures has to ask whether a line is a step,
-  and whether it counts. One that forgets shows a heading as a step.
+  and whether it counts. One that forgets shows a heading as a step. The same
+  goes for a reader that looks at the step before a line, as Re-check does.
 - Two copies of a dance entered under F4 and under D2 have different phrase
   structures, so duplicate detection treats them as two dances. The maintainer
   was told this cost before deciding D2.
