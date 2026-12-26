@@ -273,6 +273,16 @@ Figure _borrowedSide(
 /// Re-check.
 bool isBorrowedFacing(Figure read) => read.move == 'ecd_face';
 
+/// Whether [read], what the lenders give a line of a dance of [form], is only
+/// English's `face` step in a contra dance ([isBorrowedFacing]). The ContraDB,
+/// Caller's Companion and spreadsheet imports do not take such a reading, so
+/// that `addContraLine` folds the line into the figure above it or it stays
+/// text, as in the Caller's Box import (the maintainer, 25 December 2026).
+bool isBorrowedFacingLine(DanceForm? form, List<Figure> read) =>
+    form == DanceForm.contra &&
+    read.length == 1 &&
+    isBorrowedFacing(read.single);
+
 /// A bracketed aside, and the word `loop` ([readBorrowedFigures]).
 final RegExp _aside = RegExp(r'\([^()]*\)|\[[^\[\]]*\]');
 final RegExp _loopWord = RegExp(r'\bloops?\b', caseSensitive: false);

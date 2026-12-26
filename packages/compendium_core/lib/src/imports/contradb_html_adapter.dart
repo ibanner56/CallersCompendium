@@ -10,6 +10,7 @@ import '../taxonomy/figure_counterparts.dart';
 import '../util/text_sanitizer.dart';
 import 'author_tokenizer.dart';
 import 'borrowed_figure_reading.dart';
+import 'callersbox_adapter.dart' show addContraLine;
 import 'contradb_figure_dialect.dart';
 import 'ecd_figure_parser.dart' show readEcdLineFigures;
 import 'figure_parser.dart';
@@ -282,7 +283,6 @@ class ContraDbHtmlAdapter implements SourceAdapter {
   List<Figure> _parseFigures(dom.Element? table, List<ImportIssue> issues) {
     if (table == null) return const [];
     final figures = <Figure>[];
-    var index = 0;
     for (final row in table.querySelectorAll('tr')) {
       final cells = row.children.where((c) => c.localName == 'td').toList();
       if (cells.isEmpty) continue;
@@ -294,9 +294,10 @@ class ContraDbHtmlAdapter implements SourceAdapter {
       final scrubbed = scrubFigureText(_stripProgressionMarkers(rawText));
       if (scrubbed.isEmpty) continue;
 
-      // Parse beats only once the row is known to emit a figure, so a beats
-      // issue's figureIndex points at this figure (not the next imported one).
-      final beats = _parseBeats(_beatsCell(cells), index, issues);
+      // Parse beats only once the row is known to hold a figure, so a beats
+      // issue's figureIndex is where this row's figure goes. (A facing row
+      // may instead fold into the figure above, below.)
+      final beats = _parseBeats(_beatsCell(cells), figures.length, issues);
 
       // Route the (already-scrubbed) text through the shared parser: recognised
       // moves become structured figures, an unrecognised `A while B` /
@@ -331,25 +332,29 @@ class ContraDbHtmlAdapter implements SourceAdapter {
       // none of them is shadowed in a contra dance (ADR-010 §4.4). A row
       // not borrowed whole has each unread side of its `while` read the
       // same way on its own ([withBorrowedSides]); the row's count and
-      // progression mark stay on the meanwhile.
-      final borrowed = leavesLineUnread([figure])
-          ? readContraDbBorrowedFigures(
-                  scrubbed,
-                  beats: beats,
-                  progression: hasProgression,
-                  danceForm: danceForm,
-                ) ??
-                withBorrowedSides(
-                  [figure],
-                  (side, sideBeats) => readContraDbBorrowedFigures(
-                    side,
-                    beats: sideBeats,
-                    danceForm: danceForm,
-                  ),
-                )
-          : null;
+      // progression mark stay on the meanwhile. A row that only says which way
+      // the dancers face is not borrowed ([isBorrowedFacingLine]).
+      List<Figure>? borrowed;
+      if (leavesLineUnread([figure])) {
+        borrowed = readContraDbBorrowedFigures(
+          scrubbed,
+          beats: beats,
+          progression: hasProgression,
+          danceForm: danceForm,
+        );
+        if (borrowed == null || isBorrowedFacingLine(danceForm, borrowed)) {
+          borrowed = withBorrowedSides(
+            [figure],
+            (side, sideBeats) => readContraDbBorrowedFigures(
+              side,
+              beats: sideBeats,
+              danceForm: danceForm,
+            ),
+          );
+        }
+      }
       if (borrowed != null) {
-        figures.addAll(borrowed);
+        addContraLine(figures, borrowed);
       } else if (figure.move == 'form_short_waves' &&
           _oceanWaveBalance.hasMatch(scrubbed)) {
         const balanceBeats = 4;
@@ -370,7 +375,6 @@ class ContraDbHtmlAdapter implements SourceAdapter {
       } else {
         figures.add(figure);
       }
-      index++;
     }
     return figures;
   }

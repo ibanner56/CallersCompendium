@@ -2831,4 +2831,148 @@ void main() {
       });
     });
   });
+
+  group('a contra line that only says which way the dancers face', () {
+    // The figures of a spreadsheet row whose A2 column holds [cell], and A1
+    // column [a1].
+    List<Figure> csvPhrase(String cell, {String a1 = ''}) =>
+        (csvRowToDraft(
+                  ['Probe', a1, cell],
+                  CsvImportMapping(
+                    separator: ',',
+                    hasHeader: true,
+                    columns: const [
+                      CsvColumnMapping(CsvColumnTarget.title),
+                      CsvColumnMapping.phrase('A1'),
+                      CsvColumnMapping.phrase('A2'),
+                    ],
+                  ),
+                  raw: const RawRecord(
+                    source: ProvenanceSource.manual,
+                    payload: '',
+                  ),
+                ).dance.figuresSource
+                as DecodedFigures)
+            .figures;
+
+    // The figures each of the three imports gives [lines], a phrase as the
+    // Caller's Box writes it: a `(count)`, then the words.
+    Map<String, List<Figure>> imports(List<String> lines) => {
+      "Caller's Companion":
+          (ccImported('Contra', lines).figuresSource as DecodedFigures).figures,
+      'spreadsheet': csvPhrase(lines.join('\n')),
+      'ContraDB': contraDbImported([
+        for (final line in lines)
+          (
+            int.parse(line.substring(1, line.indexOf(')'))),
+            line.substring(line.indexOf(')') + 2),
+          ),
+      ]),
+    };
+
+    void check(List<String> lines, void Function(List<Figure>) matches) {
+      for (final MapEntry(key: name, value: figures) in imports(
+        lines,
+      ).entries) {
+        printOnFailure('$name: ${moves(figures)}');
+        matches(figures);
+      }
+    }
+
+    test('ends the hall walk above it, counts added', () {
+      // The end of dance 17918.
+      check(['(6) Partner lead up', '(2) Face neighbor N2'], (figures) {
+        expect(moves(figures), ['up_the_hall']);
+        expect(figures.single.params['ender'], 'face');
+        expect(figures.single.params['faceWhom'], 'nextNeighbors');
+        expect(figures.single.beats, 8);
+      });
+    });
+
+    test('with no count is the note of the figure above it', () {
+      // Dance 16919's A1 ends with this promenade, its count written
+      // `(13-16)`, and its A2 starts with the facing line.
+      check(['(4) Threes promenade across the set', '(0) Face partner'], (
+        figures,
+      ) {
+        expect(moves(figures), ['promenade']);
+        expect(figures.single.note, endsWith('face partner'));
+        expect(figures.single.beats, 4);
+      });
+    });
+
+    test('at the start of a phrase is folded into the phrase before', () {
+      // Dance 16919 as its two phrases: A1 ends with the promenade.
+      final figures = csvPhrase(
+        '(0) Face partner',
+        a1: '(4) Threes promenade across the set',
+      );
+      expect(moves(figures), ['promenade']);
+      expect(figures.single.note, endsWith('face partner'));
+    });
+
+    test('that holds a progression mark or a note keeps it as text', () {
+      // The app's text export of two such lines.
+      final figures = csvPhrase(
+        'partner promenade (8 beats)\n'
+        'Face partner (0 beats) \u00b6\n'
+        'partner swing (8 beats)\n'
+        'Face partner (0 beats)\n'
+        '    smile',
+      );
+      expect(moves(figures), ['promenade', 'custom', 'swing', 'custom']);
+      expect(figures[1].progression, isTrue);
+      expect(figures[3].note, 'smile');
+    });
+
+    test('is no face figure behind a spreadsheet label either', () {
+      // Dance 10544's D2.
+      final figures = csvPhrase(
+        '(Unphrased) Ones face down; progressive dip and dive to place',
+      );
+      expect(moves(figures), everyElement('custom'));
+    });
+
+    test('is the ending facing of a swing', () {
+      // Dance 1312's B1, which a spreadsheet cell of one line holds as two.
+      final figures = csvPhrase('(16) Ones swing; face up');
+      expect(moves(figures), ['swing']);
+      expect(figures.single.params['endFacing'], 'up');
+    });
+
+    test('with a count after any other figure stays text', () {
+      // Dance 11522's A1.
+      check(['(4) Shadow balance', '(4) Face partner'], (figures) {
+        expect(moves(figures), ['balance', 'custom']);
+        expect(figures.last.params['text'], 'Face partner');
+        expect(figures.last.beats, 4);
+      });
+    });
+
+    test('with nothing above it stays text', () {
+      // Dance 11522's first line.
+      check(['(4) Face shadow'], (figures) {
+        expect(moves(figures), ['custom']);
+        expect(figures.single.params['text'], 'Face shadow');
+      });
+    });
+
+    test('stays text in Re-check, and typed is still a face', () {
+      // Dance 1432's `(0) Face partner`, which its import keeps as text.
+      final stored = [
+        customFigure('Face partner', origin: CustomOrigin.importGap),
+      ];
+      final out = reparseImportGapFigures(stored, taxonomy: contra);
+      expect(out.upgradedCount, 0);
+      expect(moves(out.figures), ['custom']);
+      // Control: Re-check does upgrade the line in an English dance.
+      expect(moves(reparseImportGapFigures(stored, taxonomy: ecd).figures), [
+        'ecd_face',
+      ]);
+      expect(
+        moves(typed('Face partner', contra, danceForm: DanceForm.contra)),
+        ['ecd_face'],
+      );
+    });
+  });
 }

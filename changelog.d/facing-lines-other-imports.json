@@ -1,0 +1,14 @@
+{
+  "id": "facing-lines-other-imports",
+  "user_visible": true,
+  "app": {
+    "changed": [
+      "In a contra dance imported from ContraDB, Caller's Companion, a spreadsheet, a text file or a photo of text, a line that only says which way the dancers face, such as `Face partner`, no longer becomes the English figure face. It joins the figure above it, as it already did from The Caller's Box: with no beats it says how that figure ends or becomes its note, and with beats it ends a walk down or up the hall. Anywhere else it is kept as text, and Re-check unrecognized figures leaves it so."
+    ]
+  },
+  "core": {
+    "changed": [
+      "The ContraDB, Caller's Companion and spreadsheet imports place a contra dance's facing line with the Caller's Box import's own folds (`addContraLine`) and do not borrow it as `ecd_face`, and Re-check does not upgrade a stored one to it (ADR-010 §9)."
+    ]
+  }
+}

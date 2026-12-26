@@ -1559,13 +1559,11 @@ steps of a sequence share one note: as a side, `Women set (4), turn
 single right (4)` keeps one `4` from these imports, as it does from the
 Caller's Box import, where Re-check leaves a stored side of those words
 as text. A whole line of those words reads so from each of the four
-imports on `main`, and this step does not change the English reader. Two
-things differ by import. The Caller's Box import keeps a line that only
-says which way dancers face out of borrowing
-(`isTcbFacingOrFormingStatement`), where these three imports borrow `Men
-face down` as ECD's face; as a side no import borrows it ("A facing side
-of a meanwhile", below). And the ContraDB import's own grammar is
-ContraDB's reader, for a side as for a row: words it does not read go to
+imports on `main`, and this step does not change the English reader. None
+of the four borrows a line, or a side, that only says which way dancers
+face ("A facing line in the other imports" and "A facing side of a
+meanwhile", below). One thing differs by import. The ContraDB import's
+own grammar is ContraDB's reader, for a side as for a row: words it does not read go to
 the lenders, though contra's typed grammar has a figure for them. `Ones lead up (past
 threes)` beside a `while` is ECD's lead from that import, as the row
 alone already was, where Re-check reads a stored side of those words as
@@ -1754,12 +1752,12 @@ Caller's Box line whose every side is a facing (`(0) Men face down ||
 Women face up`) is the note of the figure before it, as the same words
 joined by a comma are, and text when it is the first figure. *Agent's
 calls:* that text is the whole line in one figure, not a meanwhile of two
-texts, since nothing is danced on either side; and typed entry and the
-other imports keep such a line, with a `||` or a `while`, as one text too
-(but not pasted from the app's dance card, whose `(0 beats)` typed entry
-leaves in the words of the first side). An English dance's side is its own
-`face`, as before, and so is `Face down` typed as a line of its own in a
-contra dance.
+texts, since nothing is danced on either side; and typed entry keeps
+such a line, with a `||` or a `while`, as one text too (but not pasted from the
+app's dance card, whose `(0 beats)` typed entry leaves in the words of the
+first side), as the other imports do until "A facing line in the other
+imports", below. An English dance's side is its own `face`, as before, and so
+is `Face down` typed as a line of its own in a contra dance.
 *Measured* on the full-permission Caller's Box corpus (the survey's
 copy, 11,499 dances), read by the Caller's Box import: five dances change
 (4492, 16206, 18327, 18328 and 18360). Three keep their meanwhile with
@@ -1848,6 +1846,38 @@ sequence under its title again. No line becomes text or stops being text.
 The reader's rule, and what stays a step, is in
 [imports.md](../design/imports.md) (*End facing*).
 
+**A facing line in the other imports.** *The maintainer ruled* (25 December
+2026, in the import survey's decision sheet, quoted in the pull request that
+made this change) that in a contra dance the ContraDB, Caller's Companion and
+spreadsheet imports fold a line that only says which way the dancers face into
+the figure above it, as the Caller's Box import does; that one with nothing
+above it stays text; and that Re-check does not turn a stored one into a face.
+These three imports had borrowed `Face partner` as ECD's `face`, a figure of
+its own that a contra dance does not have. The fold is the Caller's Box
+import's own (`addContraLine`): a line with no count is the `endFacing` or the
+note of the figure above, one with a count is the `face` ender of a hall walk,
+and one with a count after any other figure stays text. Typed as a line of its
+own, `Face partner` is still ECD's `face`, since a figure was asked for there;
+so it is in a pasted card and from Dance Organiser, whose lines are read as
+typed ones and which the ruling does not name. A text or Markdown file, and the
+text of a photo, are read by the spreadsheet import's reader, so their facing
+lines fold as a spreadsheet's do. A line whose every side is a facing (`(0) Men
+face down || Women face up`) folds in the three imports as in the Caller's Box
+import; one with a `while` stays text.
+*Agent's call:* the figure above may be the last of the phrase before, where
+the Caller's Box import folds only within a phrase. One corpus line with no
+count starts a phrase after a figure (dance 16919), and the rejected
+alternative had each import track where its phrases start for that one line.
+*Measured* on the same corpus, each dance's lines read as a Caller's Companion
+dance, as a spreadsheet row (a column for each phrase, and one cell of the
+app's own text export) and as the rows of a ContraDB page, in The Caller's
+Box's words, since the survey has no ContraDB pages. ECD's `face` figures fall
+from 79 to 4, from 141 to 4, from 21 to 0 and from 80 to 5. Of the lines that
+only say which way dancers face, 110, 155, 1 and 14 join the figure above, and
+the others are text. The `face` figures left are dance 18837's four
+`Face neighbor; clap (own knees; …)`, where a clap follows the face, and from
+the ContraDB page dance 12401's `Ones lead up; all face up`.
+
 ### What landed where
 
 Every step above, with its pull request and squash commit on `main`
@@ -1875,6 +1905,7 @@ tracked those of 12 to 14 December 2026):
 | Facing sides | The Caller's Box import borrows a facing side of a meanwhile (undone since: "A facing side of a meanwhile") | #3254 | `88f26f240` | 23 Dec 2026 |
 | Steps under a title | The Caller's Box import sends a titled block's text steps, and the unread sides of its steps, to the lenders | #3257 | `1908eda86` | 23 Dec 2026 |
 | A facing after a `;` | The English reader makes a clause that is only a facing part of the figure before it | #3320 | `508ce4df5` | 25 Dec 2026 |
+| A facing side | A side that is only a facing stays text in a contra dance, and a line whose every side is one is one line | #3324 | `c36d3937b` | 25 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

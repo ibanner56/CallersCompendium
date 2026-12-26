@@ -861,7 +861,9 @@ declines the collapse.
   reading leaves unrecognized is read by its lenders in turn, each giving
   the reading a dance of its form would give it, and the first that reads
   the whole line decides; its reading is kept only when none of its figures
-  is shadowed in the dance. A contra dance's lenders are English then
+  is shadowed in the dance, and a contra dance's line that only says which way
+  the dancers face is not borrowed (*End facing*, "The other imports"). A
+  contra dance's lenders are English then
   squares, an English dance's contra then squares, and a square dance's
   contra then English (squares joined borrowing in ADR-010 §9, "the
   flip"); the square lender reads a square call's name, and the Caller's
@@ -1304,13 +1306,15 @@ declines the collapse.
   the dance (a ContraDB dance is a contra dance), and then as a square
   call's name, and kept only under ADR-010 §4.4's rule
   (`readContraDbBorrowedFigures`; squares lend since ADR-010 §9, "the
-  flip"). A row not borrowed whole that reads as a meanwhile (`A while B`)
-  has each side its own reading left unread read the same way
-  (`withBorrowedSides`); the row's count and progression mark stay on the
-  meanwhile. ContraDB's reader is the dance's own grammar here, for a side
-  as for a row: words it does not read go to the lenders, though contra's
-  typed grammar, which Re-check reads a stored side with, has a figure for
-  them (`Ones lead up (past threes)` is ECD's lead).
+  flip"). A row that only says which way the dancers face is not borrowed: it
+  joins the figure above or stays text (*End facing*, "The other imports"). A
+  row not borrowed whole that reads as a meanwhile (`A while B`) has each side
+  its own reading left unread read the same way (`withBorrowedSides`); the
+  row's count and progression mark stay on the meanwhile. ContraDB's reader is
+  the dance's own grammar here, for a side as for a row: words it does not read
+  go to the lenders, though contra's typed grammar, which Re-check reads a
+  stored side with, has a figure for them (`Ones lead up (past threes)` is
+  ECD's lead).
   Formation text is normalized before classification; recognized formation text
   is stored as shape only unless the page's optional
   `div.dance-show-preamble` supplies normalized `Formation.detail`, or the name
@@ -2015,6 +2019,13 @@ form short waves. The others can be notes".
   for a 0-count `Form facing star` line above. A facing line with its own
   count stays custom after any figure but a hall walk; after a hall walk it
   is the walk's `face` ender (below, #2911).
+- **The other imports** (ContraDB, Caller's Companion, spreadsheet) place a
+  contra dance's facing line as this import does, with no count or, after a
+  hall walk, with one (`addContraLine`), and do not borrow it as ECD's `face`;
+  a line that only names a shape stays text there. Re-check leaves a stored
+  facing line as text (the maintainer, 25 December 2026; ADR-010 §9, "A facing
+  line in the other imports"). Typed entry, a pasted card and the Dance
+  Organiser import, which read a line as typed, still give ECD's `face`.
 - **A side of a meanwhile** (`Ones go up outside || Twos swing; face up`)
   reads the same way when every clause after the first is a facing, a shape
   or a clause on the note allowlist (`finish proper`), and the side reads as
@@ -2031,8 +2042,10 @@ form short waves. The others can be notes".
   up`) is one line and not a meanwhile (`everySideFaces`): with no count it
   is the note of the figure before it, under the rules above, and custom
   text when no figure comes before it (the maintainer, 23 December 2026).
-  Typed entry and the other imports keep it as one custom line, with a
-  `while` too *(agent's call)*, but not a line pasted from the app's dance
+  The ContraDB, Caller's Companion and spreadsheet imports fold a `||` one the
+  same way (*The other imports*, below). Typed entry keeps it as one custom
+  line, as every path keeps a `while` one *(agent's call)*, but not a line
+  pasted from the app's dance
   card with `(0 beats)`, which becomes a meanwhile of two texts.
 - **Parity.** Typed entry and CSV import read a line's trailing clauses through
   `parseFigureLines`, as the import does. Re-check's single-line reader does
@@ -3921,9 +3934,11 @@ has to be judged in its own context.
   English or contra reading of the line, whichever is not the dance's
   (ADR-010 §9 step 4), a square dance's with contra's and then English's;
   each then reads it as a square call's name, the last lender of a contra or
-  English dance (ADR-010 §9, "the flip"). A line that says `loop` outside a bracketed aside is never
-  read with the ECD grammar into a contra dance (#2967): contra's reading of
-  a loop stands.
+  English dance (ADR-010 §9, "the flip"). None of these imports, nor the
+  spreadsheet one, makes ECD's `face` of a contra dance's line that only says
+  which way the dancers face (*End facing*, "The other imports"). A line that
+  says `loop` outside a bracketed aside is never read with the ECD grammar into
+  a contra dance (#2967): contra's reading of a loop stands.
 - **Conservative, whole-line, single-move matching.** A line structures only
   when exactly one covered move plus its recognized modifiers (dancer set,
   direction, hand/shoulder, rotation/fraction, places) account for the *entire*

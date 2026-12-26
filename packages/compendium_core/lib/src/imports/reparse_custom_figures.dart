@@ -391,6 +391,13 @@ bool _isLegalContainerChild(Figure parent, Figure child) {
         )
       : null;
   final read = sides?.figure ?? replacement;
+  // A line of a contra dance that only says which way the dancers face stays
+  // text, as an import leaves one it cannot fold into the figure above it (the
+  // maintainer, 25 December 2026). A line typed as `Face down` is English's
+  // face, since a figure was asked for there.
+  if (borrowFor == DanceForm.contra && isBorrowedFacing(read)) {
+    return null;
+  }
   // A line no side of which reads as a figure stays the one line it is (the
   // maintainer, 23 December 2026): split, it is still only text, and it may
   // not be two groups at all (`"Tag the line": as couples, trade while facing

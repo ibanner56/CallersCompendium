@@ -1681,7 +1681,9 @@ A figure is upgraded to one of its own dance's type: an English dance's lines
 to English figures, and a contra dance's to contra figures. A line its own
 type can't read is tried as another type's figures, as a typed line is (see
 [Free-text entry](#free-text-entry)): a contra dance imported from The Caller's
-Box with an English `siding` in it gets the English siding. In a square
+Box with an English `siding` in it gets the English siding. A contra dance's
+line that only says which way the dancers face, such as `Face partner`, stays
+as it is. In a square
 dance, a line that is just a square call's name, such as `grand square`, is
 upgraded to that call (the call's own name: Re-check doesn't read your
 dialect's names for calls), and so is the one longer line

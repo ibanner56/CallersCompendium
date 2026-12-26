@@ -503,14 +503,18 @@ void main() {
         _page(
           '<h1 class="dance-show-title">NB</h1>'
           '<table class="contra-table-nonfluid">'
-          '<tr><td>A1</td><td class=dance-show-beats>lots</td>'
+          '<tr><td>A1</td><td class=dance-show-beats>4</td>'
+          '<td><div class="show-figure">balance</div></td></tr>'
+          '<tr><td></td><td class=dance-show-beats>lots</td>'
           '<td><div class="show-figure">balance</div></td></tr></table>',
         ),
       );
-      expect(_beats(figuresOf(draft.dance).single), 0);
+      expect(figuresOf(draft.dance).map(_beats), [4, 0]);
       expect(
-        draft.issues.any((i) => i.code == 'contradb_html_beats_unreadable'),
-        isTrue,
+        draft.issues
+            .singleWhere((i) => i.code == 'contradb_html_beats_unreadable')
+            .figureIndex,
+        1,
       );
     });
   });
