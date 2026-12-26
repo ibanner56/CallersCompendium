@@ -590,7 +590,7 @@ void main() {
       ]);
       expect(figures, hasLength(2));
       expect(figures[0].move, 'form_a_long_wave');
-      expect(figures[0].params.containsKey('balance'), isFalse);
+      expect(figures[0].params['balance'], isFalse);
       expect(figures[1].isCustom, isTrue);
       expect(
         figures[1].params['text'],
@@ -613,7 +613,7 @@ void main() {
       ]);
       expect(figures, hasLength(2));
       expect(figures[0].move, 'form_a_long_wave');
-      expect(figures[0].params.containsKey('balance'), isFalse);
+      expect(figures[0].params['balance'], isFalse);
       expect(figures[1].isCustom, isTrue);
       expect(
         figures[1].params['text'],

@@ -1626,9 +1626,12 @@ that reader drops, or asked a square dance's other lender alone, which
 changes which lender decides a side. That reader now keeps what it reads
 past ([imports.md](../design/imports.md), "Annotations the readers read
 past"), so a square dance's sides could follow; they are still text.
-*Agent's call:* the dance's own reading of a side is left as it was,
-which is stricter than its reading of a line (a balance or a swing with
-words after it, or an either-or, stays custom as a side). *The
+*Agent's call:* the dance's own reading of a side is left as it was in
+these three imports, which is stricter than its reading of a line (a
+balance or a swing with words after it, or an either-or, stays custom as a
+side). The Caller's Box import, by a later ruling, reads such a side as a
+line of its own ([imports.md](../design/imports.md), "A side as a line of
+its own"). *The
 maintainer ruled (23 December 2026)* that a spreadsheet meanwhile's
 sides are read in the caller's dialect with the row's own grammar,
 before any lender is asked: `follows allemande left 1½ while leads shift
@@ -1977,6 +1980,7 @@ tracked those of 12 to 14 December 2026):
 | A spreadsheet's sides | A contra spreadsheet row's sides are read by contra in the caller's dialect before a lender | #3342 | `d3d994e94` | 26 Dec 2026 |
 | Re-check in the caller's dialect | Re-check reads a stored line or side again in the role words of the dialect chosen for the dance's form, when the stored words don't read | #3344 | `05f033d7e` | 26 Dec 2026 |
 | A turn's bare number | The English reader takes a bare `1` or `2` after a turn as times round, so a contra dance borrows `Partner arm right 1` | #3346 | `c4b54c649` | 26 Dec 2026 |
+| The broken circle | The Caller's Box's `Broken circle left 1/4 (…)` reads as the square call sweep a quarter | #3347 | `c1edd61b7` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked
