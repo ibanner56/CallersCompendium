@@ -374,7 +374,7 @@ Rejected:
 ## 9. Questions for the maintainer
 
 Neither holds up the first change, which is the diagram line and monospace
-display.
+display. The first is open.
 
 1. **Role letters.** Once the app can read a diagram, should it show the
    reader's own role letters in place of `M` and `W`, where the two role
@@ -382,5 +382,6 @@ display.
    the app words every figure for the reader, and a diagram in other
    letters beside them is harder to follow.
 2. **Asking Take a Dance.** Should their team be asked whether positions
-   are the gap they meant? The author recommends yes. Whether and when to
-   contact them is the maintainer's to decide.
+   are the gap they meant? The author recommended yes. *The maintainer decided*
+   on 26 December 2026 that they should, along with the other questions for them
+   (ADR-006 §11). When to contact them is the maintainer's to decide.
