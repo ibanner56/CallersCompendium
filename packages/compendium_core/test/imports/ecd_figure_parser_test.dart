@@ -3140,6 +3140,19 @@ void main() {
       });
     });
 
+    test('a bare `1` or `2` after a turn is how many times round', () {
+      // Lines of the Caller's Box: dances 2267, 19325, 10384 and 90.
+      for (final (line, move, times) in [
+        ('Partner arm right 1', 'ecd_arm_turn', 1.0),
+        ('Women arm right 2', 'ecd_arm_turn', 2.0),
+        ('Partner two-hand turn 1', 'ecd_two_hand_turn', 1.0),
+        ('Partner right shoulder round 1', 'ecd_shoulder_round', 1.0),
+      ]) {
+        final turn = readEcdLineFigures(line, beats: 8).single;
+        expect((turn.move, turn.params['travel']), (move, times));
+      }
+    });
+
     group('An amount of a turn written with `&`', () {
       // The Caller's Box writes how far a turn goes as `1 & 1/2`: `Ones arm
       // right 1 & 1/2` (dance 11218), `Ones arm right 1 & 1/4` (dance

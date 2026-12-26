@@ -1674,6 +1674,19 @@ void main() {
       expect(figures.first.beats, 4);
     });
 
+    test('an arm turn with a bare number is borrowed as that many times '
+        'round', () {
+      // Dance 2267.
+      final arms = imported([
+        '(8) Partner arm left 1',
+        '(8) Partner arm right 1',
+      ]);
+      expect(
+        [for (final f in arms) (f.move, f.params['hand'], f.params['travel'])],
+        [('ecd_arm_turn', 'left', 1.0), ('ecd_arm_turn', 'right', 1.0)],
+      );
+    });
+
     test("reads an English turn's amount written with `&`, where contra's "
         'own turn keeps its reading', () {
       // Caller's Box dance 11218.

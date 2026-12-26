@@ -5081,6 +5081,17 @@ ECD dance.
   turn, and no other line reads differently; counted as the survey counts
   (its exclusions leave 11,208 dances), custom lines fall from 7,909 to
   7,893.
+- **A bare `1` or `2` after a turn is how many times round** (the
+  maintainer, 23 December 2026), as contra's grammar reads `Neighbor
+  allemande right 1`: `Partner arm right 1` (dance 2267) is `ecd_arm_turn`
+  with `travel` 1. It is read after an arm turn, a hand turn and a shoulder
+  round, the turns a line of the corpus writes so *(agent's call; rejected:
+  every movement with an amount, which no line there needs)*. Measured on
+  the same corpus, read by the Caller's Box import: text in 39 dances is now
+  arm turns, in four of them as the steps of `Ones reel down the set`, and the
+  `Face out` after dance 18371's is that turn's note. No other line reads
+  differently; counted as the survey counts, custom lines fall from 7,891 to
+  7,803.
 - **The Caller's Box's numbered dancers** (#2981). `N0`–`N4`, `P0`–`P5`, `S1`,
   `S-1` and `S2` are dancers in the ECD reader as they are in contra's. The
   reader takes them from `dancerWords` (`taxonomy/dance_vocabulary.dart`),
