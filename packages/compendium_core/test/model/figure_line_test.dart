@@ -448,6 +448,40 @@ void main() {
     });
   });
 
+  group('a free-text step made a line', () {
+    final step = customFigure(
+      ' All *home* ',
+      beats: 8,
+      origin: CustomOrigin.importGap,
+    ).copyWith(progression: true);
+
+    test('keeps its words as stored, and no count, mark or origin', () {
+      for (final kind in FigureLineKind.values) {
+        expect(
+          figureAsLine(step, kind),
+          figureLineOf(kind, text: ' All *home* '),
+          reason: kind.name,
+        );
+      }
+    });
+
+    test('keeps its note, with its walkthrough step after it', () {
+      for (final (note, walkthrough, kept) in [
+        ('Smile.', null, 'Smile.'),
+        (null, 'Wave to them. ', 'Wave to them.'),
+        ('Smile', 'wave to them', 'Smile; wave to them'),
+        ('Smile.', '  ', 'Smile.'),
+      ]) {
+        final line = figureAsLine(
+          step.copyWith(note: note, walkthroughOverride: walkthrough),
+          FigureLineKind.heading,
+        );
+        expect(line.note, kept);
+        expect(line.walkthroughOverride, isNull);
+      }
+    });
+  });
+
   group('storing a line', () {
     test('keeps every kind and the drawing exactly', () {
       final figures = [

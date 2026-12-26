@@ -15264,6 +15264,24 @@
   "@danceEditorAddDiagram": {
     "description": "Menu item in the dance editor's figure list that adds a diagram, a picture of where the dancers stand made of typed characters."
   },
+  "danceEditorMakeHeading": "Make this a heading",
+  "@danceEditorMakeHeading": {
+    "description": "Menu item of a free-text row in the dance editor's figure list. It turns the row, such as an imported \"Part 2\", into a heading: the title of a part of the dance, which takes no time."
+  },
+  "danceEditorMakeComment": "Make this a comment",
+  "@danceEditorMakeComment": {
+    "description": "Menu item of a free-text row in the dance editor's figure list, beside danceEditorMakeHeading. It turns the row, such as an imported \"All home\", into a comment: a remark between the figures, which takes no time."
+  },
+  "danceEditorMadeLineAnnouncement": "{kind, select, comment{Made this a comment.} other{Made this a heading.}}",
+  "@danceEditorMadeLineAnnouncement": {
+    "description": "Screen-reader announcement after a free-text row is made a heading or a comment. {kind} is heading or comment, never shown.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "heading"
+      }
+    }
+  },
   "danceEditorEmptyLine": "{kind, select, heading{(empty heading)} comment{(empty comment)} other{(empty diagram)}}",
   "@danceEditorEmptyLine": {
     "description": "Row text for a heading, a comment or a diagram that nothing has been typed in yet. {kind} is heading, comment or diagram, never shown.",
@@ -17189,6 +17207,74 @@
         "type": "int"
       }
     }
+  },
+  "reparseHeadingsTitle": "Lines that read as headings",
+  "@reparseHeadingsTitle": {
+    "description": "Heading, on the Re-check unrecognized figures screen, over a list of imported lines such as \"Part 2\" with a checkbox each."
+  },
+  "reparseHeadingsBody": "Each checked line becomes a heading in its dance. It then takes no time, and re-checking leaves it alone. Uncheck any line that is something to dance. A line with a count starts unchecked, because a heading has none.",
+  "@reparseHeadingsBody": {
+    "description": "Explanation under reparseHeadingsTitle."
+  },
+  "reparseMakeChanges": "Make changes",
+  "@reparseMakeChanges": {
+    "description": "Button, on the Re-check unrecognized figures screen and in its confirmation, when lines are to become headings, whether or not figures are upgraded too."
+  },
+  "reparseConfirmChangesTitle": "Make these changes?",
+  "@reparseConfirmChangesTitle": {
+    "description": "Title of the confirmation when lines are to become headings, whether or not figures are upgraded too."
+  },
+  "reparseConfirmHeadings": "{count, plural, =1{1 line becomes a heading.} other{{count} lines become headings.}}",
+  "@reparseConfirmHeadings": {
+    "description": "Sentence in the confirmation saying how many lines become headings. It may follow reparseConfirmUpgrades.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "reparseHeadingsCheckAll": "Check all",
+  "@reparseHeadingsCheckAll": {
+    "description": "Button under reparseHeadingsBody that checks every line in the list. Shown when none is checked."
+  },
+  "reparseHeadingsUncheckAll": "Uncheck all",
+  "@reparseHeadingsUncheckAll": {
+    "description": "Button under reparseHeadingsBody that unchecks every line in the list. Shown when any is checked."
+  },
+  "reparseConfirmUpgrades": "{figureCount, plural, =1{1 figure} other{{figureCount} figures}} in {danceCount, plural, =1{1 dance} other{{danceCount} dances}} will be upgraded.",
+  "@reparseConfirmUpgrades": {
+    "description": "First sentence of the confirmation when figures are upgraded and lines become headings too. reparseConfirmHeadings follows it.",
+    "placeholders": {
+      "figureCount": {
+        "type": "int"
+      },
+      "danceCount": {
+        "type": "int"
+      }
+    }
+  },
+  "reparseConfirmRest": "Everything else in your dances stays as it is.",
+  "@reparseConfirmRest": {
+    "description": "Last sentence of the confirmation when lines become headings, after reparseConfirmHeadings."
+  },
+  "reparseNothingChangedSnack": "Nothing was changed.",
+  "@reparseNothingChangedSnack": {
+    "description": "Message when lines were to become headings but each had changed since the scan, so none was made one."
+  },
+  "reparseHeadingsSnack": "{count, plural, =1{Made 1 line a heading.} other{Made {count} lines headings.}}",
+  "@reparseHeadingsSnack": {
+    "description": "Message after lines were made headings. It may follow reparseUpgradedSnack.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "reparseChangesFailed": "Couldn't make the changes. Try again.",
+  "@reparseChangesFailed": {
+    "description": "Error message when making lines headings, or upgrading figures along with it, failed. Nothing was changed."
   },
   "reparseEmptyTitle": "Nothing to upgrade",
   "@reparseEmptyTitle": {

@@ -11702,6 +11702,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceEditorAddDiagram => 'Ajouter un schéma';
 
   @override
+  String get danceEditorMakeHeading => 'En faire un titre';
+
+  @override
+  String get danceEditorMakeComment => 'En faire un commentaire';
+
+  @override
+  String danceEditorMadeLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'comment': 'Ligne changée en commentaire.',
+      'other': 'Ligne changée en titre.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String danceEditorEmptyLine(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'heading': '(titre vide)',
@@ -13153,6 +13168,89 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return 'Mettre à niveau $_temp0';
   }
+
+  @override
+  String get reparseHeadingsTitle => 'Lignes qui ressemblent à des titres';
+
+  @override
+  String get reparseHeadingsBody =>
+      'Chaque ligne cochée devient un titre dans sa danse. Elle ne prend alors aucun temps et une nouvelle vérification n’y touche pas. Décochez les lignes qui se dansent. Une ligne qui a un nombre de temps n’est pas cochée au départ, car un titre n’en a pas.';
+
+  @override
+  String get reparseMakeChanges => 'Appliquer';
+
+  @override
+  String get reparseConfirmChangesTitle => 'Appliquer ces changements ?';
+
+  @override
+  String reparseConfirmHeadings(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString lignes deviennent des titres.',
+      one: '$countString ligne devient un titre.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reparseHeadingsCheckAll => 'Tout cocher';
+
+  @override
+  String get reparseHeadingsUncheckAll => 'Tout décocher';
+
+  @override
+  String reparseConfirmUpgrades(int figureCount, int danceCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      figureCount,
+      locale: localeName,
+      other: '$figureCount figures',
+      one: '$figureCount figure',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount danses',
+      one: '$danceCount danse',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      figureCount,
+      locale: localeName,
+      other: 'seront mises',
+      one: 'sera mise',
+    );
+    return '$_temp0 dans $_temp1 $_temp2 à niveau.';
+  }
+
+  @override
+  String get reparseConfirmRest =>
+      'Tout le reste de vos danses reste tel quel.';
+
+  @override
+  String get reparseNothingChangedSnack => 'Rien n’a changé.';
+
+  @override
+  String reparseHeadingsSnack(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString lignes changées en titres.',
+      one: '$countString ligne changée en titre.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reparseChangesFailed =>
+      'Impossible d’appliquer les changements. Réessayez.';
 
   @override
   String get reparseEmptyTitle => 'Rien à mettre à niveau';

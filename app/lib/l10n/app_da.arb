@@ -10962,6 +10962,18 @@
   "@danceEditorAddDiagram": {
     "x-sourceSha256": "8f4a07bc70a392624404a417efc66b4573e97ec1d08403e80ffadd4a1617af55"
   },
+  "danceEditorMakeHeading": "Gør til overskrift",
+  "@danceEditorMakeHeading": {
+    "x-sourceSha256": "ea8f629faabde666029b0df33fcdc03a034e48f5354a91cffde260b959db2714"
+  },
+  "danceEditorMakeComment": "Gør til kommentar",
+  "@danceEditorMakeComment": {
+    "x-sourceSha256": "b0e46a67fa3c4887214194fd408eb53839d6b0d999f6782d91555fd4f23ea62e"
+  },
+  "danceEditorMadeLineAnnouncement": "{kind, select, comment{Gjort til kommentar.} other{Gjort til overskrift.}}",
+  "@danceEditorMadeLineAnnouncement": {
+    "x-sourceSha256": "01e5ee0a2a2493c6597e757e084c570caa31938c2ec0db390f14a42553838545"
+  },
   "danceEditorEmptyLine": "{kind, select, heading{(tom overskrift)} comment{(tom kommentar)} other{(tomt diagram)}}",
   "@danceEditorEmptyLine": {
     "x-sourceSha256": "68a66e2e7eaebe51f7c8c7e283cef08c9f472f605bee084218fed87b020d8b9d"
@@ -12073,6 +12085,54 @@
   "reparseUpgradeButton": "Opgradér {danceCount, plural, =1{1 dans} other{{danceCount} danse}}",
   "@reparseUpgradeButton": {
     "x-sourceSha256": "d2809540e93bba422ed680f5259c97858f796e18ed6822198a5299032089ee9d"
+  },
+  "reparseHeadingsTitle": "Linjer, der ligner overskrifter",
+  "@reparseHeadingsTitle": {
+    "x-sourceSha256": "895516c12d3147006ed25556bb6c29241a712e6d40ba8865fd5c117c5b515425"
+  },
+  "reparseHeadingsBody": "Hver markeret linje bliver til en overskrift i sin dans. Så tager den ingen tid, og en ny kontrol lader den være. Fjern markeringen ved linjer, der skal danses. En linje med et antal taktslag er ikke markeret fra start, for det har en overskrift ikke.",
+  "@reparseHeadingsBody": {
+    "x-sourceSha256": "e684ab33b9a24ca8fed6ba363fdb84450c95b5b9bb174c12ac6334efeffdb9d7"
+  },
+  "reparseMakeChanges": "Foretag ændringer",
+  "@reparseMakeChanges": {
+    "x-sourceSha256": "3566cb095669f1b7d80a7e5a5147079bf8ca207c8dae33c1dc0196c15cc4ba3e"
+  },
+  "reparseConfirmChangesTitle": "Vil du foretage disse ændringer?",
+  "@reparseConfirmChangesTitle": {
+    "x-sourceSha256": "ffb54117de23ccc3fc27eb782b8bf351631d8f15a404ee1f7cd985f06f8002a7"
+  },
+  "reparseConfirmHeadings": "{count, plural, =1{1 linje bliver til en overskrift.} other{{count} linjer bliver til overskrifter.}}",
+  "@reparseConfirmHeadings": {
+    "x-sourceSha256": "b9eebc8a4e876106a5333387e201a47502db563f897d608453f9d570fb5c2f01"
+  },
+  "reparseHeadingsCheckAll": "Markér alle",
+  "@reparseHeadingsCheckAll": {
+    "x-sourceSha256": "b9e81709a10d66c8455136d3285dffe7a36775ce3c1dc7cc85cf3e0ac1e3bc5a"
+  },
+  "reparseHeadingsUncheckAll": "Fjern alle markeringer",
+  "@reparseHeadingsUncheckAll": {
+    "x-sourceSha256": "5383c8c3a606e9d04d22287e2e328394a6a8916d55385aba2daa9ad3663c3fbf"
+  },
+  "reparseConfirmUpgrades": "{figureCount, plural, =1{1 figur} other{{figureCount} figurer}} i {danceCount, plural, =1{1 dans} other{{danceCount} danse}} bliver opgraderet.",
+  "@reparseConfirmUpgrades": {
+    "x-sourceSha256": "3c1b5424c132fe4978763c19ae2f975aec22f13fef38c986463ecaf2f45298d5"
+  },
+  "reparseConfirmRest": "Alt andet i dine danse forbliver, som det er.",
+  "@reparseConfirmRest": {
+    "x-sourceSha256": "5058fc9ed812c9b3f6c07a2821a5c3bacbaef0ba5d487b6d4f21dee14364f203"
+  },
+  "reparseNothingChangedSnack": "Intet blev ændret.",
+  "@reparseNothingChangedSnack": {
+    "x-sourceSha256": "54ca5460e9428a6bbc2affca9c79d4f9bca39167d74939e8eb2109dbb3aa32ca"
+  },
+  "reparseHeadingsSnack": "{count, plural, =1{1 linje blev til en overskrift.} other{{count} linjer blev til overskrifter.}}",
+  "@reparseHeadingsSnack": {
+    "x-sourceSha256": "726f4bc22c8742e55811a26a0717bace4b3a258d6389bf290207140ac366cbfc"
+  },
+  "reparseChangesFailed": "Kunne ikke foretage ændringerne. Prøv igen.",
+  "@reparseChangesFailed": {
+    "x-sourceSha256": "6cf60ecc1836ea0817af7ad9d30c1d1391daffb45c961d8845bf33af7a4d0709"
   },
   "reparseEmptyTitle": "Intet at opgradere",
   "@reparseEmptyTitle": {

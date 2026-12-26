@@ -11515,6 +11515,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get danceEditorAddDiagram => 'Add diagram';
 
   @override
+  String get danceEditorMakeHeading => 'Make this a heading';
+
+  @override
+  String get danceEditorMakeComment => 'Make this a comment';
+
+  @override
+  String danceEditorMadeLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'comment': 'Made this a comment.',
+      'other': 'Made this a heading.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String danceEditorEmptyLine(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'heading': '(empty heading)',
@@ -12948,6 +12963,82 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Upgrade $_temp0';
   }
+
+  @override
+  String get reparseHeadingsTitle => 'Lines that read as headings';
+
+  @override
+  String get reparseHeadingsBody =>
+      'Each checked line becomes a heading in its dance. It then takes no time, and re-checking leaves it alone. Uncheck any line that is something to dance. A line with a count starts unchecked, because a heading has none.';
+
+  @override
+  String get reparseMakeChanges => 'Make changes';
+
+  @override
+  String get reparseConfirmChangesTitle => 'Make these changes?';
+
+  @override
+  String reparseConfirmHeadings(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString lines become headings.',
+      one: '1 line becomes a heading.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reparseHeadingsCheckAll => 'Check all';
+
+  @override
+  String get reparseHeadingsUncheckAll => 'Uncheck all';
+
+  @override
+  String reparseConfirmUpgrades(int figureCount, int danceCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      figureCount,
+      locale: localeName,
+      other: '$figureCount figures',
+      one: '1 figure',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount dances',
+      one: '1 dance',
+    );
+    return '$_temp0 in $_temp1 will be upgraded.';
+  }
+
+  @override
+  String get reparseConfirmRest =>
+      'Everything else in your dances stays as it is.';
+
+  @override
+  String get reparseNothingChangedSnack => 'Nothing was changed.';
+
+  @override
+  String reparseHeadingsSnack(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Made $countString lines headings.',
+      one: 'Made 1 line a heading.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reparseChangesFailed => 'Couldn\'t make the changes. Try again.';
 
   @override
   String get reparseEmptyTitle => 'Nothing to upgrade';

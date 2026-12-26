@@ -185,7 +185,8 @@ deleted, Import, and Backup & restore.
   [Import a published collection](./imports.md#import-a-published-collection).
 - **Re-check unrecognized figures** — **Re-check…** reads again the imported
   dances whose figures were kept as plain text because the app couldn't
-  recognize them. You preview and confirm first. See
+  recognize them, and offers to make headings of the lines that read as one. You
+  preview and confirm first. See
   [Fix figures an import could not read](./authoring.md#fix-figures-an-import-could-not-read).
 
 ### Backup & restore

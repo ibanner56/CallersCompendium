@@ -3217,6 +3217,17 @@ class DanceEditorController extends ChangeNotifier {
     return line.id;
   }
 
+  /// Makes the free-text row [draft] a heading or a comment (ADR-014 §7), in
+  /// one step Undo takes back.
+  void makeLine(FigureDraft draft, FigureLineKind kind) {
+    if (!figureDrafts.contains(draft) || !draft.isFreeTextStep) return;
+    draft.makeLine(kind);
+    recomputeWarnings();
+    pushUndoNow();
+    scheduleAutosave();
+    _notify();
+  }
+
   /// Inserts the figure(s) parsed from one free-text entry line at the end of
   /// the list (issue #419, opt-in "Free-text entry"). Each parsed [Figure] —
   /// a matched taxonomy figure or an unparsed [CustomOrigin.importGap] custom —

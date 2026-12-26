@@ -3970,8 +3970,14 @@ class DanceRepository {
   /// [reparse] is the same caller-supplied re-parse
   /// [reparseImportGapFiguresForMany] applies, so the dry-run cannot disagree
   /// with the apply about what upgrades.
+  ///
+  /// [isHeading] says which entries of a dance's list to offer as headings
+  /// (`readsAsHeading`, ADR-014 §7), asked of the figures as re-read, so a line
+  /// that upgrades is never offered. With one, a dance that has such a line is
+  /// listed too, whether or not it has anything to upgrade.
   Future<List<CustomReparsePreview>> previewImportGapReparse({
     required FigureReparser reparse,
+    bool Function(Figure figure)? isHeading,
   }) async {
     final rows =
         await (_db.selectOnly(_db.dances)
@@ -4033,12 +4039,18 @@ class DanceRepository {
         // What a Caller's Box trail buddy is (#2907).
         formation: row.readWithConverter(_db.dances.formationShape),
       );
-      if (outcome.upgradedCount > 0) {
+      final headings = <HeadingOffer>[
+        if (isHeading != null)
+          for (final (index, figure) in outcome.figures.indexed)
+            if (isHeading(figure)) (index: index, line: figure),
+      ];
+      if (outcome.upgradedCount > 0 || headings.isNotEmpty) {
         previews.add(
           CustomReparsePreview(
             danceId: id,
             title: row.read(_db.dances.title)!,
             upgradeCount: outcome.upgradedCount,
+            headings: headings,
           ),
         );
       }
@@ -4105,6 +4117,60 @@ class DanceRepository {
       // tombstone. Nothing here is content the user authored.
       localUserEdit: false,
     );
+  }
+
+  /// Takes what the Re-check screen was told to: re-reads the dances in
+  /// [upgrade] ([reparseImportGapFiguresForMany]) and makes each line of
+  /// [headings], by dance, a heading ([figureAsLine]), all in one transaction,
+  /// so an error leaves the collection untouched. Returns how many dances were
+  /// re-read to something new and how many lines were made headings.
+  ///
+  /// A line that is no longer where the scan found it, or whose words, count or
+  /// progression mark have changed since, is left as it is and not counted: a
+  /// heading holds no count and no mark, and the user was shown neither. Nor is
+  /// one that is now a use of one of the user's own figures.
+  Future<({int upgradedDances, int headings})> applyImportRecheck({
+    required Iterable<String> upgrade,
+    required Map<String, List<HeadingOffer>> headings,
+    required FigureReparser reparse,
+    required DateTime now,
+  }) {
+    assertUtc(now, 'now');
+    return _db.transaction(() async {
+      final upgradedDances = await reparseImportGapFiguresForMany(
+        upgrade,
+        reparse: reparse,
+        now: now,
+      );
+      var made = 0;
+      await _updateMany(headings.keys, (dance) {
+        final figures = switch (dance.figuresSource) {
+          DecodedFigures(:final figures) => [...figures],
+          UnreadableFigures() => null,
+        };
+        if (figures == null) return null;
+        final before = made;
+        for (final (:index, :line) in headings[dance.id]!) {
+          if (index >= figures.length) continue;
+          final figure = figures[index];
+          if (!figure.isCustom ||
+              !figure.isStep ||
+              figure.params['text'] != line.params['text'] ||
+              figure.beats != line.beats ||
+              figure.progression != line.progression ||
+              userFigureUseOf(figure)?.attached == true) {
+            continue;
+          }
+          figures[index] = figureAsLine(figure, FigureLineKind.heading);
+          made++;
+        }
+        if (made == before) return null;
+        return dance.copyWith(figures: figures, updatedAt: now);
+        // The user chose each line, so this is an edit of theirs, where the
+        // re-read above only derives what the stored text says.
+      }, rebuildDerived: true);
+      return (upgradedDances: upgradedDances, headings: made);
+    });
   }
 
   /// Upgrades the borrowed figures of the live contra and English dances in
@@ -5146,7 +5212,8 @@ class DanceRepository {
 }
 
 /// A single dance's dry-run result for the #417 re-parse flow: how many of its
-/// import-gap custom figures would be upgraded to structured moves. Produced by
+/// import-gap custom figures would be upgraded to structured moves, and which
+/// lines read as [headings] (ADR-014 §7). Produced by
 /// [DanceRepository.previewImportGapReparse]; UI shows these before the user
 /// confirms the (opt-in, non-destructive) apply.
 class CustomReparsePreview {
@@ -5154,11 +5221,13 @@ class CustomReparsePreview {
     required this.danceId,
     required this.title,
     required this.upgradeCount,
+    this.headings = const [],
   });
 
   final String danceId;
   final String title;
   final int upgradeCount;
+  final List<HeadingOffer> headings;
 }
 
 /// A stored `dances.formation_fields_json`, or null when it is not a JSON object,
