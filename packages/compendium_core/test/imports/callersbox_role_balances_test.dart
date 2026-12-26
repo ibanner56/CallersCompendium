@@ -555,4 +555,91 @@ void main() {
       }
     });
   });
+
+  group('a `while` line', () {
+    test(
+      'is its two sides where both read, in the import and in Re-check',
+      () async {
+        // Dances 19804, 1340, 19679, 2504 and 5817.
+        for (final (line, container, sides, note) in [
+          (
+            '(8) Neighbor do-si-do while ones arch',
+            meanwhileMove,
+            ['do_si_do', 'ecd_arch'],
+            null,
+          ),
+          (
+            '(4) Women fall back while men turn alone; face P1',
+            meanwhileMove,
+            ['ecd_fall_back', 'turn_alone'],
+            'face P1',
+          ),
+          (
+            '(8) In long lines, go forward and back while ones trade places',
+            meanwhileMove,
+            ['long_lines', 'ecd_change_places'],
+            null,
+          ),
+          // A roll away changes the lines it is danced in, with or without a
+          // facing after it.
+          (
+            '(8) In long lines, go forward and back while partner roll away (W '
+                'roll L, M side-step R); face left diagonal with shadow',
+            modifierMove,
+            ['long_lines', 'roll_away'],
+            'face left diagonal with shadow',
+          ),
+          (
+            '(8) In long lines, go forward and back while N3 neighbor roll away '
+                '(W roll L, M side-step R); form line of four (ones in center)',
+            modifierMove,
+            ['long_lines', 'roll_away'],
+            'form line of four (ones in center)',
+          ),
+        ]) {
+          final read = (await _import([line])).single;
+          expect(read.move, container, reason: line);
+          expect(
+            [for (final s in read.subFigures) s.move],
+            sides,
+            reason: line,
+          );
+          expect(read.note, note, reason: line);
+          final count = int.parse(line[1]);
+          expect(read.params['beats'], count, reason: line);
+
+          final stored = customFigure(
+            scrubFigureText(line.substring(4)),
+            beats: count,
+            origin: CustomOrigin.importGap,
+          );
+          final again = reparseImportGapFigures(
+            [stored],
+            source: ProvenanceSource.callersbox,
+            taxonomy: contraTaxonomy,
+          );
+          expect(again.figures.single, read, reason: line);
+        }
+      },
+    );
+
+    test('is one line of text where a side does not read', () async {
+      // Dances 10175, 11452, 14988, 17498 and 6871.
+      for (final line in [
+        '"Tag the line": as couples, trade while facing down; individually, '
+            'turn alone',
+        'Partner right shoulder round 1 & 3/4, while falling back from center',
+        'In long lines, go forward and back while men roll partner into '
+            'cuddle position',
+        'Bouquet waltz: Partners basket swing while rings orbit '
+            'counterclockwise 1/2; face next',
+        'Turn alone while single file promenade clockwise 1/4; form facing '
+            'star facing partner',
+      ]) {
+        final read = (await _import(['(8) $line'])).single;
+        expect(read.isCustom, isTrue, reason: line);
+        expect(read.params['text'], scrubFigureText(line));
+      }
+    });
+  });
 }

@@ -26,7 +26,12 @@ import 'import_error.dart';
 import 'raw_record.dart';
 import 'source_adapter.dart';
 import 'structured_draft.dart';
-import 'while_container.dart' show everySideFaces;
+import 'while_container.dart'
+    show
+        everySideFaces,
+        parseMeanwhileSide,
+        whileConnective,
+        whileModifierContainer;
 import '../taxonomy/contra_taxonomy.dart' show contraTaxonomy;
 import '../taxonomy/param_types.dart'
     show
@@ -1365,7 +1370,14 @@ class CallersBoxAdapter implements SourceAdapter {
     final own = withBeatImpliedBalance(text, figures);
     final out = leavesLineUnread(own)
         ? readTcbBorrowedFigures(text, beats: beats, danceForm: danceForm) ??
-              _withBorrowedSides(own, danceForm)
+              switch (readTcbWhileLine(
+                text,
+                beats: beats,
+                danceForm: danceForm,
+              )) {
+                final read? => [read],
+                null => _withBorrowedSides(own, danceForm),
+              }
         : own;
     if (eitherOrFigures != null && hasTopLevelSeparator(text, '//')) {
       eitherOrFigures.addAll(out);
@@ -4504,6 +4516,47 @@ Figure? readTcbLineAfter(Figure line, Figure? previous, {bool side = false}) {
       tcbRoleBalanceInWaveOfTwo(line) ??
       tcbPairBalanceInWaveOfTwo(line) ??
       CallersBoxAdapter._oneRoleSlideAsRory(line, previous);
+}
+
+/// [text], a Caller's Box line `A while B` that nothing reads whole, as the two
+/// at once, where both read: `Neighbor do-si-do while ones arch` (dance 19804) is
+/// a do si do beside ECD's arch. The maintainer's ruling, 23 December 2026: the
+/// import splits a `while` only then, since most of these lines describe one
+/// motion (`"Tag the line": as couples, trade while facing down; …`). Null for any
+/// other line.
+///
+/// `;` clauses after it that only say which way the dancers face or what they
+/// form are the pair's note: `In long lines, go forward and back while partner
+/// roll away (W roll L, M side-step R); face left diagonal with shadow` (dance
+/// 2504).
+Figure? readTcbWhileLine(
+  String text, {
+  required int beats,
+  required DanceForm? danceForm,
+}) {
+  final [line, ...after] = splitTopLevel(text, ';');
+  final endings = [for (final clause in after) scrubFigureText(clause)];
+  if (hasTopLevelSeparator(line, '||') ||
+      !endings.every(isTcbFacingOrFormingStatement)) {
+    return null;
+  }
+  final sides = [
+    for (final side
+        in splitTopLevelOnWord(line, whileConnective) ?? const <String>[])
+      ?parseMeanwhileSide(
+        side,
+        taxonomy: null,
+        scrub: null,
+        frontEnd: tcbFigureFrontEnd,
+      ),
+  ];
+  if (sides.length != 2) return null;
+  final read = _withBorrowedSides([
+    whileModifierContainer(sides, beats: beats) ??
+        Figure.meanwhile(figures: sides, beats: beats),
+  ], danceForm).single;
+  if (leavesLineUnread([read])) return null;
+  return endings.isEmpty ? read : read.copyWith(note: endings.join('; '));
 }
 
 /// [side], a side of a meanwhile left as text, as the import reads the same words

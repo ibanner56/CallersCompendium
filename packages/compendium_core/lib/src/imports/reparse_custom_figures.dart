@@ -20,6 +20,7 @@ import 'callersbox_adapter.dart'
         readTcbBorrowedFigures,
         readTcbLineAfter,
         readTcbStoredLineAfter,
+        readTcbWhileLine,
         withoutUnstatedWaveBalance;
 import 'callersbox_figure_dialect.dart';
 import 'callersbox_wave_balance.dart' show tcbFormsWave;
@@ -339,7 +340,7 @@ FigureReparseOutcome _reparseImportGapFigures(
             allowContainerReplacement: containerDepth < kMaxContainerDepth,
             // A side is upgraded in place: the container keeps its kind. A
             // stored meanwhile does not say whether it was a `||` line or a
-            // `while` line (ContraDB or typed), and only the second becomes a
+            // `while` line (in any import or typed), and only the second becomes a
             // modifier on a fresh import (`whileModifierContainer`), so Re-check does
             // not rebuild one.
             side: !figure.isSequence,
@@ -617,7 +618,7 @@ Figure? _tryUpgrade(
       walkthroughOverride: figure.walkthroughOverride,
     );
   }
-  return readUnreadLine(
+  final borrowed = readUnreadLine(
     borrowFor,
     line: line.text,
     counterparts: counterparts,
@@ -636,6 +637,19 @@ Figure? _tryUpgrade(
       }
     },
   )?.single;
+  if (borrowed != null || side || source != ProvenanceSource.callersbox) {
+    return borrowed;
+  }
+  final sides = readTcbWhileLine(
+    line.text,
+    beats: line.beats,
+    danceForm: borrowFor,
+  );
+  return sides?.copyWith(
+    note: _mergeNotes(figure.note, sides.note),
+    walkthroughOverride: figure.walkthroughOverride,
+    progression: figure.progression,
+  );
 }
 
 /// [figure]'s stored [line], read with [taxonomy]'s grammar alone, as its

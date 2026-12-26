@@ -204,7 +204,8 @@ decide what counts and override all four.
   The `while` reading applies only when no whole-line recognizer already resolves the line
   and the split is well formed (two non-empty sides). Otherwise the existing
   reading stands: a ContraDB `while` line splits into a `meanwhile`, a
-  Caller's Box `while` line stays custom, and a degenerate split
+  Caller's Box one only when both sides read (else it stays custom), and a
+  degenerate split
   (`while B`, `A while`) is left unchanged.
 - `sequence` container: `{move: "sequence", params: {beats: n, figures:
   [<step>, …]}}` — an ordered run of **2–4** figures (`kMaxSequenceFigures`)

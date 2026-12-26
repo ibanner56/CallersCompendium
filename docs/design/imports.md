@@ -3530,6 +3530,9 @@ encrypted case is the first with one bit of its masked encoding key (offset
   `parseMeanwhileSide`, #2808), and builds the container with the line's single combined beat
   count. `parseFigureLines` calls it before falling back to the pre-#591
   whole-custom behaviour.
+- **CallersBox `while`:** a line whose two sides both read is a `meanwhile`
+  too, read by the import after everything else has left the line custom
+  (`readTcbWhileLine`; "Only the dance's own form's calls" below).
 - **ContraDB `while`/`whiles`:** `parseContraDbFigureLine`
   (`imports/contradb_figure_dialect.dart`) runs the FULL existing recognizer
   pipeline first — so a line matching a dedicated named combined move (e.g.
@@ -3752,15 +3755,14 @@ Which is which, derived from the code rather than from memory:
   (`parseMeanwhileSide` in `while_container.dart`, after #2889), and Re-check
   reads a stored side the same way. Re-check keeps the container it finds: a
   stored meanwhile does not record whether it was a `||` line (a meanwhile
-  when imported from Caller's Box or typed) or a `while` line imported from
-  ContraDB or typed (now a modifier when its core reads as a forward and back
+  when imported from Caller's Box or typed) or a `while` line, imported or
+  typed (now a modifier when its core reads as a forward and back
   and its other side is a roll away or give and take), so it stays a
   meanwhile, and re-importing the dance or retyping the line gives the
   modifier (the agent's call). So `Lines of eight forward and back ||
   partners swing` keeps the forward and back in a Caller's Box import, and
-  `Ones forward and back while twos balance` does in a ContraDB import or
-  typed (a Caller's Box `while` line of a forward and back is read only as a
-  modifier, so that one stays custom there). This reader takes a group going `forward` alone (`Women
+  `Ones forward and back while twos balance` does in every import and typed.
+  This reader takes a group going `forward` alone (`Women
   go forward while men go back`) on any such side, as on a Caller's Box line
   of its own, though the typed-line reading does not; `_tcbMoveUpOrDown` reads `Twos move up` / `Ones sashay
   down` as `shift` (a sashay noted `sashay`); `_tcbCouplePassThrough` reads
@@ -4040,11 +4042,16 @@ has to be judged in its own context.
   square dance's sides as text (ADR-010 §9, "Per-side borrowing in every
   import"). Which lines a path
   splits is its own reading's:
-  ContraDB's own reading splits a row at `while` alone, and the Caller's Box
-  import a line at `||` alone (an `A while B` line its reading does not
-  cover, `Neighbor do-si-do while ones arch`, stays one custom figure,
-  as Re-check keeps it in a Caller's Box dance; in any other it may split it,
-  when a side of it then reads as a figure).
+  ContraDB's own reading splits a row at `while` alone. The Caller's Box
+  import splits a line at `||`, and at `while` where both sides read
+  (`readTcbWhileLine`): `Neighbor do-si-do while ones arch` is a do si do
+  beside ECD's arch, and `Partner right shoulder round 1 & 3/4, while falling
+  back from center` stays one line of text (the maintainer's ruling, 23
+  December 2026). The two are a `while` modifier where any other path makes
+  one, and `;` clauses after them that only say which way the dancers face or
+  what they form are the pair's note. Re-check of a Caller's Box dance reads
+  such a line the same way; in any other dance it splits one when either side
+  reads as a figure.
   Re-check leaves a stored line as it is when no side of it reads as one, by
   the maintainer's ruling of 23 December 2026: `"Tag the line": as couples, trade while facing
   down; individually, turn alone`, and a `||` line an early beta stored whole,
