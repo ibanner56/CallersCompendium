@@ -1061,16 +1061,20 @@ List<Figure> _parseSplit(
   // pre-fan-out CallersBox fallback). Only the TCB attempt `;`-splits, so a
   // `;`-compound still resolves through it, and it also builds a top-level
   // `||` into a meanwhile.
-  List<Figure> attempt(String text) => parseFigureLinesFanOut(
-    text,
-    beats: split.beats,
-    taxonomy: taxonomy,
-    demoteNoteTails: true,
-    // A balance-wave line reads as an import reads it (#3023), each line on
-    // its own: nothing here sees the figure before it, so a balance typed
-    // straight after a wave-forming figure is read as typed.
-    frontEnds: readsWaveBalance ? typedFigureFrontEnds : figureFanOutFrontEnds,
-  );
+  List<Figure> attempt(String text, {bool keepAsides = true}) =>
+      parseFigureLinesFanOut(
+        text,
+        beats: split.beats,
+        taxonomy: taxonomy,
+        demoteNoteTails: true,
+        keepAsides: keepAsides,
+        // A balance-wave line reads as an import reads it (#3023), each line on
+        // its own: nothing here sees the figure before it, so a balance typed
+        // straight after a wave-forming figure is read as typed.
+        frontEnds: readsWaveBalance
+            ? typedFigureFrontEnds
+            : figureFanOutFrontEnds,
+      );
   // A container counts as a miss when nothing inside it was read
   // (`leads swing while follows chain` as typed is two unread halves).
   bool missed(Iterable<Figure> fs) =>
@@ -1082,12 +1086,8 @@ List<Figure> _parseSplit(
   // words after it. (An amount spelled out in an aside is kept in figures.)
   final rewritten = rewriteTypedSpellings(split.text);
   if (!identical(rewritten, split.text)) {
-    final read = attempt(rewritten);
-    // An aside kept as a note leaves no word of the line itself unread.
-    if (!missed(read) &&
-        !_anyNote(attempt(rewritten.replaceAll(bracketedAside, '')))) {
-      return read;
-    }
+    final read = attempt(rewritten, keepAsides: false);
+    if (!missed(read) && !_anyNote(read)) return attempt(rewritten);
   }
   final raw = attempt(split.text);
   if (raw.isEmpty) return raw;
@@ -1102,7 +1102,10 @@ List<Figure> _parseSplit(
   // whole line (#2121). So a line read as typed keeps that reading unless the
   // role words account for all of it.
   final rawMissed = missed(raw);
-  if (!rawMissed && _readsWholeLine(raw)) return raw;
+  // An aside the readers read past is a note, and no word of the line unread.
+  bool readsWhole(String text) =>
+      _readsWholeLine(attempt(text, keepAsides: false));
+  if (!rawMissed && readsWhole(split.text)) return raw;
   final tried = {split.text};
   final readTexts = <String>[];
   for (final retry in [
@@ -1113,7 +1116,7 @@ List<Figure> _parseSplit(
     readTexts.add(retry);
     final retried = attempt(retry);
     if (missed(retried)) continue;
-    if (rawMissed || _readsWholeLine(retried)) return retried;
+    if (rawMissed || readsWhole(retry)) return retried;
   }
   if (!rawMissed) return raw;
   // Last, the line as a move's name (`hey.`, `mad robin`), alone or after a

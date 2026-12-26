@@ -858,7 +858,7 @@ List<Figure> _withAsidesReadPast(
   required bool progression,
 }) {
   final figures = read(rawText);
-  final asides = bracketedAside.allMatches(rawText).toList();
+  final asides = _bracketedAside.allMatches(rawText).toList();
   if (asides.isEmpty || figures.isEmpty) return figures;
   if (asides.length > _maxAsides) {
     return [_demotedCustom(rawText, beats, progression)];
@@ -908,7 +908,7 @@ List<Figure> _withAsidesReadPast(
 const int _maxAsides = 8;
 
 /// A bracketed aside, round or square, with any brackets inside it.
-final RegExp bracketedAside = RegExp(
+final RegExp _bracketedAside = RegExp(
   r'\((?:[^()\[\]]|\([^()]*\)|\[[^\[\]]*\])*\)'
   r'|\[(?:[^()\[\]]|\([^()]*\)|\[[^\[\]]*\])*\]',
 );
@@ -1023,6 +1023,10 @@ Figure? _lineFanOut(
 ///
 /// [laterClausesShareLineCount] is passed to [parseFigureLines]: true for an
 /// importer whose source states one count for a whole `;` line.
+///
+/// [keepAsides] false leaves out the asides the readers read past
+/// ([_withAsidesReadPast]): free-text entry chooses between two readings of a
+/// line by which leaves a note, and such an aside is no word left unread.
 List<Figure> parseFigureLinesFanOut(
   String rawText, {
   int beats = 0,
@@ -1031,9 +1035,9 @@ List<Figure> parseFigureLinesFanOut(
   List<FigureFrontEnd>? frontEnds,
   bool demoteNoteTails = false,
   bool laterClausesShareLineCount = false,
-}) => _withAsidesReadPast(
-  rawText,
-  (text) => _linesFanOut(
+  bool keepAsides = true,
+}) {
+  List<Figure> read(String text) => _linesFanOut(
     text,
     beats: beats,
     progression: progression,
@@ -1041,10 +1045,16 @@ List<Figure> parseFigureLinesFanOut(
     frontEnds: frontEnds,
     demoteNoteTails: demoteNoteTails,
     laterClausesShareLineCount: laterClausesShareLineCount,
-  ),
-  beats: beats,
-  progression: progression,
-);
+  );
+  return keepAsides
+      ? _withAsidesReadPast(
+          rawText,
+          read,
+          beats: beats,
+          progression: progression,
+        )
+      : read(rawText);
+}
 
 List<Figure> _linesFanOut(
   String rawText, {

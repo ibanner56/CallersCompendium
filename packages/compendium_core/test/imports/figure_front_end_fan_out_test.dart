@@ -779,10 +779,28 @@ void main() {
       expect(both.isMeanwhile, isTrue);
       expect(both.note, isNull);
       expect(both.subFigures.map((f) => f.note), [null, 'R']);
+      // As the text export writes that figure. ContraDB's reader, tried first,
+      // keeps the brackets.
+      final exported = one('role1s forward while role2s turn alone (R)');
+      expect(exported.isMeanwhile, isTrue);
+      expect(exported.note, isNull);
+      expect(exported.subFigures.map((f) => f.note), [null, '(R)']);
       // Dance 18295, whose other side is not read.
       final centers = one('Centers turn alone (R) || Ends walk forward');
       expect(centers.subFigures.first.note, 'R');
       expect(centers.subFigures.last.isCustom, isTrue);
+    });
+
+    test("does not stop a line being read by its role words' meaning", () {
+      // Dance 10768's line in other role words: as typed, `ravens turn alone`
+      // is not read.
+      final both = parseFreeTextFigureEntry(
+        'larks go forward || ravens turn alone (R)',
+        dialect: Dialect.larksRobins,
+      ).single;
+      expect(both.subFigures.last.move, 'turn_alone');
+      expect(both.subFigures.last.params['who'], 'role2s');
+      expect(both.subFigures.last.note, 'R');
     });
 
     test('is not repeated when the reader takes it', () {
