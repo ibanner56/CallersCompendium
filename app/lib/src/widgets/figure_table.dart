@@ -9,6 +9,7 @@ import 'figure_line_view.dart';
 import '../data/verbose_figure_rendering_scope.dart';
 import '../data/capitalize_figures_scope.dart';
 import '../data/decimal_turns_scope.dart';
+import '../data/tune_count_labels.dart';
 import '../data/canonical_discouraged_terms_scope.dart';
 import '../search/facet_labels.dart';
 import '../theme/app_spacing.dart';
@@ -25,6 +26,8 @@ import 'warnings_card.dart';
 /// labels are then derived from the wrong totals, and the detail view is where
 /// a saved dance is read (AUTH-12, October behaviour audit). Perform and print
 /// do not show it: a warning on stage is not something the caller can act on.
+/// A dance with a heading has no such warning. Its count is information, on a
+/// quiet line under the figures (`tuneCountText`, ADR-014 §4).
 /// With [checkPhraseFill] (a square dance, ADR-007 §5.3) the card also names a
 /// figure that runs past the end of its phrase, as the editor does.
 /// With [freeForm] (free-form patter, ADR-007 §8.1) there are no sections:
@@ -175,6 +178,30 @@ class FigureTable extends StatelessWidget {
       );
     }
 
+    // With a heading the count is information, so it sits quietly under the
+    // figures and not among the warnings above them (ADR-014 §4).
+    final count = freeForm ? null : TuneCount.of(figures, phraseStructure);
+    if (count != null && count.hasHeading) {
+      rows.add(
+        Padding(
+          key: const ValueKey('figure-table-tune-count'),
+          padding: const EdgeInsets.only(top: AppSpacing.sm),
+          child: SelectableLine(
+            child: Text(
+              tuneCountText(
+                l10n,
+                count,
+                form: FigureCountScope.maybeOf(context)?.form,
+                timing: BarTimingScope.maybeOf(context)?.timing,
+              ),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: rows);
   }
 }

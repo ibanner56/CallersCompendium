@@ -268,9 +268,9 @@ void main() {
 
         final full = [swing, swing, swing, swing];
         expect(codes(full), isEmpty);
+        // No heading, which would leave no warning to give (ADR-014 §4).
         expect(
           codes([
-            headingLine('Part 1', beats: beats),
             swing,
             commentLine('All home', beats: beats),
             swing,
@@ -299,10 +299,78 @@ void main() {
           dance.validate().map((issue) => issue.code);
       expect(
         codes(
-          dance([headingLine('Part 1', beats: 8), swing, swing, swing, swing]),
+          dance([commentLine('Slowly', beats: 8), swing, swing, swing, swing]),
         ),
         isEmpty,
       );
+    });
+  });
+
+  group('the count of a dance with a heading is information (ADR-014 §4)', () {
+    final structure = PhraseStructure.parse('2*4*2');
+    final swing = testFigure(move: 'swing', params: const {'beats': 8});
+    List<ValidationIssue> issues(List<Figure> figures) {
+      final issues = <ValidationIssue>[];
+      deriveSections(figures, structure, issues: issues);
+      return issues;
+    }
+
+    test('over or under, with a warning only where there is no heading', () {
+      for (final steps in [1, 3, 4]) {
+        final figures = [for (var i = 0; i < steps; i++) swing];
+        expect(issues(figures), hasLength(1), reason: '$steps steps');
+        for (final line in [
+          commentLine('Part 2'),
+          diagramLine(sampleDrawing),
+        ]) {
+          expect(
+            issues([line, ...figures]),
+            hasLength(1),
+            reason: '${line.lineKind} above $steps steps',
+          );
+        }
+        expect(
+          issues([headingLine('Part 1'), ...figures]),
+          isEmpty,
+          reason: '$steps steps under a heading',
+        );
+        expect(
+          issues([...figures, headingLine('Coda')]),
+          isEmpty,
+          reason: '$steps steps above a heading',
+        );
+      }
+    });
+
+    test('its other warnings stay', () {
+      final long = [
+        headingLine('Part 1'),
+        swing.copyWith(params: {'beats': 12}),
+      ];
+      final found = <ValidationIssue>[];
+      deriveSections(long, structure, issues: found, checkPhraseFill: true);
+      expect(found.single.code, figureCrossesPhraseCode);
+    });
+
+    test('says how many times through, and what is over', () {
+      TuneCount count(int steps) => TuneCount.of([
+        headingLine('Part 1', beats: 8),
+        for (var i = 0; i < steps; i++) swing,
+      ], structure)!;
+      expect(
+        [
+          for (final steps in [1, 2, 3, 4, 7])
+            (count(steps).beats, count(steps).times, count(steps).beatsOver),
+        ],
+        [(8, 0, 8), (16, 1, 0), (24, 1, 8), (32, 2, 0), (56, 3, 8)],
+      );
+      expect(count(3).hasHeading, isTrue);
+      expect(
+        TuneCount.of([commentLine('Slowly'), swing], structure)!.warns,
+        isTrue,
+      );
+      expect(TuneCount.of([swing, swing], structure)!.warns, isFalse);
+      expect(TuneCount.of([headingLine('Part 1')], structure), isNull);
     });
   });
 

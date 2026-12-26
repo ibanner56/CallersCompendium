@@ -12163,6 +12163,58 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les noms de mouvements sont soulignés en pointillés, les termes de rôles soulignés et les termes déconseillés barrés';
 
   @override
+  String danceCountTimesThrough(String structure, String count, int times) {
+    final intl.NumberFormat timesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String timesString = timesNumberFormat.format(times);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      times,
+      locale: localeName,
+      other: '$timesString fois',
+      one: '$timesString fois',
+    );
+    String _temp1 = intl.Intl.selectLogic(structure, {
+      'tune': 'l’air',
+      'other': 'la structure de phrase',
+    });
+    return '$count, soit $_temp0 $_temp1 en entier';
+  }
+
+  @override
+  String danceCountOverTimesThrough(
+    String structure,
+    String count,
+    String extra,
+    int times,
+  ) {
+    final intl.NumberFormat timesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String timesString = timesNumberFormat.format(times);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      times,
+      locale: localeName,
+      other: '$timesString fois',
+      one: '$timesString fois',
+    );
+    String _temp1 = intl.Intl.selectLogic(structure, {
+      'tune': 'l’air',
+      'other': 'la structure de phrase',
+    });
+    return '$count, soit $extra de plus que $_temp0 $_temp1 en entier';
+  }
+
+  @override
+  String danceCountUnderOnce(String structure, String count, String missing) {
+    String _temp0 = intl.Intl.selectLogic(structure, {
+      'tune': 'l’air',
+      'other': 'la structure de phrase',
+    });
+    return '$count, soit $missing de moins qu’une fois $_temp0 en entier';
+  }
+
+  @override
   String danceEditorBeatTotalFreeForm(int total) {
     String _temp0 = intl.Intl.pluralLogic(
       total,

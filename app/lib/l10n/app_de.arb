@@ -11270,6 +11270,18 @@
   "@danceEditorLingoStylingHelper": {
     "x-sourceSha256": "dad9477c721781411e575d8ab7388d8d97b37402d9399db55fad5096e3c992ca"
   },
+  "danceCountTimesThrough": "{count}, {times, plural, =1{einmal} =2{zweimal} other{{times}-mal}} durch {structure, select, tune{die Melodie} other{die Phrasierungsstruktur}}",
+  "@danceCountTimesThrough": {
+    "x-sourceSha256": "e804203020e923efbd03dce9a6fc1011233cd64f216ef313d86449fffa722c9e"
+  },
+  "danceCountOverTimesThrough": "{count}, {extra} mehr als {times, plural, =1{einmal} =2{zweimal} other{{times}-mal}} durch {structure, select, tune{die Melodie} other{die Phrasierungsstruktur}}",
+  "@danceCountOverTimesThrough": {
+    "x-sourceSha256": "41410b1beadcb91083bc5a5f080dda438018ed3b6766f84b3c445fdcc6036026"
+  },
+  "danceCountUnderOnce": "{count}, {missing} weniger als einmal durch {structure, select, tune{die Melodie} other{die Phrasierungsstruktur}}",
+  "@danceCountUnderOnce": {
+    "x-sourceSha256": "7dd238adf4e3cf64aaf343f1177d1ce5dc89ff0c9d5efa896d4edf49c06ca2ad"
+  },
   "danceEditorBeatTotalFreeForm": "{total, plural, =1{Gesamt: 1 Schlag} other{Gesamt: {total} Schläge}}",
   "@danceEditorBeatTotalFreeForm": {
     "x-sourceSha256": "a1cfbb9bd59bce9b9b0d49d0c2b52224055e648f0c2206584d0ffb345d4b2a88"

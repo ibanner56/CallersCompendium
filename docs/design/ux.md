@@ -254,7 +254,9 @@ Visual design: Material 3 adaptive (Flutter), light/dark/high-contrast themes.*
   and only then the first option offered (audit AUTH-8);
   Tab cycles named params with sensible defaults from the taxonomy; a running
   total for the whole dance against its phrase structure under the figures
-  (overflow = inline warning, not error). Full entry of a standard dance must be achievable in <1 min without
+  (overflow = inline warning, not error; with a heading among the figures, how
+  many times through the count comes to, and no warning,
+  [ADR-014](../adr/014-lines-that-are-not-steps.md) §4). Full entry of a standard dance must be achievable in <1 min without
   the mouse.
 - **From Title to the figures**: on a new dance, the Title field's keyboard
   action is Next, and it opens the first figure still to fill (a blank row

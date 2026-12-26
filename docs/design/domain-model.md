@@ -588,7 +588,10 @@ URLs. (Every settings key is classified in
   contra's, since a move ID with no form prefix is a contra move in a dance
   of any form (ADR-006 §5.1). Until a form ships its own, it is contra's.
 - Beats ≥ 0; per-phrase overflow is a **warning**, not an error (real dances
-  bend phrasing; choreography validation is a later milestone). A square
+  bend phrasing; choreography validation is a later milestone). `TuneCount` is
+  the one rule for it: a dance with a heading never has that warning, and shows
+  how many times through its phrase structure its count comes to instead
+  ([ADR-014](../adr/014-lines-that-are-not-steps.md) §4). A square
   dance also warns of each figure that runs past the end of a phrase
   (`figure_crosses_phrase`), since traditional squares are phrased call by
   call (ADR-007 §5.3); contra and English dances do not.

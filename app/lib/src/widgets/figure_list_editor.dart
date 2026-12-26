@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../data/user_figures_scope.dart';
 import '../data/aggressive_beats_update_scope.dart';
 import '../data/reduce_motion_scope.dart';
+import '../data/tune_count_labels.dart';
 import '../data/capitalize_figures_scope.dart';
 import '../data/decimal_turns_scope.dart';
 import '../editor/figure_draft.dart';
@@ -1265,6 +1266,7 @@ class _FigureListEditorState extends State<FigureListEditor>
     var beat = 0;
     var totalBeats = 0;
     var placedCount = 0;
+    var hasHeading = false;
     String? lastLabel;
     if (widget.showPhraseStructure) {
       for (final draft in drafts) {
@@ -1276,6 +1278,7 @@ class _FigureListEditorState extends State<FigureListEditor>
           // The label shows again under a heading, as [phraseHeadings] has it.
           if (draft.savesAsFigure && draft.lineKind == FigureLineKind.heading) {
             lastLabel = null;
+            hasHeading = true;
           }
           continue;
         }
@@ -1558,9 +1561,13 @@ class _FigureListEditorState extends State<FigureListEditor>
         if (widget.showPhraseStructure && placedCount > 0)
           _BeatSummary(
             totalBeats: totalBeats,
-            expectedBeats: widget.freeForm
+            count: widget.freeForm
                 ? null
-                : widget.phraseStructure.totalBeats,
+                : TuneCount(
+                    totalBeats,
+                    widget.phraseStructure,
+                    hasHeading: hasHeading,
+                  ),
             keyPrefix: widget.keyPrefix,
           ),
       ],
@@ -6233,15 +6240,15 @@ class _WordingOverrideFieldState extends State<_WordingOverrideField> {
 class _BeatSummary extends StatelessWidget {
   const _BeatSummary({
     required this.totalBeats,
-    required this.expectedBeats,
+    required this.count,
     this.keyPrefix = 'figure',
   });
 
   final int totalBeats;
 
-  /// The phrase structure's total, or null for a free-form dance, which has
-  /// none: then only the total shows, and never a warning.
-  final int? expectedBeats;
+  /// [totalBeats] against the phrase structure, or null for a free-form dance,
+  /// which has none: then only the total shows, and never a warning.
+  final TuneCount? count;
   final String keyPrefix;
 
   ValueKey<String> _key(String suffix) => ValueKey('$keyPrefix-$suffix');
@@ -6257,8 +6264,7 @@ class _BeatSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final expectedBeats = this.expectedBeats;
-    final mismatch = expectedBeats != null && totalBeats != expectedBeats;
+    final expectedBeats = count?.expected;
     // In bars for an English dance, where both totals come to whole or half
     // bars from the top, as the phrase warning reads them; else in beats
     // (pre-release audit finding GAPE-02).
@@ -6292,6 +6298,12 @@ class _BeatSummary extends StatelessWidget {
           Text(
             switch ((expectedBeats, inBars)) {
               (null, _) => l10n.danceEditorBeatTotalFreeForm(totalBeats),
+              _ when count!.hasHeading => tuneCountText(
+                l10n,
+                count!,
+                form: FigureCountScope.maybeOf(context)?.form,
+                timing: timing,
+              ),
               (_?, true) => l10n.danceEditorBarTotal(
                 totalBars!.text,
                 expectedBars!.text,
@@ -6308,7 +6320,7 @@ class _BeatSummary extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
           ),
-          if (mismatch)
+          if (count?.warns ?? false)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xxs),
               child: Row(

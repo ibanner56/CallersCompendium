@@ -281,7 +281,9 @@ write your own in the dance editor, and it uses whatever you set to tell you
 whether a dance's beats add up. A contra or square dance's phrases are set as
 rows of phrases, bars per phrase and beats per bar; an English dance's phrases
 can be named A, B and C, each with its own bars and beats per bar (a tune that
-changes meter has a different count in each) and played once or twice.
+changes meter has a different count in each) and played once or twice. An
+English dance in several parts keeps the structure of one time through its tune
+(see [An English dance in several parts](./authoring.md#an-english-dance-in-several-parts)).
 
 ## Program
 

@@ -2518,7 +2518,12 @@ void main() {
     final drafts = [heading('Part 1'), swing(), heading('Part 2'), swing()];
     await _pump(tester, drafts);
 
-    expect(find.text('Total: 32 / 64 beats'), findsOneWidget);
+    expect(
+      find.text(
+        '32 beats, 32 beats less than once through the phrase structure',
+      ),
+      findsOneWidget,
+    );
     // The second swing starts A2, not eight or sixteen beats further on.
     expect(find.text('A1'), findsOneWidget);
     expect(find.text('A2'), findsOneWidget);
@@ -2548,6 +2553,35 @@ void main() {
     expect(drafts.first.params, isNot(contains('beats')));
     // The control: a free-text step has one.
     expect(drafts.last.params, contains('beats'));
+  });
+
+  testWidgets('with a heading the total is information, not a warning', (
+    tester,
+  ) async {
+    FigureDraft swing(int beats) =>
+        FigureDraft(move: 'swing', params: {'beats': beats});
+    FigureDraft line(String kind, String text) => FigureDraft(
+      move: customMove,
+      params: {'text': text, 'beats': 0, lineKindParam: kind},
+    );
+    final warning = find.byKey(const ValueKey('figure-beats-warning'));
+
+    await _pump(tester, [line('heading', 'Part 1'), swing(64), swing(64)]);
+    expect(
+      find.text('128 beats, twice through the phrase structure'),
+      findsOneWidget,
+    );
+    expect(warning, findsNothing);
+    expect(find.byIcon(Icons.warning_amber_outlined), findsNothing);
+
+    // A comment divides nothing, and a heading with no words isn't saved, so
+    // either leaves the warning.
+    for (final other in [line('comment', 'Slowly'), line('heading', '')]) {
+      await _pump(tester, [other, swing(64), swing(64)]);
+      expect(find.text('Total: 128 / 64 beats'), findsOneWidget);
+      expect(find.text('Over by 64 beats'), findsOneWidget);
+      expect(warning, findsOneWidget);
+    }
   });
 
   testWidgets('a list of headings alone shows no total', (tester) async {
