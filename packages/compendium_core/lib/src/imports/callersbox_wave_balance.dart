@@ -1,6 +1,7 @@
 import 'dart:async' show Zone, runZoned;
 
 import '../model/figure.dart';
+import '../taxonomy/param_types.dart' show ParamVocab;
 import 'callersbox_figure_dialect.dart';
 import 'figure_parser.dart';
 import 'structured_draft.dart' show customFigure;
@@ -30,8 +31,9 @@ import 'structured_draft.dart' show customFigure;
 /// not added to `tcbFigureFrontEnd` or the shared fan-out list: the import
 /// adapter's folds need these lines as custom text (`_isBalanceWaveLine`), and
 /// the fan-out's other consumers (CSV, Caller's Companion, export) did not ask
-/// for it. Its reading is clean (no note beyond the decoded one), so the
-/// fan-out takes it over the shared grammar's note-bearing balance.
+/// for it. The fan-out takes its reading over the shared grammar's balance of
+/// everyone, whose note is the whole shape and its codes: this one has no note,
+/// or a shorter one (`1CCR` for `Balance long wave (1CCR, twos face in)`).
 final FigureFrontEnd tcbWaveBalanceFrontEnd = FigureFrontEnd(
   preRecognizers: [_waveBalanceLine],
   // A front end with no hooks is the whole shared grammar, which would read
@@ -68,8 +70,10 @@ FigureMatch? _waveBalanceLine(String scrubbed) {
   if (!scrubbed.contains('(')) return null;
   if (!_namesBalanceWave(scrubbed)) return null;
   final line = customFigure(scrubbed.trim());
+  final part = tcbBalanceWaveInPart(line);
   final read =
       tcbBalanceWaveAsFormMove(line) ??
+      (part != null && part.standsAlone ? part.wave : null) ??
       tcbRoleBalanceInWaveOfTwo(line) ??
       tcbPairBalanceInWaveOfTwo(line);
   if (read == null || read.isCustom) return null;
@@ -150,8 +154,8 @@ const Map<String, String> tcbWaveRoleCodes = {
 
 /// The corner pairs a wave's CENTRE can be (`1C`, `2C`): the first and the
 /// second corners (maintainer, 2026-12-14, #3023). The contra corners `1CC`
-/// and `2CC` are not defined, so no wave move holds them. A centre only: on the sides
-/// `C1`–`C3` are the square corners ([tcbPassPeople]).
+/// and `2CC` are not defined, so no wave figure's field holds them. A centre only:
+/// on the sides `C1`–`C3` are the square corners ([tcbPassPeople]).
 const Map<String, String> _waveCornerCodes = {
   '1c': 'firstCorners',
   '2c': 'secondCorners',
@@ -291,9 +295,8 @@ final RegExp _pairBalanceInWaveOfTwoRe = RegExp(
 );
 
 /// The structured wave-formation figure for a balance-a-wave line, or `null`
-/// when the line cannot be mapped with full confidence (then no wave figure
-/// holds it, and the importer may still read it as everyone's balance,
-/// `_balanceInNamedShape`).
+/// when a wave figure's fields do not hold every word of it (then
+/// [tcbBalanceWaveInPart] reads what they do hold).
 ///
 /// Recognised shapes, all carrying the line's OWN beats unchanged:
 ///  * `Balance wave of four[ (<pair><H>, <role><H'>)]` →
@@ -393,6 +396,137 @@ Figure? tcbBalanceWaveAsFormMove(Figure f) {
     return _asFormFigure(f, 'form_long_waves', holds, note: squareNote);
   }
   return null;
+}
+
+/// A balance in a long wave or a wave of four that [tcbBalanceWaveAsFormMove]
+/// declines, as that wave's figure: every part of its brackets the figure has a
+/// field for in that field, and the rest as the note. `Balance long wave (1CCR,
+/// twos face in)` (dance 3691) is `form_long_waves{balance, who: twos}` with the
+/// note `1CCR`, a contra corner's hand, which no field holds. The maintainer, 26
+/// December 2026: the annotation "has details that form long waves can already
+/// carry". Null for any other line, and for one with nothing in brackets.
+///
+/// [standsAlone] is whether the figure can stand on a line of its own. A long
+/// wave's can, since each of its fields may be unstated. A wave of four's can only
+/// where both its codes read: the app shows a `form_short_waves` that does not
+/// state its centre or its sides with the usual ones, dancers `Balance wave of four
+/// (PL,?R)` (dance 352) does not name. Such a line only adds what it does say to a
+/// wave the dance has just formed.
+({Figure wave, bool standsAlone})? tcbBalanceWaveInPart(Figure f) {
+  final text = f.params['text'];
+  if (!f.isCustom || text is! String) return null;
+  final m = _waveInPartRe.firstMatch(text.trim());
+  if (m == null) return null;
+  final brackets = [
+    for (final b in _bracketRe.allMatches(m[3]!)) (b[1] ?? b[2]!).trim(),
+  ];
+  final codes = m[3]!.trimLeft().startsWith('(') ? brackets.removeAt(0) : null;
+  final long = m[1]!.toLowerCase().startsWith('long');
+  final read = codes == null
+      ? (params: const <String, Object?>{}, rest: '', whole: false)
+      : long
+      ? _longWaveInPart(codes)
+      : _waveOfFourInPart(codes);
+  final notes = [
+    if (read.rest.isNotEmpty) read.rest,
+    // A `;` of its own would read as the next note.
+    for (final words in brackets) words.contains(';') ? '($words)' : words,
+  ];
+  final wave = _asFormFigure(f, long ? 'form_long_waves' : 'form_short_waves', {
+    if (long) 'who': ParamVocab.unspecified,
+    if (m[2] case final side?) 'axis': '${side.toLowerCase()}Diagonal',
+    ...read.params,
+  }, note: notes.isEmpty ? null : notes.join('; '));
+  return (wave: wave, standsAlone: long || read.whole);
+}
+
+/// Group 1 the shape, group 2 its diagonal, group 3 its brackets, of which it has
+/// at least one. Bounded, no nesting.
+final RegExp _waveInPartRe = RegExp(
+  r'^balance\s+(long\s+wave|(?:(right|left)\s+diagonal\s+)?wave\s+of\s+four)'
+  r'((?:\s*(?:\([^()]{1,120}\)|\[[^\[\]]{1,120}\])){1,3})$',
+  caseSensitive: false,
+);
+
+/// One bracket: group 1 in `(…)`, group 2 in `[…]`.
+final RegExp _bracketRe = RegExp(r'\(([^()]+)\)|\[([^\[\]]+)\]');
+
+typedef _WaveCodes = ({Map<String, Object?> params, String rest, bool whole});
+
+/// What the codes of a long wave's balance, `P0L,P-1R, women face in`, put in
+/// `form_long_waves`: up to two holds by opposite hands, and who faces in. A role's
+/// or couple's code is that group's hold (`ML`, the men by the left), as the
+/// maintainer ruled a couple's alone, `(1R)` (2026-12-14) *(agent's call for `M`,
+/// `W` and `SRN`)*. The rest is every field that is neither.
+_WaveCodes _longWaveInPart(String codes) {
+  final params = <String, Object?>{};
+  final rest = <String>[];
+  for (final field in codes.split(',').map((c) => c.trim())) {
+    if (field.isEmpty) continue;
+    final facing = _facingInRe.firstMatch(field.toLowerCase())?[1];
+    if (facing != null && !params.containsKey('who')) {
+      params['who'] = _cornersFacingIn[facing] ?? facing;
+      continue;
+    }
+    final hold = _decodeCode(
+      field.toLowerCase(),
+      (code) => tcbWaveRoleCodes[code] ?? _wavePairFor(code),
+    );
+    if (hold != null && !params.containsKey('whom')) {
+      params['whom'] = hold.who;
+      params['whomHand'] = hold.hand;
+    } else if (hold != null &&
+        !params.containsKey('whom2') &&
+        hold.who != params['whom'] &&
+        hold.hand != params['whomHand']) {
+      params['whom2'] = hold.who;
+    } else {
+      rest.add(field);
+    }
+  }
+  return (params: params, rest: rest.join(', '), whole: rest.isEmpty);
+}
+
+/// `<dancers> face in`, roles already scrubbed. Anchored.
+final RegExp _facingInRe = RegExp(
+  r'^(role1s|role2s|ones|twos|m1\+w2|w1\+m2'
+  r'|role1 one and role2 two|role2 one and role1 two) face in$',
+);
+
+/// The first and second corners as the Caller's Box writes who faces in. Its
+/// glossary: "First corners are man one and woman two. Second corners are woman
+/// one and man two."
+const Map<String, String> _cornersFacingIn = {
+  'm1+w2': 'firstCorners',
+  'role1 one and role2 two': 'firstCorners',
+  'w1+m2': 'secondCorners',
+  'role2 one and role1 two': 'secondCorners',
+};
+
+/// What the codes of a wave of four's balance, `<sides><H>,<centre><H'>`, put in
+/// `form_short_waves`; whole where both read, by opposite hands. One that reads
+/// gives its own field and the centre's hand, and the other is the rest.
+_WaveCodes _waveOfFourInPart(String codes) {
+  final fields = codes.split(',').map((c) => c.trim()).toList();
+  final sides = _decodeCode(fields.first.toLowerCase(), _wavePairFor);
+  final center = _decodeCode(fields.last.toLowerCase(), _waveRoleFor);
+  if (fields.length != 2 ||
+      (sides == null && center == null) ||
+      sides?.hand == center?.hand) {
+    return (params: const {}, rest: codes.trim(), whole: false);
+  }
+  return (
+    params: {
+      'sides': ?sides?.who,
+      'center': ?center?.who,
+      'centerHand': center?.hand ?? (sides!.hand == 'right' ? 'left' : 'right'),
+    },
+    rest: [
+      if (sides == null) fields.first,
+      if (center == null) fields.last,
+    ].join(', '),
+    whole: sides != null && center != null,
+  );
 }
 
 /// Returns the note, in the source's words (`with N2`), for exactly one

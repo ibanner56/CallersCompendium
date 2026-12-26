@@ -322,7 +322,29 @@ void main() {
     });
   });
 
-  group("a wave whose codes no move holds is everyone's balance", () {
+  group('a wave figure holds what it has a field for, and notes the rest', () {
+    for (final (line, move, params, note) in waveInPartLines) {
+      test('"$line"', () async {
+        final f = await _one(line);
+        expect(f.move, move);
+        expect(f.params, {...params, 'balance': true, 'beats': 4});
+        expect(f.note, note);
+      });
+    }
+
+    test('twice in a row, it is that wave balanced twice', () async {
+      // Dance 11168.
+      const line = '(4) Balance long wave (P1R, women face in) (L;R)';
+      final figures = await _figuresFor([line, line]);
+      expect(figures.map((f) => f.move), [
+        'form_long_waves',
+        'form_long_waves',
+      ]);
+      expect(figures.last, figures.first);
+    });
+  });
+
+  group("a wave of four whose dancers don't all read is everyone's balance", () {
     for (final line in waveBalanceNoteLines) {
       test('"$line"', () async {
         final f = await _one(line);
@@ -332,16 +354,14 @@ void main() {
       });
     }
 
-    test('a big ring, and a diagonal wave that says which diagonal', () async {
-      // Dances 12265, 17485 and 2941.
+    test('a big ring is a balance of the ring', () async {
+      // Dances 12265 and 17485.
       for (final line in const [
         'Balance big ring (forward; back)',
         'Balance big ring',
-        'Balance right diagonal wave of four (N2R,ML) (L;R)',
       ]) {
         final f = await _one(line);
-        final ring = line.contains('ring');
-        expect(f.move, ring ? 'balance_the_ring' : 'balance', reason: line);
+        expect(f.move, 'balance_the_ring', reason: line);
         expect(f.note, line.substring('Balance '.length), reason: line);
       }
     });
@@ -368,14 +388,19 @@ void main() {
         ('pass_the_ocean', null, 4),
         ('rory_o_more', true, 8),
       ]);
+      expect(formed.first.params, {
+        'center': 'role2s',
+        'centerHand': 'left',
+        'beats': 4,
+      });
       expect(formed.last.note, 'W past N-1, M past (N-1;M); N-1R,WL');
     });
 
     test(
       'straight after the wave it names, it is that wave balanced',
       () async {
-        for (final (lines, move, note, beats) in const [
-          // Dances 2609 and 3691.
+        for (final (lines, move, params, note, beats) in const [
+          // Dances 2609, 3691 and 17830.
           (
             [
               '(2) [Ones] Shadow allemande right 1/2 (in center); form wave of '
@@ -383,7 +408,8 @@ void main() {
               '(4) Balance wave of four (SRNL,1SR) [M1 with N2, W1 with N1]',
             ],
             'form_short_waves',
-            'SRNL,1SR; M1 with N2, W1 with N1',
+            {'sides': 'sameRoles', 'centerHand': 'right'},
+            '1SR; M1 with N2, W1 with N1',
             6,
           ),
           (
@@ -392,13 +418,27 @@ void main() {
               '(4) Balance long wave (1CCR, twos face in)',
             ],
             'form_long_waves',
-            '1CCR, twos face in',
+            {'who': 'twos'},
+            '1CCR',
             20,
+          ),
+          (
+            [
+              '(2) Form wave of four [with N2]',
+              '(4) Balance wave of four (ON2R,WL)',
+            ],
+            'form_short_waves',
+            {'center': 'role2s', 'centerHand': 'left'},
+            'with N2; ON2R',
+            6,
           ),
         ]) {
           final figures = await _figuresFor(lines);
           expect(figures.last.move, move, reason: '$lines');
-          expect(figures.last.params['balance'], isTrue, reason: '$lines');
+          expect({...figures.last.params}..remove('beats'), {
+            ...params,
+            'balance': true,
+          }, reason: '$lines');
           expect(figures.last.note, note, reason: '$lines');
           expect(
             figures.map((f) => f.move),

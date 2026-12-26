@@ -83,6 +83,7 @@ void main() {
     for (final (line, _) in shortWaveLines) line,
     for (final (line, _) in longWaveLines) line,
     for (final (line, _, _, _) in waveOfTwoLines) line,
+    for (final (line, _, _, _) in waveInPartLines) line,
     ...earlierLines,
   ];
 
@@ -128,22 +129,25 @@ void main() {
     });
   });
 
-  group("codes no wave move holds are the note of everyone's balance, in the "
-      'import, typed entry and Re-check alike', () {
-    for (final line in waveBalanceNoteLines) {
-      test('"$line"', () async {
-        final imported = await _imported(line);
-        expect(imported.single.move, 'balance');
-        for (final read in [
-          _typed(line),
-          _rechecked(line),
-          _rechecked(line, source: ProvenanceSource.callersCompanion),
-        ]) {
-          expect(_shape(read), _shape(imported), reason: _describe(read));
-        }
-      });
-    }
-  });
+  group(
+    "a wave of four whose dancers don't all read is everyone's balance in the "
+    'import, typed entry and Re-check alike',
+    () {
+      for (final line in waveBalanceNoteLines) {
+        test('"$line"', () async {
+          final imported = await _imported(line);
+          expect(imported.single.move, 'balance');
+          for (final read in [
+            _typed(line),
+            _rechecked(line),
+            _rechecked(line, source: ProvenanceSource.callersCompanion),
+          ]) {
+            expect(_shape(read), _shape(imported), reason: _describe(read));
+          }
+        });
+      }
+    },
+  );
 
   group(
     'a line no reading holds is read alike by typed entry and Re-check',

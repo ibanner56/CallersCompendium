@@ -731,24 +731,30 @@ void main() {
       });
     });
 
-    // Codes that are no long wave's two hands are the note of everyone's balance
-    // (the maintainer, 25 December 2026). Only the third is corpus wording.
-    for (final (line, codes) in const [
+    // A second hold that is not the wave's other hand is the note (the maintainer,
+    // 26 December 2026). Neither is corpus wording.
+    for (final (line, whom, note) in const [
       // Same hand twice.
-      ('(4) Balance long wave (N2R,N1R, women face in)', '(N2R,N1R, role2s'),
+      (
+        '(4) Balance long wave (N2R,N1R, women face in)',
+        'nextNeighbors',
+        'N1R',
+      ),
       // The same pair twice.
-      ('(4) Balance long wave (NR,NL, women face in)', '(NR,NL, role2s'),
-      // A people code that names no pair we model (dance 12454).
-      ('(4) Balance long wave (P0L,P-1R, women face in)', '(P0L,P-1R, role2s'),
-      // No facing.
-      ('(4) Balance long wave (N2R,N1L)', '(N2R,N1L)'),
+      ('(4) Balance long wave (NR,NL, women face in)', 'neighbors', 'NL'),
     ]) {
-      test('"$line" is a balance with its codes as the note', () async {
+      test('"$line" notes the second', () async {
         final figures = await _import({
           'A1': ['(12) Partner swing', line],
         });
-        expect(figures.map((f) => f.move), ['swing', 'balance']);
-        expect(figures.last.note, startsWith('long wave $codes'));
+        _expectLongWaves(figures.last, {
+          'who': 'role2s',
+          'whom': whom,
+          'whomHand': 'right',
+          'balance': true,
+          'beats': 4,
+        });
+        expect(figures.last.note, note);
       });
     }
   });

@@ -5113,8 +5113,11 @@ FigureMatch? _tcbBareLongWave(String scrubbed) {
 /// * a couple code is a hold, `1` the ones and `2` the twos, as the maintainer
 ///   ruled (2026-12-14): `(1R)` is the ones holding right hands in the wave.
 ///   It needs no facing, whose `who` is then `unspecified`. It stands alone
-///   or before the facing *(agent's call: a couple code beside a second hold
-///   stays custom, as nothing ruled it)*; `M` and `W` stay rejected.
+///   or before the facing; a couple code beside a second hold, `M` and `W` are
+///   not read here.
+///
+/// A balance line this declines is read field by field instead
+/// (`tcbBalanceWaveInPart`).
 Map<String, Object?>? tcbLongWaveHolds(
   String annotation, {
   bool facingRequired = true,

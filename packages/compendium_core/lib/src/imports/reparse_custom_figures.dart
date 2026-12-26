@@ -63,7 +63,7 @@ const int maxReparseTextLength = 2000;
 ///   gains what the import has learned since (the maintainer, 23 December 2026).
 ///   A line typed into such a dance is read so too: the stored text does not say
 ///   it was typed. One that import's own grammar reads as two figures, or a
-///   balance it joins to the wave before or, where its codes don't decode, to
+///   balance it joins to the wave before or, where its codes don't all decode, to
 ///   the slide after, stays text, since a stored line cannot do either
 ///   *(agent's calls)*.
 /// - Only figures with `isCustom && customOrigin == CustomOrigin.importGap` are

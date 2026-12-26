@@ -97,28 +97,153 @@ const waveOfTwoLines = <(String, String, String, String)>[
   ),
 ];
 
-/// A balance in a long wave or a wave of four whose codes no wave move holds:
-/// everyone's balance, with the shape and the codes as its note (the maintainer,
-/// 25 December 2026).
+/// A balance that says more than the wave figure's fields hold: what they do hold is
+/// in them, and only the rest is the note (the maintainer, 26 December 2026). Each
+/// is in the dance named.
+const waveInPartLines = <(String, String, Map<String, Object?>, String?)>[
+  // 3691: a contra corner's hand, which no field holds.
+  (
+    'Balance long wave (1CCR, twos face in)',
+    'form_long_waves',
+    {'who': 'twos'},
+    '1CCR',
+  ),
+  // 8160 and 8137: a hold with no facing.
+  (
+    'Balance long wave (NR)',
+    'form_long_waves',
+    {'whom': 'neighbors', 'whomHand': 'right', 'who': _unspecified},
+    null,
+  ),
+  (
+    'Balance long wave (P2L)',
+    'form_long_waves',
+    {'whom': 'nextPartners', 'whomHand': 'left', 'who': _unspecified},
+    null,
+  ),
+  // 12378: a role's hold, and the same-role neighbor's.
+  (
+    'Balance long wave (PR,ML)',
+    'form_long_waves',
+    {
+      'whom': 'partners',
+      'whomHand': 'right',
+      'whom2': 'role1s',
+      'who': _unspecified,
+    },
+    null,
+  ),
+  (
+    'Balance long wave (SRNR,C2L)',
+    'form_long_waves',
+    {
+      'whom': 'sameRoles',
+      'whomHand': 'right',
+      'whom2': 'opposites',
+      'who': _unspecified,
+    },
+    null,
+  ),
+  // 12454, 11821 and 187: a dancer the app has no name for.
+  (
+    'Balance long wave (P0L,P-1R, role2s face in)',
+    'form_long_waves',
+    {'whom': 'prevPartners', 'whomHand': 'left', 'who': 'role2s'},
+    'P-1R',
+  ),
+  (
+    'Balance long wave (P9R,P10L, role2s face in)',
+    'form_long_waves',
+    {'who': 'role2s'},
+    'P9R, P10L',
+  ),
+  (
+    'Balance long wave (NR,N0/N2L, twos face in)',
+    'form_long_waves',
+    {'whom': 'neighbors', 'whomHand': 'right', 'who': 'twos'},
+    'N0/N2L',
+  ),
+  // 14536: nobody named faces in.
+  (
+    'Balance long wave (SR, someone face in)',
+    'form_long_waves',
+    {'whom': 'shadows', 'whomHand': 'right', 'who': _unspecified},
+    'someone face in',
+  ),
+  // 1122, 10246, 10139 and 2357: the first and the second corners.
+  (
+    'Balance long wave (SRN2R, M1+W2 face in)',
+    'form_long_waves',
+    {'who': 'firstCorners'},
+    'SRN2R',
+  ),
+  (
+    'Balance long wave (SRN1R, W1+M2 face in)',
+    'form_long_waves',
+    {'who': 'secondCorners'},
+    'SRN1R',
+  ),
+  (
+    'Balance long wave (SRNR, role1 one and role2 two face in)',
+    'form_long_waves',
+    {'whom': 'sameRoles', 'whomHand': 'right', 'who': 'firstCorners'},
+    null,
+  ),
+  (
+    'Balance long wave (SRN2L, role2 one and role1 two face in)',
+    'form_long_waves',
+    {'who': 'secondCorners'},
+    'SRN2L',
+  ),
+  // 11168, 11950, 5236, 16332 and 2941: words in a second bracket.
+  (
+    'Balance long wave (P1R, role2s face in) (L;R)',
+    'form_long_waves',
+    {'whom': 'partners', 'whomHand': 'right', 'who': 'role2s'},
+    '(L;R)',
+  ),
+  (
+    'Balance wave of four (N2L,MR) (L;R)',
+    'form_short_waves',
+    {'sides': 'nextNeighbors', 'center': 'role1s', 'centerHand': 'right'},
+    '(L;R)',
+  ),
+  (
+    'Balance wave of four (NR,ML) (all facing reverse direction)',
+    'form_short_waves',
+    {'sides': 'neighbors', 'center': 'role1s', 'centerHand': 'left'},
+    'all facing reverse direction',
+  ),
+  (
+    'Balance wave of four (SL,WR) [with N2, shadow]',
+    'form_short_waves',
+    {'sides': 'shadows', 'center': 'role2s', 'centerHand': 'right'},
+    'with N2, shadow',
+  ),
+  (
+    'Balance right diagonal wave of four (N2R,ML) (L;R)',
+    'form_short_waves',
+    {
+      'axis': 'rightDiagonal',
+      'sides': 'nextNeighbors',
+      'center': 'role1s',
+      'centerHand': 'left',
+    },
+    '(L;R)',
+  ),
+];
+
+/// A balance in a wave of four whose dancers don't all read: everyone's balance,
+/// with the shape and the codes as its note (the maintainer, 25 December 2026),
+/// since the app shows a wave of four that doesn't state its centre or its sides
+/// with the usual ones.
 const waveBalanceNoteLines = <String>[
-  // An unknown dancer, a mixer partner, `ON2`.
+  // An unknown dancer, `ON2`, a contra corner (dance 2091).
   'Balance wave of four (PL,?R)',
   'Balance wave of four (PR,?L)',
   'Balance wave of four (NR,?L)',
   'Balance wave of four (ON2R,WL)',
-  'Balance long wave (P9R,P10L, role2s face in)',
-  'Balance long wave (P0L,P-1R, role2s face in)',
-  // A contra corner (dances 2091 and 3691).
   'Balance wave of four (2CCL,1R)',
-  'Balance long wave (1CCR, twos face in)',
-  // A role's code is a wave's centre, never a hold along the side.
-  'Balance long wave (PR,WL)',
-  'Balance long wave (PR,ML)',
-  // `SRN` is read as a wave of four's sides only.
-  'Balance long wave (SRNR,C2L)',
-  // A second parenthetical.
-  'Balance wave of four (N2L,MR) (L;R)',
-  'Balance long wave (P1R, role2s face in) (L;R)',
 ];
 
 /// What no reading holds yet: the import keeps each as custom text, whole, and
