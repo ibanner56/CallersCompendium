@@ -819,9 +819,9 @@ Figure? parseFigureLineFanOut(
   List<FigureFrontEnd>? frontEnds,
   bool demoteNoteTails = false,
 }) {
-  final read = _withAsidesReadPast(
+  final read = _withCountsAfter(
     rawText,
-    (text) {
+    (text, beats) {
       final figure = _lineFanOut(
         text,
         beats: beats,
@@ -837,6 +837,109 @@ Figure? parseFigureLineFanOut(
   );
   return read.isEmpty ? null : read.single;
 }
+
+/// What [read] gives for [rawText], with each count written after a figure
+/// taken as its beats (the maintainer, 25 December 2026): on a side of a
+/// meanwhile, that side's; at the end of the line, the line's.
+///
+/// [beats] is a count the caller already took off the line. Stated again it is
+/// read once, and a line whose two counts disagree stays text.
+List<Figure> _withCountsAfter(
+  String rawText,
+  List<Figure> Function(String text, int beats) read, {
+  required int beats,
+  required bool progression,
+  bool keepAsides = true,
+}) {
+  List<Figure> readAt(String text, int beats) => keepAsides
+      ? _withAsidesReadPast(
+          text,
+          (text) => read(text, beats),
+          beats: beats,
+          progression: progression,
+        )
+      : read(text, beats);
+  final (:text, beats: lineBeats) = takeCountAfter(rawText, beats);
+  final counts = _countsSteps(text)
+      ? const <RegExpMatch>[]
+      : _countAfter.allMatches(text).toList();
+  final figures = readAt(
+    counts.isEmpty ? text : text.replaceAll(_countAfter, ' '),
+    lineBeats,
+  );
+  if (figures.length == 1 && figures.single.isCustom) {
+    return counts.isEmpty && text == rawText ? figures : readAt(rawText, beats);
+  }
+  if (counts.isEmpty) return figures;
+  final sides = figures.length == 1 && figures.single.isMeanwhile
+      ? [...figures.single.subFigures]
+      : const <Figure>[];
+  for (final count in counts) {
+    final before = text.substring(0, count.start);
+    var side = sideBreak.allMatches(before).length;
+    if (side > 0 && sides.isNotEmpty) {
+      // A figure's own words can hold a `while` (`box circulate - ones cross
+      // while twos loop right`), so the side is the last one read up to here.
+      final read = readAt(before.replaceAll(_countAfter, ' '), 0);
+      if (read.length == 1 && !read.single.isCustom) {
+        side = read.single.isMeanwhile ? read.single.subFigures.length - 1 : 0;
+      }
+    }
+    final stated = int.parse(count.group(1)!);
+    if (side < sides.length) {
+      sides[side] = sides[side].copyWith(
+        params: {...sides[side].params, 'beats': stated},
+      );
+    } else if (stated != lineBeats) {
+      return [_demotedCustom(rawText, beats, progression)];
+    }
+  }
+  if (sides.isEmpty) return figures;
+  return [
+    figures.single.copyWith(
+      params: {
+        ...figures.single.params,
+        'figures': List<Figure>.unmodifiable(sides),
+      },
+    ),
+  ];
+}
+
+/// [text] without the count written at its end, and that count: `(8)`, `[8]`
+/// or `(8 beats)`, of the 1 to 64 beats a figure can take. [beats] is a count
+/// already read off the line, 0 for none: one that differs from it is left in
+/// the text, and so is the last of a line that counts its steps, which is that
+/// step's and not the line's.
+({String text, int beats}) takeCountAfter(String text, int beats) {
+  final count = _countAfter.allMatches(text).lastOrNull;
+  if (count == null || count.end != text.length) {
+    return (text: text, beats: beats);
+  }
+  final stated = int.parse(count.group(1)!);
+  final before = text.substring(0, count.start);
+  if (beats != 0 && beats != stated || _countsSteps(before)) {
+    return (text: text, beats: beats);
+  }
+  return (text: before, beats: stated);
+}
+
+/// Whether a count in [text] may be one part's and not a whole figure's: the
+/// line has a `;` outside brackets, or a count that something follows (`Women
+/// set (4), turn single right`).
+bool _countsSteps(String text) =>
+    hasTopLevelSeparator(text, ';') ||
+    _anyCount.allMatches(text).length > _countAfter.allMatches(text).length;
+
+const String _bracketedCount =
+    r'[(\[]\s*0*([1-9]|[1-5]\d|6[0-4])(?:\s*beats?)?\s*[)\]]';
+
+final RegExp _anyCount = RegExp(_bracketedCount, caseSensitive: false);
+
+/// A bracketed count at the end of a line or of a side of a meanwhile.
+final RegExp _countAfter = RegExp(
+  '(?<=\\S)\\s*$_bracketedCount\\s*(?=\$|\\|\\||\\bwhiles?\\b)',
+  caseSensitive: false,
+);
 
 /// What [read] gives for [rawText], with each bracketed aside it reads past
 /// kept as the note of the figure, or the side of a meanwhile, it is written
@@ -913,6 +1016,9 @@ final RegExp _bracketedAside = RegExp(
   r'|\[(?:[^()\[\]]|\([^()]*\)|\[[^\[\]]*\])*\]',
 );
 final RegExp _leadingRange = RegExp(r'^\s*\((\d+-\d+)\)\s*');
+
+/// Where one side of a line that reads as a meanwhile ends.
+final RegExp sideBreak = RegExp(r'\|\||\bwhiles?\b', caseSensitive: false);
 
 Figure? _lineFanOut(
   String rawText, {
@@ -1036,8 +1142,9 @@ List<Figure> parseFigureLinesFanOut(
   bool demoteNoteTails = false,
   bool laterClausesShareLineCount = false,
   bool keepAsides = true,
-}) {
-  List<Figure> read(String text) => _linesFanOut(
+}) => _withCountsAfter(
+  rawText,
+  (text, beats) => _linesFanOut(
     text,
     beats: beats,
     progression: progression,
@@ -1045,16 +1152,11 @@ List<Figure> parseFigureLinesFanOut(
     frontEnds: frontEnds,
     demoteNoteTails: demoteNoteTails,
     laterClausesShareLineCount: laterClausesShareLineCount,
-  );
-  return keepAsides
-      ? _withAsidesReadPast(
-          rawText,
-          read,
-          beats: beats,
-          progression: progression,
-        )
-      : read(rawText);
-}
+  ),
+  beats: beats,
+  progression: progression,
+  keepAsides: keepAsides,
+);
 
 List<Figure> _linesFanOut(
   String rawText, {

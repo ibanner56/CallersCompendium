@@ -333,19 +333,33 @@ void main() {
       },
     );
 
-    test('the re-parse upgrade does not read the unit (imports unchanged)', () {
+    test('the re-parse upgrade reads a bracketed count as the imports do: '
+        'two that disagree stay text, and one with no brackets is a note', () {
       Figure saved(String text, int beats) =>
           customFigure(text, beats: beats, origin: CustomOrigin.importGap);
       final outcome = reparseImportGapFigures([
         saved('neighbors swing (8 beats)', 16),
         saved('neighbors swing 8 beats', 0),
+        // A beta tester's Caller's Companion line.
+        saved('Circle Left (8 beats)', 0),
+        saved('Circle Left (8 beats)', 8),
       ]);
-      final [mismatched, unitless] = outcome.figures;
-      expect(mismatched.move, 'swing');
+      final [mismatched, unitless, circle, twice] = outcome.figures;
+      expect(mismatched.params['text'], 'neighbors swing (8 beats)');
       expect(mismatched.params['beats'], 16);
-      expect(mismatched.note, '(8 beats)');
+      expect(circle.move, 'circle');
+      expect(circle.params['beats'], 8);
+      expect(circle.note, isNull);
+      expect(twice, circle);
       expect(unitless.move, 'swing');
       expect(unitless.note, '8 beats');
+      // A figure borrowed from an English dance.
+      final siding = reparseImportGapFigures([
+        saved('Siding (8)', 0),
+      ], taxonomy: contraTaxonomy).figures.single;
+      expect(siding.move, 'ecd_siding');
+      expect(siding.params['beats'], 8);
+      expect(siding.note, isNull);
     });
 
     test('a line free text kept custom for a stray unit count stays custom '
@@ -363,6 +377,55 @@ void main() {
         expect(outcome.upgradedCount, 0, reason: line);
         expect(outcome.figures.single.params['text'], line, reason: line);
       }
+    });
+
+    test('a count stated twice is read once', () {
+      for (final line in [
+        '(8) neighbor swing (8)',
+        'neighbor swing (8) (8 beats)',
+        '8 neighbor swing (8)',
+      ]) {
+        final f = parseFreeTextFigureEntry(line).single;
+        expect(f.move, 'swing', reason: line);
+        expect(f.params['beats'], 8, reason: line);
+        expect(f.note, isNull, reason: line);
+      }
+    });
+
+    test("a count on a side of a meanwhile is that side's", () {
+      // A count after each side, and the group's after them.
+      final both = parseFreeTextFigureEntry(
+        'larks allemande left (4 beats) while robins turn alone (2 beats) '
+        '(8 beats)',
+      ).single;
+      expect(both.isMeanwhile, isTrue);
+      expect(both.params['beats'], 8);
+      expect(both.subFigures.map((f) => f.params['beats']), [4, 2]);
+      expect(both.subFigures.map((f) => f.note), [null, null]);
+      // The group's count in front, as an import's line has it.
+      final front = parseFreeTextFigureEntry(
+        '(8) Men zork || Women turn single right (4)',
+        taxonomy: contraTaxonomy,
+        danceForm: DanceForm.contra,
+      ).single;
+      expect(front.params['beats'], 8);
+      expect(front.subFigures.last.move, 'ecd_turn_single');
+      expect(front.subFigures.last.params['beats'], 4);
+    });
+
+    test("a side's count is read beside a side whose note holds a `;`", () {
+      // Two figures of dance 10155, grouped, as the text export writes them.
+      final read = parseFreeTextFigureEntry(
+        'neighbor California twirl (4) while balance & petronella (face next; '
+        'with shadow S1) (8 beats)',
+      ).single;
+      expect(read.beats, 8);
+      expect(read.subFigures.map((f) => f.move), [
+        'california_twirl',
+        'petronella',
+      ]);
+      expect(read.subFigures.map((f) => f.beats), [4, 0]);
+      expect(read.subFigures.last.note, contains('face next; with shadow S1'));
     });
 
     test('a second count keeps the whole line custom', () {

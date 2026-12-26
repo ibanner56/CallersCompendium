@@ -1310,6 +1310,60 @@ void main() {
       expect(again.first.params['text'], first.first.params['text']);
     });
 
+    test('a count after a line is its beats only where the line is one '
+        'figure', () async {
+      final one = await figuresFromCell('Circle left (8)\n(8) Circle right');
+      expect(one.first.params['beats'], 8);
+      expect(one.first.note, isNull);
+      // A line whose last count is its last figure's keeps it as that one's
+      // note, as before.
+      final [circle, turn, _] = await figuresFromCell(
+        'circle left; turn alone (4)\n(8) Circle right',
+      );
+      expect(circle.params.containsKey('beats'), isFalse);
+      expect(turn.note, '4');
+      final [counted, _] = await figuresFromCell(
+        'Women set (4), turn single right (4)\n(8) Circle right',
+      );
+      expect(counted.isSequence, isTrue);
+      expect(counted.params['beats'], 8);
+    });
+
+    test('a line typed with two counts that disagree comes back from an export '
+        'as it was', () async {
+      final typed = parseFreeTextFigureEntry('(8) neighbor swing (16)').single;
+      expect(typed.isCustom, isTrue);
+      final [again, _] = await figuresFromCell(
+        'A1  ${typed.params['text']} (${typed.beats} beats) ¶\n'
+        'A2  circle left (8 beats)',
+      );
+      expect(again.isCustom, isTrue);
+      expect(again.params['text'], typed.params['text']);
+      expect(again.params['beats'], 16);
+      expect(again.progression, isTrue);
+    });
+
+    test("a meanwhile's count in front is the group's, and one after its last "
+        "side is that side's", () async {
+      // The line docs/user/authoring.md gives, its counts bare and in beats.
+      for (final line in [
+        '(16) circle left (4) || neighbor swing (8)',
+        '(16) circle left (4 beats) || neighbor swing (8 beats)',
+      ]) {
+        final [group, _] = await figuresFromCell('$line\n(8) Circle right');
+        expect(group.isMeanwhile, isTrue, reason: line);
+        expect(group.beats, 16, reason: line);
+        expect(group.subFigures.map((f) => f.move), [
+          'circle',
+          'swing',
+        ], reason: line);
+        expect(group.subFigures.map((f) => f.params['beats']), [
+          4,
+          8,
+        ], reason: line);
+      }
+    });
+
     test(
       'an unreadable line becomes an unrecognized figure with its text',
       () async {

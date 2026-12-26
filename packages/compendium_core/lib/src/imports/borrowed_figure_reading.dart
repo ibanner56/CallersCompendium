@@ -263,7 +263,12 @@ Figure _borrowedSide(
           isPassListSequence(read))) {
     return side;
   }
-  return read;
+  // The side's own count stays on it. A sequence made of a side that states
+  // none has none, rather than the lender's default (the maintainer, 23
+  // December 2026).
+  return side.beats > 0 || read.isSequence
+      ? read.copyWith(params: {...read.params, 'beats': side.beats})
+      : read;
 }
 
 /// Whether [read], a side of a dance that borrows from English, is English's

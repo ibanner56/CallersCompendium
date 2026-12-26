@@ -1588,6 +1588,14 @@ which took from the Caller's Box import and free-text entry readings
 they had before this change, or in these three
 imports alone, which reads a side otherwise than the Caller's Box import
 reads the same side.
+*The maintainer then ruled (25 December 2026)* that a number in brackets after
+a figure is its count, on a side the side's: typed entry and the Caller's
+Companion and spreadsheet imports now give that turn single 4 beats beside the
+line's 8, and Re-check gives a stored side of those words the same
+([imports.md](../design/imports.md), "Counts after a figure"). The Caller's Box
+and ContraDB imports still note it; no Caller's Box line has one. The
+maintainer also ruled (23 December 2026) that a side a lender reads as a
+sequence has no count unless it states one, rather than the lender's default.
 *Agent's call:* a square dance's sides are left as the Caller's Companion
 and spreadsheet imports read them before this change: as text, which
 Re-check reads as it did. A square dance's first lender is contra's
@@ -1927,6 +1935,7 @@ tracked those of 12 to 14 December 2026):
 | A facing side | A side that is only a facing stays text in a contra dance, and a line whose every side is one is one line | #3324 | `c36d3937b` | 25 Dec 2026 |
 | A facing line in the other imports | The ContraDB, Caller's Companion and spreadsheet imports fold a contra dance's facing line into the figure above it, and Re-check leaves a stored one as text | #3325 | `89676bfd9` | 26 Dec 2026 |
 | A titled block | A titled block of the Caller's Box that only a lender reads whole is taken as one titled sequence, or stays one line of text with its steps in the note | #3326 | `03cdce9e7` | 26 Dec 2026 |
+| Words in brackets | Typed entry, Re-check and the Caller's Companion and spreadsheet imports keep a bracketed aside they read past as a note, on its side in a meanwhile | #3327 | `74626e79f` | 26 Dec 2026 |
 
 Follow-ups found during the work #2903 tracked were put to the maintainer
 there. The maintainer ruled (14 December 2026) that none of them is tracked

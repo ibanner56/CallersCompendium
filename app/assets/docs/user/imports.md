@@ -611,7 +611,10 @@ How the values come in:
   several lines, a line that calls two figures with one count, such as
   `(8) Partner swing; cast down`, gives that count to the pair, as a Caller's
   Box line does; give each figure its own count, `Partner swing (4 beats); cast
-  down (4 beats)`, and each keeps it. An English dance's count in bars, such as
+  down (4 beats)`, and each keeps it. A line of one figure can start with its
+  count or end with it: `(8) Circle left`, `Circle left (8)` or `Circle left (8
+  beats)`. With two that differ, the line comes in as an unrecognized figure. An
+  English dance's count in bars, such as
   `(2 bars)`, is read as that many bars of the beats its row's Beats per bar
   column states, else of the meter its Meter column states, such as `3/4`;
   with neither, or a meter that names several, the

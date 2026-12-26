@@ -230,7 +230,11 @@ list (text)**, **Copy set list**, or **Export / print PDF**, the app asks
   no phrase label, so one line on its own would read as two typed figures),
   and where
   the two would not read back as two figures (a hey or a mad robin, whose
-  wording has a comma, or an unrecognized figure).
+  wording has a comma, or an unrecognized figure). A side of a
+  [meanwhile](./glossary.md#meanwhile) whose count differs from the group's is
+  followed by its own, as a bare number: `robins turn alone (4) while neighbor
+  swing (8 beats)`. That number is left out in an English dance, and in a contra
+  dance where an import would not take it as that side's count.
 
 In the PDF, each dance's card starts with its number from the set list, such
 as "3. Petronella", so you can find it from its line. An alternate's card

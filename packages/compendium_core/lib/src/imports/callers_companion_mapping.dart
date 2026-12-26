@@ -782,7 +782,9 @@ CcDanceMapping mapCallersCompanionDance(
   for (final section in record.body) {
     final firstFigure = figures.length;
     for (final rawLine in section.lines) {
-      final line = rawLine.trim();
+      final line = form == DanceForm.contra
+          ? _withCountInFront(rawLine.trim())
+          : rawLine.trim();
       if (line.isEmpty) continue;
       // The bars are counted after a `(8)` prefix, so look past it too, in
       // every piece the line is read as.
@@ -972,6 +974,18 @@ final RegExp _ccBeatPrefix = RegExp(
   '^\\(\\s*(\\d{1,$_maxCcBeatDigits}(?:\\s*,\\s*\\d{1,$_maxCcBeatDigits})*)\\s*\\)'
   '\\s*(.*)\$',
 );
+
+/// [line] with a count written after it put in front, where every reader looks
+/// for one: `Circle Left (8 beats)` is `(8) Circle Left` ([takeCountAfter]).
+String _withCountInFront(String line) {
+  final prefix = splitCcBeatPrefix(line);
+  final counted = takeCountAfter(prefix.text, prefix.beats);
+  if (counted.text == prefix.text) return line;
+  final count = prefix.beats == 0
+      ? '(${counted.beats}) '
+      : line.substring(0, line.length - prefix.text.length);
+  return '$count${counted.text}';
+}
 
 /// Splits a body line's leading beats prefix from its text.
 ///

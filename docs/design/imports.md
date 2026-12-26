@@ -1672,6 +1672,34 @@ merge is lossless:
   Unterminated or empty brackets and purely-numeric annotations are skipped. A
   line the pre-recognizer can't fully resolve falls through untouched — never a
   half-structured figure, never a throw.
+- **Counts after a figure.** A bracketed number of 1 to 64 at the end of a line,
+  with or without `beats`, is the line's count, as `Circle Left (8 beats)` is in
+  a beta tester's Caller's Companion library; at the end of a side of a
+  meanwhile it is that side's own (the maintainer, 25 December 2026;
+  `takeCountAfter`, and `parseFigureLinesFanOut` for a side). Typed entry,
+  Re-check, a contra dance from Caller's Companion and the spreadsheet import
+  read one so. A count the line states twice is read once, and two that disagree
+  leave the line text. A number inside a line is not a count (`Neighbor (1)
+  swing` names a neighbor). On a line with a `;` outside brackets or with a count
+  inside it (`Women set (4), turn single right (4)`), the last count may be the
+  last step's, so such a line reads as it did before: clause by clause at its
+  `;`s in typed entry and in a spreadsheet line whose clauses each say `beats`;
+  with the count the line's in a spreadsheet line with one count in `beats`, at
+  its end (`partner swing; cast down (8 beats)`, as the text export writes two
+  figures called with one count); and with the count as a note elsewhere *(agent's
+  call, 26 December 2026; rejected: the whole line's count everywhere, which
+  gives the first step the last one's)*. The
+  Caller's Box writes no count after a figure, and its import still notes one.
+  The text export writes the count of a side that differs from its group's
+  (`danceCardFigureLines`; the maintainer, 23 December 2026), as a bare number,
+  since a sheet reads the line's last count in the app's other languages but not
+  a side's. It writes one only where contra's grammar takes each count on its
+  side: not in `long lines forward & back while role1s give & take partner`, one
+  figure with a modifier, which a count would make text, nor beside a side whose
+  own words hold a `;`. It writes none in an English dance, whose reader takes no
+  side's count. In a square dance most lines of contra figures come back as text,
+  with the number in it or without *(agent's calls, 26 December 2026; rejected:
+  the count in words, `(4 Schläge)`, which a sheet read into that side's text)*.
 - **Annotations the readers read past.** The Caller's Box import drops an
   annotation it cannot decode that has no lower-case letter: a hand or pass code
   (#744's shape rule, measured on that corpus). Typed entry, Re-check and the

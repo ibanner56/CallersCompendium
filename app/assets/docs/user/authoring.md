@@ -1148,9 +1148,9 @@ A count can go at the start or the end, bare or in brackets: `16 circle left`,
   line is read as usual, because how many beats a bar holds depends on the
   dance's music. The figure keeps the beats it has when you pick it from the
   list. (An English line that starts with a bar range is different; see below.)
-- **A count is never dropped.** If the line states one the app can't use (a
-  second count on the same figure), the line is kept whole as an unrecognized
-  figure, and the count you gave is also its beats.
+- **A count is never dropped.** The same count given twice is read once. If the
+  line states one the app can't use (a second count that differs), the line is
+  kept whole as an unrecognized figure, and the count you gave is also its beats.
 - **Too long to be beats.** A count of five digits or more (`circle left 10000
   beats`, `(10000) circle left`) is not used as one. The figure takes the beats
   it has when you pick it from the list, and the number is kept in its note
@@ -1197,7 +1197,10 @@ it), the whole line is kept as one unrecognized figure instead.
 
 A `||` makes its two sides a [meanwhile](./glossary.md#meanwhile):
 `circle left || neighbor swing` gives one meanwhile group whose sides are the
-circle and the swing.
+circle and the swing. A count in brackets after a side is that side's own, and
+the group's leads the line: `(16) circle left (4) || neighbor swing (8)` is 4
+beats beside 8, in a group of 16. With none in front, the line's last count is
+the group's.
 
 Pasting several lines into the box keeps them as one line, with a space where
 each line break was. To add several lines at once, one figure each, use

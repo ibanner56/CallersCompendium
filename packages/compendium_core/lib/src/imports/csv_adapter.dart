@@ -1329,9 +1329,27 @@ List<Figure> _figuresOf(
   final isBars =
       unit != null &&
       (vocab.barWords.contains(unit) || unit == 'bar' || unit == 'bars');
+  // The last count of a meanwhile that starts with the group's is its last
+  // side's, which the reader takes ([parseFigureLinesFanOut]).
+  final sideHasTrailing =
+      isBeats && beats > 0 && count != beats && sideBreak.hasMatch(text);
   // Only a count in beats or bars (this app's own export) is read off; any
   // other trailing bracket, `(3 places)`, is part of the figure.
-  if (trail != null && (isBeats || isBars)) {
+  if (trail != null && (isBeats || isBars) && !sideHasTrailing) {
+    // A line whose two counts disagree is text (the maintainer, 25 December
+    // 2026), with the last as its beats, as typed entry keeps one and as this
+    // app exports it: `(8) neighbor swing (16) (16 beats)`.
+    if (isBeats && beats > 0 && count != beats) {
+      final both = '${lead!.group(0)}${text.substring(0, trail.start)}';
+      return [
+        customFigure(
+          scrubFigureText(both),
+          beats: count,
+          progression: trail.group(3) != null,
+          origin: CustomOrigin.importGap,
+        ),
+      ];
+    }
     // A count in bars is read in beats by the row's stated beats per bar or
     // meter ([timing]); one it
     // cannot be read by is left to the line's leading count, or the figure's
@@ -1348,6 +1366,7 @@ List<Figure> _figuresOf(
     text = text.trimRight();
     text = text.substring(0, text.length - 1);
   }
+  (:text, :beats) = takeCountAfter(text, beats);
   final read = text.trim().isEmpty ? line : text;
   if (unread) {
     return [
