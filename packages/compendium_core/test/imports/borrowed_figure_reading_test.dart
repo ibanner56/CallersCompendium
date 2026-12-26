@@ -2126,7 +2126,7 @@ void main() {
       test('a block with a text step and a step with an unread side reads '
           'both', () {
         // Not corpus wording. Control: neither step reads whole by contra,
-        // so the block had no reading and the lenders are asked last.
+        // and nor does the title, so the lenders are asked.
         expect(moves(tcbRead('Men zork || Women turn single right')), [
           'meanwhile(custom, custom)',
         ]);

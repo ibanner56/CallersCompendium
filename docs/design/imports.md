@@ -795,13 +795,13 @@ sequence, a side is taken only where it reads as one figure. A side that
 reads as a sequence (`Women set and turn single`) would sit deeper than
 the model holds and cost the block its title, so it stays text there, as
 Re-check leaves it; a block that stays flat takes it. The lenders read
-no child under a title that reads, nor in a block kept as one custom
-figure: there the children are the figure's note.
+no child under a title contra reads with no qualifier, nor in a block kept
+as one custom figure: there the children are the figure's note.
 
 **A parent that reads only by a T6 batch D note** (`Modified right and left
 through with partner:`, `As threesomes, right and left through with
-partners:`) is a known parent only when its children do not all structure:
-then the move, with `modified` (or the prefix) and the decomposition as its
+partners:`) is a known parent only when its children do not all structure,
+with the lenders (above) or without: then the move, with `modified` (or the prefix) and the decomposition as its
 note, replaces the whole-custom fallback above. When every child structures,
 the block keeps the titled sequence it had, so the batch costs no structured
 child *(agent's call; the rejected alternative let the note reading collapse

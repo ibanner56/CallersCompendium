@@ -749,7 +749,8 @@ one pull request per step, in this order. The four steps of 23 December
    dialect: the Caller's Box on each `(beats)` line, on a compound's
    heading that does not read as its steps (`readTcbBorrowedFigures`) and,
    since "Steps under a title in the Caller's Box import" below, on each
-   text step of a compound that has no other reading,
+   text step of a compound whose title contra does not read, or reads only
+   with a qualifier,
    ContraDB on each row (`readContraDbBorrowedFigures`), and Caller's
    Companion on each body line, with its contra reading or its English one
    (`mapCallersCompanionDance`). Each of them, like free-text entry, the

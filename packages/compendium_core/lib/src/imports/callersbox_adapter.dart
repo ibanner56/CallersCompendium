@@ -1144,11 +1144,13 @@ class CallersBoxAdapter implements SourceAdapter {
   /// itself a `;`-compound splits with the source total preserved on its first
   /// clause, exactly as it would as a top-level line.
   ///
-  /// With [borrow], which the caller sets once the block has no other
-  /// reading, a child that reading leaves as text goes whole to the dance's
-  /// lenders, as a line of its own does ([_lentStep], ADR-010 §4.4). A child
-  /// that is a meanwhile with an unread side counts as structured either
-  /// way; [_childrenCompound] has the lenders read that side.
+  /// With [borrow], a child contra leaves as text goes whole to the dance's
+  /// lenders, as a line of its own does ([_lentStep], ADR-010 §4.4). The caller
+  /// sets it once contra has left a child unread, under a title contra does not
+  /// read or reads only with a qualifier, and before it takes that title with
+  /// the qualifier or as a lender's figure (ADR-010 §9). A child that is a
+  /// meanwhile with an unread side counts as structured either way;
+  /// [_childrenCompound] has the lenders read that side.
   List<Figure>? _structuredCompoundChildren(
     List<String> childTexts,
     List<int> childBeats, {
