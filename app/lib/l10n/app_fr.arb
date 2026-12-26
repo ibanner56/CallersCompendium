@@ -10962,6 +10962,18 @@
   "@danceEditorAddDiagram": {
     "x-sourceSha256": "8f4a07bc70a392624404a417efc66b4573e97ec1d08403e80ffadd4a1617af55"
   },
+  "danceEditorMakeHeading": "En faire un titre",
+  "@danceEditorMakeHeading": {
+    "x-sourceSha256": "ea8f629faabde666029b0df33fcdc03a034e48f5354a91cffde260b959db2714"
+  },
+  "danceEditorMakeComment": "En faire un commentaire",
+  "@danceEditorMakeComment": {
+    "x-sourceSha256": "b0e46a67fa3c4887214194fd408eb53839d6b0d999f6782d91555fd4f23ea62e"
+  },
+  "danceEditorMadeLineAnnouncement": "{kind, select, comment{Ligne changée en commentaire.} other{Ligne changée en titre.}}",
+  "@danceEditorMadeLineAnnouncement": {
+    "x-sourceSha256": "01e5ee0a2a2493c6597e757e084c570caa31938c2ec0db390f14a42553838545"
+  },
   "danceEditorEmptyLine": "{kind, select, heading{(titre vide)} comment{(commentaire vide)} other{(schéma vide)}}",
   "@danceEditorEmptyLine": {
     "x-sourceSha256": "68a66e2e7eaebe51f7c8c7e283cef08c9f472f605bee084218fed87b020d8b9d"
@@ -12073,6 +12085,54 @@
   "reparseUpgradeButton": "Mettre à niveau {danceCount, plural, =1{{danceCount} danse} other{{danceCount} danses}}",
   "@reparseUpgradeButton": {
     "x-sourceSha256": "d2809540e93bba422ed680f5259c97858f796e18ed6822198a5299032089ee9d"
+  },
+  "reparseHeadingsTitle": "Lignes qui ressemblent à des titres",
+  "@reparseHeadingsTitle": {
+    "x-sourceSha256": "895516c12d3147006ed25556bb6c29241a712e6d40ba8865fd5c117c5b515425"
+  },
+  "reparseHeadingsBody": "Chaque ligne cochée devient un titre dans sa danse. Elle ne prend alors aucun temps et une nouvelle vérification n’y touche pas. Décochez les lignes qui se dansent. Une ligne qui a un nombre de temps n’est pas cochée au départ, car un titre n’en a pas.",
+  "@reparseHeadingsBody": {
+    "x-sourceSha256": "e684ab33b9a24ca8fed6ba363fdb84450c95b5b9bb174c12ac6334efeffdb9d7"
+  },
+  "reparseMakeChanges": "Appliquer",
+  "@reparseMakeChanges": {
+    "x-sourceSha256": "3566cb095669f1b7d80a7e5a5147079bf8ca207c8dae33c1dc0196c15cc4ba3e"
+  },
+  "reparseConfirmChangesTitle": "Appliquer ces changements ?",
+  "@reparseConfirmChangesTitle": {
+    "x-sourceSha256": "ffb54117de23ccc3fc27eb782b8bf351631d8f15a404ee1f7cd985f06f8002a7"
+  },
+  "reparseConfirmHeadings": "{count, plural, =1{{count} ligne devient un titre.} other{{count} lignes deviennent des titres.}}",
+  "@reparseConfirmHeadings": {
+    "x-sourceSha256": "b9eebc8a4e876106a5333387e201a47502db563f897d608453f9d570fb5c2f01"
+  },
+  "reparseHeadingsCheckAll": "Tout cocher",
+  "@reparseHeadingsCheckAll": {
+    "x-sourceSha256": "b9e81709a10d66c8455136d3285dffe7a36775ce3c1dc7cc85cf3e0ac1e3bc5a"
+  },
+  "reparseHeadingsUncheckAll": "Tout décocher",
+  "@reparseHeadingsUncheckAll": {
+    "x-sourceSha256": "5383c8c3a606e9d04d22287e2e328394a6a8916d55385aba2daa9ad3663c3fbf"
+  },
+  "reparseConfirmUpgrades": "{figureCount, plural, =1{{figureCount} figure} other{{figureCount} figures}} dans {danceCount, plural, =1{{danceCount} danse} other{{danceCount} danses}} {figureCount, plural, =1{sera mise} other{seront mises}} à niveau.",
+  "@reparseConfirmUpgrades": {
+    "x-sourceSha256": "3c1b5424c132fe4978763c19ae2f975aec22f13fef38c986463ecaf2f45298d5"
+  },
+  "reparseConfirmRest": "Tout le reste de vos danses reste tel quel.",
+  "@reparseConfirmRest": {
+    "x-sourceSha256": "5058fc9ed812c9b3f6c07a2821a5c3bacbaef0ba5d487b6d4f21dee14364f203"
+  },
+  "reparseNothingChangedSnack": "Rien n’a changé.",
+  "@reparseNothingChangedSnack": {
+    "x-sourceSha256": "54ca5460e9428a6bbc2affca9c79d4f9bca39167d74939e8eb2109dbb3aa32ca"
+  },
+  "reparseHeadingsSnack": "{count, plural, =1{{count} ligne changée en titre.} other{{count} lignes changées en titres.}}",
+  "@reparseHeadingsSnack": {
+    "x-sourceSha256": "726f4bc22c8742e55811a26a0717bace4b3a258d6389bf290207140ac366cbfc"
+  },
+  "reparseChangesFailed": "Impossible d’appliquer les changements. Réessayez.",
+  "@reparseChangesFailed": {
+    "x-sourceSha256": "6cf60ecc1836ea0817af7ad9d30c1d1391daffb45c961d8845bf33af7a4d0709"
   },
   "reparseEmptyTitle": "Rien à mettre à niveau",
   "@reparseEmptyTitle": {

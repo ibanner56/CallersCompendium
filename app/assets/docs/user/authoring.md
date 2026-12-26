@@ -294,6 +294,13 @@ A diagram has two fields:
 You move, cut, duplicate and delete these lines as you do figures. They can't be
 put in a group, or marked as the progression. One left empty isn't saved.
 
+To turn a line of text you already have, such as an imported "Part 2" or "All
+home", into one of these, choose **Make this a heading** or **Make this a
+comment** in its menu (**⋮**). It keeps its words and its note, and loses its
+count and progression mark. A walkthrough step written for it goes into its note.
+**Undo** brings it back as it was. To find imported headings in the whole
+collection, use [Re-check](#fix-figures-an-import-could-not-read).
+
 A version of the app without this feature shows a heading or a comment as an
 unrecognized figure, and a diagram as its caption, without the picture. If you
 edit the dance there, all three are kept, unless you choose a move for one.
@@ -1746,8 +1753,20 @@ how many dances, and which ones. You confirm, and only then does anything
 happen.
 
 Your tags, ratings, notes, and everything else on each dance are kept exactly as
-they are — only figures that now recognize a known move are replaced. If there is
-nothing to upgrade, the app tells you that and leaves your collection alone.
+they are — only figures that now recognize a known move, and the lines you make
+headings, are replaced. If there is nothing to upgrade, the app tells you that and leaves your collection alone.
+
+The scan also lists **Lines that read as headings**: imported lines that say
+only the name of a part, such as `Part 2`, `First figure` or `Chorus`, in
+English. Each checked line becomes a
+[heading](#headings-comments-and-diagrams) when you confirm, and a walkthrough
+step written for it goes into its note. Uncheck any that is
+something to dance; it stays as it is, and is offered again next time. **Uncheck
+all** leaves them all. A line that counts 8 beats starts unchecked, with its count
+shown: the dance editor fills that count in for an imported line without one, but
+the line may really take that long. A line that has any other count, that you
+typed yourself or that goes on to say what to do (`Part 2: lead up`) isn't
+offered. You can make it a heading in the dance editor.
 
 A figure is upgraded to one of its own dance's type: an English dance's lines
 to English figures, and a contra dance's to contra figures. A line its own

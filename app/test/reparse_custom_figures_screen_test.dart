@@ -36,6 +36,7 @@ Future<void> _pumpScreen(
   WidgetTester tester,
   CompendiumRepositories repos, {
   ValueNotifier<Dialect>? dialect,
+  bool overAnother = false,
 }) async {
   final notifier = dialect ?? ValueNotifier(Dialect.larksRobins);
   addTearDown(notifier.dispose);
@@ -44,14 +45,27 @@ Future<void> _pumpScreen(
       repositories: repos,
       child: ActiveDialectScope(
         notifier: notifier,
-        child: const MaterialApp(
+        child: MaterialApp(
           localizationsDelegates: testLocalizationsDelegates,
           supportedLocales: testSupportedLocales,
-          home: ReparseCustomFiguresScreen(),
+          home: overAnother
+              ? const Scaffold()
+              : const ReparseCustomFiguresScreen(),
         ),
       ),
     ),
   );
+  if (overAnother) {
+    // So the message shown as the screen closes has somewhere to be.
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => const ReparseCustomFiguresScreen(),
+          ),
+        )
+        .ignore();
+  }
   await tester.pumpAndSettle();
 }
 
@@ -124,6 +138,202 @@ void main() {
     final figure = figuresOf((await repos.dances.getById('a'))!).single;
     expect(figure.isCustom, isFalse);
     expect(figure.move, 'swing');
+  });
+
+  group('lines that read as headings (ADR-014 §7)', () {
+    Finder key(String key) => find.byKey(ValueKey(key));
+    Future<void> tap(WidgetTester tester, String name) async {
+      await tester.ensureVisible(key(name));
+      await tester.pumpAndSettle();
+      await tester.tap(key(name));
+      await tester.pumpAndSettle();
+    }
+
+    Future<List<Figure>> stored(
+      CompendiumRepositories repos,
+      String id,
+    ) async => figuresOf((await repos.dances.getById(id))!);
+
+    testWidgets('are listed, and only the checked ones change', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(
+          id: 'a',
+          title: 'Alpha',
+          figures: [
+            _importGap('*Part 1*'),
+            _importGap('hey for four'),
+            _importGap('Part 2'),
+          ],
+        ),
+      );
+      final before = await stored(repos, 'a');
+      await _pumpScreen(tester, repos, overAnother: true);
+
+      expect(key('reparse-dance-a'), findsNothing);
+      expect(find.text('Part 1'), findsOneWidget);
+      expect(find.text('Part 2'), findsOneWidget);
+      expect(find.text('hey for four'), findsNothing);
+
+      await tap(tester, 'reparse-heading-a-0');
+      await tap(tester, 'reparse-customs-apply-button');
+      expect(
+        find.text(
+          '1 line becomes a heading.\n\n'
+          'Everything else in your dances stays as it is.',
+        ),
+        findsOneWidget,
+      );
+      expect(await stored(repos, 'a'), before);
+      await tap(tester, 'reparse-confirm-apply');
+
+      expect(find.text('Made 1 line a heading.'), findsOneWidget);
+      expect(await stored(repos, 'a'), [
+        before[0],
+        before[1],
+        figureLineOf(FigureLineKind.heading, text: 'Part 2'),
+      ]);
+    });
+
+    testWidgets('can all be unchecked, and there is then nothing to do', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(id: 'a', title: 'Alpha', figures: [_importGap('Chorus')]),
+      );
+      await _pumpScreen(tester, repos, overAnother: true);
+      FilledButton button() =>
+          tester.widget(key('reparse-customs-apply-button'));
+      expect(button().onPressed, isNotNull);
+      await tap(tester, 'reparse-heading-a-0');
+      expect(button().onPressed, isNull);
+      await tap(tester, 'reparse-heading-a-0');
+      expect(button().onPressed, isNotNull);
+    });
+
+    testWidgets('start unchecked when they have a count, which is shown', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      final line = _importGap('Part 2');
+      await repos.dances.create(
+        _dance(
+          id: 'a',
+          title: 'Alpha',
+          figures: [
+            _importGap('Part 1'),
+            line.copyWith(params: {...line.params, 'beats': 8}),
+          ],
+        ),
+      );
+      await _pumpScreen(tester, repos, overAnother: true);
+      bool? checked(int row) =>
+          tester.widget<CheckboxListTile>(key('reparse-heading-a-$row')).value;
+      expect([checked(0), checked(1)], [true, false]);
+      expect(find.text('Alpha'), findsOneWidget);
+      expect(find.text('Alpha\n8 beats'), findsOneWidget);
+
+      await tap(tester, 'reparse-heading-a-0');
+      await tap(tester, 'reparse-heading-a-1');
+      await tap(tester, 'reparse-customs-apply-button');
+      await tap(tester, 'reparse-confirm-apply');
+      expect(
+        [for (final figure in await stored(repos, 'a')) figure.isStep],
+        [true, false],
+      );
+    });
+
+    testWidgets('can be checked or unchecked all at once', (tester) async {
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(
+          id: 'a',
+          title: 'Alpha',
+          figures: [_importGap('Part 1'), _importGap('Part 2')],
+        ),
+      );
+      await _pumpScreen(tester, repos, overAnother: true);
+      List<bool?> checked() => [
+        for (final row in [0, 1])
+          tester.widget<CheckboxListTile>(key('reparse-heading-a-$row')).value,
+      ];
+      final toggle = key('reparse-headings-toggle-all');
+      Finder says(String text) =>
+          find.descendant(of: toggle, matching: find.text(text));
+      await tap(tester, 'reparse-heading-a-0');
+      expect(says('Uncheck all'), findsOneWidget);
+      await tap(tester, 'reparse-headings-toggle-all');
+      expect(checked(), [false, false]);
+      expect(says('Check all'), findsOneWidget);
+      await tap(tester, 'reparse-headings-toggle-all');
+      expect(checked(), [true, true]);
+    });
+
+    testWidgets('that have changed since the scan are left, and it says so', (
+      tester,
+    ) async {
+      final repos = openTestRepositories();
+      final dance = _dance(
+        id: 'a',
+        title: 'Alpha',
+        figures: [_importGap('Part 1')],
+      );
+      await repos.dances.create(dance);
+      await _pumpScreen(tester, repos, overAnother: true);
+      final edited = [_importGap('Circle in a ring')];
+      await repos.dances.update(dance.copyWith(figures: edited));
+      await tap(tester, 'reparse-customs-apply-button');
+      await tap(tester, 'reparse-confirm-apply');
+      expect(find.text('Nothing was changed.'), findsOneWidget);
+      expect(await stored(repos, 'a'), edited);
+    });
+
+    testWidgets('are changed beside the figures upgraded, at large text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final repos = openTestRepositories();
+      await repos.dances.create(
+        _dance(
+          id: 'a',
+          title: 'Alpha',
+          figures: [_importGap('Part 1'), _importGap('Neighbor swing')],
+        ),
+      );
+      await _pumpScreen(tester, repos, overAnother: true);
+      await tester.scrollUntilVisible(
+        key('reparse-heading-a-0'),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(key('reparse-customs-apply-button'));
+      await tester.pumpAndSettle();
+      // Not that only figures change, which is what it says without a line.
+      expect(
+        find.text(
+          '1 figure in 1 dance will be upgraded.\n\n'
+          '1 line becomes a heading.\n\n'
+          'Everything else in your dances stays as it is.',
+        ),
+        findsOneWidget,
+      );
+      await tap(tester, 'reparse-confirm-apply');
+      final [heading, swing] = await stored(repos, 'a');
+      expect(heading.lineKind, FigureLineKind.heading);
+      expect(swing.move, 'swing');
+      expect(
+        find.text(
+          'Upgraded unrecognized figures in 1 dance. Made 1 line a heading.',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 
   testWidgets("reads stored text in the caller's dialect, in the scan and "
@@ -283,7 +493,8 @@ void main() {
           localizationsDelegates: testLocalizationsDelegates,
           supportedLocales: testSupportedLocales,
           home: ReparseCustomFiguresScreen(
-            applier: (r, ids) async => throw StateError('write failed'),
+            applier: (r, upgrade, headings) async =>
+                throw StateError('write failed'),
           ),
         ),
       ),

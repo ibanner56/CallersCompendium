@@ -11635,6 +11635,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get danceEditorAddDiagram => 'Diagram toevoegen';
 
   @override
+  String get danceEditorMakeHeading => 'Hiervan een kop maken';
+
+  @override
+  String get danceEditorMakeComment => 'Hiervan een opmerking maken';
+
+  @override
+  String danceEditorMadeLineAnnouncement(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'comment': 'Hiervan een opmerking gemaakt.',
+      'other': 'Hiervan een kop gemaakt.',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String danceEditorEmptyLine(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'heading': '(lege kop)',
@@ -13073,6 +13088,89 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0 upgraden';
   }
+
+  @override
+  String get reparseHeadingsTitle => 'Regels die op koppen lijken';
+
+  @override
+  String get reparseHeadingsBody =>
+      'Elke aangevinkte regel wordt een kop in de dans. De regel kost dan geen tijd en een nieuwe controle laat hem met rust. Vink regels uit die gedanst worden. Een regel met tellen is eerst niet aangevinkt, omdat een kop er geen heeft.';
+
+  @override
+  String get reparseMakeChanges => 'Wijzigingen doorvoeren';
+
+  @override
+  String get reparseConfirmChangesTitle => 'Deze wijzigingen doorvoeren?';
+
+  @override
+  String reparseConfirmHeadings(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString regels worden koppen.',
+      one: '1 regel wordt een kop.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reparseHeadingsCheckAll => 'Alles aanvinken';
+
+  @override
+  String get reparseHeadingsUncheckAll => 'Alles uitvinken';
+
+  @override
+  String reparseConfirmUpgrades(int figureCount, int danceCount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      figureCount,
+      locale: localeName,
+      other: '$figureCount figuren',
+      one: '1 figuur',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      danceCount,
+      locale: localeName,
+      other: '$danceCount dansen',
+      one: '1 dans',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      figureCount,
+      locale: localeName,
+      other: 'worden',
+      one: 'wordt',
+    );
+    return '$_temp0 in $_temp1 $_temp2 geüpgraded.';
+  }
+
+  @override
+  String get reparseConfirmRest =>
+      'Al het andere in je dansen blijft zoals het is.';
+
+  @override
+  String get reparseNothingChangedSnack => 'Er is niets gewijzigd.';
+
+  @override
+  String reparseHeadingsSnack(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Van $countString regels koppen gemaakt.',
+      one: 'Van 1 regel een kop gemaakt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reparseChangesFailed =>
+      'De wijzigingen konden niet worden doorgevoerd. Probeer het opnieuw.';
 
   @override
   String get reparseEmptyTitle => 'Niets te upgraden';

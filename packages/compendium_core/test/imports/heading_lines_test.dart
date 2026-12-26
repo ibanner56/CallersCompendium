@@ -1,4 +1,5 @@
-import 'package:compendium_core/src/imports/heading_lines.dart';
+import 'package:compendium_core/compendium_core.dart';
+import 'package:compendium_core/testing.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -21,6 +22,12 @@ void main() {
       'Finale',
       'II',
       '  *Part*  _2_ ',
+      '**Part 2**',
+      'Part  1.',
+      'Part 8',
+      '2nd Figure:',
+      'Second progression',
+      'III',
     ]) {
       expect(namesDancePart(text), isTrue, reason: text);
     }
@@ -53,6 +60,22 @@ void main() {
       'v',
       'I turn',
       'XXII',
+      'IIII',
+      'C',
+      '2',
+      'Part hands',
+      'Part ones',
+      'Part from partner and fall back',
+      'Partner swing',
+      'Figure eight through the second couple',
+      'First couple',
+      'Second time, ones cast',
+      'Chorus: all circle left',
+      'Repeat the chorus',
+      'Ending in lines',
+      'Third man lead',
+      'Introduce your partner',
+      'All home',
       '',
       '${'x' * 60000} Part 2',
       'Part ${' ' * 60000}2',
@@ -63,5 +86,60 @@ void main() {
         reason: text.substring(0, text.length.clamp(0, 40)),
       );
     }
+  });
+
+  group('Re-check offers a line', () {
+    Figure gap(String text, {int beats = 0}) =>
+        customFigure(text, beats: beats, origin: CustomOrigin.importGap);
+
+    test("an import couldn't read, when it names a part", () {
+      expect(readsAsHeading(gap('Part 2')), isTrue);
+      expect(readsAsHeading(gap('Part hands')), isFalse);
+    });
+
+    test('that has the count the editor fills in, but no other', () {
+      expect(readsAsHeading(gap('Part 2', beats: filledInCustomBeats)), isTrue);
+      expect(readsAsHeading(gap('Part 2', beats: 16)), isFalse);
+      for (final form in DanceForm.values) {
+        expect(
+          shippedTaxonomies
+              .forForm(form)
+              .resolve(customMove)!
+              .params['beats']!
+              .defaultValue,
+          filledInCustomBeats,
+        );
+      }
+    });
+
+    test('but not one with the progression mark', () {
+      expect(
+        readsAsHeading(gap('Part 2').copyWith(progression: true)),
+        isFalse,
+      );
+    });
+
+    test('nor one that the user typed, or that is a line already', () {
+      expect(readsAsHeading(customFigure('Part 2')), isFalse);
+      for (final kind in FigureLineKind.values) {
+        expect(readsAsHeading(figureLineOf(kind, text: 'Part 2')), isFalse);
+      }
+      expect(readsAsHeading(testFigure(move: 'swing')), isFalse);
+    });
+
+    test("nor a use of one of the user's own figures", () {
+      final line = gap('Chorus');
+      Figure use(String check) => line.copyWith(
+        params: {
+          ...line.params,
+          userFigureRefKey: 'mine',
+          userFigureArgsKey: const <String, Object?>{},
+          userFigureCheckKey: check,
+        },
+      );
+      expect(readsAsHeading(use(userFigureTextCheck('Chorus'))), isFalse);
+      // One whose words were changed since is free text again.
+      expect(readsAsHeading(use(userFigureTextCheck('Other'))), isTrue);
+    });
   });
 }

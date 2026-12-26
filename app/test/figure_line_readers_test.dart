@@ -58,10 +58,11 @@ const Map<String, ({int reads, String because})> _known = {
   ),
   'packages/compendium_core/lib/src/storage/repositories/dance_repository.dart':
       (
-        reads: 23,
+        reads: 24,
         because:
             'saves and repairs every line; the search index '
-            '(_insertDerivedRows) and Re-check ask isStep',
+            '(_insertDerivedRows) and Re-check, which makes headings too, ask '
+            'isStep',
       ),
   'packages/compendium_core/lib/src/taxonomy/borrowed_twin_upgrade.dart': (
     reads: 1,

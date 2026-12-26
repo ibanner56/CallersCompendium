@@ -3695,7 +3695,16 @@ back:
   Anywhere else it is a note. In a file split at titles after blank lines,
   `— Part 2 —` after a blank line starts a dance, as a title in dashes always
   has. The export writes none that way.
-- These are the ADR author's calls, made while building
+- **A line stored before this** stays free text until someone says otherwise.
+  Re-check lists the import-gap lines that read as headings (`readsAsHeading`,
+  `imports/heading_lines.dart`: the whole line is a part's name or number, with
+  no progression mark, and no count but the one the dance editor fills in,
+  `filledInCustomBeats`) beside its upgrades, a checkbox each, and
+  `DanceRepository.applyImportRecheck` makes the checked ones headings in the
+  same transaction as the upgrades. A line that has moved since the scan, or
+  whose words, count or progression mark have changed, is left alone. A heading
+  has no import-gap origin, so a later Re-check doesn't read it (#3335).
+- The marks above are the ADR author's calls, made while building
   [#3333](https://github.com/ibanner56/CallersCompendium/issues/3333). Rejected:
   `#`, `==`, `-` and `*`, which the text import already reads as titles and
   figures, `[…]`, which callers type in figures, and marks in words, which a
