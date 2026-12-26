@@ -1695,11 +1695,11 @@ English figures, as a typed line is, and stay as they are when what they
 read is a figure squares have one of their own for. Re-check upgrades lines only to
 figures that come with the app, never to [your own figures](#your-own-figures).
 
-A line that can't be read as it is stored is tried in the role words of your
-active [dialect](./dialects.md) for the dance's type. `follows allemande left 1½`, kept
-as text from a Caller's Companion file, becomes the allemande while
-Leads/Follows is your contra dialect, and in a square dance your dialect's own
-name for a call is that call.
+Each type's figures are tried in the words the line is stored in, and then in the
+role words of your active [dialect](./dialects.md) for the dance's type, before
+another type's are. `follows allemande left 1½`, kept as text from a Caller's
+Companion file, becomes the allemande while Leads/Follows is your contra dialect,
+and in a square dance your dialect's own name for a call is that call.
 
 A star promenade line is upgraded only in a dance imported from ContraDB, The
 Caller's Box or a Caller's Companion file, because their words differ:

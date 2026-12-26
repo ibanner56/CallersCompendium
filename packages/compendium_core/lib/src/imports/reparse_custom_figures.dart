@@ -136,10 +136,11 @@ const int maxReparseTextLength = 2000;
 /// A line that re-reads as a meanwhile no side of which reads as a figure
 /// stays the one custom it is.
 ///
-/// A line, or a side, that does not read as stored is read again in the role
-/// words of [dialects]' dialect for the dance's form, as a spreadsheet import
-/// reads one, before a lending form is asked. An import keeps an unread line in
-/// the words it was given; the editor stores canonical ones.
+/// A line, or a side, that a form's grammar does not read as stored is read by it
+/// again in the role words of [dialects]' dialect for the dance's form, as a
+/// spreadsheet import reads one, before the next form's is asked: the dance's
+/// own, then each lender's. An import keeps an unread line in the words it was
+/// given; the editor stores canonical ones.
 ///
 /// [counterparts] is the shipped counterparts ([shippedCounterparts]) unless
 /// a test gives others: which forms lend to the dance, in what order, and

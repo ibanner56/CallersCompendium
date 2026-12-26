@@ -1346,9 +1346,10 @@ typed; the rejected alternative read only the whole line, which leaves
 Re-check something to find in a line it was given moments before.
 Re-check read the names without a dialect, as it read every line, until
 *the maintainer ruled (23 December 2026)* that it reads in the collection's
-dialect: a line or a side that does not read as stored is read again in the
-role words of the dialect chosen for the dance's form, and a square call by
-that dialect's name for it. *Agent's call:* the halves of a box circulate, of
+dialect: a line or a side that a form's grammar does not read as stored is read
+by it again in the role words of the dialect chosen for the dance's form, before
+the next form's grammar is asked, and a square call by that dialect's name for
+it. *Agent's call:* the halves of a box circulate, of
 a long wave or of a titled sequence are left as they are. The app words all
 three with a `while` of their own (`balance & box circulate - leads cross
 while follows loop left`), and a Leads/Follows sheet that an older version

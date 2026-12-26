@@ -8,7 +8,7 @@
   },
   "core": {
     "changed": [
-      "`reparseImportGapFigures` takes `dialects`, and reads a line or a side in the dance's dialect where it does not read as stored; `reparseImportGapFiguresIn` gives it as a `FigureReparser`."
+      "`reparseImportGapFigures` takes `dialects`, and reads a line or a side in the dance's dialect where a form's figures do not read it as stored, before the next form's are tried; `reparseImportGapFiguresIn` gives it as a `FigureReparser`."
     ]
   }
 }
