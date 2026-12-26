@@ -112,6 +112,7 @@ String? syncSettingLabel(AppLocalizations l10n, String key) => switch (key) {
   'share_set_list_include_caller_band' => l10n.settingsSharingCallerBandTitle,
   'share_set_list_include_date_venue' => l10n.settingsSharingDateVenueTitle,
   'share_set_list_include_title' => l10n.settingsSharingTitleTitle,
+  'numbered_part_headings' => l10n.settingsGeneralNumberedHeadingsTitle,
   'perform_canonical_view' => l10n.performShowCanonicalTerms,
   'perform_stage_mode' => l10n.syncSettingPerformStageTheme,
   'program_dance_share_fields' => l10n.settingsDefaultsShareFieldsHeader,

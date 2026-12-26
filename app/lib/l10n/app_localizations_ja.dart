@@ -3532,6 +3532,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'オンにすると、ダンス表示、パフォームモード、フィギュアエディターの各フィギュアが大文字で始まります（「Neighbors allemande left」）。オフの場合は、フィギュアは書かれたとおりに表示され、組み込みのフィギュアはContraDBと同様に小文字で始まります。変更されるのはこれらの場所での表示のみで、エクスポート、検索、同期の比較、スクリーンリーダーの読み上げ文言は変わりません。';
 
   @override
+  String get settingsGeneralNumberedHeadingsTitle => '番号付きの見出しの表記をそろえる';
+
+  @override
+  String get settingsGeneralNumberedHeadingsSubtitle =>
+      'オンにすると、「Second Figure」や「II」のようにダンスのパートに番号を付ける見出しが、ダンス表示、パフォームモード、印刷ですべて「Part 2」と表示されます。その他の見出しは元の言葉のままです。番号が1、2、3と続いていないダンスでは、すべての見出しが元のままになります。オフの場合、見出しは書かれたとおりに表示されます。ダンス自体、テキストやファイルのエクスポート、同期の比較は変わりません。';
+
+  @override
   String get settingsGeneralLibraryTagsTitle => 'タグ';
 
   @override

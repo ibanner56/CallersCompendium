@@ -6,6 +6,7 @@ import '../data/active_dialect_scope.dart';
 import '../data/calling_card_settings_scope.dart';
 import '../data/canonical_discouraged_terms_scope.dart';
 import '../data/dance_share_fields_scope.dart';
+import '../data/numbered_part_headings_scope.dart';
 import '../data/repositories_scope.dart';
 import '../data/user_figures_scope.dart';
 import '../export/calling_card_pdf.dart';
@@ -80,6 +81,7 @@ Future<void> _printDancesCallingCards(
       ActiveDialectScope.maybeOf(context) ?? DialectsByForm.defaults;
   final renderer = UserFiguresScope.rendererOf(context);
   final canonicalize = CanonicalDiscouragedTermsScope.of(context);
+  final numberedPartHeadings = NumberedPartHeadingsScope.of(context);
   final fields = DanceShareFieldsScope.of(context);
   final settings = CallingCardSettingsScope.of(
     context,
@@ -130,6 +132,7 @@ Future<void> _printDancesCallingCards(
       renderer: renderer,
       fields: fields,
       canonicalizeDiscouragedTerms: canonicalize,
+      numberedPartHeadings: numberedPartHeadings,
       failureMessage: failure,
       source: source,
       pdfLayouter: pdfLayouter,

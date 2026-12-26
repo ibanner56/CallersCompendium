@@ -3739,6 +3739,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Als dit aanstaat, begint elke figuur in de dansweergave, Uitvoeren en de figuureditor met een hoofdletter (“Neighbors allemande left”). Als dit uitstaat, worden figuren getoond zoals ze zijn geschreven; ingebouwde figuren beginnen met een kleine letter, zoals in ContraDB. Alleen het uiterlijk van figuren op die plekken verandert; exports, zoeken, synchronisatievergelijkingen en de tekst voor schermlezers blijven ongewijzigd.';
 
   @override
+  String get settingsGeneralNumberedHeadingsTitle =>
+      'Genummerde koppen gelijk weergeven';
+
+  @override
+  String get settingsGeneralNumberedHeadingsSubtitle =>
+      'Als dit aanstaat, staan koppen die de delen van een dans nummeren, zoals “Second Figure” of “II”, in de dansweergave, Uitvoeren en op papier allemaal als “Part 2”. Andere koppen houden hun eigen tekst, net als alle koppen van een dans waarvan de nummers niet 1, 2, 3 zijn. Als dit uitstaat, worden koppen getoond zoals ze zijn geschreven. De dans zelf, tekst- en bestandsexports en synchronisatievergelijkingen blijven ongewijzigd.';
+
+  @override
   String get settingsGeneralLibraryTagsTitle => 'Tags';
 
   @override

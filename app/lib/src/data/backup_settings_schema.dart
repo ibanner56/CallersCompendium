@@ -20,6 +20,7 @@ import 'figure_count_format.dart'
         kFigureCountFormatEcdKey,
         kFigureCountFormatSquareKey;
 import 'decimal_turns_scope.dart' show kDecimalTurnsKey;
+import 'numbered_part_headings_scope.dart' show kNumberedPartHeadingsKey;
 import 'show_custom_figures_scope.dart' show kShowCustomFiguresKey;
 import 'calendar_import_settings.dart'
     show
@@ -168,6 +169,7 @@ final Map<String, bool Function(Object?)> _backupSettingValidators = {
     kVerboseFigureRenderingKey,
     kDecimalTurnsKey,
     kCapitalizeFiguresKey,
+    kNumberedPartHeadingsKey,
     kShowGlossaryKey,
     kShowCustomFiguresKey,
     kShowRepertoireDashboardKey,

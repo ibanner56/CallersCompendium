@@ -168,6 +168,10 @@ const Map<String, ({int reads, String because})> _known = {
     reads: 2,
     because: 'holds and compares every line, and gives steps',
   ),
+  'packages/compendium_core/lib/src/model/part_headings.dart': (
+    reads: 1,
+    because: 'rewords headings to show, and gives every line back in its place',
+  ),
   'packages/compendium_core/lib/src/model/phrase_structure.dart': (
     reads: 1,
     because: 'deriveSections places every line and gives one no time',

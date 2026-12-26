@@ -55,6 +55,7 @@ class DanceExportActions {
     required this.formationLabel,
     required this.statusLabel,
     required this.canonicalizeDiscouragedTerms,
+    required this.numberedPartHeadings,
     this.levelLabel,
     this.renderer,
     this.choreographersById = const {},
@@ -83,6 +84,11 @@ class DanceExportActions {
   final String? levelLabel;
   final FigureRenderer? renderer;
   final bool canonicalizeDiscouragedTerms;
+
+  /// Whether what prints shows numbered headings as `Part 2`
+  /// (`NumberedPartHeadingsScope`). What is shared or copied can be read back,
+  /// so it keeps the author's words.
+  final bool numberedPartHeadings;
 
   /// Which non-figures fields appear on the exported card (issue #1434).
   final Set<DanceShareField> fields;
@@ -278,7 +284,7 @@ class DanceExportActions {
     await layoutPdf(
       name: sanitizeExportName(dance.title, fallback: 'dance'),
       onLayout: (format) => buildDancePdf(
-        dance,
+        numberedPartHeadings ? danceWithNumberedPartHeadings(dance) : dance,
         dialect: dialect,
         authorNames: authorNames,
         interpreterNames: interpreterNames,
@@ -325,6 +331,7 @@ class DanceExportActions {
     renderer: renderer,
     fields: fields,
     canonicalizeDiscouragedTerms: canonicalizeDiscouragedTerms,
+    numberedPartHeadings: numberedPartHeadings,
     failureMessage: l10n.exportDanceError,
     source: 'dance_export_actions.printCallingCard',
     pdfLayouter: pdfLayouter,

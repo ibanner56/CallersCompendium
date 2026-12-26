@@ -140,6 +140,9 @@ final Map<String, DataClassification> settingsClassifications = {
   'verbose_figure_rendering': _preference,
   'decimal_turns': _preference,
   'capitalize_figures': _preference,
+  // Numbered headings shown as "Part 2" (ADR-014 §3.2): the toggle. What is
+  // stored keeps the author's words.
+  'numbered_part_headings': _preference,
   'figure_count_format_contra': _preference,
   'figure_count_format_ecd': _preference,
   'figure_count_format_square': _preference,

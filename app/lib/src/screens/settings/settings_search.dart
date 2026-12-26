@@ -309,6 +309,13 @@ final List<SettingsSearchEntry> settingsSearchIndex = [
     keywords: ['uppercase', 'capitalization'],
   ),
   SettingsSearchEntry(
+    'collection.numberedPartHeadings',
+    SettingsSection.collection,
+    (l) => l.settingsGeneralNumberedHeadingsTitle,
+    heading: (l) => l.settingsGeneralLibraryHeader,
+    keywords: ['part', 'figure', 'roman numerals'],
+  ),
+  SettingsSearchEntry(
     'collection.tags',
     SettingsSection.collection,
     (l) => l.settingsGeneralLibraryTagsTitle,

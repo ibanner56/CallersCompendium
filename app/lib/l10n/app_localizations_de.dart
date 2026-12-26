@@ -3743,6 +3743,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wenn aktiviert, beginnt jede Figur in der Tanzansicht, im Perform-Modus und im Figureneditor mit einem Großbuchstaben („Neighbors allemande left“). Wenn deaktiviert, werden Figuren so angezeigt, wie sie geschrieben sind; eingebaute Figuren beginnen wie in ContraDB mit einem Kleinbuchstaben. Nur die Darstellung der Figuren an diesen Stellen ändert sich; Exporte, Suche, Sync-Vergleiche und Screenreader-Wortlaut bleiben unverändert.';
 
   @override
+  String get settingsGeneralNumberedHeadingsTitle =>
+      'Nummerierte Überschriften einheitlich anzeigen';
+
+  @override
+  String get settingsGeneralNumberedHeadingsSubtitle =>
+      'Wenn aktiviert, stehen Überschriften, die die Teile eines Tanzes nummerieren, etwa „Second Figure“ oder „II“, in der Tanzansicht, im Perform-Modus und im Druck alle als „Part 2“ da. Andere Überschriften behalten ihren Wortlaut, ebenso alle Überschriften eines Tanzes, dessen Nummern nicht 1, 2, 3 lauten. Wenn deaktiviert, werden Überschriften so angezeigt, wie sie geschrieben sind. Der Tanz selbst, Text- und Dateiexporte sowie Sync-Vergleiche bleiben unverändert.';
+
+  @override
   String get settingsGeneralLibraryTagsTitle => 'Tags';
 
   @override

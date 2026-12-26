@@ -190,7 +190,7 @@ them. `app/test/l10n/one_name_each_test.dart` keeps the retired wordings out.
   Settings header must not call a subset the "library": the header over title
   sorting, figure capitalization, tags, authors and sources is **Dances**.
   (Call: "Tags, authors and sources" was rejected because it leaves out the
-  two display preferences under the same header.)
+  display preferences under the same header.)
 - **Perform mode**: see the terminology list above.
 
 **Buttons**

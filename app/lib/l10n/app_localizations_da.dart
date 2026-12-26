@@ -3707,6 +3707,14 @@ class AppLocalizationsDa extends AppLocalizations {
       'Når den er slået til, begynder hver figur i dansevisningen, Fremfør og figureditoren med et stort bogstav („Neighbors allemande left“). Når den er slået fra, vises figurer som skrevet; indbyggede figurer begynder med lille bogstav, som i ContraDB. Kun figurernes udseende disse steder ændres; eksport, søgning, synkroniseringssammenligninger og skærmlæserens formulering er upåvirket.';
 
   @override
+  String get settingsGeneralNumberedHeadingsTitle =>
+      'Vis nummererede overskrifter ens';
+
+  @override
+  String get settingsGeneralNumberedHeadingsSubtitle =>
+      'Når den er slået til, vises overskrifter, der nummererer en dans’ dele, f.eks. „Second Figure“ eller „II“, alle som „Part 2“ i dansevisningen, Fremfør og på udskrift. Andre overskrifter beholder deres ordlyd, og det gør alle overskrifter i en dans også, når numrene ikke er 1, 2, 3. Når den er slået fra, vises overskrifter som skrevet. Selve dansen, tekst- og fileksport og synkroniseringssammenligninger er upåvirket.';
+
+  @override
   String get settingsGeneralLibraryTagsTitle => 'Tags';
 
   @override

@@ -8,6 +8,7 @@ import '../data/capitalize_figures_scope.dart';
 import '../data/decimal_turns_scope.dart';
 import '../data/canonical_discouraged_terms_scope.dart';
 import '../data/figure_count_format.dart';
+import '../data/numbered_part_headings_scope.dart';
 import '../data/perform_text_scale.dart'
     show kPerformMaxAutoScale, kPerformScaleStep, performMinAutoScale;
 import '../../l10n/app_localizations.dart';
@@ -90,6 +91,7 @@ Object _fitEnvironment(BuildContext context) => (
   CapitalizeFiguresScope.of(context),
   DecimalTurnsScope.of(context),
   CanonicalDiscouragedTermsScope.of(context),
+  NumberedPartHeadingsScope.of(context),
   Object.hashAll([
     for (final form in DanceForm.values)
       FigureCountFormatScope.of(context, form),
@@ -366,7 +368,10 @@ class PerformCard extends StatelessWidget {
                   dance,
                   child: switch (dance.figuresSource) {
                     DecodedFigures(:final figures) => _Figures(
-                      figures: figures,
+                      figures: NumberedPartHeadingsScope.figuresFor(
+                        context,
+                        figures,
+                      ),
                       phraseStructure: dance.phraseStructure,
                       freeForm: dance.isFreeForm,
                       renderer: renderer,

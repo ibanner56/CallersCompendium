@@ -3770,6 +3770,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Activé : chaque figure dans la vue de la danse, le mode Perform et l’éditeur de figures commence par une majuscule (« Neighbors allemande left »). Désactivé : les figures s’affichent telles qu’elles sont écrites ; les figures intégrées commencent par une minuscule, comme dans ContraDB. Seul l’aspect des figures à ces endroits change ; les exports, la recherche, les comparaisons de synchronisation et le texte lu par les lecteurs d’écran restent identiques.';
 
   @override
+  String get settingsGeneralNumberedHeadingsTitle =>
+      'Uniformiser les titres numérotés';
+
+  @override
+  String get settingsGeneralNumberedHeadingsSubtitle =>
+      'Activé : les titres qui numérotent les parties d’une danse, comme « Second Figure » ou « II », s’affichent tous « Part 2 » dans la vue de la danse, le mode Perform et à l’impression. Les autres titres gardent leur texte, de même que tous les titres d’une danse dont les numéros ne se suivent pas (1, 2, 3). Désactivé : les titres s’affichent tels qu’ils sont écrits. La danse elle-même, les exports en texte ou en fichier et les comparaisons de synchronisation restent identiques.';
+
+  @override
   String get settingsGeneralLibraryTagsTitle => 'Tags';
 
   @override

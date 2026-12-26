@@ -24,9 +24,11 @@ typedef FigureLineStyles = ({
 ///
 /// It has no count and no phrase label, and starts at the left edge, above
 /// the count column of the steps around it, so it doesn't read as one of
-/// them. A heading is a heading to a screen reader too. The words are shown as
-/// the author wrote them: line breaks and emphasis kept, the first letter left
-/// alone whatever "Capitalize figures" says, role words through [substitute].
+/// them. A heading is a heading to a screen reader too. The words of [line] are
+/// shown as they are: line breaks and emphasis kept, the first letter left alone
+/// whatever "Capitalize figures" says, role words through [substitute]. They are
+/// the author's, or `Part 2` for a numbered heading when the reader chose that
+/// (`NumberedPartHeadingsScope`), which the caller has applied.
 ///
 /// A diagram's picture ([DiagramPicture]) is never reworded. A screen reader
 /// hears the caption, or the picture's characters when there is none.
