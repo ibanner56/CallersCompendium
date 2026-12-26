@@ -308,7 +308,13 @@ FigureReparseOutcome _reparseImportGapFigures(
     }
     if (declined) continue;
     newChildren ??= List<Figure>.of(children);
-    newChildren[i] = replacement;
+    // A sequence made of a side has the side's own count, as an import gives
+    // it (the maintainer, 23 December 2026), not the lender's default.
+    newChildren[i] = !figure.isSequence && replacement.isSequence
+        ? replacement.copyWith(
+            params: {...replacement.params, 'beats': child.beats},
+          )
+        : replacement;
     upgraded += result!.count;
   }
   if (newChildren == null) return null;

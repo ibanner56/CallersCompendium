@@ -1073,18 +1073,54 @@ void main() {
       }
     });
 
-    test('a side that states a count of its own keeps the number, as the '
-        "Caller's Box import keeps it", () async {
-      // Not corpus wording. The side reads as the same words do on a line
-      // of this sheet, and the count the line's `(8)` already gave is kept
-      // as a note.
+    test(
+      'a side read as a sequence has no count when it states none',
+      () async {
+        // Not corpus wording: English's reading counts the two steps.
+        final figures = await imported(
+          DanceForm.contra,
+          'A1  (8) Men zork || Women set and turn single',
+        );
+        final steps = figures.single.subFigures.last;
+        expect(moves([steps]), ['sequence(ecd_set, ecd_turn_single)']);
+        expect(steps.beats, 0);
+      },
+    );
+
+    test('a side that states a count of its own has it as its beats', () async {
+      // Not corpus wording: the Caller's Box writes no count after a figure,
+      // and its import keeps the number as the side's note.
       const line = '(8) Men zork || Women turn single right (4)';
       final figures = await imported(DanceForm.contra, 'A1  $line');
       expect(moves(figures), ['meanwhile(custom, ecd_turn_single)']);
       expect(figures.single.params['beats'], 8);
-      expect(figures.single.subFigures.last.note, '4');
-      expect(figures.single.subFigures.last.params.containsKey('beats'), false);
-      expect(tcbImported([line]), figures);
+      expect(figures.single.subFigures.last.params['beats'], 4);
+      expect(figures.single.subFigures.last.note, isNull);
+      expect(tcbImported([line]).single.subFigures.last.note, '4');
+      // Typed, with a count on each side.
+      final typed = parseFreeTextFigureEntry(
+        'Women turn single right (4) || Ones cast down (8)',
+        taxonomy: contra,
+        danceForm: DanceForm.contra,
+      ).single;
+      expect(moves([typed]), ['meanwhile(ecd_turn_single, cast)']);
+      expect(typed.params['beats'], 8);
+      expect(typed.subFigures.first.params['beats'], 4);
+    });
+
+    test("a count after a borrowed figure is the row's; two that disagree "
+        'keep it text', () async {
+      // An English figure with its count after it.
+      final siding = (await imported(DanceForm.contra, 'Siding (8)')).single;
+      expect(siding.move, 'ecd_siding');
+      expect(siding.params['beats'], 8);
+      expect(siding.note, isNull);
+      final text = (await imported(
+        DanceForm.contra,
+        '(8) Circle left (4 beats)',
+      )).single;
+      expect(text.params['text'], '(8) Circle left');
+      expect(text.params['beats'], 4);
     });
 
     test('a side whose `;` steps read only as several figures stays custom, '
@@ -1299,7 +1335,6 @@ void main() {
         'Women turn single right (slowly)',
         'Women turn single right (2H)',
         '(4) Women turn single right',
-        'Women turn single right (4)',
         'B1: 5-8 Women turn single right',
         'Grand square (4)',
         repeated,
@@ -1332,10 +1367,9 @@ void main() {
       }
       expect(read['Women turn single right (slowly)']!.note, 'slowly');
       expect(read['Women turn single right (2H)']!.note, '2H');
-      for (final counted in sides.sublist(3, 5)) {
-        expect(read[counted]!.note, '4', reason: counted);
-        expect(read[counted]!.params.containsKey('beats'), isFalse);
-      }
+      final counted = read['(4) Women turn single right']!;
+      expect(counted.note, '4');
+      expect(counted.params.containsKey('beats'), isFalse);
       final barred = read['B1: 5-8 Women turn single right']!;
       expect(barred.move, 'ecd_turn_single');
       expect(barred.params['beats'], 8);
@@ -2695,32 +2729,31 @@ void main() {
           );
         }
         // Re-check joins the steps of a side that states no count, as it
-        // did before the import read sides.
+        // did before the import read sides, and gives the side none (17913).
         final joined = reparseImportGapFigures(
           figures(
             imported('Contra', [
-              '(8) Men zork || Women set; turn single right',
+              '(4) Ones cast down || Twos lead up; '
+                  'cloverleaf turn single (ML,WR)',
             ]),
           ),
           taxonomy: contra,
           source: ProvenanceSource.callersCompanion,
         );
         expect(moves(joined.figures), [
-          'meanwhile(custom, sequence(ecd_set, ecd_turn_single))',
+          'meanwhile(cast, sequence(ecd_lead, ecd_turn_single))',
         ]);
+        expect(joined.figures.single.subFigures.last.beats, 0);
       });
 
-      test('a side that states a count of its own keeps the number, as the '
-          "Caller's Box import keeps it", () {
-        // Not corpus wording. The count the line's `(8)` already gave is
-        // kept as a note.
+      test('a side that states a count of its own has it as its beats', () {
+        // Not corpus wording, as for the spreadsheet.
         const line = '(8) Men zork || Women turn single right (4)';
         final read = figures(imported('Contra', [line]));
         expect(moves(read), ['meanwhile(custom, ecd_turn_single)']);
         expect(read.single.params['beats'], 8);
-        expect(read.single.subFigures.last.note, '4');
-        expect(read.single.subFigures.last.params.containsKey('beats'), false);
-        expect(tcbImported([line]), read);
+        expect(read.single.subFigures.last.params['beats'], 4);
+        expect(read.single.subFigures.last.note, isNull);
       });
 
       test("a square dance's sides stay as they were read", () {

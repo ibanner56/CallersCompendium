@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 import '../dialect/canonicalize.dart' show canonicalizeText;
 import '../dialect/dialect.dart';
 import '../dialect/renderer.dart';
@@ -202,13 +204,36 @@ String danceToPlainText(
   return lines.join('\n');
 }
 
-/// Whether [texts] joined with `; ` read back, as an import reads a line of
-/// this export ([dance]'s form's reader: [readEcdLineFigures] for an English
-/// dance, the fan-out for any other; the first figure's count shared; and
-/// again in [dialect]'s role words when it does not read as written), as
-/// [figures]' moves, one figure each and none unrecognized (in an English
-/// dance, a stored facing counts as part of the figure before it, as the
-/// reader takes it: [foldEcdFacings]). A figure whose text holds a
+/// The figures an import reads in [text], a line of this export holding
+/// [beats]: [dance]'s form's reader ([readEcdLineFigures] for an English dance,
+/// the fan-out for any other), and again in [dialect]'s role words when the line
+/// does not read as written (`follows chain` in Leads/Follows).
+List<Figure> _readBack(String text, int beats, Dialect dialect, Dance dance) {
+  List<Figure> parse(String text) => dance.form == DanceForm.ecd
+      ? readEcdLineFigures(
+          text,
+          beats: beats,
+          ringDancers: ecdRingDancers(
+            dance.formation.shape,
+            detail: dance.formation.detail,
+          ),
+          meter: dance.meter,
+        )
+      : parseFigureLinesFanOut(
+          text,
+          beats: beats,
+          laterClausesShareLineCount: true,
+        );
+  final read = parse(text);
+  if (!read.any((f) => f.isCustom)) return read;
+  final again = parse(canonicalizeText(text, dialect));
+  return again.any((f) => f.isCustom) ? read : again;
+}
+
+/// Whether [texts] joined with `; ` read back ([_readBack], the first figure's
+/// count shared) as [figures]' moves, one figure each and none unrecognized (in
+/// an English dance, a stored facing counts as part of the figure before it, as
+/// the reader takes it: [foldEcdFacings]). A figure whose text holds a
 /// comma or a dash (a hey's `… - rights in center`, a mad robin's `…, role1s
 /// in front`) can read alone but not beside another, and a custom figure's
 /// text reads back as a custom, so those keep a line of their own.
@@ -218,31 +243,7 @@ bool _readsBackJoined(
   Dialect dialect,
   Dance dance,
 ) {
-  // An English dance's line is read by the ECD grammar, as the import reads
-  // an English row ([readEcdLineFigures]); any other by the fan-out.
-  List<Figure> parse(String text) => dance.form == DanceForm.ecd
-      ? readEcdLineFigures(
-          text,
-          beats: figures.first.beats,
-          ringDancers: ecdRingDancers(
-            dance.formation.shape,
-            detail: dance.formation.detail,
-          ),
-          meter: dance.meter,
-        )
-      : parseFigureLinesFanOut(
-          text,
-          beats: figures.first.beats,
-          laterClausesShareLineCount: true,
-        );
-  final joined = texts.join('; ');
-  var read = parse(joined);
-  // As the import reads it: again in the card's dialect when it does not read
-  // as written (`follows chain` in Leads/Follows).
-  if (read.any((f) => f.isCustom)) {
-    final again = parse(canonicalizeText(joined, dialect));
-    if (!again.any((f) => f.isCustom)) read = again;
-  }
+  final read = _readBack(texts.join('; '), figures.first.beats, dialect, dance);
   // An earlier build stored `fall back; face down` as a fall back and a `face`
   // figure sharing its count. The pair stays on one line.
   final stored = dance.form == DanceForm.ecd
@@ -256,6 +257,51 @@ bool _readsBackJoined(
     if (id(read[i].move) != id(f.move)) return false;
   }
   return true;
+}
+
+/// [text], the line [render] writes for [figure], with the count of each side of
+/// a meanwhile that differs from the group's after that side: `larks allemande
+/// left (4) while robins orbit`. The number stands alone, since a sheet reads a
+/// side's count in no other language of the app. [text] itself in an English
+/// dance, whose reader takes no side's count, and where contra's grammar does
+/// not read each count on its side ([_readBack]).
+String _withSideCounts(
+  Figure figure,
+  String text,
+  String Function(Figure figure) render,
+  Dialect dialect,
+  Dance dance,
+) {
+  if (!figure.isMeanwhile || dance.form == DanceForm.ecd) return text;
+  final counts = [
+    for (final side in figure.subFigures)
+      side.beats == figure.beats ? 0 : side.beats,
+  ];
+  if (counts.every((count) => count == 0)) return text;
+  // The renderer writes a side's note in one pair of brackets.
+  Figure counted(Figure side, int count) {
+    final note = side.note?.trim() ?? '';
+    return side.copyWith(note: note.isEmpty ? '$count' : '$note) ($count');
+  }
+
+  final written = render(
+    figure.copyWith(
+      params: {
+        ...figure.params,
+        'figures': List<Figure>.unmodifiable([
+          for (final (i, side) in figure.subFigures.indexed)
+            counts[i] == 0 ? side : counted(side, counts[i]),
+        ]),
+      },
+    ),
+  );
+  final read = _readBack(written, figure.beats, dialect, dance);
+  final back =
+      read.length == 1 &&
+      const ListEquality<int>().equals([
+        for (final side in read.single.subFigures) side.beats,
+      ], counts);
+  return back ? written : text;
 }
 
 /// The figure lines of [dance]'s card: by default one per figure with its
@@ -317,7 +363,10 @@ List<String> danceCardFigureLines(
   // Each line's figures: the first, then any that share its count.
   final groups = <List<({SectionedFigure sf, String text})>>[];
   for (final sf in sectioned) {
-    final text = render(sf.figure);
+    var text = render(sf.figure);
+    if (!compact) {
+      text = _withSideCounts(sf.figure, text, render, cardDialect, dance);
+    }
     final group = groups.isEmpty ? null : groups.last;
     final previous = group?.last;
     final shares =

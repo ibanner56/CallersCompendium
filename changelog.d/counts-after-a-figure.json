@@ -1,0 +1,16 @@
+{
+  "id": "counts-after-a-figure",
+  "user_visible": true,
+  "app": {
+    "fixed": [
+      "A count in brackets after a figure is now its beats when you import a contra dance from Caller's Companion or a spreadsheet, and when you use Re-check unrecognized figures, as it already was when typed: `Circle Left (8 beats)` or `Circle Left (8)` is a circle of 8 beats, not a circle with the note \"8\". After one side of a line where two things happen at once, it is that side's count. The same count given twice is read once; a line of one figure whose two counts differ stays text. An English figure of several steps on one side is no longer given a count the line doesn't state.",
+      "Sharing or exporting a dance as text, and the figures in a dances spreadsheet, now give the count of a side of a meanwhile group when it differs from the group's: `robins turn alone (4) while neighbor swing (8 beats)`. Importing the text into a contra dance keeps it. An English dance's line is written without it, and so is a contra dance's where an import would not take the number as that side's count."
+    ]
+  },
+  "core": {
+    "changed": [
+      "`parseFigureLinesFanOut` and `parseFigureLineFanOut` read a bracketed count of 1 to 64 after a figure as its beats, or as its side's on a meanwhile; `takeCountAfter` takes one off a line's end for `mapCallersCompanionDance` (contra dances), `csvRowToDraft` and `splitForReparse`. A side a lender reads as a sequence has no count unless it states one (`withBorrowedSides`, `reparseImportGapFigures`).",
+      "`danceCardFigureLines` writes a meanwhile side's own count after it when the side stores one other than the group's and contra's grammar reads it back; an English dance's line, and the compact layout, which writes no counts, are unchanged."
+    ]
+  }
+}

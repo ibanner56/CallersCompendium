@@ -44,6 +44,7 @@ void main() {
     String statusLabel = 'Active',
     String mixerLabel = 'Mixer',
     Set<DanceShareField>? fields,
+    bool compactFigures = false,
   }) => danceToPlainText(
     d,
     dialect: dialect ?? Dialect.canonical,
@@ -53,6 +54,7 @@ void main() {
     statusLabel: statusLabel,
     labels: DanceExportLabels(mixer: mixerLabel),
     fields: fields ?? DanceShareField.allExceptTunes,
+    compactFigures: compactFigures,
   );
 
   group('danceToPlainText', () {
@@ -433,6 +435,152 @@ void main() {
       expect(figureLines.single, endsWith('(8 beats)'));
       // Not double-counted: no second beat entry from a sub-figure leaking in.
       expect(text, isNot(contains('(16 beats)')));
+    });
+
+    test("writes a side's own count, and it reads back", () {
+      // What the editor stores for a 4-beat and an 8-beat figure grouped as a
+      // meanwhile, one with a note.
+      final group = Figure.meanwhile(
+        figures: [
+          Figure(
+            move: 'turn_alone',
+            params: const {'who': 'role1s', 'beats': 4},
+            note: 'face partner',
+          ),
+          Figure(move: 'swing', params: const {'who': 'neighbors', 'beats': 8}),
+        ],
+        beats: 8,
+      );
+      String line({bool compact = false}) => render(
+        dance(figures: [group]),
+        compactFigures: compact,
+      ).split('\n').firstWhere((l) => l.contains(' while '));
+      expect(
+        line(),
+        'A1  role1s turn alone (face partner) (4) while neighbor swing '
+        '(8 beats)',
+      );
+      expect(
+        line(compact: true),
+        'role1s turn alone (face partner) while neighbor swing',
+      );
+      final read = parseFreeTextFigureEntry(line().substring(4)).single;
+      expect(read.beats, 8);
+      expect(read.subFigures.map((f) => f.beats), [4, 0]);
+      expect(read.subFigures.first.note, contains('face partner'));
+    });
+
+    test("a side's count reads back after a figure whose words hold a "
+        '`while`', () {
+      // Two figures of dance 10725, grouped.
+      final group = Figure.meanwhile(
+        figures: [
+          Figure(
+            move: 'allemande',
+            params: const {
+              'who': 'partners',
+              'hand': 'right',
+              'travel': 1.5,
+              'beats': 8,
+            },
+          ),
+          Figure(
+            move: 'box_circulate',
+            params: const {'who': 'role1s', 'beats': 7},
+          ),
+        ],
+        beats: 8,
+      );
+      final line = render(
+        dance(figures: [group]),
+      ).split('\n').firstWhere((l) => l.contains(' while '));
+      expect(' while '.allMatches(line), hasLength(2));
+      final read = parseFreeTextFigureEntry(line.substring(4)).single;
+      expect(read.subFigures.map((f) => f.move), [
+        'allemande',
+        'box_circulate',
+      ]);
+      expect(read.subFigures.map((f) => f.beats), [0, 7]);
+    });
+
+    test("a side's count is left out where the line would not read back with "
+        'it', () {
+      // Two figures of dance 18835, grouped: a forward and back beside a give
+      // and take reads back as one figure with a modifier.
+      final group = Figure.meanwhile(
+        figures: [
+          Figure(
+            move: 'long_lines',
+            params: const {'goBack': true, 'beats': 8},
+          ),
+          Figure(
+            move: 'give_and_take',
+            params: const {'who': 'role1s', 'whom': 'partners', 'beats': 4},
+          ),
+        ],
+        beats: 8,
+      );
+      final line = render(
+        dance(figures: [group]),
+      ).split('\n').firstWhere((l) => l.contains(' while '));
+      expect(line, endsWith('(8 beats)'));
+      expect('('.allMatches(line), hasLength(1));
+    });
+
+    test(
+      "a side's count is left out beside a side whose own words hold a `;`",
+      () {
+        // Two figures of dance 15623, grouped: the count could be the last
+        // clause's.
+        final group = Figure.meanwhile(
+          figures: [
+            customFigure(
+              'Push off; turn alone',
+              beats: 4,
+              origin: CustomOrigin.importGap,
+            ),
+            Figure(
+              move: 'swing',
+              params: const {'who': 'neighbors', 'beats': 8},
+            ),
+          ],
+          beats: 8,
+        );
+        expect(
+          render(dance(figures: [group])),
+          contains('A1  Push off; turn alone while neighbor swing (8 beats)'),
+        );
+      },
+    );
+
+    test("an English dance's line has no side's count", () {
+      // docs/user/imports.md's example. The English reader takes no side's
+      // count, and gives this side 8 beats of its own.
+      final setAndTurn = readEcdLineFigures(
+        'Partners set and turn single',
+        beats: 8,
+      ).single;
+      final group = Figure.meanwhile(
+        figures: [
+          setAndTurn,
+          Figure(
+            move: 'ecd_swing',
+            params: const {
+              'who': ['neighbors'],
+              'beats': 16,
+            },
+          ),
+        ],
+        beats: 16,
+      );
+      expect(
+        render(
+          dance(figures: [group]).copyWith(form: DanceForm.ecd, meter: '4/4'),
+        ),
+        contains(
+          'A1  partner set and turn single while neighbor swing (4 bars)',
+        ),
+      );
     });
 
     // Regression (#457): the export must render figures with the summary form,

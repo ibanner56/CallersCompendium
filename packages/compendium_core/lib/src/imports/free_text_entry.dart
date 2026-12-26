@@ -172,9 +172,18 @@ class _BeatSplit {
   final String? unread;
 
   /// Whether [text] still starts or ends with a stated count that was not read
-  /// as [beats].
+  /// as [beats]. One at the end of a meanwhile is its last side's own, which
+  /// [parseFigureLinesFanOut] reads.
   bool get hasStrayCount =>
-      forms.strayLeading.hasMatch(text) || forms.strayTrailing.hasMatch(text);
+      forms.strayLeading.hasMatch(text) ||
+      (forms.strayTrailing.hasMatch(text) && !sideBreak.hasMatch(text));
+
+  /// This count, or the same one read off [text] again where the line states
+  /// it twice (`(8) circle left (8)`).
+  _BeatSplit get readOnce {
+    final again = _splitInlineBeats(text, forms);
+    return again.beats == beats ? again : this;
+  }
 }
 
 /// Extracts an optional inline beat count from a trimmed free-text [line]. A
@@ -213,12 +222,15 @@ _BeatSplit _splitInlineBeats(String line, [_CountForms? forms]) {
   final trailingBeats = trailingDigits == null
       ? null
       : readable(trailingDigits);
-  if (trailingBeats != null) {
-    return _BeatSplit(trailing!.group(1)!.trim(), trailingBeats, f);
-  }
   final leadingBeats = leadingDigits == null ? null : readable(leadingDigits);
+  // On a meanwhile that starts with the group's count, the last is its last
+  // side's.
+  final sideHasTrailing = leadingBeats != null && sideBreak.hasMatch(line);
+  if (trailingBeats != null && !sideHasTrailing) {
+    return _BeatSplit(trailing!.group(1)!.trim(), trailingBeats, f).readOnce;
+  }
   if (leadingBeats != null) {
-    return _BeatSplit(leading!.group(3)!.trim(), leadingBeats, f);
+    return _BeatSplit(leading!.group(3)!.trim(), leadingBeats, f).readOnce;
   }
   if (f.keepsUnread) {
     if (trailingDigits != null && !isZero(trailingDigits)) {
@@ -366,7 +378,9 @@ Figure _withUnreadCount(Figure figure, String token) => figure.copyWith(
 /// not see, so it stays in the text.
 ///
 /// Only ONE inline form is honoured per line (per `;` clause, see below): a
-/// trailing count is checked first and wins. A count that is not the one
+/// trailing count is checked first and wins, but on a meanwhile that starts with
+/// a count too, where it is the last side's own (each side may have one). The
+/// same count stated twice is read once. Any other count that is not the one
 /// honoured (the leading digits of `16 … (8)`, a second bracketed group) is
 /// never dropped: it stays in the text, which then no longer parses and is kept
 /// as a custom. A zero count is not a count (0 is "unspecified"); it is left
@@ -978,12 +992,14 @@ Figure _placeClauseCount(
 ///
 /// A free-text custom keeps its count in its text and in its beats; peeling the
 /// count the beats already state lets the line upgrade once the parser learns
-/// it. A stray count (see [_BeatSplit.hasStrayCount]) keeps the line custom,
-/// since the recogniser would take the number for a note.
+/// it. A bracketed count after a custom that has no beats is its count, as the
+/// imports read it ([takeCountAfter]). A stray count (see
+/// [_BeatSplit.hasStrayCount]) keeps the line custom, since the recogniser
+/// would take the number for a note.
 ///
-/// Only the unit-less counts are read here (`_reparseCounts`): this also runs
-/// over customs that came from imports, so a `beats` unit (#1826) is left to
-/// the parser, as it was before. One exception: a line that free-text entry
+/// The count the beats already state is peeled only where it has no `beats` unit
+/// (`_reparseCounts`): this also runs over customs that came from imports, which
+/// leave that unit in the text (#1826). A line that free-text entry
 /// would itself keep custom for a stray count, honouring the stored [beats]
 /// (`circle left 8 beats (16)`, `circle left 8 beats (16 beats)`), stays
 /// custom here too, rather than upgrading with two counts. Free-text and
@@ -994,8 +1010,9 @@ Figure _placeClauseCount(
   final split = _splitInlineBeats(text, _reparseCounts);
   final peel = split.beats > 0 && split.beats == beats;
   final line = peel ? split : _BeatSplit(text, 0, _reparseCounts);
-  if (line.hasStrayCount) return null;
-  return (text: line.text, beats: beats);
+  final counted = takeCountAfter(line.text, beats);
+  final rest = _BeatSplit(counted.text, counted.beats, _reparseCounts);
+  return rest.hasStrayCount ? null : counted;
 }
 
 /// The square call [line] names, with a count typed on it (`allemande left

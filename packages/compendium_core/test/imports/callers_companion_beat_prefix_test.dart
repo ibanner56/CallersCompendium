@@ -137,6 +137,41 @@ void main() {
       },
     );
 
+    test('a count after the figure is its beats', () {
+      // Lines of a beta tester's library.
+      final circle = figuresFor('Circle Left (8 beats)').single;
+      expect(circle.move, 'circle');
+      expect(circle.beats, 8);
+      expect(circle.note, isNull);
+      // A figure borrowed from an English dance.
+      final siding = figuresFor('Siding (8)').single;
+      expect(siding.move, 'ecd_siding');
+      expect(siding.beats, 8);
+      expect(siding.note, isNull);
+      // A count of one of a line's figures is that one's note, as before.
+      final [left, turn] = figuresFor('circle left; turn alone (4)');
+      expect(left.params.containsKey('beats'), isFalse);
+      expect(turn.note, '4');
+      expect(figuresFor('Circle Left [64]').single.beats, 64);
+      // No figure takes 99 beats.
+      expect(figuresFor('Circle Left (99)').single.note, '99');
+      // This number is which neighbor, not a count.
+      final swing = figuresFor('Neighbor (1) swing').single;
+      expect(swing.params.containsKey('beats'), isFalse);
+      expect(swing.note, '1');
+    });
+
+    test('a count stated twice is read once; two that disagree keep the line '
+        'text', () {
+      final once = figuresFor('(8) Circle Left (8)').single;
+      expect(once.move, 'circle');
+      expect(once.beats, 8);
+      expect(once.note, isNull);
+      final text = figuresFor('(8) Circle Left (4)').single;
+      expect(text.params['text'], 'Circle Left (4)');
+      expect(text.beats, 8);
+    });
+
     test('a malformed compound stays plain text and never throws', () {
       // "(4,)" is not a beat prefix, so the whole line is the figure text.
       final figures = figuresFor('(4,) balance and swing');
