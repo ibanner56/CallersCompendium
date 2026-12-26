@@ -2277,36 +2277,53 @@ void main() {
         expect(figures.last.params['text'], 'Form wave of two');
       });
 
-      test('a reading the block had is kept: a title contra reads, a title '
-          "a lender reads, and steps contra's own reading takes", () {
-        // Caller's Box dance 17009: contra reads the title as its chain,
-        // marked modified, with the steps in the note.
+      test('the steps are tried before a title that reads only with a '
+          'qualifier or as a lender\'s figure', () {
+        // Caller's Box dance 17009: contra reads the title as its chain, marked
+        // modified, and the second step is English's.
         final chain = imported(
           block('(8) Modified ladies chain:', [
             '(4) Partner pull by right',
             '(4) Turn single left',
           ]),
         ).single;
-        expect(chain.move, 'chain');
+        expect(moves([chain]), ['sequence(pull_by, ecd_turn_single)']);
+        expect(chain.params['title'], 'Modified role2s chain');
         expect(chain.beats, 8);
-        expect(
-          chain.note,
-          'modified — (4) Partner pull by right; (4) Turn single left',
-        );
+        expect(chain.note, isNull);
 
-        // Caller's Box dance 8220: English reads the title as its chevron,
-        // and English also reads each step.
-        const fallBack = "Women fall back into neighbor's position";
-        expect(moves(imported(['(4) $fallBack'])), ['ecd_fall_back']);
+        // Caller's Box dance 8220: English reads the title as its chevron.
         final chevron = imported(
           block('(8) Women chevron:', [
             '(4) Women trade by right; face out',
-            '(4) $fallBack',
+            "(4) Women fall back into neighbor's position",
           ]),
         ).single;
-        expect(chevron.move, 'ecd_chevron');
+        expect(moves([chevron]), ['sequence(pass_by, ecd_fall_back)']);
+        expect(chevron.params['title'], 'role2s chevron');
         expect(chevron.beats, 8);
-        expect(chevron.note, contains('(4) role2s fall back'));
+
+        // Where a step does not read, the title's own reading stays, with the
+        // steps in its note: dance 6932's gate, and 17482's walk.
+        for (final (title, steps, move) in [
+          (
+            'Modified ladies chain to neighbor',
+            ['Women allemande right 1/2', 'Neighbor gate counterclockwise'],
+            'chain',
+          ),
+          (
+            'P1 partner right shoulder siding',
+            ['Walk forward until right shoulders are adjacent', 'Fall back'],
+            'ecd_siding',
+          ),
+        ]) {
+          final kept = imported(
+            block('(8) $title:', [for (final step in steps) '(4) $step']),
+          ).single;
+          expect(kept.move, move);
+          expect(kept.beats, 8);
+          expect(kept.note, contains('; (4) ${steps.last}'));
+        }
 
         // Steps contra reads are the block, as before.
         expect(
