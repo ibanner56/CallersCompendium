@@ -154,6 +154,37 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets('shows a passage left out of the count in its place, under a '
+          'label of its own (ADR-014 §5)', (tester) async {
+        await _pump(tester, [
+          leadStep(24),
+          leadStep(),
+          setStep().withStepMarks(uncounted: true),
+          leadStep().withStepMarks(uncounted: true, phraseLabel: 'Tag'),
+          setStep(),
+        ], perform: perform);
+        String wordsOf(Element element) =>
+            (element.widget as Text).data ??
+            (element.widget as Text).textSpan!.toPlainText();
+        final shown = [
+          for (final element
+              in find.textContaining(RegExp(r'^(A\d|Tag|Lead|Set)')).evaluate())
+            (
+              wordsOf(element),
+              tester.getTopLeft(find.byWidget(element.widget)).dy,
+            ),
+        ]..sort((a, b) => a.$2.compareTo(b.$2));
+        expect(
+          [for (final (words, _) in shown) words.split(' ').first],
+          [
+            'A1', 'Lead', //
+            'A2', 'Lead',
+            'A2', 'Set', 'Tag', 'Lead', // the passage
+            'A2', 'Set', // the rest of A2
+          ],
+        );
+      });
+
       testWidgets('shows the words as written, in the reader\'s role words', (
         tester,
       ) async {

@@ -7,8 +7,10 @@
   stored lines can be made headings and comments (§10, 1.4), and the text
   importer keeps a Markdown heading over figures (§10, 1.5). The mark of §5 and
   the label of §6 are stored, and everything that counts, labels, searches,
-  compares or exports steps goes by them (§10, 2.1). The rest is not
-  implemented: no screen sets either yet.
+  compares or exports steps goes by them (§10, 2.1). The dance editor sets both
+  (§10, 2.2). The rest is not implemented: an import asks about no passage and
+  stores no label but one the app exported (§10, 2.3), and there is no heading
+  style setting (§10, 3).
 - **Roadmap item**: "ECD and Squares support" (Later milestones in
   [ROADMAP.md](../ROADMAP.md))
 - **Deciders**: @ibanner56
@@ -299,6 +301,23 @@ is not upgraded to `ecd_swing`.
   counts.
 - **A free-form square** shows a total but no phrase labels. A marked step is
   left out of the total. A stored label is kept, but isn't shown and places nothing.
+- **What one action marks**, settled while building it (§10, 2.2). In the menu
+  of a comment, the steps under it up to the next heading or comment, which are
+  the passage it opens (§6, rule 5). In a heading's, the steps under it up to the
+  next heading, whatever comments are among them. In a step's, that step. When
+  all of them are left out already, the same place in the menu counts them again.
+  Rejected: selecting rows first, which the editor has no way to do; and one
+  range for headings and comments alike, which would leave the end of a part
+  counted because of a remark in the middle of it.
+- **The total** says what is left out in the unit it is in itself: "64 bars,
+  twice through the tune; 8 not counted". The dance's page has that line under
+  the figures too, with a heading or without, except in a free-form square, whose
+  page has no total. Beside bars, steps that don't come to half bars are given
+  in beats, and it says so. Steps that have no beats leave nothing out of it.
+- **A copy of a step** keeps the mark, and not the label, since one that names
+  a phrase, stored again, would start the phrase over. The copy reads as the next
+  step does: with the same label while the phrase goes on (§6, rule 3), or the
+  next phrase's.
 
 ## 6. An author's phrase label
 
@@ -560,8 +579,9 @@ these lines and labels from the start.
 
 ## 11. Not established
 
-- **Any screen of §5.** The rules are built and tested, but nobody has used
-  them on a screen: marking a passage and typing a label come with §10, 2.2.
+- **How §5 works for the people who type dances.** The dance editor marks a
+  passage and takes a label (§10, 2.2). Tests cover both, and no caller has tried
+  them yet.
 - **The labels of a passage left out of the count** (§6, rule 5). The test behind
   rule 3 counted every step, so it doesn't cover them. A label an import stores
   makes up for a wrong one.

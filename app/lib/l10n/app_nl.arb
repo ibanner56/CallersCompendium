@@ -10974,6 +10974,46 @@
   "@danceEditorMakeComment": {
     "x-sourceSha256": "b0e46a67fa3c4887214194fd408eb53839d6b0d999f6782d91555fd4f23ea62e"
   },
+  "danceEditorLeaveOutFigure": "Deze figuur niet meetellen",
+  "@danceEditorLeaveOutFigure": {
+    "x-sourceSha256": "4db461ab6312a645623cb3428f6fa2add1851455856233c1defe103c07baf0ce"
+  },
+  "danceEditorCountFigure": "Deze figuur weer meetellen",
+  "@danceEditorCountFigure": {
+    "x-sourceSha256": "740d0d1469985c48a5dd045465744257bbc8800e8494c4c232d716cb0e5f5627"
+  },
+  "danceEditorLeaveOutPassage": "Figuren hieronder niet meetellen",
+  "@danceEditorLeaveOutPassage": {
+    "x-sourceSha256": "a55427f2a93ebc120df4edfb878899cb70bdc4e4f515e8a079d01f3379f94e3b"
+  },
+  "danceEditorCountPassage": "Figuren hieronder weer meetellen",
+  "@danceEditorCountPassage": {
+    "x-sourceSha256": "75dc79dcfc599a32b770614111a10bc50de8a41f0ec6ca4f14e035048e65318c"
+  },
+  "danceEditorLeftOutAnnouncement": "{count, plural, =1{1 figuur telt niet mee.} other{{count} figuren tellen niet mee.}}",
+  "@danceEditorLeftOutAnnouncement": {
+    "x-sourceSha256": "5107fb7e63200c93c16639a6a46c01b72cff9eb66c4fdf277169ea78d8233528"
+  },
+  "danceEditorCountedAnnouncement": "{count, plural, =1{1 figuur telt weer mee.} other{{count} figuren tellen weer mee.}}",
+  "@danceEditorCountedAnnouncement": {
+    "x-sourceSha256": "21231d2f24fe2f164ec549028e5c7d604c65ce6b7eda3c7853a9e9409738f6f2"
+  },
+  "danceEditorNotCounted": "niet meegeteld",
+  "@danceEditorNotCounted": {
+    "x-sourceSha256": "147d1e291c111345fe1b1a8675990f417a1ceed5183e57bea5a9eed8ada5b549"
+  },
+  "danceEditorNotCountedSemantic": "Niet meegeteld.",
+  "@danceEditorNotCountedSemantic": {
+    "x-sourceSha256": "38d415932cf05d496b3018f7dc786102511190d9a3d610433a6d633a2f6e966e"
+  },
+  "danceEditorPhraseLabelField": "Fraselabel",
+  "@danceEditorPhraseLabelField": {
+    "x-sourceSha256": "a3b1553dac65100b1a194c72ec4017def5185c18be1fe07f7fefda9bc59a1d88"
+  },
+  "danceEditorPhraseLabelHelper": "Alleen voor een label dat de app niet zelf bepaalt, zoals A3 of Tag. Laat het anders leeg.",
+  "@danceEditorPhraseLabelHelper": {
+    "x-sourceSha256": "c686e866ba4c69290dd4c5fa02fff8ac4679a0b8ab6c2d972322260ed170f2a3"
+  },
   "danceEditorMadeLineAnnouncement": "{kind, select, comment{Hiervan een opmerking gemaakt.} other{Hiervan een kop gemaakt.}}",
   "@danceEditorMadeLineAnnouncement": {
     "x-sourceSha256": "01e5ee0a2a2493c6597e757e084c570caa31938c2ec0db390f14a42553838545"
@@ -11297,6 +11337,10 @@
   "danceCountUnderOnce": "{count}, {missing} minder dan één keer door {structure, select, tune{de melodie} other{de fraseopbouw}}",
   "@danceCountUnderOnce": {
     "x-sourceSha256": "7dd238adf4e3cf64aaf343f1177d1ce5dc89ff0c9d5efa896d4edf49c06ca2ad"
+  },
+  "danceCountLeftOut": "{total}; {count} niet meegeteld",
+  "@danceCountLeftOut": {
+    "x-sourceSha256": "89b9ec6bb20f3c87dceb7b4e5c7682b8a920595220e387bfe32bcd42ce7a9190"
   },
   "danceEditorBeatTotalFreeForm": "{total, plural, =1{Totaal: 1 tel} other{Totaal: {total} tellen}}",
   "@danceEditorBeatTotalFreeForm": {

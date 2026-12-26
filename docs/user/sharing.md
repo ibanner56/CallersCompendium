@@ -128,8 +128,9 @@ A2  Circle left 3 places (8 beats)
   a tag after the last time through.
 
 Both come back with the text file or the spreadsheet. **Add figures from text**
-reads "not counted" in English only. The dance editor has no way to set either
-mark yet, but keeps the ones a dance has.
+reads "not counted" in English only. To set either in the app, see
+[Figures that aren't counted](./authoring.md#figures-that-arent-counted) and
+[A phrase label of your own](./authoring.md#a-phrase-label-of-your-own).
 
 A dance *file* (**Share dance file** or **Export dance as JSON**) is different: it
 carries the dance itself rather than your wording of it, so it opens in the

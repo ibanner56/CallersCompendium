@@ -236,6 +236,142 @@ void main() {
       );
     });
 
+    int total(DanceEditorController controller) =>
+        built(controller).fold(0, (sum, figure) => sum + figure.countedBeats);
+
+    test('are set on every figure of a passage in one step, and undone in one, '
+        'with the labels kept', () async {
+      final before = [
+        circle(),
+        figureLineOf(FigureLineKind.heading, text: 'Tag'),
+        circle(label: 'A3'),
+        circle(uncounted: true),
+      ];
+      final controller = await open(before);
+      controller.setUncounted(controller.figureDrafts.skip(1), uncounted: true);
+      // A heading takes no mark, and no label is stored.
+      final after = [
+        before[0],
+        before[1],
+        circle(label: 'A3', uncounted: true),
+        before[3],
+      ];
+      expect(built(controller), after);
+      expect(controller.dirty, isTrue);
+      controller.undo();
+      expect(built(controller), before);
+      controller.redo();
+      expect(built(controller), after);
+
+      controller.setUncounted(controller.figureDrafts, uncounted: false);
+      expect(built(controller), [before[0], before[1], before[2], circle()]);
+    });
+
+    test('setting what is set already is no edit', () async {
+      final before = [
+        circle(),
+        figureLineOf(FigureLineKind.heading, text: 'Tag'),
+        circle(uncounted: true),
+      ];
+      final controller = await open(before);
+      controller
+        ..setUncounted([controller.figureDrafts[1]], uncounted: true)
+        ..setUncounted([controller.figureDrafts.last], uncounted: true)
+        ..setUncounted([controller.figureDrafts.first], uncounted: false)
+        ..setUncounted([FigureDraft(move: 'circle')], uncounted: true);
+      expect(controller.dirty, isFalse);
+      expect(controller.canUndo, isFalse);
+    });
+
+    // ADR-014 §5: a group with one marked step in it would count it again, and
+    // one with a label on its second would lose it.
+    test('stop two figures being grouped where they differ, and are the '
+        "group's and then the figures' again where they don't", () async {
+      final kinds = {
+        modifierMove: (DanceEditorController c) =>
+            c.groupFigureWithNextAsModifier(c.figureDrafts.first),
+        meanwhileMove: (DanceEditorController c) =>
+            c.groupFigureWithNext(c.figureDrafts.first),
+        sequenceMove: (DanceEditorController c) =>
+            c.groupFigureWithNextAsSequence(c.figureDrafts.first),
+      };
+      Figure eight({String? label, bool uncounted = false}) => testFigure(
+        move: 'circle',
+        params: const {'direction': 'left', 'beats': 8},
+      ).withStepMarks(uncounted: uncounted, phraseLabel: label);
+
+      for (final MapEntry(key: kind, value: group) in kinds.entries) {
+        for (final apart in [
+          [eight(uncounted: true), eight()],
+          [eight(), eight(uncounted: true)],
+          [eight(), eight(label: 'Tag')],
+          [eight(label: 'A3'), eight(label: 'A3')],
+        ]) {
+          final controller = await open(apart);
+          group(controller);
+          expect(built(controller), apart, reason: kind);
+        }
+        for (final together in [
+          [eight(uncounted: true, label: 'Tag'), eight(uncounted: true)],
+          [eight(uncounted: true), eight(uncounted: true)],
+          [eight(label: 'A3'), eight()],
+        ]) {
+          final controller = await open(together);
+          final counted = total(controller);
+          group(controller);
+          final grouped = built(controller).single;
+          expect(grouped.move, kind);
+          expect(grouped.isUncounted, together.first.isUncounted);
+          expect(grouped.phraseLabel, together.first.phraseLabel);
+          expect(grouped.subFigures.any((f) => f.hasStepMarks), isFalse);
+          if (kind == sequenceMove || counted == 0) {
+            expect(total(controller), counted, reason: kind);
+          }
+
+          controller.ungroupContainer(controller.figureDrafts.single);
+          expect(built(controller), [
+            together[0],
+            together[1],
+          ], reason: '$kind ungrouped');
+        }
+      }
+    });
+
+    test("are the group's alone while it holds the figures", () async {
+      final controller = await open([
+        circle(uncounted: true, label: 'Tag'),
+        circle(uncounted: true),
+      ]);
+      controller.groupFigureWithNext(controller.figureDrafts.first);
+      final group = controller.figureDrafts.single;
+      controller.setUncounted([group], uncounted: false);
+      group.phraseLabel = null;
+      controller.ungroupContainer(group);
+      expect(built(controller), [circle(), circle()]);
+    });
+
+    test('go to the figure left when a group loses its others', () async {
+      final controller = await open([
+        Figure.meanwhile(
+          figures: [circle(), circle()],
+          beats: 16,
+        ).withStepMarks(uncounted: true, phraseLabel: 'Tag'),
+      ]);
+      final group = controller.figureDrafts.single;
+      controller.collapseMeanwhileGroup(group, group.containerChildren!.last);
+      expect(built(controller), [circle(label: 'Tag', uncounted: true)]);
+    });
+
+    test('are kept by a copy, but for the label', () async {
+      // Said again on the copy, B1 would start the phrase over.
+      final controller = await open([circle(label: 'B1', uncounted: true)]);
+      controller.duplicateFigure(controller.figureDrafts.single);
+      expect(built(controller), [
+        circle(label: 'B1', uncounted: true),
+        circle(uncounted: true),
+      ]);
+    });
+
     test('are what the count and the warnings go by', () async {
       final counted = [for (var i = 0; i < 4; i++) circle()];
       final controller = await open([...counted, circle(uncounted: true)]);

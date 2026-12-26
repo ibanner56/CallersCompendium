@@ -98,6 +98,38 @@ void main() {
     expect(find.byType(WarningsCard), findsNothing);
   });
 
+  // ADR-014 §5.
+  testWidgets('a dance with steps left out of its count says how much', (
+    tester,
+  ) async {
+    final count = find.byKey(const ValueKey('figure-table-tune-count'));
+    final eight = [for (var i = 0; i < 8; i++) _swing(8)];
+    final tag = _swing(16).withStepMarks(uncounted: true);
+
+    await _pump(tester, [...eight, tag]);
+    expect(find.byType(WarningsCard), findsNothing);
+    expect(
+      find.text('64 beats, once through the phrase structure; 16 not counted'),
+      findsOneWidget,
+    );
+
+    // Beside the warning of a dance too long without it, too.
+    await _pump(tester, [...eight, _swing(8), tag]);
+    expect(find.byType(WarningsCard), findsOneWidget);
+    expect(
+      find.text(
+        '72 beats, 8 beats more than once through the phrase structure; 16 not counted',
+      ),
+      findsOneWidget,
+    );
+
+    await _pump(tester, [...eight, tag], freeForm: true);
+    expect(count, findsNothing);
+    // Nor has a dance whose only such step has no beats to leave out.
+    await _pump(tester, [...eight, _swing(0).withStepMarks(uncounted: true)]);
+    expect(count, findsNothing);
+  });
+
   testWidgets('an empty dance shows none', (tester) async {
     await _pump(tester, const []);
     expect(find.byType(WarningsCard), findsNothing);

@@ -204,12 +204,58 @@ void main() {
       expect(labels([swing, untimed, circle]), ['A1', null, 'A2']);
     });
 
+    test('and again on the first step of a passage left out of the count, and '
+        'on the first counted step after it (§5)', () {
+      final tag = star.withStepMarks(uncounted: true);
+      expect(
+        labels([
+          circle, // A1
+          tag, // A1 again, and not counted
+          tag,
+          commentLine('Second time'),
+          tag, // another passage
+          diagramLine('x o'),
+          tag, // which a diagram doesn't end
+          star, // A1 still
+          swing, // A2
+        ]),
+        ['A1', 'A1', null, null, 'A1', null, null, 'A1', 'A2'],
+      );
+    });
+
+    test('and on the first counted step after a passage that a comment ends, '
+        'however the comments and diagrams fall', () {
+      final tag = star.withStepMarks(uncounted: true);
+      expect(
+        labels([
+          circle,
+          tag,
+          commentLine('Then'),
+          diagramLine('x o'),
+          commentLine('All home'),
+          star, // A1 still
+          commentLine('Slower'),
+          circle, // A2
+          star, // no passage since, so nothing again
+        ]),
+        ['A1', 'A1', null, null, null, 'A1', null, 'A2', null],
+      );
+    });
+
     test('a dance without phrases prints none', () {
       expect(labels([headingLine('Break'), circle, swing], freeForm: true), [
         null,
         null,
         null,
       ]);
+      expect(
+        labels([
+          circle,
+          swing.withStepMarks(uncounted: true),
+          swing,
+        ], freeForm: true),
+        [null, null, null],
+      );
     });
   });
 

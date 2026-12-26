@@ -332,7 +332,7 @@ String _withSideCounts(
 /// With [compact] (the set-list layout, [danceToPlainText]'s
 /// `compactFigures`) the beat and bar counts are left off, and each phrase label gets
 /// a line of its own, written once above the figures that start in that
-/// phrase, and again after a heading ([phraseHeadings]).
+/// phrase, and again wherever [phraseHeadings] has it.
 ///
 /// A heading, a comment or a diagram is written with no label and no count, as
 /// [figureLineToText] writes one, in both layouts, and an import reads it back

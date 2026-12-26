@@ -11713,6 +11713,55 @@ class AppLocalizationsFr extends AppLocalizations {
   String get danceEditorMakeComment => 'En faire un commentaire';
 
   @override
+  String get danceEditorLeaveOutFigure => 'Ne pas compter cette figure';
+
+  @override
+  String get danceEditorCountFigure => 'Compter de nouveau cette figure';
+
+  @override
+  String get danceEditorLeaveOutPassage =>
+      'Ne pas compter les figures en dessous';
+
+  @override
+  String get danceEditorCountPassage =>
+      'Compter de nouveau les figures en dessous';
+
+  @override
+  String danceEditorLeftOutAnnouncement(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figures ne sont plus comptées.',
+      one: '$count figure n’est plus comptée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorCountedAnnouncement(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figures sont de nouveau comptées.',
+      one: '$count figure est de nouveau comptée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorNotCounted => 'hors compte';
+
+  @override
+  String get danceEditorNotCountedSemantic => 'Hors compte.';
+
+  @override
+  String get danceEditorPhraseLabelField => 'Repère de phrase';
+
+  @override
+  String get danceEditorPhraseLabelHelper =>
+      'Seulement pour un repère que l’appli ne calcule pas elle-même, comme A3 ou Tag. Sinon, laissez vide.';
+
+  @override
   String danceEditorMadeLineAnnouncement(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'comment': 'Ligne changée en commentaire.',
@@ -12232,6 +12281,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'other': 'la structure de phrase',
     });
     return '$count, soit $missing de moins qu’une fois $_temp0 en entier';
+  }
+
+  @override
+  String danceCountLeftOut(String total, String count) {
+    return '$total ; $count hors compte';
   }
 
   @override

@@ -130,6 +130,13 @@ class TuneWalk {
   bool get moved => _moved;
   bool _moved = false;
 
+  /// What has been left out of the count, in order: where each stretch of such
+  /// steps starts, which its bars are counted from, and its beats. Steps that
+  /// follow one another are one stretch, so that one of 4 beats and one of 2
+  /// come to two bars of three. A step with no beats leaves nothing out.
+  List<({int start, int beats})> get leftOut => List.unmodifiable(_leftOut);
+  final _leftOut = <({int start, int beats})>[];
+
   /// The place of [figure], the next of a dance's own list, and goes on past it.
   TunePlace figure(Figure figure) => figure.isStep
       ? step(
@@ -145,6 +152,7 @@ class TuneWalk {
     final place = nextStart(phraseLabel: phraseLabel, uncounted: uncounted);
     if (uncounted) {
       _passage = place._after(beats);
+      if (beats > 0) _leaveOut(place.beat, beats);
     } else {
       _passage = null;
       _moved = _moved || place.beat != _counted.beat;
@@ -152,6 +160,15 @@ class TuneWalk {
       _counted = place._after(beats);
     }
     return place;
+  }
+
+  void _leaveOut(int start, int beats) {
+    if (_leftOut.lastOrNull case final last?
+        when last.start + last.beats == start) {
+      _leftOut.last = (start: last.start, beats: last.beats + beats);
+    } else {
+      _leftOut.add((start: start, beats: beats));
+    }
   }
 
   /// The place of the next step, as [step] gives it, without going past it.

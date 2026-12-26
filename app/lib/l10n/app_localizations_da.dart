@@ -11576,6 +11576,53 @@ class AppLocalizationsDa extends AppLocalizations {
   String get danceEditorMakeComment => 'Gør til kommentar';
 
   @override
+  String get danceEditorLeaveOutFigure => 'Tæl ikke denne figur med';
+
+  @override
+  String get danceEditorCountFigure => 'Tæl denne figur med igen';
+
+  @override
+  String get danceEditorLeaveOutPassage => 'Tæl ikke figurerne nedenfor med';
+
+  @override
+  String get danceEditorCountPassage => 'Tæl figurerne nedenfor med igen';
+
+  @override
+  String danceEditorLeftOutAnnouncement(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figurer tælles ikke med.',
+      one: '1 figur tælles ikke med.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorCountedAnnouncement(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count figurer tælles med igen.',
+      one: '1 figur tælles med igen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorNotCounted => 'ikke talt med';
+
+  @override
+  String get danceEditorNotCountedSemantic => 'Ikke talt med.';
+
+  @override
+  String get danceEditorPhraseLabelField => 'Frasebetegnelse';
+
+  @override
+  String get danceEditorPhraseLabelHelper =>
+      'Kun til en betegnelse, som appen ikke selv finder frem til, f.eks. A3 eller Tag. Ellers skal feltet være tomt.';
+
+  @override
   String danceEditorMadeLineAnnouncement(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'comment': 'Gjort til kommentar.',
@@ -12092,6 +12139,11 @@ class AppLocalizationsDa extends AppLocalizations {
       'other': 'frasestrukturen',
     });
     return '$count, $missing mindre end én gang gennem $_temp0';
+  }
+
+  @override
+  String danceCountLeftOut(String total, String count) {
+    return '$total; $count ikke talt med';
   }
 
   @override

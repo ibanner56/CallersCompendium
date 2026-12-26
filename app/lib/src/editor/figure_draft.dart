@@ -334,11 +334,17 @@ class FigureDraft {
     if (replaced.progression && !rows.any((row) => row.progression)) {
       rows.last.progression = true;
     }
-    first.phraseLabel ??= replaced.phraseLabel;
-    if (replaced.uncounted) {
-      for (final row in rows) {
-        row.uncounted = !row.isLine;
-      }
+    replaced.passMarksTo(rows);
+  }
+
+  /// Gives [rows], which stand in this row's place in the dance's own list, its
+  /// marks: its phrase label goes on the first, and each is left out of the
+  /// count if it was (ADR-014 §5).
+  void passMarksTo(List<FigureDraft> rows) {
+    rows.first.phraseLabel ??= phraseLabel;
+    if (!uncounted) return;
+    for (final row in rows) {
+      row.uncounted = !row.isLine;
     }
   }
 
@@ -549,6 +555,10 @@ class FigureDraft {
   /// Whether [first] and [second], adjacent rows, can be grouped into a new
   /// container of [kind]. A sequence must also fit in [sequenceBeatLimit]
   /// beats, the phrase of the dance that [first] starts in.
+  ///
+  /// A group is counted or left out of the count whole, and has one phrase
+  /// label, so both must be alike in that and [second] have no label of its own
+  /// (ADR-014 §5).
   static bool canGroup(
     String kind,
     FigureDraft first,
@@ -557,14 +567,26 @@ class FigureDraft {
   }) =>
       first.canNestInContainer(kind) &&
       second.canNestInContainer(kind) &&
+      first.uncounted == second.uncounted &&
+      second.phraseLabel == null &&
       (kind != sequenceMove || first.beats + second.beats <= sequenceBeatLimit);
 
   /// A new container of [kind] holding [first] and [second]. A meanwhile's or
   /// modifier's shared count follows its children until the user types one
   /// ([syncContainerBeats]); a new sequence's count is its children's sum,
   /// until an English or square sequence states a span ([setSequenceSpan]).
+  /// The group takes the marks of [first], which are a row's of the dance and
+  /// not a child's, and ungrouping gives them back ([passMarksTo]).
   static FigureDraft group(String kind, FigureDraft first, FigureDraft second) {
-    final group = FigureDraft()..setContainer(kind, [first, second]);
+    final group = FigureDraft(
+      uncounted: first.uncounted,
+      phraseLabel: first.phraseLabel,
+    )..setContainer(kind, [first, second]);
+    for (final child in [first, second]) {
+      child
+        ..uncounted = false
+        ..phraseLabel = null;
+    }
     if (kind != sequenceMove) {
       group.params['beats'] = first.beats;
       group.syncContainerBeats();

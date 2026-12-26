@@ -310,6 +310,9 @@ void main() {
       expect(issues, isEmpty);
       final count = TuneCount.of(figures, PhraseStructure.standard)!;
       expect((count.beats, count.warns), (64, false));
+      // It starts where B2 does.
+      expect(count.leftOut, [(start: 48, beats: 64)]);
+      expect(TuneCount.of(last, PhraseStructure.standard)!.leftOut, isEmpty);
       // The control: counted, it is too long.
       deriveSections(
         [for (final figure in figures) figure.withoutStepMarks],
@@ -317,6 +320,25 @@ void main() {
         issues: issues,
       );
       expect(issues.single.code, 'phrase_overflow');
+    });
+
+    test('is one stretch while its steps follow one another', () {
+      List<({int start, int beats})> leftOut(List<Figure> figures) =>
+          TuneCount.of(figures, PhraseStructure.standard)!.leftOut;
+      expect(
+        leftOut([
+          step(20),
+          step(4, uncounted: true),
+          step(2, uncounted: true),
+          step(0, uncounted: true),
+          step(3, uncounted: true, label: 'B2'),
+          step(1, uncounted: true),
+          step(4),
+          step(8, uncounted: true),
+        ]),
+        [(start: 0, beats: 6), (start: 48, beats: 4), (start: 16, beats: 8)],
+      );
+      expect(leftOut([step(16), step(0, uncounted: true)]), isEmpty);
     });
 
     test('is left out of a free-form square\'s total, with no label', () {

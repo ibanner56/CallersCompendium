@@ -155,9 +155,11 @@ decide what counts and override all four.
     `calling_card_pdf.dart` in print, and `figureLineToText` in the text and
     spreadsheet exports, whose importers read it back
     ([imports.md](imports.md#headings-comments-and-diagrams-in-an-exported-text)).
-    `phraseHeadings` says which entry a phrase label prints above: a phrase's
-    first step, and again the first step after a heading, never one of these
-    lines. `FigureSteps.stepNumber` is a figure's number, with these lines left
+    `PhraseHeadingWalk` says which entry a phrase label prints above, for
+    `phraseHeadings` and the dance editor's rows: a phrase's first step, and
+    again the first step after a heading, the first of a passage left out of the
+    count, and the first counted step after one, never one of these lines.
+    `FigureSteps.stepNumber` is a figure's number, with these lines left
     out.
   - The editor makes them, one at a time or from pasted text, and the text
     import makes a heading of a Markdown heading over figures. `figureAsLine`
@@ -185,10 +187,17 @@ decide what counts and override all four.
     first gets the label.
   - `withNeededPhraseLabels` keeps, of the labels a source gives, only those that
     wouldn't be shown without being stored.
-  - No screen sets either yet. A text or spreadsheet the app exported brings
-    them back
-    ([imports.md](imports.md#a-steps-own-label-and-not-counted-in-an-exported-text)),
-    and the editor keeps them on a row, whatever is typed in its place.
+  - The dance editor sets both, on the rows of a dance's own list:
+    `DanceEditorController.setUncounted` marks a step, or the steps under a
+    heading or a comment, in one edit, and the open row has a field for the label.
+    A row keeps them whatever is typed in its place. `FigureDraft.canGroup`
+    refuses two rows that differ in the mark, or a second with a label;
+    `FigureDraft.group` gives the group what the first had, and `passMarksTo`
+    gives it back.
+  - `TuneCount.leftOut` lists what is left out of a count, for the total: each
+    stretch of such steps, with where it starts.
+  - A text or spreadsheet the app exported brings them back
+    ([imports.md](imports.md#a-steps-own-label-and-not-counted-in-an-exported-text)).
 - `meanwhile` container (#590): `{move: "meanwhile", params: {beats: n,
   figures: [<sub-figure>, …]}}` — a first-class **simultaneity** figure. It
   groups **≥2** concurrent sub-figures (nested in `params['figures']`, each

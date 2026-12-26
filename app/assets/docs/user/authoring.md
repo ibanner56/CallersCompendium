@@ -244,10 +244,11 @@ between actions, Enter runs one, and Escape closes the menu:
 |---|---|
 | **Move up** / **Move down** | Shifts the figure one place |
 | **Cut** | Lifts the figure out, ready to place elsewhere |
-| **Duplicate** | Adds an identical figure |
+| **Duplicate** | Adds an identical figure, without [a phrase label of its own](#a-phrase-label-of-your-own) |
 | **Group with next as meanwhile** | Joins it to the next figure as simultaneous action |
 | **Group with next as modifier** | Makes the first figure the core and the next figure a modifier |
 | **Group with next as sequence** | Joins it to the next figure as one line, danced in order |
+| **Leave this figure out of the count** / **Count this figure again** | For [a figure that isn't counted](#figures-that-arent-counted) |
 | **Mark progression** / **Clear progression** | Sets or clears the progression |
 | **Delete** | Removes the figure |
 
@@ -297,13 +298,65 @@ put in a group, or marked as the progression. One left empty isn't saved.
 To turn a line of text you already have, such as an imported "Part 2" or "All
 home", into one of these, choose **Make this a heading** or **Make this a
 comment** in its menu (**⋮**). It keeps its words and its note, and loses its
-count and progression mark. A walkthrough step written for it goes into its note.
-**Undo** brings it back as it was. To find imported headings in the whole
-collection, use [Re-check](#fix-figures-an-import-could-not-read).
+count, progression mark and phrase label. A walkthrough step written for it goes
+into its note. **Undo** brings it back as it was. To find imported headings in the
+whole collection, use [Re-check](#fix-figures-an-import-could-not-read).
 
 A version of the app without this feature shows a heading or a comment as an
 unrecognized figure, and a diagram as its caption, without the picture. If you
 edit the dance there, all three are kept, unless you choose a move for one.
+
+### Figures that aren't counted
+
+Some figures don't make the dance longer: a livelier ending to swap in, what to
+do the second and fourth times, or a tag after the last time through. Write them
+in the list like any other figures, under a
+[heading or a comment](#headings-comments-and-diagrams) that says when they are
+danced. Then open the menu (**⋮**) of that heading or comment and choose **Leave
+the figures below out of the count**. That marks:
+
+- under a comment, the figures up to the next heading or comment;
+- under a heading, the figures up to the next heading, past any comments.
+
+For one figure, choose **Leave this figure out of the count** in its own menu.
+**Undo** takes the mark back, and so does **Count the figures below again** or
+**Count this figure again**, in the same place in the menu.
+
+Each marked figure says **not counted**, and the [Total](#keep-an-eye-on-the-beats)
+says how much was left out, such as **64 bars, twice through the tune; 8 not
+counted**. The number is in bars or beats, whichever the Total is in. Beside a
+Total in bars, a number that doesn't come to whole or half bars says that it is
+in beats. The dance's page says the same under the figures, except for a
+free-form square, whose page has no total. The mark is on the figures and not on
+the heading, so moving or deleting the heading changes nothing.
+
+They take the phrase labels of the music they replace. They start with the phrase
+that the last counted figure is in, so another ending written under the end of
+B2 is labeled B2 again, and the counted figures after them go on as if they
+weren't there. If the app picks the wrong label, type
+[your own](#a-phrase-label-of-your-own).
+
+They are in every other way part of the dance: Perform, print and every export
+show them in place, and [figure search](./collection.md#search-by-the-moves-a-dance-contains) finds
+them. Two figures can be
+[grouped](#group-figures) only when both are counted or neither is, and
+the group is then counted or left out as they were.
+
+### A phrase label of your own
+
+The app works out each figure's phrase label (A1, A2, B1, B2) from the beats. If
+a dance's author wrote another, such as "A3" or "Tag", open the figure and type
+it in **Phrase label**. It can have up to 50 characters. Empty the field to go
+back to the label the app works out.
+
+- A label that is one of the tune's phrases, such as "B2", moves the figure to
+  the start of that phrase, and the figures after it are labeled from there.
+- Any other label changes nothing after it. It holds for the figures that follow
+  until the next phrase starts, or until one has a label of its own.
+
+A free-form square has no phrase labels, so its figures don't have the field.
+When you group two figures, the group takes the first one's label. The second
+can't have one of its own.
 
 ### Keep an eye on the beats
 

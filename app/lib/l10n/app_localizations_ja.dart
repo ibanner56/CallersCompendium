@@ -11106,6 +11106,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get danceEditorMakeComment => 'コメントにする';
 
   @override
+  String get danceEditorLeaveOutFigure => 'このフィギュアを数に含めない';
+
+  @override
+  String get danceEditorCountFigure => 'このフィギュアを数に含める';
+
+  @override
+  String get danceEditorLeaveOutPassage => '下のフィギュアを数に含めない';
+
+  @override
+  String get danceEditorCountPassage => '下のフィギュアを数に含める';
+
+  @override
+  String danceEditorLeftOutAnnouncement(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のフィギュアを数から外しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String danceEditorCountedAnnouncement(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のフィギュアを数に戻しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get danceEditorNotCounted => '数に含めない';
+
+  @override
+  String get danceEditorNotCountedSemantic => '数に含めません。';
+
+  @override
+  String get danceEditorPhraseLabelField => 'フレーズのラベル';
+
+  @override
+  String get danceEditorPhraseLabelHelper =>
+      'A3やTagなど、アプリが自動で付けないラベルのときだけ入力します。それ以外は空欄のままにします。';
+
+  @override
   String danceEditorMadeLineAnnouncement(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'comment': 'コメントにしました。',
@@ -11610,6 +11655,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'other': 'フレーズ構造',
     });
     return '$count（${_temp0}1回分より$missing少ない）';
+  }
+
+  @override
+  String danceCountLeftOut(String total, String count) {
+    return '$total（ほかに$countは数に含めない）';
   }
 
   @override

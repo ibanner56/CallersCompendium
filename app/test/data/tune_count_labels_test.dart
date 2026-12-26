@@ -119,10 +119,109 @@ void main() {
     },
   );
 
+  test('what is over or missing is the difference of the two counts in bars, '
+      'as beside the total', () async {
+    // An A of 8 bars in 4 and two Bs of 4 bars in 3: 56 beats, 16 bars. The
+    // 14 beats stop in the middle of a bar, and the 42 left are no whole number
+    // of bars counted from there.
+    const structure = 'A:1*8*4 + B:2*4*3';
+    final timing = BarTiming.byPhrase(PhraseStructure.parse(structure));
+    expect(
+      await read('en', 14, structure: structure, timing: timing),
+      '3½ bars, 12½ bars less than once through the tune',
+    );
+    expect(
+      await read('en', 70, structure: structure, timing: timing),
+      '19½ bars, 3½ bars more than once through the tune',
+    );
+  });
+
   test('a moved step changes no bars where they are all as long', () async {
     expect(
       await read('en', 56, timing: inTwo, moved: true),
       '28 bars, 4 bars less than once through the tune',
+    );
+  });
+
+  test('what is left out of the count is said after it (§5)', () async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    String left(
+      List<({int start, int beats})> leftOut, {
+      int beats = 128,
+      String structure = '4*8*2',
+      BarTiming? timing,
+    }) => tuneCountText(
+      l10n,
+      TuneCount(
+        beats,
+        PhraseStructure.parse(structure),
+        hasHeading: true,
+        moved: false,
+        leftOut: leftOut,
+      ),
+      form: DanceForm.ecd,
+      timing: timing,
+    );
+
+    const tag = (start: 48, beats: 16);
+    expect(
+      left([tag], timing: inTwo),
+      '64 bars, twice through the tune; 8 not counted',
+    );
+    expect(left([tag]), '128 beats, twice through the tune; 16 not counted');
+    expect(
+      left([tag, (start: 48, beats: 15)], timing: inTwo),
+      '64 bars, twice through the tune; 15½ not counted',
+    );
+    // Beats beside a count in bars say that they are beats.
+    expect(
+      left(
+        [(start: 0, beats: 4)],
+        beats: 192,
+        structure: '4*8*3',
+        timing: const BarTiming.fixed(3),
+      ),
+      '64 bars, twice through the tune; 4 beats not counted',
+    );
+    // Each stretch is in the bars of the phrases it is in: 2 bars in 3 and 2 in
+    // 2.
+    const mixed = 'A:1*4*3 + B:1*4*2';
+    expect(
+      left(
+        [(start: 0, beats: 6), (start: 12, beats: 4)],
+        beats: 20,
+        structure: mixed,
+        timing: BarTiming.byPhrase(PhraseStructure.parse(mixed)),
+      ),
+      '8 bars, once through the tune; 4 not counted',
+    );
+    expect(left([]), '128 beats, twice through the tune');
+    // Figures with no count leave none out.
+    expect(left([(start: 48, beats: 0)]), '128 beats, twice through the tune');
+    expect(
+      left([(start: 48, beats: 0)], timing: inTwo),
+      '64 bars, twice through the tune',
+    );
+  });
+
+  test('what is left out, in every language', () async {
+    expect(
+      {
+        for (final locale in AppLocalizations.supportedLocales)
+          locale.languageCode: withLeftOut(
+            await AppLocalizations.delegate.load(locale),
+            '64',
+            const [(start: 0, beats: 8)],
+          ),
+      },
+      {
+        'en': '64; 8 not counted',
+        'da': '64; 8 ikke talt med',
+        'de': '64; 8 nicht mitgezählt',
+        'fr': '64\u00a0; 8 hors compte',
+        'ja': '64（ほかに8は数に含めない）',
+        'nl': '64; 8 niet meegeteld',
+      },
     );
   });
 

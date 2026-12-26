@@ -179,9 +179,10 @@ class FigureTable extends StatelessWidget {
     }
 
     // With a heading the count is information, so it sits quietly under the
-    // figures and not among the warnings above them (ADR-014 §4).
+    // figures and not among the warnings above them (ADR-014 §4). A dance with
+    // steps left out of its count has it too, to say how much that is (§5).
     final count = freeForm ? null : TuneCount.of(figures, phraseStructure);
-    if (count != null && count.hasHeading) {
+    if (count != null && (count.hasHeading || count.leftOut.isNotEmpty)) {
       rows.add(
         Padding(
           key: const ValueKey('figure-table-tune-count'),

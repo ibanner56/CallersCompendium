@@ -3226,6 +3226,28 @@ class DanceEditorController extends ChangeNotifier {
     _notify();
   }
 
+  /// Leaves [rows] out of the dance's count, or counts them again ([uncounted]
+  /// false), in one step Undo takes back (ADR-014 §5). Their phrase labels stay
+  /// as they are: the ones the app works out follow, and one a row has of its
+  /// own is kept.
+  void setUncounted(Iterable<FigureDraft> rows, {required bool uncounted}) {
+    final changed = [
+      for (final row in rows)
+        if (figureDrafts.contains(row) &&
+            !row.isLine &&
+            row.uncounted != uncounted)
+          row,
+    ];
+    if (changed.isEmpty) return;
+    for (final row in changed) {
+      row.uncounted = uncounted;
+    }
+    recomputeWarnings();
+    pushUndoNow();
+    scheduleAutosave();
+    _notify();
+  }
+
   /// Inserts the figure(s) parsed from one free-text entry line at the end of
   /// the list (issue #419, opt-in "Free-text entry"). Each parsed [Figure] —
   /// a matched taxonomy figure or an unparsed [CustomOrigin.importGap] custom —
@@ -3320,9 +3342,9 @@ class DanceEditorController extends ChangeNotifier {
   /// The rows for [figures] parsed from one `;` clause of a shorthand line
   /// (#1866), built as [insertFreeTextFigures] builds them but not inserted:
   /// the caller places them with the line's other clauses through
-  /// [placeShorthandDrafts], all or none. A custom figure has its default count
-  /// already ([FigureDraft.seedTextCount]), because the clauses and lines
-  /// after it are read from where it ends.
+  /// [placeShorthandDrafts], all or none. A custom row, or a sequence's custom
+  /// step, has its default count already ([FigureDraft.seedTextCount]), because
+  /// the clauses and lines after it are read from where it ends.
   List<FigureDraft> draftsForFreeTextFigures(List<Figure> figures) {
     final drafts = [
       for (final figure in figures)
@@ -3472,7 +3494,9 @@ class DanceEditorController extends ChangeNotifier {
       // Clone with a fresh id (stable-identity contract) but every other field
       // copied — including the assumed-subject provenance marker (#460) — via
       // the centralized [FigureDraft.clone], inserted right after the source.
-      final clone = draft.clone();
+      // But for its own phrase label: said again, one that names a phrase of the
+      // tune would start that phrase over (ADR-014 §6).
+      final clone = draft.clone()..phraseLabel = null;
       figureDrafts.insert(index + 1, clone);
       recomputeWarnings();
     }
@@ -3609,6 +3633,7 @@ class DanceEditorController extends ChangeNotifier {
     draft.moveDestinationOntoChild(children, figureTaxonomy);
     // A step that leaves a span takes its default count (ADR-006 §5.5).
     draft.timeUntimedSteps();
+    draft.passMarksTo(children);
     figureDrafts
       ..removeAt(index)
       ..insertAll(index, children);
@@ -3634,6 +3659,7 @@ class DanceEditorController extends ChangeNotifier {
     groupDraft.moveDestinationOntoChild([remainingSide], figureTaxonomy);
     // A step that leaves a span takes its default count (ADR-006 §5.5).
     remainingSide.timeIfUntimed();
+    groupDraft.passMarksTo([remainingSide]);
     figureDrafts[index] = remainingSide;
     recomputeWarnings();
     pushUndoNow();
