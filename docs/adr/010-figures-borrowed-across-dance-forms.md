@@ -1837,11 +1837,14 @@ taken only when it comes out as one titled sequence, and is otherwise the one
 text figure it was before. A block whose steps the lenders helped read had
 been emitted as loose steps when it could not be a sequence, or when a line
 beside it folded into one of its steps. *Measured* on the same corpus: four
-dances change. Three (15823, 18399 and 19787) have `Modified corner trade 4
-(Colonnade)` as one text figure again, since its steps are sequences
-themselves; 16661 has `Hey with phantoms` as one titled sequence, with the
-line after it, `(0) Form wave of two`, as text. Custom lines rise from 7,888
-to 7,891, counted with the survey's exclusions.
+dances change, one for each of those six blocks that was still flat. Three (15823,
+18399 and 19787) have `Modified corner trade 4 (Colonnade)` as one text figure
+again, since its steps are sequences themselves; 16661 has `Hey with phantoms`
+as one titled sequence, with the line after it, `(0) Form wave of two`, as
+text. The other two of the six, 17276 and 17277's `Modified petit fours`,
+were already one titled sequence each, since the English reader folds a facing
+after a `;` (below). Custom lines rise from 7,888 to 7,891, counted with the
+survey's exclusions.
 *Agent's calls:* the sequence is made before the cross-line merge, so 16661's
 hey keeps its title and the wave line after it stays a line of its own, as such
 a line does after any sequence; the rejected alternatives kept the whole hey as
