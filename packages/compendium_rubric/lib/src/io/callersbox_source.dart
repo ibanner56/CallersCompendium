@@ -2529,8 +2529,9 @@ List<core.Figure> _requireDecoded(core.Dance dance) =>
 /// the hall: one clause of the note reads just "backwards".
 ///
 /// Caller's Box writes "In a line of four, go up the hall (backwards)", and
-/// the import keeps the "(backwards)" only as the figure's note, beside any
-/// other clause ("backwards; with nextNeighbors"). Read as `facing: backward`,
+/// the import states that facing. An older import kept the "(backwards)" only as
+/// the figure's note, beside any other clause ("backwards; with
+/// nextNeighbors"), and dances still hold it so. Read as `facing: backward`,
 /// the line travels with its back to the way it goes, as written, instead of
 /// turning round first. A figure that already states a facing keeps it, and
 /// a lead by part of the set ("ones lead down") is left alone, since a lead

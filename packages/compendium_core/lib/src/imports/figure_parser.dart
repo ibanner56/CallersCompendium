@@ -4427,8 +4427,8 @@ void _consumeLineOfFour(List<String> w) {
 /// "four in line" that is not the leading "line of four" clause — is left as
 /// leftover, so those lines stay custom.
 ///
-/// We emit `ender: 'none'` EXPLICITLY for import fidelity. TCB writes the ender
-/// as a SEPARATE following line (the bend-the-line cross-line proof, ids
+/// We emit `ender: 'none'` EXPLICITLY for import fidelity. TCB usually writes the
+/// ender as a SEPARATE following line (the bend-the-line cross-line proof, ids
 /// 10945/11239/12001), so a bare hall line states no ender. down_the_hall's
 /// MoveDef defaults `ender: 'turnCouple'`, so DO NOT restore that default here:
 /// inheriting it would assert a turn the line never stated and double-count the

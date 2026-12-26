@@ -1929,7 +1929,8 @@ Who decided each reading:
   `In a line of three`) keep their line custom, as before *(the
   coordinator's call on the ruling's scope)*. The hall reading that existed
   before also drops a line-of-four hall's dancer order (`(M1-W2-M2-W1)`);
-  batch D does not change that.
+  batch D does not change that. (`_hallWithTail` keeps it, for lines that were
+  text: *A hall walk's closing facing*, below.)
 - **Trailing clauses.** On the Caller's Box only, a trailing clause that is
   not on the shared note allowlist is still a note after a `contra_corners`
   (any clause: the maintainer, "recognize the semicolon split as two separate
@@ -2228,7 +2229,9 @@ already the figure's note before S8). The trailer is read clause by clause, spli
 top-level `; `, `. `, `, ` and ` (`. *Agent's calls*:
 
 - Every clause must be on an allowlist, so no figure and no dancer's trip
-  hides in a note, and any other trailing clause keeps its line as it was.
+  hides in a note, and any other trailing clause keeps its line as it was (a hall
+  walk's closing bend and the words on how it goes have a reader of their own,
+  *A hall walk's closing facing*, below).
   The trailer is either:
   - one `return` to where the dancers began, with no dancers of its own
     (`return to original places`, `return to starting place of A1`; not
@@ -2499,6 +2502,20 @@ The maintainer's rulings (2026-12-13, on the issue):
   anything else after the bend (`Bend the line; pass through across (PR);
   face up`, dance 8239) or a shape (`; form ring`, *agent's call*) stays its
   own figure.
+- **`(backwards)` on a walk** is its `facing: backward` (dance 1013), the field that
+  `up the hall backward` fills when typed; it was only a note before.
+  `(ones backwards, twos forwards)` (dance 11584) stays the note, as the field
+  covers everyone in the walk. *Agent's call, from the maintainer on wave balances, 26
+  December 2026: "consider what is already handled by the figure".*
+- **A bend at the end of the walk's own line** is that ender too: `In a line of
+  four, go up the hall (backwards); bend the line` (dance 1421). Words that say how
+  or how far the line goes, `to new neighbors`, `to bottom`, `hopping` or `in
+  shoulder/waist position with partner`, are the walk's note. On these lines the order of the
+  dancers (`(M1-W1-M2-W2)`) is in the note as well *(agent's call: they were text
+  that held it)*, though the import still leaves it out of every walk that read
+  before, `…; turn alone` (dance 10475) included. *The
+  maintainer, 25 December 2026: "Lines of four up or down the hall are the standard
+  down/up the hall. Lines of three stay custom."*
 - **A facing along the hall's own axis stays its own figure** *(agent's
   call; no ruling covers it)*: `Face up`, `Face down the hall (in a line of
   four)`, `Face back up`, `Face the music`, `Face the other way`
@@ -2513,8 +2530,9 @@ The facing line must be straight after the walk in the same phrase, have a
 count (a 0-count one is the 0-count fold's, above), and have no top-level
 `;`, `||` or `//`, no `while` and no `and`. The fold replaces only the
 neutral `none` ender a hall line reads as, never one it states *(agent's
-call; no Caller's Box hall line states one, so this is not reachable from
-import today)*. Re-check does not fold across figures, so a dance imported
+call)*. A walk whose own line ends with the bend states one (dance 1421), so a
+facing line after it would stay a figure of its own; no corpus dance has the two
+together. Re-check does not fold across figures, so a dance imported
 before keeps its two figures until it is imported again.
 
 Measured on the 382 dances of the live catalogue (database of 2026-06-25)

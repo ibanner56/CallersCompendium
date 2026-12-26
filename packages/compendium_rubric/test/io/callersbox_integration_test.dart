@@ -1241,7 +1241,8 @@ void main() {
     });
 
     test('a hall figure noted "backwards" backs along the hall', () {
-      // Caller's Box "go up the hall (backwards)" arrives as a note.
+      // Caller's Box "go up the hall (backwards)" is a note in a dance
+      // from an older import.
       // Agent's call 2026-11-24.
       core.Figure hall(
         String? note, [

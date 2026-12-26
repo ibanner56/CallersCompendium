@@ -218,11 +218,12 @@ void main() {
     });
   });
 
-  // The fold never overwrites an ender the hall line states. No Caller's Box
-  // hall line states one: `… go down the hall (backwards); turn alone` reads
-  // as the hall and a separate turn alone, which the turn-alone fold takes,
-  // and a figure a fold made is not offered to another. So that guard is
-  // unreachable from import, and no test here can show it.
+  // The fold never overwrites an ender the hall line states. A walk whose own
+  // line ends with the bend states one (dance 1421, below), but no corpus dance
+  // follows such a line with a facing line, so no test here shows that guard.
+  // `… go down the hall (backwards); turn alone` reads as the hall and a separate
+  // turn alone, which the turn-alone fold takes, and a figure a fold made is not
+  // offered to another.
 
   group('a bend the line with a facing after it folds as bendTheLine', () {
     for (final (id, line, note) in const [
@@ -257,6 +258,172 @@ void main() {
         'B1': [_up, '(2) Bend the line; form ring'],
       });
       expect(figures.last.isCustom, isTrue);
+    });
+  });
+
+  // The maintainer, 25 December 2026: "Lines of four up or down the hall are the
+  // standard down/up the hall. Lines of three stay custom."
+  group("a line of four's walk ending with the bend or how it goes", () {
+    for (final (id, line, move, ender, facing, note) in const [
+      (
+        '1421',
+        '(4) In a line of four, go up the hall (backwards); bend the line',
+        'up_the_hall',
+        'bendTheLine',
+        'backward',
+        null,
+      ),
+      (
+        '4564',
+        '(4) In a line of four, go up the hall; bend the line',
+        'up_the_hall',
+        'bendTheLine',
+        null,
+        null,
+      ),
+      // The order the dancers stand in was in the text, so it is in the note.
+      (
+        '16274',
+        '(4) In a line of four, go up the hall (M1-W1-M2-W2) [with N2]; bend '
+            'the line',
+        'up_the_hall',
+        'bendTheLine',
+        null,
+        'M1-W1-M2-W2; with N2',
+      ),
+      (
+        '3258',
+        '(4) In a line of four, go down the hall (backwards); bend the line',
+        'down_the_hall',
+        'bendTheLine',
+        'backward',
+        null,
+      ),
+      (
+        '3540',
+        '(6) [Ones] In a line of four, go up the hall (backwards) to new '
+            'neighbors',
+        'up_the_hall',
+        'none',
+        'backward',
+        'to new neighbors',
+      ),
+      (
+        '3543',
+        '(16) [Top two couples only] In a line of four, go down the hall to '
+            'bottom',
+        'down_the_hall',
+        'none',
+        null,
+        'Top two couples only; to bottom',
+      ),
+      (
+        '3673',
+        '(4) In a line of four, go down the hall (M1-W1-M2-W2), in '
+            'shoulder/waist position with partner',
+        'down_the_hall',
+        'none',
+        null,
+        'M1-W1-M2-W2; in shoulder/waist position with partner',
+      ),
+    ]) {
+      test('dance $id: $line', () async {
+        final figures = await _import({
+          'B1': [line],
+        });
+        expect(figures, hasLength(1));
+        expect(figures.single.move, move);
+        expect(figures.single.params['ender'], ender);
+        expect(figures.single.params['facing'], facing);
+        expect(figures.single.note, note);
+      });
+    }
+
+    test('dance 7477: a bend on the next line still ends the walk', () async {
+      final figures = await _import({
+        'A2': [
+          '(6) In a line of four, go up the hall (W2-M1-W1-M2), hopping',
+          '(2) Bend the line',
+        ],
+      });
+      expect(figures, hasLength(1));
+      expect(figures.single.params['ender'], 'bendTheLine');
+      expect(figures.single.note, 'W2-M1-W1-M2; hopping');
+      expect(figures.single.beats, 8);
+    });
+
+    for (final (id, line) in const [
+      ('1431', '(6) In a line of three, go down the hall (W2-M1-W1)'),
+      // What the ends and centers do is another step.
+      (
+        '11965',
+        '(4) In a line of four, go up the hall (backwards); ends cast up, '
+            'centers walk forward',
+      ),
+    ]) {
+      test('dance $id stays text: $line', () async {
+        final figures = await _import({
+          'A2': [line],
+        });
+        expect(figures.single.isCustom, isTrue);
+      });
+    }
+  });
+
+  // The walk has a field for it, as `up the hall backward` fills when typed.
+  group("a walk's `(backwards)` is its facing, not a note", () {
+    for (final (id, line, params, note) in const [
+      (
+        '1013',
+        '(4) In a line of four, go up the hall (backwards)',
+        {'ender': 'none', 'facing': 'backward'},
+        null,
+      ),
+      (
+        '13901',
+        '(4) In a line of four, go down the hall (W1-M1-W2-M2) (backwards); '
+            'turn alone',
+        {'ender': 'turnAlone', 'facing': 'backward'},
+        null,
+      ),
+      (
+        '13900',
+        '(4) In a line of four, go up the hall (M2-W2-M1-W1) (backwards) '
+            '[with N2]',
+        {'ender': 'none', 'facing': 'backward'},
+        'with N2',
+      ),
+      (
+        '17271',
+        '(4) Go down outside (backwards)',
+        {'moving': 'outsides', 'ender': 'none', 'facing': 'backward'},
+        null,
+      ),
+      // Only some of them go backwards, which the field can't say.
+      (
+        '11584',
+        '(6) Partner lead up (ones backwards, twos forwards)',
+        {'who': 'partners', 'moving': 'center', 'ender': 'none'},
+        'ones backwards, twos forwards',
+      ),
+    ]) {
+      test('dance $id: $line', () async {
+        final figures = await _import({
+          'A1': [line],
+        });
+        expect(figures, hasLength(1));
+        expect({...figures.single.params}..remove('beats'), params);
+        expect(figures.single.note, note);
+      });
+    }
+
+    test('dance 1013, typed', () {
+      final typed = parseFreeTextFigureEntry(
+        'In a line of four, go up the hall (backwards)',
+      ).single;
+      expect(typed.move, 'up_the_hall');
+      expect(typed.params['facing'], 'backward');
+      expect(typed.note, isNull);
     });
   });
 }
